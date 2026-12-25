@@ -6,4 +6,19 @@
     <item name="sticker_picker" type="id" />
     <item name="estado_fila" type="id" />
     <item name="chat_fila" type="id" />
+    <item name="conversation_contact_name" type="id" />
+    <item name="conversation_contact_status" type="id" />
+    <item name="menuitem_search" type="id" />
+    <item name="archived_row" type="id" />
+    <item name="conversations_row_contact_name" type="id" />
+    <item name="single_msg_tv" type="id" />
+    <item name="search_input" type="id" />
+    <item name="conversation_row_date_divider" type="id" />
+    <item name="message_text" type="id" />
+    <item name="control_btn" type="id" />
+    <item name="audio_seekbar" type="id" />
+    <item name="duration" type="id" />
+    <item name="date" type="id" />
+    <item name="status" type="id" />
+    <item name="name_in_group_tv" type="id" />
 </resources>

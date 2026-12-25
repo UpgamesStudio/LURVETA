@@ -15,7 +15,7 @@ final class Cuidado {
 
     // La orden pide algo que sale del teléfono o cambia algo
     private static final Pattern PIDE = Pattern.compile(".*\\b(?:"
-        + "envi[aeo]\\w*|mand[aeo]\\w*|escrib[aeio]\\w*|respond[aeio]\\w*|contest[aeo]\\w*|dile|diles|dig[ao]\\w*|avis[aeo]\\w*|reenvi[aeo]\\w*|compart[aeio]\\w*"
+        + "envi[aeo]\\w*|mand[aeo]\\w*|escrib[aeio]\\w*|respond[aeio]\\w*|contest[aeo]\\w*|dile|diles|dig[ao]\\w*|preguntale|preguntele|preguntales|preguntarles?|(?:le|les) pregunt[aeo]\\w*|averigu[aeo]\\w* con|averiguame con|saludame|saludeme|saludal[aeo]s?|salud[ae]\\w* (?:a|al)|cuentale|cuentele|recuerdale|recuerdele|avis[aeo]\\w*|reenvi[aeo]\\w*|compart[aeio]\\w*"
         + "|publi(?:ca|que|co)\\w*|sub[aeio](?:r|s|n|le|lo|la|me)?|postea\\w*|coment[aeo]\\w*|reaccion[aeo]\\w*|llam[aeo]\\w*|marc[aeo]\\w*|telefone[aeo]\\w*"
         + "|pag[aou]\\w*|compr[aeo]\\w*|pid[aeo]\\w*|orden[aeo]\\w*|reserv[aeo]\\w*|transf[ie]+r\\w*|borr[aeo]\\w*|elimin[aeo]\\w*|quit[aeo]\\w*"
         + "|sig[aou]e?\\w*|suscrib\\w*|acept[aeo]\\w*|rechaz[aeo]\\w*|confirm[aeo]\\w*|cancel[aeo]\\w*|bloque[aeo]\\w*|report[aeo]\\w*|instal[aeo]\\w*|desinstal[aeo]\\w*"

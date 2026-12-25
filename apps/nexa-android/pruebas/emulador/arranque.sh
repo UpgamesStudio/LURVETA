@@ -2,7 +2,12 @@
 # No se ejecuta solo: lo carga emulador.sh, que ya definió S (carpeta de salida), SDK, IMG y ADB.
 ls -la /dev/kvm || true
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > /dev/null 2>&1 || true
+# A veces la descarga falla (o la imagen del runner no trae el emulador): se reintenta y, si falla, se dice por qué
+for k in 1 2 3; do
+  yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "emulator" "platform-tools" "$IMG" > "$RUNNER_TEMP/sdkmanager.txt" 2>&1 || true
+  [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break
+  echo "sdkmanager, intento $k sin emulador o sin imagen:"; grep -v "^\[=*" "$RUNNER_TEMP/sdkmanager.txt" | tail -n 8; sleep 20
+done
 "$SDK/emulator/emulator" -accel-check || true
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
 "$SDK/emulator/emulator" -list-avds
@@ -43,6 +48,9 @@ preparar() {
   sleep 4
 }
 encender_manos() {
+  # «Modificar ajustes del sistema» (brillo): a veces el primer intento no queda; se repite y se dice cómo quedó
+  for k in 1 2 3; do $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
+  echo "permiso del brillo: $($ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
   $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
   $ADB shell settings put secure accessibility_enabled 1
   sleep 8
@@ -54,7 +62,8 @@ decir() { timeout 20 $ADB shell "$B --es voz '$1'" > /dev/null 2>&1 || true; sle
 gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2}"; }
 # marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior y lo cierra con «--- TITULO ---». El resumen lee
 # cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
-marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
+# Además de lo pedido, siempre salen las señales de que el panel se quedó sin escuchar (para entender una espera que no llegó)
+marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
 # espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
 espera_n() {

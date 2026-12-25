@@ -15,7 +15,6 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.CalendarContract;
-import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -57,7 +56,7 @@ final class RecordatoriosNexa {
                 r.previoDado = o.optBoolean("previo"); r.veces = o.optInt("veces"); r.sigue = o.optLong("sigue"); r.evento = o.optLong("evento");
                 if (!r.id.isEmpty() && r.cuando > 0) l.add(r);
             }
-        } catch (Exception e) { Log.w(TAG, "recordatorios: la lista guardada no se pudo leer"); }
+        } catch (Exception e) { Registro.w(TAG, "recordatorios: la lista guardada no se pudo leer"); }
         return l;
     }
 
@@ -77,7 +76,7 @@ final class RecordatoriosNexa {
         if (cita) r.evento = alCalendario(c, r);
         synchronized (candado) { List<Recordatorios.R> l = leer(c); l.add(r); escribir(c, l); }
         ultimoGuardado = r.id; ultimoBorrado = null; ultimoCambio = System.currentTimeMillis();
-        Log.i(TAG, "recordatorios: guardado uno" + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
+        Registro.i(TAG, "recordatorios: guardado uno" + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
         programar(c);
         return r;
     }
@@ -121,7 +120,7 @@ final class RecordatoriosNexa {
             if (prox == Long.MAX_VALUE) { am.cancel(pi); return; }
             prox = Math.max(prox, Math.max(noAntesDe, System.currentTimeMillis() + 500));
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                Log.i(TAG, "recordatorios: sin permiso de alarmas exactas, puede sonar con unos minutos de retraso");
+                Registro.i(TAG, "recordatorios: sin permiso de alarmas exactas, puede sonar con unos minutos de retraso");
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prox, pi);
             } else {
                 Intent abrir = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
@@ -129,7 +128,7 @@ final class RecordatoriosNexa {
                 am.setAlarmClock(new AlarmManager.AlarmClockInfo(prox, ver), pi);
             }
         } catch (Exception e) {
-            Log.w(TAG, "recordatorios: no se pudo programar la alarma (" + e.getClass().getSimpleName() + ")");
+            Registro.w(TAG, "recordatorios: no se pudo programar la alarma (" + e.getClass().getSimpleName() + ")");
         }
     }
 
@@ -172,7 +171,7 @@ final class RecordatoriosNexa {
         programar(c);
         if (dicho.length() == 0) return;
         ManosNexa m = ManosNexa.viva;
-        Log.i(TAG, "recordatorios: suena" + (pregunta ? "" : " (aviso previo)") + (m == null ? ", sin la voz (las manos están apagadas)" : ""));
+        Registro.i(TAG, "recordatorios: suena" + (pregunta ? "" : " (aviso previo)") + (m == null ? ", sin la voz (las manos están apagadas)" : ""));
         notificar(c, corto.toString(), dicho.toString(), ids.toString(), m != null);
         if (m != null) m.recordatorioSuena(dicho.toString(), ids.toString(), pregunta);
     }
@@ -188,7 +187,7 @@ final class RecordatoriosNexa {
         }
         cerrarAviso(c);
         programar(c);
-        Log.i(TAG, "recordatorios: listo");
+        Registro.i(TAG, "recordatorios: listo");
     }
 
     /** «En 10 minutos»: vuelven a sonar entonces, y la cuenta de repeticiones empieza de nuevo. */
@@ -201,7 +200,7 @@ final class RecordatoriosNexa {
         }
         cerrarAviso(c);
         programar(c);
-        Log.i(TAG, "recordatorios: pospuesto " + minutos + " min");
+        Registro.i(TAG, "recordatorios: pospuesto " + minutos + " min");
     }
 
     /**
@@ -224,7 +223,7 @@ final class RecordatoriosNexa {
             }
             if (bien) escribir(c, l);
         }
-        if (bien) { programar(c); Log.i(TAG, "recordatorios: uno cambiado de hora"); }
+        if (bien) { programar(c); Registro.i(TAG, "recordatorios: uno cambiado de hora"); }
         return bien;
     }
 
@@ -263,7 +262,7 @@ final class RecordatoriosNexa {
             }
             nm.notify(AVISO, b.build());
         } catch (Exception e) {
-            Log.w(TAG, "recordatorios: sin notificación (" + e.getClass().getSimpleName() + ")");
+            Registro.w(TAG, "recordatorios: sin notificación (" + e.getClass().getSimpleName() + ")");
         }
     }
 
@@ -291,7 +290,7 @@ final class RecordatoriosNexa {
             Uri u = c.getContentResolver().insert(CalendarContract.Events.CONTENT_URI, v);
             return u == null ? 0 : ContentUris.parseId(u);
         } catch (Exception e) {
-            Log.w(TAG, "recordatorios: la cita no se pudo poner en el calendario (" + e.getClass().getSimpleName() + ")");
+            Registro.w(TAG, "recordatorios: la cita no se pudo poner en el calendario (" + e.getClass().getSimpleName() + ")");
             return 0;
         }
     }

@@ -1,7 +1,6 @@
 package com.lurveta.nexa;
 
 import android.graphics.Bitmap;
-import android.util.Log;
 
 import com.google.android.gms.tasks.Tasks;
 import com.google.mlkit.vision.common.InputImage;
@@ -27,10 +26,10 @@ final class Lector {
             lector = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
             Text t = Tasks.await(lector.process(InputImage.fromBitmap(foto, 0)), 20, TimeUnit.SECONDS);
             String s = t == null || t.getText() == null ? "" : t.getText().trim();
-            Log.i("ManosNexa", "lector: " + s.length() + " letras leídas");      // cuántas, nunca cuáles
+            Registro.i("ManosNexa", "lector: " + s.length() + " letras leídas");      // cuántas, nunca cuáles
             return s;
         } catch (Throwable e) {
-            Log.w("ManosNexa", "lector: no pudo leer la foto (" + e.getClass().getSimpleName() + ")");
+            Registro.w("ManosNexa", "lector: no pudo leer la foto (" + e.getClass().getSimpleName() + ")");
             return null;
         } finally {
             try { if (lector != null) lector.close(); } catch (Throwable ignorada) { /* ya cerrado */ }

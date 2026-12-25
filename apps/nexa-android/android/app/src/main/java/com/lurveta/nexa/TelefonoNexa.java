@@ -53,17 +53,55 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
 
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
+    /** 0.6, punto 27: con la contraseña o el código a la vista, Android no deja capturar ni grabar la pantalla de Nexa. */
+    @JavascriptInterface
+    public void seguro(final boolean si) {
+        actividad.runOnUiThread(() -> {
+            try {
+                if (si) actividad.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                else actividad.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            } catch (Exception ignorada) { /* sin ventana */ }
+        });
+    }
+
     @JavascriptInterface
     public void sesion(String token, String usuario) {
         Ajustes.sesion(actividad, token, usuario);
     }
 
+    /** La sesión guardada (cifrada en el teléfono). La interfaz ya no guarda una copia suya. */
     @JavascriptInterface
-    public void cerrarSesion() {
-        Ajustes.sesion(actividad, "", "");
-        AvisosNexa.apagar(actividad);
+    public String sesionGuardada() {
+        try { return new JSONObject().put("token", Ajustes.token(actividad)).put("usuario", Ajustes.usuario(actividad)).toString(); } catch (Exception e) { return "{}"; }
+    }
+
+    @JavascriptInterface
+    public void cerrarSesion() { salir(actividad); }
+
+    /**
+     * ¿La interfaz y la parte nativa hablan con el mismo servidor? En la versión final, siempre. En la de prueba, la parte
+     * nativa puede apuntar al servidor de mentira mientras la interfaz sigue en api.lurveta.com: entonces un «tu sesión
+     * terminó» que reciba la interfaz es de otro servidor y no debe borrar la sesión del teléfono.
+     */
+    @JavascriptInterface
+    public boolean mismoServidor() { return Ajustes.API.equals(Ajustes.api(actividad)); }
+
+    /**
+     * Cerrar la sesión de verdad: se borra del teléfono de inmediato y se le avisa al servidor para que ese pase deje de
+     * valer (POST /auth/logout). Sin internet se borra igual la del teléfono.
+     */
+    static void salir(final android.content.Context c) {
+        final android.content.Context app = c.getApplicationContext();
+        final String token = Ajustes.token(app);
+        Ajustes.sesion(app, "", "");
+        AvisosNexa.apagar(app);
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.parar();
+        if (token.isEmpty()) return;
+        new Thread(() -> {
+            int estado = Red.salir(app, token);
+            Registro.i("ManosNexa", "sesión: cerrada en el teléfono; el servidor respondió " + estado);
+        }, "nexa-salir").start();
     }
 
     @JavascriptInterface
@@ -83,7 +121,12 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("ocupado", m != null && m.ocupado())
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
-                .put("escucha", Ajustes.escucha(actividad) && EscuchaNexa.viva != null)
+                // 0.6.3: el interruptor muestra lo que la persona eligió; si de verdad está oyendo va aparte
+                .put("escucha", Ajustes.escucha(actividad))
+                .put("oyendo", ManosNexa.viva != null ? ManosNexa.viva.oyendoNexa() : Ajustes.escucha(actividad) && OidoClave.activo != null)
+                .put("oido", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoNota())
+                .put("oidoCorto", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoCorto())
+                .put("oidoFalla", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoUltimaFalla())
                 .put("conversa", Ajustes.conversa(actividad))
                 .put("sonidos", Ajustes.sonidos(actividad))
                 .put("interrumpir", Ajustes.interrumpir(actividad))
@@ -175,6 +218,29 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         ManosNexa m = ManosNexa.viva;
         return m == null || nombre == null ? "{}" : m.persona(nombre, app == null ? "" : app);
     }
+
+    // Pantallas 2-5 y 3-4: lo que Nexa aprendió de cada persona (solo en el teléfono)
+    @JavascriptInterface
+    public String aprendido() {
+        org.json.JSONArray l = Ajustes.aprendido(actividad);
+        // punto 34: también sus costumbres (la app, la hora y cuántos días la vio; nada más)
+        try {
+            Costumbres c = ManosNexa.costumbres(actividad);
+            java.util.Calendar k = java.util.Calendar.getInstance();
+            int hoy = (int) ((k.getTimeInMillis() + k.get(java.util.Calendar.ZONE_OFFSET) + k.get(java.util.Calendar.DST_OFFSET)) / 86400000L);
+            for (String x : c.conocidas(hoy)) l.put(new JSONObject().put("clave", x).put("nombre", c.nombre(x)).put("que", "costumbre").put("valor", c.estado(x))
+                .put("hora", Costumbres.hora(x)).put("dias", c.dias(x, hoy + 1)).put("cuando", c.desde(x)));
+        } catch (Exception ignorada) { /* sin costumbres */ }
+        return l.toString();
+    }
+    @JavascriptInterface
+    public void olvidar(String que, String clave) {
+        if (que == null || clave == null) return;
+        if ("costumbre".equals(que)) { Costumbres c = ManosNexa.costumbres(actividad); c.olvidar(clave); ManosNexa.guardar(actividad, c); return; }
+        Ajustes.olvidar(actividad, que, clave);
+    }
+    @JavascriptInterface
+    public String cambiarApp(String clave) { return clave == null ? "" : Ajustes.cambiarApp(actividad, clave); }
 
     // Contactos: para «envíale a mamá por WhatsApp…»
     @JavascriptInterface

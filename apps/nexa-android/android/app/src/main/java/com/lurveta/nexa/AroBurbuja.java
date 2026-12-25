@@ -38,13 +38,23 @@ final class AroBurbuja extends View {
     /** El aro solo, con otros colores: para la cabeza de una tarjeta. */
     void suelto(int tinta, int punto) { suelto = true; this.tinta = tinta; this.punto = punto; invalidate(); }
 
+    private boolean sorda;              // no oye «nexa»: el aro en gris y tachado en ámbar (pantalla 1-2)
+    private static final int GRIS = 0xFF55514C;
+
+    void sorda(boolean si) {
+        if (sorda == si) return;
+        sorda = si;
+        setContentDescription(si ? "Nexa no te está oyendo. Toca para hablar" : estado == LISTA ? "Hablar con Nexa" : "Nexa: " + NOMBRES[estado] + ". Toca para hablar");
+        invalidate();
+    }
+
     int estado() { return estado; }
 
     void estado(int e) {
         if (e == estado) return;
         estado = e;
         desde = SystemClock.uptimeMillis();
-        setContentDescription(e == LISTA ? "Hablar con Nexa" : "Nexa: " + NOMBRES[e] + ". Toca para hablar");
+        setContentDescription(e == LISTA ? (sorda ? "Nexa no te está oyendo. Toca para hablar" : "Hablar con Nexa") : "Nexa: " + NOMBRES[e] + ". Toca para hablar");
         invalidate();
     }
 
@@ -102,6 +112,16 @@ final class AroBurbuja extends View {
             default: {
                 // El logo: mismo trazo que O.logo en www/orbita/nucleo.js (aro de radio 29 y grosor 14 en una caja de 77,5)
                 float s = w * 0.56f * k / 77.5f, ax = cx - 2.75f * s, ay = cy + 2.75f * s;
+                if (sorda && !suelto) {
+                    // sin oído: el aro en gris, sin su punto, y una raya ámbar que lo cruza (el «!» va aparte, fuera de la burbuja)
+                    // como en el dibujo 1-2 (burbuja de 30): aro de 15 y trazo 5, abierto donde iría el punto; raya de 12,6 y trazo 3,4
+                    float d = 0.9f * u;
+                    aro(c, cx, cy, 15f * d, 5f * d, GRIS, -45 + 16, 360 - 32);
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3.4f * d); p.setColor(AMBAR);
+                    float r = 12.6f * d;
+                    c.drawLine(cx - r, cy - r, cx + r, cy + r, p);
+                    break;
+                }
                 aro(c, ax, ay, 29f * s, 14f * s, CREMA, -12, 294);
                 punto(c, cx + 28.25f * s, cy - 28.25f * s, 10.5f * s, AMBAR);
             }

@@ -36,7 +36,9 @@ public class BilletesPrueba {
             { "", 0 }, { "BANCO DE LA REPÚBLICA COLOMBIA", 0 }, { "50", 0 }, { "AB 50123456", 0 }, { "2015", 0 }, { "MIL", 0 }, { "50 PESOS", 0 },
             { "150 MIL", 0 }, { "2.50 MIL", 0 }, { "Total: 350 mil", 0 }, { "12 50 MIL PESOS", 0 }, { "AB 1234 5 MIL", 0 },
             // la serie o la fecha en la línea de arriba no estorban
-            { "AB 12345678\n50 MIL PESOS", 50000 }, { "19 DE AGOSTO DE 2015\n50\nMIL PESOS", 50000 }, { "AB 12345678\nMIL PESOS", 1000 }, { "2 DE AGOSTO DE 2016\nMIL PESOS", 1000 },
+            { "AB 12345678\n50 MIL PESOS", 50000 }, { "19 DE AGOSTO DE 2015\n50\nMIL PESOS", 50000 }, { "AB 12345678\nMIL PESOS", 0 }, { "2 DE AGOSTO DE 2016\nMIL PESOS", 0 },
+            // Su reporte del 23 dic: el de 2 mil salió «mil pesos» porque el lector no vio el «DOS». «MIL PESOS» sin número delante no basta
+            { "BANCO DE LA REPUBLICA\nCOLOMBIA\nMIL PESOS", 0 }, { "MIL PESOS", 0 }, { "MIL PESOS\n1.000", 1000 }, { "1000\nMIL PESOS", 1000 }, { "MIL PESOS\n2000", 0 }, { "MIL PESOS\nAB 10001234", 0 },
             // dos valores en la misma foto: no dice ninguno
             { "50 MIL PESOS\n20 MIL PESOS", -1 }, { "CINCUENTA MIL PESOS\n2 MIL", -1 }, { "DIEZ MIL PESOS 100 MIL PESOS", -1 },
         };
@@ -52,6 +54,27 @@ public class BilletesPrueba {
         es("dos tomas iguales", Billetes.respuesta(cara, "CINCUENTA MIL PESOS", false), "Parece un billete de 50 mil pesos.");
         es("primera vez aclara", Billetes.respuesta(cara, cara, true), "Parece un billete de 50 mil pesos. Leo lo que dice el billete; no puedo saber si es auténtico.");
         es("tomas distintas", Billetes.respuesta(cara, "20 MIL PESOS", false), null);
+        String sinDos = "BANCO DE LA REPUBLICA\nCOLOMBIA\nMIL PESOS";
+        es("el de 2 mil sin el «DOS» no sale de mil (su reporte)", Billetes.respuesta(sinDos, sinDos, false), null);
+        // Lo que dice el servidor al mirar una foto: un valor de dinero nunca se adivina (su reporte del 23 dic)
+        es("servidor: 50 mil", Billetes.delServidor("Es un billete de 50 mil pesos"), "Según la imagen, parece un billete de 50 mil pesos. No puedo saber si es auténtico.");
+        es("servidor: 2.000", Billetes.delServidor("Parece de 2.000 pesos colombianos."), "Según la imagen, parece un billete de 2 mil pesos. No puedo saber si es auténtico.");
+        es("servidor: pesos mexicanos no", Billetes.delServidor("Es un billete de 2 pesos mexicanos"), "No se distingue bien el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez.");
+        es("servidor: 50 centavos no", Billetes.delServidor("Parece una moneda de 50 centavos"), "No se distingue bien el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez.");
+        es("servidor: 3 mil no existe", Billetes.delServidor("Es de 3 mil pesos"), "No se distingue bien el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez.");
+        es("servidor: no se distingue", Billetes.delServidor("No se distingue el valor."), "No se distingue bien el valor del billete. Prueba con más luz, sobre una mesa, y pídemelo otra vez.");
+        es("describir: quita las monedas", Billetes.sinValores("Hay unas monedas sobre una mesa de madera. Una parece de 50 centavos con un águila. Al fondo hay un vaso."), "Hay unas monedas sobre una mesa de madera. Al fondo hay un vaso. Veo dinero, pero no te digo de cuánto mirándolo así. Si es un billete, dime «¿qué billete tengo?» y lo leo.");
+        es("describir: billete de mil", Billetes.sinValores("Se ve un billete de 1.000 pesos."), "Veo dinero, pero no te digo de cuánto mirándolo así. Si es un billete, dime «¿qué billete tengo?» y lo leo.");
+        es("describir: sin dinero no cambia", Billetes.sinValores("Estás en el chat de Mamita. Hay tres mensajes."), "Estás en el chat de Mamita. Hay tres mensajes.");
+        es("describir: una hora no es dinero", Billetes.sinValores("Son las 5 de la tarde y la batería está al 40 por ciento."), "Son las 5 de la tarde y la batería está al 40 por ciento.");
+        // Lo que leyó el lector de verdad (ML Kit en el Android de prueba) en las fotos del billete de 2 mil, serie tapada (23 dic)
+        String frenteReal = "BI\nile.\nGERENTE GENERAL\nGERENTE EJECUTIVA\nMIL\nPESOS\nBANCO DE LA REPÚBLICA\nCOLOMBIA\nLACAOSo\nDEBO\nRA ARANGO\nANGO PERE2";
+        String reversoReal = "2\nMIL\nPESOS\nCANO CRISTMACARENA\nSERRANLA DE\nBBC\nGNoSTARDO trca\noaoa PEz\nLCARDENAL\"\nDBEANO DE LA REPÓQLCA\nDOSSos";
+        es("real 2 mil, frente: sin el número no adivina", Billetes.valor(frenteReal), 0);
+        es("real 2 mil, frente: pide darle la vuelta", Billetes.guia(frenteReal, false, 1), "Veo «mil pesos», pero no el número que va delante. Dale la vuelta al billete, o muévelo un poco para que se vea el número grande.");
+        es("real 2 mil, reverso: 2 mil", Billetes.valor(reversoReal), 2000);
+        es("real 2 mil, reverso sin el «2»: nada", Billetes.valor(reversoReal.replaceFirst("^2\\n", "")), 0);
+        es("y pide ver el número", Billetes.guia(sinDos, false, 1), "Veo «mil pesos», pero no el número que va delante. Dale la vuelta al billete, o muévelo un poco para que se vea el número grande.");
         es("una toma sin valor", Billetes.respuesta(cara, "COLOMBIA", false), null);
         es("una toma con dos valores", Billetes.respuesta(cara, "50 MIL PESOS 2 MIL PESOS", false), null);
         es("nunca dice auténtico como afirmación", String.valueOf(Billetes.respuesta(cara, cara, true)).contains("es auténtico.") && !String.valueOf(Billetes.respuesta(cara, cara, true)).contains("no puedo saber si es auténtico"), false);

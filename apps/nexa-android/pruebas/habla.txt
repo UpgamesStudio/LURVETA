@@ -80,7 +80,8 @@ cuanto cuesta el plan premium => charla
 recomiendame un juego => charla
 nexa que estoy viendo => pantalla
 que hay aqui => pantalla
-que es esto => pantalla
+# 0.6, punto 44: «qué es esto» sin pista mira por la cámara si está delante o se acaba de usar; si no, pregunta «¿Miro por la cámara o la pantalla?»
+que es esto => mirar
 que dice ahi => pantalla
 leeme eso => pantalla
 quien me escribio => mensajes

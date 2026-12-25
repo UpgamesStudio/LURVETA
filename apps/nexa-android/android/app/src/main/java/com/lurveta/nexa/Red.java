@@ -24,6 +24,46 @@ final class Red {
 
     private Red() {}
 
+    /**
+     * 0.6, punto 27: los archivos solo se suben por https al almacenamiento de Lurveta (Cloudflare R2) o al propio servidor,
+     * nunca a otra dirección aunque la respuesta la traiga. La versión de prueba admite además el servidor simulado.
+     */
+    static boolean subidaPermitida(Context c, String url) {
+        try {
+            URL u = new URL(url);
+            if (u.getUserInfo() != null) return false;
+            String api = Ajustes.api(c);
+            if (!api.equals(Ajustes.API) && url.startsWith(api + "/")) return true;          // solo en la versión de prueba (Ajustes.api)
+            if (!"https".equals(u.getProtocol()) || (u.getPort() != -1 && u.getPort() != 443)) return false;
+            String h = u.getHost().toLowerCase(java.util.Locale.ROOT);
+            return h.endsWith(".r2.cloudflarestorage.com") || h.equals(new URL(Ajustes.API).getHost());
+        } catch (Exception e) { return false; }
+    }
+
+    /** Avisa al servidor que esta sesión se cerró. Lleva el pase que se acaba de borrar del teléfono. Devuelve el estado, o 0 sin conexión. */
+    static int salir(Context c, String token) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + "/auth/logout").openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(8000);
+            con.setReadTimeout(8000);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("Accept", "application/json");
+            con.setRequestProperty("User-Agent", "NexaAndroid");
+            con.setRequestProperty("Authorization", "Bearer " + token);
+            con.setDoOutput(true);
+            con.setFixedLengthStreamingMode(0);
+            con.getOutputStream().close();
+            return con.getResponseCode();
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
     static Respuesta pedir(Context c, String metodo, String ruta, JSONObject cuerpo, int ms) {
         Respuesta r = new Respuesta();
         HttpURLConnection con = null;
@@ -67,7 +107,8 @@ final class Red {
      * Sube un trozo del archivo a la dirección firmada que dio Lurveta (su almacenamiento, no la API): PUT con los
      * bytes tal cual y SIN la sesión. Devuelve el estado HTTP, o 0 si no hubo conexión.
      */
-    static int subir(String url, java.io.RandomAccessFile raf, long desde, long bytes) {
+    static int subir(Context c, String url, java.io.RandomAccessFile raf, long desde, long bytes) {
+        if (!subidaPermitida(c, url)) { Registro.w("ManosNexa", "publicar: la dirección para subir no es la del almacenamiento de Lurveta; no se sube nada"); return 400; }
         for (int intento = 0; intento < 3; intento++) {
             HttpURLConnection con = null;
             try {

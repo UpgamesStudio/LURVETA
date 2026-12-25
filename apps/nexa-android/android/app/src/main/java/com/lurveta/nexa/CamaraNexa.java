@@ -21,7 +21,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.Surface;
@@ -151,7 +150,7 @@ public class CamaraNexa extends Activity {
 
     private void empezar() {
         desde = android.os.SystemClock.uptimeMillis();
-        if (pruebaFotos != null) { Log.i(TAG, "cámara: abierta (en pruebas, las fotos salen de archivos)"); ui.postDelayed(this::capturar, 900); return; }
+        if (pruebaFotos != null) { Registro.i(TAG, "cámara: abierta (en pruebas, las fotos salen de archivos)"); ui.postDelayed(this::capturar, 900); return; }
         if (vista.isAvailable()) abrir();
         else vista.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override public void onSurfaceTextureAvailable(SurfaceTexture s, int w, int h) { abrir(); }
@@ -198,7 +197,7 @@ public class CamaraNexa extends Activity {
         } catch (SecurityException e) {
             entregar("Sin el permiso de la cámara no puedo ver. Abre Nexa y dámelo cuando quieras");
         } catch (Exception e) {
-            Log.w(TAG, "cámara: no abrió", e);
+            Registro.w(TAG, "cámara: no abrió", e);
             entregar("No pude abrir la cámara");
         }
     }
@@ -216,14 +215,14 @@ public class CamaraNexa extends Activity {
                 @Override public void onConfigured(CameraCaptureSession cs) {
                     sesion = cs;
                     try { cs.setRepeatingRequest(peticion.build(), null, ui); } catch (CameraAccessException | IllegalStateException e) { entregar("No pude abrir la cámara"); return; }
-                    Log.i(TAG, "cámara: abierta");
+                    Registro.i(TAG, "cámara: abierta");
                     desde = android.os.SystemClock.uptimeMillis();
                     ui.postDelayed(vigilar, 900);
                 }
                 @Override public void onConfigureFailed(CameraCaptureSession cs) { entregar("No pude abrir la cámara"); }
             }, ui);
         } catch (Exception e) {
-            Log.w(TAG, "cámara: sin imagen", e);
+            Registro.w(TAG, "cámara: sin imagen", e);
             entregar("No pude abrir la cámara");
         }
     }
@@ -271,7 +270,7 @@ public class CamaraNexa extends Activity {
             peticion.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH);
             sesion.setRepeatingRequest(peticion.build(), null, ui);
             luz = true;
-            Log.i(TAG, "cámara: está oscuro, luz encendida");
+            Registro.i(TAG, "cámara: está oscuro, luz encendida");
         } catch (Exception ignorada) { /* sin luz: se toma como esté */ }
     }
 
@@ -293,10 +292,10 @@ public class CamaraNexa extends Activity {
                     float f = Math.min(1f, 1600f / Math.max(1, Math.max(w, h)));
                     if (w > 0 && h > 0) b = vista.getBitmap(Math.max(1, (int) (w * f)), Math.max(1, (int) (h * f)));
                 }
-            } catch (Throwable e) { Log.w(TAG, "cámara: la foto no salió"); }
+            } catch (Throwable e) { Registro.w(TAG, "cámara: la foto no salió"); }
             if (b != null) p.r.fotos.add(b);
             if (b != null && p.r.fotos.size() < p.tomas) { ui.postDelayed(una[0], 450); return; }
-            Log.i(TAG, "cámara: " + p.r.fotos.size() + (p.r.fotos.size() == 1 ? " foto tomada" : " fotos tomadas") + (p.r.oscuro ? ", estaba oscuro" : ""));
+            Registro.i(TAG, "cámara: " + p.r.fotos.size() + (p.r.fotos.size() == 1 ? " foto tomada" : " fotos tomadas") + (p.r.oscuro ? ", estaba oscuro" : ""));
             entregar(null);
         };
         una[0].run();

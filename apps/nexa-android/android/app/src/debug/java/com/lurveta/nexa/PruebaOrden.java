@@ -15,10 +15,85 @@ import android.util.Log;
 //   … --es falso 1   (abre la app de mensajería de mentira)   … --es datos 1 (qué hay guardado, sin valores)
 //   … --es pedir 'busca arepas en google'   (como si se escribiera)   … --es voz 'nexa bloquea el celular'   (como si se oyera)   … --es panel 1
 public class PruebaOrden extends BroadcastReceiver {
+    // Un tono continuo por el canal de música durante unos segundos: para Nexa es «otra app que suena»
+    private static volatile boolean pararSonido, enPausa;
+    private static android.media.session.MediaSession botones;
+    // Lo mismo, pero como una app de música de verdad: atiende las teclas de pausa y de reproducir (0.6, punto 22)
+    private static void sonarComoMusica(Context app, int segundos) {
+        try {
+            if (botones != null) { botones.release(); botones = null; }
+            final android.media.session.MediaSession s = new android.media.session.MediaSession(app, "nexa-prueba");
+            final android.media.session.PlaybackState.Builder st = new android.media.session.PlaybackState.Builder().setActions(android.media.session.PlaybackState.ACTION_PLAY | android.media.session.PlaybackState.ACTION_PAUSE | android.media.session.PlaybackState.ACTION_PLAY_PAUSE);
+            s.setCallback(new android.media.session.MediaSession.Callback() {
+                @Override public void onPause() { enPausa = true; s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PAUSED, 0, 0f).build()); Log.i("ManosNexa", "prueba: SUENA en pausa (tecla)"); }
+                @Override public void onPlay() { enPausa = false; s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build()); Log.i("ManosNexa", "prueba: SUENA sigue (tecla)"); }
+            });
+            s.setPlaybackState(st.setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build());
+            s.setActive(true);
+            botones = s;
+        } catch (Exception e) { Log.i("ManosNexa", "prueba: sin sesión de música: " + e); }
+        sonar(segundos);
+    }
+    private static void sonar(final int segundos) {
+        pararSonido = false; enPausa = false;
+        new Thread(() -> {
+            android.media.AudioTrack pista = null;
+            try {
+                int hz = 22050, n = hz / 2;
+                short[] onda = new short[n];
+                for (int k = 0; k < n; k++) onda[k] = (short) (Math.sin(2 * Math.PI * 440 * k / hz) * 2000);
+                pista = new android.media.AudioTrack.Builder()
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setSampleRate(hz).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(android.media.AudioTrack.MODE_STREAM).setBufferSizeInBytes(n * 2).build();
+                pista.play();
+                Log.i("ManosNexa", "prueba: SUENA de verdad " + segundos + " s");
+                long fin = android.os.SystemClock.uptimeMillis() + segundos * 1000L;
+                boolean pausada = false;
+                while (android.os.SystemClock.uptimeMillis() < fin && !pararSonido) {
+                    if (enPausa) { if (!pausada) { pista.pause(); pausada = true; } try { Thread.sleep(100); } catch (InterruptedException ignorada) { break; } continue; }
+                    if (pausada) { pista.play(); pausada = false; }
+                    pista.write(onda, 0, n);
+                }
+            } catch (Exception e) {
+                Log.i("ManosNexa", "prueba: no pudo sonar: " + e);
+            } finally {
+                try { if (pista != null) { pista.stop(); pista.release(); } } catch (Exception ignorada) { /* ya estaba suelta */ }
+                try { if (botones != null) { botones.release(); botones = null; } } catch (Exception ignorada) { /* ya estaba suelta */ }
+                Log.i("ManosNexa", "prueba: SUENA terminó");
+            }
+        }).start();
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
         try {
             final Context app = c.getApplicationContext();
+            // El alma (punto 32) cambia lo que dice: las pruebas de siempre esperan las frases de siempre, así que con
+            // pruebas va apagada salvo que una escena la pida («--es alma si»)
+            if (i.hasExtra("alma")) { Alma.enPrueba = "si".equals(i.getStringExtra("alma")) ? 1 : 0; Log.i("ManosNexa", "prueba: alma=" + (Alma.enPrueba == 1 ? "si" : "no")); return; }
+            if (Alma.enPrueba < 0) Alma.enPrueba = 0;
+            // Punto 41, «Contesto por ti»: contestar al segundo, mirar la hora y Lurveta seguido, y empezar de cero
+            if (i.hasExtra("contesto_ritmo")) { ContestoNexa.pruebaRitmoMs = Long.parseLong(i.getStringExtra("contesto_ritmo")); Log.i("ManosNexa", "prueba: contesto a los " + ContestoNexa.pruebaRitmoMs + " ms"); return; }
+            if (i.hasExtra("contesto_vigia")) { ContestoNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("contesto_vigia")); Log.i("ManosNexa", "prueba: contesto mira cada " + ContestoNexa.pruebaVigiaMs + " ms"); return; }
+            if (i.hasExtra("contesto_borrar")) { ContestoNexa.borrarParaPrueba(app, "todo".equals(i.getStringExtra("contesto_borrar"))); Log.i("ManosNexa", "prueba: contesto por ti, de cero"); return; }
+            if (i.hasExtra("libre")) { ManosNexa mm = ManosNexa.viva; String no = mm == null ? "sin manos" : mm.libreParaPrueba(); Log.i("ManosNexa", "prueba: libre=" + (no == null ? "si" : "no (" + no + ")")); return; }
+            if (i.hasExtra("calla")) { ManosNexa mm = ManosNexa.viva; Log.i("ManosNexa", "prueba: hablar primero: " + (mm == null ? "sin manos" : mm.porQueCallaParaPrueba())); return; }
+            if (i.hasExtra("olvida_cierre")) { ManosNexa mm = ManosNexa.viva; if (mm != null) mm.olvidarCierreParaPrueba(); Log.i("ManosNexa", "prueba: como si nadie la hubiera cerrado"); return; }
+            if (i.hasExtra("contesto_vence")) { ContestoNexa.vencerParaPrueba(app); Log.i("ManosNexa", "prueba: contesto por ti vence ya"); return; }
+            // Punto 34, costumbres: una app que hace de juego, un reloj fijo «dia|hora|minuto», días vistos y revisar ya
+            if (i.hasExtra("costumbre_tipo")) { ManosNexa.pruebaCostumbreTipo = i.getStringExtra("costumbre_tipo"); Log.i("ManosNexa", "prueba: costumbre tipo " + ManosNexa.pruebaCostumbreTipo); return; }
+            if (i.hasExtra("costumbre_reloj")) { String r = i.getStringExtra("costumbre_reloj"); ManosNexa.pruebaCostumbreReloj = "real".equals(r) ? null : r; Log.i("ManosNexa", "prueba: costumbre reloj " + r); return; }
+            if (i.hasExtra("costumbre_vio")) {
+                String[] p = i.getStringExtra("costumbre_vio").split("\\|");
+                Costumbres x = ManosNexa.costumbres(app);
+                x.vio(p[0], p[1], p[2], Integer.parseInt(p[3]), Integer.parseInt(p[4]));
+                ManosNexa.guardar(app, x);
+                Log.i("ManosNexa", "prueba: costumbre vista el día " + p[3] + " a las " + p[4]);
+                return;
+            }
+            if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
+            if (i.hasExtra("costumbre_revisar")) { final ManosNexa mm = ManosNexa.viva; if (mm != null) new Thread(() -> mm.revisarCostumbres(true)).start(); return; }
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
@@ -33,7 +108,63 @@ public class PruebaOrden extends BroadcastReceiver {
                 }).start();
             }
             if (i.hasExtra("escucha")) { if ("1".equals(i.getStringExtra("escucha"))) EscuchaNexa.encender(app); else EscuchaNexa.apagar(app); }
+            // El oído de «nexa» (punto 19): lo que le pasa en un teléfono que cierra o duerme a Nexa
+            if (i.hasExtra("escucha_cae")) { Log.i("ManosNexa", "prueba: el servicio de escucha se cae"); app.stopService(new Intent(app, EscuchaNexa.class)); return; }
+            if (i.hasExtra("escucha_sin_arranque")) { EscuchaNexa.pruebaSinArranque = "1".equals(i.getStringExtra("escucha_sin_arranque")); EscuchaNexa.negado = false; Log.i("ManosNexa", "prueba: el servicio de escucha no arranca=" + EscuchaNexa.pruebaSinArranque); return; }
+            if (i.hasExtra("oido_sin_micro")) { OidoClave.pruebaSinMicro = "1".equals(i.getStringExtra("oido_sin_micro")); Log.i("ManosNexa", "prueba: el micrófono no se deja usar=" + OidoClave.pruebaSinMicro); return; }
+            // 0.6, su captura del micrófono «activo» sin respuesta: el reconocedor oye plano y la sonda dice si llegan ceros o ruido
+            if (i.hasExtra("oido_plano")) { OidoClave.pruebaPlano = "1".equals(i.getStringExtra("oido_plano")); Log.i("ManosNexa", "prueba: el micrófono se oye plano=" + OidoClave.pruebaPlano); return; }
+            if (i.hasExtra("oido_sonda")) { String v = i.getStringExtra("oido_sonda"); OidoClave.pruebaSonda = "real".equals(v) ? null : v; Log.i("ManosNexa", "prueba: la sonda del micrófono contesta " + v); return; }
+            // 0.6: el reconocimiento dentro del teléfono «está» pero contesta siempre un error de idioma; el del sistema, uno de red; o todo sano
+            if (i.hasExtra("oido_error_local")) { OidoClave.pruebaErrorLocal = Integer.parseInt(i.getStringExtra("oido_error_local")); Log.i("ManosNexa", "prueba: el reconocimiento dentro del teléfono contesta error " + OidoClave.pruebaErrorLocal); return; }
+            if (i.hasExtra("oido_error_sistema")) { OidoClave.pruebaErrorSistema = Integer.parseInt(i.getStringExtra("oido_error_sistema")); Log.i("ManosNexa", "prueba: el reconocedor del sistema contesta error " + OidoClave.pruebaErrorSistema); return; }
+            // 0.6.1: el oído propio. En el emulador no hay micrófono: con «oido_propio 1» corre en modo de prueba y lo
+            // que «oye» llega con «oido_propio_oye». «oido_propio_diario» escribe el registro corto de la escucha.
+            if (i.hasExtra("oido_propio")) { OidoPropio.prueba = "1".equals(i.getStringExtra("oido_propio")); if (!OidoPropio.prueba && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio de prueba=" + OidoPropio.prueba + " hay modelo=" + OidoPropio.hay(app)); return; }
+            if (i.hasExtra("oido_propio_oye")) { OidoPropio p = OidoPropio.activo; Log.i("ManosNexa", "prueba: el oído propio recibe una frase" + (p == null ? " (no hay oído propio)" : "")); if (p != null) p.pruebaOye(i.getStringExtra("oido_propio_oye")); return; }
+            if (i.hasExtra("oido_propio_sordo")) { OidoPropio.pruebaSordo = "1".equals(i.getStringExtra("oido_propio_sordo")); Log.i("ManosNexa", "prueba: el oído propio solo recibe ceros=" + OidoPropio.pruebaSordo); return; }
+            // 0.6.3: el oído propio con el micrófono de verdad del emulador (no modo de prueba), y lo que vería la app
+            if (i.hasExtra("oido_real")) { boolean si = "1".equals(i.getStringExtra("oido_real")); OidoPropio.prueba = false; OidoPropio.pruebaMicReal = si; if (!si && OidoPropio.activo != null) OidoPropio.activo.parar(); Log.i("ManosNexa", "prueba: oído propio con el micrófono del emulador=" + si); return; }
+            if (i.hasExtra("estado_escucha")) {
+                ManosNexa v = ManosNexa.viva; OidoPropio p = OidoPropio.activo;
+                Log.i("ManosNexa", "prueba: estado de la escucha (" + i.getStringExtra("estado_escucha") + "): interruptor=" + Ajustes.escucha(app) + " oyendo=" + (v != null && v.oyendoNexa())
+                    + " oído propio=" + (p != null && p.vivo()) + " con micrófono=" + (p != null && p.conMicrofono()) + " aperturas=" + OidoPropio.aperturas
+                    + " nota=«" + (v == null ? "" : v.oidoCorto()) + "»");
+                return;
+            }
+            // 0.6.2: el detector propio de verdad (modelos de la APK), con un audio grabado en vez del micrófono
+            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f), "nexa-oido-archivo").start(); return; }
+            if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }
+            if (i.hasExtra("oido_oye")) {
+                // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
+                OidoClave o = OidoClave.activo;
+                Log.i("ManosNexa", "prueba: el oído de «nexa» recibe " + i.getStringExtra("oido_oye").split("\\|").length + " versiones" + (o == null ? " (no hay oído)" : ""));
+                if (o != null) o.pruebaResultados(i.getStringExtra("oido_oye").split("\\|"));
+                return;
+            }
+            if (i.hasExtra("oido_sano")) { OidoClave.pruebaSano = "1".equals(i.getStringExtra("oido_sano")); Log.i("ManosNexa", "prueba: el reconocedor oye bien=" + OidoClave.pruebaSano); return; }
+            if (i.hasExtra("oido_trabado")) { OidoClave.pruebaTrabado = "1".equals(i.getStringExtra("oido_trabado")); Log.i("ManosNexa", "prueba: el oído se traba=" + OidoClave.pruebaTrabado); return; }
+            if (i.hasExtra("oido_pausa")) { Log.i("ManosNexa", "prueba: una pausa que nadie suelta"); OidoClave.pausa(true); return; }
+            if (i.hasExtra("vigia_ms")) { ManosNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("vigia_ms")); Log.i("ManosNexa", "prueba: el vigilante mira cada " + ManosNexa.pruebaVigiaMs + " ms"); return; }
+            if (i.hasExtra("oido_estado")) {
+                ManosNexa v = ManosNexa.viva; OidoClave o = OidoClave.activo;
+                Log.i("ManosNexa", "prueba: oído=" + (v == null ? "sin manos" : v.oidoEstado()) + " desde=" + (o == null ? "nadie" : o.desde) + " ajuste=" + Ajustes.escucha(app) + " pausa=" + OidoClave.enPausa() + " (" + i.getStringExtra("oido_estado") + ")" + (v == null ? "" : " nota=«" + v.oidoNota() + "»"));
+                return;
+            }
+            if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
+            // 0.6, mensajes: la mensajería de mentira hace de WhatsApp («si»), abre el chat de otra persona («otro») o su botón no envía («mudo»)
+            if (i.hasExtra("chat_prueba")) { String v = i.getStringExtra("chat_prueba"); ManosNexa.pruebaChat = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: mensajería de mentira=" + ManosNexa.pruebaChat); return; }
+            // …y un chat ya abierto en ella: «falso_chat Mamita» o «falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú'»
+            if (i.hasExtra("falso_chat")) {
+                Intent w = new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("chat", i.getStringExtra("falso_chat")).putExtra("anota", true);
+                if (i.hasExtra("grupo")) w.putExtra("grupo", i.getStringExtra("grupo"));
+                if (i.hasExtra("mudo")) w.putExtra("mudo", true);
+                if (i.hasExtra("audio")) w.putExtra("audio", true);
+                if (i.hasExtra("texto")) w.putExtra("texto", i.getStringExtra("texto"));
+                (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(w);
+                return;
+            }
             if (i.hasExtra("falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // Mensajes: notificaciones como las de WhatsApp, puestas por esta misma app (los nombres y textos son inventados)
             if (i.hasExtra("wa_prueba")) { MensajesNexa.pruebaPaquete = "1".equals(i.getStringExtra("wa_prueba")) ? app.getPackageName() : null; Log.i("ManosNexa", "prueba: notificaciones de mentira=" + (MensajesNexa.pruebaPaquete != null)); return; }
@@ -60,12 +191,117 @@ public class PruebaOrden extends BroadcastReceiver {
                 RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() - Long.parseLong(d.getOrDefault("hace", "1800")) * 1000L, false, 0);
                 return;
             }
+            // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
+            if (i.hasExtra("vetada_prueba")) {
+                String pk = i.getStringExtra("vetada_prueba");
+                Vetadas.deMentira = pk == null || pk.isEmpty() ? null : pk.toLowerCase(java.util.Locale.ROOT);
+                ManosNexa m0 = ManosNexa.viva;
+                Log.i("ManosNexa", "prueba: vetada de mentira=" + Vetadas.deMentira + " delante=" + (m0 != null && m0.vetadaDelante()));
+                return;
+            }
+            // El sonido: qué ve Nexa («suena otra app» frente a lo que diría Android a secas), y un sonido de verdad, como el de otra app
+            if (i.hasExtra("suena_mira")) {
+                android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                Log.i("ManosNexa", "prueba: suena otra app=" + Sonido.suenaOtraApp(app) + " música activa=" + (am != null && am.isMusicActive()) + " (" + i.getStringExtra("suena_mira") + ")");
+                return;
+            }
+            if (i.hasExtra("suena_de_verdad")) { sonar(Integer.parseInt(i.getStringExtra("suena_de_verdad"))); return; }
+            if (i.hasExtra("suena_como_musica")) { sonarComoMusica(app, Integer.parseInt(i.getStringExtra("suena_como_musica"))); return; }
+            if (i.hasExtra("suena_para")) { pararSonido = true; return; }
+            if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
+            // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app
+            // El lector de letras de verdad sobre una foto de archivo (en la carpeta de la app): qué lee y dónde, bloque por
+            // bloque y renglón por renglón, con su caja. Para guardar como prueba lo que lee en un billete real (con la serie tapada)
+            // «f.jpg>f-girado.jpg:girar=90;luz=45;tapar=x1,y1,x2,y2»: una variante de una foto de prueba, hecha en el teléfono
+            if (i.hasExtra("variante_foto")) {
+                final String v = i.getStringExtra("variante_foto");
+                try {
+                    String[] ab = v.split(":", 2), od = ab[0].split(">");
+                    android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(app.getFilesDir(), od[0]).getPath());
+                    if (b == null) { Log.i("ManosNexa", "prueba: VARIANTE " + od[1] + " sin origen"); return; }
+                    b = b.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
+                    for (String op : ab.length > 1 ? ab[1].split(";") : new String[0]) {
+                        String[] kv = op.split("=");
+                        if ("girar".equals(kv[0])) { android.graphics.Matrix m = new android.graphics.Matrix(); m.postRotate(Float.parseFloat(kv[1])); b = android.graphics.Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true).copy(android.graphics.Bitmap.Config.ARGB_8888, true); }
+                        else if ("luz".equals(kv[0])) {
+                            float f = Float.parseFloat(kv[1]) / 100f;
+                            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[] { f,0,0,0,0, 0,f,0,0,0, 0,0,f,0,0, 0,0,0,1,0 });
+                            android.graphics.Bitmap o = android.graphics.Bitmap.createBitmap(b.getWidth(), b.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                            android.graphics.Paint p = new android.graphics.Paint(); p.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
+                            new android.graphics.Canvas(o).drawBitmap(b, 0, 0, p); b = o;
+                        } else if ("tapar".equals(kv[0])) {
+                            String[] cc = kv[1].split(",");
+                            android.graphics.Paint p = new android.graphics.Paint(); p.setColor(0xFF808080);
+                            new android.graphics.Canvas(b).drawRect(Float.parseFloat(cc[0]), Float.parseFloat(cc[1]), Float.parseFloat(cc[2]), Float.parseFloat(cc[3]), p);
+                        }
+                    }
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(app.getFilesDir(), od[1]))) { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out); }
+                    Log.i("ManosNexa", "prueba: VARIANTE " + od[1] + " lista " + b.getWidth() + "x" + b.getHeight());
+                } catch (Throwable e) { Log.i("ManosNexa", "prueba: VARIANTE falló (" + e.getClass().getSimpleName() + ")"); }
+                return;
+            }
+            if (i.hasExtra("lector_archivo")) {
+                final String nombre = i.getStringExtra("lector_archivo");
+                new Thread(() -> {
+                    com.google.mlkit.vision.text.TextRecognizer lec = null;
+                    try {
+                        android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(app.getFilesDir(), nombre).getPath());
+                        if (b == null) { Log.i("ManosNexa", "prueba: LECTOR " + nombre + " no se pudo abrir"); return; }
+                        lec = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS);
+                        com.google.mlkit.vision.text.Text t = com.google.android.gms.tasks.Tasks.await(lec.process(com.google.mlkit.vision.common.InputImage.fromBitmap(b, 0)), 30, java.util.concurrent.TimeUnit.SECONDS);
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " " + b.getWidth() + "x" + b.getHeight() + " valor=" + Billetes.valor(t.getText()));
+                        int k = 0;
+                        for (com.google.mlkit.vision.text.Text.TextBlock bl : t.getTextBlocks()) {
+                            k++;
+                            for (com.google.mlkit.vision.text.Text.Line l : bl.getLines()) {
+                                android.graphics.Rect r = l.getBoundingBox();
+                                Log.i("ManosNexa", "prueba: LECTOR " + nombre + " bloque " + k + " " + (r == null ? "sin caja" : r.left + "," + r.top + "," + r.width() + "x" + r.height()) + " «" + l.getText().replace('\n', ' ') + "»");
+                            }
+                        }
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " fin");
+                    } catch (Throwable e) {
+                        Log.i("ManosNexa", "prueba: LECTOR " + nombre + " falló (" + e.getClass().getSimpleName() + ")");
+                    } finally { try { if (lec != null) lec.close(); } catch (Throwable ignorada) { /* ya cerrado */ } }
+                }, "lector-prueba").start();
+                return;
+            }
+            if (i.hasExtra("salir")) { TelefonoNexa.salir(app); Log.i("ManosNexa", "prueba: sesión cerrada desde la app"); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
+            // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
+            // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
+            if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            if (i.hasExtra("wareal")) { ManosNexa.pruebaReal = "1".equals(i.getStringExtra("wareal")); Log.i("ManosNexa", "prueba: WhatsApp de mentira completa=" + ManosNexa.pruebaReal); return; }
+            if (i.hasExtra("wareal_abre")) {
+                String[] v = i.getStringExtra("wareal_abre").split(";");
+                Intent w = new Intent(app, WhatsReal.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("app", "business".equals(v[0]) ? "com.whatsapp.w4b" : "com.whatsapp");
+                if (v.length > 1 && !v[1].isEmpty()) w.putExtra("contacto", v[1]);
+                (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(w);
+                return;
+            }
+            if (i.hasExtra("wareal_sigue")) { WhatsReal.sigueSolo = !"0".equals(i.getStringExtra("wareal_sigue")); Log.i("ManosNexa", "prueba: WhatsReal sigue solo con el siguiente audio=" + WhatsReal.sigueSolo); return; }
+            if (i.hasExtra("wareal_reinicia")) { WhatsReal.descargados.clear(); Log.i("ManosNexa", "prueba: WhatsReal sin audios descargados"); return; }
+            if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); Log.i("ManosNexa", "prueba: notificación de mentira " + i.getStringExtra("wa_quita") + " quitada"); return; }
+            if (i.hasExtra("despierta")) { ManosNexa v = ManosNexa.viva; Log.i("ManosNexa", "prueba: el oído oye «nexa " + i.getStringExtra("despierta") + "»"); if (v != null) v.despertar(i.getStringExtra("despierta")); return; }
+            if (i.hasExtra("olvida_persona")) { ManosNexa v = ManosNexa.viva; if (v != null) v.olvidarPersona(); Log.i("ManosNexa", "prueba: Nexa olvida de quién se habló"); return; }
+            if (i.hasExtra("sonando")) { Log.i("ManosNexa", "prueba: suena un audio de chat=" + ManosNexa.sonandoAudioDeChat()); return; }
+            if (i.hasExtra("camara_prueba")) { String v = i.getStringExtra("camara_prueba"); ManosNexa.pruebaCamara = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: cámara de mentira=" + ManosNexa.pruebaCamara); return; }
+            if (i.hasExtra("otra_aviso")) { otroAviso(app, i.getStringExtra("otra_aviso")); return; }
+            // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
+            if (i.hasExtra("wa_llamada")) { llamadaFalsa(app, i.getStringExtra("wa_llamada"), false); return; }
+            if (i.hasExtra("wa_llamada_boton")) {
+                String que = i.getStringExtra("wa_llamada_boton"), datos = i.getStringExtra("wa_llamada_datos");
+                Log.i("ManosNexa", "prueba: WAFALSO LLAMADA " + que);
+                int id = i.getIntExtra("wa_id", 0);
+                if ("contestada".equals(que)) llamadaFalsa(app, datos, true);        // pasa a «en curso», con su botón de colgar
+                else ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", id);
+                return;
+            }
             if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); return; }
             // La respuesta que alguien escribió en una de esas notificaciones (aquí, Nexa): queda en el registro y la notificación se va, como en WhatsApp
             if (i.hasExtra("wa_respuesta")) {
@@ -77,7 +313,10 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // Lo guardado en el teléfono, sin mostrar valores: sirve para comprobar que una actualización no borra nada
             if (i.hasExtra("datos")) {
-                Log.i("ManosNexa", "prueba: datos sesion=" + (Ajustes.token(app).isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas"));
+                android.content.SharedPreferences sp = app.getSharedPreferences("nexa", Context.MODE_PRIVATE);
+                String tk = Ajustes.token(app), cif = sp.getString("token_c", "");
+                Log.i("ManosNexa", "prueba: datos sesion=" + (tk.isEmpty() ? "no" : "sí") + " usuario=" + Ajustes.usuario(app) + " manos=" + (ManosNexa.viva != null ? "encendidas" : "apagadas")
+                    + " en_claro=" + (sp.contains("token") || (!tk.isEmpty() && cif.contains(tk)) ? "sí" : "no") + " cifrada=" + (cif.isEmpty() ? "no" : "sí"));
                 return;
             }
             // Cómo está la pantalla, visto desde la app: encendida o no, bloqueada o no
@@ -88,7 +327,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
@@ -98,6 +337,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("boton")) { m.botonDePrueba(i.getStringExtra("boton")); return; }
             // El dial de media luna: abrirlo como tocando la burbuja, llevar la burbuja a un lado, activar una opción como TalkBack
             if (i.hasExtra("dial")) { m.dialDePrueba(i.getStringExtra("dial")); return; }
+            if (i.hasExtra("olvida_camara")) { m.olvidarCamara(); return; }
             if (i.hasExtra("oido_eco")) { m.oidoDePrueba(i.getStringExtra("oido_eco"), true); return; }
             if (i.hasExtra("interrumpe")) { m.interrumpirVoz(); return; }
             if (i.hasExtra("ajuste_voz")) {     // conversa=0|1, sonidos=0|1, interrumpir=0|1
@@ -134,6 +374,42 @@ public class PruebaOrden extends BroadcastReceiver {
 
     // «id=1;app=whatsapp|business;chat=Mamita;grupo=1;de=Ana|Luis;textos=Hola|[audio 0:07]|[foto]»
     // Los textos llegan por adb sin acentos ni emojis; las marcas [audio m:ss], [foto], [video], [sticker] se cambian por lo que pone WhatsApp.
+    private static void llamadaFalsa(Context app, String datos, boolean enCurso) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "7"));
+        boolean negocio = "business".equals(d.get("app")), video = "1".equals(d.get("video"));
+        String quien = d.getOrDefault("quien", "Mamita");
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        int fijo = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
+        android.app.Notification.Builder b = new android.app.Notification.Builder(app, "wafalso").setSmallIcon(R.drawable.ic_aviso).setCategory(android.app.Notification.CATEGORY_CALL)
+            .setContentTitle(quien).setContentText(enCurso ? "Llamada en curso" : video ? "Videollamada entrante" : "Llamada entrante").setOngoing(true).addExtras(como);
+        String[][] botones = enCurso ? new String[][] { { "Colgar", "colgada" } } : new String[][] { { "Rechazar", "rechazada" }, { "Contestar", "contestada" } };
+        int k = 0;
+        for (String[] bt : botones)
+            b.addAction(new android.app.Notification.Action.Builder(null, bt[0], android.app.PendingIntent.getBroadcast(app, 300 + id * 10 + (k++) + (enCurso ? 5 : 0),
+                new Intent(app, PruebaOrden.class).putExtra("wa_llamada_boton", bt[1]).putExtra("wa_llamada_datos", datos).putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | fijo)).build());
+        nm.notify("wafalso", id, b.build());
+        Log.i("ManosNexa", "prueba: WAFALSO LLAMADA " + (enCurso ? "en curso" : "timbrando") + " de " + quien);
+    }
+
+    // Una notificación corriente de «otra app» (Instagram, el banco, un código por SMS): lleva en sus extras de qué app se hace pasar
+    private static void otroAviso(Context app, String datos) {
+        java.util.Map<String, String> d = new java.util.HashMap<>();
+        for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
+        int id = Integer.parseInt(d.getOrDefault("id", "40"));
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannel(new android.app.NotificationChannel("wafalso", "WhatsFalso", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        android.os.Bundle como = new android.os.Bundle();
+        como.putString("nexa.como", d.getOrDefault("paquete", "com.ejemplo.otra"));
+        como.putString("nexa.app", d.getOrDefault("app", "Otra app"));
+        nm.notify("wafalso", id, new android.app.Notification.Builder(app, "wafalso").setSmallIcon(R.drawable.ic_aviso).setContentTitle(d.getOrDefault("titulo", "Algo nuevo")).setContentText(d.getOrDefault("texto", "")).addExtras(como).build());
+        Log.i("ManosNexa", "prueba: notificación de otra app " + id + " puesta (" + d.getOrDefault("app", "Otra app") + ")");
+    }
+
     private static void avisoFalso(Context app, String datos) {
         java.util.Map<String, String> d = new java.util.HashMap<>();
         for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
@@ -159,8 +435,10 @@ public class PruebaOrden extends BroadcastReceiver {
         int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0;
         android.app.PendingIntent responder = android.app.PendingIntent.getBroadcast(app, 100 + id,
             new Intent(app, PruebaOrden.class).putExtra("wa_respuesta", chat).putExtra("wa_app", negocio ? "business" : "whatsapp").putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | mutable);
-        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id,
-            new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        Intent abreEsto = "real".equals(d.get("abre"))
+            ? new Intent(app, WhatsReal.class).putExtra("app", negocio ? "com.whatsapp.w4b" : "com.whatsapp").putExtra("contacto", chat).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            : new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id, abreEsto, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         android.os.Bundle como = new android.os.Bundle();
         como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
         android.app.Notification n = new android.app.Notification.Builder(app, "wafalso")
@@ -169,5 +447,49 @@ public class PruebaOrden extends BroadcastReceiver {
             .build();
         nm.notify("wafalso", id, n);
         Log.i("ManosNexa", "prueba: notificación de mentira " + id + " puesta (" + textos.length + " mensajes)");
+    }
+
+    /** Pasa un WAV (en la carpeta de la app) por el detector propio, como si llegara del micrófono, y dice cuándo despertaría. */
+    static void oirArchivo(Context c, String nombre) {
+        java.io.File f = new java.io.File(c.getFilesDir(), nombre);
+        DetectorNexa d = null;
+        try {
+            byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+            java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            int canales = 1, hz = 16000, datos = -1, largo = 0;
+            int p = 12;
+            while (p + 8 <= b.length) {
+                String id = new String(b, p, 4, "US-ASCII"); int t = bb.getInt(p + 4);
+                if (id.equals("fmt ")) { canales = bb.getShort(p + 10); hz = bb.getInt(p + 12); }
+                if (id.equals("data")) { datos = p + 8; largo = Math.min(t, b.length - datos); break; }
+                p += 8 + t + (t & 1);
+            }
+            if (datos < 0) throw new java.io.IOException("sin datos");
+            int n = largo / 2 / canales;
+            float[] x = new float[n];
+            for (int k = 0; k < n; k++) x[k] = bb.getShort(datos + 2 * k * canales);
+            int m = (int) ((long) n * 16000 / hz);
+            short[] y = new short[16000 + m + 8000];          // 1 s de silencio antes y medio después
+            for (int k = 0; k < m; k++) {
+                double q = (double) k * hz / 16000; int q0 = (int) q; double w = q - q0;
+                float v = q0 + 1 < n ? (float) (x[q0] * (1 - w) + x[q0 + 1] * w) : x[Math.min(q0, n - 1)];
+                y[16000 + k] = (short) Math.max(-32768, Math.min(32767, Math.round(v)));
+            }
+            d = DetectorNexa.abrir(c);
+            if (d == null) { Log.i("ManosNexa", "prueba: detector propio: la APK no trae el detector"); return; }
+            StringBuilder cuando = new StringBuilder();
+            int veces = 0, espera = 0; float max = 0;
+            short[] trozo = new short[1280];
+            for (int k = 0; k + 1280 <= y.length; k += 1280) {
+                System.arraycopy(y, k, trozo, 0, 1280);
+                float r = d.oir(trozo, 1280);
+                max = Math.max(max, d.ultimo);
+                if (espera > 0) { espera--; continue; }
+                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); }
+            }
+            Log.i("ManosNexa", String.format(java.util.Locale.ROOT, "prueba: detector propio en %s: %d despertares%s · puntaje más alto %.2f", nombre, veces, veces > 0 ? " (" + cuando + ")" : "", max));
+        } catch (Throwable e) {
+            Log.i("ManosNexa", "prueba: detector propio en " + nombre + ": error " + e.getClass().getSimpleName() + " " + e.getMessage());
+        } finally { if (d != null) d.close(); }
     }
 }

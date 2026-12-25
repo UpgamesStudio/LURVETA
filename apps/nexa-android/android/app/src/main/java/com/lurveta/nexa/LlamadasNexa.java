@@ -15,7 +15,6 @@ import android.os.Looper;
 import android.provider.ContactsContract;
 import android.telecom.TelecomManager;
 import android.telephony.TelephonyManager;
-import android.util.Log;
 
 /**
  * Contestar por voz una llamada que entra: cuando el teléfono suena, Nexa dice quién llama, pregunta si contesta
@@ -24,16 +23,73 @@ import android.util.Log;
  * Qué usa de Android: el aviso de estado del teléfono (READ_PHONE_STATE; el número llega con READ_CALL_LOG), los
  * contactos para ponerle nombre (READ_CONTACTS) y TelecomManager para contestar o rechazar (ANSWER_PHONE_CALLS).
  * Mientras pregunta baja el timbre para poder oír la respuesta, y lo deja como estaba al terminar.
- * Solo llamadas normales: las de WhatsApp no pasan por aquí.
+ * Las llamadas de WhatsApp y de WhatsApp Business no pasan por el teléfono: llegan como una notificación con sus
+ * botones de contestar y rechazar. Con el acceso a notificaciones, MensajesNexa las trae aquí (deApp) y se preguntan
+ * igual; se contesta o se rechaza con los botones de la propia notificación.
  */
 final class LlamadasNexa extends BroadcastReceiver {
     private static final String TAG = "ManosNexa";
     private final ManosNexa s;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private volatile boolean enCurso;
+    /** Hay una llamada en curso: el micrófono es de la llamada. */
+    boolean enLlamada() { return enCurso; }
     private boolean registrado, sonando, atendida;
     private String numero = "";
     private int timbreAntes = -1, intentos;
     private final Runnable empezar = this::preguntar;
+    // La llamada que timbra por una app (WhatsApp): quién, por dónde, y sus botones
+    private String appClave = "", appQuien = "", appNombre = "", appHecha = "";
+    private boolean appVideo;
+    private android.app.PendingIntent appContestar, appRechazar;
+
+    /** MensajesNexa vio la notificación de una llamada de WhatsApp: timbrando (con sus botones) o ya en curso. */
+    void deApp(final String clave, final String quien, final String app, final boolean video, final android.app.PendingIntent contestar, final android.app.PendingIntent rechazar, final boolean enCursoYa) {
+        ui.post(() -> {
+            if (enCursoYa) {
+                // Contestada (o saliente): el micrófono es de la llamada hasta que su notificación se vaya
+                if (sonando && clave.equals(appClave)) fin();
+                if (!enCurso) Registro.i(TAG, "llamadas: en curso por " + app);
+                appClave = clave; atendida = true; enCurso = true;
+                EscuchaNexa.pausa(true);
+                return;
+            }
+            // WhatsApp vuelve a poner la misma notificación mientras timbra: una ya respondida no se pregunta otra vez
+            if (!Ajustes.llamadas(s) || sonando || enCurso || clave.equals(appHecha)) return;
+            appClave = clave; appQuien = quien == null || quien.trim().isEmpty() ? "alguien" : quien.trim(); appNombre = app; appVideo = video; appContestar = contestar; appRechazar = rechazar;
+            sonando = true; atendida = false; intentos = 0;
+            ui.removeCallbacks(empezar);
+            ui.postDelayed(empezar, 700);
+        });
+    }
+
+    /** La notificación de esa llamada se fue: dejó de timbrar o terminó. */
+    void deAppSeFue(final String clave) {
+        ui.post(() -> {
+            if (clave.equals(appHecha)) appHecha = "";
+            if (!clave.equals(appClave)) return;
+            Registro.i(TAG, "llamadas: " + (sonando ? "dejó de timbrar" : "terminó") + " la de " + appNombre);
+            fin();
+            if (enCurso) EscuchaNexa.pausa(false);
+            atendida = false; enCurso = false;
+            appClave = ""; appQuien = ""; appContestar = null; appRechazar = null;
+        });
+    }
+
+    private boolean deUnaApp() { return !appClave.isEmpty() && appContestar != null; }
+
+    // Pulsa un botón de la notificación. Android 14 pide decir que quien pulsa (Nexa, con su ventana a la vista) deja abrir la pantalla de la llamada.
+    private boolean pulsar(android.app.PendingIntent boton) {
+        if (boton == null) return false;
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+                o.setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+                boton.send(s, 0, null, null, null, null, o.toBundle());
+            } else boton.send();
+            return true;
+        } catch (Exception e) { Registro.w(TAG, "llamadas: el botón de la notificación no respondió", e); return false; }
+    }
 
     LlamadasNexa(ManosNexa servicio) { s = servicio; }
 
@@ -47,8 +103,8 @@ final class LlamadasNexa extends BroadcastReceiver {
                 IntentFilter f = new IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
                 if (Build.VERSION.SDK_INT >= 33) s.registerReceiver(this, f, Context.RECEIVER_EXPORTED); else s.registerReceiver(this, f);
                 registrado = true;
-                Log.i(TAG, "llamadas: atenta a las que entren");
-            } catch (Exception e) { Log.w(TAG, "llamadas: no pude engancharme", e); }
+                Registro.i(TAG, "llamadas: atenta a las que entren");
+            } catch (Exception e) { Registro.w(TAG, "llamadas: no pude engancharme", e); }
         } else if (!quiere && registrado) apagar();
     }
 
@@ -71,28 +127,35 @@ final class LlamadasNexa extends BroadcastReceiver {
             ui.postDelayed(empezar, 900);
         } else if (sonando || atendida) {
             boolean contestada = TelephonyManager.EXTRA_STATE_OFFHOOK.equals(estado);
-            Log.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
+            Registro.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
             fin();
             // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
             EscuchaNexa.pausa(contestada);
             atendida = contestada;
+            enCurso = contestada;
         }
     }
 
     private void preguntar() {
         if (!sonando) return;
-        String quien = quien(numero);
-        Log.i(TAG, "llamadas: entra una de " + quien);
+        boolean app = deUnaApp();
+        String quien = app ? appQuien : quien(numero);
+        Registro.i(TAG, "llamadas: entra una de " + quien + (app ? " por " + appNombre : ""));
         bajarTimbre();
-        PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Te llama " + quien, "Llamada entrante", "", "", new String[] { "Contestar", "No contestar" }, new String[] { "sí", "no" }, false, false);
-        s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta, tj);
+        // Por WhatsApp se dice por dónde, y si es con cámara: quien no ve la pantalla tiene que saberlo antes de contestar
+        String como = app ? (appVideo ? " en videollamada, con cámara," : "") + " por " + appNombre : "";
+        // pantalla 2-4: a pantalla completa, el aro grande con quién llama y por dónde, la pregunta y «Contestar» / «Rechazar»
+        PanelNexa.Tarjeta tj = PanelNexa.Tarjeta.llamada(quien, app ? (appVideo ? "Videollamada por " + appNombre : appNombre) : "Llamada",
+            "Te llama " + quien + (app ? (appVideo ? " en videollamada" : "") + " por " + appNombre : "") + ". ¿Contestas?",
+            new String[] { "Contestar", "Rechazar" }, new String[] { "sí", "no" });
+        s.preguntarEnVoz(intentos == 0 ? "Te llama " + quien + como + ". ¿Contestas?" : "No te entendí. ¿Contesto la llamada de " + quien + "? Di sí o no.", this::respuesta, tj);
     }
 
     /** Lo que la persona dijo (o "" si no se oyó nada). */
     void respuesta(String dicho) {
         if (!sonando) return;
         String l = ManosNexa.norma(dicho);
-        Log.i(TAG, "llamadas: respuesta «" + l + "»");
+        Registro.i(TAG, "llamadas: respuesta «" + l + "»");
         boolean si = l.matches(".*\\b(?:si|contesta|contestar|contestala|responde|responder|respondela|acepta|aceptar|atiende|dale|claro|de una|hagale|okay|ok)\\b.*");
         boolean no = l.matches(".*\\b(?:no|rechaza|rechazar|rechazala|cuelga|colgar|cuelgala|ignora|ignorala|despues|ahora no)\\b.*");
         if (no && !l.matches("^si\\b.*")) { rechazar(); return; }
@@ -105,12 +168,22 @@ final class LlamadasNexa extends BroadcastReceiver {
     private void contestar() {
         restaurarTimbre();
         boolean ok = false;
+        if (deUnaApp()) {
+            ok = pulsar(appContestar) || s.tocarEnPantalla("contestar", "responder", "answer", "aceptar");
+            Registro.i(TAG, "llamadas: contestar por " + appNombre + "=" + ok);
+            if (!ok) { s.decirEnVoz("No pude contestar por ti. Contesta en la pantalla."); return; }
+            sonando = false; atendida = true; enCurso = true; appHecha = appClave;
+            EscuchaNexa.pausa(true);
+            s.cerrarPanelDeVoz();
+            ui.postDelayed(() -> altavoz(1), 2200);
+            return;
+        }
         try {
             TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
             if (tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) { tm.acceptRingingCall(); ok = true; }
-        } catch (Exception e) { Log.w(TAG, "llamadas: no pude contestar", e); }
+        } catch (Exception e) { Registro.w(TAG, "llamadas: no pude contestar", e); }
         if (!ok) ok = s.tocarEnPantalla("contestar", "responder", "answer", "aceptar");      // plan B: el botón de la pantalla de llamada
-        Log.i(TAG, "llamadas: contestar=" + ok);
+        Registro.i(TAG, "llamadas: contestar=" + ok);
         if (!ok) { s.decirEnVoz("No pude contestar por ti. Contesta en la pantalla."); return; }
         atendida = true;
         s.cerrarPanelDeVoz();
@@ -129,19 +202,26 @@ final class LlamadasNexa extends BroadcastReceiver {
     private void altavoz(int intento) {
         if (!atendida) return;
         int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
-        Log.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
+        Registro.i(TAG, "llamadas: altavoz=" + (r > 0) + (r == 2 ? " (ya estaba)" : "") + " intento " + intento + (r == 0 && intento == 5 ? " a la vista: " + s.etiquetasEnPantalla() : ""));
         if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
     }
 
     private void rechazar() {
         restaurarTimbre();
         boolean ok = false;
+        if (deUnaApp()) {
+            ok = pulsar(appRechazar) || s.tocarEnPantalla("rechazar", "decline", "colgar", "reject");
+            Registro.i(TAG, "llamadas: rechazar por " + appNombre + "=" + ok);
+            sonando = false; appHecha = appClave;
+            s.decirEnVoz(ok ? "Listo, no contesté." : "No pude rechazarla por ti.");
+            return;
+        }
         try {
             TelecomManager tm = (TelecomManager) s.getSystemService(Context.TELECOM_SERVICE);
             if (Build.VERSION.SDK_INT >= 28 && tm != null && tiene(Manifest.permission.ANSWER_PHONE_CALLS)) ok = tm.endCall();
-        } catch (Exception e) { Log.w(TAG, "llamadas: no pude rechazar", e); }
+        } catch (Exception e) { Registro.w(TAG, "llamadas: no pude rechazar", e); }
         if (!ok) ok = s.tocarEnPantalla("rechazar", "decline", "colgar", "reject");
-        Log.i(TAG, "llamadas: rechazar=" + ok);
+        Registro.i(TAG, "llamadas: rechazar=" + ok);
         s.decirEnVoz(ok ? "Listo, no contesté." : "No pude rechazarla por ti.");
     }
 

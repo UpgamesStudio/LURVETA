@@ -68,7 +68,11 @@ const TELEFONO = () => {
     return { pregunta: true };
   };
   const base = {
-    sesion: (tok, u) => anota('sesion', tok, u), cerrarSesion: () => anota('cerrarSesion'),
+    // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
+    sesion: (tok, u) => { anota('sesion', tok, u); try { sessionStorage.setItem('__tel_sesion', JSON.stringify({ token: tok || '', usuario: u || '' })); } catch (_) {} },
+    sesionGuardada: () => { try { return sessionStorage.getItem('__tel_sesion') || '{}'; } catch (_) { return '{}'; } },
+    cerrarSesion: () => { anota('cerrarSesion'); try { sessionStorage.removeItem('__tel_sesion'); } catch (_) {} },
+    mismoServidor: () => true,
     estado: () => JSON.stringify(t.estado),
     pendiente: () => { const v = t.pendiente; t.pendiente = ''; return v; },
     resultado: () => { const v = t.resultado; t.resultado = ''; return v; },
@@ -81,6 +85,10 @@ const TELEFONO = () => {
     recordatorioCambiar: (id, h, m, antes) => { anota('recordatorioCambiar', id, h, m, antes); const r = t.recordatorios.find(x => x.id === id); if (!r) return false; r.hora = h; r.minuto = m; if (antes >= 0) r.antes = antes; return true; },
     emergencia: () => JSON.stringify(t.emergencia),
     capacidades: () => '- abre WhatsApp',
+    // 0.6, pantallas 2-5 y 3-4: lo aprendido de cada persona (solo en el teléfono)
+    aprendido: () => JSON.stringify(t.aprendido || []),
+    cambiarApp: k => { anota('cambiarApp', k); const x = (t.aprendido || []).find(y => y.que === 'app' && y.clave === k); if (!x) return ''; x.valor = /business/.test(x.valor) ? 'whatsapp' : 'whatsapp business'; return x.valor; },
+    olvidar: (q, k) => { anota('olvidar', q, k); t.aprendido = (t.aprendido || []).filter(y => !(y.que === q && y.clave === k)); },
   };
   // Lo demás (permisos, ajustes, mover contactos…) solo se anota
   window.NexaTelefono = new Proxy(base, { get: (o, k) => (k in o ? o[k] : (...a) => { anota(k, ...a); }) });
@@ -216,7 +224,7 @@ const RESPUESTAS = {
     await llega(p, 'permisos');
     const login = pedidos.filter(x => x.ruta === '/auth/login').pop();
     c.prueba('el código 2FA viaja en el segundo intento', login.cuerpo.token2fa === '482913' && login.cuerpo.password === 'buena');
-    c.prueba('la sesión queda guardada y la contraseña no', await p.evaluate(() => localStorage.getItem('nexa_token') === 'tok.de.prueba' && !JSON.stringify(localStorage).includes('buena')));
+    c.prueba('la sesión queda guardada en el teléfono (cifrada allá), no en la página, y la contraseña en ningún lado', await p.evaluate(() => JSON.parse(window.NexaTelefono.sesionGuardada()).token === 'tok.de.prueba' && !localStorage.getItem('nexa_token') && !JSON.stringify(localStorage).includes('tok.de.prueba') && !JSON.stringify(localStorage).includes('buena')));
     c.prueba('el login no manda ninguna sesión anterior', login.auth === '');
 
     // ── 2 · Primeros pasos ──────────────────────────────────────────────────
@@ -523,9 +531,9 @@ const RESPUESTAS = {
     await llega(p, 'avisos');
     c.prueba('«De acuerdo» se anota en el servidor', pedidos.some(x => x.m === 'POST' && x.ruta === '/nexus/agente/decisiones/' + 'e'.repeat(24) + '/revisar' && x.cuerpo.acuerdo === true));
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
-    await p.locator('.ob-ajuste', { hasText: 'Leer las respuestas en voz alta' }).click();
+    await p.locator('.ob-ajuste', { hasText: 'Leer en voz alta' }).click();
     c.prueba('apagar «leer en voz alta» se guarda en el teléfono', await p.evaluate(() => localStorage.getItem('nexa_leer') === '0'));
-    await p.locator('.ob-ajuste', { hasText: 'Leer las respuestas en voz alta' }).click();
+    await p.locator('.ob-ajuste', { hasText: 'Leer en voz alta' }).click();
     c.prueba('y volver a encenderlo, también', await p.evaluate(() => localStorage.getItem('nexa_leer') === '1'));
     await p.locator('.ob-ajuste', { hasText: 'Despertar con «Nexa»' }).click();
     await p.locator('.ob-ajuste', { hasText: 'Leer mis mensajes' }).click();
@@ -533,6 +541,25 @@ const RESPUESTAS = {
     await p.locator('.ob-ajuste', { hasText: 'Saber dónde estoy' }).click();
     const t9 = await tel(p);
     c.prueba('cada ajuste pide su permiso al teléfono', t9.some(l => l[0] === 'escucha' && l[1] === true) && t9.some(l => l[0] === 'ajustesMensajes') && t9.some(l => l[0] === 'pedirCamara') && t9.some(l => l[0] === 'pedirUbicacion'));
+    // 0.6, pantalla 1-5: el último problema del oído en su recuadro, y cómo preguntar por él
+    await p.evaluate(() => { const t = window.__tel; t.estado.oidoCorto = 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.'; t.estado.oidoFalla = 'Hoy 12:21 · no tiene el español (código 12)';
+      t.aprendido = [{ clave: 'mamita', nombre: 'Mamita', que: 'app', valor: 'whatsapp business', cuando: Date.now() }, { clave: 'mamita', nombre: 'Mamita', que: 'trato', valor: 'tu', cuando: Date.now() }, { clave: 'nati', nombre: 'Nati', que: 'app', valor: 'whatsapp', cuando: Date.UTC(2026, 11, 22, 17) }]; });
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Volver"]').click(); await hasta(p, () => true);
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    c.prueba('ajustes (1-5): «Voz» con despertar, tonos y leer, y el último problema del oído', await p.evaluate(() => { const x = document.querySelector('.ob-pantalla:not([inert])').innerText; return /Voz/.test(x) && /Te oigo por el reconocedor de la burbuja/.test(x) && /Último problema del oído/.test(x) && /código 12/.test(x) && /Pregúntame «¿me oyes\?»/.test(x); }));
+    await foto(p, '23b-ajustes-voz');
+    await p.locator('.ob-va', { hasText: 'Tu app con cada persona' }).click(); await llega(p, 'apps');
+    c.prueba('«Tu app con cada persona» (2-5): cada uno con su app', /Mamita[\s\S]*Siempre por WhatsApp Business/.test(await texto(p)) && /Nati[\s\S]*Siempre por WhatsApp/.test(await texto(p)));
+    await foto(p, '23c-apps');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label^="Cambiar la app de Nati"]').click(); await llega(p, 'apps');
+    c.prueba('«Cambiar» pasa a la otra app y lo guarda en el teléfono', (await tel(p)).some(l => l[0] === 'cambiarApp' && l[1] === 'nati') && /Nati[\s\S]*Siempre por WhatsApp Business/.test(await texto(p)));
+    await boton(p, 'Listo').click(); await llega(p, 'ajustes');
+    await p.locator('.ob-va', { hasText: 'Lo que aprendí de ti' }).click(); await llega(p, 'aprendi');
+    c.prueba('«Lo que aprendí de ti» (3-4): cada cosa con de dónde lo sabe', /A Mamita le hablas de tú/.test(await texto(p)) && /Me lo dijiste hoy/.test(await texto(p)));
+    await foto(p, '23d-aprendi');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Olvida esta: A Mamita le hablas de tú"]').click(); await llega(p, 'aprendi');
+    c.prueba('«Olvida esta» lo borra del teléfono y de la lista', (await tel(p)).some(l => l[0] === 'olvidar' && l[1] === 'trato' && l[2] === 'mamita') && !/le hablas de tú/.test(await texto(p)));
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Volver"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-ajuste', { hasText: 'Inicio en lista' }).click();
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Volver"]').click();
     await llega(p, 'lista');
@@ -555,7 +582,7 @@ const RESPUESTAS = {
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
     await p.locator('.ob-va', { hasText: 'Cerrar sesión' }).click();
     await llega(p, 'entrar');
-    c.prueba('cerrar sesión la borra aquí y en la parte nativa', (await tel(p)).some(l => l[0] === 'cerrarSesion') && await p.evaluate(() => !localStorage.getItem('nexa_token')));
+    c.prueba('cerrar sesión la borra aquí y en la parte nativa', (await tel(p)).some(l => l[0] === 'cerrarSesion') && await p.evaluate(() => !localStorage.getItem('nexa_token') && !JSON.parse(window.NexaTelefono.sesionGuardada()).token));
     c.prueba('sin errores de JavaScript ni de la política de contenido', !errores.length, errores.join(' | '));
     await ctx.close();
 

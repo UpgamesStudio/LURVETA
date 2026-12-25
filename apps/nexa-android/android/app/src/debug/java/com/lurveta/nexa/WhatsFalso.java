@@ -68,11 +68,24 @@ public class WhatsFalso extends Activity {
     @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); desdeAviso(i); }
 
     // Se tocó una notificación: como en WhatsApp, se abre ese chat y el mensaje queda leído (su notificación se va)
+    // 0.6: el chat se puede abrir ya con un texto escrito (como hace WhatsApp con su enlace), con un botón que no envía
+    // («mudo») o como grupo. Solo entonces lo enviado se anota también en el registro de Nexa, que es el que leen las pruebas nuevas.
+    private String prellenado;
+    private boolean mudo, anota, asistente;
     private void desdeAviso(android.content.Intent i) {
         if (i == null || !i.hasExtra("chat")) return;
+        prellenado = i.getStringExtra("texto");
+        asistente = i.hasExtra("asistente");
+        mudo = i.getBooleanExtra("mudo", false);
+        anota = i.hasExtra("texto") || i.hasExtra("grupo") || i.getBooleanExtra("anota", false);
+        if (anota) { chat(i.getStringExtra("chat"), i.getStringExtra("grupo")); if (i.getBooleanExtra("audio", false)) audios(i); return; }
         ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("aviso", 0));
         chat(i.getStringExtra("chat"));
         if (!i.getBooleanExtra("audio", false)) return;
+        audios(i);
+    }
+
+    private void audios(android.content.Intent i) {
         // Dos audios: el botón de más abajo es el del último que llegó
         for (final String cual : new String[] { "viejo", "nuevo" }) {
             ImageView play = new ImageView(this);
@@ -80,7 +93,13 @@ public class WhatsFalso extends Activity {
             play.setBackgroundColor(0xFF2A3942);
             play.setClickable(true);
             final String n = i.getStringExtra("chat");
-            play.setOnClickListener(v -> { Log.i(TAG, "REPRODUCE audio " + cual + " de " + n); Log.i("ManosNexa", "prueba: WAFALSO REPRODUCE el audio " + cual + " de " + n); aviso.setText("Suena el audio " + cual + " de " + n); });
+            // Como en WhatsApp: al sonar, el botón pasa a «Pausar». Con «mudo» el toque llega pero no arranca nada.
+            play.setOnClickListener(v -> {
+                if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el audio " + cual + " de " + n + " no arrancó"); return; }
+                if ("Pausar".contentEquals(play.getContentDescription())) { play.setContentDescription("Reproducir"); Log.i("ManosNexa", "prueba: WAFALSO PAUSA el audio " + cual + " de " + n); return; }
+                Log.i(TAG, "REPRODUCE audio " + cual + " de " + n); Log.i("ManosNexa", "prueba: WAFALSO REPRODUCE el audio " + cual + " de " + n); aviso.setText("Suena el audio " + cual + " de " + n);
+                play.setContentDescription("Pausar");
+            });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(48), px(48));
             p.setMargins(px(16), px(8), px(16), px(8));
             cuerpo.addView(play, cuerpo.getChildCount() - 1, p);
@@ -117,11 +136,21 @@ public class WhatsFalso extends Activity {
         } else cuerpo.addView(texto(pestanas[k].getText().toString(), 22));
     }
 
-    private void chat(String n) {
+    private void chat(String n) { chat(n, null); }
+
+    private void chat(String n, String miembros) {
         cuerpo.removeAllViews();
         Log.i(TAG, "ABIERTO chat de " + n);
-        cuerpo.addView(texto(n, 20));
-        cuerpo.addView(texto("Chat con " + n, 13));
+        TextView titulo = texto(n, 20);
+        if (anota) titulo.setId(R.id.conversation_contact_name);
+        cuerpo.addView(titulo);
+        TextView estado = texto(miembros != null ? miembros : "Chat con " + n, 13);
+        if (miembros != null) estado.setId(R.id.conversation_contact_status);
+        cuerpo.addView(estado);
+        // Un asistente de mentira: ya tiene una conversación vieja, que Nexa no debe leer
+        if (asistente) cuerpo.addView(texto("Ayer hablamos de otra cosa.", 15));
+        // el campo queda abajo, como en un chat de verdad
+        if (anota) cuerpo.addView(new View(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         cuerpo.addView(barra("Mensaje", "mensaje a " + n));
     }
 
@@ -156,7 +185,9 @@ public class WhatsFalso extends Activity {
     private View barra(String pista, String que) {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(px(12), px(8), px(12), px(8));
-        final EditText e = new EditText(this);
+        // 0.6.1: como el WhatsApp de verdad, el campo vacío entrega su pista («Mensaje») como si fuera su texto, sin marcarla
+        // como pista. Con el campo normal de Android las pruebas pasaban y en el teléfono Nexa decía «no salió».
+        final EditText e = anota ? new CampoComoWhatsApp(this) : new EditText(this);
         e.setId(R.id.entry);
         e.setHint(pista);
         e.setTextColor(Color.WHITE);
@@ -169,14 +200,57 @@ public class WhatsFalso extends Activity {
         s.setContentDescription("Enviar");
         s.setBackgroundColor(0xFF25D366);
         s.setClickable(true);
-        s.setOnClickListener(v -> enviado(que + ": «" + e.getText() + "»"));
+        if (prellenado != null) { e.setText(prellenado); prellenado = null; }
+        s.setOnClickListener(v -> {
+            if (mudo) { Log.i("ManosNexa", "prueba: WAFALSO el botón no envió"); return; }
+            enviado(que + ": «" + e.getText() + "»");
+            if (anota) {
+                // como en un chat: el mensaje queda como burbuja encima del campo, y el campo se vacía (el asistente de
+                // mentira ya pone la pregunta en su conversación)
+                if (!asistente) {
+                    TextView b = texto(e.getText().toString(), 16);
+                    b.setBackgroundColor(0xFF005C4B);
+                    cuerpo.addView(b, Math.max(0, cuerpo.getChildCount() - 1));
+                }
+                e.setText("");
+            }
+        });
         l.addView(e, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         l.addView(s, new LinearLayout.LayoutParams(px(48), px(48)));
         return l;
     }
 
+    // El asistente de mentira muestra la pregunta y contesta poco a poco, con un botón «Copiar» debajo, como los de verdad
+    private void contesta(String pregunta) {
+        final int donde = cuerpo.getChildCount() - 2;      // encima del hueco y del campo
+        cuerpo.addView(texto(pregunta, 15), donde);
+        final TextView r = texto("Dos más", 15);
+        cuerpo.postDelayed(() -> cuerpo.addView(r, donde + 1), 1500);
+        cuerpo.postDelayed(() -> {
+            r.setText("Dos más dos son cuatro.");
+            TextView copiar = texto("Copiar", 13);
+            copiar.setClickable(true);
+            cuerpo.addView(copiar, donde + 2);
+            Log.i("ManosNexa", "prueba: WAFALSO el asistente terminó de responder");
+        }, 3200);
+    }
+
+    /** El campo como lo entrega WhatsApp a la accesibilidad: vacío, su «texto» es la pista. */
+    static final class CampoComoWhatsApp extends EditText {
+        CampoComoWhatsApp(android.content.Context c) { super(c); }
+        @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            if (getText().length() == 0 && getHint() != null) {
+                info.setText(getHint());
+                if (android.os.Build.VERSION.SDK_INT >= 26) info.setShowingHintText(false);
+            }
+        }
+    }
+
     private void enviado(String que) {
+        if (asistente && que.contains("«")) contesta(que.substring(que.indexOf('«') + 1, que.lastIndexOf('»')));
         Log.i(TAG, "ENVIADO " + que);
+        if (anota) Log.i("ManosNexa", "prueba: WAFALSO ENVIADO " + que);
         aviso.setText("Enviado: " + que);
     }
 }

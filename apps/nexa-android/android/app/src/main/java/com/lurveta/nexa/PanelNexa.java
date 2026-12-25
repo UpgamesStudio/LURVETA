@@ -1,5 +1,11 @@
 package com.lurveta.nexa;
 
+import android.graphics.Canvas;
+
+import android.graphics.Paint;
+
+import android.util.TypedValue;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -21,7 +27,6 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -73,7 +78,10 @@ final class PanelNexa {
     private long calloEn;               // cuándo terminó de decirlo
     private WindowManager.LayoutParams pBoton, pPanel;
     // Conversación abierta: después de una orden Nexa escucha un pedido más sin que haya que decir «nexa»
-    private static final long ABIERTA_MS = 8000;
+    private static final long ABIERTA_FIJA_MS = 8000;
+    /** Solo para las pruebas: otra espera de la conversación abierta (0 = la de siempre). */
+    static volatile long pruebaAbiertaMs;
+    private static long abiertaMs() { return pruebaAbiertaMs > 0 ? pruebaAbiertaMs : ABIERTA_FIJA_MS; }
     private static final String CIERRE = "(?:(?:no|ya|listo|ok|okay|bueno|vale|perfecto) )*(?:gracias|muchas gracias|mil gracias|eso es todo|eso era todo|nada mas|ya no mas|es todo|seria todo|chao|adios|hasta luego|ya|listo|ok|okay|vale|perfecto|no|nada)(?: (?:gracias|muchas gracias|eso es todo|nada mas|por ahora|nexa|chao))*";
     private boolean abierta;            // está oyendo ese pedido de más
     private long abiertaHasta;          // hasta cuándo espera que la persona empiece a hablar
@@ -82,6 +90,10 @@ final class PanelNexa {
     private android.media.ToneGenerator tonos;
     private volatile boolean vigilando; // el micrófono vigila si le hablan encima mientras ella habla (experimental)
     private String parcial = "";        // lo último que el reconocedor mostró a medias
+    private boolean sostenido;          // la persona mantiene presionada la burbuja: se escucha hasta que la suelte (punto 43)
+    private boolean fueSostenida;       // este toque fue sostenerla: al soltarla no cuenta como toque
+    private Sosten sosten;              // la burbuja grande, «‹ Cancelar» y la tarjeta de la pantalla 1-4
+    private Oyendo oyendo;              // la hoja «Te escucho» de la pantalla 1-3, mientras oye
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
     private boolean sinTonoFin;
@@ -101,7 +113,8 @@ final class PanelNexa {
             vestir(t);
             if (panel == null && !armar()) { r.dicho(""); return; }
             fallos = 0;
-            alOir = r;
+            // la pantalla de la llamada se quita en cuanto hay respuesta: debajo está la de Android, que hay que poder tocar
+            alOir = t != null && (t.llamada || t.pagina != null) ? d -> { if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d); } : r;
             avisar(texto, this::escuchar);
         });
     }
@@ -188,13 +201,17 @@ final class PanelNexa {
      * Entrega lo que oyó, o "" si nadie dijo nada. Con `ms` en 0 solo avisa cuando terminó de hablar.
      * Sobre el bloqueo no escucha (ahí no se abre el micrófono encima del teclado del PIN): entrega null sin decir nada.
      */
-    void decirYOir(final String texto, final long ms, final Oido r) {
+    void decirYOir(final String texto, final long ms, final Oido r) { decirYOir(texto, ms, r, null); }
+    /** tj: la hoja con que se muestra (2-1, «Antes de enviar»); null: el panel de siempre. */
+    void decirYOir(final String texto, final long ms, final Oido r, final Tarjeta tj) {
         ui.post(() -> {
-            vestir(null);      // lo que sigue va en el panel de siempre, no en la tarjeta que hubiera
+            vestir(tj);        // lo que sigue va en su hoja, o en el panel de siempre si no trae una
             soltarOido();
             ui.removeCallbacks(autoCierre);
             final boolean[] ya = { false };
-            final Oido una = t -> { if (ya[0]) return; ya[0] = true; r.dicho(t); };
+            final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
+            // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
+            tocarHoja = tj != null ? una : null;
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
@@ -202,6 +219,7 @@ final class PanelNexa {
                 if (ms <= 0) { una.dicho(""); return; }
                 alOir = una;
                 callado = true; sinTonoFin = true;
+                if (cuentaHoja != null) cuentaHoja.empezar();
                 escuchar();
                 ui.postDelayed(() -> {
                     if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); }
@@ -226,7 +244,9 @@ final class PanelNexa {
         });
     }
 
-    private final Runnable autoCierre = () -> { if (!escribiendo) cerrar(); };
+    // Se cierra en el acto (ya está en el hilo de la interfaz). Si pasara por la cola, una orden nueva que llegara en ese
+    // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
+    private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
     private final Runnable finDeVoz = () -> { vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
@@ -234,7 +254,8 @@ final class PanelNexa {
 
     // ── Conversación abierta ────────────────────────────────────────────────────
     private android.media.AudioManager audio() { return (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); }
-    private boolean suenaAlgo() { try { android.media.AudioManager am = audio(); return am != null && am.isMusicActive(); } catch (Exception e) { return false; } }
+    // ¿Suena música o un video de OTRA app? La voz y los tonos de Nexa no cuentan (ver Sonido)
+    private boolean suenaAlgo() { return Sonido.suenaOtraApp(s); }
     private boolean enLlamada() {
         try { android.media.AudioManager am = audio(); int m = am == null ? 0 : am.getMode(); return m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_IN_COMMUNICATION || m == android.media.AudioManager.MODE_RINGTONE; }
         catch (Exception e) { return false; }
@@ -243,50 +264,77 @@ final class PanelNexa {
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
     private void tono(boolean abre) {
         if (!Ajustes.sonidos(s)) return;
-        Log.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
+        Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
         try {
-            if (tonos == null) tonos = new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 45);
-            tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
+            if (tonos == null) tonos = Sonido.tonos();
+            if (tonos != null) tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
         } catch (Exception ignorada) { /* sin tonos en este teléfono */ }
     }
 
     /** Tras una orden, se queda oyendo un pedido más. Devuelve false si no conviene y el panel se cierra como siempre. */
     private boolean seguir() {
         String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada"
-            : enLlamada() ? "hay una llamada" : sonaba || suenaAlgo() ? "suena música o un video" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
-        if (no != null) { Log.i(TAG, "conversación: no queda abierta, " + no); return false; }
-        // El final de su propia voz puede contar un instante como «algo suena»: se mira dos veces antes de darlo por música
-        if (suenaAlgo()) {
+            : enLlamada() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
+        if (no != null) { Registro.i(TAG, "conversación: no queda abierta, " + no); return false; }
+        // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
+        // de darlo por música: así un sonido que justo se acaba no cierra la conversación
+        if (sonaba || suenaAlgo()) {
             ui.postDelayed(() -> {
                 if (panel == null || escribiendo) return;
-                if (suenaAlgo()) { Log.i(TAG, "conversación: no queda abierta, suena música o un video"); ui.postDelayed(autoCierre, 5000); } else abrirOido();
+                abrirOido(suenaAlgo());
             }, 700);
             return true;
         }
-        abrirOido();
+        abrirOido(false);
         return true;
     }
 
-    private void abrirOido() {
+    // Con música o un video sonando también se queda oyendo: baja un momento lo que suena y solo atiende órdenes
+    // cortas («páusalo», «el siguiente», «súbele»). Lo demás que se oiga puede ser el propio video y se deja pasar.
+    private boolean conSonido;
+    private android.media.AudioFocusRequest foco;
+    private final Runnable soltarFoco = () -> {
+        try { if (foco != null && Build.VERSION.SDK_INT >= 26) { audio().abandonAudioFocusRequest(foco); Registro.i(TAG, "sonido: lo que sonaba vuelve a su volumen"); } } catch (Exception ignorada) { /* ya estaba suelto */ }
+        foco = null;
+        conSonido = false;
+    };
+
+    /** pausa: para oír un «sí» o un «no» se pide que lo que suena se detenga un momento; si no, solo que baje. */
+    private void bajarLoQueSuena(boolean pausa) {
+        if (Build.VERSION.SDK_INT < 26 || foco != null) return;
+        try {
+            foco = new android.media.AudioFocusRequest.Builder(pausa ? android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT : android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANT).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener(cambio -> { }).build();
+            audio().requestAudioFocus(foco);
+            Registro.i(TAG, pausa ? "sonido: pausa un momento lo que suena, para oír la respuesta" : "sonido: baja un momento lo que suena, para oír");
+        } catch (Exception e) { foco = null; }
+    }
+
+    private void abrirOido(boolean sonido) {
         abierta = true;
-        abiertaHasta = SystemClock.uptimeMillis() + ABIERTA_MS;
+        abiertaHasta = SystemClock.uptimeMillis() + abiertaMs();
         fallos = 0;
         otraVez = false;
-        Log.i(TAG, "conversación: abierta, escucho sin «nexa»");
+        ui.removeCallbacks(soltarFoco);
+        conSonido = sonido;
+        if (sonido) { bajarLoQueSuena(false); ui.postDelayed(soltarFoco, abiertaMs() + 1500); }
+        Registro.i(TAG, sonido ? "conversación: abierta con sonido de fondo, solo órdenes cortas" : "conversación: abierta, escucho sin «nexa»");
         ui.removeCallbacks(finAbierta);
-        ui.postDelayed(finAbierta, ABIERTA_MS);
+        ui.postDelayed(finAbierta, abiertaMs());
         escuchar();
     }
 
     // Llegó otra cosa (una orden con «nexa», un toque, una pregunta): la espera abierta termina sin ruido
-    private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; }
+    private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; ui.removeCallbacks(soltarFoco); soltarFoco.run(); }
 
     // Pasó el tiempo sin que nadie hablara: deja de oír, lo marca con el tono y se cierra sin decir nada
     private final Runnable finAbierta = () -> {
         if (!abierta) return;
         abierta = false;
-        Log.i(TAG, "conversación: cerrada por silencio");
+        ui.removeCallbacks(soltarFoco); soltarFoco.run();
+        Registro.i(TAG, "conversación: cerrada por silencio");
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         tono(false);
         EscuchaNexa.pausa(false);
@@ -298,28 +346,39 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
+            if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
+            if (!t.isEmpty()) hojaPorToque = false;           // lo que siga (otra pregunta, la conversación abierta) va sin la hoja
             aroLibre();
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
             parcial = "";
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
             if (esEco(t, true)) {
-                Log.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
+                Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
                 if (abierta) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); }
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
             }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
+            if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             boolean era = abierta;
             if (era && t.isEmpty()) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); return; }
+            // Con sonido de fondo, lo que no sea una orden corta (ni traiga «nexa») puede ser el video: se deja pasar y sigue oyendo
+            final boolean sonido = era && conSonido;
+            if (sonido && EscuchaNexa.orden(t) == null && !Parecido.llano(t).matches(CIERRE) && !Ordenes.corta(t)) {
+                Registro.i(TAG, "conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar");
+                if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
+                return;
+            }
             abierta = false;
             ui.removeCallbacks(finAbierta);
+            ui.removeCallbacks(soltarFoco); soltarFoco.run();
             if (t.isEmpty()) { noEscuche(false); return; }
             tono(false);
             if (era) {
                 String clave = EscuchaNexa.orden(t);
-                if (clave != null && !clave.isEmpty()) { t = clave; era = false; }             // dijo «nexa» de todos modos: vale como siempre
-                else if (Parecido.llano(t).matches(CIERRE)) { Log.i(TAG, "conversación: cerrada por la persona"); avisar("Listo.", () -> ui.postDelayed(autoCierre, 600)); return; }
+                if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
+                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
             }
             fallos = 0;
             decir(t);
@@ -339,7 +398,7 @@ final class PanelNexa {
             if (pasos == null || Ordenes.dudosa(t)) return;
             JSONArray a = new JSONArray(pasos);
             for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optString("tipo").matches(CERRADAS)) return;
-            Log.i(TAG, "panel: orden completa, no espera el silencio");
+            Registro.i(TAG, "panel: orden completa, no espera el silencio");
             oido.stopListening();
         } catch (Exception ignorada) { /* sigue esperando el silencio */ }
     };
@@ -347,7 +406,7 @@ final class PanelNexa {
     // Callarla hablándole encima (experimental): mientras habla, el micrófono con cancelación de eco vigila si entra otra voz
     private void vigilarVoz() {
         if (!Ajustes.interrumpir(s) || pruebaOido || s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
-        if (!android.media.audiofx.AcousticEchoCanceler.isAvailable()) { Log.i(TAG, "panel: este teléfono no quita el eco, no se puede interrumpir hablando"); return; }
+        if (!android.media.audiofx.AcousticEchoCanceler.isAvailable()) { Registro.i(TAG, "panel: este teléfono no quita el eco, no se puede interrumpir hablando"); return; }
         vigilando = true;
         new Thread(() -> {
             android.media.AudioRecord r = null;
@@ -373,7 +432,7 @@ final class PanelNexa {
                     if (altos >= 12) { vigilando = false; ui.post(this::interrumpir); break; }                    // un cuarto de segundo de voz encima
                 }
             } catch (Exception e) {
-                Log.i(TAG, "panel: no se pudo vigilar el micrófono");
+                Registro.i(TAG, "panel: no se pudo vigilar el micrófono");
             } finally {
                 vigilando = false;
                 try { if (eco != null) eco.release(); } catch (Exception ignorada) { /* ya suelto */ }
@@ -392,7 +451,7 @@ final class PanelNexa {
             resto = "";
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             calloEn = SystemClock.uptimeMillis();
-            Log.i(TAG, "panel: interrumpida, escucha");
+            Registro.i(TAG, "panel: interrumpida, escucha");
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             ui.postDelayed(this::escuchar, 250);
@@ -407,6 +466,7 @@ final class PanelNexa {
             voz = new TextToSpeech(s, st -> {
                 vozLista = st == TextToSpeech.SUCCESS;
                 if (!vozLista) return;
+                Sonido.comoAsistente(voz);
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
                 voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
@@ -448,6 +508,29 @@ final class PanelNexa {
         final String[] botones, dichos;
         final boolean ambar, arriba;
         boolean simple;                 // lo que resultó, como bajo el dial del diseño: el texto, un renglón gris y la equis
+        // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
+        boolean hoja, llamada;
+        /** 0.6, punto 41: una página entera dibujada como en la hoja 4-contesto (4-1, 4-3 y 4-5). */
+        PaginaNexa.Hacer pagina; String nombrePagina = "";
+        static Tarjeta pagina(String nombre, String pregunta, PaginaNexa.Hacer h) {
+            Tarjeta t = new Tarjeta(nombre, "", pregunta, "", null, null, false, false);
+            t.pagina = h; t.nombrePagina = nombre;
+            return t;
+        }
+        /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
+        static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
+            Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);
+            t.llamada = true;
+            return t;
+        }
+        String aroCabeza = "", encima = "", etiqueta = "";
+        int margenBotones = 40, altoBotones = 68, cuenta;       // cuenta: segundos de la cuenta atrás de «Lo envío en 3 segundos» (2-1)
+        static Tarjeta hoja(String aroCabeza, String encima, String titulo, String etiqueta, String cuerpo, String nota, String[] botones, String[] dichos, int margenBotones) {
+            Tarjeta t = new Tarjeta(titulo, "", cuerpo, nota, botones, dichos, false, false);
+            t.hoja = true; t.aroCabeza = aroCabeza == null ? "" : aroCabeza; t.encima = encima == null ? "" : encima; t.etiqueta = etiqueta == null ? "" : etiqueta;
+            t.margenBotones = margenBotones;
+            return t;
+        }
         static Tarjeta resultado(String texto, String sub) { Tarjeta t = new Tarjeta(texto, sub, "", "", null, null, false, false); t.simple = true; return t; }
         Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
             this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
@@ -473,6 +556,9 @@ final class PanelNexa {
     }
 
     private boolean armarTarjeta(final Tarjeta t) {
+        if (t.hoja) return armarHoja(t);
+        if (t.llamada) return armarLlamada(t);
+        if (t.pagina != null) return armarPagina(t);
         try {
             final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFF9A948C;
             LinearLayout caja = new LinearLayout(s);
@@ -503,7 +589,7 @@ final class PanelNexa {
             x.setGravity(Gravity.CENTER);
             if (!t.simple) x.setBackground(fondo(t.ambar ? 0x2209090B : 0xFF26252A, 20, 0));
             x.setContentDescription("Cerrar");
-            x.setOnClickListener(v -> cerrar());
+            x.setOnClickListener(v -> cerrarLaPersona());
             LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             lpN.setMarginStart(px(t.simple ? 0 : 12)); lpN.setMarginEnd(px(8));
             if (!t.simple) cabeza.addView(icono, new LinearLayout.LayoutParams(px(46), px(46)));
@@ -565,12 +651,334 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
             panel = caja;
-            Log.i(TAG, t.simple ? "panel: tarjeta «resultado»" + (dial != null ? ", bajo el dial" : "") : "panel: tarjeta «" + (t.ambar ? "ámbar" : "negra") + (t.arriba ? ", arriba" : "") + "» con " + t.botones.length + " botones");
+            Registro.i(TAG, t.simple ? "panel: tarjeta «resultado»" + (dial != null ? ", bajo el dial" : "") : "panel: tarjeta «" + (t.ambar ? "ámbar" : "negra") + (t.arriba ? ", arriba" : "") + "» con " + t.botones.length + " botones");
             return true;
         } catch (Exception e) {
-            Log.w(TAG, "sin tarjeta", e);
+            Registro.w(TAG, "sin tarjeta", e);
             panel = null;
             return false;
+        }
+    }
+
+    /** La hoja de abajo de las pantallas 0.6 (2-1, 2-2, 3-1), con las medidas de sus dibujos. */
+    private boolean armarHoja(final Tarjeta t) {
+        try {
+            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, CA = 0xFF151418, CA2 = 0xFF26252A;
+            LinearLayout caja = new LinearLayout(s);
+            caja.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(BG);
+            float r = 34 * dp;
+            g.setCornerRadii(new float[] { r, r, r, r, 0, 0, 0, 0 });
+            caja.setBackground(g);
+            caja.setPadding(px(24), px(12), px(24), px(32));
+            View asa = new View(s);
+            asa.setBackground(fondo(0xFF3A3940, 2.5f, 0));
+            LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(px(70), px(5));
+            la.gravity = Gravity.CENTER_HORIZONTAL;
+            caja.addView(asa, la);
+            View ultimo = asa;
+            if (!t.aroCabeza.isEmpty()) {
+                // 2-2: el aro pequeño y «Nati te escribió por WhatsApp»
+                LinearLayout fila = new LinearLayout(s);
+                fila.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams li = new LinearLayout.LayoutParams(px(40), px(40));
+                li.leftMargin = px(8);
+                fila.addView(new TarjetaAro.Icono(s, false), li);
+                TextView c = texto(t.aroCabeza, 20, true, CR);
+                LinearLayout.LayoutParams lc = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+                lc.leftMargin = px(12);
+                fila.addView(c, lc);
+                LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lf.topMargin = px(25);
+                caja.addView(fila, lf);
+                ultimo = fila;
+            }
+            if (!t.encima.isEmpty()) {
+                TextView e = texto(t.encima, 18, true, GR); e.setIncludeFontPadding(false);
+                LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                le.topMargin = px(26);
+                caja.addView(e, le);
+                ultimo = e;
+            }
+            TextView titulo = null;
+            if (!t.titulo.isEmpty()) {
+                titulo = texto(t.titulo, 30, true, CR); titulo.setIncludeFontPadding(false);
+                LinearLayout.LayoutParams lt = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lt.topMargin = px(ultimo == asa ? 19 : 12);
+                caja.addView(titulo, lt);
+            }
+            if (!t.cuerpo.isEmpty()) {
+                LinearLayout cx = new LinearLayout(s);
+                cx.setOrientation(LinearLayout.VERTICAL);
+                cx.setBackground(fondo(CA, 24, 0));
+                if (!t.etiqueta.isEmpty()) {
+                    cx.setPadding(px(24), px(25), px(24), px(27));
+                    TextView et = texto(t.etiqueta, 16, false, GR); et.setIncludeFontPadding(false);
+                    cx.addView(et);
+                    TextView q = texto(t.cuerpo, 20, true, CR); q.setIncludeFontPadding(false); q.setMaxLines(3); q.setEllipsize(TextUtils.TruncateAt.END);
+                    LinearLayout.LayoutParams lq = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lq.topMargin = px(9);
+                    cx.addView(q, lq);
+                } else {
+                    // 2-1: el mensaje tal cual va a salir, grande
+                    cx.setPadding(px(24), px(21), px(24), px(24));
+                    TextView q = texto(t.cuerpo, 22, true, CR); q.setIncludeFontPadding(false); q.setLineSpacing(px(3), 1f); q.setMaxLines(6); q.setEllipsize(TextUtils.TruncateAt.END);
+                    cx.addView(q);
+                }
+                LinearLayout.LayoutParams lx = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lx.topMargin = px(titulo != null ? 18 : 17);
+                caja.addView(cx, lx);
+            }
+            if (!t.nota.isEmpty()) {
+                TextView n = texto(t.nota, 18, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
+                LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                ln.topMargin = px(19);
+                caja.addView(n, ln);
+            }
+            cuentaHoja = null;
+            if (t.cuenta > 0) {
+                // 2-1: el aro de la cuenta atrás con el número, y «Lo envío en 3 segundos»
+                final Cuenta cu = new Cuenta(s, t.cuenta);
+                LinearLayout.LayoutParams lcu = new LinearLayout.LayoutParams(px(96), px(96));
+                lcu.gravity = Gravity.CENTER_HORIZONTAL; lcu.topMargin = px(28);
+                caja.addView(cu, lcu);
+                cu.leyenda = texto(cu.frase(), 17, false, GR); cu.leyenda.setIncludeFontPadding(false); cu.leyenda.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams lle = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lle.topMargin = px(8);
+                caja.addView(cu.leyenda, lle);
+                cuentaHoja = cu;
+            }
+            // Dos botones grandes, como en los dibujos: el primero crema con letra negra, el segundo gris oscuro
+            LinearLayout fila = new LinearLayout(s);
+            for (int i = 0; i < t.botones.length && i < t.dichos.length && i < 2; i++) {
+                final String dicho = t.dichos[i];
+                boolean principal = i == 0;
+                TextView b = texto(t.botones[i], 19, true, principal ? BG : CR);
+                b.setGravity(Gravity.CENTER);
+                b.setBackground(fondo(principal ? CR : CA2, t.altoBotones / 2f, 0));
+                b.setFocusable(true);
+                b.setOnClickListener(v -> tocado(dicho));
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(t.altoBotones), 1);
+                if (i > 0) lb.leftMargin = px(12);
+                fila.addView(b, lb);
+            }
+            LinearLayout.LayoutParams lfb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(t.altoBotones));
+            lfb.topMargin = px(t.margenBotones);
+            caja.addView(fila, lfb);
+            estado = texto("", 13, false, GR);
+            estado.setVisibility(View.GONE);            // lo que se dice ya está en la hoja; el estado no se ve en este diseño
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription((t.aroCabeza.isEmpty() ? "" : t.aroCabeza + ". ") + (t.encima.isEmpty() ? "" : t.encima + ". ") + t.titulo
+                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.nota.isEmpty() ? "" : ". " + t.nota));
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            p.gravity = Gravity.BOTTOM;
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: hoja «" + (t.titulo.isEmpty() && t.cuenta > 0 ? "antes de enviar" : t.titulo) + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin hoja", e);
+            panel = null;
+            return false;
+        }
+    }
+
+    private boolean armarLlamada(final Tarjeta t) {
+        try {
+            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, CA2 = 0xFF26252A;
+            android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
+            caja.setBackgroundColor(0xFF101014);
+            // el aro grande con quién llama y por dónde, centrado a 300 del borde de arriba
+            AroLlamada aro = new AroLlamada(s, t.titulo, t.sub);
+            android.widget.FrameLayout.LayoutParams la = new android.widget.FrameLayout.LayoutParams(px(240), px(240), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            la.topMargin = px(300 - 120);
+            caja.addView(aro, la);
+            TextView frase = texto(t.cuerpo, 26, true, CR); frase.setIncludeFontPadding(false); frase.setLineSpacing(px(3), 1f);
+            android.widget.FrameLayout.LayoutParams lf = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+            lf.topMargin = px(459); lf.leftMargin = px(24); lf.rightMargin = px(24);
+            caja.addView(frase, lf);
+            TextView di = texto(t.nota, 18, false, GR); di.setIncludeFontPadding(false);
+            android.widget.FrameLayout.LayoutParams ld = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+            ld.topMargin = px(576); ld.leftMargin = px(24);
+            caja.addView(di, ld);
+            LinearLayout fila = new LinearLayout(s);
+            for (int i = 0; i < t.botones.length && i < t.dichos.length && i < 2; i++) {
+                final String dicho = t.dichos[i];
+                boolean principal = i == 0;
+                TextView b = texto(t.botones[i], 19, true, principal ? BG : CR);
+                b.setGravity(Gravity.CENTER);
+                b.setBackground(fondo(principal ? CR : CA2, 34, 0));
+                b.setFocusable(true);
+                b.setOnClickListener(v -> tocado(dicho));
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(0, px(68), 1);
+                if (i > 0) lb.leftMargin = px(12);
+                fila.addView(b, lb);
+            }
+            android.widget.FrameLayout.LayoutParams lbs = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, px(68), Gravity.BOTTOM);
+            lbs.leftMargin = px(24); lbs.rightMargin = px(24); lbs.bottomMargin = px(32);
+            caja.addView(fila, lbs);
+            estado = texto("", 13, false, GR);
+            estado.setVisibility(View.GONE);
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription(t.cuerpo + " " + t.nota);
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pantallaEntera(p);
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: pantalla de llamada de «" + t.titulo + "»" + (t.sub.isEmpty() ? "" : " por «" + t.sub + "»"));
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin pantalla de llamada", e);
+            panel = null;
+            return false;
+        }
+    }
+
+    /** 0.6, punto 41: una página de «Contesto por ti» a pantalla completa. Tocar un botón vale por decir su respuesta. */
+    private boolean armarPagina(final Tarjeta t) {
+        try {
+            android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
+            PaginaNexa pg = t.pagina.hacer(s);
+            pg.alTocar(this::tocado);
+            caja.addView(pg, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+            estado = texto("", 13, false, 0xFF9A948C);
+            estado.setVisibility(View.GONE);
+            caja.addView(estado);
+            campo = null;
+            caja.setContentDescription(pg.dicho());
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            pantallaEntera(p);
+            pPanel = p;
+            escribiendo = false; teclado = false;
+            wm.addView(caja, p);
+            panel = caja;
+            Registro.i(TAG, "panel: página «" + t.nombrePagina + "»");
+            return true;
+        } catch (Exception e) {
+            Registro.w(TAG, "sin página " + t.nombrePagina, e);
+            panel = null;
+            return false;
+        }
+    }
+
+    // Una página aparte del panel (lo urgente con el celular bloqueado, la tarjeta «Contesto por ti» sobre otra app): no
+    // escucha ni se cierra sola con el panel. `tocable`: se puede tocar; si no, los toques pasan a la app de abajo.
+    private View aparte;
+    private final Runnable quitaAparte = () -> { if (aparte != null) { quitar(aparte); aparte = null; } };
+
+    /** Pone la página y avisa si quedó puesta. `ms` > 0: se quita sola a ese tiempo. */
+    boolean aparte(final String cual, final PaginaNexa.Hacer h, final boolean tocable, final long ms) {
+        final boolean[] puesta = { false };
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try {
+                ui.removeCallbacks(quitaAparte); quitaAparte.run();
+                PaginaNexa pg = h.hacer(s);
+                pg.alTocar(d -> { if ("quitar".equals(d)) quitaAparte.run(); else { quitaAparte.run(); enviar(d, false); } });
+                int f = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+                if (!tocable) f |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, f, PixelFormat.TRANSLUCENT);
+                pantallaEntera(p);
+                pg.setContentDescription(pg.dicho());
+                wm.addView(pg, p);
+                aparte = pg;
+                puesta[0] = true;
+                if (ms > 0) ui.postDelayed(quitaAparte, ms);
+                Registro.i(TAG, "panel: página aparte «" + cual + "»");
+            } catch (Exception e) { Registro.w(TAG, "sin página aparte " + cual, e); }
+            listo.countDown();
+        });
+        try { listo.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        return puesta[0];
+    }
+
+    /** Como en los dibujos: la pantalla llega hasta el borde de arriba, sin la barra de estado clara encima. */
+    private static void pantallaEntera(WindowManager.LayoutParams p) {
+        p.gravity = Gravity.TOP | Gravity.START;
+        p.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
+    }
+
+    /**
+     * 0.6.1: antes de que Nexa toque otra app, nada suyo tapa toda la pantalla. Una página entera (la llamada, «Contesto
+     * por ti», lo urgente) se quita; el panel de siempre, que deja ver la app, se queda. Espera a que esté hecho.
+     */
+    void antesDeTocarOtraApp() {
+        final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try {
+                ui.removeCallbacks(quitaAparte);
+                if (aparte != null) { quitar(aparte); aparte = null; Registro.i(TAG, "panel: quito la página aparte antes de tocar otra app"); }
+                if (panel != null && pPanel != null && pPanel.height == WindowManager.LayoutParams.MATCH_PARENT) { Registro.i(TAG, "panel: quito la pantalla entera antes de tocar otra app"); cerrarYa(false); }
+            } catch (Exception ignorada) { /* ya no estaba */ }
+            listo.countDown();
+        });
+        if (Looper.myLooper() == Looper.getMainLooper()) return;
+        try { listo.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    void sinAparte() { ui.post(() -> { ui.removeCallbacks(quitaAparte); quitaAparte.run(); }); }
+
+    /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */
+    private final class AroLlamada extends View {
+        private final String quien, por;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        AroLlamada(Context c, String quien, String por) { super(c); this.quien = quien; this.por = por; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas k) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 96 * dp, sp = getResources().getDisplayMetrics().scaledDensity;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(16 * dp); p.setColor(0xFFF4F1EC);
+            k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -45 + 14, 360 - 28, false, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF2A65A);
+            k.drawCircle(cx + r * (float) Math.cos(Math.toRadians(-45)), cy + r * (float) Math.sin(Math.toRadians(-45)), 13 * dp, p);
+            p.setTextAlign(Paint.Align.CENTER);
+            if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
+            p.setColor(0xFFF4F1EC);
+            float z = 40 * sp, ancho = 2 * (r - 22 * dp);
+            p.setTextSize(z);
+            while (p.measureText(quien) > ancho && z > 18 * sp) { z -= sp; p.setTextSize(z); }
+            k.drawText(quien, cx, cy - 8 * dp, p);
+            if (!por.isEmpty()) {
+                p.setColor(0xFF9A948C); p.setTextSize(18 * sp);
+                k.drawText(por, cx, cy + 24 * dp, p);
+            }
+        }
+    }
+
+    private Cuenta cuentaHoja;
+    private Oido tocarHoja;             // la hoja de 2-1 espera su botón aunque Nexa siga hablando
+
+    /** El aro de la cuenta atrás de la pantalla 2-1: carril gris, arco ámbar que se acorta y el número en el centro. */
+    private final class Cuenta extends View {
+        final int total; long desde; TextView leyenda; int ultimo = -1;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Cuenta(Context c, int total) { super(c); this.total = total; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        void empezar() { desde = SystemClock.uptimeMillis(); invalidate(); }
+        int falta() { if (desde == 0) return total; return (int) Math.max(0, Math.ceil(total - (SystemClock.uptimeMillis() - desde) / 1000.0)); }
+        String frase() { int n = falta(); return "Lo envío en " + n + (n == 1 ? " segundo" : " segundos"); }
+        @Override protected void onDraw(Canvas k) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 40 * dp;
+            float queda = desde == 0 ? 1f : Math.max(0f, 1f - (SystemClock.uptimeMillis() - desde) / (total * 1000f));
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
+            p.setColor(0xFF26252A); k.drawCircle(cx, cy, r, p);
+            p.setColor(0xFFF2A65A); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF4F1EC); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(38 * getResources().getDisplayMetrics().scaledDensity);
+            if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
+            int n = falta();
+            k.drawText(String.valueOf(Math.max(1, n)), cx, cy + 14 * dp, p);
+            if (leyenda != null && n != ultimo) { ultimo = n; leyenda.setText(frase()); }
+            if (desde != 0 && queda > 0) postInvalidateOnAnimation();
         }
     }
 
@@ -578,7 +986,7 @@ final class PanelNexa {
     void botonDePrueba(final String dicho) {
         ui.post(() -> {
             Tarjeta t = tarjeta;
-            if (panel == null || t == null || !java.util.Arrays.asList(t.dichos).contains(dicho)) { Log.i(TAG, "panel: no hay un botón que valga «" + dicho + "»"); return; }
+            if (panel == null || t == null || !java.util.Arrays.asList(t.dichos).contains(dicho)) { Registro.i(TAG, "panel: no hay un botón que valga «" + dicho + "»"); return; }
             tocado(dicho);
         });
     }
@@ -592,8 +1000,9 @@ final class PanelNexa {
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
         calloEn = SystemClock.uptimeMillis();
         aroLibre();
-        Log.i(TAG, "panel: botón tocado");
+        Registro.i(TAG, "panel: botón tocado");
         if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; EscuchaNexa.pausa(false); r.dicho(dicho); return; }
+        if (tocarHoja != null) { Oido r = tocarHoja; tocarHoja = null; ui.removeCallbacks(finDeVoz); EscuchaNexa.pausa(false); r.dicho(dicho); return; }
         EscuchaNexa.pausa(false);
         enviar(dicho, false);
     }
@@ -605,7 +1014,7 @@ final class PanelNexa {
     private void ponAro(int e) {
         if (aro == null || aro.estado() == e) return;
         aro.estado(e);
-        Log.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
+        Registro.i("BurbujaNexa", "burbuja: " + AroBurbuja.NOMBRES[e]);   // etiqueta aparte: el registro de ManosNexa lo leen las pruebas de la 0.4 por sus últimas líneas
     }
 
     private void aro(int e) {
@@ -616,7 +1025,62 @@ final class PanelNexa {
     }
 
     /** Dejó de oír o de hablar: vuelve a lo que estaba. */
-    private void aroLibre() { if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+    private void aroLibre() { quitarOyendo(); if (aro != null && aro.estado() == AroBurbuja.OYE) aro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA); }
+
+    /** Pantalla 1-3: al empezar a oír por un pedido (no en la conversación abierta ni al sostener la burbuja), la hoja «Te escucho». */
+    private void ponerOyendo() {
+        // nunca sobre la pantalla de bloqueo: taparía las teclas del PIN
+        // ni cuando oye la respuesta a una pregunta con su tarjeta («¿Te lo leo?»): la tarjeta lleva sus propios botones
+        // 0.6.1: la hoja grande solo sale cuando la persona tocó la burbuja para hablar. Al terminar una tarea, tras una pregunta
+        // o al despertarla con «nexa», sigue oyendo igual, y eso se ve en el aro de la burbuja: la hoja tapaba media pantalla
+        if (!hojaPorToque) return;
+        if (abierta || sostenido || callado || escribiendo || vetado || alOir != null || tarjeta != null || bloqueada()) return;
+        if (oyendo == null) oyendo = new Oyendo(s, wm);
+        if (oyendo.puesta()) return;
+        oyendo.mostrar(s, this::escribirDesdeHoja, this::cancelarEscucha);
+        if (oyendo.puesta() && boton != null) boton.setAlpha(0f);       // como en el dibujo: mientras está la hoja, la burbuja no se ve
+        if (oyendo.puesta()) Registro.i(TAG, "panel: muestra «" + Oyendo.TITULO + "» con «" + Oyendo.ESCRIBIR + "» y «" + Oyendo.BOTON + "»");
+    }
+    private boolean hojaPorToque;       // la escucha la pidió un toque a la burbuja: solo entonces va la hoja «Te escucho»
+    private long cerradoEn;             // cuándo la cerró la persona: después de eso no vuelve a salir sola
+
+    /** Milisegundos desde que la persona cerró el panel o la escucha (Long.MAX_VALUE si nunca). */
+    long msDesdeQueLaCerraron() { return cerradoEn == 0 ? Long.MAX_VALUE : SystemClock.uptimeMillis() - cerradoEn; }
+
+    private void quitarOyendo() {
+        if (oyendo == null || !oyendo.puesta()) return;
+        oyendo.quitar();
+        if (boton != null && !sostenido) boton.setAlpha(1f);
+    }
+
+    /** «Escribir» en la hoja: deja de oír, como tocar el campo, y abre el teclado en el campo del panel. */
+    private void escribirDesdeHoja() {
+        Registro.i(TAG, "panel: «Escribir» en la hoja de escucha");
+        quitarOyendo();
+        aroLibre();
+        if (panel == null && !armar()) return;
+        escribir();
+        if (campo != null) {
+            campo.requestFocus();
+            ui.postDelayed(() -> {
+                try { ((android.view.inputmethod.InputMethodManager) s.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(campo, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT); }
+                catch (Exception ignorada) { /* sin teclado */ }
+            }, 150);
+        }
+    }
+
+    /** «Cancelar» en la hoja: deja de oír sin hacer nada. */
+    private void cancelarEscucha() {
+        Registro.i(TAG, "panel: escucha cancelada por la persona");
+        hojaPorToque = false; cerradoEn = SystemClock.uptimeMillis();
+        ui.removeCallbacks(pronto);
+        try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
+        alOir = null;
+        aroLibre();
+        tono(false);
+        EscuchaNexa.pausa(false);
+        ui.postDelayed(autoCierre, 3000);
+    }
 
     /** Lo avisa ManosNexa al empezar una tarea. */
     void trabaja() { ui.post(() -> { trabajando = true; aro(AroBurbuja.TRABAJA); dialOcupado(true); }); }
@@ -670,8 +1134,8 @@ final class PanelNexa {
             if (panel != null) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; escribiendo = false; teclado = false; }
             final DialNexa d = new DialNexa(s, derecha, cy, k, new DialNexa.Escucha() {
                 @Override public void elegida(int cual) { elegirDial(cual); }
-                @Override public void giro(int cual) { Log.i(TAG, "dial: gira a «" + DialNexa.OPCIONES[cual] + "»"); if (dial != null) dial.announceForAccessibility(DialNexa.OPCIONES[cual]); }
-                @Override public void fuera() { Log.i(TAG, "dial: toque fuera"); cerrar(); }
+                @Override public void giro(int cual) { Registro.i(TAG, "dial: gira a «" + DialNexa.OPCIONES[cual] + "»"); if (dial != null) dial.announceForAccessibility(DialNexa.OPCIONES[cual]); }
+                @Override public void fuera() { Registro.i(TAG, "dial: toque fuera"); cerrarLaPersona(); }
             });
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
@@ -682,16 +1146,16 @@ final class PanelNexa {
             dial = d; pDial = p; marcoDial = marco;
             subDial = "";
             boton.setVisibility(View.INVISIBLE);     // la media luna sale de donde estaba la burbuja y la reemplaza mientras está abierta
-            Log.i(TAG, "dial: abierto a la " + (derecha ? "derecha" : "izquierda") + ", centro " + (derecha ? ancho : 0) + "," + Math.round(cy) + ", radio " + Math.round(r) + ", elegida «" + DialNexa.OPCIONES[d.elegida()] + "»");
-        } catch (Exception e) { Log.w(TAG, "sin dial", e); dial = null; pDial = null; }
+            Registro.i(TAG, "dial: abierto a la " + (derecha ? "derecha" : "izquierda") + ", centro " + (derecha ? ancho : 0) + "," + Math.round(cy) + ", radio " + Math.round(r) + ", elegida «" + DialNexa.OPCIONES[d.elegida()] + "»");
+        } catch (Exception e) { Registro.w(TAG, "sin dial", e); dial = null; pDial = null; }
     }
 
     private void quitarDial() {
         if (dial == null) return;
         quitar(dial);
         dial = null; pDial = null; delDial = false;
-        if (boton != null) boton.setVisibility(View.VISIBLE);
-        Log.i(TAG, "dial: cerrado");
+        if (boton != null) boton.setVisibility(vetado ? View.INVISIBLE : View.VISIBLE);
+        Registro.i(TAG, "dial: cerrado");
     }
 
     // Mientras Nexa trabaja, la media luna deja pasar los toques: así Nexa (y la persona) pueden tocar la app de abajo
@@ -704,7 +1168,7 @@ final class PanelNexa {
 
     private void elegirDial(int cual) {
         if (dial == null) return;
-        Log.i(TAG, "dial: elegida «" + DialNexa.OPCIONES[cual] + "»");
+        Registro.i(TAG, "dial: elegida «" + DialNexa.OPCIONES[cual] + "»");
         switch (cual) {
             case DialNexa.ESCRIBIR:
                 // Un mensaje, por voz: a quién y qué. Lo que falte lo pregunta Nexa, y nada sale sin leerlo antes.
@@ -721,14 +1185,77 @@ final class PanelNexa {
         }
     }
 
+    static final long SOSTENER_MS = 450;
+
+    /** La burbuja quedó presionada: calla a Nexa si hablaba y escucha hasta que la suelten. */
+    private void sostener(boolean conTono) {
+        if (sostenido || escribiendo || vetado) return;
+        sostenido = true; fueSostenida = true;
+        Registro.i(TAG, "burbuja: sostenida, escucho mientras la sostienes");
+        try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* motor sin arrancar */ }
+        if (boton != null) boton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        // Como en la pantalla 1-4: la burbuja crece donde está, al lado «‹ Cancelar» y abajo la tarjeta
+        int cx = 0, cy = 0;
+        if (boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); cx = xy[0] + boton.getWidth() / 2; cy = xy[1] + boton.getHeight() / 2; }
+        if (sosten == null) sosten = new Sosten(s, wm);
+        sosten.mostrar(s, cx, cy);
+        if (sosten.puesto()) {
+            if (boton != null) boton.setAlpha(0f);
+            if (panel != null) panel.setVisibility(View.INVISIBLE);       // como en el dibujo: solo la burbuja grande y la tarjeta
+            if (nota != null) nota.setVisibility(View.INVISIBLE);
+            if (dial != null) dial.setVisibility(View.INVISIBLE);
+            Registro.i(TAG, "panel: muestra «" + Sosten.TITULO + "» y «‹ Cancelar»");
+        }
+        callado = true; otraVez = false;                          // sin «Te escucho…»: el aviso de arriba ya lo dice
+        escuchar();
+        if (conTono) tono(true);
+    }
+
+    private void quitarSosten() {
+        if (sosten != null) sosten.quitar();
+        if (boton != null) boton.setAlpha(1f);
+        if (panel != null) panel.setVisibility(View.VISIBLE);
+        if (nota != null) nota.setVisibility(View.VISIBLE);
+        if (dial != null) dial.setVisibility(View.VISIBLE);
+    }
+
+    /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
+    private void soltar() {
+        if (!sostenido) return;
+        sostenido = false;
+        quitarSosten();
+        Registro.i(TAG, "burbuja: soltada, envío lo que oí");
+        if (pruebaOido) return;                                   // en pruebas lo oído llega por adb
+        try { if (oido != null) oido.stopListening(); } catch (Exception ignorada) { /* ya había terminado */ }
+    }
+
+    /** Deslizó a la izquierda mientras la sostenía: no se envía nada. */
+    private void cancelarSostenido() {
+        if (!sostenido) return;
+        sostenido = false;
+        quitarSosten();
+        Registro.i(TAG, "burbuja: cancelado al deslizar, no envío nada");
+        ui.removeCallbacks(pronto);
+        try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ }
+        aroLibre();
+        EscuchaNexa.pausa(false);
+        avisar("Cancelado.", () -> ui.postDelayed(autoCierre, 1500));
+    }
+
     /** Solo en pruebas. «abre»: como tocar la burbuja. «izquierda» / «derecha»: lleva la burbuja a ese lado. «opcion:N»: como activarla con TalkBack. */
     void dialDePrueba(final String que) {
         ui.post(() -> {
             try {
                 if ("abre".equals(que)) { if (boton != null) boton.performClick(); }
-                else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Log.i(TAG, "boton: llevado a la " + que); }
+                else if ("sostener".equals(que)) sostener(true);
+                else if ("donde".equals(que) && boton != null) { int[] xy = new int[2]; boton.getLocationOnScreen(xy); Registro.i(TAG, "burbuja: centro " + (xy[0] + boton.getWidth() / 2) + "," + (xy[1] + boton.getHeight() / 2) + " visible=" + boton.isShown()); }
+                else if ("soltar".equals(que)) soltar();
+                else if ("hoja_escribir".equals(que)) { if (oyendo != null && oyendo.puesta()) escribirDesdeHoja(); else Registro.i(TAG, "prueba: no había hoja de escucha"); }
+                else if ("hoja_cancelar".equals(que)) { if (oyendo != null && oyendo.puesta()) cancelarEscucha(); else Registro.i(TAG, "prueba: no había hoja de escucha"); }
+                else if ("deslizar_cancela".equals(que)) cancelarSostenido();
+                else if ("izquierda".equals(que) || "derecha".equals(que)) { Ajustes.flotanteEn(s, "izquierda".equals(que) ? 0f : 1f, 0.5f); if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); } Registro.i(TAG, "boton: llevado a la " + que); }
                 else if (que != null && que.startsWith("opcion:") && dial != null) dial.getChildAt(Integer.parseInt(que.substring(7))).performClick();
-            } catch (Exception e) { Log.w(TAG, "prueba del dial", e); }
+            } catch (Exception e) { Registro.w(TAG, "prueba del dial", e); }
         });
     }
 
@@ -740,8 +1267,9 @@ final class PanelNexa {
             try {
                 final AroBurbuja v = new AroBurbuja(s);
                 aro = v;
+                v.sorda(dormido);
                 // Si Nexa está hablando, tocar la burbuja la calla y la pone a escuchar
-                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { abrirDial(); abrir(true); } });
+                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { hojaPorToque = true; abrirDial(); abrir(true); } });
                 final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 p.gravity = Gravity.TOP | Gravity.START;
@@ -749,14 +1277,18 @@ final class PanelNexa {
                 colocarBoton();
                 // Se puede arrastrar con el dedo a donde estorbe menos. Arrastrar no cuenta como toque.
                 final int holgura = ViewConfiguration.get(s).getScaledTouchSlop();
+                // Mantenerla presionada, sin moverla, es hablar como en un audio de WhatsApp: escucha mientras la sostienes y al
+                // soltarla envía lo que oyó; deslizar a la izquierda mientras la sostienes cancela (punto 43)
+                final Runnable aSostener = () -> sostener(true);
                 v.setOnTouchListener(new View.OnTouchListener() {
                     float x0, y0; int px0, py0; boolean arrastra;
                     @Override public boolean onTouch(View w, MotionEvent e) {
                         switch (e.getActionMasked()) {
-                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; return true;
+                            case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px0 = p.x; py0 = p.y; arrastra = false; fueSostenida = false; ui.postDelayed(aSostener, SOSTENER_MS); return true;
                             case MotionEvent.ACTION_MOVE: {
                                 float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
-                                if (!arrastra && Math.hypot(dx, dy) > holgura) { arrastra = true; w.setAlpha(0.6f); }   // se aclara mientras se mueve, como en el diseño
+                                if (sostenido) { if (dx < -px(90)) cancelarSostenido(); return true; }
+                                if (!arrastra && Math.hypot(dx, dy) > holgura) { ui.removeCallbacks(aSostener); arrastra = true; w.setAlpha(0.6f); }   // se aclara mientras se mueve, como en el diseño
                                 if (arrastra) {
                                     int[] libre = libre();
                                     p.x = Math.max(0, Math.min(libre[0], px0 + (int) dx));
@@ -766,10 +1298,15 @@ final class PanelNexa {
                                 return true;
                             }
                             case MotionEvent.ACTION_UP:
+                                ui.removeCallbacks(aSostener);
+                                if (sostenido) { soltar(); return true; }
+                                if (fueSostenida) return true;
                                 if (!arrastra) { w.performClick(); return true; }
                                 // sin break: soltar tras arrastrar guarda el sitio, igual que si Android corta el gesto
                             case MotionEvent.ACTION_CANCEL:
-                                if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Log.i(TAG, "boton: movido a " + p.x + "," + p.y); }
+                                ui.removeCallbacks(aSostener);
+                                if (sostenido && e.getActionMasked() == MotionEvent.ACTION_CANCEL) cancelarSostenido();
+                                if (arrastra) { int[] libre = libre(); Ajustes.flotanteEn(s, libre[0] > 0 ? p.x / (float) libre[0] : 1f, libre[1] > 0 ? p.y / (float) libre[1] : 0.5f); Registro.i(TAG, "boton: movido a " + p.x + "," + p.y); }
                                 arrastra = false;
                                 w.setAlpha(1f);
                                 return true;
@@ -779,7 +1316,7 @@ final class PanelNexa {
                 });
                 wm.addView(v, p);
                 boton = v;
-            } catch (Exception e) { Log.w(TAG, "sin botón flotante", e); }
+            } catch (Exception e) { Registro.w(TAG, "sin botón flotante", e); }
         });
     }
 
@@ -803,7 +1340,7 @@ final class PanelNexa {
         ui.post(() -> {
             quitarDial();      // la pantalla cambió de forma: el dial se abre de nuevo con sus medidas
             try {
-                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); int[] l = libre(); Log.i(TAG, "boton: recolocado en " + pBoton.x + "," + pBoton.y + " de " + l[0] + "x" + l[1]); }
+                if (boton != null && pBoton != null) { colocarBoton(); wm.updateViewLayout(boton, pBoton); int[] l = libre(); Registro.i(TAG, "boton: recolocado en " + pBoton.x + "," + pBoton.y + " de " + l[0] + "x" + l[1]); }
                 if (panel != null && pPanel != null) { pPanel.width = s.getResources().getDisplayMetrics().widthPixels - px(24); wm.updateViewLayout(panel, pPanel); }
             } catch (Exception ignorada) { /* ya no están */ }
         });
@@ -854,11 +1391,223 @@ final class PanelNexa {
         }
     }
 
+    private boolean vetado;             // hay delante una app de banco, de dinero o de claves: la burbuja no se muestra
+
+    /** El candado: mientras esa app esté a la vista, la burbuja se esconde (y la media luna, si estaba abierta). */
+    /** El vigilante avisa que Nexa no oye su nombre (o que ya volvió a oírlo). La burbuja lo deja ver; el aspecto final está por aprobar. */
+    private boolean dormido;
+    void oidoDormido(final boolean si) {
+        ui.post(() -> {
+            if (dormido == si) return;
+            dormido = si;
+            Registro.i("ManosNexa", si ? "burbuja: sin oído" : "burbuja: con oído");
+            // Pantalla 1-2 aprobada: la burbuja en gris, tachada en ámbar, con un «!»; y una vez, la tarjeta de abajo
+            if (aro != null) aro.sorda(si);
+            ui.removeCallbacks(seguirInsignia);
+            // la tarjeta, cuando el panel que lo dice en voz alta se haya abierto y cerrado (si no, lo taparía)
+            if (si) { seguirInsignia.run(); esperasSorda = 0; ui.postDelayed(this::avisoSorda, 1500); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }
+        });
+    }
+
+    static final String SORDA_TITULO = "No te estoy oyendo", SORDA_TEXTO = "Abre Nexa para que vuelva a escuchar.";
+    private View insignia, tarjetaSorda;
+    private int esperasSorda;
+    private final Runnable quitaSorda = () -> { quitar(tarjetaSorda); tarjetaSorda = null; };
+
+    /** El «!» ámbar va arriba a la derecha de la burbuja y la sigue a donde la muevan. */
+    private final Runnable seguirInsignia = new Runnable() {
+        @Override public void run() {
+            if (!dormido) { quitar(insignia); insignia = null; return; }
+            try {
+                boolean ver = boton != null && boton.isShown() && boton.getAlpha() > 0.5f && !sostenido;
+                if (!ver) { quitar(insignia); insignia = null; }
+                else {
+                    int[] xy = new int[2];
+                    boton.getLocationOnScreen(xy);
+                    int cx = xy[0] + boton.getWidth() / 2, cy = xy[1] + boton.getHeight() / 2, lado = px(17);
+                    WindowManager.LayoutParams q;
+                    if (insignia == null) {
+                        TextView t = new TextView(s);
+                        t.setText("!");
+                        t.setTextColor(0xFF09090B);
+                        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                        Letra.media(t);
+                        t.setGravity(Gravity.CENTER);
+                        t.setIncludeFontPadding(false);
+                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xFFF2A65A); 
+                        t.setBackground(g);
+                        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                        q = new WindowManager.LayoutParams(lado, lado, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                        q.gravity = Gravity.TOP | Gravity.START;
+                        q.x = cx + px(22) - lado / 2; q.y = cy - px(21) - lado / 2;
+                        wm.addView(t, q);
+                        insignia = t;
+                    } else {
+                        q = (WindowManager.LayoutParams) insignia.getLayoutParams();
+                        int x = cx + px(22) - lado / 2, y = cy - px(21) - lado / 2;
+                        if (q.x != x || q.y != y) { q.x = x; q.y = y; wm.updateViewLayout(insignia, q); }
+                    }
+                }
+            } catch (Exception e) { insignia = null; }
+            ui.postDelayed(this, 60);
+        }
+    };
+
+    private View tarjetaBloq;
+    private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; };
+
+    /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
+    static final String FOTO_TITULO = "Tres, dos, uno.", FOTO_TEXTO = "Me quito de en medio y la tomo";
+    private View tarjetaFoto;
+    private final Runnable quitaFoto = () -> { quitar(tarjetaFoto); tarjetaFoto = null; };
+
+    /**
+     * Pantalla 3-5 aprobada: antes de la foto, arriba y sobre la cámara, solo la tarjetita con el aro, «Tres, dos, uno.» y
+     * «Me quito de en medio y la tomo»; el panel y la burbuja se apartan. listo corre cuando terminó de decirlo.
+     */
+    void cuentaFoto(final Runnable listo) {
+        ui.post(() -> {
+            ui.removeCallbacks(quitaFoto);
+            quitaFoto.run();
+            try {
+                if (boton != null) boton.setVisibility(View.INVISIBLE);
+                if (panel != null) panel.setVisibility(View.INVISIBLE);
+                if (nota != null) nota.setVisibility(View.INVISIBLE);
+                LinearLayout caja = new LinearLayout(s);
+                caja.setGravity(Gravity.CENTER_VERTICAL);
+                caja.setBackground(fondo(0xE609090B, 24, 0));
+                caja.setPadding(px(12), 0, px(20), 0);
+                caja.addView(new TarjetaAro.Icono(s, false), new LinearLayout.LayoutParams(px(32 + 24), px(32 + 24)));
+                LinearLayout col = new LinearLayout(s);
+                col.setOrientation(LinearLayout.VERTICAL);
+                TextView a = texto(FOTO_TITULO, 24, true, TarjetaAro.CR); a.setIncludeFontPadding(false);
+                TextView b = texto(FOTO_TEXTO, 15, false, TarjetaAro.GR); b.setIncludeFontPadding(false);
+                col.addView(a);
+                LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lb.topMargin = px(7);
+                col.addView(b, lb);
+                LinearLayout.LayoutParams lc = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+                lc.leftMargin = px(4);
+                caja.addView(col, lc);
+                caja.setContentDescription(FOTO_TITULO + " " + FOTO_TEXTO);
+                caja.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), px(90),
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                k.y = px(110);
+                wm.addView(caja, k);
+                tarjetaFoto = caja;
+                Registro.i(TAG, "panel: muestra «" + FOTO_TITULO + "» sobre la cámara");
+                ui.postDelayed(quitaFoto, 9000);
+            } catch (Exception e) { tarjetaFoto = null; }
+            hablar(FOTO_TITULO, () -> { if (listo != null) listo.run(); });
+        });
+    }
+
+    /** Antes de tocar el disparador: la tarjetita de la foto también se quita. */
+    void sinCuentaFoto() { ui.post(() -> { ui.removeCallbacks(quitaFoto); quitaFoto.run(); }); }
+
+    /** Cuando ya está a la vista el teclado del PIN, la tarjeta sobre el bloqueo se quita: no debe tapar las teclas. */
+    void sinTarjetaBloqueo() { ui.post(() -> { ui.removeCallbacks(quitaBloq); quitaBloq.run(); }); }
+
+    void tarjetaBloqueo(final String titulo, final String texto) { tarjetaBloqueo(titulo, texto, null); }
+    void tarjetaBloqueo(final String titulo, final String texto, final String nota) {
+        ui.post(() -> {
+            ui.removeCallbacks(quitaBloq);
+            quitaBloq.run();
+            try {
+                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, nota, false, 0xE017161A);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                k.y = px(134);
+                wm.addView(caja, k);
+                tarjetaBloq = caja;
+                Registro.i(TAG, "panel: muestra «" + titulo + "» sobre el bloqueo");
+                ui.postDelayed(quitaBloq, 10000);
+            } catch (Exception e) { tarjetaBloq = null; }
+        });
+    }
+
+    static final String BANCO_TITULO = "Aquí no entro", BANCO_TEXTO = "Es una app de banco. No la leo, no la toco y me escondo hasta que salgas.";
+    private View tarjetaBanco;
+    private long bancoDichoEn;
+    private final Runnable quitaBanco = () -> { quitar(tarjetaBanco); tarjetaBanco = null; };
+
+    /** Pantalla 3-2 aprobada: al entrar a una app de banco, abajo y por cinco segundos, «Aquí no entro». No recibe toques. */
+    private void avisoBanco(boolean si) {
+        ui.removeCallbacks(quitaBanco);
+        quitaBanco.run();
+        if (!si) return;
+        // una vez por visita: si Android avisa varias veces seguidas de la misma app, no se repite en un minuto
+        if (SystemClock.uptimeMillis() - bancoDichoEn < 60000) return;
+        bancoDichoEn = SystemClock.uptimeMillis();
+        try {
+            LinearLayout caja = TarjetaAro.crear(s, BANCO_TITULO, BANCO_TEXTO, true, 0xFF09090B);
+            WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            k.y = px(54);
+            wm.addView(caja, k);
+            tarjetaBanco = caja;
+            Registro.i(TAG, "panel: muestra «" + BANCO_TITULO + "»");
+            ui.postDelayed(quitaBanco, 5000);
+        } catch (Exception e) { tarjetaBanco = null; }
+    }
+
+    /** Abajo, una vez cada vez que deja de oír: «No te estoy oyendo / Abre Nexa para que vuelva a escuchar.» No recibe toques. */
+    private void avisoSorda() {
+        try {
+            quitar(tarjetaSorda);
+            LinearLayout caja = new LinearLayout(s);
+            caja.setOrientation(LinearLayout.VERTICAL);
+            caja.setBackground(fondo(0xFF09090B, 26, 0));
+            caja.setPadding(px(24), px(22), px(24), px(22));
+            TextView a = new TextView(s);
+            a.setText(SORDA_TITULO); a.setTextColor(0xFFF4F1EC); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21); Letra.media(a);
+            TextView b = new TextView(s);
+            b.setText(SORDA_TEXTO); b.setTextColor(0xFF9A948C); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17); b.setLineSpacing(px(4), 1f); b.setPadding(0, px(8), 0, 0); Letra.normal(b);
+            caja.addView(a); caja.addView(b);
+            caja.setContentDescription(SORDA_TITULO + ". " + SORDA_TEXTO);
+            WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            k.y = px(44);
+            // con el panel abierto (Nexa lo está diciendo en voz alta) espera a que se cierre; delante de un banco, nada
+            if (panel != null || vetado) { if (++esperasSorda <= 40) ui.postDelayed(this::avisoSorda, 1000); return; }
+            esperasSorda = 0;
+            if (!dormido) return;
+            wm.addView(caja, k);
+            tarjetaSorda = caja;
+            Registro.i(TAG, "panel: muestra «" + SORDA_TITULO + "»");
+            ui.removeCallbacks(quitaSorda);
+            ui.postDelayed(quitaSorda, 10000);
+        } catch (Exception e) { tarjetaSorda = null; }
+    }
+    boolean oidoDormido() { return dormido; }
+    /** El panel está a la vista, hablando o esperando una respuesta: la pausa del oído de «nexa» es suya. */
+    boolean enUso() { return panel != null || vigilando || alOir != null || escribiendo; }
+
+    void vetar(final boolean si) {
+        ui.post(() -> {
+            if (vetado == si) return;
+            vetado = si;
+            Registro.i(TAG, si ? "candado: burbuja escondida" : "candado: burbuja de vuelta");
+            avisoBanco(si);
+            try {
+                if (si && dial != null) quitarDial();
+                if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
+            } catch (Exception ignorada) { /* ya no estaba */ }
+        });
+    }
+
     /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
     void esconder(final boolean si) {
         ui.post(() -> {
             try {
-                if (boton != null) boton.setVisibility(si || dial != null ? View.INVISIBLE : View.VISIBLE);
+                if (boton != null) boton.setVisibility(si || dial != null || vetado ? View.INVISIBLE : View.VISIBLE);
                 if (dial != null) dial.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
                 if (panel != null) panel.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
                 if (nota != null) nota.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
@@ -888,7 +1637,7 @@ final class PanelNexa {
         try {
             LinearLayout caja = new LinearLayout(s) {
                 @Override public boolean dispatchKeyEvent(KeyEvent e) {
-                    if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) cerrar(); return true; }
+                    if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) cerrarLaPersona(); return true; }
                     return super.dispatchKeyEvent(e);
                 }
             };
@@ -906,7 +1655,7 @@ final class PanelNexa {
             Letra.media(marca);
             TextView x = pastilla("Cerrar", false);
             x.setContentDescription("Cerrar el panel de Nexa");
-            x.setOnClickListener(v -> cerrar());
+            x.setOnClickListener(v -> cerrarLaPersona());
             arriba.addView(marca, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             arriba.addView(x);
             estado = new TextView(s);
@@ -965,7 +1714,7 @@ final class PanelNexa {
                     int pisa = in.getInsets(WindowInsets.Type.ime()).bottom;
                     if (visible && pisa > 0) { p.y += pisa + px(10); actualizarPanel(); }
                     else if (!visible && teclado) { p.y = px(28); actualizarPanel(); tecladoCerrado(); }
-                    if (visible != teclado) Log.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
+                    if (visible != teclado) Registro.i(TAG, "panel: teclado " + (visible ? "abierto" : "cerrado") + ", panel a " + p.y + " px del borde");
                     teclado = visible;
                     return in;
                 });
@@ -974,7 +1723,7 @@ final class PanelNexa {
             panel = caja;
             return true;
         } catch (Exception e) {
-            Log.w(TAG, "sin panel", e);
+            Registro.w(TAG, "sin panel", e);
             panel = null;
             return false;
         }
@@ -989,7 +1738,7 @@ final class PanelNexa {
         if (escribiendo || panel == null) return;
         escribiendo = true;
         quitarDial();
-        Log.i(TAG, "panel: escribiendo, la escucha se pausa");
+        Registro.i(TAG, "panel: escribiendo, la escucha se pausa");
         ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
         ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
@@ -1007,7 +1756,7 @@ final class PanelNexa {
         if (!escribiendo || campo == null) return;
         if (!campo.getText().toString().trim().isEmpty()) return;
         escribiendo = false;
-        Log.i(TAG, "panel: teclado cerrado, vuelve la escucha");
+        Registro.i(TAG, "panel: teclado cerrado, vuelve la escucha");
         fallos = 0;
         escuchar();
     }
@@ -1067,8 +1816,16 @@ final class PanelNexa {
         return am != null && am.isTouchExplorationEnabled();
     }
 
-    void cerrar() {
-        ui.post(() -> {
+    void cerrar() { ui.post(() -> cerrarYa(true)); }
+    /** La persona la cerró (la X, atrás, tocar fuera, «listo»): por un rato no vuelve a salir sola. Las llamadas no cuentan. */
+    void cerrarLaPersona() { cerradoEn = SystemClock.uptimeMillis(); cerrar(); }
+    /** Solo para las pruebas: como si nadie la hubiera cerrado. */
+    void olvidarCierre() { cerradoEn = 0; }
+
+    private void cerrarYa(boolean pedido) {
+        {
+            hojaPorToque = false;
+            if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
             abierta = false; vigilando = false;
@@ -1083,7 +1840,7 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             quitarDial();
             EscuchaNexa.pausa(false);
-        });
+        }
     }
 
     /** Lo que se pidió (escrito, dictado o tras decir «nexa»). El panel se aparta mientras Nexa trabaja. */
@@ -1111,7 +1868,7 @@ final class PanelNexa {
             delDial = false;
             s.paraPanel = true;
             if (!s.pedir(t, sinClave)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
-            Log.i(TAG, "panel: pedido aceptado");
+            Registro.i(TAG, "panel: pedido aceptado");
             quitar(panel);
             panel = null; estado = null; campo = null; tarjeta = null;
             escribiendo = false; teclado = false;
@@ -1126,7 +1883,8 @@ final class PanelNexa {
             soltarOido();
             String t = frase(r);
             // Lo que se eligió en el dial sale en la tarjeta negra de abajo, con la media luna todavía puesta
-            vestir(tj == null && dial != null && !r.optBoolean("espera") && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") ? subDial : "") : tj);
+            // (0.6.5: también una pregunta, como «¿Te leo lo de arriba…?» al tocar «Leer»; entonces sin el renglón gris)
+            vestir(tj == null && dial != null && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") && !r.optBoolean("espera") ? subDial : "") : tj);
             // Sobre la pantalla de bloqueo el panel taparía el teclado del PIN: Nexa habla y deja solo una nota arriba
             if (bloqueada() && !r.optBoolean("espera")) { soltarPanel(); notar(t); fallos = 0; hablar(t, () -> ui.postDelayed(quitaNota, 3500)); return; }
             boolean visto = panel != null || armar();
@@ -1134,11 +1892,48 @@ final class PanelNexa {
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             // Lo que no se dice (ya está sonando el audio que la persona pidió oír): se muestra y nada más
-            if (r.optBoolean("mudo")) { if (pruebaOido) Log.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
+            if (r.optBoolean("mudo")) { if (pruebaOido) Registro.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
-            hablar(t, () -> { if ((pregunta || !resto.isEmpty()) && panel != null) escuchar(); else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000); });
+            // Una pregunta con algo sonando en el teléfono: se pide que pare un momento, para que el «sí» sea de la persona y no del video
+            if (pregunta && suenaAlgo()) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); bajarLoQueSuena(true); ui.postDelayed(soltarFoco, 30000); }
+            // Al terminar una tarea, una vez: «¿Necesitas algo más?», y sigue oyendo (punto 5). No tras una respuesta de charla, ni
+            // tras poner música, un video o un audio (taparía lo que suena), ni en una llamada o una emergencia
+            final boolean algoMas = algoMas(r) && !pregunta;
+            hablar(t, () -> {
+                if ((pregunta || !resto.isEmpty()) && panel != null) escuchar();
+                else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(conAlma("algo_mas", ALGO_MAS), () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
+                else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
+            });
         });
+    }
+
+    static final String ALGO_MAS = "¿Necesitas algo más?";
+
+    /** Punto 32: en el tono tierno, una de las frases aprobadas para esa situación (sin repetir); si no, la de siempre. */
+    private String conAlma(String situacion, String normal) {
+        try {
+            if (!Alma.tierna(s)) return normal;
+            java.util.Map<String, String> d = new java.util.HashMap<>();
+            d.put("_", situacion);
+            String a = Alma.decir(s, d);
+            return a == null ? normal : a;
+        } catch (Exception e) { return normal; }
+    }
+    private static final java.util.Set<String> SIN_ALGO_MAS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "musica", "media", "video", "audio", "llamar", "emergencia", "contestar", "colgar", "apagar", "bloquear", "dormir", "decir", "leer", "pantalla"));
+    /** ¿Fue una tarea que salió bien y después de la cual conviene ofrecer algo más? */
+    static boolean algoMas(JSONObject r) {
+        if (r == null || !r.optBoolean("ok") || r.optBoolean("espera") || r.optBoolean("mudo")) return false;
+        String codigo = r.optString("codigo");
+        if (!codigo.isEmpty()) return false;                                  // charla, sesión, bloqueo, emergencia…
+        JSONArray pasos = r.optJSONArray("pasos");
+        if (pasos == null || pasos.length() == 0) return false;
+        for (int i = 0; i < pasos.length(); i++) {
+            JSONObject o = pasos.optJSONObject(i);
+            if (o == null || !o.optBoolean("ok", true) || SIN_ALGO_MAS.contains(o.optString("accion"))) return false;
+        }
+        return true;
     }
 
     /**
@@ -1166,6 +1961,8 @@ final class PanelNexa {
     }
 
     private void hablar(String t, Runnable despues) {
+        // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
+        if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
         if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         alCallar = despues;
@@ -1191,14 +1988,17 @@ final class PanelNexa {
         long ahora = SystemClock.uptimeMillis();
         boolean hablando = false;
         try { hablando = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ }
-        if (!hablando && ahora - calloEn > 1500 && ahora - ultimoTono > 1500) sonaba = suenaAlgo();
+        // Desde Android 8 se distingue lo de otras apps de lo de Nexa; antes, se evita mirar justo tras su voz o sus tonos
+        if (Build.VERSION.SDK_INT >= 26 ? !hablando : (!hablando && ahora - calloEn > 1500 && ahora - ultimoTono > 1500)) sonaba = suenaAlgo();
         EscuchaNexa.pausa(true);
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
-        if (pruebaOido) { Log.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
+        if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
         if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
+        float ritmo = Ajustes.ritmo(s);
+        try { voz.setSpeechRate(ritmo); } catch (Exception ignorada) { /* el motor no deja cambiarlo */ }
         if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
-        ui.postDelayed(finDeVoz, tope + 4000);
+        ui.postDelayed(finDeVoz, (long) (tope / Math.min(1f, ritmo)) + 4000);
         if (despues != null) vigilarVoz();
     }
 
@@ -1206,18 +2006,19 @@ final class PanelNexa {
     private void noEscuche(boolean sinPermiso) {
         if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
-        if (++fallos < 2) avisar("No te escuché. Dime otra vez.", this::escuchar);
+        if (++fallos < 2) avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar);
         else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
     }
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
-        if (escribiendo) return;
-        if (panel == null && !armar()) return;
+        if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
+        if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
-            Log.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
+            Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));
+            ponerOyendo();
             if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); }
             otraVez = false; callado = false;
             aro(AroBurbuja.OYE);
@@ -1238,7 +2039,7 @@ final class PanelNexa {
                     @Override public void onReadyForSpeech(Bundle b) { if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
                     // Empezó a hablar: ya no se cierra por silencio, se espera a que termine la frase
                     @Override public void onBeginningOfSpeech() { ui.removeCallbacks(finAbierta); }
-                    @Override public void onRmsChanged(float v) { }
+                    @Override public void onRmsChanged(float v) { if (sosten != null) sosten.nivel(v); }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
                     @Override public void onEvent(int t, Bundle b) { }
@@ -1247,7 +2048,7 @@ final class PanelNexa {
                         if (t.isEmpty() || esEco(t, false)) return;
                         ui.removeCallbacks(finAbierta);
                         decir(t);
-                        if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); ui.postDelayed(pronto, 900); }
+                        if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); if (!sostenido) ui.postDelayed(pronto, 900); }
                     }
                     @Override public void onResults(Bundle b) { oyo(primero(b)); }
                     @Override public void onError(int e) {
@@ -1265,9 +2066,10 @@ final class PanelNexa {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 // se da por terminado tras 1,5 s sin palabras, y entonces se envía solo (el reconocedor puede usar su propio tiempo)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
-                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, sostenido ? 15000L : 1500L)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, s.getPackageName()));
+            ponerOyendo();
             aro(AroBurbuja.OYE);
         } catch (Exception e) {
             avisar("No pude usar el micrófono. Puedes escribir.", () -> ui.postDelayed(autoCierre, 8000));
@@ -1281,8 +2083,8 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial);
-        panel = null; boton = null; dial = null;
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitar(tarjetaBloq); quitarOyendo(); if (sosten != null) sosten.quitar();
+        panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }
         vigilando = false;

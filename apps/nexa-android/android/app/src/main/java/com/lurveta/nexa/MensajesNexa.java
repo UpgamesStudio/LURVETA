@@ -11,7 +11,6 @@ import android.os.Parcelable;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,6 +44,24 @@ public class MensajesNexa extends NotificationListenerService {
     }
 
     private static final Map<String, Entrada> chats = new LinkedHashMap<>();
+    /**
+     * 0.6.4: quién escribió hace poco, aunque la notificación ya se haya ido (para «el audio que ella envió»). Solo el nombre
+     * del chat, la app, si es grupo y si lo último fue un audio; nada del texto. Vive en memoria y dura dos horas.
+     */
+    static final class Reciente { final String titulo, app; final boolean grupo, audio; final long cuando; Reciente(String t, String a, boolean g, boolean au, long c) { titulo = t; app = a; grupo = g; audio = au; cuando = c; } }
+    private static final List<Reciente> recientes = new ArrayList<>();
+    static List<Reciente> recientes() {
+        long viejo = System.currentTimeMillis() - 2 * 3600000L;
+        synchronized (recientes) { recientes.removeIf(x -> x.cuando < viejo); return new ArrayList<>(recientes); }
+    }
+    static void anotarReciente(String titulo, String app, boolean grupo, boolean audio, long cuando) {
+        if (titulo == null || titulo.trim().isEmpty()) return;
+        synchronized (recientes) {
+            recientes.removeIf(x -> x.titulo.equals(titulo) && x.app.equals(app));
+            recientes.add(new Reciente(titulo, app, grupo, audio, cuando));
+            while (recientes.size() > 20) recientes.remove(0);
+        }
+    }
     // Hasta dónde dijo Nexa cada chat: sobrevive a que WhatsApp vuelva a publicar la notificación con un mensaje más
     private static final Map<String, Long> dichos = new LinkedHashMap<>();
 
@@ -72,23 +89,134 @@ public class MensajesNexa extends NotificationListenerService {
         viva = this;
         int n = 0;
         try { StatusBarNotification[] a = getActiveNotifications(); if (a != null) for (StatusBarNotification s : a) if (tomar(s)) n++; } catch (Exception ignorada) { /* sin acceso todavía */ }
-        Log.i(TAG, "mensajes: acceso a notificaciones activo, " + n + " chats con mensajes");
+        Registro.i(TAG, "mensajes: acceso a notificaciones activo, " + n + " chats con mensajes");
     }
 
     @Override public void onListenerDisconnected() {
         viva = null;
         synchronized (chats) { chats.clear(); }
-        Log.i(TAG, "mensajes: acceso a notificaciones apagado");
+        Registro.i(TAG, "mensajes: acceso a notificaciones apagado");
     }
 
     @Override public void onNotificationPosted(StatusBarNotification s) {
-        try { tomar(s); } catch (Exception e) { Log.w(TAG, "mensajes: una notificación no se pudo leer"); }
+        boolean mensaje = false;
+        try { mensaje = tomar(s); } catch (Exception e) { Registro.w(TAG, "mensajes: una notificación no se pudo leer"); }
+        try { avisar(s, mensaje); } catch (Exception e) { Registro.w(TAG, "avisos: una notificación no se pudo mirar"); }
+    }
+
+    // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
+    /** Una notificación vista por fuera: de qué app, su título, y si se puede decir. Su texto solo se usa para decidir; no se guarda. */
+    static final class Vista {
+        String clave, paquete, app, titulo, texto; boolean mensaje, grupo, secreta; long cuando;
+        Avisos.Llegada llegada() { return new Avisos.Llegada(app, secreta ? "" : titulo, mensaje, grupo); }
+    }
+
+    private Vista ver(StatusBarNotification s, boolean deWhatsApp) {
+        if (s == null) return null;
+        Notification n = s.getNotification();
+        if (n == null || n.extras == null) return null;
+        Bundle x = n.extras;
+        String paquete = s.getPackageName(), etiqueta = null;
+        String p = pruebaPaquete;
+        boolean dePrueba = p != null && p.equals(paquete) && x.getString("nexa.como") != null;
+        if (dePrueba) { paquete = x.getString("nexa.como"); etiqueta = x.getString("nexa.app"); }
+        else if (getPackageName().equals(paquete)) return null;                              // los avisos de la propia Nexa
+        // Lo que no es una llegada: lo fijo (música, descargas, servicios), los resúmenes de grupo y las llamadas (esas tienen su propio aviso)
+        if (s.isOngoing() || (n.flags & (Notification.FLAG_FOREGROUND_SERVICE | Notification.FLAG_GROUP_SUMMARY)) != 0) return null;
+        if (n.category != null && n.category.matches("call|transport|progress|service|sys|navigation|stopwatch|missed_call")) return null;
+        // Las que el teléfono muestra calladas tampoco se dicen
+        try { Ranking r = new Ranking(); RankingMap mapa = getCurrentRanking(); if (!dePrueba && mapa != null && mapa.getRanking(s.getKey(), r) && r.getImportance() < android.app.NotificationManager.IMPORTANCE_DEFAULT) return null; } catch (Exception ignorada) { /* sin orden todavía */ }
+        Vista v = new Vista();
+        v.clave = s.getKey();
+        v.paquete = paquete;
+        String wa = appDe(s.getPackageName(), x);
+        if (wa != null) v.app = Mensajes.appDicha(wa);
+        else if (etiqueta != null) v.app = etiqueta;
+        else try { v.app = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(paquete, 0))); } catch (Exception e) { v.app = "una app"; }
+        Parcelable[] crudos = null;
+        try { crudos = x.getParcelableArray(Notification.EXTRA_MESSAGES); } catch (Exception ignorada) { /* sin estilo de mensajes */ }
+        v.mensaje = deWhatsApp || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
+        v.grupo = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false);
+        String titulo = str(cs(x, Notification.EXTRA_CONVERSATION_TITLE));
+        if (titulo.isEmpty()) titulo = str(cs(x, Notification.EXTRA_TITLE));
+        v.titulo = Mensajes.limpiarTitulo(titulo);
+        v.texto = str(cs(x, Notification.EXTRA_TEXT));
+        if (crudos != null && crudos.length > 0 && crudos[crudos.length - 1] instanceof Bundle) { String t = str(((Bundle) crudos[crudos.length - 1]).getCharSequence("text")); if (!t.isEmpty()) v.texto = t; }
+        v.secreta = Avisos.secreto(paquete, v.app, titulo, v.texto);
+        v.cuando = s.getPostTime();
+        return v;
+    }
+
+    private final Map<String, Long> avisadas = new LinkedHashMap<>();
+
+    private void avisar(StatusBarNotification s, boolean deWhatsApp) {
+        ManosNexa m = ManosNexa.viva;
+        String modo = Ajustes.avisosModo(this);
+        if (m == null || modo.isEmpty()) return;
+        Vista v = ver(s, deWhatsApp);
+        if (v == null) return;
+        // La misma notificación vuelta a publicar sin nada nuevo (pasa al encender la pantalla) no se dice dos veces
+        Long ya = avisadas.get(v.clave);
+        if (ya != null && ya == v.cuando) return;
+        if (avisadas.size() > 200) avisadas.clear();
+        avisadas.put(v.clave, v.cuando);
+        if (v.secreta) { Registro.i(TAG, "avisos: llegó una que no se dice en voz alta (un código, o de una app de banco)"); return; }
+        if (!Avisos.aplica(modo, Ajustes.avisosQuien(this), v.app, v.titulo, v.texto, v.mensaje)) return;
+        m.llegoAviso(v.llegada());
+    }
+
+    /** Las notificaciones que hay ahora mismo, de la más nueva a la más vieja. No se guarda nada: se leen del sistema al momento. */
+    static List<Vista> activas() {
+        List<Vista> l = new ArrayList<>();
+        MensajesNexa yo = viva;
+        if (yo == null) return l;
+        try {
+            StatusBarNotification[] a = yo.getActiveNotifications();
+            if (a != null) for (StatusBarNotification s : a) { Vista v = yo.ver(s, appDe(s.getPackageName(), s.getNotification() == null ? null : s.getNotification().extras) != null); if (v != null) l.add(v); }
+        } catch (Exception ignorada) { /* sin acceso en este momento */ }
+        java.util.Collections.sort(l, (p, q) -> Long.compare(q.cuando, p.cuando));
+        return l;
     }
 
     // Al abrir el chat (o descartar la notificación) esos mensajes ya no están pendientes
     @Override public void onNotificationRemoved(StatusBarNotification s) {
         if (s == null) return;
         synchronized (chats) { if (chats.remove(s.getKey()) != null) dichos.remove(s.getKey()); }
+        ManosNexa m = ManosNexa.viva;
+        if (m != null) m.llamadaDeAppSeFue(s.getKey());
+    }
+
+    private static android.app.PendingIntent boton(Bundle x, String k) { try { Parcelable p = x.getParcelable(k); return p instanceof android.app.PendingIntent ? (android.app.PendingIntent) p : null; } catch (Exception e) { return null; } }
+
+    // Una llamada de WhatsApp (timbrando, o ya en curso) no es un mensaje: se le pasa a quien pregunta «¿contestas?».
+    // Se reconoce por la categoría «llamada» o por el estilo de llamada de Android 12+, y sus botones salen de ahí.
+    private boolean llamada(StatusBarNotification s, Notification n, String app) {
+        Bundle x = n.extras;
+        int tipo = x.getInt("android.callType", 0);                     // 1 entrante, 2 en curso, 3 filtrando
+        if (!Notification.CATEGORY_CALL.equals(n.category) && tipo == 0) return false;
+        android.app.PendingIntent contestar = boton(x, "android.answerIntent"), rechazar = boton(x, "android.declineIntent");
+        boolean colgar = boton(x, "android.hangUpIntent") != null;
+        if (n.actions != null) for (Notification.Action a : n.actions) {
+            if (a.actionIntent == null) continue;
+            String t = Parecido.llano(str(a.title));
+            if (contestar == null && t.matches("^(?:contestar|responder|atender|aceptar|answer|accept)\\b.*")) contestar = a.actionIntent;
+            if (rechazar == null && t.matches("^(?:rechazar|declinar|decline|reject|ignorar)\\b.*")) rechazar = a.actionIntent;
+            if (t.matches("^(?:colgar|finalizar|terminar|hang ?up|end)\\b.*")) colgar = true;
+        }
+        // En curso: lo dice Android, o es una notificación fija con botón de colgar. Una «llamada perdida» no es ninguna
+        // de las dos (ni timbra ni está en curso): sigue su camino de siempre, como un aviso que se puede leer.
+        boolean enCurso = contestar == null && (tipo == 2 || ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0 && colgar));
+        if (contestar == null && !enCurso) return false;
+        ManosNexa m = ManosNexa.viva;
+        if (m == null) return true;
+        String nombreApp = Mensajes.appDicha(app);
+        if (enCurso) { m.llamadaDeApp(s.getKey(), null, nombreApp, false, null, null, true); return true; }
+        String quien = "";
+        try { Parcelable p = x.getParcelable("android.callPerson"); if (p instanceof android.app.Person && ((android.app.Person) p).getName() != null) quien = ((android.app.Person) p).getName().toString(); } catch (Exception ignorada) { /* sin persona */ }
+        if (quien.isEmpty()) quien = str(cs(x, Notification.EXTRA_TITLE));
+        boolean video = x.getBoolean("android.callIsVideo", false) || Parecido.llano(str(cs(x, Notification.EXTRA_TEXT))).matches(".*\\bvideo.*");
+        m.llamadaDeApp(s.getKey(), quien, nombreApp, video, contestar, rechazar, false);
+        return true;
     }
 
     private static CharSequence cs(Bundle b, String k) { try { return b.getCharSequence(k); } catch (Exception e) { return null; } }
@@ -101,6 +229,7 @@ public class MensajesNexa extends NotificationListenerService {
         if (n == null || n.extras == null) return false;
         String app = appDe(s.getPackageName(), n.extras);
         if (app == null) return false;                                                    // otra app: ni se mira
+        if (llamada(s, n, app)) return false;                                             // una llamada timbrando o en curso no es un mensaje
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return false;                 // el resumen «5 mensajes de 2 chats» repite lo demás
         Bundle x = n.extras;
         Parcelable[] crudos = null;
@@ -151,7 +280,11 @@ public class MensajesNexa extends NotificationListenerService {
             if (ya != null) e.chat.dichoHasta = ya;
             chats.put(s.getKey(), e);
         }
-        Log.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
+        anotarReciente(e.chat.titulo, app, e.chat.grupo, Mensajes.terminaEnAudio(e.chat), s.getPostTime());
+        Registro.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
+        // 0.6, punto 41: con «Contesto por ti» encendido, lo nuevo de un chat de Business se contesta desde aquí
+        if (e.responder != null) try { ContestoNexa.llego(this, s.getKey(), "business".equals(app) ? Ausencia.BUSINESS : "whatsapp".equals(app) ? "com.whatsapp" : app, titulo, grupo, crudos, texto, s.getPostTime()); } catch (Exception x2) { Registro.w(TAG, "contesto: no se pudo mirar ese mensaje"); }
+        else if (ContestoNexa.encendida(this) && "business".equals(app)) Registro.i(TAG, "contesto: esa notificación no deja contestar");
         return true;
     }
 
@@ -185,10 +318,10 @@ public class MensajesNexa extends NotificationListenerService {
             for (RemoteInput x : r) b.putCharSequence(x.getResultKey(), texto.trim());
             RemoteInput.addResultsToIntent(r, i, b);
             e.responder.actionIntent.send(c, 0, i);
-            Log.i(TAG, "mensajes: respuesta enviada por la notificación de " + Mensajes.appDicha(e.chat.app));
+            Registro.i(TAG, "mensajes: respuesta enviada por la notificación de " + Mensajes.appDicha(e.chat.app));
             return true;
         } catch (Exception x) {
-            Log.w(TAG, "mensajes: la notificación no aceptó la respuesta");
+            Registro.w(TAG, "mensajes: la notificación no aceptó la respuesta");
             return false;
         }
     }

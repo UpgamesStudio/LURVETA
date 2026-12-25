@@ -61,6 +61,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     @Override
     public void onInit(int estado) {
         if (estado != TextToSpeech.SUCCESS) return;
+        Sonido.comoAsistente(tts);
         Locale tel = Locale.getDefault();
         int r = "es".equals(tel.getLanguage()) ? tts.setLanguage(tel) : TextToSpeech.LANG_NOT_SUPPORTED;
         if (r < 0) r = tts.setLanguage(new Locale("es", "US"));
@@ -183,8 +184,8 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     private void tono(boolean abre) {
         if (!Ajustes.sonidos(actividad)) return;
         try {
-            if (tonos == null) tonos = new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 45);
-            tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
+            if (tonos == null) tonos = Sonido.tonos();
+            if (tonos != null) tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
         } catch (Exception ignorada) { /* sin tonos en este teléfono */ }
     }
 

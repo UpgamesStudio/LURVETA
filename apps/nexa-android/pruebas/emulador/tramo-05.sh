@@ -8,12 +8,23 @@ if [ -f "$S/Nexa-anterior.apk" ]; then
   timeout 60 $ADB wait-for-device || true
   encender_manos
   gancho "--es api http://10.0.2.2:8787 --es token prueba-anterior --es usuario mamita" 3
+  # 0.6.3: como en su teléfono, la anterior con «Despertar con Nexa» encendido y el micrófono permitido
+  $ADB shell pm grant com.lurveta.nexa android.permission.RECORD_AUDIO > /dev/null 2>&1 || true
+  gancho "--es escucha 1" 4
+  echo "versión anterior: $($ADB shell dumpsys package com.lurveta.nexa | grep -m1 versionName | tr -d ' ')"
   echo "instalar encima: $($ADB install -r "$S/Nexa-prueba.apk" 2>&1 | tail -n 1)"
   sleep 5
   $ADB logcat -c || true
   gancho "--es datos 1" 3
   echo "accesibilidad tras actualizar: $($ADB shell settings get secure enabled_accessibility_services)"
-  marca 'ACTUALIZAR' 'prueba: datos'
+  # Tras actualizar: el interruptor sigue como lo dejó y el oído propio abre el micrófono y se queda con él
+  gancho "--es oido_real 1" 2
+  espera_n 'escucha: el oído propio abre el micrófono' 1 60
+  sleep 12
+  gancho "--es estado_escucha tras-actualizar" 2
+  gancho "--es oido_real 0" 2
+  gancho "--es escucha 0" 4
+  marca 'ACTUALIZAR' 'prueba: datos|prueba: estado de la escucha|escucha: el oído propio'
 else
   echo "SIN APK ANTERIOR"
 fi
@@ -436,8 +447,11 @@ decir 'nexa que tengo manana' 1
 espera_n 'panel: escuchando' 1 25
 gancho "--es oido 'borra lo de la tarea'" 1
 espera_n 'panel: escuchando' 2 25
-gancho "--es oido 'deshacer'" 1
+# 0.6, pantalla 3-1 aprobada: antes de borrar pregunta «¿Lo borro?», y borra con el «sí»
+gancho "--es oido 'sí'" 1
 espera_n 'panel: escuchando' 3 25
+gancho "--es oido 'deshacer'" 1
+espera_n 'panel: escuchando' 4 25
 gancho "--es rec_cuantos 1" 1
 marca 'AGENDA' 'paso:|fin ok|panel: dice|recordatorios:|prueba: recordatorios' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true

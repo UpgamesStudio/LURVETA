@@ -13,6 +13,9 @@ const hex = n => Math.floor(n).toString(16).padStart(8, '0') + '0'.repeat(16);
 const subidas = {};
 let FOTO = 'no';   // /nexus/pantalla: «no» = servidor sin esa pieza (404); «si», «grande» (413 una vez) o «rapido» (429 una vez)
 const PARTE = 1048576;
+// 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
+let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
+const DUENO = 'Daniel';
 
 http.createServer((req, res) => {
   const trozos = [];
@@ -33,6 +36,7 @@ http.createServer((req, res) => {
       res.writeHead(200); return res.end();
     }
     if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
+    if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
     if (req.method === 'POST' && ruta === '/nexus/publicar/preparar') {
       const nombre = (/ponle (?:el nombre de |de nombre )?([\wáéíóúñ]+)/i.exec(d.orden || '') || [])[1] || 'Sin nombre';
       console.log('POST /nexus/publicar/preparar', JSON.stringify(d));
@@ -63,8 +67,45 @@ http.createServer((req, res) => {
     }
     if (req.method === 'POST' && ruta === '/items/add') { console.log('POST /items/add', JSON.stringify(d)); return json(201, { success: true, ok: true, id: 'b'.repeat(24), item: { title: d.title }, sospecha: null }); }
     if (req.method === 'GET' && /^\/notificaciones\/[^/]+$/.test(ruta)) {
-      console.log('GET', ruta, '→ 1 aviso sin leer');
-      return json(200, { success: true, noLeidas: 1, notificaciones: [{ _id: hex(Date.now() / 1000 + 300), tipo: 'descarga', emisor: 'marea', itemTitle: 'Ceniza Roja', leida: false, fecha: new Date().toISOString() }] });
+      const lista = [{ _id: hex(Date.now() / 1000 + 300), tipo: 'descarga', emisor: 'marea', itemTitle: 'Ceniza Roja', leida: false, fecha: new Date().toISOString() }];
+      // El chat de Lurveta lo vigila el servidor: lo urgente llega como un aviso de Nexa, sin el texto del mensaje (contrato-0.6, sección 6)
+      if (URGENTE_LURVETA && AUS.encendida) lista.push({ _id: 'a'.repeat(8) + '0'.repeat(16), tipo: 'sistema', emisor: 'NEXUS', itemId: 'nexa-ausencia:urgente', itemTitle: 'Nexa: @laura dice que es urgente', leida: false, fecha: new Date().toISOString() });
+      console.log('GET', ruta, '→', lista.length, lista.length === 1 ? 'aviso sin leer' : 'avisos sin leer (uno urgente de Nexa)');
+      return json(200, { success: true, noLeidas: lista.length, notificaciones: lista });
+    }
+    if (ruta === '/nexus/ausencia' && req.method === 'POST') {
+      if (d.encendida) {
+        const c = d.canales || {};
+        if (!c.business && !c.lurveta) return json(400, { ok: false, code: 'SIN_CANAL' });
+        AUS = { encendida: true, desde: Date.now(), hasta: +d.hasta, canales: { business: !!c.business, lurveta: !!c.lurveta }, familia: Array.isArray(d.familia) ? d.familia : [] };
+      } else { AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }; URGENTE_LURVETA = false; }
+      console.log(`POST /nexus/ausencia encendida=${!!d.encendida}` + (d.encendida ? ` business=${AUS.canales.business} lurveta=${AUS.canales.lurveta} familia=${JSON.stringify(AUS.familia)} minutos=${Math.round((AUS.hasta - Date.now()) / 60000)}` : '') + ` otros=${Object.keys(d).filter(k => !['encendida', 'hasta', 'canales', 'familia'].includes(k)).join(',') || 'ninguno'}`);
+      return json(200, { ok: true, ...AUS });
+    }
+    if (ruta === '/nexus/ausencia/resumen' && req.method === 'GET') {
+      const personas = RESUMEN_LURVETA ? [{ canal: 'lurveta', quien: '@laura', quiso: 'Quiere publicar su juego y tiene una duda', lediji: 'No le prometí nada.', urgente: false }] : [];
+      RESUMEN_LURVETA = false;
+      console.log('GET /nexus/ausencia/resumen →', personas.length, 'de Lurveta');
+      return json(200, { ok: true, personas });
+    }
+    if (ruta === '/nexus/atender' && req.method === 'POST') {
+      const conv = Array.isArray(d.conversacion) ? d.conversacion : [], ult = conv.length ? conv[conv.length - 1] : null;
+      const fam = d.voz === 'familia', n = String(d.nombre || '').split(' ')[0], deNexa = +d.deNexa || 0;
+      const ya = conv.some(t => t.quien === 'nexa'), texto = ult ? String(ult.texto || '') : '';
+      console.log(`POST /nexus/atender canal=${d.canal} voz=${d.voz} nombre=${JSON.stringify(d.nombre)} turnos=${conv.length} deNexa=${deNexa} ultimo=${ult ? ult.quien : '-'} otros=${Object.keys(d).filter(k => !['canal', 'voz', 'nombre', 'conversacion', 'deNexa'].includes(k)).join(',') || 'ninguno'}`);
+      if (d.canal !== 'business') return json(400, { ok: false, code: 'CANAL' });
+      if (!AUS.encendida || !AUS.canales.business) { console.log('   → 409 (apagado para Business)'); return json(409, { ok: false, code: 'APAGADA' }); }
+      if (!ult || ult.quien !== 'ellos') return json(400, { ok: false });
+      const r = (respuesta, extra = {}) => json(200, { ok: true, respuesta, urgente: false, motivo: '', resumen: texto.slice(0, 200), fin: false, aviso: false, ...extra });
+      if (deNexa >= 5) return r(null, { fin: true });
+      if (/respuesta automatica|gracias por escribirnos/i.test(texto)) return r(null, { fin: true, motivo: 'respuesta automática' });
+      if (deNexa >= 4) return r(fam ? `Ya le dejé todo dicho, ${n}. Él te escribe apenas pueda.` : `Ya le dejé todo a ${DUENO}. Él te escribe apenas pueda.`, { fin: true });
+      if (/urgente|llaves/i.test(texto)) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`,
+        { urgente: true, aviso: true, motivo: 'se le quedaron las llaves adentro y necesita que la llames' });
+      if (!ya) return r(fam ? `Hola, ${n}. Soy Nexa, la asistente de ${DUENO}. Ahorita está ocupado, pero me dejó pendiente de ti. ¿Le digo algo, o es urgente?`
+        : `¡Hola! En este momento ${DUENO} no está disponible. Soy Nexa, su asistente de Lurveta. Cuéntame el motivo de tu mensaje y se lo paso.`);
+      const motivo = /reloj/i.test(texto) ? 'quiere saber el precio del reloj azul' : /almorz/i.test(texto) ? 'pregunta si vas a almorzar' : 'dejó un mensaje';
+      return r(fam ? `Listo, ${n}, ya le dejé tu mensaje.` : `Listo, ya le pasé tu mensaje a ${DUENO}. Te responde apenas pueda.`, { motivo, fin: true });
     }
     if (req.method === 'POST' && ruta === '/nexus/chat') {
       const pide = String(d.mensaje || '');
@@ -82,6 +123,8 @@ http.createServer((req, res) => {
     if (ruta === '/prueba') {
       const q = new URL(req.url, 'http://x').searchParams;
       if (q.get('foto')) FOTO = q.get('foto');
+      if (q.get('urgente_lurveta')) { URGENTE_LURVETA = q.get('urgente_lurveta') === 'si'; console.log('interruptor: urgente de Lurveta=' + URGENTE_LURVETA); }
+      if (q.get('resumen_lurveta')) RESUMEN_LURVETA = q.get('resumen_lurveta') === 'si';
       console.log('interruptor: foto=' + FOTO);
       return json(200, { ok: true, foto: FOTO });
     }
@@ -99,7 +142,9 @@ http.createServer((req, res) => {
         if (marca >= 0xC0 && marca <= 0xC2) { alto = bytes.readUInt16BE(i + 5); ancho = bytes.readUInt16BE(i + 7); break; }
         i += 2 + largo;
       }
-      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma'].includes(k)).join(',') || 'ninguno'}`);
+      // Desde la 0.6 la app manda también el paquete de la app que está delante: es la segunda cerradura del candado de
+      // bancos en el servidor (PR 153). Es un campo conocido y se anota aparte; cualquier otro dato de más sigue saliendo en «otros».
+      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma', 'paquete'].includes(k)).join(',') || 'ninguno'} paquete=${JSON.stringify(d.paquete || '')}`);
       if (!esJpeg) return json(400, { ok: false, code: 'IMAGEN_INVALIDA', error: 'Eso no es una imagen que pueda mirar.' });
       // Para revisar a ojo que Nexa no sale en su propia foto (solo en la prueba del emulador)
       if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }
@@ -118,7 +163,7 @@ http.createServer((req, res) => {
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
-      console.log(`POST /nexus/plan frase=${JSON.stringify(f)} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
+      console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
@@ -126,12 +171,25 @@ http.createServer((req, res) => {
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)
       else if (/comunicame/.test(f)) r = { pregunta: '¿A quién llamo?' };
+      // 0.6: los campos nuevos de un mensaje solo se le devuelven a una app que dice entenderlos (version 0.6 o más)
+      else if (/sera que le preguntas a mamita/.test(f)) r = parseFloat(d.version) >= 0.6 ? { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'como sigue', modo: 'pregunta' }] } : { improvisar: true };
       // Crear una rutina: el servidor la manda con sus pasos dentro (la app tiene que guardarlos, preguntando antes)
       else if (/para estudiar tranquilo/.test(f)) r = { pasos: [{ tipo: 'rutina', nombre: 'modo estudio', pasos: [{ tipo: 'volumen', nivel: 0 }, { tipo: 'brillo', direccion: 'bajar' }] }] };
       else if (/de verdad que es lurveta/.test(f)) r = { charla: true };
       else r = { improvisar: true };
       console.log('   →', JSON.stringify(r));
       return json(200, { ok: true, pasos: [], pregunta: null, charla: false, improvisar: false, ms: 412, ...r });
+    }
+    // 0.6: pulir un recado que las reglas del teléfono dejaron dudoso (contrato-0.6, punto 3)
+    if (req.method === 'POST' && ruta === '/nexus/redactar') {
+      const dicho = String(d.dicho || '');
+      console.log(`POST /nexus/redactar tipo=${JSON.stringify(d.tipo || '')} trato=${JSON.stringify(d.trato || '')} dicho=${JSON.stringify(dicho)} otros=${Object.keys(d).filter(k => !['dicho', 'trato', 'tipo'].includes(k)).join(',') || 'ninguno'}`);
+      if (!dicho) return json(400, { ok: false });
+      if (/ya llego/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (/ya desayuno/.test(dicho)) return json(200, { ok: false, code: 'NO_REDACTADO' });
+      if (/ya salio/.test(dicho)) return json(200, { ok: true, texto: '¿Ya saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo
+      if (/ya almorzo/.test(dicho)) return json(200, { ok: true, texto: d.trato === 'usted' ? '¿Ya almorzó?' : '¿Ya almorzaste?' });
+      return json(200, { ok: false, code: 'NO_REDACTADO' });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};

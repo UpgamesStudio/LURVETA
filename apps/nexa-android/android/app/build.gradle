@@ -7,12 +7,14 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "0.5.0"
+        versionCode 11
+        versionName "0.6.5"
         // El lector de letras (cámara) trae código nativo por arquitectura: van las de los teléfonos de hoy y la del emulador
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            // El oído propio abre sus modelos sin copiarlos: tienen que ir sin comprimir dentro de la APK
+            noCompress 'tflite', 'bin'
         }
     }
     // Firma: solo si el entorno trae el almacén de claves (GitHub Actions). Puede venir de los secretos
@@ -30,13 +32,18 @@ android {
         }
     }
     buildTypes {
+        // 0.6, punto 27: R8 en la versión final, y también en la de prueba para que todas las pruebas corran sobre el
+        // código ya encogido (R8 puede romper lo que se llama por su nombre). Los recursos no se tocan.
         debug {
             if (System.getenv("NEXA_KEYSTORE")) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
             if (System.getenv("NEXA_KEYSTORE")) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled true
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -55,6 +62,8 @@ dependencies {
     implementation project(':capacitor-android')
     // Leer letras en una foto dentro del teléfono (billetes, papeles): el modelo viaja en la app, no usa internet
     implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // El oído propio de «nexa»: corre sus dos modelos de openWakeWord dentro del teléfono (Apache 2.0)
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
     implementation project(':capacitor-cordova-android-plugins')
 }
 

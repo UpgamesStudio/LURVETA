@@ -16,7 +16,6 @@ import android.os.SystemClock;
 import android.provider.CallLog;
 import android.telephony.SmsManager;
 import android.telephony.TelephonyManager;
-import android.util.Log;
 import android.view.KeyEvent;
 
 import org.json.JSONArray;
@@ -173,10 +172,10 @@ final class EmergenciaNexa {
         }
         for (String[] k : guardados) { boolean ya = false; for (String[] o : orden) if (mismo(o[1], k[1])) ya = true; if (!ya) orden.add(k); }
         if (orden.isEmpty()) {
-            Log.i(TAG, "emergencia: sin contactos de emergencia");
+            Registro.i(TAG, "emergencia: sin contactos de emergencia");
             return null;
         }
-        Log.i(TAG, "emergencia: empieza, " + orden.size() + " por llamar y " + guardados.size() + " por avisar");
+        Registro.i(TAG, "emergencia: empieza, " + orden.size() + " por llamar y " + guardados.size() + " por avisar");
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
             ventana = false;
@@ -193,7 +192,7 @@ final class EmergenciaNexa {
     /** «Prueba de emergencia»: dice a quién llamaría y a quién le escribiría. No llama ni escribe. */
     String prueba() {
         List<String[]> l = contactos(s);
-        Log.i(TAG, "emergencia: prueba, sin llamar ni escribir");
+        Registro.i(TAG, "emergencia: prueba, sin llamar ni escribir");
         if (l.isEmpty()) return "Prueba de emergencia. No tienes contactos de emergencia: no llamaría a nadie. Di: nexa, agrega a mamá como contacto de emergencia.";
         StringBuilder b = new StringBuilder("Prueba de emergencia. Llamaría primero a " + l.get(0)[0]);
         for (int i = 1; i < l.size(); i++) b.append(i == l.size() - 1 ? " y después a " : ", después a ").append(l.get(i)[0]);
@@ -215,12 +214,12 @@ final class EmergenciaNexa {
         final boolean cuelga = activa && enLlamada();
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
-            if (cuelga) Log.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
+            if (cuelga) Registro.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
             ventana = false; activa = false;
             cola.clear(); avisados.clear();
             if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora() + ".");
         });
-        Log.i(TAG, "emergencia: falsa alarma, avisa a " + a.size());
+        Registro.i(TAG, "emergencia: falsa alarma, avisa a " + a.size());
         return a.isEmpty() ? "Listo, detuve la emergencia." : "Listo. Les avisé que fue una falsa alarma.";
     }
 
@@ -239,7 +238,7 @@ final class EmergenciaNexa {
         avisados.addAll(a);
         if (puede) ubicar(loc -> {
             if (avisados.isEmpty()) return;          // fue una falsa alarma: ya no se manda nada más
-            if (loc != null) sms(a, "Mi ubicación: " + mapa(loc)); else Log.i(TAG, "emergencia: la ubicación no llegó");
+            if (loc != null) sms(a, "Mi ubicación: " + mapa(loc)); else Registro.i(TAG, "emergencia: la ubicación no llegó");
         });
     }
 
@@ -279,8 +278,8 @@ final class EmergenciaNexa {
     }
 
     private void sms(List<String[]> a, String texto) {
-        if (simulada) { for (String[] k : a) Log.i(TAG, "emergencia: SMS simulado a " + k[0] + ": " + texto); return; }
-        if (!tiene(Manifest.permission.SEND_SMS)) { Log.i(TAG, "emergencia: sin permiso de SMS, no se escribió a nadie"); return; }
+        if (simulada) { for (String[] k : a) Registro.i(TAG, "emergencia: SMS simulado a " + k[0] + ": " + texto); return; }
+        if (!tiene(Manifest.permission.SEND_SMS)) { Registro.i(TAG, "emergencia: sin permiso de SMS, no se escribió a nadie"); return; }
         int enviados = 0;
         try {
             SmsManager m = Build.VERSION.SDK_INT >= 31 ? s.getSystemService(SmsManager.class) : SmsManager.getDefault();
@@ -289,8 +288,8 @@ final class EmergenciaNexa {
                 if (partes.size() > 1) m.sendMultipartTextMessage(k[1], null, partes, null, null); else m.sendTextMessage(k[1], null, texto, null, null);
                 enviados++;
             }
-        } catch (Exception e) { Log.w(TAG, "emergencia: fallo al enviar SMS", e); }
-        Log.i(TAG, "emergencia: SMS enviados a " + enviados + " de " + a.size());
+        } catch (Exception e) { Registro.w(TAG, "emergencia: fallo al enviar SMS", e); }
+        Registro.i(TAG, "emergencia: SMS enviados a " + enviados + " de " + a.size());
     }
 
     // ── Llamar, y seguir con el siguiente si no contesta ───────────────────────────────────────────────────────
@@ -300,11 +299,11 @@ final class EmergenciaNexa {
         descolgado = false;
         llamadaDesde = System.currentTimeMillis();
         boolean sola = tiene(Manifest.permission.CALL_PHONE);
-        Log.i(TAG, "emergencia: llamando a " + k[0] + (sola ? "" : " (sin permiso para marcar sola: queda en el marcador)"));
+        Registro.i(TAG, "emergencia: llamando a " + k[0] + (sola ? "" : " (sin permiso para marcar sola: queda en el marcador)"));
         try {
             s.startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", k[1], null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
-            Log.w(TAG, "emergencia: no se pudo abrir la llamada", e);
+            Registro.w(TAG, "emergencia: no se pudo abrir la llamada", e);
             siguiente(k[0] + " no se pudo llamar.");
             return;
         }
@@ -321,7 +320,7 @@ final class EmergenciaNexa {
         if (!activa || !enLlamada()) return;
         int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
         if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
-        else Log.i(TAG, "emergencia: altavoz=" + (r > 0));
+        else Registro.i(TAG, "emergencia: altavoz=" + (r > 0));
     }
 
     private boolean enLlamada() {
@@ -348,8 +347,8 @@ final class EmergenciaNexa {
         if (!activa || turno >= cola.size()) return;
         final String[] k = cola.get(turno);
         int duro = duracion(k[1]);
-        if (pruebaDuracion > -2) { Log.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
-        Log.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
+        if (pruebaDuracion > -2) { Registro.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
+        Registro.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
         if (duro == 0) { siguiente(k[0] + " no contestó."); return; }
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Ayuda en curso", "Llamé a " + k[0], "¿Pudiste hablar con " + k[0] + "?", "", new String[] { "Sí, ya hablé", "Llama al siguiente" }, new String[] { "sí", "no contestó" }, true, false);
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
@@ -378,7 +377,7 @@ final class EmergenciaNexa {
         turno++;
         if (turno < cola.size()) {
             String t = (porque.isEmpty() ? "" : porque + " ") + "Llamo a " + cola.get(turno)[0] + ".";
-            Log.i(TAG, "emergencia: sigue con " + cola.get(turno)[0]);
+            Registro.i(TAG, "emergencia: sigue con " + cola.get(turno)[0]);
             s.decirEnVoz(t);
             ui.postDelayed(this::llamar, 1500 + t.length() * 70L);
             return;
@@ -397,7 +396,7 @@ final class EmergenciaNexa {
     /** Deja la línea de emergencias en el marcador (nunca la marca sola). Devuelve lo que Nexa dice. */
     String marcador() {
         final String linea = numeroDeLinea();
-        if (simulada) Log.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
+        if (simulada) Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
         else {
             try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
             catch (Exception e) { return "No pude abrir el marcador. Marca el " + linea + " tú."; }
@@ -435,7 +434,7 @@ final class EmergenciaNexa {
         activa = false;
         ui.removeCallbacksAndMessages(null);
         cola.clear();
-        Log.i(TAG, "emergencia: terminó");
+        Registro.i(TAG, "emergencia: terminó");
         s.decirEnVoz(dicho);
     }
 
@@ -452,7 +451,7 @@ final class EmergenciaNexa {
         if (toques < 3) return;
         toques = 0;
         ventana = true;
-        Log.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
+        Registro.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
         vibrar(new long[] { 0, 180, 120, 180, 120, 180 });
         s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", pruebaVentana, dicho -> {
             if (ventana && Parecido.llano(dicho).matches(".*\\b(?:cancela|cancelar|cancelala|no|falsa alarma|para|detente|alto|detenla)\\b.*")) cancelar("la voz");
@@ -469,7 +468,7 @@ final class EmergenciaNexa {
     private void disparar() {
         if (!ventana) return;
         ventana = false;
-        Log.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
+        Registro.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
         String dicho = pedir(null, null);
         if (dicho == null) ofrecerLinea("No tienes contactos de emergencia guardados."); else s.decirEnVoz(dicho);
     }
@@ -478,7 +477,7 @@ final class EmergenciaNexa {
         ventana = false;
         toques = 0;
         ui.removeCallbacks(disparo);
-        Log.i(TAG, "emergencia: cancelada con " + como);
+        Registro.i(TAG, "emergencia: cancelada con " + como);
         vibrar(new long[] { 0, 500 });
         s.decirEnVoz("Emergencia cancelada.");
     }
