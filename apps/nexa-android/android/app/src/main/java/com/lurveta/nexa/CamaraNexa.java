@@ -71,7 +71,8 @@ public class CamaraNexa extends Activity {
      */
     static Resultado tomar(Context c, String guia, int tomas, long espera) {
         // Con las gafas puestas se mira por ellas: ya apuntan a donde mira la persona y no hay que abrir nada en el teléfono
-        if (pruebaFotos == null && PuenteGafas.ojos(c)) {
+        // En la pública, solo si la persona ya le permitió la cámara a Nexa: si no, sigue abajo y la pide
+        if (pruebaFotos == null && PuenteGafas.ojos(c) && (!BuildConfig.PUBLICA || c.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED)) {
             Resultado g = new Resultado();
             for (int i = 0; i < Math.max(1, Math.min(2, tomas)); i++) { Bitmap b = PuenteGafas.foto(c); if (b != null) g.fotos.add(b); }
             if (!g.fotos.isEmpty()) return g;
