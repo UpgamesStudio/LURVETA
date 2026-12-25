@@ -17,9 +17,10 @@
     // Con pocas opciones la rueda las repite para que siempre se vean dos por lado
     const copias = Math.max(1, Math.ceil(5 / N));
     const palabras = []; for (let c = 0; c < copias; c++) o.opciones.forEach((x, i) => palabras.push({ i: i + c * N, n: h('span', { class: 'ob-dial-p' }, x.txt) }));
-    const nota = h('span', { class: 'ob-dial-nota' });
+    const nota = h('span', { class: 'ob-dial-nota' }), sonda = h('span', { class: 'ob-dial-nota ob-dial-sonda', 'aria-hidden': 'true' }, 'M');
     const rango = h('input', { type: 'range', min: 0, max: N - 1, step: 1, class: 'ob-dial-rango', 'aria-label': o.nombre });
-    const nodo = h('div', { class: 'ob-dial', 'data-tipo': o.tipo || 'normal' }, aro.nodo, h('div', { class: 'ob-dial-pal', 'aria-hidden': 'true' }, palabras.map(p => p.n), nota), rango);
+    const nodo = h('div', { class: 'ob-dial', 'data-tipo': o.tipo || 'normal' }, aro.nodo, h('div', { class: 'ob-dial-pal', 'aria-hidden': 'true' }, palabras.map(p => p.n), nota, sonda), rango);
+    let cabe = 1, zoom = 1;   // con la letra agrandada: cuánto se encogen las palabras para no salirse, y cuánto creció la letra
 
     const elegida = () => modulo(Math.round(pos), N);
     function pinta() {
@@ -31,12 +32,12 @@
         if (!l) continue;
         const st = p.n.style;
         st.transform = `translate(${O.r2(l.x * k + g.cx)}px, ${O.r2(cy + l.y * k)}px) translateY(-50%)`;
-        st.setProperty('--z', O.r2(l.z)); st.opacity = O.r2(l.o); st.fontWeight = l.elegida ? 500 : 400;
+        st.setProperty('--z', O.r2(l.z * cabe)); st.opacity = O.r2(l.o); st.fontWeight = l.elegida ? 500 : 400;
       }
       const e = elegida(), txt = o.opciones[e].nota || '';
       if (nota.textContent !== txt) nota.textContent = txt;
       nota.style.opacity = O.r2(entre(1 - 3 * Math.abs(pos - Math.round(pos))));
-      nota.style.transform = `translate(${O.r2(-222 * k + g.cx + 4)}px, ${O.r2(cy + 26)}px)`;
+      nota.style.transform = `translate(${O.r2(-222 * k + g.cx + 4)}px, ${O.r2(cy + 26 * Math.max(1, zoom * cabe))}px)`;
       if (+rango.value !== e) rango.value = e;
       const voz = `${o.opciones[e].txt}${txt ? ' ' + txt : ''}, ${e + 1} de ${N}`;
       if (rango.getAttribute('aria-valuetext') !== voz) rango.setAttribute('aria-valuetext', voz);
@@ -46,9 +47,16 @@
       medidas = { k, cy: g.cy / O.MARCO.alto * alto };
       nodo.style.setProperty('--cy', medidas.cy + 'px');
       nodo.style.setProperty('--cx', g.cx + 'px');
+      // La palabra elegida cabe siempre entera entre el aro y el borde, y las vecinas no se montan
+      zoom = sonda.offsetHeight / 20.16 || 1; cabe = Math.min(1, (o.tipo === 'grande' ? 1.5 : 1.25) / zoom);
+      if (zoom > 1.02) {
+        const libre = -(O.lugarDial(0, g).x * k + g.cx) - 10;
+        for (const p of palabras) { p.n.hidden = false; p.n.style.setProperty('--z', g.z1); p.n.style.fontWeight = 500; if (p.n.offsetWidth) cabe = Math.min(cabe, libre / p.n.offsetWidth); }
+        nota.style.setProperty('--cabe', O.r2(Math.min(1, 1.25 / zoom)));
+      }
       pinta();
     }
-    new ResizeObserver(mide).observe(nodo);
+    { const v = new ResizeObserver(mide); v.observe(nodo); v.observe(sonda); }
 
     async function ve(a, ms = 260) {
       const yo = ++turno, desde = pos;

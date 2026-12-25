@@ -30,7 +30,7 @@ import android.widget.TextView;
  */
 final class MensajeDiaNexa {
     private static final String TAG = "ManosNexa";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A;
+    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A;
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static View vista;
     private static Runnable soloSeVa;
@@ -135,7 +135,7 @@ final class MensajeDiaNexa {
         Context c = m;
         // Con el teléfono en oscuro, la tarjeta clara (para que se vea sobre apps oscuras); si no, la oscura de Nexa
         boolean claro = oscuro(c);
-        int fondo = claro ? CR : BG, tinta = claro ? BG : CR, sub = claro ? 0xFF6E6860 : GR, borde = claro ? 0xFFDDD7CE : 0xFF2E2D33, sombra = claro ? 0xFF000000 : 0xFFC8C8C3;
+        int fondo = claro ? CR : BG, tinta = claro ? BG : CR, sub = claro ? 0xFF5C564F : GR, borde = claro ? 0xFFDDD7CE : 0xFF2E2D33, sombra = claro ? 0xFF000000 : 0xFFC8C8C3;
         FrameLayout marco = new FrameLayout(c);
         GradientDrawable s = new GradientDrawable(); s.setCornerRadius(dp(c, 30));
         s.setColor(claro ? 0x59000000 : (sombra & 0x00FFFFFF) | 0x66000000);   // la sombra corrida de la lámina
@@ -184,7 +184,7 @@ final class MensajeDiaNexa {
         pie.setGravity(Gravity.CENTER_VERTICAL);
         if (seDice) pie.addView(new Barras(c), new LinearLayout.LayoutParams(dp(c, 20), dp(c, 16)));
         TextView p = texto(c, seDice ? "Lo digo en voz alta · toca o desliza para cerrar" : "Toca o desliza para cerrar", 13, false, sub);
-        p.setSingleLine(true); p.setEllipsize(TextUtils.TruncateAt.END);
+        p.setMaxLines(3); p.setEllipsize(TextUtils.TruncateAt.END);   // con la letra en grande baja de renglón en vez de cortarse
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lp.leftMargin = seDice ? dp(c, 8) : 0;
         pie.addView(p, lp);
         LinearLayout.LayoutParams lpie = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lpie.topMargin = dp(c, 24); lpie.leftMargin = sangria;

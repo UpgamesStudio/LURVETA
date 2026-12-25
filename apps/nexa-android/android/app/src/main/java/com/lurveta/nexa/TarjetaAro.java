@@ -16,7 +16,7 @@ import android.widget.TextView;
  * y el texto debajo, con las medidas del dibujo (aro de 16 y trazo 5, título de 20, texto de 16 con renglón de 22).
  */
 final class TarjetaAro {
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, OS = 0xFF55514C;
+    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, OS = 0xFF6B6660;
 
     private TarjetaAro() { }
 
@@ -54,7 +54,7 @@ final class TarjetaAro {
         }
         if (nota != null && !nota.isEmpty()) {
             TextView n = new TextView(c);
-            n.setText(nota); n.setTextColor(0xFF77726B); n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); Letra.normal(n); n.setIncludeFontPadding(false);
+            n.setText(nota); n.setTextColor(0xFFA8A299); n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); Letra.normal(n); n.setIncludeFontPadding(false);
             LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             ln.topMargin = Math.round(22 * dp); ln.leftMargin = Math.round(16 * dp);
             caja.addView(n, ln);

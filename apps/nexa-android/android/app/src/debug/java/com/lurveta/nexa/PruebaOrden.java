@@ -153,6 +153,8 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // 0.6.7, actualizaciones: sin instalador de verdad en el emulador, y una consulta a mano («version_consulta 1»)
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
+            // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
+            if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
             // 0.6.8, mensaje del día: «mensaje_dia reiniciar | hora:7 | desbloqueo | cerrar | estado»
             if (i.hasExtra("mensaje_dia")) {
                 String q = i.getStringExtra("mensaje_dia");
@@ -597,5 +599,25 @@ public class PruebaOrden extends BroadcastReceiver {
             v.synthesizeToFile(frase, null, new java.io.File(dir, "voz-antes.wav"), "antes");
         });
         vozMuestra = t[0];
+    }
+
+    // ── 0.6.10: textos cortados ──
+    private static void cortes(Context app, String nombre) {
+        int n = 0; StringBuilder mal = new StringBuilder();
+        for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) n += mirarCortes(v, mal);
+        Log.i("ManosNexa", "prueba: cortes en " + nombre + " con letra " + app.getResources().getConfiguration().fontScale + ": " + n + " textos, " + (mal.length() == 0 ? "ninguno cortado" : "CORTADOS " + mal));
+    }
+    private static int mirarCortes(android.view.View v, StringBuilder mal) {
+        if (v.getVisibility() != android.view.View.VISIBLE) return 0;
+        int n = 0;
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) n += mirarCortes(((android.view.ViewGroup) v).getChildAt(i), mal);
+        if (v instanceof android.widget.TextView && ((android.widget.TextView) v).length() > 0) {
+            n++;
+            android.text.Layout l = ((android.widget.TextView) v).getLayout();
+            boolean corta = l == null || l.getHeight() > v.getHeight() - v.getPaddingTop() - v.getPaddingBottom() + 2;
+            for (int i = 0; l != null && i < l.getLineCount(); i++) corta |= l.getEllipsisCount(i) > 0;
+            if (corta) mal.append('«').append(((android.widget.TextView) v).getText()).append("» ");
+        }
+        return n;
     }
 }

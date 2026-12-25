@@ -19,7 +19,7 @@ import android.widget.TextView;
  */
 final class Oyendo {
     static final String TITULO = "Te escucho", TEXTO = "Sigo aquí mientras hablas", BOTON = "Cancelar", ESCRIBIR = "Escribir";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, CA = 0xFF151418, ASA = 0xFF3A3940;
+    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, CA = 0xFF151418, ASA = 0xFF3A3940;
 
     private final WindowManager wm;
     private final float dp;
@@ -72,11 +72,11 @@ final class Oyendo {
             LinearLayout botones = new LinearLayout(c);
             TextView w = boton(c, ESCRIBIR, "Dejar de escuchar y escribir", alEscribir);
             TextView x = boton(c, BOTON, "Dejar de escuchar", alCancelar);
-            LinearLayout.LayoutParams lw = new LinearLayout.LayoutParams(0, px(68), 1f), lx = new LinearLayout.LayoutParams(0, px(68), 1f);
+            LinearLayout.LayoutParams lw = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f), lx = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
             lx.leftMargin = px(12);
             botones.addView(w, lw);
             botones.addView(x, lx);
-            LinearLayout.LayoutParams lbs = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(68));
+            LinearLayout.LayoutParams lbs = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lbs.topMargin = px(46);
             caja.addView(botones, lbs);
 
@@ -93,7 +93,7 @@ final class Oyendo {
     private TextView boton(Context c, String texto, String dicho, Runnable accion) {
         TextView x = new TextView(c);
         x.setText(texto); x.setTextColor(CR); x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19); Letra.media(x);
-        x.setGravity(Gravity.CENTER);
+        x.setGravity(Gravity.CENTER); x.setMinHeight(px(68)); x.setPadding(px(10), px(8), px(10), px(8));
         GradientDrawable gb = new GradientDrawable(); gb.setColor(CA); gb.setCornerRadius(34 * dp);
         x.setBackground(gb);
         x.setContentDescription(dicho);

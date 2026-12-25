@@ -39,7 +39,7 @@ final class AroBurbuja extends View {
     void suelto(int tinta, int punto) { suelto = true; this.tinta = tinta; this.punto = punto; invalidate(); }
 
     private boolean sorda;              // no oye «nexa»: el aro en gris y tachado en ámbar (pantalla 1-2)
-    private static final int GRIS = 0xFF55514C;
+    private static final int GRIS = 0xFF6B6660;
 
     void sorda(boolean si) {
         if (sorda == si) return;
