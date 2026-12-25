@@ -58,7 +58,11 @@ class Malla:
             sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1); sp.use_cyclic_u = True
             for p, (a, b) in zip(sp.points, pts): p.co = (a, b, 0, 1)
         ob = bpy.data.objects.new('l', cu); bpy.context.collection.objects.link(ob); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob)
-        bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me); s.mete(bm, mat, color, m)
+        bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        # la curva deja el canto de los huecos mirando hacia dentro del muro y Cycles lo hornea negro: se orienta todo hacia fuera
+        c = bm.copy(); bmesh.ops.remove_doubles(c, verts=c.verts, dist=1e-5); bmesh.ops.recalc_face_normals(c, faces=c.faces); assert len(c.faces) == len(bm.faces), 'losa: caras perdidas'
+        for a, b in zip(bm.faces, c.faces): a.normal.dot(b.normal) < 0 and a.normal_flip()
+        c.free(); s.mete(bm, mat, color, m)
 
 def fuente(n, peso=None):
     f = os.path.join(LUZ, n + '.ttf')
@@ -201,7 +205,7 @@ def arbol(semilla, alto=4.6):
     for (p,) in hojas:
         d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, .6))).normalized(); t = d.cross(Vector((r.gauss(0, 1), r.gauss(0, 1), 1))).normalized(); a = r.uniform(.045, .075); b = a * .34; bm.faces.new([bm.verts.new(p + v) for v in (-d * a, t * b, d * a, -t * b)])
     s.mete(bm, Matrix(), (.17, .20, .10), 'hoja'); return s
-ARBOLES = [(6.35, 0, .35, 1.0, 0), (6.3, -16.0, 2.1, 1.12, 1), (6.5, -32.1, 4.0, .95, 0), (6.3, -40.0, 1.2, 1.1, 1), (6.4, -52.0 - 4, 5.2, 1.0, 0)]   # x, z, giro, tamaño, modelo
+ARBOLES = [(7.0, 0, .35, .95, 0), (7.0, -16.0, 2.1, .95, 1), (7.0, -32.1, 4.0, .92, 0), (7.0, -40.0, 1.2, .95, 1), (7.0, -56.0, 5.2, .95, 0)]   # x, z, giro, tamaño, modelo
 MACETAS = [(-.2, -7.1, .4, .30, 1, .46), (-3.9, -22.9, 2.2, .36, 0, .5), (-3.7, -33.1, 1.0, .40, 1, .5), (3.9, -47.0, 3.0, .34, 0, .46)]
 
 def escena(hacer_uv=True, luces=None):
