@@ -23,6 +23,27 @@ final class Sonido {
     static volatile Boolean dePrueba;
 
     /** La voz de Nexa sale como asistente: sigue el volumen de multimedia, pero no cuenta como música de otra app. */
+    /** 0.6.9: la mejor voz en español instalada en el teléfono (VozElegida), sin preguntar. Devuelve su nombre, o null si deja la del motor. */
+    static String elegirVoz(TextToSpeech voz) {
+        try {
+            java.util.Set<android.speech.tts.Voice> todas = voz.getVoices();
+            if (todas == null) return null;
+            java.util.List<VozElegida.Una> l = new java.util.ArrayList<>();
+            java.util.Map<String, android.speech.tts.Voice> por = new java.util.HashMap<>();
+            for (android.speech.tts.Voice v : todas) {
+                java.util.Locale loc = v.getLocale();
+                boolean falta = v.getFeatures() != null && v.getFeatures().contains(android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+                l.add(new VozElegida.Una(v.getName(), loc == null ? "" : loc.getLanguage(), loc == null ? "" : loc.getCountry(), v.getQuality(), v.isNetworkConnectionRequired(), falta));
+                por.put(v.getName(), v);
+            }
+            String n = VozElegida.mejor(l, java.util.Locale.getDefault().getCountry());
+            if (n == null) return null;
+            android.speech.tts.Voice v = por.get(n);
+            if (v != null && voz.setVoice(v) == TextToSpeech.SUCCESS) { Registro.i("VozNexa", "voz: elegida " + n + " (calidad " + v.getQuality() + ", en el teléfono)"); return n; }
+        } catch (Exception e) { /* se queda la del motor */ }
+        return null;
+    }
+
     static void comoAsistente(TextToSpeech voz) {
         if (voz == null || Build.VERSION.SDK_INT < 26) return;
         try {

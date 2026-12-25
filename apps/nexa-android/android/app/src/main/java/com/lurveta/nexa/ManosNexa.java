@@ -149,6 +149,7 @@ public class ManosNexa extends AccessibilityService {
                 if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
+                    if (panel != null) panel.escena(escenaDelante(pk));
                 }
             }
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -1507,6 +1508,74 @@ public class ManosNexa extends AccessibilityService {
             return null;
         }
     }
+
+    // ── 0.6.9 · Horizonte ─────────────────────────────────────────────────────────────────────
+    /** Dónde hay letra o algo que tocar en la app de abajo, en dp: {x, y, w, h, peso}. Cabecera del chat 2, caja de texto y Enviar 3. */
+    List<double[]> letrasParaHorizonte(float d) {
+        List<double[]> out = new ArrayList<>();
+        AccessibilityNodeInfo raiz = raizDeApp();
+        if (raiz == null || vetada(raiz)) return out;
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
+        Rect r = new Rect(); int vistos = 0;
+        while (!cola.isEmpty() && vistos < 600) {
+            AccessibilityNodeInfo n = cola.poll(); vistos++;
+            if (n == null) continue;
+            boolean letra = n.getText() != null && n.getText().length() > 0 || n.getContentDescription() != null && n.getContentDescription().length() > 0;
+            if ((letra || n.isClickable() || n.isEditable()) && n.isVisibleToUser()) {
+                n.getBoundsInScreen(r);
+                if (r.width() > 0 && r.height() > 0 && r.width() * r.height() < 600000 * d * d) {
+                    double peso = n.isEditable() ? 3 : r.top < 110 * d && letra ? 2 : 1;
+                    CharSequence cls = n.getClassName();
+                    if (cls != null && cls.toString().contains("Button") && r.top > 300 * d && n.isClickable() && r.width() < 80 * d) peso = 3;
+                    out.add(new double[] { r.left / d, r.top / d, r.width() / d, r.height() / d, peso });
+                }
+            }
+            for (int i = 0; i < n.getChildCount(); i++) cola.add(n.getChild(i));
+        }
+        return out;
+    }
+
+    /** Para el primer atajo: «otro» si lo escrito está en otro idioma, «imagen» si casi no hay letra y hay una imagen grande. Se decide aquí, sin servidor. */
+    String[] vistaParaHorizonte() {
+        AccessibilityNodeInfo raiz = raizDeApp();
+        if (raiz == null || vetada(raiz)) return new String[] { "normal" };
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
+        StringBuilder b = new StringBuilder(); Rect r = new Rect(); long imagen = 0; int vistos = 0;
+        DisplayMetrics dm = getResources().getDisplayMetrics(); long pantalla = (long) dm.widthPixels * dm.heightPixels;
+        while (!cola.isEmpty() && vistos < 600) {
+            AccessibilityNodeInfo n = cola.poll(); vistos++;
+            if (n == null) continue;
+            if (n.getText() != null) b.append(' ').append(n.getText());
+            CharSequence cls = n.getClassName();
+            if (cls != null && cls.toString().contains("Image") && n.isVisibleToUser()) { n.getBoundsInScreen(r); imagen = Math.max(imagen, (long) r.width() * r.height()); }
+            for (int i = 0; i < n.getChildCount(); i++) cola.add(n.getChild(i));
+        }
+        return new String[] { Horizonte.queHay(b.toString(), imagen > pantalla / 4) };
+    }
+
+    /** Lo que tiene delante para la burbuja: «juego» (cero toques, solo «nexa»), «video» a pantalla completa (un hilito) o «normal». */
+    private String escenaDelante(String pk) {
+        String tipo = tipoDeApp(pk);
+        if ("juego".equals(tipo)) return "juego";
+        if ("seguir".equals(tipo)) {
+            try {
+                Rect r = new Rect(); DisplayMetrics dm = new DisplayMetrics(); ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+                for (AccessibilityWindowInfo w : getWindows()) {
+                    if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                    w.getBoundsInScreen(r);
+                    if (r.width() >= dm.widthPixels && r.height() >= dm.heightPixels) return "video";
+                }
+            } catch (Exception ignorada) { /* sin ventanas */ }
+        }
+        return "normal";
+    }
+
+    /** Solo las pruebas: la burbuja Horizonte, para fingir sus estados y fotografiarlos. */
+    HorizonteNexa horizonteDePrueba() { return panel == null ? null : panel.horizonteDePrueba(); }
+    PanelNexa panelDePrueba() { return panel; }
+
+    /** Tocar la burbuja mientras hace algo: para ya, sin deshacer lo hecho. */
+    void pararTarea() { parar = true; }
 
     /** Todas las ventanas a la vista (el menú de apagado o un panel del sistema no siempre son «la ventana activa»). */
     private List<Nodo> leerTodo() {
@@ -6135,11 +6204,13 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "paso: " + texto);
         Oyente o = oyente;
         if (o != null) o.paso(texto);
+        if (panel != null) panel.paso(texto);
         ui.post(() -> { if (burbujaTexto != null) burbujaTexto.setText("Nexa · " + texto); });
     }
 
     private void ponerBurbuja(String texto) {
         if (burbuja != null || viva != this) return;
+        if (panel != null && panel.conHorizonte()) return;       // 0.6.9: lo dice la burbuja de la orilla; para parar se toca ella
         try {
             float dp = getResources().getDisplayMetrics().density;
             LinearLayout caja = new LinearLayout(this);

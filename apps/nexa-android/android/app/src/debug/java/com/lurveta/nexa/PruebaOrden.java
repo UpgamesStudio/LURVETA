@@ -163,6 +163,40 @@ public class PruebaOrden extends BroadcastReceiver {
                 else if ("estado".equals(q)) Log.i("ManosNexa", "prueba: mensaje del día visible=" + MensajeDiaNexa.visible() + " dia=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("dia", "") + " usadas=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("usadas", "").split(",").length);
                 return;
             }
+            // 0.6.9, Horizonte: «horizonte oir | abrio | nivel:0.7 | palabras:… | pensar | hacer:… | decir:… | acabar | fallar:… | preguntar:q|a|b
+            // | sorda | oye | banco | sinbanco | dia | sindia | cerrar | izquierda | derecha | donde | abre | estado | dibujo»
+            if (i.hasExtra("horizonte")) {
+                String q = i.getStringExtra("horizonte"); ManosNexa v = ManosNexa.viva; HorizonteNexa h = v == null ? null : v.horizonteDePrueba();
+                if (h == null) { Log.i("ManosNexa", "prueba: horizonte sin burbuja"); return; }
+                Log.i("ManosNexa", "prueba: horizonte " + q);
+                String[] k = q.split(":", 2); String r = k.length > 1 ? k[1] : "";
+                switch (k[0]) {
+                    case "oir": h.oir(false); break;
+                    case "oir_voz": h.oir(true); break;
+                    case "abrio": h.abrio(); break;
+                    case "nivel": h.m.nivel(Double.parseDouble(r)); break;
+                    case "palabras": h.palabras(r); break;
+                    case "pensar": h.pensar(); break;
+                    case "hacer": h.hacer(r); break;
+                    case "decir": h.decir(r); break;
+                    case "acabar": h.acabar(); break;
+                    case "fallar": h.fallar(r); break;
+                    case "preguntar": { String[] p = r.split("\\|"); String[] ops = new String[Math.max(0, p.length - 1)]; System.arraycopy(p, 1, ops, 0, ops.length); h.preguntar(p[0], ops, false, ""); break; }
+                    case "sorda": h.sorda(true); break;
+                    case "oye": h.sorda(false); break;
+                    case "banco": h.banco(true); break;
+                    case "sinbanco": h.banco(false); break;
+                    case "dia": h.mensajeDelDia(true); break;
+                    case "sindia": h.mensajeDelDia(false); break;
+                    case "cerrar": h.cerrar(); break;
+                    case "dibujo": HorizonteNexa.pruebaDibujo = "1".equals(r); break;
+                    case "estado": Log.i("ManosNexa", "prueba: horizonte está «" + h.estado() + "», lado " + h.lado() + ", altura " + Math.round(h.altura()) + " dp, puesta=" + h.puesta()); break;
+                    default: h.dePrueba(k[0]);
+                }
+                return;
+            }
+            // 0.6.9, la voz: dice la misma frase con la voz de antes (la que da el motor) y con la que Nexa elige, en dos archivos
+            if (i.hasExtra("voz_muestra")) { muestrasDeVoz(app, i.getStringExtra("voz_muestra")); return; }
             if (i.hasExtra("version_consulta")) { ActualizarNexa.consultar(app, "1".equals(i.getStringExtra("version_consulta"))); return; }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
@@ -504,5 +538,41 @@ public class PruebaOrden extends BroadcastReceiver {
         } catch (Throwable e) {
             Log.i("ManosNexa", "prueba: detector propio en " + nombre + ": error " + e.getClass().getSimpleName() + " " + e.getMessage());
         } finally { if (d != null) d.close(); }
+    }
+
+    // 0.6.9: las muestras de voz, antes y después, en /sdcard/Android/data/com.lurveta.nexa/files/voz-antes.wav y voz-despues.wav
+    private static android.speech.tts.TextToSpeech vozMuestra;
+    private static void muestrasDeVoz(final Context app, final String frase) {
+        final java.io.File dir = app.getExternalFilesDir(null);
+        final android.speech.tts.TextToSpeech[] t = new android.speech.tts.TextToSpeech[1];
+        t[0] = new android.speech.tts.TextToSpeech(app, st -> {
+            if (st != android.speech.tts.TextToSpeech.SUCCESS) { Log.i("ManosNexa", "prueba: voz, el motor no arrancó"); return; }
+            android.speech.tts.TextToSpeech v = t[0];
+            int r = v.setLanguage(new java.util.Locale("es", "CO"));
+            if (r < 0) r = v.setLanguage(new java.util.Locale("es", "US"));
+            if (r < 0) v.setLanguage(new java.util.Locale("es"));
+            android.speech.tts.Voice antes = v.getVoice();
+            Log.i("ManosNexa", "prueba: voz de antes " + (antes == null ? "ninguna" : antes.getName() + " calidad " + antes.getQuality()) + ", motor " + v.getDefaultEngine());
+            v.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) {
+                    Log.i("ManosNexa", "prueba: voz, archivo listo " + id);
+                    if ("antes".equals(id)) {
+                        String elegida = Sonido.elegirVoz(v);
+                        Log.i("ManosNexa", "prueba: voz de después " + (elegida == null ? "la misma, no hay otra mejor (en el teléfono)" : elegida + ", en el teléfono"));
+                        v.synthesizeToFile(frase, null, new java.io.File(dir, "voz-despues.wav"), "despues");
+                    }
+                }
+                @Override public void onError(String id) { Log.i("ManosNexa", "prueba: voz, no se pudo el archivo " + id); }
+            });
+            try {
+                StringBuilder b = new StringBuilder();
+                for (android.speech.tts.Voice x : v.getVoices()) if (x.getLocale() != null && "es".equals(x.getLocale().getLanguage()) || x.getLocale() != null && "spa".equals(x.getLocale().getISO3Language()))
+                    b.append(x.getName()).append(" (").append(x.getQuality()).append(x.isNetworkConnectionRequired() ? ", red" : "").append(x.getFeatures() != null && x.getFeatures().contains(android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) ? ", sin bajar" : "").append(") ");
+                Log.i("ManosNexa", "prueba: voces en español: " + b);
+            } catch (Exception ignorada) { /* sin lista */ }
+            v.synthesizeToFile(frase, null, new java.io.File(dir, "voz-antes.wav"), "antes");
+        });
+        vozMuestra = t[0];
     }
 }
