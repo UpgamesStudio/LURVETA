@@ -1,0 +1,53 @@
+name: Roturas de la portada (temporal)
+on:
+  push:
+    branches: [claude/prueba-portada-roturas]
+permissions:
+  contents: read
+jobs:
+  rotura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: control, espera: '' }
+          - { nombre: sin-recuperar-al-recargar, espera: 'al recargar o volver de otra página' }
+          - { nombre: sin-recordar-pestana, espera: 'al volver de otra pestaña' }
+          - { nombre: falta-una-tarjeta, espera: 'el catálogo muestra cada publicación' }
+          - { nombre: videos-en-el-catalogo, espera: 'el catálogo muestra cada publicación' }
+          - { nombre: pierde-una-publicacion, espera: 'el catálogo real cargó' }
+          - { nombre: filas-con-pocas, espera: 'no hay filas de arriba' }
+          - { nombre: api-caida, api: 'http://127.0.0.1:9', espera: 'el catálogo real cargó' }
+          - { nombre: tamano-0, n: '0', espera: 'el catálogo real cargó' }
+          - { nombre: tamano-1, n: '1', espera: '' }
+          - { nombre: tamano-9, n: '9', espera: '' }
+          - { nombre: tamano-30, n: '30', espera: '' }
+          - { nombre: sin-recomendados, n: '30', espera: 'aparece' }
+    name: ${{ matrix.nombre }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: test/real/package-lock.json
+      - working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - env:
+          NOMBRE: ${{ matrix.nombre }}
+          ESPERA: ${{ matrix.espera }}
+          N: ${{ matrix.n }}
+          API_MALA: ${{ matrix.api }}
+        run: |
+          node test/real/roturas/romper.js "$NOMBRE"
+          if [ -n "$N" ]; then node test/real/roturas/api.js & sleep 2; export API=http://127.0.0.1:8099; fi
+          if [ -n "$API_MALA" ]; then export API="$API_MALA"; fi
+          node test/real/portada.js > salida.txt 2>&1; codigo=$?
+          cat salida.txt
+          if [ -z "$ESPERA" ]; then exit $codigo; fi
+          [ $codigo -ne 0 ] && grep -F '✗' salida.txt | grep -qF "$ESPERA" && echo "DETECTADA: $ESPERA"
+        shell: bash
