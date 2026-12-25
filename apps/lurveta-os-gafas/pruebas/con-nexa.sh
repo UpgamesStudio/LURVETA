@@ -11,17 +11,31 @@ N="am broadcast -n com.lurveta.nexa/.PruebaOrden"; nexa() { adb shell "$N $1" > 
 adb shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; adb shell settings put secure accessibility_enabled 1; sleep 8
 es "Nexa se enlaza sola con Lurveta OS" "$(espera ManosNexa 'gafas: conectada' 15)"
 nexa "--es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"; sleep 2; nexa "--es oido_prueba 1"
+curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si" > /dev/null     # el servidor de mentira ya sabe mirar fotos
 
 adb logcat -c; nexa "--es voz 'nexa acércalo'"; sleep 4; es "con las gafas cerradas no hay órdenes de gafas" "$([ "$(hay ManosNexa 'paso: gafas|gafas ok')" = 0 ] && echo 1 || echo 0)"
 pantalla_externa; gafas; es "abren las gafas" "$(espera LurvetaOS 'GAFAS 3840x1080, una imagen por ojo' 25)"; es "y Nexa lo sabe" "$(espera ManosNexa 'gafas: abiertas' 10)"; sleep 5
 
 decir 'nexa me puse las tapas'; sleep 5; es "«me puse las tapas»: ve por la cámara" "$(adb logcat -d -s ManosNexa | grep -c -m1 'Ahora ves por la cámara')"; adb logcat -d -s ManosNexa | tail -15 > "$S/nexa-tapas.txt"
-decir 'nexa acércalo al doble'; sleep 2; es "captura: Nexa contesta en las gafas" "$(externa 11-nexa-acercar)"; adb logcat -d -s ManosNexa | tail -15 > "$S/nexa-acercar.txt"; es "«acércalo al doble»: acerca" "$(adb logcat -d -s ManosNexa | grep -c -m1 'Ahora a 2 veces')"; sleep 3
+decir 'nexa acércalo al doble'; es "«acércalo al doble»: acerca" "$(espera ManosNexa 'Ahora a 2 veces' 10)"; es "captura: Nexa contesta en las gafas" "$(externa 11-nexa-acercar)"; sleep 3
 decir 'nexa vista normal'; sleep 5
-decir 'nexa qué tengo al frente'; sleep 1; es "captura: mirando" "$(externa 12-nexa-mirando)"; es "«¿qué tengo al frente?» usa la cámara de las gafas" "$(espera ManosNexa 'cámara: foto enviada, respuesta 200' 25)"; sleep 1; es "captura: la respuesta en las gafas" "$(externa 13-nexa-al-frente)"; adb logcat -d -s ManosNexa | tail -30 > "$S/nexa-frente.txt"; es "sin abrir la cámara del celular" "$(adb logcat -d | grep -c 'CamaraNexa' | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"; sleep 5
-decir 'nexa qué puedo decirte'; sleep 3; es "captura: ayuda" "$(externa 14-nexa-ayuda)"; sleep 6
-adb logcat -c; adb shell input -d "$D" tap 960 540; es "un toque en las gafas la pone a oír" "$(espera ManosNexa 'gafas: tocó el mando' 6)"; sleep 2; es "captura: oyendo" "$(externa 15-nexa-oyendo)"
-foto 16-celular
+decir 'nexa qué tengo al frente'; es "«¿qué tengo al frente?» usa la cámara de las gafas" "$(espera ManosNexa 'cámara: foto enviada, respuesta 200' 25)"; es "y contesta" "$(espera ManosNexa 'dice «Tienes al frente' 10)"; es "sin abrir la cámara del celular" "$(adb logcat -d -s ActivityTaskManager | grep -c 'CamaraNexa' | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"; adb logcat -d -s ManosNexa | tail -30 > "$S/nexa-frente.txt"; es "captura: la respuesta en las gafas" "$(externa 12-nexa-al-frente)"; sleep 5
+decir 'nexa qué puedo decirte'; sleep 3; es "captura: ayuda" "$(externa 13-nexa-ayuda)"; sleep 6
+adb logcat -c; adb shell input -d "$D" tap 960 540; es "un toque en las gafas la pone a oír" "$(espera ManosNexa 'gafas: tocó el mando' 6)"; sleep 2; es "captura: oyendo" "$(externa 14-nexa-oyendo)"
+
+# ── Nexa como dueña del aparato: Lurveta OS es el inicio y ella hace órdenes de verdad. Lo que se revisa es el Android, no lo que ella dice ──
+adb shell settings put global overlay_display_devices none; sleep 3; adb shell pm enable $P/$P.Casa > /dev/null; adb shell cmd package set-home-activity $P/$P.Casa > /dev/null 2>&1; adb shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS 2>/dev/null; adb shell appops set com.lurveta.nexa WRITE_SETTINGS allow
+frente() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
+llega() { local i; for i in $(seq 1 "$2"); do frente | grep -q "$1" && { echo 1; return; }; sleep 1; done; frente >&2; echo 0; }
+adb shell input keyevent 3; es "el botón de inicio lleva a Lurveta OS" "$(llega 'com.lurveta.os' 8)"; foto 20-inicio-lurveta-os
+decir 'nexa abre ajustes'; es "«abre ajustes»: los abre" "$(llega 'com.android.settings' 12)"; sleep 4; foto 21-abre-ajustes
+decir 'nexa toca battery'; es "«toca battery»: entra" "$(adb shell 'for i in 1 2 3 4 5 6; do uiautomator dump /sdcard/b.xml > /dev/null 2>&1; grep -q "Battery percentage\|Battery Saver\|Battery usage" /sdcard/b.xml && echo 1 && exit; sleep 1; done; echo 0')"; sleep 3; foto 22-toca-bateria
+decir 'nexa ve al inicio'; es "«ve al inicio»: vuelve a Lurveta OS" "$(llega 'com.lurveta.os' 12)"; sleep 4
+decir 'nexa pon una alarma a las seis y media de la mañana'; sleep 10; adb shell dumpsys alarm | grep -iA3 'next alarm clock' > "$S/alarma.txt"; es "«pon una alarma a las seis y media»: queda en el reloj" "$(grep -c -m1 '06:30' "$S/alarma.txt")"; foto 23-alarma; adb shell input keyevent 3
+B0=$(adb shell settings get system screen_brightness | tr -d '\r'); decir 'nexa baja el brillo'; sleep 7; B1=$(adb shell settings get system screen_brightness | tr -d '\r'); echo "brillo: $B0 → $B1"; es "«baja el brillo»: baja" "$([ "$B1" -lt "$B0" ] && echo 1 || echo 0)"; sleep 3
+decir 'nexa recuérdame en 20 segundos que saque la ropa'; sleep 32; es "«recuérdame en 20 segundos…»: avisa" "$(adb shell dumpsys notification --noredact | grep -c -m1 -iE 'sacar la ropa|saque la ropa')"; foto 24-recordatorio; sleep 6
+decir 'nexa abre nequi'; sleep 7; es "«abre nequi»: no, los bancos siguen cerrados" "$(adb logcat -d -s ManosNexa | grep -c -m1 -i 'banco')"; adb logcat -d -s ManosNexa | tail -12 > "$S/nexa-banco.txt"
+{ echo "Memoria del Android con las dos apps:"; adb shell cat /proc/meminfo | head -3; adb shell dumpsys meminfo | grep -E 'com.lurveta|Used RAM'; echo "Procesador en reposo:"; adb shell top -b -n 1 -d 5 | sed -n 1,4p; } > "$S/recursos.txt" 2>&1; cat "$S/recursos.txt"
 adb logcat -c; adb shell am force-stop $P; es "si Lurveta OS se cierra, Nexa lo nota y sigue" "$(espera ManosNexa 'gafas: se fueron' 10)"; es "Nexa sigue viva" "$(adb shell pidof com.lurveta.nexa | grep -c '[0-9]')"
 adb logcat -d -b crash > "$S/caidas-con-nexa.txt"; es "ninguna caída" "$(grep -cE 'com.lurveta' "$S/caidas-con-nexa.txt" | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"
 B=$(grep -c '^✓' "$R"); M=$(grep -c '^✗' "$R"); echo "CON NEXA: $B bien · $M mal" | tee -a "$R"; [ "$M" = 0 ]

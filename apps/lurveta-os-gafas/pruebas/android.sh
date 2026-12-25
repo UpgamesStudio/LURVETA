@@ -7,7 +7,8 @@ banco() { local q="$1"; shift; adb shell am broadcast -n $P/.BancoReceiver -a $P
 orden() { local op="$1"; shift; banco orden --es op "$op" "$@"; }
 foto() { adb exec-out screencap -p ${2:+-d "$2"} > "$S/$1.png"; }
 
-externa() { banco captura --es nombre "$1"; sleep 3; adb shell run-as $P cat files/$1.png > "$S/$1.png" 2>/dev/null; [ "$(stat -c %s "$S/$1.png" 2>/dev/null || echo 0)" -gt 20000 ] && echo 1 || echo 0; }
+# captura de lo que sale a las gafas: espera a que el PNG termine de escribirse (sin tarjeta gráfica tarda) y revisa que esté entero
+externa() { banco captura --es nombre "$1"; [ "$(espera BANCO "captura: $1 0" 40)" = 1 ] || { echo 0; return; }; adb exec-out run-as $P cat files/$1.png > "$S/$1.png" 2>/dev/null; tail -c 12 "$S/$1.png" | grep -aqc IEND && echo 1 || echo 0; }
 pantalla_externa() { adb shell settings put global overlay_display_devices 3840x1080/320; sleep 5; D="$(adb shell dumpsys display | grep -oE 'mDisplayId=[0-9]+' | sort -u | grep -v '=0$' | head -1 | cut -d= -f2 | tr -d '\r')"; echo "pantalla externa: $D"; }
 gafas() { adb logcat -c; adb shell am start --display "$D" -n $P/.VisorActivity --es modo GAFAS --ez prueba true -f 0x18000000 > /dev/null 2>&1; }
 
@@ -21,4 +22,4 @@ nohup "$SDK/emulator/emulator" -port 5554 -avd gafas -no-window -noaudio -no-boo
 EMU=$!; trap 'adb emu kill > /dev/null 2>&1; kill $EMU 2>/dev/null' EXIT
 LISTO=0; for i in $(seq 1 100); do kill -0 $EMU 2>/dev/null || break; [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { LISTO=1; break; }; sleep 3; done
 [ $LISTO = 1 ] || { mal "el Android de prueba arranca"; tail -n 40 "$S/emulador.txt"; exit 1; }
-echo "arrancó en ${SECONDS} s"; adb shell input keyevent 82; adb shell svc power stayon true; adb logcat -G 8M; adb logcat -c
+echo "arrancó en ${SECONDS} s"; adb shell input keyevent 82; adb shell svc power stayon true; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -G 8M; adb logcat -c
