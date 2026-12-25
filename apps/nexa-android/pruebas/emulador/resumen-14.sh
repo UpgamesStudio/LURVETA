@@ -9,7 +9,7 @@ ok "las dos notas suenan cuando el micrófono se abre" "tramo 'REPOSO ---' 'TOCA
 ok "salen los atajos debajo de la burbuja" "tramo 'REPOSO ---' 'TOCAR ---' | grep -q 'horizonte: atajos'"
 ok "lo que oye lo hace y lo dice" "tramo 'TOCAR ---' 'RESPONDE ---' | grep -q 'panel: dice' && tramo 'TOCAR ---' 'RESPONDE ---' | grep -qE 'horizonte: (pensando|hablando)'"
 ok "antes de abrirse el micrófono gira, no se queda quieta" "tramo 'RESPONDE ---' 'OYE ---' | grep -q 'MOVIMIENTO SIN_MICROFONO_AUN: se mueve'"
-ok "…y no suenan las notas de «te oigo» hasta que se abre" "[ \$(tramo 'RESPONDE ---' 'OYE ---' | grep -c 'horizonte: suena «abre»') -eq 1 ]"
+ok "…y no suenan las notas de «te oigo» hasta que se abre" "[ \$(tramo 'RESPONDE ---' 'OYE ---' | sed -n '/prueba: horizonte oir/,/prueba: horizonte abrio/p' | grep -c 'horizonte: suena «abre»') -eq 0 ] && tramo 'RESPONDE ---' 'OYE ---' | sed -n '/prueba: horizonte abrio/,\$p' | grep -q 'horizonte: suena «abre»'"
 ok "en silencio, con el micrófono abierto, sigue moviéndose" "tramo 'RESPONDE ---' 'OYE ---' | grep -q 'MOVIMIENTO SILENCIO: se mueve' && tramo 'RESPONDE ---' 'OYE ---' | grep -q 'MOVIMIENTO SILENCIO_LARGO: se mueve'"
 ok "con voz, la ola se mueve" "tramo 'RESPONDE ---' 'OYE ---' | grep -q 'MOVIMIENTO CON_VOZ: se mueve'"
 ok "piensa, hace y termina con su sonido, y vuelve al reposo" "tramo 'OYE ---' 'TAREA ---' | grep -q 'MOVIMIENTO PENSANDO: se mueve' && tramo 'OYE ---' 'TAREA ---' | grep -q 'horizonte: haciendo' && tramo 'OYE ---' 'TAREA ---' | grep -q 'horizonte: suena «hecho»' && tramo 'OYE ---' 'TAREA ---' | grep -q 'horizonte: reposo'"

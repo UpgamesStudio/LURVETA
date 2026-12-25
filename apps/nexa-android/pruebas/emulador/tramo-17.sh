@@ -34,7 +34,7 @@ for z in 1.3 2.0; do
   md cerrar 2
   # La app: el inicio con letra grande y los ajustes
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
-  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 7
+  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
   foto "e17-app-$z"
   marca "LETRA $z" 'prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 40
   $ADB logcat -c || true

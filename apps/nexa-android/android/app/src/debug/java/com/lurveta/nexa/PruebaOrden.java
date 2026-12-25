@@ -617,6 +617,7 @@ public class PruebaOrden extends BroadcastReceiver {
         if (v.getVisibility() != android.view.View.VISIBLE) return 0;
         int n = 0;
         if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) n += mirarCortes(((android.view.ViewGroup) v).getChildAt(i), mal);
+        if (v instanceof PanelNexa.Pintado) { n++; if (!((PanelNexa.Pintado) v).entero()) mal.append("«lo pintado en el aro» "); }
         if (v instanceof android.widget.TextView && ((android.widget.TextView) v).length() > 0) {
             n++;
             android.text.Layout l = ((android.widget.TextView) v).getLayout();
