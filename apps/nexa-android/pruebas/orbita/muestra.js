@@ -42,7 +42,7 @@
     codigo: () => { const c = P.codigo({}); c.pon('482'); return c; },
     permisos: () => P.permisos({ permisos: [{ nombre: 'Micrófono', para: 'Para oírte', estado: 'dado' }, { nombre: 'Accesibilidad', para: 'Para tocar y escribir por ti', estado: 'ahora' }, { nombre: 'Contactos y llamadas', para: 'Para llamar y contestar', estado: 'falta' }, { nombre: 'Mostrar sobre otras apps', para: 'Para la burbuja', estado: 'falta' }], boton: 'Encender accesibilidad' }),
     // 0.6: pantallas 1-5, 2-5 y 3-4 con los datos del dibujo aprobado
-    ajustes: () => P.ajustes({ grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
+    ajustes: () => P.ajustes({ lectura: q.has('tam') || q.has('clara') ? { si: q.has('clara'), tam: +(q.get('tam') || 0) } : null, grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
     apps: () => P.apps({ personas: [{ nombre: 'Mamita', app: 'WhatsApp Business' }, { nombre: 'Nati', app: 'WhatsApp' }, { nombre: 'Marta Gil', app: 'Mensaje de texto' }] }),
     aprendi: () => P.aprendi({ cosas: [{ texto: '«Mamita» es tu contacto «Mamá»', nota: 'Lo aprendí el 22 de diciembre' }, { texto: 'A Mamita le hablas de tú', nota: 'Me lo dijiste hoy' }, { texto: '«Pon mi música» es tu lista de Spotify', nota: 'Lo pediste 4 veces' }] }),
   };
@@ -99,7 +99,7 @@
     'conv-oyo': () => { const p = P.recSuena(TAREA); p.oido.oye('en diez minutos'); return p; }
   });
 
-  const raiz = document.getElementById('raiz'), escena = O.escena(raiz);
+  const raiz = document.getElementById('raiz'), escena = O.escena(raiz); escena.clara(q.has('clara'));
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
   const muestra = window.muestra = { M, escena, lista: Object.keys(M), hechos: [], listo: false };
 

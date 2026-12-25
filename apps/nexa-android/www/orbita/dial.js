@@ -32,7 +32,7 @@
         if (!l) continue;
         const st = p.n.style;
         st.transform = `translate(${O.r2(l.x * k + g.cx)}px, ${O.r2(cy + l.y * k)}px) translateY(-50%)`;
-        st.setProperty('--z', O.r2(l.z * cabe)); st.opacity = O.r2(l.o); st.fontWeight = l.elegida ? 500 : 400;
+        st.setProperty('--z', O.r2(l.z * cabe)); st.setProperty('--o', O.r2(l.o)); st.setProperty('--p', l.elegida ? 500 : 400);
       }
       const e = elegida(), txt = o.opciones[e].nota || '';
       if (nota.textContent !== txt) nota.textContent = txt;
@@ -51,7 +51,7 @@
       zoom = sonda.offsetHeight / 20.16 || 1; cabe = Math.min(1, (o.tipo === 'grande' ? 1.5 : 1.25) / zoom);
       if (zoom > 1.02) {
         const libre = -(O.lugarDial(0, g).x * k + g.cx) - 10;
-        for (const p of palabras) { p.n.hidden = false; p.n.style.setProperty('--z', g.z1); p.n.style.fontWeight = 500; if (p.n.offsetWidth) cabe = Math.min(cabe, libre / p.n.offsetWidth); }
+        for (const p of palabras) { p.n.hidden = false; p.n.style.setProperty('--z', g.z1); p.n.style.setProperty('--p', 500); if (p.n.offsetWidth) cabe = Math.min(cabe, libre / p.n.offsetWidth); }
         nota.style.setProperty('--cabe', O.r2(Math.min(1, 1.25 / zoom)));
       }
       pinta();

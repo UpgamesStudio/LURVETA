@@ -6,7 +6,7 @@
  */
 (function (raiz) {
   'use strict';
-  const COLOR = { fondo: '#09090B', crema: '#F4F1EC', gris: '#B0AAA1', ambar: '#F2A65A', carril: '#232227', tarjeta: '#151418', boton: '#26252A', apagado: '#6B6660' };
+  const COLOR = {}; for (const k of ['fondo', 'crema', 'gris', 'ambar', 'carril', 'tarjeta', 'boton', 'apagado']) COLOR[k] = `var(--${k})`;
   /** El diseño se dibujó en un marco de 390 × 844. Todas las «y» de las pantallas son de ese marco. */
   const MARCO = { ancho: 390, alto: 844 };
 

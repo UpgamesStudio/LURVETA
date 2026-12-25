@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -33,7 +35,6 @@ final class DialNexa extends ViewGroup {
     static final String[] OPCIONES = { "Escribir", "Leer", "Traducir", "Describir" };
     private static final String[] DICE = { "Escribir un mensaje", "Leer la pantalla en voz alta", "Traducir la pantalla", "Describir la pantalla" };
     static final int ESCRIBIR = 0, LEER = 1, TRADUCIR = 2, DESCRIBIR = 3;
-    private static final int FONDO = 0xFF09090B, CREMA = 0xF4F1EC, AMBAR = 0xFFF2A65A;
     private static final float PASO = 34f;            // grados entre una opción y la siguiente
     private static final long ABRE_MS = 240, GIRA_MS = 160;
 
@@ -186,15 +187,15 @@ final class DialNexa extends ViewGroup {
         final float cx = centroX(), rr = r * e;
         // Lo de atrás se oscurece un poco: sigue viéndose la app
         c.drawColor(((int) (0x57 * e) << 24) | 0x09090B);
-        p.setStyle(Paint.Style.FILL); p.setColor(FONDO);
+        p.setStyle(Paint.Style.FILL); p.setColor(BG);
         c.drawCircle(cx, cy, rr, p);
         // El aro, abierto donde va el punto
         final float ra = Math.max(30 * k, rr - 13 * k);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(12 * k); p.setColor(0xFF000000 | CREMA);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(12 * k); p.setColor(CR);
         o.set(cx - ra, cy - ra, cx + ra, cy + ra);
         c.drawArc(o, (derecha ? 180 : 0) + 7, 346, false, p);
         float late = ocupado && !quieto ? 1f + 0.2f * (float) Math.sin(t / 240.0) : 1f;
-        p.setStyle(Paint.Style.FILL); p.setColor(AMBAR);
+        p.setStyle(Paint.Style.FILL); p.setColor(AM);
         c.drawCircle(cx + (derecha ? -ra : ra), cy, 11 * k * late, p);
         // Las opciones: la elegida, más grande, frente al punto; las vecinas, arriba y abajo
         final float ver = Math.max(0f, Math.min(1f, e * 2 - 1)), pp = ahora(t);
@@ -208,7 +209,7 @@ final class DialNexa extends ViewGroup {
             float dx = 134 * k * (float) Math.cos(th) - 8 * k * (1 - cerca);
             float alfa = ver * (ad <= 1f ? 1f : Math.max(0f, 1f - (ad - 1f) / 0.7f));
             p.setTextSize(tam);
-            p.setColor(((int) (255 * alfa) << 24) | CREMA);
+            p.setColor(((int) (255 * alfa) << 24) | CR & 0x00FFFFFF);
             c.drawText(OPCIONES[i], derecha ? cx - dx : cx + dx, cy + 134 * k * (float) Math.sin(th) + tam * 0.29f, p);
         }
         if (!quieto && (e < 1f || giraDesde != 0 || ocupado) && isShown()) postInvalidateOnAnimation();

@@ -105,6 +105,12 @@ public class ManosNexa extends AccessibilityService {
     // ── Vida del servicio ───────────────────────────────────────────────────────
     @Override
     protected void onServiceConnected() {
+        LecturaNexa.cargar(this);
+        // 0.6.10: si el teléfono pasa a alto contraste, Lectura clara se enciende sola (mientras la persona no haya elegido)
+        try {
+            vigiaContraste = new android.database.ContentObserver(ui) { @Override public void onChange(boolean propio) { if (LecturaNexa.clara(ManosNexa.this) != Tema.clara) LecturaNexa.aplicar(ManosNexa.this); } };
+            getContentResolver().registerContentObserver(Settings.Secure.getUriFor(LecturaNexa.ALTO_CONTRASTE), false, vigiaContraste);
+        } catch (Exception e) { vigiaContraste = null; }
         hilo = new HandlerThread("nexa-manos");
         hilo.start();
         trabajo = new Handler(hilo.getLooper());
@@ -181,6 +187,14 @@ public class ManosNexa extends AccessibilityService {
         return p.isEmpty() || p.equals(getPackageName()) ? ultimaAppDelante : p;
     }
 
+    private android.database.ContentObserver vigiaContraste;
+
+    /** 0.6.10: todo lo que Nexa pinta fuera de la app sale de aquí, con el tamaño de letra elegido sumado al del teléfono. */
+    @Override
+    public android.content.res.Resources getResources() { return LecturaNexa.recursos(this, super.getResources()); }
+
+    void lecturaCambio() { PanelNexa p = panel; if (p != null) p.lecturaCambio(); }
+
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
@@ -218,6 +232,7 @@ public class ManosNexa extends AccessibilityService {
         ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
+        if (vigiaContraste != null) { try { getContentResolver().unregisterContentObserver(vigiaContraste); } catch (Exception ignorada) { /* ya no estaba */ } vigiaContraste = null; }
         ui.removeCallbacks(vigia);
         if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
         quitarBurbuja();
@@ -2103,6 +2118,8 @@ public class ManosNexa extends AccessibilityService {
                 float q = Ajustes.ritmo(this);
                 return new Hecho(tipo, true, q == r ? ("menos".equals(a.optString("ritmo")) ? "Ya hablo lo más despacio que puedo." : "Ya hablo lo más rápido que puedo.") : Math.abs(q - 1f) < 0.05f ? "Listo, hablo a la velocidad normal." : q < r ? "Listo, hablo más despacio." : "Listo, hablo más rápido.");
             }
+            // 0.6.10: «no veo bien», «letra más grande», «sube el contraste»
+            case "lectura": return new Hecho(tipo, true, LecturaNexa.pide(this, a.optString("clara"), a.optString("letra"), a.optString("segun")));
             case "pantalla_sigue": return trozoDicho("");
             case "colgar": return colgar();
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
@@ -2168,7 +2185,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "lectura|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -3397,20 +3414,20 @@ public class ManosNexa extends AccessibilityService {
     /** La pantalla 4-1 aprobada: qué hace, los dos interruptores, hasta cuándo, la familia, el tope y «Empezar» / «Cancelar». */
     private PanelNexa.Tarjeta paginaActivar(final boolean business, final boolean lurveta, final String hasta, final String familia) {
         return PanelNexa.Tarjeta.pagina("contesto por ti", "", c -> {
-            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0).abajo(700);      // las filas siguen juntas; solo los botones van abajo
+            PaginaNexa g = new PaginaNexa(c, Tema.BG, 0).abajo(700);      // las filas siguen juntas; solo los botones van abajo
             g.cab("Contesto por ti");
-            g.aro(195, 164, 46, 10, -45, 16, PaginaNexa.CR, PaginaNexa.AM, 8); g.ok(195, 164, 24, PaginaNexa.CR, 3);
-            g.T(24, 252, "Mientras estás ocupado", true, 26, PaginaNexa.CR, 'l');
-            g.P(24, 284, "Converso con quien te escriba, averiguo qué quiere y te aviso de una si es urgente.", false, 17, PaginaNexa.GR, 342, 24, 'l');
+            g.aro(195, 164, 46, 10, -45, 16, Tema.CR, Tema.AM, 8); g.ok(195, 164, 24, Tema.CR, 3);
+            g.T(24, 252, "Mientras estás ocupado", true, 26, Tema.CR, 'l');
+            g.P(24, 284, "Converso con quien te escriba, averiguo qué quiere y te aviso de una si es urgente.", false, 17, Tema.GR, 342, 24, 'l');
             float y = 350;
             String[][] canales = { { "WhatsApp Business", "Desde la notificación", business ? "sin business" : "con business" }, { "Chat de Lurveta", "Aunque el celular esté apagado", lurveta ? "sin lurveta" : "con lurveta" } };
             boolean[] on = { business, lurveta };
             for (int i = 0; i < 2; i++) {
-                g.R(24, y, 342, 72, 22, PaginaNexa.CA); g.T(48, y + 32, canales[i][0], true, 18, PaginaNexa.CR, 'l'); g.T(48, y + 56, canales[i][1], false, 15, PaginaNexa.GR, 'l');
+                g.R(24, y, 342, 72, 22, Tema.CA); g.T(48, y + 32, canales[i][0], true, 18, Tema.CR, 'l'); g.T(48, y + 56, canales[i][1], false, 15, Tema.GR, 'l');
                 g.interruptor(298, y + 22, on[i], canales[i][2]); y += 82;
             }
             String[][] filas = { { "Hasta", hasta }, { "A tu familia", familia }, { "Por persona", Ausencia.TOPE_PERSONA + " mensajes como máximo" } };
-            for (String[] f : filas) { g.R(24, y, 342, 56, 20, PaginaNexa.CA); g.T(48, y + 35, f[0], true, 17, PaginaNexa.CR, 'l'); g.T(342, y + 35, f[1], false, 15, PaginaNexa.GR, 'e'); y += 64; }
+            for (String[] f : filas) { g.R(24, y, 342, 56, 20, Tema.CA); g.T(48, y + 35, f[0], true, 17, Tema.CR, 'l'); g.T(342, y + 35, f[1], false, 15, Tema.GR, 'e'); y += 64; }
             g.dos(756, "Empezar", "Cancelar", 60, "empieza", "cancela");
             return g;
         });
@@ -3550,9 +3567,9 @@ public class ManosNexa extends AccessibilityService {
         final String lleva = Ausencia.corto(ContestoNexa.ahora() - x.desde);
         panel.aparte("contesto por ti, en curso", c -> {
             PaginaNexa g = new PaginaNexa(c, 0, 0);
-            g.R(24, 660, 342, 140, 26, PaginaNexa.BG);
-            g.T(48, 700, "Contesto por ti", true, 20, PaginaNexa.CR, 'l'); g.T(342, 700, lleva, false, 15, PaginaNexa.GR, 'e');
-            g.P(48, 730, linea, false, 16, PaginaNexa.GR, 300, 22, 'l');
+            g.R(24, 660, 342, 140, 26, Tema.BG);
+            g.T(48, 700, "Contesto por ti", true, 20, Tema.CR, 'l'); g.T(342, 700, lleva, false, 15, Tema.GR, 'e');
+            g.P(48, 730, linea, false, 16, Tema.GR, 300, 22, 'l');
             return g;
         }, false, 6000);
     }
@@ -3572,13 +3589,13 @@ public class ManosNexa extends AccessibilityService {
             urgenteEspera = paso;
             final String q = quien;
             boolean puesta = panel.aparte("es urgente, con el celular bloqueado", c -> {
-                PaginaNexa g = new PaginaNexa(c, PaginaNexa.AM, 0);
-                g.T(195, 90, "Es urgente", true, 20, PaginaNexa.BG, 'm');
-                g.aro(195, 260, 104, 18, -45, 14, PaginaNexa.BG, PaginaNexa.CR, 14);
-                g.T(195, 276, q, true, q.length() > 9 ? Math.max(24, 44 * 9f / q.length()) : 44, PaginaNexa.BG, 'm');
-                g.P(24, 450, q + " te escribió algo urgente.", true, 26, PaginaNexa.TN, 342, 34, 'l');
-                g.P(24, 530, "Desbloquea y te digo qué pasa. Con el celular bloqueado solo digo quién.", false, 19, PaginaNexa.TN, 342, 27, 'l');
-                g.boton(24, 740, 342, 72, "Desbloquear", PaginaNexa.BG, PaginaNexa.CR, "quitar");
+                PaginaNexa g = new PaginaNexa(c, Tema.AM, 0);
+                g.T(195, 90, "Es urgente", true, 20, Tema.BG, 'm');
+                g.aro(195, 260, 104, 18, -45, 14, Tema.BG, Tema.CR, 14);
+                g.T(195, 276, q, true, q.length() > 9 ? Math.max(24, 44 * 9f / q.length()) : 44, Tema.BG, 'm');
+                g.P(24, 450, q + " te escribió algo urgente.", true, 26, Tema.TN, 342, 34, 'l');
+                g.P(24, 530, "Desbloquea y te digo qué pasa. Con el celular bloqueado solo digo quién.", false, 19, Tema.TN, 342, 27, 'l');
+                g.boton(24, 740, 342, 72, "Desbloquear", Tema.BG, Tema.CR, "quitar");
                 return g;
             }, true, 0);
             decirEnVoz("Es urgente. " + quien + " te escribió algo urgente. Desbloquea y te digo qué pasa.");
@@ -3604,13 +3621,13 @@ public class ManosNexa extends AccessibilityService {
         final String llamar = lurveta ? "Abrir Lurveta" : "Llamar a " + quien;
         PanelNexa.Tarjeta t = PanelNexa.Tarjeta.pagina("es urgente", "", c -> {
             urgentePuesta = SystemClock.uptimeMillis();
-            PaginaNexa g = new PaginaNexa(c, PaginaNexa.AM, 0);
-            g.T(195, 90, "Es urgente", true, 20, PaginaNexa.BG, 'm');
-            g.aro(195, 260, 104, 18, -45, 14, PaginaNexa.BG, PaginaNexa.CR, 14);
-            g.T(195, 276, quien, true, quien.length() > 9 ? Math.max(24, 44 * 9f / quien.length()) : 44, PaginaNexa.BG, 'm');
-            g.P(24, 450, frase, true, 26, PaginaNexa.TN, 342, 34, 'l');
-            g.boton(24, 652, 342, 72, llamar.length() > 22 ? (lurveta ? "Abrir Lurveta" : "Llamar") : llamar, PaginaNexa.BG, PaginaNexa.CR, lurveta ? "abre lurveta" : "llamar");
-            g.boton(24, 740, 342, 72, "Después", PaginaNexa.AM2, PaginaNexa.BG, "despues");
+            PaginaNexa g = new PaginaNexa(c, Tema.AM, 0);
+            g.T(195, 90, "Es urgente", true, 20, Tema.BG, 'm');
+            g.aro(195, 260, 104, 18, -45, 14, Tema.BG, Tema.CR, 14);
+            g.T(195, 276, quien, true, quien.length() > 9 ? Math.max(24, 44 * 9f / quien.length()) : 44, Tema.BG, 'm');
+            g.P(24, 450, frase, true, 26, Tema.TN, 342, 34, 'l');
+            g.boton(24, 652, 342, 72, llamar.length() > 22 ? (lurveta ? "Abrir Lurveta" : "Llamar") : llamar, Tema.BG, Tema.CR, lurveta ? "abre lurveta" : "llamar");
+            g.boton(24, 740, 342, 72, "Después", Tema.AM2, Tema.BG, "despues");
             return g;
         });
         Registro.i(TAG, "contesto: muestro lo urgente");
@@ -3648,18 +3665,18 @@ public class ManosNexa extends AccessibilityService {
         String dicho = Ausencia.resumenDicho(l, duro);
         if (l.isEmpty()) { ContestoNexa.resumenDicho(this); return new Hecho(tipo, true, "Listo, ya no contesto por ti. " + dicho); }
         PanelNexa.Tarjeta t = PanelNexa.Tarjeta.pagina("mientras no estabas", "", c -> {
-            PaginaNexa g = new PaginaNexa(c, PaginaNexa.BG, 0);
+            PaginaNexa g = new PaginaNexa(c, Tema.BG, 0);
             g.cab("Mientras no estabas");
-            g.P(24, 130, "Hablé con " + Ausencia.cuantas(l.size()) + " en " + Ausencia.tiempo(duro) + ". Esto es lo que querían:", false, 17, PaginaNexa.GR, 342, 24, 'l');
+            g.P(24, 130, "Hablé con " + Ausencia.cuantas(l.size()) + " en " + Ausencia.tiempo(duro) + ". Esto es lo que querían:", false, 17, Tema.GR, 342, 24, 'l');
             for (int i = 0; i < l.size() && i < 4; i++) {
                 Ausencia.Persona p = l.get(i);
                 float y = 200 + i * 130;
-                if (i == 3) { g.T(24, y + 20, l.size() == 4 ? "Y " + p.nombre + ", por " + Ausencia.porDonde(p) + "." : "Y " + (l.size() - 3) + " personas más. Te las digo en voz alta.", false, 16, PaginaNexa.GR, 'l'); break; }
-                g.R(24, y, 342, 116, 26, PaginaNexa.CA);
-                g.T(48, y + 38, p.nombre + " · " + Ausencia.porDonde(p) + (p.urgente ? " · urgente" : ""), true, 20, p.urgente ? PaginaNexa.AM : PaginaNexa.CR, 'l');
+                if (i == 3) { g.T(24, y + 20, l.size() == 4 ? "Y " + p.nombre + ", por " + Ausencia.porDonde(p) + "." : "Y " + (l.size() - 3) + " personas más. Te las digo en voz alta.", false, 16, Tema.GR, 'l'); break; }
+                g.R(24, y, 342, 116, 26, Tema.CA);
+                g.T(48, y + 38, p.nombre + " · " + Ausencia.porDonde(p) + (p.urgente ? " · urgente" : ""), true, 20, p.urgente ? Tema.AM : Tema.CR, 'l');
                 String q = (p.quiso.isEmpty() ? "No alcanzó a decir qué quería" : p.quiso) + Ausencia.punto(p.quiso.isEmpty() ? "x" : p.quiso) + " " + (p.lediji.isEmpty() ? Ausencia.lediji(p) : p.lediji);
                 if (q.length() > 84) q = q.substring(0, 82).replaceFirst("\\s+\\S*$", "") + "…";
-                g.P(48, y + 66, q, false, 16, PaginaNexa.GR, 296, 22, 'l');
+                g.P(48, y + 66, q, false, 16, Tema.GR, 296, 22, 'l');
             }
             g.dos(744, "Leer los chats", "Listo", 68, "lee los chats", "listo");
             return g;
@@ -6238,25 +6255,25 @@ public class ManosNexa extends AccessibilityService {
             caja.setGravity(Gravity.CENTER_VERTICAL);
             caja.setPadding((int) (16 * dp), (int) (10 * dp), (int) (8 * dp), (int) (10 * dp));
             GradientDrawable fondo = new GradientDrawable();
-            fondo.setColor(0xFF09090B);
+            fondo.setColor(Tema.BG);
             fondo.setCornerRadius(24 * dp);
-            fondo.setStroke((int) dp, 0xFF232227);
+            fondo.setStroke((int) dp, Tema.CARRIL);
             caja.setBackground(fondo);
             burbujaTexto = new TextView(this);
             burbujaTexto.setText("Nexa · " + texto);
-            burbujaTexto.setTextColor(0xFFF4F1EC);
-            burbujaTexto.setTextSize(13);
+            burbujaTexto.setTextColor(Tema.CR);
+            burbujaTexto.setTextSize(Tema.z(13));
             Letra.media(burbujaTexto);
-            burbujaTexto.setMaxLines(2);
+            burbujaTexto.setMaxLines(3);
             burbujaTexto.setMaxWidth((int) (220 * dp));
             TextView alto = new TextView(this);
             alto.setText("Parar");
-            alto.setTextColor(0xFF09090B);
-            alto.setTextSize(13);
+            alto.setTextColor(Tema.BG);
+            alto.setTextSize(Tema.z(13));
             Letra.media(alto);
             alto.setPadding((int) (14 * dp), (int) (7 * dp), (int) (14 * dp), (int) (7 * dp));
             GradientDrawable boton = new GradientDrawable();
-            boton.setColor(0xFFF4F1EC);
+            boton.setColor(Tema.CR);
             boton.setCornerRadius(18 * dp);
             alto.setBackground(boton);
             alto.setOnClickListener(v -> { parar = true; burbujaTexto.setText("Nexa · parando…"); });

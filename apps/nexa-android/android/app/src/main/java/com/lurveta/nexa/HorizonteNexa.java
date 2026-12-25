@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -68,7 +70,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     private final List<View> zonas = new ArrayList<>(); private String firmaZonas = "", nombresZonas = "";
     private boolean corriendo, escondida, quitada, grande;
     private long antes;
-    private final Typeface letra;
+    private Typeface letra;
     private String visto = "";
     static volatile boolean pruebaDibujo;           // en las pruebas: registra cada cambio de estado del dibujo
 
@@ -76,15 +78,20 @@ final class HorizonteNexa implements Horizonte.Oyente {
         this.s = s; this.panel = panel;
         wm = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
         d = s.getResources().getDisplayMetrics().density;
-        letra = Letra.media(s);
         double[] wh = pantalla();
         m = new Horizonte(wh[0], wh[1]);
         m.al = this;
         m.radio = esquina();
         m.quieto = sinAnimaciones();
+        ropa();
         float fx = Ajustes.flotanteX(s), fy = Ajustes.flotanteY(s);
         m.lugar(fx < 0 || fx >= .5f ? 1 : -1, fy < 0 ? wh[1] * .5 : 70 + fy * (wh[1] - 140));
     }
+
+    /** 0.6.10: la letra y su tamaño, los de Lectura clara y Ajustes sumados a los del teléfono. Los colores los toma de Tema en cada cuadro. */
+    private void ropa() { letra = Letra.media(s); m.letra = Math.max(1, Math.min(2, s.getResources().getConfiguration().fontScale)); if (lienzo != null) lienzo.vestir(); }
+    /** Cambió Lectura clara, el tamaño de letra o la letra del teléfono: la burbuja se vuelve a pintar ya. */
+    void vestir() { ui.post(() -> { ropa(); arrancar(); if (lienzo != null) lienzo.invalidate(); }); }
 
     // ── Medidas ──
     private double[] pantalla() {
@@ -173,7 +180,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void recolocar() {
         ui.post(() -> {
             double[] wh = pantalla();
-            m.medidas(wh[0], wh[1]); m.radio = esquina();
+            m.medidas(wh[0], wh[1]); m.radio = esquina(); ropa();
             medirLienzo(grande); medirToque();
             Registro.i(TAG, "boton: recolocado en " + (m.lado > 0 ? "la derecha" : "la izquierda") + ", " + Math.round(m.by.x) + " dp de " + Math.round(m.H));
             arrancar();
@@ -397,9 +404,10 @@ final class HorizonteNexa implements Horizonte.Oyente {
         Lienzo(Context c) {
             super(c);
             pt.setStrokeCap(Paint.Cap.ROUND); pt.setStrokeJoin(Paint.Join.ROUND);
-            if (letra != null) tp.setTypeface(letra);
+            vestir();
             m.medidor(this);
         }
+        void vestir() { if (letra != null) tp.setTypeface(letra); }
         @Override protected void onDraw(Canvas c) {
             k = c;
             c.save();

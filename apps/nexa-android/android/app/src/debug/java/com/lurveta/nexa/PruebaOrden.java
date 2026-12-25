@@ -157,6 +157,15 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
             // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
             if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
+            // 0.6.10: «lectura si | no | sin | 0…3 | estado»: Lectura clara y el tamaño, como desde Ajustes («sin»: la persona no ha elegido)
+            if (i.hasExtra("lectura")) {
+                String q = i.getStringExtra("lectura");
+                if ("si".equals(q) || "no".equals(q)) LecturaNexa.clara(app, "si".equals(q));
+                else if ("sin".equals(q)) { Ajustes.lecturaClara(app, ""); Ajustes.tamanoLetra(app, -1); LecturaNexa.aplicar(app); }
+                else if (q != null && q.matches("[0-3]")) LecturaNexa.tamano(app, Integer.parseInt(q));
+                Log.i("ManosNexa", "prueba: lectura clara=" + LecturaNexa.clara(app) + " letra=" + LecturaNexa.tamano(app) + " página=" + LecturaNexa.porcentaje(app));
+                return;
+            }
             // 0.6.8, mensaje del día: «mensaje_dia reiniciar | hora:7 | desbloqueo | cerrar | estado»
             if (i.hasExtra("mensaje_dia")) {
                 String q = i.getStringExtra("mensaje_dia");
@@ -608,6 +617,9 @@ public class PruebaOrden extends BroadcastReceiver {
             android.text.Layout l = ((android.widget.TextView) v).getLayout();
             boolean corta = l == null || l.getHeight() > v.getHeight() - v.getPaddingTop() - v.getPaddingBottom() + 2;
             for (int i = 0; l != null && i < l.getLineCount(); i++) corta |= l.getEllipsisCount(i) > 0;
+            // con Lectura clara ninguna letra baja de 18 (en la medida del teléfono)
+            android.util.DisplayMetrics dm = v.getResources().getDisplayMetrics();
+            if (Tema.clara && ((android.widget.TextView) v).getTextSize() < 17.6f * dm.density) mal.append("CHICA ").append(Math.round(((android.widget.TextView) v).getTextSize() / dm.density)).append(" ");
             if (corta) mal.append('«').append(((android.widget.TextView) v).getText()).append("» ");
         }
         return n;

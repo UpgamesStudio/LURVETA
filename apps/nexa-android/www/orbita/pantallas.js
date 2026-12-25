@@ -16,7 +16,7 @@
   function T(y, z, txt, o = {}) {
     const lh = o.lh || 1.26 * z, n = o.n || 1;
     const el = h(o.tag || 'p', { class: `ob-t ob-c-${o.c || 'crema'}${o.centro ? ' ob-centro' : ''}`, tabindex: o.titulo && -1, 'data-titulo': o.titulo }, txt);
-    letra(el, z, lh); el.style.fontWeight = o.p || 400;
+    letra(el, z, lh); el.style.setProperty('--p', o.p || 400);
     if (o.gap != null) el.style.marginTop = o.gap + 'px';
     if (o.ancho) el.style.maxWidth = o.ancho + 'px';
     return { y: y - lh / 2 - .37 * z, alto: n * lh, el };
@@ -32,7 +32,7 @@
   /** o: tono 'claro'|'oscuro'|'tarjeta'|'mudo', ico, z tamaño de letra */
   function boton(y, alto, txt, alTocar, o = {}) {
     const el = h('button', { type: 'button', class: `ob-boton ob-${o.tono || 'tarjeta'}`, 'data-ico': o.ico, onclick: alTocar || nada }, o.ico && icono(o.ico, 24, 2), h('span', {}, txt));
-    el.style.minHeight = alto + 'px'; letra(el, o.z || 19); if (o.p) el.style.fontWeight = o.p;
+    el.style.minHeight = alto + 'px'; letra(el, o.z || 19); if (o.p) el.style.fontWeight = `calc(${o.p} + var(--peso, 0))`;
     return N(y, alto, el);
   }
   function dos(y, alto, a, b) {
@@ -178,7 +178,7 @@
   P.enviar = function ({ quien, app, dice, otro = 'otra persona', verbo = 'Le escribo a', nota, fase = 'espera', pieza = -1, faltan = 0, avance = 0, grande = false }, ac = {}) {
     const z = grande ? 38 : 32, alto = grande ? 82 : 62, trazo = grande ? 3.4 : 2.6, piezas = [];
     const pz = (t, i) => { const p = O.pieza(t, { trazo, alTocar: () => (ac.cambiar || nada)(i) }); p.classList.add(grande ? 'ob-pieza-g' : 'ob-pieza-m'); piezas[i] = p; return p; };
-    const suelta = t => { const s = h('span', { class: 'ob-suelta' }, t); s.style.fontWeight = 500; return s; };
+    const suelta = t => { const s = h('span', { class: 'ob-suelta' }, t); s.style.fontWeight = 'calc(500 + var(--peso, 0))'; return s; };
     const fila = (...x) => { const r = h('div', { class: 'ob-orden-f' }, x); letra(r, z); return r; };
     const titulo = linea(grande ? 34 : 23, '', { p: 500 }), ayuda = linea(17, '', { c: 'gris' }), num = linea(30, '', { p: 500 }), voz = icono('voz', 26, 2);
     const aro = O.aroCuenta({ r: 38, w: 10, p: avance, pr: 8.5 }), barra = h('i', {});
@@ -332,7 +332,7 @@
   }
   /** Un ajuste en su tarjeta, como en la pantalla 1-5: nombre, nota debajo y el interruptor a la derecha. */
   function ajuste(f, ac) {
-    const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = !f.si; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },
+    const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },
       h('span', {}, linea(20, f.nombre, { p: 500, tag: 'span', lh: 26 }), f.nota ? linea(16, f.nota, { c: 'gris', tag: 'span', lh: 22 }) : null), h('i', { 'aria-hidden': 'true' }));
     return b;
   }
@@ -341,8 +341,25 @@
    * Pantalla 1-5 aprobada: «Voz» con sus tarjetas, el último problema del oído en un recuadro y cómo preguntar por él.
    * Lo demás (teléfono, pantalla, las otras pantallas y la sesión) sigue debajo, con las mismas tarjetas.
    */
-  P.ajustes = function ({ grupos, problema, pista }, ac = {}) {
-    const cuerpo = []; let y = 128;
+  P.TAMANOS = ['Normal', 'Grande', 'Más grande', 'Muy grande'];
+  P.ajustes = function ({ grupos, problema, pista, lectura }, ac = {}) {
+    const cuerpo = []; let y = 128, ponLectura = nada;
+    if (lectura) {
+      // El aro de Órbita señala el tamaño elegido y viaja de una «A» a otra; la muestra de abajo cambia al instante
+      const elegido = O.aro({ r: 25, w: 4.5, a: -45, h: 15, pr: 5, pd: 1 }).nodo, cual = linea(17, '', { c: 'ambar', p: 500, tag: 'span' }), clara = ajuste({ id: 'lectura', nombre: 'Lectura clara', nota: 'Más contraste, letra más firme y bordes marcados', si: lectura.si }, ac);
+      const as = P.TAMANOS.map((n, i) => { const a = h('span', { 'aria-hidden': 'true' }, 'A'); a.style.setProperty('--z', [18, 22, 26, 31][i]); return h('button', { type: 'button', role: 'radio', class: 'ob-lee-a', 'aria-label': n, onclick: () => (ac.tamano || nada)(i) }, a); });
+      ponLectura = l => {
+        clara.setAttribute('aria-checked', String(!!l.si)); cual.textContent = P.TAMANOS[l.tam];
+        as.forEach((b, i) => { b.setAttribute('aria-checked', String(i === l.tam)); if (i === l.tam) b.prepend(elegido); });
+      };
+      ponLectura(lectura);
+      cuerpo.push(T(y, 26, 'Lectura', { p: 500, tag: 'h2' }), N(y + 32, 118, clara),
+        N(y + 162, 236, h('div', { class: 'ob-lee' }, h('p', { class: 'ob-lee-cab' }, linea(20, 'Tamaño de letra', { p: 500, tag: 'span' }), cual),
+          h('div', { class: 'ob-lee-as', role: 'radiogroup', 'aria-label': 'Tamaño de letra' }, as),
+          h('div', { class: 'ob-lee-m' }, linea(20, 'Mañana a las 3', { p: 500, tag: 'span' }), linea(16, 'Entregar la tarea. Te aviso una hora antes.', { c: 'gris', tag: 'span', lh: 22 })))),
+        T(y + 440, 17, 'O dímelo: «no veo bien», «ponme la letra más grande».', { c: 'gris', lh: 24, n: 2 }));
+      y += 534;
+    }
     grupos.forEach((g, i) => {
       if (i) y += 66;
       cuerpo.push(T(y, 26, g.titulo, { p: 500, tag: 'h2' })); y += 32;
@@ -356,10 +373,10 @@
         if (pista) { cuerpo.push(T(y + 56, 17, pista, { c: 'gris', lh: 24, n: 2 })); y += 72; }
       }
     });
-    cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
+    cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, lectura ? 'El tamaño de letra se suma al de tu teléfono. Las animaciones siguen las suyas.' : 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
     for (const [txt, al] of [['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
     cuerpo.push(N(y - 13, 46, h('button', { type: 'button', class: 'ob-va ob-salir', onclick: ac.salir || nada }, linea(19, 'Cerrar sesión', { p: 500, tag: 'span' }))));
-    return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }) };
+    return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }), lectura: l => ponLectura(l) };
   };
 
   /** Pantalla 2-5 aprobada: por cuál app le escribe a cada persona, con «Cambiar», y «Listo» abajo. */

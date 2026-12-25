@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -22,7 +24,6 @@ import android.widget.TextView;
 final class Sosten {
     static final String TITULO = "Te escucho mientras la sostienes";
     static final String TEXTO = "Suelta para enviar. Desliza a la izquierda para cancelar.";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, OS = 0xFF6B6660;
     private static final float RADIO = 86, ARO = 30;
 
     private final WindowManager wm;
@@ -47,6 +48,7 @@ final class Sosten {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(radio);
+        if (contorno(color) != 0) g.setStroke(3, contorno(color));
         return g;
     }
 
@@ -66,13 +68,17 @@ final class Sosten {
             TextView t = new TextView(c);
             t.setText("‹ Cancelar");
             t.setTextColor(GR);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(15));
             Letra.normal(t);
             t.setGravity(Gravity.CENTER);
             t.setBackground(fondo(BG, px(15)));
-            WindowManager.LayoutParams q = capa(px(110), px(30));
+            // con la letra en grande el letrero crece: su alto y su ancho salen de lo escrito
+            t.setPadding(px(10), px(4), px(10), px(4)); t.setMinWidth(px(110)); t.setMinHeight(px(30)); t.setMaxLines(1);
+            t.measure(0, 0);
+            int anchoT = Math.max(px(110), t.getMeasuredWidth()), altoT = Math.max(px(30), t.getMeasuredHeight());
+            WindowManager.LayoutParams q = capa(anchoT, altoT);
             q.gravity = Gravity.TOP | Gravity.START;
-            q.x = Math.max(px(8), x - r - px(8) - px(110)); q.y = y - px(10) - px(5);
+            q.x = Math.max(px(8), x - r - px(8) - anchoT); q.y = y - px(10) - px(5);
             wm.addView(t, q);
             cancelar = t;
 
@@ -88,7 +94,7 @@ final class Sosten {
             TextView b = new TextView(c);
             b.setText(TEXTO);
             b.setTextColor(GR);
-            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(16));
             b.setLineSpacing(px(4), 1f);
             b.setPadding(0, px(8), 0, 0);
             Letra.normal(b);
