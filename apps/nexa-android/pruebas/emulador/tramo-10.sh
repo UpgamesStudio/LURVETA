@@ -57,6 +57,7 @@ marca 'CERRAR Y VOLVER' 'paso:|fin ok|hilo:|prueba: WAREAL|panel: dice|musica|vi
 gancho "--es wareal 0" 1
 
 # 3. Volumen, brillo, la charla, «mándale eso» y una corrección (reglas, hilo y servidor en el mismo hilo)
+gancho "--es chat_prueba si" 1             # la mensajería de mentira hace de WhatsApp para «mándale eso a Nati»
 $ADB shell input keyevent 3; sleep 2
 decir 'nexa sube el volumen' 4
 decir 'nexa mas' 4
@@ -68,8 +69,9 @@ espera_n 'fin ok' 1 30
 sleep 6
 decir 'nexa repite' 4
 decir 'nexa mandale eso a Nati' 1
-espera_n 'WAFALSO ENVIADO\|WAREAL ENVIADO\|Le envié\|fin ok' 1 40
+espera_n 'mensajes: enviado y comprobado\|No encontré\|No envié' 1 50
 sleep 5
+gancho "--es chat_prueba no" 1
 decir 'nexa habla mas despacio' 4
 decir 'nexa mas' 4
 decir 'nexa velocidad normal' 4
@@ -81,7 +83,9 @@ $ADB shell input keyevent 3; sleep 2
 decir 'nexa que tengo hoy' 5
 decir 'nexa y mañana' 5
 decir 'nexa y el sabado' 5
-decir 'nexa pon despacito en youtube' 8
+decir 'nexa pon despacito en youtube' 2
+espera_n 'paso: .*despacito' 1 40                  # que termine de buscar antes de «ese no» (ocupada, la orden espera)
+sleep 3
 decir 'nexa ese no' 5
 decir 'nexa olvida eso' 4
 decir 'nexa el otro' 5
