@@ -104,8 +104,20 @@ final class LeerPantalla {
         List<Mensajes.Pieza> sel = new ArrayList<>();
         switch (parte == null ? "todo" : parte) {
             case "titulo": if (p.titulo != null) sel.add(p.titulo); break;
-            case "arriba": for (Mensajes.Pieza x : conTitulo(p)) if (x.cy() < p.alto / 2) sel.add(x); break;
-            case "abajo": for (Mensajes.Pieza x : p.textos) if (x.cy() >= p.alto / 2) sel.add(x); break;
+            case "arriba": {
+                for (Mensajes.Pieza x : conTitulo(p)) if (x.cy() < p.alto / 2) sel.add(x);
+                // Un producto justo arriba de la mitad se lleva su precio, que quedó abajo
+                int i = sel.isEmpty() ? -1 : p.textos.indexOf(sel.get(sel.size() - 1));
+                if (i >= 0 && i + 1 < p.textos.size() && !esPrecio(p.textos.get(i).texto) && esPrecio(p.textos.get(i + 1).texto)) sel.add(p.textos.get(i + 1));
+                break;
+            }
+            case "abajo": {
+                for (Mensajes.Pieza x : p.textos) if (x.cy() >= p.alto / 2) sel.add(x);
+                // Un precio no se lee sin su producto: si lo de abajo empieza por un precio, va con el nombre de arriba
+                int i = sel.isEmpty() ? -1 : p.textos.indexOf(sel.get(0));
+                if (i > 0 && esPrecio(sel.get(0).texto) && !esPrecio(p.textos.get(i - 1).texto)) sel.add(0, p.textos.get(i - 1));
+                break;
+            }
             case "parrafo": {
                 List<Mensajes.Pieza> largos = new ArrayList<>();
                 for (Mensajes.Pieza x : p.textos) if (x.texto.length() >= 12) largos.add(x);

@@ -1883,7 +1883,8 @@ final class PanelNexa {
             soltarOido();
             String t = frase(r);
             // Lo que se eligió en el dial sale en la tarjeta negra de abajo, con la media luna todavía puesta
-            vestir(tj == null && dial != null && !r.optBoolean("espera") && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") ? subDial : "") : tj);
+            // (0.6.5: también una pregunta, como «¿Te leo lo de arriba…?» al tocar «Leer»; entonces sin el renglón gris)
+            vestir(tj == null && dial != null && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") && !r.optBoolean("espera") ? subDial : "") : tj);
             // Sobre la pantalla de bloqueo el panel taparía el teclado del PIN: Nexa habla y deja solo una nota arriba
             if (bloqueada() && !r.optBoolean("espera")) { soltarPanel(); notar(t); fallos = 0; hablar(t, () -> ui.postDelayed(quitaNota, 3500)); return; }
             boolean visto = panel != null || armar();

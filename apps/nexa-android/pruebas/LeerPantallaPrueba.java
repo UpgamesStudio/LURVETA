@@ -66,6 +66,11 @@ public class LeerPantallaPrueba {
         es("el título va con el primer pedazo", tt.get(0).startsWith("Instrucciones. Esta es la frase número 0") && tt.get(0).length() <= 451, true);
         es("no se pierde texto al partir", String.join(" ", tt).replaceAll("\\s+", " ").trim(), ("Instrucciones. " + largo).replaceAll("\\s+", " ").trim());
         es("cada trozo termina en frase", tt.stream().allMatch(x -> x.endsWith(".")), true);
+        // Lo de abajo no empieza por un precio suelto: va con su producto, que quedó arriba de la mitad
+        List<Mensajes.Pieza> mitad = new java.util.ArrayList<>();
+        mitad.add(t("Tienda", 100)); mitad.add(t("Primera cosa que dice algo", 500)); mitad.add(t("Panela de la casa", 1100)); mitad.add(t("$ 4.500", 1250)); mitad.add(t("Llegan mañana", 1600));
+        es("abajo con el producto del precio", LeerPantalla.leer(LeerPantalla.partes(mitad, 1080, 2400), "abajo", 0, null).get(0).startsWith("Panela de la casa. $ 4.500."), true);
+        es("arriba se lleva el precio", LeerPantalla.leer(LeerPantalla.partes(mitad, 1080, 2400), "arriba", 0, null).get(0).contains("$ 4.500"), true);
         // Deletrear
         es("una letra", LeerPantalla.deletrear("B"), "Es la letra be mayúscula.");
         es("eñe", LeerPantalla.deletrear("ñ"), "Es la letra eñe.");

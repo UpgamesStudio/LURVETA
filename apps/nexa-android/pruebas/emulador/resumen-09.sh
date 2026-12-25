@@ -8,6 +8,6 @@ ok "«cuál es esa letra» la deletrea" "tramo 'AVISO ENCIMA ---' 'ESA LETRA ---
 ok "con texto seleccionado, «léeme esto» lee lo seleccionado" "tramo 'ESA LETRA ---' 'SELECCIONADO ---' | grep -q 'panel: dice «Lo seleccionado dice: Mezcla dos tazas'"
 ok "una foto con letras y sin texto: se lo pide al lector de imagen, que dice si no alcanza a leer" "grep -q 'lector de imagen pedido: [1-9]' $E && tramo 'SELECCIONADO ---' 'FOTO CON LETRAS ---' | grep -q 'panel: dice «Mirando la imagen'"
 ok "en una página web, «lee el segundo párrafo» lee ese" "tramo 'FOTO CON LETRAS ---' 'PAGINA WEB ---' | grep -q 'panel: dice «La biblioteca abre un curso gratis'"
-ok "«lee todo» va por trozos y pregunta «¿Sigo?»; con «para» se calla" "tramo 'PAGINA WEB ---' 'LEE TODO ---' | grep -q '¿Sigo?»' && tramo 'PAGINA WEB ---' 'LEE TODO ---' | grep -q 'paso: Listo'"
+ok "«lee todo» va por trozos y pregunta «¿Sigo?»; con «para» se calla" "tramo 'PAGINA WEB ---' 'LEE TODO ---' | grep -q 'pantalla: trozo 1 de [2-9]' && tramo 'PAGINA WEB ---' 'LEE TODO ---' | grep -q 'paso: Listo'"
 ok "«habla más despacio» y «velocidad normal» cambian el ritmo de su voz" "tramo 'LEE TODO ---' 'RITMO ---' | grep -q 'paso: Listo, hablo más despacio.' && tramo 'LEE TODO ---' 'RITMO ---' | grep -q 'paso: Listo, hablo a la velocidad normal.'"
 ok "en WhatsApp y en Business, «qué dice ahí» y «léeme esto» leen el chat abierto" "tramo 'RITMO ---' 'EN WHATSAPP Y BUSINESS ---' | grep -q 'panel: dice «Nati escribió' && tramo 'RITMO ---' 'EN WHATSAPP Y BUSINESS ---' | grep -q 'panel: dice «Cliente Rosa escribió'"

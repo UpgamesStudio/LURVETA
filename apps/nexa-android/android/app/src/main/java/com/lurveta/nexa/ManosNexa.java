@@ -2410,7 +2410,7 @@ public class ManosNexa extends AccessibilityService {
                 esperar("pantalla", "parte", null, null, null);
                 String en = app[0].isEmpty() ? "" : "En " + app[0] + " dice: ";
                 if (ps.titulo != null && !en.isEmpty()) return new Hecho(tipo, true, en + LeerPantalla.punto(ps.titulo.texto) + " " + LeerPantalla.resumen(ps, true)).reservado(en + "(no se registra)");
-                return new Hecho(tipo, true, (app[0].isEmpty() ? "" : "En " + app[0] + ". ") + LeerPantalla.resumen(ps, false)).reservado();
+                return new Hecho(tipo, true, (app[0].isEmpty() ? "" : "En " + app[0] + " ") + (app[0].isEmpty() ? LeerPantalla.resumen(ps, false) : LeerPantalla.resumen(ps, false).replaceFirst("^Hay ", "hay "))).reservado(en.isEmpty() ? null : en + "(no se registra)");
             }
         } else trozos = LeerPantalla.leer(ps, parte, n, texto);
         // «Lo que dice Nati» y Nati no está en la pantalla: son sus mensajes de WhatsApp
@@ -2439,6 +2439,7 @@ public class ManosNexa extends AccessibilityService {
         if (k >= l.size()) return new Hecho("pantalla", true, "Ya no hay más.");
         boolean mas = k + 1 < l.size();
         if (mas) esperar("pantalla", "sigue", null, null, null);
+        Registro.i(TAG, "pantalla: trozo " + (k + 1) + " de " + l.size());
         return new Hecho("pantalla", true, antes + l.get(k) + (mas ? " ¿Sigo?" : "")).reservado(antes.isEmpty() ? null : antes + "(no se registra)");
     }
 
