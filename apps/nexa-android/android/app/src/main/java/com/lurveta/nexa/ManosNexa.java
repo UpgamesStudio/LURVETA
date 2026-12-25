@@ -410,11 +410,26 @@ public class ManosNexa extends AccessibilityService {
 
     // ── Entradas ────────────────────────────────────────────────────────────────
     /** Órdenes directas: [{ tipo, texto?, app?, direccion?, ms? }]. */
+    // ── 0.6.6: el hilo de la conversación (un solo hilo para las reglas, el plan y la charla) ──
+    final Hilo conversa = new Hilo();
+    private volatile long hiloDesde;              // cuándo empezó la vuelta de ahora (para medir que no se vuelva lenta)
+
+    private void anotarPasos(JSONArray pasos, String via) {
+        try { conversa.pasos(planDe(pasos), via); } catch (Exception ignorada) { /* el hilo es una ayuda */ }
+    }
+
+    private JSONArray hiloParaServidor() {
+        JSONArray a = new JSONArray();
+        try { for (String[] v : conversa.paraServidor(SystemClock.uptimeMillis(), 6)) a.put(new JSONObject().put("dijo", v[0]).put("hizo", v[1])); } catch (Exception ignorada) { /* sin hilo */ }
+        return a;
+    }
+
     boolean ordenar(final String pasosJson) {
         if (ocupado || trabajo == null) return false;
         final JSONArray pasos;
         try { pasos = new JSONArray(pasosJson); } catch (Exception e) { return false; }
         if (pasos.length() == 0) return false;
+        anotarPasos(pasos, null);
         empezar();
         trabajo.post(() -> ejecutar(pasos));
         return true;
@@ -924,7 +939,7 @@ public class ManosNexa extends AccessibilityService {
     private void esperar(String tipo, String falta, String contacto, String app, String texto) {
         try {
             espera = new JSONObject().put("tipo", tipo).put("falta", falta).put("contacto", contacto == null ? "" : contacto).put("app", app == null ? "" : app).put("texto", texto == null ? "" : texto);
-            esperaHasta = SystemClock.uptimeMillis() + 90000;
+            esperaHasta = SystemClock.uptimeMillis() + 150000;   // 0.6.6: una respuesta suelta vale aunque haya una pausa
         } catch (Exception e) { espera = null; }
     }
 
@@ -946,6 +961,8 @@ public class ManosNexa extends AccessibilityService {
         }
         if (ocupado) return false;
         sinClave = oidoSinClave;
+        hiloDesde = SystemClock.uptimeMillis();
+        conversa.dijo(hiloDesde, texto, "reglas", null);
         JSONObject e = espera;
         espera = null;
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
@@ -1127,6 +1144,12 @@ public class ManosNexa extends AccessibilityService {
         // Recién leído un chat: «siguiente», «repite» y «dile que…» hablan de esos mensajes
         String deLectura = deLaLectura(texto);
         if (deLectura != null) return ordenar(deLectura);
+        // 0.6.6: «y ahora el otro», «ese no», «no, a Nati», «súbele más», «¿y mañana?», «repítelo», «mándale eso a mamita»
+        String delHilo = conversa.resolver(SystemClock.uptimeMillis(), texto, t2 -> Ordenes.entender(t2) != null);
+        if (delHilo != null) {
+            try { Registro.i(TAG, "hilo: lo entendí con lo anterior (" + new JSONArray(delHilo).getJSONObject(0).optString("tipo") + ")"); } catch (Exception ignorada) { /* solo el registro */ }
+            return ordenar(delHilo);
+        }
         // «llama a mamá, no, mejor a papá»: una corrección a mitad la entiende mejor el servidor, cuando lo tiene
         String pasos = Ordenes.entender(texto);
         // «Y ahora», «y este» sin la cámara de por medio: no es mirar; lo resuelve el plan como antes
@@ -1148,9 +1171,17 @@ public class ManosNexa extends AccessibilityService {
         String codigo = "CHAT", mensaje;
         try {
             // Por el panel la respuesta se oye: que venga corta, y si habla del teléfono, de ESTE teléfono (nada de iPhone)
-            String m = texto.trim();
-            if (paraPanel) m = recorta(m, 1200) + "\n\n(Responde en una o dos frases cortas, sin listas, para decirlas en voz alta. Mi teléfono es un " + equipo() + ": si hablas del teléfono, que sea de ese, no de iPhone.)";
-            JSONObject cuerpo = new JSONObject().put("mensaje", m).put("contexto", new JSONObject().put("pestana", "app"));
+            // 0.6.6: la instrucción de la voz ya no va dentro del mensaje (quedaba guardada en el historial con cada pregunta): el
+            // servidor ya responde corto para la app (pestaña «app»). Lo que se hizo en el teléfono desde la última charla va
+            // en una línea corta, para que «¿y eso qué es?» sepa de qué se habla; sin texto de mensajes ni de la pantalla.
+            String m = recorta(texto.trim(), 1200);
+            conversa.pasos(null, "chat");
+            String antes = conversa.hechoDesdeLaCharla(SystemClock.uptimeMillis());
+            if (!antes.isEmpty()) m = "(Antes, en el teléfono: " + antes + ".) " + m;
+            JSONObject ctx = new JSONObject().put("pestana", "app").put("equipo", equipo());
+            JSONArray hv = hiloParaServidor();
+            if (hv.length() > 0) ctx.put("hilo", hv);
+            JSONObject cuerpo = new JSONObject().put("mensaje", m).put("contexto", ctx);
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
             if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez."; }
             else if (r.status == 0) mensaje = "Sin conexión con Lurveta.";
@@ -1198,6 +1229,9 @@ public class ManosNexa extends AccessibilityService {
                 if (SystemClock.uptimeMillis() >= sinPlanHasta) {
                     JSONObject contexto = new JSONObject().put("paquete", paqueteActivo()).put("sitio", sitioAbierto()).put("equipo", equipo());
                     if (anterior != null) contexto.put("anterior", anterior);
+                    // 0.6.6: las últimas vueltas, sin el texto de mensajes, pantalla ni lo dictado (el servidor de hoy lo ignora)
+                    JSONArray hv = hiloParaServidor();
+                    if (hv.length() > 0) contexto.put("hilo", hv);
                     JSONArray acciones = new JSONArray();
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
@@ -1230,6 +1264,7 @@ public class ManosNexa extends AccessibilityService {
                                 }
                                 if (v.motivo == null) {
                                     Registro.i(TAG, "plan: " + limpio.length() + " pasos " + limpio);
+                                    anotarPasos(limpio, "plan");
                                     ejecutar(limpio);
                                     return;
                                 }
@@ -1303,6 +1338,14 @@ public class ManosNexa extends AccessibilityService {
         JSONObject r = new JSONObject();
         try { r.put("ok", bien).put("codigo", codigo).put("mensaje", mensaje == null ? "" : mensaje).put("pasos", hechos).put("espera", espera != null).put("dicho", PanelNexa.frase(r.put("pasos", hechos))); JSONObject e = espera; if (e != null) r.put("pregunta", new JSONObject().put("tipo", e.optString("tipo")).put("falta", e.optString("falta"))); JSONObject fin = hechos.length() > 0 ? hechos.optJSONObject(hechos.length() - 1) : null; if (fin != null && fin.optBoolean("mudo") && (mensaje == null || mensaje.isEmpty())) r.put("mudo", true); } catch (Exception ignorada) { /* claves fijas */ }
         Registro.i(TAG, "fin ok=" + bien + " codigo=" + codigo + " pasos=" + hechos.length());
+        try {
+            boolean res = false;
+            for (int i = 0; i < hechos.length(); i++) { JSONObject h = hechos.optJSONObject(i); if (h != null && h.optBoolean("reservado")) res = true; }
+            long ahora = SystemClock.uptimeMillis();
+            conversa.respondio(ahora, bien, r.optString("dicho", mensaje), res);
+            if (hiloDesde > 0) Registro.i(TAG, "hilo: vuelta " + conversa.vueltas() + " en " + (ahora - hiloDesde) + " ms");
+            hiloDesde = 0;
+        } catch (Exception ignorada) { /* el hilo es una ayuda */ }
         ultimo = r.toString();
         ocupado = false;
         ui.post(this::quitarBurbuja);
@@ -1547,7 +1590,7 @@ public class ManosNexa extends AccessibilityService {
         Hecho mudo() { mudo = true; return this; }
         Hecho dato(JSONObject d) { dato = d; return this; }
         JSONObject json() {
-            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); if (mudo) o.put("mudo", true); if (dato != null) o.put("dato", dato); return o; } catch (Exception e) { return new JSONObject(); }
+            try { JSONObject o = new JSONObject().put("accion", tipo).put("ok", ok).put("texto", texto); if (detalle != null) o.put("detalle", detalle); if (mudo) o.put("mudo", true); if (reservado) o.put("reservado", true); if (dato != null) o.put("dato", dato); return o; } catch (Exception e) { return new JSONObject(); }
         }
     }
 
@@ -1888,6 +1931,17 @@ public class ManosNexa extends AccessibilityService {
                 return "botones".equals(modo) ? botonesDichos() : pantallaDicha(modo, a.optString("idioma"), a.optString("pregunta"));
             }
             case "permiso_avisos": return activarAccesoAvisos();
+            case "hilo": {
+                if ("olvidar".equals(a.optString("modo"))) {
+                    conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
+                    return new Hecho(tipo, true, "Listo, empecemos de nuevo.");
+                }
+                String[] dicha = conversa.respuesta();
+                if (dicha == null) return new Hecho(tipo, false, "Todavía no te he dicho nada en esta conversación.");
+                if (!dicha[1].isEmpty() && !pantallaLista()) return new Hecho(tipo, false, "Desbloquea el celular y te lo repito");
+                Hecho h = new Hecho(tipo, true, dicha[0]);
+                return dicha[1].isEmpty() ? h : h.reservado();
+            }
             case "voz": {
                 // 0.6.5: el ritmo de su voz, por pasos y con tope (0.6 a 1.6)
                 float r = Ajustes.ritmo(this), nuevo = "normal".equals(a.optString("ritmo")) ? 1f : "menos".equals(a.optString("ritmo")) ? r - 0.2f : r + 0.2f;
@@ -4055,6 +4109,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void recordar(String quien, String pk) {
         if (quien == null || quien.trim().isEmpty()) return;
+        conversa.persona(quien.trim(), pk == null ? "" : "com.whatsapp.w4b".equals(pk) ? "business" : "whatsapp");
         ultimaPersona = quien.trim(); ultimaPersonaApp = pk == null ? "" : pk;
         ultimaPersonaHasta = SystemClock.uptimeMillis() + 15 * 60000L;
     }
