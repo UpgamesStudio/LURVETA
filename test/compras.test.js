@@ -67,7 +67,7 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
         const w = await mundo(), c = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'paypal', canal: 'publica' });
         const o = [...w.ordenes.values()][0];
         assert.strictEqual(c.monto, 13.99); assert.strictEqual(o.purchase_units[0].amount.value, '13.99'); assert.strictEqual(o.purchase_units[0].custom_id, 'ana');
-        assert.strictEqual(o.app.return_url, `https://api.prueba/pagos/vuelta/${c.id}`); assert.ok(/paypal\.com\/checkoutnow/.test(c.url));
+        assert.strictEqual(o.app.return_url, `https://api.prueba/pagos/vuelta/${c.id}`); assert.strictEqual(new URL(c.url).host, 'www.sandbox.paypal.com');
     });
     await test('volver sin pagar no enciende nada, aunque la app diga que pagó', async () => {
         const w = await mundo(), c = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'mercadopago' });

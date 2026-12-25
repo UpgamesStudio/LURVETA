@@ -14,6 +14,8 @@ const Compras = require('../modulos/compras');
 const Limites = require('../modulos/limites');
 const { canalDe } = require('../modulos/nexus/planApp');
 
+const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 120);
+
 function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, repo, urlApi, notificacionMP, logger, sinReloj = false }) {
     const C = Compras.crear({
         repo: repo || Compras.repoMongo(mongoose), mp: tienda.mp, paypal, logger,
@@ -41,7 +43,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
     app.post('/tienda/ventana', verificarToken, calma(6), envolver(async (req, res) => {
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
         const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal });
-        logger.info(`[compras] @${req.usuario}: ventana de ${compra.medio} para ${compra.producto} (${canal})`);
+        logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });
     }));
     app.get('/tienda/ventana', verificarToken, calma(40), envolver(async (req, res) => ok(res, { compra: await C.actual(req.usuario) })));
