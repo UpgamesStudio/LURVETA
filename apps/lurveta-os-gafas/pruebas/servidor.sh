@@ -6,7 +6,7 @@ es() { if [ "$2" = 1 ]; then echo "✓ $1"; else echo "✗ $1"; fi | tee -a "$R"
 espera() { local i; for i in $(seq 1 "$3"); do a logcat -d -s "$1" 2> /dev/null | grep -qE "$2" && { echo 1; return; }; sleep 1; done; echo 0; }
 frente() { local i; for i in $(seq 1 "$2"); do a shell dumpsys activity activities 2> /dev/null | grep -m1 -E 'topResumedActivity' | grep -qE "$1" && { echo 1; return; }; sleep 1; done; echo 0; }
 T0=$SECONDS; sudo LURVETA_MEMORIA="${LURVETA_MEMORIA:-3000}" bash "$AQUI/../servidor/instalar.sh" "$1" "$2" 2>&1 | tee "$S/instalar.txt"; es "la instalación termina" "$(grep -c '^Listo' "$S/instalar.txt")"; echo "tardó $((SECONDS-T0)) s, con ${LURVETA_MEMORIA:-3000} MB para el Android"
-a root > /dev/null; sleep 4; adb connect 127.0.0.1:5555 > /dev/null
+es "adb no queda como administrador" "$(a shell id -u | grep -c '^2000')"; a root > /dev/null; sleep 4; adb connect 127.0.0.1:5555 > /dev/null
 es "Lurveta OS es el inicio" "$(frente 'com.lurveta.os' 20)"; a exec-out screencap -p > "$S/servidor-1-inicio.png"
 es "Nexa se enlaza con Lurveta OS" "$(espera ManosNexa 'gafas: conectada' 60)"
 
