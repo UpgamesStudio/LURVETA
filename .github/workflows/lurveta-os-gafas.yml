@@ -110,8 +110,9 @@ jobs:
       - name: APK de Nexa con el puente
         working-directory: con-puente/apps/nexa-android
         run: |
-          set -o pipefail
+          # «yes» termina con error cuando sdkmanager deja de leer: por eso va antes de pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          set -o pipefail
           npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew; cd android
           printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
           for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tail -n 200 | tee "$RUNNER_TEMP/salida/compilacion-nexa.txt" && break; echo "Intento $i fallido"; sleep 20; done
