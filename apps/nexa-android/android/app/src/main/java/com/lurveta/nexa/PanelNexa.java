@@ -1812,6 +1812,7 @@ final class PanelNexa {
 
     /** Muestra y dice en voz alta; `despues` corre cuando termina de hablar. */
     private void avisar(String t, Runnable despues) {
+        t = tierno(t);
         mostrar(t);
         hablar(t, despues);
     }
@@ -1965,7 +1966,15 @@ final class PanelNexa {
         return t.matches("(?s).*[.!?…»]$") ? t : t + ".";
     }
 
+    // 0.6.9: lo de todos los días con el tono «más tierna» (Tono.java). Con «más seria», o en las pruebas, sale como siempre.
+    private int vezTierna;
+    private String tierno(String t) {
+        try { if (t == null || !Alma.tierna(s)) return t; String n = Tono.tierno(t, vezTierna++); return n == null ? t : n; }
+        catch (Exception e) { return t; }
+    }
+
     private void hablar(String t, Runnable despues) {
+        t = tierno(t);
         // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
         if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
