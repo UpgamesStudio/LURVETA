@@ -554,7 +554,7 @@ function registrar(app, deps) {
                 return ok(res, { estado: 'aprobado', ...entrega });
             }
             if (pago.status === 'in_process' || pago.status === 'pending' || pago.status === 'authorized') {
-                logger.info(`[tienda] Pago MP ${pago.id} de @${req.usuario} pendiente (${pago.detalle})`);
+                logger.info(`[tienda] Pago MP ${enLog(pago.id)} de @${enLog(req.usuario)} pendiente (${enLog(pago.detalle)})`);
                 return ok(res, { estado: 'pendiente', mensaje: 'Tu banco está revisando el pago. Te lo entregaremos apenas se apruebe (suele tardar minutos).' });
             }
             return err(res, 402, MP.traducirRechazo(pago.detalle), { detalle: pago.detalle });
