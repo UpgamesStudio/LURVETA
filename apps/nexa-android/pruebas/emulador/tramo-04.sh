@@ -142,13 +142,18 @@ $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 8
 $ADB shell input keyevent 3
 sleep 2
 echo "wifi antes: $($ADB shell settings get global wifi_on)"
+# Nexa se da hasta 9 s para abrir el panel y 8 s por toque: se espera el cambio (hasta 45 s) en vez de leerlo a los 9
+wifi_ya() { local v i; for i in $(seq 1 40); do v=$($ADB shell settings get global wifi_on | tr -d '\r'); [ "$v" = "$1" ] && break; sleep 1; done; echo "$v"; }
 $ADB shell "$B --es pedir 'apaga el wifi'"
 sleep 9
 $ADB exec-out screencap -p > "$S/emulador-13-wifi.png"
-echo "wifi tras apagar: $($ADB shell settings get global wifi_on)"
+echo "wifi tras apagar: $(wifi_ya 0)"
+espera_n 'fin ok' 1 20; $ADB logcat -c || true
 $ADB shell "$B --es pedir 'activa el wifi'"
 sleep 9
-echo "wifi tras encender: $($ADB shell settings get global wifi_on)"
+echo "wifi tras encender: $(wifi_ya 1)"
+espera_n 'fin ok' 1 20
+$ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 4
 $ADB shell input keyevent 3
 sleep 2
 $ADB shell "$B --es panel 1"

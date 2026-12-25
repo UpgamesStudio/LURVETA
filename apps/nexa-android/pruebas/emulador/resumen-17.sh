@@ -22,3 +22,4 @@ for q in '1.0 1 115' '1.3 3 195'; do
   ok "Lectura clara, teléfono al $1 y tamaño $2: la app toma la letra al $3 %" "tramo '$A' 'CLARA $1 $2 ---' | grep -q 'lectura: la página al $3 %'"
   A="CLARA $1 $2 ---"
 done
+ok "tocar «Lectura clara» en Ajustes la apaga y la vuelve a encender en todo Nexa" "tramo 'CLARA 1.3 3 ---' 'INTERRUPTOR ---' | grep -q 'prueba: lectura clara=false' && tramo 'CLARA 1.3 3 ---' 'INTERRUPTOR ---' | tail -n 3 | grep -q 'prueba: lectura clara=true'"

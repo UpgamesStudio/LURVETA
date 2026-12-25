@@ -2211,6 +2211,8 @@ final class PanelNexa {
         if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
         if (++fallos < 2) { avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar); return; }
+        // El reconocedor puede avisar muchas veces seguidas del mismo error (en las pruebas llegaron 48 de golpe): el cierre va una sola vez
+        if (fallos > 2 && SystemClock.uptimeMillis() - ultimoTono < 2000) return;
         // 0.6.10: insiste una sola vez. Si tampoco oye nada, se calla y sigue esperando «nexa»: solo el tono de fin, que suena
         // aunque los tonos estén apagados, porque es lo único que dice que se cerró a quien no ve la pantalla
         Registro.i(TAG, "panel: tampoco oí nada, me callo y espero a que me llamen");

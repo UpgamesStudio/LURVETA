@@ -4,6 +4,8 @@
 # Después, «Lectura clara» (su «Haz Lectura clara» de las 5:24 PM): sola con el alto contraste del teléfono, hablando,
 # desde Ajustes, y las mismas hojas con el mayor contraste y la letra elegida, para ponerlas junto a las láminas.
 letra() { $ADB shell settings put system font_scale "$1" > /dev/null 2>&1; sleep 3; }
+# La página de la app: el Android de prueba la captura en negro, así que se dibuja desde adentro
+webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 md() { gancho "--es mensaje_dia '$1'" "${2:-1}"; }
 preparar
@@ -38,7 +40,7 @@ for z in 1.3 2.0; do
   # La app: el inicio con letra grande y los ajustes
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
-  foto "e17-app-$z"
+  webfoto "e17-app-$z"
   echo "la página de la app: $($ADB shell dumpsys activity top 2>/dev/null | grep -m1 -E 'ACTIVITY com.lurveta' | tr -d '\r') · WebView $($ADB shell dumpsys webviewupdate 2>/dev/null | grep -m1 'Current WebView' | tr -d '\r')"
   $ADB logcat -d 2>/dev/null | grep -iE "Capacitor|chromium|cr_[A-Z]|WebView|AndroidRuntime" | grep -viE "nexa-prueba|token" | tail -n 25 | cut -c1-260
   marca "LETRA $z" 'prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 40
@@ -95,11 +97,19 @@ for q in '1.0 1' '1.3 3'; do
   md cerrar 2
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 20
-  foto "e17-app-$n"
+  webfoto "e17-app-$n"
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity --es abrir ajustes > /dev/null 2>&1; sleep 5
-  foto "e17-ajustes-$n"
+  webfoto "e17-ajustes-$n"
+  gancho "--es web pantalla" 2
   gancho "--es lectura estado" 1
   marca "CLARA $1 $2" 'lectura|prueba: cortes|panel: hoja|pantalla de llamada|mensaje del día: banner' 60
 done
-letra 1.0; gancho "--es lectura sin" 1
+# El interruptor de verdad, en Ajustes: apagarlo y encenderlo desde la página cambia lo de afuera
+letra 1.0; gancho "--es lectura si" 2; $ADB logcat -c || true
+$ADB shell am start -W -n com.lurveta.nexa/.MainActivity --es abrir ajustes > /dev/null 2>&1; sleep 6
+gancho "--es web interruptor" 3; gancho "--es lectura estado" 1
+gancho "--es web interruptor" 3; gancho "--es lectura estado" 1
+webfoto e17-ajustes-tocado
+marca "INTERRUPTOR" 'lectura|prueba: web' 40
+gancho "--es lectura sin" 1
 md hora:-1
