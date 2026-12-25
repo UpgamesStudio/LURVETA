@@ -63,7 +63,8 @@ final class CuidoNexa {
         Registro.i(TAG, "cuido: un mensaje con " + a.senales.size() + " señales de estafa");
         ui.post(() -> cuandoPueda(() -> {
             if (m.bloqueado()) { m.decirEnVoz("Te llegó un mensaje raro por " + app + ". No respondas todavía. Desbloquea y te digo por qué."); return false; }
-            m.decirEnVoz(Estafas.dicho(a, quien, app));
+            m.proxima = hojaRara(a, quien);
+            m.decirEnVoz(Estafas.dicho(a, quien, app, Estafas.pariente(a, this::hayContacto)));
             return true;
         }, "estafa"));
         return true;
@@ -74,9 +75,10 @@ final class CuidoNexa {
         Registro.i(TAG, "cuido: llegó un código" + (c.pago ? " para un pago" : "") + "; no queda escrito");
         cuandoPueda(() -> {
             if (enMano != c) return true;                                              // llegó otro más nuevo
-            if (m.enUnaLlamada()) { m.tarjetaDeCuido("Te llegó un código", "No se lo dictes a quien te llama. Los bancos no lo piden por teléfono.", "Te lo leo cuando cuelgues."); m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
-            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); m.tarjetaDeCuido("Te llegó un código", "Desbloquea y te lo digo. Así no lo oye quien esté cerca.", null); return false; }
+            if (m.enUnaLlamada()) { m.tarjetaCodigo(true); m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
+            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); m.tarjetaCodigo(false); return false; }
             dichoEn = SystemClock.elapsedRealtime();
+            m.proxima = hojaCodigo(c, por);
             m.decirEnVoz(Codigos.dicho(c, por));
             return true;
         }, "código");
@@ -85,8 +87,8 @@ final class CuidoNexa {
     private void ofrecerTapado() {
         Registro.i(TAG, "cuido: llegó un código y Android lo tapa");
         cuandoPueda(() -> {
-            if (m.enUnaLlamada()) { m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
-            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); return false; }
+            if (m.enUnaLlamada()) { m.tarjetaCodigo(true); m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
+            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); m.tarjetaCodigo(false); return false; }
             m.preguntarEnVoz(Codigos.TAPADO, dicho -> {
                 if (Limites.si(dicho)) m.ordenDeCuido("{\"tipo\":\"codigo\"}"); else m.cerrarPanelDeVoz();
             });
@@ -154,6 +156,7 @@ final class CuidoNexa {
             return MensajesNexa.viva == null ? m.faltaVerAvisos(tipo) : new ManosNexa.Hecho(tipo, true, "No veo ningún código en la última media hora. Si lo tienes en la pantalla, ábrelo y dime «léeme el código».");
         }
         enMano = c; enManoPor = por; enManoDesde = SystemClock.elapsedRealtime(); dichoEn = enManoDesde;
+        m.proxima = hojaCodigo(c, por);
         return new ManosNexa.Hecho(tipo, true, otraVez ? Codigos.repetido(c) : Codigos.dicho(c, por)).reservado("dije un código, que no queda escrito");
     }
 
@@ -198,7 +201,24 @@ final class CuidoNexa {
         }
         if (texto.trim().isEmpty()) return new ManosNexa.Hecho(tipo, true, "No tengo a la vista ningún mensaje. Ábrelo y pregúntame otra vez: «¿esto es una estafa?».");
         Estafas.Aviso a = Estafas.mirar(texto, conocido);
+        if (a.avisa()) m.proxima = hojaRara(a, "");
         return new ManosNexa.Hecho(tipo, true, ("aviso".equals(de) ? "Miré el último mensaje que te llegó. " : "") + Estafas.respuesta(a)).reservado("miré si hay señales de estafa (" + de + "): " + a.senales.size());
+    }
+
+    // ── Las hojas de la lámina 11 ──────────────────────────────────────────────
+    /** «Ojo con este mensaje»: qué dice ser, por qué da desconfianza y, si es de la familia, llamar al número de siempre. */
+    private PanelNexa.Tarjeta hojaRara(Estafas.Aviso a, String quien) {
+        String p = Estafas.pariente(a, this::hayContacto);
+        boolean llamar = !p.isEmpty() && !p.matches("jefe|jefa|amigo|amiga") && hayContacto(p);
+        String mi = llamar ? "a mi " + p.replaceAll("^mama$", "mamá").replaceAll("^papa$", "papá").replaceAll("^ti([oa])$", "tí$1") : "";
+        return PanelNexa.Tarjeta.mensajeRaro(Estafas.frase(a, p, quien), Estafas.lista(a), Estafas.nota(a),
+            llamar ? new String[] { "Llamar " + mi, "Entendido" } : new String[] { "Entendido" }, llamar ? new String[] { "llama " + mi, "listo" } : new String[] { "listo" });
+    }
+    /** «Te llegó un código»: un número por casilla. Solo se pinta aquí: no queda guardado ni sale del celular. */
+    private static PanelNexa.Tarjeta hojaCodigo(Codigos.Codigo c, String por) {
+        String de = c.de.isEmpty() ? "" : "De " + c.de;
+        de = de.isEmpty() ? por.isEmpty() ? "" : por.substring(0, 1).toUpperCase() + por.substring(1) : por.isEmpty() ? de : de + ", " + por;
+        return PanelNexa.Tarjeta.codigo(de, c.codigo, (c.pago ? "Es para autorizar un pago" + (c.valor.isEmpty() ? "" : " de " + c.valor) + ": si tú no lo hiciste, no lo uses. " : "") + Codigos.CUIDADO + " No lo guardo ni sale de tu celular.");
     }
 
     // ── De dónde viene ──────────────────────────────────────────────────────────

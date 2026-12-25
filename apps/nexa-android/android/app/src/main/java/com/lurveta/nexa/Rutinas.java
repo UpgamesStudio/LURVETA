@@ -22,7 +22,7 @@ final class Rutinas {
     }
 
     /** Lo único que puede ir dentro de una rutina. */
-    static final String PERMITIDOS = "brillo|volumen|linterna|bloquear|ajuste|media|musica|abrir_app|alarma|temporizador|agenda|mensajes|info|ubicacion|navegar|inicio|video|buscar";
+    static final String PERMITIDOS = "lectura|brillo|volumen|linterna|bloquear|ajuste|media|musica|abrir_app|alarma|temporizador|agenda|mensajes|info|ubicacion|navegar|inicio|video|buscar";
     /** Lo que nunca va en una rutina, para decirlo claro en vez de «no entendí». */
     private static final String ENVIA = "whatsapp|llamar|responder|publicar|publicar_subir|escribir|tocar|chat|emergencia|emergencia_contacto|apagar";
     static final int MAX_PASOS = 8;
@@ -215,6 +215,7 @@ final class Rutinas {
             case "brillo": return nivel != null ? ("0".equals(nivel) ? "poner el brillo al mínimo" : "poner el brillo al " + nivel + " por ciento") : (dir.startsWith("sub") ? "subir el brillo" : "bajar el brillo");
             case "volumen": return nivel != null ? ("0".equals(nivel) ? "dejar la música en silencio" : "poner el volumen al " + nivel + " por ciento") : (dir.startsWith("sub") ? "subir el volumen" : "bajar el volumen");
             case "linterna": return "apagar".equals(p.get("estado")) ? "apagar la linterna" : "encender la linterna";
+            case "lectura": return p.containsKey("clara") ? ("no".equals(p.get("clara")) ? "apagar" : "encender") + " Lectura clara" : "cambiar el tamaño de mi letra";
             case "bloquear": return "bloquear el celular";
             case "ajuste": return ("apagar".equals(p.get("estado")) ? "apagar el " : "encender el ") + p.getOrDefault("cual", "ajuste");
             case "media": { String k = p.getOrDefault("tecla", ""); return "pausa".equals(k) ? "pausar la música" : "play".equals(k) ? "seguir la música" : "siguiente".equals(k) ? "pasar a la siguiente canción" : "volver a la canción anterior"; }

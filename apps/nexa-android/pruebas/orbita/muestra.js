@@ -61,7 +61,7 @@
     codigo: () => { const c = P.codigo({}); c.pon('482'); return c; },
     permisos: () => P.permisos({ permisos: [{ nombre: 'Micrófono', para: 'Para oírte', estado: 'dado' }, { nombre: 'Accesibilidad', para: 'Para tocar y escribir por ti', estado: 'ahora' }, { nombre: 'Contactos y llamadas', para: 'Para llamar y contestar', estado: 'falta' }, { nombre: 'Mostrar sobre otras apps', para: 'Para la burbuja', estado: 'falta' }], boton: 'Encender accesibilidad' }),
     // 0.6: pantallas 1-5, 2-5 y 3-4 con los datos del dibujo aprobado
-    ajustes: () => P.ajustes({ grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
+    ajustes: () => P.ajustes({ lectura: q.has('tam') || q.has('clara') ? { si: q.has('clara'), tam: +(q.get('tam') || 0) } : null, grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
     apps: () => P.apps({ personas: [{ nombre: 'Mamita', app: 'WhatsApp Business' }, { nombre: 'Nati', app: 'WhatsApp' }, { nombre: 'Marta Gil', app: 'Mensaje de texto' }] }),
     aprendi: () => P.aprendi({ cosas: [{ texto: '«Mamita» es tu contacto «Mamá»', nota: 'Lo aprendí el 22 de diciembre' }, { texto: 'A Mamita le hablas de tú', nota: 'Me lo dijiste hoy' }, { texto: '«Pon mi música» es tu lista de Spotify', nota: 'Lo pediste 4 veces' }] }),
   };
@@ -72,6 +72,15 @@
     'rec-oye': () => P.escuchando({ renglones: O.orden.partes('mañana a las 3 tengo que entregar una tarea, recuérdamelo'), promesa: 'lo guardo' }, pendientes),
     'rec-guardado': () => P.recGuardado(TAREA, pendientes),
     'rec-cita': () => P.recGuardado({ dia: 'El viernes', hora: 10, minuto: 30, texto: 'Odontología', antes: 60 }, pendientes),
+    // 0.7, lámina 10: lo que se repite
+    'rec-cada': () => P.recGuardado({ piezas: [['p', 'Cada mes'], ['t', 'el'], ['p', '24']], hora: 9, texto: 'Pagar Railway', pago: true, sinHora: true }, pendientes),
+    'rec-cada-dia': () => P.recFalta(Object.assign({ texto: 'Pagar la luz', piezas: [['p', 'Cada mes'], ['f', '¿qué día?']] }, P.CADA.mes), pendientes),
+    'rec-cada-voz': () => P.recGuardado({ piezas: [['p', 'Cada mes'], ['t', 'el'], ['p', '24']], hora: 9, texto: 'Pagar Railway', pago: true, sinHora: true, voz: true }, pendientes),
+    'rec-cada-dia-voz': () => P.recFalta(Object.assign({ texto: 'Pagar la luz', piezas: [['p', 'Cada mes'], ['f', '¿qué día?']], voz: true }, P.CADA.mes), pendientes),
+    'rec-cada-largo': () => P.recGuardado({ piezas: [['p', 'Todos los lunes, miércoles y viernes']], hora: 20, minuto: 30, texto: 'Tomar la pastilla de la presión con comida' }, pendientes),
+    'rec-pagos': () => P.recPagos({ titulo: 'Pagos de diciembre', queda: [{ dia: '30', texto: 'Arriendo', sub: 'Cada mes, a las 9 a. m.' }], sinDecir: [{ dia: '24', texto: 'Railway', sub: 'Era ayer' }], pagados: [{ dia: '10', texto: 'Internet', sub: 'Vuelve el 10 de enero' }, { dia: '15', texto: 'Celular', sub: 'Vuelve el 15 de enero' }] }, pendientes),
+    'rec-pagos-nada': () => P.recPagos({ titulo: 'Pagos de diciembre' }, pendientes),
+    'rec-suena-pago': () => P.recSuena({ hora: 9, texto: 'Pagar Railway', pago: true }),
     'rec-falta': () => P.recFalta({ dia: 'Mañana', texto: 'Comprar el repuesto' }, pendientes),
     'rec-hora': () => P.recHora({ ...TAREA, minuto: 30 }, pendientes),
     'rec-suena': () => P.recSuena(TAREA),
@@ -118,7 +127,7 @@
     'conv-oyo': () => { const p = P.recSuena(TAREA); p.oido.oye('en diez minutos'); return p; }
   });
 
-  const raiz = document.getElementById('raiz'), escena = O.escena(raiz);
+  const raiz = document.getElementById('raiz'), escena = O.escena(raiz); escena.clara(q.has('clara'));
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
   const muestra = window.muestra = { M, escena, lista: Object.keys(M), hechos: [], listo: false };
 

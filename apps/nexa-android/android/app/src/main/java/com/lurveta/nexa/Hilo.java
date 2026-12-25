@@ -141,12 +141,15 @@ final class Hilo {
             if (v != null && rehacible(v.pasos)) return json(v.pasos);
             return null;
         }
+        // 0.6.10: tras cambiar la letra, «más grande», «otro poquito», «no, más pequeña», «déjala normal»
+        if (ultimoDe(ahora, CERCA, "lectura") != null) { String t = Lectura.seguido(l); if (t != null) return "[" + t + "]"; }
         // «Más», «súbele», «bájale»: lo último que se subió o se bajó (volumen, brillo, ritmo de la voz)
         boolean mas = MAS.matcher(l).matches(), sube = SUBE.matcher(l).matches(), baja = BAJA.matcher(l).matches();
         if (mas || sube || baja) {
-            Map<String, String> p = ultimoDe(ahora, CERCA, "volumen", "brillo", "voz");
+            Map<String, String> p = ultimoDe(ahora, CERCA, "volumen", "brillo", "voz", "lectura");
             if (p != null) {
                 String tipo = p.get("tipo");
+                if ("lectura".equals(tipo)) return "[" + Ordenes.paso("lectura", "letra", baja || mas && "menos".equals(p.get("letra")) ? "menos" : "mas") + "]";
                 if ("voz".equals(tipo)) {
                     String r = sube ? "mas" : baja ? "menos" : p.getOrDefault("ritmo", "menos");
                     if ("normal".equals(r)) return null;
@@ -299,6 +302,7 @@ final class Hilo {
             case "musica": return "puse música" + (p.containsKey("texto") ? ": " + corto(p.get("texto")) : "") + en;
             case "video": return "puse un video" + (p.containsKey("texto") ? ": " + corto(p.get("texto")) : "") + en;
             case "media": return "toqué " + p.getOrDefault("tecla", "play") + " en lo que suena";
+            case "lectura": return p.containsKey("clara") ? ("no".equals(p.get("clara")) ? "apagué" : "encendí") + " Lectura clara" : "cambié el tamaño de mi letra";
             case "volumen": return p.containsKey("nivel") ? "puse el volumen al " + p.get("nivel") : ("bajar".equals(p.get("direccion")) ? "bajé" : "subí") + " el volumen";
             case "brillo": return p.containsKey("nivel") ? "puse el brillo al " + p.get("nivel") : ("bajar".equals(p.get("direccion")) ? "bajé" : "subí") + " el brillo";
             case "voz": return "cambié la velocidad de mi voz";

@@ -166,6 +166,8 @@ http.createServer((req, res) => {
       if (/^Responde en una sola línea, sin saludo ni explicación\. En un teléfono /.test(pide)) { console.log('   (consulta interna de ruta)'); return json(200, { ok: true, texto: /sin pista/.test(pide) ? 'NO' : 'Ajustes > Sistema > Opciones', items: [], acciones: [] }); }
       if (/Responde en una o dos frases cortas, sin listas, para decirlas en voz alta/.test(pide)) return json(200, { ok: true, texto: 'Lurveta es una plataforma para creadores independientes.', items: [], acciones: [] });
       if (/^Traduce al /.test(pide)) return json(200, { ok: true, texto: 'Ajustes. Red e internet. Aplicaciones. Batería.', items: [], acciones: [] });
+      // 0.6.10: una respuesta que termina con una pregunta de relleno, como las del servidor de verdad (Nexa no debe decirla)
+      if (/dato curioso/.test(pide)) return json(200, { ok: true, texto: 'El pulpo tiene tres corazones. ¿Quieres que te ayude con algo más?', items: [], acciones: [] });
       return json(200, { ok: true, texto: 'Lurveta es una plataforma para **creadores independientes**.', items: [], acciones: [] });
     }
     // Interruptores de la prueba (los mueve el flujo con curl): ?foto=si|no|grande|rapido

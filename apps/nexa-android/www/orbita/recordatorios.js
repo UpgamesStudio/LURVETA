@@ -109,7 +109,7 @@
   // ── Las pantallas ─────────────────────────────────────────────────────────────────────────────
   /** Un renglón de piezas: textos sueltos y { p, al, falta }. */
   function renglon(y, z, alto, ...x) {
-    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 500; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
+    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 'calc(500 + var(--peso, 0))'; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
     return N(y - alto / 2, alto, letra(f, z));
   }
   /** El hilo de la izquierda: un trozo de una órbita enorme con un aro por fila, que sigue al desplazamiento. nudos: [{ fila, g }] */
@@ -134,14 +134,38 @@
    */
   const contraria = h => h >= 12 ? 'de la mañana' : h < 7 ? 'de la tarde' : 'de la noche';
   P.recGuardado = function (d, ac = {}) {
+    if (d.piezas && d.piezas.length) return guardadoCada(d, ac);
     const { dia, hora, minuto = 0, texto, antes = 0, cita = !!antes } = d, aro = O.aroReloj({ r: 112, w: 17, hora, minuto, antes });
     const cuando = [{ p: dia, al: al(ac, 'dia') }, doce(hora) === 1 ? 'a la' : 'a las', { p: minuto ? reloj(hora, minuto) : corta(hora).replace(':00', ''), al: al(ac, 'hora') }], y = antes ? 442 : 466, paso = antes ? 66 : 68;
     const nota = d.nota || (antes ? 'El punto pequeño es el aviso y el grande, la cita. Te aviso en los dos.' : `Entendí las ${doce(hora)} ${momento(hora)}. Si era otra hora, toca la pieza o di «a las ${doce(hora)} ${contraria(hora)}».`.replace(/las 1 /g, 'la 1 '));
     return { nodo: pantalla('rec-guardado', { cab: cabecera(cita ? 'Cita guardada' : 'Te lo recuerdo', ac), cuerpo: [centrado(266, 112, aro, linea(50, reloj(hora, minuto), { p: 500, centro: true, lh: 50 }), linea(18, momento(hora), { c: 'gris', centro: true })), renglon(y, 28, 54, ...cuando), renglon(y + paso, 28, 54, { p: texto, al: al(ac, 'texto') }), antes ? renglon(574, 24, 48, 'Te aviso', { p: rato(antes, true) + ' antes', al: al(ac, 'antes') }) : null, T(antes ? 640 : 606, 18, nota, { c: 'gris', lh: 26, n: 2 })], pie: [dos(744, 68, { txt: 'Así está bien', al: ac.bien }, { txt: cita ? 'Borrarla' : 'Borrarlo', al: ac.borrar })] }), aro };
   };
+  /** Las piezas de «Cada mes, el 24» que manda el teléfono: ['p' se toca | 't' texto | 'f' falta, texto] */
+  const enPiezas = (l, ac) => l.map(([k, t]) => k === 't' ? t : { p: t, falta: k === 'f', al: k === 'p' ? al(ac, 'dia') : null });
+  /** Lámina 10-1: lo que se repite. d: { piezas, hora, minuto, texto, pago, sinHora?, corrido?, nota?, voz? }. Con `voz` va la franja que muestra que escucha, y lo de arriba sube para que la nota se lea entera. */
+  function guardadoCada(d, ac) {
+    const { hora, minuto = 0, texto, voz } = d, y = voz ? [230, 428, 490, 552, 606] : [250, 460, 528, 596, 656], aro = O.aroReloj({ r: 104, w: 16, hora, minuto }), cual = `${doce(hora)}${minuto ? ':' + dos2(minuto) : ''}`;
+    const nota = d.sinHora ? `No me dijiste la hora y puse las ${cual}. Toca la pieza o di «mejor a las 8».` : d.nota || (d.pago ? 'Pagas tú: yo solo te lo recuerdo. Con «ya lo pagué» vuelve la próxima vez.' : 'Con «listo» vuelve la próxima vez. Para dejarlo, di «bórralo».');
+    return { nodo: pantalla('rec-guardado', { cab: cabecera('Te lo recuerdo', ac), cuerpo: [centrado(y[0], 104, aro, linea(50, reloj(hora, minuto), { p: 500, centro: true, lh: 50 }), linea(18, momento(hora), { c: 'gris', centro: true })), renglon(y[1], 27, 54, ...enPiezas(d.piezas, ac)),
+      renglon(y[2], 27, 54, `${d.corrido ? 'el próximo, ' : ''}a ${doce(hora) === 1 ? 'la' : 'las'}`, { p: corta(hora, minuto).replace(':00', '').replace('12 p. m.', '12 m.'), al: al(ac, 'hora') }), renglon(y[3], 27, 54, { p: texto, al: al(ac, 'texto') }), T(y[4], 17, nota, { c: 'gris', lh: 25, n: 2 })],
+      pie: [dos(744, 68, { txt: 'Así está bien', al: ac.bien }, { txt: 'Borrarlo', al: ac.borrar })] }), aro, callada: !voz };
+  }
+  /** Lo que se ofrece cuando falta el día de lo que se repite (lámina 10-2). Lo que va en `di` es lo que se responde. */
+  P.CADA = {
+    mes: { pregunta: '¿Qué día del mes?', boton: 'Decir el día', opciones: [{ txt: 'El primero', nota: 'cada mes', di: 'el primero' }, { txt: 'El 15 y el 30', nota: 'quincena', di: 'el 15 y el 30' }, { txt: 'El último día', nota: '28, 30 o 31', di: 'el último día' }] },
+    semana: { pregunta: '¿Qué día es?', boton: 'Decir el día', opciones: [{ txt: 'Los lunes', nota: 'cada semana', di: 'los lunes' }, { txt: 'Los viernes', nota: 'cada semana', di: 'los viernes' }, { txt: 'De lunes a viernes', nota: 'cinco días', di: 'de lunes a viernes' }] },
+    anio: { pregunta: '¿Qué día y mes?', boton: 'Decir la fecha', opciones: [] },
+    '?': { pregunta: '¿Cada cuánto?', boton: 'Decir cada cuánto', opciones: [{ txt: 'Cada día', di: 'cada día' }, { txt: 'Cada semana', di: 'cada semana' }, { txt: 'Cada mes', di: 'cada mes' }] }
+  };
+  P.CADA.meses = Object.assign({}, P.CADA.mes, { opciones: [P.CADA.mes.opciones[0], { txt: 'El 15', nota: 'a mitad de mes', di: 'el 15' }, P.CADA.mes.opciones[2]].map(o => o.nota === 'cada mes' ? Object.assign({}, o, { nota: 'al empezar' }) : o) });
   P.HORAS = [{ txt: 'En la mañana', hora: 8 }, { txt: 'A mediodía', hora: 12 }, { txt: 'En la tarde', hora: 18 }];
   /** Falta la hora, o no se sabe si es de la mañana o de la noche: `opciones` lleva las que haya que ofrecer. ac: { elegir(opción), hablar, cambiar } */
-  P.recFalta = function ({ dia, texto, pregunta = '¿A qué hora?', hueco = '¿a qué hora?', opciones = P.HORAS }, ac = {}) {
+  P.recFalta = function ({ dia, texto, pregunta = '¿A qué hora?', hueco = '¿a qué hora?', opciones = P.HORAS, piezas = null, boton: dice = 'Decir la hora', voz = false }, ac = {}) {
+    if (piezas) {
+      const aro = O.aroReloj({ r: 104, w: 16, hora: 0, cerrado: true }), q = linea(30, pregunta, { p: 500, centro: true, lh: 36 }); q.style.maxWidth = '150px';
+      const filas = opciones.map((o, i) => { const b = h('button', { type: 'button', class: 'ob-boton ob-tarjeta ob-rec-op', onclick: () => (ac.elegir || nada)(o) }, h('span', {}, o.txt), o.nota ? linea(16, o.nota, { c: 'gris', tag: 'span' }) : null); letra(b, 18); b.style.minHeight = '52px'; return N(530 + i * 61, 52, b); });
+      return { nodo: pantalla('rec-falta', { cab: cabecera('Me falta un dato', ac), cuerpo: [centrado(250, 104, aro, q), renglon(414, 24, 48, ...enPiezas(piezas, ac)), renglon(475, 24, 48, { p: texto, al: al(ac, 'texto') }), ...filas], pie: [boton(744, 68, dice, ac.hablar, { tono: 'claro', ico: 'mic' })] }), callada: !voz, di: dice.replace(/^Decir/, 'Di') };
+    }
     const aro = O.aroReloj({ r: 96, w: 16, hora: 0, cerrado: true }), q = linea(32, pregunta, { p: 500, centro: true, lh: 36 }); q.style.maxWidth = '140px';
     const filas = opciones.map((o, i) => { const b = h('button', { type: 'button', class: 'ob-boton ob-tarjeta ob-rec-op', onclick: () => (ac.elegir || nada)(o) }, h('span', {}, o.txt), linea(18, o.nota || corta(o.hora, o.minuto).replace(':00', '').replace('12 p. m.', '12 m.'), { c: 'gris', tag: 'span' })); letra(b, 19); b.style.minHeight = '54px'; return N(532 + i * 62, 54, b); });
     return { nodo: pantalla('rec-falta', { cab: cabecera('Me falta un dato', ac), cuerpo: [centrado(250, 96, aro, q), renglon(414, 24, 48, dia && { p: dia, al: al(ac, 'dia') }, { p: hueco, falta: true }), renglon(476, 24, 48, { p: texto, al: al(ac, 'texto') }), ...filas], pie: [boton(744, 68, 'Decir la hora', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
@@ -174,11 +198,34 @@
     caja.el.append(rango); pinta();
     return { nodo: pantalla('rec-hora', { cab: cabecera('Cambiar la hora', ac), cuerpo: [T(132, 17, 'Arrastra el punto o di la hora', { c: 'gris' }), caja, N(554, 58, h('div', { class: 'ob-rec-lados', role: 'radiogroup', 'aria-label': 'Mitad del día' }, lados)), T(652, 18, `«${texto}», ${minus(dia)}`, { c: 'gris', centro: true })], pie: [dos(744, 68, { txt: 'Guardar', al: () => (ac.guardar || nada)(h24(), min % 60) }, { txt: 'Cancelar', al: ac.cancelar })] }), aro, get hora() { return [h24(), min % 60]; } };
   };
+  /**
+   * Lámina 10-4: «¿qué pagos tengo?». Cada fila: { id, dia: '24', texto, sub }. Nexa no sabe los valores ni paga.
+   * d: { titulo, queda, sinDecir, pagados, otros } · ac: { pagado(fila), abrir(fila), leer, nuevo }
+   */
+  P.recPagos = function ({ titulo = 'Tus pagos', queda = [], sinDecir = [], pagados = [], otros = [], voz = false }, ac = {}) {
+    const items = []; let y = 130;
+    const grupo = (nombre, filas, clase, fin) => {
+      if (!filas.length) return;
+      items.push(T(y, 17, nombre, { p: 500, c: 'ambar', tag: 'h2' })); y += 18;
+      for (const f of filas) {
+        const datos = h('button', { type: 'button', class: 'ob-pago-b', onclick: () => (ac.abrir || nada)(f) }, linea(26, f.dia, { p: 500, centro: true, tag: 'span' }), h('i', { 'aria-hidden': 'true' }), h('span', {}, linea(20, f.texto, { p: 500, tag: 'span', lh: 24 }), linea(15, f.sub, { c: 'gris', tag: 'span', lh: 24 })));
+        items.push(N(y, 78, h('div', { class: 'ob-pago' + clase }, datos, fin ? fin(f) : null))); y += 88;
+      }
+      y += 36;
+    };
+    grupo('Te queda', queda, '');
+    grupo('No me has dicho si ya', sinDecir, '', f => { const b = h('button', { type: 'button', class: 'ob-pago-ya ob-c-ambar', 'aria-label': `Ya pagué ${f.texto}`, onclick: () => (ac.pagado || nada)(f) }, 'Ya lo pagué'); return letra(b, 16); });
+    grupo('Pagados', pagados, ' ob-pago-si', () => h('b', { role: 'img', 'aria-label': 'Pagado' }, icono('ok', 16, 2.6)));
+    grupo('También cada mes', otros, '');
+    if (items.length) items.push(T(Math.max(644, y), 17, 'Los valores no los sé: solo guardo qué es y cuándo.', { c: 'gris', lh: 24, n: 2 }));
+    else items.push(T(150, 30, 'No tengo pagos anotados', { p: 500, lh: 37, n: 2, tag: 'h2' }), T(236, 19, 'Prueba con «el 24 de cada mes, la luz, acuérdame».', { c: 'gris', lh: 27, n: 2 }));
+    return { nodo: pantalla('rec-pagos', { cab: cabecera(titulo, ac), cuerpo: items, pie: [items.length > 2 ? dos(744, 68, { txt: 'Léemelos', al: ac.leer }, { txt: 'Uno nuevo', al: ac.nuevo }) : boton(744, 68, 'Uno nuevo', ac.nuevo, { tono: 'claro', ico: 'mic' })] }), callada: !voz };
+  };
   /** Suena: pantalla completa, también con el teléfono bloqueado. ac: { listo, luego } */
-  P.recSuena = function ({ hora, minuto = 0, texto, repite = 5, luego = 10, antes = 0 }, ac = {}) {
+  P.recSuena = function ({ hora, minuto = 0, texto, repite = 5, luego = 10, antes = 0, pago = false }, ac = {}) {
     const aro = O.aroSuena({ r: 140, w: 20, hora, minuto }), z = texto.length <= 22 ? 38 : texto.length <= 45 ? 28 : 21;
     const que = h('p', { class: 'ob-llama ob-rec-que' }, texto); letra(que, z, z * 1.1);
-    return { nodo: pantalla('rec-suena', { cuerpo: [T(92, 18, `${doce(hora) === 1 ? 'Es la' : 'Son las'} ${corta(hora, minuto)}${antes ? `, es en ${rato(antes)}` : ''}`, { c: 'gris', centro: true, titulo: true, tag: 'h1' }), centrado(318, 140, aro, que), T(566, 21, `Di «listo» o «en ${luego} minutos»`, { p: 500, centro: true }), T(596, 17, `Si no respondes, te lo repito en ${repite} minutos`, { c: 'gris', centro: true })], pie: [boton(652, 72, 'Listo', ac.listo, { tono: 'claro', ico: 'ok' }), boton(740, 72, `En ${luego} minutos`, ac.luego, { tono: 'oscuro' })] }), aro };
+    return { nodo: pantalla('rec-suena', { cuerpo: [T(92, 18, `${doce(hora) === 1 ? 'Es la' : 'Son las'} ${corta(hora, minuto)}${antes ? `, es en ${rato(antes)}` : ''}`, { c: 'gris', centro: true, titulo: true, tag: 'h1' }), centrado(318, 140, aro, que), T(566, 21, `Di «${pago ? 'ya lo pagué' : 'listo'}» o «en ${luego} minutos»`, { p: 500, centro: true }), T(596, 17, pago ? 'Pagas tú: yo solo te lo recuerdo' : `Si no respondes, te lo repito en ${repite} minutos`, { c: 'gris', centro: true })], pie: [boton(652, 72, pago ? 'Ya lo pagué' : 'Listo', ac.listo, { tono: 'claro', ico: 'ok' }), boton(740, 72, `En ${luego} minutos`, ac.luego, { tono: 'oscuro' })] }), aro };
   };
   /** Sonó con el teléfono apagado. hace: minutos. ac: { hecho, luego, cambiar } */
   P.recPaso = function ({ hora, minuto = 0, texto, hace, motivo = 'con el teléfono apagado. Te lo digo ahora que encendió.' }, ac = {}) {
@@ -192,7 +239,7 @@
       items.push(T(y, 17, d.dia, { p: 500, c: 'ambar', tag: 'h2' })); y += 42;
       for (const it of d.items) {
         const g = O.aro({ r: 15, w: 6, a: angulo(it.hora, it.minuto), h: 24, pr: 5.4 }); g.nodo.setAttribute('width', 30); g.nodo.setAttribute('height', 30); g.nodo.prepend(s('circle', { cx: 15, cy: 15, r: 23, fill: COLOR.fondo })); fondo.append(g.nodo);
-        const aviso = it.antes ? modulo(it.hora * 60 + (it.minuto || 0) - it.antes, 1440) : 0, fila = h('div', { class: 'ob-rec-fila' }, h('button', { type: 'button', class: 'ob-rec-it', onclick: () => (ac.abrir || nada)(it) }, linea(22, it.texto, { p: 500, tag: 'span' }), linea(17, corta(it.hora, it.minuto) + (it.antes ? `, aviso a las ${reloj(Math.floor(aviso / 60), aviso % 60)}` : ''), { c: 'gris', tag: 'span' })), h('button', { type: 'button', class: 'ob-bico ob-rec-x', 'aria-label': `Borrar «${it.texto}»`, onclick: () => (ac.borrar || nada)(it) }, icono('x', 22, 1.8)));
+        const aviso = it.antes ? modulo(it.hora * 60 + (it.minuto || 0) - it.antes, 1440) : 0, fila = h('div', { class: 'ob-rec-fila' }, h('button', { type: 'button', class: 'ob-rec-it', onclick: () => (ac.abrir || nada)(it) }, linea(22, it.texto, { p: 500, tag: 'span' }), linea(17, corta(it.hora, it.minuto) + (it.repite ? `, ${it.repite}` : '') + (it.antes ? `, aviso a las ${reloj(Math.floor(aviso / 60), aviso % 60)}` : ''), { c: 'gris', tag: 'span' })), h('button', { type: 'button', class: 'ob-bico ob-rec-x', 'aria-label': `Borrar «${it.texto}»`, onclick: () => (ac.borrar || nada)(it) }, icono('x', 22, 1.8)));
         items.push(N(y - 23, 60, fila)); nudos.push({ fila, g }); primero = primero || d.dia; y += 80;
       }
     }

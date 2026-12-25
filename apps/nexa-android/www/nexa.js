@@ -71,15 +71,36 @@
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', alto); window.visualViewport.addEventListener('scroll', alto); }
   window.addEventListener('resize', alto); alto();
   /** La letra del teléfono está agrandada: el inicio y «antes de enviar» pasan a su versión grande. */
-  const letraGrande = (() => {
-    let v = null;
-    return () => {
-      if (v != null) return v;
-      const s = h('span', { class: 'sonda' }, 'M');
-      document.body.append(s); v = s.offsetHeight >= 128; s.remove();
-      return v;
-    };
-  })();
+  let grandeYa = null;
+  const letraGrande = () => {
+    if (grandeYa != null) return grandeYa;
+    const s = h('span', { class: 'sonda' }, 'M');
+    document.body.append(s); grandeYa = s.offsetHeight >= 128; s.remove();
+    return grandeYa;
+  };
+
+  // ── Lectura clara y tamaño de letra ─────────────────────────────────────────
+  // En el teléfono las guarda la parte nativa (las usan también la burbuja, las hojas y el mensaje del día) y ella pone
+  // el tamaño, sumado al del teléfono. En un navegador quedan aquí. Gratis en todos los planes: es para poder leer.
+  const TAMANOS = [100, 115, 130, 150], nativa = !!(T && typeof T.lectura === 'function' && T.lectura());
+  const lectura = () => {
+    const l = nativa ? json(T.lectura(), {}) : { si: guardado.leer('nexa_clara') === '1', tam: guardado.leer('nexa_letra') || (guardado.leer('nexa_clara') === '1' ? 1 : 0) };
+    return { si: !!l.si, tam: Math.max(0, Math.min(3, Number(l.tam) || 0)) };
+  };
+  function ponLectura() {
+    const l = lectura();
+    escena.clara(l.si); document.documentElement.classList.toggle('nx-clara', l.si);
+    if (!nativa) document.documentElement.style.setProperty('-webkit-text-size-adjust', TAMANOS[l.tam] + '%');
+    grandeYa = null;
+    if (escena.actual && escena.actual.lectura) escena.actual.lectura(l);
+    return l;
+  }
+  function cambiaLectura(si) {
+    if (nativa) T.lecturaClara(si);
+    else { guardado.poner('nexa_clara', si ? '1' : ''); if (si && guardado.leer('nexa_letra') === '0') guardado.poner('nexa_letra', ''); }
+    ponLectura();
+  }
+  function cambiaTamano(i) { if (nativa) T.tamanoLetra(i); else guardado.poner('nexa_letra', String(i)); ponLectura(); }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   const S = {
@@ -218,6 +239,7 @@
     if (evento === 'pendiente') return alVolver();
     if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
     if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
+    if (evento === 'lectura') return void ponLectura();
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
       if (!d.ok && d.cual === 'escucha') tostada('Sin el micrófono no puedo oír «nexa».');
@@ -522,6 +544,11 @@
     if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'planes') return ({ mio: verMiPlan, premium: () => verPlan('premium'), avanzado: () => verPlan('avanzado') }[e.pasos[0].cual] || verPlanes)();
     if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'borrar_datos') return verBorrar();
     if (e.pasos && e.pasos.length) {
+      // «No veo bien», «letra más grande»: es de la propia app, así que se hace aunque Nexa no tenga permiso para usar el teléfono
+      if (!conManos() && nativa && e.pasos.every(p => p.tipo === 'lectura')) {
+        let t = ''; e.pasos.forEach(p => { t = T.pideLectura(p.clara || '', p.letra || '', p.segun || ''); });
+        pon('nexa', t); return verConversacion({ texto: t, porVoz });
+      }
       if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
       const m = e.pasos.length === 1 && e.pasos[0];
       if (m && m.tipo === 'whatsapp' && m.contacto && m.texto) return antesDeEnviar({ contacto: m.contacto, app: m.app || '', texto: m.texto }, porVoz);
@@ -776,12 +803,13 @@
       pon('nexa', resultado);
       if (q.tipo === 'apagar' && q.falta === 'confirmar') return verApagar(resultado, porVoz);
       if (dato && Array.isArray(dato.contactos) && dato.contactos.length > 1) return verCual(dato.nombre || '', dato.contactos, n => responder(n, porVoz), () => responder('ninguno', porVoz), porVoz, resultado);
-      if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
+      if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm' || q.falta === 'repite') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
       return verConversacion({ texto: resultado, porVoz: porVoz || conDictado(), mudo: mudo || !(porVoz || S.leer) });
     }
 
     // Recordatorios y contactos de emergencia tienen su pantalla
-    if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz); } }
+    if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz, { sinHora: !!dato.sinHora }); } }
+    if (d.ok && dato && dato.pagos) { pon('nexa', resultado); return verPagos(dato, { texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'recordatorio_quitar' && dato && dato.texto) { pon('nexa', resultado); return verRecBorrado(dato, resultado, porVoz); }
     if (d.ok && ultimo.accion === 'agenda') { pon('nexa', resultado); return verRecLista({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
@@ -830,11 +858,13 @@
   }
   // Al volver a la app: avisos nuevos, una notificación tocada, el fin de una tarea o un permiso recién dado
   function alVolver() {
+    ponLectura();
     if (!S.token) return;
     contarAvisos();
     if (!T) return;
     const pide = T.pendiente();
     if (pide === 'avisos' && !en('avisos')) return verAvisos();
+    if (pide === 'ajustes' && !en('ajustes')) return verAjustes();
     if (PUB && pide === 'miplan') return verMiPlan();
     if (PUB && pide === 'planes') return verPlanes();
     if (PUB && (pide === 'premium' || pide === 'avanzado')) return verPlan(pide);
@@ -846,7 +876,7 @@
 
   // ── Recordatorios y citas ───────────────────────────────────────────────────
   const recordatorios = () => json(T && T.recordatorios && T.recordatorios(), []);
-  function verRecGuardado(r, texto, porVoz) {
+  function verRecGuardado(r, texto, porVoz, o = {}) {
     let p = null;
     const borrar = () => { dejaDeOir(); callar(); T.recordatorioBorrar(r.id); verRecBorrado(r, `Borré ${cita(r.texto)}. Di «deshacer» si no era ese.`, porVoz); };
     const bien = () => { dejaDeOir(); callar(); verCasa(); };
@@ -861,10 +891,10 @@
         })));
         if (c === 'antes' && r.cita) { T.recordatorioCambiar(r.id, r.hora, r.minuto, { 60: 30, 30: 15, 15: 120, 120: 60 }[r.antes] || 60); return verRecGuardado(fresco(), '', porVoz); }
         // el día o el texto: se dice o se escribe otra vez, y este se reemplaza al guardar el nuevo
-        verEscribir({ valor: `Recuérdame ${String(r.texto).toLowerCase()} ${String(r.dia).toLowerCase()} a las ${r.hora}:${String(r.minuto).padStart(2, '0')}`, alTexto: t => { T.recordatorioBorrar(r.id); pedido(t, {}); } });
+        verEscribir({ valor: `Recuérdame ${String(r.texto).toLowerCase()} ${String(r.repite || r.dia).toLowerCase().replace(',', '')} a las ${r.hora}:${String(r.minuto).padStart(2, '0')}`, alTexto: t => { T.recordatorioBorrar(r.id); pedido(t, {}); } });
       },
     }), () => p);
-    p = P.recGuardado({ dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto, cita: !!r.cita, antes: r.cita ? r.antes : 0 }, ac);
+    p = P.recGuardado({ piezas: r.piezas, pago: !!r.pago, corrido: !!r.corrido, nota: r.nota || '', sinHora: !!o.sinHora, voz: !!porVoz, dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto, cita: !!r.cita, antes: r.cita ? r.antes : 0 }, ac);
     ir(p);
     conversar(p, { texto, porVoz, acciones: { bien, borrar } });
   }
@@ -882,9 +912,10 @@
     const hora = +dato.hora || 0, h12 = hora % 12 === 0 ? 12 : hora % 12, minuto = +dato.minuto || 0;
     const o = { dia: mayus(String(dato.dia || 'hoy').replace(/^manana$/, 'mañana')), texto: mayus(dato.texto || 'Recordatorio') };
     if (falta === 'ampm') Object.assign(o, { pregunta: '¿Mañana o noche?', hueco: `¿${h12} a. m. o p. m.?`, opciones: [{ txt: 'De la mañana', hora: h12 % 12, minuto }, { txt: h12 === 12 || h12 < 7 ? 'De la tarde' : 'De la noche', hora: h12 % 12 + 12, minuto }] });
+    if (dato.piezas && dato.piezas.length) { o.dia = mayus(dato.piezas.map(x => x[1]).join(' ')); if (falta === 'repite') Object.assign(o, { piezas: dato.piezas, voz: !!porVoz }, P.CADA[dato.cada] || P.CADA['?']); }
     const ac = conOido(Object.assign(base(), {
-      elegir: op => responder(falta === 'ampm' ? op.txt.toLowerCase() : 'a ' + O.recordatorio.dicha(op.hora, op.minuto || 0), porVoz),
-      hablar: () => p.escucha && p.escucha(), cambiar: () => verEscribir({ valor: S.ultima }),
+      elegir: op => responder(op.di ? op.di : falta === 'ampm' ? op.txt.toLowerCase() : 'a ' + O.recordatorio.dicha(op.hora, op.minuto || 0), porVoz),
+      hablar: () => p.escucha ? p.escucha() : escuchar({ alTexto: t => responder(t, true), vuelve: () => verRecFalta(dato, falta, '', false) }), cambiar: () => verEscribir({ valor: S.ultima }),
     }), () => p);
     p = P.recFalta(o, ac);
     ir(p);
@@ -892,7 +923,7 @@
   }
   function verRecLista(o = {}) {
     const todos = recordatorios(), dias = [];
-    for (const r of todos) { const d = dias.find(x => x.dia === r.dia) || dias[dias.push({ dia: r.dia, items: [] }) - 1]; d.items.push({ id: r.id, texto: r.texto, hora: r.hora, minuto: r.minuto, antes: r.cita ? r.antes : 0, dia: r.dia, cita: !!r.cita }); }
+    for (const r of todos) { const d = dias.find(x => x.dia === r.dia) || dias[dias.push({ dia: r.dia, items: [] }) - 1]; d.items.push({ id: r.id, texto: r.texto, hora: r.hora, minuto: r.minuto, antes: r.cita ? r.antes : 0, dia: r.dia, cita: !!r.cita, repite: r.repite || '' }); }
     let p = null;
     const leer = () => di(O.recordatorio.di.lista({ dias }));
     const nuevo = () => escuchar({ promesa: 'lo guardo', prefijo: 'recuérdame ', vuelve: () => verRecLista({}) });
@@ -903,6 +934,20 @@
     }), () => p);
     p = P.recLista({ dias }, ac);
     ir(p, { de: () => verRecLista({}) });
+    conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
+  }
+
+  /** Lámina 10-4. Tocar «Ya lo pagué» cierra esa vez; Nexa no paga ni abre el banco. */
+  function verPagos(d, o = {}) {
+    let p = null;
+    const otra = (texto, porVoz) => verPagos(json(T.pagos && T.pagos(d.rango || 'mes'), d), { texto, porVoz });
+    const leer = () => di(d.dicho || ''), nuevo = () => escuchar({ promesa: 'lo guardo', prefijo: 'recuérdame pagar ', vuelve: () => otra('', false) });
+    const ac = conOido(Object.assign(base(), {
+      leer, nuevo, pagado: f => { dejaDeOir(); callar(); otra(T.recordatorioPagado(f.id), false); },
+      abrir: f => { const r = recordatorios().find(x => x.id === f.id); if (r) { dejaDeOir(); callar(); verRecGuardado(r, '', false); } },
+    }), () => p);
+    p = P.recPagos(Object.assign({}, d, { voz: !!o.porVoz }), ac);
+    ir(p, { de: () => otra('', false) });
     conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
   }
 
@@ -1106,10 +1151,12 @@
     grupos.push({ titulo: 'Pantalla', filas: [{ id: 'lista', nombre: 'Inicio en lista', nota: 'Sin dial, con botones grandes', si: S.lista }] });
     if (!grupos[0].filas.length) grupos.shift();
     const problema = T && e.oidoFalla ? { titulo: 'Último problema del oído', nota: e.oidoFalla } : null;
-    const p = P.ajustes({ grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
+    const p = P.ajustes({ lectura: lectura(), grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
       volver: () => { if (fuera) history.back(); else verInicio(); },
+      tamano: cambiaTamano,
       cambia: (id, si) => {
-        if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
+        if (id === 'lectura') cambiaLectura(si);
+        else if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
         else if (id === 'lista') { S.lista = si; guardado.poner('nexa_lista', si ? '1' : ''); }
         else if (id === 'despertar' && PUB && si) verMicro(verAjustes);
         else if (id === 'despertar') T.escucha(si);
@@ -1387,6 +1434,7 @@
   // Si la app deja de verse, Nexa se calla y suelta el micrófono (y «antes de enviar» no cuenta a escondidas)
   document.addEventListener('visibilitychange', () => { if (document.hidden) { callar(); dejaDeOir(); } else alVolver(); });
   function arranca() {
+    ponLectura();
     if (S.token) { sincronizar(); empezar(false); } else verEntrar('');
   }
   // La letra del diseño va dentro de la app; si tarda, no se espera por ella

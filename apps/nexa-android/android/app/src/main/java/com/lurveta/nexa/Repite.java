@@ -170,7 +170,7 @@ final class Repite {
         return d.isEmpty() ? "" : "mes:" + d.toString().replaceAll("[\\[\\] ]", "");
     }
 
-    private static final String[] MESES = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
+    static final String[] MESES = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
     private static final int[] DIAS = { 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
     private static String anio(int d, String mes) {
         int m = java.util.Arrays.asList(MESES).indexOf(mes.equals("setiembre") ? "septiembre" : mes);
@@ -376,6 +376,33 @@ final class Repite {
             default: return "";
         }
     }
+    /** Solo el ritmo, con mayúscula: «Cada mes», «Cada semana», «Cada 8 horas», «De lunes a viernes». */
+    static String cadaCuanto(String r) {
+        if (r == null || r.isEmpty()) return "";
+        if (r.startsWith("?")) return "Siempre";
+        String d = r.matches("mes:.*|mesdia:.*") ? "cada mes" : r.startsWith("anio") ? "cada año" : r.matches("semana:(?:[a-z]+|\\?)") ? "cada semana" : dicho(r.replace("?", "1")).split(",")[0];
+        return d.isEmpty() ? "" : d.substring(0, 1).toUpperCase() + d.substring(1);
+    }
+
+    /**
+     * Las piezas del renglón de la lámina 10: [Cada mes] el [24]. Cada una { "p", texto } si se puede tocar, o { "t", texto }.
+     * Lo que falta por decir va como { "f", «¿qué día?» }.
+     */
+    static List<String[]> piezas(String r) {
+        List<String[]> l = new ArrayList<>();
+        if (r == null || r.isEmpty()) return l;
+        if (falta(r)) { l.add(new String[] { "p", cadaCuanto(r) }); l.add(new String[] { "f", r.startsWith("?") ? "¿cada cuánto?" : "¿qué día?" }); return l; }
+        String[] t = r.split(":");
+        l.add(new String[] { "p", cadaCuanto(r) });
+        String que = "";
+        if (t[0].equals("mes")) que = t[1].equals("31") ? "último día" : dicho(r).substring("cada mes, el ".length());
+        else if (t[0].equals("meses")) que = dicho(r).substring(dicho(r).indexOf(", el ") + 5);
+        else if (t[0].equals("mesdia") || t[0].equals("anio")) que = dicho(r).substring(dicho(r).indexOf(", el ") + 5);
+        else if (t[0].equals("semana") && !t[1].contains(",")) { l.add(new String[] { "t", "el" }); l.add(new String[] { "p", SEMANA_DICHA[diaSemana(t[1]) - 1] }); return l; }
+        if (!que.isEmpty()) { l.add(new String[] { "t", "el" }); l.add(new String[] { "p", que }); }
+        return l;
+    }
+
     private static String ordinal(String d) { return d.equals("1") ? "primero" : d; }
 
     /** Lo que conviene avisar una vez: qué pasa en los meses que no tienen ese día. "" si no hace falta. */

@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.graphics.Canvas;
 
 import android.graphics.Paint;
@@ -96,6 +98,7 @@ final class PanelNexa {
     private Oyendo oyendo;              // la hoja «Te escucho» de la pantalla 1-3, mientras oye
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
+    private boolean oyePregunta;        // 0.6.10: esta escucha es la respuesta a una pregunta de verdad: lo que llegue va tal cual
     private boolean sinTonoFin;
     /** Solo en pruebas (lo fija PruebaOrden): el micrófono no se abre y lo oído llega por adb. */
     static volatile boolean pruebaOido;
@@ -245,7 +248,7 @@ final class PanelNexa {
             vestir(t);
             if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
             if (panel == null) armar();
-            avisar(texto, () -> ui.postDelayed(autoCierre, t != null ? 20000 : 2500));
+            avisar(texto, () -> ui.postDelayed(autoCierre, t != null && t.cuido ? 60000 : t != null ? 20000 : 2500));    // un código se copia despacio: su hoja espera un minuto
         });
     }
 
@@ -267,8 +270,10 @@ final class PanelNexa {
     }
 
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
-    private void tono(boolean abre) {
-        if (!Ajustes.sonidos(s)) return;
+    private void tono(boolean abre) { tono(abre, false); }
+    /** siempre: suena aunque los tonos estén apagados en los ajustes (el cierre en silencio tras no oír nada). */
+    private void tono(boolean abre, boolean siempre) {
+        if (!siempre && !Ajustes.sonidos(s)) return;
         Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
         if (hz != null) { if (abre) hz.abrio(); return; }      // 0.6.9: las dos notas de Horizonte (sol y re) cuando el micrófono de verdad se abrió
@@ -332,6 +337,14 @@ final class PanelNexa {
         escuchar();
     }
 
+    /** 0.6.10: ¿lo oído ya es algo que Nexa entiende (una orden, «nexa» con algo detrás, una despedida)? Entonces nunca es ruido. */
+    private static boolean esOrden(String t) {
+        String clave = EscuchaNexa.orden(t);
+        if (clave != null && !clave.isEmpty()) return true;
+        if (Parecido.llano(t).matches(CIERRE)) return true;
+        try { return Ordenes.entender(t) != null; } catch (Exception e) { return false; }
+    }
+
     // Llegó otra cosa (una orden con «nexa», un toque, una pregunta): la espera abierta termina sin ruido
     private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; ui.removeCallbacks(soltarFoco); soltarFoco.run(); }
 
@@ -376,9 +389,20 @@ final class PanelNexa {
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
                 return;
             }
+            // 0.6.10: con la conversación abierta, lo que parece ruido (un sonido suelto, una muletilla, su nombre solo) no es un
+            // pedido: sigue oyendo en silencio hasta que se acabe la misma espera, sin alargarla ni decir nada
+            final boolean pregunta = oyePregunta;
+            oyePregunta = false;
+            if (era && Ruido.parece(t, esOrden(t))) {
+                Registro.i(TAG, "conversación: lo oído parece ruido, sigo oyendo en silencio");
+                if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
+                return;
+            }
             abierta = false;
             ui.removeCallbacks(finAbierta);
             ui.removeCallbacks(soltarFoco); soltarFoco.run();
+            // 0.6.10: lo mismo tras despertarla o tocarla: un ruido cuenta como no haber oído nada (sin volver a empezar la cuenta)
+            if (!t.isEmpty() && !era && !pregunta && Ruido.parece(t, esOrden(t))) { Registro.i(TAG, "panel: lo oído parece ruido, no es un pedido"); t = ""; }
             if (t.isEmpty()) { noEscuche(false); return; }
             tono(false);
             if (era) {
@@ -394,7 +418,7 @@ final class PanelNexa {
     }
 
     // Lo que ya es una orden completa y cerrada («sube el volumen», «prende la linterna») no espera el silencio largo del reconocedor
-    private static final String CERRADAS = "volumen|brillo|linterna|bloquear|info|media|ajuste|captura|inicio|atras|recientes|notificaciones|colgar|capacidades";
+    private static final String CERRADAS = "lectura|volumen|brillo|linterna|bloquear|info|media|ajuste|captura|inicio|atras|recientes|notificaciones|colgar|capacidades";
     private final Runnable pronto = () -> {
         String t = parcial;
         if (t.isEmpty() || oido == null || alOir != null || escribiendo) return;
@@ -491,17 +515,18 @@ final class PanelNexa {
         g.setColor(color);
         g.setCornerRadius(radio * dp);
         if (borde != 0) g.setStroke(px(1), borde);
+        else if (contorno(color) != 0) g.setStroke(px(1.5f), contorno(color));      // Lectura clara: tarjetas y botones con contorno
         return g;
     }
 
     private TextView pastilla(String texto, boolean fuerte) {
         TextView t = new TextView(s);
         t.setText(texto);
-        t.setTextSize(13);
-        t.setTextColor(fuerte ? 0xFF09090B : 0xFFF4F1EC);
+        t.setTextSize(z(13));
+        t.setTextColor(fuerte ? BG : CR);
         Letra.media(t);
         t.setPadding(px(14), px(9), px(14), px(9));
-        t.setBackground(fondo(fuerte ? 0xFFF4F1EC : 0xFF26252A, 20, 0));
+        t.setBackground(fondo(fuerte ? CR : CA2, 20, 0));
         t.setFocusable(true);
         t.setMinHeight(px(40));
         t.setGravity(Gravity.CENTER);
@@ -538,6 +563,18 @@ final class PanelNexa {
             t.margenBotones = margenBotones;
             return t;
         }
+        /** Lámina 11: «Ojo con este mensaje» (con sus señales) y «Te llegó un código» (con sus números, uno por casilla). */
+        String[] senales = {}; String codigo = "", subCabeza = ""; boolean cuido;
+        static Tarjeta mensajeRaro(String frase, java.util.List<String> senales, String nota, String[] botones, String[] dichos) {
+            Tarjeta t = hoja("Ojo con este mensaje", "", "", "", frase, nota, botones, dichos, 49);
+            t.cuido = true; t.senales = senales.toArray(new String[0]);
+            return t;
+        }
+        static Tarjeta codigo(String de, String codigo, String nota) {
+            Tarjeta t = hoja("Te llegó un código", "", "", "", "", nota, new String[] { "Repítelo", "Listo" }, new String[] { "repítelo", "listo" }, 55);
+            t.cuido = true; t.subCabeza = de; t.codigo = codigo;
+            return t;
+        }
         static Tarjeta resultado(String texto, String sub) { Tarjeta t = new Tarjeta(texto, sub, "", "", null, null, false, false); t.simple = true; return t; }
         Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
             this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
@@ -557,7 +594,7 @@ final class PanelNexa {
 
     private TextView texto(String t, float sp, boolean media, int color) {
         TextView v = new TextView(s);
-        v.setText(t); v.setTextSize(sp); v.setTextColor(color);
+        v.setText(t); v.setTextSize(z(sp)); v.setTextColor(color);
         if (media) Letra.media(v); else Letra.normal(v);
         return v;
     }
@@ -567,7 +604,7 @@ final class PanelNexa {
         if (t.llamada) return armarLlamada(t);
         if (t.pagina != null) return armarPagina(t);
         try {
-            final int fondoC = t.ambar ? 0xFFF2A65A : 0xFF09090B, tinta = t.ambar ? 0xFF09090B : 0xFFF4F1EC, tenue = t.ambar ? 0xC809090B : 0xFFB0AAA1;
+            final int fondoC = t.ambar ? AM : BG, tinta = t.ambar ? BG : CR, tenue = t.ambar ? (clara ? TN : 0xC809090B) : GR;
             LinearLayout caja = new LinearLayout(s);
             caja.setOrientation(LinearLayout.VERTICAL);
             int alto = 0;
@@ -576,13 +613,13 @@ final class PanelNexa {
             GradientDrawable g = new GradientDrawable();
             g.setColor(fondoC);
             float r = (t.simple ? 28 : 32) * dp;
-            if (t.arriba) g.setCornerRadii(new float[] { 0, 0, 0, 0, r, r, r, r }); else { g.setCornerRadius(r); if (!t.ambar) g.setStroke(px(1), 0xFF232227); }
+            if (t.arriba) g.setCornerRadii(new float[] { 0, 0, 0, 0, r, r, r, r }); else { g.setCornerRadius(r); if (!t.ambar) g.setStroke(px(clara ? 1.5f : 1), CARRIL); }
             caja.setBackground(g);
             // Cabeza: el aro, el título con su renglón gris y la equis
             LinearLayout cabeza = new LinearLayout(s);
             cabeza.setGravity(t.simple ? Gravity.TOP : Gravity.CENTER_VERTICAL);
             AroBurbuja icono = new AroBurbuja(s);
-            icono.suelto(tinta, t.ambar ? 0xFFF4F1EC : 0xFFF2A65A);
+            icono.suelto(tinta, t.ambar ? CR : AM);
             if (t.ambar) icono.estado(AroBurbuja.FALLO);
             icono.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout nombres = new LinearLayout(s);
@@ -594,7 +631,7 @@ final class PanelNexa {
             if (!t.sub.isEmpty()) { TextView sub = texto(t.sub, t.simple ? 16 : 14, false, tenue); if (t.simple) sub.setPadding(0, px(6), 0, 0); nombres.addView(sub); }
             TextView x = texto("✕", t.simple ? 18 : 15, true, t.simple ? tenue : tinta);
             x.setGravity(Gravity.CENTER);
-            if (!t.simple) x.setBackground(fondo(t.ambar ? 0x2209090B : 0xFF26252A, 20, 0));
+            if (!t.simple) x.setBackground(fondo(t.ambar ? 0x2209090B : CA2, 20, 0));
             x.setContentDescription("Cerrar");
             x.setOnClickListener(v -> cerrarLaPersona());
             LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
@@ -615,11 +652,11 @@ final class PanelNexa {
             for (int i = 0; i < t.botones.length && i < t.dichos.length; i++) {
                 final String dicho = t.dichos[i];
                 boolean principal = i == 0;
-                TextView b = texto(t.botones[i], 16, true, t.ambar ? (principal ? 0xFFF4F1EC : 0xFF09090B) : (principal ? 0xFF09090B : 0xFFF4F1EC));
+                TextView b = texto(t.botones[i], 16, true, t.ambar ? (principal ? CR : BG) : (principal ? BG : CR));
                 b.setGravity(Gravity.CENTER);
                 b.setMinHeight(px(52));
                 b.setPadding(px(10), px(8), px(10), px(8));
-                b.setBackground(fondo(t.ambar ? (principal ? 0xFF09090B : 0xFFDB9049) : (principal ? 0xFFF4F1EC : 0xFF26252A), 26, 0));
+                b.setBackground(fondo(t.ambar ? (principal ? BG : AM2) : (principal ? CR : CA2), 26, 0));
                 b.setFocusable(true);
                 b.setOnClickListener(v -> tocado(dicho));
                 boolean solo = t.botones.length != 2 && i == 0;
@@ -670,17 +707,17 @@ final class PanelNexa {
     /** La hoja de abajo de las pantallas 0.6 (2-1, 2-2, 3-1), con las medidas de sus dibujos. */
     private boolean armarHoja(final Tarjeta t) {
         try {
-            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, CA = 0xFF151418, CA2 = 0xFF26252A;
             LinearLayout caja = new LinearLayout(s);
             caja.setOrientation(LinearLayout.VERTICAL);
             GradientDrawable g = new GradientDrawable();
             g.setColor(BG);
             float r = 34 * dp;
             g.setCornerRadii(new float[] { r, r, r, r, 0, 0, 0, 0 });
+            if (clara) g.setStroke(px(1.5f), BD);
             caja.setBackground(g);
             caja.setPadding(px(24), px(12), px(24), px(32));
             View asa = new View(s);
-            asa.setBackground(fondo(0xFF3A3940, 2.5f, 0));
+            asa.setBackground(fondo(ASA, 2.5f, 0));
             LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(px(70), px(5));
             la.gravity = Gravity.CENTER_HORIZONTAL;
             caja.addView(asa, la);
@@ -697,10 +734,12 @@ final class PanelNexa {
                 lc.leftMargin = px(12);
                 fila.addView(c, lc);
                 LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lf.topMargin = px(25);
+                lf.topMargin = px(t.cuido ? 23 : 25);
+                if (t.cuido) c.setTextSize(z(22));
                 caja.addView(fila, lf);
                 ultimo = fila;
             }
+            if (t.cuido) ponerCuido(caja, t);
             if (!t.encima.isEmpty()) {
                 TextView e = texto(t.encima, 18, true, GR); e.setIncludeFontPadding(false);
                 LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -715,7 +754,7 @@ final class PanelNexa {
                 lt.topMargin = px(ultimo == asa ? 19 : 12);
                 caja.addView(titulo, lt);
             }
-            if (!t.cuerpo.isEmpty()) {
+            if (!t.cuerpo.isEmpty() && !t.cuido) {
                 LinearLayout cx = new LinearLayout(s);
                 cx.setOrientation(LinearLayout.VERTICAL);
                 cx.setBackground(fondo(CA, 24, 0));
@@ -737,7 +776,7 @@ final class PanelNexa {
                 lx.topMargin = px(titulo != null ? 18 : 17);
                 caja.addView(cx, lx);
             }
-            if (!t.nota.isEmpty()) {
+            if (!t.nota.isEmpty() && !t.cuido) {
                 TextView n = texto(t.nota, 18, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
                 LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 ln.topMargin = px(19);
@@ -779,7 +818,7 @@ final class PanelNexa {
             caja.addView(estado);
             campo = null;
             caja.setContentDescription((t.aroCabeza.isEmpty() ? "" : t.aroCabeza + ". ") + (t.encima.isEmpty() ? "" : t.encima + ". ") + t.titulo
-                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.nota.isEmpty() ? "" : ". " + t.nota));
+                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.subCabeza.isEmpty() ? "" : t.subCabeza + ". ") + (t.codigo.isEmpty() ? "" : Codigos.deletreado(t.codigo)) + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.senales.length == 0 ? "" : " " + String.join(". ", t.senales)) + (t.nota.isEmpty() ? "" : ". " + t.nota));
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
             p.gravity = Gravity.BOTTOM;
@@ -796,11 +835,57 @@ final class PanelNexa {
         }
     }
 
+    private void bajo(LinearLayout caja, View v, float arriba) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        l.topMargin = px(arriba);
+        caja.addView(v, l);
+    }
+
+    /** Lo de en medio de las dos hojas de «Te cuido» (láminas 11-1 y 11-2), con las medidas del dibujo. */
+    private void ponerCuido(LinearLayout caja, Tarjeta t) {
+        if (!t.subCabeza.isEmpty()) { TextView d = texto(t.subCabeza, 17, false, GR); d.setIncludeFontPadding(false); bajo(caja, d, 11); }
+        if (!t.codigo.isEmpty()) {
+            LinearLayout fila = new LinearLayout(s);
+            int n = t.codigo.length(), total = s.getResources().getDisplayMetrics().widthPixels - px(48), hueco = px(6), ancho = Math.min(px(52), (total - hueco * (n - 1)) / n);
+            float tam = Math.min(34 * s.getResources().getDisplayMetrics().scaledDensity, Math.min(ancho * .72f, px(48)));
+            for (int i = 0; i < n; i++) {
+                TextView c = texto(t.codigo.substring(i, i + 1), 34, true, CR);
+                c.setTextSize(TypedValue.COMPLEX_UNIT_PX, tam); c.setIncludeFontPadding(false); c.setGravity(Gravity.CENTER);
+                c.setBackground(fondo(CA, 16, 0));
+                c.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(ancho, px(66));
+                if (i > 0) l.leftMargin = hueco;
+                fila.addView(c, l);
+            }
+            bajo(caja, fila, 20);
+            TextView no = texto(t.nota, 17, true, CR); no.setIncludeFontPadding(false); no.setLineSpacing(px(3.6f), 1f);
+            bajo(caja, no, 17);
+            return;
+        }
+        TextView f = texto(t.cuerpo, 22, true, CR); f.setIncludeFontPadding(false); f.setLineSpacing(px(2.3f), 1f);
+        bajo(caja, f, 16);
+        for (int i = 0; i < t.senales.length; i++) {
+            LinearLayout fila = new LinearLayout(s);
+            fila.setGravity(Gravity.CENTER_VERTICAL);
+            fila.setMinimumHeight(px(36));
+            TextView e = texto("!", 15, true, AM);
+            e.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15); e.setIncludeFontPadding(false); e.setGravity(Gravity.CENTER); e.setBackground(fondo(CA2, 11, 0));
+            e.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(px(22), px(22)); le.leftMargin = px(1);
+            fila.addView(e, le);
+            TextView q = texto(t.senales[i], 18, false, CR); q.setIncludeFontPadding(false);
+            LinearLayout.LayoutParams lq = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lq.leftMargin = px(13);
+            fila.addView(q, lq);
+            bajo(caja, fila, i == 0 ? 18 : 0);
+        }
+        TextView n = texto(t.nota, 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(2.6f), 1f);
+        bajo(caja, n, 21);
+    }
+
     private boolean armarLlamada(final Tarjeta t) {
         try {
-            final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, CA2 = 0xFF26252A;
             android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
-            caja.setBackgroundColor(0xFF101014);
+            caja.setBackgroundColor(FONDO_LLAMADA);
             // el aro grande con quién llama y por dónde, centrado a 300 del borde de arriba
             AroLlamada aro = new AroLlamada(s, t.titulo, t.sub);
             android.widget.FrameLayout.LayoutParams la = new android.widget.FrameLayout.LayoutParams(px(240), px(240), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -862,7 +947,7 @@ final class PanelNexa {
             PaginaNexa pg = t.pagina.hacer(s);
             pg.alTocar(this::tocado);
             caja.addView(pg, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
-            estado = texto("", 13, false, 0xFFB0AAA1);
+            estado = texto("", 13, false, GR);
             estado.setVisibility(View.GONE);
             caja.addView(estado);
             campo = null;
@@ -961,13 +1046,13 @@ final class PanelNexa {
         AroLlamada(Context c, String quien, String por) { super(c); this.quien = quien; this.por = por; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas k) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 96 * dp, sp = getResources().getDisplayMetrics().scaledDensity;
-            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(16 * dp); p.setColor(0xFFF4F1EC);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(16 * dp); p.setColor(CR);
             k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -45 + 14, 360 - 28, false, p);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF2A65A);
+            p.setStyle(Paint.Style.FILL); p.setColor(AM);
             k.drawCircle(cx + r * (float) Math.cos(Math.toRadians(-45)), cy + r * (float) Math.sin(Math.toRadians(-45)), 13 * dp, p);
             p.setTextAlign(Paint.Align.CENTER);
             if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
-            p.setColor(0xFFF4F1EC);
+            p.setColor(CR);
             // Con la letra del teléfono en grande crecen hasta donde deja el aro, nunca encima de él (la frase de abajo los repite en grande)
             float ancho = 2 * (r - 22 * dp);
             ajusta(p, quien, Math.min(40 * sp, 56 * dp), 18 * dp, ancho);
@@ -975,7 +1060,7 @@ final class PanelNexa {
             entero = p.measureText(q) <= ancho + 1;
             k.drawText(q, cx, cy - 8 * dp, p);
             if (!por.isEmpty()) {
-                p.setColor(0xFFB0AAA1);
+                p.setColor(GR);
                 ajusta(p, por, Math.min(18 * sp, 26 * dp), 11 * dp, ancho);
                 entero &= p.measureText(por) <= ancho + 1;
                 k.drawText(por, cx, cy + 16 * dp + p.getTextSize() * .45f, p);
@@ -999,9 +1084,9 @@ final class PanelNexa {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 40 * dp;
             float queda = desde == 0 ? 1f : Math.max(0f, 1f - (SystemClock.uptimeMillis() - desde) / (total * 1000f));
             p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
-            p.setColor(0xFF26252A); k.drawCircle(cx, cy, r, p);
-            p.setColor(0xFFF2A65A); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFFF4F1EC); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Math.min(38 * getResources().getDisplayMetrics().scaledDensity, 46 * dp));
+            p.setColor(CA2); k.drawCircle(cx, cy, r, p);
+            p.setColor(AM); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(CR); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(Math.min(38 * getResources().getDisplayMetrics().scaledDensity, 46 * dp));
             if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
             int n = falta();
             k.drawText(String.valueOf(Math.max(1, n)), cx, cy + p.getTextSize() * .368f, p);
@@ -1517,11 +1602,11 @@ final class PanelNexa {
         try {
             if (nota == null) {
                 TextView v = new TextView(s);
-                v.setTextColor(0xFFF4F1EC);
-                v.setTextSize(14);
+                v.setTextColor(CR);
+                v.setTextSize(z(14));
                 Letra.media(v);
                 v.setPadding(px(16), px(10), px(16), px(10));
-                v.setBackground(fondo(0xFF09090B, 22, 0xFF232227));
+                v.setBackground(fondo(BG, 22, CARRIL));
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -1574,12 +1659,12 @@ final class PanelNexa {
                     if (insignia == null) {
                         TextView t = new TextView(s);
                         t.setText("!");
-                        t.setTextColor(0xFF09090B);
+                        t.setTextColor(BG);
                         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                         Letra.media(t);
                         t.setGravity(Gravity.CENTER);
                         t.setIncludeFontPadding(false);
-                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xFFF2A65A); 
+                        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(AM); 
                         t.setBackground(g);
                         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                         q = new WindowManager.LayoutParams(lado, lado, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -1622,14 +1707,14 @@ final class PanelNexa {
                 if (nota != null) nota.setVisibility(View.INVISIBLE);
                 LinearLayout caja = new LinearLayout(s);
                 caja.setGravity(Gravity.CENTER_VERTICAL);
-                caja.setBackground(fondo(0xE609090B, 24, 0));
+                caja.setBackground(fondo(clara ? VELO : 0xE609090B, 24, 0));
                 caja.setPadding(px(12), px(8), px(20), px(8));
                 caja.setMinimumHeight(px(90));
                 caja.addView(new TarjetaAro.Icono(s, false), new LinearLayout.LayoutParams(px(32 + 24), px(32 + 24)));
                 LinearLayout col = new LinearLayout(s);
                 col.setOrientation(LinearLayout.VERTICAL);
-                TextView a = texto(FOTO_TITULO, 24, true, TarjetaAro.CR); a.setIncludeFontPadding(false);
-                TextView b = texto(FOTO_TEXTO, 15, false, TarjetaAro.GR); b.setIncludeFontPadding(false);
+                TextView a = texto(FOTO_TITULO, 24, true, CR); a.setIncludeFontPadding(false);
+                TextView b = texto(FOTO_TEXTO, 15, false, GR); b.setIncludeFontPadding(false);
                 col.addView(a);
                 LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 lb.topMargin = px(7);
@@ -1665,7 +1750,7 @@ final class PanelNexa {
             ui.removeCallbacks(quitaBloq);
             quitaBloq.run();
             try {
-                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, nota, false, 0xE017161A);
+                LinearLayout caja = TarjetaAro.crear(s, titulo, texto, nota, false, VELO);
                 WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
@@ -1673,6 +1758,35 @@ final class PanelNexa {
                 wm.addView(caja, k);
                 tarjetaBloq = caja;
                 Registro.i(TAG, "panel: muestra «" + titulo + "» sobre el bloqueo");
+                ui.postDelayed(quitaBloq, 10000);
+            } catch (Exception e) { tarjetaBloq = null; }
+        });
+    }
+
+    /** Láminas 11-3 y 11-4: el aviso de un código con el celular bloqueado o en plena llamada. Nunca trae el código. */
+    void tarjetaCodigo(final boolean enLlamada) {
+        ui.post(() -> {
+            // Con la pantalla apagada nadie vería el aviso: se enciende unos segundos, sin desbloquear nada
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) s.getSystemService(Context.POWER_SERVICE);
+                if (!enLlamada && pm != null && !pm.isInteractive()) {
+                    @SuppressWarnings("deprecation")
+                    android.os.PowerManager.WakeLock w = pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "nexa:codigo");
+                    w.acquire(10000);
+                }
+            } catch (Exception ignorada) { /* sin permiso para encender: igual lo dice */ }
+            ui.removeCallbacks(quitaBloq);
+            quitaBloq.run();
+            try {
+                LinearLayout caja = enLlamada ? TarjetaAro.cuido(s, "Te llegó un código", null, "No se lo dictes a quien te llama. Los bancos no lo piden por teléfono.", true, "Te lo leo cuando cuelgues.")
+                    : TarjetaAro.cuido(s, "Te llegó un código", "Hace un momento", "Desbloquea y te lo digo. Así no lo oye quien esté cerca.", false, null);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(40), WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                k.y = px(enLlamada ? 210 : 132);
+                wm.addView(caja, k);
+                tarjetaBloq = caja;
+                Registro.i(TAG, "panel: muestra «Te llegó un código» " + (enLlamada ? "en la llamada" : "sobre el bloqueo"));
                 ui.postDelayed(quitaBloq, 10000);
             } catch (Exception e) { tarjetaBloq = null; }
         });
@@ -1692,7 +1806,7 @@ final class PanelNexa {
         if (SystemClock.uptimeMillis() - bancoDichoEn < 60000) return;
         bancoDichoEn = SystemClock.uptimeMillis();
         try {
-            LinearLayout caja = TarjetaAro.crear(s, BANCO_TITULO, BANCO_TEXTO, true, 0xFF09090B);
+            LinearLayout caja = TarjetaAro.crear(s, BANCO_TITULO, BANCO_TEXTO, true, BG);
             WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
             k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
@@ -1710,12 +1824,12 @@ final class PanelNexa {
             quitar(tarjetaSorda);
             LinearLayout caja = new LinearLayout(s);
             caja.setOrientation(LinearLayout.VERTICAL);
-            caja.setBackground(fondo(0xFF09090B, 26, 0));
+            caja.setBackground(fondo(BG, 26, 0));
             caja.setPadding(px(24), px(22), px(24), px(22));
             TextView a = new TextView(s);
-            a.setText(SORDA_TITULO); a.setTextColor(0xFFF4F1EC); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21); Letra.media(a);
+            a.setText(SORDA_TITULO); a.setTextColor(CR); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21); Letra.media(a);
             TextView b = new TextView(s);
-            b.setText(SORDA_TEXTO); b.setTextColor(0xFFB0AAA1); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17); b.setLineSpacing(px(4), 1f); b.setPadding(0, px(8), 0, 0); Letra.normal(b);
+            b.setText(SORDA_TEXTO); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(17)); b.setLineSpacing(px(4), 1f); b.setPadding(0, px(8), 0, 0); Letra.normal(b);
             caja.addView(a); caja.addView(b);
             caja.setContentDescription(SORDA_TITULO + ". " + SORDA_TEXTO);
             WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(48), WindowManager.LayoutParams.WRAP_CONTENT,
@@ -1751,6 +1865,17 @@ final class PanelNexa {
         });
     }
 
+    /** Cambió Lectura clara o el tamaño de letra: la burbuja se vuelve a pintar ya; lo demás sale así la próxima vez. */
+    void lecturaCambio() {
+        ui.post(() -> {
+            if (hz != null) hz.vestir();
+            if (aro != null) aro.invalidate();
+            if (dial != null) quitarDial();
+            quitar(nota); nota = null;
+            if (oyendo != null && !oyendo.puesta()) oyendo = null;
+        });
+    }
+
     /** Mientras se toma una captura de la pantalla, Nexa no sale en ella. */
     void esconder(final boolean si) {
         if (hz != null) hz.esconder(si);
@@ -1777,6 +1902,7 @@ final class PanelNexa {
             vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
+            oyePregunta = false;
             if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
         });
     }
@@ -1793,14 +1919,14 @@ final class PanelNexa {
             caja.setOrientation(LinearLayout.VERTICAL);
             caja.setPadding(px(18), px(14), px(14), px(14));
             // Negro sólido, como en el diseño: lo que haya debajo nunca se transparenta
-            caja.setBackground(fondo(0xFF09090B, 28, 0xFF232227));
+            caja.setBackground(fondo(BG, 28, CARRIL));
             LinearLayout arriba = new LinearLayout(s);
             arriba.setGravity(Gravity.CENTER_VERTICAL);
             TextView marca = new TextView(s);
             marca.setText("NEXA");
-            marca.setTextSize(11);
+            marca.setTextSize(z(11));
             marca.setLetterSpacing(0.16f);
-            marca.setTextColor(0xFFB0AAA1);
+            marca.setTextColor(GR);
             Letra.media(marca);
             TextView x = pastilla("Cerrar", false);
             x.setContentDescription("Cerrar el panel de Nexa");
@@ -1808,8 +1934,8 @@ final class PanelNexa {
             arriba.addView(marca, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             arriba.addView(x);
             estado = new TextView(s);
-            estado.setTextColor(0xFFF4F1EC);
-            estado.setTextSize(16);
+            estado.setTextColor(CR);
+            estado.setTextSize(z(16));
             Letra.media(estado);
             estado.setMaxLines(7);
             estado.setPadding(0, px(10), px(4), px(12));
@@ -1826,14 +1952,14 @@ final class PanelNexa {
                 @Override public void onTextChanged(CharSequence c, int a, int b, int d) { if (c.length() > 0 && campo != null && campo.hasFocus()) escribir(); }
                 @Override public void afterTextChanged(Editable e) { }
             });
-            campo.setHintTextColor(0xFFB0AAA1);
+            campo.setHintTextColor(GR);
             Letra.normal(campo);
-            campo.setTextColor(0xFFF4F1EC);
-            campo.setTextSize(15);
+            campo.setTextColor(CR);
+            campo.setTextSize(z(15));
             campo.setSingleLine(true);
             campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             campo.setImeOptions(EditorInfo.IME_ACTION_SEND);
-            campo.setBackground(fondo(0xFF151418, 20, 0));
+            campo.setBackground(fondo(CA, 20, 0));
             campo.setPadding(px(14), px(9), px(14), px(9));
             campo.setOnEditorActionListener((v, id, e) -> { enviar(campo.getText().toString()); return true; });
             TextView hablar = pastilla("Hablar", false), mandar = pastilla("Enviar", true);
@@ -1843,9 +1969,21 @@ final class PanelNexa {
             mandar.setOnClickListener(v -> enviar(campo.getText().toString()));
             LinearLayout.LayoutParams sep = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             sep.setMarginStart(px(8));
+            if (s.getResources().getConfiguration().fontScale > 1.2f || clara) {
+                // Con la letra en grande el campo va solo en su renglón y los dos botones debajo: así se lee lo que se escribe
+                abajo.setOrientation(LinearLayout.VERTICAL);
+                abajo.addView(campo, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                LinearLayout dos = new LinearLayout(s);
+                dos.addView(hablar, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
+                LinearLayout.LayoutParams lm = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1); lm.setMarginStart(px(8));
+                dos.addView(mandar, lm);
+                LinearLayout.LayoutParams ld = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); ld.topMargin = px(8);
+                abajo.addView(dos, ld);
+            } else {
             abajo.addView(campo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             abajo.addView(hablar, sep);
             abajo.addView(mandar, sep);
+            }
             caja.addView(arriba);
             caja.addView(estado);
             caja.addView(abajo);
@@ -2037,6 +2175,8 @@ final class PanelNexa {
         ui.post(() -> {
             soltarOido();
             String t = frase(r);
+            // 0.6.10: «¿Quieres que haga algo más con él?» al final de una respuesta no se dice (una pregunta de verdad, sí)
+            if (!r.optBoolean("espera")) t = Ruido.sinPreguntaDeRelleno(t);
             // Lo que se eligió en el dial sale en la tarjeta negra de abajo, con la media luna todavía puesta
             // (0.6.5: también una pregunta, como «¿Te leo lo de arriba…?» al tocar «Leer»; entonces sin el renglón gris)
             vestir(tj == null && dial != null && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") && !r.optBoolean("espera") ? subDial : "") : tj);
@@ -2056,7 +2196,7 @@ final class PanelNexa {
             // tras poner música, un video o un audio (taparía lo que suena), ni en una llamada o una emergencia
             final boolean algoMas = algoMas(r) && !pregunta;
             hablar(t, () -> {
-                if ((pregunta || !resto.isEmpty()) && panel != null) escuchar();
+                if ((pregunta || !resto.isEmpty()) && panel != null) { oyePregunta = true; escuchar(); }
                 else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(conAlma("algo_mas", ALGO_MAS), () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
                 else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
             });
@@ -2170,8 +2310,13 @@ final class PanelNexa {
     private void noEscuche(boolean sinPermiso) {
         if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
-        if (++fallos < 2) avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar);
-        else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
+        if (++fallos < 2) { avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar); return; }
+        // 0.6.10: insiste una sola vez. Si tampoco oye nada, se calla y sigue esperando «nexa»: solo el tono de fin, que suena
+        // aunque los tonos estén apagados, porque es lo único que dice que se cerró a quien no ve la pantalla
+        Registro.i(TAG, "panel: tampoco oí nada, me callo y espero a que me llamen");
+        tono(false, true);
+        ui.removeCallbacks(autoCierre);
+        ui.postDelayed(autoCierre, 400);
     }
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────

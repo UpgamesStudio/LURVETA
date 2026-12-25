@@ -340,9 +340,12 @@ echo "=== 0.4 LA MISMA ORDEN DICHA DE OTRA FORMA ==="
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 P() { $ADB shell "$B --es pedir '$1'"; sleep "${2:-5}"; }
-P 'brillo a la mitad'; echo "brillo tras «a la mitad»: $($ADB shell settings get system screen_brightness)"
-P 'no veo nada'; echo "brillo tras «no veo nada»: $($ADB shell settings get system screen_brightness)"
-P 'oye bajale un poquito al briyo porfa'; echo "brillo tras «bajale un poquito»: $($ADB shell settings get system screen_brightness)"
+# El brillo se lee cuando ya cambió (hasta 15 s más): con el Android de prueba lento se leía el de la orden anterior
+brillo_ya() { local v i; for i in $(seq 1 15); do v=$($ADB shell settings get system screen_brightness | tr -d '\r'); [ "$v" != "$1" ] && break; sleep 1; done; echo "$v"; }
+b0=$($ADB shell settings get system screen_brightness | tr -d '\r')
+P 'brillo a la mitad'; b1=$(brillo_ya "$b0"); echo "brillo tras «a la mitad»: $b1"
+P 'no veo nada'; b2=$(brillo_ya "$b1"); echo "brillo tras «no veo nada»: $b2"
+P 'oye bajale un poquito al briyo porfa'; echo "brillo tras «bajale un poquito»: $(brillo_ya "$b2")"
 P 'mas duro'; P 'silencio'; P 'subele'
 P 'apaga la pantalla del celular nada mas' 6
 echo "pantalla tras «apaga la pantalla del celular nada mas»: $($ADB shell dumpsys power | grep -m1 -E 'mWakefulness=' || true) · sigue encendido: $($ADB get-state 2>&1)"

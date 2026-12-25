@@ -133,7 +133,9 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             // 0.6.2: el detector propio de verdad (modelos de la APK), con un audio grabado en vez del micrófono
-            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f), "nexa-oido-archivo").start(); return; }
+            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f, false), "nexa-oido-archivo").start(); return; }
+            // 0.6.10: tras despertar, el micrófono se suelta y se vuelve a abrir varias veces en un cuarto callado: no debe despertarse sola
+            if (i.hasExtra("oido_archivo_reabrir")) { final String f = i.getStringExtra("oido_archivo_reabrir"); new Thread(() -> oirArchivo(app, f, true), "nexa-oido-archivo").start(); return; }
             if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }
             if (i.hasExtra("oido_oye")) {
                 // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
@@ -155,6 +157,15 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
             // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
             if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
+            // 0.6.10: «lectura si | no | sin | 0…3 | estado»: Lectura clara y el tamaño, como desde Ajustes («sin»: la persona no ha elegido)
+            if (i.hasExtra("lectura")) {
+                String q = i.getStringExtra("lectura");
+                if ("si".equals(q) || "no".equals(q)) LecturaNexa.clara(app, "si".equals(q));
+                else if ("sin".equals(q)) { Ajustes.lecturaClara(app, ""); Ajustes.tamanoLetra(app, -1); LecturaNexa.aplicar(app); }
+                else if (q != null && q.matches("[0-3]")) LecturaNexa.tamano(app, Integer.parseInt(q));
+                Log.i("ManosNexa", "prueba: lectura clara=" + LecturaNexa.clara(app) + " letra=" + LecturaNexa.tamano(app) + " página=" + LecturaNexa.porcentaje(app));
+                return;
+            }
             // 0.6.8, mensaje del día: «mensaje_dia reiniciar | hora:7 | desbloqueo | cerrar | estado»
             if (i.hasExtra("mensaje_dia")) {
                 String q = i.getStringExtra("mensaje_dia");
@@ -528,7 +539,7 @@ public class PruebaOrden extends BroadcastReceiver {
     }
 
     /** Pasa un WAV (en la carpeta de la app) por el detector propio, como si llegara del micrófono, y dice cuándo despertaría. */
-    static void oirArchivo(Context c, String nombre) {
+    static void oirArchivo(Context c, String nombre, boolean reabrir) {
         java.io.File f = new java.io.File(c.getFilesDir(), nombre);
         DetectorNexa d = null;
         try {
@@ -563,9 +574,21 @@ public class PruebaOrden extends BroadcastReceiver {
                 float r = d.oir(trozo, 1280);
                 max = Math.max(max, d.ultimo);
                 if (espera > 0) { espera--; continue; }
-                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); }
+                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); if (reabrir) break; }   // reabrir: al despertar suelta el micrófono, como el teléfono
             }
             Log.i("ManosNexa", String.format(java.util.Locale.ROOT, "prueba: detector propio en %s: %d despertares%s · puntaje más alto %.2f", nombre, veces, veces > 0 ? " (" + cuando + ")" : "", max));
+            if (reabrir) {
+                // Como OidoPropio: al despertar suelta el micrófono (Nexa habla y escucha) y lo vuelve a abrir; aquí 8 veces, 2 s cada una,
+                // con un ruido de cuarto muy bajo. Cada vez que pase el umbral, como en el teléfono, cuenta como otro despertar
+                java.util.Random azar = new java.util.Random(7);
+                int solos = 0;
+                for (int vez = 0; vez < 8; vez++)
+                    for (int k = 0; k < 25; k++) {
+                        for (int j = 0; j < 1280; j++) trozo[j] = (short) Math.round(azar.nextGaussian() * 60);
+                        if (d.oir(trozo, 1280) >= OidoPropio.UMBRAL) { solos++; break; }
+                    }
+                Log.i("ManosNexa", "prueba: detector propio tras despertar en " + nombre + ": " + solos + " despertares solos al volver a abrir el micrófono 8 veces");
+            }
         } catch (Throwable e) {
             Log.i("ManosNexa", "prueba: detector propio en " + nombre + ": error " + e.getClass().getSimpleName() + " " + e.getMessage());
         } finally { if (d != null) d.close(); }
@@ -623,6 +646,9 @@ public class PruebaOrden extends BroadcastReceiver {
             android.text.Layout l = ((android.widget.TextView) v).getLayout();
             boolean corta = l == null || l.getHeight() > v.getHeight() - v.getPaddingTop() - v.getPaddingBottom() + 2;
             for (int i = 0; l != null && i < l.getLineCount(); i++) corta |= l.getEllipsisCount(i) > 0;
+            // con Lectura clara ninguna letra baja de 18 (en la medida del teléfono)
+            android.util.DisplayMetrics dm = v.getResources().getDisplayMetrics();
+            if (Tema.clara && ((android.widget.TextView) v).getTextSize() < 17.6f * dm.density) mal.append("CHICA ").append(Math.round(((android.widget.TextView) v).getTextSize() / dm.density)).append(" ");
             if (corta) mal.append('«').append(((android.widget.TextView) v).getText()).append("» ");
         }
         return n;

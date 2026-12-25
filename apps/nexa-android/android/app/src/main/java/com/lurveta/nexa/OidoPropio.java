@@ -26,6 +26,11 @@ final class OidoPropio implements Runnable {
     /** El detector de «nexa»: da, por cada trozo de 80 ms, qué tan seguro está de que la llamaron (0 a 1). */
     interface Detector extends AutoCloseable {
         float oir(short[] trozo, int n);
+        /**
+         * 0.6.10: olvida lo que oyó antes. Sin esto, tras despertarla, al volver a abrir el micrófono el detector seguía con
+         * el mismo «nexa» en su memoria del último segundo y se despertaba sola, una y otra vez, sin que nadie hablara.
+         */
+        default void reiniciar() { }
         @Override void close();
     }
     /** El detector que viene en la APK (DetectorNexa); null si la APK no lo trae. */
@@ -186,6 +191,7 @@ final class OidoPropio implements Runnable {
                 DiarioOido.anotar(m, "oído propio: oyó nexa");
                 suelta = null;
                 conMicrofono = false;
+                d.reiniciar();                 // 0.6.10: ese «nexa» ya se usó: al volver a abrir el micrófono no la despierta otra vez
                 m.despertar("");
                 dormir(1500);                  // el panel toma la pausa al empezar a dictar; si no, se vuelve a escuchar
                 return;

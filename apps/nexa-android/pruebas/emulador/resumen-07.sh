@@ -56,6 +56,8 @@ ok "el registro de la escucha nunca guarda lo que se dijo" "! tramo 'VUELVE A O�
 D="tramo '=== 0.6.2 DETECTOR PROPIO' 'DETECTOR PROPIO EN AUDIO ---'"
 ok "la APK trae el detector propio y TensorFlow Lite lo corre en el teléfono" "$D | grep -q 'prueba: detector propio en a1.wav: [0-9]' && ! $D | grep -q 'error\|no trae el detector'"
 ok "«nexa», «oye nexa», «hey nexa» y «nexa, abre youtube» la despiertan con el detector propio" "( for n in 1 2 3 4; do $D | grep -q \"en a\$n.wav: [1-9] despertar\" || exit 1; done )"
+D2="tramo '=== 0.6.10 TRAS DESPERTAR' 'NO SE DESPIERTA SOLA ---'"
+ok "0.6.10: tras despertarla, al volver a abrir el micrófono 8 veces no se despierta sola (antes lo hacía con el mismo «nexa»)" "( for n in 1 2 4; do $D2 | grep -q \"en a\$n.wav: 1 despertares\" && $D2 | grep -q \"tras despertar en a\$n.wav: 0 despertares solos\" || exit 1; done )"
 ok "«conexión, anexo y nexo» y una frase normal no la despiertan" "$D | grep -q 'en a5.wav: 0 despertares' && $D | grep -q 'en a6.wav: 0 despertares'"
 
 # 0.6.3: el oído propio con el micrófono de verdad del emulador

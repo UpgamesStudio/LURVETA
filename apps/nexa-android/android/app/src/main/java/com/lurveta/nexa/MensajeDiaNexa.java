@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -30,7 +32,6 @@ import android.widget.TextView;
  */
 final class MensajeDiaNexa {
     private static final String TAG = "ManosNexa";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A;
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static View vista;
     private static Runnable soloSeVa;
@@ -135,11 +136,11 @@ final class MensajeDiaNexa {
         Context c = m;
         // Con el teléfono en oscuro, la tarjeta clara (para que se vea sobre apps oscuras); si no, la oscura de Nexa
         boolean claro = oscuro(c);
-        int fondo = claro ? CR : BG, tinta = claro ? BG : CR, sub = claro ? 0xFF5C564F : GR, borde = claro ? 0xFFDDD7CE : 0xFF2E2D33, sombra = claro ? 0xFF000000 : 0xFFC8C8C3;
+        int fondo = claro ? CR : BG, tinta = claro ? BG : CR, sub = claro ? (clara ? 0xFF3A352F : 0xFF5C564F) : GR, borde = claro ? (clara ? 0xFF6B6660 : 0xFFDDD7CE) : BD, sombra = claro ? 0xFF000000 : 0xFFC8C8C3;
         FrameLayout marco = new FrameLayout(c);
         GradientDrawable s = new GradientDrawable(); s.setCornerRadius(dp(c, 30));
         s.setColor(claro ? 0x59000000 : (sombra & 0x00FFFFFF) | 0x66000000);   // la sombra corrida de la lámina
-        GradientDrawable g = new GradientDrawable(); g.setColor(fondo); g.setCornerRadius(dp(c, 30)); g.setStroke(Math.max(1, dp(c, 1.2f)), borde);
+        GradientDrawable g = new GradientDrawable(); g.setColor(fondo); g.setCornerRadius(dp(c, 30)); g.setStroke(Math.max(1, dp(c, clara ? 1.5f : 1.2f)), borde);
         LayerDrawable capas = new LayerDrawable(new android.graphics.drawable.Drawable[] { s, g });
         capas.setLayerInset(0, dp(c, 2), dp(c, 7), 0, 0);
         capas.setLayerInset(1, 0, 0, dp(c, 2), dp(c, 7));
@@ -221,7 +222,7 @@ final class MensajeDiaNexa {
 
     private static TextView texto(Context c, String t, float sp, boolean media, int color) {
         TextView v = new TextView(c);
-        v.setText(t); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); v.setIncludeFontPadding(false);
+        v.setText(t); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(sp)); v.setIncludeFontPadding(false);
         if (media) Letra.media(v); else Letra.normal(v);
         return v;
     }

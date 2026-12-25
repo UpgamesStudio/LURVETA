@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -17,7 +19,6 @@ import java.util.List;
  * queden donde el dibujo los pone en cualquier alto de pantalla. Tocar un botón vale lo mismo que decir su respuesta.
  */
 final class PaginaNexa extends View {
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, CA = 0xFF151418, CA2 = 0xFF26252A, TN = 0xFF5A3A18, AM2 = 0xFFDB9049;
 
     interface Toque { void tocado(String dicho); }
     /** Cómo se arma una página (en el hilo de la pantalla, con su Context). */
@@ -33,12 +34,13 @@ final class PaginaNexa extends View {
     private final float origen;          // la tarjeta 4-2 es un trozo del dibujo: empieza en esta y
     private float abajo = 640;           // desde esta y del dibujo, lo de abajo va pegado al borde de abajo
     private Toque toque;
-    private float k = 1, dy = 0;
+    private float k = 1, dy = 0, dx = 0;
+    private final float crece;
     private final StringBuilder dicho = new StringBuilder();
 
     PaginaNexa(Context c, int fondo, float origen) {
         super(c);
-        this.fondo = fondo; this.origen = origen;
+        this.fondo = fondo; this.origen = origen; crece = Math.max(1, Math.min(1.2f, c.getResources().getConfiguration().fontScale));
         Typeface m = Letra.media(c), n = Letra.normal(c);
         media = m != null ? m : Typeface.DEFAULT_BOLD;
         normal = n != null ? n : Typeface.DEFAULT;
@@ -54,10 +56,12 @@ final class PaginaNexa extends View {
 
     /** Desde qué y del dibujo las piezas van con el borde de abajo (por defecto 640). */
     PaginaNexa abajo(float desde) { abajo = desde; return this; }
-    private float x(float x) { return x * k; }
+    private float x(float x) { return dx + x * k; }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        k = w / 390f;
+        // En un celular bajito (16:9) la página entera se encoge un poco y queda centrada, para que lo de abajo no se monte
+        k = origen > 0 || fondo == 0 ? w / 390f : Math.min(w / 390f, h / 760f);
+        dx = (w - 390 * k) / 2;
         dy = origen > 0 ? 0 : h - 844 * k;        // pantalla más alta o más corta que el dibujo: lo de abajo va con el borde
         setContentDescription(dicho());
     }
@@ -69,7 +73,7 @@ final class PaginaNexa extends View {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (e.getAction() != MotionEvent.ACTION_UP) return true;
-        float ex = e.getX() / k;
+        float ex = (e.getX() - dx) / k;
         for (int i = zonas.size() - 1; i >= 0; i--) {
             float[] z = zonas.get(i);
             float top = y(z[1]), bottom = y(z[1] + z[3]);
@@ -94,8 +98,21 @@ final class PaginaNexa extends View {
         return this;
     }
 
+    /**
+     * 0.6.10: la letra crece con la del teléfono y con Lectura clara (18 como mínimo) hasta donde el dibujo la deja sin
+     * montarse en nada: un texto suelto, hasta `cabe` de ancho; un párrafo, mientras tenga los mismos renglones.
+     */
+    private float crece(String t, boolean med, float z, float cabe) {
+        float quiere = Math.max(z * crece, clara ? 18 : 0); if (quiere <= z) return z;
+        p.setTypeface(med ? media : normal); p.setTextSize(z);
+        float w0 = p.measureText(t), max = Math.max(w0, cabe);
+        return Math.max(z, Math.min(quiere, w0 > 0 ? z * max / w0 : quiere));
+    }
+
     /** a: 'l' a la izquierda, 'm' al centro, 'e' a la derecha; y es la línea de base, como en el dibujo. */
-    PaginaNexa T(float x, float y, String t, boolean med, float z, int color, char a) {
+    PaginaNexa T(float x, float y, String t, boolean med, float z0, int color, char a) { return T(x, y, t, med, z0, color, a, a == 'l' ? 240 : a == 'e' ? 188 : z0 >= 24 ? 180 : 300); }
+    private PaginaNexa T(float x, float y, String t, boolean med, float z0, int color, char a, float cabe) {
+        final float z = crece(t, med, z0, cabe);
         dicho.append(t).append(". ");
         pinceles.add(c -> {
             p.setStyle(Paint.Style.FILL); p.setColor(color); p.setTypeface(med ? media : normal); p.setTextSize(z * k);
@@ -106,9 +123,12 @@ final class PaginaNexa extends View {
     }
 
     /** Un párrafo que se parte en renglones de `mw` de ancho, con `lh` entre renglones. Devuelve dónde quedaría el siguiente. */
-    float P(float x, float y, String t, boolean med, float z, int color, float mw, float lh, char a) {
-        p.setTypeface(med ? media : normal); p.setTextSize(z);
+    float P(float x, float y, String t, boolean med, float z0, int color, float mw, float lh, char a) {
+        p.setTypeface(med ? media : normal); p.setTextSize(z0);
         List<String> ls = envolver(t, mw);
+        float m = z0, tope = Math.min(Math.max(z0 * crece, clara ? 18 : 0), lh / 1.12f);
+        for (float q = tope; q > z0; q -= .5f) { p.setTextSize(q); List<String> l2 = envolver(t, mw); if (l2.size() <= ls.size()) { ls = l2; m = q; break; } }
+        final float z = m;
         for (int i = 0; i < ls.size(); i++) {
             final String l = ls.get(i); final float yy = y + i * lh;
             pinceles.add(c -> {
@@ -164,8 +184,48 @@ final class PaginaNexa extends View {
     }
 
     PaginaNexa boton(float x, float y, float w, float h, String t, int c, int tinta, String d) {
-        R(x, y, w, h, h / 2, c); T(x + w / 2, y + h / 2 + 6.5f, t, true, 19, tinta, 'm');
+        R(x, y, w, h, h / 2, c); T(x + w / 2, y + h / 2 + 6.5f, t, true, 19, tinta, 'm', w - 36);
+        if (contorno(c) != 0) { final int linea = contorno(c); pinceles.add(k2 -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * k); p.setColor(linea); k2.drawRoundRect(new RectF(x(x), y(y), x(x + w), y(y + h)), h / 2 * k, h / 2 * k, p); }); }
         zona(x, y, w, h, d);
+        return this;
+    }
+
+    /** Un botón a todo lo ancho con su palomita, como «Ya lo pagué» en la lámina 10. */
+    PaginaNexa botonOk(float y, float h, String t, String d) {
+        R(24, y, 342, h, h / 2, CR);
+        final float z = crece(t, true, 19, 342 - 90);
+        p.setTypeface(media); p.setTextSize(z);
+        float w = p.measureText(t);
+        T(207, y + h / 2 + 6.5f, t, true, 19, BG, 'm', 342 - 90);
+        ok(207 - w / 2 - 19, y + h / 2, 22, BG, 3);
+        zona(24, y, 342, h, d);
+        return this;
+    }
+
+    /** Un texto centrado en (cx, cy), en los renglones que haga falta; se achica hasta que cabe dentro de un círculo de radio r. */
+    PaginaNexa centro(float cx, float cy, String t, boolean med, float z0, int color, float r) {
+        p.setTypeface(med ? media : normal);
+        List<String> ls = new ArrayList<>(); float z = Math.max(z0, Math.min(z0 * crece, z0 + 4));
+        for (; z >= 15; z -= .5f) {
+            p.setTextSize(z); float lh = z * 1.167f;
+            ls = envolver(t, 2 * r * .86f);
+            boolean cabe = true;
+            for (int i = 0; i < ls.size(); i++) { float yy = Math.abs((i - (ls.size() - 1) / 2f) * lh) + z * .45f; if (yy >= r || p.measureText(ls.get(i)) > 2 * Math.sqrt(r * r - yy * yy)) { cabe = false; break; } }
+            if (cabe) break;
+        }
+        final float zf = Math.max(z, 15), lh = zf * 1.167f;
+        int n = Math.min(ls.size(), (int) (2 * r / lh));
+        for (int i = 0; i < n; i++) {
+            final String l = i == n - 1 && n < ls.size() ? ls.get(i) + "…" : ls.get(i); final float yy = cy + (i - (ls.size() > n ? n - 1 : ls.size() - 1) / 2f) * lh + zf * .417f;
+            pinceles.add(c -> { p.setStyle(Paint.Style.FILL); p.setColor(color); p.setTypeface(med ? media : normal); p.setTextSize(zf * k); p.setTextAlign(Paint.Align.CENTER); c.drawText(l, x(cx), y(cy) + (yy - cy) * k, p); });
+        }
+        dicho.append(t).append(". ");
+        return this;
+    }
+
+    /** Un círculo de línea, como las ondas de «ya es la hora». */
+    PaginaNexa onda(float cx, float cy, float r, int color) {
+        pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * k); p.setColor(color); c.drawCircle(x(cx), y(cy), r * k, p); });
         return this;
     }
 

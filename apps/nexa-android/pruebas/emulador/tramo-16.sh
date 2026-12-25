@@ -1,7 +1,7 @@
 # Tramo 16 (0.7): la asistencia nueva. Aquí, los recordatorios que se repiten, dichos como habla la gente. Nexa solo recuerda:
 # no paga ni abre el banco. Qué se paga no queda en el registro del teléfono.
 preparar
-P='paso:|fin ok|panel: dice|recordatorios:|prueba: (repite|recordatorios)'
+P='paso:|fin ok|panel: (dice|página|hoja)|recordatorios:|prueba: (repite|recordatorios)'
 gancho "--es oido_prueba 1" 1
 gancho "--es rec_limpia 1" 1
 $ADB logcat -c || true
@@ -35,7 +35,7 @@ gancho "--es rec_limpia 1" 1
 gancho "--es rec_prueba 'texto=pagar el arriendo;en=8;repite=semana:lunes,jueves;pago=1'" 1
 espera_n 'recordatorios: suena' 1 40
 espera_n 'panel: escuchando' 1 25
-foto e16-02-suena
+sleep 1; foto e16-02-suena
 gancho "--es oido 'ya lo pagué'" 1
 espera_n 'recordatorios: listo' 1 15
 sleep 4
@@ -69,8 +69,22 @@ marca 'QUE PAGOS' "$P" 40
 gancho "--es rec_limpia 1" 1
 $ADB logcat -c || true
 
+# Las mismas en la app: escritas, para verlas junto a la lámina 10
+gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:30;pago=1'" 1
+gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:10;pago=1'" 1
+$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 25
+foto e16-20-app
+en_la_app() { $ADB shell input tap 400 2235; sleep 4; $ADB shell input text "$(echo "$1" | sed 's/ /%s/g')"; sleep 2; $ADB shell input keyevent 66; sleep "${2:-6}"; }
+en_la_app 'que pagos tengo este mes'; foto e16-21-app-pagos
+$ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; gancho "--es oido_prueba 1" 1
+$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 25
+en_la_app 'el 24 me toca lo de railway acuerdame siempre'; foto e16-22-app-guardado
+marca 'EN LA APP' "$P" 40
+gancho "--es rec_limpia 1" 1
+$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+
 echo "=== 0.7 TE CUIDO ==="
-C='paso:|fin ok|panel: dice|panel: muestra|cuido:|avisos:|desbloqueo:|privado:'
+C='paso:|fin ok|panel: dice|panel: muestra|panel: hoja|cuido:|avisos:|desbloqueo:|privado:'
 OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
 $ADB shell cmd notification allow_listener $OYENTE
 gancho "--es wa_prueba 1" 1
@@ -79,7 +93,7 @@ gancho "--es cuido 'codigos=1;estafas=1'" 1
 # 1. Llega un código del banco por mensaje de texto: lo dice número por número. «Repítelo» es ese código
 gancho "--es otra_aviso 'id=61;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=85432;texto=Bancolombia: usa la clave dinamica 482913 para autorizar tu compra por \$120.000 en ALKOSTO'" 1
 espera_n 'panel: dice «Te llegó un código' 1 25
-foto e16-10-codigo
+sleep 1; foto e16-10-codigo
 sleep 4
 decir 'nexa repitelo' 1
 espera_n 'panel: dice «4, 8, 2, 9, 1, 3' 1 25
@@ -114,7 +128,7 @@ $ADB emu gsm call 3115550199 || true
 sleep 3; $ADB shell input keyevent 5; sleep 3
 gancho "--es otra_aviso 'id=66;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 731846'" 1
 espera_n 'panel: muestra «Te llegó un código»' 1 20
-foto e16-11-codigo-llamada
+sleep 1; foto e16-11-codigo-llamada
 sleep 3
 marca 'CODIGO EN LLAMADA' "$C" 30
 $ADB logcat -c || true
@@ -124,10 +138,16 @@ gancho "--es oido 'gracias'" 3
 marca 'CODIGO AL COLGAR' "$C" 30
 gancho "--es wa_quita 66" 1; $ADB logcat -c || true
 
+# El contacto «Hijo», para que la hoja ofrezca llamar al número de siempre (lámina 11-1)
+$ADB shell "content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:" || true
+n=$($ADB shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -n 1 | grep -o '[0-9]*$')
+$ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'Hijo'" || true
+$ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3105550188 --bind data2:i:2" || true
+
 # 5. «Hola ma, cambié de número»: avisa con las señales, sin abrir ni responder. Un mensaje de todos los días, no
-gancho "--es wa_aviso 'id=71;app=whatsapp;chat=+57 300 555 0142;textos=Hola ma, cambié de número, guarda este. Me prestas 300 mil urgente que no puedo hablar'" 1
+gancho "--es wa_aviso 'id=71;app=whatsapp;chat=+57 300 555 0142;textos=Hola ma, cambié de número, guarda este. Me prestas 300 mil? es urgente, te dejo mi cuenta en https://pagos-ya.top/x'" 1
 espera_n 'panel: dice «Ojo con el mensaje' 1 25
-foto e16-12-estafa
+sleep 1; foto e16-12-estafa
 sleep 5; gancho "--es oido 'gracias'" 3
 marca 'ESTAFA' "$C" 30
 gancho "--es wa_quita 71" 1; $ADB logcat -c || true
@@ -153,7 +173,7 @@ sleep 2; $ADB shell input keyevent 3; sleep 1; $ADB shell input keyevent 223; sl
 $ADB logcat -c || true
 gancho "--es otra_aviso 'id=67;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 905527'" 1
 espera_n 'panel: dice «Te llegó un código. Desbloquea' 1 25
-foto e16-13-codigo-bloqueado
+sleep 1; foto e16-13-codigo-bloqueado
 sleep 5
 marca 'CODIGO BLOQUEADO' "$C" 30
 $ADB logcat -c || true

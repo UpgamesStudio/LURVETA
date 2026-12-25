@@ -110,8 +110,42 @@ public class HorizontePrueba {
         ok("texto en español: Repetir", "normal".equals(Horizonte.queHay("Hola, ¿vienes a la fiesta con tus amigos? Es en la playa de la casa", false)));
         ok("casi sin letra y una imagen grande: Describir", "imagen".equals(Horizonte.queHay("Foto", true)));
 
+        // 0.6.10: con la letra del teléfono y la de Ajustes (hasta el doble), nada de lo escrito se corta ni se monta
+        for (boolean clara : new boolean[] { false, true }) for (double letra : new double[] { 1, 1.15, 1.3, 1.5, 2 }) for (double w : new double[] { 320, 360, 411 }) {
+            if (!clara && letra == 1) continue;         // es el diseño aprobado, tal cual
+            Tema.poner(clara, 1f); String caso = (clara ? "clara, " : "") + "letra " + letra + ", ancho " + (int) w;
+            Horizonte b = new Horizonte(w, 800); b.letra = letra; b.al = new Oye(); b.medidor(new Huella()); b.lugar(1, 400);
+            b.oir(false); b.abrio(); String mal1 = cabe(b, "Repetir Leer Escribir");
+            ok(caso + ": los atajos caben (" + mal1 + ")", mal1 == null);
+            b.palabras("recuérdame mañana comprar los medicamentos"); mal1 = cabe(b, "medicamentos"); ok(caso + ": lo que va entendiendo cabe (" + mal1 + ")", mal1 == null);
+            b.preguntar("¿Le escribo a Camila Rojas por WhatsApp Business?", new String[] { "Sí, escríbele", "No, espera" }, false, ""); String todo = "¿Le escribo a Camila Rojas por WhatsApp Business? Sí, escríbele No, espera";
+            mal1 = cabe(b, todo); ok(caso + ": la pregunta sale entera y sus dos respuestas (" + mal1 + ")", mal1 == null);
+            b.fallar("No encontré a Camila en tus contactos"); mal1 = cabe(b, "No encontré a Camila en tus contactos"); ok(caso + ": el aviso sale entero (" + mal1 + ")", mal1 == null);
+        }
+        Tema.poner(false, 1f);
+
         System.out.println("Horizonte: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
+    }
+    /** null si cada palabra pedida se ve y todo lo escrito queda dentro de su lengüeta y de la pantalla; si no, qué falló. */
+    static String cabe(Horizonte m, String pedido) {
+        for (int i = 0; i < 150; i++) m.tick(1 / 60.0);
+        final List<double[]> cajas = new ArrayList<>(); final StringBuilder visto = new StringBuilder(" "); final String[] falla = { null }; final double W = m.W;
+        Huella h = new Huella() {
+            double[] rec = null; final List<double[]> pila = new ArrayList<>();
+            @Override public void guardar() { pila.add(rec); } @Override public void restaurar() { rec = pila.remove(pila.size() - 1); }
+            @Override public void recortarRect(double x, double y, double w, double hh) { rec = new double[] { x, y, w, hh }; }
+            @Override public void texto(String t, double x, double y, double z, int c, char al) {
+                double an = ancho(t, z), x0 = al == 'c' ? x - an / 2 : x, y0 = y - z * .78, y1 = y + z * .24; visto.append(t).append(' ');
+                if (x0 < 4 || x0 + an > W - 4) falla[0] = "«" + t + "» se sale de la pantalla";
+                if (rec != null && (x0 < rec[0] - .5 || x0 + an > rec[0] + rec[2] + .5 || y0 < rec[1] - .5 || y1 > rec[1] + rec[3] + .5)) falla[0] = "«" + t + "» se corta";
+                for (double[] q : cajas) if (x0 < q[2] - .5 && x0 + an > q[0] + .5 && y0 < q[3] - .5 && y1 > q[1] + .5) falla[0] = "«" + t + "» se monta";
+                cajas.add(new double[] { x0, y0, x0 + an, y1 });
+            }
+        };
+        m.dibuja(h);
+        for (String p : pedido.split(" ")) if (!visto.toString().contains(p)) return "falta «" + p + "»";
+        return falla[0];
     }
     static boolean conTexto(Horizonte m, String s) {
         final boolean[] v = { false };

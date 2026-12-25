@@ -60,6 +60,18 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
+    // ── 0.6.10: Lectura clara y tamaño de letra ──
+    @JavascriptInterface
+    public String lectura() { return "{\"si\":" + LecturaNexa.clara(actividad) + ",\"tam\":" + LecturaNexa.tamano(actividad) + "}"; }
+    @JavascriptInterface
+    public void lecturaClara(boolean si) { LecturaNexa.clara(actividad, si); }
+    @JavascriptInterface
+    public void tamanoLetra(int i) { LecturaNexa.tamano(actividad, i); }
+    /** «No veo bien», dicho en la app sin el servicio de accesibilidad: es de la propia app y se hace igual. */
+    @JavascriptInterface
+    public String pideLectura(String clara, String letra, String segun) { return LecturaNexa.pide(actividad, clara, letra, segun); }
+    void lecturaCambio() { avisar("lectura", null); }
+
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
     /** 0.6, punto 27: con la contraseña o el código a la vista, Android no deja capturar ni grabar la pantalla de Nexa. */
     @JavascriptInterface
@@ -405,6 +417,17 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         RecordatoriosNexa.restaurar(actividad, b);
         RecordatoriosNexa.ultimoBorrado = null;
         return true;
+    }
+
+    /** Lámina 10: «Pagos de diciembre». */
+    @JavascriptInterface
+    public String pagos(String rango) { JSONObject o = ManosNexa.pagosVistos(actividad, rango == null || rango.isEmpty() ? "mes" : rango); return o == null ? "{}" : o.toString(); }
+
+    /** «Ya lo pagué» tocado en la lista: cierra esa vez y vuelve en la próxima. Nexa no paga nada. Devuelve lo que se dice. */
+    @JavascriptInterface
+    public String recordatorioPagado(String id) {
+        for (Recordatorios.R r : RecordatoriosNexa.leer(actividad)) if (r.id.equals(id)) { String como = RecordatoriosNexa.cerrar(actividad, r); return Pagos.cerrado(r, como, System.currentTimeMillis(), java.util.TimeZone.getDefault()); }
+        return "";
     }
 
     @JavascriptInterface

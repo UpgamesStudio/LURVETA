@@ -695,6 +695,9 @@ final class Ordenes {
         // «Avísame si llega alguna notificación», «¿cuál fue mi última notificación?» (0.6, punto 2)
         String aviso = Avisos.entender(original);
         if (aviso != null) return aviso;
+        // 0.6.10: «no veo bien», «ponme la letra más grande», «sube el contraste», «letra normal»
+        String lectura = Lectura.entender(original);
+        if (lectura != null) return "[" + lectura + "]";
         // «Mira esto», «¿qué moneda es esta?», «y este», «¿qué es esto?»: se mira antes de quitar muletillas, porque «mira» y
         // «esto» son justo lo que dice a dónde mirar (punto 44)
         // 0.6.5: «más despacio», «habla más rápido», «velocidad normal» (antes de quitar muletillas: «rápido» es una de ellas)
@@ -757,7 +760,8 @@ final class Ordenes {
             Matcher x;
             String p, app = null, chatDe = null, chatApp = null, lugar, audio, pp;
             boolean trasWa = !tipos.isEmpty() && tipos.get(tipos.size() - 1).equals("abrir_app") && apps.get(apps.size() - 1) != null && llano(apps.get(apps.size() - 1)).matches("(?:" + WA + ")");
-            String bv = brilloVolumen(l);
+            String bv = Lectura.entender(l);
+            if (bv == null) bv = brilloVolumen(l);
             if (bv != null) p = bv;
             // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
             else if (m("(?:copia|copiame|copiar|pasa|pasame|dame|da|manda|mandame|envia|enviame)(?: el)? (?:registro|diario|historial|reporte) (?:de la escucha|del oido|del microfono|de escucha|de lo que oyes)", l) != null) p = paso("diario_escucha");

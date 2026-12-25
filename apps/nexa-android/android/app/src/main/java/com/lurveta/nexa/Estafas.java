@@ -19,6 +19,7 @@ final class Estafas {
     static final class Aviso {
         final List<Senal> senales = new ArrayList<>();
         String familiar = "";     // «hijo», «mamá»…, si dice ser alguien cercano desde un número sin guardar
+        boolean exacto;           // lo dijo con esas palabras («soy tu hijo»); si no, se supone por el saludo («hola ma»)
         int peso() { int n = 0; for (Senal s : senales) n += s.peso; return n; }
         boolean tiene(String id) { for (Senal s : senales) if (s.id.equals(id)) return true; return false; }
         boolean fuerte(String id) { for (Senal s : senales) if (s.id.equals(id) && s.peso >= 4) return true; return false; }
@@ -104,7 +105,7 @@ final class Estafas {
         if (EXTORSION.matcher(l).find()) s.add(new Senal("extorsion", 5, "Amenaza para que pagues o hagas algo"));
         boolean nuevo = NUMERO_NUEVO.matcher(l).find();
         Matcher f = SOY.matcher(l), g = FAMILIAR.matcher(l);
-        if (desconocido && f.find() && f.group("f") != null) a.familiar = f.group("f");
+        if (desconocido && f.find() && f.group("f") != null) { a.familiar = f.group("f"); a.exacto = true; }
         else if (desconocido && nuevo && g.find()) a.familiar = cercano(g.group("f"));
         if (desconocido && !a.familiar.isEmpty()) s.add(new Senal("familiar", 2, "Dice ser " + ("jefe|jefa|amigo|amiga".contains(a.familiar) ? "tu " + a.familiar : "alguien de tu familia") + ", pero ese número no lo tienes guardado"));
         if (nuevo) s.add(new Senal("numero", desconocido ? 2 : 1, "Dice que cambió de número"));
@@ -126,12 +127,47 @@ final class Estafas {
     private static String cercano(String a) { return a.matches("mama|ma|mami|papa|pa|papi") ? "hijo" : a.matches("hijo|hija|mijo|mija") ? "familiar" : "familiar"; }
 
     /** Lo que Nexa dice sola al llegar uno así. `quien` es el nombre como aparece, o "". */
-    static String dicho(Aviso a, String quien, String app) {
+    static String dicho(Aviso a, String quien, String app) { return dicho(a, quien, app, ""); }
+    /** `pariente`: quién dice ser, si se sabe («hijo»). */
+    static String dicho(Aviso a, String quien, String app, String pariente) {
         StringBuilder b = new StringBuilder("Ojo con el mensaje de ").append(quien.isEmpty() || quien.matches("[+\\d ()-]+") ? "un número que no tienes guardado" : quien).append(app.isEmpty() ? "" : ", por " + app).append(". ");
         int n = Math.min(3, a.senales.size());
-        for (int i = 0; i < n; i++) b.append(a.senales.get(i).dicho).append(". ");
+        for (int i = 0; i < n; i++) b.append(!pariente.isEmpty() && a.senales.get(i).id.equals("familiar") ? "Dice ser tu " + conTilde(pariente) + ", pero ese número no lo tienes guardado" : a.senales.get(i).dicho).append(". ");
         return b.append(consejo(a)).toString();
     }
+
+    // ── Para la hoja «Ojo con este mensaje» (lámina 11) ─────────────────────────
+    private static String conTilde(String f) { return f.replaceAll("^mama$", "mamá").replaceAll("^papa$", "papá").replaceAll("^tio$", "tío").replaceAll("^tia$", "tía"); }
+
+    /** A quién dice parecerse: «hijo». `hay`: qué parientes tiene guardados la persona. "" si no se sabe quién sería. */
+    static String pariente(Aviso a, java.util.function.Predicate<String> hay) {
+        if (a.familiar.isEmpty() || a.familiar.equals("familiar")) return "";
+        if (a.exacto || !a.familiar.equals("hijo")) return a.familiar;
+        // «Hola ma»: puede ser el hijo o la hija. Solo se nombra uno si la persona tiene guardado uno solo de los dos
+        boolean o = hay.test("hijo"), h = hay.test("hija");
+        return o == h ? "" : o ? "hijo" : "hija";
+    }
+
+    /** La frase grande de la hoja. */
+    static String frase(Aviso a, String pariente, String quien) {
+        if (a.tiene("familiar")) return "Dice ser " + (pariente.isEmpty() ? "alguien de tu familia" : "tu " + conTilde(pariente)) + ", pero ese número no lo tienes guardado.";
+        return quien.isEmpty() || quien.matches("[+\\d ()-]+") ? "Es de un número que no tienes guardado." : "El mensaje de " + quien + " trae señales raras.";
+    }
+
+    /** Las señales de la lista, tres como mucho, sin repetir la de la frase. */
+    static List<String> lista(Aviso a) {
+        List<String> l = new ArrayList<>();
+        boolean junta = false;
+        if (a.tiene("plata")) for (Senal s : a.senales) if (s.id.equals("afan") && s.dicho.startsWith("Te mete")) junta = true;
+        for (Senal s : a.senales) {
+            if (s.id.equals("familiar")) continue;
+            if (s.id.equals("plata") && junta) { l.add("Pide plata y con afán"); continue; }
+            if (s.id.equals("afan") && junta) continue;
+            l.add(s.dicho);
+        }
+        return l.size() > 3 ? new ArrayList<>(l.subList(0, 3)) : l;
+    }
+    static String nota(Aviso a) { String c = consejo(a); return c.startsWith("No ") ? c : "No abrí nada. " + c.replace("llama al número de siempre", "llámalo al número de siempre"); }
 
     static String consejo(Aviso a) {
         if (a.tiene("extorsion")) return "No pagues ni respondas. Guarda el mensaje y cuéntaselo a alguien de confianza o a la policía.";
