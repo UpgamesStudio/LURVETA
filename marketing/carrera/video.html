@@ -10,10 +10,11 @@
 #puesto b{background:#0d47ff;padding:0 30px;font-size:80px;line-height:112px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:156px;text-align:center;overflow:hidden}.h #puesto b{font-size:68px;line-height:96px;min-width:136px}
 #puesto i{font-style:normal;background:#0a1238;padding:0 28px;font-size:38px;font-weight:600;line-height:112px}.h #puesto i{line-height:96px;font-size:34px}#puesto.uno b{background:#fff;color:#0d47ff}
 #radio{left:72px;right:132px;top:1268px}.h #radio{left:360px;right:360px;top:830px;text-align:center}
+#radio.alto{top:948px}.h #radio.alto{top:510px}
 #quien{display:flex;align-items:center;gap:18px;font-weight:700;font-size:38px;letter-spacing:.01em;margin-bottom:16px}.h #quien{justify-content:center;font-size:28px;margin-bottom:10px}
 #ondas{display:flex;gap:5px;align-items:center;height:36px}#ondas u{width:6px;border-radius:3px;background:currentColor;display:block}
 #dice{font-weight:650;font-size:62px;line-height:1.12;letter-spacing:-.022em;text-wrap:balance;text-shadow:0 2px 22px #01051299,0 1px 3px #010512b3}.h #dice{font-size:52px}
-#fin{left:0;right:0;top:1240px;text-align:center}.h #fin{top:118px}#marca{display:flex;justify-content:center;align-items:center;gap:30px;margin-bottom:34px}#marca img{height:104px}#marca b{font-weight:800;font-size:128px;line-height:1;letter-spacing:-.05em;color:#5ff0ff;translate:0 -4px}.h #marca img{height:100px}.h #marca b{font-size:122px}
+#fin{left:0;right:0;top:600px;text-shadow:0 2px 26px #010512;text-align:center}.h #fin{top:118px}#fin::before{content:'';position:absolute;inset:-130px 0;z-index:-1;background:linear-gradient(#02041a00,#02041ad9 28%,#02041ad9 74%,#02041a00)}#marca{display:flex;justify-content:center;align-items:center;gap:30px;margin-bottom:34px}#marca img{height:104px}#marca b{font-weight:800;font-size:128px;line-height:1;letter-spacing:-.05em;color:#5ff0ff;translate:0 -4px}.h #marca img{height:100px}.h #marca b{font-size:122px}
 #fin p{font-weight:700;font-size:64px;letter-spacing:-.03em;line-height:1.1}.h #fin p{font-size:56px}#fin a{display:inline-block;margin-top:26px;font-weight:600;font-size:40px;letter-spacing:-.01em;background:#0d47ff;padding:20px 38px}.h #fin a{font-size:34px;margin-top:20px;padding:16px 32px}
 </style>
 <div id="c"><img id="f"><div id="sombra"></div>
@@ -36,6 +37,7 @@ window.render = async t => {
   // el puesto en carrera: baja con el golpe y sube con cada adelantamiento
   const P = M.puesto, i = P.findLastIndex(([a]) => t >= a), k = i < 0 ? 0 : S((t - P[i][0]) / .28); pon('#puesto', i < 0 || t >= 45 || (t > 27.98 && t < 30) ? 0 : 1); if (i >= 0) { const b = $('#puesto b'); b.textContent = 'P' + P[i][1]; $('#puesto').className = P[i][1] === 1 ? 'uno' : ''; $('#puesto').style.scale = i ? 1 + .22 * (1 - k) : 1; }
   const r = FRASES.find(x => t >= x.a && t < x.b); pon('#radio', r ? r.primera ? sale(t, r.a, r.b, .16) : 1 : 0); $('#sombra').style.opacity = r && t < 45 ? 1 : .35;
+  $('#radio').className = src.includes('/c4/') ? 'alto' : '';   // no tapa la pantalla del volante
   if (r) { $('#dice').textContent = r.x; $('#quien span').textContent = r.quien; $('#quien').style.color = r.quien === 'Piloto' ? '#5ff0ff' : '#ffd84a'; [...$('#ondas').children].forEach((u, n) => u.style.height = 6 + 30 * Math.abs(Math.sin(t * (9 + n * 2.3) + n * 1.7) * Math.sin(t * 5 + n)) + 'px'); }
   pon('#flash', Math.max(0, t < 10.4 ? 0 : 1 - (t - 10.4) / .16) * .75 + (t >= 45 ? Math.max(0, 1 - (t - 45) / .3) * .9 : 0)); $('#negro').style.opacity = t > 51.6 ? (t - 51.6) / .4 : 0;
   { const k = S((t - 47) / .6); pon('#fin', k, (1 - k) * 40); $('#marca').style.scale = .94 + .06 * k + .006 * Math.max(0, t - 47); for (const [q, a] of [['#fin p', 47.6], ['#fin a', 48.2]]) { const v = S((t - a) / .45); $(q).style.opacity = v; $(q).style.translate = `0 ${(1 - v) * 24}px`; } }
