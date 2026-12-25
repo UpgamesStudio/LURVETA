@@ -1401,6 +1401,7 @@ const versionApp = VersionApp.crear({ repo: VersionApp.repoMongo(mongoose), alma
 app.use(VersionApp.RUTAS_APP, versionApp.exigir);
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
+require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========
