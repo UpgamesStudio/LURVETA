@@ -22,7 +22,7 @@ import android.widget.TextView;
 final class Sosten {
     static final String TITULO = "Te escucho mientras la sostienes";
     static final String TEXTO = "Suelta para enviar. Desliza a la izquierda para cancelar.";
-    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, OS = 0xFF5E5A54;
+    private static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, OS = 0xFF6B6660;
     private static final float RADIO = 86, ARO = 30;
 
     private final WindowManager wm;

@@ -149,7 +149,7 @@
   /** Cambiar la hora: el punto se arrastra por el aro. Con teclado o lector de pantalla es un control deslizante. ac: { guardar(hora, minuto), cancelar } */
   P.recHora = function ({ hora, minuto = 0, texto, dia }, ac = {}) {
     const R = 150, W = 24; let min = (hora % 12) * 60 + minuto, tarde = hora >= 12;
-    const aro = O.aroReloj({ r: R, w: W, hora, minuto, hueco: 10, pr: 21 }), halo = s('circle', { r: 31, fill: 'none', stroke: COLOR.ambar, 'stroke-width': 2, opacity: .5 }); aro.nodo.append(halo);
+    const aro = O.aroReloj({ r: R, w: W, hora, minuto, hueco: 10, pr: 21 }), halo = s('circle', { r: 31, fill: 'none', stroke: COLOR.ambar, 'stroke-width': 2, opacity: .5 }); aro.nodo.append(halo); aro.libre = .62;   // el centro libre, sin los números 12, 3, 6 y 9
     for (const k of [12, 3, 6, 9]) { const p = polar(R, R, 114, angulo(k)), x = s('text', { x: r2(p[0]), y: r2(p[1] + 7), 'text-anchor': 'middle', class: 'ob-rec-num' }); x.textContent = k; aro.nodo.append(x); }
     const num = linea(58, '', { p: 500, centro: true, lh: 58 }), rango = h('input', { type: 'range', min: 0, max: 715, step: 5, class: 'ob-rec-rango', 'aria-label': 'Hora' });
     const h24 = () => Math.floor(min / 60) + (tarde ? 12 : 0), caja = centrado(334, R, aro, num);

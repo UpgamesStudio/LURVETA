@@ -16,7 +16,7 @@ import java.util.List;
  */
 final class Horizonte {
     // ── Colores del diseño ──
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, AM = 0xFFF2A65A, GR = 0xFF9A948C, OS = 0xFF55514C, BD = 0xFF2E2D33, APAGADA = 0xFF77726B;
+    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, AM = 0xFFF2A65A, GR = 0xFFB0AAA1, OS = 0xFF6B6660, BD = 0xFF2E2D33, APAGADA = 0xFF8F8980;
     static final double PI = Math.PI, G = PI / 180;
 
     /** Con qué se dibuja: el Canvas en el teléfono. Medidas en dp; ángulos en radianes. */

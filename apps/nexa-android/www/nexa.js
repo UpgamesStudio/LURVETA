@@ -473,7 +473,7 @@
     const abre = () => oye({
       parcial: t => {
         ultimo = junto(t);
-        if (!largo && ultimo.split(/\s+/).length > 14) { largo = P.largo({ texto: ultimo }, Object.assign(base(), { listo: () => manda(ultimo), cancelar })); ir(largo, { foco: false }); }
+        if (!largo && ultimo.split(/\s+/).length > (letraGrande() ? 3 : 14)) { largo = P.largo({ texto: ultimo, titulo: letraGrande() ? 'Sigue, te oigo' : undefined }, Object.assign(base(), { listo: () => manda(ultimo), cancelar })); ir(largo, { foco: false }); }
         (largo || pant).oye(ultimo);
       },
       nivel: v => { if (!largo) pant.nivel(v); },

@@ -17,7 +17,7 @@ import java.util.List;
  * queden donde el dibujo los pone en cualquier alto de pantalla. Tocar un botón vale lo mismo que decir su respuesta.
  */
 final class PaginaNexa extends View {
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, CA = 0xFF151418, CA2 = 0xFF26252A, TN = 0xFF5A3A18, AM2 = 0xFFDB9049;
+    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFFB0AAA1, AM = 0xFFF2A65A, CA = 0xFF151418, CA2 = 0xFF26252A, TN = 0xFF5A3A18, AM2 = 0xFFDB9049;
 
     interface Toque { void tocado(String dicho); }
     /** Cómo se arma una página (en el hilo de la pantalla, con su Context). */
