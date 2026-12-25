@@ -38,21 +38,27 @@ const dueno = require('../modulos/dueno');
 const Limites = require('../modulos/limites');
 const Vetadas = require('../modulos/nexus/vetadas');
 const PlanApp = require('../modulos/nexus/planApp');
+const Secretos = require('../modulos/nexus/secretos');
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
 const TOPE_DIA = 3000;   // por cuenta: decenas de tareas largas al día; ningún uso normal llega
+// En la app pública, contra abusos: por cuenta y día de Colombia. NEXA_MANOS_DIA lo cambia sin tocar código
+const TOPE_DIA_PUBLICA = Math.max(100, parseInt(process.env.NEXA_MANOS_DIA, 10) || 1000);
 const MAX_NODOS = 300, MAX_TEXTO = 160, MAX_PASOS = 40;
 const corta = (s, n) => { s = String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const entero = (v, min, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : undefined; };
 
 /** Limpia lo que manda la app: solo los campos del contrato, con sus tamaños. */
 function limpiarPantalla(p = {}) {
-    const nodos = (Array.isArray(p.nodos) ? p.nodos : []).slice(0, MAX_NODOS).map((n, k) => {
+    const crudos = (Array.isArray(p.nodos) ? p.nodos : []).slice(0, MAX_NODOS);
+    // Segunda barrera (la app ya lo tapa): un código o una clave a la vista no llega al modelo
+    const codigos = Secretos.codigos(crudos.map(n => `${n?.p ? '' : corta(n?.t, MAX_TEXTO)} | ${corta(n?.d, MAX_TEXTO)}`).join(' | ')), limpio = t => Secretos.tapar(corta(t, MAX_TEXTO), codigos);
+    const nodos = crudos.map((n, k) => {
         const o = { i: entero(n?.i, 0, 9999) ?? k };
         if (n?.c) o.c = corta(n.c, 30);
-        if (n?.t && !n?.p) o.t = corta(n.t, MAX_TEXTO);   // un campo de contraseña nunca lleva texto
-        if (n?.d) o.d = corta(n.d, MAX_TEXTO);
+        if (n?.t && !n?.p) o.t = limpio(n.t);   // un campo de contraseña nunca lleva texto
+        if (n?.d) o.d = limpio(n.d);
         for (const f of ['k', 'e', 's', 'm', 'p']) if (n?.[f]) o[f] = 1;
         if (Array.isArray(n?.r) && n.r.length === 4) o.r = n.r.map(x => entero(x, -10000, 20000) ?? 0);
         return o;
@@ -200,11 +206,19 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
     const tope = async usuario => !(await Limites.permitir(`nexa-manos:${usuario}`, [[Limites.MIN, 30], [Limites.DIA, TOPE_DIA]]));
 
+    /** Plan, manos y redactar en la app pública: además, un tope del día aparte. Contesta y devuelve true si ya no quedan. */
+    const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
+        if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
+        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica') return false;
+        if (await Limites.permitir(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]])) return false;
+        return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.' }), true;
+    };
+
     // ── POST /nexus/plan: la frase entera → plan de acciones directas (contrato en apps/nexa-android). Solo el dueño en la
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
     app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            if (await sinCupo(req, res)) return;
             const b = req.body || {};
             const frase = corta(b.frase, 500);
             if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
@@ -221,7 +235,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
     app.post('/nexus/redactar', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            if (await sinCupo(req, res)) return;
             const v = Redactar.validar(req.body || {});
             if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
             if (!llm.disponible()) return res.json({ ok: false, code: 'NO_REDACTADO' });
@@ -281,7 +295,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
 
     app.post('/nexus/manos', verificarToken, permisos.app('Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.'), async (req, res) => {
         try {
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento y sigue.' });
+            if (await sinCupo(req, res, 'Vas muy rápido. Espera un momento y sigue.')) return;
             const b = req.body || {};
             const tarea = corta(b.tarea, 500);
             const paso = entero(b.paso, 0, 999) ?? 0;
