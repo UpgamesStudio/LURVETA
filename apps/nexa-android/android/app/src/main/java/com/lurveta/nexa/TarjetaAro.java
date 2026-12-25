@@ -66,13 +66,55 @@ final class TarjetaAro {
         return caja;
     }
 
+    /** Láminas 11-3 y 11-4: el aro de 17, el título, un renglón gris al lado o debajo y el texto en crema. */
+    static LinearLayout cuido(Context c, String titulo, String hace, String texto, boolean grande, String nota) {
+        float dp = c.getResources().getDisplayMetrics().density;
+        LinearLayout caja = new LinearLayout(c);
+        caja.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(BG); g.setCornerRadius(34 * dp);
+        if (contorno(BG) != 0) g.setStroke(Math.round(1.5f * dp), contorno(BG));
+        caja.setBackground(g);
+        caja.setPadding(Math.round(24 * dp), Math.round(32 * dp), Math.round(24 * dp), Math.round((hace == null ? 28 : 27) * dp));
+        LinearLayout fila = new LinearLayout(c);
+        fila.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams li = new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp));
+        li.leftMargin = Math.round(-6 * dp);
+        fila.addView(new Icono(c, false, 17), li);
+        LinearLayout nombres = new LinearLayout(c); nombres.setOrientation(LinearLayout.VERTICAL);
+        nombres.addView(letra(c, titulo, 20, true, CR, 0));
+        if (hace != null) nombres.addView(letra(c, hace, 16, false, GR, 0));
+        LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        ln.leftMargin = Math.round(14 * dp);
+        fila.addView(nombres, ln);
+        caja.addView(fila);
+        caja.addView(debajo(letra(c, texto, grande ? 18 : 17, grande, CR, (grande ? 3.3f : 3.6f) * dp), (grande ? 16 : 25) * dp));
+        if (nota != null) caja.addView(debajo(letra(c, nota, 17, false, GR, 0), 23 * dp));
+        caja.setContentDescription(titulo + ". " + texto + (nota == null ? "" : " " + nota));
+        caja.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        return caja;
+    }
+    private static TextView letra(Context c, String t, float sp, boolean med, int color, float mas) {
+        TextView v = new TextView(c);
+        v.setText(t); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(sp)); v.setIncludeFontPadding(false);
+        if (med) Letra.media(v); else Letra.normal(v);
+        if (mas > 0) v.setLineSpacing(mas, 1f);
+        return v;
+    }
+    private static View debajo(View v, float arriba) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        l.topMargin = Math.round(arriba); v.setLayoutParams(l); return v;
+    }
+
     /** El aro pequeño del dibujo: radio 16, trazo 5, abierto alrededor del punto (radio 4,4) a -45°. */
     static final class Icono extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final boolean gris;
-        Icono(Context c, boolean gris) { super(c); this.gris = gris; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        private final float radio;
+        Icono(Context c, boolean gris) { this(c, gris, 16); }
+        Icono(Context c, boolean gris, float radio) { super(c); this.gris = gris; this.radio = radio; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas k) {
-            float d = getResources().getDisplayMetrics().density, cx = getWidth() / 2f, cy = getHeight() / 2f, r = 16 * d;
+            float d = getResources().getDisplayMetrics().density, cx = getWidth() / 2f, cy = getHeight() / 2f, r = radio * d;
             p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(5 * d); p.setColor(gris ? OS : CR);
             k.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), -45 + 16, 360 - 32, false, p);
             p.setStyle(Paint.Style.FILL); p.setColor(gris ? GR : AM);

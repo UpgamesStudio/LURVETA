@@ -34,6 +34,7 @@
     recSuena: { di: 'Contéstame sin tocar nada', ambar: false, si: 'listo', no: 'luego', frases: { luego: /\bminutos?|despues|luego|mas tarde|ahorita|espera/, listo: /\blisto|ya|hecho/ } },
     recPaso: { di: 'Di «ya lo hice» o «luego»', si: 'hecho', no: 'luego', frases: { hecho: /\bya lo hice|ya esta/, luego: /\bhora|luego|despues|mas tarde/ } },
     recLista: { di: 'Di «léemelos» o qué borro', si: 'leer', frases: { leer: /\blee/, nuevo: /\bnuevo|agrega|recuerdame/ } },
+    recPagos: { di: 'Di «léemelos» o cuál pagaste', si: 'leer', frases: { leer: /\blee/, nuevo: /\bnuevo|agrega|recuerdame/ } },
     recBorrado: { di: 'Di «deshacer» si fue sin querer', frases: { deshacer: /\bdeshaz|deshacer|sin querer|devuelve/, lista: /\bque (?:mas )?(?:viene|falta|tengo)|los demas/ } },
     enviar: { di: 'Di «espera» o «envíalo»', frases: { esperar: /\bespera|para|detente|alto|cancela/, ya: /\benvialo|mandalo|enviar ya|envia ya/ } },
     cual: { di: 'Di «la primera» o el apellido', frases: { ninguna: /\bningun/ } },

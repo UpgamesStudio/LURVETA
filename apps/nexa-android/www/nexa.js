@@ -803,12 +803,13 @@
       pon('nexa', resultado);
       if (q.tipo === 'apagar' && q.falta === 'confirmar') return verApagar(resultado, porVoz);
       if (dato && Array.isArray(dato.contactos) && dato.contactos.length > 1) return verCual(dato.nombre || '', dato.contactos, n => responder(n, porVoz), () => responder('ninguno', porVoz), porVoz, resultado);
-      if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
+      if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm' || q.falta === 'repite') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
       return verConversacion({ texto: resultado, porVoz: porVoz || conDictado(), mudo: mudo || !(porVoz || S.leer) });
     }
 
     // Recordatorios y contactos de emergencia tienen su pantalla
-    if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz); } }
+    if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz, { sinHora: !!dato.sinHora }); } }
+    if (d.ok && dato && dato.pagos) { pon('nexa', resultado); return verPagos(dato, { texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'recordatorio_quitar' && dato && dato.texto) { pon('nexa', resultado); return verRecBorrado(dato, resultado, porVoz); }
     if (d.ok && ultimo.accion === 'agenda') { pon('nexa', resultado); return verRecLista({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
@@ -875,7 +876,7 @@
 
   // ── Recordatorios y citas ───────────────────────────────────────────────────
   const recordatorios = () => json(T && T.recordatorios && T.recordatorios(), []);
-  function verRecGuardado(r, texto, porVoz) {
+  function verRecGuardado(r, texto, porVoz, o = {}) {
     let p = null;
     const borrar = () => { dejaDeOir(); callar(); T.recordatorioBorrar(r.id); verRecBorrado(r, `Borré ${cita(r.texto)}. Di «deshacer» si no era ese.`, porVoz); };
     const bien = () => { dejaDeOir(); callar(); verCasa(); };
@@ -890,10 +891,10 @@
         })));
         if (c === 'antes' && r.cita) { T.recordatorioCambiar(r.id, r.hora, r.minuto, { 60: 30, 30: 15, 15: 120, 120: 60 }[r.antes] || 60); return verRecGuardado(fresco(), '', porVoz); }
         // el día o el texto: se dice o se escribe otra vez, y este se reemplaza al guardar el nuevo
-        verEscribir({ valor: `Recuérdame ${String(r.texto).toLowerCase()} ${String(r.dia).toLowerCase()} a las ${r.hora}:${String(r.minuto).padStart(2, '0')}`, alTexto: t => { T.recordatorioBorrar(r.id); pedido(t, {}); } });
+        verEscribir({ valor: `Recuérdame ${String(r.texto).toLowerCase()} ${String(r.repite || r.dia).toLowerCase().replace(',', '')} a las ${r.hora}:${String(r.minuto).padStart(2, '0')}`, alTexto: t => { T.recordatorioBorrar(r.id); pedido(t, {}); } });
       },
     }), () => p);
-    p = P.recGuardado({ dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto, cita: !!r.cita, antes: r.cita ? r.antes : 0 }, ac);
+    p = P.recGuardado({ piezas: r.piezas, pago: !!r.pago, corrido: !!r.corrido, nota: r.nota || '', sinHora: !!o.sinHora, voz: !!porVoz, dia: r.dia, hora: r.hora, minuto: r.minuto, texto: r.texto, cita: !!r.cita, antes: r.cita ? r.antes : 0 }, ac);
     ir(p);
     conversar(p, { texto, porVoz, acciones: { bien, borrar } });
   }
@@ -911,9 +912,10 @@
     const hora = +dato.hora || 0, h12 = hora % 12 === 0 ? 12 : hora % 12, minuto = +dato.minuto || 0;
     const o = { dia: mayus(String(dato.dia || 'hoy').replace(/^manana$/, 'mañana')), texto: mayus(dato.texto || 'Recordatorio') };
     if (falta === 'ampm') Object.assign(o, { pregunta: '¿Mañana o noche?', hueco: `¿${h12} a. m. o p. m.?`, opciones: [{ txt: 'De la mañana', hora: h12 % 12, minuto }, { txt: h12 === 12 || h12 < 7 ? 'De la tarde' : 'De la noche', hora: h12 % 12 + 12, minuto }] });
+    if (dato.piezas && dato.piezas.length) { o.dia = mayus(dato.piezas.map(x => x[1]).join(' ')); if (falta === 'repite') Object.assign(o, { piezas: dato.piezas, voz: !!porVoz }, P.CADA[dato.cada] || P.CADA['?']); }
     const ac = conOido(Object.assign(base(), {
-      elegir: op => responder(falta === 'ampm' ? op.txt.toLowerCase() : 'a ' + O.recordatorio.dicha(op.hora, op.minuto || 0), porVoz),
-      hablar: () => p.escucha && p.escucha(), cambiar: () => verEscribir({ valor: S.ultima }),
+      elegir: op => responder(op.di ? op.di : falta === 'ampm' ? op.txt.toLowerCase() : 'a ' + O.recordatorio.dicha(op.hora, op.minuto || 0), porVoz),
+      hablar: () => p.escucha ? p.escucha() : escuchar({ alTexto: t => responder(t, true), vuelve: () => verRecFalta(dato, falta, '', false) }), cambiar: () => verEscribir({ valor: S.ultima }),
     }), () => p);
     p = P.recFalta(o, ac);
     ir(p);
@@ -921,7 +923,7 @@
   }
   function verRecLista(o = {}) {
     const todos = recordatorios(), dias = [];
-    for (const r of todos) { const d = dias.find(x => x.dia === r.dia) || dias[dias.push({ dia: r.dia, items: [] }) - 1]; d.items.push({ id: r.id, texto: r.texto, hora: r.hora, minuto: r.minuto, antes: r.cita ? r.antes : 0, dia: r.dia, cita: !!r.cita }); }
+    for (const r of todos) { const d = dias.find(x => x.dia === r.dia) || dias[dias.push({ dia: r.dia, items: [] }) - 1]; d.items.push({ id: r.id, texto: r.texto, hora: r.hora, minuto: r.minuto, antes: r.cita ? r.antes : 0, dia: r.dia, cita: !!r.cita, repite: r.repite || '' }); }
     let p = null;
     const leer = () => di(O.recordatorio.di.lista({ dias }));
     const nuevo = () => escuchar({ promesa: 'lo guardo', prefijo: 'recuérdame ', vuelve: () => verRecLista({}) });
@@ -932,6 +934,20 @@
     }), () => p);
     p = P.recLista({ dias }, ac);
     ir(p, { de: () => verRecLista({}) });
+    conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
+  }
+
+  /** Lámina 10-4. Tocar «Ya lo pagué» cierra esa vez; Nexa no paga ni abre el banco. */
+  function verPagos(d, o = {}) {
+    let p = null;
+    const otra = (texto, porVoz) => verPagos(json(T.pagos && T.pagos(d.rango || 'mes'), d), { texto, porVoz });
+    const leer = () => di(d.dicho || ''), nuevo = () => escuchar({ promesa: 'lo guardo', prefijo: 'recuérdame pagar ', vuelve: () => otra('', false) });
+    const ac = conOido(Object.assign(base(), {
+      leer, nuevo, pagado: f => { dejaDeOir(); callar(); otra(T.recordatorioPagado(f.id), false); },
+      abrir: f => { const r = recordatorios().find(x => x.id === f.id); if (r) { dejaDeOir(); callar(); verRecGuardado(r, '', false); } },
+    }), () => p);
+    p = P.recPagos(Object.assign({}, d, { voz: !!o.porVoz }), ac);
+    ir(p, { de: () => otra('', false) });
     conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
   }
 

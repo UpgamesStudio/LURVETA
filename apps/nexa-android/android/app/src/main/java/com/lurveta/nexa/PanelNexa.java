@@ -248,7 +248,7 @@ final class PanelNexa {
             vestir(t);
             if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
             if (panel == null) armar();
-            avisar(texto, () -> ui.postDelayed(autoCierre, t != null ? 20000 : 2500));
+            avisar(texto, () -> ui.postDelayed(autoCierre, t != null && t.cuido ? 60000 : t != null ? 20000 : 2500));    // un código se copia despacio: su hoja espera un minuto
         });
     }
 
@@ -563,6 +563,18 @@ final class PanelNexa {
             t.margenBotones = margenBotones;
             return t;
         }
+        /** Lámina 11: «Ojo con este mensaje» (con sus señales) y «Te llegó un código» (con sus números, uno por casilla). */
+        String[] senales = {}; String codigo = "", subCabeza = ""; boolean cuido;
+        static Tarjeta mensajeRaro(String frase, java.util.List<String> senales, String nota, String[] botones, String[] dichos) {
+            Tarjeta t = hoja("Ojo con este mensaje", "", "", "", frase, nota, botones, dichos, 49);
+            t.cuido = true; t.senales = senales.toArray(new String[0]);
+            return t;
+        }
+        static Tarjeta codigo(String de, String codigo, String nota) {
+            Tarjeta t = hoja("Te llegó un código", "", "", "", "", nota, new String[] { "Repítelo", "Listo" }, new String[] { "repítelo", "listo" }, 55);
+            t.cuido = true; t.subCabeza = de; t.codigo = codigo;
+            return t;
+        }
         static Tarjeta resultado(String texto, String sub) { Tarjeta t = new Tarjeta(texto, sub, "", "", null, null, false, false); t.simple = true; return t; }
         Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
             this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
@@ -722,10 +734,12 @@ final class PanelNexa {
                 lc.leftMargin = px(12);
                 fila.addView(c, lc);
                 LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lf.topMargin = px(25);
+                lf.topMargin = px(t.cuido ? 23 : 25);
+                if (t.cuido) c.setTextSize(z(22));
                 caja.addView(fila, lf);
                 ultimo = fila;
             }
+            if (t.cuido) ponerCuido(caja, t);
             if (!t.encima.isEmpty()) {
                 TextView e = texto(t.encima, 18, true, GR); e.setIncludeFontPadding(false);
                 LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -740,7 +754,7 @@ final class PanelNexa {
                 lt.topMargin = px(ultimo == asa ? 19 : 12);
                 caja.addView(titulo, lt);
             }
-            if (!t.cuerpo.isEmpty()) {
+            if (!t.cuerpo.isEmpty() && !t.cuido) {
                 LinearLayout cx = new LinearLayout(s);
                 cx.setOrientation(LinearLayout.VERTICAL);
                 cx.setBackground(fondo(CA, 24, 0));
@@ -762,7 +776,7 @@ final class PanelNexa {
                 lx.topMargin = px(titulo != null ? 18 : 17);
                 caja.addView(cx, lx);
             }
-            if (!t.nota.isEmpty()) {
+            if (!t.nota.isEmpty() && !t.cuido) {
                 TextView n = texto(t.nota, 18, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
                 LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 ln.topMargin = px(19);
@@ -804,7 +818,7 @@ final class PanelNexa {
             caja.addView(estado);
             campo = null;
             caja.setContentDescription((t.aroCabeza.isEmpty() ? "" : t.aroCabeza + ". ") + (t.encima.isEmpty() ? "" : t.encima + ". ") + t.titulo
-                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.nota.isEmpty() ? "" : ". " + t.nota));
+                + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.subCabeza.isEmpty() ? "" : t.subCabeza + ". ") + (t.codigo.isEmpty() ? "" : Codigos.deletreado(t.codigo)) + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.senales.length == 0 ? "" : " " + String.join(". ", t.senales)) + (t.nota.isEmpty() ? "" : ". " + t.nota));
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
             p.gravity = Gravity.BOTTOM;
@@ -819,6 +833,53 @@ final class PanelNexa {
             panel = null;
             return false;
         }
+    }
+
+    private void bajo(LinearLayout caja, View v, float arriba) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        l.topMargin = px(arriba);
+        caja.addView(v, l);
+    }
+
+    /** Lo de en medio de las dos hojas de «Te cuido» (láminas 11-1 y 11-2), con las medidas del dibujo. */
+    private void ponerCuido(LinearLayout caja, Tarjeta t) {
+        if (!t.subCabeza.isEmpty()) { TextView d = texto(t.subCabeza, 17, false, GR); d.setIncludeFontPadding(false); bajo(caja, d, 11); }
+        if (!t.codigo.isEmpty()) {
+            LinearLayout fila = new LinearLayout(s);
+            int n = t.codigo.length(), total = s.getResources().getDisplayMetrics().widthPixels - px(48), hueco = px(6), ancho = Math.min(px(52), (total - hueco * (n - 1)) / n);
+            float tam = Math.min(34 * s.getResources().getDisplayMetrics().scaledDensity, Math.min(ancho * .72f, px(48)));
+            for (int i = 0; i < n; i++) {
+                TextView c = texto(t.codigo.substring(i, i + 1), 34, true, CR);
+                c.setTextSize(TypedValue.COMPLEX_UNIT_PX, tam); c.setIncludeFontPadding(false); c.setGravity(Gravity.CENTER);
+                c.setBackground(fondo(CA, 16, 0));
+                c.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(ancho, px(66));
+                if (i > 0) l.leftMargin = hueco;
+                fila.addView(c, l);
+            }
+            bajo(caja, fila, 20);
+            TextView no = texto(t.nota, 17, true, CR); no.setIncludeFontPadding(false); no.setLineSpacing(px(3.6f), 1f);
+            bajo(caja, no, 17);
+            return;
+        }
+        TextView f = texto(t.cuerpo, 22, true, CR); f.setIncludeFontPadding(false); f.setLineSpacing(px(2.3f), 1f);
+        bajo(caja, f, 16);
+        for (int i = 0; i < t.senales.length; i++) {
+            LinearLayout fila = new LinearLayout(s);
+            fila.setGravity(Gravity.CENTER_VERTICAL);
+            fila.setMinimumHeight(px(36));
+            TextView e = texto("!", 15, true, AM);
+            e.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15); e.setIncludeFontPadding(false); e.setGravity(Gravity.CENTER); e.setBackground(fondo(CA2, 11, 0));
+            e.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(px(22), px(22)); le.leftMargin = px(1);
+            fila.addView(e, le);
+            TextView q = texto(t.senales[i], 18, false, CR); q.setIncludeFontPadding(false);
+            LinearLayout.LayoutParams lq = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); lq.leftMargin = px(13);
+            fila.addView(q, lq);
+            bajo(caja, fila, i == 0 ? 18 : 0);
+        }
+        TextView n = texto(t.nota, 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(2.6f), 1f);
+        bajo(caja, n, 21);
     }
 
     private boolean armarLlamada(final Tarjeta t) {
@@ -1687,6 +1748,35 @@ final class PanelNexa {
                 wm.addView(caja, k);
                 tarjetaBloq = caja;
                 Registro.i(TAG, "panel: muestra «" + titulo + "» sobre el bloqueo");
+                ui.postDelayed(quitaBloq, 10000);
+            } catch (Exception e) { tarjetaBloq = null; }
+        });
+    }
+
+    /** Láminas 11-3 y 11-4: el aviso de un código con el celular bloqueado o en plena llamada. Nunca trae el código. */
+    void tarjetaCodigo(final boolean enLlamada) {
+        ui.post(() -> {
+            // Con la pantalla apagada nadie vería el aviso: se enciende unos segundos, sin desbloquear nada
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) s.getSystemService(Context.POWER_SERVICE);
+                if (!enLlamada && pm != null && !pm.isInteractive()) {
+                    @SuppressWarnings("deprecation")
+                    android.os.PowerManager.WakeLock w = pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "nexa:codigo");
+                    w.acquire(10000);
+                }
+            } catch (Exception ignorada) { /* sin permiso para encender: igual lo dice */ }
+            ui.removeCallbacks(quitaBloq);
+            quitaBloq.run();
+            try {
+                LinearLayout caja = enLlamada ? TarjetaAro.cuido(s, "Te llegó un código", null, "No se lo dictes a quien te llama. Los bancos no lo piden por teléfono.", true, "Te lo leo cuando cuelgues.")
+                    : TarjetaAro.cuido(s, "Te llegó un código", "Hace un momento", "Desbloquea y te lo digo. Así no lo oye quien esté cerca.", false, null);
+                WindowManager.LayoutParams k = new WindowManager.LayoutParams(s.getResources().getDisplayMetrics().widthPixels - px(40), WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+                k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                k.y = px(enLlamada ? 210 : 132);
+                wm.addView(caja, k);
+                tarjetaBloq = caja;
+                Registro.i(TAG, "panel: muestra «Te llegó un código» " + (enLlamada ? "en la llamada" : "sobre el bloqueo"));
                 ui.postDelayed(quitaBloq, 10000);
             } catch (Exception e) { tarjetaBloq = null; }
         });

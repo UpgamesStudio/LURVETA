@@ -34,7 +34,7 @@ final class PaginaNexa extends View {
     private final float origen;          // la tarjeta 4-2 es un trozo del dibujo: empieza en esta y
     private float abajo = 640;           // desde esta y del dibujo, lo de abajo va pegado al borde de abajo
     private Toque toque;
-    private float k = 1, dy = 0;
+    private float k = 1, dy = 0, dx = 0;
     private final float crece;
     private final StringBuilder dicho = new StringBuilder();
 
@@ -56,10 +56,12 @@ final class PaginaNexa extends View {
 
     /** Desde qué y del dibujo las piezas van con el borde de abajo (por defecto 640). */
     PaginaNexa abajo(float desde) { abajo = desde; return this; }
-    private float x(float x) { return x * k; }
+    private float x(float x) { return dx + x * k; }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        k = w / 390f;
+        // En un celular bajito (16:9) la página entera se encoge un poco y queda centrada, para que lo de abajo no se monte
+        k = origen > 0 || fondo == 0 ? w / 390f : Math.min(w / 390f, h / 760f);
+        dx = (w - 390 * k) / 2;
         dy = origen > 0 ? 0 : h - 844 * k;        // pantalla más alta o más corta que el dibujo: lo de abajo va con el borde
         setContentDescription(dicho());
     }
@@ -71,7 +73,7 @@ final class PaginaNexa extends View {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (e.getAction() != MotionEvent.ACTION_UP) return true;
-        float ex = e.getX() / k;
+        float ex = (e.getX() - dx) / k;
         for (int i = zonas.size() - 1; i >= 0; i--) {
             float[] z = zonas.get(i);
             float top = y(z[1]), bottom = y(z[1] + z[3]);
@@ -185,6 +187,45 @@ final class PaginaNexa extends View {
         R(x, y, w, h, h / 2, c); T(x + w / 2, y + h / 2 + 6.5f, t, true, 19, tinta, 'm', w - 36);
         if (contorno(c) != 0) { final int linea = contorno(c); pinceles.add(k2 -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * k); p.setColor(linea); k2.drawRoundRect(new RectF(x(x), y(y), x(x + w), y(y + h)), h / 2 * k, h / 2 * k, p); }); }
         zona(x, y, w, h, d);
+        return this;
+    }
+
+    /** Un botón a todo lo ancho con su palomita, como «Ya lo pagué» en la lámina 10. */
+    PaginaNexa botonOk(float y, float h, String t, String d) {
+        R(24, y, 342, h, h / 2, CR);
+        final float z = crece(t, true, 19, 342 - 90);
+        p.setTypeface(media); p.setTextSize(z);
+        float w = p.measureText(t);
+        T(207, y + h / 2 + 6.5f, t, true, 19, BG, 'm', 342 - 90);
+        ok(207 - w / 2 - 19, y + h / 2, 22, BG, 3);
+        zona(24, y, 342, h, d);
+        return this;
+    }
+
+    /** Un texto centrado en (cx, cy), en los renglones que haga falta; se achica hasta que cabe dentro de un círculo de radio r. */
+    PaginaNexa centro(float cx, float cy, String t, boolean med, float z0, int color, float r) {
+        p.setTypeface(med ? media : normal);
+        List<String> ls = new ArrayList<>(); float z = Math.max(z0, Math.min(z0 * crece, z0 + 4));
+        for (; z >= 15; z -= .5f) {
+            p.setTextSize(z); float lh = z * 1.167f;
+            ls = envolver(t, 2 * r * .86f);
+            boolean cabe = true;
+            for (int i = 0; i < ls.size(); i++) { float yy = Math.abs((i - (ls.size() - 1) / 2f) * lh) + z * .45f; if (yy >= r || p.measureText(ls.get(i)) > 2 * Math.sqrt(r * r - yy * yy)) { cabe = false; break; } }
+            if (cabe) break;
+        }
+        final float zf = Math.max(z, 15), lh = zf * 1.167f;
+        int n = Math.min(ls.size(), (int) (2 * r / lh));
+        for (int i = 0; i < n; i++) {
+            final String l = i == n - 1 && n < ls.size() ? ls.get(i) + "…" : ls.get(i); final float yy = cy + (i - (ls.size() > n ? n - 1 : ls.size() - 1) / 2f) * lh + zf * .417f;
+            pinceles.add(c -> { p.setStyle(Paint.Style.FILL); p.setColor(color); p.setTypeface(med ? media : normal); p.setTextSize(zf * k); p.setTextAlign(Paint.Align.CENTER); c.drawText(l, x(cx), y(cy) + (yy - cy) * k, p); });
+        }
+        dicho.append(t).append(". ");
+        return this;
+    }
+
+    /** Un círculo de línea, como las ondas de «ya es la hora». */
+    PaginaNexa onda(float cx, float cy, float r, int color) {
+        pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * k); p.setColor(color); c.drawCircle(x(cx), y(cy), r * k, p); });
         return this;
     }
 

@@ -424,6 +424,12 @@ final class Recordatorios {
         return "el " + c.get(Calendar.DAY_OF_MONTH) + " de " + MESES[c.get(Calendar.MONTH)];
     }
 
+    /** Como en las piezas de la app: «9 a. m.», «8:30 p. m.», «12 m.». */
+    static String horaCorta(long cuando, TimeZone tz) {
+        Calendar c = Calendar.getInstance(tz); c.setTimeInMillis(cuando);
+        int h = c.get(Calendar.HOUR_OF_DAY), m = c.get(Calendar.MINUTE), d = h % 12 == 0 ? 12 : h % 12;
+        return d + (m == 0 ? "" : ":" + (m < 10 ? "0" : "") + m) + (h == 12 && m == 0 ? " m." : h < 12 ? " a. m." : " p. m.");
+    }
     static String horaDicha(long cuando, TimeZone tz) {
         Calendar c = Calendar.getInstance(tz);
         c.setTimeInMillis(cuando);

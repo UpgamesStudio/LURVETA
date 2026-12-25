@@ -207,6 +207,13 @@ span.ob-t { display: block; }
 .ob-rec-f { gap: 8px 11px; margin-right: -14px; }
 .ob-pantalla:is([data-pantalla='rec-guardado'], [data-pantalla='rec-falta'], [data-pantalla='rec-paso']) .ob-dentro { padding-top: 7px; }
 .ob-rec-op { justify-content: space-between; padding: 8px 24px; }
+/* Lámina 10-4: los pagos del mes */
+.ob-pago { display: flex; flex-wrap: wrap; align-items: center; width: 100%; min-height: 78px; border-radius: 24px; background: var(--tarjeta); }
+.ob-pago-b { flex: 1 1 200px; min-width: 0; min-height: 78px; display: flex; align-items: center; padding: 14px 0; text-align: left; } .ob-pago-b > :first-child { flex: none; width: 76px; }
+.ob-pago-b > i { flex: none; width: 2px; height: 36px; margin-right: 17px; border-radius: 1px; background: var(--boton); } .ob-pago-b > span:last-child { flex: 1; min-width: 0; }
+.ob-pago-ya { flex: none; min-height: 48px; margin-left: auto; padding: 0 24px 0 10px; font-weight: calc(500 + var(--peso, 0)); color: var(--ambar); }
+.ob-pago-si > b { flex: none; width: 28px; height: 28px; margin-right: 18px; border-radius: 50%; background: var(--boton); color: var(--ambar); display: flex; align-items: center; justify-content: center; }
+.ob-pago-si .ob-t { color: var(--gris); }
 .ob-rec-num { fill: var(--gris); font-size: 20px; font-weight: calc(500 + var(--peso, 0)); }
 .ob-rec-giro { touch-action: none; user-select: none; -webkit-user-select: none; }
 .ob-rec-giro .ob-dentro { pointer-events: none; }
@@ -312,10 +319,11 @@ span.ob-t { display: block; }
 .ob-lee-m { margin: 14px 6px 0 0; padding-top: 16px; border-top: 1px solid var(--carril); } .ob-lee-m .ob-t + .ob-t { margin-top: 4px; }
 
 /* ── Lectura clara: la misma Órbita, con contraste AAA, letra más firme y bordes que se ven ── */
-.ob-clara { --fondo: #000; --crema: #FFFCF6; --gris: #DCD6CC; --ambar: #FFBC73; --carril: #77726B; --tarjeta: #141318; --boton: #2B2A31; --apagado: #A8A299; --borde: #8F8980; --peso: 100; --zmin: 18; --omin: .8; letter-spacing: .01em; }
+.ob-clara { --sobre-crema: #45413B; --asa: #8F8980; --fondo: #000; --crema: #FFFCF6; --gris: #DCD6CC; --ambar: #FFBC73; --carril: #77726B; --tarjeta: #141318; --boton: #2B2A31; --apagado: #A8A299; --borde: #8F8980; --peso: 100; --zmin: 18; --omin: .8; letter-spacing: .01em; }
 .ob-clara .ob-largo .ob-antes { opacity: .85; }
 .ob-clara :is(.ob-tarjeta, .ob-oscuro, .ob-aj-t, .ob-lee, .ob-aj-persona, .ob-aj-cosa, .ob-aviso, .ob-opcion, .ob-chip, .ob-campo, .ob-dato input, .ob-codigo i, .ob-ay-c, .ob-fila-g, .ob-rec-lados, .ob-tarj, .ob-conv-b .ob-boton) { box-shadow: inset 0 0 0 1.5px var(--borde); }
 .ob-clara .ob-aj-problema { border-color: var(--borde); }
+.ob-clara :is(.ob-pago, .ob-pu-plan:not(.ob-si), .ob-pu-precio, .ob-pu-dato, .ob-pu-op:not([aria-checked='true']), .ob-pu-caja) { box-shadow: inset 0 0 0 1.5px var(--borde); }
 .ob-clara .ob-conv-b .ob-boton { background: var(--boton); }
 .ob-clara .ob-aj-t i { width: 54px; height: 31px; border-radius: 16px; box-shadow: inset 0 0 0 2.5px var(--gris); }
 .ob-clara .ob-aj-t i::after { left: 7px; top: 7px; width: 17px; height: 17px; background: var(--gris); }
@@ -327,7 +335,7 @@ span.ob-t { display: block; }
 .ob-clara :is(.ob-error, .ob-salir .ob-t) { color: #FFB5A3; }
 .ob-clara .ob-amb .ob-c-gris, .ob-clara .ob-amb .ob-paso { color: #1C1004; }
 .ob-clara .ob-amb .ob-oscuro, .ob-clara .ob-amb .ob-conv-b .ob-boton { background: var(--ambar); color: #000; box-shadow: inset 0 0 0 2.5px #000; }
-.ob-clara :is(.ob-campo-t, .ob-tres .ob-boton, .ob-conv-b .ob-boton, .ob-dato label) { font-size: 18px; } .ob-clara .ob-dial-nota { font-size: calc(18px * var(--cabe, 1)); }
+.ob-clara :is(.ob-campo-t, .ob-pago-ya, .ob-tres .ob-boton, .ob-conv-b .ob-boton, .ob-dato label) { font-size: 18px; } .ob-clara .ob-dial-nota { font-size: calc(18px * var(--cabe, 1)); }
 .ob-clara .ob-cab h1 { font-size: 19px; } .ob-clara .ob-cab-g h1 { font-size: 30px; }
 
 @media (prefers-reduced-motion: reduce) { .ob-escena *, .ob-escena *::after { animation: none !important; transition: none !important; } }

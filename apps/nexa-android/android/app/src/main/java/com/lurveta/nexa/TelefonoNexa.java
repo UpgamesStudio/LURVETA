@@ -419,6 +419,17 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         return true;
     }
 
+    /** Lámina 10: «Pagos de diciembre». */
+    @JavascriptInterface
+    public String pagos(String rango) { JSONObject o = ManosNexa.pagosVistos(actividad, rango == null || rango.isEmpty() ? "mes" : rango); return o == null ? "{}" : o.toString(); }
+
+    /** «Ya lo pagué» tocado en la lista: cierra esa vez y vuelve en la próxima. Nexa no paga nada. Devuelve lo que se dice. */
+    @JavascriptInterface
+    public String recordatorioPagado(String id) {
+        for (Recordatorios.R r : RecordatoriosNexa.leer(actividad)) if (r.id.equals(id)) { String como = RecordatoriosNexa.cerrar(actividad, r); return Pagos.cerrado(r, como, System.currentTimeMillis(), java.util.TimeZone.getDefault()); }
+        return "";
+    }
+
     @JavascriptInterface
     public void recordatorioListo(String id) { RecordatoriosNexa.listo(actividad, id); }
 

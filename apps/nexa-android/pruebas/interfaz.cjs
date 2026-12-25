@@ -89,6 +89,8 @@ const TELEFONO = () => {
     pedir: x => { anota('pedir', x); return true; }, ordenar: x => { anota('ordenar', x); return true; },
     recordatorios: () => JSON.stringify(t.recordatorios),
     recordatorioBorrar: id => { anota('recordatorioBorrar', id); t.borrado = t.recordatorios.find(r => r.id === id); t.recordatorios = t.recordatorios.filter(r => r.id !== id); },
+    pagos: rango => { anota('pagos', rango); return JSON.stringify(t.pagos || {}); },
+    recordatorioPagado: id => { anota('recordatorioPagado', id); const x = t.pagos.sinDecir.find(f => f.id === id); t.pagos.sinDecir = t.pagos.sinDecir.filter(f => f.id !== id); t.pagos.pagados.push(Object.assign({}, x, { sub: 'Vuelve el 24 de enero' })); return 'Listo, pagar Railway ya quedó. Te lo vuelvo a recordar el 24 de enero.'; },
     recordatorioDeshacer: () => { anota('recordatorioDeshacer'); if (!t.borrado) return false; t.recordatorios.push(t.borrado); t.borrado = null; return true; },
     recordatorioCambiar: (id, h, m, antes) => { anota('recordatorioCambiar', id, h, m, antes); const r = t.recordatorios.find(x => x.id === id); if (!r) return false; r.hora = h; r.minuto = m; if (antes >= 0) r.antes = antes; return true; },
     emergencia: () => JSON.stringify(t.emergencia),
@@ -572,6 +574,34 @@ const RESPUESTAS = {
     await llega(p, 'rec-guardado');
     await boton(p, 'Así está bien').click();
     await llega(p, 'conversacion');
+    // 0.7, lámina 10: lo que se repite
+    await escribe(p, 'recuérdame pagar la luz cada mes');
+    await fin(p, { codigo: 'PREGUNTA', espera: true, pregunta: { tipo: 'recordatorio', falta: 'repite' }, pasos: [{ accion: 'recordatorio', ok: true, texto: '¿Qué día del mes?', dato: { texto: 'pagar la luz', dia: '', hora: -1, minuto: 0, cada: 'mes', piezas: [['p', 'Cada mes'], ['f', '¿qué día?']] } }] });
+    await llega(p, 'rec-falta');
+    c.prueba('si falta el día del mes, pregunta solo eso y ofrece los de siempre', /¿Qué día del mes\?/.test(await texto(p)) && /El 15 y el 30/.test(await texto(p)) && /Pagar la luz/.test(await texto(p)), await texto(p));
+    await foto(p, '22b-rec-que-dia');
+    await boton(p, 'El último día').click();
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'pedir' && l[1] === 'el último día'));
+    await p.evaluate(() => { window.__tel.recordatorios.push({ id: 'r9', texto: 'Pagar Railway', dia: 'El 24 de enero', hora: 9, minuto: 0, cita: false, antes: 0, repite: 'cada mes, el 24', pago: true, piezas: [['p', 'Cada mes'], ['t', 'el'], ['p', '24']] }); });
+    await fin(p, { pasos: [{ accion: 'recordatorio', ok: true, texto: 'Listo. Cada mes, el 24, a las 9 de la mañana te recuerdo: pagar Railway.', dato: { id: 'r9', sinHora: true } }] });
+    await llega(p, 'rec-guardado');
+    c.prueba('lo que se repite dice cada cuánto y la hora que puso', /Cada mes/.test(await texto(p)) && /9 a\. m\./.test(await texto(p)) && /puse las 9/.test(await texto(p)) && !/Te escucho/.test(await texto(p)), await texto(p));
+    await foto(p, '22c-rec-cada-mes');
+    await boton(p, 'Así está bien').click();
+    await llega(p, 'conversacion');
+    await escribe(p, 'recordatorio: qué pagos tengo');
+    const PAGOS = { pagos: true, rango: 'mes', titulo: 'Pagos de diciembre', dicho: 'Este mes te queda un pago.', queda: [{ id: 'r8', dia: '30', texto: 'Arriendo', sub: 'Cada mes, a las 9 a. m.' }], sinDecir: [{ id: 'r9', dia: '24', texto: 'Railway', sub: 'Era ayer' }], pagados: [], otros: [] };
+    await p.evaluate(x => { window.__tel.pagos = x; }, PAGOS);
+    await fin(p, { pasos: [{ accion: 'agenda', ok: true, texto: PAGOS.dicho, dato: PAGOS }] });
+    await llega(p, 'rec-pagos');
+    c.prueba('«¿qué pagos tengo?» muestra los que quedan y los que no contó', /Te queda/.test(await texto(p)) && /Arriendo/.test(await texto(p)) && /No me has dicho si ya/.test(await texto(p)) && /Los valores no los sé/.test(await texto(p)), await texto(p));
+    await foto(p, '22d-rec-pagos');
+    await p.locator('.ob-pantalla:not([inert]) .ob-pago-ya').click();
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'recordatorioPagado' && l[1] === 'r9'));
+    await hasta(p, () => /Pagados/.test(document.querySelector('.ob-pantalla:not([inert])').innerText));
+    c.prueba('«Ya lo pagué» lo pasa a pagados, sin pagar nada', /Vuelve el 24 de enero/.test(await texto(p)) && !(await tel(p)).some(l => /comprar|pagar$/i.test(l[0])), await texto(p));
+    await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
+    if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
 
     // ── 8 · Emergencia ──────────────────────────────────────────────────────
     c.seccion('Contactos de emergencia');

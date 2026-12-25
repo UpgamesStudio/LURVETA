@@ -94,8 +94,18 @@ final class Pagos {
         return b.toString();
     }
 
-    /** Los pagos de ese tiempo: los que faltan, los que sonaron sin que dijeran que ya, y los ya pagados. */
-    static String dichos(List<Recordatorios.R> todos, String rango, boolean cuanto, long ahora, TimeZone tz) {
+    /** «la luz, del 18 de diciembre; y Railway, de ayer». */
+    private static String sueltos(List<Vez> l, long ahora, TimeZone tz) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.size() && i < 6; i++) { String d = Recordatorios.diaDicho(l.get(i).t, ahora, tz); b.append(i == 0 ? "" : i == l.size() - 1 ? "; y " : "; ").append(cosa(l.get(i).r)).append(d.startsWith("el ") ? ", d" + d : ", de " + d); }
+        return b.append(l.size() > 6 ? "; y " + (l.size() - 6) + " más" : "").toString();
+    }
+
+    /** Los pagos de un tiempo, repartidos como en la lámina 10: los que faltan, los que sonaron sin decir que ya, los pagados y lo que se repite sin ser un pago seguro. */
+    private static final class Reparto { final List<Vez> faltan = new ArrayList<>(), sinDecir = new ArrayList<>(), pagados = new ArrayList<>(), otros = new ArrayList<>(); String de; long desde; }
+
+    private static Reparto reparte(List<Recordatorios.R> todos, String rango, long ahora, TimeZone tz) {
+        Reparto x = new Reparto();
         Calendar a = dia0(ahora, tz), z = (Calendar) a.clone();
         String de;
         switch (rango == null ? "" : rango) {
@@ -107,7 +117,8 @@ final class Pagos {
             default: a.set(Calendar.DAY_OF_MONTH, 1); z = (Calendar) a.clone(); z.add(Calendar.MONTH, 1); de = "este mes";
         }
         final long desde = a.getTimeInMillis(), hasta = z.getTimeInMillis();
-        List<Vez> faltan = new ArrayList<>(), sinDecir = new ArrayList<>(), pagados = new ArrayList<>(), otros = new ArrayList<>();
+        x.de = de; x.desde = desde;
+        List<Vez> faltan = x.faltan, sinDecir = x.sinDecir, pagados = x.pagados, otros = x.otros;
         for (Recordatorios.R r : todos) {
             if (r.pasos != null && !r.pasos.isEmpty()) continue;
             boolean pago = es(r);
@@ -124,6 +135,48 @@ final class Pagos {
         }
         java.util.Comparator<Vez> orden = (p, q) -> Long.compare(p.t, q.t);
         faltan.sort(orden); sinDecir.sort(orden); pagados.sort(orden); otros.sort(orden);
+        return x;
+    }
+
+    /** Un renglón de la pantalla «Pagos de diciembre». */
+    static final class Fila { final Recordatorios.R r; final String dia, texto, sub; Fila(Recordatorios.R r, String dia, String texto, String sub) { this.r = r; this.dia = dia; this.texto = texto; this.sub = sub; } }
+    static final class Vista { String titulo = "", dicho = ""; final List<Fila> queda = new ArrayList<>(), sinDecir = new ArrayList<>(), pagados = new ArrayList<>(), otros = new ArrayList<>(); }
+
+    /** Lo mismo que se dice, para dibujarlo (lámina 10). */
+    static Vista vista(List<Recordatorios.R> todos, String rango, long ahora, TimeZone tz) {
+        Reparto x = reparte(todos, rango, ahora, tz);
+        Vista v = new Vista();
+        Calendar c = dia0(x.desde, tz);
+        switch (rango == null ? "" : rango) {
+            case "hoy": v.titulo = "Pagos de hoy"; break;
+            case "manana": v.titulo = "Pagos de mañana"; break;
+            case "semana": v.titulo = "Pagos de estos 7 días"; break;
+            case "otra_semana": v.titulo = "Pagos de la otra semana"; break;
+            default: v.titulo = "Pagos de " + Repite.MESES[c.get(Calendar.MONTH)];
+        }
+        v.dicho = dichos(todos, rango, false, ahora, tz);
+        for (Vez q : x.faltan) v.queda.add(fila(q, cada(q.r) + ", a las ", tz));
+        for (Vez q : x.sinDecir) {
+            String d = Recordatorios.diaDicho(q.t, ahora, tz);
+            v.sinDecir.add(fila(q, "Era " + d, tz));
+        }
+        for (Vez q : x.pagados) v.pagados.add(fila(q, q.r.repite.isEmpty() ? "Ya quedó" : "Vuelve " + Recordatorios.diaDicho(q.r.cuando, ahora, tz), tz));
+        for (Vez q : x.otros) v.otros.add(fila(q, cada(q.r) + ", a las ", tz));
+        return v;
+    }
+    private static String cada(Recordatorios.R r) { return r.repite.isEmpty() ? "Una vez" : Repite.cadaCuanto(r.repite); }
+    private static Fila fila(Vez q, String sub, TimeZone tz) {
+        Calendar c = Calendar.getInstance(tz, new Locale("es", "CO")); c.setTimeInMillis(q.t);
+        String s = cosa(q.r); s = s.isEmpty() ? "Un pago" : s.substring(0, 1).toUpperCase(new Locale("es")) + s.substring(1);
+        if (sub.endsWith(", a las ")) { String h = Recordatorios.horaCorta(q.t, tz); sub = sub.substring(0, sub.length() - 4) + (h.startsWith("1 ") || h.startsWith("1:") ? "la " : "las ") + h; }
+        return new Fila(q.r, String.valueOf(c.get(Calendar.DAY_OF_MONTH)), s, sub);
+    }
+
+    /** Los pagos de ese tiempo: los que faltan, los que sonaron sin que dijeran que ya, y los ya pagados. */
+    static String dichos(List<Recordatorios.R> todos, String rango, boolean cuanto, long ahora, TimeZone tz) {
+        Reparto x = reparte(todos, rango, ahora, tz);
+        final String de = x.de;
+        final List<Vez> faltan = x.faltan, sinDecir = x.sinDecir, pagados = x.pagados, otros = x.otros;
         String D = de.substring(0, 1).toUpperCase() + de.substring(1);
         StringBuilder b = new StringBuilder();
         if (faltan.isEmpty() && sinDecir.isEmpty() && pagados.isEmpty() && otros.isEmpty())
@@ -131,7 +184,7 @@ final class Pagos {
         if (!faltan.isEmpty()) b.append(D).append(faltan.size() == 1 ? " te queda un pago: " : " te quedan " + faltan.size() + " pagos: ").append(lista(faltan, ahora, tz)).append('.');
         else if (!pagados.isEmpty() && sinDecir.isEmpty()) b.append(D).append(" ya no te queda ningún pago de los que tengo anotados.");
         else if (sinDecir.isEmpty()) b.append(D).append(" no tengo ningún pago anotado.");
-        if (!sinDecir.isEmpty()) b.append(b.length() > 0 ? " " : "").append("No me has dicho si ya pagaste ").append(lista(sinDecir, ahora, tz).replaceFirst("^", "lo de ")).append('.');
+        if (!sinDecir.isEmpty()) b.append(b.length() > 0 ? " " : "").append("No me has dicho si ya pagaste ").append(sueltos(sinDecir, ahora, tz)).append('.');
         if (!pagados.isEmpty()) { List<String> n = new ArrayList<>(); for (Vez v : pagados) if (!n.contains(cosa(v.r))) n.add(cosa(v.r)); b.append(" Ya pagaste: ").append(String.join(", ", n)).append('.'); }
         if (!otros.isEmpty()) b.append(" También te recuerdo, cada mes: ").append(lista(otros, ahora, tz)).append('.');
         if (cuanto) b.append(" Los valores no los sé: solo guardo qué es y cuándo.");

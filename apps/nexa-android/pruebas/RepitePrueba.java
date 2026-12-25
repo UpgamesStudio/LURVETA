@@ -27,6 +27,7 @@ public class RepitePrueba {
     static long t(int anio, int mes, int dia, int h, int m) { Calendar c = Calendar.getInstance(TZ); c.clear(); c.set(anio, mes - 1, dia, h, m, 0); return c.getTimeInMillis(); }
     static String f(long t) { if (t < 0) return "-1"; Calendar c = Calendar.getInstance(TZ); c.setTimeInMillis(t); return String.format("%04d-%02d-%02d %02d:%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)); }
     static void prox(String r, long base, long despues, String es) { String v = f(Repite.proxima(r, base, despues, TZ)); ok(r + " después de " + f(despues), v.equals(es), v); }
+    static String fila(Pagos.Fila f) { return f.dia + "|" + f.texto + "|" + f.sub; }
     static Recordatorios.R r(String texto, String repite, long cuando, boolean pago) { Recordatorios.R x = new Recordatorios.R(); x.id = texto; x.texto = texto; x.repite = repite; x.cuando = cuando; x.pago = pago; return x; }
 
     public static void main(String[] a) {
@@ -166,10 +167,26 @@ public class RepitePrueba {
         net.hecho = t(2026, 12, 10, 9, 0); luz.pendiente = t(2026, 12, 18, 9, 0);
         todos.add(rail); todos.add(arr); todos.add(net); todos.add(luz); todos.add(suelto); todos.add(r("llamar a Juan", "", t(2026, 12, 26, 9, 0), false));
         String d = Pagos.dichos(todos, "mes", false, AHORA, TZ);
-        ok("este mes: los que faltan, el que no dijo y el ya pagado", d.equals("Este mes te quedan 2 pagos: mañana, Railway; y el 30 de diciembre, arriendo. No me has dicho si ya pagaste lo de el 18 de diciembre, la luz. Ya pagaste: internet. También te recuerdo, cada mes: el lunes, Figma."), d);
+        ok("este mes: los que faltan, el que no dijo y el ya pagado", d.equals("Este mes te quedan 2 pagos: mañana, Railway; y el 30 de diciembre, arriendo. No me has dicho si ya pagaste la luz, del 18 de diciembre. Ya pagaste: internet. También te recuerdo, cada mes: el lunes, Figma."), d);
         ok("cuánto: no inventa valores", Pagos.dichos(todos, "mes", true, AHORA, TZ).endsWith("Los valores no los sé: solo guardo qué es y cuándo."));
         String o = Pagos.dichos(todos, "otro_mes", false, AHORA, TZ);
         ok("el otro mes: los cuatro", o.startsWith("El otro mes te quedan 4 pagos: el 10 de enero, internet; el 18 de enero, la luz; el 24 de enero, Railway; y el 30 de enero, arriendo."), o);
+
+        // ── Lo mismo, para dibujarlo (lámina 10) ──
+        Pagos.Vista v = Pagos.vista(todos, "mes", AHORA, TZ);
+        ok("la pantalla dice el mes", v.titulo.equals("Pagos de diciembre"), v.titulo);
+        ok("te queda", v.queda.size() == 2 && fila(v.queda.get(1)).equals("30|Arriendo|Cada mes, a las 9 a. m."), fila(v.queda.get(1)));
+        ok("no me has dicho si ya", v.sinDecir.size() == 1 && fila(v.sinDecir.get(0)).equals("18|La luz|Era el 18 de diciembre"), v.sinDecir.isEmpty() ? "" : fila(v.sinDecir.get(0)));
+        ok("pagados", v.pagados.size() == 1 && fila(v.pagados.get(0)).equals("10|Internet|Vuelve el 10 de enero"), v.pagados.isEmpty() ? "" : fila(v.pagados.get(0)));
+        ok("el otro mes tiene su título", Pagos.vista(todos, "otro_mes", AHORA, TZ).titulo.equals("Pagos de enero"));
+        ok("la semana tiene su título", Pagos.vista(todos, "semana", AHORA, TZ).titulo.equals("Pagos de estos 7 días"));
+        ok("sin nada, nada", Pagos.vista(new ArrayList<>(), "mes", AHORA, TZ).queda.isEmpty());
+        for (String[] q : new String[][] { { "mes:24", "p Cada mes|t el|p 24" }, { "mes:15,30", "p Cada mes|t el|p 15 y el 30" }, { "mes:31", "p Cada mes|t el|p último día" }, { "mes:1", "p Cada mes|t el|p primero" }, { "meses:3:5", "p Cada 3 meses|t el|p 5" }, { "meses:12:31", "p Cada año|t el|p último día" },
+            { "mesdia:-1:viernes", "p Cada mes|t el|p último viernes" }, { "anio:03-12", "p Cada año|t el|p 12 de marzo" }, { "semana:lunes", "p Cada semana|t el|p lunes" }, { "semana:lunes,jueves", "p Todos los lunes y jueves" }, { "semana:lunes,martes,miercoles,jueves,viernes", "p De lunes a viernes" },
+            { "dia", "p Todos los días" }, { "dias:14", "p Cada 15 días" }, { "min:480", "p Cada 8 horas" }, { "mes:?", "p Cada mes|f ¿qué día?" }, { "meses:3:?", "p Cada 3 meses|f ¿qué día?" }, { "semana:?", "p Cada semana|f ¿qué día?" }, { "anio:?", "p Cada año|f ¿qué día?" }, { "?", "p Siempre|f ¿cada cuánto?" }, { "", "" } }) {
+            StringBuilder b = new StringBuilder(); for (String[] x : Repite.piezas(q[0])) b.append(b.length() > 0 ? "|" : "").append(x[0]).append(' ').append(x[1]);
+            ok("piezas de " + q[0], b.toString().equals(q[1]), b);
+        }
 
         // ── Cerrar y pasar a la próxima ──
         Recordatorios.R c = r("pagar Railway", "mes:24", t(2026, 12, 24, 9, 0), true);
