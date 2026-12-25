@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+# Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
+env:
+  RAMA_CAPTURAS: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || 'capturas-nexa-android' }}
+
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
   cancel-in-progress: true
@@ -221,14 +225,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vista"
           CAPTURAS="$RUNNER_TEMP/vista" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/vista/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/vista/interfaz.txt"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/vista"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: interfaz ${GITHUB_SHA::7} (el Android de prueba sigue corriendo)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
 
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
@@ -308,14 +312,14 @@ jobs:
           { echo '```'; grep -E '^✗|^TRAMO|^ÓRDENES|SE CAYO' resumen-total.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "mal=$mal" >> "$GITHUB_OUTPUT"; echo "bien=$bien" >> "$GITHUB_OUTPUT"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/salida"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: prueba ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
       - name: Veredicto
         run: |
           if [ "${{ steps.juntar.outputs.mal }}" != "0" ] || [ "${{ steps.juntar.outputs.bien }}" = "0" ]; then echo "Hay comprobaciones en rojo"; exit 1; fi

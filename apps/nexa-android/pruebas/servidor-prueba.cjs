@@ -16,14 +16,14 @@ const PARTE = 1048576;
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
-// 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 16), «caido» (500),
+// 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 21), «caido» (500),
 // «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
 let VERSION = 'nada';
 const APK_FALSA = require('crypto').randomBytes(300 * 1024);
 const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
-const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 15 : 16;
-  return { codigo, nombre: codigo === 15 ? '0.6.9' : '0.6.10', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 16 : 0 }; };
+const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 20 : 21;
+  return { codigo, nombre: codigo === 20 ? '0.7.0' : '0.7.1', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 21 : 0 }; };
 
 http.createServer((req, res) => {
   const trozos = [];
@@ -171,7 +171,7 @@ http.createServer((req, res) => {
     }
     // 0.6.7: la versión publicada, su descarga y el bloqueo del servidor a las viejas
     const vApp = String(req.headers['x-nexa-version'] ?? new URL(req.url, 'http://x').searchParams.get('nexa_v') ?? '');
-    if (ruta.startsWith('/nexus/') && !ruta.startsWith('/nexus/app/') && VERSION === 'obligatoria' && !(Number(vApp) >= 16)) {
+    if (ruta.startsWith('/nexus/') && !ruta.startsWith('/nexus/app/') && VERSION === 'obligatoria' && !(Number(vApp) >= 21)) {
       console.log(`${req.method} ${ruta} versión=${JSON.stringify(vApp)} → 426 (actualización requerida)`);
       return json(426, { ok: false, code: 'ACTUALIZACION_REQUERIDA', error: 'Esta versión de Nexa ya no se puede usar: hay que instalar la versión nueva.', version: infoVersion() });
     }

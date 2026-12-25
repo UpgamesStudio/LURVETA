@@ -7,8 +7,8 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "0.6.9"
+        versionCode 20
+        versionName "0.7.0"
         // 0.6.7: la versión que se instala desde Lurveta se actualiza sola (aviso, descarga comprobada e instalador).
         // Una compilación para Play Store la pone en false: allí actualiza Google.
         buildConfigField "boolean", "ACTUALIZA_SOLA", "true"
@@ -48,6 +48,8 @@ android {
         publica {
             dimension 'canal'
             applicationIdSuffix ".app"
+            // Android 8 o más nuevo: las reglas usan grupos con nombre (Matcher.group) y los avisos usan canales, que Android 7 no tiene
+            minSdkVersion 26
             buildConfigField "boolean", "PUBLICA", "true"
         }
     }
