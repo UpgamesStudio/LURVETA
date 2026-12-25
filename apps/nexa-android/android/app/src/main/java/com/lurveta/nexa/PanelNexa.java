@@ -96,6 +96,7 @@ final class PanelNexa {
     private Oyendo oyendo;              // la hoja «Te escucho» de la pantalla 1-3, mientras oye
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
+    private boolean oyePregunta;        // 0.6.10: esta escucha es la respuesta a una pregunta de verdad: lo que llegue va tal cual
     private boolean sinTonoFin;
     /** Solo en pruebas (lo fija PruebaOrden): el micrófono no se abre y lo oído llega por adb. */
     static volatile boolean pruebaOido;
@@ -267,8 +268,10 @@ final class PanelNexa {
     }
 
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
-    private void tono(boolean abre) {
-        if (!Ajustes.sonidos(s)) return;
+    private void tono(boolean abre) { tono(abre, false); }
+    /** siempre: suena aunque los tonos estén apagados en los ajustes (el cierre en silencio tras no oír nada). */
+    private void tono(boolean abre, boolean siempre) {
+        if (!siempre && !Ajustes.sonidos(s)) return;
         Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
         if (hz != null) { if (abre) hz.abrio(); return; }      // 0.6.9: las dos notas de Horizonte (sol y re) cuando el micrófono de verdad se abrió
@@ -332,6 +335,14 @@ final class PanelNexa {
         escuchar();
     }
 
+    /** 0.6.10: ¿lo oído ya es algo que Nexa entiende (una orden, «nexa» con algo detrás, una despedida)? Entonces nunca es ruido. */
+    private static boolean esOrden(String t) {
+        String clave = EscuchaNexa.orden(t);
+        if (clave != null && !clave.isEmpty()) return true;
+        if (Parecido.llano(t).matches(CIERRE)) return true;
+        try { return Ordenes.entender(t) != null; } catch (Exception e) { return false; }
+    }
+
     // Llegó otra cosa (una orden con «nexa», un toque, una pregunta): la espera abierta termina sin ruido
     private void soltarOido() { ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); abierta = false; ui.removeCallbacks(soltarFoco); soltarFoco.run(); }
 
@@ -376,9 +387,20 @@ final class PanelNexa {
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
                 return;
             }
+            // 0.6.10: con la conversación abierta, lo que parece ruido (un sonido suelto, una muletilla, su nombre solo) no es un
+            // pedido: sigue oyendo en silencio hasta que se acabe la misma espera, sin alargarla ni decir nada
+            final boolean pregunta = oyePregunta;
+            oyePregunta = false;
+            if (era && Ruido.parece(t, esOrden(t))) {
+                Registro.i(TAG, "conversación: lo oído parece ruido, sigo oyendo en silencio");
+                if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
+                return;
+            }
             abierta = false;
             ui.removeCallbacks(finAbierta);
             ui.removeCallbacks(soltarFoco); soltarFoco.run();
+            // 0.6.10: lo mismo tras despertarla o tocarla: un ruido cuenta como no haber oído nada (sin volver a empezar la cuenta)
+            if (!t.isEmpty() && !era && !pregunta && Ruido.parece(t, esOrden(t))) { Registro.i(TAG, "panel: lo oído parece ruido, no es un pedido"); t = ""; }
             if (t.isEmpty()) { noEscuche(false); return; }
             tono(false);
             if (era) {
@@ -1767,6 +1789,7 @@ final class PanelNexa {
             vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
+            oyePregunta = false;
             if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
         });
     }
@@ -2027,6 +2050,8 @@ final class PanelNexa {
         ui.post(() -> {
             soltarOido();
             String t = frase(r);
+            // 0.6.10: «¿Quieres que haga algo más con él?» al final de una respuesta no se dice (una pregunta de verdad, sí)
+            if (!r.optBoolean("espera")) t = Ruido.sinPreguntaDeRelleno(t);
             // Lo que se eligió en el dial sale en la tarjeta negra de abajo, con la media luna todavía puesta
             // (0.6.5: también una pregunta, como «¿Te leo lo de arriba…?» al tocar «Leer»; entonces sin el renglón gris)
             vestir(tj == null && dial != null && !bloqueada() ? Tarjeta.resultado(t, r.optBoolean("ok") && !r.optBoolean("espera") ? subDial : "") : tj);
@@ -2046,7 +2071,7 @@ final class PanelNexa {
             // tras poner música, un video o un audio (taparía lo que suena), ni en una llamada o una emergencia
             final boolean algoMas = algoMas(r) && !pregunta;
             hablar(t, () -> {
-                if ((pregunta || !resto.isEmpty()) && panel != null) escuchar();
+                if ((pregunta || !resto.isEmpty()) && panel != null) { oyePregunta = true; escuchar(); }
                 else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(conAlma("algo_mas", ALGO_MAS), () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
                 else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
             });
@@ -2160,8 +2185,13 @@ final class PanelNexa {
     private void noEscuche(boolean sinPermiso) {
         if (escribiendo) return;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
-        if (++fallos < 2) avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar);
-        else avisar("No te escuché. Cuando quieras, di nexa o toca el botón.", () -> ui.postDelayed(autoCierre, 4000));
+        if (++fallos < 2) { avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar); return; }
+        // 0.6.10: insiste una sola vez. Si tampoco oye nada, se calla y sigue esperando «nexa»: solo el tono de fin, que suena
+        // aunque los tonos estén apagados, porque es lo único que dice que se cerró a quien no ve la pantalla
+        Registro.i(TAG, "panel: tampoco oí nada, me callo y espero a que me llamen");
+        tono(false, true);
+        ui.removeCallbacks(autoCierre);
+        ui.postDelayed(autoCierre, 400);
     }
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────

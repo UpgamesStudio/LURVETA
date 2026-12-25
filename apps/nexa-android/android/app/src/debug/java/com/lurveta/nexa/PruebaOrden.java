@@ -133,7 +133,9 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             // 0.6.2: el detector propio de verdad (modelos de la APK), con un audio grabado en vez del micrófono
-            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f), "nexa-oido-archivo").start(); return; }
+            if (i.hasExtra("oido_archivo")) { final String f = i.getStringExtra("oido_archivo"); new Thread(() -> oirArchivo(app, f, false), "nexa-oido-archivo").start(); return; }
+            // 0.6.10: tras despertar, el micrófono se suelta y se vuelve a abrir varias veces en un cuarto callado: no debe despertarse sola
+            if (i.hasExtra("oido_archivo_reabrir")) { final String f = i.getStringExtra("oido_archivo_reabrir"); new Thread(() -> oirArchivo(app, f, true), "nexa-oido-archivo").start(); return; }
             if (i.hasExtra("oido_propio_diario")) { String d = DiarioOido.leer(app); Log.i("ManosNexa", "prueba: registro de la escucha con " + (d.isEmpty() ? 0 : d.split("\n").length) + " líneas"); for (String l : d.split("\n")) Log.i("ManosNexa", "prueba: diario " + l); return; }
             if (i.hasExtra("oido_oye")) {
                 // Lo que entregaría el reconocedor del oído de «nexa»: varias versiones de lo mismo, separadas por |
@@ -499,7 +501,7 @@ public class PruebaOrden extends BroadcastReceiver {
     }
 
     /** Pasa un WAV (en la carpeta de la app) por el detector propio, como si llegara del micrófono, y dice cuándo despertaría. */
-    static void oirArchivo(Context c, String nombre) {
+    static void oirArchivo(Context c, String nombre, boolean reabrir) {
         java.io.File f = new java.io.File(c.getFilesDir(), nombre);
         DetectorNexa d = null;
         try {
@@ -534,9 +536,21 @@ public class PruebaOrden extends BroadcastReceiver {
                 float r = d.oir(trozo, 1280);
                 max = Math.max(max, d.ultimo);
                 if (espera > 0) { espera--; continue; }
-                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); }
+                if (r >= OidoPropio.UMBRAL) { veces++; espera = 18; cuando.append(cuando.length() == 0 ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%.1f s", (k + 1280 - 16000) / 16000f)); if (reabrir) break; }   // reabrir: al despertar suelta el micrófono, como el teléfono
             }
             Log.i("ManosNexa", String.format(java.util.Locale.ROOT, "prueba: detector propio en %s: %d despertares%s · puntaje más alto %.2f", nombre, veces, veces > 0 ? " (" + cuando + ")" : "", max));
+            if (reabrir) {
+                // Como OidoPropio: al despertar suelta el micrófono (Nexa habla y escucha) y lo vuelve a abrir; aquí 8 veces, 2 s cada una,
+                // con un ruido de cuarto muy bajo. Cada vez que pase el umbral, como en el teléfono, cuenta como otro despertar
+                java.util.Random azar = new java.util.Random(7);
+                int solos = 0;
+                for (int vez = 0; vez < 8; vez++)
+                    for (int k = 0; k < 25; k++) {
+                        for (int j = 0; j < 1280; j++) trozo[j] = (short) Math.round(azar.nextGaussian() * 60);
+                        if (d.oir(trozo, 1280) >= OidoPropio.UMBRAL) { solos++; break; }
+                    }
+                Log.i("ManosNexa", "prueba: detector propio tras despertar en " + nombre + ": " + solos + " despertares solos al volver a abrir el micrófono 8 veces");
+            }
         } catch (Throwable e) {
             Log.i("ManosNexa", "prueba: detector propio en " + nombre + ": error " + e.getClass().getSimpleName() + " " + e.getMessage());
         } finally { if (d != null) d.close(); }
