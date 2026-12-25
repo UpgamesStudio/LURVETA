@@ -72,6 +72,31 @@ public class ProgramadasPrueba {
         es("lo que repite al programar: qué, a quién, cuándo y el texto exacto", Programadas.queHara(w, "¿Ya llegaste?", c.getTimeInMillis(), ahora, tz), "Mañana a las 12:00 del mediodía, le escribo a Nati por WhatsApp: «¿Ya llegaste?».");
         es("en menos de una hora dice «en N minutos»", Programadas.queHara(Programadas.mapas("[{\"tipo\":\"llamar\",\"contacto\":\"mamita\"}]").get(0), "", ahora + 20 * 60000L, ahora, tz), "En 20 minutos, llamo a mamita.");
 
+        // ── Avisos por la batería ──
+        es("«avisame cuando la batería llege a 30%» (tal cual)", Ordenes.entender("avisame cuando la batería llege a 30%"), "[{\"tipo\":\"programar\",\"modo\":\"bateria\",\"nivel\":\"30\",\"sentido\":\"\"}]");
+        es("«dime cuando mi celular este en 20%» (tal cual)", Ordenes.entender("dime cuando mi celular este en 20%"), "[{\"tipo\":\"programar\",\"modo\":\"bateria\",\"nivel\":\"20\",\"sentido\":\"\"}]");
+        es("con «treinta por ciento»", tiene(Ordenes.entender("nexa avísame cuando la pila llegue a treinta por ciento"), "\"nivel\":\"30\""), true);
+        es("con «veinticinco por ciento»", tiene(Ordenes.entender("avisame cuando la bateria este en veinticinco por ciento"), "\"nivel\":\"25\""), true);
+        es("«cuando se esté descargando y llegue a 40» baja", tiene(Ordenes.entender("avísame cuando se esté descargando y la batería llegue a 40 por ciento"), "\"nivel\":\"40\"", "\"sentido\":\"baja\""), true);
+        es("«cuando me quede poca pila» es 15 % bajando", Ordenes.entender("avísame cuando me quede poca pila"), "[{\"tipo\":\"programar\",\"modo\":\"bateria\",\"nivel\":\"15\",\"sentido\":\"baja\"}]");
+        es("«cuando esté cargado» es 100 % subiendo", tiene(Ordenes.entender("dime cuando el celular esté cargado"), "\"nivel\":\"100\"", "\"sentido\":\"sube\""), true);
+        es("«al 80 mientras carga» sube", tiene(Ordenes.entender("avísame cuando la batería llegue al 80 mientras carga"), "\"nivel\":\"80\"", "\"sentido\":\"sube\""), true);
+        es("con una acción: «…a 20 %, baja el brillo»", tiene(Ordenes.entender("avísame cuando la batería llegue a 20%, baja el brillo"), "\"nivel\":\"20\"", "\\\"tipo\\\":\\\"brillo\\\""), true);
+        es("«¿cuánta batería tengo?» sigue siendo saber el nivel", tiene(Ordenes.entender("cuanta bateria tengo"), "\"que\":\"bateria\""), true);
+        es("«avísame si llega un mensaje» no es de batería", tiene(Ordenes.entender("avísame si llega un mensaje"), "bateria"), false);
+        es("«cancela el aviso de la batería»", Ordenes.entender("cancela el aviso de la batería"), "[{\"tipo\":\"programar\",\"modo\":\"quitar\",\"texto\":\"bateria\"}]");
+        es("«ya no me avises de la batería»", Ordenes.entender("ya no me avises de la batería"), "[{\"tipo\":\"programar\",\"modo\":\"quitar\",\"texto\":\"bateria\"}]");
+        es("con 64 % y sin cargar, 30 % es bajando", Programadas.sentidoBateria("", 30, 64, false), "baja");
+        es("con 25 % y cargando, 80 % es subiendo", Programadas.sentidoBateria("", 80, 25, true), "sube");
+        es("ya en 30 %: se dice en el momento", Programadas.sentidoBateria("", 30, 30, false), "");
+        es("«baje a 40» con 20 %: ya está por debajo", Programadas.sentidoBateria("baja", 40, 20, false), "");
+        es("si salta de 31 a 29, suena", Programadas.suenaBateria("baja", 30, 29), true);
+        es("en 31 todavía no", Programadas.suenaBateria("baja", 30, 31), false);
+        es("lo que repite: «Te aviso cuando baje a 30 %; vas en 64.»", Programadas.queHaraBateria("baja", 30, 64, false, null), "Te aviso cuando baje a 30 %; vas en 64.");
+        es("con una acción", Programadas.queHaraBateria("baja", 20, 64, false, Programadas.mapas("[{\"tipo\":\"brillo\",\"direccion\":\"bajar\"}]").get(0)), "Cuando baje a 20 %, bajo el brillo; vas en 64.");
+        es("«llamar a mamita» al cancelar por la batería no coincide", Programadas.coincide("llamar a Mamita", "bateria"), false);
+        es("el aviso de la batería coincide", Programadas.coincide("avisarte cuando la batería baje a 30 %", "bateria"), true);
+
         Ordenes.relojDePrueba = 0; Ordenes.zonaDePrueba = null;
         System.out.println("Programadas: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);

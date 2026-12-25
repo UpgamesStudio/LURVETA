@@ -51,5 +51,22 @@ marca 'CAMBIAR Y CANCELAR' 'paso:|fin ok|programada:|panel: dice' 60
 # 5. Lo que no se programa
 decir 'nexa mañana a las 7 apaga el celular' 5
 marca 'NO SE PROGRAMA' 'paso:|fin ok|programada:|panel: dice|apagar' 20
+
+# 6. Avisos por la batería (su pedido de la misma noche): el nivel lo pone el Android de prueba
+$ADB shell dumpsys battery unplug; $ADB shell dumpsys battery set level 64; sleep 3
+decir 'nexa avisame cuando la batería llege a 30%' 4
+decir 'nexa dime cuando mi celular este en 20%' 4
+decir 'nexa que tienes programado' 5
+marca 'BATERIA PEDIDA' 'paso:|fin ok|bateria:|panel: dice' 30
+$ADB shell dumpsys battery set level 31; sleep 6
+$ADB shell dumpsys battery set level 29; sleep 8
+marca 'BATERIA 29' 'bateria:|panel: dice' 20
+$ADB shell dumpsys battery set level 19; sleep 8
+marca 'BATERIA 19' 'bateria:|panel: dice' 20
+decir 'nexa avisame cuando me quede poca pila' 4
+decir 'nexa cancela el aviso de la batería' 4
+$ADB shell dumpsys battery set level 10; sleep 6
+marca 'BATERIA CANCELADA' 'paso:|fin ok|bateria:|panel: dice' 30
+$ADB shell dumpsys battery reset
 $ADB shell input keyevent 3; sleep 2
 echo "=== fin del tramo 11 ==="

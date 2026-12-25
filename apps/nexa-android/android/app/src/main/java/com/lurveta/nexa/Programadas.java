@@ -90,6 +90,11 @@ final class Programadas {
     /** «¿Qué tienes programado?», «cancela la llamada a mamita», «mejor a la 1». null si no es eso. */
     static String sobreLoProgramado(String l, String original, long ahora, TimeZone tz) {
         String t = l.replaceAll("[¿?¡!.,]+", " ").replaceAll("\\s+", " ").trim();
+        String b = bateria(t, original);
+        if (b != null) return "[" + b + "]";
+        // «cancela el aviso de la batería», «ya no me avises de la pila»
+        if (t.matches("^(?:cancela|cancelar|quita|quitale|borra|anula|olvida|ya no)(?: me)?(?: (?:el|los|la|lo))? ?(?:aviso|avisos|avises|avisas|alerta|alertas)?(?: (?:de|del|sobre|por))?(?: (?:la|mi|el))? ?(?:bateria|pila|carga)(?: del (?:celular|telefono))?$"))
+            return "[" + Ordenes.paso("programar", "modo", "quitar", "texto", "bateria") + "]";
         if (t.matches("^(?:y )?(?:que|cuales|cuantas)(?: cosas| acciones| tareas| llamadas| mensajes)? (?:tienes|tenes|hay|dejaste|quedaron|vas a hacer|has) (?:programad[ao]s?|pendientes? por hacer|para hacer)(?: (?:hoy|manana|para hoy|para manana))?$")
             || t.matches("^(?:que|cuales) (?:acciones|cosas|llamadas|mensajes) (?:programaste|me programaste|tienes programad[ao]s)$")
             || t.matches("^(?:dime|leeme|muestrame) (?:lo|las acciones|las cosas|que tienes) programad[ao]s?$"))
@@ -182,7 +187,90 @@ final class Programadas {
         return true;
     }
 
+    // ── 0.6.7: avisos por la batería ───────────────────────────────────────────
+    private static final Pattern BAT = Pattern.compile("^(?:nexa )?(?:por favor )?(?:avisame|avisarme|me avisas|me avisa|avisa|dime|me dices|me dice|decirme|recuerdame|alertame|me alertas|quiero que me avises|puedes avisarme|podrias avisarme|necesito que me avises)"
+        + " (?:cuando|apenas|en cuanto|si)(?: la| mi| el)? ?(.*)$");
+    private static final String QUE = "(?:(?:bateria|pila|carga)(?: del (?:celular|telefono|cel))?|celular|telefono|cel|movil)";
+    private static final String NUM = "(\\d{1,3}|" + Ordenes.N.substring(3, Ordenes.N.length() - 1) + ")";
+
+    /**
+     * «avísame cuando la batería llegue a 30 %», «dime cuando mi celular esté en 20 %», «cuando se esté descargando y
+     * llegue a treinta por ciento», «cuando me quede poca pila», «cuando esté cargado», «al 80 mientras carga».
+     * Sale un paso programar modo bateria con nivel y sentido (baja, sube o el que diga el nivel de ahora), y si detrás
+     * viene una acción que se puede programar («…a 20 %, baja el brillo»), sus pasos. null si no es eso.
+     */
+    static String bateria(String t, String original) {
+        Matcher m = BAT.matcher(t);
+        if (!m.matches()) return null;
+        String r = m.group(1).replaceAll("%", " por ciento ").replaceAll("\\s+", " ").trim();
+        if (!r.matches(".*\\b(?:bateria|pila|carga|cargad[oa]|cargando|descargando|descargue|descarga|celular|telefono|movil)\\b.*")) return null;
+        String sentido = "";
+        if (r.matches(".*\\b(?:se (?:este |vaya )?descargando|descargandose|se descargue|baje|bajando|se baje|quede|me quede|queden|vaya en)\\b.*")) sentido = "baja";
+        if (r.matches(".*\\b(?:cargando|se cargue|suba|subiendo|mientras carga|este cargad[oa]|termine de cargar|se llene|este llen[oa]|complete)\\b.*") && !r.matches(".*\\bdescarg.*")) sentido = "sube";
+        int nivel = -1;
+        Matcher n = Pattern.compile("\\b(?:a|al|en|de|del|con|tenga|marque)? ?" + NUM + "(?: (?:por ciento|porciento|porcientos|%))?\\b").matcher(r);
+        while (n.find()) {
+            int v = Ordenes.numero(n.group(1));
+            boolean pc = n.group(0).contains("ciento");
+            if (v >= 1 && v <= 100 && (pc || r.matches(".*\\b(?:llegue|llege|este|quede|baje|suba|tenga|vaya|marque|ponga)\\b.*"))) { nivel = v; break; }
+        }
+        String resto = "";
+        if (nivel < 0) {
+            if (r.matches(".*\\b(?:este|quede|termine de cargar|se llene|ya este)\\b ?(?:bien |completamente |toda |todo )?(?:cargad[oa]|llen[oa]|al (?:cien|100)|full|completa)\\b.*|.*\\btermine de cargar.*|.*\\bse llene\\b.*")) { nivel = 100; sentido = "sube"; }
+            else if (r.matches(".*\\b(?:poca|poquita|poquito|baja|bajita) (?:bateria|pila|carga)\\b.*|.*\\b(?:bateria|pila|carga) (?:baja|bajita)\\b.*|.*\\b(?:se (?:este )?acabando|se vaya a (?:acabar|apagar)|se este muriendo)\\b.*")) { nivel = 15; sentido = "baja"; }
+            else return null;
+        } else {
+            // Lo que va después del número, con coma o «y», es una acción para ese momento («…a 20 %, baja el brillo»)
+            Matcher d = Pattern.compile("\\b" + Pattern.quote(n.group(0).trim()) + "\\b(?: (?:por ciento|porciento))?(.*)$").matcher(r);
+            if (d.find()) resto = d.group(1).replaceFirst("^(?:\\s*(?:y|entonces|,|que)\\s+)", "").trim();
+        }
+        if (!r.matches(".*\\b" + QUE + "\\b.*") && !r.matches(".*\\b(?:cargad[oa]|cargando|descargando|se cargue|se descargue)\\b.*")) return null;
+        String pasos = "";
+        if (!resto.isEmpty() && !resto.matches("^(?:mientras (?:carga|se carga|este cargando)|cargando|descargando|de (?:bateria|pila|carga)|en (?:el|mi) (?:celular|telefono))$")) {
+            String o = Ordenes.entender(resto);
+            if (o != null) {
+                List<Map<String, String>> l2 = mapas(o);
+                boolean vale = !l2.isEmpty() && l2.size() <= 3;
+                for (Map<String, String> x : l2) if (!x.getOrDefault("tipo", "").matches(SE_PUEDE)) vale = false;
+                if (vale) pasos = o;
+            }
+        }
+        return pasos.isEmpty() ? Ordenes.paso("programar", "modo", "bateria", "nivel", String.valueOf(nivel), "sentido", sentido)
+            : Ordenes.paso("programar", "modo", "bateria", "nivel", String.valueOf(nivel), "sentido", sentido, "pasos", pasos);
+    }
+
+    /** El sentido que vale: el dicho, o el que da el nivel de ahora (por debajo baja; por encima sube). «» si ya está ahí. */
+    static String sentidoBateria(String dicho, int nivel, int ahora, boolean cargando) {
+        if (nivel == ahora && !(nivel == 100 && cargando)) return "";
+        if ("baja".equals(dicho) || "sube".equals(dicho)) {
+            if ("baja".equals(dicho) && ahora < nivel) return "";
+            if ("sube".equals(dicho) && ahora > nivel) return "";
+            return dicho;
+        }
+        return nivel < ahora ? "baja" : "sube";
+    }
+
+    /** ¿Ya toca el aviso? Si el nivel salta (de 31 a 29) también cuenta. */
+    static boolean suenaBateria(String sentido, int nivel, int pct) {
+        return "baja".equals(sentido) ? pct <= nivel : pct >= nivel;
+    }
+
+    /** Lo que repite al dejarlo: «Te aviso cuando baje a 30 %; vas en 64.» */
+    static String queHaraBateria(String sentido, int nivel, int ahora, boolean cargando, Map<String, String> accion) {
+        String cuando = nivel == 100 && "sube".equals(sentido) ? "cuando esté cargado del todo" : "cuando " + ("baja".equals(sentido) ? "baje" : "suba") + " a " + nivel + " %";
+        String que = accion == null ? "Te aviso " + cuando : mayuscula(cuando) + ", " + accionDicha(accion, "");
+        String extra = "sube".equals(sentido) && !cargando ? "; vas en " + ahora + " y no está cargando" : "; vas en " + ahora;
+        return que + extra + ".";
+    }
+
     // ── Ayudas ──────────────────────────────────────────────────────────────────
+    /** «llamo a mamita» → «llamar a mamita»: lo que hará, dicho para «voy a …» y para la lista. */
+    static String infinitivo(String hace) {
+        return hace.replaceFirst("^llamo a ", "llamar a ").replaceFirst("^le escribo a ", "escribirle a ").replaceFirst("^abro ", "abrir ").replaceFirst("^pongo ", "poner ")
+            .replaceFirst("^prendo ", "prender ").replaceFirst("^apago ", "apagar ").replaceFirst("^subo ", "subir ").replaceFirst("^bajo ", "bajar ").replaceFirst("^busco ", "buscar ")
+            .replaceFirst("^te leo ", "leerte ").replaceFirst("^te pongo ", "ponerte ").replaceFirst("^toco ", "tocar ").replaceFirst("^te digo ", "decirte ").replaceFirst("^te doy ", "darte ");
+    }
+
 
     private static String limpiar(String r) {
         String t = (r == null ? "" : r).replaceAll("[,;:.]+", " ").replaceAll("\\s+", " ").trim();

@@ -110,6 +110,9 @@ public class ManosNexa extends AccessibilityService {
         trabajo = new Handler(hilo.getLooper());
         viva = this;
         panel = new PanelNexa(this);
+        // 0.6.7: los avisos de batería; Android lo llama solo cuando cambia el nivel, y al registrarlo da el de ahora
+        try { bateriaVigia = new BateriaNexa.Vigia(); registerReceiver(bateriaVigia, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
+        catch (Exception e) { Registro.w(TAG, "bateria: no se pudo escuchar el nivel (" + e.getClass().getSimpleName() + ")"); }
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -209,6 +212,7 @@ public class ManosNexa extends AccessibilityService {
 
     private void apagar() {
         parar = true;
+        if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
         ui.removeCallbacks(vigia);
         if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
@@ -5081,6 +5085,7 @@ public class ManosNexa extends AccessibilityService {
     /** Suena un recordatorio (lo llama RecordatoriosNexa): enciende la pantalla, lo dice y escucha «listo» o «en 10 minutos». */
     // ── 0.6.7: acciones programadas por voz ───────────────────────────────────────
     private volatile boolean decirAlTerminar;
+    private BateriaNexa.Vigia bateriaVigia;
     private volatile String ultimaProgramada = "";
     private volatile long ultimaProgramadaEn;
 
@@ -5092,19 +5097,29 @@ public class ManosNexa extends AccessibilityService {
         try {
             if ("lista".equals(modo)) {
                 List<Recordatorios.R> l = RecordatoriosNexa.programadas(this);
-                if (l.isEmpty()) return new Hecho(tipo, true, "No tengo nada programado.");
-                StringBuilder b = new StringBuilder(l.size() == 1 ? "Tengo una: " : "Tengo " + l.size() + ": ");
-                for (int i = 0; i < l.size() && i < 6; i++) {
-                    Recordatorios.R x = l.get(i);
-                    if (i > 0) b.append(i == l.size() - 1 || i == 5 ? " y " : "; ");
-                    b.append(Recordatorios.diaDicho(x.cuando, ahora, tz)).append(' ').append(Programadas.horaConA(x.cuando, tz)).append(", ").append(x.texto);
+                List<BateriaNexa.Aviso> bl = BateriaNexa.leer(this);
+                List<String> todo = new ArrayList<>();
+                for (Recordatorios.R x : l) todo.add(Recordatorios.diaDicho(x.cuando, ahora, tz) + " " + Programadas.horaConA(x.cuando, tz) + ", " + x.texto);
+                for (BateriaNexa.Aviso x : bl) todo.add(x.texto);
+                if (todo.isEmpty()) return new Hecho(tipo, true, "No tengo nada programado.");
+                StringBuilder b = new StringBuilder(todo.size() == 1 ? "Tengo una: " : "Tengo " + todo.size() + ": ");
+                for (int i = 0; i < todo.size() && i < 6; i++) {
+                    if (i > 0) b.append(i == todo.size() - 1 || i == 5 ? " y " : "; ");
+                    b.append(todo.get(i));
                 }
                 return new Hecho(tipo, true, b.append('.').toString()).reservado();
             }
+            if ("bateria".equals(modo)) return avisoDeBateria(a);
             if ("quitar".equals(modo)) {
                 String q = a.optString("texto");
                 List<Recordatorios.R> fuera = new ArrayList<>();
                 for (Recordatorios.R x : RecordatoriosNexa.programadas(this)) if (Programadas.coincide(x.texto, q)) fuera.add(x);
+                List<BateriaNexa.Aviso> bfuera = new ArrayList<>();
+                for (BateriaNexa.Aviso x : BateriaNexa.leer(this)) if (Programadas.coincide(x.texto, q)) bfuera.add(x);
+                if (fuera.isEmpty() && !bfuera.isEmpty()) {
+                    for (BateriaNexa.Aviso x : bfuera) BateriaNexa.quitar(this, x.id);
+                    return new Hecho(tipo, true, bfuera.size() == 1 ? "Listo, cancelé el aviso: " + bfuera.get(0).texto + "." : "Listo, cancelé " + bfuera.size() + " avisos de la batería.");
+                }
                 if (fuera.isEmpty()) return new Hecho(tipo, false, "No tengo nada programado con eso.");
                 for (Recordatorios.R x : fuera) RecordatoriosNexa.quitar(this, x.id);
                 Recordatorios.R x = fuera.get(0);
@@ -5141,9 +5156,7 @@ public class ManosNexa extends AccessibilityService {
             }
             Map<String, String> m0 = planDe(pasos).get(0);
             String hace = Programadas.accionDicha(m0, texto);
-            String lista = hace.replaceFirst("^llamo a ", "llamar a ").replaceFirst("^le escribo a ", "escribirle a ").replaceFirst("^abro ", "abrir ").replaceFirst("^pongo ", "poner ")
-                .replaceFirst("^prendo ", "prender ").replaceFirst("^apago ", "apagar ").replaceFirst("^subo ", "subir ").replaceFirst("^bajo ", "bajar ").replaceFirst("^busco ", "buscar ")
-                .replaceFirst("^te leo ", "leerte ").replaceFirst("^te pongo ", "ponerte ").replaceFirst("^toco ", "tocar ").replaceFirst("^te digo ", "decirte ").replaceFirst("^te doy ", "darte ");
+            String lista = Programadas.infinitivo(hace);
             if (vieja != null) RecordatoriosNexa.quitar(this, vieja.id);
             Recordatorios.R r = RecordatoriosNexa.programar(this, lista, cuando, pasos.toString());
             ultimaProgramada = r.id; ultimaProgramadaEn = SystemClock.uptimeMillis();
@@ -5159,8 +5172,72 @@ public class ManosNexa extends AccessibilityService {
         }
     }
 
+    // ── 0.6.7: avisos por la batería ────────────────────────────────────────────────
+    private Hecho avisoDeBateria(JSONObject a) throws Exception {
+        final String tipo = "programar";
+        int nivel = a.optInt("nivel", -1);
+        if (nivel < 1 || nivel > 100) return new Hecho(tipo, false, "¿A qué porcentaje te aviso?");
+        int[] b = BateriaNexa.ahora(this);
+        if (b[0] < 0) return new Hecho(tipo, false, "No pude leer la batería de este teléfono.");
+        boolean carga = b[1] == 1;
+        String sentido = Programadas.sentidoBateria(a.optString("sentido"), nivel, b[0], carga);
+        if (sentido.isEmpty()) {
+            if (b[0] == nivel) return new Hecho(tipo, true, "Ya está en " + b[0] + " %.");
+            return new Hecho(tipo, true, "baja".equals(a.optString("sentido")) ? "Ya está por debajo: vas en " + b[0] + " %." : "Ya pasó de " + nivel + ": vas en " + b[0] + " %.");
+        }
+        String pasos = a.optString("pasos", "");
+        Map<String, String> m0 = null;
+        if (!pasos.isEmpty()) {
+            JSONArray pa = new JSONArray(pasos);
+            for (int i = 0; i < pa.length(); i++) if (!pa.getJSONObject(i).optString("tipo").matches(Programadas.SE_PUEDE)) return new Hecho(tipo, false, "Eso no lo dejo programado: lo haces tú en el momento.");
+            m0 = planDe(pa).get(0);
+        }
+        String cuando = nivel == 100 && "sube".equals(sentido) ? "cuando la batería esté cargada del todo" : "cuando la batería " + ("baja".equals(sentido) ? "baje" : "suba") + " a " + nivel + " %";
+        String texto = m0 == null ? "avisarte " + cuando : cuando + ", " + Programadas.infinitivo(Programadas.accionDicha(m0, ""));
+        BateriaNexa.agregar(this, nivel, sentido, pasos, texto);
+        return new Hecho(tipo, true, Programadas.queHaraBateria(sentido, nivel, b[0], carga, m0));
+    }
+
+    /** Llegó el nivel de un aviso de batería. Una sola vez; en llamada solo notifica y lo dice al colgar. */
+    void bateriaSuena(final BateriaNexa.Aviso x, final int pct, final boolean carga) {
+        final String dicho = x.nivel == 100 && "sube".equals(x.sentido) ? "Tu batería ya está cargada del todo." : "Tu batería " + ("baja".equals(x.sentido) ? "bajó" : "subió") + " a " + pct + " %.";
+        Registro.i(TAG, "bateria: llegó al nivel del aviso (" + x.sentido + " a " + x.nivel + ", va en " + pct + ")");
+        if (!x.pasos.isEmpty()) {
+            ui.post(() -> programadaSuena(x.texto.replaceFirst("^cuando la bater[ií]a [^,]+, ", ""), x.pasos, System.currentTimeMillis(), false, dicho));
+            return;
+        }
+        RecordatoriosNexa.notificar(this, dicho, "Me pediste que te avisara " + x.texto.replaceFirst("^avisarte ", "") + ".", "", true);
+        final long hasta = SystemClock.uptimeMillis() + 30 * 60000L;
+        final Runnable[] decir = new Runnable[1];
+        decir[0] = () -> {
+            if (enLlamada()) { if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(decir[0], 20000); return; }
+            if (callado()) { Registro.i(TAG, "bateria: en silencio o no molestar, solo la notificación"); return; }
+            decirEnVoz(dicho);
+        };
+        ui.post(decir[0]);
+    }
+
+    private boolean enLlamada() {
+        try {
+            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            return tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE;
+        } catch (Exception e) { return false; }
+    }
+
+    /** El teléfono en silencio o en «no molestar»: los avisos que no se pidieron en el momento no se dicen en voz alta. */
+    private boolean callado() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return true;
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm != null && nm.getCurrentInterruptionFilter() > android.app.NotificationManager.INTERRUPTION_FILTER_ALL;
+        } catch (Exception e) { return false; }
+    }
+
+    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde) { programadaSuena(texto, pasos, cuando, tarde, null); }
+
     /** Llegó la hora de una acción programada: la avisa unos segundos antes, con «espera» para frenarla, y la hace. */
-    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde) {
+    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde, final String primero) {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && !pm.isInteractive()) {
@@ -5169,11 +5246,7 @@ public class ManosNexa extends AccessibilityService {
                 w.acquire(15000);
             }
         } catch (Exception ignorada) { /* igual lo dice */ }
-        boolean enLlamada = false;
-        try {
-            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
-            enLlamada = tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE;
-        } catch (Exception ignorada) { /* sin permiso: como si no */ }
+        boolean enLlamada = enLlamada();
         String hora = Recordatorios.horaDicha(cuando, java.util.TimeZone.getDefault());
         if (tarde || enLlamada) {
             // No la hace tarde ni encima de una llamada por su cuenta: dice que se pasó y pregunta
@@ -5186,7 +5259,7 @@ public class ManosNexa extends AccessibilityService {
             return;
         }
         String h0 = hora.replaceFirst("^a ", "");
-        final String aviso = (h0.startsWith("la ") ? "Es " : "Son ") + h0 + ": voy a " + texto + ". Di «espera» para frenarlo.";
+        final String aviso = (primero != null ? primero.replaceFirst("\\.$", "") : (h0.startsWith("la ") ? "Es " : "Son ") + h0) + ": voy a " + texto + ". Di «espera» para frenarlo.";
         final int[] intentos = { 0 };
         final Runnable[] hacer = new Runnable[1];
         hacer[0] = () -> {
