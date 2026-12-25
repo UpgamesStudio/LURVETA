@@ -660,6 +660,16 @@ final class Ordenes {
         // muletillas («buenas» es una de ellas) y con la frase entera, porque traen «y» y comas que no son órdenes aparte
         String rutina = Rutinas.entender(Parecido.llano(original), original);
         if (rutina != null) return "[" + rutina + "]";
+        // 0.6.7: «a las 11:50 llamar a mamita», «mañana al mediodía escríbele a Nati si ya llegó»: una acción a una hora.
+        // Va antes de los mensajes, para que «escríbele a Nati mañana a las 8…» no lo envíe ya ni tome la hora como el nombre
+        {
+            long ahora0 = relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis();
+            java.util.TimeZone zona0 = zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault();
+            String prog = Programadas.sobreLoProgramado(Parecido.llano(original), original, ahora0, zona0);
+            if (prog != null) return prog;
+            prog = Programadas.entender(Parecido.llano(original), original, ahora0, zona0);
+            if (prog != null) return "[" + prog + "]";
+        }
         // Mensajes dichos como habla la gente («pregúntale a mamita cómo está»): también con la frase entera y sin quitarle
         // muletillas, porque lo que se dicta puede traer «este», «pues» o «y» que sí son parte del mensaje
         String recado = Recados.entender(original);

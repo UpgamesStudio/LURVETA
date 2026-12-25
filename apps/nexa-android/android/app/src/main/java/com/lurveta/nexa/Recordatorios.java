@@ -30,6 +30,7 @@ final class Recordatorios {
         int veces;               // cuántas veces ha sonado a su hora sin que respondan
         long sigue;              // la próxima vez que suena, si se pospuso o se repite; 0 = a su hora
         long evento;             // id del evento en el calendario del teléfono, si se guardó ahí; 0 = no
+        String pasos = "";       // 0.6.7: una acción programada (los pasos de Nexa); vacío = un recordatorio de siempre
 
         /** La próxima vez que este recordatorio debe sonar. */
         long proximo() {
@@ -245,6 +246,18 @@ final class Recordatorios {
         if (p.texto.isEmpty() && p.enSegundos > 0) return null;
         if (p.texto.isEmpty() && !pide) return null;
         p.cita = Parecido.llano(p.texto).matches(".*\\b(?:" + CITA + ")\\b.*");
+        return p;
+    }
+
+    /** 0.6.7: el tiempo dicho en la frase y, en resto[0], la frase sin él (para programar una acción a esa hora). */
+    static Pedido soloTiempo(String l, String original, long ahora, TimeZone tz, String[] resto) {
+        if (l == null || original == null || l.length() != original.length()) return null;
+        Pedido p = new Pedido();
+        boolean[] fuera = new boolean[l.length()];
+        tiempos(l, p, fuera, ahora, tz);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < original.length(); i++) b.append(fuera[i] ? ' ' : original.charAt(i));
+        if (resto != null && resto.length > 0) resto[0] = b.toString().replaceAll("\\s+", " ").trim();
         return p;
     }
 

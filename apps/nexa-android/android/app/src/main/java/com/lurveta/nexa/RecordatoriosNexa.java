@@ -53,7 +53,7 @@ final class RecordatoriosNexa {
                 JSONObject o = a.getJSONObject(i);
                 Recordatorios.R r = new Recordatorios.R();
                 r.id = o.optString("id"); r.texto = o.optString("texto"); r.cuando = o.optLong("cuando"); r.cita = o.optBoolean("cita"); r.antes = o.optInt("antes");
-                r.previoDado = o.optBoolean("previo"); r.veces = o.optInt("veces"); r.sigue = o.optLong("sigue"); r.evento = o.optLong("evento");
+                r.previoDado = o.optBoolean("previo"); r.veces = o.optInt("veces"); r.sigue = o.optLong("sigue"); r.evento = o.optLong("evento"); r.pasos = o.optString("pasos");
                 if (!r.id.isEmpty() && r.cuando > 0) l.add(r);
             }
         } catch (Exception e) { Registro.w(TAG, "recordatorios: la lista guardada no se pudo leer"); }
@@ -64,7 +64,7 @@ final class RecordatoriosNexa {
         JSONArray a = new JSONArray();
         try {
             for (Recordatorios.R r : l) a.put(new JSONObject().put("id", r.id).put("texto", r.texto).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.antes)
-                .put("previo", r.previoDado).put("veces", r.veces).put("sigue", r.sigue).put("evento", r.evento));
+                .put("previo", r.previoDado).put("veces", r.veces).put("sigue", r.sigue).put("evento", r.evento).put("pasos", r.pasos == null ? "" : r.pasos));
         } catch (Exception ignorada) { /* claves fijas */ }
         Ajustes.recordatorios(c, a.toString());
     }
@@ -79,6 +79,26 @@ final class RecordatoriosNexa {
         Registro.i(TAG, "recordatorios: guardado uno" + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
         programar(c);
         return r;
+    }
+
+    /** 0.6.7: una acción programada. Suena con la misma alarma exacta que los recordatorios, y sigue tras reiniciar. */
+    static Recordatorios.R programar(Context c, String texto, long cuando, String pasos) {
+        Recordatorios.R r = new Recordatorios.R();
+        r.id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 1296), 36);
+        r.texto = texto; r.cuando = cuando; r.pasos = pasos == null ? "" : pasos;
+        synchronized (candado) { List<Recordatorios.R> l = leer(c); l.add(r); escribir(c, l); }
+        ultimoGuardado = r.id; ultimoBorrado = null; ultimoCambio = System.currentTimeMillis();
+        Registro.i(TAG, "programada: guardada una, suena en " + Math.max(0, (cuando - System.currentTimeMillis()) / 1000) + " s");
+        programar(c);
+        return r;
+    }
+
+    /** Las acciones programadas que quedan, de la más próxima a la más lejana. */
+    static List<Recordatorios.R> programadas(Context c) {
+        List<Recordatorios.R> l = new ArrayList<>();
+        for (Recordatorios.R r : leer(c)) if (r.pasos != null && !r.pasos.isEmpty()) l.add(r);
+        l.sort((a, b) -> Long.compare(a.cuando, b.cuando));
+        return l;
     }
 
     static Recordatorios.R quitar(Context c, String id) {
@@ -139,12 +159,15 @@ final class RecordatoriosNexa {
         TimeZone tz = TimeZone.getDefault();
         StringBuilder dicho = new StringBuilder(), ids = new StringBuilder(), corto = new StringBuilder();
         boolean pregunta = false;
+        List<Recordatorios.R> hacer = new ArrayList<>();
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
             boolean cambio = false;
             for (Recordatorios.R r : new ArrayList<>(l)) {
                 if (r.proximo() > ahora + 15000) continue;
                 cambio = true;
+                // 0.6.7: una acción programada no se repite ni se pospone: se hace una vez (o se pregunta si se pasó la hora)
+                if (r.pasos != null && !r.pasos.isEmpty()) { l.remove(r); hacer.add(r); continue; }
                 boolean previo = r.cita && r.antes > 0 && !r.previoDado && r.sigue == 0 && ahora < r.cuando - 60000;
                 if (dicho.length() > 0) dicho.append(' ');
                 if (corto.length() > 0) corto.append(" · ");
@@ -169,6 +192,13 @@ final class RecordatoriosNexa {
             if (cambio) escribir(c, l);
         }
         programar(c);
+        for (Recordatorios.R r : hacer) {
+            boolean tarde = ahora - r.cuando > 10 * 60000L;
+            ManosNexa m0 = ManosNexa.viva;
+            Registro.i(TAG, "programada: llegó la hora" + (tarde ? " (se pasó: el teléfono estaba apagado o Nexa no corría)" : "") + (m0 == null ? ", sin las manos de Nexa" : ""));
+            if (m0 != null) m0.programadaSuena(r.texto, r.pasos, r.cuando, tarde);
+            else notificar(c, "No pude: " + r.texto, "Era la hora de " + r.texto + ", pero Nexa no estaba encendida. No lo hice.", "", false);
+        }
         if (dicho.length() == 0) return;
         ManosNexa m = ManosNexa.viva;
         Registro.i(TAG, "recordatorios: suena" + (pregunta ? "" : " (aviso previo)") + (m == null ? ", sin la voz (las manos están apagadas)" : ""));
@@ -232,7 +262,7 @@ final class RecordatoriosNexa {
     }
 
     // Con la voz de Nexa el aviso va callado (habla ella); sin ella, suena como una alarma
-    private static void notificar(Context c, String titulo, String texto, String ids, boolean conVoz) {
+    static void notificar(Context c, String titulo, String texto, String ids, boolean conVoz) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
