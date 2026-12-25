@@ -45,7 +45,7 @@ export const TOMAS = [
   { id: 'c3', dur: 3.2, ...GRIS, humo: [.1, [.5, .56, .64]], prep(R) { R.guiar(R.heroe, recto(80, -1, 74)); R.rivales.slice(0, 6).forEach((p, k) => R.guiar(p, recto(140 + 17 * k, k % 2 ? 2.2 : -1.6, 71))); },
     cam(R, c, u) { R.mira(c, R.local(R.heroe, L(-17, -10, S(u)), L(5, 2, u), L(9, 3.2, S(u))), R.local(R.heroe, L(14, 20, u), 0, .6, R.b), 54); } },
   { id: 'c4', dur: 2, ...GRIS, prep(R) { R.cada(() => { R.heroe.vuelta = 3; }); R.guiar(R.heroe, t => ({ s: 120 + 70 * t, d: -1, v: 70 + 6 * t, rpm: 10800 + 1900 * t, volante: .02 * Math.sin(t * 8) })); R.rivales.slice(0, 4).forEach((p, k) => R.guiar(p, recto(150 + 16 * k, k % 2 ? 2.2 : -1.6, 72))); },
-    cam(R, c, u) { R.mira(c, R.enCoche(R.heroe, .02, .92, L(.02, 0, u)), R.enCoche(R.heroe, 6, .15, 0, R.b), 74); R.temblor(c, .005); } },
+    cam(R, c, u) { R.mira(c, R.enCoche(R.heroe, .16, .96, L(.02, 0, u)), R.enCoche(R.heroe, 6, -1.7, 0, R.b), 78); R.temblor(c, .0015); } },
   { id: 'c5', dur: 2, ...ORO, prep(R) { R.guiar(R.heroe, recto(330, -1.5, 82, { chispas: .8 })); R.rivales.slice(0, 5).forEach((p, k) => R.guiar(p, recto(352 + 14 * k, k % 2 ? 2.2 : -1, 78))); },
     cam(R, c, u) { R.mira(c, R.local(R.heroe, L(-7.5, -5, S(u)), 0, L(.5, .85, u)), R.local(R.heroe, 12, 0, .7, R.b), 56); R.temblor(c, .008); } },
   // ── 4. La remontada: un adelantamiento por segundo
