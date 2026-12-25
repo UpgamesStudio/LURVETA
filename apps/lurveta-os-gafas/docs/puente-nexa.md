@@ -31,7 +31,10 @@ Una orden que no se conoce se ignora: así una Nexa más nueva no rompe unas gaf
 
 ## Lo que las gafas le mandan a Nexa
 
-`what = 10` con `op = toque`: la persona tocó el mando y quiere hablarle.
+`what = 10`, con:
+
+- `op = vista`, `si`: la vista se abrió o se cerró. Llega también al saludar. Con la vista cerrada, Nexa no manda nada y sus órdenes de gafas no existen.
+- `op = toque`: la persona tocó el mando y quiere hablarle.
 
 ## Los ojos
 

@@ -36,11 +36,12 @@ public class PuenteService extends Service {
         @Override public void handleMessage(Message x) {
             if (!permitido(c, x.sendingUid)) { Log.w(Visor.TAG, "puente: no dejo entrar a uid " + x.sendingUid); return; }
             Bundle b = x.getData();
-            if (x.what == HOLA) { nexa = x.replyTo; Visor.nexa = true; Log.i(Visor.TAG, "puente: Nexa conectada"); if (nexa != null) try { IBinder q = nexa.getBinder(); q.linkToDeath(() -> post(PuenteService::soltar), 0); } catch (RemoteException e) { soltar(); } }
+            if (x.what == HOLA) { nexa = x.replyTo; Visor.nexa = true; Log.i(Visor.TAG, "puente: Nexa conectada"); if (nexa != null) try { IBinder q = nexa.getBinder(); q.linkToDeath(() -> post(PuenteService::soltar), 0); } catch (RemoteException e) { soltar(); } aNexa("vista", Visor.vista != null); }
             else if (x.what == ADIOS) soltar();
             else if (x.what == ORDEN && !Visor.orden(c, b)) Log.w(Visor.TAG, "puente: orden desconocida «" + b.getString("op") + "»");
         }
     }
     /** Algo para Nexa («toque»: que oiga ya). false si no está conectada. */
-    static boolean aNexa(String op) { Messenger n = nexa; if (n == null) return false; try { Message x = Message.obtain(null, A_NEXA); Bundle b = new Bundle(); b.putString("op", op); x.setData(b); n.send(x); return true; } catch (RemoteException e) { return false; } }
+    static boolean aNexa(String op) { return aNexa(op, true); }
+    static boolean aNexa(String op, boolean si) { Messenger n = nexa; if (n == null) return false; try { Message x = Message.obtain(null, A_NEXA); Bundle b = new Bundle(); b.putString("op", op); b.putBoolean("si", si); x.setData(b); n.send(x); return true; } catch (RemoteException e) { return false; } }
 }

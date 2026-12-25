@@ -20,3 +20,6 @@ dependencies {
     // La cámara doble por USB (UVC). Licencia Apache 2.0; por dentro usa libuvc (BSD), libusb (LGPL 2.1) y libjpeg-turbo
     implementation 'com.herohan:UVCAndroid:1.0.13'
 }
+
+// Kotlin 1.8 ya trae lo de jdk7 y jdk8; las copias viejas que arrastra la librería chocan
+configurations.configureEach { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'; exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8' }

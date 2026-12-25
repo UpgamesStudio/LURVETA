@@ -40,7 +40,7 @@ final class VisorVista extends GLSurfaceView implements GLSurfaceView.Renderer {
     /** Sin un cuadro nuevo durante este tiempo, la cámara se da por muerta: una imagen congelada engaña más que una negra. */
     static final long MUERTA_MS = 450;
 
-    final Modo modo; private final Context c; private final boolean prueba; private final int giroPantalla;
+    final Modo modo; private final Context c; private final boolean prueba; private volatile int giroPantalla;
     private final Hud hud = new Hud(); private LapizAndroid lapiz; private volatile Fuente fuente;
     private int prog, progFoto, texCam, texHud, vbo, ibo, fbo, texFoto; private int ancho = 1, alto = 1; private boolean dos;
     private SurfaceTexture stCam, stHud; private Surface supHud; private volatile boolean hayCam, hayHud; private volatile long ultimo; private boolean hudPintado;
@@ -95,7 +95,7 @@ final class VisorVista extends GLSurfaceView implements GLSurfaceView.Renderer {
         lapiz = new LapizAndroid(c); hud.hz.medidor(lapiz); mallaVieja = true; antes = 0; medidaDesde = 0;
     }
     private void soltarSuperficies() { if (supHud != null) supHud.release(); if (stHud != null) stHud.release(); if (stCam != null) stCam.release(); supHud = null; stHud = stCam = null; }
-    @Override public void onSurfaceChanged(GL10 g, int w, int h) { ancho = w; alto = h; dos = modo == Modo.VISOR || w > h * 3; mallaVieja = true; Log.i(TAG, "vista: " + modo + " " + w + "x" + h + (dos ? ", una imagen por ojo" : ", una imagen")); }
+    @Override public void onSurfaceChanged(GL10 g, int w, int h) { ancho = w; alto = h; android.view.Display d = getDisplay(); if (d != null) giroPantalla = d.getRotation(); dos = modo == Modo.VISOR || w > h * 3; mallaVieja = true; Log.i(TAG, "vista: " + modo + " " + w + "x" + h + (dos ? ", una imagen por ojo" : ", una imagen")); }
 
     private void malla() {
         Optica o = Ajustes.optica(c, modo != Modo.VISOR); o.zoom = zoomX; Fuente f = fuente; double t = Math.tan(Ajustes.medida(c, "campo") / 2 * Optica.G);
@@ -188,6 +188,6 @@ final class VisorVista extends GLSurfaceView implements GLSurfaceView.Renderer {
         new Thread(() -> { byte[] r = null; try { px.position(0); Bitmap b = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888); b.copyPixelsFromBuffer(px); ByteArrayOutputStream o = new ByteArrayOutputStream(300000); b.compress(Bitmap.CompressFormat.JPEG, 80, o); b.recycle(); r = o.toByteArray(); } catch (RuntimeException | OutOfMemoryError e) { Log.w(TAG, "foto: " + e); } for (Consumer<byte[]> q : quien) q.accept(r); }, "foto").start();
     }
 
-    @Override public void onResume() { Visor.vista = this; super.onResume(); }
-    @Override public void onPause() { super.onPause(); cerrarCamara(); if (Visor.vista == this) { Visor.vista = null; Visor.vaciar(); } }
+    @Override public void onResume() { Visor.vista = this; super.onResume(); PuenteService.aNexa("vista", true); }
+    @Override public void onPause() { super.onPause(); cerrarCamara(); if (Visor.vista == this) { Visor.vista = null; Visor.vaciar(); PuenteService.aNexa("vista", false); } }
 }

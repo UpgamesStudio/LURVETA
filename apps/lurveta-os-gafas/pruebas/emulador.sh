@@ -3,20 +3,7 @@
 # Uso: emulador.sh <apk> <carpeta de salida>. Cada comprobación sale con ✓ o ✗ en resumen.txt.
 set -u
 APK="$1"; S="$2"; mkdir -p "$S"; R="$S/resumen.txt"; : > "$R"; P=com.lurveta.os
-SDK="$ANDROID_HOME"; IMG="system-images;android-34;google_apis;x86_64"; export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
-bien() { echo "✓ $1" | tee -a "$R"; }; mal() { echo "✗ $1" | tee -a "$R"; }; es() { if [ "$2" = "1" ]; then bien "$1"; else mal "$1"; fi; }
-hay() { timeout 20 adb logcat -d -s "$1" 2>/dev/null | grep -cE "$2"; }
-espera() { local i; for i in $(seq 1 "$3"); do [ "$(hay "$1" "$2")" -gt 0 ] && { echo 1; return; }; sleep 1; done; echo 0; }
-banco() { local q="$1"; shift; timeout 20 adb shell am broadcast -n $P/.BancoReceiver -a $P.BANCO --es que "$q" "$@" > /dev/null; }
-orden() { local op="$1"; shift; banco orden --es op "$op" "$@"; }
-foto() { timeout 30 adb exec-out screencap -p ${2:+-d "$2"} > "$S/$1.png"; }
-
-yes | sdkmanager "$IMG" platform-tools emulator > /dev/null 2>&1
-echo no | avdmanager create avd -n gafas -k "$IMG" -d pixel_6 --force > /dev/null 2>&1
-emulator -avd gafas -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene -memory 4096 > "$S/emulador.txt" 2>&1 &
-EMU=$!; trap 'adb emu kill > /dev/null 2>&1; kill $EMU 2>/dev/null' EXIT
-timeout 300 adb wait-for-device; for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2; done
-adb shell input keyevent 82; adb shell svc power stayon true; adb logcat -G 8M; adb logcat -c
+. "$(dirname "$0")/android.sh"
 adb install -r -g "$APK" | tail -1; es "se instala" "$(adb shell pm list packages | grep -c "^package:$P\s*$")"
 
 # ── 1. El inicio en el celular ──
@@ -26,12 +13,8 @@ adb shell am start -n $P/.InicioActivity > /dev/null 2>&1; es "ser el inicio del
 N="$(adb shell dumpsys package $P | sed -n '/requested permissions/,/install permissions/p' | grep -E 'INTERNET|RECORD_AUDIO|EXTERNAL_STORAGE' | wc -l)"; es "no pide internet, micrófono ni archivos" "$([ "$N" = 0 ] && echo 1 || echo 0)"
 
 # ── 2. Unas gafas simuladas: segunda pantalla de 3840 × 1080 ──
-adb shell settings put global overlay_display_devices 3840x1080/320; sleep 5
-D="$(adb shell dumpsys display | grep -oE 'mDisplayId=[0-9]+' | sort -u | grep -v '=0$' | head -1 | cut -d= -f2 | tr -d '\r')"; echo "pantalla externa: $D"; adb shell dumpsys SurfaceFlinger --display-id > "$S/pantallas.txt"; cat "$S/pantallas.txt"
-FIS="$(adb shell dumpsys display | grep -oE 'uniqueId="?(overlay|local):[^",]*' | sort -u | tr '\n' ' ')"; echo "$FIS"
+pantalla_externa
 adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; es "el inicio nota que las gafas están conectadas en 3D" "$(adb shell cat /sdcard/v.xml | grep -c 'Conectadas, en 3D')"
-gafas() { adb logcat -c; adb shell am start --display "$D" -n $P/.VisorActivity --es modo GAFAS --ez prueba true -f 0x18000000 > /dev/null 2>&1; }
-externa() { banco captura --es nombre "$1"; sleep 3; adb shell run-as $P cat files/$1.png > "$S/$1.png" 2>/dev/null; [ "$(stat -c %s "$S/$1.png" 2>/dev/null || echo 0)" -gt 20000 ] && echo 1 || echo 0; }
 adb shell am start -n $P/.InicioActivity > /dev/null 2>&1; sleep 1; adb shell run-as $P mkdir -p shared_prefs; gafas
 es "la vista abre en las gafas con una imagen por ojo" "$(espera LurvetaOS 'GAFAS 3840x1080, una imagen por ojo' 20)"
 sleep 6; banco nexa; sleep 2; es "Nexa se conecta por el puente" "$(espera BANCO 'nexa: conectada' 8)"; orden tapas --ez si true; sleep 2; es "captura: reposo con tapas" "$(externa 2-gafas-reposo)"
