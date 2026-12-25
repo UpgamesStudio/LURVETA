@@ -14,6 +14,7 @@ md reiniciar; md hora:7
 md desbloqueo 2
 espera_n 'mensaje del día: banner arriba' 1 20
 espera_n 'panel: dice «Tu mensaje de hoy' 1 20
+sleep 2                                         # que termine de aparecer (entra con un fundido)
 foto e13-01-mensaje-del-dia-oscuro              # para ponerla junto a la lámina 5
 md estado
 marca 'AL DESBLOQUEAR' 'mensaje del día|panel:|prueba:|conversación' 30
