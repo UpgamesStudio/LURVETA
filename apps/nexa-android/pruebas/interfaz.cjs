@@ -68,6 +68,7 @@ const TELEFONO = () => {
     return { pregunta: true };
   };
   const base = {
+    version: () => 13,   // 0.6.7: la versión instalada, que la interfaz manda al servidor
     // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
     sesion: (tok, u) => { anota('sesion', tok, u); try { sessionStorage.setItem('__tel_sesion', JSON.stringify({ token: tok || '', usuario: u || '' })); } catch (_) {} },
     sesionGuardada: () => { try { return sessionStorage.getItem('__tel_sesion') || '{}'; } catch (_) { return '{}'; } },
@@ -130,7 +131,9 @@ const RESPUESTAS = {
       const req = route.request(), u = new URL(req.url()), cuerpo = req.postDataJSON?.() || null;
       const cab = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cab });
-      pedidos.push({ m: req.method(), ruta: u.pathname + u.search, cuerpo, auth: req.headers().authorization || '' });
+      // 0.6.7: la app manda su versión en la dirección (?nexa_v=); se anota aparte para que las rutas sigan siendo las de siempre
+      const nexaV = u.searchParams.get('nexa_v'); u.searchParams.delete('nexa_v');
+      pedidos.push({ m: req.method(), ruta: u.pathname + u.search, cuerpo, auth: req.headers().authorization || '', version: nexaV });
       const json = (status, d) => route.fulfill({ status, headers: cab, contentType: 'application/json', body: JSON.stringify(d) });
       if (u.pathname === '/auth/login') {
         if (cuerpo.password === 'mala') return json(401, { success: false, error: 'Usuario o contraseña incorrectos' });
@@ -226,6 +229,7 @@ const RESPUESTAS = {
     c.prueba('el código 2FA viaja en el segundo intento', login.cuerpo.token2fa === '482913' && login.cuerpo.password === 'buena');
     c.prueba('la sesión queda guardada en el teléfono (cifrada allá), no en la página, y la contraseña en ningún lado', await p.evaluate(() => JSON.parse(window.NexaTelefono.sesionGuardada()).token === 'tok.de.prueba' && !localStorage.getItem('nexa_token') && !JSON.stringify(localStorage).includes('tok.de.prueba') && !JSON.stringify(localStorage).includes('buena')));
     c.prueba('el login no manda ninguna sesión anterior', login.auth === '');
+    c.prueba('el pedido lleva la versión de la app (?nexa_v=13), para que el servidor rechace las viejas', login.version === '13', String(login.version));
 
     // ── 2 · Primeros pasos ──────────────────────────────────────────────────
     c.seccion('Primeros pasos');
