@@ -20,10 +20,13 @@ public class Avisos extends NotificationListenerService {
     private boolean bloqueado() { android.app.KeyguardManager k = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE); return k == null || k.isKeyguardLocked(); }
     @Override public void onListenerConnected() {
         contar(); if (cerradura != null) return;
-        cerradura = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, android.content.Intent i) { if (android.content.Intent.ACTION_USER_PRESENT.equals(i.getAction())) losQueEsperaban(); else Visor.con(Hud::sinAvisos); } };
+        cerradura = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, android.content.Intent i) { if (android.content.Intent.ACTION_USER_PRESENT.equals(i.getAction())) alAbrir(20); else { reloj.removeCallbacksAndMessages(null); Visor.con(Hud::sinAvisos); } } };
         android.content.IntentFilter f = new android.content.IntentFilter(android.content.Intent.ACTION_USER_PRESENT); f.addAction(android.content.Intent.ACTION_SCREEN_OFF); registerReceiver(cerradura, f);
     }
-    @Override public void onListenerDisconnected() { if (cerradura != null) try { unregisterReceiver(cerradura); } catch (IllegalArgumentException ignorada) { /* ya no estaba */ } cerradura = null; }
+    @Override public void onListenerDisconnected() { reloj.removeCallbacksAndMessages(null); if (cerradura != null) try { unregisterReceiver(cerradura); } catch (IllegalArgumentException ignorada) { /* ya no estaba */ } cerradura = null; }
+    private final android.os.Handler reloj = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Android avisa que se desbloqueó un instante antes de quitar el bloqueo del todo: se espera a que de verdad no esté, y nunca se muestra antes. */
+    private void alAbrir(int veces) { if (!bloqueado()) { android.util.Log.i(Visor.TAG, "avisos: desbloqueado, esperaban " + esperan.size()); losQueEsperaban(); } else if (veces > 0) reloj.postDelayed(() -> alAbrir(veces - 1), 300); }
     /** Al desbloquear: los tres últimos que siguen sin verse. */
     private void losQueEsperaban() {
         java.util.List<String> k = new java.util.ArrayList<>(esperan); esperan.clear(); if (k.isEmpty()) return; k = k.subList(Math.max(0, k.size() - 3), k.size());
