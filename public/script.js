@@ -6437,7 +6437,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261221a'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261225a'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {
@@ -6492,6 +6492,15 @@ async function ecoCargarPlan(desplazar) {
 if (new URLSearchParams(location.search).get('plan') === '1') {
   setTimeout(() => { try { switchTab('economia'); } catch (_) {} setTimeout(() => ecoCargarPlan(true), 600); }, 1500);
 }
+// De vuelta de la página de Mercado Pago (PSE, saldo o tarjeta): biblioteca.html?compra=ID. Se pregunta al servidor cómo quedó.
+(function ugVueltaDePago() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('compra')) return;
+  const id = q.get('compra');
+  try { const u = new URL(location.href); u.searchParams.delete('compra'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {}
+  const planes = () => window.LurvetaV3?.planes ? window.LurvetaV3.planes() : ecoCargarPlan(true);
+  setTimeout(() => ugPagosListo().then(() => window.UGPagos.vuelta(id, { alReintentar: planes })).catch(() => {}), 300);
+})();
 
 // ── ?q=búsqueda (buscador de Google y enlaces compartidos) ──
 (function buscarDesdeURL() {

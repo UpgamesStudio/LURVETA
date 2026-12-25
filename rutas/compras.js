@@ -25,6 +25,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
             logger.error(`[compras] ${c._id}: ${ids.length} pagos aprobados en la misma ventana; revisar devolución`);
         },
     });
+    tienda.vincular({ antesDePagar: C.antesDePagar });   // tarjeta, PayPal y Lurs de la web miran antes si hay un pago en revisión
     const ok = (res, d) => res.json({ success: true, ...d });
     const envolver = fn => async (req, res) => {
         try { await fn(req, res); }
