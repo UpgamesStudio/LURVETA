@@ -157,12 +157,12 @@ public class MensajesPrueba {
         es("sin ids", Mensajes.burbujas(sin, 1080, 300, 2100), "[otro:texto:Hola, otro:audio, yo:texto:Bueno]");
         // Un grupo: quién dijo cada cosa
         List<Mensajes.Pieza> gr = new ArrayList<>();
-        gr.add(new Mensajes.Pieza("com.whatsapp:id/name_in_group_tv", "Lauris", "", false, 60, 380, 250, 400));
+        gr.add(new Mensajes.Pieza("com.whatsapp:id/name_in_group_tv", "Marta", "", false, 60, 380, 250, 400));
         gr.add(new Mensajes.Pieza("com.whatsapp:id/message_text", "Yo llevo el pan", "", false, 60, 410, 500, 460));
         gr.add(new Mensajes.Pieza("com.whatsapp:id/name_in_group_tv", "~ Tío Beto", "", false, 60, 480, 250, 500));
         gr.add(new Mensajes.Pieza("com.whatsapp:id/control_btn", "", "Play", true, 70, 520, 170, 620));
         List<Mensajes.Burbuja> gbs = Mensajes.burbujas(gr, 1080, 300, 2100);
-        es("grupo, dicho", Mensajes.leerBurbujas(Mensajes.elegir(gbs, new Mensajes.Pedido(), 5, true).burbujas, "Familia", true), "Lauris escribió: «Yo llevo el pan». Tío Beto escribió: un audio.");
+        es("grupo, dicho", Mensajes.leerBurbujas(Mensajes.elegir(gbs, new Mensajes.Pedido(), 5, true).burbujas, "Familia", true), "Marta escribió: «Yo llevo el pan». Tío Beto escribió: un audio.");
         // Un mensaje largo suyo empieza casi a la izquierda: el chulo de enviado dice que es suyo
         List<Mensajes.Pieza> largo = new ArrayList<>();
         largo.add(new Mensajes.Pieza("com.whatsapp:id/message_text", "Te cuento que hoy salí temprano del trabajo y ya voy para la casa", "", false, 190, 400, 1000, 560));

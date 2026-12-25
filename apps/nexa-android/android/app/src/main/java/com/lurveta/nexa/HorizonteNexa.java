@@ -234,8 +234,8 @@ final class HorizonteNexa implements Horizonte.Oyente {
         final int yo = ++lecturas;
         new Thread(() -> {
             List<double[]> l = null; String pa = null;
-            try { l = s.letrasParaHorizonte(d); } catch (Exception ignorada) { /* sin pantalla */ }
-            if (atajo) pa = primerAtajo();
+            try { l = s.letrasParaHorizonte(d); } catch (Throwable ignorada) { /* sin pantalla */ }
+            try { if (atajo) pa = primerAtajo(); } catch (Throwable ignorada) { /* sin pantalla */ }
             final List<double[]> L = l; final String PA = pa;
             ui.post(() -> {
                 if (yo != lecturas) return;
@@ -248,6 +248,10 @@ final class HorizonteNexa implements Horizonte.Oyente {
     // ── El reloj de cuadros: un solo Choreographer, que se detiene cuando ya no se mueve nada ──
     private final Choreographer.FrameCallback cuadro = new Choreographer.FrameCallback() {
         @Override public void doFrame(long ns) {
+            try { cuadro(ns); }
+            catch (Throwable e) { corriendo = false; antes = 0; Registro.w(TAG, "horizonte: un cuadro falló; la burbuja sigue quieta hasta el próximo cambio", e); }
+        }
+        private void cuadro(long ns) {
             if (quitada || lienzo == null) { corriendo = false; return; }
             double real = antes == 0 ? 1 / 60.0 : (ns - antes) / 1e9;
             double dt = Math.min(.2, real);              // los tiempos son de reloj: si un cuadro tarda, la animación no va en cámara lenta

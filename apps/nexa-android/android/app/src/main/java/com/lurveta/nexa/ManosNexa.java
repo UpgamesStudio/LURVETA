@@ -3095,7 +3095,7 @@ public class ManosNexa extends AccessibilityService {
             String antes = appDeLaPersona();
             Registro.i(TAG, "mensajes: la persona estaba en " + (antes.isEmpty() ? "ninguna app" : antes));
             try {
-                if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Lauris" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                if (prueba) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("chat", "otro".equals(pruebaChat) ? "Marta" : c[0]).putExtra("texto", x.texto).putExtra("mudo", "mudo".equals(pruebaChat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1] + "&text=" + Uri.encode(x.texto))).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception e) { return new Hecho(tipo, false, "No pude abrir el chat con " + c[0]); }
             ChatVisto ch = null;

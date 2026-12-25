@@ -202,7 +202,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             // 0.6, mensajes: la mensajería de mentira hace de WhatsApp («si»), abre el chat de otra persona («otro») o su botón no envía («mudo»)
             if (i.hasExtra("chat_prueba")) { String v = i.getStringExtra("chat_prueba"); ManosNexa.pruebaChat = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: mensajería de mentira=" + ManosNexa.pruebaChat); return; }
-            // …y un chat ya abierto en ella: «falso_chat Mamita» o «falso_chat 'LOS AMO' --es grupo 'Lauris, Mamita, Nati, Tú'»
+            // …y un chat ya abierto en ella: «falso_chat Mamita» o «falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú'»
             if (i.hasExtra("falso_chat")) {
                 Intent w = new Intent(app, WhatsFalso.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("chat", i.getStringExtra("falso_chat")).putExtra("anota", true);
                 if (i.hasExtra("grupo")) w.putExtra("grupo", i.getStringExtra("grupo"));

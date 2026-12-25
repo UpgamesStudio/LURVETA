@@ -91,7 +91,8 @@ gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 
 # Apagada en los ajustes de voz, todo vuelve a ser como en la 0.4: hay que decir «nexa» cada vez
 gancho "--es ajuste_voz conversa=0,sonidos=0"
-decir 'nexa sube el volumen' 9
+decir 'nexa sube el volumen' 1
+espera_n 'conversación: no queda abierta' 1 20         # se espera a que termine de hablar, sin adivinar el tiempo
 marca 'APAGADA' 'paso:|fin ok|conversación:|panel: tono|prueba: voz conversa' 20
 gancho "--es ajuste_voz conversa=1,sonidos=1"
 

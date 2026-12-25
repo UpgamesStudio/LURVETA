@@ -41,7 +41,9 @@ espera_n 'panel: dice' 1 20
 sleep 0.5
 foto e14-04-responde
 marca 'RESPONDE' 'horizonte|panel:|paso:|fin ok|prueba:' 40
-sleep 4
+# lo que sigue finge cada estado con el gancho: la conversación abierta no debe ponerse a oír sola en medio
+gancho "--es oido 'gracias'" 4
+gancho "--es ajuste_voz conversa=0,sonidos=1" 2
 
 # 4. Oír, paso a paso: antes de abrirse el micrófono gira (como cuando piensa); abierto, la ola respira aunque haya silencio
 hz cerrar 2

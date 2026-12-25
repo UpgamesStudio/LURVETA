@@ -199,7 +199,7 @@ final class Horizonte {
             sx.a = 0; casaY = by.a; avisa("paso", null); if (al != null) al.movida(lado, casaY); return;
         }
         if (cortado) { if (hold) { hold = false; cerrar(false); if (al != null) al.suelta(false); } return; }
-        if (hold) { hold = false; boolean algo = np > 0 || te > .7; if (al != null) al.suelta(algo); if (!algo) cerrar(false); return; }
+        if (hold) { hold = false; boolean algo = np > 0 || te > .7 || System.nanoTime() - relojHold > 700_000_000L; if (al != null) al.suelta(algo); if (!algo) cerrar(false); return; }
         if (d.z != null) {
             if (!d.sirve) return;
             if (d.zAccion != null) { if (al != null) al.atajo(d.zAccion); return; }
@@ -216,7 +216,8 @@ final class Horizonte {
         if (lleva() && t > asoma && "reposo".equals(e)) { asoma = t + 3; avisa("paso", null); return; }
         if ("sorda".equals(e) || "reposo".equals(e) || "hablando".equals(e) || "hecho".equals(e)) { if (al != null) al.toque(); }
     }
-    private void sostiene() { hold = true; if (al != null) al.sostiene(); }
+    private long relojHold;
+    private void sostiene() { hold = true; relojHold = System.nanoTime(); if (al != null) al.sostiene(); }
     boolean conAcc() { return "oyendo".equals(est) && np == 0 && !hold && !porVoz && te > .55; }
     String[] acciones() { return new String[] { primeroAcc, "leer", "escribir" }; }
 

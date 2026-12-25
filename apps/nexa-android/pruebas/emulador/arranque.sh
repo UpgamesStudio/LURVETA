@@ -30,6 +30,8 @@ $ADB devices
 timeout 120 $ADB wait-for-device || { echo "EL EMULADOR NO APARECIÓ"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
 timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done' "$ADB" || { echo "NO TERMINÓ DE ARRANCAR"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
 echo "ARRANCÓ"
+# 0.6.9: si Nexa se cae, su motivo queda escrito (el búfer de caídas de Android, solo de este Android de prueba)
+( timeout 7200 $ADB logcat -b crash -v time > "$S/caidas${SUFIJO}.txt" 2>/dev/null & ) || true
 $ADB shell input keyevent 82 || true
 
 # --- Ayudas para los tramos nuevos (el tramo 04 trae sus propios pasos, tal como pasaron en la 0.4) ---
