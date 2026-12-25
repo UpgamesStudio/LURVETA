@@ -263,7 +263,7 @@ span.ob-t { display: block; }
 .ob-conv .ob-aro { width: var(--d); height: var(--d); }
 .ob-conv-t { flex: 1; min-width: 0; } .ob-conv-t .ob-t + .ob-t { margin-top: 1px; }
 .ob-conv[data-estado='pausa'] .ob-aro { opacity: .5; }
-.ob-conv-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.ob-conv-b { display: flex; flex-wrap: wrap; gap: 10px; } .ob-conv-b > * { flex: 1 1 0; width: auto; min-width: min-content; }   /* con letra grande, el botón que no cabe baja de renglón entero */
 .ob-pie-conv > .ob-conv-b { margin-top: calc(12px * var(--k)) !important; }
 .ob-conv-b .ob-boton { padding: 6px 2px; font-size: 17px; background: var(--boton); color: var(--crema); }
 .ob-conv-b .ob-boton .ob-ico { display: none; }

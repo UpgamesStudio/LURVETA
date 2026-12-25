@@ -165,7 +165,7 @@
   /** Falsa alarma: se paró todo y el mensaje ya salió. ac: { listo, ayuda } */
   P.ayFalsa = function ({ contactos, mensaje = 'Falsa alarma, estoy bien' }, ac = {}) {
     const a = O.aroListo({ r: 92, w: 16 }), v = contactos.length > 1;
-    return { nodo: pantalla('ay-falsa', { cab: cabecera('Falsa alarma', ac), cuerpo: [centrado(228, 92, a), T(394, 32, v ? 'Ya les avisé' : 'Ya le avisé', { p: 500, lh: 39, tag: 'h2' }), T(432, 19, `A ${juntos(contactos)}`, { c: 'gris' }), renglon(490, 26, 54, { p: mensaje }), T(562, 18, `Paré la llamada y ${v ? 'les' : 'le'} mandé este mensaje.`, { c: 'gris', lh: 26, holgado: true })], pie: [boton(664, 68, 'Listo', ac.listo, { tono: 'claro' }), boton(744, 68, 'Sí necesito ayuda', ac.ayuda, { tono: 'oscuro' })] }), entra: a.entra };
+    return { nodo: pantalla('ay-falsa', { cab: cabecera('Falsa alarma', ac), cuerpo: [centrado(228, 92, a), T(394, 32, v ? 'Ya les avisé' : 'Ya le avisé', { p: 500, lh: 39, tag: 'h2' }), T(432, 19, `A ${juntos(contactos)}`, { c: 'gris' }), renglon(490, 26, 54, { p: mensaje }), T(562, 18, `Paré la llamada y ${v ? 'les' : 'le'} mandé este mensaje.`, { c: 'gris', lh: 26 })], pie: [boton(664, 68, 'Listo', ac.listo, { tono: 'claro' }), boton(744, 68, 'Sí necesito ayuda', ac.ayuda, { tono: 'oscuro' })] }), entra: a.entra };
   };
   /** Ya habló con alguien. ac: { avisar, no, cambiar } */
   P.ayBien = function ({ contactos, mensaje = 'Estoy bien, ya pasó' }, ac = {}) {

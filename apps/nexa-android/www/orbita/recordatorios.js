@@ -182,7 +182,7 @@
   };
   /** Sonó con el teléfono apagado. hace: minutos. ac: { hecho, luego, cambiar } */
   P.recPaso = function ({ hora, minuto = 0, texto, hace, motivo = 'con el teléfono apagado. Te lo digo ahora que encendió.' }, ac = {}) {
-    return { nodo: pantalla('rec-paso', { cab: cabecera('Se te pasó uno', ac), cuerpo: [centrado(250, 96, aroPasado(96, 16, hora, minuto), linea(18, 'Hace', { c: 'gris', centro: true }), linea(28, rato(hace), { p: 500, centro: true })), T(424, 32, texto, { p: 500, lh: 38, tag: 'h2' }), T(462, 19, `Era a ${doce(hora) === 1 ? 'la' : 'las'} ${corta(hora, minuto)}, ${motivo}`, { c: 'gris', lh: 27, n: 2, holgado: true })], pie: [boton(584, 68, 'Ya lo hice', ac.hecho, { tono: 'claro' }), boton(664, 68, 'Recordármelo en una hora', ac.luego, { tono: 'oscuro' }), boton(744, 68, 'Ponerle otra hora', al(ac, 'hora'), { tono: 'oscuro' })] }) };
+    return { nodo: pantalla('rec-paso', { cab: cabecera('Se te pasó uno', ac), cuerpo: [centrado(250, 96, aroPasado(96, 16, hora, minuto), linea(18, 'Hace', { c: 'gris', centro: true }), linea(28, rato(hace), { p: 500, centro: true })), T(424, 32, texto, { p: 500, lh: 38, tag: 'h2' }), T(462, 19, `Era a ${doce(hora) === 1 ? 'la' : 'las'} ${corta(hora, minuto)}, ${motivo}`, { c: 'gris', lh: 27, n: 2 })], pie: [boton(584, 68, 'Ya lo hice', ac.hecho, { tono: 'claro' }), boton(664, 68, 'Recordármelo en una hora', ac.luego, { tono: 'oscuro' }), boton(744, 68, 'Ponerle otra hora', al(ac, 'hora'), { tono: 'oscuro' })] }) };
   };
   /** Lo que viene. dias: [{ dia: 'Hoy', items: [{ id, texto, hora, minuto, antes? }] }]. ac: { abrir(item), borrar(item), leer, nuevo } */
   P.recLista = function ({ dias = [] }, ac = {}) {
