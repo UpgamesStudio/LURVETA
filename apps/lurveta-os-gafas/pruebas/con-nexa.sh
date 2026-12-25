@@ -40,7 +40,7 @@ nexa "--es vetada_prueba ''"; adb shell input keyevent 3; sleep 3
 adb shell settings put global overlay_display_devices none; sleep 3; adb shell pm enable $P/$P.Casa > /dev/null; adb shell cmd package set-home-activity $P/$P.Casa > /dev/null 2>&1; adb shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS 2>/dev/null; adb shell appops set com.lurveta.nexa WRITE_SETTINGS allow
 frente() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
 llega() { local i; for i in $(seq 1 "$2"); do frente | grep -qE "$1" && { echo 1; return; }; sleep 1; done; frente >&2; echo 0; }
-adb shell input keyevent 3; es "el botón de inicio lleva a Lurveta OS" "$(llega 'com.lurveta.os' 8)"; foto 20-inicio-lurveta-os
+adb shell input keyevent 3; es "el botón de inicio lleva a Lurveta OS" "$(llega 'com.lurveta.os' 8)"; sleep 3; foto 20-inicio-lurveta-os
 decir 'nexa abre ajustes'; es "«abre ajustes»: los abre" "$(llega 'com.android.settings' 12)"; sleep 4; foto 21-abre-ajustes
 decir 'nexa toca battery'; es "«toca battery»: entra" "$(llega "SubSettings|PowerUsage|Battery" 12)"; sleep 3; foto 22-toca-bateria
 decir 'nexa ve al inicio'; es "«ve al inicio»: vuelve a Lurveta OS" "$(llega 'com.lurveta.os' 12)"; sleep 4

@@ -119,6 +119,8 @@ final class VisorVista extends GLSurfaceView implements GLSurfaceView.Renderer {
     @Override public void onDrawFrame(GL10 g) {
         long ns = System.nanoTime(); double dt = antes == 0 ? 1 / 60. : Math.min(.1, (ns - antes) * 1e-9); medir(ns); antes = ns; final long ahora = SystemClock.elapsedRealtime();
         final boolean tapas = modo != Modo.GAFAS || Ajustes.conTapas(c), quiere = tapas || prueba || hayUsb(ahora);
+        // De un lado al otro (media vuelta) el tamaño no cambia y Android no avisa: se mira aquí para que la cámara nunca quede de cabeza
+        if (modo != Modo.GAFAS && cuadros % 10 == 0) { android.view.Display d = getDisplay(); if (d != null) giroPantalla = d.getRotation(); }
         if (recarga) { recarga = false; mallaVieja = true; hud.limpio = Ajustes.limpio(c); }
         if (quiere && fuente == null) { abrirCamara(); mallaVieja = true; }
         if (hayCam) { hayCam = false; stCam.updateTexImage(); stCam.getTransformMatrix(mCam); if (ultimo == 0) mallaVieja = true; ultimo = ahora; cuadrosCam++; }

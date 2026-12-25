@@ -40,7 +40,7 @@
         <activity android:name=".AjustarActivity" android:exported="false" android:label="Ajustar la vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode" />
 
         <!-- La vista: siempre acostada, en su propia tarea para que viva en la pantalla de las gafas -->
-        <activity android:name=".VisorActivity" android:exported="false" android:label="Vista de las gafas" android:taskAffinity="com.lurveta.os.gafas" android:screenOrientation="landscape" android:resizeableActivity="true" android:excludeFromRecents="true" android:theme="@style/Lurveta.Vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".VisorActivity" android:exported="false" android:label="Vista de las gafas" android:taskAffinity="com.lurveta.os.gafas" android:screenOrientation="sensorLandscape" android:resizeableActivity="true" android:excludeFromRecents="true" android:theme="@style/Lurveta.Vista" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation" />
 
         <!-- El puente y las fotos: por dentro solo dejan entrar a la app de Nexa (PuenteService.permitido) -->
         <service android:name=".PuenteService" android:exported="true" tools:ignore="ExportedService" />
