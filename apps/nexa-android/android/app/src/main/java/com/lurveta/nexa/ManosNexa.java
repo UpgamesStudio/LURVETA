@@ -2515,6 +2515,8 @@ public class ManosNexa extends AccessibilityService {
         String[] seleccion = { null }, app = { "" };
         DisplayMetrics dm = getResources().getDisplayMetrics();
         List<Mensajes.Pieza> pz = piezasDePantalla(dialogo, seleccion, app);
+        // Una página web (o una pantalla que acaba de abrir) puede tardar en dar su texto a la accesibilidad: se mira otra vez
+        for (int k = 0; k < 3 && pz.isEmpty(); k++) { SystemClock.sleep(700); pz = piezasDePantalla(dialogo, seleccion, app); if (!pz.isEmpty()) Registro.i(TAG, "pantalla: el texto llegó al mirar otra vez"); }
         LeerPantalla.Partes ps = LeerPantalla.partes(pz, dm.widthPixels, dm.heightPixels);
         Registro.i(TAG, "pantalla: leo por partes (" + (parte == null ? "sin parte" : parte) + "), " + ps.textos.size() + " textos y " + ps.botones.size() + " botones" + (dialogo[0] ? ", con un aviso encima" : "") + (seleccion[0] != null ? ", con texto seleccionado" : ""));
         List<String> trozos;
