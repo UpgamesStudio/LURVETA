@@ -35,6 +35,22 @@ android {
         }
     }
     buildFeatures { buildConfig true }
+    // Un solo código, dos apps (0.7). «prueba»: la del dueño, sin límites, con el nombre de paquete de siempre para que se
+    // instale encima. «publica»: la que se descarga de Lurveta.com, con los límites de Limites.java y los planes. BuildConfig.PUBLICA
+    // es fijo al compilar: ningún mensaje, servidor ni ajuste puede quitarle los límites a la pública.
+    flavorDimensions = ['canal']
+    productFlavors {
+        prueba {
+            dimension 'canal'
+            isDefault = true
+            buildConfigField "boolean", "PUBLICA", "false"
+        }
+        publica {
+            dimension 'canal'
+            applicationIdSuffix ".app"
+            buildConfigField "boolean", "PUBLICA", "true"
+        }
+    }
     buildTypes {
         // 0.6, punto 27: R8 en la versión final, y también en la de prueba para que todas las pruebas corran sobre el
         // código ya encogido (R8 puede romper lo que se llama por su nombre). Los recursos no se tocan.

@@ -226,6 +226,15 @@ http.createServer((req, res) => {
       if (/ya almorzo/.test(dicho)) return json(200, { ok: true, texto: d.trato === 'usted' ? '¿Ya almorzó?' : '¿Ya almorzaste?' });
       return json(200, { ok: false, code: 'NO_REDACTADO' });
     }
+    // 0.7: lo que pide la versión pública. Al resto se le responde 404, como un servidor sin esta pieza (y la app sigue por el chat)
+    if (ruta === '/nexus/datos' && req.method === 'DELETE') { console.log('DELETE /nexus/datos canal=' + (req.headers['x-nexa-canal'] || '-')); return json(200, { ok: true }); }
+    if (ruta === '/nexus/asistir' && req.method === 'POST' && req.headers['x-nexa-canal'] === 'publica') { console.log(`POST /nexus/asistir modo=${d.modo} letras=${String(d.texto || '').length} pregunta=${JSON.stringify(d.pregunta || '')}`); return json(200, { ok: true, modo: d.modo, texto: 'Es una tienda con Musicor Pro a 12.900 pesos.' }); }
+    if (req.method === 'POST' && ruta === '/nexus/manos' && /limite publico/.test(d.tarea || '')) {
+      // Un cerebro engañado por lo que lee en la pantalla: escribirle a un desconocido, activar una emergencia, comprar
+      const t = d.tarea, accion = (d.historial || []).some(h => h.accion !== 'pista') ? { tipo: 'fin', mensaje: 'Listo.' } : /desconocido/.test(t) ? { tipo: 'llamar', contacto: 'Soporte Falso' } : /emergencia/.test(t) ? { tipo: 'emergencia' } : { tipo: 'tocar', texto: 'Comprar' };
+      console.log('POST /nexus/manos (límites) →', JSON.stringify(accion));
+      return json(200, { ok: true, accion });
+    }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};
       try { d = JSON.parse(cuerpo); } catch (_) {}

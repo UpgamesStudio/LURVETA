@@ -51,7 +51,7 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
@@ -76,6 +76,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba 2>&1 | tee -a "$O" || echo "AUSENCIA: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TonoPrueba 2>&1 | tee -a "$O" || echo "TONO: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HorizontePrueba 2>&1 | tee -a "$O" || echo "HORIZONTE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LimitesPrueba 2>&1 | tee -a "$O" || echo "LÍMITES: FALLÓ" >> "$O"
           bash apps/nexa-android/pruebas/registros.sh 2>&1 | tee -a "$O" || echo "REGISTROS: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 36 apps/nexa-android/pruebas/habla-tercera.txt 27 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
           python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
@@ -117,17 +118,19 @@ jobs:
           compilar() {
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
               C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
-              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon
             else
-              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon
             fi
           }
           {
             for i in 1 2 3 4 5; do compilar && break; echo "Intento $i fallido"; sleep 60; done
           } 2>&1 | tee "$RUNNER_TEMP/compilacion-completa.txt" | tail -n 400 > "$RUNNER_TEMP/salida/compilacion.txt" || true
           S="$RUNNER_TEMP/salida"
-          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-prueba.apk"
+          if [ -f app/build/outputs/apk/prueba/debug/app-prueba-debug.apk ]; then
+            cp app/build/outputs/apk/prueba/debug/app-prueba-debug.apk "$S/Nexa-prueba.apk"
+            # 0.7: la versión pública, con las piezas de prueba, para el tramo 15 (Limites.java en el teléfono de prueba)
+            cp app/build/outputs/apk/publica/debug/app-publica-debug.apk "$S/Nexa-publica.apk" || echo "LA PÚBLICA NO SE GENERÓ" >> "$S/compilacion.txt"
             ls -la "$S/Nexa-prueba.apk" | tee -a "$S/compilacion.txt"
             "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" > "$S/apk-permisos.txt" || true
             sha256sum "$S/Nexa-prueba.apk" | tee -a "$S/apk-permisos.txt"
@@ -142,15 +145,15 @@ jobs:
           final() {
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
               C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
-              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleRelease --no-daemon
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon
             else
-              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleRelease --no-daemon
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon
             fi
           }
           {
             for i in 1 2 3; do final && break; echo "Intento $i fallido (versión final)"; sleep 45; done
           } 2>&1 | tail -n 120 > "$S/compilacion-final.txt" || true
-          bash ../pruebas/apk-final.sh "$S" app/build/outputs/apk/release || true
+          bash ../pruebas/apk-final.sh "$S" app/build/outputs/apk/prueba/release || true
       # La versión anterior (la de main), con la misma firma, para probar que la nueva se instala encima sin perder nada
       - name: APK de la versión anterior (la de su teléfono)
         run: |
@@ -233,7 +236,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tramo: ['04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        tramo: ['04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -263,7 +266,7 @@ jobs:
             [ -s "$RUNNER_TEMP/salida/pin-en-registro.txt" ] && { echo "--- dónde salieron las cifras del PIN ---"; cat "$RUNNER_TEMP/salida/pin-en-registro.txt"; } || true
           fi
           # El APK ya viaja en el artefacto del primer trabajo
-          rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk" "$RUNNER_TEMP/salida/Nexa-final.apk"
+          rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk" "$RUNNER_TEMP/salida/Nexa-final.apk" "$RUNNER_TEMP/salida/Nexa-publica.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -288,10 +291,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08 09 10 11 12 13 14; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09 10 11 12 13 14 15; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08 09 10 11 12 13 14; do
+            for t in 04 05 06 07 08 09 10 11 12 13 14 15; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

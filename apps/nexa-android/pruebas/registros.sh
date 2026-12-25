@@ -13,7 +13,7 @@ ok "nadie más importa android.util.Log" "$([ -z "$imp" ] && echo 0 || echo 1)" 
 # En un aviso, lo que venga de la persona o de otros (contacto, texto, nombre, número, quién llama, lo dicho, la orden) no se pega
 priv="$(grep -n 'Registro\.[we](' *.java | grep -E '\+ *(contacto|texto|nombre|numero|quien|dicho|orden|mensaje|chat|tarea|frase|k\[0\]|a\.optString|l\b)' || true)"
 ok "los avisos que salen en la versión final no pegan datos de la persona" "$([ -z "$priv" ] && echo 0 || echo 1)" "$priv"
-sys="$(grep -n 'System\.\(out\|err\)\.print\|printStackTrace' *.java | grep -v -E '^(Ordenes|Parecido|Cuidado|Capacidades|Plan|Mensajes|Billetes|Recordatorios|Lugares|Rutinas|Vetadas)\.java:' || true)"
+sys="$(grep -n 'System\.\(out\|err\)\.print\|printStackTrace' *.java | grep -v -E '^(Ordenes|Parecido|Cuidado|Capacidades|Plan|Mensajes|Billetes|Recordatorios|Lugares|Rutinas|Vetadas|Limites)\.java:' || true)"
 ok "nada sale por la salida estándar ni con printStackTrace" "$([ -z "$sys" ] && echo 0 || echo 1)" "$sys"
 echo "Registros: $bien bien · $mal mal"
 [ "$mal" = "0" ]

@@ -29,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Vuelta de la ventana de pago (CompraNexa): solo trae el número de la compra, y nada se da por pagado por eso -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lurvetanexa" android:host="compra" />
+            </intent-filter>
         </activity>
 
         <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
@@ -57,7 +64,7 @@
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
-            android:taskAffinity="com.lurveta.nexa.camara"
+            android:taskAffinity="${applicationId}.camara"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:turnScreenOn="true" />
 

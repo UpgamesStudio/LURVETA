@@ -55,6 +55,9 @@ final class ContestoNexa {
         return a;
     }
 
+    /** Los datos cambiaron por fuera (otra cuenta, o la persona los borró): se vuelven a leer. */
+    static synchronized void releer() { a = null; pendientes.clear(); claves.clear(); }
+
     static synchronized void guardar(Context c) { if (a != null) prefs(c).edit().putString("a", a.guardar()).apply(); }
 
     private static synchronized Handler hilo() {

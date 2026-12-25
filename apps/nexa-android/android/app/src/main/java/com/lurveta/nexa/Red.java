@@ -77,6 +77,7 @@ final class Red {
             con.setRequestProperty("Accept", "application/json");
             con.setRequestProperty("User-Agent", "NexaAndroid");
             con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c)));   // 0.6.7: el servidor rechaza las viejas
+            if (BuildConfig.PUBLICA) con.setRequestProperty("X-Nexa-Canal", "publica");   // 0.7: el servidor aplica plan, país y topes a la versión pública
             String token = Ajustes.token(c);
             if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
             if (cuerpo != null) {

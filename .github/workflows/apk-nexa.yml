@@ -39,7 +39,7 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba
@@ -64,6 +64,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TonoPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HorizontePrueba
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LimitesPrueba
           bash apps/nexa-android/pruebas/registros.sh
           # El plan del servidor (su código real, sin red ni modelo) contra el validador de la app
           if [ -f modulos/nexus/plan.js ]; then node apps/nexa-android/pruebas/contrato-servidor.cjs modulos/nexus/plan.js "$(java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba acciones)" | java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ContratoPrueba; else echo "Esta rama aún no trae modulos/nexus/plan.js: cruce con el servidor omitido"; fi
@@ -135,15 +136,15 @@ jobs:
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > "$RUNNER_TEMP/nexa.keystore"
             export NEXA_KEYSTORE="$RUNNER_TEMP/nexa.keystore"
-            compilar assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Nexa.apk"
+            compilar assemblePruebaRelease
+            cp app/build/outputs/apk/prueba/release/app-prueba-release.apk "$RUNNER_TEMP/Nexa.apk"
           else
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
               export NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa
               NEXA_KEYSTORE_PASSWORD="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; export NEXA_KEYSTORE_PASSWORD NEXA_KEY_PASSWORD="$NEXA_KEYSTORE_PASSWORD"
             fi
-            compilar assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Nexa.apk"
+            compilar assemblePruebaDebug
+            cp app/build/outputs/apk/prueba/debug/app-prueba-debug.apk "$RUNNER_TEMP/Nexa.apk"
           fi
           ls -la "$RUNNER_TEMP/Nexa.apk"
           # La llave no sale de esta máquina: se borra apenas termina de compilar

@@ -414,7 +414,7 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 ```
 cd apps/nexa-android
 npm install
-npm run apk        # android/app/build/outputs/apk/debug/app-debug.apk
+npm run apk        # android/app/build/outputs/apk/prueba/debug/app-prueba-debug.apk
 ```
 
 Hace falta el SDK de Android (plataforma 36) y Java 21. Sin los secretos `NEXA_KEYSTORE_*` sale una versión de

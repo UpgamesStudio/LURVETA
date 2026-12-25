@@ -480,7 +480,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     /** La persona acaba de dar el micrófono: «di nexa» se enciende sola, salvo que ya la hubiera apagado alguna vez. Así la app sirve sin mirar desde el principio. */
     void alDarMicrofono() {
-        if (Ajustes.escuchaElegida(actividad)) return;
+        if (BuildConfig.PUBLICA || Ajustes.escuchaElegida(actividad)) return;      // versión pública: el micrófono siempre encendido lo elige la persona
         permiso(PERMISO_ESCUCHA, true);
     }
 

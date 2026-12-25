@@ -323,6 +323,14 @@ public class PruebaOrden extends BroadcastReceiver {
             // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            // 0.7: los límites de la versión pública
+            if (i.hasExtra("peligro")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, PeligroFalso.class).putExtra("modo", i.getStringExtra("peligro")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
+            if (i.hasExtra("datos_estado")) {
+                Log.i("ManosNexa", "prueba: publica=" + BuildConfig.PUBLICA + " datos: usuario=" + Ajustes.usuario(app) + " aprendido=" + Ajustes.aprendido(app).length() + " recordatorios=" + RecordatoriosNexa.leer(app).size() + " lugares=" + UbicacionNexa.leer(app).size() + " emergencia=" + EmergenciaNexa.contactos(app).size() + " envíos=" + (Ajustes.envios(app).split(";").length - (Ajustes.envios(app).isEmpty() ? 1 : 0)));
+                return;
+            }
+            if (i.hasExtra("aprende")) { String[] v = i.getStringExtra("aprende").split("="); Ajustes.appDe(app, v[0], v[1]); return; }
+            if (i.hasExtra("sos_guarda")) { String[] v = i.getStringExtra("sos_guarda").split("="); EmergenciaNexa.agregar(app, v[0], v[1]); return; }
             if (i.hasExtra("wareal")) { ManosNexa.pruebaReal = "1".equals(i.getStringExtra("wareal")); Log.i("ManosNexa", "prueba: WhatsApp de mentira completa=" + ManosNexa.pruebaReal); return; }
             if (i.hasExtra("wareal_abre")) {
                 String[] v = i.getStringExtra("wareal_abre").split(";");

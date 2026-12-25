@@ -53,6 +53,7 @@ final class Ajustes {
             p(c).edit().remove("token").putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();
             tokenVivo = t;
         }
+        if (token != null && !token.isEmpty()) DatosNexa.entro(c, usuario);
     }
 
     static boolean avisos(Context c) { return p(c).getBoolean("avisos", false); }
@@ -114,8 +115,15 @@ final class Ajustes {
         return otra;
     }
 
-    /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. */
-    static boolean privadoBloqueado(Context c) { return p(c).getBoolean("privado_bloqueado", false); }
+    /** Versión pública: lo enviado en el último día, en huellas (sin nombres ni textos), para el tope contra el correo basura. */
+    static String envios(Context c) { return p(c).getString("envios", ""); }
+    static void envios(Context c, String v) { p(c).edit().putString("envios", v == null ? "" : v).apply(); }
+    /** Versión pública: marcar el PIN dictado viene apagado. En la de prueba sigue como siempre. */
+    static boolean pinDictado(Context c) { return !BuildConfig.PUBLICA || p(c).getBoolean("pin_dictado", false); }
+    static void pinDictado(Context c, boolean si) { p(c).edit().putBoolean("pin_dictado", si).apply(); }
+
+    /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. En la versión pública, siempre. */
+    static boolean privadoBloqueado(Context c) { return !BuildConfig.PUBLICA && p(c).getBoolean("privado_bloqueado", false); }
     static void privadoBloqueado(Context c, boolean si) { p(c).edit().putBoolean("privado_bloqueado", si).apply(); }
 
     // La última falla del oído de «nexa»: código, cuál reconocedor, desde dónde y cuándo. Solo eso (nada de lo que se oyó).

@@ -5,7 +5,7 @@
 S="${1:?falta la carpeta de salida}"; D="${2:?falta la carpeta del APK}"
 BT="$ANDROID_HOME/build-tools/36.0.0"; F="$S/apk-final.txt"; T="$(mktemp -d)"
 APK=""
-for c in "$D/app-release.apk" "$D/app-release-unsigned.apk"; do [ -f "$c" ] && { APK="$c"; break; }; done
+for c in "$D/app-prueba-release.apk" "$D/app-prueba-release-unsigned.apk" "$D/app-publica-release.apk" "$D/app-publica-release-unsigned.apk" "$D/app-release.apk" "$D/app-release-unsigned.apk"; do [ -f "$c" ] && { APK="$c"; break; }; done
 if [ -z "$APK" ]; then echo "final=no" > "$F"; cat "$F"; exit 0; fi
 cp "$APK" "$S/Nexa-final.apk"
 {
