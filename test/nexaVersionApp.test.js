@@ -11,19 +11,21 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
 
 // Almacenamiento de mentira que sí guarda el contenido (para el SHA-256)
 function almacenFalso() {
+    // Comprueba las claves con la misma regla del almacenamiento real (R2), para que una clave mala falle aquí y no en producción
+    const { claveValida: cv } = require('../modulos/almacenamiento');
     const subidas = {}, objetos = {};
     return {
         objetos,
-        iniciar: async clave => { const id = 's' + Object.keys(subidas).length; subidas[id] = { clave, partes: {} }; return id; },
-        urlParte: async (clave, subida, n) => `https://cuenta.r2.cloudflarestorage.com/cuarentena/${clave}?parte=${n}&subida=${subida}`,
+        iniciar: async clave => { cv(clave); const id = 's' + Object.keys(subidas).length; subidas[id] = { clave, partes: {} }; return id; },
+        urlParte: async (clave, subida, n) => `https://cuenta.r2.cloudflarestorage.com/cuarentena/${cv(clave)}?parte=${n}&subida=${subida}`,
         subir: (subida, n, buf) => { subidas[subida].partes[n] = buf; },
         partes: async (clave, subida) => Object.entries(subidas[subida].partes).map(([n, b]) => ({ n: +n, bytes: b.length, etag: 'e' + n })),
-        cerrar: async (clave, subida) => { const s = subidas[subida]; objetos['cuarentena:' + clave] = Buffer.concat(Object.keys(s.partes).sort((a, b) => a - b).map(k => s.partes[k])); },
-        cabecera: async (zona, clave) => objetos[zona + ':' + clave] ? { bytes: objetos[zona + ':' + clave].length, etag: 'x' } : null,
-        leer: async (zona, clave) => (async function* () { yield objetos[zona + ':' + clave]; })(),
-        promover: async (de, a) => { objetos['definitivo:' + a] = objetos['cuarentena:' + de]; },
-        borrar: async (zona, clave) => { delete objetos[zona + ':' + clave]; },
-        urlDescarga: async (clave, { ttl }) => `https://cuenta.r2.cloudflarestorage.com/definitivo/${clave}?ttl=${ttl}`,
+        cerrar: async (clave, subida) => { cv(clave); const s = subidas[subida]; objetos['cuarentena:' + clave] = Buffer.concat(Object.keys(s.partes).sort((a, b) => a - b).map(k => s.partes[k])); },
+        cabecera: async (zona, clave) => objetos[zona + ':' + cv(clave)] ? { bytes: objetos[zona + ':' + clave].length, etag: 'x' } : null,
+        leer: async (zona, clave) => (async function* () { yield objetos[zona + ':' + cv(clave)]; })(),
+        promover: async (de, a) => { objetos['definitivo:' + cv(a)] = objetos['cuarentena:' + cv(de)]; },
+        borrar: async (zona, clave) => { delete objetos[zona + ':' + cv(clave)]; },
+        urlDescarga: async (clave, { ttl }) => `https://cuenta.r2.cloudflarestorage.com/definitivo/${cv(clave)}?ttl=${ttl}`,
     };
 }
 const respuesta = () => { const r = { codigo: 200, cuerpo: null }; r.status = c => { r.codigo = c; return r; }; r.json = j => { r.cuerpo = j; return r; }; return r; };
@@ -50,7 +52,7 @@ async function pasa(api, req) { let siguio = false; const res = respuesta(); awa
     const sub = r.cuerpo.subida;
     for (let i = 0; i < 3; i++) A.subir(sub, i + 1, apk.subarray(i * 10485760, (i + 1) * 10485760));
     r = respuesta(); await H.completar({ usuario: 'dueno', body: { codigo: 14, subida: sub } }, r);
-    nota(r.cuerpo?.ok && r.cuerpo.version.sha256 === sha && r.cuerpo.version.cambios === 'Programar acciones b y /b avisos de batería' && !!A.objetos['definitivo:nexa-app/Nexa-14.apk'], 'completar: comprueba el SHA-256 con lo subido, limpia los cambios y la deja en su sitio', JSON.stringify(r.cuerpo));
+    nota(r.cuerpo?.ok && r.cuerpo.version.sha256 === sha && r.cuerpo.version.cambios === 'Programar acciones b y /b avisos de batería' && !!A.objetos['definitivo:nexa-app/nexa-14'], 'completar: comprueba el SHA-256 con lo subido, limpia los cambios y la deja en su sitio', JSON.stringify(r.cuerpo));
     // Una subida con otro contenido no se publica
     r = respuesta(); await H.iniciar({ usuario: 'dueno', body: { codigo: 15, nombre: '0.6.9', sha256: sha, bytes: 2048 } }, r);
     A.subir(r.cuerpo.subida, 1, crypto.randomBytes(2048));
@@ -65,7 +67,7 @@ async function pasa(api, req) { let siguio = false; const res = respuesta(); awa
     r = respuesta(); await H.version({}, r);
     nota(r.cuerpo.version?.codigo === 14 && r.cuerpo.version.minimo === 0, 'GET /nexus/app/version da la publicada y su mínima', JSON.stringify(r.cuerpo));
     r = respuesta(); await H.apk({ params: { codigo: '14' } }, r);
-    nota(r.cuerpo.url?.startsWith('https://cuenta.r2.cloudflarestorage.com/definitivo/nexa-app/Nexa-14.apk') && /ttl=600/.test(r.cuerpo.url), 'la descarga es una dirección firmada del almacenamiento, de 10 minutos');
+    nota(r.cuerpo.url?.startsWith('https://cuenta.r2.cloudflarestorage.com/definitivo/nexa-app/nexa-14?') && /ttl=600/.test(r.cuerpo.url), 'la descarga es una dirección firmada del almacenamiento, de 10 minutos');
     r = respuesta(); await H.apk({ params: { codigo: '99' } }, r);
     nota(r.codigo === 404, 'una versión no publicada no se descarga');
 
