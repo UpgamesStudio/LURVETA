@@ -1288,6 +1288,13 @@ public class ManosNexa extends AccessibilityService {
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
                     Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                    // Sin respuesta en el acto (la conexión se cortó al abrirla): un segundo intento, que suele entrar
+                    if (r.status == 0 && SystemClock.uptimeMillis() - t0 < 3000) {
+                        Registro.i(TAG, "plan: la conexión se cortó al abrirla; lo intento otra vez");
+                        SystemClock.sleep(400);
+                        t0 = SystemClock.uptimeMillis();
+                        r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                    }
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
@@ -1852,6 +1859,7 @@ public class ManosNexa extends AccessibilityService {
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
             case "recordatorio": return recordatorio(a);
             case "programar": return programar(a);
+            case "mensajedia": return new Hecho("mensajedia", true, MensajeDiaNexa.repetir(this));
             case "actualizar": {
                 if (!ActualizarNexa.activa()) return new Hecho("actualizar", true, "Esta versión de Nexa se actualiza desde la tienda de aplicaciones.");
                 ActualizarNexa.actualizar(this, this::decirEnVozDesdeFuera);
@@ -2095,10 +2103,15 @@ public class ManosNexa extends AccessibilityService {
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
-        if (ContestoNexa.resumenPendiente(this) != null && !ContestoNexa.encendida(this)) { ui.postDelayed(() -> ordenar("[{\"tipo\":\"ausencia\",\"accion\":\"resumen\",\"solo\":true}]"), 1500); }
+        boolean resumen = ContestoNexa.resumenPendiente(this) != null && !ContestoNexa.encendida(this);
+        if (resumen) { ui.postDelayed(() -> ordenar("[{\"tipo\":\"ausencia\",\"accion\":\"resumen\",\"solo\":true}]"), 1500); }
         String p = pendientes;
         pendientes = null;
-        if (p == null || SystemClock.uptimeMillis() > pendientesHasta) return;
+        if (p == null || SystemClock.uptimeMillis() > pendientesHasta) {
+            // 0.6.8: el mensaje del día, si toca y no hay otra cosa que contar al desbloquear
+            if (!resumen) ui.postDelayed(() -> MensajeDiaNexa.quizas(this), 1500);
+            return;
+        }
         Registro.i(TAG, "desbloqueo: sigo con lo pendiente");
         ui.postDelayed(() -> { paraPanel = true; if (!ordenar(p)) paraPanel = false; }, 900);
     }
@@ -2509,6 +2522,8 @@ public class ManosNexa extends AccessibilityService {
         String[] seleccion = { null }, app = { "" };
         DisplayMetrics dm = getResources().getDisplayMetrics();
         List<Mensajes.Pieza> pz = piezasDePantalla(dialogo, seleccion, app);
+        // Una página web (o una pantalla que acaba de abrir) puede tardar en dar su texto a la accesibilidad: se mira otra vez
+        for (int k = 0; k < 5 && pz.isEmpty(); k++) { SystemClock.sleep(900); pz = piezasDePantalla(dialogo, seleccion, app); if (!pz.isEmpty()) Registro.i(TAG, "pantalla: el texto llegó al mirar otra vez"); }
         LeerPantalla.Partes ps = LeerPantalla.partes(pz, dm.widthPixels, dm.heightPixels);
         Registro.i(TAG, "pantalla: leo por partes (" + (parte == null ? "sin parte" : parte) + "), " + ps.textos.size() + " textos y " + ps.botones.size() + " botones" + (dialogo[0] ? ", con un aviso encima" : "") + (seleccion[0] != null ? ", con texto seleccionado" : ""));
         List<String> trozos;
@@ -5281,8 +5296,26 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) { return false; }
     }
 
+    // ── 0.6.8 · Mensaje del día ───────────────────────────────────────────────
+    /** ¿Hay algo en contra de sacar el mensaje del día ahora? Devuelve el motivo, o null si puede salir. */
+    String mensajeDiaEnContra() {
+        if (enLlamada()) return "en una llamada";
+        if (emergencia != null && emergencia.activa()) return "emergencia";
+        if (panel != null && panel.enUso()) return "Nexa está hablando contigo";
+        // La ventana de delante, y también la última app que se vio delante (al desbloquear la ventana puede tardar en llegar)
+        try { if (vetadaDelante() || Vetadas.paquete(ultimaAppDelante)) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
+        return null;
+    }
+    boolean conTalkBack() {
+        try { android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE); return am != null && am.isTouchExplorationEnabled(); }
+        catch (Exception e) { return false; }
+    }
+    /** Lo dice en voz alta sin tarjeta y sin escuchar después (el banner ya lo muestra). */
+    void mensajeDiaDecir(String t) { if (panel != null) panel.decirSolo(t); }
+    void mensajeDiaCallar() { if (panel != null) panel.callarSolo(); }
+
     /** El teléfono en silencio o en «no molestar»: los avisos que no se pidieron en el momento no se dicen en voz alta. */
-    private boolean callado() {
+    boolean callado() {
         try {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
             if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return true;
@@ -5962,9 +5995,10 @@ public class ManosNexa extends AccessibilityService {
         // No se da por hecho: se vuelve a mirar (el wifi, en el sistema; lo demás, en el interruptor). Si el panel aún se
         // estaba acomodando y el toque no entró, un segundo toque; y si tampoco, se dice la verdad en vez de «listo».
         Boolean quedo = null;
-        for (int vez = 0; vez < 2 && ok && !parar; vez++) {
+        // El wifi de verdad puede tardar varios segundos en encender o apagar: hasta 8 s por toque y tres toques
+        for (int vez = 0; vez < 3 && ok && !parar; vez++) {
             quedo = null;
-            long hasta = SystemClock.uptimeMillis() + (real ? 4500 : 2600);
+            long hasta = SystemClock.uptimeMillis() + (real ? 8000 : 2600);
             while (SystemClock.uptimeMillis() < hasta && !parar) {
                 dormir(450);
                 if (real) quedo = wifiReal() == 1;
@@ -5975,10 +6009,10 @@ public class ManosNexa extends AccessibilityService {
                 }
                 if (quedo == encender) break;
             }
-            if (quedo == null || quedo == encender || vez == 1) break;
+            if (quedo == null || quedo == encender || vez == 2) break;
             Nodo p = interruptor(wifi);
             if (p == null) break;
-            Registro.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
+            Registro.i(TAG, "ajuste: el interruptor no cambió, toque " + (vez + 2));
             ok = tocar(p);
         }
         performGlobalAction(GLOBAL_ACTION_BACK);

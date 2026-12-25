@@ -153,6 +153,16 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // 0.6.7, actualizaciones: sin instalador de verdad en el emulador, y una consulta a mano («version_consulta 1»)
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
+            // 0.6.8, mensaje del día: «mensaje_dia reiniciar | hora:7 | desbloqueo | cerrar | estado»
+            if (i.hasExtra("mensaje_dia")) {
+                String q = i.getStringExtra("mensaje_dia");
+                if ("reiniciar".equals(q)) { MensajeDiaNexa.reiniciar(app); Log.i("ManosNexa", "prueba: mensaje del día olvidado"); }
+                else if (q != null && q.startsWith("hora:")) { MensajeDiaNexa.pruebaHora = Integer.parseInt(q.substring(5)); Log.i("ManosNexa", "prueba: hora fingida " + MensajeDiaNexa.pruebaHora); }
+                else if ("desbloqueo".equals(q) && ManosNexa.viva != null) { Log.i("ManosNexa", "prueba: desbloqueo"); ManosNexa.viva.alDesbloquear(); }
+                else if ("cerrar".equals(q) && ManosNexa.viva != null) MensajeDiaNexa.quitar(ManosNexa.viva, true);
+                else if ("estado".equals(q)) Log.i("ManosNexa", "prueba: mensaje del día visible=" + MensajeDiaNexa.visible() + " dia=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("dia", "") + " usadas=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("usadas", "").split(",").length);
+                return;
+            }
             if (i.hasExtra("version_consulta")) { ActualizarNexa.consultar(app, "1".equals(i.getStringExtra("version_consulta"))); return; }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
@@ -330,7 +340,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             String pasos = i.getStringExtra("pasos"), tarea = i.getStringExtra("tarea"), pedir = i.getStringExtra("pedir"), panel = i.getStringExtra("panel"), voz = i.getStringExtra("voz");
-            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("actualizar_prueba") && !i.hasExtra("version_consulta") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
+            if (pasos == null && tarea == null && pedir == null && panel == null && voz == null && !i.hasExtra("responde") && !i.hasExtra("foto") && !i.hasExtra("pin_prueba") && !i.hasExtra("secreto") && !i.hasExtra("olvida") && !i.hasExtra("oido") && !i.hasExtra("oido_propio") && !i.hasExtra("oido_propio_oye") && !i.hasExtra("oido_propio_diario") && !i.hasExtra("oido_propio_sordo") && !i.hasExtra("boton") && !i.hasExtra("dial") && !i.hasExtra("olvida_camara") && !i.hasExtra("oido_eco") && !i.hasExtra("oido_prueba") && !i.hasExtra("actualizar_prueba") && !i.hasExtra("version_consulta") && !i.hasExtra("mensaje_dia") && !i.hasExtra("interrumpe") && !i.hasExtra("ajuste_voz") && !i.hasExtra("sos_prueba") && !i.hasExtra("sos_contactos") && !i.hasExtra("teclas")) return;
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb

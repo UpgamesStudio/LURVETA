@@ -70,7 +70,7 @@ sleep 2
 decir 'nexa lee el segundo párrafo' 1
 espera_n 'panel: dice' 1 30
 sleep 3
-marca 'PAGINA WEB' 'paso:|fin ok|pantalla:|panel: dice' 30
+marca 'PAGINA WEB' 'paso:|fin ok|pantalla:|panel: dice|prueba: TEXTOFALSO' 30
 
 # 8. «Lee todo» en trozos: lee el primero y pregunta «¿Sigo?»; con «sí» sigue; con «para», se calla
 gancho "--es texto_falso largo" 4

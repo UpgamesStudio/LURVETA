@@ -659,6 +659,8 @@ final class Ordenes {
         // Rutinas: «buenas noches», «cuando diga modo clase, silencia y baja el brillo». Van antes de quitar saludos y
         // muletillas («buenas» es una de ellas) y con la frase entera, porque traen «y» y comas que no son órdenes aparte
         // 0.6.7: «actualízate», «actualiza Nexa», «¿hay una versión nueva?», «instala la actualización»
+        // 0.6.8: «¿cuál es el mensaje de hoy?» repite el mensaje del día (lo muestra y lo dice)
+        if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
         String rutina = Rutinas.entender(Parecido.llano(original), original);

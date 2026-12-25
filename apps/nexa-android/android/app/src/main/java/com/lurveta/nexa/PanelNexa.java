@@ -232,6 +232,11 @@ final class PanelNexa {
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
     void anunciar(final String texto) { anunciar(texto, null); }
 
+    /** 0.6.8: solo la voz, sin tarjeta y sin escuchar después (el mensaje del día va en su propio banner). */
+    void decirSolo(final String texto) { ui.post(() -> { if (!enUso()) hablar(texto, null); }); }
+    /** 0.6.8: se calla lo que decía con decirSolo (cerraron el banner). */
+    void callarSolo() { ui.post(() -> { if (enUso()) return; try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } if (pruebaOido) Registro.i(TAG, "panel: se calla"); ui.removeCallbacks(finDeVoz); finDeVoz.run(); }); }
+
     void anunciar(final String texto, final Tarjeta t) {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
