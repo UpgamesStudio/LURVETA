@@ -65,20 +65,26 @@ final class LeerPantalla {
     }
 
     /** «Hay un título, 12 textos y 5 botones. ¿Te leo el título, lo de arriba, lo de abajo o todo?» */
-    static String resumen(Partes p) {
+    static String resumen(Partes p) { return resumen(p, false); }
+
+    /** Con el título ya dicho: «Hay además 7 textos y 2 botones. ¿Te leo lo de arriba, lo de abajo o todo?» */
+    static String resumen(Partes p, boolean tituloDicho) {
         List<String> hay = new ArrayList<>();
-        if (p.titulo != null) hay.add("un título");
+        if (p.titulo != null && !tituloDicho) hay.add("un título");
         if (!p.textos.isEmpty()) hay.add(p.textos.size() == 1 ? "un texto" : p.textos.size() + " textos");
         if (!p.precios.isEmpty()) hay.add(p.precios.size() == 1 ? "un precio" : p.precios.size() + " precios");
         if (!p.botones.isEmpty()) hay.add(p.botones.size() == 1 ? "un botón" : p.botones.size() + " botones");
-        String h = hay.isEmpty() ? "No veo texto" : "Hay " + junta(hay);
+        String h = hay.isEmpty() ? "No veo texto" : (tituloDicho ? "Hay además " : "Hay ") + junta(hay);
         StringBuilder op = new StringBuilder();
-        if (p.titulo != null) op.append("el título, ");
+        if (p.titulo != null && !tituloDicho) op.append("el título, ");
         op.append("lo de arriba, lo de abajo");
         if (!p.precios.isEmpty()) op.append(", los precios");
         op.append(" o todo");
         return h + ". ¿Te leo " + op + "?";
     }
+
+    /** El texto con su punto final, para leerlo como frase. */
+    static String punto(String t) { t = t.replaceAll("\\s+", " ").trim(); return t.matches(".*[.!?:;…»)]$") ? t : t + "."; }
 
     private static String junta(List<String> l) {
         if (l.size() == 1) return l.get(0);
@@ -181,13 +187,19 @@ final class LeerPantalla {
             String t = t0.replaceAll("\\s+", " ").trim();
             if (t.isEmpty()) continue;
             if (!t.matches(".*[.!?:;…»)]$")) t = t + ".";
-            if (b.length() > 0 && b.length() + t.length() > 450) { out.add(b.toString()); b.setLength(0); }
-            while (t.length() > 450) {
-                int k = t.lastIndexOf(". ", 450);
-                if (k < 120) k = t.lastIndexOf(' ', 450);
-                if (k < 120) k = 450;
-                if (b.length() > 0) { out.add(b.toString()); b.setLength(0); }
-                out.add(t.substring(0, k + 1).trim());
+            if (b.length() > 0 && b.length() + t.length() > 450 && t.length() <= 450) { out.add(b.toString()); b.setLength(0); }
+            // Un texto largo se parte; el primer pedazo va con lo que ya había (un título no se lee solo)
+            while (b.length() + t.length() + 1 > 450) {
+                int cab = 450 - b.length() - (b.length() > 0 ? 1 : 0);
+                int k = cab >= 120 ? t.lastIndexOf(". ", cab) : -1;
+                if (k < 60 && cab >= 120) k = t.lastIndexOf(' ', cab);
+                if (k < 60) {
+                    if (b.length() > 0) { out.add(b.toString()); b.setLength(0); continue; }
+                    k = Math.min(449, t.length() - 1);
+                }
+                if (b.length() > 0) b.append(' ');
+                b.append(t, 0, k + 1);
+                out.add(b.toString().trim()); b.setLength(0);
                 t = t.substring(k + 1).trim();
             }
             if (b.length() > 0) b.append(' ');
@@ -255,7 +267,7 @@ final class LeerPantalla {
             return new String[] { "parrafo", n.startsWith("prim") ? "1" : n.startsWith("seg") ? "2" : n.startsWith("ter") ? "3" : n.startsWith("cua") ? "4" : "5", null };
         }
         if ((x = Pattern.compile(".*\\b(?:desde|a partir de) (?:donde dice |lo que dice |la parte de |)(.{2,})$").matcher(l)).matches()) return new String[] { "desde", "0", x.group(1).trim() };
-        if ((x = Pattern.compile("^(?:(?:lee|leeme|dime) )?(?:lo que dice|lo que escribio|lo de|la parte de) (?!aqui|ahi|alli|aca|esto|eso|la pantalla|en (?:la|mi|esta) pantalla|en pantalla)(.{2,})$").matcher(l)).matches()) return new String[] { "de", "0", x.group(1).trim() };
+        if ((x = Pattern.compile("^(?:(?:lee|leeme|dime) )?(?:lo que dice|lo que escribio|lo de|la parte de) (?!(?:(?:mi|la|tu|esta|esa|este|ese|el) )?(?:pantalla|letrero|cartel|aviso|anuncio|papel|hoja|imagen|foto|aqui|ahi|alli|aca|esto|eso)$|en (?:la|mi|esta) pantalla|en pantalla)(.{2,})$").matcher(l)).matches()) return new String[] { "de", "0", x.group(1).trim() };
         if (l.matches(".*\\b(?:esa|esta|la|una|que) (?:letra|letrica|letrita)\\b.*|.*\\bdeletrea(?:me|lo|la)?\\b.*|.*\\b(?:que|cual) (?:letra|caracter|signo|simbolo) es\\b.*") && !l.matches(".*\\b(?:cancion|canciones|musica|tema)\\b.*")) return new String[] { "letra", "0", null };
         return null;
     }

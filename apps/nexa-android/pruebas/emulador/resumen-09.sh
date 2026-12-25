@@ -1,8 +1,8 @@
 # Las comprobaciones del tramo 09 (0.6.5, punto 45: leer la pantalla por partes). Lo carga resumen.sh.
 T0='=== 0.6.5 LEER LA PANTALLA'
-ok "con mucho texto, «qué dice ahí» no lee todo: dice qué partes hay y pregunta cuál" "tramo '$T0' 'MUCHO TEXTO ---' | grep -q 'panel: dice «Hay un título, .* ¿Te leo el título, lo de arriba, lo de abajo, los precios o todo?»'"
+ok "con mucho texto, «qué dice ahí» no lee todo: dice qué partes hay y pregunta cuál" "tramo '$T0' 'MUCHO TEXTO ---' | grep -qE 'panel: dice «(Hay un título, |En .* dice: Tienda La Esquina\. Hay además ).* ¿Te leo (el título, )?lo de arriba, lo de abajo, los precios o todo\?»'"
 ok "con «los precios», lee cada precio con su producto" "tramo '$T0' 'MUCHO TEXTO ---' | grep -q 'panel: dice «Arroz Diana 500 g: .*3.200.*Aceite Premier 1 litro: .*12.900'"
-ok "con errores del dictado («q dise ahi», «leme el titulo») entiende igual, y «lo de abajo» lee lo de abajo" "tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q '¿Te leo el título' && tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q 'panel: dice .*Llegan mañana' && tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q 'panel: dice «Tienda La Esquina.»'"
+ok "con errores del dictado («q dise ahi», «leme el titulo») entiende igual, y «lo de abajo» lee lo de abajo" "tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q '¿Te leo ' && tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q 'panel: dice .*Llegan mañana' && tramo 'MUCHO TEXTO ---' 'CON ERRORES ---' | grep -q 'panel: dice «Tienda La Esquina.»'"
 ok "un aviso encima se lee de una, con sus botones" "tramo 'CON ERRORES ---' 'AVISO ENCIMA ---' | grep -q 'panel: dice «El aviso dice: .*Se quitará el aceite de tu pedido' && tramo 'CON ERRORES ---' 'AVISO ENCIMA ---' | grep -q 'botones'"
 ok "«cuál es esa letra» la deletrea" "tramo 'AVISO ENCIMA ---' 'ESA LETRA ---' | grep -q 'panel: dice «Es la letra cu mayúscula.»'"
 ok "con texto seleccionado, «léeme esto» lee lo seleccionado" "tramo 'ESA LETRA ---' 'SELECCIONADO ---' | grep -q 'panel: dice «Lo seleccionado dice: Mezcla dos tazas'"

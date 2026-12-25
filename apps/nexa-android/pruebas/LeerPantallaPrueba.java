@@ -61,6 +61,11 @@ public class LeerPantallaPrueba {
         for (int i = 0; i < 30; i++) largo.append("Esta es la frase número ").append(i).append(" del texto largo. ");
         List<String> tr = LeerPantalla.juntarTrozos(java.util.Collections.singletonList(largo.toString()));
         es("trozos de un texto largo", tr.size() > 1 && tr.get(0).length() <= 451 && tr.get(0).endsWith("."), true);
+        // Un título no se queda solo en el primer trozo: va con el comienzo del texto largo, y no se pierde nada
+        List<String> tt = LeerPantalla.juntarTrozos(java.util.Arrays.asList("Instrucciones", largo.toString()));
+        es("el título va con el primer pedazo", tt.get(0).startsWith("Instrucciones. Esta es la frase número 0") && tt.get(0).length() <= 451, true);
+        es("no se pierde texto al partir", String.join(" ", tt).replaceAll("\\s+", " ").trim(), ("Instrucciones. " + largo).replaceAll("\\s+", " ").trim());
+        es("cada trozo termina en frase", tt.stream().allMatch(x -> x.endsWith(".")), true);
         // Deletrear
         es("una letra", LeerPantalla.deletrear("B"), "Es la letra be mayúscula.");
         es("eñe", LeerPantalla.deletrear("ñ"), "Es la letra eñe.");

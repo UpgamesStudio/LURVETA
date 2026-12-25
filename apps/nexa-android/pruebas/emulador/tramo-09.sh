@@ -10,7 +10,7 @@ echo "=== 0.6.5 LEER LA PANTALLA ==="
 # 1. Mucho texto: «qué dice ahí» no lee todo; dice qué partes hay y pregunta cuál
 gancho "--es texto_falso tienda" 4
 decir 'nexa qué dice ahí' 1
-espera_n 'Te leo el título' 1 30
+espera_n '¿Te leo ' 1 30
 sleep 4
 # …y con «los precios» lee los precios con su producto
 gancho "--es oido 'los precios'" 2
@@ -20,7 +20,7 @@ marca 'MUCHO TEXTO' 'paso:|fin ok|pantalla:|panel: dice' 30
 
 # 2. Dicho con errores del dictado («q dise ahi», «leme lo de abajo»): igual
 decir 'nexa q dise ahi' 1
-espera_n 'Te leo el título' 1 30
+espera_n '¿Te leo ' 1 30
 sleep 4
 gancho "--es oido 'lo de abajo'" 2
 espera_n 'panel: dice' 2 30
@@ -52,13 +52,13 @@ sleep 3
 marca 'SELECCIONADO' 'paso:|fin ok|pantalla:|panel: dice|TEXTOFALSO' 30
 
 # 6. Una foto con letras y sin texto: le pide al lector de imagen que la lea (y que diga si no se alcanza a leer)
-curl -s 'http://localhost:8787/prueba?foto=si' > /dev/null || true
+curl -s -H "Authorization: Bearer prueba" 'http://localhost:8787/prueba?foto=si' > /dev/null || true
 gancho "--es texto_falso foto" 4
 decir 'nexa qué dice ahí' 1
 espera_n 'panel: dice\|fin ok' 2 40
 sleep 3
 echo "lector de imagen pedido: $(grep -c 'POST /nexus/pantalla modo=preguntar pregunta="Lee el texto que se ve' "$S/servidor-prueba${SUFIJO}.txt" || true)"
-curl -s 'http://localhost:8787/prueba?foto=no' > /dev/null || true
+curl -s -H "Authorization: Bearer prueba" 'http://localhost:8787/prueba?foto=no' > /dev/null || true
 marca 'FOTO CON LETRAS' 'paso:|fin ok|pantalla:|panel: dice|mirar:' 30
 
 # 7. Una página web: «lee el segundo párrafo»

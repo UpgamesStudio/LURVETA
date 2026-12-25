@@ -1542,6 +1542,8 @@ public class ManosNexa extends AccessibilityService {
         Hecho(String tipo, boolean ok, String texto) { this.tipo = tipo; this.ok = ok; this.texto = texto; }
         Hecho con(String detalle) { this.detalle = detalle; return this; }
         Hecho reservado() { reservado = true; return this; }
+        String registro;                          // con reservado: lo único que sí se escribe en el registro (sin lo que se leyó)
+        Hecho reservado(String r) { reservado = true; registro = r; return this; }
         Hecho mudo() { mudo = true; return this; }
         Hecho dato(JSONObject d) { dato = d; return this; }
         JSONObject json() {
@@ -2404,8 +2406,11 @@ public class ManosNexa extends AccessibilityService {
                 if (dialogo[0] && !ps.botones.isEmpty() && trozos.size() <= 1) trozos = LeerPantalla.juntarTrozos(java.util.Arrays.asList((trozos.isEmpty() ? "" : trozos.get(0)), LeerPantalla.leer(ps, "botones", 0, null).isEmpty() ? "" : LeerPantalla.leer(ps, "botones", 0, null).get(0)));
                 antes = dialogo[0] ? "El aviso dice: " : app[0].isEmpty() ? "" : "En " + app[0] + " dice: ";
             } else {
+                // Mucho texto: dice dónde está y el título, qué más hay, y pregunta qué parte leer
                 esperar("pantalla", "parte", null, null, null);
-                return new Hecho(tipo, true, LeerPantalla.resumen(ps)).reservado();
+                String en = app[0].isEmpty() ? "" : "En " + app[0] + " dice: ";
+                if (ps.titulo != null && !en.isEmpty()) return new Hecho(tipo, true, en + LeerPantalla.punto(ps.titulo.texto) + " " + LeerPantalla.resumen(ps, true)).reservado(en + "(no se registra)");
+                return new Hecho(tipo, true, (app[0].isEmpty() ? "" : "En " + app[0] + ". ") + LeerPantalla.resumen(ps, false)).reservado();
             }
         } else trozos = LeerPantalla.leer(ps, parte, n, texto);
         // «Lo que dice Nati» y Nati no está en la pantalla: son sus mensajes de WhatsApp
@@ -2434,7 +2439,7 @@ public class ManosNexa extends AccessibilityService {
         if (k >= l.size()) return new Hecho("pantalla", true, "Ya no hay más.");
         boolean mas = k + 1 < l.size();
         if (mas) esperar("pantalla", "sigue", null, null, null);
-        return new Hecho("pantalla", true, antes + l.get(k) + (mas ? " ¿Sigo?" : "")).reservado();
+        return new Hecho("pantalla", true, antes + l.get(k) + (mas ? " ¿Sigo?" : "")).reservado(antes.isEmpty() ? null : antes + "(no se registra)");
     }
 
     private Hecho pantallaDicha(String modo, String idioma, String pregunta) {
@@ -5712,7 +5717,7 @@ public class ManosNexa extends AccessibilityService {
     // El resultado de un paso. Si trae mensajes de la persona, al registro del teléfono va solo de qué fue, nunca el texto.
     private void burbuja(Hecho h) {
         if (!h.reservado) { burbuja(h.texto); return; }
-        Registro.i(TAG, "paso: (" + h.tipo + ": no se registra)");
+        Registro.i(TAG, "paso: " + (h.registro != null ? h.registro : "(" + h.tipo + ": no se registra)"));
         Oyente o = oyente;
         if (o != null) o.paso(h.texto);
         final String de = h.tipo.startsWith("recordatorio") || "agenda".equals(h.tipo) ? "recordatorios" : "camara".equals(h.tipo) ? "cámara" : h.tipo.matches("ubicacion|navegar|lugares|lugar_.*") ? "ubicación" : "mensajes";

@@ -282,6 +282,8 @@ public class OrdenesPrueba {
         es("lee lo de arriba", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"arriba\"}]");
         es("lee el segundo párrafo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"parrafo\",\"n\":2}]");
         es("lee desde donde dice llegan mañana", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"desde\",\"texto\":\"llegan mañana\"}]");
+        es("lee lo que dice mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("lee lo que dice esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
         es("lee lo que dice Nati", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"de\",\"texto\":\"Nati\"}]");
         es("cuánto cuesta esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"precio\"}]");
         es("lee todo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"todo\"}]");
