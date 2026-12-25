@@ -42,10 +42,19 @@ jobs:
           set -o pipefail; S="$RUNNER_TEMP/salida"
           # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
           printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
-          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
           cp app/build/outputs/apk/debug/app-debug.apk "$S/LurvetaOS-gafas-prueba.apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/LurvetaOS-gafas-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" | tee "$S/apk-permisos.txt"
           sha256sum "$S/LurvetaOS-gafas-prueba.apk" | sed "s#$S/##" | tee -a "$S/apk-permisos.txt"
+      # Con una llave de usar y botar, que cambia en cada compilación. No usa ningún secreto: sirve para verla en el celular, pero
+      # no se conecta con la Nexa instalada, porque las dos apps se reconocen por la firma
+      - name: Firma de prueba para la que se instala
+        run: |
+          S="$RUNNER_TEMP/salida"; B="$ANDROID_HOME/build-tools/36.0.0"; cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore pasajera.p12 -storetype PKCS12 -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Lurveta OS prueba" 2> /dev/null
+          "$B/zipalign" -f -p 4 "$GITHUB_WORKSPACE/apps/lurveta-os-gafas/app/build/outputs/apk/release/app-release-unsigned.apk" alineada.apk
+          "$B/apksigner" sign --ks pasajera.p12 --ks-pass pass:prueba1 --out "$S/LurvetaOS-gafas-0.1.0.apk" alineada.apk; rm -f pasajera.p12 "$S"/*.idsig
+          "$B/apksigner" verify "$S/LurvetaOS-gafas-0.1.0.apk" && sha256sum "$S/LurvetaOS-gafas-0.1.0.apk" | sed "s#$S/##" | tee -a "$S/apk-permisos.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -117,6 +126,14 @@ jobs:
           printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
           for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tail -n 200 | tee "$RUNNER_TEMP/salida/compilacion-nexa.txt" && break; echo "Intento $i fallido"; sleep 20; done
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/nexa.apk"
+      # Dos llaves de usar y botar: las apps se firman con la misma, y otra Nexa con la otra para ver que no la dejan entrar
+      - name: Firmas de prueba
+        run: |
+          B="$ANDROID_HOME/build-tools/36.0.0/apksigner"; cd "$RUNNER_TEMP"
+          for k in buena ajena; do keytool -genkeypair -keystore $k.p12 -storetype PKCS12 -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 30 -dname "CN=$k" 2> /dev/null; done
+          "$B" sign --ks ajena.p12 --ks-pass pass:prueba1 --out nexa-ajena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out nexa-buena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out os-buena.apk salida/LurvetaOS-gafas-prueba.apk
       - name: KVM para el emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -124,7 +141,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Emulador
         timeout-minutes: 18
-        run: bash apps/lurveta-os-gafas/pruebas/con-nexa.sh "$RUNNER_TEMP/salida/LurvetaOS-gafas-prueba.apk" "$RUNNER_TEMP/nexa.apk" con-puente "$RUNNER_TEMP/salida"
+        run: bash apps/lurveta-os-gafas/pruebas/con-nexa.sh "$RUNNER_TEMP/os-buena.apk" "$RUNNER_TEMP/nexa-buena.apk" "$RUNNER_TEMP/nexa-ajena.apk" con-puente "$RUNNER_TEMP/salida"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

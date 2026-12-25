@@ -16,6 +16,7 @@
 
     <queries>
         <package android:name="com.lurveta.nexa" />
+        <package android:name="com.lurveta.nexa.app" />
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>

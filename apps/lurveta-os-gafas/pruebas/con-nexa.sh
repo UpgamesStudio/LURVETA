@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Las dos apps juntas en un Android de verdad: Nexa oye y hace, y se ve en unas gafas simuladas. Micrófono y servidor de
-# mentira (los de las pruebas de Nexa). Uso: con-nexa.sh <apk lurveta os> <apk nexa> <carpeta del repo con Nexa> <salida>
+# mentira (los de las pruebas de Nexa). Uso: con-nexa.sh <apk lurveta os> <apk nexa, misma firma> <apk nexa, otra firma> <carpeta del repo con Nexa> <salida>
 set -u
-APK="$1"; NEXA="$2"; RN="$3"; S="$4"; mkdir -p "$S"; R="$S/resumen-con-nexa.txt"; : > "$R"; P=com.lurveta.os
+APK="$1"; NEXA="$2"; AJENA="$3"; RN="$4"; S="$5"; mkdir -p "$S"; R="$S/resumen-con-nexa.txt"; : > "$R"; P=com.lurveta.os
 . "$(dirname "$0")/android.sh"
-adb install -r -g "$APK" | tail -1; adb install -r -g "$NEXA" | tail -1
+adb install -r -g "$APK" | tail -1; adb install -r -g "$AJENA" | tail -1
 NEXA_APK="$NEXA" node "$RN/apps/nexa-android/pruebas/servidor-prueba.cjs" > "$S/servidor.txt" 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null; adb emu kill > /dev/null 2>&1; kill $EMU 2>/dev/null' EXIT
 adb root > /dev/null; sleep 5; adb wait-for-device
 N="am broadcast -n com.lurveta.nexa/.PruebaOrden"; nexa() { adb shell "$N $1" > /dev/null 2>&1; }; decir() { adb logcat -c; nexa "--es voz '$1'"; }
-adb shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; adb shell settings put secure accessibility_enabled 1; sleep 8
+manos() { adb shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; adb shell settings put secure accessibility_enabled 1; sleep 8; }
+
+# ── Una app que se llama igual que Nexa pero con otra firma ──
+manos; es "con otra firma, Nexa no se enlaza" "$(espera ManosNexa 'no tiene la misma firma' 20)"
+nexa "--es gafas_sin_firma 1"; es "y si insiste, las gafas no la dejan entrar" "$(espera LurvetaOS 'puente: no dejo entrar' 15)"; es "ni queda conectada" "$([ "$(hay LurvetaOS 'puente: Nexa conectada')" = 0 ] && echo 1 || echo 0)"
+adb uninstall com.lurveta.nexa | tail -1; adb install -r -g "$NEXA" | tail -1; adb logcat -c; manos
 es "Nexa se enlaza sola con Lurveta OS" "$(espera ManosNexa 'gafas: conectada' 15)"
 nexa "--es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"; sleep 2; nexa "--es oido_prueba 1"
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si" > /dev/null     # el servidor de mentira ya sabe mirar fotos
@@ -22,6 +27,14 @@ decir 'nexa vista normal'; sleep 5
 decir 'nexa qué tengo al frente'; es "«¿qué tengo al frente?» usa la cámara de las gafas" "$(espera ManosNexa 'cámara: foto enviada, respuesta 200' 25)"; es "y contesta" "$(espera ManosNexa 'dice «Tienes al frente' 10)"; es "sin abrir la cámara del celular" "$(adb logcat -d -s ActivityTaskManager | grep -c 'CamaraNexa' | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"; adb logcat -d -s ManosNexa | tail -30 > "$S/nexa-frente.txt"; es "captura: la respuesta en las gafas" "$(externa 12-nexa-al-frente)"; sleep 5
 decir 'nexa qué puedo decirte'; sleep 3; es "captura: ayuda" "$(externa 13-nexa-ayuda)"; sleep 6
 adb logcat -c; adb shell input -d "$D" tap 960 540; es "un toque en las gafas la pone a oír" "$(espera ManosNexa 'gafas: tocó el mando' 6)"; sleep 2; es "captura: oyendo" "$(externa 14-nexa-oyendo)"
+
+# ── Un banco abierto en el celular con las gafas puestas y con el foco en ellas (para la prueba, Ajustes cuenta como banco) ──
+adb logcat -c; nexa "--es vetada_prueba com.android.settings"; adb shell am start --display 0 -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4; es "banco abierto en el celular: Nexa se esconde" "$(espera ManosNexa 'candado: burbuja escondida' 8)"
+adb shell am start --display "$D" -n $P/.VisorActivity --es modo GAFAS --ez prueba true -f 0x18000000 > /dev/null 2>&1; sleep 5; adb shell input -d "$D" tap 960 540; sleep 3
+es "con el foco en las gafas sigue escondida" "$([ "$(hay ManosNexa 'candado: burbuja de vuelta')" = 0 ] && echo 1 || echo 0)"
+adb logcat -c; nexa "--es vetada_prueba com.android.settings"; es "y sabe que el banco está delante" "$(espera ManosNexa 'vetada de mentira=com.android.settings delante=true' 6)"
+decir 'nexa lee lo que dice mi pantalla'; es "no lo lee" "$(espera ManosNexa 'no me meto' 12)"; es "captura: las gafas con un banco abierto en el celular" "$(externa 15-banco-en-el-celular)"
+nexa "--es vetada_prueba ''"; adb shell input keyevent 3; sleep 3
 
 # ── Nexa como dueña del aparato: Lurveta OS es el inicio y ella hace órdenes de verdad. Lo que se revisa es el Android, no lo que ella dice ──
 adb shell settings put global overlay_display_devices none; sleep 3; adb shell pm enable $P/$P.Casa > /dev/null; adb shell cmd package set-home-activity $P/$P.Casa > /dev/null 2>&1; adb shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS 2>/dev/null; adb shell appops set com.lurveta.nexa WRITE_SETTINGS allow

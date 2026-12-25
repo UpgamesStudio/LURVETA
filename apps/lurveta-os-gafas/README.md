@@ -7,6 +7,7 @@ La app que convierte un celular Android y unas gafas pantalla en las gafas de Lu
 - Dibuja en las gafas (3840 × 1080 lado a lado, o 1920 × 1080 sin 3D) a Nexa con el diseño Horizonte, la hora, la batería y los avisos.
 - **Sin tapas** (así viene): se ve el mundo directo y encima solo lo de Nexa. **Con tapas**: se ve por la cámara doble USB, corregida para cada ojo.
 - Con tapas, si la cámara deja de dar imagen por casi medio segundo, lo dice en voz alta y lo escribe: «Quítate las tapas».
+- Con el celular bloqueado, los avisos no dicen quién ni qué hasta que se desbloquea.
 - Le presta a Nexa una foto de lo que hay al frente cuando se la pide.
 - Se prueba sin gafas: en la mano, o con el celular dentro de un visor.
 
@@ -14,7 +15,7 @@ La app que convierte un celular Android y unas gafas pantalla en las gafas de Lu
 
 - No ancla cosas al mundo: lo que muestra Nexa acompaña a la cabeza, no se queda pegado a un objeto.
 - No se ha probado con las gafas, la cámara USB ni el Samsung de verdad. Falta medir el retraso de la cámara.
-- Sin la versión de Nexa que trae el puente, la vista funciona pero Nexa no aparece en ella.
+- Sin la versión de Nexa que trae el puente, la vista funciona pero Nexa no aparece en ella. Las dos apps deben tener la misma firma; la de prueba de hoy no la tiene.
 
 ## Instalar
 

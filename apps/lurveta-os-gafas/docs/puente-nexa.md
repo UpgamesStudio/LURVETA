@@ -4,7 +4,7 @@ Nexa sigue siendo una sola: oye, piensa, habla, llama y escribe desde su app (`c
 
 ## Lo que Nexa manda
 
-Se enlaza a `com.lurveta.os/.PuenteService` (Messenger). Solo entra el paquete `com.lurveta.nexa`.
+Se enlaza a `com.lurveta.os/.PuenteService` (Messenger). Solo entra Nexa (`com.lurveta.nexa` o la pública `com.lurveta.nexa.app`) **firmada con la misma llave** que Lurveta OS. Nexa revisa lo mismo antes de enlazarse: el nombre de un paquete se puede copiar, la firma no.
 
 - `what = 2` (hola), con `replyTo`: aquí estoy. Si su proceso muere, las gafas lo notan solas.
 - `what = 3` (adiós).
@@ -40,3 +40,10 @@ Una orden que no se conoce se ignora: así una Nexa más nueva no rompe unas gaf
 
 - `content://com.lurveta.os.ojos/foto`: un JPEG de 1280 × 720 de lo que hay al frente ahora. Sale de la memoria, no se guarda. Falla si la cámara no da imagen: nunca entrega una vieja.
 - `call("estado")`: `vista`, `camara`, `tapas`, `zoom`.
+
+Las mismas reglas de entrada que el puente.
+
+## Lo privado
+
+- Con el celular bloqueado, los avisos en las gafas solo dicen «Aviso nuevo». Quién, qué y de qué app espera a que se desbloquee. Lo que Nexa contesta con el celular bloqueado lo decide Nexa, con sus reglas de siempre.
+- Con un banco abierto en el celular, Nexa se esconde también en las gafas. Mira siempre la pantalla del celular, aunque el foco esté en las gafas.

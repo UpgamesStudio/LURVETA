@@ -28,6 +28,14 @@ orden tapas --ez si false; orden decir --es texto 'Te\ quedan\ veinte\ minutos\ 
 adb logcat -c; adb shell input -d "$D" tap 960 540; es "un toque le avisa a Nexa" "$(espera BANCO 'a Nexa: toque' 6)"
 sleep 6; adb logcat -d -s LurvetaOS | grep 'medida:' | tail -3 | tee "$S/medidas.txt"; es "hay medidas de velocidad" "$(grep -c -m1 medida "$S/medidas.txt")"
 
+# ── Avisos: con el celular bloqueado no se ve quién ni qué ──
+aviso() { adb shell "cmd notification post -t '$1' $2 '$3'" > /dev/null; }
+adb shell cmd notification allow_listener $P/$P.Avisos; sleep 2; adb logcat -c; aviso Mamita uno 'ya voy'; es "desbloqueado: el aviso sale en las gafas" "$(espera LurvetaOS 'avisos: se muestra «Mamita»' 10)"; es "captura: aviso" "$(externa 7b-gafas-aviso)"; sleep 5
+adb shell locksettings set-pin 1379 > /dev/null; adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 2; adb logcat -c; aviso Banco dos 'tu codigo es 482913'
+es "bloqueado: el aviso espera" "$(espera LurvetaOS 'avisos: bloqueado, espera' 10)"; es "y no se muestra quién es" "$([ "$(hay LurvetaOS 'avisos: se muestra')" = 0 ] && echo 1 || echo 0)"; foto 7c-bloqueado; sleep 1
+adb shell wm dismiss-keyguard; sleep 2; adb shell input text 1379; adb shell input keyevent 66; es "al desbloquear, ahí sí" "$(espera LurvetaOS 'avisos: se muestra «Banco»' 12)"
+adb shell locksettings clear --old 1379 > /dev/null
+
 # ── 3. Desconectar las gafas no rompe nada ──
 adb shell settings put global overlay_display_devices none; sleep 4; es "al desconectarlas la app sigue viva" "$(adb shell pidof $P | grep -c '[0-9]')"
 
@@ -36,6 +44,9 @@ adb emu rotate > /dev/null; sleep 2
 adb logcat -c; adb shell am start -S -n $P/.VisorActivity --es modo PLANA > /dev/null 2>&1; es "en la mano abre la cámara del celular" "$(espera LurvetaOS 'abro la cámara del celular' 20)"; es "y llega imagen" "$(espera LurvetaOS 'cámara [1-9][0-9]*/s' 25)"; foto 8-en-la-mano
 adb logcat -c; adb shell am start -S -n $P/.VisorActivity --es modo VISOR > /dev/null 2>&1; es "dentro del visor da dos imágenes" "$(espera LurvetaOS 'VISOR .*una imagen por ojo' 20)"; sleep 8; foto 9-visor
 for i in 1 2 3; do adb emu rotate > /dev/null; done; adb shell am start -S -n $P/.AjustarActivity > /dev/null 2>&1; sleep 3; adb root > /dev/null 2>&1; sleep 3; adb wait-for-device; adb shell am start -n $P/.AjustarActivity > /dev/null 2>&1; sleep 3; foto 10-ajustar
+
+# ── 5. La que se instala (sin las puertas del banco de pruebas) ──
+adb uninstall $P > /dev/null; adb install -g "$S/LurvetaOS-gafas-0.1.0.apk" | tail -1; adb shell am start -W -n $P/.InicioActivity > /dev/null 2>&1; sleep 4; es "la que se instala abre" "$(adb shell pidof $P | grep -c '[0-9]')"; es "y no trae las puertas de prueba" "$(adb shell dumpsys package $P | grep -c BancoReceiver | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"; foto 17-la-que-se-instala
 
 adb logcat -d > "$S/registro.txt"; adb logcat -d -b crash > "$S/caidas.txt"; es "ninguna caída" "$(grep -c "$P" "$S/caidas.txt" | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"
 grep -E 'LurvetaOS|BANCO|AndroidRuntime' "$S/registro.txt" | tail -300 > "$S/registro-corto.txt"; rm -f "$S/registro.txt"

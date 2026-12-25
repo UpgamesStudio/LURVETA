@@ -25,6 +25,8 @@ public final class Comprobaciones {
         corre(e, 2); es("en reposo no hay que volver a dibujar", e.quieta()); e.aviso("Mamá", "Hola"); es("con un aviso, sí", !e.quieta()); corre(e, 9); es("el aviso se va solo", e.quieta());
         for (int k = 0; k < 50; k++) e.aviso("x", "y"); corre(e, 200); es("cincuenta avisos seguidos no lo atascan", e.quieta());
 
+        e.aviso("Mamá", "Hola"); e.aviso("Nati", "Ya voy"); corre(e, 1); e.sinAvisos(); corre(e, 1.5); es("al bloquear el celular, los avisos dejan de verse", e.quieta());
+
         // ── Bancos ──
         for (String p : new String[] { "com.nequi.MobileApp", "com.davivienda.daviplataapp", "com.todo1.mobile", "com.bancolombia.app", "com.nu.production", "co.com.bbva.mb", "com.binance.dev", "com.x8bit.bitwarden", "com.google.android.apps.walletnfcrel" }) if (!p.equals("com.todo1.mobile")) es("no muestra avisos de " + p, Vetadas.paquete(p));
         for (String p : new String[] { "com.whatsapp", "com.google.android.gm", "com.lurveta.nexa", "com.android.menu", "com.spotify.music" }) es("sí muestra los de " + p, !Vetadas.paquete(p));

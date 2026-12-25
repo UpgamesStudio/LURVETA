@@ -48,7 +48,7 @@ public class InicioActivity extends Activity implements DisplayManager.DisplayLi
         l.addView(Piel.boton(this, "Dentro de un visor", "Dos imágenes, para un visor de cartón o plástico", false, v -> pedir("VISOR")));
         l.addView(Piel.seccion(this, "Preparar"));
         l.addView(Piel.boton(this, "Ajustar la vista", "Tus ojos, las cámaras y el tamaño del panel", false, v -> startActivity(new Intent(this, AjustarActivity.class))));
-        l.addView(nexa = Piel.boton(this, "Nexa", "", false, v -> abrirApp(PuenteService.NEXA, "Instala primero la app de Nexa en este celular.")));
+        l.addView(nexa = Piel.boton(this, "Nexa", "", false, v -> abrirApp(PuenteService.instalada(this), "Instala primero la app de Nexa en este celular.")));
         l.addView(avisos = Piel.boton(this, "Avisos en las gafas", "", false, v -> ir(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));
         l.addView(inicio = Piel.boton(this, "Usar como inicio del celular", "", false, v -> { alias(true); ir(new Intent(Settings.ACTION_HOME_SETTINGS)); }));
         l.addView(Piel.seccion(this, "Apps")); apps = new LinearLayout(this); apps.setOrientation(LinearLayout.VERTICAL); l.addView(apps);
@@ -69,7 +69,7 @@ public class InicioActivity extends Activity implements DisplayManager.DisplayLi
         if (d != null) { Display.Mode m = d.getMode(); boolean dos = m.getPhysicalWidth() > m.getPhysicalHeight() * 3; que = dos ? "Conectadas, en 3D" : "Conectadas, sin 3D. Ponlas en 3D para ver con profundidad"; }
         Piel.rotular(gafas, "Abrir en las gafas", que);
         boolean t = Ajustes.conTapas(this); Piel.rotular(tapas, t ? "Con tapas" : "Sin tapas", t ? "Ves todo por las cámaras. Toca para cambiar" : "Ves directo y Nexa aparece encima. Toca para cambiar");
-        boolean hay = getPackageManager().getLaunchIntentForPackage(PuenteService.NEXA) != null; Piel.rotular(nexa, "Nexa", Visor.nexa ? "Conectada" : hay ? "Toca para abrirla y conectarla" : "Falta instalarla en este celular");
+        boolean hay = PuenteService.instalada(this) != null; Piel.rotular(nexa, "Nexa", Visor.nexa ? "Conectada" : hay ? "Toca para abrirla y conectarla" : "Falta instalarla en este celular");
         String oyen = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); boolean si = oyen != null && oyen.contains(getPackageName() + "/"); Piel.rotular(avisos, "Avisos en las gafas", si ? "Encendidos. Los de bancos nunca se muestran" : "Apagados. Toca para dar el permiso");
         ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY); boolean soy = r != null && getPackageName().equals(r.activityInfo.packageName); Piel.rotular(inicio, "Usar como inicio del celular", soy ? "Ya es tu inicio. Toca para cambiarlo" : "Toca y elige Lurveta OS. Puedes volver al tuyo ahí mismo");
     }
@@ -109,7 +109,7 @@ public class InicioActivity extends Activity implements DisplayManager.DisplayLi
     // ── Lo demás ──
     private void alias(boolean si) { getPackageManager().setComponentEnabledSetting(new ComponentName(this, "com.lurveta.os.Casa"), si ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP); }
     private void ir(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { decir("Este celular no tiene esa pantalla de ajustes."); } }
-    private void abrirApp(String p, String si) { Intent i = getPackageManager().getLaunchIntentForPackage(p); if (i == null) decir(si); else ir(i); }
+    private void abrirApp(String p, String si) { Intent i = p == null ? null : getPackageManager().getLaunchIntentForPackage(p); if (i == null) decir(si); else ir(i); }
     private void decir(String s) { android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show(); }
     private void listar() {
         final PackageManager m = getPackageManager(); final Context c = getApplicationContext();

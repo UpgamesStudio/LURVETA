@@ -29,6 +29,8 @@ final class Hud {
     void listo() { if (tListo < 0) tListo = t; }
     boolean encendiendo() { return tListo < 0; }
     void aviso(String titulo, String texto) { if (avisos.size() >= 12) return; Aviso a = new Aviso(); a.titulo = nulo(titulo); a.texto = nulo(texto); a.queda = 6; avisos.add(a); }
+    /** El celular se bloqueó: lo que estaba escrito o en espera deja de verse. */
+    void sinAvisos() { while (avisos.size() > 1) avisos.pollLast(); Aviso a = avisos.peek(); if (a != null) { a.titulo = a.texto = ""; a.queda = 0; rAviso.a = 0; } }
     void letrero(String s, double seg) { letrero = nulo(s); letreroHasta = t + seg; }
     void ayuda(String titulo, String[] lineas, double seg) { ayudaTitulo = nulo(titulo); ayuda = lineas == null ? new String[0] : lineas; ayudaHasta = t + seg; }
     void hora(double seg) { horaHasta = t + seg; }

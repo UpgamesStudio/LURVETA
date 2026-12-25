@@ -14,18 +14,24 @@ import android.util.Log;
 
 /**
  * El puente con la app de Nexa: ella se conecta, manda lo que le pasa (te oye, piensa, habla…) y las gafas lo dibujan. Contrato
- * en docs/puente-nexa.md. Solo entra com.lurveta.nexa; en las versiones de prueba también esta misma app, para probarse.
+ * en docs/puente-nexa.md. Solo entra Nexa, y firmada con la misma llave que esta app.
  */
 public class PuenteService extends Service {
-    static final int ORDEN = 1, HOLA = 2, ADIOS = 3, A_NEXA = 10; static final String NEXA = "com.lurveta.nexa";
+    static final int ORDEN = 1, HOLA = 2, ADIOS = 3, A_NEXA = 10; static final String NEXA = "com.lurveta.nexa", NEXA_PUBLICA = "com.lurveta.nexa.app";
     private static volatile Messenger nexa;
     private Messenger m;
 
+    /**
+     * Entra Nexa (la de prueba o la pública) y nadie más: el nombre del paquete se puede copiar, la firma no. Por aquí pasa lo que la
+     * persona dice, lo que Nexa contesta y lo que ven las cámaras.
+     */
     static boolean permitido(Context c, int uid) {
-        String[] p = c.getPackageManager().getPackagesForUid(uid); if (p == null) return false;
-        for (String x : p) if (NEXA.equals(x) || (Pruebas.SI && c.getPackageName().equals(x))) return true;
-        return false;
+        android.content.pm.PackageManager m = c.getPackageManager(); String[] p = m.getPackagesForUid(uid); if (p == null) return false; boolean nombre = false;
+        for (String x : p) if (NEXA.equals(x) || NEXA_PUBLICA.equals(x) || (Pruebas.SI && c.getPackageName().equals(x))) nombre = true;
+        return nombre && m.checkSignatures(android.os.Process.myUid(), uid) == android.content.pm.PackageManager.SIGNATURE_MATCH;
     }
+    /** La Nexa que hay en este celular, o null. */
+    static String instalada(Context c) { for (String x : new String[] { NEXA, NEXA_PUBLICA }) if (c.getPackageManager().getLaunchIntentForPackage(x) != null) return x; return null; }
     @Override public void onCreate() { super.onCreate(); m = new Messenger(new Oye(getApplicationContext())); }
     @Override public IBinder onBind(Intent i) { return m.getBinder(); }
     @Override public boolean onUnbind(Intent i) { soltar(); return false; }

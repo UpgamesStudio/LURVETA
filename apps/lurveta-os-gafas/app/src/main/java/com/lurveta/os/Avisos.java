@@ -9,15 +9,36 @@ import android.service.notification.StatusBarNotification;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Los avisos del celular, en las gafas: quién y qué, seis segundos. No se guardan ni se mandan a ningún lado. Nunca los de bancos. */
+/**
+ * Los avisos del celular, en las gafas: quién y qué, seis segundos. No se guardan ni se mandan a ningún lado. Nunca los de bancos.
+ * Con el celular bloqueado solo se dice que llegó algo: ni quién, ni qué, ni de qué app. Lo demás espera a que se desbloquee,
+ * igual que los mensajes en Nexa.
+ */
 public class Avisos extends NotificationListenerService {
     private final Map<String, String> vistos = new HashMap<>();
-    @Override public void onListenerConnected() { contar(); }
-    @Override public void onNotificationRemoved(StatusBarNotification n) { vistos.remove(n.getKey()); contar(); }
+    private final java.util.LinkedHashSet<String> esperan = new java.util.LinkedHashSet<>(); private android.content.BroadcastReceiver cerradura;
+    private boolean bloqueado() { android.app.KeyguardManager k = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE); return k == null || k.isKeyguardLocked(); }
+    @Override public void onListenerConnected() {
+        contar(); if (cerradura != null) return;
+        cerradura = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, android.content.Intent i) { if (android.content.Intent.ACTION_USER_PRESENT.equals(i.getAction())) losQueEsperaban(); else Visor.con(Hud::sinAvisos); } };
+        android.content.IntentFilter f = new android.content.IntentFilter(android.content.Intent.ACTION_USER_PRESENT); f.addAction(android.content.Intent.ACTION_SCREEN_OFF); registerReceiver(cerradura, f);
+    }
+    @Override public void onListenerDisconnected() { if (cerradura != null) try { unregisterReceiver(cerradura); } catch (IllegalArgumentException ignorada) { /* ya no estaba */ } cerradura = null; }
+    /** Al desbloquear: los tres últimos que siguen sin verse. */
+    private void losQueEsperaban() {
+        java.util.List<String> k = new java.util.ArrayList<>(esperan); esperan.clear(); if (k.isEmpty()) return; k = k.subList(Math.max(0, k.size() - 3), k.size());
+        try { StatusBarNotification[] l = getActiveNotifications(k.toArray(new String[0])); if (l != null) for (StatusBarNotification n : l) if (sirve(n)) { Bundle x = n.getNotification().extras; mostrar(n, txt(x, Notification.EXTRA_TITLE), txt(x, Notification.EXTRA_TEXT)); } } catch (RuntimeException e) { android.util.Log.w(Visor.TAG, "avisos: no pude leer los que esperaban"); }
+    }
+    private void mostrar(StatusBarNotification n, String t, String s) {
+        if (bloqueado()) { esperan.add(n.getKey()); android.util.Log.i(Visor.TAG, "avisos: bloqueado, espera"); Visor.con(h -> h.aviso(CERRADO[0], CERRADO[1])); return; }
+        final String a = t.isEmpty() ? app(n.getPackageName()) : t; android.util.Log.i(Visor.TAG, "avisos: se muestra" + (Pruebas.SI ? " «" + a + "»" : "")); Visor.con(h -> h.aviso(a, s));
+    }
+    static final String[] CERRADO = { "Aviso nuevo", "Desbloquea el celular para verlo" };
+    @Override public void onNotificationRemoved(StatusBarNotification n) { vistos.remove(n.getKey()); esperan.remove(n.getKey()); contar(); }
     @Override public void onNotificationPosted(StatusBarNotification n) {
         contar(); if (!sirve(n)) return; Bundle x = n.getNotification().extras; String t = txt(x, Notification.EXTRA_TITLE), s = txt(x, Notification.EXTRA_TEXT); if (t.isEmpty() && s.isEmpty()) return;
         String que = t + "\n" + s; if (que.equals(vistos.put(n.getKey(), que))) return;       // la misma, otra vez
-        final String a = t.isEmpty() ? app(n.getPackageName()) : t; Visor.con(h -> h.aviso(a, s));
+        mostrar(n, t, s);
     }
     private boolean sirve(StatusBarNotification n) {
         Notification q = n.getNotification(); if (n.isOngoing() || (q.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || getPackageName().equals(n.getPackageName()) || Vetadas.paquete(n.getPackageName())) return false;
