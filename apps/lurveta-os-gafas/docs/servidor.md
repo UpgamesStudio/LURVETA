@@ -9,7 +9,7 @@ Lurveta OS corre sobre Android, así que hace falta un Android. En un servidor h
 - **Emulador:** necesita que la máquina deje usar KVM.
 - **Android en contenedor (redroid):** no usa KVM, pero necesita el módulo `binder` del núcleo y un contenedor con todos los permisos. Es lo que instala la carpeta `servidor/`; cada cambio se prueba instalándolo de cero en un Ubuntu 24.04 (`pruebas/servidor.sh`).
 
-Railway no da ninguna de las dos cosas a sus servicios (respuesta de su soporte en el foro).
+Railway no da ninguna de las dos cosas a sus servicios: lo dijo una persona de su equipo en el foro hace unos tres años y su asistente automático este año.
 
 ## Cómo queda separado
 
