@@ -5995,9 +5995,10 @@ public class ManosNexa extends AccessibilityService {
         // No se da por hecho: se vuelve a mirar (el wifi, en el sistema; lo demás, en el interruptor). Si el panel aún se
         // estaba acomodando y el toque no entró, un segundo toque; y si tampoco, se dice la verdad en vez de «listo».
         Boolean quedo = null;
-        for (int vez = 0; vez < 2 && ok && !parar; vez++) {
+        // El wifi de verdad puede tardar varios segundos en encender o apagar: hasta 8 s por toque y tres toques
+        for (int vez = 0; vez < 3 && ok && !parar; vez++) {
             quedo = null;
-            long hasta = SystemClock.uptimeMillis() + (real ? 4500 : 2600);
+            long hasta = SystemClock.uptimeMillis() + (real ? 8000 : 2600);
             while (SystemClock.uptimeMillis() < hasta && !parar) {
                 dormir(450);
                 if (real) quedo = wifiReal() == 1;
@@ -6008,10 +6009,10 @@ public class ManosNexa extends AccessibilityService {
                 }
                 if (quedo == encender) break;
             }
-            if (quedo == null || quedo == encender || vez == 1) break;
+            if (quedo == null || quedo == encender || vez == 2) break;
             Nodo p = interruptor(wifi);
             if (p == null) break;
-            Registro.i(TAG, "ajuste: el interruptor no cambió, segundo toque");
+            Registro.i(TAG, "ajuste: el interruptor no cambió, toque " + (vez + 2));
             ok = tocar(p);
         }
         performGlobalAction(GLOBAL_ACTION_BACK);
