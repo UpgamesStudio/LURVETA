@@ -95,7 +95,7 @@ decir 'nexa qué cosas haces sola' 7
 decir 'nexa escríbele a Nati que ya voy' 9
 marca 'BLOQUEADA' "$P|PIN" 50
 # La persona lo desbloquea con su PIN; después se quita, y se espera a que quede abierto de verdad
-$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
+$ADB shell input keyevent 223; sleep 2; $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell locksettings set-disabled true || true
 # Quitar el PIN no levanta un bloqueo que ya está puesto: se apaga y se prende la pantalla, y se comprueba
