@@ -65,7 +65,12 @@
     return n;
   }
 
-  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, pantalla };   // para recordatorios, ayuda, cámara y mensajes
+  /** Cabecera de las pantallas 0.6 de ajustes (1-5, 2-5, 3-4): logo, título y el menú, que aquí vuelve. */
+  function cabMenu(titulo, al) {
+    return h('header', { class: 'ob-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo), bIcono('menu', 'Volver', al));
+  }
+
+  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, cabMenu, pantalla };   // para recordatorios, ayuda, cámara y mensajes
 
   // ── Inicio ────────────────────────────────────────────────────────────────────────────────────
   P.ACCIONES = [
@@ -323,10 +328,6 @@
     return { nodo: pantalla('permisos', { cab: cabecera('Primeros pasos', ac, { avisos: false, menu: false }), cuerpo: [centrado(240, 100, aro, linea(34, `${Math.min(n, dados + 1)} de ${n}`, { p: 500, centro: true, lh: 38 }), linea(18, 'permisos', { c: 'gris', centro: true })), N(384, 268, columna('ob-permisos', 384, filas, 'ol'))], pie: [boton(692, 68, txt, ac.dar, { tono: 'claro' }), N(768, 44, leer)] }) };
   };
   /** grupos: [{ titulo, filas: [{ id, nombre, nota?, si }] }] */
-  /** Cabecera de las pantallas 0.6 de ajustes (1-5, 2-5, 3-4): logo, título y el menú, que aquí vuelve. */
-  function cabMenu(titulo, al) {
-    return h('header', { class: 'ob-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo), bIcono('menu', 'Volver', al));
-  }
   /** Un ajuste en su tarjeta, como en la pantalla 1-5: nombre, nota debajo y el interruptor a la derecha. */
   function ajuste(f, ac) {
     const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = !f.si; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },

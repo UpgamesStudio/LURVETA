@@ -41,6 +41,13 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     /** Si la app se abrió desde una notificación, la interfaz lo lee con pendiente(). */
     void anotar(Intent i) {
+        String enlace = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) ? "" : String.valueOf(i.getDataString()), compra = Compra.vuelta(enlace);
+        if (!compra.isEmpty()) {      // volvió de la ventana de pago: solo dice cuál compra mirar, nunca que esté pagada
+            CompraNexa.volvio();
+            i.setData(null);
+            try { avisar("compra-vuelta", new JSONObject().put("id", compra).put("no", Compra.dijoQueNo(enlace))); } catch (Exception ignorada) { /* claves fijas */ }
+            return;
+        }
         String abrir = i == null ? null : i.getStringExtra("abrir");
         if (abrir == null) return;
         Ajustes.pendiente(actividad, abrir);
@@ -85,6 +92,36 @@ public class TelefonoNexa implements ManosNexa.Oyente {
      */
     @JavascriptInterface
     public boolean mismoServidor() { return Ajustes.API.equals(Ajustes.api(actividad)); }
+
+    // ── La versión pública (0.7): canal, compra de un plan y borrar lo que sabe ─────────────────────────────────
+    /** ¿Es la versión pública? La interfaz muestra ahí los planes, la elección del micrófono y «Tus datos». */
+    @JavascriptInterface
+    public boolean publica() { return BuildConfig.PUBLICA; }
+
+    /** Abre la ventana de Mercado Pago o PayPal encima de Nexa. false si no se pudo. */
+    @JavascriptInterface
+    public boolean abrirPago(final String url, final String id) {
+        final java.util.concurrent.FutureTask<Boolean> t = new java.util.concurrent.FutureTask<>(() -> CompraNexa.abrir(actividad, url, id));
+        actividad.runOnUiThread(t);
+        try { return t.get(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { return false; }
+    }
+    /** La compra que quedó en camino, para retomarla al abrir la app. */
+    @JavascriptInterface
+    public String compraPendiente() { return CompraNexa.pendiente(actividad); }
+    @JavascriptInterface
+    public void compraVista() { CompraNexa.olvidar(actividad); }
+
+    /** Borra lo de esta cuenta en el teléfono y en Lurveta. Al terminar avisa «datos-borrados» con lo que pasó de verdad. */
+    @JavascriptInterface
+    public void borrarDatos() {
+        new Thread(() -> {
+            boolean cuenta = false;
+            try { int st = Red.pedir(actividad, "DELETE", "/nexus/datos", null, 20000).status; cuenta = st >= 200 && st < 300; } catch (Exception ignorada) { /* sin conexión: se dice */ }
+            ManosNexa m = ManosNexa.viva;
+            if (m != null) m.olvidarTodo(); else DatosNexa.borrar(actividad);
+            try { avisar("datos-borrados", new JSONObject().put("cuenta", cuenta)); } catch (Exception ignorada) { /* claves fijas */ }
+        }, "nexa-borrar").start();
+    }
 
     /** 0.6.7: la versión instalada (versionCode), para que el servidor sepa si esta app ya no se puede usar. */
     @JavascriptInterface

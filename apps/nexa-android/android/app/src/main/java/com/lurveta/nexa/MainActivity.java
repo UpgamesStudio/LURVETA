@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        CompraNexa.volvio();                        // Nexa está otra vez delante: ya no hay ventana de pago encima
         ActualizarNexa.alAbrir = () -> runOnUiThread(this::ventanaDeActualizar);
         ventanaDeActualizar();                      // con lo que ya se sabe (también sin internet)
         ActualizarNexa.consultar(this, false);      // y pregunta de nuevo: si hay algo, vuelve a llamar a alAbrir

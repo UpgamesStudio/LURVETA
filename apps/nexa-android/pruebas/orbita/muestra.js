@@ -14,7 +14,26 @@
   const NOMBRES = ['Tomás Rey', 'Camila Rojas', 'Camila Díaz', 'Andrés'];
   const pendientes = { pendientes: true };
 
+  // La Nexa pública (0.7), con los datos de las láminas 6, 7 y 9. Aquí salen todas las funciones aunque falten por programar.
+  const TODAS = [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'conversar_mas', 'estilos'].map(id => ({ id, plan: 'premium', nombre: id })), ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos', 'primero'].map(id => ({ id, plan: 'avanzado', nombre: id }))];
+  const PRE = [{ id: 'pase7', dias: 7, usd: 5.99 }, { id: 'pase30', dias: 30, usd: 13.99 }, { id: 'pase365', dias: 365, usd: 99.99 }], AVA = [{ id: 'avanzado30', dias: 30, usd: 18.99 }, { id: 'avanzado365', dias: 365, usd: 139.99 }];
+  const EN24 = new Date(new Date().getFullYear() + (new Date().getMonth() > 0 ? 1 : 0), 0, 24, 12), MEDIOS = [{ id: 'mercadopago', monto: 56000, moneda: 'COP' }, { id: 'paypal', monto: 13.99, moneda: 'USD' }];
   const M = {
+    planes: () => P.planes({ mio: 'gratis', planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: 'Toda la asistencia y 10 mensajes al día para conversar' }, { id: 'premium', nombre: 'Premium', precio: 'desde US$5,99', nota: 'Cosas que se hacen solas y más conversación' }, { id: 'avanzado', nombre: 'Avanzado', precio: 'desde US$18,99', nota: 'Todo lo de Premium, a tu medida' }] }),
+    premium: () => P.plan({ plan: 'premium', precios: PRE, sel: 1, funciones: TODAS }),
+    avanzado: () => P.plan({ plan: 'avanzado', precios: AVA, funciones: TODAS }),
+    'mi-plan': () => P.miPlan({ nombre: 'Premium', hasta: EN24, dias: 23, filas: [['Conversar', '38 de 50 hasta las 3 p. m.'], ['Rutinas', '4 de 10'], ['Asistencia', 'Gratis, con o sin plan']] }),
+    cupo: () => P.cupo({ total: 10 }),
+    micro: () => P.micro({ siempre: true }),
+    permiso: () => P.permiso({ titulo: 'Leerte los mensajes', pide: 'Para esto necesito ver tus notificaciones', hago: ['Te digo quién escribió y te lo leo', 'Respondo solo lo que me dictes'], nohago: ['No guardo los mensajes que te leo', 'No entro a la app de tu banco'], toque: 'Te abro la pantalla de Android. Busca Nexa y enciéndelo. Yo no lo toco por ti.' }),
+    datos: () => P.datos({}),
+    borrar: () => P.borrar({}),
+    pagar: () => P.pagarCon({ nombre: 'Premium', dias: 30, hasta: EN24, medios: MEDIOS, regalo: 140 }),
+    'pago-espera': () => P.pagoEspera({ medio: 'mercadopago' }),
+    'pago-listo': () => P.pagoListo({ nombre: 'Premium', hasta: EN24, regalo: 140, monto: 56000, moneda: 'COP', medio: 'mercadopago' }),
+    'pago-revision': () => P.pagoRevision({ nombre: 'Premium' }),
+    'pago-no': () => P.pagoNo({ motivo: 'La tarjeta no tiene fondos suficientes.' }),
+    'pago-fuera': () => P.pagoFuera({}),
     inicio: () => P.inicio({}, pendientes),
     lista: () => P.lista({}, pendientes),
     grande: () => P.inicioGrande({}),

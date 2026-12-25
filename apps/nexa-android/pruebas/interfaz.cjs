@@ -63,11 +63,14 @@ const TELEFONO = () => {
     if (/^apaga el/.test(l)) return { pasos: [{ tipo: 'apagar', modo: 'apagar' }] };
     if (/recu[eé]rdame|recordatorio/.test(l)) return { pasos: [{ tipo: 'recordatorio' }] };
     if (/qu[eé] tengo pendiente/.test(l)) return { pasos: [{ tipo: 'agenda' }] };
+    if (/premium|planes|mi plan|avanzado/.test(l)) return { pasos: [{ tipo: 'planes', cual: /mi plan/.test(l) ? 'mio' : /avanzado/.test(l) ? 'avanzado' : /premium/.test(l) ? 'premium' : 'planes' }] };
+    if (/borra todo lo que sabes/.test(l)) return { pasos: [{ tipo: 'borrar_datos' }] };
     if (/lugares|rutinas/.test(l)) return { pasos: [{ tipo: /lugares/.test(l) ? 'lugares' : 'rutinas' }] };
     if (/^reserva/.test(l)) return {};
     return { pregunta: true };
   };
   const base = {
+    publica: () => !!window.__publica, abrirPago: (u, id) => { anota('abrirPago', u, id); return t.sinNavegador !== true; }, compraPendiente: () => t.compra || '',
     version: () => 13,   // 0.6.7: la versión instalada, que la interfaz manda al servidor
     // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
     sesion: (tok, u) => { anota('sesion', tok, u); try { sessionStorage.setItem('__tel_sesion', JSON.stringify({ token: tok || '', usuario: u || '' })); } catch (_) {} },
@@ -120,11 +123,18 @@ const RESPUESTAS = {
   const pedidos = [];
   let chat = 'formato', estadoChat = 200, historial = [], cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 7, lurs: { activo: false } };
   let noLeidas = 2, agente = null;
+  const ID = '65f0a1b2c3d4e5f6a7b8c9d0', EN = d => new Date(Date.now() + d * 864e5).toISOString();
+  const FUNCIONES = [{ id: 'leer', plan: 'gratis', nombre: 'Leer' }, { id: 'conversar_mas', plan: 'premium', nombre: 'Más conversación' }, { id: 'contesto', plan: 'premium', nombre: '«Contesto por ti»' }];
+  let plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }, compra = { medio: 'mercadopago', estados: ['aprobada'] };
+  const CATALOGO = { success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: { 'plan:pase7': 24000, 'plan:pase30': 56000, 'plan:pase365': 400000, 'plan:avanzado30': 76000, 'plan:avanzado365': 560000 },
+    planes: [{ id: 'pase7', nombre: 'Premium 7 días', dias: 7, usd: 5.99, monedasRegalo: 75 }, { id: 'pase30', nombre: 'Premium 30 días', dias: 30, usd: 13.99, monedasRegalo: 140 }, { id: 'pase365', nombre: 'Premium 1 año', dias: 365, usd: 99.99, monedasRegalo: 2085 }, { id: 'avanzado30', nombre: 'Avanzado 30 días', dias: 30, usd: 18.99, monedasRegalo: 190, avanzado: true, resumen: 'Todo Premium + 20 GB' }, { id: 'avanzado365', nombre: 'Avanzado 1 año', dias: 365, usd: 139.99, monedasRegalo: 2915, avanzado: true }] };
+  const COMPRA = medio => ({ id: ID, producto: 'plan:pase30', nombre: 'Premium 30 días', medio: medio || 'mercadopago', monto: medio === 'paypal' ? 13.99 : 56000, moneda: medio === 'paypal' ? 'USD' : 'COP', regalo: 140 });
 
-  async function contexto({ conVoz = true, conTelefono = false, token = '', ancho = 390, alto = 844 } = {}) {
+  async function contexto({ conVoz = true, conTelefono = false, publica = false, token = '', ancho = 390, alto = 844 } = {}) {
     // 390 × 844 es el marco del diseño aprobado: así las capturas se comparan una a una
     const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' });
     if (conVoz) await ctx.addInitScript(NATIVO);
+    if (publica) await ctx.addInitScript(() => { window.__publica = true; });
     if (conTelefono) await ctx.addInitScript(TELEFONO);
     if (token) await ctx.addInitScript(t => { try { localStorage.setItem('nexa_token', t); localStorage.setItem('nexa_usuario', 'jhonatan'); } catch (_) {} }, token);
     await ctx.route(API + '/**', async route => {
@@ -132,8 +142,8 @@ const RESPUESTAS = {
       const cab = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cab });
       // 0.6.7: la app manda su versión en la dirección (?nexa_v=); se anota aparte para que las rutas sigan siendo las de siempre
-      const nexaV = u.searchParams.get('nexa_v'); u.searchParams.delete('nexa_v');
-      pedidos.push({ m: req.method(), ruta: u.pathname + u.search, cuerpo, auth: req.headers().authorization || '', version: nexaV });
+      const nexaV = u.searchParams.get('nexa_v'); u.searchParams.delete('nexa_v'); const nexaC = u.searchParams.get('nexa_c'); u.searchParams.delete('nexa_c');
+      pedidos.push({ canal: nexaC, m: req.method(), ruta: u.pathname + u.search, cuerpo, auth: req.headers().authorization || '', version: nexaV });
       const json = (status, d) => route.fulfill({ status, headers: cab, contentType: 'application/json', body: JSON.stringify(d) });
       if (u.pathname === '/auth/login') {
         if (cuerpo.password === 'mala') return json(401, { success: false, error: 'Usuario o contraseña incorrectos' });
@@ -154,6 +164,12 @@ const RESPUESTAS = {
         if (estadoChat === 401) return json(401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' });
         return json(200, { ...RESPUESTAS[chat], cuota });
       }
+      // La versión pública: planes de Lurveta y la compra, con un proveedor de mentira
+      if (u.pathname === '/nexus/app/plan') return json(200, { ok: true, ...plan });
+      if (u.pathname === '/tienda/catalogo') return json(200, CATALOGO);
+      if (u.pathname === '/tienda/ventana' && req.method() === 'POST') return compra.niega ? json(compra.niega[0], compra.niega[1]) : json(200, { success: true, url: cuerpo.medio === 'paypal' ? 'https://www.sandbox.paypal.com/checkoutnow?token=1' : 'https://sandbox.mercadopago.com.co/checkout?pref_id=1', compra: { ...COMPRA(cuerpo.medio), estado: 'abierta' } });
+      if (/^\/tienda\/ventana\/[a-f\d]{24}\/cancelar$/.test(u.pathname)) return json(200, { success: true, compra: { ...COMPRA(compra.medio), estado: compra.alCancelar || 'cancelada' } });
+      if (/^\/tienda\/ventana\/[a-f\d]{24}$/.test(u.pathname)) return json(200, { success: true, compra: { ...COMPRA(compra.medio), estado: compra.estados.length > 1 ? compra.estados.shift() : compra.estados[0], motivo: compra.motivo || null } });
       return json(404, {});
     });
     // Portadas inventadas (un degradado por publicación): la prueba no baja imágenes de nadie
@@ -201,8 +217,79 @@ const RESPUESTAS = {
   const fin = (p, d) => aviso(p, 'manos-fin', Object.assign({ ok: true, codigo: '', mensaje: '', pasos: [], espera: false }, d));
 
   let ctx = null, p = null;
+  /** La versión pública (0.7): micrófono, permisos, datos, planes y la compra sin salir de Nexa. */
+  async function publica() {
+    c.seccion('La Nexa pública');
+    const errores = [], abre = async () => { const x = await contexto({ conTelefono: true, publica: true, token: 'tok.de.prueba' }), q = await x.newPage(); q.on('pageerror', e => errores.push(e.message)); await q.goto(srv.url + '/'); return [x, q]; };
+    const chip = n => p.locator('.ob-pantalla:not([inert]) button[role=radio]', { hasText: n });
+    const ajustes = async () => { await p.evaluate(() => {}); await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes'); };
+    const alPago = async () => { await escribe(p, 'quiero premium'); await llega(p, 'premium'); await boton(p, 'Elegir cómo pagar').click(); await llega(p, 'pagar'); };
+    [ctx, p] = await abre();
+    await llega(p, 'micro');
+    c.prueba('la primera vez pregunta cuándo oír, sin elegir por nadie', await p.locator('[role=radio][aria-checked=true]').count() === 0 && await boton(p, 'Seguir').isDisabled());
+    await foto(p, 'pub-01-micro');
+    await chip('Solo si toco la burbuja').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio');
+    c.prueba('«solo si toco» deja apagado el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",false]');
+    c.prueba('no pide los cuatro permisos de una', !(await tel(p)).some(x => /^(?:pedir|ajustesManos)/.test(x[0]) && x[0] !== 'pedir'));
+    c.prueba('cada petición dice que es la versión pública', pedidos.filter(x => x.ruta === '/nexus/historial').pop().canal === 'publica');
+    await escribe(p, 'abre WhatsApp'); await llega(p, 'permiso');
+    c.prueba('al pedir algo del teléfono explica el permiso y quién da el toque', /Lo que no hago/.test(await texto(p)) && /El último toque es tuyo/.test(await texto(p)));
+    await foto(p, 'pub-02-permiso'); await boton(p, 'Abrir Ajustes').click();
+    c.prueba('«Abrir Ajustes» solo abre la pantalla de Android', (await tel(p)).some(x => x[0] === 'ajustesManos'));
+    await pon(p, { manos: true }); await aviso(p, 'pendiente'); await llega(p, 'conversacion').catch(() => {}); c.prueba('al volver con el permiso dado, sigue', await cual(p) !== 'permiso', await cual(p));
+
+    await escribe(p, 'qué planes hay'); await llega(p, 'planes');
+    c.prueba('los planes con los precios del servidor', /desde US\$5,99/.test(await texto(p)) && /desde US\$18,99/.test(await texto(p)) && /La asistencia es gratis, siempre/.test(await texto(p)), await texto(p));
+    c.prueba('no promete lo que aún no existe', !/a tu medida/.test(await texto(p)));
+    await foto(p, 'pub-03-planes'); await boton(p, 'Comparar planes').click(); await llega(p, 'premium');
+    c.prueba('Premium enseña solo lo que el servidor da por hecho', /Contesto por ti/.test(await texto(p)) && !/rutinas|Estilos/.test(await texto(p)), await texto(p));
+    await foto(p, 'pub-04-premium'); await boton(p, 'Ver Avanzado').click(); await llega(p, 'avanzado');
+    c.prueba('Avanzado dice lo que trae hoy', /Todo lo de Premium/.test(await texto(p)) && /20 GB/.test(await texto(p)) && !/Encargos/.test(await texto(p)));
+    await foto(p, 'pub-05-avanzado'); await boton(p, 'Volver a Premium').click(); await llega(p, 'premium');
+    await chip('7 días').click(); await boton(p, 'Elegir cómo pagar').click(); await llega(p, 'pagar');
+    c.prueba('paga por el tiempo elegido, en pesos o en dólares', /Premium por 7 días/.test(await texto(p)) && /\$24\.000/.test(await texto(p)) && /US\$5,99/.test(await texto(p)), await texto(p));
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Volver"]').click(); await llega(p, 'premium'); await chip('30 días').click(); await boton(p, 'Elegir cómo pagar').click(); await llega(p, 'pagar'); await foto(p, 'pub-06-pagar');
+    await chip('PayPal').click(); c.prueba('el botón dice lo que se cobra', await boton(p, 'Pagar US\$13,99'.replace('\\', '')).count() === 1); await chip('Mercado Pago').click();
+    compra = { medio: 'mercadopago', estados: ['abierta', 'aprobada'] };
+    await boton(p, 'Pagar $56.000').click(); await llega(p, 'pago-espera');
+    const v = (await tel(p)).filter(x => x[0] === 'abrirPago'), q = pedidos.filter(x => x.ruta === '/tienda/ventana').pop();
+    c.prueba('abre la ventana del proveedor, encima de Nexa', v.length === 1 && /^https:\/\/sandbox\.mercadopago\.com\.co\//.test(v[0][1]) && v[0][2] === ID && !(await voz(p)).some(x => x[0] === 'abrir'), JSON.stringify(v));
+    c.prueba('al servidor solo le dice el plan y el medio', JSON.stringify(q.cuerpo) === '{"producto":"plan:pase30","medio":"mercadopago"}', JSON.stringify(q.cuerpo));
+    await foto(p, 'pub-07-espera'); plan = { plan: 'premium', hasta: EN(30), funciones: FUNCIONES };
+    await aviso(p, 'compra-vuelta', { id: ID, no: false }); await llega(p, 'pago-listo');
+    c.prueba('se enciende cuando lo confirma el servidor', /Ya tienes Premium/.test(await texto(p)) && /\$56\.000/.test(await texto(p)) && /140 Lurs/.test(await texto(p)), await texto(p));
+    c.prueba('y lo dice en voz alta', (await dichos(p)).some(x => /^Ya tienes Premium, hasta el/.test(x))); await foto(p, 'pub-08-listo');
+    await boton(p, 'Empezar').click(); await llega(p, 'inicio');
+    cuota = { ok: true, premium: true, gratisDia: 10, restantesHoy: null, premiumLimites: [{ id: '3h', max: 50, usados: 12, quedan: 38, reinicio: Date.now() + 36e5 }] };
+    await escribe(p, 'cuál es mi plan'); await llega(p, 'mi-plan');
+    c.prueba('«mi plan»: días, cupo y que no se renueva solo', /30\s*días/.test(await texto(p)) && /38 de 50 hasta las/.test(await texto(p)) && /No se renueva solo/.test(await texto(p)) && !/Rutinas/.test(await texto(p)), await texto(p)); await foto(p, 'pub-09-mi-plan');
+    await boton(p, 'Listo').click(); await llega(p, 'ajustes');
+    c.prueba('en Ajustes están el plan, el micrófono y los datos', /Tu plan/.test(await texto(p)) && /Tu micrófono/.test(await texto(p)) && /Tus datos/.test(await texto(p)));
+    await fila(p, 'Tus datos').click(); await llega(p, 'datos'); await foto(p, 'pub-10-datos'); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar'); await foto(p, 'pub-11-borrar');
+    c.prueba('borrar no hace nada sin el «sí»', !(await tel(p)).some(x => x[0] === 'borrarDatos')); await boton(p, 'No').click(); await llega(p, 'datos'); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar');
+    await boton(p, 'Sí, borra todo').click(); await boton(p, 'Sí, borra todo').click({ timeout: 1500 }).catch(() => {}); c.prueba('con el «sí», una sola vez', (await tel(p)).filter(x => x[0] === 'borrarDatos').length === 1);
+    await aviso(p, 'datos-borrados', { cuenta: false }); await llega(p, 'conversacion'); c.prueba('si la cuenta no se pudo borrar, lo dice', /Lo de tu cuenta no pude/.test(await texto(p)), await texto(p));
+    await ctx.close();
+
+    // Lo que puede salir mal al pagar
+    plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 7 };
+    const otra = async (x, hace) => { compra = x; [ctx, p] = await abre(); await p.evaluate(() => { try { localStorage.setItem('nexa_micro', 'toque'); } catch (_) {} }); await p.reload(); await llega(p, 'inicio'); await alPago(); await boton(p, 'Pagar').click(); await hace(); await ctx.close(); };
+    await otra({ medio: 'mercadopago', estados: ['pendiente'] }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID }); await llega(p, 'pago-revision'); c.prueba('en revisión: que no pague otra vez', /No pagues otra vez/.test(await texto(p))); await foto(p, 'pub-12-revision'); });
+    await otra({ medio: 'mercadopago', estados: ['rechazada'], motivo: 'La tarjeta no tiene fondos suficientes.' }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID }); await llega(p, 'pago-no'); c.prueba('rechazado: dice por qué', /La tarjeta no tiene fondos suficientes\. No compraste nada/.test(await texto(p)), await texto(p)); await foto(p, 'pub-13-no');
+      await boton(p, 'Otro medio').click(); await llega(p, 'pagar'); c.prueba('«Otro medio» deja elegido el otro', await chip('PayPal').getAttribute('aria-checked') === 'true'); });
+    await otra({ medio: 'mercadopago', estados: ['abierta'] }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'pendiente'); await llega(p, 'pago-fuera').catch(async () => { await llega(p, 'pago-fuera'); }); c.prueba('cerró la ventana: no se cobró nada', /Saliste sin pagar/.test(await texto(p)) && pedidos.some(x => x.ruta.endsWith('/cancelar'))); await foto(p, 'pub-14-fuera');
+      compra.estados = ['aprobada']; plan = { plan: 'premium', hasta: EN(30), funciones: FUNCIONES }; await llega(p, 'pago-listo'); c.prueba('si el pago entra tarde, lo corrige solo', /Ya tienes Premium/.test(await texto(p))); plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }; });
+    await otra({ medio: 'paypal', estados: ['abierta'], alCancelar: 'aprobada' }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID, no: true }); await llega(p, 'pago-listo'); c.prueba('salió, pero el pago sí había entrado: gana el pago', true); });
+    await otra({ medio: 'mercadopago', estados: ['pendiente'], niega: [409, { success: false, code: 'PAGO_PENDIENTE', error: 'Tienes un pago en revisión.', compra: { ...COMPRA(), estado: 'pendiente' } }] }, async () => { await llega(p, 'pago-revision'); c.prueba('con un pago en revisión no abre otra ventana', !(await tel(p)).some(x => x[0] === 'abrirPago')); });
+    compra = { medio: 'mercadopago', estados: ['abierta'] }; estadoChat = 402; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 0 };
+    [ctx, p] = await abre(); await llega(p, 'micro'); await chip('Cuando diga').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio'); c.prueba('«cuando diga nexa» enciende el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",true]');
+    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin mensajes: dice qué sigue gratis', /no gasta mensajes/.test(await texto(p)) && /Recordatorios y emergencia/.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
+    estadoChat = 200; await ctx.close();
+    c.prueba('sin errores en la página', !errores.length, errores.join(' · '));
+  }
   try {
     if (CAPTURAS) fs.mkdirSync(CAPTURAS, { recursive: true });
+    if (process.env.SOLO === 'publica') { await publica(); return; }      // para trabajar en esta parte; GitHub corre todo
 
     // ── 1 · Entrar ──────────────────────────────────────────────────────────
     c.seccion('Entrar');
@@ -644,6 +731,7 @@ const RESPUESTAS = {
     c.prueba('los ajustes caben y se pueden recorrer', !(await p.evaluate(fuera)).length && await p.evaluate(() => { const pa = document.querySelector('.ob-pantalla'); return pa.scrollHeight > pa.clientHeight; }), (await p.evaluate(fuera)).join(' · '));
     await foto(p, '32-ajustes-pequeno');
     await ctx.close();
+    await publica();
   } catch (e) {
     // Dónde quedó: la pantalla y lo último que se le pidió al teléfono
     let donde = '';

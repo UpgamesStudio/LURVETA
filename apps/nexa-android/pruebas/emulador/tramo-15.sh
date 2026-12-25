@@ -62,7 +62,7 @@ marca 'CLAVE DICTADA' "$P" 20
 
 # 4. El tope de mensajes: uno repetido más de cinco veces se corta
 gancho "--es chat_prueba si" 1
-gancho "--es pasos '[{\"tipo\":\"whatsapp\",\"contacto\":\"Nati\",\"texto\":\"hola\",\"veces\":9,\"confirmado\":true}]'" 1; sleep 45
+gancho "--es pasos '[{\"tipo\":\"whatsapp\",\"contacto\":\"Nati\",\"texto\":\"9 veces hola\",\"confirmado\":true}]'" 1; sleep 45
 marca 'TOPE DE MENSAJES' "$P|mensajes:" 60
 gancho "--es chat_prueba no" 1
 

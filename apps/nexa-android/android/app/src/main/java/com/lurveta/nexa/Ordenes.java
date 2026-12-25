@@ -658,6 +658,8 @@ final class Ordenes {
         original = original.replaceAll("(?i)^(?:(?:oye|hey|ok|hola)[ ,]+)?nexa[ ,:]+", "").replaceAll("(?i)[ ,]+por favor$", "").replaceAll("(?i)^por favor[ ,]+", "").trim();
         // 0.7: «borra todo lo que sabes de mí». Pregunta antes de borrar
         if (Limites.pideBorrarLoMio(original)) return "[{\"tipo\":\"borrar_datos\"}]";
+        String planes = Compra.pide(original);
+        if (!planes.isEmpty()) return "[{\"tipo\":\"planes\",\"cual\":\"" + planes + "\"}]";
         // Rutinas: «buenas noches», «cuando diga modo clase, silencia y baja el brillo». Van antes de quitar saludos y
         // muletillas («buenas» es una de ellas) y con la frase entera, porque traen «y» y comas que no son órdenes aparte
         // 0.6.7: «actualízate», «actualiza Nexa», «¿hay una versión nueva?», «instala la actualización»

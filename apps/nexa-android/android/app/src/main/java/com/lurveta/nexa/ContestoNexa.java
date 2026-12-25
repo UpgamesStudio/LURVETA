@@ -136,6 +136,8 @@ final class ContestoNexa {
         return b;
     }
 
+    static final String PIDE_PLAN = "Eso viene con Premium. Leerte los mensajes y responder lo que me dictes es gratis siempre";
+
     /** null si quedó encendido; si no, lo que se le dice a la persona. */
     static String encender(Context c, long hasta, boolean volver, boolean business, boolean lurveta) {
         if (Ajustes.token(c).isEmpty()) return "Para contestar por ti necesito tu sesión de Lurveta. Entra a Nexa con tu cuenta y me lo vuelves a pedir";
@@ -143,6 +145,7 @@ final class ContestoNexa {
         Red.Respuesta r;
         try { r = Red.pedir(c, "POST", "/nexus/ausencia", cuerpo(c, true, hasta, business, lurveta), 15000); }
         catch (Exception e) { return "No pude encenderlo: no me pude conectar con Lurveta. No contesté nada"; }
+        if (r.status == 402) return PIDE_PLAN;
         if (r.status == 401) return "Tu sesión de Lurveta se venció. Entra a Nexa y me lo vuelves a pedir";
         if (r.status != 200 || r.json == null || !r.json.optBoolean("ok")) { Registro.w(TAG, "contesto: el servidor no lo encendió (" + r.status + ")"); return "No pude encenderlo: Lurveta no me respondió bien. No contesté nada"; }
         synchronized (ContestoNexa.class) {

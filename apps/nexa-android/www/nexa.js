@@ -25,6 +25,8 @@
   const T = window.NexaTelefono || null;                  // null en un navegador: sin avisos de Android ni manos
   const raiz = document.getElementById('app');
   const escena = O.escena(raiz);
+  /** La versión pública (0.7): con los planes, los límites y cada permiso a su tiempo. La de prueba sigue como siempre. */
+  const PUB = !!(T && typeof T.publica === 'function' && T.publica() === true);
 
   // ── Utilidades ──────────────────────────────────────────────────────────────
   const guardado = {
@@ -113,7 +115,7 @@
       if (cuerpo) cab['Content-Type'] = 'application/json';
       if (S.token && !sinSesion) cab.Authorization = 'Bearer ' + S.token;
       // 0.6.7: la versión va en la dirección y no en una cabecera, para no cambiar lo que el servidor de hoy acepta (CORS)
-      const v = T && typeof T.version === 'function' ? (ruta.includes('?') ? '&' : '?') + 'nexa_v=' + encodeURIComponent(String(T.version())) : '';
+      const v = (T && typeof T.version === 'function' ? (ruta.includes('?') ? '&' : '?') + 'nexa_v=' + encodeURIComponent(String(T.version())) : '') + (PUB ? '&nexa_c=publica' : '');
       const r = await fetch(API + ruta + v, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
       const d = await r.json().catch(() => ({}));
       if (r.status === 426 && d.code === 'ACTUALIZACION_REQUERIDA' && T && typeof T.actualizacionRequerida === 'function') T.actualizacionRequerida(JSON.stringify(d));
@@ -214,6 +216,8 @@
     if (evento === 'manos-paso') return pasoTarea();
     if (evento === 'manos-fin') return finTarea(d);
     if (evento === 'pendiente') return alVolver();
+    if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
+    if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
       if (!d.ok && d.cual === 'escucha') tostada('Sin el micrófono no puedo oír «nexa».');
@@ -338,9 +342,11 @@
   }
   /** Con sesión: el historial, la cuota y los avisos; la primera vez, los permisos. */
   function empezar(recien) {
-    if (recien && T && !telefono().manos && !guardado.leer('nexa_pasos')) { guardado.poner('nexa_pasos', '1'); verPermisos(); }
+    if (PUB && !guardado.leer('nexa_micro')) verMicro();          // pública: lo primero que se elige es cuándo te oye, y los permisos salen con cada función
+    else if (recien && !PUB && T && !telefono().manos && !guardado.leer('nexa_pasos')) { guardado.poner('nexa_pasos', '1'); verPermisos(); }
     else verInicio();
     cargarHistorial();
+    if (PUB) retomarCompra();
   }
   async function cargarHistorial() {
     const r = await api('/nexus/historial');
@@ -513,6 +519,8 @@
     // La respuesta a una pregunta del teléfono («¿a cuál?», «¿apago?») vuelve al teléfono tal cual
     if (S.espera && conManos()) { S.espera = null; return enTelefono(texto, porVoz, null, { respuesta: true }); }
     const e = entiende(texto);
+    if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'planes') return ({ mio: verMiPlan, premium: () => verPlan('premium'), avanzado: () => verPlan('avanzado') }[e.pasos[0].cual] || verPlanes)();
+    if (PUB && e.pasos && e.pasos.length === 1 && e.pasos[0].tipo === 'borrar_datos') return verBorrar();
     if (e.pasos && e.pasos.length) {
       if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
       const m = e.pasos.length === 1 && e.pasos[0];
@@ -539,7 +547,12 @@
         if (porVoz || S.leer) di('No hay internet. Sin internet puedo llamar, abrir tus apps y cambiar el brillo o el volumen.');
         return;
       }
-      if (r.d.code === 'IA_LIMITE' || r.d.code === 'IA_SIN_LURS') {
+      if (PUB && r.d.code === 'IA_LIMITE' && !(r.d.cuota && r.d.cuota.premium)) {
+        ir(P.cupo({ total: (r.d.cuota && r.d.cuota.gratisDia) || 10 }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
+        if (porVoz || S.leer) di(`Ya usaste tus ${(r.d.cuota && r.d.cuota.gratisDia) || 10} mensajes para conversar. Vuelven mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen igual y no gastan mensajes.`);
+        return;
+      }
+      if (!PUB && (r.d.code === 'IA_LIMITE' || r.d.code === 'IA_SIN_LURS')) {
         ir(P.limite({ total: (S.cuota && S.cuota.gratisDia) || 10 }, Object.assign(base(), { opciones: () => abrirWeb('/'), no: () => verInicio() })));
         if (porVoz || S.leer) di(r.d.error || 'Usaste los mensajes gratis de hoy.');
         return;
@@ -820,9 +833,15 @@
     if (!S.token) return;
     contarAvisos();
     if (!T) return;
-    if (T.pendiente() === 'avisos' && !en('avisos')) return verAvisos();
+    const pide = T.pendiente();
+    if (pide === 'avisos' && !en('avisos')) return verAvisos();
+    if (PUB && pide === 'miplan') return verMiPlan();
+    if (PUB && pide === 'planes') return verPlanes();
+    if (PUB && (pide === 'premium' || pide === 'avanzado')) return verPlan(pide);
+    if (PUB && pago && pago.fuera) return volvioDePagar(pago.id, false, true);
+    if (PUB && en('permiso') && permisoAbierto && permisoAbierto.dado()) return permisoAbierto.sigue();
     if (S.tarea) { const r = json(T.resultado(), null); if (r) return finTarea(r); }
-    if (en('permisos') || en('ajustes') || en('ay-prueba') || en('ay-contactos') || en('rec-lista')) repinta();
+    if (en('permisos') || (en('ajustes') && !en('permiso')) || en('ay-prueba') || en('ay-contactos') || en('rec-lista')) repinta();
   }
 
   // ── Recordatorios y citas ───────────────────────────────────────────────────
@@ -1048,6 +1067,7 @@
     callar(); dejaDeOir();
     if (!T) return verInicio();
     const e = telefono();
+    if (PUB && !e.manos) return verPermiso('manos');
     const l = [
       { nombre: 'Micrófono', para: 'Para oírte', si: e.microfono != null ? !!e.microfono : !!(N && N.permisoMicrofono()), boton: 'Dar el micrófono', dar: () => oye({ listo: () => { dejaDeOir(); verPermisos(); }, final: () => verPermisos(), error: () => verPermisos() }) },
       { nombre: 'Accesibilidad', para: 'Para tocar y escribir por ti', si: !!e.manos, boton: 'Encender accesibilidad', dar: () => T.ajustesManos() },
@@ -1091,12 +1111,14 @@
       cambia: (id, si) => {
         if (id === 'leer') { S.leer = si; guardado.poner('nexa_leer', si ? '1' : '0'); if (!si) callar(); }
         else if (id === 'lista') { S.lista = si; guardado.poner('nexa_lista', si ? '1' : ''); }
+        else if (id === 'despertar' && PUB && si) verMicro(verAjustes);
         else if (id === 'despertar') T.escucha(si);
         else if (id === 'conversa' || id === 'sonidos' || id === 'interrumpir') T.voz(id, si);
         else if (id === 'burbuja') T.flotante(si);
         else if (id === 'volumen') T.emergenciaBoton(si);
         else if (id === 'avisos') { pidioAvisos = si; T.activarAvisos(si); }
         else if (!si) { tostada('Ese permiso se quita en los ajustes de Android, en Aplicaciones, Nexa.'); verAjustes(); }
+        else if (PUB && PERMISO[id]) verPermiso(id, verAjustes);
         else if (id === 'contactos') T.pedirContactos();
         else if (id === 'mensajes') T.ajustesMensajes();
         else if (id === 'camara') T.pedirCamara();
@@ -1110,16 +1132,205 @@
     if (primero && T) {
       const va = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-va', onclick: al }, O.maqueta.linea(19, txt, { p: 500, tag: 'span' }), O.icono('flecha', 24, 1.8)); b.style.setProperty('--sep', '0px'); return b; };
       primero.after(
+        ...(PUB ? [va('Tu plan', () => verMiPlan()), va('Tu micrófono', () => verMicro(verAjustes)), va('Tus datos', () => verDatos())] : []),
         va('Contactos de emergencia', () => verContactos({ callada: true })),
         va('Tu app con cada persona', () => verApps()),
         va('Lo que aprendí de ti', () => verAprendi()),
         va('Recordatorios y citas', () => verRecLista({})),
         va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
-        va('Permisos de Nexa', () => verPermisos()));
+        ...(PUB ? [] : [va('Permisos de Nexa', () => verPermisos())]));
     }
     ir(p, { de: verAjustes });
   }
+  // ── La versión pública (0.7): micrófono, permisos, datos, planes y compra ────────────────────────────
+  const dice = t => { if (S.leer) di(t); };
+  /** Lee la pantalla y, si se puede dictar, espera una respuesta corta. opciones: [[expresión, acción]]. Lo que no sea eso es una orden normal. */
+  async function preguntaVoz(p, texto, opciones) {
+    if (!S.leer || !conVoz()) return;
+    await di(texto);
+    if (escena.actual !== p || !conDictado() || !(N && N.permisoMicrofono()) || telefono().conversa === false) return;
+    oye({ final: t => { if (escena.actual !== p || !t) return; const l = llano(t), o = opciones.find(x => x[0].test(l)); if (o) o[1](); else if (!CIERRE.test(l)) pedido(t, { porVoz: true }); }, error: () => {} });
+  }
+
+  /** 7-1: la persona elige cuándo se abre el micrófono. Nada queda encendido sin que lo escoja. */
+  function verMicro(despues) {
+    callar(); dejaDeOir();
+    const e = telefono(), sigue = typeof despues === 'function' ? despues : verInicio;
+    const elige = siempre => {
+      callar(); dejaDeOir(); guardado.poner('nexa_micro', siempre ? 'siempre' : 'toque');
+      T.escucha(siempre);                                    // pide el permiso si hace falta; «solo si toco» la apaga
+      if (!siempre && !(N && N.permisoMicrofono()) && conDictado()) { oye({ listo: () => { dejaDeOir(); sigue(); }, final: () => sigue(), error: () => sigue() }); return; }
+      sigue();
+    };
+    const p = P.micro({ siempre: guardado.leer('nexa_micro') ? !!e.escucha : null }, { volver: sigue, seguir: elige });
+    ir(p);
+    preguntaVoz(p, O.publica.di.micro, [[/\b(?:diga|nexa|siempre|primera|encendido)\b/, () => elige(true)], [/\b(?:toco|toque|tocar|burbuja|segunda|solo)\b/, () => elige(false)]]);
+  }
+
+  // 7-2: antes de abrir cada permiso, para qué es, qué no hace y quién da el último toque
+  const AJUSTES = 'Te abro la pantalla de Android. Busca Nexa y enciéndelo. Yo no lo toco por ti.', VENTANA = 'Android te lo pregunta en su ventana. Toca Permitir. Yo no lo toco por ti.';
+  const PERMISO = {
+    manos: { titulo: 'Usar tu teléfono', pide: 'Para esto necesito la accesibilidad de Android', hago: ['Abro, toco y escribo lo que me pides', 'Te leo lo que hay en la pantalla'], nohago: ['No toco nada sin que lo pidas', 'No entro a la app de tu banco'], toque: AJUSTES, abrir: () => T.ajustesManos(), dado: () => !!telefono().manos },
+    mensajes: { titulo: 'Leerte los mensajes', pide: 'Para esto necesito ver tus notificaciones', hago: ['Te digo quién escribió y te lo leo', 'Respondo solo lo que me dictes'], nohago: ['No guardo los mensajes que te leo', 'No entro a la app de tu banco'], toque: AJUSTES, abrir: () => T.ajustesMensajes(), dado: () => !!telefono().mensajes },
+    contactos: { titulo: 'Llamar y escribir', pide: 'Para esto necesito tus contactos y llamadas', hago: ['Busco a quién llamar o escribir', 'Te digo quién llama y contesto si quieres'], nohago: ['No llamo a nadie sin que lo pidas', 'No cambio ni borro contactos'], toque: VENTANA, boton: 'Seguir', abrir: () => T.pedirContactos(), dado: () => !!telefono().contactos },
+    camara: { titulo: 'Ver con la cámara', pide: 'Para esto necesito abrir tu cámara', hago: ['Te digo de cuánto es un billete', 'Leo papeles y te cuento qué hay al frente'], nohago: ['No guardo lo que ve la cámara', 'No la abro sin que lo pidas'], toque: VENTANA, boton: 'Seguir', abrir: () => T.pedirCamara(), dado: () => !!telefono().camara },
+    ubicacion: { titulo: 'Saber dónde estás', pide: 'Para esto necesito tu ubicación', hago: ['Te digo dónde estás y cómo llegar', 'Va en tu mensaje si pides ayuda'], nohago: ['No la publico en Lurveta', 'No se la mando a nadie más'], toque: VENTANA, boton: 'Seguir', abrir: () => T.pedirUbicacion(), dado: () => !!telefono().ubicacion },
+    calendario: { titulo: 'Tus citas', pide: 'Para esto necesito ver tu calendario', hago: ['Anoto las citas que me dictes', 'Te aviso antes de cada una'], nohago: ['No borro citas que no me pidas', 'No invito a nadie'], toque: VENTANA, boton: 'Seguir', abrir: () => T.pedirCalendario(), dado: () => !!telefono().calendario },
+  };
+  let permisoAbierto = null;
+  function verPermiso(cual, despues) {
+    callar(); dejaDeOir();
+    const x = PERMISO[cual], sigue = () => { permisoAbierto = null; (despues || verCasa)(); }, abrir = () => { callar(); dejaDeOir(); x.abrir(); };
+    permisoAbierto = { dado: x.dado, sigue: () => { tostada('Listo, ya puedo.'); sigue(); } };
+    const p = P.permiso({ titulo: x.titulo, pide: x.pide, hago: x.hago, nohago: x.nohago, toque: x.toque, abrir: x.boton || 'Abrir Ajustes' }, { volver: sigue, abrir, no: sigue });
+    ir(p, { de: () => { if (x.dado()) permisoAbierto && permisoAbierto.sigue(); } });
+    preguntaVoz(p, `${x.pide}. ${x.hago.join('. ')}. ${x.nohago.join('. ')}. ${x.toque}`, [[/^(?:no|ahora no|despues|cancela)/, sigue], [/^(?:si|abre|abrir|dale|sigue|seguir|listo|de una|ok)/, abrir]]);
+  }
+
+  // 7-5 y 7-6
+  function verDatos() {
+    callar(); dejaDeOir();
+    const p = P.datos({}, { volver: verAjustes, borrar: verBorrar }); ir(p);
+    preguntaVoz(p, O.publica.di.datos, [[/^(?:si )?(?:borra|borralo|borrar)/, verBorrar], [/^(?:listo|no|volver)/, verAjustes]]);
+  }
+  let borrando = false;
+  function verBorrar() {
+    callar(); dejaDeOir();
+    const no = () => { callar(); dejaDeOir(); if (!borrando) verDatos(); };
+    const si = () => { if (borrando) return; borrando = true; callar(); dejaDeOir(); tostada('Borrando…'); T.borrarDatos(); };
+    const p = P.borrar({}, { si, no }); ir(p);
+    preguntaVoz(p, O.publica.di.borrar, [[/^(?:no|espera|cancela|mejor no)/, no], [/^(?:si|borra|dale|hazlo)/, si]]);
+  }
+  function datosBorrados(cuenta) {
+    borrando = false; S.turnos = []; S.viejos = []; S.espera = null;
+    const t = cuenta ? 'Listo, borré todo lo que sabía de ti. Tus contactos de emergencia siguen guardados.' : 'Borré todo lo de este celular. Lo de tu cuenta no pude, porque no hubo conexión. Pídemelo otra vez cuando tengas internet.';
+    pon('nexa', t); verConversacion({ texto: t });
+  }
+
+  // Los planes: qué trae cada uno y cuánto vale lo dice siempre el servidor
+  let tienda = null;
+  async function leerTienda() {
+    const [c, m] = await Promise.all([api('/tienda/catalogo', { sinSesion: true }), api('/nexus/app/plan')]);
+    if (m.status === 401 && SESION_FIN.includes(m.d.code)) { cerrarSesion('Tu sesión terminó. Entra otra vez.'); return null; }
+    if (!c.ok || !m.ok || !Array.isArray(c.d.planes)) { tostada((!c.ok ? c : m).d.error || 'No pude cargar los planes. Inténtalo otra vez.'); return null; }
+    const precios = av => c.d.planes.filter(x => !!x.avanzado === av).sort((a, b) => a.dias - b.dias);
+    tienda = { mio: m.d.plan || 'gratis', hasta: m.d.hasta, funciones: m.d.funciones || [], premium: precios(false), avanzado: precios(true), metodos: c.d.metodos || {}, local: c.d.local || {} };
+    return tienda;
+  }
+  const conTienda = async fn => { callar(); dejaDeOir(); const aqui = escena.actual, d = await leerTienda(); if (d && escena.actual === aqui) fn(d); };
+  const desde = l => (l.length ? 'desde US$' + Math.min(...l.map(x => x.usd)).toLocaleString('es-CO', { minimumFractionDigits: 2 }) : '');
+  function verPlanes() { return conTienda(d => {
+    const hay = x => O.publica.trae(x, d.funciones).length;
+    const datos = { mio: d.mio, planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: `Toda la asistencia y ${(S.cuota && S.cuota.gratisDia) || 10} mensajes al día para conversar` }, { id: 'premium', nombre: 'Premium', precio: desde(d.premium), nota: d.funciones.some(f => f.plan === 'premium' && f.id !== 'conversar_mas') ? 'Cosas que se hacen solas y más conversación' : 'Más conversación, con el modelo más potente' },
+      { id: 'avanzado', nombre: 'Avanzado', precio: desde(d.avanzado), nota: hay('avanzado') ? 'Todo lo de Premium, a tu medida' : 'Todo lo de Premium y más espacio en Lurveta' }].filter(x => x.precio) };
+    const p = P.planes(datos, { volver: verAjustes, comparar: () => pintaPlan('premium', d), elegir: x => (x.id === d.mio && x.id !== 'gratis' ? verMiPlan() : x.id === 'gratis' ? null : pintaPlan(x.id, d)) });
+    ir(p, { de: null });
+    preguntaVoz(p, O.publica.di.planes(datos), [[/avan[sz]ado/, () => pintaPlan('avanzado', d)], [/premiu|premium/, () => pintaPlan('premium', d)]]);
+  }); }
+  const verPlan = cual => conTienda(d => pintaPlan(cual, d));
+  function pintaPlan(cual, d) {
+    callar(); dejaDeOir();
+    const precios = d[cual], gb = (/(\d+) GB/.exec((precios[0] && precios[0].resumen) || '') || [])[1];
+    const extra = cual === 'avanzado' && !O.publica.trae('avanzado', d.funciones).length ? ['Todo lo de Premium', ...(gb ? [`${gb} GB para tus archivos en Lurveta`] : [])] : [];
+    if (!precios.length) return tostada('Ese plan no está a la venta ahora.');
+    const p = P.plan({ plan: cual, precios, sel: Math.max(0, precios.findIndex(x => x.dias === 30)), funciones: d.funciones, extra }, { volver: verPlanes, pagar: x => verPagar(x, d), otro: () => pintaPlan(cual === 'avanzado' ? 'premium' : 'avanzado', d) });
+    ir(p);
+    const por = dias => () => verPagar(precios.find(x => (dias > 300 ? x.dias > 300 : x.dias === dias)) || precios[p.sel], d);
+    preguntaVoz(p, O.publica.di.plan({ plan: cual, precios, funciones: d.funciones, extra }) + ' Dime por cuánto tiempo lo quieres.', [[/^(?:no|ahora no|despues|volver)/, verPlanes], [/\b(?:siete|7|semana)\b/, por(7)], [/\b(?:ano|365)\b/, por(365)], [/\b(?:treinta|30|mes)\b/, por(30)], [/avan[sz]ado/, () => pintaPlan('avanzado', d)], [/premium/, () => pintaPlan('premium', d)]]);
+  }
+  function verMiPlan() { return conTienda(async d => {
+    if (d.mio === 'gratis') return verPlanes();
+    const c = await api('/nexus/cuota'), l = c.ok && Array.isArray(c.d.premiumLimites) ? c.d.premiumLimites[0] : null, dias = Math.max(1, Math.ceil((new Date(d.hasta) - Date.now()) / 864e5));
+    const hora = f => { const x = new Date(f), hh = x.getHours(); return `${hh > 12 ? hh - 12 : hh || 12}${x.getMinutes() ? ':' + String(x.getMinutes()).padStart(2, '0') : ''} ${hh < 12 ? 'a. m.' : 'p. m.'}`; };
+    const nombre = d.mio === 'avanzado' ? 'Avanzado' : 'Premium', filas = [l && ['Conversar', `${l.quedan} de ${l.max} hasta las ${hora(l.reinicio)}`], ['Asistencia', 'Gratis, con o sin plan']].filter(Boolean);
+    const p = P.miPlan({ nombre, hasta: d.hasta, dias, total: dias > 30 ? 365 : 30, filas }, { volver: verAjustes, renovar: () => pintaPlan(d.mio, d) });
+    ir(p);
+    preguntaVoz(p, `Tienes ${nombre} hasta el ${O.publica.dia(d.hasta)}: te quedan ${dias} día${dias === 1 ? '' : 's'}. No se renueva solo.`, [[/renov|renuev/, () => pintaPlan(d.mio, d)], [/^(?:listo|no)/, verAjustes]]);
+  }); }
+
+  // La compra: la ventana es del proveedor y ahí paga la persona. El plan lo enciende el servidor; aquí solo se pregunta cómo va.
+  let pago = null;           // { id, medio, nombre, dias, plan, fuera, turno }
+  const nombreDe = x => (x.avanzado ? 'Avanzado' : 'Premium');
+  const hastaCon = (x, d) => new Date(Math.max(Date.now(), d.mio !== 'gratis' && (!x.avanzado || d.mio === 'avanzado') ? +new Date(d.hasta) : 0) + x.dias * 864e5);
+  function verPagar(x, d, medio) {
+    callar(); dejaDeOir();
+    const l = [], pesos = d.local['plan:' + x.id];
+    if (d.metodos.ventana && pesos) l.push({ id: 'mercadopago', monto: pesos, moneda: (d.metodos.mercadopago && d.metodos.mercadopago.moneda) || 'COP' });
+    if (d.metodos.paypal) l.push({ id: 'paypal', monto: x.usd, moneda: 'USD' });
+    if (!l.length) return tostada('Los pagos no están disponibles en este momento. Inténtalo más tarde.');
+    const datos = { nombre: nombreDe(x), dias: x.dias, hasta: hastaCon(x, d), medios: l, sel: Math.max(0, l.findIndex(m => m.id === medio)), regalo: x.monedasRegalo || 0 };
+    const p = P.pagarCon(datos, { volver: () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d), pagar: m => abrirPago(p, x, d, m) });
+    ir(p);
+    preguntaVoz(p, O.publica.di.pagar(datos), [[/^(?:no|ahora no|volver|cancela)/, () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d)], ...l.map(m => [m.id === 'paypal' ? /pay ?pal|dolar/ : /mercado|pse|tarjeta|peso|saldo/, () => abrirPago(p, x, d, m)])]);
+  }
+  async function abrirPago(p, x, d, m) {
+    callar(); dejaDeOir(); p.espera(true);
+    const r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: { producto: 'plan:' + x.id, medio: m.id }, ms: 30000 });
+    if (escena.actual !== p) return p.espera(false);
+    if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    const base0 = { medio: m.id, x, d, turno: 0 };
+    if (!r.ok && r.d.compra) { pago = Object.assign(base0, { id: r.d.compra.id, medio: r.d.compra.medio }); return pintaCompra(r.d.compra); }      // ya pagada o en revisión: no se cobra otra vez
+    if (!r.ok || !r.d.url) { p.espera(false); const t = r.d.error || 'No se pudo abrir la ventana de pago. Inténtalo en un momento.'; tostada(t); return dice(t); }
+    pago = Object.assign(base0, { id: String(r.d.compra.id), medio: m.id, fuera: true });
+    if (!T.abrirPago(String(r.d.url), pago.id)) { pago = null; p.espera(false); const t = 'No pude abrir la ventana de pago: este celular no tiene un navegador que la muestre.'; tostada(t); return dice(t); }
+    // Detrás de la ventana queda «Confirmando»: es lo que se ve al volver
+    setTimeout(() => { if (pago && escena.actual === p) verConfirmando(); }, 400);
+  }
+  function verConfirmando() { const p = P.pagoEspera({ medio: pago.medio }, { volver: verCasa, seguir: () => { callar(); verInicio(); } }); ir(p); return p; }
+  /** Al volver de la ventana. por: vino por el enlace de vuelta (terminó algo ahí); no: el proveedor dijo que salió sin pagar. */
+  async function volvioDePagar(id, no, sinEnlace) {
+    if (!PUB || !S.token || !/^[a-f\d]{24}$/.test(id)) return;
+    if (!pago || pago.id !== id) pago = { id, medio: 'mercadopago', turno: 0 };
+    pago.fuera = false;
+    const yo = ++pago.turno, mia = pago, vigente = () => pago === mia && mia.turno === yo;
+    const p = en('pago-espera') ? escena.actual : verConfirmando();
+    if (!no && !sinEnlace) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
+    const veces = no ? 1 : sinEnlace ? 4 : 12;
+    let c = null;
+    for (let i = 0; i < veces; i++) {
+      if (i) await new Promise(ok => setTimeout(ok, 2500));
+      if (!vigente()) return;
+      const r = await api('/tienda/ventana/' + id);
+      if (!vigente()) return;
+      if (r.ok && r.d.compra) { c = r.d.compra; mia.medio = c.medio || mia.medio; if (c.estado !== 'abierta') break; }
+      else if (r.status === 404) return tostada('No encontré esa compra.');
+    }
+    // Cerró la ventana sin pagar: se le pregunta al servidor antes de decirlo (si el pago entró, gana el pago). Si volvió por el enlace, puede estar en camino: se sigue esperando.
+    if ((!c || c.estado === 'abierta') && (no || sinEnlace)) { const r = await api(`/tienda/ventana/${id}/cancelar`, { metodo: 'POST', cuerpo: {} }); if (!vigente()) return; if (r.ok && r.d.compra) c = r.d.compra; }
+    if (!c || c.estado === 'abierta') return;            // sigue «Confirmando»; el teléfono pregunta solo y avisa
+    if (escena.actual === p) pintaCompra(c); else if (c.estado === 'aprobada') tostada(`Ya tienes ${/avanzado/i.test(c.nombre) ? 'Avanzado' : 'Premium'}.`);
+  }
+  async function pintaCompra(c) {
+    const nombre = /avanzado/i.test(c.nombre || '') ? 'Avanzado' : 'Premium', x = pago && pago.x, d = pago && pago.d;
+    const otra = medio => () => { callar(); if (x && d) verPagar(x, d, medio); else verPlan(nombre === 'Avanzado' ? 'avanzado' : 'premium'); };
+    if (c.estado === 'aprobada') {
+      const m = await api('/nexus/app/plan');
+      if (T.compraVista) T.compraVista();
+      const hasta = (m.ok && m.d.hasta) || Date.now(), p = P.pagoListo({ nombre, hasta, regalo: c.regalo || 0, monto: c.monto, moneda: c.moneda, medio: c.medio }, { volver: verInicio, empezar: () => { callar(); verInicio(); } });
+      pago = null; tienda = null; ir(p); O.senal('hecho', { sonido: false });
+      return dice(`Ya tienes ${nombre}, hasta el ${O.publica.dia(hasta)}, aquí y en Lurveta punto com.${c.regalo ? ` Te sumé ${c.regalo} Lurs de regalo.` : ''}`);
+    }
+    if (c.estado === 'pendiente') { ir(P.pagoRevision({ nombre }, { volver: verInicio, listo: () => { callar(); verInicio(); } })); return dice(`Tu banco está revisando el pago. No pagues otra vez: apenas lo aprueben enciendo ${nombre} y te aviso.`); }
+    if (T.compraVista && c.estado !== 'rechazada') T.compraVista();
+    O.senal('fallo', { sonido: false });
+    if (c.estado === 'rechazada') {
+      const motivo = String(c.motivo || 'El banco no lo aprobó').replace(/[.\s]*$/, '.'), p = P.pagoNo({ motivo }, { volver: verInicio, otra: otra(c.medio), medio: otra(c.medio === 'paypal' ? 'mercadopago' : 'paypal') });
+      ir(p); return preguntaVoz(p, `El pago no pasó. ${motivo} No compraste nada y tu asistencia sigue igual. ¿Otro intento u otro medio?`, [[/medio|otra forma/, otra(c.medio === 'paypal' ? 'mercadopago' : 'paypal')], [/intento|intenta|otra vez|^si/, otra(c.medio)], [/^no/, verInicio]]);
+    }
+    const p = P.pagoFuera({}, { volver: verInicio, otra: otra(c.medio), no: () => { callar(); verInicio(); } }), id = c.id;
+    ir(p); preguntaVoz(p, 'Saliste sin pagar. No se cobró nada. ¿Volvemos a pagar, o ahora no?', [[/^(?:no|ahora no|despues)/, verInicio], [/^si|volver|vuelve|pagar/, otra(c.medio)]]);
+    // Un pago puede entrar segundos después de cerrar la ventana: si entra, se dice
+    for (let i = 0; i < 8; i++) { await new Promise(ok => setTimeout(ok, 5000)); if (escena.actual !== p) return; const r = await api('/tienda/ventana/' + id); if (r.ok && r.d.compra && r.d.compra.estado === 'aprobada' && escena.actual === p) return pintaCompra(r.d.compra); }
+  }
+  /** Al abrir la app con una compra en camino: si ya se resolvió, se muestra; si no, no se interrumpe a nadie. */
+  async function retomarCompra() {
+    const id = T.compraPendiente ? String(T.compraPendiente() || '') : '';
+    if (!/^[a-f\d]{24}$/.test(id) || pago) return;
+    const r = await api('/tienda/ventana/' + id);
+    if (r.ok && r.d.compra && r.d.compra.estado === 'aprobada' && !pago && en('inicio')) pintaCompra(r.d.compra);
+  }
+
   // ── Lo que Nexa aprendió de cada persona (pantallas 2-5 y 3-4). Vive solo en el teléfono ─────────────
   function aprendido() { try { const l = JSON.parse(T.aprendido() || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   const APP_DICHA = v => (/business/i.test(v) ? 'WhatsApp Business' : /whatsapp/i.test(v) ? 'WhatsApp' : /sms|texto/i.test(v) ? 'Mensaje de texto' : String(v || ''));

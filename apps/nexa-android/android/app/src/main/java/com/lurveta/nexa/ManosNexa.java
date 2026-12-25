@@ -1466,7 +1466,7 @@ public class ManosNexa extends AccessibilityService {
         try {
             if (raiz == null) return false;
             String pk = s(raiz.getPackageName());
-            if (Vetadas.paquete(pk)) return true;
+            if (Vetadas.paquete(pk) || CompraNexa.tapa(pk)) return true;       // la ventana de pago de un plan de Nexa también es solo de la persona
             if (!Vetadas.navegador(pk)) return false;
             // En el navegador se mira la barra de direcciones: los campos editables y lo primero de la pantalla, no los resultados
             ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
@@ -2113,6 +2113,7 @@ public class ManosNexa extends AccessibilityService {
             }
             case "permiso_avisos": return activarAccesoAvisos();
             case "borrar_datos": return borrarDatos();
+            case "planes": return planes(a.optString("cual"));
             case "hilo": {
                 if ("olvidar".equals(a.optString("modo"))) {
                     conversa.olvidar(); olvidarPersona(); espera = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = "";
@@ -2462,10 +2463,23 @@ public class ManosNexa extends AccessibilityService {
     String borrarTodoLoMio() {
         boolean sesion = !Ajustes.token(this).isEmpty(), cuenta = false;
         if (sesion) { int st = Red.pedir(this, "DELETE", "/nexus/datos", null, 20000).status; cuenta = st >= 200 && st < 300; }
-        DatosNexa.borrar(this);
-        conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
+        olvidarTodo();
         Registro.i(TAG, "datos: borrados del celular" + (cuenta ? " y de la cuenta" : sesion ? "; la cuenta no respondió" : ""));
         return cuenta || !sesion ? "Listo, borré todo lo que sabía de ti. Tus contactos de emergencia siguen guardados." : "Borré todo lo de este celular. Lo de tu cuenta no pude, porque no hay conexión. Pídemelo otra vez cuando tengas internet.";
+    }
+
+    /** «¿Qué trae Premium?», «mi plan»: se ven y se compran dentro de la app. */
+    private Hecho planes(String cual) {
+        if (!BuildConfig.PUBLICA) return new Hecho("planes", true, "Esta es tu versión de prueba: no tiene planes ni límites.");
+        String a = "mio".equals(cual) ? "miplan" : cual.matches("premium|avanzado") ? cual : "planes";
+        try { startActivity(new Intent(this, MainActivity.class).putExtra("abrir", a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)); }
+        catch (Exception e) { return new Hecho("planes", false, "No pude abrir los planes. Entra a la app de Nexa, en Ajustes, Tu plan."); }
+        return new Hecho("planes", true, "miplan".equals(a) ? "Te muestro tu plan." : "Te muestro los planes.");
+    }
+
+    void olvidarTodo() {
+        DatosNexa.borrar(this);
+        conversa.olvidar(); olvidarPersona(); espera = null; pendientes = null; trozosPantalla = new ArrayList<>(); ultimaLectura = ""; lecturaClave = ""; ultimoA = ""; ultimoTexto = ""; ultimoEscrito = "";
     }
 
     /** El tope contra el correo basura: null si puede salir. */
@@ -3684,6 +3698,12 @@ public class ManosNexa extends AccessibilityService {
             if (bus) { Hecho h = sinAccesoAMensajes(tipo); if (h != null) return h; }
         }
         String error = ContestoNexa.encender(this, hasta, volver, bus, lur);
+        // Lámina 6-5 aprobada: se dice una vez, sin insistir, y qué sigue gratis
+        if (ContestoNexa.PIDE_PLAN.equals(error)) {
+            String que = "Que conteste por ti es de Premium. Leerte los mensajes y responder lo que me dictes es gratis siempre.";
+            proxima = PanelNexa.Tarjeta.hoja("Eso viene con Premium", "", "", "", que, "Lo digo una vez y no insisto.", new String[] { "Ver Premium", "Ahora no" }, new String[] { "ver premium", "no" }, 54);
+            return new Hecho(tipo, false, "Eso viene con Premium. " + que);
+        }
         if (error != null) return new Hecho(tipo, false, error);
         if (primera) ContestoNexa.vista(this);
         new Thread(() -> {
