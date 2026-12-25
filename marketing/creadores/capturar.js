@@ -24,8 +24,8 @@ const blog = (i, titulo, resumen, arte, b, u) => ({ id: `e${i}`, blogId: `b${i}`
 const BLOGS = [blog(1, 'La luz que no se ve', 'Cómo una sola lámpara cambió todo nuestro juego.', 'portada', 'Cuaderno de marea', 'marea'), blog(2, 'Escribir mundos pequeños', 'Menos mapa, más historia.', 'orbita', 'Cuaderno de marea', 'marea'),
   blog(3, 'Componer con ruido', 'Apuntes de un estudio casero.', 'pulso', 'Norte', 'norte'), blog(4, 'Diario de una forja', 'Semana doce.', 'forja', 'Norte', 'norte')];
 
-(async () => {
-  fs.mkdirSync(OUT, { recursive: true });
+/** La app en un teléfono con los datos de ejemplo. `extra(ruta)` responde lo que otra toma necesite (../plataforma). */
+async function abrir(extra = () => null) {
   const web = await servirRaiz(), b = await navegador();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-CO' });
   await ctx.addInitScript(() => { try {
@@ -40,6 +40,7 @@ const BLOGS = [blog(1, 'La luz que no se ve', 'Cómo una sola lámpara cambió t
     if (propio && !local) return r.continue();
     if (U.origin !== API && !local) return r.abort();
     const json = d => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d), headers: cors });
+    const e = extra(ruta); if (e) return json(e);
     if (ruta === '/items') return json(ITEMS);
     if (ruta === '/items/user/marea') return json(ITEMS.filter(x => x.usuario === 'marea'));
     if (/^\/items\/[a-f\d]{24}$/.test(ruta)) return json(ITEMS.find(x => x._id === ruta.slice(7)) || {});
@@ -51,7 +52,13 @@ const BLOGS = [blog(1, 'La luz que no se ve', 'Cómo una sola lámpara cambió t
     if (ruta.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
     return json([]);
   });
-  const p = await ctx.newPage();
+  return { web, b, ctx };
+}
+module.exports = { abrir };
+
+if (require.main === module) (async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const { web, b, ctx } = await abrir(), p = await ctx.newPage();
   p.on('pageerror', e => console.warn('página:', e.message));
   await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(3500);
   await p.evaluate(() => document.getElementById('preloader')?.remove());
