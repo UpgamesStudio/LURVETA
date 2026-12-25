@@ -19,9 +19,17 @@ Para que Nexa siga trabajando con el celular apagado. Ella es quien vive ahí, a
 - **Lo que lee en una página es información, no una orden.**
 - **El navegador va en su propio contenedor, sin permisos de más,** y no ve la carpeta de Android ni las sesiones personales del celular.
 
-## Cómo se conecta con Nexa
-La casa pregunta a Lurveta si hay encargos; nadie entra a la casa desde afuera. Va con una cuenta de prueba y una clave propia que se puede anular.
-En la 0.7 de prueba, la del dueño, la casa y el puente con Lurveta OS están encendidos. En la pública (`BuildConfig.PUBLICA`) quedan apagados al compilar.
+## Cómo le llega un encargo y cómo vuelve
+Falta programarlo. Sus pantallas van primero a láminas.
+
+1. En el celular se le dice a Nexa: «compárame estos portátiles y me avisas».
+2. El celular lo deja en una fila de su cuenta, en el servidor de Lurveta. Cada equipo de la cuenta tiene su propia clave, que se puede anular.
+3. La casa pregunta por esa fila cada pocos segundos. Nadie entra a la casa desde afuera.
+4. Al terminar un paso lo cuenta en la fila; el celular lo muestra y avisa al final, aunque haya estado apagado.
+5. Si hace falta un sí, el encargo espera. El sí se da en el celular, vale para ese paso exacto y vence. La casa no puede dárselo a sí misma.
+6. Un botón del celular apaga la casa: deja de recibir y para lo que esté haciendo.
+
+En la 0.7 de prueba, la del dueño, la casa y el puente con Lurveta OS están encendidos. En la pública (`BuildConfig.PUBLICA`) quedan apagados al compilar. La casa usa una cuenta de prueba, no la del dueño. Las órdenes le llegan escritas: la voz es la del celular.
 
 ## Orden para hacerla
 1. Android y Lurveta OS: hecho, en `servidor/`.

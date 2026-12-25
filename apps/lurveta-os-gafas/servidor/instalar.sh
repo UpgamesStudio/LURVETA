@@ -56,7 +56,8 @@ echo "5/5 · Lurveta OS y Nexa"; sleep 5
 dueno() { $A "$1" > /dev/null 2>&1 || true; sleep 4; for _ in $(seq 1 20); do adb connect 127.0.0.1:5555 > /dev/null 2>&1 || true; timeout 10 $A shell true 2> /dev/null && return 0; sleep 1; done; echo "Se perdió la conexión con el Android"; exit 1; }
 dueno root
 $A install -r -g "$OS_APK" | tail -1; $A shell pm enable com.lurveta.os/com.lurveta.os.Casa > /dev/null; $A shell cmd package set-home-activity com.lurveta.os/com.lurveta.os.Casa > /dev/null
-if [ -n "$NEXA_APK" ]; then $A install -r -g "$NEXA_APK" | tail -1; $A shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; $A shell settings put secure accessibility_enabled 1; fi
+if [ -n "$NEXA_APK" ]; then $A install -r -g "$NEXA_APK" | tail -1; $A shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; $A shell settings put secure accessibility_enabled 1
+    $A shell cmd notification allow_listener com.lurveta.nexa/com.lurveta.nexa.MensajesNexa; $A shell appops set com.lurveta.nexa WRITE_SETTINGS allow; fi
 $A shell settings put global stay_on_while_plugged_in 7; $A shell svc power stayon true; $A shell settings put system screen_off_timeout 2147483647; $A shell input keyevent 3; dueno unroot
 install -m 755 "$AQUI/casa.sh" /usr/local/bin/casa
 echo "Listo. Para verla desde tu computador, sigue el paso 4 de LEEME.md"
