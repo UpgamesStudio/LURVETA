@@ -38,12 +38,12 @@ public class CapacidadesPrueba {
         ok("las negritas de la lista cierran", lista.split("\\*\\*", -1).length % 2 == 1);
         ok("los ejemplos dichos son frases", Capacidades.ejemplosDichos(Collections.<String>emptySet()).startsWith("Por ejemplo: «abre WhatsApp»"));
         ok("la ayuda tiene sus líneas", Capacidades.ayuda().split("\n").length == Capacidades.TODAS.length - 1);
-        // Cada ejemplo anunciado tiene que ser una orden directa de verdad (o, en Lurveta, una pregunta para Nexa)
+        // Cada ejemplo anunciado tiene que ser una orden directa de verdad
         for (Capacidades.C c : Capacidades.TODAS) {
             if (c.clave.equals("contestar")) continue;
             for (String e : c.ejemplos.split(" · ")) {
                 String r = Ordenes.entender(e);
-                if (c.clave.equals("lurveta")) ok("«" + e + "» va a Nexa", r == null && Ordenes.esPregunta(e));
+                if (c.clave.equals("lurveta")) ok("«" + e + "» es una orden de Lurveta", r != null && r.contains("\"tipo\":\"lurveta\""));      // 0.7: ya no pasan por el chat
                 else ok("«" + e + "» es una orden directa", r != null);
             }
         }
