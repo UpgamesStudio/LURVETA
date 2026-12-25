@@ -25,6 +25,7 @@ ok "«¿qué estoy viendo?», «¿qué puedo tocar aquí?» y «¿qué dice el a
 ok "leer la pantalla" "grep -qE 'paso: En (Settings|Ajustes) dice: ' $E"
 ok "traducir la pantalla" "grep -q 'paso: Ajustes. Red e internet' $E"
 ok "mover la burbuja y que recuerde el sitio" "grep -q 'boton: movido a' $E && grep -q 'flotante_x' $E"
+ok "tocar la burbuja es hablar: oye sin abrir el panel, y «Escribir» abre el panel (0.6.9, Horizonte)" "grep -qE 'burbuja tocada: [1-9][0-9]* escuchas, 0 paneles' $E && grep -q 'panel: «Escribir» en la hoja de escucha' $E"
 ok "la burbuja sigue dentro al girar la pantalla" "grep -q 'boton: recolocado en' $E"
 ok "al escribir, la escucha se pausa" "grep -q 'panel: escribiendo, la escucha se pausa' $E"
 ok "el panel sube sobre el teclado" "grep -q 'panel: teclado abierto, panel a' $E"
