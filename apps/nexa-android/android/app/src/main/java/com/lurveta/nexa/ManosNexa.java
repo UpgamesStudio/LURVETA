@@ -4952,13 +4952,14 @@ public class ManosNexa extends AccessibilityService {
         if (!Settings.System.canWrite(this)) {
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
-                long fin = SystemClock.uptimeMillis() + 4500;
+                // En un teléfono lento esa pantalla tarda en salir: hasta 9 segundos, y tras el toque se espera a que Android dé el permiso
+                long fin = SystemClock.uptimeMillis() + 9000;
                 Nodo palanca = null;
                 while (palanca == null && SystemClock.uptimeMillis() < fin && !parar) {
                     dormir(600);
                     palanca = interruptor();
                 }
-                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); dormir(900); }
+                if (palanca != null && !palanca.info.isChecked()) { tocar(palanca); for (int k = 0; k < 12 && !Settings.System.canWrite(this); k++) dormir(250); }
             } catch (Exception ignorada) { /* se dice abajo */ }
             if (!Settings.System.canWrite(this)) return new Hecho("brillo", false, "Para cambiar el brillo, Android pide permitirle a Nexa «Modificar ajustes del sistema». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez");
             performGlobalAction(GLOBAL_ACTION_BACK);
