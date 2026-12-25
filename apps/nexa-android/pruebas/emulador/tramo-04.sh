@@ -244,6 +244,7 @@ $ADB logcat -d -s ManosNexa | grep -E 'boton: movido|burbuja: centro' | tail -n 
 $ADB logcat -c || true
 $ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+echo "toco en: $BXY"
 if [ -n "$BXY" ]; then $ADB shell input tap ${BXY%,*} ${BXY#*,}; fi
 espera_n 'horizonte: atajos' 1 15
 sleep 1
@@ -407,6 +408,7 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ==="
 $ADB logcat -c || true
 P() { $ADB shell "$B --es pedir '$1'" > /dev/null; sleep "${2:-9}"; }
+$ADB shell am force-stop com.android.settings; $ADB shell am force-stop com.google.android.settings.intelligence; sleep 1     # un buscador que quedó abierto no es la pantalla de ajustes
 $ADB shell am start -a android.settings.SETTINGS; sleep 4
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si"; echo
 $ADB shell "$B --es olvida 1" > /dev/null
