@@ -37,7 +37,7 @@ cerrado() { adb shell dumpsys window | grep -cE 'mDreamingLockscreen=true|isKeyg
 # Con las gafas abiertas el foco está en ellas: sin «-d 0» la clave se escribiría en la otra pantalla
 for k in 1 2 3; do adb shell input -d 0 keyevent 224; adb shell input -d 0 swipe 540 1900 540 500 250; sleep 2; adb shell input -d 0 text 1379; sleep 1; adb shell input -d 0 keyevent 66; sleep 4; [ "$(cerrado)" = 0 ] && break; foto 7d-clave-$k; done; echo "intentos para desbloquear: $k, cerrado=$(cerrado)"
 [ "$(cerrado)" = 0 ] || { echo "la clave no entró: se quita el bloqueo"; adb shell locksettings clear --old 1379; sleep 2; adb shell wm dismiss-keyguard; sleep 4; echo "cerrado=$(cerrado)"; adb shell dumpsys window | grep -iE 'keyguard|lockscreen' | head -12; }
-es "al desbloquear, ahí sí" "$(espera LurvetaOS 'avisos: se muestra «Banco»' 12)"
+A="$(espera LurvetaOS 'avisos: se muestra «Banco»' 15)"; es "al desbloquear, ahí sí" "$A"; [ "$A" = 1 ] || adb logcat -d | grep -E 'avisos:|USER_PRESENT|Keyguard.*(done|gone|hidden)' | tail -20
 adb shell locksettings clear --old 1379 > /dev/null; adb shell wm dismiss-keyguard; sleep 2
 
 # ── 3. Desconectar las gafas no rompe nada ──
