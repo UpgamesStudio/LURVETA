@@ -6,8 +6,8 @@ APK="$1"; NEXA="$2"; RN="$3"; S="$4"; mkdir -p "$S"; R="$S/resumen-con-nexa.txt"
 . "$(dirname "$0")/android.sh"
 adb install -r -g "$APK" | tail -1; adb install -r -g "$NEXA" | tail -1
 NEXA_APK="$NEXA" node "$RN/apps/nexa-android/pruebas/servidor-prueba.cjs" > "$S/servidor.txt" 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null; adb emu kill > /dev/null 2>&1; kill $EMU 2>/dev/null' EXIT
-adb root > /dev/null; sleep 5; timeout 60 adb wait-for-device
-N="am broadcast -n com.lurveta.nexa/.PruebaOrden"; nexa() { timeout 20 adb shell "$N $1" > /dev/null 2>&1; }; decir() { adb logcat -c; nexa "--es voz '$1'"; }
+adb root > /dev/null; sleep 5; adb wait-for-device
+N="am broadcast -n com.lurveta.nexa/.PruebaOrden"; nexa() { adb shell "$N $1" > /dev/null 2>&1; }; decir() { adb logcat -c; nexa "--es voz '$1'"; }
 adb shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa; adb shell settings put secure accessibility_enabled 1; sleep 8
 es "Nexa se enlaza sola con Lurveta OS" "$(espera ManosNexa 'gafas: conectada' 15)"
 nexa "--es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"; sleep 2; nexa "--es oido_prueba 1"

@@ -7,7 +7,7 @@ APK="$1"; S="$2"; mkdir -p "$S"; R="$S/resumen.txt"; : > "$R"; P=com.lurveta.os
 adb install -r -g "$APK" | tail -1; es "se instala" "$(adb shell pm list packages | grep -c "^package:$P\s*$")"
 
 # ── 1. El inicio en el celular ──
-adb shell am start -W -n $P/.InicioActivity > "$S/arranque.txt" 2>&1; sleep 4; foto 1-inicio; timeout 40 adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; adb shell cat /sdcard/v.xml > "$S/inicio.xml"
+adb shell am start -W -n $P/.InicioActivity > "$S/arranque.txt" 2>&1; sleep 4; foto 1-inicio; adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; adb shell cat /sdcard/v.xml > "$S/inicio.xml"
 es "el inicio muestra «Abrir en las gafas»" "$(grep -c 'Abrir en las gafas' "$S/inicio.xml")"; es "y dice que conectes las gafas" "$(grep -c 'Conéctalas con su cable' "$S/inicio.xml")"
 adb shell am start -n $P/.InicioActivity > /dev/null 2>&1; es "ser el inicio del celular viene apagado" "$(adb shell cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME | grep -c "$P" | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/')"
 N="$(adb shell dumpsys package $P | sed -n '/requested permissions/,/install permissions/p' | grep -E 'INTERNET|RECORD_AUDIO|EXTERNAL_STORAGE' | wc -l)"; es "no pide internet, micrófono ni archivos" "$([ "$N" = 0 ] && echo 1 || echo 0)"
