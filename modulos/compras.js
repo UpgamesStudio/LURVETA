@@ -113,7 +113,7 @@ function crear(d) {
     async function apagarVentana(c) { if (c.medio === 'mercadopago' && c.externo) await mp.vencerPreferencia(c.externo).catch(() => {}); }
 
     async function iniciar(usuario, { producto, medio, canal }) {
-        const metodo = MEDIOS[medio], p = d.parsear(producto);
+        const metodo = Object.hasOwn(MEDIOS, medio) ? MEDIOS[medio] : null, p = d.parsear(producto);   // «constructor» no es un medio
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
         if (p?.tipo !== 'plan') throw fallo(400, 'PRODUCTO', 'Producto no válido');
         if (!(medio === 'paypal' ? paypal.activo() : mp.activo())) throw fallo(503, 'MEDIO_APAGADO', `${medio === 'paypal' ? 'PayPal' : 'Mercado Pago'} no está disponible en este momento. Prueba con el otro medio.`);
