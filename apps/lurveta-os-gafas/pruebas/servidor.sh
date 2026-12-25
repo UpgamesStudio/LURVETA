@@ -26,6 +26,22 @@ decir 'nexa ve al inicio'; es "«ve al inicio»: vuelve a Lurveta OS" "$(frente 
 decir 'nexa recuérdame en 20 segundos que saque la ropa'; sleep 35; es "«recuérdame…»: avisa" "$(a shell dumpsys notification --noredact | grep -c -m1 -iE 'sacar la ropa|saque la ropa')"
 decir 'nexa abre nequi'; es "«abre nequi»: no, los bancos siguen cerrados" "$(espera ManosNexa '[Bb]anco' 12)"
 
+# ── Cuánto ocupa todo junto: el Android con las dos apps y, a su lado, un navegador con tres páginas de verdad ──
+junto() { python3 - "$1" <<'PY'
+import glob,sys
+t=n=0
+for d in glob.glob('/proc/[0-9]*'):
+    try:
+        if sys.argv[1] in open(d+'/cmdline').read():
+            t+=next(int(l.split()[1]) for l in open(d+'/smaps_rollup') if l.startswith('Pss:')); n+=1
+    except Exception: pass
+print(f'{t//1024} MB en {n} procesos')
+PY
+}
+C=$(command -v google-chrome || command -v chromium); H=$(mktemp -d); sudo casa estado > "$S/carga.txt" 2>&1; echo "libre antes: $(free -m | awk '/Mem/{print $7}') MB" >> "$S/carga.txt"
+"$C" --headless=new --no-first-run --disable-gpu --user-data-dir="$H" --remote-debugging-port=9333 https://es.wikipedia.org/wiki/Colombia > /dev/null 2>&1 & CH=$!; sleep 5; for u in https://lurveta.com https://threejs.org/examples/webgl_geometry_cube.html; do curl -s -X PUT "http://127.0.0.1:9333/json/new?$u" > /dev/null; done; sleep 20
+{ echo "navegador con tres páginas: $(junto "$H")"; sudo casa estado; echo "libre después: $(free -m | awk '/Mem/{print $7}') MB"; echo "carga: $(cut -d' ' -f1-3 /proc/loadavg) en $(nproc) procesadores"; } >> "$S/carga.txt" 2>&1; kill $CH; cat "$S/carga.txt"
+
 # ── Se apaga y vuelve sola, con lo que tenía ──
 a shell 'echo aqui > /sdcard/prueba.txt'; sync; { free -m; sudo casa estado; } > "$S/servidor-recursos.txt" 2>&1; cat "$S/servidor-recursos.txt"
 sudo systemctl restart docker; sleep 5; for i in $(seq 1 60); do adb connect 127.0.0.1:5555 > /dev/null 2>&1; [ "$(a shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
