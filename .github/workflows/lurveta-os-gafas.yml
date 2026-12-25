@@ -32,9 +32,8 @@ jobs:
         working-directory: apps/lurveta-os-gafas
         run: |
           set -o pipefail; mkdir -p "$RUNNER_TEMP/salida"; J=app/src/main/java/com/lurveta/os
-          javac -d "$RUNNER_TEMP/pc" $J/{Horizonte,Hud,Optica,Vetadas}.java pruebas/com/lurveta/os/*.java
+          javac -d "$RUNNER_TEMP/pc" $J/{Horizonte,Hud,Optica,Vetadas,Mano,Ventanas,Puntos,Calor}.java pruebas/com/lurveta/os/*.java
           java -Djava.awt.headless=true -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.Comprobaciones | tee "$RUNNER_TEMP/salida/comprobaciones.txt"
-          javac -d "$RUNNER_TEMP/pc" $J/{Mano,Ventanas,Puntos,Calor}.java pruebas/com/lurveta/os/ManoPrueba.java
           java -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.ManoPrueba | tee "$RUNNER_TEMP/salida/comprobaciones-mano.txt"
       - name: SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
