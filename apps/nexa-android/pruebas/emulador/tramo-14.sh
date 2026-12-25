@@ -3,6 +3,14 @@
 # espera un toque». Aquí se fotografía cada estado para ponerlo junto al diseño, y se mide que nunca esté quieta mientras oye.
 hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 # se_mueve NOMBRE: dos capturas seguidas; si son distintas, el dibujo se está moviendo
+# En reposo se mira como siempre, con dos fotos seguidas: más fotos y más tiempo dejan entrar cambios ajenos a la burbuja
+# (el reloj de arriba, el lanzador), y en reposo lo que importa es que la burbuja no dibuje nada
+quieta_en() {
+  timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep 0.25
+  timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true
+  if cmp -s "$S/.m1.png" "$S/.m2.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; fi
+  rm -f "$S/.m1.png" "$S/.m2.png"
+}
 # Tres fotos con pausas distintas: un giro regular puede verse igual si dos fotos caen justo a una vuelta de distancia
 se_mueve() {
   timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep 0.25
@@ -24,7 +32,7 @@ echo "=== 0.6.9 HORIZONTE ==="
 hz estado
 sleep 1
 foto e14-01-reposo
-se_mueve REPOSO
+quieta_en REPOSO
 marca 'REPOSO' 'horizonte|boton:|prueba:' 30
 
 # 2. Tocarla es hablar: oye ya, sin «Dime», sin hoja «Te escucho» y sin dial. Las dos notas cuando se abre el micrófono
