@@ -1288,6 +1288,13 @@ public class ManosNexa extends AccessibilityService {
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
                     Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                    // Sin respuesta en el acto (la conexión se cortó al abrirla): un segundo intento, que suele entrar
+                    if (r.status == 0 && SystemClock.uptimeMillis() - t0 < 3000) {
+                        Registro.i(TAG, "plan: la conexión se cortó al abrirla; lo intento otra vez");
+                        SystemClock.sleep(400);
+                        t0 = SystemClock.uptimeMillis();
+                        r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                    }
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
