@@ -5,6 +5,7 @@
  *   node render.js v                      vertical 1080×1920 → lurveta-creadores-vertical.mp4
  *   PREVIEW="2,13.5,36" node render.js v  solo esos instantes como PNG en previas/
  *   SOLO_AUDIO=1 node render.js h         rehace solo el sonido
+ *   node render.js b plataforma           bucle horizontal del encabezado (?v=2)
  *   node render.js v mundos               graba otra carpeta de marketing/ con el mismo motor (video.html + audio.js)
  * Mismo motor de grabación que ../lanzamiento/render.js. Necesita Playwright y ffmpeg.
  */
@@ -43,10 +44,10 @@ async function trabajador(url, a, b, dir, fps) {
 
 (async () => {
   if (process.argv[2] === '--trabajador') { await trabajador(process.argv[3], +process.argv[4], +process.argv[5], process.argv[6], +process.argv[7]); return; }
-  const f = process.argv[2]; if (f !== 'h' && f !== 'v') { console.error('Uso: node render.js h|v'); process.exit(1); }
+  const f = process.argv[2]; if (!['h', 'v', 'b'].includes(f)) { console.error('Uso: node render.js h|v|b [carpeta]'); process.exit(1); }
   const nombre = process.argv[3] || 'creadores', DIR = path.join(__dirname, '..', nombre);
-  const salida = path.join(DIR, `lurveta-${nombre}-${f === 'v' ? 'vertical' : 'horizontal'}.mp4`), tmp = salida.replace('.mp4', '.sin-audio.mp4');
-  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/${nombre}/video.html?v=${f === 'v' ? 1 : 0}`;
+  const salida = path.join(DIR, `lurveta-${nombre}-${{ v: 'vertical', h: 'horizontal', b: 'bucle' }[f]}.mp4`), tmp = salida.replace('.mp4', '.sin-audio.mp4');
+  const srv = await servidor(), url = `http://127.0.0.1:${srv.address().port}/marketing/${nombre}/video.html?v=${{ v: 1, h: 0, b: 2 }[f]}`;
   const { b, p } = await pagina(url), dur = await p.evaluate(() => window.DURACION), fps = await p.evaluate(() => window.FPS || 30);
   if (process.env.PREVIEW) {
     const dir = path.join(DIR, 'previas'); fs.mkdirSync(dir, { recursive: true });
