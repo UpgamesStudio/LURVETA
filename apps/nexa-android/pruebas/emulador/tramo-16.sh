@@ -90,6 +90,15 @@ $ADB shell cmd notification allow_listener $OYENTE
 gancho "--es wa_prueba 1" 1
 gancho "--es cuido 'codigos=1;estafas=1'" 1
 
+# Con la hoja del código puesta se apaga la pantalla: no puede quedar a la vista
+gancho "--es otra_aviso 'id=60;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 118402'" 1
+espera_n 'panel: hoja «» bajo «Te llegó un código»' 1 30; sleep 2
+$ADB shell input keyevent 223; sleep 2
+echo "hoja al apagar: $($ADB logcat -d -s ManosNexa | grep -c 'quito la hoja al apagar la pantalla')"
+$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2
+gancho "--es wa_quita 60" 1
+$ADB logcat -c || true
+
 # 1. Llega un código del banco por mensaje de texto: lo dice número por número. «Repítelo» es ese código
 gancho "--es otra_aviso 'id=61;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=85432;texto=Bancolombia: usa la clave dinamica 482913 para autorizar tu compra por \$120.000 en ALKOSTO'" 1
 espera_n 'panel: dice «Te llegó un código' 1 25

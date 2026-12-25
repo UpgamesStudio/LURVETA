@@ -13,6 +13,7 @@ ok "qué se paga no queda en el registro" "! sed -n '/$R0/,\$p' $E | grep -E 'Ma
 K0='=== 0.7 TE CUIDO'
 ok "lo que se repite suena a pantalla entera, como en la lámina 10" "tramo 'FALTA EL DIA ---' 'YA LO PAGUE ---' | grep -q 'panel: página «ya es la hora»'"
 ok "el código sale en su hoja, un número por casilla" "tramo '$K0' '--- CODIGO ---' | grep -q 'panel: hoja «» bajo «Te llegó un código»'"
+ok "al apagar la pantalla, la hoja del código se quita" "tramo '$K0' '--- CODIGO ---' | grep -q 'hoja al apagar: 1'"
 ok "el mensaje raro sale en su hoja" "tramo 'CODIGO AL COLGAR ---' '--- ESTAFA ---' | grep -q 'panel: hoja «» bajo «Ojo con este mensaje»'"
 ok "un código del banco se dice número por número, para qué es y el cuidado; «repítelo» lo repite" "tramo '$K0' '--- CODIGO ---' | grep -q 'panel: dice «Te llegó un código de Bancolombia, por mensaje de texto: 4, 8, 2, 9, 1, 3. Es para autorizar un pago de .120.000: si tú no lo hiciste, no lo uses. No se lo dictes a nadie, ni al banco' && tramo '$K0' '--- CODIGO ---' | grep -q 'panel: dice «4, 8, 2, 9, 1, 3. Otra vez'"
 ok "lo de una app de banco y un número de pedido no se dicen" "! tramo '--- CODIGO ---' 'NO ES CODIGO ---' | grep -qE 'panel: dice|cuido: llegó un código'"
@@ -25,4 +26,4 @@ ok "la mamá pidiendo para el almuerzo no es una alarma" "! tramo '--- ESTAFA --
 ok "«¿ese mensaje es de verdad?» dice las señales sin abrir el enlace" "tramo 'MAMITA NO ES ESTAFA ---' '--- ES ESTAFA ---' | grep -q 'panel: dice «Miré el último mensaje que te llegó. Tiene varias señales de estafa.*imita a Servientrega'"
 ok "con el celular bloqueado dice que llegó, nunca cuál" "tramo '--- ES ESTAFA ---' 'CODIGO BLOQUEADO ---' | grep -q 'panel: dice «Te llegó un código. Desbloquea y te lo digo' && ! tramo '--- ES ESTAFA ---' 'CODIGO BLOQUEADO ---' | grep -q '9, 0, 5, 5, 2, 7'"
 ok "al desbloquear lo dice" "tramo 'CODIGO BLOQUEADO ---' 'CODIGO DESBLOQUEADO ---' | grep -q '9, 0, 5, 5, 2, 7'"
-ok "ningún código queda en el registro, solo que llegó" "! sed -n '/$K0/,\$p' $E | grep -vE 'panel: (dice|muestra)' | grep -E 'ManosNexa' | grep -qE '482913|509318|660174|731846|905527|4, 8, 2, 9|5, 0, 9, 3|7, 3, 1, 8|9, 0, 5, 5'"
+ok "ningún código queda en el registro, solo que llegó" "! sed -n '/$K0/,\$p' $E | grep -vE 'panel: (dice|muestra)' | grep -E 'ManosNexa' | grep -qE '482913|118402|509318|660174|731846|905527|4, 8, 2, 9|5, 0, 9, 3|7, 3, 1, 8|9, 0, 5, 5'"

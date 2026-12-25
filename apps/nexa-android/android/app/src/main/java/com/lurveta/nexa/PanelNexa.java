@@ -1763,6 +1763,15 @@ final class PanelNexa {
         });
     }
 
+    /** Al apagar la pantalla, la hoja con un código o con un mensaje se quita: si no, quedaría a la vista sobre el bloqueo. La voz sigue. */
+    void alApagarPantalla() {
+        ui.post(() -> {
+            if (panel == null || tarjeta == null || !tarjeta.cuido) return;
+            quitar(panel); panel = null; estado = null; campo = null; tarjeta = null;
+            Registro.i(TAG, "panel: quito la hoja al apagar la pantalla");
+        });
+    }
+
     /** Láminas 11-3 y 11-4: el aviso de un código con el celular bloqueado o en plena llamada. Nunca trae el código. */
     void tarjetaCodigo(final boolean enLlamada) {
         ui.post(() -> {

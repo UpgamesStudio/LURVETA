@@ -137,8 +137,9 @@ public class ManosNexa extends AccessibilityService {
             if (info != null) { info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS; setServiceInfo(info); }
         } catch (Exception e) { Registro.w(TAG, "sin botones de volumen", e); }
         try {
-            alPresente = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { alDesbloquear(); } };
-            registerReceiver(alPresente, new IntentFilter(Intent.ACTION_USER_PRESENT));
+            alPresente = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (panel != null) panel.alApagarPantalla(); } else alDesbloquear(); } };
+            IntentFilter ps = new IntentFilter(Intent.ACTION_USER_PRESENT); ps.addAction(Intent.ACTION_SCREEN_OFF);
+            registerReceiver(alPresente, ps);
         } catch (Exception e) { Registro.w(TAG, "sin aviso de desbloqueo", e); }
         Registro.i(TAG, "encendidas");
         // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
