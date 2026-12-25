@@ -1,0 +1,12 @@
+--------- beginning of main
+12-25 23:36:01.924  5299  5299 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-25 23:36:01.925  5299  5299 I ManosNexa: prueba: voz → orden «abre nequi»
+12-25 23:36:01.970  5299  5299 I ManosNexa: panel: pedido aceptado
+12-25 23:36:01.973  5299  5322 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «abrir_app»
+12-25 23:36:01.973  5299  5322 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-25 23:36:01.973  5299  5322 I ManosNexa: fin ok=false codigo= pasos=1
+12-25 23:36:01.973  5299  5322 I ManosNexa: hilo: vuelta 14 en 31 ms
+12-25 23:36:02.017  5299  5299 I ManosNexa: panel: dice «Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.»
+12-25 23:36:08.369  5299  5299 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-25 23:36:08.369  5299  5299 I ManosNexa: panel: escuchando (conversación abierta)
+12-25 23:36:08.370  5299  5299 I ManosNexa: panel: tono de escucha

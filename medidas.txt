@@ -1,0 +1,2 @@
+12-25 23:33:22.014  3490  4758 I LurvetaOS: medida: vista 4/s · cámara 4/s · cuadro más lento 427 ms
+12-25 23:33:27.078  3490  4758 I LurvetaOS: medida: vista 6/s · cámara 6/s · cuadro más lento 318 ms

@@ -1,0 +1,35 @@
+✓ pellizco corto = elegir
+✓ pellizco que se mueve = agarrar, mover y soltar
+✓ sostener sin mover también agarra
+✓ dedos a medio cerrar: no elige solo
+✓ un cuadro malo suelto no cuenta
+✓ una mano que entra cerrada no elige
+✓ y después de abrirse, sí
+✓ un parpadeo del detector no suelta lo agarrado
+✓ si la mano se va, suelta sin elegir
+✓ una mano al fondo del cuarto no manda
+✓ datos rotos: no se cae
+✓ tras una pausa larga el cursor no se arrastra
+✓ con la mano quieta el cursor casi no tiembla (0.44 % del ancho)
+✓ moviéndola rápido se queda poco atrás (1.2 % del ancho)
+✓ se toma la ventana de encima
+✓ agarrarla la trae al frente
+✓ no se sale de la pantalla
+✓ suelta, ya no se mueve
+✓ en el aire no agarra nada
+✓ cinco puntos fuera del aro
+✓ lejos no lo atrapa
+✓ cerca sí
+✓ en el aro suma
+✓ si la mano se perdió, no suma
+✓ fuera del aro no suma
+✓ los puntos no se escapan y el juego acaba
+✓ fresco: sigue
+✓ tibio: baja el ritmo
+✓ caliente: avisa
+✓ de más: se apaga
+✓ no se prende apenas baja un grado
+✓ se enfrió: se puede otra vez
+✓ sin sensor de Android, por la batería
+✓ sin ningún dato no inventa calor
+MANO: 34 bien · 0 mal

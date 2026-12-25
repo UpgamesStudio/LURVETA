@@ -1,0 +1,6 @@
+12-25 23:31:05.721  3683  3787 I BANCO   : ojo: fist.jpg mano 0.20 en 35 ms
+12-25 23:31:06.082  3683  3787 I BANCO   : ojo: pointing_up.jpg mano 0.99 en 35 ms
+12-25 23:31:06.550  3683  3787 I BANCO   : ojo: thumb_up.jpg mano 0.83 en 39 ms
+12-25 23:31:06.839  3683  3787 I BANCO   : ojo: victory.jpg mano 1.08 en 32 ms
+12-25 23:31:07.720  3683  3787 I BANCO   : ojo: right_hands.jpg mano 1.07 en 65 ms
+12-25 23:31:07.720  3683  3787 I BANCO   : ojo: fin

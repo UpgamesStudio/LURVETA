@@ -1,0 +1,18 @@
+Memoria del Android con las dos apps:
+MemTotal:        4016536 kB
+MemFree:          363240 kB
+MemAvailable:    2076640 kB
+    166,388K: com.lurveta.nexa (pid 5299)
+    157,444K: com.lurveta.os (pid 7033 / activities)
+        157,444K: com.lurveta.os (pid 7033 / activities)
+        166,388K: com.lurveta.nexa (pid 5299)
+     46,205K: com.lurveta.nexa (pid 5299)
+     45,024K: com.lurveta.os (pid 7033 / activities)
+         45,024K: com.lurveta.os (pid 7033 / activities)
+         46,205K: com.lurveta.nexa (pid 5299)
+ Used RAM: 1,932,324K (1,601,468K used pss +   330,856K kernel)
+Procesador en reposo:
+Tasks: 320 total,   2 running, 318 sleeping,   0 stopped,   0 zombie
+  Mem:  4016536K total,  3675412K used,   341124K free,    53360K buffers
+ Swap:  3012396K total,   225792K used,  2786604K free,  1994908K cached
+200%cpu   7%user   0%nice  83%sys  38%idle   0%iow   0%irq   0%sirq  72%host

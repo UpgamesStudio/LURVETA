@@ -1,0 +1,4 @@
+  Next alarm clock information: 
+    user:0 pendingSend:false time:1798266600000 = 2026-12-26 06:30:00.000 = +6h54m48s74ms
+  
+  61 pending alarms: 

@@ -1,0 +1,19 @@
+✓ encuentra la mano en las cinco fotos
+✓ distingue dedos juntos de separados
+✓ antes de empezar la cámara está apagada
+✓ el detector arranca en la app
+✓ y mira sin parar
+✓ agarra la ventana de la hora
+✓ y la suelta en otro sitio
+✓ en el aire no toca nada
+✓ un pellizco abre el juego
+✓ caliente: baja el ritmo y avisa
+✓ de más: apaga la cámara sola
+✓ y de verdad suelta la cámara
+✓ al salir se apaga
+✓ con la pantalla apagada también
+✓ sin permiso de internet: la imagen no puede salir
+✓ no guardó ninguna imagen
+✓ ninguna caída
+CÁMARA Y MANO: 17 bien · 0 mal
+peso del APK de prueba: 49.1 MB
