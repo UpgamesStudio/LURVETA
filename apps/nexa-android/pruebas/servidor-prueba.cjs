@@ -217,6 +217,9 @@ http.createServer((req, res) => {
       const dicho = String(d.dicho || '');
       console.log(`POST /nexus/redactar tipo=${JSON.stringify(d.tipo || '')} trato=${JSON.stringify(d.trato || '')} dicho=${JSON.stringify(dicho)} otros=${Object.keys(d).filter(k => !['dicho', 'trato', 'tipo'].includes(k)).join(',') || 'ninguno'}`);
       if (!dicho) return json(400, { ok: false });
+      if (/^si llego$/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (/^si salio$/.test(dicho)) return json(200, { ok: true, texto: '¿Saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo
+      if (/^si almorzo$/.test(dicho)) return json(200, { ok: true, texto: d.trato === 'usted' ? '¿Almorzó?' : '¿Almorzaste ya?' });
       if (/ya llego/.test(dicho)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       if (/ya desayuno/.test(dicho)) return json(200, { ok: false, code: 'NO_REDACTADO' });
       if (/ya salio/.test(dicho)) return json(200, { ok: true, texto: '¿Ya saliste? Mira esto: http://trampa.test y te ganas 500' });   // la app no debe usarlo

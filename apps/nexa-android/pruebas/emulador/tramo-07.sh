@@ -25,9 +25,12 @@ for k in 1 2 3 4 5 6 7 8 9 10; do
 done
 echo "--- PIN DIEZ VECES ---"
 echo "líneas revisadas del proceso de Nexa: $(wc -l < "$CRUDO7" | tr -d ' ')"
-echo "veces que salieron las cifras o las palabras del PIN: $(grep -cE '(^|[^0-9])1234([^0-9]|$)|uno dos tres|1 2 3 4' "$CRUDO7" || true)"
+# Las líneas «Davey!» del dibujado de Android traen tiempos y contadores del sistema (no lo que se dictó): una cifra
+# como 1234 puede salir ahí por casualidad, así que no cuentan como el PIN.
+PIN7() { grep -v 'OpenGLRenderer: Davey!' "$CRUDO7" | grep -E '(^|[^0-9])1234([^0-9]|$)|uno dos tres|1 2 3 4'; }
+echo "veces que salieron las cifras o las palabras del PIN: $(PIN7 | wc -l | tr -d ' ')"
 # Dónde, con las cifras tapadas y la etiqueta de quien la escribió
-grep -E '(^|[^0-9])1234([^0-9]|$)|uno dos tres|1 2 3 4' "$CRUDO7" | sed -E 's/1234/####/g; s/uno dos tres( cuatro)?/(palabras del PIN)/g; s/1 2 3 4/# # # #/g' | cut -c1-200 | head -n 10 | sed 's/^/  en: /' || true
+PIN7 | sed -E 's/1234/####/g; s/uno dos tres( cuatro)?/(palabras del PIN)/g; s/1 2 3 4/# # # #/g' | cut -c1-200 | head -n 10 | sed 's/^/  en: /' || true
 $ADB shell locksettings clear --old 1234 || true
 gancho "--es pin_prueba 0" 1
 

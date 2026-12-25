@@ -231,19 +231,20 @@ $ADB shell input keyevent 3; sleep 2
 
 # 11. Lo nuevo del servidor (contrato de la 0.6). Una pregunta que las reglas del teléfono dejan dudosa («si ya almorzo»,
 #     sin tilde: «¿Ya almorzo?») se le pide pulir al servidor; lo pulido se dice antes de enviarlo.
-decir 'nexa preguntale a nati si ya almorzo' 1
+#     Desde la 0.6.7, con «ya» el teléfono ya lo deja bien solo («¿Ya almorzaste?»), así que estas tres van sin «ya».
+decir 'nexa preguntale a nati si almorzo' 1
 espera_n 'mensajes: enviado y comprobado' 1 40
 sleep 4
 marca 'PULIDO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
 # 12. Si lo que devuelve el servidor trae algo que la persona no dijo (un enlace, una cifra), no se usa: sale el del teléfono
-decir 'nexa preguntale a nati si ya salio' 1
+decir 'nexa preguntale a nati si salio' 1
 espera_n 'mensajes: enviado y comprobado' 1 40
 sleep 4
 marca 'PULIDO CON TRAMPA' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 gancho "--es oido 'gracias'" 3
 # 13. Y con un servidor que todavía no tiene esa pieza (responde 404), la app sigue como hasta hoy
-decir 'nexa preguntale a nati si ya llego' 1
+decir 'nexa preguntale a nati si llego' 1
 espera_n 'mensajes: enviado y comprobado' 1 40
 sleep 4
 marca 'SERVIDOR SIN PULIDO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
@@ -254,7 +255,7 @@ decir 'nexa sera que le preguntas a mamita como sigue' 1
 espera_n 'mensajes: enviado y comprobado' 1 45
 sleep 4
 echo "plan del servidor con la versión de la app: $(grep -c 'POST /nexus/plan frase="sera que le preguntas a mamita como sigue" version="0.6.0"' "$S/servidor-prueba${SUFIJO}.txt" || true)"
-echo "pulidos pedidos al servidor: $(grep -c 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si ya ' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vc 'otros=ninguno' || true)"
+echo "pulidos pedidos al servidor: $(grep -cE 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si (almorzo|salio|llego)"' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vc 'otros=ninguno' || true)"
 marca 'PLAN CON MODO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO|plan' 30
 gancho "--es oido 'gracias'" 3
 # 15. Su pedido del 23 de diciembre (punto 4): «pregúntale a Claude…» y que le lea la respuesta. Con un asistente de
