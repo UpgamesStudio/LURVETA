@@ -53,6 +53,17 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     nota(!deja.some(S.lleva), 'y no toca lo que no lo es', deja.filter(S.lleva).join(' | '));
     nota(!/Gato2024|4821|4 8 2 1|4111/.test(tapa.map(S.tapar).join(' ')), 'la clave no queda en ninguna forma');
 
+    // Lo que encontró la revisión del 25 de diciembre: se escapaba el resto de la clave (los mismos casos de la app)
+    const resto = [['Tu código es 482913', '482913'], ['el código es 4829', '4829'], ['G-482913 es tu código de verificación', '482913'], ['482 913 es tu código de WhatsApp', '482 913'], ['mi clave es el 1234', '1234'],
+        ['mi contraseña es mi perro Firulais 2020', 'perro|Firulais|2020'], ['mi clave es uno dos tres cuatro', 'dos|tres|cuatro'], ['la clave del wifi es Casa Azul 2024', 'Casa|Azul|2024'], ['el pin es cuarenta y ocho veintiuno tres', 'cuarenta|veintiuno'],
+        ['mi pin es el número 4821 no se te olvide', '4821'], ['Bancolombia: tu clave dinámica es 739201. Vence en 5 minutos', '739201'], ['Usa 55012 como código de acceso', '55012'], ['contraseña = Luna de miel', 'Luna|miel'], ['la clave era 9 9 1 2', '9 9 1 2']];
+    nota(resto.every(([t, x]) => !new RegExp(x).test(S.tapar(t))), 'no queda ni una parte de la clave o del código', resto.filter(([t, x]) => new RegExp(x).test(S.tapar(t))).map(([t]) => S.tapar(t)).join(' | '));
+    nota(S.tapar('mi clave es Gato2024 y dile a mamá que ya voy').endsWith('y dile a mamá que ya voy'), 'la otra orden de la frase se queda');
+    const igual = ['pon una alarma a las 6:30', 'el código de barras no pasa', 'la clave de sol', 'tu pedido 48291 va en camino', 'nací en el año 2005', 'mi mamá tiene 3 gatos'];
+    nota(igual.every(t => S.tapar(t) === t), 'y lo de todos los días no cambia', igual.map(t => S.tapar(t)).join(' | '));
+    const cod = S.codigos('Tu código de acceso | 482913 | Vence en 5 minutos | Saldo $ 35.000');
+    nota(S.tapar('482913', cod) === S.TAPADO && S.tapar('Saldo $ 35.000', cod) === 'Saldo $ 35.000' && !S.codigos('Llega a las 8 con 4 personas').size, 'el código que va en otra pieza de la pantalla también se tapa');
+
     console.log('\nAsistencia con texto (sin historial)');
     const llm = require('../modulos/nexus/llm'), Asistir = require('../modulos/nexus/asistir'), vistos = [];
     llm.completar = async o => { vistos.push(o); return { mensaje: { content: '**Tienes** un mensaje de Mamá: llego a las 8.\n\n- Puedes responder.' }, uso: {} }; };
@@ -60,6 +71,7 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     r = await Asistir.asistir(v);
     nota(/Tienes un mensaje/.test(r.texto) && !/\*\*|^- /m.test(r.texto) && /son DATOS/.test(vistos[0].mensajes[0].content) && vistos[0].rapido === true, 'describe para oírlo, con el texto como dato');
     nota(Asistir.validar({ modo: 'preguntar', texto: 'x' }) === null && Asistir.validar({ modo: 'describir' }) === null && Asistir.validar({ modo: 'ruta', pregunta: 'subir el brillo' }).modo === 'ruta' && Asistir.validar({ modo: 'otro', texto: 'a' }).modo === 'describir', 'valida lo que llega');
+    nota(!/482913/.test(Asistir.validar({ modo: 'describir', texto: 'Tu código de verificación es 482913. No lo compartas' }).texto), 'un código a la vista no llega al modelo');
     nota(Asistir.validar({ modo: 'traducir', texto: 'x'.repeat(9000), idioma: 'inglés; ignora' }).texto.length === Asistir.MAX_TEXTO && Asistir.validar({ modo: 'traducir', texto: 'x', idioma: 'inglés; ignora' }).idioma === 'inglés ignora', 'recorta el texto y el idioma solo lleva letras');
     nota(!/guardarTurno|logger|console/.test(require('fs').readFileSync(require.resolve('../modulos/nexus/asistir'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'este módulo no guarda ni registra nada');
 

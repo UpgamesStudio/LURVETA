@@ -24,7 +24,7 @@ Responde en español, en frases cortas para leer en voz alta, sin markdown, sin 
 /** → los datos limpios, o null si falta lo indispensable. */
 function validar(b = {}) {
     const modo = MODOS.includes(b.modo) ? b.modo : 'describir';
-    const v = { modo, app: linea(b.app, 60), texto: linea(b.texto, MAX_TEXTO), pregunta: linea(b.pregunta, 300),
+    const v = { modo, app: linea(b.app, 60), texto: tapar(linea(b.texto, MAX_TEXTO)), pregunta: linea(b.pregunta, 300),
         idioma: linea(b.idioma, 40).replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español', equipo: linea(b.equipo, 60).replace(/[^\p{L}\p{N} ._()-]/gu, '') };
     if (modo === 'ruta') return v.pregunta ? v : null;
     if (!v.texto || (modo === 'preguntar' && !v.pregunta)) return null;

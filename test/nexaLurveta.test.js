@@ -45,7 +45,8 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
         { destinatario: 'jhonatan', tipo: 'sistema', emisor: 'mama', itemTitle: 'Mensaje de @mama', mensaje: 'texto privado', fecha: hace(1) },
         { destinatario: 'ana', tipo: 'seguidor', emisor: 'x', fecha: hace(1) },
     ]);
-    await Usuario.create([{ usuario: 'jhonatan', siguiendo: ['ana'] }, { usuario: 'ana', siguiendo: [] }]);
+    process.env.OWNER_EMAIL = 'duena@ejemplo.test';
+    await Usuario.create([{ usuario: 'jhonatan', email: 'duena@ejemplo.test', siguiendo: ['ana'] }, { usuario: 'ana', siguiendo: [] }]);
 
     const rutas = {}, registros = [];
     const app = { get: (p, ...f) => { rutas['GET ' + p] = f; }, post: (p, ...f) => { rutas['POST ' + p] = f; } };
@@ -67,6 +68,10 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
     nota(r.b.comparacion?.publicacion.titulo === 'Ruta Nocturna' && r.b.comparacion.diferencia.descargas === 30 && /30 más/.test(r.b.texto), 'compara con la anterior, con números reales', r.b.texto);
     r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { headers: { 'x-nexa-canal': 'publica' } });
     nota(r.b.numeros?.descargas === 150 && !r.b.comparacion && r.b.comparar === 'premium' && !/anterior/.test(r.b.texto), 'app pública sin plan: los números sí, comparar no', JSON.stringify(r.b.comparacion));
+    process.env.OWNER_EMAIL = 'otra@ejemplo.test';
+    r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan');
+    nota(!r.b.comparacion && r.b.comparar === 'premium', 'decir que es la versión de prueba no regala comparar: solo la cuenta del dueño');
+    process.env.OWNER_EMAIL = 'duena@ejemplo.test';
     await Usuario.updateOne({ usuario: 'jhonatan' }, { $set: { planHasta: new Date(Date.now() + 864e5) } });
     r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { headers: { 'x-nexa-canal': 'publica' } });
     nota(r.b.comparacion?.diferencia.descargas === 30 && !r.b.comparar, 'app pública con Premium: compara');

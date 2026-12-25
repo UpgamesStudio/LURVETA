@@ -150,7 +150,7 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
         const w = await mundo(), c = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'mercadopago' });
         await falla(w.C.estado('beto', c.id), 'NO_ENCONTRADA'); await falla(w.C.cancelar('beto', c.id), 'NO_ENCONTRADA'); await falla(w.C.estado('ana', '../x'), 'NO_ENCONTRADA');
         await falla(w.C.iniciar('sancionada', { producto: 'plan:pase30', medio: 'paypal' }), 'CUENTA');
-        await falla(w.C.iniciar('ana', { producto: 'monedas:p1', medio: 'paypal' }), 'PRODUCTO'); await falla(w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'efectivo' }), 'MEDIO');
+        await falla(w.C.iniciar('ana', { producto: 'monedas:p1', medio: 'paypal' }), 'PRODUCTO'); await falla(w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'efectivo' }), 'MEDIO'); await falla(w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'constructor' }), 'MEDIO');
         const x = await mundo({ mpApagado: true }); await falla(x.C.iniciar('ana', { producto: 'plan:pase30', medio: 'mercadopago' }), 'MEDIO_APAGADO');
     });
     await test('pagar por otro camino: con PSE en revisión no se cobra; abierta se cierra antes; pagada lo dice', async () => {

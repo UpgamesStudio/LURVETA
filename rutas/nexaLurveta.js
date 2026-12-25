@@ -31,6 +31,7 @@ const Stats = require('../modulos/statsItems');
 const H = require('../modulos/nexus/herramientas');
 const Cifra = require('../modulos/shield/chat');
 const PlanApp = require('../modulos/nexus/planApp');
+const Dueno = require('../modulos/dueno');
 
 const CATEGORIAS = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion', 'Video'];
 const esId = v => typeof v === 'string' && /^[a-f\d]{24}$/i.test(v);
@@ -97,8 +98,9 @@ function registrar(app, deps) {
             k = max > 0 ? puntos.indexOf(max) : -1;
         }
         if (k < 0) return res.status(404).json({ ok: false, code: 'NO_ENCONTRADA', error: 'No encuentro esa publicación entre las tuyas.', publicaciones: todas.slice(0, 5).map(fichaDe) });
-        // Comparar es una comodidad de Premium en la app pública; los números de cada publicación son de todos
-        const conComparar = PlanApp.canalDe(req) !== 'publica' || PlanApp.planDe(await Usuario.findOne({ usuario: u }).select(PlanApp.CAMPOS).lean()) !== 'gratis';
+        // Comparar es una comodidad de Premium; los números de cada publicación son de todos. El canal lo dice la app, así que
+        // por sí solo no regala nada: sin plan, solo la cuenta del dueño en su versión de prueba
+        const conComparar = (PlanApp.canalDe(req) !== 'publica' && await Dueno.es(Usuario, u)) || PlanApp.planDe(await Usuario.findOne({ usuario: u }).select(PlanApp.CAMPOS).lean()) !== 'gratis';
         const j = todas[k], prev = conComparar ? todas[k + 1] || null : null;
         const a = await numerosDe(j, u), b = prev ? await numerosDe(prev, u) : null;
         const dif = b ? { descargas: a.descargas - b.descargas, vistas: a.vistas - b.vistas, favoritos: a.favoritos - b.favoritos, comentarios: a.comentarios - b.comentarios } : null;
