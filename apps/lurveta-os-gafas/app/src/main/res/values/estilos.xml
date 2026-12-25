@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fondo">#0B0B0F</color>
+    <color name="fondo">#09090B</color>
     <style name="Lurveta" parent="android:Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:colorBackground">@color/fondo</item>

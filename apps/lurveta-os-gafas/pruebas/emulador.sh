@@ -30,11 +30,13 @@ sleep 6; adb logcat -d -s LurvetaOS | grep 'medida:' | tail -3 | tee "$S/medidas
 
 # ── Avisos: con el celular bloqueado no se ve quién ni qué ──
 aviso() { adb shell "cmd notification post -t '$1' $2 '$3'" > /dev/null; }
-adb shell cmd notification allow_listener $P/$P.Avisos; sleep 2; adb logcat -c; aviso Mamita uno 'ya voy'; es "desbloqueado: el aviso sale en las gafas" "$(espera LurvetaOS 'avisos: se muestra «Mamita»' 10)"; es "captura: aviso" "$(externa 7b-gafas-aviso)"; sleep 5
+adb shell cmd notification allow_listener $P/$P.Avisos; sleep 2; adb logcat -c; aviso Rosa uno 'ya voy'; es "desbloqueado: el aviso sale en las gafas" "$(espera LurvetaOS 'avisos: se muestra «Rosa»' 10)"; es "captura: aviso" "$(externa 7b-gafas-aviso)"; sleep 5
 adb shell locksettings set-pin 1379 > /dev/null; adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 2; adb logcat -c; aviso Banco dos 'tu codigo es 482913'
 es "bloqueado: el aviso espera" "$(espera LurvetaOS 'avisos: bloqueado, espera' 10)"; es "y no se muestra quién es" "$([ "$(hay LurvetaOS 'avisos: se muestra')" = 0 ] && echo 1 || echo 0)"; foto 7c-bloqueado; sleep 1
-adb shell wm dismiss-keyguard; sleep 2; adb shell input text 1379; adb shell input keyevent 66; es "al desbloquear, ahí sí" "$(espera LurvetaOS 'avisos: se muestra «Banco»' 12)"
-adb shell locksettings clear --old 1379 > /dev/null
+cerrado() { adb shell dumpsys window | grep -cE 'mDreamingLockscreen=true|isKeyguardShowing=true|KeyguardShowing=true' | sed 's/^[1-9].*/1/'; }
+for k in 1 2 3; do adb shell wm dismiss-keyguard; sleep 4; adb shell input text 1379; sleep 1; adb shell input keyevent 66; sleep 3; [ "$(cerrado)" = 0 ] && break; done; echo "intentos para desbloquear: $k, cerrado=$(cerrado)"
+es "al desbloquear, ahí sí" "$(espera LurvetaOS 'avisos: se muestra «Banco»' 12)"
+adb shell locksettings clear --old 1379 > /dev/null; adb shell wm dismiss-keyguard; sleep 2
 
 # ── 3. Desconectar las gafas no rompe nada ──
 adb shell settings put global overlay_display_devices none; sleep 4; es "al desconectarlas la app sigue viva" "$(adb shell pidof $P | grep -c '[0-9]')"

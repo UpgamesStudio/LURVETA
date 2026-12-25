@@ -13,8 +13,10 @@ manos() { adb shell settings put secure enabled_accessibility_services com.lurve
 # ── Una app que se llama igual que Nexa pero con otra firma ──
 manos; es "con otra firma, Nexa no se enlaza" "$(espera ManosNexa 'no tiene la misma firma' 20)"
 nexa "--es gafas_sin_firma 1"; es "y si insiste, las gafas no la dejan entrar" "$(espera LurvetaOS 'puente: no dejo entrar' 15)"; es "ni queda conectada" "$([ "$(hay LurvetaOS 'puente: Nexa conectada')" = 0 ] && echo 1 || echo 0)"
-adb uninstall com.lurveta.nexa | tail -1; adb install -r -g "$NEXA" | tail -1; adb logcat -c; manos
-es "Nexa se enlaza sola con Lurveta OS" "$(espera ManosNexa 'gafas: conectada' 15)"
+adb uninstall com.lurveta.nexa | tail -1; adb install -r -g "$NEXA" | tail -1; sleep 8
+# Al desinstalar la otra, Android quita el permiso de accesibilidad un rato después y puede borrar el que se acaba de dar: se da de nuevo si hace falta
+for k in 1 2 3; do adb shell settings delete secure enabled_accessibility_services > /dev/null; sleep 3; adb logcat -c; manos; E="$(espera ManosNexa 'gafas: conectada' 15)"; [ "$E" = 1 ] && break; done; echo "permisos de Nexa dados en el intento $k"
+es "Nexa se enlaza sola con Lurveta OS" "$E"; [ "$E" = 1 ] || { adb shell settings get secure enabled_accessibility_services; adb shell dumpsys accessibility | grep -iA4 'bound services\|crashed\|enabled services' | head -20; adb logcat -d | grep -iE 'ManosNexa|AccessibilityManagerService' | tail -30; }
 nexa "--es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"; sleep 2; nexa "--es oido_prueba 1"
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si" > /dev/null     # el servidor de mentira ya sabe mirar fotos
 

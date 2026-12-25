@@ -14,10 +14,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Los colores y las piezas de las pantallas del celular. Letra grande, botones altos y todo con nombre para TalkBack. */
+/** Los colores de Órbita y las piezas de las pantallas del celular. Letra grande, botones altos y todo con nombre para TalkBack. */
 final class Piel {
     private Piel() {}
-    static final int FONDO = 0xFF0B0B0F, CAJA = 0xFF17171F, LETRA = 0xFFF4F4F7, TENUE = 0xFFA9A9B8, ACENTO = 0xFFB4141E;
+    static final int FONDO = 0xFF09090B, CAJA = 0xFF151418, LETRA = 0xFFF4F1EC, TENUE = 0xFF9A948C, ACENTO = 0xFFF2A65A;
     private static Typeface letra;
     static Typeface letra(Context c) { if (letra == null) letra = Typeface.createFromAsset(c.getAssets(), "outfit-500.ttf"); return letra; }
     static int dp(Context c, double d) { return (int) Math.round(d * c.getResources().getDisplayMetrics().density); }
@@ -35,8 +35,8 @@ final class Piel {
     /** Un botón alto: nombre grande y, debajo, para qué sirve. */
     static LinearLayout boton(Context c, String nombre, String detalle, boolean fuerte, View.OnClickListener f) {
         LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_VERTICAL); l.setMinimumHeight(dp(c, 68)); l.setPadding(dp(c, 18), dp(c, 14), dp(c, 18), dp(c, 14));
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(c, 20)); g.setColor(fuerte ? ACENTO : CAJA); l.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), g, null));
-        l.addView(texto(c, nombre, 18, LETRA)); TextView d = texto(c, detalle, 14, fuerte ? 0xFFFFE3E6 : TENUE); d.setPadding(0, dp(c, 3), 0, 0); if (detalle.isEmpty()) d.setVisibility(View.GONE); l.addView(d);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(c, 28)); g.setColor(fuerte ? LETRA : CAJA); l.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), g, null));
+        l.addView(texto(c, nombre, 18, fuerte ? FONDO : LETRA)); TextView d = texto(c, detalle, 14, fuerte ? 0xFF55514C : TENUE); d.setPadding(0, dp(c, 3), 0, 0); if (detalle.isEmpty()) d.setVisibility(View.GONE); l.addView(d);
         l.setClickable(true); l.setFocusable(true); l.setOnClickListener(f); l.setAccessibilityDelegate(new View.AccessibilityDelegate() { @Override public void onInitializeAccessibilityNodeInfo(View v, android.view.accessibility.AccessibilityNodeInfo i) { super.onInitializeAccessibilityNodeInfo(v, i); i.setClassName("android.widget.Button"); } });
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.bottomMargin = dp(c, 10); l.setLayoutParams(p); return l;
     }

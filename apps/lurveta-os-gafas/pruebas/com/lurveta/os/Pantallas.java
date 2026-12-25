@@ -42,8 +42,8 @@ public final class Pantallas {
         una("2-reposo", h -> { });
         una("3-te-oye", h -> { h.hz.oir(true); h.hz.abrio(); h.hz.nivel(.7); corre(h, 1); h.hz.palabras("qué tengo al frente"); corre(h, .8); });
         una("4-responde", h -> { h.hz.decir("Tienes al frente una taza, una manzana y una planta.", 3.2); corre(h, 2.3); });
-        una("5-pregunta", h -> { h.hz.preguntar("¿A cuál Nati?", new String[] { "Rojas", "Gómez" }, false, ""); corre(h, 1.4); });
-        una("6-aviso", h -> { h.pendientes = 2; h.aviso("Mamita", "¿A qué hora llegas?"); corre(h, 1.2); });
+        una("5-pregunta", h -> { h.hz.preguntar("¿A cuál Camila?", new String[] { "Rojas", "Gómez" }, false, ""); corre(h, 1.4); });
+        una("6-aviso", h -> { h.pendientes = 2; h.aviso("Rosa", "¿A qué hora llegas?"); corre(h, 1.2); });
         una("7-lupa", h -> { op.zoom = 2; h.zoom = 2; }); 
         op.zoom = 1;
         una("8-sin-camara", h -> { h.camaraViva = false; corre(h, 1); });
