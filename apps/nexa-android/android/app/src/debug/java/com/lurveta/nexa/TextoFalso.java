@@ -46,6 +46,8 @@ public class TextoFalso extends Activity {
         switch (modo) {
             case "web": {
                 WebView w = new WebView(this);
+                // La prueba espera a que la página termine de cargar antes de pedir un párrafo (en el emulador la primera WebView tarda)
+                w.setWebViewClient(new android.webkit.WebViewClient() { @Override public void onPageFinished(WebView v, String u) { v.postDelayed(() -> Log.i("ManosNexa", "prueba: TEXTOFALSO web lista"), 800); } });
                 w.loadDataWithBaseURL(null, "<html><body style='font-size:20px'><h1>Noticias del barrio</h1><p>El domingo hay feria de comida en el parque principal desde las nueve de la mañana.</p>"
                     + "<p>La biblioteca abre un curso gratis de computación para adultos mayores.</p><p>Cortes de agua el martes en la carrera quinta por arreglos.</p><p>Vacunación de mascotas el sábado en la cancha.</p></body></html>", "text/html", "utf-8", null);
                 raiz.addView(w, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));

@@ -62,7 +62,11 @@ curl -s -H "Authorization: Bearer prueba" 'http://localhost:8787/prueba?foto=no'
 marca 'FOTO CON LETRAS' 'paso:|fin ok|pantalla:|panel: dice|mirar:' 30
 
 # 7. Una página web: «lee el segundo párrafo»
-gancho "--es texto_falso web" 8
+gancho "--es texto_falso web" 2
+espera_n 'TEXTOFALSO web lista' 1 30
+# Si la página no llegó a abrir (pasa a veces justo después de la foto), se abre otra vez
+if ! $ADB logcat -d -s ManosNexa | grep -q 'TEXTOFALSO web lista'; then gancho "--es texto_falso web" 2; espera_n 'TEXTOFALSO web lista' 1 30; fi
+sleep 2
 decir 'nexa lee el segundo párrafo' 1
 espera_n 'panel: dice' 1 30
 sleep 3
