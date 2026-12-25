@@ -6,6 +6,8 @@
         <!-- App de mensajería de mentira para reproducir fallos sin tocar el WhatsApp de nadie. No exportada y sin ícono. -->
         <!-- Cámara de mentira para probar «toma una foto» sin depender de la cámara del emulador. No exportada y sin ícono. -->
         <activity android:name=".CamaraFalsa" android:exported="false" android:label="CamaraFalsa" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <!-- 0.6.4: WhatsApp de mentira completa (lista, lupa, chats largos, audios) para probar audios y lectura sin notificación -->
+        <activity android:name=".WhatsReal" android:exported="false" android:label="WhatsReal" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name=".WhatsFalso" android:exported="false" android:label="WhatsFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

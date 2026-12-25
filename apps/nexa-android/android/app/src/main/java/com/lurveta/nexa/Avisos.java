@@ -32,7 +32,7 @@ final class Avisos {
         Matcher x;
 
         // Apagarlo
-        if (m("(?:ya )?no me (?:avises|anuncies|leas|digas)(?: mas| nada| nada mas)?(?: (?:de )?(?:las |mis )?notificaciones| lo que (?:llega|llegue))?|(?:deja|para|pare) de (?:avisar|avisarme|anunciar|anunciarme)(?: .*)?|(?:quita|quitame|apaga|para|desactiva|cancela) (?:los|el|mis) avisos?(?: de (?:las )?notificaciones)?|ya no (?:mas )?avisos", l) != null)
+        if (m("(?:ya )?no me (?:avises|anuncies|leas|digas)(?: mas| nada| nada mas)?(?: (?:de )?(?:las |mis |los )?(?:notificaciones|mensajes)(?: de (?:whatsapp business|whatsapp|wasap))?| lo que (?:llega|llegue))?(?: en voz alta)?(?: (?:cuando|que) (?:lleguen|llegan))?|(?:deja|para|pare) de (?:avisar|avisarme|anunciar|anunciarme)(?: .*)?|(?:quita|quitame|apaga|para|desactiva|cancela) (?:los|el|mis) avisos?(?: de (?:las )?notificaciones)?|ya no (?:mas )?avisos", l) != null)
             return "[" + Ordenes.paso("avisos", "modo", "apagar") + "]";
 
         // Preguntar por lo que ya llegó (no enciende nada)
@@ -45,6 +45,10 @@ final class Avisos {
         if (m("que notificaciones (?:tengo|hay|me llegaron|me han llegado)(?: hoy)?|(?:lee|leeme|dime|revisa|revisame) (?:mis|las) notificaciones(?: de hoy)?|que (?:me )?(?:ha llegado|llego) hoy|que hay de nuevo en (?:mis|las) notificaciones", l) != null)
             return "[" + Ordenes.paso("avisos", "modo", "lista") + "]";
 
+        // 0.6.4: leerlos en voz alta apenas llegan (WhatsApp y WhatsApp Business): «léeme los mensajes cuando lleguen»
+        if ((x = m("(?:lee|leeme|leer|leas|lees)(?: en voz alta)? (?:los |mis |todos los |todos mis )?(?:mensajes|whatsapps?|wasaps?)(?: (?:de|del|por|en)(?: el)? (?:whatsapp business|whatsapp|wasap))?(?: en voz alta)? (?:cuando|apenas|en cuanto|a medida que|que|segun) (?:me )?(?:lleguen|llegan|vayan llegando|van llegando|entren|caigan|escriban|manden)" + RATO, l)) != null
+            || (x = m("(?:cuando|apenas|en cuanto) (?:me )?(?:lleguen|llegue|escriban|escriba alguien) (?:mensajes?|whatsapps?)?(?: de (?:whatsapp business|whatsapp|wasap))? ?(?:lee(?:melos|melo|los|lo)?|leeme)(?: en voz alta)?" + RATO, l)) != null)
+            return "[" + Ordenes.paso("avisos", "modo", "leer", "minutos", minutos(x.group(1))) + "]";
         // Encenderlo: solo lo urgente
         if ((x = m("(?:" + AVISA + " )?(?:solo|solamente|unicamente|nada mas) (?:si es |si son |cuando sea |cuando sean |lo |las? |los? )?(?:urgentes?|importantes?)(?: .*?)??" + RATO, l)) != null)
             return "[" + Ordenes.paso("avisos", "modo", "urgente", "minutos", minutos(x.group(1))) + "]";
@@ -84,6 +88,7 @@ final class Avisos {
 
     /** Lo que confirma Nexa al encenderlo: qué va a avisar y hasta cuándo. */
     static String confirma(String modo, String quien, int minutos) {
+        if ("leer".equals(modo)) return "Listo, te leo en voz alta los mensajes de WhatsApp y WhatsApp Business apenas lleguen, " + (minutos <= 0 ? "hasta que me digas «ya no me leas los mensajes»" : "durante " + (minutos % 60 == 0 ? (minutos == 60 ? "una hora" : minutos / 60 + " horas") : minutos + " minutos")) + ". Con el celular bloqueado solo te digo que llegó algo.";
         String que = "urgente".equals(modo) ? "solo de lo que parezca urgente" : "mensajes".equals(modo) ? "cuando te escriban"
             : "persona".equals(modo) ? "cuando te escriba " + quien : "de".equals(modo) ? "de lo que llegue de " + quien : "de cada notificación que llegue";
         String cuanto = minutos <= 0 ? "hasta que me digas «ya no me avises»" : "durante " + (minutos % 60 == 0 ? (minutos == 60 ? "una hora" : minutos / 60 + " horas") : minutos + " minutos");
@@ -110,6 +115,7 @@ final class Avisos {
         switch (modo) {
             case "todo": return true;
             case "mensajes": return esMensaje;
+            case "leer": return esMensaje && appDicha != null && appDicha.startsWith("WhatsApp");
             case "urgente": return esMensaje && urgente(texto);
             case "persona": return esMensaje && parece(titulo, quien);
             case "de": return parece(appDicha, quien) || (esMensaje && parece(titulo, quien));

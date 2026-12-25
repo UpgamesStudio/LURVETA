@@ -7,8 +7,8 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
-        versionName "0.6.3"
+        versionCode 10
+        versionName "0.6.4"
         // El lector de letras (cámara) trae código nativo por arquitectura: van las de los teléfonos de hoy y la del emulador
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {

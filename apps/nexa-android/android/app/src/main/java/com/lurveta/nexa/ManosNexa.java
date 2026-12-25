@@ -737,7 +737,7 @@ public class ManosNexa extends AccessibilityService {
             }
         } catch (Exception ignorada) { /* sin ese dato, se sigue */ }
         // En llamada, mientras Nexa trabaja o conversa con la persona, se calla y lo dice después (hasta cinco minutos)
-        if (ocupado || (panel != null && panel.enUso()) || (llamadas != null && llamadas.enLlamada()) || panel == null) {
+        if (ocupado || sonandoAudioDeChat() || (panel != null && panel.enUso()) || (llamadas != null && llamadas.enLlamada()) || panel == null) {
             if (++avisoIntentos > 20) { synchronized (llegadas) { llegadas.clear(); } Registro.i(TAG, "avisos: no hubo un momento para decirlo; queda en las notificaciones"); return; }
             ui.removeCallbacks(decirLlegadas);
             ui.postDelayed(decirLlegadas, 15000);
@@ -745,6 +745,17 @@ public class ManosNexa extends AccessibilityService {
         }
         synchronized (llegadas) { llegadas.clear(); }
         final boolean cerrado = privadoCerrado();
+        // 0.6.4: «léeme los mensajes cuando lleguen»: con el celular desbloqueado se leen de una vez (desde su notificación, sin
+        // abrir el chat); bloqueado, solo quién y que desbloquee. Los códigos y los bancos siguen sin decirse (Avisos.secreto)
+        if ("leer".equals(Ajustes.avisosModo(this)) && !cerrado) {
+            try {
+                JSONArray pasos = new JSONArray();
+                java.util.LinkedHashSet<String> ya = new java.util.LinkedHashSet<>();
+                for (Avisos.Llegada x : l) if (x.mensaje && !x.quien.isEmpty() && ya.add(x.app + "|" + x.quien))
+                    pasos.put(new JSONObject().put("tipo", "mensajes").put("modo", "leer").put("de", x.quien).put("app", x.app.contains("Business") ? "whatsapp business" : "whatsapp").put("solo_aviso", true));
+                if (pasos.length() > 0) { Registro.i(TAG, "avisos: leo en voz alta " + pasos.length() + " chat(s) que llegaron"); ordenar(pasos.toString()); return; }
+            } catch (Exception ignorada) { /* se anuncia como siempre */ }
+        }
         final String frase = Avisos.anuncio(l, cerrado);
         Registro.i(TAG, "avisos: digo " + l.size() + (cerrado ? " (celular bloqueado: solo la app)" : ""));
         if (!frase.endsWith("?")) {
@@ -807,7 +818,8 @@ public class ManosNexa extends AccessibilityService {
             if (c != null && c[0] != null) dicho = c[0];
         }
         if (modo.matches("persona|de") && quien.isEmpty()) return new Hecho(tipo, false, "¿De quién quieres que te avise? Dímelo así: «avísame si escribe mamita»");
-        if (!modo.matches("todo|mensajes|urgente|persona|de")) return new Hecho(tipo, false, "No entendí qué quieres que te avise");
+        if (!modo.matches("todo|mensajes|urgente|persona|de|leer")) return new Hecho(tipo, false, "No entendí qué quieres que te avise");
+        if ("leer".equals(modo)) { Hecho sinLeer = sinAccesoAMensajes(tipo); if (sinLeer != null) return sinLeer; }
         Ajustes.avisos(this, modo, dicho, minutos > 0 ? System.currentTimeMillis() + minutos * 60000L : 0);
         Registro.i(TAG, "avisos: encendidos (" + modo + (minutos > 0 ? ", " + minutos + " min" : "") + ")");
         return new Hecho(tipo, true, Avisos.confirma(modo, dicho, minutos)).reservado();
@@ -874,6 +886,9 @@ public class ManosNexa extends AccessibilityService {
     /** parecida: no se oyó «nexa» tal cual sino una palabra que suena casi igual al empezar la frase; pudo no ser para ella. */
     void despertar(String orden, boolean parecida) {
         if (panel == null) return;
+        // 0.6.4: mientras suena un audio de un chat que Nexa puso, un «nexa» que se oiga sale de ese audio: no es una orden y
+        // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
+        if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
@@ -1020,6 +1035,19 @@ public class ManosNexa extends AccessibilityService {
                     boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|leelos|leemelos|lee|leelo|leemelo|escuchalo|escucharlo|reproducelo|ponlo|abrelo|quiero|quiero (?:oirlo|escucharlo)|ok|okay|listo|de una|adelante|por favor|por supuesto)\\b.{0,30}$");
                     if (si && "leer".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "leer").put("app", e.optString("app"))).toString());
                     if (si && "audio".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "audio").put("clave", e.optString("texto"))).toString());
+                    if (si && "permiso".equals(falta)) return ordenar("[{\"tipo\":\"permiso_avisos\"}]");
+                    // 0.6.4: el chat ya está abierto y su último mensaje es un audio: con el «sí», suena
+                    if (si && "audio_aqui".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "mensajes").put("modo", "audio").put("de", e.optString("contacto")).put("app", "business".equals(e.optString("app")) ? "whatsapp business" : e.optString("app"))).toString());
+                    // «¿De quién?»: la respuesta es el nombre («de mamita», «la de Nati», «Mamita»)
+                    if ("quien".equals(falta) && !l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|despues|ahora no|luego)\\b.*") && t.split("\\s+").length <= 6 && Ordenes.entender(t) == null) {
+                        String nombre = t.replaceAll("(?i)^(?:es |era |fue |el de |la de |los de |de |del |a |al |el chat de |del chat de |el grupo |del grupo )+", "").replaceAll("[.,;!?¿¡]", "").trim();
+                        if (!nombre.isEmpty()) {
+                            JSONObject paso = e.optString("texto").isEmpty() ? new JSONObject().put("tipo", "mensajes").put("modo", "leer") : new JSONObject(e.optString("texto"));
+                            paso.remove("quien"); paso.put("de", nombre);
+                            if (!e.optString("app").isEmpty() && !paso.has("app")) paso.put("app", "business".equals(e.optString("app")) ? "whatsapp business" : "whatsapp");
+                            return ordenar(new JSONArray().put(paso).toString());
+                        }
+                    }
                     if (si && "abrir".equals(falta)) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "chat").put("contacto", e.optString("contacto")).put("app", e.optString("app"))).put(new JSONObject().put("tipo", "pantalla").put("modo", "leer")).toString());
                     if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|despues|ahora no|luego)\\b.*")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo")).toString());
                     throw new IllegalStateException("pedido nuevo");
@@ -1214,6 +1242,7 @@ public class ManosNexa extends AccessibilityService {
     private volatile String esperaPregunta = "";
 
     private void empezar() {
+        ordenesVistas++;
         ocupado = true;
         parar = false;
         ultimo = "";
@@ -1780,15 +1809,40 @@ public class ManosNexa extends AccessibilityService {
             }
             case "foto": return foto(a.optString("modo", "tomar"), "frente".equals(a.optString("lado")), a.optInt("espera", 0));
             case "avisos": return avisos(a.optString("modo"), a.optString("quien").trim(), a.optInt("minutos", 0));
-            case "mensajes":
-                if ("audio".equals(a.optString("modo")) && !a.has("clave")) { Hecho h = audioALaVista(a.optString("de"), "si".equals(a.optString("aqui"))); if (h != null) return h; }
-                // El audio de alguien que ya no está entre las notificaciones (ya lo vio, o Nexa no tiene ese acceso): se busca en su chat
-                if ("audio".equals(a.optString("modo")) && !a.has("clave") && !a.optString("de").trim().isEmpty()) {
-                    String ap = a.optString("app").contains("business") ? "business" : a.optString("app");
-                    boolean pendiente = MensajesNexa.permitido(this) && Mensajes.buscar(deApp(MensajesNexa.pendientes(), ap), a.optString("de"), ap) != null;
-                    if (!pendiente) { Hecho h = audioEnSuChat(a.optString("de").trim(), a.optString("app")); if (h != null) return h; }
+            case "mensajes": {
+                String mmodo = a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen");
+                String ap = a.optString("app").contains("business") ? "business" : a.optString("app");
+                // 0.6.4: lo que no se entendió del todo se pregunta en voz alta; nunca se va a YouTube ni a la música
+                if ("duda".equals(mmodo)) return new Hecho(tipo, true, "¿Quieres que te ponga un audio o que te lea un mensaje de WhatsApp? ¿Y de quién?");
+                if ("otro".equals(mmodo)) {
+                    String q = "video".equals(a.optString("que")) ? "los videos" : "las fotos";
+                    if (a.optString("de").trim().isEmpty()) return new Hecho(tipo, false, "Todavía no sé poner " + q + " que te mandan por WhatsApp. Sí te pongo sus audios y te leo sus mensajes");
+                    esperar("mensajes", "abrir", a.optString("de").trim(), ap, null);
+                    return new Hecho(tipo, false, "Todavía no sé poner " + q + " que te mandan por WhatsApp. ¿Te abro el chat de " + a.optString("de").trim() + "?");
                 }
-                return mensajes(a.optString("modo", a.has("de") || a.has("clave") ? "leer" : "resumen"), a.optString("de"), a.optString("app").contains("business") ? "business" : a.optString("app"), a.optString("clave"));
+                boolean esAudio = "audio".equals(mmodo), esLeer = "leer".equals(mmodo);
+                if (a.has("clave") || !(esAudio || esLeer)) return mensajes(mmodo, a.optString("de"), ap, a.optString("clave"));
+                boolean detalles = conDetalles(a) || "pronombre".equals(a.optString("quien")) || "si".equals(a.optString("oir"));
+                String de0 = a.optString("de").trim();
+                ChatVisto vista = pantallaLista() ? chatALaVista() : null;
+                boolean enSuChat = vista != null && vista.wa && (de0.isEmpty() || mismoChat(vista.titulo, de0)) && (pkPedido(ap) == null || pkPedido(ap).equals(vista.paquete));
+                // El chat que está abierto, el último audio: como en la 0.6.3
+                if (esAudio && !detalles && enSuChat) { Hecho h = audioALaVista(de0, "si".equals(a.optString("aqui"))); if (h != null) { recordar(vista.titulo, vista.paquete); return h; } }
+                boolean notis = MensajesNexa.permitido(this) && MensajesNexa.viva != null;
+                // Atajos de la notificación, solo si pidió «lo último» y no hay un chat suyo abierto: se lee sin abrir el chat
+                if (notis && !detalles && !enSuChat && !"si".equals(a.optString("aqui"))) {
+                    List<Mensajes.Chat> l = deApp(MensajesNexa.pendientes(), ap);
+                    Mensajes.Chat c = de0.isEmpty() ? (esAudio ? null : Mensajes.siguiente(l, "", ap)) : Mensajes.buscar(l, de0, ap);
+                    if (esAudio && de0.isEmpty()) for (Mensajes.Chat x : l) if (Mensajes.terminaEnAudio(x)) c = x;
+                    if (c != null && (esLeer || Mensajes.terminaEnAudio(c))) return mensajes(mmodo, c.titulo, ap.isEmpty() ? c.app : ap, esAudio ? c.clave : "");
+                }
+                // La mensajería de mentira vieja de las pruebas no tiene lista ni historia: ahí sigue el camino de la 0.6.3
+                if (pruebaChat != null && !pruebaReal && esAudio && !de0.isEmpty()) { Hecho h = audioEnSuChat(de0, a.optString("app")); if (h != null) return h; }
+                if (pruebaChat != null && !pruebaReal && esLeer && !detalles) return mensajes(mmodo, de0, ap, "");
+                // Leer lo que llega: nunca se abre un chat solo; si su notificación ya no está, se dice quién escribió
+                if (a.optBoolean("solo_aviso")) return new Hecho(tipo, true, de0 + " te escribió por " + (ap.equals("business") ? "WhatsApp Business" : "WhatsApp") + ".");
+                return delChat(a);
+            }
             case "responder": return responder(a.optString("de", a.optString("contacto")), texto, a.optBoolean("confirmado"));
             case "chat": return chat(a.optString("contacto"), a.optString("app"));
             case "pantalla": {
@@ -1798,8 +1852,11 @@ public class ManosNexa extends AccessibilityService {
                     Registro.i(TAG, "mirar: la cámara está delante; miro por la cámara y no la pantalla");
                     return camara("frente", a.optString("pregunta"));
                 }
+                // 0.6.4: «léelo», «lee esto» con un chat de WhatsApp abierto: los últimos mensajes de ese chat
+                if ("leer".equals(modo) && pantallaLista()) { ChatVisto v = chatALaVista(); if (v != null && v.wa) { try { return delChat(new JSONObject().put("modo", "leer").put("aqui", "si")); } catch (Exception ignorada) { /* sigue con la pantalla */ } } }
                 return "botones".equals(modo) ? botonesDichos() : pantallaDicha(modo, a.optString("idioma"), a.optString("pregunta"));
             }
+            case "permiso_avisos": return activarAccesoAvisos();
             case "colgar": return colgar();
             case "atras": return global(tipo, GLOBAL_ACTION_BACK, "Volví atrás");
             case "inicio": return global(tipo, GLOBAL_ACTION_HOME, "Fui al inicio");
@@ -2135,9 +2192,9 @@ public class ManosNexa extends AccessibilityService {
     /** «envíale a mamá por WhatsApp que ya voy»: abre el chat con el mensaje escrito y toca Enviar. */
     // Cuál WhatsApp: Business si lo dijeron, si es el único instalado o si es el que está abierto ahora mismo; null si no hay ninguno
     private String paqueteWa(String app) {
-        boolean negocio = norma(app).contains("business") || (norma(app).isEmpty() && "com.whatsapp.w4b".equals(paqueteActivo()));
-        String pk = instalada("com.whatsapp.w4b") && (negocio || !instalada("com.whatsapp")) ? "com.whatsapp.w4b" : "com.whatsapp";
-        return instalada(pk) ? pk : null;
+        boolean negocio = norma(app).contains("business") || (norma(app).isEmpty() && "com.whatsapp.w4b".equals(pkDe(raizDeApp())));
+        String pk = waInstalada("com.whatsapp.w4b") && (negocio || !waInstalada("com.whatsapp")) ? "com.whatsapp.w4b" : "com.whatsapp";
+        return waInstalada(pk) ? pk : null;
     }
 
     /**
@@ -2154,7 +2211,8 @@ public class ManosNexa extends AccessibilityService {
         if (c == null) return new Hecho("chat", false, "No encontré a «" + contacto + "» en tus contactos, así que no abrí ningún chat");
         if (c[0] == null) { esperar("chat", "contacto", null, app, null); return new Hecho("chat", false, "Tengo varios contactos que coinciden con «" + contacto + "»: " + c[1] + ". ¿De cuál abro el chat? Dime el nombre completo").dato(varios(contacto, c[1])); }
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1])).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            if (pruebaReal) startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsReal").putExtra("app", pk).putExtra("contacto", c[0]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            else startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=" + c[1])).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
             return new Hecho("chat", false, "No pude abrir el chat de " + c[0]);
         }
@@ -2163,7 +2221,7 @@ public class ManosNexa extends AccessibilityService {
         while (SystemClock.uptimeMillis() < fin && !parar && !dentro && !sinWa) {
             dormir(500);
             AccessibilityNodeInfo raiz = raizDeApp();
-            if (raiz == null || !pk.contentEquals(s(raiz.getPackageName()))) continue;
+            if (raiz == null || !pk.contentEquals(pkDe(raiz))) continue;
             int alto = getResources().getDisplayMetrics().heightPixels;
             boolean cuadro = false, nombre = false, entrada = false;
             for (Nodo n : leer(raiz)) {
@@ -2420,7 +2478,8 @@ public class ManosNexa extends AccessibilityService {
         if (raiz == null || vetada(raiz)) return null;
         DisplayMetrics dm = getResources().getDisplayMetrics();
         ChatVisto c = new ChatVisto();
-        c.paquete = s(raiz.getPackageName());
+        c.paquete = pkDe(raiz);
+        if (pruebaWa && !c.paquete.startsWith("com.whatsapp")) c.paquete = "com.whatsapp";
         c.wa = c.paquete.startsWith("com.whatsapp") || pruebaWa;
         List<Nodo> nodos = leer();
         Nodo campo = null;
@@ -3522,10 +3581,48 @@ public class ManosNexa extends AccessibilityService {
             for (int k = 0; k < 8 && MensajesNexa.viva == null; k++) dormir(250);
             return MensajesNexa.viva != null ? null : new Hecho(tipo, false, "Android todavía no me conecta con tus notificaciones. Pídemelo otra vez en un momento");
         }
-        if (!pantallaLista()) return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Desbloquea el celular, abre Nexa y toca «Leer mis mensajes»");
-        try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-        catch (Exception e) { return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Abre Nexa y toca «Leer mis mensajes»"); }
-        return new Hecho(tipo, false, "Para leerte los mensajes necesito el acceso a las notificaciones. Te abrí esa pantalla: activa Nexa en la lista y vuelve a pedírmelo");
+        if (!pantallaLista()) return new Hecho(tipo, false, "Para eso necesito el acceso a tus notificaciones, y no lo tengo. Desbloquea el celular y pídemelo otra vez: yo lo activo");
+        // 0.6.4, su versión de prueba: Nexa activa el permiso que él nombra, después de su «sí» (lo aprobó el 23 de diciembre)
+        esperar("mensajes", "permiso", null, null, tipo);
+        return new Hecho(tipo, false, "Para eso necesito el acceso a tus notificaciones, y no lo tengo. ¿Lo activo yo?");
+    }
+
+    /** Con su «sí»: abre la pantalla del acceso a notificaciones de Nexa, enciende el interruptor, acepta el aviso y vuelve. */
+    private Hecho activarAccesoAvisos() {
+        final String tipo = "permiso";
+        if (MensajesNexa.permitido(this)) return new Hecho(tipo, true, "Ya tengo el acceso a tus notificaciones.");
+        if (!pantallaLista()) return new Hecho(tipo, false, "Desbloquea el celular y lo activo");
+        String antes = paqueteActivo();
+        android.content.ComponentName cn = new android.content.ComponentName(this, MensajesNexa.class);
+        try {
+            Intent i = Build.VERSION.SDK_INT >= 30 ? new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, cn.flattenToString()) : new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e2) { return new Hecho(tipo, false, "No pude abrir la pantalla del acceso a notificaciones"); }
+        }
+        dormir(1800);
+        for (int vuelta = 0; vuelta < 3 && !MensajesNexa.permitido(this) && !parar; vuelta++) {
+            List<Nodo> ns = leerTodo();
+            Nodo interruptor = null, fila = null;
+            for (Nodo n : ns) {
+                String t = norma(n.texto);
+                if (t.matches("(?:permitir (?:el )?acceso a (?:las )?notificaciones|allow notification access|acceso a (?:las )?notificaciones|usar nexa|use nexa|nexa)")) fila = n;
+            }
+            for (Nodo n : ns) if (n.clase.contains("Switch") && (fila == null || Math.abs(n.r.centerY() - fila.r.centerY()) < 120)) { interruptor = n; break; }
+            if (interruptor != null && interruptor.marcado) break;
+            if (interruptor != null) tocar(interruptor); else if (fila != null) tocar(fila); else break;
+            dormir(1200);
+            // El aviso del sistema: «¿Permitir que Nexa acceda a las notificaciones?»
+            tocarEnPantalla("permitir", "allow", "aceptar", "ok", "activar");
+            for (int k = 0; k < 10 && !MensajesNexa.permitido(this); k++) dormir(400);
+        }
+        boolean ya = MensajesNexa.permitido(this);
+        Registro.i(TAG, "permiso: acceso a notificaciones " + (ya ? "activado por Nexa" : "no se pudo activar"));
+        performGlobalAction(GLOBAL_ACTION_BACK);
+        dormir(500);
+        volverA(antes, "com.android.settings");
+        return ya ? new Hecho(tipo, true, "Listo, ya tengo el acceso a tus notificaciones. Pídemelo otra vez.")
+            : new Hecho(tipo, false, "Abrí la pantalla del acceso a notificaciones, pero no pude encenderlo yo. Ahí está Nexa: enciéndelo y pídemelo otra vez");
     }
 
     private Hecho mensajes(String modo, String de, String app, String clave) {
@@ -3576,6 +3673,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private Hecho leerChat(Mensajes.Chat c, boolean todos) {
+        recordar(c.titulo, "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp");
         String t = Mensajes.leer(c, todos);
         MensajesNexa.dicho(c);
         lecturaClave = c.clave;
@@ -3607,6 +3705,8 @@ public class ManosNexa extends AccessibilityService {
     private Hecho reproducir(Mensajes.Chat c) {
         final String tipo = "mensajes", quien = (c.grupo ? "el grupo " : "") + c.titulo;
         if (!pantallaLista()) return new Hecho(tipo, false, "Para oír el audio hay que abrir el chat. Desbloquea el celular y dime «reproduce el audio»");
+        recordar(c.titulo, "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp");
+        String volver = paqueteActivo();
         decirYEsperar("Abro el chat de " + quien + ".", 0);
         if (!MensajesNexa.abrir(this, c.clave)) return new Hecho(tipo, false, "No pude abrir el chat de " + quien);
         String pk = "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp";
@@ -3615,14 +3715,18 @@ public class ManosNexa extends AccessibilityService {
         while (SystemClock.uptimeMillis() < fin && !parar && boton == null) {
             dormir(600);
             AccessibilityNodeInfo raiz = raizDeApp();
-            if (raiz == null || !(pk.contentEquals(s(raiz.getPackageName())) || pruebaWa)) continue;
+            if (raiz == null || !(pk.contentEquals(pkDe(raiz)) || pruebaWa)) continue;
             boton = ultimoAudio();
         }
         lecturaHasta = SystemClock.uptimeMillis() + 300000;
         if (boton == null) return new Hecho(tipo, false, "Abrí el chat de " + quien + ", pero no encontré el botón del audio. Tócalo para oírlo");
         // 0.6, punto 37: no se dice «suena» sin comprobarlo
-        if (!tocarYOir(boton)) return new Hecho(tipo, false, "Abrí el chat de " + quien + " y toqué el audio, pero no suena. Tócalo tú para oírlo");
+        audioDeChatHasta = SystemClock.uptimeMillis() + 15000;
+        int base = Sonido.ajenas(this);
+        if (!tocarYOir(boton)) { audioDeChatHasta = 0; return new Hecho(tipo, false, "Abrí el chat de " + quien + " y toqué el audio, pero no suena. Tócalo tú para oírlo"); }
         Registro.i(TAG, "mensajes: suena el audio (chat abierto por su notificación)");
+        audioDeChatHasta = SystemClock.uptimeMillis() + 10 * 60000L;
+        { List<Mensajes.Burbuja> uno = new ArrayList<>(); Mensajes.Burbuja b0 = new Mensajes.Burbuja(); b0.tipo = "audio"; uno.add(b0); vigilarAudios(null, uno, uno, pk, volver, base); }
         return new Hecho(tipo, true, "Suena el audio de " + quien + ". El chat quedó como leído.").mudo();
     }
 
@@ -3790,8 +3894,476 @@ public class ManosNexa extends AccessibilityService {
         Nodo boton = ultimoAudio();
         if (boton == null) return aqui || !de.trim().isEmpty() ? new Hecho(tipo, false, "En el chat de " + quien + " no veo ningún audio para reproducir. Si está más arriba, súbelo a la vista y pídemelo otra vez") : null;
         Registro.i(TAG, "audio: el último del chat que está a la vista");
-        if (!tocarYOir(boton)) return new Hecho(tipo, false, "Toqué el último audio de " + quien + ", pero no suena. Tócalo tú para oírlo");
+        audioDeChatHasta = SystemClock.uptimeMillis() + 15000;
+        int base = Sonido.ajenas(this);
+        if (!tocarYOir(boton)) { audioDeChatHasta = 0; return new Hecho(tipo, false, "Toqué el último audio de " + quien + ", pero no suena. Tócalo tú para oírlo"); }
+        audioDeChatHasta = SystemClock.uptimeMillis() + 10 * 60000L;
+        { List<Mensajes.Burbuja> uno = new ArrayList<>(); Mensajes.Burbuja b0 = new Mensajes.Burbuja(); b0.tipo = "audio"; uno.add(b0); vigilarAudios(null, uno, uno, ch.paquete, "", base); }
         return new Hecho(tipo, true, "Suena el audio de " + quien + ".").mudo();
+    }
+
+    // ── 0.6.4: audios y mensajes de WhatsApp y WhatsApp Business por el chat, con o sin notificación ──────────────────
+    // Su regla (24 de diciembre): «no importa si está abierta, cerrada la aplicación, si está en notificaciones, si no está
+    // en notificaciones, si el mensaje ya fue abierto o no, si es el último o no es el último, tiene que cumplir la orden».
+    // El camino: abrir la app, llegar al chat, subir hasta lo pedido, reproducirlo o leerlo y volver a donde estaba.
+    static volatile String pruebaWaPaquete;            // la WhatsApp de mentira dice qué app hace (com.whatsapp o com.whatsapp.w4b)
+    static volatile boolean pruebaReal;                 // pruebas: «WhatsApp» y «WhatsApp Business» son la de mentira completa (WhatsReal)
+    private volatile String ultimaPersona = "", ultimaPersonaApp = "";
+    private volatile long ultimaPersonaHasta;
+    /** Mientras suena un audio de un chat: un «nexa» que se oiga sale del audio, no es una orden, y Nexa no habla encima. */
+    static volatile long audioDeChatHasta;
+    private volatile int ordenesVistas;                // sube con cada orden: lo que vigila un audio se detiene si llega otra
+
+    /** Pruebas: olvida de quién se habló por última vez. */
+    void olvidarPersona() { ultimaPersona = ""; ultimaPersonaApp = ""; ultimaPersonaHasta = 0; }
+
+    static boolean sonandoAudioDeChat() { return SystemClock.uptimeMillis() < audioDeChatHasta; }
+
+    private void recordar(String quien, String pk) {
+        if (quien == null || quien.trim().isEmpty()) return;
+        ultimaPersona = quien.trim(); ultimaPersonaApp = pk == null ? "" : pk;
+        ultimaPersonaHasta = SystemClock.uptimeMillis() + 15 * 60000L;
+    }
+
+    /** El paquete que se ve: en las pruebas, la app que la de mentira dice hacer. */
+    private String pkDe(AccessibilityNodeInfo raiz) {
+        String p = pruebaWaPaquete;
+        return pruebaWa && p != null ? p : raiz == null ? "" : s(raiz.getPackageName());
+    }
+
+    private boolean waInstalada(String pk) { return pruebaReal ? pk != null && pk.startsWith("com.whatsapp") : instalada(pk); }
+
+    private static String nombreWa(String pk) { return "com.whatsapp.w4b".equals(pk) ? "WhatsApp Business" : "WhatsApp"; }
+    private static String corta(String pk) { return "com.whatsapp.w4b".equals(pk) ? "business" : "whatsapp"; }
+
+    /** La app pedida («whatsapp business», «business», «whatsapp») como paquete; null si no la nombró. */
+    private static String pkPedido(String app) {
+        String a = norma(app == null ? "" : app);
+        return a.isEmpty() ? null : a.contains("business") ? "com.whatsapp.w4b" : "com.whatsapp";
+    }
+
+    private static boolean mismoChat(String titulo, String nombre) {
+        if (titulo == null || nombre == null || titulo.trim().isEmpty() || nombre.trim().isEmpty()) return false;
+        String n = Parecido.llano(nombre).replaceAll("^(?:el |al )?grupo (?:de )?", "");
+        String a = Parecido.compacto(titulo), b = Parecido.compacto(n);
+        return a.equals(b) || (b.length() >= 3 && (a.contains(b) || b.contains(a))) || Parecido.notaPersona(titulo, n) >= 80;
+    }
+
+    private static Mensajes.Pedido pedidoDe(JSONObject a, boolean audio) {
+        Mensajes.Pedido p = new Mensajes.Pedido();
+        p.tipo = audio ? "audio" : a.has("sobre") ? "texto" : "cualquiera";
+        p.mio = "si".equals(a.optString("mio"));
+        p.todos = "si".equals(a.optString("todos"));
+        p.cual = Math.max(1, a.optInt("cual", 1));
+        p.orden = Math.max(0, a.optInt("orden", 0));
+        p.dia = a.optString("dia").isEmpty() ? null : a.optString("dia");
+        p.sobre = a.optString("sobre").isEmpty() ? null : a.optString("sobre");
+        return p;
+    }
+
+    /** ¿Pidió algo más que «lo último»? Entonces la notificación no basta: hay que ir al chat. */
+    private static boolean conDetalles(JSONObject a) {
+        return a.has("cual") || a.has("orden") || a.has("dia") || a.has("sobre") || a.has("mio") || a.has("todos");
+    }
+
+    /**
+     * ¿De quién habla «ella», «él», «el último audio»? El chat que está abierto, la última persona de la que se habló con
+     * Nexa, o quien escribió hace poco. Devuelve { nombre, paquete } o null; si hay varias personas y dijo «ella», pregunta.
+     */
+    private String[] quienEs(boolean pronombre, boolean audio, String pk, JSONObject paso, Hecho[] pregunta) {
+        if (SystemClock.uptimeMillis() < ultimaPersonaHasta && !ultimaPersona.isEmpty() && (pk == null || pk.equals(ultimaPersonaApp)))
+            return new String[] { ultimaPersona, ultimaPersonaApp.isEmpty() ? pk : ultimaPersonaApp };
+        List<MensajesNexa.Reciente> rs = MensajesNexa.recientes();
+        List<MensajesNexa.Reciente> l = new ArrayList<>();
+        for (int i = rs.size() - 1; i >= 0; i--) {
+            MensajesNexa.Reciente r = rs.get(i);
+            String rpk = "business".equals(r.app) ? "com.whatsapp.w4b" : "com.whatsapp";
+            if (pk != null && !pk.equals(rpk)) continue;
+            boolean ya = false;
+            for (MensajesNexa.Reciente x : l) ya |= x.titulo.equals(r.titulo) && x.app.equals(r.app);
+            if (!ya) l.add(r);
+        }
+        // Para un audio, primero quien mandó un audio
+        if (audio) { List<MensajesNexa.Reciente> conAudio = new ArrayList<>(); for (MensajesNexa.Reciente r : l) if (r.audio) conAudio.add(r); if (!conAudio.isEmpty()) l = conAudio; }
+        long ahora = System.currentTimeMillis();
+        List<MensajesNexa.Reciente> cerca = new ArrayList<>();
+        for (MensajesNexa.Reciente r : l) if (ahora - r.cuando < 30 * 60000L) cerca.add(r);
+        if (!l.isEmpty() && (!pronombre || cerca.size() <= 1)) {
+            MensajesNexa.Reciente r = l.get(0);
+            Registro.i(TAG, "mensajes: «" + (pronombre ? "ella/él" : "el último") + "» es quien escribió hace poco");
+            return new String[] { r.titulo, "business".equals(r.app) ? "com.whatsapp.w4b" : "com.whatsapp" };
+        }
+        if (!pronombre) return null;                     // sin nadie reciente: se mira la lista de chats de la app
+        StringBuilder nombres = new StringBuilder();
+        for (int i = 0; i < Math.min(3, cerca.size()); i++) nombres.append(i == 0 ? "" : i == Math.min(3, cerca.size()) - 1 ? " y " : ", ").append(cerca.get(i).titulo);
+        esperar("mensajes", "quien", null, pk == null ? "" : corta(pk), paso.toString());
+        pregunta[0] = new Hecho("mensajes", true, cerca.isEmpty() ? "No sé de quién hablas. ¿De quién?" : "Hace poco te escribieron " + nombres + ". ¿De quién?");
+        return null;
+    }
+
+    /** De qué app es esa persona si no la nombró: la de su notificación, la de quien escribió hace poco, o WhatsApp. */
+    private String appDePersona(String nombre) {
+        for (Mensajes.Chat c : MensajesNexa.pendientes()) if (mismoChat(c.titulo, nombre)) return "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp";
+        List<MensajesNexa.Reciente> rs = MensajesNexa.recientes();
+        for (int i = rs.size() - 1; i >= 0; i--) if (mismoChat(rs.get(i).titulo, nombre)) return "business".equals(rs.get(i).app) ? "com.whatsapp.w4b" : "com.whatsapp";
+        if (mismoChat(ultimaPersona, nombre) && !ultimaPersonaApp.isEmpty()) return ultimaPersonaApp;
+        return waInstalada("com.whatsapp") ? "com.whatsapp" : "com.whatsapp.w4b";
+    }
+
+    /** Abre la app (sin chat): en las pruebas, la de mentira completa. */
+    private boolean abrirWa(String pk) {
+        try {
+            if (pruebaReal) { startActivity(new Intent().setClassName(this, "com.lurveta.nexa.WhatsReal").putExtra("app", pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); return true; }
+            Intent i = getPackageManager().getLaunchIntentForPackage(pk);
+            if (i == null) return false;
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    private boolean esperarApp(String pk, long ms) {
+        long fin = SystemClock.uptimeMillis() + ms;
+        while (SystemClock.uptimeMillis() < fin && !parar) { if (pk.equals(pkDe(raizDeApp()))) return true; dormir(400); }
+        return false;
+    }
+
+    private ChatVisto esperarChat(String nombre, String pk, long ms) {
+        long fin = SystemClock.uptimeMillis() + ms;
+        while (SystemClock.uptimeMillis() < fin && !parar) {
+            dormir(500);
+            ChatVisto v = chatALaVista();
+            if (v != null && v.wa && (pk == null || pk.equals(v.paquete)) && (nombre == null || mismoChat(v.titulo, nombre))) return v;
+        }
+        return null;
+    }
+
+    /**
+     * Llega al chat de esa persona o grupo en esa app, sin notificación: por su número si es un contacto (también si el chat
+     * está archivado o muy abajo en la lista), y si no, con la lupa de la app, que busca también en los archivados.
+     */
+    private Hecho abrirChatDe(String nombre, String pk) {
+        final String tipo = "mensajes";
+        String limpio = nombre.replaceAll("(?i)^(?:el |al )?grupo (?:de )?", "").trim();
+        boolean grupo = !limpio.equals(nombre.trim());
+        String cual = nombreWa(pk);
+        if (!waInstalada(pk)) return new Hecho(tipo, false, "No encontré " + cual + " en tu celular");
+        if (!grupo && checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+            String[] c = buscarContacto(limpio, pk);
+            if (c != null && c[0] == null) { JSONObject pm = pasoMensajes; esperar("mensajes", "quien", null, corta(pk), pm == null ? null : pm.toString()); return new Hecho(tipo, false, "Tengo varios contactos que coinciden con «" + limpio + "»: " + c[1] + ". ¿De cuál?").dato(varios(limpio, c[1])); }
+            if (c != null) {
+                Hecho h = chat(c[0], corta(pk).equals("business") ? "whatsapp business" : "whatsapp");
+                if (h.ok && esperarChat(c[0], pk, 4000) != null) { Registro.i(TAG, "mensajes: llegué al chat por su número"); return h; }
+                Registro.i(TAG, "mensajes: por el número no llegué al chat; lo busco con la lupa");
+            }
+        }
+        return buscarEnLista(limpio, pk);
+    }
+
+    private Hecho buscarEnLista(String nombre, String pk) {
+        final String tipo = "mensajes";
+        String cual = nombreWa(pk);
+        if (!abrirWa(pk) || !esperarApp(pk, 8000)) return new Hecho(tipo, false, "No pude abrir " + cual);
+        int alto = getResources().getDisplayMetrics().heightPixels;
+        // Si quedó dentro de otro chat o de un estado, atrás hasta la lista (máximo tres veces)
+        for (int k = 0; k < 3 && !parar; k++) {
+            if (lupaDeLista(leer()) != null) break;
+            performGlobalAction(GLOBAL_ACTION_BACK); dormir(700);
+            if (!pk.equals(pkDe(raizDeApp()))) { abrirWa(pk); esperarApp(pk, 4000); }
+        }
+        Nodo ch = pestanaChats(leer());
+        if (ch != null) { tocar(ch); dormir(700); }
+        Nodo lupa = lupaDeLista(leer());
+        if (lupa == null) return new Hecho(tipo, false, "Abrí " + cual + " pero no encontré dónde buscar el chat de «" + nombre + "»");
+        if (!lupa.edita) { tocar(lupa); dormir(800); }
+        AccessibilityNodeInfo campo = null;
+        int bajoCampo = alto / 8;
+        for (int k = 0; k < 8 && campo == null && !parar; k++) { for (Nodo n : leer()) if (n.edita && n.r.top < alto / 3) { campo = n.info; bajoCampo = n.r.bottom; break; } if (campo == null) dormir(300); }
+        if (campo == null) return new Hecho(tipo, false, "Abrí la búsqueda de " + cual + " y no apareció dónde escribir");
+        Bundle b = new Bundle();
+        b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, nombre);
+        campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+        Nodo mejor = null;
+        int nota = 0;
+        long fin = SystemClock.uptimeMillis() + 5000;
+        while (mejor == null && SystemClock.uptimeMillis() < fin && !parar) {
+            dormir(700);
+            List<Nodo> ns = leer();
+            boolean conIds = false;
+            for (Nodo n : ns) conIds |= n.id.endsWith(":id/conversations_row_contact_name");
+            for (Nodo n : ns) {
+                if (n.edita || n.texto.isEmpty() || n.texto.length() > 60 || n.r.top < bajoCampo - 4) continue;
+                if (conIds && !n.id.endsWith(":id/conversations_row_contact_name")) continue;
+                int p = Parecido.compacto(n.texto).equals(Parecido.compacto(nombre)) ? 200 : Parecido.notaPersona(n.texto, Parecido.llano(nombre));
+                if (p >= 80 && p > nota) { nota = p; mejor = n; }
+            }
+        }
+        if (mejor == null) return new Hecho(tipo, false, "Busqué «" + nombre + "» en " + cual + ", también entre los chats archivados, y no encontré ese chat");
+        String titulo = mejor.texto;
+        tocar(mejor);
+        ChatVisto v = esperarChat(titulo, pk, 6000);
+        if (v == null) return new Hecho(tipo, false, "Encontré a «" + titulo + "» en " + cual + ", pero no llegué a su chat");
+        Registro.i(TAG, "mensajes: llegué al chat con la lupa de la app");
+        return new Hecho(tipo, true, "Abrí el chat de " + titulo + " en " + cual);
+    }
+
+    // La lupa (o la barra de búsqueda) de la lista de chats
+    private Nodo lupaDeLista(List<Nodo> ns) {
+        int alto = getResources().getDisplayMetrics().heightPixels;
+        for (Nodo n : ns) {
+            String e = Parecido.llano(n.desc.isEmpty() ? n.texto : n.desc);
+            if (n.r.top > alto / 3) continue;
+            if (n.id.matches(".*:id/(?:menuitem_search|my_search_bar|search_bar|search_input|search_src_text)$")) return n;
+            if ((n.clic || n.edita) && e.matches("(?:buscar|search|busca|buscar chats|search chats|preguntar a meta ai o buscar|pregunta a meta ai o busca|ask meta ai or search)\\b.*")) return n;
+        }
+        return null;
+    }
+
+    /** Las burbujas del chat que se ve, de arriba abajo. */
+    private List<Mensajes.Burbuja> burbujasALaVista(ChatVisto ch) {
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        List<Mensajes.Pieza> pz = new ArrayList<>();
+        int desde = (int) (dm.heightPixels * 0.1f);
+        for (Nodo n : leer()) {
+            if (n.id.endsWith(":id/conversation_contact_name") || n.id.endsWith(":id/conversation_contact_status")) desde = Math.max(desde, n.r.bottom);
+            pz.add(new Mensajes.Pieza(n.id, n.texto, n.desc, n.clic, n.r.left, n.r.top, n.r.right, n.r.bottom));
+        }
+        return Mensajes.burbujas(pz, dm.widthPixels, desde, ch.r.top - 4);
+    }
+
+    /** Sube en el chat una pantalla. false: ya no se movió (está arriba del todo, o no se puede deslizar). */
+    private boolean subirChat(ChatVisto ch) {
+        String antes = burbujasALaVista(ch).toString();
+        Nodo lista = null;
+        for (Nodo n : leer()) if (n.desliza && n.r.bottom <= ch.r.top + 10 && (lista == null || n.r.height() > lista.r.height())) lista = n;
+        boolean hecho = lista != null && lista.info.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);
+        if (!hecho) {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            Path p = new Path();
+            p.moveTo(dm.widthPixels / 2f, ch.r.top * 0.35f); p.lineTo(dm.widthPixels / 2f, ch.r.top * 0.9f);
+            dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 350)).build(), null, null);
+        }
+        dormir(800);
+        return !burbujasALaVista(ch).toString().equals(antes);
+    }
+
+    private boolean bajarChat(ChatVisto ch) {
+        Nodo lista = null;
+        for (Nodo n : leer()) if (n.desliza && n.r.bottom <= ch.r.top + 10 && (lista == null || n.r.height() > lista.r.height())) lista = n;
+        boolean ok = lista != null && lista.info.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
+        dormir(700);
+        return ok;
+    }
+
+    /** El botón de un audio elegido, en la pantalla de ahora: alinea lo que se ve con todo lo leído para no confundir dos audios iguales. */
+    private Nodo botonDe(ChatVisto ch, List<Mensajes.Burbuja> todo, Mensajes.Burbuja b) {
+        int idx = todo.indexOf(b);
+        for (int vuelta = 0; vuelta < 12 && !parar; vuelta++) {
+            List<Mensajes.Burbuja> vis = burbujasALaVista(ch);
+            int desde = alinear(todo, vis);
+            if (desde >= 0 && idx >= desde && idx < desde + vis.size()) {
+                Mensajes.Burbuja aqui = vis.get(idx - desde);
+                Nodo mejor = null;
+                for (Nodo n : leer()) {
+                    if (!Mensajes.esBotonDeAudio(new Mensajes.Pieza(n.id, n.texto, n.desc, n.clic, n.r.left, n.r.top, n.r.right, n.r.bottom))) continue;
+                    if (Math.abs(n.r.centerY() - aqui.botonY) < 30 && Math.abs(n.r.centerX() - aqui.botonX) < 60) { mejor = n; break; }
+                }
+                if (mejor != null) return mejor;
+            }
+            // No está a la vista: más abajo (o más arriba, si lo que se ve es más nuevo)
+            if (desde >= 0 && idx < desde) subirChat(ch); else bajarChat(ch);
+        }
+        return null;
+    }
+
+    // Dónde empieza lo que se ve dentro de todo lo leído (-1 si no se sabe)
+    private static int alinear(List<Mensajes.Burbuja> todo, List<Mensajes.Burbuja> vis) {
+        if (vis.isEmpty()) return -1;
+        for (int o = todo.size() - vis.size(); o >= 0; o--) {
+            boolean igual = true;
+            for (int i = 0; i < vis.size() && igual; i++) igual = todo.get(o + i).clave().equals(vis.get(i).clave());
+            if (igual) return o;
+        }
+        return -1;
+    }
+
+    private static int diaDeHoy() { return java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK); }
+
+    /**
+     * Audio o lectura de un chat de WhatsApp o Business, llegando al chat sin depender de la notificación.
+     * `a`: el paso «mensajes» (modo, de, app, quien, aqui, oir, cual, orden, dia, sobre, mio, todos).
+     */
+    private volatile JSONObject pasoMensajes;
+
+    private Hecho delChat(JSONObject a) {
+        final String tipo = "mensajes";
+        pasoMensajes = a;
+        boolean audio = "audio".equals(a.optString("modo"));
+        String de = a.optString("de").trim();
+        String pk = pkPedido(a.optString("app"));
+        boolean aqui = "si".equals(a.optString("aqui")), pron = "pronombre".equals(a.optString("quien")), oir = "si".equals(a.optString("oir"));
+        if (!pantallaLista()) return new Hecho(tipo, false, "Desbloquea el celular y te lo " + (audio ? "pongo" : "leo") + ". Con el celular bloqueado no abro tus chats");
+        String volver = paqueteActivo();
+        // ¿Es el chat que ya está abierto?
+        ChatVisto ch = chatALaVista();
+        boolean sirve = ch != null && ch.wa && (pk == null || pk.equals(ch.paquete)) && (de.isEmpty() ? true : mismoChat(ch.titulo, de));
+        if (!sirve) {
+            ch = null;
+            if (de.isEmpty()) {
+                Hecho[] q = new Hecho[1];
+                String[] quien = quienEs(pron, audio, pk, a, q);
+                if (q[0] != null) return q[0];
+                if (quien == null) {
+                    // Nadie reciente: el chat de más arriba en la lista de la app es el de lo último que llegó
+                    String p2 = pk != null ? pk : waInstalada("com.whatsapp") ? "com.whatsapp" : "com.whatsapp.w4b";
+                    String primero = primerChat(p2);
+                    if (primero == null) { if (pron) { esperar("mensajes", "quien", null, corta(p2), a.toString()); return new Hecho(tipo, true, "No sé de quién hablas. ¿De quién?"); } return new Hecho(tipo, false, "No encontré chats en " + nombreWa(p2) + "."); }
+                    quien = new String[] { primero, p2 };
+                }
+                de = quien[0];
+                if (pk == null) pk = quien[1];
+            }
+            if (pk == null) pk = appDePersona(de);
+            String cual = nombreWa(pk);
+            Registro.i(TAG, "mensajes: voy al chat en " + cual + (audio ? " por un audio" : " a leer"));
+            decirYEsperar((audio ? "Busco el audio de " : "Busco el mensaje de ") + de + " en " + cual + ".", 0);
+            // Atajo: su notificación, si está
+            Mensajes.Chat n = MensajesNexa.permitido(this) ? Mensajes.buscar(deApp(MensajesNexa.pendientes(), corta(pk)), de, corta(pk)) : null;
+            if (n != null && MensajesNexa.abrir(this, n.clave)) ch = esperarChat(n.titulo, pk, 6000);
+            if (ch == null) {
+                Hecho h = abrirChatDe(de, pk);
+                if (!h.ok && a.optString("app").isEmpty()) {
+                    // No lo nombró: si no está en una app, quizá está en la otra
+                    String otra = pk.equals("com.whatsapp") ? "com.whatsapp.w4b" : "com.whatsapp";
+                    if (waInstalada(otra) && espera == null) { Hecho h2 = abrirChatDe(de, otra); if (h2.ok) { h = h2; pk = otra; } }
+                }
+                if (!h.ok) return h;
+                ch = esperarChat(null, pk, 5000);
+                if (ch == null) return new Hecho(tipo, false, "Abrí " + cual + " pero no quedó un chat a la vista");
+            }
+        }
+        if (ch.paquete.startsWith("com.whatsapp")) pk = ch.paquete;
+        String quien = ch.titulo.isEmpty() ? (de.isEmpty() ? "este chat" : de) : ch.titulo, chatDicho = (ch.grupo ? "el grupo " : "") + quien;
+        recordar(quien, pk);
+        dormir(500);
+        // Leer lo que se ve y subir hasta encontrar lo pedido
+        Mensajes.Pedido pd = pedidoDe(a, audio);
+        List<Mensajes.Burbuja> todo = burbujasALaVista(ch);
+        boolean masArriba = true;
+        Mensajes.Eleccion e = Mensajes.elegir(todo, pd, diaDeHoy(), true);
+        int vueltas = 0;
+        while (e.falta && vueltas < 30 && !parar) {
+            if (!subirChat(ch)) { if (!subirChat(ch)) masArriba = false; }
+            todo = Mensajes.juntar(burbujasALaVista(ch), todo);
+            e = Mensajes.elegir(todo, pd, diaDeHoy(), masArriba);
+            vueltas++;
+            if (!masArriba) break;
+        }
+        Registro.i(TAG, "mensajes: en el chat leí " + todo.size() + " mensajes (" + vueltas + " pantallas hacia arriba) y elegí " + e.burbujas.size());
+        if (e.burbujas.isEmpty()) {
+            String que = pd.mio ? (audio ? "audios tuyos" : "mensajes tuyos") : audio ? "audios" : pd.sobre != null ? "un mensaje que hable de «" + pd.sobre + "»" : "mensajes de " + quien;
+            String cuando = pd.dia == null ? "" : " de " + ("hoy".equals(pd.dia) || "ayer".equals(pd.dia) || "anoche".equals(pd.dia) || "antier".equals(pd.dia) ? pd.dia : "el " + pd.dia);
+            String hasta = vueltas >= 30 ? "Subí 30 pantallas" : "Subí hasta el principio del chat";
+            String falta = pd.orden > 0 || pd.cual > 1 ? (e.porQue.startsWith("solo") ? " Solo hay " + e.porQue.substring(5) + (audio ? " audios" : " mensajes") + " así." : "") : "";
+            volverA(volver, pk);
+            return new Hecho(tipo, false, "En el chat de " + chatDicho + " no encontré " + que + cuando + "." + falta + " " + hasta + ".");
+        }
+        Mensajes.Burbuja ultima = e.burbujas.get(e.burbujas.size() - 1);
+        // «ponme lo que me dijo»: si lo pedido es un audio, suena
+        if (!audio && oir && e.burbujas.size() >= 1 && "audio".equals(ultima.tipo)) { audio = true; e.burbujas.clear(); e.burbujas.add(ultima); }
+        if (!audio) {
+            String t = Mensajes.leerBurbujas(e.burbujas, quien, ch.grupo);
+            boolean terminaEnAudio = "audio".equals(ultima.tipo) && !pd.mio;
+            if (terminaEnAudio) {
+                // Su frase, tal como la pidió: el chat ya está abierto, así que oírlo no cuesta nada más
+                esperar("mensajes", "audio_aqui", quien, corta(pk), null);
+                return new Hecho(tipo, true, t + " El último mensaje de este chat es un audio. ¿Deseas escucharlo?").reservado();
+            }
+            String donde = volverA(volver, pk);
+            return new Hecho(tipo, true, t).reservado();
+        }
+        return sonarAudios(ch, todo, e.burbujas, quien, chatDicho, pk, volver);
+    }
+
+    /** Toca el audio elegido (lo descarga si hace falta), comprueba que suena, sigue con los demás y al final vuelve a la app de antes. */
+    private Hecho sonarAudios(ChatVisto ch, List<Mensajes.Burbuja> todo, List<Mensajes.Burbuja> cola, String quien, String chatDicho, String pk, String volver) {
+        final String tipo = "mensajes";
+        Mensajes.Burbuja b = cola.get(0);
+        Nodo boton = botonDe(ch, todo, b);
+        if (boton == null) { volverA(volver, pk); return new Hecho(tipo, false, "Encontré el audio en el chat de " + chatDicho + ", pero no pude llegar a su botón para tocarlo"); }
+        if (b.descargar || Parecido.llano(boton.desc.isEmpty() ? boton.texto : boton.desc).matches(Mensajes.BAJAR)) {
+            Registro.i(TAG, "audio: no estaba descargado; lo descargo");
+            tocar(boton);
+            Nodo listo = null;
+            Rect donde = new Rect(boton.r);
+            long fin = SystemClock.uptimeMillis() + 30000;
+            while (listo == null && SystemClock.uptimeMillis() < fin && !parar) {
+                dormir(800);
+                for (Nodo n : leer()) {
+                    String e = Parecido.llano(n.desc.isEmpty() ? n.texto : n.desc);
+                    if (Math.abs(n.r.centerY() - donde.centerY()) < Math.max(donde.height(), 60) && Mensajes.esBotonDeAudio(new Mensajes.Pieza(n.id, n.texto, n.desc, n.clic, n.r.left, n.r.top, n.r.right, n.r.bottom)) && e.matches(Mensajes.PLAY)) { listo = n; break; }
+                }
+            }
+            if (listo == null) { volverA(volver, pk); return new Hecho(tipo, false, "El audio de " + chatDicho + " no estaba descargado. Toqué descargar y en 30 segundos no terminó; puede que no haya internet"); }
+            boton = listo;
+        }
+        int antes = Sonido.ajenas(this);
+        audioDeChatHasta = SystemClock.uptimeMillis() + 15000;      // desde antes de tocar: lo primero que suena ya no es una orden
+        if (!tocarYOir(boton)) { audioDeChatHasta = 0; volverA(volver, pk); return new Hecho(tipo, false, "Toqué el audio de " + chatDicho + ", pero no suena. Tócalo tú para oírlo"); }
+        int seg = Mensajes.segundos(b.duracion);
+        audioDeChatHasta = SystemClock.uptimeMillis() + (seg > 0 ? seg * 1000L + 4000 : 10 * 60000L);
+        Registro.i(TAG, "mensajes: suena el audio (" + (cola.size() > 1 ? "1 de " + cola.size() : "uno") + ")");
+        vigilarAudios(ch, todo, cola, pk, volver, antes);
+        String cuantos = cola.size() > 1 ? "Suenan los " + cola.size() + " audios de " + chatDicho + ", uno tras otro." : "Suena el audio de " + chatDicho + ".";
+        return new Hecho(tipo, true, cuantos).mudo();
+    }
+
+    /**
+     * Mientras suenan: cuando uno termina y WhatsApp no sigue solo con el siguiente, lo toca; al terminar el último vuelve a
+     * la app donde estaba. Se detiene si llega otra orden o si la persona se va de WhatsApp.
+     */
+    private void vigilarAudios(ChatVisto ch, List<Mensajes.Burbuja> todo, List<Mensajes.Burbuja> cola, String pk, String volver, int base) {
+        final int orden = ordenesVistas;
+        new Thread(() -> {
+            try {
+                for (int i = 0; i < cola.size(); i++) {
+                    int seg = Mensajes.segundos(cola.get(i).duracion);
+                    long tope = SystemClock.uptimeMillis() + (seg > 0 ? seg * 1000L + 8000 : 10 * 60000L);
+                    dormir(1500);
+                    // Espera a que deje de sonar
+                    while (SystemClock.uptimeMillis() < tope && orden == ordenesVistas && pk.equals(pkDe(raizDeApp())) && suenaAlgo(base)) dormir(700);
+                    if (orden != ordenesVistas || !pk.equals(pkDe(raizDeApp()))) { Registro.i(TAG, "audio: dejo de vigilar (otra orden o salió de WhatsApp)"); break; }
+                    if (i + 1 >= cola.size()) break;
+                    dormir(1200);
+                    if (suenaAlgo(base)) { Registro.i(TAG, "audio: WhatsApp siguió solo con el siguiente"); audioDeChatHasta = SystemClock.uptimeMillis() + 10 * 60000L; continue; }
+                    Nodo sig = botonDe(ch, todo, cola.get(i + 1));
+                    if (sig == null || !tocarYOir(sig)) { Registro.i(TAG, "audio: no pude poner el siguiente"); break; }
+                    int s2 = Mensajes.segundos(cola.get(i + 1).duracion);
+                    audioDeChatHasta = SystemClock.uptimeMillis() + (s2 > 0 ? s2 * 1000L + 4000 : 10 * 60000L);
+                    Registro.i(TAG, "mensajes: suena el audio (" + (i + 2) + " de " + cola.size() + ")");
+                }
+            } catch (Exception ignorada) { /* se queda en el chat */ }
+            audioDeChatHasta = 0;
+            if (orden == ordenesVistas && pk.equals(pkDe(raizDeApp()))) { Registro.i(TAG, "audio: terminó; vuelvo a donde estabas"); volverA(volver, pk); }
+        }, "nexa-audio").start();
+    }
+
+    // ¿Sigue sonando el audio? Android lo dice; si no lo sabe, el botón dice «pausar»
+    private boolean suenaAlgo(int base) {
+        int n = Sonido.ajenas(this);
+        if (n >= 0 && base >= 0 && n > base) return true;
+        try { for (Nodo x : leer()) { String e = Parecido.llano(x.desc.isEmpty() ? x.texto : x.desc); if (x.clic && e.length() <= 40 && e.matches(Mensajes.PAUSA)) return true; } } catch (Exception ignorada) { /* cambia */ }
+        return false;
+    }
+
+    // El nombre del primer chat de la lista (el de lo último que llegó)
+    private String primerChat(String pk) {
+        if (!abrirWa(pk) || !esperarApp(pk, 8000)) return null;
+        for (int k = 0; k < 3 && !parar && chatALaVista() != null; k++) { performGlobalAction(GLOBAL_ACTION_BACK); dormir(700); }
+        Nodo chs = pestanaChats(leer());
+        if (chs != null) { tocar(chs); dormir(700); }
+        Nodo primero = null;
+        for (Nodo n : leer()) if (n.id.endsWith(":id/conversations_row_contact_name") && (primero == null || n.r.top < primero.r.top)) primero = n;
+        return primero == null ? null : primero.texto;
     }
 
     // Dice algo por el panel y espera a que termine; con `ms`, además escucha ese tiempo. null: no se pudo (bloqueo, la cortaron).

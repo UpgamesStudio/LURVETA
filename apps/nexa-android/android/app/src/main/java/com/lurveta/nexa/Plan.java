@@ -33,7 +33,7 @@ final class Plan {
         { "linterna", "estado", "" }, { "ajuste", "cual|estado", "" }, { "alarma", "hora", "minuto" }, { "temporizador", "segundos", "" }, { "info", "que", "" },
         { "pantalla", "modo", "idioma|pregunta" }, { "publicar", "orden", "archivo" }, { "capacidades", "", "modo" }, { "tocar", "texto", "" }, { "escribir", "texto", "" }, { "decir", "texto", "" }, { "despertar", "", "" },
         { "recordatorio", "texto", "dia|hora|minuto|duda|en_segundos|cita" }, { "agenda", "", "dia" }, { "recordatorio_quitar", "texto", "" },
-        { "mensajes", "", "app|de" }, { "responder", "texto", "" }, { "ubicacion", "", "" }, { "navegar", "destino", "modo" }, { "rutina", "nombre", "" },
+        { "mensajes", "", "app|de|modo" }, { "responder", "texto", "" }, { "ubicacion", "", "" }, { "navegar", "destino", "modo" }, { "rutina", "nombre", "" },
     };
     private static final Map<String, String> VALORES = new LinkedHashMap<>();
     static {
@@ -62,6 +62,7 @@ final class Plan {
         VALORES.put("recordatorio.dia", dia);
         VALORES.put("agenda.dia", dia);
         VALORES.put("mensajes.app", "whatsapp|whatsapp business");
+        VALORES.put("mensajes.modo", "leer|audio|resumen|siguiente|repite|duda");
     }
     // campo numérico → { mínimo, máximo }
     private static final Map<String, int[]> NUMEROS = new LinkedHashMap<>();
@@ -146,6 +147,11 @@ final class Plan {
             }
             // «telefono» es la llamada de siempre: sin app (con app, la llamada sale por WhatsApp)
             if (tipo.equals("llamar") && "telefono".equals(limpio.get("app"))) limpio.remove("app");
+            // 0.6.4: si la frase habla de un audio, un mensaje o un chat, el plan no lo manda a música, a video ni a YouTube
+            if ((tipo.equals("musica") || tipo.equals("video") || (tipo.equals("buscar") && (limpio.get("donde") == null || limpio.get("donde").matches("youtube|tiktok"))))
+                && Ordenes.hablaDeMensajes(dicho) && !Ordenes.pideMedio(dicho)) {
+                limpio.clear(); limpio.put("tipo", "mensajes"); limpio.put("modo", "duda");
+            }
             r.pasos.add(limpio);
         }
         return r;

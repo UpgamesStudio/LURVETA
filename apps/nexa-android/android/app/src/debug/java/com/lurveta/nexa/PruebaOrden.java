@@ -272,6 +272,22 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             if (i.hasExtra("salir")) { TelefonoNexa.salir(app); Log.i("ManosNexa", "prueba: sesión cerrada desde la app"); return; }
             if (i.hasExtra("wa_aviso")) { avisoFalso(app, i.getStringExtra("wa_aviso")); return; }
+            // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
+            // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
+            if (i.hasExtra("wareal")) { ManosNexa.pruebaReal = "1".equals(i.getStringExtra("wareal")); Log.i("ManosNexa", "prueba: WhatsApp de mentira completa=" + ManosNexa.pruebaReal); return; }
+            if (i.hasExtra("wareal_abre")) {
+                String[] v = i.getStringExtra("wareal_abre").split(";");
+                Intent w = new Intent(app, WhatsReal.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("app", "business".equals(v[0]) ? "com.whatsapp.w4b" : "com.whatsapp");
+                if (v.length > 1 && !v[1].isEmpty()) w.putExtra("contacto", v[1]);
+                (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(w);
+                return;
+            }
+            if (i.hasExtra("wareal_sigue")) { WhatsReal.sigueSolo = !"0".equals(i.getStringExtra("wareal_sigue")); Log.i("ManosNexa", "prueba: WhatsReal sigue solo con el siguiente audio=" + WhatsReal.sigueSolo); return; }
+            if (i.hasExtra("wareal_reinicia")) { WhatsReal.descargados.clear(); Log.i("ManosNexa", "prueba: WhatsReal sin audios descargados"); return; }
+            if (i.hasExtra("wa_quita")) { ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", Integer.parseInt(i.getStringExtra("wa_quita"))); Log.i("ManosNexa", "prueba: notificación de mentira " + i.getStringExtra("wa_quita") + " quitada"); return; }
+            if (i.hasExtra("despierta")) { ManosNexa v = ManosNexa.viva; Log.i("ManosNexa", "prueba: el oído oye «nexa " + i.getStringExtra("despierta") + "»"); if (v != null) v.despertar(i.getStringExtra("despierta")); return; }
+            if (i.hasExtra("olvida_persona")) { ManosNexa v = ManosNexa.viva; if (v != null) v.olvidarPersona(); Log.i("ManosNexa", "prueba: Nexa olvida de quién se habló"); return; }
+            if (i.hasExtra("sonando")) { Log.i("ManosNexa", "prueba: suena un audio de chat=" + ManosNexa.sonandoAudioDeChat()); return; }
             if (i.hasExtra("camara_prueba")) { String v = i.getStringExtra("camara_prueba"); ManosNexa.pruebaCamara = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: cámara de mentira=" + ManosNexa.pruebaCamara); return; }
             if (i.hasExtra("otra_aviso")) { otroAviso(app, i.getStringExtra("otra_aviso")); return; }
             // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
@@ -417,8 +433,10 @@ public class PruebaOrden extends BroadcastReceiver {
         int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0;
         android.app.PendingIntent responder = android.app.PendingIntent.getBroadcast(app, 100 + id,
             new Intent(app, PruebaOrden.class).putExtra("wa_respuesta", chat).putExtra("wa_app", negocio ? "business" : "whatsapp").putExtra("wa_id", id), android.app.PendingIntent.FLAG_UPDATE_CURRENT | mutable);
-        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id,
-            new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        Intent abreEsto = "real".equals(d.get("abre"))
+            ? new Intent(app, WhatsReal.class).putExtra("app", negocio ? "com.whatsapp.w4b" : "com.whatsapp").putExtra("contacto", chat).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            : new Intent(app, WhatsFalso.class).putExtra("chat", chat).putExtra("audio", audio).putExtra("aviso", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        android.app.PendingIntent abrir = android.app.PendingIntent.getActivity(app, 200 + id, abreEsto, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         android.os.Bundle como = new android.os.Bundle();
         como.putString("nexa.como", negocio ? "com.whatsapp.w4b" : "com.whatsapp");
         android.app.Notification n = new android.app.Notification.Builder(app, "wafalso")

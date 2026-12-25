@@ -44,6 +44,24 @@ public class MensajesNexa extends NotificationListenerService {
     }
 
     private static final Map<String, Entrada> chats = new LinkedHashMap<>();
+    /**
+     * 0.6.4: quién escribió hace poco, aunque la notificación ya se haya ido (para «el audio que ella envió»). Solo el nombre
+     * del chat, la app, si es grupo y si lo último fue un audio; nada del texto. Vive en memoria y dura dos horas.
+     */
+    static final class Reciente { final String titulo, app; final boolean grupo, audio; final long cuando; Reciente(String t, String a, boolean g, boolean au, long c) { titulo = t; app = a; grupo = g; audio = au; cuando = c; } }
+    private static final List<Reciente> recientes = new ArrayList<>();
+    static List<Reciente> recientes() {
+        long viejo = System.currentTimeMillis() - 2 * 3600000L;
+        synchronized (recientes) { recientes.removeIf(x -> x.cuando < viejo); return new ArrayList<>(recientes); }
+    }
+    static void anotarReciente(String titulo, String app, boolean grupo, boolean audio, long cuando) {
+        if (titulo == null || titulo.trim().isEmpty()) return;
+        synchronized (recientes) {
+            recientes.removeIf(x -> x.titulo.equals(titulo) && x.app.equals(app));
+            recientes.add(new Reciente(titulo, app, grupo, audio, cuando));
+            while (recientes.size() > 20) recientes.remove(0);
+        }
+    }
     // Hasta dónde dijo Nexa cada chat: sobrevive a que WhatsApp vuelva a publicar la notificación con un mensaje más
     private static final Map<String, Long> dichos = new LinkedHashMap<>();
 
@@ -262,6 +280,7 @@ public class MensajesNexa extends NotificationListenerService {
             if (ya != null) e.chat.dichoHasta = ya;
             chats.put(s.getKey(), e);
         }
+        anotarReciente(e.chat.titulo, app, e.chat.grupo, Mensajes.terminaEnAudio(e.chat), s.getPostTime());
         Registro.i(TAG, "mensajes: llegó uno por " + Mensajes.appDicha(app) + " (" + e.chat.mensajes.size() + " en ese chat" + (e.responder != null ? ", se puede responder" : "") + ")");
         // 0.6, punto 41: con «Contesto por ti» encendido, lo nuevo de un chat de Business se contesta desde aquí
         if (e.responder != null) try { ContestoNexa.llego(this, s.getKey(), "business".equals(app) ? Ausencia.BUSINESS : "whatsapp".equals(app) ? "com.whatsapp" : app, titulo, grupo, crudos, texto, s.getPostTime()); } catch (Exception x2) { Registro.w(TAG, "contesto: no se pudo mirar ese mensaje"); }

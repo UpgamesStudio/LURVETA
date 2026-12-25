@@ -244,6 +244,34 @@ public class OrdenesPrueba {
         // 0.6.3: «pon mi música de Spotify» abrió YouTube buscando «música de Spotify». La app nombrada manda siempre,
         // con «de» igual que con «en», y «mi música» son sus canciones, no una búsqueda
         es("pon mi música de Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        // 0.6.4: su captura del 24 de diciembre: «reproduce el audio que ella envió» terminó en YouTube. Audios y mensajes
+        // de WhatsApp y Business dichos como habla la gente, con «ella/él», cuál, de qué día, sobre qué y si es suyo
+        es("reproduce el audio que ella envió", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reprodusca el audio que ella envio", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reproduce el audio que él mandó", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reproduce el audio que mando", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("ponme lo que me dijo", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"oir\":\"si\",\"quien\":\"pronombre\"}]");
+        es("ponme lo que me dijo mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamita\",\"oir\":\"si\"}]");
+        es("lee en voz alta el mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
+        es("qué dice el mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
+        es("lee lo que ella escribió", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"quien\":\"pronombre\"}]");
+        es("pon los audios de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"todos\":\"si\"}]");
+        es("pon el penúltimo audio de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"cual\":\"2\"}]");
+        es("reproduce el audio de ayer de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"dia\":\"ayer\"}]");
+        es("léeme el mensaje de mamita que habla del almuerzo", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamita\",\"sobre\":\"almuerzo\"}]");
+        es("pon el segundo audio de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"orden\":\"2\"}]");
+        es("pon el audio que le mandé a mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"mio\":\"si\"}]");
+        es("reproduce el audio del grupo familia", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"grupo familia\"}]");
+        es("pon el audio de mamita en whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"app\":\"whatsapp business\"}]");
+        es("escucha la nota de voz", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("dale play al audio de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\"}]");
+        es("pon el audio de la canción despacito", "[{\"tipo\":\"musica\",\"texto\":\"despacito\"}]");
+        es("reproduce el video que me mandó mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"otro\",\"que\":\"video\",\"de\":\"mamita\"}]");
+        es("léeme los mensajes cuando lleguen", "[{\"tipo\":\"avisos\",\"modo\":\"leer\"}]");
+        es("léeme los mensajes de WhatsApp apenas lleguen", "[{\"tipo\":\"avisos\",\"modo\":\"leer\"}]");
+        es("ya no me leas los mensajes", "[{\"tipo\":\"avisos\",\"modo\":\"apagar\"}]");
+        es("lee el mensaje anterior de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"nati\",\"cual\":\"2\"}]");
+        es("pon un video de gatos", "[{\"tipo\":\"video\",\"texto\":\"gatos\"}]");
         es("ponme mi música en Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
         es("abre Spotify y pon mi música", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"Spotify\"}]");
         es("pon música en espotifai", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");

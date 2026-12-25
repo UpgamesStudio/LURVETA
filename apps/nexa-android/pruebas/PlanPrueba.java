@@ -17,6 +17,13 @@ public class PlanPrueba {
     public static void main(String[] a) {
         Plan.Resultado r = Plan.validar(plan(p("tipo", "buscar", "texto", "querer querernos", "donde", "YouTube"), p("tipo", "elegir", "n", "1")), "abre youtube y busca querer querernos y pon el primer video");
         ok("buscar y elegir valen", r.vale() && r.pasos.size() == 2 && "youtube".equals(r.pasos.get(0).get("donde")) && "1".equals(r.pasos.get(1).get("n")));
+        // 0.6.4: una frase de audios o mensajes no termina en YouTube ni en la música, aunque el plan lo diga
+        Plan.Resultado yt = Plan.validar(plan(p("tipo", "musica", "texto", "el audio que ella envió")), "reproduce el audio que ella envió");
+        ok("audio de un chat: el plan no lo manda a la música", yt.vale() && "mensajes".equals(yt.pasos.get(0).get("tipo")) && "duda".equals(yt.pasos.get(0).get("modo")));
+        Plan.Resultado yt2 = Plan.validar(plan(p("tipo", "buscar", "texto", "lo que me dijo nati", "donde", "youtube")), "ponme lo que me dijo nati");
+        ok("lo que me dijo: tampoco a YouTube", yt2.vale() && "mensajes".equals(yt2.pasos.get(0).get("tipo")));
+        Plan.Resultado can = Plan.validar(plan(p("tipo", "musica", "texto", "despacito")), "pon la canción despacito");
+        ok("una canción sigue siendo música", can.vale() && "musica".equals(can.pasos.get(0).get("tipo")));
         ok("un tipo desconocido tumba el plan", !Plan.validar(plan(p("tipo", "instalar", "app", "x")), "instala x").vale());
         ok("coordenadas no existen: tocar pide texto", !Plan.validar(plan(p("tipo", "tocar", "x", "10", "y", "20")), "toca ahí").vale());
         ok("campos de más se descartan", !Plan.validar(plan(p("tipo", "abrir_app", "app", "YouTube", "paquete", "com.mal")), "abre youtube").pasos.get(0).containsKey("paquete"));

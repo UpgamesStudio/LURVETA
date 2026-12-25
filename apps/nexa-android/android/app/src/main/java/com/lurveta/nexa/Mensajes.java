@@ -214,4 +214,265 @@ final class Mensajes {
     static String avisoDeRespuesta(Chat c, String texto) {
         return (c.grupo ? "Al grupo " : "A ") + c.titulo + ", por " + appDicha(c.app) + ": «" + texto.trim() + "».";
     }
+
+    // ── 0.6.4: el chat abierto, leído de la pantalla ─────────────────────────────────────────────────────────────────
+    // Su regla del 24 de diciembre: «no importa si está abierta, cerrada, si está en notificaciones o no, si ya fue abierto,
+    // si es el último o no: tiene que cumplir la orden». La notificación queda solo como atajo; el camino de siempre es abrir
+    // el chat, leer lo que se ve y subir hasta lo pedido. Lo que se lee aquí es contenido: solo sale como frase para decir.
+
+    /** Un pedazo de la pantalla tal como lo da la accesibilidad (id, texto, descripción, si se toca y dónde está). */
+    static final class Pieza {
+        final String id, texto, desc; final boolean clic; final int izq, arriba, der, abajo;
+        Pieza(String id, String texto, String desc, boolean clic, int izq, int arriba, int der, int abajo) {
+            this.id = id == null ? "" : id; this.texto = texto == null ? "" : texto.trim(); this.desc = desc == null ? "" : desc.trim(); this.clic = clic;
+            this.izq = izq; this.arriba = arriba; this.der = der; this.abajo = abajo;
+        }
+        int cx() { return (izq + der) / 2; }
+        int cy() { return (arriba + abajo) / 2; }
+    }
+
+    /** Un mensaje del chat a la vista: texto, audio, borrado, foto, video o documento; suyo o de la otra persona. */
+    static final class Burbuja {
+        String tipo = "texto", texto = "", autor = "", dia = "", duracion = "";
+        boolean mia, descargar;
+        int y, botonX, botonY;                // dónde está su botón (audio), para tocarlo
+        String clave() { return tipo + "|" + mia + "|" + texto + "|" + duracion + "|" + autor; }
+        @Override public String toString() { return (mia ? "yo" : "otro") + ":" + tipo + (texto.isEmpty() ? "" : ":" + texto) + (duracion.isEmpty() ? "" : ":" + duracion) + (dia.isEmpty() ? "" : "@" + dia) + (descargar ? ":sin-bajar" : ""); }
+    }
+
+    static final String PLAY = "^(?:reproducir|play|reproduce|escuchar|oir)\\b.*";
+    static final String PAUSA = "^(?:pausar|pausa|pause|detener)\\b.*";
+    static final String BAJAR = "^(?:descargar|download|bajar|toca para descargar|tap to download)\\b.*";
+    private static final String HORA = "^\\d{1,2}:\\d{2}(?:\\s?(?:a|p)\\.?\\s?m\\.?)?$";
+    private static final String BORRADO = "^(?:se elimino este mensaje|eliminaste este mensaje|este mensaje fue eliminado|mensaje eliminado|this message was deleted|you deleted this message)\\.?$";
+    private static final String DIA_LETRERO = "^(?:hoy|ayer|today|yesterday|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\\d{1,2}/\\d{1,2}/\\d{2,4}|\\d{1,2} de [a-z]+(?: de \\d{4})?|[a-z]+ \\d{1,2}, \\d{4})$";
+
+    static boolean esBotonDeAudio(Pieza p) {
+        String e = Parecido.llano(p.desc.isEmpty() ? p.texto : p.desc), id = p.id.toLowerCase();
+        if (e.length() > 48) return false;
+        boolean porId = id.matches(".*:id/(?:control_btn|voice_note_\\w*|audio_play\\w*|play_button|ptt_\\w*|.*_play_\\w*|audio_control\\w*)$");
+        boolean porNombre = e.matches(PLAY) || e.matches(PAUSA) || (e.matches(BAJAR) && (id.contains("control") || id.contains("audio") || id.contains("voice") || id.contains("ptt") || id.contains("download")));
+        return (p.clic || porId) && (porId || porNombre);
+    }
+
+    /**
+     * Las burbujas que se ven, de arriba abajo. `ancho`: el ancho de la pantalla; `desde`/`hasta`: la franja de los
+     * mensajes (debajo del título y encima del campo de escribir).
+     */
+    static List<Burbuja> burbujas(List<Pieza> piezas, int ancho, int desde, int hasta) {
+        List<Pieza> en = new ArrayList<>();
+        for (Pieza p : piezas) if (p.cy() > desde && p.cy() < hasta && p.der > p.izq) en.add(p);
+        en.sort((a, b) -> a.arriba != b.arriba ? Integer.compare(a.arriba, b.arriba) : Integer.compare(a.izq, b.izq));
+        boolean conIds = false;
+        for (Pieza p : en) if (p.id.endsWith(":id/message_text")) { conIds = true; break; }
+        List<Burbuja> l = new ArrayList<>();
+        List<Pieza> autores = new ArrayList<>(), duraciones = new ArrayList<>(), marcas = new ArrayList<>();
+        for (Pieza p : en) {
+            if (p.id.endsWith(":id/status") || p.id.endsWith(":id/message_status")) marcas.add(p);      // los chulos: solo en lo suyo
+            if (p.id.contains("name_in_group") || p.id.endsWith(":id/author") || p.id.endsWith(":id/sender_name")) autores.add(p);
+            if (p.id.contains("duration") && p.texto.matches("\\d{1,2}:\\d{2}")) duraciones.add(p);
+        }
+        String dia = "";
+        for (Pieza p : en) {
+            String t = Parecido.llano(p.texto), d = Parecido.llano(p.desc);
+            // El letrero del día, en el centro: «HOY», «AYER», «LUNES», «12/12/2026»
+            if (!t.isEmpty() && (p.id.contains("date_divider") || p.id.contains("day_divider") || (t.matches(DIA_LETRERO) && Math.abs(p.cx() - ancho / 2) < ancho * 0.18))) { dia = t; continue; }
+            if (esBotonDeAudio(p)) {
+                Burbuja b = new Burbuja();
+                b.tipo = "audio"; b.dia = dia; b.y = p.cy(); b.botonX = p.cx(); b.botonY = p.cy();
+                b.descargar = (d.isEmpty() ? t : d).matches(BAJAR);
+                b.mia = p.izq > ancho * 0.30 || conChulo(marcas, p);
+                for (Pieza q : duraciones) if (Math.abs(q.cy() - p.cy()) < Math.max(80, (p.abajo - p.arriba) * 2)) b.duracion = q.texto;
+                autor(b, autores, p);
+                // Dos piezas del mismo audio (el botón y su ícono) no son dos audios
+                if (!l.isEmpty() && "audio".equals(l.get(l.size() - 1).tipo) && Math.abs(l.get(l.size() - 1).y - b.y) < 40) continue;
+                l.add(b);
+                continue;
+            }
+            if (t.isEmpty() || p.clic && !p.id.endsWith(":id/message_text")) continue;
+            boolean esTexto = conIds ? p.id.endsWith(":id/message_text") : !p.texto.toLowerCase().replace('\u00a0', ' ').replace('\u202f', ' ').matches(HORA) && !p.id.contains("duration") && !p.id.contains("date") && !p.id.contains("status") && !autores.contains(p) && t.length() > 0;
+            boolean borrado = t.matches(BORRADO);
+            if (!esTexto && !borrado) continue;
+            Burbuja b = new Burbuja();
+            b.tipo = borrado ? "borrado" : "texto"; b.texto = p.texto; b.dia = dia; b.y = p.cy();
+            b.mia = p.izq > ancho * 0.30 || conChulo(marcas, p);
+            autor(b, autores, p);
+            l.add(b);
+        }
+        return l;
+    }
+
+    // Un mensaje largo suyo empieza casi a la izquierda: lo dice el chulo de enviado que tiene en su esquina
+    private static boolean conChulo(List<Pieza> marcas, Pieza p) {
+        for (Pieza m : marcas) if (m.cy() >= p.arriba - 10 && m.cy() <= p.abajo + 80 && m.izq >= p.izq) return true;
+        return false;
+    }
+
+    private static void autor(Burbuja b, List<Pieza> autores, Pieza p) {
+        Pieza mejor = null;
+        for (Pieza a : autores) if (a.abajo <= p.arriba + 6 && p.arriba - a.abajo < 140 && Math.abs(a.izq - p.izq) < 200 && (mejor == null || a.abajo > mejor.abajo)) mejor = a;
+        if (mejor != null) b.autor = mejor.texto.replaceAll("^~\\s*", "");
+    }
+
+    /**
+     * Junta lo que se vio al subir (`viejas`, más arriba en el chat) con lo que ya se tenía (`nuevas`): se quita lo que
+     * aparece en las dos. Devuelve la lista completa, de lo más viejo a lo más nuevo.
+     */
+    static List<Burbuja> juntar(List<Burbuja> viejas, List<Burbuja> nuevas) {
+        int max = Math.min(viejas.size(), nuevas.size()), k = 0;
+        for (int n = max; n > 0; n--) {
+            boolean igual = true;
+            for (int i = 0; i < n && igual; i++) igual = viejas.get(viejas.size() - n + i).clave().equals(nuevas.get(i).clave());
+            if (igual) { k = n; break; }
+        }
+        // Lo que se vio otra vez, arriba ya con su letrero de día: se queda con ese día
+        for (int i = 0; i < k; i++) if (nuevas.get(i).dia.isEmpty()) nuevas.get(i).dia = viejas.get(viejas.size() - k + i).dia;
+        List<Burbuja> r = new ArrayList<>(viejas.subList(0, viejas.size() - k));
+        r.addAll(nuevas);
+        // Los de arriba de la pantalla, sin letrero a la vista, son del mismo día que lo anterior
+        String dia = "";
+        for (Burbuja b : r) { if (b.dia.isEmpty()) b.dia = dia; else dia = b.dia; }
+        return r;
+    }
+
+    /** Lo que se pidió del chat: «el penúltimo audio», «el mensaje de ayer», «el que habla del almuerzo», «mi audio», «los audios». */
+    static final class Pedido {
+        String tipo = "cualquiera", dia, sobre;      // tipo: audio | texto | cualquiera
+        boolean mio, todos;
+        int cual = 1, orden;                           // cual: desde el final (1 = el último); orden: dentro de lo último que mandó
+    }
+
+    /** Lo elegido: los mensajes, en orden; `falta`: hay que subir más en el chat para encontrarlo. */
+    static final class Eleccion {
+        final List<Burbuja> burbujas = new ArrayList<>();
+        boolean falta;
+        String porQue = "";                           // si no hay nada: qué buscó
+    }
+
+    /**
+     * Elige en las burbujas (de lo más viejo a lo más nuevo). `diaDeHoy`: 1 = domingo … 7 = sábado; sirve para «antier» y
+     * «el lunes», que WhatsApp escribe como el nombre del día. `masArriba`: todavía se puede subir en el chat.
+     */
+    static Eleccion elegir(List<Burbuja> bs, Pedido p, int diaDeHoy, boolean masArriba) {
+        Eleccion e = new Eleccion();
+        boolean audio = "audio".equals(p.tipo), texto = "texto".equals(p.tipo);
+        List<Burbuja> c = new ArrayList<>();
+        for (Burbuja b : bs) {
+            if (b.mia != p.mio) continue;
+            if (audio && !"audio".equals(b.tipo)) continue;
+            if (texto && "audio".equals(b.tipo)) continue;
+            if (p.dia != null && !esDia(b.dia, p.dia, diaDeHoy)) continue;
+            if (p.sobre != null && !habla(b, p.sobre)) continue;
+            c.add(b);
+        }
+        // ¿Ya se ve un día más viejo que el pedido? Entonces no hace falta subir más
+        boolean pasoDelDia = false;
+        if (p.dia != null) { int k = primero(bs, p.dia, diaDeHoy); for (int i = 0; i < k && k < bs.size(); i++) if (!bs.get(i).dia.isEmpty() && !esDia(bs.get(i).dia, p.dia, diaDeHoy)) pasoDelDia = true; }
+        if (p.todos && audio) {
+            // Los audios seguidos de lo último que mandó (o de ese día), en orden
+            List<Burbuja> bloque = p.dia != null ? c : ultimoBloque(bs, p.mio, "audio");
+            e.burbujas.addAll(bloque);
+            if (bloque.isEmpty()) { e.falta = masArriba && !pasoDelDia; e.porQue = "ningún audio"; }
+            return e;
+        }
+        if (p.orden > 0) {
+            List<Burbuja> bloque = ultimoBloque(bs, p.mio, audio ? "audio" : texto ? "texto" : null);
+            if (bloque.size() >= p.orden) { e.burbujas.add(bloque.get(p.orden - 1)); return e; }
+            e.porQue = "solo " + bloque.size(); return e;
+        }
+        // Leer sin más detalles: lo último que escribió la otra persona, todo seguido (hasta seis mensajes)
+        if (!audio && !p.mio && p.dia == null && p.sobre == null && p.cual == 1) {
+            List<Burbuja> bloque = ultimoBloque(bs, false, null);
+            int desde = Math.max(0, bloque.size() - 6);
+            e.burbujas.addAll(bloque.subList(desde, bloque.size()));
+            if (bloque.isEmpty()) { e.falta = masArriba; e.porQue = "ningún mensaje de la otra persona"; }
+            return e;
+        }
+        if (c.size() >= p.cual) {
+            Burbuja b = c.get(c.size() - p.cual);
+            e.burbujas.add(b);
+            return e;
+        }
+        e.falta = masArriba && !pasoDelDia;
+        e.porQue = c.isEmpty() ? "nada" : "solo " + c.size();
+        return e;
+    }
+
+    private static int primero(List<Burbuja> bs, String dia, int hoy) {
+        for (int i = 0; i < bs.size(); i++) if (esDia(bs.get(i).dia, dia, hoy)) return i;
+        return bs.size();
+    }
+
+    /** Los últimos mensajes seguidos de un lado (de la otra persona, o suyos), sin cortar por fotos o textos entre medio. */
+    private static List<Burbuja> ultimoBloque(List<Burbuja> bs, boolean mio, String tipo) {
+        List<Burbuja> l = new ArrayList<>();
+        int i = bs.size() - 1;
+        while (i >= 0 && bs.get(i).mia != mio) i--;                 // lo último del otro lado no cuenta
+        for (; i >= 0 && bs.get(i).mia == mio; i--) if (tipo == null || tipo.equals(bs.get(i).tipo) || ("texto".equals(tipo) && "borrado".equals(bs.get(i).tipo))) l.add(0, bs.get(i));
+        return l;
+    }
+
+    private static final String[] SEMANA = { "domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado" };
+    private static final String[] WEEK = { "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" };
+
+    /** ¿El letrero del día (`letrero`, como lo escribe WhatsApp) es el día pedido? */
+    static boolean esDia(String letrero, String pedido, int diaDeHoy) {
+        String l = Parecido.llano(letrero), p = Parecido.llano(pedido);
+        if (l.isEmpty()) return false;
+        if (p.equals("hoy") || p.startsWith("esta ")) return l.equals("hoy") || l.equals("today");
+        if (p.equals("ayer") || p.equals("anoche")) return l.equals("ayer") || l.equals("yesterday");
+        if (p.equals("antier")) { int k = ((diaDeHoy - 1 + 5) % 7); return l.equals(SEMANA[k]) || l.equals(WEEK[k]); }
+        for (int k = 0; k < 7; k++) if (p.equals(SEMANA[k])) {
+            if (l.equals(SEMANA[k]) || l.equals(WEEK[k])) return true;
+            int hace = ((diaDeHoy - 1) - k + 7) % 7;
+            return (hace == 0 && (l.equals("hoy") || l.equals("today"))) || (hace == 1 && (l.equals("ayer") || l.equals("yesterday")));
+        }
+        return l.equals(p);
+    }
+
+    private static boolean habla(Burbuja b, String sobre) {
+        if (!"texto".equals(b.tipo)) return false;
+        String t = Parecido.llano(b.texto);
+        int pesadas = 0, estan = 0;
+        for (String w : Parecido.llano(sobre).split(" ")) {
+            if (w.length() < 4 && !w.matches("\\d+")) continue;
+            pesadas++;
+            String raiz = w.length() > 5 ? w.substring(0, w.length() - 1) : w;      // «almuerzo» también encuentra «almuerzos»
+            if (t.contains(raiz)) estan++;
+        }
+        return pesadas > 0 ? estan == pesadas : t.contains(Parecido.llano(sobre));
+    }
+
+    /** Lo elegido, dicho en voz alta: «Mamita te escribió: «…». «…».» */
+    static String leerBurbujas(List<Burbuja> bs, String quien, boolean grupo) {
+        StringBuilder b = new StringBuilder();
+        String antes = null;
+        for (Burbuja x : bs) {
+            String autor = x.mia ? "Tú" : grupo && !x.autor.isEmpty() ? x.autor : quien;
+            String dice = "audio".equals(x.tipo) ? "un audio" + (x.duracion.isEmpty() ? "" : " de " + duracionDicha(x.duracion))
+                : "borrado".equals(x.tipo) ? (x.mia ? "un mensaje que borraste" : "un mensaje que se borró; ya no se puede leer")
+                : "«" + x.texto + "»";
+            if (!autor.equals(antes)) {
+                if (b.length() > 0) b.append(' ');
+                b.append(autor).append(x.mia ? " escribiste: " : " escribió: ").append(dice).append('.');
+                antes = autor;
+            } else b.append(' ').append(Character.toUpperCase(dice.charAt(0))).append(dice.substring(1)).append('.');
+        }
+        return b.toString().replace("«».", "un mensaje sin texto.").replace("..", ".").replace("».", "».").trim();
+    }
+
+    /** «0:07» → «7 segundos»; «1:20» → «1 minuto y 20 segundos». */
+    static String duracionDicha(String d) {
+        Matcher x = Pattern.compile("^(\\d{1,2}):(\\d{2})$").matcher(d == null ? "" : d.trim());
+        if (!x.matches()) return d;
+        int m = Integer.parseInt(x.group(1)), s = Integer.parseInt(x.group(2));
+        String seg = s == 1 ? "1 segundo" : s + " segundos";
+        return m == 0 ? seg : (m == 1 ? "1 minuto" : m + " minutos") + (s == 0 ? "" : " y " + seg);
+    }
+
+    /** Segundos de «1:20», o -1. */
+    static int segundos(String d) {
+        Matcher x = Pattern.compile("^(\\d{1,2}):(\\d{2})$").matcher(d == null ? "" : d.trim());
+        return x.matches() ? Integer.parseInt(x.group(1)) * 60 + Integer.parseInt(x.group(2)) : -1;
+    }
 }
