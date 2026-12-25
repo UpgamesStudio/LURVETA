@@ -430,9 +430,12 @@ public class ManosNexa extends AccessibilityService {
         try { conversa.pasos(planDe(pasos), via); } catch (Exception ignorada) { /* el hilo es una ayuda */ }
     }
 
+    /** Versión pública: una clave o el número de una tarjeta que se dictó no sale del teléfono, vaya a donde vaya la frase. */
+    private static String paraFuera(String t) { return BuildConfig.PUBLICA ? Limites.tapar(t) : t; }
+
     private JSONArray hiloParaServidor() {
         JSONArray a = new JSONArray();
-        try { for (String[] v : conversa.paraServidor(SystemClock.uptimeMillis(), 6)) a.put(new JSONObject().put("dijo", v[0]).put("hizo", v[1])); } catch (Exception ignorada) { /* sin hilo */ }
+        try { for (String[] v : conversa.paraServidor(SystemClock.uptimeMillis(), 6)) a.put(new JSONObject().put("dijo", paraFuera(v[0])).put("hizo", v[1])); } catch (Exception ignorada) { /* sin hilo */ }
         return a;
     }
 
@@ -660,7 +663,7 @@ public class ManosNexa extends AccessibilityService {
                 }
             }
             JSONObject cuerpo = new JSONObject()
-                .put("tarea", paraElCerebro)
+                .put("tarea", paraFuera(paraElCerebro))
                 .put("paso", paso)
                 .put("pantalla", pantalla(nodos))
                 .put("historial", ultimos(hechos, 12));
@@ -1270,7 +1273,7 @@ public class ManosNexa extends AccessibilityService {
             // 0.6.6: la instrucción de la voz ya no va dentro del mensaje (quedaba guardada en el historial con cada pregunta): el
             // servidor ya responde corto para la app (pestaña «app»). Lo que se hizo en el teléfono desde la última charla va
             // en una línea corta, para que «¿y eso qué es?» sepa de qué se habla; sin texto de mensajes ni de la pantalla.
-            String m = recorta(BuildConfig.PUBLICA ? Limites.tapar(texto.trim()) : texto.trim(), 1200);     // versión pública: una clave dictada no sale del teléfono
+            String m = recorta(paraFuera(texto.trim()), 1200);
             conversa.pasos(null, "chat");
             String antes = conversa.hechoDesdeLaCharla(SystemClock.uptimeMillis());
             if (!antes.isEmpty()) m = "(Antes, en el teléfono: " + antes + ".) " + m;
@@ -1324,20 +1327,20 @@ public class ManosNexa extends AccessibilityService {
             try {
                 if (SystemClock.uptimeMillis() >= sinPlanHasta) {
                     JSONObject contexto = new JSONObject().put("paquete", paqueteActivo()).put("sitio", sitioAbierto()).put("equipo", equipo());
-                    if (anterior != null) contexto.put("anterior", anterior);
+                    if (anterior != null) contexto.put("anterior", new JSONObject().put("frase", paraFuera(anterior.optString("frase"))).put("pregunta", anterior.optString("pregunta")));
                     // 0.6.6: las últimas vueltas, sin el texto de mensajes, pantalla ni lo dictado (el servidor de hoy lo ignora)
                     JSONArray hv = hiloParaServidor();
                     if (hv.length() > 0) contexto.put("hilo", hv);
                     JSONArray acciones = new JSONArray();
                     for (String a : Plan.ACCIONES) acciones.put(a);
                     long t0 = SystemClock.uptimeMillis();
-                    Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                    Red.Respuesta r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(paraFuera(frase), 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
                     // Sin respuesta en el acto (la conexión se cortó al abrirla): un segundo intento, que suele entrar
                     if (r.status == 0 && SystemClock.uptimeMillis() - t0 < 3000) {
                         Registro.i(TAG, "plan: la conexión se cortó al abrirla; lo intento otra vez");
                         SystemClock.sleep(400);
                         t0 = SystemClock.uptimeMillis();
-                        r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(frase, 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
+                        r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(paraFuera(frase), 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
                     }
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
@@ -2923,7 +2926,7 @@ public class ManosNexa extends AccessibilityService {
     /** POST /nexus/asistir: ayuda con el texto de la pantalla. No se guarda ni gasta mensajes. */
     private Red.Respuesta asistir(String modo, String app, String texto, String pregunta, String idioma) throws org.json.JSONException {
         JSONObject c = new JSONObject().put("modo", modo).put("app", app).put("texto", texto).put("paquete", "ruta".equals(modo) ? "" : paqueteActivo());
-        if (pregunta != null && !pregunta.isEmpty()) c.put("pregunta", pregunta);
+        if (pregunta != null && !pregunta.isEmpty()) c.put("pregunta", paraFuera(pregunta));
         if (idioma != null && !idioma.trim().isEmpty()) c.put("idioma", idioma.trim());
         if ("ruta".equals(modo)) c.put("equipo", equipo());
         return Red.pedir(this, "POST", "/nexus/asistir", c, 40000);
@@ -2987,7 +2990,7 @@ public class ManosNexa extends AccessibilityService {
                 if (k == 0) burbuja("Mirando tu pantalla…");
                 JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + foto).put("modo", modo).put("paquete", paqueteActivo());   // el servidor tiene la segunda cerradura
                 foto = null;
-                if ("preguntar".equals(modo)) cuerpo.put("pregunta", recorta(pregunta == null ? "" : pregunta.trim(), 300));
+                if ("preguntar".equals(modo)) cuerpo.put("pregunta", recorta(pregunta == null ? "" : paraFuera(pregunta.trim()), 300));
                 if ("traducir".equals(modo)) {
                     String i = idioma == null ? "" : idioma.replaceAll("[^\\p{L} ]", "").trim();
                     if (!i.isEmpty()) cuerpo.put("idioma", i.length() > 30 ? i.substring(0, 30).trim() : i);
@@ -3220,6 +3223,7 @@ public class ManosNexa extends AccessibilityService {
             if (ya != null) return ya.isEmpty() ? x : new Redaccion.Texto(ya, x.veces, true);
             a.put("pulido", "");
             if (Ajustes.token(this).isEmpty()) return x;
+            if (BuildConfig.PUBLICA && Limites.llevaClave(a.optString("texto"))) return x;      // un recado con una clave se escribe con lo que sabe el teléfono
             String dicho = recorta(a.optString("texto"), 500);
             boolean pregunta = "pregunta".equals(a.optString("modo")) || x.texto.contains("?");
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/redactar", new JSONObject().put("dicho", dicho).put("trato", "usted".equals(trato) ? "usted" : "tu").put("tipo", pregunta ? "pregunta" : "recado"), 8000);
@@ -6034,7 +6038,7 @@ public class ManosNexa extends AccessibilityService {
             int[][] medidas = { { 1280, 75 }, { 900, 60 } };
             for (int k = 0; k < medidas.length && !parar; k++) {
                 JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + enBase64(r.fotos.get(0), medidas[k][0], medidas[k][1]))
-                    .put("modo", "preguntar").put("pregunta", recorta(pide, 300)).put("origen", "camara");
+                    .put("modo", "preguntar").put("pregunta", recorta(paraFuera(pide), 300)).put("origen", "camara");
                 Red.Respuesta x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
                 if (x.status == 429 && "IA_EN_CURSO".equals(x.txt("code"))) { dormir(2500); x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
                 String code = x.txt("code");

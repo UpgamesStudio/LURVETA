@@ -24,6 +24,7 @@ for c in "Mamita:3005550101" "Nati:3005550103" "Soporte Falso:3005550199"; do
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
 done
+gancho "--es oido_prueba 1" 1
 gancho "--es datos_estado 1" 1
 echo "=== 0.7 LA VERSION PUBLICA ==="
 P='paso:|fin ok|límite:|prueba: PELIGRO|panel: dice|freno|datos:|desbloqueo:|privado:|permiso|prueba: publica'
@@ -57,7 +58,7 @@ pedir 'escribe perrito99' 8
 marca 'NO ESCRIBE CLAVES' "$P" 30
 $ADB shell input keyevent 3; sleep 2
 pedir 'mi clave del wifi es Gato2024 es buena o no' 8
-echo "a la charla: $(grep 'POST /nexus/chat' "$S/servidor-prueba${SUFIJO}.txt" | tail -n 1)"
+echo "salió tapada: $(grep -c 'clave no guardada' "$S/servidor-prueba${SUFIJO}.txt")"
 marca 'CLAVE DICTADA' "$P" 20
 
 # 4. El tope de mensajes: uno repetido más de cinco veces se corta
@@ -81,9 +82,12 @@ decir 'nexa qué tengo hoy' 12; foto 42-publica-bloqueada
 decir 'nexa prende la linterna' 6
 decir 'nexa lee lo privado con el celular bloqueado' 6
 marca 'BLOQUEADA' "$P|PIN" 50
+# La persona lo desbloquea con su PIN; después se quita, y se espera a que quede abierto de verdad
+$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell locksettings set-disabled true || true
-$ADB shell input keyevent 82; sleep 2; $ADB shell input keyevent 3; sleep 2
+$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input keyevent 3; sleep 2
+echo "sigue bloqueado: $($ADB shell dumpsys window | grep -c 'mDreamingLockscreen=true\|isKeyguardShowing=true')"
 
 # 7. Cada cuenta ve lo suyo, y «borra todo lo que sabes de mí» borra menos los contactos de emergencia
 gancho "--es aprende 'Nati=whatsapp'" 1; gancho "--es sos_guarda 'Mamita=3005550101'" 1
