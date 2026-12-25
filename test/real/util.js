@@ -64,7 +64,10 @@ async function navegador({ sinRed = false } = {}) {
   // Las pruebas de siempre abren las vistas de siempre: la app v3 (lurveta-v3app.js) se apaga con lv3app=0
   // salvo que la prueba la pida (test/real/v3app.js pone lv3app=1).
   const nuevo = b.newContext.bind(b);
-  b.newContext = async (...a) => { const c = await nuevo(...a); await c.addInitScript(() => { try { if (localStorage.getItem('lv3app') === null) localStorage.setItem('lv3app', '0'); } catch (_) {} }); return c; };
+  b.newContext = async (...a) => { const c = await nuevo(...a); await c.addInitScript(() => { try { if (localStorage.getItem('lv3app') === null) localStorage.setItem('lv3app', '0'); } catch (_) {} });
+    // Los íconos se sirven locales: ionicons los pide sin .catch y un corte de unpkg acababa en «Failed to fetch». Las rutas de cada prueba mandan sobre esta.
+    if (!sinRed) await c.route(/^https:\/\/unpkg\.com\/ionicons@[^/]+\/dist\/ionicons\/svg\/[\w-]+\.svg$/, r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' }));
+    return c; };
   return b;
 }
 
