@@ -1,7 +1,8 @@
 // Temporal: rompe a propósito una cosa de la página. Falla si no encuentra qué romper.
 const fs = require('fs'); const S = 'public/script.js', U = 'public/upgames-ux.js', R = 'public/lurveta-r2.js';
 const M = {
-  'sin-recuperar-al-recargar': [[S, '(function ugRestaurarPosicion() {', '(function ugRestaurarPosicion() { return;']],
+  'memoria-no-baja': [[S, "scrollTo({ top: meta(), behavior: 'instant' });\n", '\n'], [S, "if (Math.abs(scrollY - meta()) > 30) scrollTo({ top: meta(), behavior: 'instant' });", '']],
+  'sin-memoria-de-posicion': [[S, '(function ugRestaurarPosicion() {', '(function ugRestaurarPosicion() { return;']],
   'sin-recordar-pestana': [[S, "lvTabPositions.get(t) ?? (t === 'main' ? ugScrollInicio : 0)", '0']],
   'falta-una-tarjeta': [[S, 'list.forEach((item, idx) => {', 'list.slice(1).forEach((item, idx) => {']],
   'videos-en-el-catalogo': [[S, ": ordenados.filter(i=>i.category!=='Video');", ': ordenados;']],

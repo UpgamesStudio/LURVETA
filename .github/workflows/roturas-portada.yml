@@ -13,7 +13,8 @@ jobs:
       matrix:
         include:
           - { nombre: control, espera: '' }
-          - { nombre: sin-recuperar-al-recargar, espera: 'al recargar o volver de otra página' }
+          - { nombre: sin-memoria-de-posicion, espera: 'al volver de otra página' }
+          - { nombre: memoria-no-baja, espera: 'al recargar' }
           - { nombre: sin-recordar-pestana, espera: 'al volver de otra pestaña' }
           - { nombre: falta-una-tarjeta, espera: 'el catálogo muestra cada publicación' }
           - { nombre: videos-en-el-catalogo, espera: 'el catálogo muestra cada publicación' }

@@ -151,7 +151,12 @@ const repetir = (lista, total) => { const base = lista.filter(i => i.category !=
   await p.reload({ waitUntil: 'domcontentloaded' }); await espera(7000);
   const y2 = await p.evaluate(() => scrollY);
   const dDespues = await diag();
-  C.prueba('al recargar o volver de otra página', yR > 200 && Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2} · ${JSON.stringify({ antes: dAntes, despues: dDespues })}`);
+  C.prueba('al recargar', yR > 200 && Math.abs(y2 - yR) < 80, `antes ${yR} · después ${y2} · ${JSON.stringify({ antes: dAntes, despues: dDespues })}`);
+  // Al recargar, el navegador también recupera la posición por su cuenta. Entrando de nuevo desde otra página solo lo hace Lurveta (ugRestaurarPosicion).
+  await p.goto(`${web.url}/public/politica-privacidad.html`, { waitUntil: 'domcontentloaded' });
+  await p.goto(`${web.url}/public/biblioteca.html`, { waitUntil: 'domcontentloaded' }); await espera(5000);
+  const y3 = await p.evaluate(() => scrollY);
+  C.prueba('al volver de otra página', yR > 200 && Math.abs(y3 - yR) < 80, `antes ${yR} · después ${y3} · ${JSON.stringify(await diag())}`);
 
   C.seccion('Salud general');
   C.prueba('sin imágenes rotas de Cloudinary (4xx/5xx)', imgsMal.size === 0, [...imgsMal].slice(0, 3).join('\n'));
