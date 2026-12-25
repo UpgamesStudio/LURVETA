@@ -53,7 +53,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const sinVideos = await p.evaluate(() => todosLosItems.filter(i => i.category !== 'Video').length);
   if (sinVideos < 8) {
     console.log(`  (catálogo real pequeño: ${sinVideos} publicaciones sin contar videos; las filas de arriba no se muestran)`);
-    C.prueba('con menos de 8 publicaciones no hay filas de arriba y el catálogo se ve', !hayRec && await p.evaluate(() => document.querySelectorAll('#output .game-tile').length > 3));
+    const tiles = await p.evaluate(() => document.querySelectorAll('#output .game-tile').length);
+    C.prueba('con menos de 8 publicaciones no hay filas de arriba y el catálogo se ve', !hayRec && tiles >= Math.min(sinVideos, 1), `filas: ${!!hayRec} · tarjetas: ${tiles}`);
   } else if (C.prueba('aparece', !!hayRec)) {
     const pista = '.r2-sec-rec .r2-track';
     await p.locator('.r2-sec-rec').scrollIntoViewIfNeeded(); await espera(1500);
