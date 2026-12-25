@@ -235,7 +235,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("rec_prueba")) {
                 java.util.Map<String, String> d = new java.util.HashMap<>();
                 for (String par : i.getStringExtra("rec_prueba").split(";")) { String[] kv = par.split("=", 2); if (kv.length == 2) d.put(kv[0].trim(), kv[1].trim()); }
-                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() + (d.containsKey("en") ? Long.parseLong(d.get("en")) : -Long.parseLong(d.getOrDefault("hace", "1800"))) * 1000L, false, 0);
+                RecordatoriosNexa.agregar(app, d.getOrDefault("texto", "algo"), System.currentTimeMillis() + (d.containsKey("en") ? Long.parseLong(d.get("en")) : -Long.parseLong(d.getOrDefault("hace", "1800"))) * 1000L, false, 0, d.getOrDefault("repite", ""), d.containsKey("pago"));
                 return;
             }
             // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
@@ -257,6 +257,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("suena_para")) { pararSonido = true; return; }
             if (i.hasExtra("abierta_ms")) { PanelNexa.pruebaAbiertaMs = Long.parseLong(i.getStringExtra("abierta_ms")); Log.i("ManosNexa", "prueba: conversación abierta por " + PanelNexa.pruebaAbiertaMs + " ms"); return; }
             if (i.hasExtra("rec_suena")) { RecordatoriosNexa.alSonar(app); return; }
+            // 0.7: la próxima de cada uno que se repite, sin decir qué es
+            if (i.hasExtra("rec_proximos")) { for (Recordatorios.R r : RecordatoriosNexa.leer(app)) Log.i("ManosNexa", "prueba: repite=" + r.repite + " próxima=" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date(r.cuando)) + " pendiente=" + (r.pendiente > 0) + " hecho=" + (r.hecho > 0)); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }

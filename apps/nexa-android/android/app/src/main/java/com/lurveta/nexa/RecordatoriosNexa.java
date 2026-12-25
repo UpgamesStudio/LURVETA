@@ -54,6 +54,7 @@ final class RecordatoriosNexa {
                 Recordatorios.R r = new Recordatorios.R();
                 r.id = o.optString("id"); r.texto = o.optString("texto"); r.cuando = o.optLong("cuando"); r.cita = o.optBoolean("cita"); r.antes = o.optInt("antes");
                 r.previoDado = o.optBoolean("previo"); r.veces = o.optInt("veces"); r.sigue = o.optLong("sigue"); r.evento = o.optLong("evento"); r.pasos = o.optString("pasos");
+                r.repite = o.optString("repite"); r.pendiente = o.optLong("pendiente"); r.hecho = o.optLong("hecho"); r.pago = o.optBoolean("pago");
                 if (!r.id.isEmpty() && r.cuando > 0) l.add(r);
             }
         } catch (Exception e) { Registro.w(TAG, "recordatorios: la lista guardada no se pudo leer"); }
@@ -64,19 +65,23 @@ final class RecordatoriosNexa {
         JSONArray a = new JSONArray();
         try {
             for (Recordatorios.R r : l) a.put(new JSONObject().put("id", r.id).put("texto", r.texto).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.antes)
-                .put("previo", r.previoDado).put("veces", r.veces).put("sigue", r.sigue).put("evento", r.evento).put("pasos", r.pasos == null ? "" : r.pasos));
+                .put("previo", r.previoDado).put("veces", r.veces).put("sigue", r.sigue).put("evento", r.evento).put("pasos", r.pasos == null ? "" : r.pasos)
+                .put("repite", r.repite).put("pendiente", r.pendiente).put("hecho", r.hecho).put("pago", r.pago));
         } catch (Exception ignorada) { /* claves fijas */ }
         Ajustes.recordatorios(c, a.toString());
     }
 
-    static Recordatorios.R agregar(Context c, String texto, long cuando, boolean cita, int antes) {
+    static Recordatorios.R agregar(Context c, String texto, long cuando, boolean cita, int antes) { return agregar(c, texto, cuando, cita, antes, "", false); }
+
+    /** `repite`: cada cuánto (Repite), o "" si es una sola vez. Lo que se repite no va al calendario: ahí quedaría una sola vez. */
+    static Recordatorios.R agregar(Context c, String texto, long cuando, boolean cita, int antes, String repite, boolean pago) {
         Recordatorios.R r = new Recordatorios.R();
         r.id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 1296), 36);
-        r.texto = texto; r.cuando = cuando; r.cita = cita; r.antes = cita ? antes : 0;
-        if (cita) r.evento = alCalendario(c, r);
+        r.texto = texto; r.cuando = cuando; r.cita = cita; r.antes = cita ? antes : 0; r.repite = repite; r.pago = pago;
+        if (cita && repite.isEmpty()) r.evento = alCalendario(c, r);
         synchronized (candado) { List<Recordatorios.R> l = leer(c); l.add(r); escribir(c, l); }
         ultimoGuardado = r.id; ultimoBorrado = null; ultimoCambio = System.currentTimeMillis();
-        Registro.i(TAG, "recordatorios: guardado uno" + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
+        Registro.i(TAG, "recordatorios: guardado uno" + (repite.isEmpty() ? "" : " que se repite") + (cita ? " (cita" + (r.evento > 0 ? ", también en el calendario)" : ")") : "") + ", suena en " + Math.max(0, (r.proximo() - System.currentTimeMillis()) / 1000) + " s");
         programar(c);
         return r;
     }
@@ -166,6 +171,11 @@ final class RecordatoriosNexa {
             for (Recordatorios.R r : new ArrayList<>(l)) {
                 if (r.proximo() > ahora + 15000) continue;
                 cambio = true;
+                if (!r.repite.isEmpty()) {
+                    // 0.7: con el teléfono apagado varias vueltas solo se dice la última; «cada 8 horas» ya pasadas no se dicen
+                    if (r.cuando <= ahora) Repite.alDia(r, ahora, tz);
+                    if (r.repite.startsWith("min:") && r.sigue == 0 && ahora - r.cuando > 10 * 60000L) { Repite.vencer(r, ahora, tz); r.pendiente = 0; continue; }
+                }
                 // 0.6.7: una acción programada no se repite ni se pospone: se hace una vez (o se pregunta si se pasó la hora)
                 if (r.pasos != null && !r.pasos.isEmpty()) { l.remove(r); hacer.add(r); continue; }
                 boolean previo = r.cita && r.antes > 0 && !r.previoDado && r.sigue == 0 && ahora < r.cuando - 60000;
@@ -185,7 +195,8 @@ final class RecordatoriosNexa {
                 ids.append(r.id);
                 pregunta = true;
                 // Sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación)
-                r.sigue = r.veces >= Recordatorios.VECES ? Recordatorios.NUNCA : ahora + Recordatorios.REPITE_MIN * 60000L;
+                if (r.veces >= Recordatorios.VECES && !r.repite.isEmpty()) Repite.vencer(r, ahora, tz);     // y la próxima vez también suena
+                else r.sigue = r.veces >= Recordatorios.VECES ? Recordatorios.NUNCA : ahora + Recordatorios.REPITE_MIN * 60000L;
             }
             // Los que nadie atendió se sueltan al día siguiente
             for (Recordatorios.R r : new ArrayList<>(l)) if (r.sigue == Recordatorios.NUNCA && ahora - r.cuando > 86400000L) { l.remove(r); cambio = true; }
@@ -207,17 +218,38 @@ final class RecordatoriosNexa {
     }
 
     /** «Listo»: se quitan y se cierra el aviso. */
-    static void listo(Context c, String ids) {
+    static String listo(Context c, String ids) {
+        String vuelve = "";
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
             List<String> cuales = java.util.Arrays.asList(ids.split(","));
             List<Recordatorios.R> queda = new ArrayList<>();
-            for (Recordatorios.R r : l) { if (cuales.contains(r.id)) { if (r.evento > 0 && !r.cita) delCalendario(c, r.evento); } else queda.add(r); }
+            for (Recordatorios.R r : l) { if (cuales.contains(r.id) && !r.repite.isEmpty()) { Repite.cerrar(r, System.currentTimeMillis(), TimeZone.getDefault()); queda.add(r); if (vuelve.isEmpty() && !r.repite.matches("dia|min:.*")) vuelve = " Te lo vuelvo a recordar " + Recordatorios.diaDicho(r.cuando, System.currentTimeMillis(), TimeZone.getDefault()) + "."; } else if (cuales.contains(r.id)) { if (r.evento > 0 && !r.cita) delCalendario(c, r.evento); } else queda.add(r); }
             escribir(c, queda);
         }
         cerrarAviso(c);
         programar(c);
-        Registro.i(TAG, "recordatorios: listo");
+        Registro.i(TAG, "recordatorios: listo" + (vuelve.isEmpty() ? "" : ", y queda para la próxima"));
+        return cuantos(ids) > 1 ? "Listo." : "Listo." + vuelve;
+    }
+
+    private static int cuantos(String ids) { return ids.split(",").length; }
+
+    /** 0.7: «ya pagué lo de Railway», sin que esté sonando. Devuelve cómo quedó («hecho», «ya») y deja en `r` el recordatorio al día. */
+    static String cerrar(Context c, Recordatorios.R r) {
+        String como = "hecho";
+        synchronized (candado) {
+            List<Recordatorios.R> l = leer(c);
+            for (Recordatorios.R x : new ArrayList<>(l)) if (x.id.equals(r.id)) {
+                if (x.repite.isEmpty()) { if (x.evento > 0 && !x.cita) delCalendario(c, x.evento); l.remove(x); }
+                else { como = Repite.cerrar(x, System.currentTimeMillis(), TimeZone.getDefault()); r.cuando = x.cuando; r.hecho = x.hecho; r.pendiente = x.pendiente; }
+            }
+            escribir(c, l);
+        }
+        cerrarAviso(c);
+        programar(c);
+        Registro.i(TAG, "recordatorios: cerrado con «ya lo pagué» (" + como + ")");
+        return como;
     }
 
     /** «En 10 minutos»: vuelven a sonar entonces, y la cuenta de repeticiones empieza de nuevo. */
@@ -246,8 +278,10 @@ final class RecordatoriosNexa {
                 java.util.Calendar k = java.util.Calendar.getInstance();
                 k.setTimeInMillis(r.cuando);
                 if (hora >= 0 && hora <= 23 && minuto >= 0 && minuto <= 59) { k.set(java.util.Calendar.HOUR_OF_DAY, hora); k.set(java.util.Calendar.MINUTE, minuto); k.set(java.util.Calendar.SECOND, 0); k.set(java.util.Calendar.MILLISECOND, 0); }
-                if (k.getTimeInMillis() <= System.currentTimeMillis()) break;
-                r.cuando = k.getTimeInMillis(); r.sigue = 0; r.veces = 0; r.previoDado = false;
+                long nueva = k.getTimeInMillis();
+                if (!r.repite.isEmpty() && nueva <= System.currentTimeMillis()) nueva = Repite.proxima(r.repite, nueva, System.currentTimeMillis(), TimeZone.getDefault());
+                if (nueva <= System.currentTimeMillis()) break;
+                r.cuando = nueva; r.sigue = 0; r.veces = 0; r.previoDado = false;
                 if (r.cita && antes >= 0 && antes <= 1440) r.antes = antes;
                 bien = true;
             }

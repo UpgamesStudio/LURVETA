@@ -719,7 +719,9 @@ final class Ordenes {
         // «Anota este sitio como mi casa» guarda un lugar, no un recordatorio
         String sitio = Lugares.entender(todo, original);
         if (sitio != null && sitio.startsWith("{\"tipo\":\"lugar_guardar\"")) return "[" + sitio + "]";
-        String rec = Recordatorios.agenda(todo, ahora, zona);
+        String rec = Pagos.pagos(todo);
+        if (rec == null) rec = Pagos.hecho(todo, original);
+        if (rec == null) rec = Recordatorios.agenda(todo, ahora, zona);
         if (rec == null) rec = Recordatorios.quitar(todo, original);
         if (rec == null) rec = Recordatorios.deshacer(todo);
         if (rec == null) { Recordatorios.Pedido pedido = Recordatorios.pedido(todo, original, ahora, zona); if (pedido != null) rec = Recordatorios.paso(pedido); }

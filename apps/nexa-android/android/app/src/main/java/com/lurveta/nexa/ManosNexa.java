@@ -1069,6 +1069,13 @@ public class ManosNexa extends AccessibilityService {
                     Recordatorios.Pedido p = pedidoDe(new JSONObject(e.optString("texto")));
                     long ahora = System.currentTimeMillis();
                     if ("texto".equals(falta)) p.texto = t.replaceAll("(?i)^(?:que|de que|de|lo de)\\s+", "");
+                    else if ("repite".equals(falta)) {
+                        String cada = Repite.completar(p.repite, t);
+                        if (cada == null) throw new IllegalStateException("pedido nuevo");
+                        p.repite = cada;
+                        Recordatorios.completar(p, t, ahora, java.util.TimeZone.getDefault());      // «el 24 a las 8 de la mañana» trae también la hora
+                        p.dia = "";
+                    }
                     else if ("ampm".equals(falta)) { int h = Recordatorios.mananaOTarde(t, p.hora); if (h < 0) throw new IllegalStateException("pedido nuevo"); p.hora = h; p.duda = false; }
                     else if (!Recordatorios.completar(p, t, ahora, java.util.TimeZone.getDefault())) throw new IllegalStateException("pedido nuevo");
                     return ordenar("[" + Recordatorios.paso(p) + "]");
@@ -2007,13 +2014,14 @@ public class ManosNexa extends AccessibilityService {
             }
             case "recordatorio_respuesta": {
                 String ids = a.optString("ids");
-                if ("listo".equals(a.optString("que"))) { RecordatoriosNexa.listo(this, ids); return new Hecho(tipo, true, "Listo."); }
+                if ("listo".equals(a.optString("que"))) return new Hecho(tipo, true, RecordatoriosNexa.listo(this, ids));
                 int min = Math.max(1, a.optInt("minutos", Recordatorios.LUEGO_MIN));
                 RecordatoriosNexa.posponer(this, ids, min);
                 return new Hecho(tipo, true, "Te lo recuerdo en " + Ordenes.duracionDicha(min * 60) + ".");
             }
             case "agenda": {
                 if (!pantallaLista() && ocultaEnBloqueo() && !Ajustes.privadoBloqueado(this)) return new Hecho(tipo, true, "Tu teléfono oculta lo privado con la pantalla bloqueada: desbloquéalo y te digo qué tienes");
+                if (a.has("pagos")) return new Hecho(tipo, true, Pagos.dichos(RecordatoriosNexa.leer(this), a.optString("pagos").replace(' ', '_'), a.optBoolean("cuanto"), System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
                 return new Hecho(tipo, true, Recordatorios.agendaDicha(RecordatoriosNexa.leer(this), a.optString("dia").trim().replaceAll("^(\\d{4}) (\\d{2}) (\\d{2})$", "$1-$2-$3"), System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
             }
             case "recordatorio_quitar": {
@@ -2035,6 +2043,21 @@ public class ManosNexa extends AccessibilityService {
                 RecordatoriosNexa.quitar(this, r.id);
                 RecordatoriosNexa.ultimoBorrado = r; RecordatoriosNexa.ultimoGuardado = ""; RecordatoriosNexa.ultimoCambio = System.currentTimeMillis();
                 return new Hecho(tipo, true, Recordatorios.borrado(r, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado().dato(recVisto(r));
+            }
+            case "recordatorio_hecho": {
+                // 0.7: «ya pagué lo de Railway». Nunca adivina cuál: si dos se parecen, pregunta
+                List<Recordatorios.R> todos = new ArrayList<>();
+                for (Recordatorios.R x : RecordatoriosNexa.leer(this)) if (x.pasos == null || x.pasos.isEmpty()) todos.add(x);
+                Recordatorios.R r = null;
+                if (texto.isEmpty()) {
+                    // «Ya lo pagué» a secas: el que acaba de sonar o quedó sin contestar, si es uno solo
+                    int n = 0;
+                    for (Recordatorios.R x : todos) if (x.pendiente > 0 || x.cuando <= System.currentTimeMillis()) { r = x; n++; }
+                    if (n != 1) { r = null; if (n > 1) return new Hecho(tipo, true, "¿Cuál pagaste? Dime, por ejemplo, «ya pagué " + todos.get(0).texto.replaceFirst("(?iu)^pagar ", "") + "».").reservado(); }
+                } else r = Recordatorios.buscar(todos, texto);
+                if (r == null) return new Hecho(tipo, true, texto.isEmpty() ? "Listo. No tengo ningún pago esperando respuesta." : "Listo. No encontré uno solo que se llame así entre tus recordatorios, así que no cambié nada. Dime «qué pagos tengo» y te los leo.").reservado();
+                String como = RecordatoriosNexa.cerrar(this, r);
+                return new Hecho(tipo, true, Pagos.cerrado(r, como, System.currentTimeMillis(), java.util.TimeZone.getDefault())).reservado();
             }
             case "recordatorio_deshacer": {
                 boolean reciente = System.currentTimeMillis() - RecordatoriosNexa.ultimoCambio < 5 * 60000L;
@@ -2157,7 +2180,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
+    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto";
 
     /** El celular está bloqueado de verdad: hace falta PIN, patrón, huella o contraseña para entrar. */
     private boolean bloqueadoDeVerdad() {
@@ -2174,7 +2197,7 @@ public class ManosNexa extends AccessibilityService {
         String t = "";
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) { t = a.optString("tipo"); break; } }
         if (t.matches("mensajes|responder")) return "Tus mensajes son privados. " + ABRE + ", y te los leo.";
-        if (t.matches("agenda|recordatorio_quitar|recordatorio_deshacer")) return "Tu agenda es privada. " + ABRE + ", y te la digo.";
+        if (t.matches("agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho")) return "Tu agenda es privada. " + ABRE + ", y te la digo.";
         if (t.matches("camara|foto")) return "La cámara es privada. " + ABRE + ", y la uso.";
         if (t.matches("ubicacion|lugares|lugar_guardar|lugar_quitar")) return "Dónde estás es privado. " + ABRE + ", y te lo digo.";
         return "Eso es privado. " + ABRE + ", y lo hago.";
@@ -2199,7 +2222,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
+    private static final String SIN_DESBLOQUEAR = "avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -5182,6 +5205,8 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // ── Recordatorios y citas ───────────────────────────────────────────────────
+    private static int horaDe(long t) { java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(t); return c.get(java.util.Calendar.HOUR_OF_DAY); }
+
     private static Recordatorios.Pedido pedidoDe(JSONObject a) {
         Recordatorios.Pedido p = new Recordatorios.Pedido();
         p.texto = a.optString("texto").trim();
@@ -5193,6 +5218,8 @@ public class ManosNexa extends AccessibilityService {
         p.cita = a.optBoolean("cita");
         p.enSegundos = a.optInt("en_segundos", -1);
         p.parte = a.optString("parte");
+        p.repite = a.optString("repite").replace(' ', ',');
+        p.pago = a.optBoolean("pago");
         return p;
     }
 
@@ -5205,7 +5232,8 @@ public class ManosNexa extends AccessibilityService {
         Recordatorios.Pedido p = pedidoDe(a);
         long ahora = System.currentTimeMillis();
         java.util.TimeZone tz = java.util.TimeZone.getDefault();
-        if (p.texto.isEmpty()) { esperar(tipo, "texto", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, "¿Qué te recuerdo?").dato(pedidoVisto(p)); }
+        if (p.texto.isEmpty()) { esperar(tipo, "texto", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, p.pago ? "¿Qué es lo que pagas?" : "¿Qué te recuerdo?").dato(pedidoVisto(p)); }
+        if (!p.repite.isEmpty()) return repetido(p, ahora, tz);
         long cuando;
         if (p.enSegundos > 0) cuando = ahora + Math.min(p.enSegundos, 604800) * 1000L;
         else {
@@ -5236,6 +5264,41 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, p.enSegundos <= 0, r.evento > 0)).reservado().dato(visto);
     }
 
+    /**
+     * 0.7: un recordatorio que se repite. Pregunta solo lo que cambia el resultado (qué día del mes); si falta la hora, son
+     * las 9 y lo dice. Una pastilla o algo de todos los días sí pregunta la hora. Aquí nada se paga: solo se recuerda.
+     */
+    private Hecho repetido(Recordatorios.Pedido p, long ahora, java.util.TimeZone tz) {
+        final String tipo = "recordatorio";
+        if (Repite.falta(p.repite)) { esperar(tipo, "repite", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, Repite.pregunta(p.repite)).dato(pedidoVisto(p)); }
+        boolean corrido = p.repite.startsWith("min:"), dijoHora = p.hora >= 0;
+        if (corrido && Integer.parseInt(p.repite.substring(4)) < Repite.MINIMO_MIN) return new Hecho(tipo, false, "Lo más seguido que puedo es cada media hora. Dime cada cuánto te aviso");
+        if (p.hora < 0 && !corrido) {
+            if (p.repite.equals("dia") || p.repite.equals("dias:1")) { esperar(tipo, "hora", null, null, Recordatorios.paso(p)); return new Hecho(tipo, true, "¿A qué hora?").dato(pedidoVisto(p)); }
+            p.hora = p.parte.equals("tarde") ? 15 : p.parte.equals("noche") ? 20 : Repite.HORA; p.minuto = 0; p.duda = false;
+        } else if (p.duda) {
+            int h12 = p.hora % 12 == 0 ? 12 : p.hora % 12;
+            if (h12 >= 1 && h12 <= 6) p.hora = h12 + 12;
+            else {
+                esperar(tipo, "ampm", null, null, Recordatorios.paso(p));
+                return new Hecho(tipo, true, "¿A las " + h12 + (p.minuto > 0 ? ":" + (p.minuto < 10 ? "0" : "") + p.minuto : "") + " de la mañana o de la " + (h12 == 12 ? "tarde" : "noche") + "? Dime cuál.").dato(pedidoVisto(p));
+            }
+            p.duda = false;
+        }
+        long cuando = Repite.primera(p.repite, p.dia, p.hora, p.minuto, ahora, tz);
+        if (cuando <= ahora) return new Hecho(tipo, false, "No entendí cada cuánto es. Dímelo otra vez, por ejemplo «el 24 de cada mes»");
+        // Si ya está guardado lo mismo, no se hace otro: sonaría dos veces
+        for (Recordatorios.R x : RecordatoriosNexa.leer(this)) if (x.repite.equals(p.repite) && Parecido.llano(x.texto).equals(Parecido.llano(p.texto))) {
+            if (dijoHora) { RecordatoriosNexa.cambiar(this, x.id, p.hora, p.minuto, -1); for (Recordatorios.R y : RecordatoriosNexa.leer(this)) if (y.id.equals(x.id)) x = y; }
+            Registro.i(TAG, "recordatorios: ese ya estaba" + (dijoHora ? ", le cambio la hora" : ""));
+            return new Hecho(tipo, true, "Ese ya lo tenías. " + Recordatorios.guardado(x, ahora, tz, true, false).replaceFirst("^Listo\\. ", "")).reservado();
+        }
+        Recordatorios.R r = RecordatoriosNexa.agregar(this, p.texto, cuando, p.cita, p.cita ? 60 : 0, p.repite, p.pago);
+        JSONObject visto = null;
+        try { visto = new JSONObject().put("id", r.id); } catch (Exception ignorada) { /* clave fija */ }
+        return new Hecho(tipo, true, Recordatorios.guardado(r, ahora, tz, dijoHora, false)).reservado().dato(visto);
+    }
+
     /** Un recordatorio tal como lo piden las pantallas de la app: texto, día ya escrito, hora y minuto. */
     static JSONObject recVisto(Recordatorios.R r) {
         try {
@@ -5244,7 +5307,8 @@ public class ManosNexa extends AccessibilityService {
             c.setTimeInMillis(r.cuando);
             String dia = Recordatorios.diaDicho(r.cuando, System.currentTimeMillis(), tz);
             return new JSONObject().put("id", r.id).put("texto", r.texto.substring(0, 1).toUpperCase() + r.texto.substring(1)).put("dia", dia.substring(0, 1).toUpperCase() + dia.substring(1))
-                .put("hora", c.get(java.util.Calendar.HOUR_OF_DAY)).put("minuto", c.get(java.util.Calendar.MINUTE)).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.cita ? r.antes : 0);
+                .put("hora", c.get(java.util.Calendar.HOUR_OF_DAY)).put("minuto", c.get(java.util.Calendar.MINUTE)).put("cuando", r.cuando).put("cita", r.cita).put("antes", r.cita ? r.antes : 0)
+                .put("repite", r.repite.isEmpty() ? "" : Repite.dicho(r.repite)).put("pago", Pagos.es(r));
         } catch (Exception e) { return null; }
     }
 
@@ -5482,6 +5546,16 @@ public class ManosNexa extends AccessibilityService {
             Recordatorios.R vieja = null;
             if (mover) {
                 for (Recordatorios.R x : RecordatoriosNexa.programadas(this)) if (x.id.equals(ultimaProgramada)) vieja = x;
+                // «Mejor a las 8» justo después de guardar un recordatorio: es la hora de ese
+                if (!RecordatoriosNexa.ultimoGuardado.isEmpty() && (vieja == null || !vieja.id.equals(RecordatoriosNexa.ultimoGuardado)) && System.currentTimeMillis() - RecordatoriosNexa.ultimoCambio < 5 * 60000L && a.optInt("hora", -1) >= 0 && a.optString("dia").isEmpty()) {
+                    for (Recordatorios.R x : RecordatoriosNexa.leer(this)) if (x.id.equals(RecordatoriosNexa.ultimoGuardado) && (x.pasos == null || x.pasos.isEmpty())) {
+                        int h = a.optInt("hora");
+                        if (a.has("duda") && h >= 1 && h <= 12) h = h % 12 >= 1 && h % 12 <= 6 ? h % 12 + 12 : h % 12 == 0 ? 12 : x.cuando > 0 && horaDe(x.cuando) >= 12 ? h % 12 + 12 : h % 12;
+                        if (!RecordatoriosNexa.cambiar(this, x.id, h, a.optInt("minuto", 0), -1)) return new Hecho(tipo, false, "Esa hora ya pasó. Dime otra.");
+                        for (Recordatorios.R y : RecordatoriosNexa.leer(this)) if (y.id.equals(x.id)) x = y;
+                        return new Hecho(tipo, true, Recordatorios.guardado(x, ahora, tz, true, false)).reservado();
+                    }
+                }
                 List<Recordatorios.R> todas = RecordatoriosNexa.programadas(this);
                 if (vieja == null && todas.size() == 1) vieja = todas.get(0);
                 if (vieja == null) return new Hecho(tipo, false, todas.isEmpty() ? "No tengo nada programado para cambiar." : "¿Cuál cambio? Dime, por ejemplo, «la llamada a mamita, mejor a la 1».");
@@ -5710,20 +5784,20 @@ public class ManosNexa extends AccessibilityService {
         esperaHasta = SystemClock.uptimeMillis() + 4 * 60000L;
         // Sobre otras apps sale como en el diseño: qué es, la hora y dos botones que valen lo mismo que decirlo
         boolean pasado = texto.startsWith("Con el teléfono apagado");
-        String que0 = texto.replaceFirst("\\. Di «listo».*$", "");
+        String que0 = texto.replaceFirst("\\. Di «(?:listo|ya lo pagué)».*$", "");
         int dos = que0.indexOf(": ");
         if (dos >= 0) que0 = que0.substring(dos + 2);
         String hora = "";
         try { hora = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()); } catch (Exception ignorada) { /* sin formato de hora */ }
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta(que0.isEmpty() ? "Recordatorio" : Character.toUpperCase(que0.charAt(0)) + que0.substring(1), pasado ? "Se pasó con el teléfono apagado" : hora.isEmpty() ? "Ahora" : "Ahora, " + hora, "", "",
-            new String[] { "Listo", "En " + Recordatorios.LUEGO_MIN + " min" }, new String[] { "listo", "en " + Recordatorios.LUEGO_MIN + " minutos" }, false, false);
+            new String[] { texto.contains("«ya lo pagué»") ? "Ya lo pagué" : "Listo", "En " + Recordatorios.LUEGO_MIN + " min" }, new String[] { "listo", "en " + Recordatorios.LUEGO_MIN + " minutos" }, false, false);
         preguntarEnVoz(texto, dicho -> {
             int[] min = new int[1];
             String que = Recordatorios.respuesta(dicho, min);
             if (que.isEmpty()) return;                                   // no respondió: se repite solo a los 5 minutos
             JSONObject e = espera;
             if (e != null && "recordatorio".equals(e.optString("tipo")) && ids.equals(e.optString("texto"))) espera = null;
-            if ("listo".equals(que)) { RecordatoriosNexa.listo(this, ids); decirEnVoz("Listo."); }
+            if ("listo".equals(que)) decirEnVoz(RecordatoriosNexa.listo(this, ids));
             else { RecordatoriosNexa.posponer(this, ids, min[0]); decirEnVoz("Te lo recuerdo en " + Ordenes.duracionDicha(min[0] * 60) + "."); }
         }, tj);
     }
