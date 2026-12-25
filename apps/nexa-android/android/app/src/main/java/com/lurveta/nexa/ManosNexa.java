@@ -1511,13 +1511,25 @@ public class ManosNexa extends AccessibilityService {
 
     // ── 0.6.9 · Horizonte ─────────────────────────────────────────────────────────────────────
     /** Dónde hay letra o algo que tocar en la app de abajo, en dp: {x, y, w, h, peso}. Cabecera del chat 2, caja de texto y Enviar 3. */
+    /**
+     * La burbuja lee la pantalla aparte solo cuando Nexa no está haciendo nada ni el celular está bloqueado: esa lectura
+     * compite con la de la tarea (desbloquear con el PIN, buscar un chat) y la volvía lenta. Si una tarea empieza a mitad,
+     * la lectura se corta.
+     */
+    boolean horizontePuedeLeer() {
+        if (ocupado) return false;
+        try { KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE); return km == null || !km.isKeyguardLocked(); }
+        catch (Exception e) { return false; }
+    }
+
     List<double[]> letrasParaHorizonte(float d) {
         List<double[]> out = new ArrayList<>();
+        if (!horizontePuedeLeer()) return out;
         AccessibilityNodeInfo raiz = raizDeApp();
         if (raiz == null || vetada(raiz)) return out;
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
         Rect r = new Rect(); int vistos = 0;
-        while (!cola.isEmpty() && vistos < 600) {
+        while (!cola.isEmpty() && vistos < 600 && !ocupado) {
             AccessibilityNodeInfo n = cola.poll(); vistos++;
             if (n == null) continue;
             boolean letra = n.getText() != null && n.getText().length() > 0 || n.getContentDescription() != null && n.getContentDescription().length() > 0;
@@ -1537,12 +1549,13 @@ public class ManosNexa extends AccessibilityService {
 
     /** Para el primer atajo: «otro» si lo escrito está en otro idioma, «imagen» si casi no hay letra y hay una imagen grande. Se decide aquí, sin servidor. */
     String[] vistaParaHorizonte() {
+        if (!horizontePuedeLeer()) return new String[] { "normal" };
         AccessibilityNodeInfo raiz = raizDeApp();
         if (raiz == null || vetada(raiz)) return new String[] { "normal" };
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(raiz);
         StringBuilder b = new StringBuilder(); Rect r = new Rect(); long imagen = 0; int vistos = 0;
         DisplayMetrics dm = getResources().getDisplayMetrics(); long pantalla = (long) dm.widthPixels * dm.heightPixels;
-        while (!cola.isEmpty() && vistos < 600) {
+        while (!cola.isEmpty() && vistos < 600 && !ocupado) {
             AccessibilityNodeInfo n = cola.poll(); vistos++;
             if (n == null) continue;
             if (n.getText() != null) b.append(' ').append(n.getText());

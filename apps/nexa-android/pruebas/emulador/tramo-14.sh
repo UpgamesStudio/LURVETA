@@ -101,7 +101,7 @@ hz cerrar 1
 hz dia 1
 foto e14-18-borde-del-mensaje-del-dia
 hz sindia 1
-marca 'OTRAS' 'horizonte|boton:|prueba:' 40
+marca 'OTRAS' 'horizonte|boton: (movido|llevado)|prueba:' 90
 
 # 8. Encima de un banco se esconde con su sonido y se quitan sus ventanas; al salir, vuelve
 $ADB shell input keyevent 3; sleep 2

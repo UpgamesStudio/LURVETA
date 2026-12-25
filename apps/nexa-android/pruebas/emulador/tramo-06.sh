@@ -303,6 +303,8 @@ marca 'SOSTENER CON EL DEDO' "$FM" 30
 $ADB shell input keyevent 3; sleep 2
 
 echo "=== 0.6 TE ESCUCHO: la hoja mientras oye, con «Escribir» y «Cancelar» (pantalla 1-3, su elección del 23 dic) ==="
+# empieza en reposo: si quedó una conversación abierta, el toque la cerraría en vez de abrir la escucha
+gancho "--es oido 'gracias'" 4
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 FH='panel: muestra|panel: escuchando|panel: escribiendo|panel: escucha cancelada|panel: «Escribir»|prueba: no había|horizonte'
 # 0.6.1: la hoja sale cuando la persona toca la burbuja para hablar (con «nexa» sigue oyendo sin taparle la pantalla)
