@@ -749,11 +749,26 @@ public class ManosNexa extends AccessibilityService {
         // abrir el chat); bloqueado, solo quién y que desbloquee. Los códigos y los bancos siguen sin decirse (Avisos.secreto)
         if ("leer".equals(Ajustes.avisosModo(this)) && !cerrado) {
             try {
-                JSONArray pasos = new JSONArray();
+                StringBuilder dicho = new StringBuilder();
                 java.util.LinkedHashSet<String> ya = new java.util.LinkedHashSet<>();
-                for (Avisos.Llegada x : l) if (x.mensaje && !x.quien.isEmpty() && ya.add(x.app + "|" + x.quien))
-                    pasos.put(new JSONObject().put("tipo", "mensajes").put("modo", "leer").put("de", x.quien).put("app", x.app.contains("Business") ? "whatsapp business" : "whatsapp").put("solo_aviso", true));
-                if (pasos.length() > 0) { Registro.i(TAG, "avisos: leo en voz alta " + pasos.length() + " chat(s) que llegaron"); ordenar(pasos.toString()); return; }
+                int n = 0;
+                for (Avisos.Llegada x : l) {
+                    if (!x.mensaje || x.quien.isEmpty() || !ya.add(x.app + "|" + x.quien)) continue;
+                    String ap = x.app.contains("Business") ? "business" : "whatsapp";
+                    Mensajes.Chat c = Mensajes.buscar(deApp(MensajesNexa.pendientes(), ap), x.quien, ap);
+                    // Se lee desde su notificación, sin abrir el chat; si ya no está, solo quién escribió
+                    String t = c != null && !c.nuevos().isEmpty() ? Mensajes.leer(c, false) : x.quien + " te escribió por " + x.app + ".";
+                    if (c != null) { MensajesNexa.dicho(c); lecturaClave = c.clave; lecturaHasta = SystemClock.uptimeMillis() + 300000; recordar(c.titulo, "business".equals(c.app) ? "com.whatsapp.w4b" : "com.whatsapp"); }
+                    if (dicho.length() > 0) dicho.append(' ');
+                    dicho.append(t);
+                    n++;
+                }
+                if (n > 0) {
+                    Registro.i(TAG, "avisos: leo en voz alta " + n + " chat(s) que llegaron");
+                    ultimaLectura = dicho.toString();
+                    decirEnVoz(dicho.toString());
+                    return;
+                }
             } catch (Exception ignorada) { /* se anuncia como siempre */ }
         }
         final String frase = Avisos.anuncio(l, cerrado);
@@ -4216,6 +4231,8 @@ public class ManosNexa extends AccessibilityService {
                     // Nadie reciente: el chat de más arriba en la lista de la app es el de lo último que llegó
                     String p2 = pk != null ? pk : waInstalada("com.whatsapp") ? "com.whatsapp" : "com.whatsapp.w4b";
                     String primero = primerChat(p2);
+                    // Sin chats a la vista y sin el acceso a notificaciones: no sé qué llegó, así que pido ese acceso
+                    if (primero == null && !MensajesNexa.permitido(this)) { Hecho sinA = sinAccesoAMensajes(tipo); if (sinA != null) return sinA; }
                     if (primero == null) { if (pron) { esperar("mensajes", "quien", null, corta(p2), a.toString()); return new Hecho(tipo, true, "No sé de quién hablas. ¿De quién?"); } return new Hecho(tipo, false, "No encontré chats en " + nombreWa(p2) + "."); }
                     quien = new String[] { primero, p2 };
                 }
