@@ -976,6 +976,12 @@ public class ManosNexa extends AccessibilityService {
             new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Registro.w(TAG, "emergencia: fallo", e); } }).start();
             return true;
         }
+        // 0.6.7: «espera» mientras avisa una programada (aunque Nexa todavía esté hablando) la frena
+        if (SystemClock.uptimeMillis() < programadaAvisoHasta && esFrenar(texto)) {
+            programadaFrenada = true;
+            Registro.i(TAG, "programada: «espera» llegó mientras avisaba");
+            return true;
+        }
         if (ocupado) return false;
         // 0.6.7: con una versión que ya no se puede usar solo se deja actualizar (y la emergencia, que va arriba y en ordenar)
         if (ActualizarNexa.bloqueada(this) && !Ordenes.esEmergencia(texto)) {
@@ -5312,32 +5318,50 @@ public class ManosNexa extends AccessibilityService {
         String h0 = hora.replaceFirst("^a ", "");
         final String aviso = (primero != null ? primero.replaceFirst("\\.$", "") : (h0.startsWith("la ") ? "Es " : "Son ") + h0) + ": voy a " + texto + ". Di «espera» para frenarlo.";
         final int[] intentos = { 0 };
+        final boolean[] decidido = { false };
         final Runnable[] hacer = new Runnable[1];
         hacer[0] = () -> {
+            if (programadaFrenada) return;
             if (ocupado && intentos[0]++ < 6) { ui.postDelayed(hacer[0], 5000); return; }
+            programadaAvisoHasta = 0;
             decirAlTerminar = true;
             hiloDesde = SystemClock.uptimeMillis();
             conversa.dijo(hiloDesde, "(programada) " + texto, "programada", null);
             Registro.i(TAG, "programada: la hago ahora");
             if (!ordenar(pasos)) { decirAlTerminar = false; RecordatoriosNexa.notificar(this, "Pendiente: " + texto, "Era la hora de " + texto + " y no pude empezar. No lo hice.", "", false); }
         };
+        final Runnable decidir = () -> { if (decidido[0]) return; decidido[0] = true; if (programadaFrenada) frenarProgramada(texto); else ui.post(hacer[0]); };
+        programadaFrenada = false;
+        // Mientras lo dice y unos segundos después, un «espera» frena la programada (también si llega como orden aparte)
+        programadaAvisoHasta = SystemClock.uptimeMillis() + 2000 + aviso.length() * 85L + 6000;
         Registro.i(TAG, "programada: aviso antes de hacerla");
         if (panel == null || !pantallaLista()) {
             // Sin panel o con el teléfono bloqueado: lo dice y espera lo mismo antes de hacerla (lo que pida desbloquear, lo pide)
             decirEnVoz(aviso);
-            ui.postDelayed(hacer[0], 8000);
+            ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis());
             return;
         }
         // Lo dice en voz alta y escucha unos segundos por si dice «espera»
         panel.decirYOir(aviso, 5000, dicho -> {
-            if (Parecido.llano(dicho == null ? "" : dicho).matches(".*\\b(?:espera|esperate|espere|para|frena|frenala|detente|alto|cancela|cancelala|cancelalo|no|no la hagas|no lo hagas|todavia no|aun no)\\b.*")) {
-                Registro.i(TAG, "programada: frenada por voz");
-                RecordatoriosNexa.notificar(this, "Frenada: " + texto, "No la hice porque dijiste «espera».", "", false);
-                decirEnVoz("Listo, no la hago.");
-                return;
-            }
-            ui.post(hacer[0]);
+            if (esFrenar(dicho)) programadaFrenada = true;
+            decidir.run();
         }, null);
+        // Si otra orden corta la escucha, igual se decide al acabar el plazo
+        ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis() + 3000);
+    }
+
+    private volatile boolean programadaFrenada;
+    private volatile long programadaAvisoHasta;
+
+    private static boolean esFrenar(String dicho) {
+        return Parecido.llano(dicho == null ? "" : dicho).matches("^(?:nexa )?(?:espera|esperate|espere|para|frena|frenala|frenalo|detente|alto|cancela|cancelala|cancelalo|no|no la hagas|no lo hagas|todavia no|aun no|mejor no|no espera)\\b.{0,20}$");
+    }
+
+    private void frenarProgramada(String texto) {
+        programadaAvisoHasta = 0;
+        Registro.i(TAG, "programada: frenada por voz");
+        RecordatoriosNexa.notificar(this, "Frenada: " + texto, "No la hice porque dijiste «espera».", "", false);
+        decirEnVoz("Listo, no la hago.");
     }
 
     void recordatorioSuena(final String texto, final String ids, final boolean pregunta) {
