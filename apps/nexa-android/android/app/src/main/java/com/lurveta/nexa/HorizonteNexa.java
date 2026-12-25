@@ -181,19 +181,19 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── Lo que llega del panel ──
-    void oir(boolean deVoz) { ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
-    void abrio() { ui.post(() -> { m.abrio(); arrancar(); }); }
-    void palabras(String p) { ui.post(() -> { m.palabras(p); arrancar(); }); }
-    void nivel(float rmsDb) { m.nivel(Math.max(0, Math.min(1, (rmsDb + 2) / 12.0))); }
-    void pensar() { ui.post(() -> { m.pensar(); arrancar(); }); }
-    void hacer(String paso) { ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
-    void decir(String t) { ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
-    void dijo() { ui.post(() -> { m.dijo(); arrancar(); }); }
-    void acabar() { ui.post(() -> { m.acabar(); arrancar(); }); }
-    void fallar(String t) { ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }
-    void cerrar() { ui.post(() -> { if (!"reposo".equals(m.est) && !"sorda".equals(m.est) && !"banco".equals(m.est)) { m.cerrar(true); arrancar(); } }); }
-    void preguntar(String q, String[] ops, boolean riesgo, String pide) { ui.post(() -> { leerAparte(false); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
-    void sorda(boolean si) { ui.post(() -> { m.sorda(si); arrancar(); if (toque != null) toque.describir(); }); }
+    void oir(boolean deVoz) { PuenteGafas.conectar(s, null); PuenteGafas.di("oir"); ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
+    void abrio() { PuenteGafas.di("abrio"); ui.post(() -> { m.abrio(); arrancar(); }); }
+    void palabras(String p) { PuenteGafas.di("palabras", p, 0); ui.post(() -> { m.palabras(p); arrancar(); }); }
+    void nivel(float rmsDb) { double n = Math.max(0, Math.min(1, (rmsDb + 2) / 12.0)); m.nivel(n); PuenteGafas.nivel(n); }
+    void pensar() { PuenteGafas.di("pensar"); ui.post(() -> { m.pensar(); arrancar(); }); }
+    void hacer(String paso) { PuenteGafas.di("hacer", paso, 0); ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
+    void decir(String t) { PuenteGafas.di("decir", t, Math.max(1.2, t.length() * .066)); ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
+    void dijo() { PuenteGafas.di("dijo"); ui.post(() -> { m.dijo(); arrancar(); }); }
+    void acabar() { PuenteGafas.di("acabar"); ui.post(() -> { m.acabar(); arrancar(); }); }
+    void fallar(String t) { PuenteGafas.di("fallar", t, 0); ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }
+    void cerrar() { PuenteGafas.di("cerrar"); ui.post(() -> { if (!"reposo".equals(m.est) && !"sorda".equals(m.est) && !"banco".equals(m.est)) { m.cerrar(true); arrancar(); } }); }
+    void preguntar(String q, String[] ops, boolean riesgo, String pide) { PuenteGafas.preguntar(q, ops); ui.post(() -> { leerAparte(false); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
+    void sorda(boolean si) { PuenteGafas.si("sorda", si); ui.post(() -> { m.sorda(si); arrancar(); if (toque != null) toque.describir(); }); }
     void mensajeDelDia(boolean si) { ui.post(() -> { m.mensajeDelDia(si); arrancar(); }); }
     void escena(String e) {
         ui.post(() -> {
@@ -210,6 +210,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void banco(boolean si) {
         ui.post(() -> {
             if (si) {
+                PuenteGafas.di("cerrar");
                 m.banco(true); arrancar(); quitarZonas();
                 if (toque != null) { try { wm.removeView(toque); } catch (Exception ignorada) { /* ya no estaba */ } toque = null; }
                 ui.postDelayed(() -> { if ("banco".equals(m.est)) quitarTodo(); }, 900);
