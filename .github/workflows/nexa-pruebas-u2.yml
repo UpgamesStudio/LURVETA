@@ -1,10 +1,10 @@
 # Pruebas independientes de la 0.7.0, las dos versiones en una sola vuelta. Solo pruebas: esta rama no se fusiona ni publica nada.
 # Sin letra: la versión de prueba. «p»: la pública en Avanzado. «g»: la pública en Gratis. Subir sin [skip ci] es lo que lanza.
-name: Nexa · pruebas de la unión 2
+name: Nexa · pruebas de la unión 3
 
 on:
   push:
-    branches: ['claude/nexa-pruebas-u2']
+    branches: ['claude/nexa-pruebas-u3']
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: capturas-nexa-pruebas-u2
+  RAMA_CAPTURAS: capturas-nexa-pruebas-u3
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -214,11 +214,33 @@ jobs:
           retention-days: 7
 
 
+  # Las dos aplicaciones finales de la compilación del commit que se prueba, con su huella, a la rama de capturas
+  entrega:
+    name: Las dos aplicaciones finales
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions: { contents: write, actions: read }
+    env: { GH_TOKEN: '${{ github.token }}', CORRIDA: '52015901270', COMMIT: dfee1107e7593ec5703d9c14ec991dbf17f232b1 }
+    steps:
+      - run: |
+          set -eu
+          mkdir -p sal; cd sal
+          for i in $(seq 1 150); do R="$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$CORRIDA --jq '[.status,.conclusion,.head_sha]|@tsv')"; case "$R" in completed*) break;; esac; sleep 30; done
+          echo "$R"; [ "$R" = "$(printf 'completed\tsuccess\t%s' $COMMIT)" ]
+          gh run download $CORRIDA -R $GITHUB_REPOSITORY -n Nexa-apk -D a; gh run download $CORRIDA -R $GITHUB_REPOSITORY -n Nexa-publica-apk -D b
+          D="$(printf %s $COMMIT | cut -c1-8)"; mkdir -p "$D"; mv a/Nexa.apk "$D/Nexa-final.apk"; mv b/Nexa-publica.apk "$D/Nexa-publica-final.apk"
+          T="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          for f in "$D/Nexa-final.apk" "$D/Nexa-publica-final.apk"; do echo "== $f"; sha256sum "$f"; ls -l "$f" | awk '{print $5" bytes"}'; "$T/apksigner" verify --print-certs "$f" | grep -E 'SHA-256 digest|certificate DN'; "$T/aapt2" dump badging "$f" | grep -E '^package|debuggable|targetSdk'; done 2>&1 | tee "$D/firmas.txt"
+          git clone -q --depth 1 --branch capturas-nexa-pruebas-u3 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" pub 2>/dev/null || { git init -q pub; git -C pub checkout -q -b capturas-nexa-pruebas-u3; git -C pub remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"; }
+          cp -r "$D" pub/; cd pub; git add -A; git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa $D: las dos aplicaciones finales"
+          for k in $(seq 1 25); do git push -q origin capturas-nexa-pruebas-u3 && exit 0; sleep $((RANDOM % 9 + 2)); git pull -q --rebase origin capturas-nexa-pruebas-u3; done; exit 1
+
+
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (startsWith(matrix.tramo, '89') || startsWith(matrix.tramo, '76') || startsWith(matrix.tramo, '39')) && 120 || 65 }}
+    timeout-minutes: ${{ (startsWith(matrix.tramo, '89') || startsWith(matrix.tramo, '76') || startsWith(matrix.tramo, '39') || startsWith(matrix.tramo, '14')) && 120 || 65 }}
     permissions:
       contents: write
       actions: read
@@ -227,7 +249,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 15
       matrix:
-        tramo: ['391', '391p', '392', '392p', '399', '399p', '390', '390p', '04', '05', '15', '81', '84', '43', '44', '85', '84p', '06', '47', '06p', '393', '393p', '394', '394p', '396', '396p', '397', '397p', '395', '395p', '398', '398p', '46', '23', '26', '27', '56', '57', '178', '170', '80', '172', '49', '50', '91', '19', '19p', '52', '53', '65', '66', '51', '74g', '42', '54', '55', '18', '18p', '60', '69', '76p', '58', '59', '98p', '16', '16p', '67', '68', '20', '22', '22p', '23p', '21p', '75p', '24p', '25p', '26p', '83p', '72p', '28p', '17p', '37', '45', '34', '36', '14', '10']
+        tramo: ['46', '146', '147', '148', '80', '04', '46p', '146p', '147p', '148p', '80p', '15']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -249,7 +271,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
           bash apps/nexa-android/pruebas/emulador/dosapps.sh "$RUNNER_TEMP"; bash apps/nexa-android/pruebas/emulador/lector.sh "$RUNNER_TEMP/lector.apk"
       - name: Emulador · tramo ${{ matrix.tramo }}
-        timeout-minutes: ${{ (startsWith(matrix.tramo, '89') || startsWith(matrix.tramo, '76') || startsWith(matrix.tramo, '39')) && 105 || 45 }}
+        timeout-minutes: ${{ (startsWith(matrix.tramo, '89') || startsWith(matrix.tramo, '76') || startsWith(matrix.tramo, '39') || startsWith(matrix.tramo, '14')) && 105 || 45 }}
         run: bash apps/nexa-android/pruebas/emulador/emulador.sh "${{ matrix.tramo }}"
       # Lo que tiene que salir bien antes de cada APK, con ✓ o ✗. Cada fallo que se reporte se suma aquí.
       - name: Resumen del tramo
@@ -270,7 +292,7 @@ jobs:
         env:
           T: ${{ matrix.tramo }}
         run: |
-          B=capturas-nexa-pruebas-u2; U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; D="$T-$GITHUB_RUN_ID"
+          B=capturas-nexa-pruebas-u3; U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; D="$T-$GITHUB_RUN_ID"
           for k in $(seq 1 25); do
             cd "$RUNNER_TEMP"; rm -rf "$RUNNER_TEMP/pub"
             git clone -q --depth 1 --branch "$B" "$U" "$RUNNER_TEMP/pub" 2>/dev/null || { git init -q "$RUNNER_TEMP/pub"; git -C "$RUNNER_TEMP/pub" checkout -q -b "$B"; git -C "$RUNNER_TEMP/pub" remote add origin "$U"; }

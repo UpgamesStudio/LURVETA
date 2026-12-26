@@ -145,11 +145,11 @@ marca 'A UNA HORA' "$P" 40; $ADB logcat -c || true
 
 # 7b. Sin el permiso del brillo: lo que corre sola no abre ninguna pantalla, hace lo demás y lo cuenta; con el celular bloqueado, al desbloquear
 delante_de() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[a-z][a-zA-Z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
-decir 'nexa cuando me quite los audífonos baja el brillo y prende la linterna' 1; espera_n '¿La guardo' 1 25; gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Listo, la guardé' 1 25; gancho "--es oido 'gracias'" 3
+decir 'nexa cuando me quite los audífonos baja el brillo y sube el volumen' 1; espera_n '¿La guardo' 1 25; gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Listo, la guardé' 1 25; gancho "--es oido 'gracias'" 3
 $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS deny; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 gancho "--es auto_audio 'cable|Audifonos|0'" 1; espera_n 'me falta un permiso' 1 45; sleep 2; echo "sin permiso, delante: $(delante_de)"; foto e19-14-sin-permiso
 echo "avisos de permiso: $($ADB shell dumpsys notification --noredact | grep -c 'android.title=String (Me falta un permiso)')"
-gancho "--es oido 'gracias'" 2; decir 'nexa apaga la linterna' 4; gancho "--es oido 'gracias'" 2
+gancho "--es oido 'gracias'" 2; gancho "--es oido 'gracias'" 2
 marca 'SIN PERMISO' "$P" 40; $ADB logcat -c || true
 $ADB shell input keyevent 223; sleep 60; gancho "--es auto_audio 'cable|Audifonos|1'" 1; espera_n 'fin ok' 1 45; sleep 3
 echo "bloqueado, lo dijo ya: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No pude bajar el brillo')"

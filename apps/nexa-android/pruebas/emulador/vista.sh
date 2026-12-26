@@ -254,7 +254,7 @@ if [ "$VISTA" = cuelga ]; then      # Colgar no espera a la app que no contesta:
   llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'; }
   va() { if [ "$1" = 1 ]; then V=$((V + 1)); echo "  bien · $2"; else X=$((X + 1)); echo "  MAL · $2"; $ADB logcat -d -s ManosNexa Reloj AppPrueba | tail -22 | cut -c1-200; fi; }
   una() { local caso="$1" E M; calla; $ADB shell am force-stop $U; $ADB shell am start -n $U/com.prueba.Una > /dev/null 2>&1; aguarda LISTA; $ADB logcat -c || true
-    decir 'nexa llama a Rosa' 0; espera_n 'panel: dice «Llamo a Rosa' 1 30; espera_n 'fin ok' 1 20; sleep 2; E="$(llamada)"; [ $caso = larga ] && sleep 24
+    decir 'nexa llama a Rosa' 0; espera_n 'panel: dice «Llamo a Rosa' 1 30; espera_n 'fin ok' 1 20; for i in $(seq 1 12); do [ "$(llamada)" = mCallState=2 ] && break; sleep 1; done; sleep 2; E="$(llamada)"; [ $caso = larga ] && sleep 24
     $ADB logcat -c || true; $ADB shell am start -f 0x18000000 -n $U/com.prueba.Una --ei ocupada 20000 --es cuando antes > /dev/null 2>&1; aguarda OCUPADA 30
     [ $caso = esperando ] && { decir 'nexa toma una captura' 1; espera_n 'pedido aceptado' 1 5; }
     if [ "$E" != mCallState=2 ] || [ "$(app OCUPADA)" = 0 ] || [ "$(app LIBRE)" -gt 0 ]; then echo "  SIN COMPROBAR · $caso · llamada $E, ocupada $(app OCUPADA), libre $(app LIBRE)"; X=$((X + 1)); else

@@ -7,7 +7,7 @@ dice80() {
   timeout 20 $ADB shell "$B --es voz 'nexa $3'" > /dev/null 2>&1; espera_n 'panel: dice' 1 24; sleep 5
   $ADB logcat -d -s ManosNexa | grep -E "$V80" | sed -E 's/^.*ManosNexa: /  /' | cut -c1-260 | head -14
   echo "llamada: $($ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=[12]' && echo si || echo no)"; [ "$4" = foto ] && foto "e80-$1-$2"
-  echo "@@ fin $1-$2"; gancho "--es oido 'no'" 2; gancho "--es voz 'nexa callate'" 2; $ADB shell input keyevent 6 > /dev/null 2>&1
+  echo "@@ fin $1-$2"; gancho "--es oido 'no'" 2; gancho "--es voz 'nexa callate'" 2; gancho "--es apoyo Cerrar" 1; $ADB shell input keyevent 6 > /dev/null 2>&1
 }
 todas80() {
   local n=0 f i

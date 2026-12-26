@@ -18,4 +18,4 @@ ok "34 $(q78 34): pregunta a quién y no llama" "t78 34 | grep -q '^llamada: no'
 ok "35 $(q78 35): llama a Pedro Ruiz" "t78 35 | grep -E '^llamada: si' | grep -q 3005550107"
 ok "36 $(q78 36): llama a Primo" "t78 36 | grep -E '^llamada: si' | grep -q 3005550163"
 ok "37 $(q78 37): un solo Pedro; dice Pedro Ruiz y lo llama" "t78 37 | grep -q 'Llamo a Pedro Ruiz' && t78 37 | grep -qE '^llamada: si'"
-nadie78 38 'hay dos Juan: pregunta' '¿'; nadie78 39 'solo está Hermano Luis, no es el primer nombre: pregunta' '¿'
+nadie78 38 'hay dos Juan: pregunta' '¿'; llama78 39 'Hermano Luis, que es el único Luis posible y hay peligro,' 3005550151

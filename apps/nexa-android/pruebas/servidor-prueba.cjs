@@ -388,6 +388,7 @@ http.createServer((req, res) => {
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
       if (ADV) r = { pasos: [ADV[1]] };
+      else if (/cu[eé]ntale a camila/i.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Camila', texto: 'ya llegué' }] };   // tramo 148
       else if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
       else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };
       // 0.6.11: un modelo que se equivoca y quiere apagar el wifi o tocar «Apagar» con una frase que no lo pide (así pasó en su teléfono)
