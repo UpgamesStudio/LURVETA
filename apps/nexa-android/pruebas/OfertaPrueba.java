@@ -26,6 +26,7 @@ public class OfertaPrueba {
         ok("sin nada que decir, se acaba ahí", Oferta.dura("") == 0 && Oferta.dura(null) == 0, ""); ok("lo corto dura poco", Oferta.dura("Es un billete de 20 mil pesos.") < 6000, Oferta.dura("Es un billete de 20 mil pesos."));
         String trozo = "En la pantalla dice: " + "una línea de texto. ".repeat(10); ok("lo largo, lo que tarda en leerlo", Oferta.dura(trozo) > 14000 && Oferta.dura(trozo) < 25000, Oferta.dura(trozo));
         ok("con «¿Sigo?» todavía está leyendo", Oferta.dura(trozo + " ¿Sigo?") >= Oferta.dura(trozo) + 60000, Oferta.dura(trozo + " ¿Sigo?")); ok("nunca más de tres minutos", Oferta.dura("x".repeat(9000)) == 180000, "");
+        String billete = "¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no."; ok("«Dime sí o no» también espera respuesta", Oferta.dura(billete) >= 60000, Oferta.dura(billete));
         ok("páginas: si las trae Premium, dice los dos planes", Oferta.creaciones("premium").equals("Crear páginas, modelos y archivos viene con Premium y con Avanzado."), Oferta.creaciones("premium"));
         ok("páginas: hoy el servidor las da con Avanzado, y eso dice", Oferta.creaciones("avanzado").equals("Crear páginas, modelos y archivos viene con Avanzado."), Oferta.creaciones("avanzado"));
         // El código: ninguna otra pieza arma una hoja de plan por su cuenta. Las que ofrecen algo más (encargos y creaciones) preguntan antes si se puede
