@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 47 (0.7): cuando Nexa pregunta sola. El 48 las repite en la pública. Lo carga resumen.sh.
+# Las comprobaciones del tramo 52 (0.7): cuando Nexa pregunta sola. El 53 las repite en la pública. Lo carga resumen.sh.
 R='=== PREGUNTA SOLA'
 T1="tramo '$R' '--- EL SI ---'"; T2="tramo '--- EL SI ---' '--- SIN RESPUESTA Y EL BOTON ---'"; T3="tramo '--- SIN RESPUESTA Y EL BOTON ---' '--- EL MISMO ---'"; T4="tramo '--- EL MISMO ---' '--- EN MEDIO DE OTRA ---'"; T5="tramo '--- EN MEDIO DE OTRA ---' '--- A OSCURAS ---'"; T6="tramo '--- A OSCURAS ---' '--- EN SILENCIO ---'"; T7="tramo '--- EN SILENCIO ---' '--- ESCRIBIR ---'"
 ok "«¿es tu carro?»: después de preguntar oye sola" "$T1 | grep -q '^oye tras preguntar: 1\$'"
