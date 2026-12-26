@@ -1,0 +1,48 @@
+✗ el tramo 16p no dejó resumen
+✓ con la letra al 1.3, «hoja» se lee entera
+✓ con la letra al 1.3, «llamada» se lee entera
+✓ con la letra al 1.3, «mensaje» se lee entera
+✓ con la letra al 2.0, «hoja» se lee entera
+✓ con la letra al 2.0, «llamada» se lee entera
+✓ con la letra al 2.0, «mensaje» se lee entera
+✓ si el teléfono pide alto contraste, Lectura clara se enciende sola con la letra grande
+✓ y se apaga sola al quitarlo
+✓ «no veo bien» enciende Lectura clara
+✓ «más grande», sin nombrar la letra, sube un paso
+✓ «ponme la letra normal»
+✓ «quita la lectura clara»
+✓ Lectura clara, teléfono al 1.0 y tamaño 1: «hoja» se lee entera, sin letra menor de 18
+✓ Lectura clara, teléfono al 1.0 y tamaño 1: «llamada» se lee entera, sin letra menor de 18
+✓ Lectura clara, teléfono al 1.0 y tamaño 1: «mensaje» se lee entera, sin letra menor de 18
+✓ Lectura clara, teléfono al 1.0 y tamaño 1: la app toma la letra al 115 %
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «hoja» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «llamada» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «mensaje» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: la app toma la letra al 195 %
+✗ tocar «Lectura clara» en Ajustes la apaga y la vuelve a encender en todo Nexa
+TRAMO 17p: 16 bien · 5 mal
+✗ el tramo 18p no dejó resumen
+✗ el tramo 19p no dejó resumen
+✗ el tramo 23p no dejó resumen
+✗ el tramo 24p no dejó resumen
+✗ el tramo 25p no dejó resumen
+✗ el tramo 26p no dejó resumen
+✗ el tramo 27p no dejó resumen
+color de la burbuja, e28-02-orbita: orbita (crema 1399, negro 8742, ambar 332)
+color de la burbuja, e28-03-papel: papel (crema 8739, negro 1399, ambar 332)
+color de la burbuja, e28-03-brasa: brasa (crema 332, negro 8742, ambar 1399)
+color de la burbuja, e28-03-hilo: hilo (crema 1512, negro 484, ambar 0)
+✓ «cambia de color» muestra los cuatro y pregunta cuál
+✓ «ponte blanca», «en ámbar» y «finita» cambian al momento y quedan
+✓ después de «gracias» la burbuja se recoge enseguida
+✓ y en la pantalla se ven de verdad: Órbita, Papel, Brasa e Hilo
+✓ con «Hilo» se toca donde siempre
+✓ «como siempre» la devuelve
+✓ probar no la deja puesta, y sola vuelve a la que tenía
+✓ «quédate así» deja la que está probando
+✓ los temas se ven, y «hoy háblame de ciencia» dice una sin cambiar lo escogido
+✓ agrega, quita y deja uno solo
+✓ por la mañana sale una de lo escogido, en tarjeta clara con la burbuja Papel
+✓ «apaga el mensaje del día»: no vuelve a salir
+TRAMO 28p: 12 bien · 0 mal
+ÓRDENES BÁSICAS: 28 bien · 13 mal
