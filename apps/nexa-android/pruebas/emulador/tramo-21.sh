@@ -57,7 +57,9 @@ echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'p
 abre_pin() {      # escribe el PIN en el teclado de Android hasta que el celular quede abierto de verdad
   for i in 1 2 3 4 5; do
     # Si Nexa ya dejó el teclado del PIN delante, se escribe ahí; si no, se despierta y se abre
-    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; for d in 1 2 3 4 5 6 7 8; do $ADB shell input keyevent 67; done; fi; foto "e21-pin${puesto:+-ella}-$i"; $ADB shell input text 1234; sleep 1; $ADB shell input keyevent 66; sleep 4
+    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; for d in 1 2 3 4 5 6 7 8; do $ADB shell input keyevent 67; done; fi; foto "e21-pin${puesto:+-ella}-$i"
+    # Con las teclas o, si el Android de prueba no las tomó, tocando los números como lo haría la persona
+    if [ $((i%2)) -eq 1 ]; then $ADB shell input text 1234; sleep 1; $ADB shell input keyevent 66; else for t in "266 1148" "540 1148" "814 1148" "266 1400"; do $ADB shell input tap $t; done; foto "e21-puesto${puesto:+-ella}-$i"; $ADB shell input tap 814 1901; fi; sleep 4
     $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || { echo "abierto al intento $i"; return; }
   done; echo "no abrió"; $ADB shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|isKeyguardShowing|mDreamingLockscreen" | head -4
 }

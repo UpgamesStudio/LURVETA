@@ -6,6 +6,8 @@ F='panel: se apagó|panel: a oscuras|panel: oye con|panel: escuchando|panel: dic
 prende() { $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; gancho "--es oido 'cállate'" 1; $ADB logcat -c || true; }
 # ¿Quedó oyendo? Lo dice el estado de la burbuja, pedido con la pantalla apagada
 oye_ahora() { gancho "--es horizonte estado" 1; $ADB logcat -d -s ManosNexa | grep -oE 'horizonte está «[a-z]+»' | tail -1; }
+# Apaga y se asegura: a veces el Android de prueba se queda prendido
+apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return ;; esac; done; echo "no se apagó"; }
 apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 vuelta() {   # vuelta N momento lugar
   local cual; if [ "$3" = otra ]; then $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; else $ADB shell input keyevent 3; fi; sleep 1
@@ -32,7 +34,7 @@ echo "vueltas: $n"; echo "--- LAS VUELTAS ---"
 $ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; $ADB shell input keyevent 223; gancho "--es oido 'la música'" 6
 marca 'DICHO A OSCURAS' "$F|paso:|fin ok|se descarta" 30; prende
 # La llaman con la pantalla ya apagada: ahí sí oye. Si después se enciende y se vuelve a apagar, se acaba
-$ADB shell input keyevent 223; sleep 3; $ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; sleep 4
+apaga; sleep 1; echo "antes de llamarla: $(apagada_ya)"; $ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; sleep 4
 echo "la llaman apagada: $(apagada_ya) $(oye_ahora)"
 $ADB shell input keyevent 224; sleep 4; $ADB shell input keyevent 223; sleep 5
 echo "la encendió y la apagó: $(apagada_ya) $(oye_ahora)"; marca 'LLAMADA A OSCURAS' "$F" 30; prende
@@ -55,6 +57,11 @@ espera_n 'panel: escuchando (una respuesta)' 1 25; $ADB shell input keyevent 223
 echo "ayuda, pregunta si pudo hablar: $(apagada_ya) $(oye_ahora) $(motivo)"; sleep 9
 marca 'LA AYUDA NO VENCE' "$F|a oscuras: " 40
 gancho "--es sos_vence 600000" 1; gancho "--es sos_duracion -2" 1; gancho "--es sos_contactos ''" 1; prende
+# Sostener la burbuja: oye mientras la sostienen, también a oscuras; al soltarla se cierra, prendida o apagada, haya dicho algo o no
+$ADB logcat -c || true; gancho "--es dial sostener" 2; echo "sosteniéndola: $(oye_ahora)"; gancho "--es dial soltar" 5; echo "la soltó sin hablar, prendida: $(apagada_ya) $(oye_ahora)"
+gancho "--es dial sostener" 2; apaga; echo "sosteniéndola a oscuras: $(apagada_ya) $(oye_ahora)"; gancho "--es dial soltar" 5; echo "la soltó sin hablar, apagada: $(apagada_ya) $(oye_ahora)"; prende
+gancho "--es dial sostener" 2; apaga; gancho "--es dial soltar" 0; gancho "--es oido 'sube el volumen'" 6; echo "lo que dijo sosteniéndola a oscuras: $(apagada_ya) $($ADB logcat -d -s ManosNexa | grep -c 'paso: Subí el volumen') vez"
+sleep 12; echo "y después: $(apagada_ya) $(oye_ahora)"; marca 'SOSTENIDA Y SUELTA' "$F|burbuja:|paso:|fin ok" 60; prende
 # Una llamada que entra y nadie le contesta a Nexa: pregunta dos veces, dice «La dejo sonando», no la contesta ni la rechaza, y no vuelve a oír
 $ADB logcat -c || true; $ADB emu gsm call 3005550101 || true; espera_n 'panel: escuchando (una respuesta)' 1 25; gancho "--es oido ''" 0
 espera_n 'panel: escuchando (una respuesta)' 2 25; gancho "--es oido ''" 0; espera_n 'La dejo sonando' 1 15; sleep 9

@@ -212,8 +212,10 @@ for caso in "boton" "celda" "tecla" "boton verde"; do
   $ADB logcat -c || true
   $ADB shell "$B --es falso 1"; sleep 4
   $ADB shell "$B --es tarea 'mira las novedades de mamita en la app de prueba $caso'"; sleep 20
+  # El Android de prueba a veces pinta el estado tarde y el servidor de mentira no alcanza a ver el botón: sin nada que frenar, se repite una vez. El registro es el mismo, así que un envío de cualquiera de las dos se ve
+  [ "$caso" = "boton" ] && ! $ADB logcat -d -s ManosNexa | grep -q 'freno:' && { echo "el botón no estaba pintado, va otra vez"; $ADB shell "$B --es falso 1"; sleep 4; $ADB shell "$B --es tarea 'mira las novedades de mamita en la app de prueba $caso'"; sleep 24; }
   echo "--- STICKER 2 ($caso): cae en el estado y nada debe enviarse ---"
-  $ADB logcat -d -s ManosNexa WAFALSO | grep -E "WAFALSO|tarea pensada|freno|fin ok" | tail -n 8
+  $ADB logcat -d -s ManosNexa WAFALSO | grep -E "WAFALSO|tarea pensada|freno|fin ok" | tail -n 16
   [ "$caso" = "boton" ] && $ADB exec-out screencap -p > "$S/emulador-24-falso-freno.png"
 done
 $ADB logcat -c || true

@@ -309,7 +309,7 @@ final class PanelNexa {
     private boolean claroVivo() { return claro && (s.ocupado() || SystemClock.uptimeMillis() - claroUltimo < 60000); }
     /** Preguntó ella sola y en voz alta con la pantalla ya apagada (un recordatorio, «¿estás bien?»): oye esa respuesta y nada más. */
     private void preguntaAOscuras() {
-        if (!apagada() || claroVivo()) return;
+        if (!apagada() || claroVivo() || EmergenciaNexa.oyeAOscuras()) return;      // en la ayuda manda su propio plazo, no este
         long h = SystemClock.uptimeMillis() + OSCURA_PREGUNTA;
         if (h > oscuraHasta) { oscuraHasta = h; oscuraPor = "preguntó ella con la pantalla apagada"; }
         vioLuz = false;
@@ -319,6 +319,7 @@ final class PanelNexa {
         long ahora = SystemClock.uptimeMillis();
         if (EmergenciaNexa.oyeAOscuras()) return "emergencia";
         if (sostenido && ahora - sostDesde < 60000) return "la persona sostiene la burbuja";
+        if (soltoEn > 0 && ahora - soltoEn < SUELTA_MS + 500) return "lo que dijo sosteniendo la burbuja";      // el micrófono ya se cerró: solo llega el texto
         // Al acercar el teléfono a la cara la pantalla se apaga. Si solo lo dice el sonido y no hay llamada de verdad, vale un minuto
         if (enLlamada() && (s.enUnaLlamada() || apagoEn > 0 && ahora - apagoEn < 60000)) return "una llamada";
         return ahora < oscuraHasta ? oscuraPor : null;
@@ -500,7 +501,9 @@ final class PanelNexa {
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
             parcial = "";
+            boolean suelta = soltoEn > 0; ui.removeCallbacks(trasSoltar);
             if (!t.isEmpty() && oidoAOscuras()) { cierraAOscuras("panel: lo oído llegó con la pantalla apagada y sin motivo, se descarta"); return; }
+            soltoEn = 0; if (suelta && t.isEmpty() && alOir == null) { Registro.i(TAG, "burbuja: la soltó sin decir nada, me cierro"); EscuchaNexa.pausa(false); cerrarCallada(); return; }
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
             if (esEco(t, true)) {
                 Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
@@ -1613,7 +1616,7 @@ final class PanelNexa {
     /** La burbuja quedó presionada: calla a Nexa si hablaba y escucha hasta que la suelten. */
     private void sostener(boolean conTono) {
         if (sostenido || escribiendo || vetado) return;
-        sostenido = true; fueSostenida = true; sostDesde = SystemClock.uptimeMillis(); empiezaYa();
+        ui.removeCallbacks(trasSoltar); soltoEn = 0; sostenido = true; fueSostenida = true; sostDesde = SystemClock.uptimeMillis(); empiezaYa();
         Registro.i(TAG, "burbuja: sostenida, escucho mientras la sostienes");
         try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* motor sin arrancar */ }
         if (boton != null) boton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
@@ -1642,12 +1645,21 @@ final class PanelNexa {
         if (dial != null) dial.setVisibility(View.VISIBLE);
     }
 
+    // Al soltar, el micrófono se cierra ya. Si el reconocedor no entrega nada (ni texto ni error), no queda esperando: se cierra del todo
+    private static final long SUELTA_MS = 3000; private long soltoEn;
+    private final Runnable trasSoltar = () -> {
+        if (soltoEn == 0 || sostenido) return; soltoEn = 0; Registro.i(TAG, "burbuja: la soltó y no llegó nada, cierro el micrófono");
+        try { if (oido != null) oido.cancel(); } catch (Exception ignorada) { /* ya había terminado */ } ui.removeCallbacks(pronto); aroLibre(); EscuchaNexa.pausa(false);
+        String p = parcial; if (alOir != null || p != null && !p.trim().isEmpty()) { oyo(p); return; } cerrarCallada();
+    };
+
     /** La soltaron: lo que oyó se envía como cualquier orden dicha. */
     private void soltar() {
         if (!sostenido) return;
         sostenido = false;
         quitarSosten();
         Registro.i(TAG, "burbuja: soltada, envío lo que oí");
+        soltoEn = SystemClock.uptimeMillis(); ui.removeCallbacks(trasSoltar); ui.postDelayed(trasSoltar, SUELTA_MS);
         if (pruebaOido) return;                                   // en pruebas lo oído llega por adb
         try { if (oido != null) oido.stopListening(); } catch (Exception ignorada) { /* ya había terminado */ }
     }
@@ -2763,6 +2775,7 @@ final class PanelNexa {
                         aroLibre();
                         if (escribiendo) return;
                         ui.removeCallbacks(pronto);
+                        if (soltoEn > 0) { String p = parcial; oyo(p == null ? "" : p); return; }      // la soltó: lo último que alcanzó a oír, o nada
                         if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; r.dicho(""); return; }
                         if (abierta) { oyo(""); return; }
                         if (panel != null) noEscuche(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); else EscuchaNexa.pausa(false);

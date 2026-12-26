@@ -46,10 +46,13 @@ oye
 gancho "--es oido 'no a mamita'" 1
 espera_n 'hilo: vuelta 7 ' 1 40
 oye
+gancho "--es oido 'sí'" 1            # el último era un audio y preguntó si lo quería oír: ahora sí suena, y de ahí sigue el hilo al volver
+espera_n 'hilo: vuelta 8 ' 1 40
+oye
 gancho "--es oido 'gracias'" 1
-espera_n 'conversación: cerrada por la persona' 1 15
+espera_n 'panel: callada por la persona' 1 15
 sleep 3
-marca 'AUDIOS Y MENSAJES' 'paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
+marca 'AUDIOS Y MENSAJES' 'panel: callada|paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
 
 # 2. Cerrar el panel y volver poco después: sigue el hilo
 $ADB shell input keyevent 3; sleep 6
