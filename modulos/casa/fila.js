@@ -175,14 +175,15 @@ const caduca = () => new Date(Date.now() + GUARDA_DIAS * 864e5);
 async function tomar(casa, puede = async () => true) {
     if (await apagada(TODAS) || (!casa.comun && await apagada(casa.usuario))) return null;
     await recoger(casa.comun ? {} : { usuario: casa.usuario }); if (await gastoHoy() >= topeDia()) return null;
-    if (!casa.comun) return prestar(casa, casa.usuario);
+    // El plan se mira otra vez aquí: pudo vencerse mientras esperaba. Vale para la casa propia y para la común
+    const sinPlan = async usuario => { if (await puede(usuario)) return false; await Encargo.updateMany({ usuario, estado: 'fila' }, { $set: { estado: 'pausa', motivo: 'SIN_PLAN', cambiado: hoy() } }); return true; };
+    if (!casa.comun) return await sinPlan(casa.usuario) ? null : prestar(casa, casa.usuario);
     if (await Encargo.countDocuments({ casa: casa._id, estado: 'trabajando' }) >= casa.carriles) return null;
     // Por turnos: primero la cuenta que hace más tiempo no pasa, no la que más encargos tiene
     const no = [...await Encargo.distinct('usuario', { estado: 'trabajando' }), ...await Interruptor.distinct('_id', { apagada: true })];
     const cola = await Encargo.aggregate([{ $match: { estado: 'fila', usuario: { $nin: no } } }, { $group: { _id: '$usuario', creado: { $min: '$creado' } } }, { $lookup: { from: 'casa_turnos', localField: '_id', foreignField: '_id', as: 't' } }, { $set: { turno: { $ifNull: [{ $first: '$t.turno' }, new Date(0)] } } }, { $sort: { turno: 1, creado: 1 } }, { $limit: 25 }]);
     for (const { _id: usuario } of cola) {
-        // El plan se mira otra vez aquí: pudo vencerse mientras esperaba
-        if (!await puede(usuario)) { await Encargo.updateMany({ usuario, estado: 'fila' }, { $set: { estado: 'pausa', motivo: 'SIN_PLAN', cambiado: hoy() } }); continue; }
+        if (await sinPlan(usuario)) continue;
         const e = await prestar(casa, usuario); if (e) { await Turno.updateOne({ _id: usuario }, { $set: { turno: hoy() } }, { upsert: true }); return e; }
     }
     return null;

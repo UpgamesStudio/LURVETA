@@ -39,6 +39,9 @@ const publica = { headers: { 'x-nexa-canal': 'publica' } }, prueba = { headers: 
     await F.encargar('ana', { orden: 'averigua becas en Colombia', pedido: 'pedido-plan-2' }, P.ENCARGOS); e = await F.tomar(quien, async () => P.ENCARGOS); e = await F.planear(e, TRES); await F.terminar(e, { ok: true, texto: 'Terminé antes.' }); v = await F.ver('ana', e._id);
     nota(v.pasos.length === 1, 'si termina antes, no quedan pasos pendientes a la vista', v.pasos);
 
+    const v0 = await F.encargar('ana', { orden: 'busca becas de música', pedido: 'pedido-vencido' }, P.ENCARGOS), llamadas = [];
+    nota(await F.tomar(quien, async u => { llamadas.push(u); return null; }) === null && llamadas.join() === 'ana' && (await F.ver('ana', v0.id)).motivo === 'SIN_PLAN', 'con casa propia y el plan vencido, lo que quedó en la fila tampoco se trabaja'); await F.borrar('ana', v0.id);
+
     console.log('\nLo que lee el celular (EncargosNexa.java de la 0.7)');
     await F.encargar('ana', { orden: 'compárame tres celulares y hazme una tabla', pedido: 'pedido-plan-3' }, P.ENCARGOS); e = await F.tomar(quien, async () => P.ENCARGOS); e = await F.planear(e, TRES); await F.guardar(e, { nombre: 'tabla.csv', tipo: 'text/csv', datos: Buffer.from('Modelo,Precio\nA,900000\n') });
     const fecha = x => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x), junto = x => JSON.parse(JSON.stringify(x)); v = junto((await F.lista('ana')).find(x => x.estado === 'trabajando'));
