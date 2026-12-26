@@ -292,7 +292,7 @@ final class Horizonte {
     private List<String> letras(boolean[] mio, boolean[] chico, int[] n) {
         String e = est; mio[0] = false; chico[0] = false;
         if ("oyendo".equals(e)) { if (np > 0) { mio[0] = true; n[0] = np; return pals; } if (hold) { chico[0] = true; n[0] = 99; return Arrays.asList("‹", "Desliza", "para", "cancelar"); } return null; }
-        if ("hablando".equals(e)) { List<String> p = Arrays.asList(txt.split(" ")); n[0] = (int) Math.ceil(kTxt * p.size() + .001); return p; }
+        if ("hablando".equals(e)) { if (txt.isEmpty()) return null; List<String> p = Arrays.asList(txt.split(" ")); n[0] = (int) Math.ceil(kTxt * p.size() + .001); return p; }
         if ("preguntando".equals(e)) { n[0] = 99; return Arrays.asList((aviso.isEmpty() ? txt : aviso).split(" ")); }
         if ("fallo".equals(e)) { n[0] = 99; return Arrays.asList(txt.split(" ")); }
         if ("haciendo".equals(e) && !paso.isEmpty()) { chico[0] = true; n[0] = 99; return Arrays.asList(paso.split(" ")); }

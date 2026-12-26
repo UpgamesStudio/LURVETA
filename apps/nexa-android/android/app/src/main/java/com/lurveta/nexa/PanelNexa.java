@@ -846,7 +846,7 @@ final class PanelNexa {
         if (!t.subCabeza.isEmpty()) { TextView d = texto(t.subCabeza, 17, false, GR); d.setIncludeFontPadding(false); bajo(caja, d, 11); }
         if (!t.codigo.isEmpty()) {
             LinearLayout fila = new LinearLayout(s);
-            int n = t.codigo.length(), total = s.getResources().getDisplayMetrics().widthPixels - px(48), hueco = px(6), ancho = Math.min(px(52), (total - hueco * (n - 1)) / n);
+            int n = t.codigo.length(), total = s.getResources().getDisplayMetrics().widthPixels - px(48), hueco = px(6), lleno = (total - hueco * (n - 1)) / n, ancho = n < 6 ? Math.min(px(56), lleno) : lleno;
             float tam = Math.min(34 * s.getResources().getDisplayMetrics().scaledDensity, Math.min(ancho * .72f, px(48)));
             for (int i = 0; i < n; i++) {
                 TextView c = texto(t.codigo.substring(i, i + 1), 34, true, CR);
@@ -1597,7 +1597,12 @@ final class PanelNexa {
         escribiendo = false; teclado = false;
     }
 
+    /** Láminas de «Te cuido»: con su hoja o su tarjeta a la vista, el texto no se repite en la burbuja ni arriba. */
+    private boolean cuidoBloq;
+    private boolean yaEscrito() { return cuidoBloq || (tarjeta != null && tarjeta.cuido); }
+
     private void notar(String t) {
+        if (cuidoBloq) return;
         ui.removeCallbacks(quitaNota);
         try {
             if (nota == null) {
@@ -1685,7 +1690,7 @@ final class PanelNexa {
     };
 
     private View tarjetaBloq;
-    private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; };
+    private final Runnable quitaBloq = () -> { quitar(tarjetaBloq); tarjetaBloq = null; cuidoBloq = false; };
 
     /** Pantalla 2-3 aprobada: sobre la pantalla de bloqueo, la tarjeta translúcida con el aro; diez segundos y sin recibir toques. */
     static final String FOTO_TITULO = "Tres, dos, uno.", FOTO_TEXTO = "Me quito de en medio y la tomo";
@@ -1794,7 +1799,7 @@ final class PanelNexa {
                 k.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
                 k.y = px(enLlamada ? 210 : 132);
                 wm.addView(caja, k);
-                tarjetaBloq = caja;
+                tarjetaBloq = caja; cuidoBloq = true;
                 Registro.i(TAG, "panel: muestra «Te llegó un código» " + (enLlamada ? "en la llamada" : "sobre el bloqueo"));
                 ui.postDelayed(quitaBloq, 10000);
             } catch (Exception e) { tarjetaBloq = null; }
@@ -2294,7 +2299,7 @@ final class PanelNexa {
         }
         ultimoDicho = dicho;
         ecoVisto = "";
-        if (hz != null && !dicho.isEmpty() && !diaHz) { if (falloHz) hz.fallar(dicho); else hz.decir(dicho); falloHz = false; }
+        if (hz != null && !dicho.isEmpty() && !diaHz) { if (falloHz) hz.fallar(dicho); else if (yaEscrito()) hz.decirSinLetras(dicho); else hz.decir(dicho); falloHz = false; }
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)
         long tope = 1500 + dicho.length() * 85L;
         // ¿Sonaba música o un video antes de que ella hablara? (su propia voz y sus tonos no cuentan)

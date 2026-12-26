@@ -80,6 +80,7 @@ final class TarjetaAro {
         fila.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams li = new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp));
         li.leftMargin = Math.round(-6 * dp);
+        fila.setClipChildren(false); caja.setClipChildren(false); caja.setClipToPadding(false);      // el aro sobresale 6 a la izquierda, como en la lámina
         fila.addView(new Icono(c, false, 17), li);
         LinearLayout nombres = new LinearLayout(c); nombres.setOrientation(LinearLayout.VERTICAL);
         nombres.addView(letra(c, titulo, 20, true, CR, 0));

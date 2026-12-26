@@ -195,6 +195,8 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void pensar() { PuenteGafas.di("pensar"); ui.post(() -> { m.pensar(); arrancar(); }); }
     void hacer(String paso) { PuenteGafas.di("hacer", paso, 0); ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
     void decir(String t) { PuenteGafas.di("decir", t, Math.max(1.2, t.length() * .066)); ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
+    /** Habla sin letras en la lengüeta: lo que dice ya está escrito en una hoja o una tarjeta. */
+    void decirSinLetras(String t) { PuenteGafas.di("decir", t, Math.max(1.2, t.length() * .066)); ui.post(() -> { leerAparte(false); m.decir("", Math.max(1.2, t.length() * .066)); arrancar(); }); }
     void dijo() { PuenteGafas.di("dijo"); ui.post(() -> { m.dijo(); arrancar(); }); }
     void acabar() { PuenteGafas.di("acabar"); ui.post(() -> { m.acabar(); arrancar(); }); }
     void fallar(String t) { PuenteGafas.di("fallar", t, 0); ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }

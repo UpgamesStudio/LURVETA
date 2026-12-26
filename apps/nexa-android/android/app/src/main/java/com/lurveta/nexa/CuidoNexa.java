@@ -76,7 +76,7 @@ final class CuidoNexa {
         cuandoPueda(() -> {
             if (enMano != c) return true;                                              // llegó otro más nuevo
             if (m.enUnaLlamada()) { m.tarjetaCodigo(true); m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
-            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); m.tarjetaCodigo(false); return false; }
+            if (m.bloqueado()) { m.tarjetaCodigo(false); m.decirEnVoz(Codigos.BLOQUEADO); return false; }
             dichoEn = SystemClock.elapsedRealtime();
             m.proxima = hojaCodigo(c, por);
             m.decirEnVoz(Codigos.dicho(c, por));
@@ -88,7 +88,7 @@ final class CuidoNexa {
         Registro.i(TAG, "cuido: llegó un código y Android lo tapa");
         cuandoPueda(() -> {
             if (m.enUnaLlamada()) { m.tarjetaCodigo(true); m.mensajeDiaDecir(Codigos.EN_LLAMADA); return false; }
-            if (m.bloqueado()) { m.decirEnVoz(Codigos.BLOQUEADO); m.tarjetaCodigo(false); return false; }
+            if (m.bloqueado()) { m.tarjetaCodigo(false); m.decirEnVoz(Codigos.BLOQUEADO); return false; }
             m.preguntarEnVoz(Codigos.TAPADO, dicho -> {
                 if (Limites.si(dicho)) m.ordenDeCuido("{\"tipo\":\"codigo\"}"); else m.cerrarPanelDeVoz();
             });

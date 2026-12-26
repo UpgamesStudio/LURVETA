@@ -84,7 +84,7 @@ abre_app; en_la_app 'el 24 me toca lo de railway acuerdame siempre'; webfoto e16
 red enable
 marca 'EN LA APP' "$P|prueba: web" 40
 gancho "--es rec_limpia 1" 1
-$ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+$ADB shell input keyevent 3; sleep 1; $ADB shell input keyevent 4; sleep 2; $ADB logcat -c || true
 
 echo "=== 0.7 TE CUIDO ==="
 C='paso:|fin ok|panel: dice|panel: muestra|panel: hoja|cuido:|avisos:|desbloqueo:|privado:'
