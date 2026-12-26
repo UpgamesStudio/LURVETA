@@ -16,7 +16,7 @@ final class Oferta {
     /** Lo que ayuda a ver, leer o llamar: la pantalla, la cámara, los mensajes, los avisos y los códigos. Solo eso; pedir otra cosa no calla las ofertas. */
     static boolean asiste(String tipo) { return tipo != null && tipo.matches("pantalla|pantalla_sigue|camara|mirar|mensajes|avisos|codigo|estafa|llamar"); }
     /** Cuánto sigue ayudando después de contestar, en milisegundos: lo que tarda en decirlo y, si pregunta («¿Sigo?»), lo que espera la respuesta. */
-    static long dura(String dicho) { return dicho == null || dicho.isEmpty() ? 0 : Math.min(180000, 2000 + 75L * dicho.length() + (dicho.trim().endsWith("?") ? ESPERA_MS : 0)); }
+    static long dura(String dicho) { return dicho == null || dicho.isEmpty() ? 0 : Math.min(180000, 2000 + 75L * dicho.length() + (dicho.trim().matches("(?s).*(?:\\?|Dime sí o no\\.?)") ? ESPERA_MS : 0)); }
 
     // id, plan, con qué viene (% es el plan), qué hace, qué sigue gratis, y lo mismo si ya tiene la función de la que esta es la mejora
     private static final String[][] F = {
