@@ -5,7 +5,10 @@ name: Sitemap
 
 on:
   schedule:
-    - cron: '17 * * * *'   # cada hora (el backend además la dispara al publicar)
+    - cron: '17 * * * *'   # cada hora en teoría: GitHub se salta horarios y corre unas 3 a 6 veces al día. Entre medias, public/lurveta-vigentes.js quita lo borrado (y el backend la dispara si tiene GITHUB_DISPATCH_TOKEN)
+  push:                    # cambió la plantilla: rehacer ya las páginas, sin esperar al horario
+    branches: [main]
+    paths: ['modulos/seo.js', 'scripts/generar-paginas.js']
   workflow_dispatch:
 
 permissions:
