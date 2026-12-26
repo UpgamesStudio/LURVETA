@@ -23,18 +23,31 @@ for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olví
   echo "cuenta atrás, «$x»: salió $(salio), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"; limpia
 done
 echo "--- CUENTA ATRAS ---"
+# 1b. Un sí que trae un «no» sí sale; y un pedazo de su propio aviso no es la persona
+for x in 'sí, no hay problema' 'dale, no importa' 'cómo no'; do
+  decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'mensajes: enviado y comprobado' 1 40; echo "es un sí, «$x»: salió $(salio)"; limpia
+done
+decir 'nexa dile a mamita que no me espere' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30; gancho "--es oido_eco 'no me esperes'" 0; espera_n 'mensajes: enviado y comprobado' 1 40; echo "su propia voz: salió $(salio)"; marca 'SU VOZ' "$P|panel: es su" 20; limpia
 # 2. Con «nexa», encima de lo que ella está diciendo
 for x in 'no lo mande' 'no se lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'bórrelo' 'no era para ella' 'todavía no' 'así no' 'quieto ahí' 'nada nada'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30; decir "nexa $x" 8
-  echo "encima, «$x»: salió $(salio)"; limpia
+  echo "encima, «$x»: salió $(salio), avisó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp')"; limpia
 done
+# Con lo último cerrado por silencio y la orden entera junto al «nexa»: lo que se diga encima, sin «nexa», también vale
+decir 'nexa qué hora es' 1; espera_n 'cerrada por silencio' 1 40; decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30; gancho "--es oido 'no lo mande'" 8
+echo "tras el silencio, «no lo mande»: salió $(salio), avisó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp')"; limpia
 echo "--- ENCIMA ---"
 # 3. Una llamada: dice a quién, y marca al terminar. Sin frenarla, marca
-decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; espera_n 'fin ok' 1 20; sleep 2; echo "llamada sin frenar: $(estado_llamada)"
-# …y ya marcando, «no la llame» cuelga
+decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; espera_n 'fin ok' 1 20; for i in 1 2 3 4 5 6 7 8; do [ "$(estado_llamada)" = "mCallState=2" ] && break; sleep 1; done; echo "llamada sin frenar: $(estado_llamada)"
+# …ya marcando, una palabra suelta puede ser para quien contestó: no cuelga, ni con «nexa» delante
+gancho "--es oido 'no'" 2; gancho "--es oido 'espérame un momento'" 2; decir 'nexa espere' 3; echo "palabras sueltas en la llamada: $(estado_llamada)"
+# …y «nexa, no la llame» sí cuelga
 decir 'nexa no la llame' 4; echo "colgó al decir que no: $(estado_llamada)"; marca 'YA MARCANDO' "$P" 30; colgar_si_hay; sleep 2; limpia
 for x in 'no la llame' 'no la llames' 'no la llamés' 'cancele' 'mejor no' 'espere'; do
   decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; decir "nexa $x" 5; echo "llamada, «$x»: $(estado_llamada)"; colgar_si_hay; limpia
+done
+for x in 'no la llames' 'cuelgue' 'espérese'; do
+  decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; gancho "--es oido '$x'" 5; echo "llamada sin «nexa», «$x»: $(estado_llamada)"; colgar_si_hay; limpia
 done
 echo "--- LLAMADAS ---"
 # 4. Dos mensajes en una frase, con la conversación abierta y sin «nexa»: pregunta por los dos, y con «no» no sale ninguno
