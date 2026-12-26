@@ -75,8 +75,6 @@ public class PruebaOrden extends BroadcastReceiver {
             if (Alma.enPrueba < 0) Alma.enPrueba = 0;
             // Punto 41, «Contesto por ti»: contestar al segundo, mirar la hora y Lurveta seguido, y empezar de cero
             if (i.hasExtra("contesto_ritmo")) { ContestoNexa.pruebaRitmoMs = Long.parseLong(i.getStringExtra("contesto_ritmo")); Log.i("ManosNexa", "prueba: contesto a los " + ContestoNexa.pruebaRitmoMs + " ms"); return; }
-            // 0.7: las frases de ayuda de esta prueba, separadas por «|» (la lista de verdad va en su clase); se guardan, porque la prueba cierra la app
-            if (i.hasExtra("contesto_ayuda")) { app.getSharedPreferences("nexa_prueba", 0).edit().putString("ayuda", i.getStringExtra("contesto_ayuda")).commit(); reglaDePrueba(app); Log.i("ManosNexa", "prueba: frases de ayuda puestas"); return; }
             // 0.7: quita los WhatsApp de mentira de la barra, para que la foto no muestre lo que escribieron («todo»: también los de Nexa, para que cada foto muestre uno)
             if (i.hasExtra("wa_quita")) { if ("todo".equals(i.getStringExtra("wa_quita"))) ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancelAll(); android.app.NotificationManager nq = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE); for (android.service.notification.StatusBarNotification n : nq.getActiveNotifications()) if ("wafalso".equals(n.getTag())) nq.cancel("wafalso", n.getId()); return; }
             if (i.hasExtra("contesto_sin_exactas")) { ContestoNexa.pruebaSinExactas = "si".equals(i.getStringExtra("contesto_sin_exactas")); ContestoNexa.volver(app); Log.i("ManosNexa", "prueba: contesto sin alarmas exactas=" + ContestoNexa.pruebaSinExactas); return; }
@@ -600,13 +598,7 @@ public class PruebaOrden extends BroadcastReceiver {
         Log.i("ManosNexa", "prueba: notificación de otra app " + id + " puesta (" + d.getOrDefault("app", "Otra app") + ")");
     }
 
-    /** Pone las frases de ayuda de la prueba (también cuando Android vuelve a abrir la app: lo llama el primer aviso de mentira). */
-    private static void reglaDePrueba(Context app) {
-        final String f = app.getSharedPreferences("nexa_prueba", 0).getString("ayuda", ""); if (f.isEmpty()) return;
-        Ausencia.pideAyuda = t -> { for (String x : f.split("\\|")) if (!x.isEmpty() && t.toLowerCase(java.util.Locale.ROOT).contains(x)) return true; return false; };
-    }
     private static void avisoFalso(Context app, String datos) {
-        reglaDePrueba(app);
         java.util.Map<String, String> d = new java.util.HashMap<>();
         for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
         int id = Integer.parseInt(d.getOrDefault("id", "1"));

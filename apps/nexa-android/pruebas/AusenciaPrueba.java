@@ -16,7 +16,7 @@ public class AusenciaPrueba {
 
     static String o(String frase) { return Ordenes.entender(frase); }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         TimeZone bogota = TimeZone.getTimeZone("America/Bogota");
         Calendar c = Calendar.getInstance(bogota);
         c.set(2026, Calendar.DECEMBER, 23, 14, 10, 0); c.set(Calendar.MILLISECOND, 0);
@@ -147,11 +147,13 @@ public class AusenciaPrueba {
         nv.turnos.add(new String[] { "nexa", "Listo" }); ok("con la conversación a la mano se compara el texto, no la hora", !Ausencia.fueDeNexa(nv, 1_002_000L, 20));
         Ausencia vieja = Ausencia.leer("e\t1\t5\t9\t1\t0\t0\t\np\tAna\tAna\tbusiness\tclientes\t2\t0\t1\t0\t1\t77\tquiere algo\tLe dije\n");
         ok("lo guardado por la versión anterior se lee igual", vieja.encendida && vieja.personas.get("Ana").deNexa == 2 && vieja.personas.get("Ana").visto == 77 && vieja.personas.get("Ana").enviada == 0 && vieja.personas.get("Ana").lediji.equals("Le dije"));
-        // 0.7: pedir ayuda. La lista de verdad va en su clase; aquí, dos frases de esta prueba
-        List<String> pide = java.util.Arrays.asList("hola", "ven rápido, me caí"), nada = java.util.Arrays.asList("hola", "cuánto vale el reloj");
-        ok("sin la lista enchufada ninguna frase del teléfono avisa", !Ausencia.ayudaEn(pide));
-        Ausencia.pideAyuda = t -> t.contains("me caí") || t.contains("ayúdame por favor");
-        ok("con ella, basta un mensaje de los que llegaron", Ausencia.ayudaEn(pide) && !Ausencia.ayudaEn(nada) && !Ausencia.ayudaEn(new java.util.ArrayList<>()) && !Ausencia.ayudaEn(java.util.Arrays.asList((String) null)));
+        // 0.7: pedir ayuda. La regla es de Apoyo y las frases, las de su archivo: aquí se toma una de cada clase, sin copiarlas ni mostrarlas
+        Map<String, String> una = new LinkedHashMap<>();
+        for (String linea : java.nio.file.Files.readAllLines(java.nio.file.Paths.get("apps/nexa-android/pruebas/apoyo/apoyo-frases.txt"), java.nio.charset.StandardCharsets.UTF_8)) { int corte = linea.indexOf("\t"); if (corte >= 0 && !linea.startsWith("#")) una.putIfAbsent(linea.substring(0, corte), linea.substring(corte + 1)); }
+        for (String e : una.keySet()) { int n = Ausencia.ayudaEn(java.util.Arrays.asList("hola", una.get(e))); ok("«" + e + "»: " + n, n == (e.isEmpty() ? Ausencia.NADA : e.startsWith("dudosa") ? Ausencia.DUDA : Ausencia.CLARA)); }
+        ok("están todas las clases", una.size() >= 8);
+        ok("con una dudosa y una clara manda la clara", Ausencia.ayudaEn(java.util.Arrays.asList(una.get("propia"), una.get("dudosa"))) == Ausencia.CLARA);
+        ok("lo de todos los días no avisa", Ausencia.ayudaEn(java.util.Arrays.asList("hola", "cuánto vale el reloj", null)) == Ausencia.NADA && Ausencia.ayudaEn(new java.util.ArrayList<>()) == Ausencia.NADA);
         Ausencia y = new Ausencia(); y.encendida = true; y.hasta = 9_000_000L; Ausencia.Persona yp = new Ausencia.Persona(); yp.clave = yp.nombre = "Nati"; y.personas.put("Nati", yp);
         ok("chat normal: contesta", y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000) == null);
         yp.callada = true; ok("chat terminado: ahí solo se avisa", Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000)));
@@ -164,7 +166,7 @@ public class AusenciaPrueba {
         yp.ayudaAvisada = 4321; yp.enviada = 77; yp.enviadaLargo = 3; yp.visto = 900; Ausencia.Persona yl = Ausencia.leer(y.guardar()).personas.get("Nati");
         ok("el límite se guarda, para que no se repita al reiniciar", yl.ayudaAvisada == 4321 && yl.enviada == 77 && yl.visto == 900 && yl.vistoAntes == -1);
         yp.vistoAntes = 100; ok("lo que llegó y no se alcanzó a atender se toma otra vez al volver", Ausencia.leer(y.guardar()).personas.get("Nati").visto == 100);
-        ok("la frase que pide ayuda no se guarda en el celular", !y.guardar().contains("caí"));
+        yp.nuevos.add(una.get("propia")); yp.turnos.add(new String[] { "ellos", una.get("propia") }); yp.quiso = Ausencia.MIRA_EL_CHAT; ok("ni la frase ni su clase se guardan en el celular", !y.guardar().contains(una.get("propia")) && !y.guardar().contains("propia"));
         for (String t : new String[] { Ausencia.CALLA, Ausencia.SIN_RED, Ausencia.SIN_CUPO, Ausencia.FALLO }) ok("no dice que contesta cuando no contesta: " + t, t.contains("no le contesté") || t.contains("No le contesté")); ok("y cuando contesta, lo dice", Ausencia.CONTESTA.contains("contestando por ti") && !Ausencia.CONTESTA.contains("No le"));
         yp.urgente = true; yp.deNexa = 0; yp.avisado = true; ok("en el resumen no dice que le escribió", Ausencia.lediji(yp).equals("A eso no le contesté, pero te avisé.")); yp.avisado = false; ok("ni que avisó si no pudo", Ausencia.lediji(yp).equals("A eso no le contesté."));
         // La ronda con el celular dormido
@@ -175,7 +177,6 @@ public class AusenciaPrueba {
         z.lurveta = true; int veces = 0; for (long t = 0; (t = z.proximaRonda(t)) <= 3_600_000L; ) veces++; ok("seis despertadas por hora, ni una más", veces == 6);
         ok("otra alarma de Nexa enseguida: suenan juntas y no se atrasa", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 400_000L, 300_000L)) == 300_000L);
         ok("si está lejos, ya pasó o no hay, la ronda va a su hora", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 1000L, 541_000L)) == 1000 && Ausencia.juntoA(1000, new java.util.ArrayList<>()) == 1000);
-        Ausencia.pideAyuda = t -> false;
         ok("algo roto no tumba nada", Ausencia.leer("basura\n\tmás").personas.isEmpty());
 
         System.out.println("AUSENCIA: " + bien + " bien, " + mal + " mal");

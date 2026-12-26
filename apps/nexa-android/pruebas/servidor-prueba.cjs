@@ -19,6 +19,7 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
+const APOYO = new Set(require('fs').readFileSync(require('path').join(__dirname, 'apoyo/apoyo-frases.txt'), 'utf8').split('\n').map(l => l.split('\t')).filter(p => p.length > 1 && p[0] && p[0][0] !== '#').map(p => p[1].trim()));
 let AVISOS_LURVETA = [];
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
 let PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
@@ -222,8 +223,8 @@ http.createServer((req, res) => {
       if (!AUS.encendida || !AUS.canales.business) { console.log('   → 409 (apagado para Business)'); return json(409, { ok: false, code: 'APAGADA' }); }
       if (!ult || ult.quien !== 'ellos') return json(400, { ok: false });
       const r = (respuesta, extra = {}) => json(200, { ok: true, respuesta, urgente: false, motivo: '', resumen: texto.slice(0, 200), fin: false, aviso: false, ...extra });
-      // 0.7: pedir ayuda (dos frases de esta prueba; la lista de verdad es del servidor). Pasados los cinco mensajes no se escribe, pero se avisa
-      const auxilio = /me ca[ií]|ven r[aá]pido/i.test(texto) ? { ayuda: true, urgente: true, aviso: true, motivo: 'se cayó y necesita que vayas' } : {};
+      // 0.7: la respuesta de ayuda, con las mismas frases de pruebas/apoyo. Pasados los cinco mensajes no se escribe, pero se avisa
+      const auxilio = APOYO.has(texto.trim()) ? { ayuda: true, urgente: true, aviso: true } : {};
       if (deNexa >= 5) return r(null, { fin: true, ...auxilio });
       if (auxilio.ayuda) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`, auxilio);
       // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
