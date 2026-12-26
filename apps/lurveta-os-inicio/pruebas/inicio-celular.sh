@@ -20,6 +20,11 @@ limpia; abre 4; es "abre como cualquier app" "$(esta "$YO")"; grep TotalTime "$S
 abre 3; es "todo tiene nombre para TalkBack" "$(ve 'Hablar con Nexa')"; foto i1-inicio; grep -oE 'content-desc="[^"]+"' "$S/v.xml" | head -20; adb shell input swipe 900 1100 900 1310 300; sleep 1; foto i2-dial-girado
 sleep 4; adb shell dumpsys gfxinfo $P:inicio reset > /dev/null; sleep 12; F="$(adb shell dumpsys gfxinfo $P:inicio | grep -m1 'Total frames rendered' | grep -oE '[0-9]+')"; echo "cuadros en 12 s quieto: $F"; es "quieto no se redibuja sin parar" "$([ "${F:-99}" -le 24 ] && echo 1 || echo 0)"
 
+# Abrirlo en una pantalla, con todo cerrado y con él ya abierto: la orden va en el Intent y no se pierde mientras arranca
+en() { adb shell am start -n $P/$A0 --es pantalla "$1" > /dev/null 2>&1; }
+adb shell am force-stop $P; en ajustes; es "en frío abre donde se le pidió: «Tu inicio»" "$(ve 'Usar como mi inicio')"; en todas; es "ya abierto, también: «Todas»" "$(ve 'Todas tus apps')"; adb shell am force-stop $P; en hoy; es "en frío, «Hoy»" "$(ve '^Hoy$')"; foto i2b-hoy-en-frio; grep -oE 'content-desc="[^"]+"' "$S/v.xml" | head -8
+en cualquiera; es "una pantalla que no existe lo deja en el dial" "$(ve 'Hablar con Nexa')"
+
 # ── 2. Ponerlo de inicio desde la app ──
 adb shell input swipe 250 300 250 300 900; sleep 1; es "mantener la hora abre «Tu inicio»" "$(ve 'Usar como mi inicio')"; foto i3-tu-inicio-prueba; toca 'Usar como mi inicio' 3; foto i4-pregunta-android; toca '^(Lurveta OS|Nexa de muestra)$' 1; toca '(?i)^set as default$|predeterminad' 3; [ "$(casa; esta "$YO" 4)" = 1 ] || { adb shell pm enable $P/$C > /dev/null; adb shell cmd role add-role-holder android.app.role.HOME $P; echo "   (lo puso la prueba, no la ventana de Android)"; }
 casa; es "el botón de inicio trae Lurveta OS" "$(esta "$YO")"

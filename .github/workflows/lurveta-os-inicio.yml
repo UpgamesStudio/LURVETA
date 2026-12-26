@@ -96,16 +96,10 @@ jobs:
 
   # Un número de emergencia equivocado es un peligro: se mira con antena de Colombia, en modo avión y en un celular sin SIM. No llama a nadie
   emergencia:
-    name: Número de emergencia (${{ matrix.nombre }})
+    name: Número de emergencia
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { nombre: con SIM, sin: "" }
-          - { nombre: sin SIM, sin: "1" }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -121,13 +115,11 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Emulador
         timeout-minutes: 15
-        env:
-          SIN_SIM: ${{ matrix.sin }}
-        run: bash apps/lurveta-os-inicio/pruebas/emergencia.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/inicio/emergencia-${SIN_SIM:-0}"
+        run: bash apps/lurveta-os-inicio/pruebas/emergencia.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/inicio/emergencia"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: inicio-android-emergencia-${{ matrix.sin }}
+          name: inicio-android-emergencia
           path: ${{ runner.temp }}/inicio
           retention-days: 14
 

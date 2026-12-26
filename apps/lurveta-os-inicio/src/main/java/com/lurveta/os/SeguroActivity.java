@@ -42,7 +42,7 @@ public class SeguroActivity extends Activity {
     static String emergencia(Context c) {
         try {
             final TelephonyManager m = (TelephonyManager) c.getSystemService(TELEPHONY_SERVICE); if (m == null) return "";
-            return Emergencia.numero(m.getNetworkCountryIso(), m.getSimCountryIso(), m.getSimState() == TelephonyManager.SIM_STATE_READY, n -> { try { return android.os.Build.VERSION.SDK_INT >= 29 ? m.isEmergencyNumber(n) : android.telephony.PhoneNumberUtils.isEmergencyNumber(n); } catch (RuntimeException | LinkageError e) { return false; } });
+            return Emergencia.numero(m.getNetworkCountryIso(), m.getSimState() == TelephonyManager.SIM_STATE_READY, n -> { try { return android.os.Build.VERSION.SDK_INT >= 29 ? m.isEmergencyNumber(n) : android.telephony.PhoneNumberUtils.isEmergencyNumber(n); } catch (RuntimeException | LinkageError e) { return false; } });
         } catch (RuntimeException e) { return ""; }
     }
     /** Con número, queda marcado; sin él, el teclado de emergencia de Android. */
