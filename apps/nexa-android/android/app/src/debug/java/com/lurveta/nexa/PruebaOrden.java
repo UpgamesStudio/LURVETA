@@ -99,6 +99,9 @@ public class PruebaOrden extends BroadcastReceiver {
                 Log.i("ManosNexa", "prueba: costumbre vista el día " + p[3] + " a las " + p[4]);
                 return;
             }
+            // Rama de medición del segundo paso: la regla del texto (sin micrófono) y apagarlo o prenderlo
+            if (i.hasExtra("oido_texto_regla")) { Log.i("ManosNexa", "prueba: el texto " + (OidoTexto.llama(i.getStringExtra("oido_texto_regla")) ? "llama" : "no llama")); return; }
+            if (i.hasExtra("oido_texto_apagado")) { app.getSharedPreferences("nexa", Context.MODE_PRIVATE).edit().putBoolean("oido_texto_apagado", "1".equals(i.getStringExtra("oido_texto_apagado"))).commit(); Log.i("ManosNexa", "prueba: oído por texto apagado=" + i.getStringExtra("oido_texto_apagado")); return; }
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
             // Lo que hay en la pantalla, visto por Nexa. «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa
             if (i.hasExtra("que_se_ve")) {
