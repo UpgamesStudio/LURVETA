@@ -1,0 +1,112 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:37 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGkrsh4n67Imehi1kykK6sJsdb/n/n8By45lINrIuWqnQ68Acm2HrzJtKUUK5vqsHZ0JZ3jRmIhnAXfA54lIXhykQjGyCGdsHyJN0SJ+zwvlCVCqYjFuxAJ+SklxPcn4EDL1LJJE9yrcSeDjf7V5HFJQ3fkXLGzqPBFEbKizyPCCZRNyA/Y5SkzH2r4UMCzgeOHIivgsrJPSP23PGukcJtKrGN77aJFCgCEGu3f95+gHlxe+98HAgawR8+c5qcSPlJPI0laY2hTYdThvuZQlze5TSJDfwQRnjwIqyDket0M5/8ihp8GzdAnixFDiEmHxcV6kDiSjHN1qHGYzjR1dc619TmW4iOQ6wQX94oHYnxuN85mK/SuIO2Y/U3jYoTSAuX/qnn8zmcZqyVGIubMRs3EIqUUJh7eWq8NpfThCreu0a6JzABQC20H9bcoypNtGSTRUFw6H0TJT17u2P9AwyAKpsMvXBYnNI5bC7Q4cPOPXAJw7Rpq+9kEnUH1dLN2IUrHIMuv0zlQEzkFnPSfPl2gB+a/cuijE9lJ/RoeQJbHr/oaC0UtXQVJ5Dkr08P8cApRr/s/SL8XR/PqGxt1vffUyIhjfYEc7mRuvHhvEtxr5Ich2lZxlJ7B3nJKNtU/wNzZXOfQPf9J7zzg4hRE8Aou9wHkC2cppQZLRKL5R49B0hQ9dNQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fc676a01000 as it is in the protected range from 0x7fc5d6a00000 to 0x7fc676c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 34712 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.lurveta.nexa.app][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== CUANDO EL SERVIDOR NO PUEDE ===
+12-26 21:40:09.557  4148  4259 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 21:40:09.558  4148  4259 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:40:10.453  4148  4148 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+--- SIN CUPO, LO DEL TELEFONO (minuto) ---
+pedidos con IA sin cupo (minuto): 1
+12-26 21:40:19.572  4148  4259 I ManosNexa: ia: sin cupo en /nexus/plan (minuto)
+12-26 21:40:19.572  4148  4259 I ManosNexa: plan: respuesta 429 en 486 ms
+12-26 21:40:20.214  4148  4259 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 21:40:20.869  4148  4148 I ManosNexa: panel: dice «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto.»
+--- SIN CUPO, LO QUE PIDE IA (minuto) ---
+12-26 21:40:33.072  4148  4259 I ManosNexa: paso: Subí el volumen al 60 por ciento
+12-26 21:40:33.073  4148  4259 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:40:33.283  4148  4148 I ManosNexa: panel: dice «Subí el volumen al 60 por ciento.»
+--- SIN CUPO, LO DEL TELEFONO (dia) ---
+pedidos con IA sin cupo (dia): 1
+12-26 21:40:41.037  4148  4259 I ManosNexa: ia: sin cupo en /nexus/plan (dia)
+12-26 21:40:41.040  4148  4259 I ManosNexa: plan: respuesta 429 en 849 ms
+12-26 21:40:41.771  4148  4259 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 21:40:42.381  4148  4148 I ManosNexa: panel: dice «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando.»
+--- SIN CUPO, LO QUE PIDE IA (dia) ---
+12-26 21:40:58.438  4148  4259 I ManosNexa: paso: Mirando tu pantalla…
+12-26 21:41:20.054  4148  4259 I ManosNexa: ia: sin cupo en /nexus/pantalla (dia)
+12-26 21:41:20.055  4148  4259 I ManosNexa: paso: Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Puedo leerte la pantalla tal cual: di «lee la pantalla»
+12-26 21:41:20.059  4148  4259 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:41:20.357  4148  4148 I ManosNexa: panel: dice «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Puedo leerte la pantalla tal cual: di «lee la pantalla»»
+--- SIN CUPO, LA PANTALLA ---
+ayuda con IA sin cupo: 1 llamada, 1 mensaje
+ayuda con la beta cerrada: 1 llamada, 1 mensaje
+12-26 21:42:07.171  4148  4259 I ManosNexa: paso: Bajé el brillo al 20 por ciento
+12-26 21:42:07.172  4148  4259 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:42:07.447  4148  4148 I ManosNexa: panel: dice «Bajé el brillo al 20 por ciento.»
+12-26 21:42:08.554  4148  4148 I ManosNexa: emergencia: la callaron, no pone la línea
+--- CERRADA ---
+ayuda con una versión vieja: 1 llamada, 1 mensaje
+ayuda con internet apagado: 1 llamada, 1 mensaje
+12-26 21:43:11.582  4148  4259 I ManosNexa: paso: Subí el brillo al 40 por ciento
+12-26 21:43:11.582  4148  4259 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:43:11.689  4148  4148 I ManosNexa: panel: dice «Subí el brillo al 40 por ciento.»
+12-26 21:43:13.049  4148  4148 I ManosNexa: emergencia: la callaron, no pone la línea
+--- SIN INTERNET ---
+12-26 21:43:22.857  4148  4259 I ManosNexa: plan: respuesta 200 en 556 ms
+12-26 21:43:22.865  4148  4259 I ManosNexa: plan: 2 pasos [{"tipo":"volumen","nivel":30},{"tipo":"brillo","direccion":"bajar","poco":"1"}]
+12-26 21:43:22.892  4148  4259 I ManosNexa: paso: Puse el volumen al 30 por ciento
+12-26 21:43:23.636  4148  4259 I ManosNexa: paso: Bajé el brillo al 30 por ciento
+12-26 21:43:23.637  4148  4259 I ManosNexa: fin ok=true codigo= pasos=2
+12-26 21:43:23.988  4148  4148 I ManosNexa: panel: dice «Bajé el brillo al 30 por ciento.»
+--- VUELVE ---

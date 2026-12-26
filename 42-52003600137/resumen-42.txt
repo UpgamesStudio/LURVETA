@@ -1,0 +1,11 @@
+✓ la emergencia llama y avisa igual con IA sin cupo
+✓ la emergencia llama y avisa igual con la beta cerrada
+✓ la emergencia llama y avisa igual con una versión vieja
+✓ la emergencia llama y avisa igual con internet apagado
+✓ sin cupo, lo que el teléfono sabe solo se hace
+✓ sin cupo del minuto: lo dice una vez y no busca otro camino con IA
+✓ sin cupo del día: dice qué sí sigue funcionando, una vez, sin vender nada
+✓ sin cupo no describe la pantalla con IA, y ofrece leerla tal cual
+✓ cerrada y sin internet, lo del teléfono sigue
+✓ cuando el servidor vuelve, Nexa vuelve a pedirle planes
+TRAMO 42: 10 bien · 0 mal

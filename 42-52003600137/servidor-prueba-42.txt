@@ -1,0 +1,19 @@
+servidor de prueba en :8787
+interruptor: falla=minuto
+interruptor: foto=no
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/plan → falla=minuto
+interruptor: falla=dia
+interruptor: foto=no
+POST /nexus/plan → falla=dia
+POST /nexus/pantalla → falla=dia
+interruptor: falla=403
+interruptor: foto=no
+interruptor: falla=426
+interruptor: foto=no
+POST /nexus/plan → falla=426
+POST /nexus/manos → falla=426
+interruptor: falla=no
+interruptor: foto=no
+POST /nexus/plan frase="deja el celular en algo tranquilo" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"volumen","nivel":30},{"tipo":"brillo","direccion":"bajar","poco":true}]}
