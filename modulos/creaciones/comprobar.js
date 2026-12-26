@@ -36,10 +36,24 @@ async function deArchivo(clase, json, x, doc) {
     return res;
 }
 
+// Los colores y las medidas que la persona dijo tienen que verse en el modelo
+const COLORES = { rojo: [0, 18], naranja: [15, 42], amarill: [40, 68], dorad: [32, 58], verde: [70, 170], azul: [185, 250], celeste: [180, 215], morad: [250, 315], violeta: [250, 315], rosad: [310, 360], cafe: [8, 45], marron: [8, 45], negr: 'n', blanc: 'b', gris: 'g' };
+const tono = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; return { h: !d ? 0 : ((M === r ? (g - b) / d : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + 360) % 360, s: M ? d / M : 0, v: M }; };
+function esColor(hex, k) { const { h, s, v } = tono(hex), q = COLORES[k]; if (q === 'n') return v < .32; if (q === 'b') return v > .82 && s < .16; if (q === 'g') return s < .2 && v > .25 && v < .9; if (k === 'rojo') return s > .4 && (h <= q[1] || h >= 342); if (k === 'cafe' || k === 'marron') return h >= q[0] && h <= q[1] && v < .75; return s > .2 && h >= q[0] && h <= q[1]; }
+const A_MM = { mm: 1, milimetro: 1, cm: 10, centimetro: 10, m: 1000, metro: 1000, mt: 1000, pulgada: 25.4 };
+function loDicho(json, dijo) {
+    const t = String(dijo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), r = [], colores = (json.piezas || []).map(p => p.color).filter(c => /^#[0-9a-f]{6}$/i.test(c));
+    for (const k of Object.keys(COLORES)) if (new RegExp(`(?<!(?:no|sin|quita\\w*|cambia\\w*|en vez de|que no sea|era) (?:el |lo |la |los |las )?)\\b${k}(?:[oa]s?|s|es)?\\b(?! por\\b)`).test(t) && !colores.some(c => esColor(c, k))) r.push(f(`Pidió color «${k.replace(/(amarill|dorad|morad|rosad|negr|blanc)$/, '$1o')}» y ninguna pieza quedó de ese color.`, 3));
+    const m = (rev = rev || require('./armado/revisor3d.cjs')).armar(json), u = { mm: 1, cm: 10, m: 1000 }[m.unidad] || 1, T = m.total, hay = T.isEmpty() ? [] : [T.max.x - T.min.x, T.max.y - T.min.y, T.max.z - T.min.z, ...m.piezas.flatMap(p => p.medidas.map(q => q[1]))].map(v => v * u);
+    for (const [todo, n, , q, medio] of t.matchAll(/(\d+(?:[.,]\d+)?|\bun|\bdos|\btres|\bcuatro|\bcinco|\bseis|\bocho|\bdiez|\bveinte|\btreinta|\bcuarenta|\bcincuenta|\bmedio)( ?)(milimetro|centimetro|metro|pulgada|mm|cm|mts?|m)s?\b( y medio)?/g)) { const v = (({ un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, ocho: 8, diez: 10, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, medio: .5 })[n] || +String(n).replace(',', '.')) + (medio ? .5 : 0), mm = v * (A_MM[q] || 1000); if (mm > 0 && !hay.some(h => Math.abs(h / mm - 1) < .06)) r.push(f(`Pidió ${todo.trim()} y ninguna medida quedó así.`, 3)); }
+    return r;
+}
+let rev;
+
 /** → [{ que, peso }] ordenadas de la más grave a la menos. `x` es lo que devuelve hacer.leido. */
 async function comprobar(clase, json, x, pedido, { doc, vivo = true, cambio = '' } = {}) {
     const r = [];
-    if (clase === 'modelo') { for (const a of x.sueltas || []) r.push(f(/^suelta/.test(a) ? `La pieza «${a.split(': ')[1]}» queda en el aire, no toca nada. Apóyala en otra.` : a, 3)); if (x.piezas.length < 2) r.push(f('Tiene una sola pieza. Sepárala en sus partes.', 1)); if (x.piezas.some(p => !p.dice.trim())) r.push(f('Hay piezas sin decir para qué sirven.')); r.push(...comunes(json, x)); }
+    if (clase === 'modelo') { for (const a of x.sueltas || []) r.push(f(/^suelta/.test(a) ? `La pieza «${a.split(': ')[1]}» queda en el aire, no toca nada. Apóyala en otra.` : a, 3)); if (x.piezas.length < 2) r.push(f('Tiene una sola pieza. Sepárala en sus partes.', 1)); if (x.piezas.some(p => !p.dice.trim())) r.push(f('Hay piezas sin decir para qué sirven.')); r.push(...comunes(json, x), ...loDicho(json, cambio || pedido)); }
     else {
         r.push(...comunes(json, x), ...cortados(json, x.leer + '\n' + (x.decir || ''))); if (vivo) r.push(...numeros(pedido, json, x.leer));
         if (clase === 'pagina') {
@@ -60,4 +74,4 @@ async function comprobar(clase, json, x, pedido, { doc, vivo = true, cambio = ''
     }
     return r.sort((a, b) => b.peso - a.peso);
 }
-module.exports = { comprobar, cuantas };
+module.exports = { comprobar, cuantas, loDicho };

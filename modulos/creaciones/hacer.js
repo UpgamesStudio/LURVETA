@@ -7,10 +7,12 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const Pagina = require('./nucleo/pagina'), { ESQUEMA } = require('./nucleo/esquema-pagina'), { ESQUEMA3D } = require('./nucleo/esquema-3d'), { ESQUEMA_DOC, ESQUEMA_HOJA, ESQUEMA_PRES } = require('./nucleo/esquema-doc');
-const { revisar } = require('./nucleo/filtro'), { ordenar } = require('./nucleo/ordenar'), Datos = require('./datos'), Fuentes = require('./fuentes');
+const { revisar } = require('./nucleo/filtro'), { ordenar } = require('./nucleo/ordenar'), Datos = require('./datos'), Fuentes = require('./fuentes'), Moldes = require('./moldes');
 const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOCUMENTOS = ['word', 'pdf', 'excel', 'presentacion'];
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
-const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') }, REPASO = texto('repaso.txt');
+// Cómo se pega y qué forma tiene una pieza nueva: lo mismo que al armar desde cero
+function INSTR3D() { const t = texto('instrucciones-3d.txt'), a = t.indexOf('Cómo se ubica'), b = t.indexOf('\nCalidad'); return '\n' + t.slice(a, b); }
+const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') }, MOLDE = texto('instrucciones-molde.txt') + INSTR3D(), REPASO = texto('repaso.txt');
 const ESQ = { pagina: ESQUEMA, modelo: ESQUEMA3D, word: ESQUEMA_DOC, pdf: ESQUEMA_DOC, excel: ESQUEMA_HOJA, presentacion: ESQUEMA_PRES };
 const T1 = { type: 'string' }, ERRORES = { type: 'object', additionalProperties: false, required: ['errores'], properties: { errores: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['dice', 'problema', 'correccion'], properties: { dice: T1, problema: T1, correccion: T1 } } } } };
 const TOPE = { pagina: 3000, modelo: 8000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
@@ -102,7 +104,33 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
         const aviso = [m.quitados ? `Quité ${m.quitados === 1 ? (suyo ? 'una frase' : 'un dato') : m.quitados + (suyo ? ' frases' : ' datos')} que ${suyo ? 'no me dijiste o que no cuadraba' + (m.quitados > 1 ? 'n' : '') : 'no pude comprobar'}.` : '', sin || queda ? 'Hay datos que no pude comprobar: revísalos.' : ''].filter(Boolean).join(' ');
         return { ...m, voz: [m.voz, aviso].filter(Boolean).join(' '), fuente: fuentes.map(q => q.titulo).join(', '), comprobada: suyo || !!F };
     }
-    for (let v = 1; v <= topes.vueltas; v++) {
+    /** Un modelo que parte de uno bien hecho: un molde, o el que la persona ya tenía. null = no sirve, toca armarlo desde cero. */
+    async function conMolde(base, clave) {
+        const sistema = { role: 'system', content: MOLDE }, pinta = Moldes.resumen(base), lo = `Modelo del que partes:\n${pinta}\n\n${anterior ? `La persona pidió antes: ${pedido}\nAhora pide este cambio: ${cambio}` : `La persona pidió: ${pedido}`}`, libre = clave ? Moldes.libre(clave) : base.molde ? Moldes.libre(base.molde) : true;
+        let mejor = null, sinMejora = 0, pide = lo;
+        while (uso.vueltas < topes.vueltas && sinMejora < topes.sinMejora && Date.now() - t0 <= topes.ms && usd(uso) < tope) {
+            await alVivir(uso.vueltas + 1);
+            const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: 'ajuste', forma: Moldes.AJUSTE }, maxTokens: Math.max(1500, Math.min(5000, (llm.cupoMinuto?.() || 8000) - Math.ceil((MOLDE.length + pide.length + JSON.stringify(Moldes.AJUSTE).length) / 3.2) - 50)), temperatura: 0.2, esfuerzo: sinMejora ? 'low' : 'medium', timeout: 75_000 });
+            if (!r) return mejor || { ok: false, motivo: 'SIN_IA', uso };
+            uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0;
+            const a = require('../nexus/llm').parsearJSON(r.mensaje?.content); if (typeof a?.sirve !== 'boolean') { sinMejora++; continue; }
+            if (a.sirve === false && !mejor) return null;
+            let q = {}, no = []; try { const m = Moldes.ajustar(base, a, { libre }); no = m.no; if (clave) { m.json.molde = clave; m.json.descripcion = `${m.json.descripcion.replace(/[.\s]*$/, '.')} Parte de un molde de Lurveta.`; } q = await medir(m.json); } catch (_) {}
+            if (q.x?.veto) return mejor || { ok: false, veto: q.x.veto, motivo: 'NO_VA', uso };
+            if (q.x?.ok && q.fallas) { const fallas = [...q.fallas, ...(no.length ? [{ que: `No se pudo cambiar: ${[...new Set(no)].join(', ')}.`, peso: 2 }] : [])]; if (!mejor || peso(fallas) < peso(mejor.fallas)) { mejor = { ...q.x, json: q.j, uso, fallas }; sinMejora = 0; } else sinMejora++; } else sinMejora++;
+            if (mejor && !mejor.fallas.length) break;
+            pide = `${lo}\n\nTu respuesta anterior:\n${JSON.stringify(a).slice(0, 5000)}\n\nAl aplicarla salió esto:\n${(mejor?.fallas || [{ que: 'No se pudo armar.' }]).slice(0, 6).map(f => '- ' + f.que).join('\n')}\n\nCorrige eso y devuelve la respuesta completa.`;
+        }
+        return mejor;
+    }
+    let decero = false;
+    if (clase === 'modelo') {
+        let k = anterior ? null : Moldes.elegir(pedido);
+        // Sin palabra conocida, ella mira si alguno de los moldes es la misma cosa con otro nombre
+        if (!anterior && !k) { const r = await llm.completar({ mensajes: [{ role: 'user', content: `Una persona pidió este modelo 3D: «${pedido}». ¿Cuál de estos modelos es la misma cosa con otro nombre, o una muy parecida que quede bien cambiándole colores, medidas y pocas partes? Si ninguno, null. No fuerces: es mejor null que algo que no es.\n${Moldes.CLAVES.join(', ')}` }], esquema: { nombre: 'molde', forma: Moldes.ELEGIR }, maxTokens: 700, temperatura: 0, esfuerzo: 'low', timeout: 30_000 }); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; const m = require('../nexus/llm').parsearJSON(r.mensaje?.content)?.molde; if (Moldes.CLAVES.includes(m)) k = m; } }
+        const base = anterior || (k && Moldes.uno(k)), r = base && await conMolde(base, k); if (r) return r; decero = !anterior;
+    }
+    for (let v = 1; uso.vueltas < topes.vueltas; v++) {
         await alVivir(v);
         const r = await pedirle(pide, clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low');
         if (!r) return mejor || { ok: false, motivo: 'SIN_IA', uso };
@@ -113,6 +141,7 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
     if (mejor && !['modelo', 'excel'].includes(clase)) mejor = await verificar(mejor);
+    if (mejor && decero) mejor.voz = `${mejor.voz} No tenía un molde, así que lo armé desde cero: puede no ser exacto.`;
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }
 /** Qué cambió de verdad, comparando lo que se lee de los dos. */
