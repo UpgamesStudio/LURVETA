@@ -1,0 +1,187 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:32 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGM1A1O1C9B5cJPK7WCn1JCWzSSsnXBeZ08Z6z1YeGEZHKnGVCA+HA1BlEfWVwlnZVGU9Z9g+3ALRP3r8hZxVjTgShyC2iOwR4cLDj94VpJFtT4xDWNFuUgWe5mgVwJLmHd8rhwwcMhiRbNNpA2NYUS8LXZhAz6hbQ79qvNHFkvUNn7XGKIwOV7B9MaVG0UEctXNcZMvWcT6K2oLzbdYAHP58xjXY8Y8m+NrjQQ/ZlUP4xfbDeLbbwe+hp6SMCXVIXN9NIQPeZ2cT/iG6k99q0SfsL6DOvNshkMzbCenIbkld66WAQA8xWWYGOBLZywJ0Q8WiVGv2OBNg6sAiiV6sGDUr1fwocYwCPgUYGj6Dzm//Kl5SC+tajEdHVcxs9bmOsTX4JmtFQuTwgRFAXHszqTcCFBOstsQ55OqeF3yi6aVzkPPQlAkMiomKtx9o6CltqwMw2Vap582gUidBGjTdV9JslQdfHysA+4NBfP99YCuoyhRSrCem7MFQHL+R+IMAWmkU3j177ZOQhkDzml1vAKvrARLiNmFLVUxUnxLIa4lV6DEdH8dTIF2EpR2B0L69Rmym1Q0VkZWvBF+8R7zbE2NVevd8NZ8uGy4n+vy4pmJJJhPSLa1WWx3hfh7l4Cz3OznxTFM5QZkpk1Ge+CQ8D5Ct5ep9lC9JXn2X/ryaBHGU1+91wEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7ccaa01000 as it is in the protected range from 0x7f7c2aa00000 to 0x7f7ccac00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38637 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.android.systemui][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LOS PLANES NO ESTORBAN ===
+en la emergencia: ofertas 0, ahora no 4, canceladas 0
+12-26 21:35:00.166  3483  3598 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 21:35:00.167  3483  3598 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 21:35:00.167  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:35:00.275  3483  3483 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 9:35 p. m. Te envío mi ubicación apenas la tenga.
+12-26 21:35:00.313  3483  3483 I ManosNexa: emergencia: llamando a Mamita
+12-26 21:35:00.710  3483  3483 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 21:35:10.224  3483  3483 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-26 21:35:11.639  3483  3598 I ManosNexa: plan: ahora no ofrezco nada
+12-26 21:35:11.639  3483  3598 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 21:35:11.640  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:35:11.831  3483  3483 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:35:12.519  3483  3483 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 21:35:16.977  3483  3598 I ManosNexa: plan: ahora no ofrezco nada
+12-26 21:35:16.977  3483  3598 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 21:35:16.978  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:35:17.264  3483  3483 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 21:35:22.094  3483  3483 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 21:35:32.983  3483  3598 I ManosNexa: plan: ahora no ofrezco nada
+12-26 21:35:32.983  3483  3598 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 21:35:32.984  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:35:33.793  3483  3483 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 21:35:38.564  3483  3483 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 21:35:47.403  3483  3598 I ManosNexa: plan: ahora no ofrezco nada
+12-26 21:35:47.412  3483  3598 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 21:35:47.413  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:35:48.459  3483  3483 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 21:35:53.598  3483  3483 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 21:36:01.082  3483  3483 I ManosNexa: emergencia: (prueba) duración fijada en 20 s; el registro del teléfono decía 48
+12-26 21:36:01.084  3483  3483 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 20 s
+12-26 21:36:01.402  3483  3483 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+12-26 21:36:04.898  3483  3483 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-26 21:36:05.541  3483  3483 I ManosNexa: panel: dice «¿Pongo el 911 en el marcador?»
+--- EMERGENCIA ---
+leyendo: ofertas 0, ahora no 1
+12-26 21:36:12.108  3483  3598 I ManosNexa: paso: (mensajes: no se registra)
+12-26 21:36:12.178  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:36:13.062  3483  3483 I ManosNexa: panel: dice «Nati, por WhatsApp: «Ya casi llego a la casa». Si quieres contestar, di «respóndele que…».»
+12-26 21:36:20.146  3483  3483 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:36:20.404  3483  3598 I ManosNexa: plan: ahora no ofrezco nada
+12-26 21:36:20.404  3483  3598 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 21:36:20.426  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:36:21.064  3483  3483 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 21:36:31.046  3483  3483 I ManosNexa: emergencia: la callaron, no pone la línea
+--- LEYENDO UN CHAT ---
+NO LLEGÓ A TIEMPO: 2 × «panel: dice «»
+la pantalla: ofertas 2, ahora no 0
+12-26 21:36:45.946  3483  3598 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 21:36:45.947  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:36:46.359  3483  3483 I ManosNexa: panel: dice «En Settings hay 15 textos. ¿Te leo lo de arriba, lo de abajo o todo?»
+12-26 21:36:48.268  3483  3483 I ManosNexa: panel: se cierra con algo pendiente (por tiempo, iba a seguir tras hablar)
+12-26 21:37:11.969  3483  3598 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 21:37:11.975  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:37:12.331  3483  3483 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 21:37:12.352  3483  3483 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+--- LEYENDO LA PANTALLA ---
+callada la lectura: ofertas 1
+12-26 21:37:21.144  3483  3598 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 21:37:21.149  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:37:21.398  3483  3483 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 21:37:21.399  3483  3483 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+--- CALLADA LA LECTURA ---
+otra orden con la pregunta abierta: ofertas 1
+12-26 21:37:39.149  3483  3598 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 21:37:39.150  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:37:39.409  3483  3483 I ManosNexa: panel: dice «En Settings hay 15 textos. ¿Te leo lo de arriba, lo de abajo o todo?»
+12-26 21:38:00.485  3483  3598 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 21:38:00.487  3483  3598 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:38:00.753  3483  3483 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 21:38:00.768  3483  3483 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+--- PASADA LA LECTURA ---
+brillo tras conectar: 149
+12-26 21:39:25.550  3483  3483 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:39:25.563  3483  3483 I ManosNexa: panel: hoja «cuenta tres»
+12-26 21:39:25.563  3483  3483 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:39:35.579  3483  3598 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:39:35.591  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:39:35.900  3483  3483 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- CON EL PLAN AL DIA ---
+brillo tras conectar: 149
+avisos sin internet: 0
+12-26 21:40:42.479  3483  3483 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:40:42.492  3483  3483 I ManosNexa: panel: hoja «cuenta tres»
+12-26 21:40:42.492  3483  3483 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:40:52.614  3483  3598 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:40:52.615  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:40:52.959  3483  3483 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- SIN SERVIDOR ---
+brillo tras conectar: 200
+avisos la primera vez: 1
+12-26 21:41:59.455  3483  7207 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+12-26 21:41:59.493  3483  3483 I ManosNexa: panel: dice «Tu plan terminó, así que dejé en pausa tus rutinas. No borré ninguna: si lo renuevas, vuelven como estaban. Las que te leen o te avisan algo siguen igual.»
+12-26 21:42:16.010  3483  3483 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 21:42:16.010  3483  3483 I ManosNexa: prueba: automáticas=1
+--- VENCIDO ---
+brillo tras conectar: 200
+avisos la segunda vez: 0
+12-26 21:43:19.680  3483  7295 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+--- VENCIDO OTRA VEZ ---
+12-26 21:43:33.376  3483  3598 I ManosNexa: paso: Hago una cosa sola: al conectar los audífonos, bajar el brillo. Para quitar una, dime cuál: «borra la de los audífonos». Tu plan terminó: siguen las que te leen o te avisan algo, y las demás están en pausa. Si lo renuevas, vuelven como estaban.
+12-26 21:43:33.378  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:43:33.408  3483  3483 I ManosNexa: panel: dice «Hago una cosa sola: al conectar los audífonos, bajar el brillo. Para quitar una, dime cuál: «borra la de los audífonos». Tu plan terminó: siguen las que te leen o te avisan algo, y las demás están en pausa. Si lo renuevas, vuelven como estaban.»
+12-26 21:43:40.088  3483  3483 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- MIS RUTINAS ---
+brillo tras conectar: 149
+12-26 21:44:45.576  3483  7369 I ManosNexa: automáticas: el plan volvió, siguen como estaban
+12-26 21:44:45.619  3483  3483 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:44:45.632  3483  3483 I ManosNexa: panel: hoja «cuenta tres»
+12-26 21:44:45.632  3483  3483 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:44:55.672  3483  3598 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:44:55.673  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:44:55.992  3483  3483 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- RENOVADO ---
+la de asistencia, a los tres segundos: 1
+la de asistencia, en total: 1
+la otra, a los tres segundos: 0
+la otra, en total: 1, brillo 149
+12-26 21:46:15.843  3483  3483 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:46:15.854  3483  3483 I ManosNexa: panel: hoja «cuenta tres»
+12-26 21:46:15.854  3483  3483 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:46:25.986  3483  3598 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:46:25.987  3483  3598 I ManosNexa: fin ok=true codigo= pasos=1
+--- SERVIDOR LENTO ---

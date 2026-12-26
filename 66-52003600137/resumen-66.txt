@@ -1,0 +1,17 @@
+✓ en una emergencia no se ofrece ningún plan, y sigue
+✓ leyendo un chat no se ofrece ningún plan
+✓ en los dos sitios dice «Ahora no puedo cambiar eso»
+✗ leyendo la pantalla no se ofrece ningún plan
+✗ leyendo la pantalla dice «Ahora no puedo cambiar eso»
+✓ si la calla, o si pide otra cosa con la pregunta abierta, sí ofrece
+✓ con el plan al día la rutina arranca sola
+✓ si el servidor no contesta, sigue, y no dice que terminó
+✓ vencido: no la hace, y lo dice
+✓ vencido: la segunda vez tampoco la hace, y ya no lo repite
+✓ al preguntar por ellas dice que están en pausa
+✓ la rutina sigue guardada
+✓ al renovar vuelve sola
+✓ con el servidor lento, la que le lee algo sale enseguida y una sola vez
+✓ la otra sí espera a que conteste el servidor
+✓ y se hace una sola vez
+TRAMO 66: 14 bien · 2 mal
