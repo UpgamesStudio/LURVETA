@@ -72,9 +72,11 @@ const groq = http.createServer((req, res) => {
     nota(!(await pedir('get /nexus/historial', 'gratis')).b.historial.some(x => /se me acabó/.test(x.texto)), 'el aviso no queda en la conversación');
     r = await pedir('post /nexus/chat', 'gratis', { mensaje: '¿cuánto cuesta premium?' });
     nota(r.b.limitada && r.b.sinCupo === 'dia' && !/se me acabó/.test(r.b.texto) && /Premium/.test(r.b.texto), 'lo que Lurveta sabe sin IA se sigue contestando', r.b.texto);
-    // Con otra cuenta: la pregunta anterior de «gratis» se guarda aparte y, según cuándo termine, esta se entendería como su continuación
-    r = await pedir('post /nexus/chat', 'credito', { mensaje: 'explícame qué es la fotosíntesis' });
+    r = await pedir('post /nexus/chat', 'gratis', { mensaje: 'explícame qué es la fotosíntesis' });
     nota(/buscar en el catálogo/.test(r.b.texto) && !/abrir tus apps/.test(r.b.texto), 'en la web no habla de llamar ni de abrir apps', r.b.texto);
+    {   const antes = [{ rol: 'user', texto: '¿cuánto cuesta premium?' }, { rol: 'assistant', texto: 'Planes Premium…' }], sigue = async m => (await require('../modulos/nexus/cerebro').responder({ mensaje: m, historial: antes, usuario: 'gratis' }, { Juego, Usuario, logger, config: {}, search: {}, recommendations: {} })).texto;
+        for (const m of ['explícame qué es la fotosíntesis', '¿quién descubrió América?', '¿y qué es la gravedad?']) { const t = await sigue(m); nota(/se me acabó/.test(t) && !/Lurs|US\$/.test(t), `después de hablar de Premium, «${m}» no recibe los precios`, t); }
+        for (const m of ['¿y cuánto cuesta?', '¿y por un año?']) { const t = await sigue(m); nota(/Premium/.test(t) && !/se me acabó/.test(t), `«${m}» sí sigue el hilo`, t); } }
 
     const claro = (x, limite) => x.c === 429 && x.b.ok === false && x.b.code === 'IA_SIN_CUPO' && x.b.limite === limite && x.b.error.length > 40;
     const TELEFONO = [['plan', { frase: 'haz algo raro con el teléfono', acciones: ['abrir_app'] }], ['manos', { tarea: 'sube el brillo', paso: 1, pantalla: { paquete: 'com.android.settings', ancho: 1080, alto: 2400, nodos: [{ i: 0, t: 'Pantalla', k: 1, r: [0, 0, 1080, 100] }] } }],
