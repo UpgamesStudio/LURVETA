@@ -1890,6 +1890,8 @@ public class ManosNexa extends AccessibilityService {
         int f = calla[0] ? NO_CONTESTA : r == null ? LIBRE : mira(r);
         if (f == NO_CONTESTA && Vetadas.paquete(ultimaAppDelante)) return VETADA;      // el nombre ya lo había dicho Android
         if (f != LIBRE || !todas) return f;
+        // Hay ventanas que Android no pone en la lista: ahí cuenta la última app que avisó que abría una
+        if (r != null && Vetadas.paquete(ultimaAppDelante)) return VETADA;
         try {
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
