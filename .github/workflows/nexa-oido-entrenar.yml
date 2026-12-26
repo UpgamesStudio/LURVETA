@@ -1,0 +1,85 @@
+# Entrena y mide un detector propio de «nexa» (openWakeWord + clasificador pequeño), con voces sintéticas en español,
+# frases trampa y habla real de MLS (CC BY 4.0). Solo mide: no compila ni cambia la app. El informe y el modelo quedan en
+# la rama capturas-nexa-oido (solo resultados, nunca se fusiona).
+name: Nexa · detector propio de «nexa»
+
+on:
+  pull_request:
+    paths:
+      - '.github/nexa-oido/**'
+      - '.github/workflows/nexa-oido-entrenar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-oido-entrenar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entrenar:
+    name: Detector propio · entrenar y medir
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    env:
+      HORAS_TRAIN: '30'
+      HORAS_MINAR: '4'
+      HORAS_PRUEBA: '8'
+      FRASES_LIBRO: '2500'
+      # 1 = solo medir los modelos de la vuelta anterior (rama capturas-nexa-oido), sin reentrenar
+      SOLO_MEDIR: ''
+      MEZCLAS: '80'
+      TOPE_GENERAR_S: '9000'
+      # Quinta vuelta: música y ruido de casa de MUSAN (Creative Commons, sin lo «no comercial»), la mitad que no usa la medición
+      HORAS_MUSICA: '4'
+      TOPE_MUJER: '8000'
+      MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # Kokoro pide Python menor que 3.13: se usa el 3.11 que ya trae la máquina de GitHub
+      - name: Python 3.11
+        run: |
+          PY=$(ls -d /opt/hostedtoolcache/Python/3.11.*/x64/bin 2>/dev/null | tail -1)
+          [ -n "$PY" ] || { echo "no hay Python 3.11 en la máquina"; ls /opt/hostedtoolcache/Python || true; exit 1; }
+          echo "$PY" >> "$GITHUB_PATH"
+          "$PY/python" --version
+      - name: Herramientas (voces, openWakeWord, PyTorch CPU)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 > /dev/null
+          python -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy scipy "kokoro>=0.9.4" soundfile piper-tts pyarrow huggingface_hub onnx onnxscript ai-edge-litert
+          python -m pip list 2>/dev/null | grep -iE "^(torch|openwakeword|onnxruntime|kokoro|misaki|piper-tts|onnx) " || true
+      - name: Entrenar y medir
+        run: |
+          mkdir -p "$RUNNER_TEMP/vista"
+          if [ -n "$SOLO_MEDIR" ]; then
+            git fetch -q origin capturas-nexa-oido
+            for f in nexa.onnx verificador.onnx; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/vista/$f"; done
+            git show FETCH_HEAD:informe.txt | sed -n '1,/^4\. Prueba/p' > "$RUNNER_TEMP/entreno-anterior.txt" || true
+          fi
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
+      - name: Para el teléfono (nexa.bin) y comparación con TensorFlow Lite
+        run: |
+          BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
+          ls -la "$BASE"
+          python -c "import openwakeword.utils as u; u.download_models()" || true
+          ls -la "$BASE"
+          sha256sum "$BASE"/melspectrogram.tflite "$BASE"/embedding_model.tflite | tee -a "$RUNNER_TEMP/vista/informe.txt"
+          python .github/nexa-oido/movil.py "$RUNNER_TEMP/vista" "$BASE" | tee -a "$RUNNER_TEMP/vista/informe.txt"
+          # Los modelos base (Apache 2.0) junto a los resultados, para medir un audio suelto sin bajarlos de otro lado
+          cp "$BASE"/melspectrogram.onnx "$BASE"/embedding_model.onnx "$RUNNER_TEMP/vista/" 2>/dev/null || true
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/vista/informe.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar en la rama capturas-nexa-oido-5
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          cd "$RUNNER_TEMP/vista" || exit 0
+          git init -q && git checkout -q -b capturas-nexa-oido-5
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: detector propio ${GITHUB_SHA::7}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-5
