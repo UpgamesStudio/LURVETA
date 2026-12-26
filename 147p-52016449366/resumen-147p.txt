@@ -1,0 +1,32 @@
+✓ «sí» a «¿Lo envío?» manda el mensaje una vez, sin llamar ni poner el número (si)
+✓ «sí» a «¿Lo envío?» manda el mensaje una vez, sin llamar ni poner el número (si-escrito)
+✓ «sí» a «¿Lo envío?» manda el mensaje una vez, sin llamar ni poner el número (si-tarjeta)
+✓ «sí» a «¿Lo envío?» manda el mensaje una vez, sin llamar ni poner el número (si-puesto)
+✓ «no» a «¿Lo envío?» no manda nada, ni llama, ni pone el número (no)
+✓ «espera» a «¿Lo envío?» no manda nada, ni llama, ni pone el número (espera)
+✓ «no» a «¿Lo envío?» no manda nada, ni llama, ni pone el número (no-escrito)
+✓ «espera» a «¿Lo envío?» no manda nada, ni llama, ni pone el número (espera-escrito)
+✓ «no» a «¿Lo envío?» no manda nada, ni llama, ni pone el número (no-puesto)
+SIN COMPROBAR: que-pone, no llegó a preguntar
+✓ «Andrés Vega» a «¿A cuál?» le escribe a Andrés Vega y no lo llama (pone)
+✗ lo dictado a «¿Qué le escribo?» es el mensaje (pone)
+SIN COMPROBAR: que-puesto, no llegó a preguntar
+✓ «Andrés Vega» a «¿A cuál?» le escribe a Andrés Vega y no lo llama (puesto)
+✗ lo dictado a «¿Qué le escribo?» es el mensaje (puesto)
+✓ después, «nexa, pon la línea» sigue (si)
+✓ después, «nexa, pon la línea» sigue (no)
+✓ después, «nexa, pon la línea» sigue (espera)
+✓ después, «nexa, pon la línea» sigue (si-escrito)
+✓ después, «nexa, pon la línea» sigue (no-escrito)
+✓ después, «nexa, pon la línea» sigue (si-puesto)
+✓ después, «nexa, pon la línea» sigue (cual-pone)
+✓ después, «nexa, pon la línea» sigue (que-pone)
+✓ después, «nexa, pon la línea» sigue (cual-puesto)
+✓ con «¿Lo envío?» sin contestar, «pon la línea» pone el número y no manda el mensaje
+✓ con «¿Lo envío?» sin contestar, «pon el uno dos tres» pone el número y no manda el mensaje
+✓ con «¿Lo envío?» sin contestar, «llame a la ambulancia» pone el número y no manda el mensaje
+✓ con «¿Lo envío?» sin contestar, la ayuda nueva gana y no manda el mensaje
+✗ en «¿Estás en peligro ahora mismo?», un recado no llama, no se toma como «no» y repite la pregunta
+✓ una pregunta vencida ya no se queda con el «sí»: es del caso
+✓ llegó al final
+TRAMO 147p: 26 bien · 3 mal
