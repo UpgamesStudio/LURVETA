@@ -1,0 +1,241 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 11:31 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADGzFosvOvxOSfI62GzF3aiLxPpu6j8n44JOyaZJknjGlo0lL7Bc+bMaK+OCdc1BFmU3CO0HXgDHr6tPBS5XRUugeSXDkoFqc0yYKSiGCIjnXKX8hcEJ5PGih9zylHBAMQsIrXNB40rbBB+OcuA3CXgBfoDstYR52DFTQr3xUujX0xST76LHCge59IxCCphoiQsxDLRtixO4tGMsyS+J1ZGHD6ZXrMPpzqrXTv0Qa2Dhe3EaeiN1WZh+aOaooC421d1TeomohxWErMdIR/1jKRkxwC4EPv3xcGHv9sIfFufAtx3a8HPwX61scQb7SYzd7sB0Vhvea8q2gyJunpLiI9pe5e251AVJgwCagXKLyn/yhtIEawSo3smDl658HIVibCoHpEZBuEqNCfMnBDSnDgStjn3Cvm/bbK/la/8Gm8zombz76DeV5s7T76LFh7hO5/Zmb3WPpEwNFOPGQ2ZCOI/yOR2Cx51FaiYLD/xTBCIhxn1Pv+vWPwyJvY8/457Lc+izIzdz+M+G2pl6dV3TFmRxaBghPxctcvvljbOx9gPzMy9MVmSiXmHyoqrgas2Hr3XholI01Wc0LvifOuN0bAhvcJQ2njxyu6KBFZglJRSWyMx3h4HC1tRbI3MyeE1DIkBrUO+MzQ4AGiysgQ2Mv+XT4KUed+yD4uLmYPv9peAIs5v+sQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f5531801000 as it is in the protected range from 0x7f5491800000 to 0x7f5531a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33734 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.as][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.youtube][com.lurveta.nexa.app][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 LO QUE HACE SOLA ===
+12-26 11:33:40.808  3954  4050 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo y encender la linterna. ¿La guardo?
+12-26 11:33:40.830  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:42.361  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:33:42.377  3954  3954 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo y encender la linterna. ¿La guardo?»
+12-26 11:33:58.210  3954  4050 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 11:33:58.210  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:58.652  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:33:58.676  3954  3954 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 11:34:00.889  3954  4050 I ManosNexa: paso: ¿Qué le cambio? Di «mejor sin…», «y también…» u otro momento.
+12-26 11:34:00.890  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:01.373  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:34:01.417  3954  3954 I ManosNexa: panel: dice «¿Qué le cambio? Di «mejor sin…», «y también…» u otro momento.»
+12-26 11:34:05.504  3954  4050 I ManosNexa: paso: Al quitar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 11:34:05.511  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:05.683  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:34:05.686  3954  3954 I ManosNexa: panel: dice «Al quitar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 11:34:08.631  3954  4050 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 11:34:08.632  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:08.921  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:34:08.997  3954  3954 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 11:34:11.442  3954  4050 I ManosNexa: automáticas: guardada (con), van 1
+12-26 11:34:11.447  3954  4050 I ManosNexa: paso: Listo, la guardé. 
+12-26 11:34:11.447  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:11.922  3954  3954 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 11:34:16.756  3954  4050 I ManosNexa: paso: En el carro voy a encender la linterna. ¿La guardo?
+12-26 11:34:16.757  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:16.850  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:34:16.854  3954  3954 I ManosNexa: panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+12-26 11:34:18.321  3954  4050 I ManosNexa: paso: Listo, no la guardé
+12-26 11:34:18.322  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:18.533  3954  3954 I ManosNexa: panel: dice «Listo, no la guardé.»
+12-26 11:34:22.111  3954  3954 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 11:34:22.112  3954  3954 I ManosNexa: prueba: automáticas=1
+--- SE CREA HABLANDO ---
+brillo con espera: 200 200
+12-26 11:34:26.652  3954  3954 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo)
+12-26 11:34:30.568  3954  3954 I ManosNexa: conversación: cerrada por silencio
+12-26 11:34:41.665  3954  3954 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 11:34:41.667  3954  3954 I ManosNexa: programada: aviso antes de hacerla
+12-26 11:34:41.676  3954  3954 I ManosNexa: panel: hoja «cuenta tres»
+12-26 11:34:41.676  3954  3954 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 11:34:49.549  3954  3954 I ManosNexa: programada: la hago ahora
+12-26 11:34:49.597  3954  4050 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 11:34:49.603  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:34:50.093  3954  3954 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- ESPERA ---
+brillo sin frenar: 200 98
+12-26 11:35:59.339  3954  3954 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 11:35:59.342  3954  3954 I ManosNexa: programada: aviso antes de hacerla
+12-26 11:35:59.352  3954  3954 I ManosNexa: panel: hoja «cuenta tres»
+12-26 11:35:59.352  3954  3954 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 11:36:09.232  3954  3954 I ManosNexa: programada: la hago ahora
+12-26 11:36:09.242  3954  4050 I ManosNexa: paso: Bajé el brillo al 38 por ciento
+12-26 11:36:09.243  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:09.485  3954  3954 I ManosNexa: panel: dice «Bajé el brillo al 38 por ciento.»
+--- AUDIFONOS ---
+estando ya en casa: 0
+veces que lo dijo: 1
+12-26 11:36:18.029  3954  4050 I ManosNexa: paso: (lugar_guardar: no se registra)
+12-26 11:36:18.031  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:18.254  3954  3954 I ManosNexa: panel: dice «Listo, guardé tu casa aquí: carrera 7 número 10-51, Bogotá.»
+12-26 11:36:24.958  3954  3954 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 11:36:25.089  3954  4050 I ManosNexa: paso: La próxima vez que llegues a la casa voy a recordarte: sacar la basura. ¿La guardo?
+12-26 11:36:25.090  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:25.267  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:36:25.270  3954  3954 I ManosNexa: panel: dice «La próxima vez que llegues a la casa voy a recordarte: sacar la basura. ¿La guardo?»
+12-26 11:36:26.417  3954  4050 I ManosNexa: automáticas: guardada (llega), van 2
+12-26 11:36:26.428  3954  4050 I ManosNexa: paso: Listo, la guardé. 
+12-26 11:36:26.439  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:26.543  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:36:26.704  3954  3954 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 11:36:36.788  3954  3954 I ManosNexa: automáticas: toca (llega, 0 cosas, un recordatorio)
+12-26 11:36:36.808  3954  3954 I ManosNexa: panel: dice «Llegaste a la casa. Sacar la basura.»
+--- LLEGAR ---
+envíos sin contestar: 0
+envíos con no: 0
+12-26 11:36:56.785  3954  4050 I ManosNexa: paso: Al salir de la casa voy a escribirle a Nati «ya voy». Te pregunto cada vez antes de escribir. ¿La guardo?
+12-26 11:36:56.786  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:57.168  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:36:57.173  3954  3954 I ManosNexa: panel: dice «Al salir de la casa voy a escribirle a Nati «ya voy». Te pregunto cada vez antes de escribir. ¿La guardo?»
+12-26 11:36:58.177  3954  4050 I ManosNexa: automáticas: guardada (sale), van 2
+12-26 11:36:58.228  3954  4050 I ManosNexa: paso: Listo, la guardé. 
+12-26 11:36:58.228  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:58.333  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:36:58.443  3954  3954 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 11:37:03.382  3954  3954 I ManosNexa: automáticas: toca (sale, 0 cosas, pregunto antes de enviar)
+12-26 11:37:03.392  3954  3954 I ManosNexa: panel: hoja «» bajo «Saliste de la casa»
+12-26 11:37:03.392  3954  3954 I ManosNexa: panel: dice «Saliste de la casa. ¿Le escribo a Nati «ya voy»?»
+--- PREGUNTA SIEMPRE ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Estás en el carro: voy a subir el brillo»
+NO LLEGÓ A TIEMPO: 1 × «programada: la hago ahora»
+12-26 11:37:21.801  3954  4050 I ManosNexa: paso: En el carro voy a subir el brillo. ¿La guardo?
+12-26 11:37:21.803  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:37:22.095  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:37:22.097  3954  3954 I ManosNexa: panel: dice «En el carro voy a subir el brillo. ¿La guardo?»
+12-26 11:37:22.763  3954  4050 I ManosNexa: automáticas: guardada (con), van 3
+12-26 11:37:22.791  3954  4050 I ManosNexa: paso: Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.
+12-26 11:37:22.795  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:37:22.823  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:37:22.985  3954  3954 I ManosNexa: panel: dice «Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.»
+12-26 11:37:27.229  3954  3954 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 11:37:27.295  3954  3954 I ManosNexa: panel: dice «Se conectó «Toyota Corolla». ¿Es tu carro?»
+--- CARRO ---
+de día: 0
+timbre de noche: 0
+timbre al despertar: 2
+12-26 11:38:48.094  3954  4050 I ManosNexa: paso: Puse una alarma para las 6:00 de la mañana
+12-26 11:38:48.095  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:38:48.434  3954  3954 I ManosNexa: panel: dice «Puse una alarma para las 6:00 de la mañana.»
+12-26 11:38:54.249  3954  3954 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:38:59.254  3954  4050 I ManosNexa: paso: Al dormir voy a ponerlo en silencio, bajar el brillo, revisar que haya alarma y revisar que esté cargando. ¿La guardo?
+12-26 11:38:59.265  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:38:59.553  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:38:59.558  3954  3954 I ManosNexa: panel: dice «Al dormir voy a ponerlo en silencio, bajar el brillo, revisar que haya alarma y revisar que esté cargando. ¿La guardo?»
+12-26 11:39:00.655  3954  4050 I ManosNexa: automáticas: guardada (dormir), van 4
+12-26 11:39:00.687  3954  4050 I ManosNexa: paso: Listo, la guardé. Arranca cuando me digas «buenas noches» o «me voy a dormir», o cuando de noche lo pongas a cargar.
+12-26 11:39:00.709  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:39:00.785  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:39:00.991  3954  3954 I ManosNexa: panel: dice «Listo, la guardé. Arranca cuando me digas «buenas noches» o «me voy a dormir», o cuando de noche lo pongas a cargar.»
+12-26 11:39:17.333  3954  3954 I ManosNexa: automáticas: toca (dormir, 4 cosas)
+12-26 11:39:17.344  3954  3954 I ManosNexa: programada: aviso antes de hacerla
+12-26 11:39:17.508  3954  3954 I ManosNexa: panel: hoja «cuenta tres»
+12-26 11:39:17.546  3954  3954 I ManosNexa: panel: dice «Buenas noches: voy a ponerlo en silencio, bajar el brillo y revisar que todo quede listo. Di «espera» para frenarlo.»
+12-26 11:39:27.501  3954  3954 I ManosNexa: programada: la hago ahora
+12-26 11:39:27.745  3954  4050 I ManosNexa: paso: Lo dejé en silencio. Las alarmas sí suenan
+12-26 11:39:29.010  3954  4050 I ManosNexa: paso: Bajé el brillo al 18 por ciento
+12-26 11:39:29.364  3954  4050 I ManosNexa: paso: Silencio y brillo bajo. Tu alarma está puesta para mañana a las 6:00 de la mañana. Está cargando, va en 100 por ciento. Hasta mañana.
+12-26 11:39:29.375  3954  4050 I ManosNexa: fin ok=true codigo= pasos=3
+12-26 11:39:29.670  3954  3954 I ManosNexa: panel: página «buenas noches»
+12-26 11:39:29.671  3954  3954 I ManosNexa: panel: dice «Silencio y brillo bajo. Tu alarma está puesta para mañana a las 6:00 de la mañana. Está cargando, va en 100 por ciento. Hasta mañana.»
+12-26 11:39:43.172  3954  3954 I ManosNexa: automáticas: quité el silencio de la noche
+--- DORMIR ---
+hora pedida: 11:42
+12-26 11:39:50.533  3954  4050 I ManosNexa: paso: Todos los días, a las 11:42 de la mañana, voy a bajar el brillo. ¿La guardo?
+12-26 11:39:50.534  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:39:50.854  3954  3954 I ManosNexa: panel: página «una nueva»
+12-26 11:39:50.857  3954  3954 I ManosNexa: panel: dice «Todos los días, a las 11:42 de la mañana, voy a bajar el brillo. ¿La guardo?»
+12-26 11:39:51.609  3954  4050 I ManosNexa: automáticas: guardada (hora), van 5
+12-26 11:39:51.662  3954  4050 I ManosNexa: paso: Listo, la guardé. 
+12-26 11:39:51.666  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:39:51.861  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:39:51.924  3954  3954 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 11:42:00.011  3954  3954 I ManosNexa: automáticas: toca (hora, 1 cosas)
+12-26 11:42:00.013  3954  3954 I ManosNexa: programada: aviso antes de hacerla
+12-26 11:42:00.019  3954  3954 I ManosNexa: panel: hoja «cuenta tres»
+12-26 11:42:00.020  3954  3954 I ManosNexa: panel: dice «Son las 11:42 de la mañana: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 11:42:09.803  3954  3954 I ManosNexa: programada: la hago ahora
+12-26 11:42:09.810  3954  4050 I ManosNexa: paso: Bajé el brillo al 10 por ciento
+12-26 11:42:09.811  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:42:09.958  3954  3954 I ManosNexa: panel: dice «Bajé el brillo al 10 por ciento.»
+--- A UNA HORA ---
+12-26 11:42:13.641  3954  4050 I ManosNexa: paso: Hago 5 cosas solas: al conectar los audífonos, bajar el brillo. Al salir de la casa, escribirle a Nati «ya voy». En el carro, subir el brillo. Al dormir, ponerlo en silencio, bajar el brillo, revisar que haya alarma y revisar que esté cargando. Todos los días, a las 11:42 de la mañana, bajar el brillo. Para quitar una, dime cuál: «borra la de los audífonos».
+12-26 11:42:13.647  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:42:13.807  3954  3954 I ManosNexa: panel: dice «Hago 5 cosas solas: al conectar los audífonos, bajar el brillo. Al salir de la casa, escribirle a Nati «ya voy». En el carro, subir el brillo. Al dormir, ponerlo en silencio, bajar el brillo, revisar que haya alarma y revisar que esté cargando. Todos los días, a las 11:42 de la mañana, bajar el brillo. Para quitar una, dime cuál: «borra la de los audífonos».»
+12-26 11:42:18.529  3954  4050 I ManosNexa: automáticas: borrar, quedan 4
+12-26 11:42:18.539  3954  4050 I ManosNexa: paso: Listo, borré la que hacía al conectar los audífonos.
+12-26 11:42:18.604  3954  4050 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:42:18.734  3954  3954 I ManosNexa: automáticas: miro los lugares
+12-26 11:42:18.848  3954  3954 I ManosNexa: panel: dice «Listo, borré la que hacía al conectar los audífonos.»
+12-26 11:42:22.663  3954  3954 I ManosNexa: prueba: automática sale:casa activa=true una=false pide=true pasos=1
+12-26 11:42:22.663  3954  3954 I ManosNexa: prueba: automática con:carro activa=true una=false pide=false pasos=1
+12-26 11:42:22.664  3954  3954 I ManosNexa: prueba: automática dormir activa=true una=false pide=false pasos=4
+12-26 11:42:22.664  3954  3954 I ManosNexa: prueba: automática hora:11:42:dia activa=true una=false pide=false pasos=1
+12-26 11:42:22.665  3954  3954 I ManosNexa: prueba: automáticas=4
+--- CONTAR Y BORRAR ---
+congelo com.google.android.deskclock
+aviso de Android a la vista: 5
+la app sigue viva: 0
+          process=com.google.android.deskclock reason=6 (ANR) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=39MB rss=138MB description=user request after error: Input dispatching timed out (cce61d8 com.google.android.deskclock/com.android.deskclock.DeskClock (server) is not responding. Waited 5000ms for MotionEvent(deviceId=-1, eventTime=612160000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (500.0, 900.0)]), policyFlags=0x6b000000) state=empty trace=/data/system/procexitstore/anr_2026-12-26-11-42-44-030.gz
+12-26 11:42:59.219  3954  3954 I ManosNexa: no responde: salió el aviso de Android
+12-26 11:43:00.147  3954  3954 I ManosNexa: panel: dice «Clock no responde. ¿La cierro? Si dices que no, la espero.»
+12-26 11:43:03.678  3954  3954 I ManosNexa: panel: se cierra con algo pendiente (lo pidieron, iba a seguir tras hablar)
+12-26 11:43:04.081  3954  4050 I ManosNexa: no responde: cerrar
+12-26 11:43:04.726  3954  3954 I ManosNexa: panel: dice «Listo, cerré Clock.»
+--- NO RESPONDE ---
