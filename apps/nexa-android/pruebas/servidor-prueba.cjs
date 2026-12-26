@@ -28,7 +28,7 @@ let CREADOR = { quieto: false, van: 62, plan: PLAN !== 'gratis' };      // 0.7: 
 // «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
 let VERSION = 'nada';
 // 0.7, lámina 14: la casa de Nexa (rutas/casa.js). «no» = servidor sin la casa (404), «gratis» = plan sin encargos, «si» = Avanzado
-let CASA = PLAN === 'gratis' ? 'gratis' : 'no', ENCARGOS = [], LLEVAS = 6, PEDIDOS MES = {};
+let CASA = PLAN === 'gratis' ? 'gratis' : 'no', ENCARGOS = [], LLEVAS = 6, MES = true, PEDIDOS = {};
 const TABLA_CSV = 'Portátil,Memoria,Precio,Tienda\r\nModelo A,16 GB,$2.390.000,"Tienda, la grande"\r\nModelo B,16 GB,$2.480.000,Otra\r\nModelo C,8 GB,$1.980.000,Otra más\r\n';
 const encargoNuevo = (id, orden, estado) => ({ id, orden, estado, motivo: null, topes: { minutos: 30, consultas: 40, centavos: 10 }, usado: { minutos: 0, consultas: 0, centavos: 0 }, pasos: [], resultado: null, permiso: null, creado: new Date().toISOString(), cambiado: new Date().toISOString(), terminado: null });
 // 0.7, láminas 18 a 20: páginas, modelos 3D y documentos (rutas/creaciones.js). «no» = servidor sin eso (404), «gratis» = plan que no lo trae (402).
