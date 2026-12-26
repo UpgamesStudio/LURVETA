@@ -138,6 +138,12 @@ public class AutomaticasPrueba {
         for (String p : new String[] { "premium", "avanzado" }) ok("con " + p + " van todas", Automaticas.van(hay, p).size() == 5 && !Automaticas.avisaPausa(p, false, false), "");
         java.util.List<Automaticas.A> van = Automaticas.van(hay, "gratis");
         ok("vencido: siguen las de asistencia y no las otras", van.size() == 3 && !van.contains(hay.get(0)) && !van.contains(hay.get(1)), van.size()); ok("vencido: no se borra ninguna", hay.size() == 5, "");
+        java.util.List<Automaticas.A> ya = Automaticas.aparta(hay, true), esperan = Automaticas.aparta(hay, false);
+        ok("servidor lento o caído: las de asistencia salen antes de preguntarle", ya.equals(java.util.Arrays.asList(hay.get(2), hay.get(3), hay.get(4))), ya.size());
+        ok("cada una sale por un solo lado", ya.size() + esperan.size() == hay.size() && java.util.Collections.disjoint(ya, esperan), "");
+        ok("las que esperan dependen del plan", Automaticas.van(esperan, "premium").equals(esperan) && Automaticas.van(esperan, "gratis").isEmpty() && Automaticas.van(esperan, "").isEmpty(), "");
+        java.util.List<Automaticas.A> luego = new java.util.ArrayList<>(); for (int i = 0; i < 5; i++) { hay.get(i).id = "r" + i; hay.get(i).ultima = 1000; Automaticas.A y = new Automaticas.A(); y.id = "r" + i; y.ultima = i == 1 ? 9000 : 1000; if (i != 0) luego.add(y); }
+        ok("ni la que ya se hizo mientras esperaba ni la que borró salen otra vez", Automaticas.porHacer(hay, luego).equals(hay.subList(2, 5)), "");
         ok("al renovar vuelven", Automaticas.van(hay, "premium").equals(hay), "");
         ok("vencido: se dice", Automaticas.avisaPausa("gratis", false, false), ""); ok("se dice una sola vez", !Automaticas.avisaPausa("gratis", true, false), "");
         ok("no se dice en una emergencia ni en una llamada", !Automaticas.avisaPausa("gratis", false, true), ""); ok("sin saber el plan no se dice que terminó", !Automaticas.avisaPausa("", false, false) && Automaticas.van(hay, "").size() == 3, "");
