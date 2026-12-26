@@ -52,3 +52,8 @@ espera_n 'panel: escuchando (una respuesta)' 1 25; $ADB shell input keyevent 223
 echo "ayuda, pregunta si pudo hablar: $(apagada_ya) $(oye_ahora) $(motivo)"; sleep 9
 marca 'LA AYUDA NO VENCE' "$F|a oscuras: " 40
 gancho "--es sos_vence 600000" 1; gancho "--es sos_duracion -2" 1; gancho "--es sos_contactos ''" 1; prende
+# Una llamada que entra y nadie le contesta a Nexa: pregunta dos veces, dice «La dejo sonando», no la contesta ni la rechaza, y no vuelve a oír
+$ADB logcat -c || true; $ADB emu gsm call 3005550101 || true; espera_n 'panel: escuchando (una respuesta)' 1 25; gancho "--es oido ''" 0
+espera_n 'panel: escuchando (una respuesta)' 2 25; gancho "--es oido ''" 0; espera_n 'La dejo sonando' 1 15; sleep 9
+echo "llamada sin respuesta: $($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r') $(oye_ahora) · oyó $($ADB logcat -d -s ManosNexa | grep -c 'panel: escuchando') veces"
+$ADB emu gsm cancel 3005550101 || true; marca 'LA DEJA SONANDO' "$F" 30
