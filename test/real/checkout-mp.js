@@ -11,8 +11,10 @@ const { servirRaiz, navegador } = require('./util');
     p.on('console', m => { if (m.type() === 'error') console.error('Consola:', m.text().slice(0,300)); });
     p.on('requestfailed', r => console.error('Red:', new URL(r.url()).origin, r.failure()?.errorText));
     const meta = fs.readFileSync(path.join(__dirname, '../../public/biblioteca.html'), 'utf8').match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0];
-    const cat = { success: true, paquetes: [{ id: 'p1', monedas: 1400, usd: 26.99 }], planes: [], monedaUsd: 0.02,
-      metodos: { tarjeta: 'mercadopago', mercadopago: { publicKey: 'TEST-no-real-key', moneda: 'COP' }, paypal: true }, local: { 'monedas:p1': 108000 } };
+    const cat = { success: true, paquetes: [{ id: 'p1', monedas: 1400, usd: 26.99 }], planes: [{ id: 'pase30', nombre: 'Premium 30 días', dias: 30, usd: 13.99, monedas: 700, monedasRegalo: 140 }], monedaUsd: 0.02,
+      metodos: { tarjeta: 'mercadopago', mercadopago: { publicKey: 'TEST-no-real-key', moneda: 'COP' }, paypal: true, ventana: true }, local: { 'monedas:p1': 108000, 'plan:pase30': 56000 } };
+    const ID = 'ab'.repeat(12), ventana = { viva: null, pedidas: [], estado: [] };   // la compra en la página de Mercado Pago, simulada
+    const compra = estado => ({ id: ID, estado, producto: 'plan:pase30', nombre: 'Premium 30 días', medio: 'mercadopago', monto: 56000, moneda: 'COP', regalo: 140, motivo: estado === 'rechazada' ? 'La tarjeta no tiene fondos suficientes.' : null });
     await ctx.route('**/*', async r => {
       const u = new URL(r.request().url());
       if (u.href === web.url + '/__checkout-test') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head>' + meta + '</head><body><div id="checkout"></div><script src="/public/upgames-pagos.js"></script></body></html>' });
@@ -20,9 +22,14 @@ const { servirRaiz, navegador } = require('./util');
       if (u.pathname === '/live/config') return r.fulfill({ json: { paypal: { clientId: 'TEST' } } });
       if (u.pathname === '/live/diag') return r.fulfill({ json: { success: true } });
       if (u.pathname === '/pagos/mp/pagar') throw new Error('No se deben enviar cobros');
+      if (u.pathname === '/tienda/mi-plan') return r.fulfill({ json: { success: true, plan: { id: 'pase30', hasta: '2027-01-24T20:00:00Z' }, monedas: 0 } });
+      if (u.pathname === '/tienda/ventana' && r.request().method() === 'POST') { ventana.pedidas.push(r.request().postDataJSON()); return r.fulfill({ json: { success: true, compra: { id: ID, estado: 'abierta' }, url: 'https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=prueba' } }); }
+      if (u.pathname === '/tienda/ventana') return r.fulfill({ json: { success: true, compra: ventana.viva } });
+      if (u.pathname === `/tienda/ventana/${ID}`) { const e = ventana.estado.length > 1 ? ventana.estado.shift() : ventana.estado[0]; return r.fulfill({ json: { success: true, compra: compra(e) } }); }
+      if (u.origin === 'https://www.mercadopago.com.co') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mercado Pago simulado</title>' });
       if (u.origin === 'https://sdk.mercadopago.com') return r.fulfill({ contentType: 'application/javascript', body:
         'window.MercadoPago=function(){this.bricks=()=>({create:async(kind,id,opt)=>{const el=document.getElementById(id);if(window.__mpFail){opt.callbacks.onError({type:"error_test"});return {unmount(){el.replaceChildren();}};}const s=document.createElement("script");s.src="https://http2.mlstatic.com/frontend-assets/op-cho-bricks/build/test.js";await new Promise((resolve,reject)=>{s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});window.__renderTest(el,opt);return {unmount(){el.replaceChildren();}};}});};' });
-      if (u.origin === 'https://http2.mlstatic.com') return r.fulfill({ contentType: 'application/javascript', body: 'window.__renderTest=(el,opt)=>{if(opt.initialization.amount!==108000)throw Error("Monto incorrecto");const input=document.createElement("input");input.id="mp-test-number";input.type="text";input.style.cssText="display:block;width:240px;height:38px";input.setAttribute("aria-label","Número de tarjeta de prueba");el.appendChild(input);opt.callbacks.onReady();};' });
+      if (u.origin === 'https://http2.mlstatic.com') return r.fulfill({ contentType: 'application/javascript', body: 'window.__renderTest=(el,opt)=>{if(![108000,56000].includes(opt.initialization.amount))throw Error("Monto incorrecto");const input=document.createElement("input");input.id="mp-test-number";input.type="text";input.style.cssText="display:block;width:240px;height:38px";input.setAttribute("aria-label","Número de tarjeta de prueba");el.appendChild(input);opt.callbacks.onReady();};' });
       if (u.origin === 'https://www.paypal.com') return r.fulfill({ contentType: 'application/javascript', body: 'window.paypal={FUNDING:{CARD:"card",PAYPAL:"paypal"},Buttons:()=>({isEligible:()=>true,render:async(el)=>{el.textContent="PayPal simulado";}})};' });
       if (u.origin === web.url) return r.continue();
       return r.abort();
@@ -43,6 +50,39 @@ const { servirRaiz, navegador } = require('./util');
     await p.getByRole('button', { name: 'Reintentar formulario' }).click();
     await p.locator('#mp-test-number').waitFor({ state: 'visible' });
     assert.equal(await p.getByRole('button', { name: 'Reintentar formulario' }).count(), 0);
+    // ── Planes: PSE y saldo en la página de Mercado Pago ──
+    const foto = async n => { if (process.env.CAPTURAS) await p.waitForTimeout(500); if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${n}.png`) }); };
+    assert.equal(await p.locator('[data-ugp="ventana"]').count(), 0, 'los paquetes de Lurs siguen con tarjeta y PayPal');
+    await p.evaluate(() => { localStorage.setItem('token', 'prueba'); localStorage.setItem('user_admin', 'daniel'); document.body.style.cssText = 'margin:0;padding:14px;background:#0B0A0C;font-family:system-ui;color:#fff'; });
+    const plan = () => p.evaluate(() => { window.__exito = 0; return window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'plan:pase30', estado: { monedas: 0 }, alExito: () => { window.__exito++; } }); });
+    await plan();
+    const boton = p.getByRole('button', { name: /PSE o saldo de Mercado Pago/ });
+    await boton.waitFor({ state: 'visible' }); await p.locator('#mp-test-number').waitFor({ state: 'visible' });
+    assert.ok(/56\.000/.test(await boton.innerText()), 'el mismo precio que con tarjeta'); await foto('web-plan-pago');
+    await Promise.all([p.waitForURL('https://www.mercadopago.com.co/**'), boton.click()]);
+    assert.deepEqual(ventana.pedidas, [{ producto: 'plan:pase30', medio: 'mercadopago', canal: 'web' }]);
+    // De vuelta: aprobado, en revisión, rechazado y sin pagar. La dirección no decide nada: se le pregunta al servidor
+    await p.goto(web.url + '/__checkout-test'); await p.evaluate(() => { document.body.style.background = '#0B0A0C'; });
+    const volver = () => p.evaluate(id => window.UGPagos.vuelta(id, { cada: 40, veces: 6, alReintentar: () => { window.__reintento = 1; } }), ID);
+    ventana.estado = ['pendiente', 'pendiente', 'aprobada'];
+    assert.equal(await volver(), 'aprobada'); await p.getByText('¡Has desbloqueado Premium!').waitFor({ state: 'visible' }); await foto('web-vuelta-aprobado');
+    await p.getByRole('button', { name: '¡Genial!' }).click();
+    ventana.estado = ['pendiente']; assert.equal(await volver(), 'pendiente'); await p.getByText('Tu pago está en revisión').waitFor({ state: 'visible' }); await foto('web-vuelta-en-revision');
+    await p.getByRole('button', { name: 'Entendido' }).click();
+    ventana.estado = ['rechazada']; assert.equal(await volver(), 'rechazada'); await p.getByText(/no tiene fondos suficientes/).waitFor({ state: 'visible' }); await foto('web-vuelta-rechazado');
+    await p.getByRole('button', { name: 'Elegir cómo pagar' }).click(); assert.equal(await p.evaluate(() => window.__reintento), 1);
+    ventana.estado = ['abierta']; assert.equal(await volver(), 'abierta'); await p.getByText('Todavía no vemos el pago').waitFor({ state: 'visible' });
+    await p.getByRole('button', { name: 'Elegir cómo pagar' }).click();
+    assert.equal(await p.evaluate(() => window.UGPagos.vuelta('"><img src=x>')), null);
+    // Con un pago en revisión no se ofrece ningún medio; cuando se aprueba, avisa y celebra una sola vez
+    ventana.viva = compra('pendiente'); await plan(); await p.getByText('Tu pago está en revisión').waitFor({ state: 'visible' });
+    assert.equal(await p.locator('[data-ugp="tarjeta"],[data-ugp="paypal"],[data-ugp="ventana"],[data-ugp="upcoins"]').count(), 0); await foto('web-plan-en-revision');
+    ventana.estado = ['pendiente', 'aprobada'];
+    await p.getByRole('button', { name: 'Ver cómo va' }).click(); await p.getByRole('button', { name: /Sigue en revisión/ }).click();
+    // Sin page.waitForFunction: si no se cumple a la primera usa eval, y la CSP de esta página (con razón) no lo deja
+    for (let i = 0; i < 60 && await p.evaluate(() => window.__exito) !== 1; i++) await p.waitForTimeout(100);
+    assert.equal(await p.evaluate(() => window.__exito), 1);
+    console.log('Planes en la web: PSE y saldo en Mercado Pago, vuelta y pago en revisión (simulados, sin cobros).');
     console.log('Checkout MP: CSP, error visible, PayPal independiente y recuperación (SDK simulado).');
   } finally { await ctx.close(); await b.close(); web.cerrar(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

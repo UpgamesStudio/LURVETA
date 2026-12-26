@@ -88,10 +88,23 @@ const nada = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await ir('POST', '/tienda/ventana', 'mala', { producto: 'plan:pase30', medio: 'paypal' }, APP)).c, 403);
             const r = await ir('POST', '/tienda/ventana', 'ana', { producto: 'plan:pase30', medio: 'paypal' }, APP); assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'beto')).c, 404);
         });
+        await test('en la web: con PSE en revisión, ni tarjeta ni PayPal ni Lurs vuelven a cobrar el plan; comprar Lurs sigue libre', async () => {
+            await Usuario.create({ usuario: 'eva', email: 'eva@example.com', monedas: 5000 });
+            assert.strictEqual((await ir('GET', '/tienda/catalogo', '')).b.metodos.ventana, true);
+            const r = await ir('POST', '/tienda/ventana', 'eva', { producto: 'plan:pase30', medio: 'mercadopago', canal: 'web' }); const id = pagar(r.b.compra, 'pending');
+            const v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}`, ''); assert.strictEqual(v.h.get('location'), `https://lurveta.com/public/biblioteca.html?compra=${r.b.compra.id}`);
+            for (const [ruta, cuerpo] of [['/pagos/mp/pagar', { producto: 'plan:pase30', clave: 'clave-0001', formData: {} }], ['/tienda/paypal/orden', { producto: 'plan:pase30' }], ['/tienda/pagar', { producto: 'plan:pase30', metodo: 'upcoins', clave: 'clave-0002' }]]) {
+                const x = await ir('POST', ruta, 'eva', cuerpo); assert.strictEqual(x.c, 409, ruta); assert.ok(/en revisión/.test(x.b.error), ruta);
+            }
+            assert.strictEqual((await ir('POST', '/tienda/paypal/orden', 'eva', { producto: `monedas:${(await ir('GET', '/tienda/catalogo', '')).b.paquetes[0].id}` })).c, 200);
+            assert.strictEqual((await Usuario.findOne({ usuario: 'eva' }).lean()).monedas, 5000, 'no se gastaron Lurs');
+            pagos.get(id).status = 'approved'; assert.strictEqual((await aviso(id)).c, 200);
+            assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'eva')).b.compra.estado, 'aprobada'); assert.strictEqual(await LiveTx.countDocuments({ usuario: 'eva', tipo: 'plan' }), 1);
+        });
         await test('la dirección de vuelta devuelve a la app y no cambia nada', async () => {
             const r = await ir('POST', '/tienda/ventana', 'beto', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}?status=approved&collection_status=approved`, '');
             assert.strictEqual(v.c, 200); assert.ok(/intent:\/\/compra\//.test(v.b)); assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'beto')).b.compra.estado, 'abierta');
-            const w = await ir('GET', '/pagos/vuelta/no-existe', ''); assert.strictEqual(w.c, 302); assert.ok(w.h.get('location').startsWith('https://lurveta.com/'));
+            const w = await ir('GET', '/pagos/vuelta/no-existe', ''); assert.strictEqual(w.c, 302); assert.ok(w.h.get("location").startsWith("https://lurveta.com/public/biblioteca.html"));
         });
     } finally { srv.close(); await mongoose.disconnect(); await m.stop(); }
     console.log(`\n${bien} pruebas de compra con la tienda real bien\n`);

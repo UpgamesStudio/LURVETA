@@ -114,7 +114,17 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
-        run: node test/real/checkout-mp.js
+        run: mkdir -p capturas-pago && node test/real/checkout-mp.js
+        env:
+          CAPTURAS: capturas-pago
+      - name: Capturas del pago de planes (celular)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: capturas-pago
+          path: capturas-pago
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Mercado Pago — SDK real, catálogo público, sin cobros
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: node test/real/checkout-mp-sdk.js

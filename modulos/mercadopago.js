@@ -142,7 +142,7 @@ function crear({ transporte, env = process.env } = {}) {
     }
 
     const aPago = x => ({ id: String(x.id), status: x.status, detalle: x.status_detail, monto: x.transaction_amount, moneda: x.currency_id, referencia: x.external_reference,
-        reembolsado: Number(x.transaction_amount_refunded) || 0 });
+        reembolsado: Number(x.transaction_amount_refunded) || 0, creado: x.date_created || null });
     async function obtener(id) {
         const r = await req('GET', `/v1/payments/${encodeURIComponent(id)}`);
         return r.status === 200 ? aPago(r.data) : null;

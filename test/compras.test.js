@@ -153,6 +153,23 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
         await falla(w.C.iniciar('ana', { producto: 'monedas:p1', medio: 'paypal' }), 'PRODUCTO'); await falla(w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'efectivo' }), 'MEDIO'); await falla(w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'constructor' }), 'MEDIO');
         const x = await mundo({ mpApagado: true }); await falla(x.C.iniciar('ana', { producto: 'plan:pase30', medio: 'mercadopago' }), 'MEDIO_APAGADO');
     });
+    await test('pagar por otro camino: con PSE en revisión no se cobra; abierta se cierra antes; pagada lo dice', async () => {
+        const w = await mundo(), D = { producto: 'plan:pase30', medio: 'mercadopago' };
+        await w.C.antesDePagar('ana', 'plan:pase30'); await w.C.antesDePagar('ana', 'monedas:p1');
+        const a = await w.C.iniciar('ana', D); await w.C.antesDePagar('ana', 'plan:avanzado30');
+        assert.strictEqual((await w.C.estado('ana', a.id)).estado, 'cancelada'); assert.strictEqual(w.llamadas.some(l => l[0] === 'PUT'), true, 'la ventana se cerró en Mercado Pago');
+        const b = await w.C.iniciar('ana', D); w.pagar(b, 'pending', 'pending_waiting_transfer');
+        const e = await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'PAGO_PENDIENTE'); assert.strictEqual(e.extra.compra.id, b.id);
+        await w.C.antesDePagar('ana', 'monedas:p1');   // comprar Lurs no se frena
+        w.pagos[0].status = 'approved'; await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'YA_PAGADA');
+        await w.C.antesDePagar('ana', 'plan:pase30'); assert.strictEqual(w.entregas.length, 1);
+    });
+    await test('tarjeta de la web en revisión en el banco: no se abre la ventana ni se cobra otra vez, hasta que responda', async () => {
+        const w = await mundo(), D = { producto: 'plan:pase30', medio: 'paypal' }, p = { id: 1, status: 'in_process', transaction_amount: 56000, currency_id: 'COP', external_reference: 'ana|plan:pase30|56000|13.99', date_created: '2026-12-25T19:55:00Z' };
+        w.pagos.push(p); await falla(w.C.iniciar('ana', D), 'PAGO_PENDIENTE'); await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'PAGO_PENDIENTE');
+        await w.C.iniciar('beto', D); p.status = 'rejected'; assert.ok((await w.C.iniciar('ana', D)).url);
+        p.status = 'in_process'; w.caer(true); await falla(w.C.iniciar('caro', D), 'PROVEEDOR');   // sin respuesta de la búsqueda no se inventa un pago
+    });
     await test('una dirección que no es de Mercado Pago no se abre', async () => {
         const mp = MP.crear({ env: { MERCADOPAGO_ACCESS_TOKEN: 'APP_USR-x', MERCADOPAGO_PUBLIC_KEY: 'k' }, transporte: async (m, r) => r === '/users/me' ? { status: 200, data: { site_id: 'MCO' } } : { status: 201, data: { id: 'prefabcdef', init_point: 'https://mercadopago.com.co.malo.example/x' } } });
         await mp.verificar(); await assert.rejects(mp.crearPreferencia({ producto: 'p', titulo: 't', monto: 1, referencia: 'r', vuelta: 'https://a', expira: Date.now(), idempotencia: 'x' }));
@@ -161,7 +178,7 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
         const id = 'a'.repeat(24), v = Compras.paginaVuelta({ _id: id, canal: 'publica', estado: 'aprobada' });
         assert.ok(v.enlace === `intent://compra/${id}#Intent;scheme=lurvetanexa;package=com.lurveta.nexa.app;end`); assert.ok(!/aprobad|pagad/i.test(v.html));
         assert.ok(Compras.paginaVuelta({ _id: id, canal: 'publica' }, true).html.includes(`intent://compra/${id}?no=1#Intent`)); assert.ok(!v.html.includes('?no=1'));
-        assert.strictEqual(Compras.paginaVuelta({ _id: id, canal: 'web' }).redirigir, `https://lurveta.com/?compra=${id}`); assert.ok(Compras.paginaVuelta(null).redirigir);
+        assert.strictEqual(Compras.paginaVuelta({ _id: id, canal: 'web' }).redirigir, `https://lurveta.com/public/biblioteca.html?compra=${id}`); assert.ok(Compras.paginaVuelta(null).redirigir);
     });
     console.log(`\n${bien} pruebas de compras bien\n`);
 })();

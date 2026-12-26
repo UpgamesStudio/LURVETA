@@ -140,10 +140,12 @@ function registrar(app, deps) {
     revisarMP();
     setInterval(() => { if (mp.configurado() && !mp.activo()) revisarMP(); }, 10 * 60000).unref();
 
+    let antesDePagar = null;   // lo pone rutas/compras.js: nadie paga dos veces el mismo plan
     const metodos = () => ({
         tarjeta: mp.activo() ? 'mercadopago' : (paypal.activo() ? 'paypal' : null),
         paypal: paypal.activo(),
         mercadopago: mp.activo() ? { publicKey: mp.publicKey(), moneda: mp.estado().moneda, tasa: mp.tasa() } : null,
+        ventana: !!antesDePagar && mp.activo(),   // PSE y saldo de Mercado Pago: su página, con vuelta a Lurveta (rutas/compras.js)
     });
 
     // ── Entrega (idempotente por ref) ───────────────────────────────────────
@@ -478,6 +480,7 @@ function registrar(app, deps) {
                 const dest = /^[a-z0-9_.-]{3,20}$/.test(para) ? await Usuario.findOne({ usuario: para }).select('suspendido').lean() : null;
                 if (!dest || dest.suspendido) return err(res, 404, `No encontramos a @${para}`);
             }
+            if (!para) await antesDePagar?.(req.usuario, p.id);
             const k = `${req.usuario}:${clave}`;
             if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para).finally(() => enCurso.delete(k)));
             const [code, body] = await enCurso.get(k);
@@ -494,6 +497,7 @@ function registrar(app, deps) {
             if (problema) return err(res, 409, problema);
             // Igual que con tarjeta: una cuenta sancionada (p. ej. por contracargo) no vuelve a pagar con PayPal
             if (await Usuario.exists({ usuario: req.usuario, listaNegraAdmin: true })) return err(res, 403, 'Tu cuenta no puede hacer pagos');
+            await antesDePagar?.(req.usuario, p.id);
             ok(res, { orderID: await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd: precioUsd(p, 'paypal'), descripcion: descripcion(p) }) });
         } catch (e) { logger.error(`[tienda] paypal orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden'); }
     });
@@ -530,6 +534,7 @@ function registrar(app, deps) {
             if (problema) return err(res, 409, problema);
             const u = await Usuario.findOne({ usuario: req.usuario }).select('email listaNegraAdmin').lean();
             if (!u || u.listaNegraAdmin) return err(res, 403, 'Tu cuenta no puede hacer pagos');
+            await antesDePagar?.(req.usuario, p.id);
             const usd = precioUsd(p, 'tarjeta_mp');
             const monto = mp.montoLocal(usd);
             // Business con comisión: el neto del plan va al final (las referencias sin él siguen valiendo: neto = usd)
@@ -702,7 +707,7 @@ function registrar(app, deps) {
         }
     }
 
-    return { PLANES, parsear, precioUsd, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
+    return { PLANES, parsear, precioUsd, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; if (o?.antesDePagar) antesDePagar = o.antesDePagar; } };
 }
 
 /**

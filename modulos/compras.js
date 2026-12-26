@@ -112,6 +112,31 @@ function crear(d) {
     /** Cierra la ventana anterior en el proveedor para que nadie pague dos veces. Best effort: el pago igual se entregaría. */
     async function apagarVentana(c) { if (c.medio === 'mercadopago' && c.externo) await mp.vencerPreferencia(c.externo).catch(() => {}); }
 
+    /** Un cobro con tarjeta en la web (formulario de Mercado Pago) que el banco sigue revisando. Su referencia no lleva id de compra. */
+    async function tarjetaEnRevision(usuario, p) {
+        if (!mp.activo()) return false;
+        const usd = d.precioUsd(p, 'tarjeta_mp'), l = await mp.buscarPorReferencia(`${usuario}|${p.id}|${mp.montoLocal(usd)}|${usd}`).catch(() => null);
+        return !!l && l.some(x => ['pending', 'in_process', 'authorized'].includes(x.status) && !(x.creado && +ahora() - +new Date(x.creado) > MAX_PENDIENTE));
+    }
+    const ESPERA = 'Tienes un pago en revisión. Espera a que lo aprueben para no pagar dos veces.';
+
+    /**
+     * Antes de cobrar un plan por otro camino (tarjeta en la web, botón de PayPal o Lurs): si hay una ventana con el pago en
+     * revisión o ya pagada, no se cobra otra vez; si solo estaba abierta, se cierra para que no quede quien la pague después.
+     */
+    const antesDePagar = (usuario, producto) => enTurno(usuario, async () => {
+        const p = d.parsear(producto);
+        if (p?.tipo !== 'plan') return;
+        const previa = await repo.viva(usuario);
+        if (previa) {
+            const c = await conciliar(previa);
+            if (c.estado === 'aprobada') throw fallo(409, 'YA_PAGADA', 'Ese pago ya pasó y tu plan está activo.', { compra: publico(c) });
+            if (c.estado === 'pendiente') throw fallo(409, 'PAGO_PENDIENTE', ESPERA, { compra: publico(c) });
+            if (c.viva) { await apagarVentana(c); await cerrar(c, 'cancelada'); }
+        }
+        if (await tarjetaEnRevision(usuario, p)) throw fallo(409, 'PAGO_PENDIENTE', ESPERA);
+    });
+
     async function iniciar(usuario, { producto, medio, canal }) {
         const metodo = Object.hasOwn(MEDIOS, medio) ? MEDIOS[medio] : null, p = d.parsear(producto);   // «constructor» no es un medio
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
@@ -124,12 +149,14 @@ function crear(d) {
             if (problema) throw fallo(409, 'NO_SE_PUEDE', problema);
             const usd = d.precioUsd(p, metodo), monto = medio === 'paypal' ? usd : mp.montoLocal(usd), moneda = medio === 'paypal' ? 'USD' : mp.estado().moneda;
 
+            if (await tarjetaEnRevision(usuario, p)) throw fallo(409, 'PAGO_PENDIENTE', ESPERA);
+
             for (let intento = 0; intento < 3; intento++) {
                 let previa = await repo.viva(usuario);
                 if (previa) {
                     previa = await conciliar(previa);
                     if (previa.estado === 'aprobada') throw fallo(409, 'YA_PAGADA', 'Ese pago ya pasó y tu plan está activo.', { compra: publico(previa) });
-                    if (previa.estado === 'pendiente') throw fallo(409, 'PAGO_PENDIENTE', 'Tienes un pago en revisión. Espera a que lo aprueben para no pagar dos veces.', { compra: publico(previa) });
+                    if (previa.estado === 'pendiente') throw fallo(409, 'PAGO_PENDIENTE', ESPERA, { compra: publico(previa) });
                     if (previa.viva) {
                         const misma = previa.producto === p.id && previa.medio === medio && previa.monto === monto && previa.url && +new Date(previa.expira) - +ahora() > REUSA;
                         if (misma) return { ...publico(previa), url: previa.url };
@@ -176,13 +203,13 @@ function crear(d) {
         }
         return k;
     }
-    return { repo, iniciar, estado, actual, cancelar, revisar, conciliar, publico };
+    return { repo, antesDePagar, iniciar, estado, actual, cancelar, revisar, conciliar, publico };
 }
 
 const PAQUETES = { publica: 'com.lurveta.nexa.app', prueba: 'com.lurveta.nexa' };
 /** La página a la que vuelve la ventana de pago. No sabe ni dice si se pagó: solo devuelve a la persona a donde estaba. `salio`: PayPal dijo que canceló; es solo una pista para preguntar ya. */
 function paginaVuelta(c, salio = false, web = 'https://lurveta.com') {
-    if (!c || c.canal === 'web') return { redirigir: `${web}/?compra=${c ? c._id : ''}` };
+    if (!c || c.canal === 'web') return { redirigir: `${web}/public/biblioteca.html?compra=${c ? c._id : ''}` };
     const enlace = `intent://compra/${c._id}${salio ? '?no=1' : ''}#Intent;scheme=lurvetanexa;package=${PAQUETES[c.canal] || PAQUETES.publica};end`;
     return { html: `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Volver a Nexa</title>
 <style>body{margin:0;background:#09090B;color:#F4F1EC;font:500 20px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}main{padding:24px;max-width:342px}a{display:block;margin-top:28px;padding:20px;border-radius:40px;background:#F4F1EC;color:#09090B;text-decoration:none}p{color:#9A948C;font-weight:400;font-size:17px}</style></head>

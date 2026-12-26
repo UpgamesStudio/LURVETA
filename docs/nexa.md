@@ -98,6 +98,9 @@ cambia: todo sigue siendo solo del dueño.
   saldo; sin efectivo) o de PayPal. El precio lo pone la tienda y el plan lo entrega la tienda, una vez por pago. Se enciende
   con el aviso del proveedor o preguntándole con nuestro token, nunca porque lo diga la app. Una compra viva por cuenta; con un
   pago en revisión no se abre otro. Las compras vivas se revisan solas cada minuto, por si el aviso no llega.
+  En la web (`public/upgames-pagos.js`) los planes siguen cobrándose con tarjeta en el formulario de Mercado Pago y con el botón de
+  PayPal, y suman «PSE o saldo de Mercado Pago», que abre esta misma ventana y vuelve a `biblioteca.html?compra=ID`. Antes de cobrar
+  un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago en revisión: con uno así, no se cobra otro.
 
 | Variable (todas opcionales) | Efecto |
 |---|---|
