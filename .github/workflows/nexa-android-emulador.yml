@@ -203,6 +203,14 @@ jobs:
             for i in 1 2 3; do final && break; echo "Intento $i fallido (versión final)"; sleep 45; done
           } 2>&1 | tail -n 120 > "$S/compilacion-final.txt" || true
           bash ../pruebas/apk-final.sh "$S" app/build/outputs/apk/prueba/release || true
+          # Segundo paso: la biblioteca de Whisper va solo en 64 bits. Android instala la APK con las bibliotecas de la
+          # arquitectura del teléfono; en 32 bits tienen que estar las demás (cámara, oído) y no la de Whisper
+          for a in "$S/Nexa-prueba.apk" "$S/Nexa-publica.apk"; do
+            [ -f "$a" ] || continue
+            unzip -l "$a" | awk '{print $4}' | grep '^lib/' | sort > "$RUNNER_TEMP/libs.txt"
+            { echo "== $(basename "$a")"; cut -d/ -f2 "$RUNNER_TEMP/libs.txt" | uniq -c; grep -c 'oido_texto' "$RUNNER_TEMP/libs.txt" | sed 's/^/whisper: /'; } | tee -a "$S/oido-texto-libs.txt"
+            if grep -q '^lib/armeabi-v7a/liboido_texto.so' "$RUNNER_TEMP/libs.txt" || ! grep -q '^lib/armeabi-v7a/' "$RUNNER_TEMP/libs.txt"; then echo "32 bits: faltan sus bibliotecas o lleva la de Whisper" | tee -a "$S/compilacion.txt"; fi
+          done
       # La versión anterior (la de main), con la misma firma, para probar que la nueva se instala encima sin perder nada
       - name: APK de la versión anterior (la de su teléfono)
         run: |
