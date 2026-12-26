@@ -307,6 +307,10 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.7: «Tu día» y el informe a su hora, y una pasada por las alertas, sin esperar
             if (i.hasExtra("creador_suena")) { CreadorNexa.alSonar(app, i.getStringExtra("creador_suena"), System.currentTimeMillis()); return; }
             // La hora de la primera que quedó para más tarde, ya
+            if (i.hasExtra("captura_prueba")) { PanelNexa.capturaDePrueba = i.getStringExtra("captura_prueba").equals("si"); return; }
+            if (i.hasExtra("auto_borrar")) { AutomaticasNexa.olvidar(app); return; }
+            if (i.hasExtra("pase_borrar")) { PaseNexa.borrar(app); return; }
+            if (i.hasExtra("pase_estado")) { Log.i("ManosNexa", "prueba: pase " + PaseNexa.estado(app)); return; }
             if (i.hasExtra("dia_borrar")) { DiaNexa.borrar(app); return; }
             if (i.hasExtra("dia_estado")) { Log.i("ManosNexa", "prueba: día " + DiaNexa.estado(app)); return; }
             if (i.hasExtra("luego_suena")) { LuegoNexa.pruebaYa(app); return; }

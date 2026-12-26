@@ -68,17 +68,28 @@ final class AutomaticasNexa {
                 JSONObject o = a.getJSONObject(i);
                 Automaticas.A x = new Automaticas.A();
                 x.id = o.optString("id"); x.cuando = o.optString("cuando"); x.pasos = o.optString("pasos", "[]"); x.dicho = o.optString("dicho");
-                x.activa = o.optBoolean("activa", true); x.una = o.optBoolean("una"); x.pide = o.optBoolean("pide"); x.ultima = o.optLong("ultima");
+                x.activa = o.optBoolean("activa", true); x.una = o.optBoolean("una"); x.pide = o.optBoolean("pide"); x.ultima = o.optLong("ultima"); x.t = o.optLong("t");
                 if (!x.id.isEmpty() && !x.cuando.isEmpty()) l.add(x);
             }
         } catch (Exception e) { Registro.w(TAG, "automáticas: la lista guardada no se pudo leer"); }
-        Automaticas.cargadas = l;
+        Automaticas.cargadas = l; pausa = !PaseNexa.aqui(c);
         return l;
     }
+    /** Pasadas a otro celular y sonando allá: aquí están guardadas, en pausa. */
+    static volatile boolean pausa;
+    private static boolean viva(Automaticas.A x) { return x.activa && !pausa; }
     static void guardar(Context c, List<Automaticas.A> l) {
+        long ahora = System.currentTimeMillis(); java.util.Map<String, Automaticas.A> antes = new java.util.HashMap<>(); for (Automaticas.A x : leer(c)) antes.put(x.id, x);
+        for (Automaticas.A x : l) { Automaticas.A y = antes.remove(x.id); if (y == null ? x.t == 0 : !(y.cuando.equals(x.cuando) && y.pasos.equals(x.pasos) && y.dicho.equals(x.dicho) && y.activa == x.activa && y.pide == x.pide)) x.t = ahora; }
+        for (String id : antes.keySet()) PaseNexa.borrada(c, id, ahora);
+        escribir(c, l); PaseNexa.cambio(c);
+    }
+    /** Llegaron de otro celular: se guardan como vienen. */
+    static void guardarDeOtro(Context c, List<Automaticas.A> l) { escribir(c, l); releer(c); }
+    private static void escribir(Context c, List<Automaticas.A> l) {
         JSONArray a = new JSONArray();
         try {
-            for (Automaticas.A x : l) a.put(new JSONObject().put("id", x.id).put("cuando", x.cuando).put("pasos", x.pasos).put("dicho", x.dicho).put("activa", x.activa).put("una", x.una).put("pide", x.pide).put("ultima", x.ultima));
+            for (Automaticas.A x : l) a.put(new JSONObject().put("id", x.id).put("cuando", x.cuando).put("pasos", x.pasos).put("dicho", x.dicho).put("activa", x.activa).put("una", x.una).put("pide", x.pide).put("ultima", x.ultima).put("t", x.t));
         } catch (Exception ignorada) { /* claves fijas */ }
         prefs(c).edit().putString("lista", a.toString()).apply();
         Automaticas.cargadas = new ArrayList<>(l);
@@ -348,7 +359,7 @@ final class AutomaticasNexa {
         SharedPreferences p = prefs(m);
         if (tipo.equals("bluetooth") && n.equals(p.getString("carro", "")) && !n.isEmpty()) { senal((entra ? "con:" : "sin:") + "carro"); return; }
         boolean quiereCarro = false;
-        for (Automaticas.A x : Automaticas.cargadas) quiereCarro |= x.activa && x.cuando.endsWith(":carro");
+        for (Automaticas.A x : Automaticas.cargadas) quiereCarro |= viva(x) && x.cuando.endsWith(":carro");
         if (entra && quiereCarro && tipo.equals("bluetooth") && p.getString("carro", "").isEmpty() && !n.isEmpty() && !p.getString("no_carro", "").contains("|" + n + "|") && !n.matches(".*\\b(?:buds|airpods|audifonos?|headphones?|earbuds|pods|headset|tws|watch|band|jbl|bose|sony wh|sony wf)\\b.*")) {
             porConocer = n;
             m.esperarDe("auto_carro", "carro", nombre);
@@ -373,13 +384,14 @@ final class AutomaticasNexa {
     /** Pasó algo: se hacen las que tocan. La misma señal dos veces en un minuto cuenta una; «despertar» y «dormir», una por día. */
     void senal(String s) {
         List<Automaticas.A> l = leer(m);
+        if (pausa) return;
         long ahora = System.currentTimeMillis();
         List<Automaticas.A> tocan = new ArrayList<>();
         for (Automaticas.A x : l) if (Automaticas.toca(x, s) && ahora - x.ultima > (s.matches("despertar|dormir") ? 10 * 3600000L : 60000L)) tocan.add(x);
         if (tocan.isEmpty()) return;
         hacer(tocan);
     }
-    void suena(String id) { for (Automaticas.A x : leer(m)) if (x.id.equals(id) && x.activa) { List<Automaticas.A> u = new ArrayList<>(); u.add(x); hacer(u); } }
+    void suena(String id) { for (Automaticas.A x : leer(m)) if (x.id.equals(id) && viva(x)) { List<Automaticas.A> u = new ArrayList<>(); u.add(x); hacer(u); } }
 
     private void hacer(List<Automaticas.A> tocan) {
         if (BuildConfig.PUBLICA && Limites.sinRutinas(plan(false))) {
@@ -468,7 +480,7 @@ final class AutomaticasNexa {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             long ahora = System.currentTimeMillis(), t = Long.MAX_VALUE; String id = "";
-            for (Automaticas.A x : Automaticas.cargadas) if (x.activa) { long p = Automaticas.proxima(x.cuando, ahora + 1000, java.util.TimeZone.getDefault()); if (p > 0 && p < t) { t = p; id = x.id; } }
+            for (Automaticas.A x : Automaticas.cargadas) if (viva(x)) { long p = Automaticas.proxima(x.cuando, ahora + 1000, java.util.TimeZone.getDefault()); if (p > 0 && p < t) { t = p; id = x.id; } }
             PendingIntent pi = PendingIntent.getBroadcast(c, 7450, new Intent(c, RecordatorioAviso.class).setAction(SUENA).putExtra("ids", id).putExtra("cuando", t), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             if (id.isEmpty()) { am.cancel(pi); return; }
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
@@ -480,12 +492,12 @@ final class AutomaticasNexa {
         ManosNexa v = ManosNexa.viva;
         long ahora = System.currentTimeMillis();
         List<Automaticas.A> l = leer(c);
-        if (v != null && v.solas != null && ahora - cuando < 10 * 60000L) for (Automaticas.A x : l) if (x.activa && Math.abs(Automaticas.proxima(x.cuando, cuando - 1000, java.util.TimeZone.getDefault()) - cuando) < 1000) v.solas.suena(x.id);
+        if (v != null && v.solas != null && ahora - cuando < 10 * 60000L) for (Automaticas.A x : l) if (viva(x) && Math.abs(Automaticas.proxima(x.cuando, cuando - 1000, java.util.TimeZone.getDefault()) - cuando) < 1000) v.solas.suena(x.id);
         programar(c);
     }
 
     // ── Los lugares ─────────────────────────────────────────────────────────────
-    private boolean hayDeLugar() { for (Automaticas.A x : Automaticas.cargadas) if (x.activa && x.cuando.matches("(?:llega|sale):.*")) return true; return false; }
+    private boolean hayDeLugar() { for (Automaticas.A x : Automaticas.cargadas) if (viva(x) && x.cuando.matches("(?:llega|sale):.*")) return true; return false; }
     private void quitarLugar() { if (lugar == null) return; try { ((LocationManager) m.getSystemService(Context.LOCATION_SERVICE)).removeUpdates(lugar); } catch (Exception ignorada) { /* no estaba */ } lugar = null; }
 
     /** Pide la ubicación aproximada cada tanto, solo mientras haya una rutina de lugar. Nunca prende el GPS por su cuenta. */
@@ -510,7 +522,7 @@ final class AutomaticasNexa {
         SharedPreferences p = prefs(m);
         List<Lugares.L> todos = UbicacionNexa.leer(m);
         java.util.Set<String> nombres = new java.util.LinkedHashSet<>();
-        for (Automaticas.A x : Automaticas.cargadas) if (x.activa && x.cuando.matches("(?:llega|sale):.*")) nombres.add(x.cuando.substring(x.cuando.indexOf(':') + 1));
+        for (Automaticas.A x : Automaticas.cargadas) if (viva(x) && x.cuando.matches("(?:llega|sale):.*")) nombres.add(x.cuando.substring(x.cuando.indexOf(':') + 1));
         for (String n : nombres) {
             Lugares.L s = Lugares.buscar(todos, n);
             if (s == null || !s.punto) continue;

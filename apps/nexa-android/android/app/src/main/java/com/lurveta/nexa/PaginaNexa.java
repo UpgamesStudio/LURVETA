@@ -314,6 +314,13 @@ final class PaginaNexa extends View {
         return this;
     }
 
+    /** Un marco sin relleno, como el celular de la lámina 15-4. */
+    PaginaNexa marco(float x, float y, float w, float h, float r, int color, float ancho) { pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(ancho * k); p.setColor(color); c.drawRoundRect(new RectF(x(x), y(y), x(x + w), y(y + h)), r * k, r * k, p); }); return this; }
+    /** Una fila con su nombre y un renglón gris, que se puede tocar. */
+    PaginaNexa fila(float y, String nombre, String sub, String d) { R(24, y, 342, 72, 24, CA); T(46, y + 32, nombre, true, 19, CR, 'l', 304); T(46, y + 55, sub, false, 15.5f, GR, 'l', 304); zona(24, y, 342, 72, d); return this; }
+    /** El interruptor de las láminas 12, 13-5 y 15-4 (50 × 30): encendido en crema, con la bolita oscura y su punto ámbar. */
+    PaginaNexa inter(float x, float cy, boolean on, String d) { R(x, cy - 15, 50, 30, 15, on ? CR : CA2); C(x + (on ? 35 : 15), cy, 11, on ? BG : GR); if (on) C(x + 35, cy, 4.5f, AM); zona(x - 14, cy - 30, 78, 60, d); dicho.append(on ? "encendido. " : "apagado. "); return this; }
+
     /** Un interruptor del dibujo (48 × 28): encendido en ámbar con la bolita a la derecha. Tocarlo dice `d`. */
     PaginaNexa interruptor(float x, float y, boolean on, String d) {
         R(x, y, 48, 28, 14, on ? AM : CA2); C(on ? x + 34 : x + 14, y + 14, 11, BG);

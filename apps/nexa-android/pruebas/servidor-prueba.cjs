@@ -283,6 +283,7 @@ http.createServer((req, res) => {
       return res.end(b.subarray(desde));
     }
     // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
+    if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return OTRO(req, ruta, json, d);
     if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
@@ -396,3 +397,47 @@ http.createServer((req, res) => {
     json(404, {});
   });
 }).listen(8787, '0.0.0.0', () => console.log('servidor de prueba en :8787'));
+
+// 0.7, lámina 15-4: las rutinas en varios celulares. El servidor (lo mismo que rutas/nexaVarios.js) y el otro celular de la persona,
+// con la criptografía de Node: si los dos se entienden, no es porque compartan el código
+const VARIOS = { version: 0, bloque: '', par: null }, EL = { llave: null, numero: '', yo: 'otrocelular1', roto: false };
+async function OTRO(req, ruta, json, d) {
+  const c = require('crypto'), espera = ms => new Promise(r => setTimeout(r, ms)), sha = (para, ...xs) => { const h = c.createHash('sha256').update(para); for (const x of xs) h.update(Buffer.from([x.length >> 8, x.length & 255])).update(x); return h.digest(); };
+  const B = s => Buffer.from(s, 'base64'), de = b => b.toString('base64'), AAD = Buffer.from('nexa-pase|prueba');
+  const cerrar = (k, claro) => { const iv = c.randomBytes(12), x = c.createCipheriv('aes-256-gcm', k, iv); x.setAAD(AAD); const y = Buffer.concat([x.update(claro), x.final()]); return de(Buffer.concat([iv, y, x.getAuthTag()])); };
+  const abrir = (k, t) => { const b = B(t), x = c.createDecipheriv('aes-256-gcm', k, b.subarray(0, 12)); x.setAAD(AAD); x.setAuthTag(b.subarray(-16)); return Buffer.concat([x.update(b.subarray(12, -16)), x.final()]); };
+  const numero = (pa, na, pb, nb) => String(BigInt('0x' + sha('nexa-pase-numero-1', pa, na, pb, nb).subarray(0, 16).toString('hex')) % 1000000n).padStart(6, '0');
+  const secreto = (ec, otra, pa, na, pb, nb) => c.hkdfSync ? Buffer.from(c.hkdfSync('sha256', ec.computeSecret(otra), sha('nexa-pase-sal-1', pa, na, pb, nb), 'nexa-pase-llave-1', 32)) : null;
+  if (ruta === '/nexus/rutinas') {
+    if (req.method === 'GET') return json(200, { ok: true, version: VARIOS.version, bloque: VARIOS.bloque });
+    if (req.method === 'DELETE') { VARIOS.version = 0; VARIOS.bloque = ''; console.log('DELETE /nexus/rutinas'); return json(200, { ok: true }); }
+    if (d.version !== VARIOS.version) return json(409, { ok: false, code: 'VIEJA' }); VARIOS.version++; VARIOS.bloque = d.bloque;
+    console.log(`PUT /nexus/rutinas versión ${VARIOS.version}, se lee algo: ${/casa|Nati|wifi|whatsapp/i.test(B(d.bloque).toString('latin1')) ? 'sí' : 'no'}`); return json(200, { ok: true, version: VARIOS.version });
+  }
+  if (ruta === '/nexus/rutinas/pareja') {
+    if (req.method === 'GET') return json(200, { ok: true, ...(VARIOS.par || {}) });
+    const p = VARIOS.par; console.log('POST /nexus/rutinas/pareja', d.paso);
+    if (d.paso === 'abre') { VARIOS.par = { compromiso: d.compromiso }; return json(200, { ok: true }); } if (d.paso === 'cierra') { VARIOS.par = null; return json(200, { ok: true }); }
+    if (d.paso === 'llega' && p && !p.pubB) { p.pubB = d.pub; p.azarB = d.azar; return json(200, { ok: true }); } if (d.paso === 'muestra' && p?.pubB && !p.pubA) { p.pubA = d.pub; p.azarA = d.azar; return json(200, { ok: true }); }
+    if (d.paso === 'pasa' && p?.pubA && !p.envuelta) { p.envuelta = d.envuelta; return json(200, { ok: true }); } return json(409, { ok: false, code: 'FUERA_DE_ORDEN' });
+  }
+  // El otro celular
+  const q = new URL(req.url, 'http://x').searchParams, haz = q.get('haz'), lee = () => JSON.parse(abrir(EL.llave, VARIOS.bloque)), guarda = x => { VARIOS.bloque = cerrar(EL.llave, Buffer.from(JSON.stringify(x))); VARIOS.version++; };
+  if (haz === 'numero') return json(200, { numero: EL.numero });
+  if (haz === 'ver') { let x = null; try { x = lee(); } catch { /* sin llave */ } return json(200, { rutinas: x ? x.rutinas.filter(r => !r.no).length : -1, aparatos: x ? Object.values(x.aparatos) : [], suena: x ? (x.suena === EL.yo ? 'otro' : 'app') : '', privado: x ? /"(?:telefono|numero|lat|lon|direccion)"/.test(JSON.stringify(x)) : false }); }
+  if (haz === 'cambia') { const x = lee(), r = x.rutinas.find(y => !y.no); r.activa = false; r.t = Date.now(); guarda(x); return json(200, { ok: true }); }
+  if (haz === 'traer') {      // como el celular nuevo
+    const comp = VARIOS.par?.compromiso; if (!comp) return json(200, { error: 'no hay nadie esperando' }); const ec = c.createECDH('prime256v1'); ec.generateKeys(); const pb = ec.getPublicKey(), nb = c.randomBytes(16); Object.assign(VARIOS.par, { pubB: de(pb), azarB: de(nb) }); json(200, { ok: true });
+    for (let i = 0; i < 60 && !VARIOS.par?.pubA; i++) await espera(500); const p = VARIOS.par; if (!p?.pubA) return; const pa = B(p.pubA), na = B(p.azarA); if (de(sha('nexa-pase-compromiso-1', pa, na)) !== comp) { console.log('otro celular: el compromiso no cuadra'); return; }
+    EL.numero = numero(pa, na, pb, nb); console.log('otro celular: número', EL.numero); for (let i = 0; i < 240 && !VARIOS.par?.envuelta; i++) await espera(500); if (!VARIOS.par?.envuelta) return;
+    EL.llave = abrir(secreto(ec, pa, pa, na, pb, nb), VARIOS.par.envuelta); VARIOS.par = null; const x = lee(); x.aparatos[EL.yo] = 'Celular del trabajo'; guarda(x); console.log('otro celular: llegaron', x.rutinas.filter(r => !r.no).length); return;
+  }
+  if (haz === 'tiene') {      // como el celular que ya las tiene
+    EL.llave = c.randomBytes(32); VARIOS.version = 0; const t = Date.now() - 60000; guarda({ v: 1, suena: EL.yo, suena_t: t, aparatos: { [EL.yo]: 'Celular del trabajo' }, rutinas: [{ id: 'r1', t, cuando: 'llega:casa', pasos: '[{"tipo":"ajuste","cual":"wifi","estado":"encender"}]', dicho: 'prende el wifi', activa: true, pide: false }, { id: 'r2', t, cuando: 'hora:18:00:dia', pasos: '[{"tipo":"whatsapp","contacto":"Nati","texto":"ya salí"}]', dicho: 'escríbele a Nati ya salí', activa: true, pide: true }] });
+    const ec = c.createECDH('prime256v1'); ec.generateKeys(); const pa = ec.getPublicKey(), na = c.randomBytes(16); VARIOS.par = { compromiso: de(sha('nexa-pase-compromiso-1', pa, q.has('tramposo') ? c.randomBytes(16) : na)) }; json(200, { ok: true });
+    for (let i = 0; i < 240 && !VARIOS.par?.pubB; i++) await espera(500); const p = VARIOS.par; if (!p?.pubB) return; const pb = B(p.pubB), nb = B(p.azarB); Object.assign(p, { pubA: de(pa), azarA: de(na) }); EL.numero = numero(pa, na, pb, nb); console.log('otro celular: número', EL.numero);
+    EL.pasarlas = () => { if (VARIOS.par) VARIOS.par.envuelta = cerrar(secreto(ec, pb, pa, na, pb, nb), EL.llave); }; return;
+  }
+  if (haz === 'pasarlas') { EL.pasarlas?.(); return json(200, { ok: true }); }
+  return json(404, { ok: false });
+}

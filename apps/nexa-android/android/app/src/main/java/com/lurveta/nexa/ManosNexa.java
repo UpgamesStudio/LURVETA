@@ -128,7 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
-        EncargosNexa.programar(this); CreadorNexa.programar(this); LuegoNexa.programar(this); TratoNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this); DiaNexa.vigilar(this);
+        EncargosNexa.programar(this); CreadorNexa.programar(this); LuegoNexa.programar(this); TratoNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this); DiaNexa.vigilar(this); PaseNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -1299,6 +1299,7 @@ public class ManosNexa extends AccessibilityService {
                     publicacion = null; throw new IllegalStateException("pedido nuevo");
                 }
                 if ("trato".equals(e.optString("tipo"))) { String sigue = TratoNexa.respuesta(this, e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
+                if ("pase".equals(e.optString("tipo"))) { String sigue = PaseNexa.respuesta(this, e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 if ("dia".equals(e.optString("tipo"))) { String sigue = DiaNexa.respuesta(this, e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 if ("creador".equals(e.optString("tipo"))) { String sigue = CreadorNexa.respuesta(e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 // 0.7, lámina 14: «¿lo empiezo?», «¿qué le cambio?», «¿te lo busco ahora?», «¿lo borro?»
@@ -2297,6 +2298,7 @@ public class ManosNexa extends AccessibilityService {
             case "guia_paso": return GuiaNexa.hacer(this, a);
             case "luego": return LuegoNexa.hacer(this, a);
             case "dia": return DiaNexa.hacer(this, a);
+            case "pase": return PaseNexa.hacer(this, a);
             case "luego_dejar": { JSONObject g = publicacion; publicacion = null; if (g == null) return new Hecho("luego", false, "Ya no tengo ese borrador. Pídemelo otra vez."); Hecho h = LuegoNexa.dejar(this, g, a.optLong("cuando")); if (!h.ok) { publicacion = g; esperar("luego", "hora", null, null, ""); } return h; }
             case "auto_crear": return solas.crear(a);
             case "auto_lista": return solas.lista();
@@ -2507,7 +2509,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "dia|creador|luego|luego_dejar|encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
+    private static final String PRIVADO = "dia|pase|creador|luego|luego_dejar|encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
         // En la pública, oír, crear o borrar rutinas también: dicen a quién le escribes y dónde vives. Hacer una («buenas noches») sigue libre
         + (BuildConfig.PUBLICA ? "|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|aprendido|olvidar" : "");
 
@@ -2626,7 +2628,7 @@ public class ManosNexa extends AccessibilityService {
         // insistir en el PIN, y lo demás que había para contar espera a que acabe
         if (abriendo) { Registro.i(TAG, "desbloqueo: lo abrió la persona"); java.util.concurrent.CountDownLatch l = oyendoSecreto; if (l != null) l.countDown(); ui.postDelayed(() -> { if (pantallaLista()) alDesbloquear(); }, 15000); return; }
         solas.desbloqueo();
-        EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this); DiaNexa.alVolver(this);
+        EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this); DiaNexa.alVolver(this); PaseNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -4365,8 +4367,9 @@ public class ManosNexa extends AccessibilityService {
      * Si varios contactos distintos coinciden igual de bien, no elige: devuelve { null, "Ana, Ana María" } para preguntar,
      * porque un mensaje enviado a quien no era no se puede recoger.
      */
+    String[] contacto(String quien) { return buscarContacto(quien, "com.whatsapp"); }
     private String[] buscarContacto(String pedido, String paqueteWa) {
-        String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
+        String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", ""), aqui = PaseNexa.apodo(this, q); if (!aqui.isEmpty()) q = Parecido.llano(aqui);
         if (q.isEmpty()) return null;
         // nombre llano → { nombre, número, nota }
         java.util.LinkedHashMap<String, String[]> vistos = new java.util.LinkedHashMap<>();

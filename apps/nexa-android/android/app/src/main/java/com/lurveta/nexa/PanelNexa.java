@@ -658,6 +658,8 @@ final class PanelNexa {
             t.cuido = true; t.subCabeza = de; t.codigo = codigo;
             return t;
         }
+        /** La misma hoja de los números, con otra cabeza y otros botones (lámina 15-4: el número de los dos celulares). */
+        Tarjeta de(String cabeza, String[] botones, String[] dichos) { Tarjeta t = hoja(cabeza, "", "", "", "", nota, botones, dichos, margenBotones); t.cuido = cuido; t.subCabeza = subCabeza; t.codigo = codigo; return t; }
         /** Lámina 12: «Cuando arranca» (el aro que cuenta 3, qué pasó y qué hace) y «Si le toca escribir» (la pregunta de cada vez). */
         boolean sola;
         static Tarjeta arranca(String paso, String hace, int segundos) {

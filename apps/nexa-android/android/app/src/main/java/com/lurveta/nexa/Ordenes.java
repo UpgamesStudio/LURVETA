@@ -723,6 +723,9 @@ final class Ordenes {
         // 0.7, lámina 13-4: «publica musicor.apk a las 6» y las que quedaron para más tarde. Antes de lo que se programa a una hora
         String luego = Luego.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
         if (luego != null) return luego;
+        // 0.7, lámina 15-4: «pasa mis rutinas a mi otro celular», «trae mis rutinas»
+        String pase = Pase.entender(original);
+        if (pase != null) return pase;
         // 0.7, lámina 15: «¿cómo me organizo hoy?», «anota de pendiente entregar la portada»
         String dia = Dia.entender(original);
         if (dia != null) return dia;

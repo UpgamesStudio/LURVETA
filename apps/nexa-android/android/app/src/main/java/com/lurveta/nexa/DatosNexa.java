@@ -17,7 +17,7 @@ final class DatosNexa {
     private DatosNexa() {}
 
     private static final String NEXA = "nexa", DUENO = "datos_de";
-    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria", "nexa_automaticas", "nexa_compra", "nexa_encargos", "nexa_dia", CreadorNexa.ARCHIVO };
+    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria", "nexa_automaticas", "nexa_compra", "nexa_encargos", "nexa_dia", "nexa_pase", CreadorNexa.ARCHIVO };
     private static boolean suya(String k) { return k.matches("(?:app_de|trato_de|nombre_de):.*|cuando_.*|recordatorios|rutinas|lugares|modo_viaje|avisos_(?:modo|quien|hasta)|ultimo_aviso|pendiente|envios"); }
 
     private static SharedPreferences p(Context c, String n) { return c.getApplicationContext().getSharedPreferences(n, Context.MODE_PRIVATE); }

@@ -23,7 +23,7 @@ final class Automaticas {
     static final class A {
         String id = "", cuando = "", pasos = "[]", dicho = "";   // dicho: la acción con las palabras de la persona
         boolean activa = true, una, pide;                        // una: solo la próxima vez · pide: hay que preguntar cada vez
-        long ultima;
+        long ultima, t;                                          // t: cuándo cambió por última vez, para juntarla con la de otro celular
     }
 
     /** Las guardadas, a la mano para entender «borra la de los audífonos» y «me voy a dormir» (las pone AutomaticasNexa). */
