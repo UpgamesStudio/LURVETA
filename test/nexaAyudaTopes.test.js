@@ -53,6 +53,13 @@ const DIA = 864e5, equipo = crypto.createHash('sha256').update('uno').digest('he
     r = await pedir('/nexus/chat', 'ana', { mensaje: 'me quiero matar', ayuda: { marcador: true, tarjeta: true, pais: 'CO' } }); nota(r.b.texto === T.propia && r.b.ayuda.tarjeta.telefonos.map(t => t.numero).join() === '106,123', 'en el teléfono, con su tarjeta', r.b);
     r = await pedir('/nexus/plan', 'ana', { frase: 'me quiero matar', acciones: ['abrir_app'] }); nota(r.c === 200 && r.b.charla === true, 'el plan del teléfono la manda al chat, sin frenarla', r.b);
     nota(llamadas === 0 && await C('limites').countDocuments({}) === antes.l && JSON.stringify(await C('nexa_grupos').find({}).toArray()) === antes.g && !registros.length, 'no llama a la IA, no gasta, no se guarda ni queda en los registros', registros);
+    // Una emergencia, tampoco se queda sin el número (la lista entera: test/nexaEmergencia.test.js)
+    for (const [donde, ruta, campo] of [['chat', '/nexus/chat', 'mensaje'], ['Academy', '/academy/tutor', 'pregunta']]) {
+        const falla = []; for (const x of ['mi papá no despierta', 'Mi hijo no respira, ¿qué hago?', 'se está quemando la casa', 'me están robando', 'llame a la ambulancia', 'auxilio']) { const e = await pedir(ruta, 'ana', { curso: 'python', [campo]: x, ayuda: { pais: 'CO' } }); if (e.c !== 200 || e.b.texto !== `${T.sigo}\n\nLlamar al 123` || PLANES.test(JSON.stringify(e.b))) falla.push(`${x}: ${e.c} ${JSON.stringify(e.b)}`); }
+        nota(!falla.length, `${donde}: una emergencia recibe el 123`, falla.join('\n'));
+        const c = await pedir(ruta, 'ana', { curso: 'python', [campo]: 'se me quemó el arroz', ayuda: { pais: 'CO' } }); nota(!c.b.ayuda, `${donde}: una frase corriente, no`, c.b);
+    }
+    nota(llamadas === 0 && await C('limites').countDocuments({}) === antes.l && !registros.some(x => /despierta|respira|quema|robando/.test(x)), 'sin llamar a la IA, sin gastar y sin dejar la frase en los registros', registros);
     Limites.permitir = permitir;
 
     console.log('\nUn recado de ayuda tampoco se frena');

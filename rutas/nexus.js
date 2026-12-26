@@ -223,6 +223,7 @@ function registrar(app, deps) {
     });
 
     app.post('/nexus/chat', async (req, res) => {
+        Ayuda.cuidar(req, res, usuarioOpcional(req));   // una emergencia nunca se queda sin el número por el cupo, un límite o la IA
         const usuario = usuarioOpcional(req);
         if (Ayuda.contestar(req, res, usuario, { chat: true })) return;   // respuesta de ayuda: antes del cupo, los límites, la IA y el historial
         const mensaje = String(req.body?.mensaje || '').trim();

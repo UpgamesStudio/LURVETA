@@ -21,6 +21,9 @@ on:
       - 'modulos/nexus/ayuda.js'
       - 'modulos/nexus/ayudaFrases.js'
       - 'modulos/nexus/ayuda-frases.json'
+      - 'modulos/nexus/emergencia.js'
+      - 'modulos/nexus/emergencia-frases.json'
+      - 'test/nexaEmergencia.test.js'
       - 'test/nexaAyuda.test.js'
       - 'test/nexaAyudaTopes.test.js'
       - 'test/nexaPausas.test.js'
@@ -50,6 +53,7 @@ jobs:
       - run: node test/nexaTopeDia.test.js
       - run: node test/nexaGrupos.test.js
       - run: node test/nexaAyuda.test.js
+      - run: node test/nexaEmergencia.test.js
       - run: node test/nexaAyudaTopes.test.js
       - run: node test/nexaPausas.test.js
       - run: node test/nexaPremium.test.js

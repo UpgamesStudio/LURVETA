@@ -521,6 +521,7 @@ function registrar(app, deps) {
     app.post('/academy/tutor', verificarToken, async (req, res) => {
         try {
             const b = req.body || {};
+            Ayuda.cuidar(req, res, req.usuario);   // una emergencia nunca se queda sin el número
             // Respuesta de ayuda de Nexa: antes del curso, el cupo, los límites y la IA (modulos/nexus/ayuda.js)
             if (Ayuda.contestar({ body: Ayuda.deAcademy(b), ip: req.ip }, { set: (k, v) => res.set(k, v), json: d => ok(res, d) }, req.usuario)) return;
             const x = await contexto(req, b.curso);

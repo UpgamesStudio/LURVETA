@@ -17,6 +17,7 @@
 'use strict';
 const { ZONAS } = require('./paisApp');
 const Frases = require('./ayudaFrases');
+const Emergencia = require('./emergencia');
 
 const T = {
     propia: 'Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?',
@@ -180,14 +181,19 @@ function armar(r, c, l) {
 const TOPE = { ventana: 15 * 60e3, ms: 20e3, veces: 600 }, gasto = new Map(), vistas = new WeakMap();
 const fija = body => { const c = objeto(body?.ayuda) || {}, l = linea(c), tel = telefonos(l), enTexto = c.tarjeta === true ? [] : tel;
     return { ok: true, texto: [T.sigo, enTexto.length ? `${l.sabido ? '' : 'En Colombia:\n'}${enTexto.map(t => t.texto).join('\n')}` : ''].filter(Boolean).join('\n\n'), items: [], acciones: [], fuente: 'ayuda', limitada: false, ayuda: { estado: null, tarjeta: { telefonos: tel, confianza: true } } }; };
+/** Lo que lleva esa conexión. */
+function cuenta(conexion) {
+    const ip = String(conexion || '-'), ahora = Date.now();
+    let g = gasto.get(ip);
+    if (!g || g.hasta < ahora) { if (gasto.size > 20000) gasto.clear(); gasto.set(ip, g = { hasta: ahora + TOPE.ventana, ms: 0, veces: 0 }); }
+    return g;
+}
 /** La respuesta de esta petición, o null. Se analiza una sola vez aunque la miren el límite general y la ruta. */
 function mirar(req, usuario, excepcion = false) {
     const body = req.body;
     if (!objeto(body)) return null;
     if (vistas.has(body)) return vistas.get(body);
-    const ip = String(req.ip || '-'), ahora = Date.now();
-    let g = gasto.get(ip);
-    if (!g || g.hasta < ahora) { if (gasto.size > 20000) gasto.clear(); gasto.set(ip, g = { hasta: ahora + TOPE.ventana, ms: 0, veces: 0 }); }
+    const g = cuenta(req.ip);
     if (excepcion) g.veces++;
     let r;
     if (g.ms > TOPE.ms || g.veces > TOPE.veces) r = fija(body);
@@ -229,6 +235,42 @@ function contestar(req, res, usuario, { chat = false } = {}) {
     return true;
 }
 
+// ── Una emergencia cuando el chat no puede ──────────────────────────────────
+/** El número de emergencias de su país, con las palabras de siempre. No usa la IA, no gasta y no guarda nada. */
+function socorro(body) {
+    const c = objeto(body.ayuda), l = linea(c || {}), n = l.n || l.a, sigue_ = { ...(n ? { n } : {}), otra: true, peligro: true };
+    const a = armar(!n ? { texto: unir(T.sinNumero, T.busca), estado: { paso: 'abierto', ...sigue_ } }
+        : c?.marcador === true ? { texto: unir(T.sigo, `¿Pongo el ${n === l.n ? l.nT : l.aT} en el marcador?`), estado: { paso: 'pone', ...sigue_ } }
+            : { texto: T.sigo, solo: n, estado: { paso: 'abierto', ...sigue_ } }, c, l);
+    a.ayuda.tarjeta.telefonos = a.ayuda.tarjeta.telefonos.filter(t => t.numero === n);
+    return a;
+}
+const cuidadas = new WeakSet();
+/**
+ * Si lo escrito es una emergencia, ningún «se acabó», «espera», «entra a tu cuenta», «actualiza» ni falla de la IA la deja sin
+ * respuesta: en vez de eso sale el número. Si el chat contesta, sale lo del chat, como siempre. Vale para /nexus/chat y el tutor.
+ */
+function cuidar(req, res, usuario) {
+    const body = req.body, dicho = objeto(body) && (body.mensaje ?? body.pregunta);
+    if (typeof dicho !== 'string' || cuidadas.has(res)) return;
+    cuidadas.add(res);
+    const g = cuenta(req.ip);
+    if (g.ms > TOPE.ms || (req.limitado && g.veces > TOPE.veces)) return;   // pasado ese tope contesta la tarjeta fija, que ya trae los números
+    const t0 = performance.now(), frase = Frases.sinContexto(dicho.slice(0, 4000)), es = Emergencia.reconocer(frase);
+    g.ms += performance.now() - t0;
+    if (!es) return;
+    body.stream = false;   // entera, para saber si contestó
+    const json = res.json.bind(res), llama = /(?<!\p{L})(?:(?:ll|y)am|marc|marqu)/iu.test(frase);
+    // Con un caso de ayuda abierto también es el número, menos si pidió llamar a alguien o ya se lo pone
+    const yaVa = b => b.fuente !== 'ayuda' || b.ayuda?.marcar || (b.ayuda?.llamarA && llama) || Frases.reconocer(frase), puede = b => (b?.ok === true || b?.success === true) && !b.limitada && !!yaVa(b);
+    res.json = b => {
+        if (puede(b)) return json(b);
+        const r = socorro(body); recordar(body, usuario, r);
+        res.set?.('Cache-Control', 'no-store'); res.status?.(200);
+        return json({ ...r, success: true });
+    };
+}
+
 /** La tarjeta sola, para añadirla a otra respuesta sin cambiarle el texto (un recado que se manda igual). */
 const soloTarjeta = body => ({ estado: null, tarjeta: { telefonos: telefonos(linea(objeto(body?.ayuda) || {})), confianza: true } });
 
@@ -242,4 +284,4 @@ const toca = (req, usuario) => {
 /** El tutor de Academy manda lo mismo con otro nombre. */
 const deAcademy = b => ({ mensaje: b?.pregunta, ayuda: b?.ayuda });
 
-module.exports = { respuesta, contestar, abrir, toca, soloTarjeta, deAcademy, sigue, linea, T, TOPE };
+module.exports = { cuidar, respuesta, contestar, abrir, toca, soloTarjeta, deAcademy, sigue, linea, T, TOPE };

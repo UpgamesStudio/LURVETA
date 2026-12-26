@@ -358,6 +358,8 @@ app.use((req, res, next) => {
     return limiteCarga(req, res, () => carga[2](req, res, next));
 });
 app.use(express.urlencoded({ extended: true, limit: '128kb' }));
+// Una emergencia escrita en el chat de Nexa o en el tutor recibe el número aunque haya un límite, la app sea vieja o no haya cupo. Va antes de lo que rechaza
+app.use((req, res, next) => { if (req.method === 'POST' && /^\/(?:nexus\/chat|academy\/tutor)\/?$/i.test(req.path)) try { Ayuda.cuidar(req, res, usuarioOpcional(req)); } catch (e) { logger.warn(`[nexa] ${e.message}`); } next(); });
 app.use((req, res, next) => req.limitado && !Ayuda.toca(req, usuarioOpcional(req)) ? res.status(429).json(DEMASIADAS) : next());
 app.use((req, res, next) => {
     if ((req.method === 'POST' || req.method === 'PUT') && /^\/(admin\/)?items(\/|$)/.test(req.path) && req.body && esCategoriaRom(req.body.category))
