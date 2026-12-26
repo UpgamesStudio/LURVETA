@@ -1555,6 +1555,8 @@ public class ManosNexa extends AccessibilityService {
         // Recién leído un chat: «siguiente», «repite» y «dile que…» hablan de esos mensajes
         String deLectura = deLaLectura(texto);
         if (deLectura != null) return ordenar(deLectura);
+        // 0.7.0, lámina 9: los Términos los acepta la persona, nunca Nexa por ella
+        if (TerminosNexa.enPantalla() && TerminosNexa.pideAceptar(texto)) { try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Eso lo decides tú. Te lo leo si quieres.")).toString()); } catch (Exception x) { return false; } }
         // 0.7: un «sí» o un «dale» sueltos, sin que ella haya preguntado nada, no son una orden: no van al servidor a que adivine qué hacer
         if (Callar.soloResponde(texto) && (panel == null || !panel.acabaDePreguntar()) && Ordenes.entender(texto) == null) { Registro.i(TAG, "un «sí» sin pregunta: no hago nada"); try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "No te estaba preguntando nada. Dime qué hago.")).toString()); } catch (Exception x) { return false; } }
         // 0.6.6: «y ahora el otro», «ese no», «no, a Nati», «súbele más», «¿y mañana?», «repítelo», «mándale eso a mamita»

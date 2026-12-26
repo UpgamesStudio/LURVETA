@@ -21,7 +21,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: ${{ contains(github.head_ref, 'nexa-terminos') && 'capturas-nexa-terminos' || startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
+  RAMA_CAPTURAS: ${{ contains(github.head_ref || github.ref_name, 'nexa-07-union') && 'capturas-nexa-07-union' || contains(github.head_ref, 'nexa-terminos') && 'capturas-nexa-terminos' || startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -268,7 +268,7 @@ jobs:
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 8 || 6 }}
+      max-parallel: ${{ (startsWith(github.head_ref, 'claude/nexa-publica') || contains(github.head_ref || github.ref_name, 'nexa-07-union')) && 8 || 6 }}
       matrix:
         tramo: ['48', '49', '50', '43', '44', '41', '42', '33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '47', '61', '62', '63', '64', '65', '66', '67', '68', '45', '51']
     steps:
