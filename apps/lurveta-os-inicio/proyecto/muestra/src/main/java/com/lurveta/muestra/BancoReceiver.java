@@ -24,7 +24,7 @@ public class BancoReceiver extends BroadcastReceiver {
     };
     private static void envia(int que, Bundle b) { Message m = Message.obtain(null, que); m.replyTo = VUELTA; m.setData(b); try { if (puente != null) puente.send(m); } catch (RemoteException e) { Log.i("BANCO", "no llegó: " + e); } }
     @Override public void onReceive(Context c0, Intent i) {
-        Context c = c0.getApplicationContext(); Bundle b = i.getExtras() == null ? new Bundle() : new Bundle(i.getExtras()); String q = String.valueOf(b.getString("que"));
+        Context c = c0.getApplicationContext(); Bundle b = i.getExtras() == null ? new Bundle() : new Bundle(i.getExtras()); String q = String.valueOf(b.getString("hace")); b.remove("hace");
         if (q.equals("nexa")) c.bindService(new Intent().setClassName(c, "com.lurveta.os.PuenteInicio"), ENLACE, Context.BIND_AUTO_CREATE);
         else if (q.equals("mata")) { Log.i("BANCO", "Nexa se cae"); android.os.Process.killProcess(android.os.Process.myPid()); }
         else if (q.equals("orden")) { if (b.containsKey("num")) b.putDouble("n", b.getFloat("num")); float[] f = b.getFloatArray("horas"); if (f != null) { double[] o = new double[f.length]; for (int k = 0; k < f.length; k++) o[k] = f[k]; b.putDoubleArray("hora", o); } if (b.containsKey("chats")) { int[] n = b.getIntArray("n"); boolean[] s = new boolean[n == null ? 0 : n.length]; java.util.Arrays.fill(s, true); b.putBooleanArray("chat", s); } envia(1, b); }
