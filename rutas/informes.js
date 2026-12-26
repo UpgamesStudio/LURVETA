@@ -2,7 +2,7 @@
  * Informe mensual de actividad (panel admin → Informes).
  *
  * Reúne en un solo documento todo lo que pasó en Lurveta en un mes natural (hora de Colombia):
- *   • resumen: visitantes, cuentas nuevas, publicaciones, anuncios vistos, comentarios, reportes, pagos
+ *   • resumen: visitantes, cuentas nuevas, publicaciones, descargas, comentarios, reportes, pagos
  *   • día a día: una fila por día con las mismas cifras
  *   • top de creadores y de publicaciones del mes, búsquedas más repetidas y búsquedas sin resultado
  *   • pagos a creadores (solo con permiso de finanzas) y acciones del equipo (solo el dueño)
@@ -69,11 +69,11 @@ function aCSV(inf) {
     if (inf.enCurso) L.push(fila('Aviso', 'Mes en curso: las cifras aún pueden subir'));
     seccion('Resumen', ['Indicador', 'Este mes', 'Mes anterior', 'Cambio %'],
         inf.resumen.map(r => [r.nombre, r.valor, r.anterior, r.anterior ? Math.round((r.valor - r.anterior) / r.anterior * 1000) / 10 : '']));
-    seccion('Día a día', ['Día', 'Visitantes', 'Visitantes nuevos', 'Búsquedas', 'Publicaciones abiertas', 'Idas a descargar', 'Anuncios vistos', 'Cuentas nuevas', 'Publicaciones nuevas', 'Comentarios', 'Reportes'],
+    seccion('Día a día', ['Día', 'Visitantes', 'Visitantes nuevos', 'Búsquedas', 'Publicaciones abiertas', 'Idas a descargar', 'Descargas', 'Cuentas nuevas', 'Publicaciones nuevas', 'Comentarios', 'Reportes'],
         inf.porDia.map(d => [d.dia, d.visitantes, d.nuevos, d.busquedas, d.fichas, d.clicsDescarga, d.anuncios, d.cuentas, d.publicaciones, d.comentarios, d.reportes]));
-    seccion('Creadores con más anuncios vistos en el mes', ['#', 'Creador', 'Anuncios vistos', 'Vistas de video', 'Ganancia estimada USD'],
+    seccion('Creadores con más descargas en el mes', ['#', 'Creador', 'Descargas', 'Vistas de video', 'Ganancia estimada USD'],
         inf.topCreadores.map((c, i) => [i + 1, c.usuario, c.anuncios, c.vistas, c.ganancia]));
-    seccion('Publicaciones con más anuncios vistos en el mes', ['#', 'Publicación', 'Creador', 'Anuncios vistos'],
+    seccion('Publicaciones con más descargas en el mes', ['#', 'Publicación', 'Creador', 'Descargas'],
         inf.topPublicaciones.map((p, i) => [i + 1, p.titulo, p.usuario, p.anuncios]));
     seccion('Publicaciones nuevas por categoría', ['Categoría', 'Publicaciones'], inf.categorias.map(c => [c.categoria, c.n]));
     seccion('Lo más buscado', ['Búsqueda', 'Veces'], inf.busquedas.map(b => [b.q, b.n]));
@@ -174,7 +174,7 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Comentario, Pago, Repo
     }
 
     const INDICADORES = [['visitantes', 'Visitantes'], ['nuevos', 'Visitantes nuevos'], ['cuentas', 'Cuentas nuevas'], ['publicaciones', 'Publicaciones nuevas'],
-        ['anuncios', 'Anuncios vistos'], ['busquedas', 'Búsquedas'], ['fichas', 'Publicaciones abiertas'], ['clicsDescarga', 'Idas a descargar'],
+        ['anuncios', 'Descargas'], ['busquedas', 'Búsquedas'], ['fichas', 'Publicaciones abiertas'], ['clicsDescarga', 'Idas a descargar'],
         ['comentarios', 'Comentarios'], ['reportes', 'Reportes recibidos'], ['pagosCompletados', 'Pagos completados (USD)']];
     /** El informe con la comparación contra el mes anterior. */
     async function informeCompleto(mes, nivel) {
@@ -225,4 +225,7 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Comentario, Pago, Repo
     return { construir, informeCompleto };
 }
 
-module.exports = { registrar, aCSV, limitesMes, mesAnterior, listaMeses, nombreMes, mesCol };
+/** Medianoche de Colombia del día de `t`. */
+const inicioDia = (t = Date.now()) => new Date(`${diaCol(t)}T00:00:00-05:00`);
+
+module.exports = { registrar, inicioDia, aCSV, limitesMes, mesAnterior, listaMeses, nombreMes, mesCol };

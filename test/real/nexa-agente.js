@@ -14,7 +14,7 @@ const path = require('path'), fs = require('fs'), http = require('http');
 const { spawn } = require('child_process');
 const { navegador, contador, requerir } = require('./util');
 const { MongoMemoryServer } = requerir('mongodb-memory-server');
-const { MongoClient } = requerir('mongodb');
+const { MongoClient, ObjectId } = requerir('mongodb');
 const bcrypt = requerir('bcryptjs');
 const REPO = path.join(__dirname, '..', '..');
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -74,6 +74,8 @@ function servirRepo() {
       { evento: 'publicacion_nueva', objetivo: { tipo: 'publicacion', id: 'c'.repeat(24), titulo: 'Herramienta para ordenar capturas', usuario: 'ana' }, decision: 'aprobar', accion: 'Dejar la publicación como está.', confianza: 0.91, razones: ['Autora verificada con historial limpio.', 'El archivo pasó el antivirus.'], reglas: [], fuente: 'modelo', modelo: 'openai/gpt-oss-20b', tokens: { entrada: 700, salida: 70 }, ejecutada: false, fecha: new Date(Date.now() - 60 * 60e3) },
       { evento: 'reporte', objetivo: { tipo: 'publicacion', id: 'd'.repeat(24), titulo: 'Shaders realistas', usuario: 'luis' }, decision: 'sin_accion', accion: 'No hacer nada con este reporte.', confianza: 1, razones: ['Regla del dueño: Quien reporta mandó 10 o más reportes en 24 h.'], reglas: ['reportante-abuso'], fuente: 'reglas', ejecutada: false, fecha: new Date(Date.now() - 3 * 3600e3) },
     ]);
+
+    await db.collection('juegos').insertOne({ ...base, _id: new ObjectId('b'.repeat(24)), usuario: 'nuevo', title: 'Pack de mapas para el modo historia' });   // lo pendiente solo cuenta si la publicación existe
 
     C.seccion('Panel en celular');
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: CAPT ? 2 : 1 });
@@ -165,6 +167,7 @@ function servirRepo() {
     await foto(p, '07-deshecha');
 
     C.seccion('Etapa 3 · «no sé», correcciones y casos de prueba');
+    await db.collection('juegos').insertOne({ ...base, _id: new ObjectId('e'.repeat(24)), usuario: 'nuevo', title: 'Pack de sonidos sin descripción' });
     await D.insertOne({ evento: 'publicacion_nueva', objetivo: { tipo: 'publicacion', id: 'e'.repeat(24), titulo: 'Pack de sonidos sin descripción', usuario: 'nuevo' }, decision: 'revisar', accion: 'Mandarla a la cola de revisión del equipo.', confianza: 0.3, razones: ['Nexa no está segura y lo deja al equipo.', 'No hay datos del archivo.'], reglas: [], fuente: 'modelo', escalada: true, ejecutada: false, ejecucion: { motivoNo: 'Nexa no estaba segura: lo deja al equipo' }, resumen: 'publicación nueva, categoría Audio, autor con 0 días', fecha: new Date() });
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.click('#nxaRec'); await espera(1200);
@@ -186,6 +189,18 @@ function servirRepo() {
     C.prueba('«Probar con casos» pasa el reglamento por los casos fijos', /Casos de prueba: 6 de 6 bien/.test(ev), ev.slice(0, 120));
     await p.evaluate(() => document.querySelector('#v-nxagente .nxa-eval')?.scrollIntoView({ block: 'start' }));
     await foto(p, '09-casos');
+
+    C.seccion('Decidir la publicación cierra lo que Nexa dejó');
+    const avisos = () => p.evaluate(async () => (await api('/admin/nexus/briefing?forzar=1')).d.acciones.filter(a => a.vista === 'nxagente').map(a => a.texto));
+    await D.updateMany({ 'revision.fecha': null }, { $set: { revision: { por: 'prueba', acuerdo: true, fecha: new Date() } } });
+    const F = new ObjectId('f'.repeat(24));
+    await db.collection('juegos').insertOne({ ...base, _id: F, usuario: 'nuevo', title: 'Video de presentación', category: 'Video', status: 'pendiente', linkStatus: 'revision' });
+    await D.insertMany([1, 2].map(k => ({ evento: 'publicacion_nueva', objetivo: { tipo: 'publicacion', id: String(F), titulo: 'Video de presentación', usuario: 'nuevo' }, decision: 'revisar', confianza: 0.3, razones: ['Nexa no está segura y lo deja al equipo.'], reglas: [], fuente: 'modelo', escalada: true, ejecutada: false, fecha: new Date(Date.now() - k * 60e3) })));
+    const a1 = await avisos();
+    C.prueba('dos dudas de la misma publicación son un solo aviso', a1.length === 1 && /1 publicación/.test(a1[0]), JSON.stringify(a1));
+    const ok = await p.evaluate(async id => (await api('/admin/items/' + id, { method: 'PUT', body: { status: 'aprobado', linkStatus: 'online' } })).ok, String(F));
+    const cerradas = await D.find({ 'objetivo.id': String(F) }).toArray(), a2 = await avisos();
+    C.prueba('al aprobarla desde el panel se cierran las dos y el aviso desaparece', ok && cerradas.every(x => x.revision?.automatica && x.revision.acuerdo === undefined) && a2.length === 0, JSON.stringify({ ok, r: cerradas.map(x => x.revision), a2 }));
     await ctx.close();
 
     C.seccion('Salud general');

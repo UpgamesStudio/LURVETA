@@ -46,15 +46,16 @@ function registrar(app, { verificarAdmin, logger }) {
         if (!puede(req.admin, PERMISOS)) return negar(res);
         try {
             const f = {};
-            if (req.query.filtro === 'pendientes') Object.assign(f, { decision: { $in: ['revisar', 'ocultar', 'rechazar'] }, 'revision.fecha': null });
+            if (req.query.filtro === 'pendientes') Object.assign(f, A.PENDIENTE);
             else if (req.query.filtro === 'acuerdo') f['revision.acuerdo'] = true;
             else if (req.query.filtro === 'desacuerdo') f['revision.acuerdo'] = false;
             else if (req.query.filtro === 'ejecutadas') f.ejecutada = true;
-            else if (req.query.filtro === 'escaladas') Object.assign(f, { escalada: true, 'revision.fecha': null });
+            else if (req.query.filtro === 'escaladas') Object.assign(f, A.PENDIENTE, { escalada: true });
             const evento = A.EVENTOS.find(e => e === String(req.query.evento || ''));   // solo un valor de la lista, nunca lo que llegó
             if (evento) f.evento = evento;
             const limite = Math.min(Math.max(parseInt(req.query.limite, 10) || 50, 1), 200);
-            const lista = await A.Decision.find(f).sort({ fecha: -1 }).limit(limite).lean();
+            let lista = await A.Decision.find(f).sort({ fecha: -1 }).limit(limite).lean();
+            if (['pendientes', 'escaladas'].includes(req.query.filtro)) lista = await A.sinAtender(lista);
             res.json({ success: true, decisiones: lista });
         } catch (e) { logger.error(`[nexa agente] ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo leer el registro' }); }
     });

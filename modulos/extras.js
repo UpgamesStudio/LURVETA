@@ -93,6 +93,8 @@ const TIPOS_MISION = {
 // No se borran de la configuración guardada.
 const TIPOS_LIVE = new Set(['ver_live', 'regalo_live']);
 const misionVigente = m => !!(m && m.activa && (process.env.LIVES_ACTIVOS === '1' || !TIPOS_LIVE.has(m.tipo)));
+/** Los tipos que se pueden elegir hoy en el panel (sin los de lives mientras estén retirados). */
+const tiposVigentes = () => Object.fromEntries(Object.entries(TIPOS_MISION).filter(([t]) => process.env.LIVES_ACTIVOS === '1' || !TIPOS_LIVE.has(t)));
 
 const DEFECTO = {
     activo: { cosmeticos: true, packs: true, superchat: true, apoyar: true, prioridad: true, regalarPremium: true, nombre: true, misiones: true, referidos: true, promoLive: true },
@@ -290,4 +292,4 @@ function faltaRequisito(item, { verificado = 0, seguidores = 0 } = {}) {
     return f.length ? `Necesitas ${f.join(' y ')} para este diseño` : '';
 }
 
-module.exports = { faltaRequisito, PACKS, precioPack, COSMETICOS, TIPOS_MISION, DEFECTO, misionVigente, SUPERCHAT_SEG, FUNDADOR_HASTA, config, guardar, semana, finSemana, evento, estado, reclamar };
+module.exports = { faltaRequisito, PACKS, precioPack, COSMETICOS, TIPOS_MISION, DEFECTO, misionVigente, tiposVigentes, SUPERCHAT_SEG, FUNDADOR_HASTA, config, guardar, semana, finSemana, evento, estado, reclamar };

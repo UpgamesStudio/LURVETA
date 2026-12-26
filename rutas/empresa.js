@@ -29,6 +29,8 @@ const os = require('os');
 const { limitesMes, mesAnterior, mesCol, nombreMes } = require('./informes');
 const { EXPR_PRODUCTO, EXPR_DINERO } = require('./adminEconomia');
 const { MONEDA_USD } = require('../modulos/reparto');
+const Recargo = require('../modulos/recargo');
+const { ULTIMO_DIA: ULTIMO_DIA_PUBLICIDAD } = require('../modulos/publicidad');
 
 const MES_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -140,9 +142,18 @@ function validarCosto(body, mesActual = mesCol()) {
     return { costo: { tipo, mes, categoria: b.categoria, concepto, usd: r2(usd), recurrente: b.recurrente === true || b.recurrente === 'true', hastaMes: null } };
 }
 
+/** ¿Dos movimientos dicen lo mismo? (para reconocer un guardado repetido) */
+const mismoMovimiento = (a, b) => ['tipo', 'mes', 'categoria', 'concepto', 'usd', 'recurrente'].every(k => a[k] === b[k]);
+
 /** Los costos que cuentan en un mes: los de ese mes y los recurrentes vigentes. */
 function costosDelMes(lista, mes) {
     return (lista || []).filter(c => c.mes === mes || (c.recurrente && c.mes <= mes && (!c.hastaMes || c.hastaMes >= mes)));
+}
+
+/** Comisión de un grupo de ventas: la tarifa de su pasarela (modulos/recargo.js) o, si no tiene, la de los parámetros. */
+function comisionVenta(f, cfg) {
+    const t = Recargo.tarifa(f.metodo === 'tarjeta_paypal' ? 'paypal' : f.metodo);
+    return t ? (f.usd || 0) * t.pct + (f.n || 0) * t.fijo : (f.usd || 0) * (cfg.comisionPct || 0) / 100 + (f.n || 0) * (cfg.comisionFijaUsd || 0);
 }
 
 /**
@@ -178,7 +189,7 @@ function calcularPyG({ ventas = [], anuncios = {}, blogs = {}, costos = [], cfg 
         creadoresVentasUsd: creadoresVentas,
         creadoresPublicidadUsd: anuncios.creadoresUsd || 0,
         creadoresBlogsUsd: blogs.creadoresUsd || 0,
-        comisionesUsd: ing.ventasN ? ing.ventasUsd * (cfg.comisionPct || 0) / 100 + ing.ventasN * (cfg.comisionFijaUsd || 0) : 0,
+        comisionesUsd: ventas.filter(f => f.dinero).reduce((a, f) => a + comisionVenta(f, cfg), 0),
         manuales, manualesUsd: Object.values(manuales).reduce((a, b) => a + b, 0),
     };
     cos.variablesUsd = cos.creadoresVentasUsd + cos.creadoresPublicidadUsd + cos.creadoresBlogsUsd + cos.comisionesUsd;
@@ -275,7 +286,6 @@ function generarAlertas(d) {
     if (mon?.disponibilidad24h !== null && mon?.disponibilidad24h !== undefined && mon.disponibilidad24h < 99) add('media', 'Plataforma', `Disponibilidad de las últimas 24 h: ${decTxt(mon.disponibilidad24h)} % (caídas o reinicios)`, 'emp');
     if (mon?.ahora?.peticiones >= 50 && mon.ahora.erroresPct >= 2) add('alta', 'Plataforma', `${decTxt(mon.ahora.erroresPct)} % de las peticiones están fallando (errores del servidor, últimos 15 min)`, 'emp');
     if (mon?.ahora?.p95 >= 3000) add('media', 'Plataforma', `La API va lenta: el 5 % más lento tarda ${decTxt(Math.round(mon.ahora.p95 / 100) / 10)} s`, 'emp');
-    if (!d.cfg?.cpmBrutoUsd && !d.pyg?.ingresos?.publicidadReal) add('info', 'Configuración', 'Falta el CPM que te paga la red publicitaria: los ingresos por publicidad salen en 0', 'emp');
     if (!d.costosMesN) add('info', 'Configuración', 'No hay costos registrados este mes: la ganancia sale más alta que la real', 'emp');
     if (d.cfg && (d.cfg.cajaUsd === null || d.cfg.cajaUsd === undefined)) add('info', 'Configuración', 'Escribe la caja disponible para calcular cuántos meses alcanza', 'emp');
     const orden = { alta: 0, media: 1, info: 2 };
@@ -342,12 +352,14 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
         const { dias, desde, hasta } = limitesMes(mes);
         const d0 = dias[0], d1 = dias[dias.length - 1];
         const BlogVista = mongoose.models.BlogVista;
+        // Publicidad: solo hasta el último día que hubo anuncios. Lo que ganan los creadores por apoyos ya está en las ventas
+        const dPub = d1 < ULTIMO_DIA_PUBLICIDAD ? d1 : ULTIMO_DIA_PUBLICIDAD;
         const [ventas, anuncios, blogs, revertidas, pagos] = await Promise.all([
             LiveTx.aggregate([{ $match: { fecha: { $gte: desde, $lt: hasta }, estado: { $ne: 'revertida' } } },
-                { $group: { _id: { producto: EXPR_PRODUCTO, dinero: EXPR_DINERO }, n: { $sum: 1 }, usd: { $sum: '$usd' }, creador: { $sum: '$creadorUsd' } } }]),
-            db().collection('stats_items').aggregate([{ $match: { dia: { $gte: d0, $lte: d1 } } },
+                { $group: { _id: { producto: EXPR_PRODUCTO, dinero: EXPR_DINERO, metodo: '$metodo' }, n: { $sum: 1 }, usd: { $sum: '$usd' }, creador: { $sum: '$creadorUsd' } } }]),
+            db().collection('stats_items').aggregate([{ $match: { dia: { $gte: d0, $lte: dPub } } },
                 { $group: { _id: null, vistos: { $sum: { $ifNull: ['$d', 0] } }, g: { $sum: { $ifNull: ['$g', 0] } } } }]).toArray(),
-            BlogVista ? BlogVista.aggregate([{ $match: { dia: { $gte: d0, $lte: d1 } } },
+            BlogVista ? BlogVista.aggregate([{ $match: { dia: { $gte: d0, $lte: dPub } } },
                 { $group: { _id: null, vistos: { $sum: { $ifNull: ['$a', 0] } }, g: { $sum: { $add: [{ $ifNull: ['$g', 0] }, { $ifNull: ['$gd', 0] }] } } } }]) : [],
             LiveTx.aggregate([{ $match: { fecha: { $gte: desde, $lt: hasta }, estado: 'revertida' } }, { $group: { _id: null, n: { $sum: 1 }, usd: { $sum: '$usd' } } }]),
             // (fecha de pago ≈ última actualización de la solicitud completada)
@@ -511,9 +523,19 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
         try {
             const r = validarCosto(req.body);
             if (r.error) return err(res, 400, r.error);
+            // `clave` la crea el panel una vez por formulario: dos toques o un reintento con la misma guardan un solo movimiento
+            const clave = req.body?.clave;
+            if (clave !== undefined && !/^[a-f\d]{24}$/.test(String(clave))) return err(res, 400, 'Clave no válida');
+            const _id = clave ? new mongoose.Types.ObjectId(String(clave)) : new mongoose.Types.ObjectId();
             const doc = { ...r.costo, fecha: new Date(), por: req.admin?.usuario || '' };
-            const ins = await colCostos().insertOne(doc);
-            ok(res, { costo: { ...doc, id: String(ins.insertedId) } });
+            try { await colCostos().insertOne({ _id, ...doc }); }
+            catch (e) {
+                if (e.code !== 11000) throw e;
+                const ya = await colCostos().findOne({ _id });
+                if (!ya || !mismoMovimiento(ya, r.costo)) return err(res, 409, 'Ese movimiento ya se guardó con otros datos. Recarga para verlo.');
+                return ok(res, { repetido: true, costo: { ...ya, id: String(_id) } });
+            }
+            ok(res, { costo: { ...doc, id: String(_id) } });
         } catch (e) { logger.error(`[empresa] costo: ${e.message}`); err(res, 500, 'No se pudo guardar el costo'); }
     });
 
@@ -614,8 +636,12 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
             chequeo('Mercado Pago', true, async () => { const r = await pedir('https://api.mercadopago.com/users/me', { headers: { Authorization: `Bearer ${String(env.MERCADOPAGO_ACCESS_TOKEN || env.MP_ACCESS_TOKEN).trim()}` } }); return { ok: r.ok, detalle: r.ok ? 'Token válido' : `Rechazó el token (HTTP ${r.status})` }; },
                 { configurado: !!(env.MERCADOPAGO_ACCESS_TOKEN || env.MP_ACCESS_TOKEN), lentoMs: 4000 }),
             chequeo('Nexa', false, async () => { const p = await nexusLLM.ping(); return { ok: !!p.ok, detalle: p.ok ? 'El modelo responde' : (p.error || 'No responde') }; }, { configurado: !!env.GROQ_API_KEY, lentoMs: 4000 }),
-            chequeo('Imágenes (Cloudinary)', false, async () => { await cloudinary.api.ping(); return { detalle: 'Responde' }; },
-                { configurado: !!(cloudinary && (env.CLOUDINARY_URL || env.CLOUDINARY_API_KEY)), lentoMs: 4000 }),
+            // Sin llaves las imágenes se siguen subiendo y sirviendo (modulos/imagenes.js): se comprueba que el servicio conteste
+            chequeo('Imágenes (Cloudinary)', false, async () => {
+                if (cloudinary && (env.CLOUDINARY_URL || env.CLOUDINARY_API_KEY)) { await cloudinary.api.ping(); return { detalle: 'Responde' }; }
+                const r = await pedir(`https://res.cloudinary.com/${require('../modulos/imagenes').NUBE}/image/upload/`, { method: 'HEAD' });
+                return { ok: r.status < 500, detalle: r.status < 500 ? 'Responde · subida sin llaves propias' : `HTTP ${r.status}` };
+            }, { lentoMs: 4000 }),
             chequeo('Avisos de errores', false, async () => ({ detalle: env.SENTRY_DSN ? 'Correo + Sentry' : 'Por correo (Sentry opcional)' })),
         ]);
         const doc = { _id: 'diagnostico', fecha: new Date(), resultados };
@@ -648,10 +674,19 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
             const r = validarCosto({ ...req.body, tipo: c.tipo, mes: partir ? mesVista : c.mes });
             if (r.error) return err(res, 400, r.error);
             if (partir) {
-                await colCostos().updateOne({ _id }, { $set: { hastaMes: mesAnterior(mesVista) } });
+                // Solo se parte una vez: si otro guardado ya lo terminó, este no crea un segundo costo
+                const repetido = () => err(res, 409, 'Ese costo ya se había cambiado. Recarga para ver cómo quedó.');
+                if (c.hastaMes && c.hastaMes < mesVista) return repetido();
+                const m = await colCostos().updateOne({ _id, hastaMes: c.hastaMes || null }, { $set: { hastaMes: mesAnterior(mesVista) } });
+                if (!m.matchedCount) return repetido();
                 const nuevo = { ...r.costo, hastaMes: c.hastaMes || null, fecha: new Date(), por: req.admin?.usuario || '', reemplazaA: _id };
-                const ins = await colCostos().insertOne(nuevo);
-                return ok(res, { accion: 'partido', id: String(ins.insertedId) });
+                try {
+                    const ins = await colCostos().insertOne(nuevo);
+                    return ok(res, { accion: 'partido', id: String(ins.insertedId) });
+                } catch (e) {   // sin el nuevo, el viejo sigue vigente: nada se pierde
+                    await colCostos().updateOne({ _id, hastaMes: mesAnterior(mesVista) }, { $set: { hastaMes: c.hastaMes || null } });
+                    throw e;
+                }
             }
             await colCostos().updateOne({ _id }, { $set: { categoria: r.costo.categoria, concepto: r.costo.concepto, usd: r.costo.usd, recurrente: r.costo.recurrente, editado: new Date(), por: req.admin?.usuario || '' } });
             ok(res, { accion: 'editado' });

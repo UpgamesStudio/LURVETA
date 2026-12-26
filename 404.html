@@ -7,16 +7,34 @@
 <title>No encontramos esa página · Lurveta</title>
 <script>
   // Enlaces compartidos de publicaciones (/public/p/<título>-<id>.html) cuyo archivo ya no existe
-  // (el título cambió o la página aún no se generó): se abre la publicación por su id.
+  // (el título cambió o la página aún no se generó): se abre la publicación por su id. Si el servidor dice que ya no
+  // existe, se queda aquí y lo explica; sin respuesta en 5 s se abre igual, como siempre.
   (function () {
+    function publicacion(id) {
+      var abrir = function () { location.replace('/?id=' + id); }, raiz = document.documentElement;
+      if (!window.fetch || !window.AbortController) return abrir();
+      raiz.classList.add('buscando');
+      var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 5000);
+      fetch('https://api.lurveta.com/items/' + id, { signal: ctl.signal }).then(function (r) {
+        if (r.status !== 404) return abrir();
+        var decir = function () {
+          document.title = 'Publicación no disponible · Lurveta';
+          document.querySelector('h1').textContent = 'Esta publicación ya no está disponible';
+          document.querySelector('h1 + p').textContent = 'Su creador la quitó o dejó de estar publicada en Lurveta.';
+          raiz.classList.remove('buscando');
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decir); else decir();
+      }).catch(abrir);
+    }
     var m = location.pathname.match(/\/p\/(?:[a-z0-9-]*-)?([a-f0-9]{24})(?:\.html)?\/?$/i);
-    if (m) location.replace('/?id=' + m[1].toLowerCase());
+    if (m) publicacion(m[1].toLowerCase());
     else { m = location.pathname.match(/\/u\/([a-z0-9_]{3,20})(?:\.html)?\/?$/i); if (m) location.replace('/public/perfil-publico.html?usuario=' + encodeURIComponent(m[1].toLowerCase())); }
   })();
 </script>
 <style>
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05080F;color:#F4F5F7;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;padding:24px}
   b.l{display:inline-block;width:138px;height:26px;overflow:hidden;font-size:0;color:transparent;background:url(/public/icons/logo-lurveta.svg?v=2) center/contain no-repeat}html[data-modo="claro"] b.l{background-image:url(/public/icons/logo-lurveta-claro.svg?v=2)}
+  .buscando h1,.buscando p,.buscando a{visibility:hidden}
   h1{font-size:1.6rem;margin:22px 0 10px}p{color:#A3A8B6;margin:0 auto 24px;max-width:400px;line-height:1.5}
   a{display:inline-block;background:linear-gradient(120deg,#39FF88,#5CE1FF);color:#04160B;font-weight:800;padding:13px 26px;border-radius:99px;text-decoration:none}
 </style>
