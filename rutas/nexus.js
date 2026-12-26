@@ -3,7 +3,7 @@
  *  rutas/nexus.js — API de Nexa (nativa de Lurveta)
  *
  *  GET    /nexus/status        ¿la IA está lista?
- *  POST   /nexus/chat          { mensaje, historial?, contexto?, stream? } → respuesta
+ *  POST   /nexus/chat          { mensaje, historial?, contexto?, stream?, ayuda? } → respuesta (ayuda: modulos/nexus/ayuda.js)
  *                              (stream: true y NEXA_STREAM=1 → SSE: «parcial» mientras escribe y «fin»)
  *                              Con sesión: recuerda la conversación. Invitado:
  *                              el historial lo manda su navegador.
@@ -31,6 +31,7 @@ const TopeDia = require('../modulos/nexus/topeDia');
 const Grupos = require('../modulos/nexus/grupos');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
+const Ayuda = require('../modulos/nexus/ayuda');
 const Hilo = require('../modulos/nexus/hilo');
 const { CATEGORIAS, VISIBLE } = require('../modulos/nexus/herramientas');
 const filtrosNexus = require('../modulos/nexus/filtros');
@@ -222,6 +223,7 @@ function registrar(app, deps) {
 
     app.post('/nexus/chat', async (req, res) => {
         const usuario = usuarioOpcional(req);
+        if (Ayuda.contestar(req, res, usuario)) return;   // respuesta de ayuda: antes del cupo, los límites, la IA y el historial
         const mensaje = String(req.body?.mensaje || '').trim();
         if (!mensaje) return res.status(400).json({ ok: false, error: 'Escribe un mensaje' });
         if (mensaje.length > 1500) return res.status(400).json({ ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
@@ -229,7 +231,7 @@ function registrar(app, deps) {
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
         // Se acabó el gasto del día entre todas las cuentas: contesta lo que se pueda sin IA. Va antes del cupo: ni gasta ni ofrece planes
-        const tope = await TopeDia.lleno();
+        const tope = await TopeDia.lleno() ? 'tope' : await Grupos.frena(req, usuario, { Usuario, logger }) ? 'cuentas' : null;   // o muchas cuentas nuevas de una misma persona
         let reserva = tope ? { via: 'tope', devuelta: true } : null;
         try { reserva ||= await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
         if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
@@ -265,6 +267,13 @@ function registrar(app, deps) {
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
             const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium' || !!reserva.potente, tope, alTexto }, deps);
+            // La IA entendió que alguien no está bien: contesta la ayuda de siempre. No gasta, no se guarda y no aprende gustos
+            if (r.ayuda) {
+                await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
+                const a = Ayuda.abrir(req.body, usuario, r.ayuda === 'otra');
+                if (enVivo) { clearTimeout(temporizador); evento('fin', a); return res.end(); }
+                return res.json(a);
+            }
             // Contestó el respaldo y no la IA (sin cupo del proveedor, caído, lento): no se gasta nada (Términos, 6.2)
             if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);
@@ -315,8 +324,7 @@ function registrar(app, deps) {
         if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        const freno = await Grupos.frena(req, { Usuario, mirada: true, logger });   // muchas cuentas nuevas de una misma persona
-        if (freno) return res.status(429).json(freno);
+        await Grupos.cuenta(req, { Usuario, logger });   // solo suma lo que gaste: la asistencia no se frena
         // Preguntar por lo que ve en realidad aumentada es una comodidad: gasta como conversar (y no la mitad, como la asistencia)
         let mira = null;
         if (req.body?.para === 'realidad' && conBolsa(req)) {
@@ -348,8 +356,7 @@ function registrar(app, deps) {
         const v = Asistir.validar(req.body || {});
         if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que hay que leer o la pregunta.' });
         if (!(await Limites.permitir(`asistir:${usuario}`, [[Limites.MIN, 20]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        const freno = await Grupos.frena(req, { Usuario, logger });
-        if (freno) return res.status(429).json(freno);
+        await Grupos.cuenta(req, { Usuario, logger });
         if (await noAlcanza(req, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);
@@ -442,7 +449,7 @@ function registrar(app, deps) {
             const lim = limBuscar('b:' + (yo || req.ip));
             if (lim) return res.status(429).json({ ok: false, error: lim });
             // La IA (de pago) solo con sesión; sin sesión se interpretan los filtros con las reglas
-            const r = await filtrosNexus.interpretar(q, { conIA: !!yo && req.body?.ia !== false });
+            const r = await filtrosNexus.interpretar(q, { conIA: !!yo && req.body?.ia !== false && !(await Grupos.frena(req, yo, { Usuario, logger })) });
             const items = await filtrosNexus.buscar(r.filtros, { Juego });
             res.json({ ok: true, filtros: r.filtros, entendido: filtrosNexus.resumen(r.filtros), explicacion: r.explicacion || '', fuente: r.fuente, total: items.length, items });
         } catch (e) {

@@ -610,7 +610,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
   // La respuesta anterior pasa al hilo (solo las que salieron bien; como mucho 8 turnos en pantalla)
   function archivarTurno() {
     const N = S.nexa;
-    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length }].slice(-8);
+    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length, ayuda: N.ayuda }].slice(-8);
   }
   const PAUSA_CONV = 3 * 3600e3;   // igual que el servidor (modulos/nexus/memoria.js): una pausa de 3 h empieza otra conversación
   function turnosDe(historial) {
@@ -651,7 +651,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       const r = await jenviar('/nexus/historial', 'DELETE');
       if (!r.ok) { if (b) { b.disabled = false; b.textContent = 'Nueva conversación'; } toastV3('No se pudo empezar de cero. Inténtalo otra vez.'); return; }
     }
-    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true;
+    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true; S.nxAyuda = null;
     S.nexa = { q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     toastV3('Conversación nueva. Nexa ya no recuerda lo anterior.');
     ir('home', { foco: true });
@@ -682,6 +682,28 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     if (n === nexaSeq) S.nexa = { ...S.nexa, escribiendo: false };
     return fin || { ok: false, error: 'La respuesta se cortó. Inténtalo otra vez.' };
   }
+  const zonaDe = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } };
+  const NEXA_VACIA = () => ({ q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' });
+  function tarjetaApoyo(j) {
+    ++nexaSeq; S.nxAyuda = null; S.nexa = NEXA_VACIA(); S.nxHilo = (S.nxHilo || []).filter(t => !t.ayuda);
+    ir('home', { reemplazar: true, sinAnim: true, sinFoco: true });
+    window.LurvetaApoyo.abrir({
+      respuesta: j,
+      enviar: async (mensaje, estado) => {
+        const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        try { const r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje, contexto: { pestana: 'v3-nexa' }, ayuda: { estado, zona: zonaDe(), tarjeta: true } }) }); return r.ok ? await r.json() : null; }
+        finally { clearTimeout(t); }
+      },
+      // Ya habla de otra cosa: esa respuesta sigue en el chat de siempre
+      alSalir: (r, mensaje) => { if (r) { ponerRespuesta(mensaje, r); ir('nexa', { sinAnim: true }); } },
+    });
+  }
+  function ponerRespuesta(q, j) {
+    const lista = Array.isArray(j.items) ? j.items : [], { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+    S.nexa = { ...NEXA_VACIA(), q, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+    S.nxIrActual = true;
+  }
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
@@ -699,12 +721,14 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     try {
       // El equipo (sistema, RAM aproximada, GPU) solo sirve para «¿me funciona en mi celular?»; se pide una vez por sesión
       if (S.nxEquipo === undefined) S.nxEquipo = window.UGDispositivo ? await Promise.race([window.UGDispositivo().catch(() => null), new Promise(ok => setTimeout(() => ok(null), 800))]) : null;
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ayuda: { estado: S.nxAyuda || null, zona: zonaDe(), tarjeta: true }, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
       // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
       j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
     finally { clearTimeout(t); }
     if (n !== nexaSeq) return;
+    // La respuesta de ayuda sale en su tarjeta, a pantalla completa. Lo que escribió no queda en la conversación ni en la pantalla
+    if (r && r.ok && j.ok && j.ayuda && j.ayuda.tarjeta && window.LurvetaApoyo) return tarjetaApoyo(j);
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
     } else if (r && (r.status === 401 || r.status === 429)) {
@@ -719,7 +743,8 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       }
       if (n !== nexaSeq) return;
       const { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
-      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null, ayuda: !!j.ayuda };
+      S.nxAyuda = (j.ayuda && j.ayuda.estado) || null;   // por dónde va la respuesta de ayuda, sin lo que se escribió
     }
     // La respuesta entra con un fundido suave (en el chat); si ya se fue escribiendo en vivo, no se repite la entrada
     S.nxEntra = !S.nexa.escribio;

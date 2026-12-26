@@ -9,8 +9,9 @@
  *  - Misma conexión: 10 cuentas nuevas o más con US$0,75 cada una (cinco veces un uso intenso) y que sean al menos la mitad de las cuentas
  *    nuevas de esa conexión. Entonces se limitan esas, no las demás.
  *
- * A las limitadas les queda lo que hace el teléfono solo y 20 miradas de cámara o pantalla, hasta la medianoche de Colombia. Las emergencias y la respuesta de
- * ayuda no pasan por aquí; una frase de emergencia que llegue a /nexus/plan o /nexus/manos se atiende igual.
+ * A las limitadas se les pausa por ese día lo que es comodidad: conversar (chat y tutor), las ayudas de Blogs y publicaciones y la IA de las
+ * búsquedas. LA ASISTENCIA NUNCA SE FRENA: cuenta lo que gasta y nada más, porque entre lo que se le pide puede venir una emergencia. Antes de
+ * volver a limitarla hace falta aquí la misma regla de emergencias del teléfono (Negacion.java), y en la duda dejar pasar.
  *
  * Privacidad: por cada cuenta nueva y día, un documento con tres códigos (cuenta, celular y conexión) y cuánto gastó. Los códigos salen de una
  * clave del servidor que cambia cada día: no se pueden devolver a la cuenta, al celular ni a la dirección, ni unir con los de otro día.
@@ -21,7 +22,7 @@ const crypto = require('node:crypto');
 const PlanApp = require('./planApp');
 const { claveIp } = require('../ticketPuente');
 
-const DIA = 864e5, DESFASE = 5 * 3600e3, MAX_LISTA = 5, URGENTES = 30;
+const DIA = 864e5, DESFASE = 5 * 3600e3, MAX_LISTA = 5;
 const activa = (env = process.env) => env.NEXA_GRUPOS === '1';
 const num = (v, d, min, max) => { const n = Number(v); return v != null && String(v).trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : d; };
 const ajustes = (env = process.env) => ({
@@ -30,11 +31,8 @@ const ajustes = (env = process.env) => ({
     celularGasto: 1e6 * num(env.NEXA_GRUPOS_CELULAR_USD, 1.5, 0.1, 1e3), // …y lo que gastaron juntas
     conexion: num(env.NEXA_GRUPOS_CONEXION, 10, 3, 1e4),                 // cuentas nuevas de gasto muy alto en una conexión…
     cuentaGasto: 1e6 * num(env.NEXA_GRUPOS_CUENTA_USD, 0.75, 0.1, 1e3),  // …cuánto es muy alto, por cuenta
-    miradas: num(env.NEXA_GRUPOS_MIRADAS, 20, 0, 1e3),
 });
 
-const URGENTE = /\b(?:emergencia|auxilio|socorro|ayuda(?:me|nme)?|ambulancia|policia|bomberos?|hospital|urgencias?|infarto|accidente|incendio|sangr\w+|ahog\w+|asfixi\w+|desmay\w+|cai|caido|golpe\w*|her(?:ido|ida)|respirar|rob(?:o|an|ando|aron)|atrac\w+|persigu\w+|peligro|suicid\w*|matar\w*|morir\w*|123|112|911)\b/;
-const llano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const dia = t => Math.floor((t - DESFASE) / DIA);
 /** Un código de un solo sentido, distinto cada día. */
 const codigo = (k, tipo, valor) => crypto.createHmac('sha256', `nexa-grupos|${process.env.JWT_SECRET || ''}`).update(`${k}|${tipo}|${valor}`).digest('base64url').slice(0, 22);
@@ -48,14 +46,12 @@ function repoMongo(mongoose = require('mongoose')) {
     return {
         async entrar(_id, expira, e, c) {
             indices();
-            let d = uno(await C().findOneAndUpdate({ _id }, { $setOnInsert: { u: 0, m: 0, s: 0, expira } }, { upsert: true, returnDocument: 'after' }));
+            let d = uno(await C().findOneAndUpdate({ _id }, { $setOnInsert: { u: 0, expira } }, { upsert: true, returnDocument: 'after' }));
             // Pocos celulares y conexiones por cuenta: quien los inventa en cada petición no hace crecer esto
             for (const [k, v] of [['e', e], ['c', c]]) if (v && !d[k]?.includes(v) && (d[k]?.length || 0) < MAX_LISTA) d = uno(await C().findOneAndUpdate({ _id }, { $addToSet: { [k]: v } }, { returnDocument: 'after' }));
             return d;
         },
         sumar: (_id, u) => C().updateOne({ _id }, { $inc: { u } }),
-        /** Gasta uno de `max` (campo m: miradas, s: frases de emergencia). false si ya no quedan. */
-        gastar: async (_id, k, max) => !!uno(await C().findOneAndUpdate({ _id, [k]: { $lt: max } }, { $inc: { [k]: 1 } }, { returnDocument: 'after' })),
         celular: async e => { const l = await C().find({ e }).limit(200).toArray(); return { cuentas: l.length, gasto: l.reduce((t, x) => t + (x.u || 0), 0) }; },
         conexion: async (c, min) => ({ altas: await C().countDocuments({ c, u: { $gte: min } }), todas: await C().countDocuments({ c }) }),
     };
@@ -69,32 +65,29 @@ async function deQuien(d, a) {
     return null;
 }
 const DINERO = ['tarjeta_mp', 'paypal'];
-const texto = (a, mirada) => `Hoy se usaron muchas cuentas nuevas desde este mismo celular o conexión. Por eso, hasta las 12 de la noche, hora de Colombia, te ayudo con lo que el teléfono hace solo${mirada ? `; las ${a.miradas} miradas de cámara de hoy ya se usaron` : ` y con ${a.miradas} miradas de cámara o de pantalla`}. Llamar, los recordatorios y la emergencia siguen igual.`;
 
-/**
- * Antes de una ayuda con IA: ¿esta cuenta quedó limitada? → { ok:false, code, motivo, error } para responder 429, o null. Nunca lanza.
- * @param {object} o { Usuario, mirada: es una imagen, frase: lo que pidió, logger }
- */
-async function frena(req, { Usuario, mirada = false, frase = '', logger } = {}) {
-    if (!activa() || req.nexa?.sinLimites) return null;
+/** Anota la cuenta, si es nueva, y dice entre qué cuentas está ('celular' | 'conexion') o null. Nunca lanza. */
+async function mirar(req, usuario, { Usuario, logger, solo = false } = {}) {
+    if (!activa() || !usuario || req.nexa?.sinLimites) return null;
     try {
         const a = ajustes(), t = Date.now(), k = dia(t);
-        const u = await Usuario.findOne({ usuario: req.usuario }).select(`createdAt ${PlanApp.CAMPOS}`).lean();
+        const u = await Usuario.findOne({ usuario }).select(`createdAt ${PlanApp.CAMPOS}`).lean();
         const desde = u && +new Date(u.createdAt || u._id?.getTimestamp?.() || 0);
         if (!desde || t - desde > a.dias * DIA || PlanApp.planDe(u) !== 'gratis') return null;
         const e = celularDe(req), ip = claveIp(req.ip), _id = `${k}|${codigo(k, 'cuenta', u._id)}`;
         const d = await R().entrar(_id, new Date((k + 2) * DIA + DESFASE), e && codigo(k, 'celular', e), ip && codigo(k, 'conexion', ip));
         req.grupo = _id;
-        const por = await deQuien(d, a);
-        if (!por) return null;
-        if (await Usuario.db?.models?.LiveTx?.exists({ usuario: req.usuario, metodo: { $in: DINERO }, estado: { $ne: 'revertida' } })) return null;   // ya compró algo: es de alguien
-        if (frase && URGENTE.test(llano(frase)) && await R().gastar(_id, 's', URGENTES)) return null;
-        if (mirada && await R().gastar(_id, 'm', a.miradas)) return null;
+        const por = solo ? null : await deQuien(d, a);
+        if (!por || await Usuario.db?.models?.LiveTx?.exists({ usuario, metodo: { $in: DINERO }, estado: { $ne: 'revertida' } })) return null;   // ya compró algo: es de alguien
         logger?.info?.(`[nexa grupos] una cuenta nueva quedó limitada por ${por}`);   // nunca cuál, ni el celular, ni la conexión
-        return { ok: false, code: 'ASISTENCIA_TOPE', motivo: 'CUENTAS_NUEVAS', error: texto(a, mirada) };
+        return por;
     } catch (e) { logger?.warn?.(`[nexa grupos] ${e.message}`); return null; }
 }
+/** Antes de una ayuda de asistencia: solo anota de quién es, para sumar lo que gaste. Nunca la frena. */
+const cuenta = async (req, o) => { await mirar(req, req.usuario, { ...o, solo: true }); };
+/** Antes de conversar, de una ayuda de Blogs o de una búsqueda con IA: ¿esta cuenta quedó limitada hoy? */
+const frena = async (req, usuario, o) => !!(await mirar(req, usuario, o));
 /** Lo que costó la ayuda (lo llama Bolsa.anotar). Nunca lanza. */
 const anotar = async (req, micro) => { if (req.grupo && micro > 0) try { await R().sumar(req.grupo, micro); } catch (_) {} };
 
-module.exports = { activa, ajustes, frena, anotar, texto, usar: r => { repo = r; } };
+module.exports = { activa, ajustes, cuenta, frena, anotar, usar: r => { repo = r; } };

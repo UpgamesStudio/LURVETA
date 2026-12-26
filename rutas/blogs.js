@@ -25,6 +25,7 @@ const Escritor = require('../modulos/blogs/escritor');
 const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
 const TopeDia = require('../modulos/nexus/topeDia');
+const Grupos = require('../modulos/nexus/grupos');
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const ACORTADORES = /^(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|shorturl\.at|rb\.gy|ow\.ly|acortar\.link|shre\.ink|ouo\.io|adf\.ly|linkvertise\.com)$/i;
@@ -662,7 +663,7 @@ function registrar(app, deps) {
             const id = String(req.body?.juegoId || '');
             if (!idOk(id)) return res.status(400).json({ success: false, error: 'Elige una publicación de Lurveta.' });
             if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Usa una plantilla y escribe tú.' });
-            const cu = await cupoNexus(req.usuario, 'escribir');
+            const cu = await cupoNexus(req, 'escribir');
             if (!cu.ok) return sinCupo(res, cu);
             gastarSiSale(res, req.usuario, cu);
             const j = await Juego.findOne({ _id: id, status: 'aprobado' }).select('title description category tags image extraData').lean();
@@ -683,8 +684,10 @@ function registrar(app, deps) {
     const CUPO_NEXUS = { landing: { hora: 2, dia: 3 }, editorial: { hora: 3, dia: 6 }, seccion: { hora: 10, dia: 25 }, texto: { hora: 15, dia: 40 }, seo: { hora: 6, dia: 15 }, escribir: { hora: 3, dia: 6 }, colores: { hora: 5, dia: 10 } };
     const PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]), clavePremium = u => `nexa-premium:${u}`;
     const premiumQuedan = async u => Math.min(...(await Limites.consultar(clavePremium(u), PREMIUM)).map(e => e.quedan));
-    async function cupoNexus(usuario, accion) {
-        if (await TopeDia.lleno()) return { ok: false, tope: true };
+    async function cupoNexus(req, accion) {
+        const usuario = req.usuario;
+        if (await TopeDia.lleno()) return { ok: false, tope: 'tope' };
+        if (await Grupos.frena(req, usuario, { Usuario, logger })) return { ok: false, tope: 'cuentas' };   // muchas cuentas nuevas de una misma persona
         const premium = await esPremium(usuario);
         // Con «Tu uso de Nexa» cada ayuda de Premium cuenta como un mensaje típico, y si no sale no gasta (gastarSiSale)
         if (premium && Bolsa.activa()) {
@@ -715,7 +718,7 @@ function registrar(app, deps) {
     }
     const cuentaNexa = usuario => Usuario.findOne({ usuario }).select('planHasta avanzadoHasta').lean();
     const usoNexa = async usuario => (await Bolsa.estado(usuario, await cuentaNexa(usuario))).limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio }));
-    const sinCupo = (res, cu) => cu.tope ? res.status(429).json({ ...Agotada.cuerpo('tope'), success: false }) : res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
+    const sinCupo = (res, cu) => cu.tope ? res.status(429).json({ ...Agotada.cuerpo(cu.tope), success: false }) : res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
     app.get('/blogs/nexus/cupo', verificarToken, async (req, res) => {
         try {
@@ -731,7 +734,7 @@ function registrar(app, deps) {
             const c = req.body || {}, accion = String(c.accion || '');
             if (!Object.hasOwn(CUPO_NEXUS, accion) || accion === 'escribir') return res.status(400).json({ success: false, error: 'Acción de Nexa desconocida.' });
             if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Inténtalo más tarde.' });
-            const cu = await cupoNexus(req.usuario, accion);
+            const cu = await cupoNexus(req, accion);
             if (!cu.ok) return sinCupo(res, cu);
             gastarSiSale(res, req.usuario, cu);
             const fallaNexus = () => noSalio(res, 'Nexa no pudo hacerlo esta vez. Inténtalo de nuevo.');

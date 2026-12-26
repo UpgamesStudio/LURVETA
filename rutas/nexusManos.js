@@ -42,6 +42,9 @@ const Vetadas = require('../modulos/nexus/vetadas');
 const PlanApp = require('../modulos/nexus/planApp');
 const Secretos = require('../modulos/nexus/secretos');
 const Grupos = require('../modulos/nexus/grupos');
+const Frases = require('../modulos/nexus/ayudaFrases'), Ayuda = require('../modulos/nexus/ayuda');
+/** Un recado sobre quien habla se manda igual, nunca se frena: la respuesta de siempre lleva además la tarjeta. */
+const conTarjeta = (req, res) => { req.esAyuda = true; const json = res.json.bind(res), ayuda = Ayuda.soloTarjeta(req.body); res.json = b => json({ ...b, ayuda }); };
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -213,9 +216,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     /** Plan, manos y redactar en la app pública: además, un tope del día aparte. Contesta y devuelve true si ya no quedan. */
     const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
         if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
-        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica') return false;
-        const freno = await Grupos.frena(req, { Usuario, frase: req.body?.frase || req.body?.tarea, logger });   // muchas cuentas nuevas de una misma persona
-        if (freno) return res.status(429).json(freno), true;
+        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica' || req.esAyuda) return false;   // un recado de ayuda no gasta ni se frena por los topes del día
+        await Grupos.cuenta(req, { Usuario, logger });   // solo suma lo que gaste: la asistencia no se frena
         if (Bolsa.activa() && await Bolsa.abrir(req, await cuenta(req.usuario), { logger })) return false;   // «Tu uso de Nexa»: se cierra en el `finally` de cada ruta
         if (Bolsa.activa()) return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
         if (await Limites.permitir(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]])) return false;
@@ -225,7 +227,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     /** La IA de Lurveta se quedó sin cupo: se dice claro, y lo contado para los topes del día vuelve. */
     const iaAgotada = async (req, res, limite) => {
         await Limites.devolver(`nexa-manos:${req.usuario}`, [[Limites.DIA, TOPE_DIA]]);
-        if (!Bolsa.activa() && !req.nexa?.sinLimites && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
+        if (!Bolsa.activa() && !req.nexa?.sinLimites && !req.esAyuda && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
         return res.status(429).json(Agotada.cuerpo(limite, 'telefono'));
     };
 
@@ -233,6 +235,10 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
     app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
+            // La respuesta de ayuda no se piensa con IA ni gasta: la app sigue por /nexus/chat, que la contesta
+            const ayuda = Frases.reconocer(req.body?.frase);
+            if (ayuda?.recado) conTarjeta(req, res);
+            else if (ayuda) return res.json({ ok: true, pasos: [], pregunta: null, charla: true, improvisar: false, ms: 0 });
             if (await sinCupo(req, res)) return;
             const b = req.body || {};
             const frase = corta(b.frase, 500);
@@ -253,6 +259,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
     app.post('/nexus/redactar', verificarToken, permisos.app(), async (req, res) => {
         try {
+            if (Frases.reconocer(req.body?.dicho)?.caso === 'propia') conTarjeta(req, res);
             if (await sinCupo(req, res)) return;
             const v = Redactar.validar(req.body || {});
             if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
@@ -310,9 +317,9 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             const t0 = Date.now();
             const r = await Atender.atender(v);
             if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
-                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA', ...(r.ayuda ? { ayuda: true } : {}) });
             logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
-            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}) });
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}), ...(r.ayuda ? { ayuda: true } : {}) });
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
