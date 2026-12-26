@@ -723,6 +723,9 @@ final class Ordenes {
         // 0.7, lámina 13-4: «publica musicor.apk a las 6» y las que quedaron para más tarde. Antes de lo que se programa a una hora
         String luego = Luego.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
         if (luego != null) return luego;
+        // 0.7, lámina 15: «¿cómo me organizo hoy?», «anota de pendiente entregar la portada»
+        String dia = Dia.entender(original);
+        if (dia != null) return dia;
         // 0.7, lámina 14: «búscame tres portátiles baratos y me avisas»: un encargo largo, que sigue con el celular apagado
         String encargo = Encargos.entender(original);
         if (encargo != null) return "[" + encargo + "]";

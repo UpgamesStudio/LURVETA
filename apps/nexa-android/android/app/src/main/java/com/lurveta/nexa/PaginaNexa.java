@@ -114,7 +114,7 @@ final class PaginaNexa extends View {
 
     /** a: 'l' a la izquierda, 'm' al centro, 'e' a la derecha; y es la línea de base, como en el dibujo. */
     PaginaNexa T(float x, float y, String t, boolean med, float z0, int color, char a) { return T(x, y, t, med, z0, color, a, a == 'l' ? 240 : a == 'e' ? 188 : z0 >= 24 ? 180 : 300); }
-    private PaginaNexa T(float x, float y, String t, boolean med, float z0, int color, char a, float cabe) {
+    PaginaNexa T(float x, float y, String t, boolean med, float z0, int color, char a, float cabe) {
         final float z = crece(t, med, z0, cabe);
         dicho.append(t).append(". ");
         pinceles.add(c -> {
