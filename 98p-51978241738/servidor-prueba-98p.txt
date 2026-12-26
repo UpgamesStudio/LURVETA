@@ -1,0 +1,13 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/semana
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+POST /nexus/publicar/preparar {"orden":"publica musica.apk y ponle Musicor","archivo":{"nombre":"musica.apk","bytes":307200,"tipo":"application/vnd.android.package-archive"}}
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/semana
+GET /nexus/app/plan
