@@ -769,6 +769,7 @@ public class ManosNexa extends AccessibilityService {
             for (String d : Plan.ACCIONES) directas.put(d);
             cuerpo.put("acciones", directas);
             Red.Respuesta resp = Red.pedir(this, "POST", "/nexus/manos", cuerpo, 45000);
+            if (parar) { r.mensaje = "Lo paraste."; return; }      // la frenaron mientras pensaba: ese paso ya no se hace
             if (resp.status == 404 || resp.status == 405 || resp.status == 501) { r.codigo = "SIN_CEREBRO"; return; }
             if (resp.status == 401) { r.codigo = "SESION"; return; }
             if (resp.status == 0) { r.codigo = "RED"; r.mensaje = "Sin conexión con Lurveta."; return; }
@@ -1061,7 +1062,7 @@ public class ManosNexa extends AccessibilityService {
             if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
         }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
-        if (!Ordenes.esEmergencia(orden) && Callar.cierra(orden, false) && !(Callar.esPausa(orden) && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
+        if (!Ordenes.esEmergencia(orden) && Callar.cierra(orden, false) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
@@ -1074,6 +1075,12 @@ public class ManosNexa extends AccessibilityService {
     boolean esperaRespuesta() { return espera != null && SystemClock.uptimeMillis() < esperaHasta; }
 
     /** 0.6.11: la callaron: lo que esperaba respuesta («¿qué apago?», «¿a quién?») se olvida, para que lo próximo no lo complete. */
+    /** «Cállate», «para», «cancela» o «apágate» también frenan lo que estaba haciendo y la programada que está por hacerse. «Gracias» no. */
+    void frenar(String dicho) {
+        if (EmergenciaNexa.enCurso || !Callar.frena(dicho)) return;
+        if (SystemClock.uptimeMillis() < programadaAvisoHasta) { programadaFrenada = true; Registro.i(TAG, "callada: frena la programada"); }
+        if (ocupado) { parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "callada: para lo que estaba haciendo"); }
+    }
     void soltarEspera() {
         if (espera != null) Registro.i(TAG, "callada: olvido lo que esperaba respuesta");
         espera = null;
@@ -1581,6 +1588,7 @@ public class ManosNexa extends AccessibilityService {
                         r = Red.pedir(this, "POST", "/nexus/plan", new JSONObject().put("frase", recorta(paraFuera(frase), 500)).put("contexto", contexto).put("acciones", acciones).put("version", Plan.VERSION), 15000);
                     }
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
+                    if (parar) { terminar(false, "PARADA", "Lo paraste.", new JSONArray()); return; }
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
                     else if (r.status >= 200 && r.status < 300 && r.json.optBoolean("ok")) {

@@ -384,7 +384,7 @@ final class PanelNexa {
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
-            s.soltarEspera(); GuiaNexa.fin(s);
+            s.soltarEspera(); s.frenar(dicho); GuiaNexa.fin(s);
             cerrarCallada();
         });
     }
@@ -424,7 +424,7 @@ final class PanelNexa {
             // dictado («dile que muchas gracias»), solo frena un «cancela» o un «no lo mandes» explícito.
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
-                boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null;
+                boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
                 if (dictando ? Callar.cancela(t) : (Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) && !musicaYPausa)) {
                     if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
                     else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace

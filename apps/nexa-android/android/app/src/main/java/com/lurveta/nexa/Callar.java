@@ -82,6 +82,11 @@ final class Callar {
         return !l.isEmpty() && P_CANCELA.matcher(l).matches();
     }
 
+    /** ¿Para lo que Nexa está haciendo en ese momento? «Cállate», «cancela», «para» y «apágate», sí; «gracias» o «chao», no. */
+    static boolean frena(String dicho) {
+        return cancela(dicho) || de(dicho) == Fuerza.FUERTE && Parecido.llano(dicho).matches(".*\\b(?:callate|callese|calla|cayate|silencio|basta|apagate|apaguese|pagate|desconectate|duermete|cierrate|vete|para|parale|detente|frena|alto|olvidalo|olvidate|dejalo|deja eso|dejame|cancel[ao]|cancelalo|no quiero nada|ya no|no mas)\\b.*");
+    }
+
     /** «para» o «pausa» solos con música sonando: es pausar la música, no callar a Nexa (que no está hablando). */
     static boolean esPausa(String dicho) {
         return Parecido.llano(dicho).matches("(?:(?:nexa|oye|ya|por favor|porfa) )*(?:para|pare|pausa|pausala|pausalo|pausa eso|detente|detenla|detenlo)(?: (?:por favor|porfa|ya|nexa))*");

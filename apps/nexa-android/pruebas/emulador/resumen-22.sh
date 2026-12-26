@@ -24,6 +24,7 @@ ok "fila 8 · al tocar la burbuja salen sus atajos enseguida, con «Escribir»" 
 ok "fila 8 · con palabras y ruido, «Escribir» sigue a la vista" "! grep -q 'atajo «Escribir» tras oír palabras: no está' '$E' && [ -s e22-02-atajos-con-palabras.png ]"
 ok "fila 8 · tocar «Escribir» abre el panel para escribir y deja de oír" "tramo '$C' 'ESCRIBIR FIJO ---' | grep -q 'panel: escribiendo' && [ -s e22-03-escribiendo.png ]"
 ok "«cállate» justo cuando termina de hablar: no sale con «¿Necesitas algo más?» ni vuelve a oír" "grep -q 'CALLADA JUSTO AL TERMINAR' '$E' && ! grep -q '^tras callarla:' '$E'"
+ok "«cállate», «para» y «apágate» a mitad de una tarea: la deja ahí y no toca nada más" "[ \$(grep -cE '^con «(cállate|para|apágate)»: [01] cosas después' '$E') -eq 3 ] && [ \$(grep -c 'callada: para lo que estaba haciendo' '$E') -ge 3 ]"
 # Un «sí» que es «no»
 ok "«claro que no», «sí, espera», «no, así está bien» y «ok, no lo borres»: no borra" "[ \$(tramo '=== UN SÍ QUE ES NO' 'NO BORRA ---' | grep -c '¿Lo borro?') -ge 4 ] && grep -q 'sigue el recordatorio: [1-9]' '$E'"
 ok "y tampoco apaga el celular" "[ \$(tramo 'NO BORRA ---' 'NO APAGA ---' | grep -c 'panel: dice «¿') -ge 3 ] && ! tramo 'NO BORRA ---' 'NO APAGA ---' | grep -qE 'paso: .*(Apag|Reinici)' && grep -q 'sigue prendido: 1' '$E'"

@@ -39,6 +39,9 @@ public class CallarPrueba {
             ok(Callar.cancela(d), "«" + d + "» debería frenar lo pendiente");
         for (String d : new String[] { "gracias", "listo", "ok", "chao", "muchas gracias", "dile que gracias", "ya voy", "para mañana", "espera a que llegue mamá" })
             ok(!Callar.cancela(d), "«" + d + "» no debería frenar lo pendiente");
+        // Lo que está haciendo en ese momento: se frena con «cállate», «para» o «apágate»; no con un «gracias»
+        for (String d : new String[] { "cállate", "nexa cállate ya", "para", "para ya", "cancela", "apágate", "silencio", "detente", "déjame en paz", "olvídalo", "basta" }) ok(Callar.frena(d), "«" + d + "» debería parar lo que hace");
+        for (String d : new String[] { "gracias", "chao", "listo gracias", "ok", "eso es todo", "para mañana", "apaga el wifi", "dile que se calle" }) ok(!Callar.frena(d), "«" + d + "» no debería parar lo que hace");
         // Con música: «para» o «pausa» solos pausan la música
         for (String d : new String[] { "para", "pausa", "nexa para", "pausa eso", "pare por favor" }) ok(Callar.esPausa(d), "«" + d + "» es pausar");
         for (String d : new String[] { "cállate", "para la música ya", "gracias" }) ok(!Callar.esPausa(d), "«" + d + "» no es solo pausar");

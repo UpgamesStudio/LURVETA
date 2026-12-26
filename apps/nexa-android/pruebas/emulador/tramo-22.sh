@@ -182,6 +182,13 @@ for d in 1.6 1.9 2.2 2.5 2.8 3.1; do
   reposo; decir 'nexa sube el volumen' 0; espera_n 'panel: dice «' 1 20; sleep $d; gancho "--es oido 'cállate'" 0; espera_n 'callada por la persona' 1 10; sleep 6
   $ADB logcat -d -s ManosNexa | sed -n '/callada por la persona/,$p' | grep -E 'panel: dice|panel: escuchando|conversación: abierta' | sed 's/^/tras callarla: /'
 done
+echo "=== CALLADA A MITAD DE UNA TAREA ==="
+# «Cállate» mientras está haciendo algo de varios pasos: lo deja ahí y no toca nada más
+n=0; for t in 'cállate' 'para' 'apágate'; do n=$((n+1)); $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+  decir 'nexa abre esa cosa de los ajustes rapidos de arriba' 0; espera_n 'paso: ' 1 40; decir "nexa $t" 0; espera_n 'callada: para lo que estaba haciendo' 1 10; sleep 9
+  $ADB logcat -d -s ManosNexa | grep -E 'paso:|callada|fin ok|panel: dice'
+  echo "con «$t»: $($ADB logcat -d -s ManosNexa | sed -n '/callada: para lo que estaba/,$p' | grep -cE 'paso:|panel: dice') cosas después de callarla"; $ADB logcat -c || true
+done; $ADB shell input keyevent 3; sleep 2
 echo "=== UN SÍ QUE ES NO ==="
 # «Claro que no», «sí, espera» y «no, así está bien» no son permiso para nada: ni borrar, ni apagar, ni enviar (publicar: tramo 23; pagar: tramo 15)
 decir 'nexa recuerdame manana a las 3 de la tarde entregar la tarea de calculo' 1; espera_n 'fin ok' 1 25; gancho "--es oido 'gracias'" 3
