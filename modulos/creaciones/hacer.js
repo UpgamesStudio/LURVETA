@@ -21,13 +21,13 @@ const cifra = n => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).
 /** Lo que Nexa dice de un modelo: qué es, cuánto mide y qué hace cada pieza. */
 const UNOS = 'cero una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuna veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'.split(' '), DIEZ = { 3: 'treinta', 4: 'cuarenta', 5: 'cincuenta', 6: 'sesenta' };
 const letras = n => UNOS[n] || (DIEZ[Math.floor(n / 10)] ? DIEZ[Math.floor(n / 10)] + (n % 10 ? ' y ' + UNOS[n % 10] : '') : String(n));
-/** Las piezas las cuenta el código, no la IA: «en diecinueve piezas» dice las que de verdad hay. */
+/** Las piezas las cuenta el código, no la IA, con las repetidas, igual que el visor: «en treinta y nueve piezas». */
 const cuentaBien = (voz, n) => String(voz || '').replace(/(?<=^|[^\p{L}\d])(?:\d{1,3}|(?:treinta|cuarenta|cincuenta|sesenta) y \p{L}+|\p{L}+)(?= piezas(?!\p{L}))/giu, v => { const k = v.toLowerCase(); return /^\d+$/.test(k) || UNOS.includes(k) || Object.values(DIEZ).includes(k) || / y /.test(k) ? letras(n) : v; });
 function deModelo(j) {
     const m = revisor().armar(j), u = HABLA[m.unidad], T = m.total.isEmpty() ? null : { x: m.total.max.x - m.total.min.x, y: m.total.max.y - m.total.min.y, z: m.total.max.z - m.total.min.z };
     const piezas = m.piezas.map(p => ({ nombre: p.nombre, veces: p.veces, dice: [p.veces > 1 ? `Son ${p.veces} iguales.` : '', p.para_que && p.para_que.replace(/[.\s]*$/, '.'), p.medidas.length ? p.medidas.map(([a, v]) => `${a}: ${cifra(v)}`).join(', ') + ` ${u}.` : ''].filter(Boolean).join(' ') }));
     const leer = [m.nombre + '.', m.descripcion, T && `Mide ${cifra(T.x)} de ancho, ${cifra(T.y)} de alto y ${cifra(T.z)} de fondo, en ${u}.`, m.supuse.length ? `Supuse: ${m.supuse.join('; ')}.` : '', ...piezas.map(p => `${p.nombre}. ${p.dice}`)].filter(Boolean).join('\n');
-    return { titulo: m.nombre, voz: cuentaBien(m.voz, m.piezas.length), leer, piezas, avisos: m.avisos, n: m.piezas.length };
+    return { titulo: m.nombre, voz: cuentaBien(m.voz, m.piezas.reduce((a, p) => a + (p.veces || 1), 0)), leer, piezas, avisos: m.avisos, n: m.piezas.length };
 }
 
 /** Un JSON de la IA, revisado y contado. No arma el archivo de los documentos: eso se hace al descargarlo. */
