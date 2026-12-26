@@ -24,6 +24,7 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
 
     console.log('\nNexa · mirar la pantalla');
     const vistos = [];
+    const completarDeVerdad = llm.completar;
     llm.disponible = () => true;
     let respuesta = 'Es **WhatsApp**: el chat con Mamá. Último mensaje: «llego a las 8».';
     llm.completar = async o => { vistos.push(o); return respuesta === null ? null : { modelo: 'qwen', uso: { entrada: 1800, salida: 60 }, mensaje: { content: respuesta } }; };
@@ -73,6 +74,31 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     nota((await P.mirar({ imagen: PNG, origen: 'camara' })).texto === respuesta, 'sin país conocido la respuesta no se cambia (solo vale la regla del prompt)');
     nota((await P.mirar({ imagen: PNG, origen: 'pantalla', zona: 'America/Bogota' })).texto === respuesta, 'en la pantalla (capturas, tiendas) no se cambia la respuesta');
 
+    console.log('\nNexa · no razonar de más en imágenes corrientes (NEXA_IMAGEN_LIGERA)');
+    {
+        const YT = 'com.google.android.youtube', INICIO = 'com.sec.android.app.launcher', on = { NEXA_IMAGEN_LIGERA: '1' }, caso = (o, env = on) => P.corriente({ origen: 'pantalla', modo: 'describir', paquete: YT, ...o }, env);
+        nota(!caso({}, {}) && !caso({}, { NEXA_IMAGEN_LIGERA: '0' }) && !caso({}, { NEXA_IMAGEN_LIGERA: 'si' }), 'apagada por defecto: sin la variable en 1, razona siempre');
+        nota(caso({}) && caso({ paquete: INICIO }) && caso({ modo: 'preguntar', pregunta: '¿de qué color es el gato?' }), 'encendida: el inicio del teléfono y las apps de video o música no razonan');
+        nota(!caso({ origen: 'camara' }) && !caso({ modo: 'traducir' }), 'la cámara y traducir razonan siempre');
+        const dudosas = ['', undefined, null, 'com.whatsapp', 'com.android.chrome', 'com.google.android.apps.photos', 'com.facebook.katana', 'com.instagram.android', 'com.google.android.gm', 'com.mercadolibre', 'com.sec.android.gallery3d', 'com.app.que.no.conozco', YT + '.falsa', { toString: () => 'x' }];
+        const mal1 = dudosas.filter(paquete => caso({ paquete })); nota(!mal1.length, 'sin saber la app, o con chats, navegador, fotos, correo, redes y tiendas, razona', mal1.join());
+        const delicadas = ['¿cuánto cuesta eso?', '¿de cuánto es el billete?', '¿qué dosis de la pastilla dice?', '¿cuántos mg son?', '¿cuándo vence?', '¿es peligroso?', '¿eso es una estafa?', '¿es seguro cruzar?', '¿qué código sale?', 'léeme el texto pequeño', 'Lee el texto que se ve en la pantalla', '¿QUÉ DICE AHÍ?', '¿qué número es?', '¿tiene alérgenos?', '¿hay fuego?', '¿cuál es la contraseña?', '¿el premio es verdad?', '¿quién me mandó ese mensaje?', '¿cómo se cura esa herida?'];
+        const mal2 = delicadas.filter(pregunta => caso({ modo: 'preguntar', pregunta })); nota(!mal2.length, 'en esas apps, preguntar por dinero, salud, seguridad, códigos o letra también razona', mal2.join(' | '));
+        const v0 = vistos.length; respuesta = 'Es un video de un gato.';
+        await P.mirar({ imagen: PNG, paquete: YT }); process.env.NEXA_IMAGEN_LIGERA = '1';
+        await P.mirar({ imagen: PNG, paquete: YT }); await P.mirar({ imagen: PNG, paquete: YT, origen: 'camara' }); await P.mirar({ imagen: PNG }); delete process.env.NEXA_IMAGEN_LIGERA;
+        nota(vistos.slice(v0).map(o => o.sinPensar).join() === 'false,true,false,false', 'mirar() lo pide solo cuando toca', vistos.slice(v0).map(o => o.sinPensar).join());
+    }
+    {   // lo que de verdad sale hacia el proveedor
+        const antes = global.fetch, clave = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'gsk_de_mentira'; const salio = []; let rechaza = false;
+        global.fetch = async (u, o) => { const b = JSON.parse(o.body); salio.push(b.reasoning_effort); return rechaza && b.reasoning_effort === 'none' ? new Response('{"error":{"message":"reasoning_effort","code":"invalid_request"}}', { status: 400 }) : new Response(JSON.stringify({ choices: [{ message: { content: 'Un gato.' } }], usage: { prompt_tokens: 2600, completion_tokens: 40 } })); };
+        const pide = o => completarDeVerdad({ vision: true, mensajes: [{ role: 'user', content: 'x' }], ...o });
+        await pide({}); await pide({ sinPensar: true }); nota(salio.length === 2 && salio[0] === undefined && salio[1] === 'none', 'sin pedirlo, la petición sale igual que antes; al pedirlo, va con «none»', JSON.stringify(salio));
+        await pide({ sinPensar: true, modelos: ['openai/gpt-oss-20b'], vision: false }); nota(salio[2] === 'low', 'a los modelos de texto no les cambia nada', JSON.stringify(salio));
+        rechaza = true; salio.length = 0; const y = await pide({ sinPensar: true }); nota(y?.mensaje.content === 'Un gato.' && salio.length === 2 && salio[0] === 'none' && salio[1] === undefined, 'si el proveedor rechaza «none», se pide otra vez como siempre y la persona recibe su respuesta', JSON.stringify(salio));
+        global.fetch = antes; if (clave === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = clave;
+    }
+
     console.log('\nNexa · POST /nexus/pantalla');
     const m = await MongoMemoryServer.create();
     await mongoose.connect(m.getUri('nexapantalla'));
@@ -119,6 +145,10 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     nota(r.c === 429 && r.b.code === 'ASISTENCIA_TOPE' && /emergencia/.test(r.b.error), 'el tope contra abusos avisa y dice qué sigue funcionando');
     nota((await llamar('ana', { modo: 'describir', texto: 'hola' }, '/nexus/asistir')).c === 200, 'pasar el tope de miradas no apaga lo demás');
     await mongoose.connection.collection('limites').deleteMany({});
+    respuesta = 'x';
+    process.env.NEXA_IMAGEN_LIGERA = '1'; await llamar('ana', { imagen: PNG, paquete: 'com.google.android.youtube' }); const conApp = vistos.at(-1).sinPensar;
+    await llamar('ana', { imagen: PNG, paquete: { $gt: '' } }); const rara = vistos.at(-1).sinPensar; delete process.env.NEXA_IMAGEN_LIGERA;
+    nota(conApp === true && rara === false, 'la ruta pasa la app de la captura; una rara cuenta como desconocida');
     // Borrar todo lo que Nexa sabe de la cuenta
     const memoria = require('../modulos/nexus/memoria');
     await memoria.guardarTurno('ana', 'hola', { texto: 'hola' }); await memoria.guardarTurno('beto', 'hola', { texto: 'hola' });
