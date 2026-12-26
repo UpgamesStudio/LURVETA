@@ -6399,6 +6399,8 @@ public class ManosNexa extends AccessibilityService {
         String que0 = texto.replaceFirst("\\. Di «(?:listo|ya lo pagué)».*$", "");
         int dos = que0.indexOf(": ");
         if (dos >= 0) que0 = que0.substring(dos + 2);
+        // Dos a la misma hora: el botón los cierra todos, así que la hoja dice que hay más
+        int mas = ids.split(",").length - 1; if (mas > 0 && !que0.isEmpty()) que0 += " y " + mas + " más";
         String hora = "";
         try { hora = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()); } catch (Exception ignorada) { /* sin formato de hora */ }
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta(que0.isEmpty() ? "Recordatorio" : Character.toUpperCase(que0.charAt(0)) + que0.substring(1), pasado ? "Se pasó con el teléfono apagado" : hora.isEmpty() ? "Ahora" : "Ahora, " + hora, "", "",
@@ -6421,7 +6423,8 @@ public class ManosNexa extends AccessibilityService {
     /** Lámina 10-3. Nexa no paga nada: «ya lo pagué» solo cierra esa vez y vuelve en la próxima. */
     private PanelNexa.Tarjeta paginaSuena(final Recordatorios.R r, final boolean pago, final boolean pasado) {
         final java.util.Calendar c0 = java.util.Calendar.getInstance();
-        if (r.cuando <= System.currentTimeMillis()) c0.setTimeInMillis(r.cuando);
+        // Lo aplazado («en dos horas») suena más tarde: ahí la hora es la de ahora, no la de antes
+        final long hace = System.currentTimeMillis() - r.cuando; if (hace >= 0 && (pasado || hace < 10 * 60000L)) c0.setTimeInMillis(r.cuando);
         final int h = c0.get(java.util.Calendar.HOUR_OF_DAY), min = c0.get(java.util.Calendar.MINUTE), h12 = h % 12 == 0 ? 12 : h % 12;
         final String que = r.texto.isEmpty() ? "Recordatorio" : Character.toUpperCase(r.texto.charAt(0)) + r.texto.substring(1), si = pago ? "ya lo pagué" : "listo", luego = "en " + Recordatorios.LUEGO_MIN + " minutos";
         final String hora = h12 + ":" + (min < 10 ? "0" : "") + min + (h < 12 ? " a. m." : " p. m.");
