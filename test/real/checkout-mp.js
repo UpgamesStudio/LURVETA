@@ -121,6 +121,8 @@ const { servirRaiz, navegador } = require('./util');
     assert.equal(await p.evaluate(() => window.__tocarPayPal()), 'no abre'); await p.getByText('sigue en revisión').waitFor({ state: 'visible' });
     const Q2 = { texto: 'Tu pago de Premium 30 días sigue en revisión. Si se aprueba, tendrás los dos planes. ¿Quieres comprar también Premium 1 año?', boton: 'Sí, comprar también Premium 1 año', si: 'b'.repeat(32) };
     contestar = () => ({ status: 409, success: false, code: 'OTRO_PLAN', error: 'No se te cobró nada ahora.', pregunta: Q2 });
+    // Pantalla nueva: en la de antes el botón de Lurs queda apagado porque ya se pagó con él
+    await p.evaluate(() => window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'plan:pase30', estado: { monedas: 5000 } }));
     await lurs.click(); await p.getByText(Q2.texto).waitFor({ state: 'visible' });
     const k2 = await p.getByRole('button', { name: Q2.boton }).boundingBox(); assert.ok(k2.x >= 0 && k2.x + k2.width <= 390, 'el botón largo cabe');
     await foto('pregunta-otro-plan'); await no.click();
