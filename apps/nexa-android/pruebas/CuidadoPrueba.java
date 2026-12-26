@@ -91,6 +91,13 @@ public class CuidadoPrueba {
             es("pide actuar: «" + f + "»", Cuidado.pideActuar(f), true);
         for (String f : new String[] { "qué pregunta hizo el profesor", "cuál es la pregunta", "tengo una pregunta" })
             es("no pide actuar: «" + f + "»", Cuidado.pideActuar(f), false);
+        // Dos envíos sin que nadie dijera «nexa»: la pregunta nombra los dos, o no sale ninguno
+        String n = Cuidado.preguntaDeEnvio("whatsapp", "Nati", "whatsapp", "ya voy", false), m = Cuidado.preguntaDeEnvio("whatsapp", "mamita", "whatsapp business", "espérame", false), y = "¿Llamo a Juan? Dime sí o no.", z = "Hay algo sonando en el celular y no sé si fuiste tú quien habló. ¿Lo hago? Dime sí o no.";
+        es("pregunta por los dos", "¿Le envío a Nati por WhatsApp: «ya voy», y a mamita por WhatsApp Business: «espérame»? Dime sí o no.".equals(Cuidado.preguntaPorTodas(java.util.Arrays.asList(n, m))), true);
+        es("uno solo queda igual", n.equals(Cuidado.preguntaPorTodas(java.util.Arrays.asList(n))), true); es("ninguno, nada", Cuidado.preguntaPorTodas(new java.util.ArrayList<>()) == null, true);
+        es("un mensaje y una llamada", "¿Le envío a Nati por WhatsApp: «ya voy», y llamo a Juan? Dime sí o no.".equals(Cuidado.preguntaPorTodas(java.util.Arrays.asList(n, y))), true);
+        es("tres", "¿Le envío a Nati por WhatsApp: «ya voy», a mamita por WhatsApp Business: «espérame», y llamo a Juan? Dime sí o no.".equals(Cuidado.preguntaPorTodas(java.util.Arrays.asList(n, m, y))), true);
+        es("con algo sonando y otra cosa", "Hay algo sonando en el celular y no sé si fuiste tú quien habló. ¿Le envío a Nati por WhatsApp: «ya voy», y hago lo demás? Dime sí o no.".equals(Cuidado.preguntaPorTodas(java.util.Arrays.asList(n, z))), true);
         System.out.println("Cuidado: " + bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

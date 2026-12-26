@@ -216,19 +216,20 @@ final class PanelNexa {
             final boolean[] ya = { false };
             final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
             // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
-            tocarHoja = tj != null || ms > 0 ? una : null;
+            tocarHoja = tj != null || ms != 0 ? una : null;      // con ms negativo no espera después de hablar, pero mientras lo dice sí se puede frenar
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
             avisar(texto, () -> {
                 if (ms <= 0) { una.dicho(""); return; }
-                alOir = una;
+                alOir = una; parcial = "";
                 callado = true; sinTonoFin = true;
                 if (cuentaHoja != null) cuentaHoja.empezar();
                 escuchar();
                 ui.postDelayed(() -> {
+                    String amedias = alOir == una && parcial != null ? parcial.trim() : ""; if (!amedias.isEmpty() && esEco(amedias, false)) amedias = ""; final String dicho = amedias;      // se acabó la cuenta y estaba diciendo algo: lo que alcanzó a oír cuenta, no es silencio
                     if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); }
-                    una.dicho("");
+                    una.dicho(dicho);
                 }, ms);
             });
         });
@@ -473,15 +474,17 @@ final class PanelNexa {
     /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
     /** ¿Lo último que dijo terminaba en pregunta? */
     boolean acabaDePreguntar() { return ultimoDicho != null && ultimoDicho.trim().replaceAll("[»\"]+$", "").endsWith("?"); }
-    void callar(final String dicho) {
+    void callar(final String dicho) { callar(dicho, false); }
+    /** conNexa: lo dijo llamándola por su nombre. */
+    void callar(final String dicho, final boolean conNexa) {
         ui.post(() -> {
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
             // Lo que avisaba que iba a hacer (enviar, apagar) también se entera: antes, con «nexa, cancela» dicho encima, la cuenta seguía
             if (s.emergencia != null) s.emergencia.lineaLista();
-            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena ? "cancela" : ""); } else if (tocarHoja != null && frena) tocarHoja.dicho("cancela");
-            s.soltarEspera(); s.frenar(dicho); GuiaNexa.fin(s);
+            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena || Callar.para(dicho) && !Callar.agradece(dicho) ? "cancela" : ""); } else if (tocarHoja != null && (frena || Callar.para(dicho) && !Callar.agradece(dicho))) tocarHoja.dicho("cancela");
+            s.soltarEspera(); s.frenar(dicho, conNexa); GuiaNexa.fin(s);
             cerrarCallada();
         });
     }
@@ -530,6 +533,13 @@ final class PanelNexa {
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
             }
+            // Mientras avisa lo que va a hacer, un pedazo de su propio aviso («no me esperes», del mensaje) no es la persona: sigue la cuenta
+            if (!t.isEmpty() && tocarHoja != null && Callar.esSuVoz(t, ultimoDicho) && !Callar.cancela(t) && !Callar.frena(t)) {
+                Registro.i(TAG, "panel: es su propio aviso, la cuenta sigue");
+                if (alOir != null) { escuchar(); return; }
+                if (cortado == null) return;
+                t = "";
+            }
             // 0.6.11: «cállate», «silencio», «apágate», «gracias», «chao»… la callan en cualquier momento, sin responder ni preguntar
             // nada, y nunca van al servidor ni a la pantalla. Una emergencia en curso no se corta así. En el texto de un mensaje
             // dictado («dile que muchas gracias»), solo frena un «cancela» o un «no lo mandes» explícito.
@@ -538,14 +548,14 @@ final class PanelNexa {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
                 if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
                     if (s.emergencia != null) s.emergencia.lineaLista();
-                    if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
-                    else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
+                    if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.para(t) && !Callar.agradece(t) || Callar.cancela(t) ? "cancela" : ""); }
+                    else if (tocarHoja != null && (Callar.cancela(t) || Callar.frena(t))) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
                     callar(t);
                     return;
                 }
             }
             // 0.7: «espera» (o «mándalo ya») dicho encima, mientras todavía avisa que lo va a enviar, vale como el botón de su hoja
-            if (alOir == null && tocarHoja != null && ManosNexa.norma(t).matches("(?:nexa )?(?:no|(?:no )*(?:espera|esperate|espere|esperame|cancela|cancelalo|cancelar|para|parale|detente|detenlo|alto|quieto|todavia no|aun no|no lo (?:envies|mandes|hagas)|cambialo|cambia)|(?:mandalo|envialo|hazlo)(?: ya)?|enviar ya|ya)(?: .{0,20})?")) {
+            if (alOir == null && tocarHoja != null && (Callar.para(t) && t.split("\\s+").length <= 8 || ManosNexa.norma(t).matches("(?:nexa )?(?:no|(?:no )*(?:espera|esperate|espere|esperame|cancela|cancelalo|cancelar|para|parale|detente|detenlo|alto|quieto|todavia no|aun no|no lo (?:envies|mandes|hagas)|cambialo|cambia)|(?:mandalo|envialo|hazlo)(?: ya)?|enviar ya|ya)(?: .{0,20})?"))) {
                 Registro.i(TAG, "panel: lo dijo encima del aviso, cuenta desde ya"); cortado = null; trasCortado = null; tocado(t); return;
             }
             // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
@@ -2535,6 +2545,11 @@ final class PanelNexa {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
             if (t.isEmpty()) return;
+            // 0.7.0: «nexa, bórrelo» dicho encima de «Lo envío en 3 segundos»: es para lo que está por hacer. Antes contestaba «Sigo con lo anterior», y con
+            // eso cortaba su propio aviso y se quedaba esperando sin atender la siguiente orden
+            if ((alOir != null || tocarHoja != null) && s.ocupado() && !EmergenciaNexa.enCurso && !Ordenes.esEmergencia(t)) {
+                Registro.i(TAG, "panel: con «nexa», encima de lo que iba a hacer"); cortado = null; trasCortado = null; tocado(t); return;
+            }
             // (si la pantalla se apagó justo al terminar de hablarle, sigue siendo la misma conversación a la vista: no cuenta como llamarla a oscuras)
             pidieron = true; claroUltimo = SystemClock.uptimeMillis(); if (claroUltimo < oscuraHasta) oscuraHasta = claroUltimo + OSCURA_LLAMADA;
             soltarOido();
@@ -2671,6 +2686,9 @@ final class PanelNexa {
 
     private void hablar(String t, Runnable despues) {
         t = tierno(t);
+        // 0.7.0: si empieza a decir algo, ya es otra conversación, aunque la orden haya llegado entera con el «nexa» y sin abrir otra escucha: un
+        // «cállate» o un «espera» encima de su voz es para ahora, no un resto tardío de la que se cerró por silencio
+        if (escucha == escuchaCerrada) escucha++;
         // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
         if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);

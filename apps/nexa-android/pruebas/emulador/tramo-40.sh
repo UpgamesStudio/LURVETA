@@ -16,7 +16,7 @@ en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
 # empieza con la app recién abierta, sin ese paso
 abre_app() {
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
-  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15
+  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 4; gancho "--es web suave" 1; sleep 10
 }
 abre_app
 # Primero «Lo que hago sola»: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)

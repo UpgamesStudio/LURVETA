@@ -212,17 +212,51 @@ jobs:
           retention-days: 7
 
 
+  # Fila 13 (pruebas independientes): las listas de los planes con todo encendido, leídas del servidor de la 0.7. No toca ningún servidor
+  fila13:
+    name: Fila 13 · planes con todo encendido
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Playwright
+        working-directory: test/real
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Listas de Premium y Avanzado
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/f13"
+          git fetch -q --depth 1 origin claude/nexa-creador-servidor
+          git show FETCH_HEAD:modulos/nexus/planApp.js > "$RUNNER_TEMP/planApp.js"
+          echo "planApp.js de claude/nexa-creador-servidor $(git rev-parse --short FETCH_HEAD)"
+          PLANAPP="$RUNNER_TEMP/planApp.js" CAPTURAS="$RUNNER_TEMP/f13" node apps/nexa-android/pruebas/orbita/fila13.cjs 2>&1 | tee "$RUNNER_TEMP/f13/fila13.txt"
+      - name: Publicar capturas
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/f13"
+          git init -q && git checkout -q -b capturas-nexa-pruebas-fila13
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Fila 13: ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-pruebas-fila13
+
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
-      max-parallel: 2
+      # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
+      max-parallel: 1
       matrix:
-        tramo: ['85', '98']
+        tramo: ['86']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -238,7 +272,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulador · tramo ${{ matrix.tramo }}
-        timeout-minutes: 45
+        timeout-minutes: 75
         run: bash apps/nexa-android/pruebas/emulador/emulador.sh "${{ matrix.tramo }}"
       # Lo que tiene que salir bien antes de cada APK, con ✓ o ✗. Cada fallo que se reporte se suma aquí.
       - name: Resumen del tramo
@@ -285,10 +319,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 85 98; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 86; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 85 98; do
+            for t in 86; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

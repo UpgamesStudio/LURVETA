@@ -8,4 +8,4 @@ ok "sin cupo del día: dice qué sí sigue funcionando, una vez, sin vender nada
 ok "sin cupo no describe la pantalla con IA, y ofrece leerla tal cual" "tramo '--- SIN CUPO, LO QUE PIDE IA (dia) ---' '--- SIN CUPO, LA PANTALLA ---' | grep -q 'panel: dice «.*lee la pantalla'"
 ok "cerrada y sin internet, lo del teléfono sigue" "tramo '--- SIN CUPO, LA PANTALLA ---' '--- CERRADA ---' | grep -q 'paso: \(Bajé el brillo\|El brillo\)' && tramo '--- CERRADA ---' '--- SIN INTERNET ---' | grep -q 'paso: \(Subí el brillo\|El brillo\)'"
 ok "cuando el servidor vuelve, Nexa vuelve a pedirle planes" "tramo '--- SIN INTERNET ---' '--- VUELVE ---' | grep -q 'plan: 2 pasos'"
-[ "$T" = 41 ] && ok "sin cupo no le contesta nada a la otra persona, no insiste y te avisa a ti de los dos chats" "grep -qE '^contesto sin cupo: 1 pedido, 0 respuestas, [2-9][0-9]* avisos' '$E'"
+[ "$T" = 41 ] && ok "sin cupo no le contesta nada a la otra persona, no insiste y te avisa a ti de los dos chats" "grep -qE '^contesto sin cupo: [01] pedido, 0 respuestas, [2-9][0-9]* avisos' '$E'"

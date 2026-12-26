@@ -51,11 +51,15 @@ final class Callar {
     private static final String CANCELA_YA = "para|pare|parale|detente|frena|alto|espera|esperate|espere|un momento|un segundo|"
         + "cancela|cancelalo|cancelala|cancelar|cancela eso|cancela todo|olvidalo|olvidate|dejalo|deja eso|no|no no|mejor no|ya no|"
         + "no lo mandes|no lo envies|no lo envies todavia|no la mandes|no mandes nada|no envies nada|no le digas nada|no lo hagas|no lo apagues|no apagues nada|"
-        + "callate|cayate|silencio|basta|ya basta";
+        + "cancele|cancelelo|cancelela|no lo mande|no lo envie|no la mande|no mande nada|no envie nada|callate|cayate|silencio|basta|ya basta";
+    // De usted y de vos, y «no» con su verbo: «no lo mande», «no la llame», «cancele», «no le escribás»
+    private static final String NO_USTED = "cancele|cancel[ae]l[oae]s?|cancelen|cancel[ae] (?:la|el|ese|esa|eso|ese envio|la llamada|el mensaje)(?: \\w+)?|anula|anule|anul[ae]l[oa]|para eso|pare eso|parel[oae]|paral[oa]|detenga|detengase|detengal[oa]|detenl[oa]|detenel[oa]|frene|fren[ae]l[oa]|"
+        + "esperese|esperame|espereme|espera un momento|espere un momento|espera tantico|aguanta|aguante|aguantate|aguantese|momento|momentico|tantico|olvidel[oa]|olvidese|dejel[oa]|dejel[oa] asi|dejel[oa] quiet[oa]|quiet[oa]|todavia no|aun no|mejor despues|mejor luego|mejor manana|despues|luego|me equivoque|ese no|esa no|asi no|"
+        + "no,? (?:l[oae]s? |me l[oa] |te |se l[oa] )?(?:mand|envi|llam|marqu|hag|public|borr|elimin|escrib|respond|contest|compart|apag|quit|sub|abr|dig|muev|pas)\\w{0,5}(?: (?:nada|eso|esa|ese|todavia|aun|ya|a nadie|(?:el|ese|ningun) mensaje|(?:la|esa) llamada|nada a nadie))?";
     private static final String CANCELA = "(?:" + CANCELA_YA + "|"
         // 0.7.0: un «no» dicho de otras formas («claro que no», «no, así está bien», «déjalo así»)
         + "claro que no|por supuesto que no|obvio no|obvio que no|no gracias|para nada|de ninguna manera|ni se te ocurra|nada de eso|no hace falta|"
-        + "asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
+        + NO_USTED + "|asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
 
     private static final Pattern P_FUERTE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + ") )*" + FUERTE + "(?: (?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + "))*");
     private static final Pattern P_SUAVE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + ") )*" + SUAVE + "(?: (?:" + RELLENO + "|" + SUAVE + "))*");
@@ -87,6 +91,40 @@ final class Callar {
         String l = Parecido.llano(dicho);
         return !l.isEmpty() && P_CANCELA.matcher(l).matches();
     }
+
+    // En la cuenta atrás de un envío no hace falta entender la frase entera: con una de estas palabras basta para no mandarlo
+    private static final Pattern P_PARA = Pattern.compile("\\b(?:no|nop|nel|nada|nunca|tampoco|esper\\w*|aguant\\w*|cancel\\w*|anul\\w*|para|pare|par[ae]l[oae]s?|detente|detengan?|detengase|detengal[oa]|detenl[oa]|detenel[oa]|deten|fren[ae]\\w*|alto|quiet[oa]|dejal[oae]s?|dejel[oae]s?|deja|deje|dejame|olvid\\w*|cambi\\w*|corrij\\w*|corrig\\w*|borr\\w*|quit[ae]\\w*|cuelg\\w*|colg\\w*|cort[ae]\\w*|equivo\\w*|error|mentira\\w*|todavia|aun|despues|luego|momento|momentico|tantico|segundo|callate|callese|calla|cayate|silencio|basta|apagate|apaguese|stop)\\b");
+    /** ¿Hay que parar lo que está en su cuenta atrás (enviar, llamar, publicar, apagar)? Con la menor duda, sí: lo que no salió se puede mandar después; lo que salió, no. */
+    static boolean para(String dicho) {
+        String l = Parecido.llano(dicho); if (l.isEmpty() || afirma(l)) return false;
+        return cancela(l) || frena(l) || P_PARA.matcher(l).find();
+    }
+    /** Lo mismo cuando Nexa acaba de decir `aviso`: si lo oído es un pedazo de eso («no me esperes», del propio mensaje), es su voz y no frena. */
+    static boolean para(String dicho, String aviso) { return para(dicho) && !esSuVoz(dicho, aviso); }
+
+    // «Sí, no hay problema», «dale, no importa», «cómo no»: traen un «no» y son un sí
+    private static final String INOFENSIVO = "(?:no hay (?:ningun )?(?:problema|lio|rollo|bronca|inconveniente|drama|de que preocuparse)|no hay (?:ningun )?afan|no importa|no pasa nada|no (?:te|se) preocup\\w+|no le veo problema|no tengo problema|no tiene problema|no me molesta|sin problemas?|sin lio|sin miedo|como no|por que no|como que no|no faltaba mas|no es nada malo|no esta mal)";
+    private static final String AFIRMA = "(?:si|sip|sisas|claro|claro que si|por supuesto|obvio|dale|vale|listo|ok|okay|okey|bueno|bien|perfecto|correcto|exacto|eso|eso es|asi es|asi|de una|de acuerdo|adelante|hagale|hazle|hazlo|hagalo|ya|ya mismo|mandalo|mandala|mandele|mandelo|mandela|envialo|enviala|envielo|enviela|manda|envia|enviar|enviar ya|llamala|llamalo|llamela|llamelo|llama|llame|marca|marque|esta bien|todo bien|tranquila|gracias|senora|senor)";
+    private static final Pattern P_INOFENSIVO = Pattern.compile("\\b" + INOFENSIVO + "\\b"), P_AFIRMA = Pattern.compile("(?:(?:" + RELLENO + "|" + AFIRMA + ") )*" + AFIRMA + "(?: (?:" + RELLENO + "|" + AFIRMA + "))*"),
+        P_COMO_NO = Pattern.compile("(?:" + RELLENO + " )*(?:como no|por que no|no hay (?:ningun )?(?:problema|lio|rollo|inconveniente)|sin problemas?|no faltaba mas)(?: " + RELLENO + ")*");
+
+    /** ¿Es un sí, aunque traiga un «no» de cortesía? Un solo freno de verdad («sí, no, espera») y ya no lo es. */
+    static boolean afirma(String dicho) {
+        String l = Parecido.llano(dicho); if (l.isEmpty()) return false;
+        if (P_COMO_NO.matcher(l).matches()) return true;
+        String sin = P_INOFENSIVO.matcher(l).replaceAll(" ").replaceAll("\\s+", " ").trim();
+        return !sin.isEmpty() && P_AFIRMA.matcher(sin).matches();
+    }
+
+    /** ¿Lo oído (dos palabras o más) es un pedazo de lo que Nexa estaba diciendo? */
+    static boolean esSuVoz(String oido, String aviso) {
+        String a = Parecido.llano(oido), b = " " + Parecido.llano(aviso) + " ";
+        return a.indexOf(' ') > 0 && b.contains(" " + a + " ");
+    }
+
+    // Colgar una llamada que acaba de marcar: solo una orden clara de colgar. «No», «espere» o «déjelo» pueden ser para quien ya contestó
+    private static final Pattern P_CUELGA = Pattern.compile("(?:" + RELLENO + " )*(?:(?:cuelg[aou]\\w*|colg\\w+)(?: (?:ya|la|el|esa|ese|llamada|telefono))*|(?:cort|cancel|termin|fren|par|anul|deten)\\w* (?:la|esa|esta) llamada|cort(?:a|e|al[ao]|el[ao])|cancel(?:a|e|al[ao]|el[ao])(?: ya)?|(?:no|ya no|mejor no)(?: (?:l[aeo]s?|me l[ao]))? (?:llam|marqu)\\w*(?: (?:a|todavia|aun|ahora|mas|nada).*)?)(?: " + RELLENO + ")*");
+    static boolean cuelga(String dicho) { return P_CUELGA.matcher(Parecido.llano(dicho)).matches(); }
 
     static boolean cancelaDictado(String dicho) { String l = Parecido.llano(dicho); return !l.isEmpty() && P_DICTADO.matcher(l).matches(); }
 

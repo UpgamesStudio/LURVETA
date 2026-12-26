@@ -176,6 +176,7 @@ public class PruebaOrden extends BroadcastReceiver {
                     android.webkit.WebView w = null;
                     for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
                     if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
+                    if ("suave".equals(i.getStringExtra("web"))) { w.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); Log.i("ManosNexa", "prueba: web, pintada sin la tarjeta gráfica"); return; }      // la del emulador se cae pintando esta página
                     if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
                     try {
                         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w.getWidth(), w.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
