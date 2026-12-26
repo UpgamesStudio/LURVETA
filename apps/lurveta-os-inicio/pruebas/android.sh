@@ -3,7 +3,7 @@ SDK="$ANDROID_HOME"; IMG="system-images;android-${API:-34};google_apis;${ABI:-x8
 bien() { echo "✓ $1" | tee -a "$R"; }; mal() { echo "✗ $1" | tee -a "$R"; }; es() { if [ "$2" = "1" ]; then bien "$1"; else mal "$1"; fi; }
 hay() { adb logcat -d -s "$1" 2>/dev/null | grep -cE "$2"; }
 espera() { local i; for i in $(seq 1 "$3"); do [ "$(hay "$1" "$2")" -gt 0 ] && { echo 1; return; }; sleep 1; done; echo 0; }
-banco() { local q="$1"; shift; adb shell am broadcast -n $P/.BancoReceiver --es que "$q" "$@" > /dev/null; }
+banco() { local q="$1"; shift; adb shell am broadcast -n $P/.BancoReceiver --es hace "$q" "$@" > /dev/null; }
 orden() { local op="$1"; shift; banco orden --es op "$op" "$@"; }
 foto() { adb exec-out screencap -p ${2:+-d "$2"} > "$S/$1.png"; }
 
