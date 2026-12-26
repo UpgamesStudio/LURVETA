@@ -210,4 +210,25 @@ $ADB logcat -c || true
 for f in musica f1 f2 f3 f4 f5 f6 f7; do gancho "--es oido_archivo $f.wav" 1; done
 espera_n 'prueba: detector propio en f7' 1 120
 marca 'DETECTOR CON MUSICA Y FRASES' 'prueba: detector propio' 20
+# Lo que le pasa a la persona en un despertar falso: tras «nexa» viene charla o la tele, no una orden. Se cierra sin
+# burbuja abierta, sin voz y sin sonido, y no hace nada. Con silencio tras «nexa» (alguien que la llamó y espera), dice «Dime»
+$ADB shell am start -W -a android.settings.WIFI_SETTINGS > /dev/null 2>&1 || true; sleep 2
+reposo
+for t in 'y que paso con la novia de tu primo' 'gol gol gol' 'apaga eso que no deja dormir' 'mm'; do
+  decir 'nexa' 1
+  espera_n 'panel: escuchando' 1 15
+  gancho "--es oido '$t'" 2
+  sleep 2; $ADB logcat -d -s ManosNexa | grep -E 'panel: |paso:|plan:|fin' | tail -n 10 >> "$S/.falsos22.txt" || true
+  $ADB logcat -c || true
+done
+cat "$S/.falsos22.txt" 2>/dev/null; rm -f "$S/.falsos22.txt"
+foto e22-09-tras-falso-nada
+echo "wifi tras los despertares falsos: $(wifi)"
+marca 'DESPERTAR FALSO' 'panel:|paso:|plan:|fin ok' 40
+decir 'nexa' 1
+espera_n 'panel: escuchando' 1 15
+gancho "--es oido ''" 1
+espera_n 'panel: dice «Dime»' 1 15
+gancho "--es oido 'que hora es'" 4
+marca 'NEXA Y SILENCIO' 'panel:|paso:|fin ok' 30
 echo "--- FIN DEL TRAMO 22 ---"

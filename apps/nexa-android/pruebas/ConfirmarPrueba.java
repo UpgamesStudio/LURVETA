@@ -19,13 +19,13 @@ public class ConfirmarPrueba {
         Confirmar.Regla dura = new Confirmar.Regla(6, 3, 0.92f, 0.7f, 0.95f, -1f);
 
         // Sin regla: como antes, el primer trozo que pasa despierta, y luego descansa 2 s
-        Confirmar.normal = null; Confirmar.conMusica = null;
+        Confirmar.tranquila = null; Confirmar.ruidosa = null;
         Confirmar c = new Confirmar();
         java.util.List<Integer> r = correr(c, serie(60, new int[] { 10, 11, 20, 40 }, new float[] { .9f, .9f, .9f, .9f }), null, false);
         ok("sin regla: despierta en el primer trozo (" + r + ")", r.size() == 2 && r.get(0) == 10 && r.get(1) == 40);
 
         // Con la regla callada: un trozo suelto (un ruido parecido) no despierta y no suena nada
-        Confirmar.normal = muda;
+        Confirmar.tranquila = muda; Confirmar.ruidosa = muda;
         c = new Confirmar();
         r = correr(c, serie(40, new int[] { 10 }, new float[] { .9f }), null, false);
         ok("un trozo suelto que pasa no despierta (" + r + ")", r.isEmpty() && c.descartados == 1);
@@ -47,7 +47,7 @@ public class ConfirmarPrueba {
         ok("el mismo «nexa» despierta una sola vez (" + r + ")", r.size() == 1);
 
         // Con música: la regla más exigente
-        Confirmar.conMusica = dura;
+        Confirmar.ruidosa = dura;
         c = new Confirmar();
         r = correr(c, serie(40, new int[] { 10, 11 }, new float[] { .9f, .93f }), null, true);
         ok("con música, dos trozos no bastan (" + r + ")", r.isEmpty());
@@ -59,8 +59,7 @@ public class ConfirmarPrueba {
         ok("sin música, los mismos dos trozos sí (" + r + ")", r.size() == 1);
 
         // Con pausa antes del nombre: al llamarla se empieza a hablar; nombrada en mitad de una charla, no
-        Confirmar.normal = new Confirmar.Regla(4, 2, 0.85f, 0.5f, 0.9f, 0.35f);
-        Confirmar.conMusica = null;
+        Confirmar.tranquila = new Confirmar.Regla(4, 2, 0.85f, 0.5f, 0.9f, 0.35f); Confirmar.ruidosa = Confirmar.tranquila;
         float[] charla = new float[40], llamada = new float[40];
         for (int i = 0; i < 40; i++) { charla[i] = 0.2f; llamada[i] = i < 5 ? 0.01f : 0.2f; }
         float[] sd = serie(40, new int[] { 12, 13 }, new float[] { .9f, .95f });
@@ -70,7 +69,18 @@ public class ConfirmarPrueba {
         c = new Confirmar();
         r = correr(c, sd, llamada, false);
         ok("llamada tras un silencio sí despierta (" + r + ")", r.size() == 1 && r.get(0) == 13);
-        Confirmar.normal = null;
+        // La regla se escoge por lo de antes del nombre: en calma, la tranquila; con ruido de fondo, la exigente
+        Confirmar.tranquila = muda; Confirmar.ruidosa = dura;
+        float[] calma = new float[40], fondo = new float[40];
+        for (int i = 0; i < 40; i++) { calma[i] = i < 13 ? 0.002f : 0.2f; fondo[i] = 0.15f; }
+        float[] dos = serie(40, new int[] { 20, 21 }, new float[] { .9f, .93f });
+        c = new Confirmar(); r = correr(c, dos, calma, false);
+        ok("en un cuarto en calma, dos trozos bastan (" + r + ")", r.size() == 1);
+        c = new Confirmar(); r = correr(c, dos, fondo, false);
+        ok("con ruido de fondo antes del nombre, dos trozos no bastan (" + r + ")", r.isEmpty());
+        c = new Confirmar(); r = correr(c, dos, calma, true);
+        ok("con música en el teléfono, siempre la exigente (" + r + ")", r.isEmpty());
+        Confirmar.tranquila = null; Confirmar.ruidosa = null;
 
         System.out.println("CONFIRMAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);

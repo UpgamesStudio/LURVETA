@@ -18,14 +18,17 @@ final class Confirmar {
     /** Trozos que no mira tras un despertar o tras un candidato que no se confirmó (2 s). */
     static final int DESCANSO = 25;
     /**
-     * Sin música y con música sonando en el teléfono. Medición del 26 dic (13 h de audio con licencia libre: MUSAN sin las
-     * partes no comerciales, español de Colombia, VoxPopuli y MLS; 936 llamadas de 9 voces sintéticas):
-     *  · como antes (0.6.10): 1,6 falsos por hora con habla, 65 por hora con música o tele; oye 227 de 234 llamadas en silencio.
-     *  · normal: 0 por hora con habla, 6,4 por hora con música o tele; oye 220 de 234 en silencio; 250 ms más.
-     *  · con música en el teléfono: 2,2 por hora con música o tele; oye 214 de 234 en silencio y 170 de 234 con música.
-     * null: como antes, el primer trozo basta (las pruebas lo usan).
+     * Medición del 26 dic (13 h de audio con licencia libre: MUSAN sin las partes no comerciales, español de Colombia,
+     * VoxPopuli y MLS; 936 llamadas de 9 voces sintéticas, 4 de ellas de mujer, en silencio, con música y con tele).
+     * Si antes del nombre el cuarto estaba en calma (lo de antes, por debajo de TRANQUILO veces lo más alto del nombre),
+     * vale la regla tranquila; si había música, tele o charla, la exigente. Con música en el teléfono, siempre la exigente.
+     *  · como antes (0.6.10): 65 falsos por hora con música o tele y 1,6 con habla; oye 227 de 234 llamadas en silencio.
+     *  · así: 0,8 por hora con música o tele y 0 con habla; oye 220 de 234 en silencio, 151 de 234 con música a 10 dB,
+     *    103 con música fuerte y 114 con la tele.
+     * null en las dos: como antes, el primer trozo basta (las pruebas lo usan).
      */
-    static volatile Regla normal = new Regla(6, 4, 0.85f, 0.70f, 0.90f, -1f), conMusica = new Regla(6, 4, 0.92f, 0.70f, 0.90f, -1f);
+    static volatile Regla tranquila = new Regla(4, 2, 0.85f, 0.50f, 0.90f, -1f), ruidosa = new Regla(6, 5, 0.92f, 0.50f, 0.90f, -1f);
+    static volatile float TRANQUILO = 0.05f;
 
     private final float[] energia = new float[16];
     private int nE;
@@ -41,7 +44,7 @@ final class Confirmar {
         if (descanso > 0) { descanso--; return false; }
         if (quedan < 0) {
             if (!(sd >= UMBRAL && sv >= VERIFICADOR)) return false;
-            regla = musica && conMusica != null ? conMusica : normal;
+            regla = musica || !huboPausa(TRANQUILO) ? ruidosa : tranquila;
             if (regla == null) { descanso = DESCANSO; return true; }
             quedan = regla.k; cuenta = 0; maximo = 0;
         }

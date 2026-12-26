@@ -1007,6 +1007,9 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
+    /** 0.7.0: el pedido vino justo tras despertarla por voz; si no resulta una orden clara, ella se cierra callada. */
+    volatile boolean callaSiNoEntiende;
+
     boolean pedir(String texto) { return pedir(texto, false); }
 
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
@@ -1396,7 +1399,10 @@ public class ManosNexa extends AccessibilityService {
                             Registro.i(TAG, "plan: pregunta");
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray());
                             return;
-                        } else if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
+                        }
+                        // 0.7.0: tras «nexa» sola, algo que no es una orden clara ni una pregunta no se improvisa ni se charla
+                        if (callaSiNoEntiende && !Ordenes.esPregunta(frase)) { Registro.i(TAG, "plan: tras «nexa» no es una orden clara, no hago nada"); terminar(false, "NO_ENTENDI", "", new JSONArray()); return; }
+                        if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
                         else Registro.i(TAG, "plan: a improvisar");
                         sinPlan(frase);
                         return;
@@ -1477,7 +1483,12 @@ public class ManosNexa extends AccessibilityService {
         PanelNexa.Tarjeta tj = tomar();
         // 0.6.7: lo que pasó de verdad con una acción programada se dice en voz alta, aunque nadie haya abierto el panel
         if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) decirEnVoz(d); } }
-        if (paraPanel && panel != null) panel.resultado(r, tj);
+        // 0.7.0: tras «nexa» sola, lo que se dijo luego no era una orden clara (la tele, una charla): pudo ser un despertar
+        // falso, así que se cierra callada, sin sonido, sin voz y sin hacer nada
+        boolean calla = callaSiNoEntiende && !bien && ("NO_NOMBRADO".equals(codigo) || "NO_ENTENDI".equals(codigo));
+        callaSiNoEntiende = false;
+        if (calla && paraPanel && panel != null) { Registro.i(TAG, "fin: tras «nexa» no fue una orden clara, me cierro sin sonido"); panel.cerrarSinNada(); }
+        else if (paraPanel && panel != null) panel.resultado(r, tj);
         paraPanel = false;
         sinClave = false;
     }
