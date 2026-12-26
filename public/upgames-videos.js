@@ -167,7 +167,7 @@
       <div class="ugv-spin" aria-hidden="true"></div>
       <div class="ugv-info">
         <div class="ugv-quien">
-          <button type="button" class="ugv-av" data-a="perfil" aria-label="Perfil de @${esc(autor)}">${esc(autor[0].toUpperCase())}</button>
+          <button type="button" class="ugv-av" data-a="perfil" data-av="${esc(autor)}" aria-label="Perfil de @${esc(autor)}">${esc(autor[0].toUpperCase())}</button>
           <div class="ugv-quien-t">
             <button type="button" class="ugv-autor" data-a="perfil">@${esc(autor)}</button>
             <span class="ugv-meta">${tipo}<span>${nf(vistas(it))} vistas</span></span>
@@ -410,7 +410,7 @@
     const L = $('.ugv-com-lista', raiz);
     $('.ugv-com-n', raiz).textContent = s.ncom ? nf(s.ncom) : '';
     L.innerHTML = !s.coms?.length ? '<div class="ugv-com-vacio"><ion-icon name="chatbubbles-outline"></ion-icon>Sé el primero en comentar</div>'
-      : s.coms.map((c, k) => `<div class="ugv-c" style="--k:${Math.min(k, 10)}"><span class="ugv-c-av">${esc(String(c.usuario || '?')[0].toUpperCase())}</span><div><b>@${esc(c.usuario)}</b><p>${esc(c.texto)}</p>${c.fecha && typeof timeAgo === 'function' ? `<small>${esc(timeAgo(c.fecha))}</small>` : ''}</div></div>`).join('');
+      : s.coms.map((c, k) => `<div class="ugv-c" style="--k:${Math.min(k, 10)}"><span class="ugv-c-av" data-av="${esc(c.usuario || '')}">${esc(String(c.usuario || '?')[0].toUpperCase())}</span><div><b>@${esc(c.usuario)}</b><p>${esc(c.texto)}</p>${c.fecha && typeof timeAgo === 'function' ? `<small>${esc(timeAgo(c.fecha))}</small>` : ''}</div></div>`).join('');
   }
   async function comentarios(on) {
     raiz.classList.toggle('com-on', on); $('.ugv-com', raiz).setAttribute('aria-hidden', !on);

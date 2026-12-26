@@ -52,6 +52,10 @@ jobs:
         run: mkdir -p capturas-v3 && node test/real/v3app.js
         env:
           CAPTURAS: capturas-v3
+      - name: Fotos de perfil en la app v3 (cabecera, perfil, publicación y video; sin foto o rota queda la letra)
+        run: mkdir -p capturas-v3 && node test/real/avatares.js
+        env:
+          CAPTURAS: capturas-v3
       - name: Capturas de la app v3 (móvil)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
