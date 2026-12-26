@@ -54,8 +54,8 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     private TextToSpeech voz; private void lee(String s) { Log.i(TAG, "voz: " + s.length()); voz.speak(s, TextToSpeech.QUEUE_FLUSH, null, "inicio"); }
     /** Abre la app que lleva este inicio. */
     private Intent nexa() { return getPackageManager().getLaunchIntentForPackage(getPackageName()); }
-    /** «Cámara con la mano» vive en la app de las gafas, que es aparte. null si no está instalada o no la ofrece. */
-    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage("com.lurveta.os"); return n.resolveActivity(getPackageManager()) == null ? null : n; }
+    /** «Cámara con la mano» es otro módulo de esta misma app. null si no está. */
+    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage(getPackageName()); return n.resolveActivity(getPackageManager()) == null ? null : n; }
     private boolean aNexa(String op, Bundle b) { return PuenteInicio.aNexa(op, b); }
     /** Lo que dijo Nexa. Solo en memoria. Por app: cuántos avisos hay y si son mensajes; los últimos mensajes (quién, qué); y las cosas de hoy. */
     static volatile Map<String, int[]> cuentas = new java.util.HashMap<>(); static volatile List<String[]> ultimos = new ArrayList<>(); static volatile List<Inicio.Cosa> hoy = new ArrayList<>(); static volatile boolean despierta;
@@ -67,14 +67,16 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); if (getIntent().getBooleanExtra(LIMPIO, false)) Arranque.otraVez(this);
-        if (Arranque.empieza(this)) { Log.w(TAG, "inicio: falló dos veces, abro el sencillo"); Arranque.bien(this); startActivity(new Intent(this, SeguroActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return; }
+        if (Arranque.empieza(this)) { Arranque.bien(this); View n = new View(this); n.setBackgroundColor(Inicio.FONDO); setContentView(n); sencillo = true; return; }
         falla(); lleno(this); i = new Inicio(); i.al = this; i.hayMano = mano() != null; i.modo = Apps.prefs(this).getString("modo", "dial"); i.campoPropio = false; v = new InicioVista(this, i); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Inicio.FONDO); f.addView(v); f.addView(caja = campo()); setContentView(f);
         f.setOnApplyWindowInsetsListener((x, w) -> { int arr, aba, teclado; if (Build.VERSION.SDK_INT >= 30) { Insets s = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()); arr = s.top; aba = s.bottom; teclado = w.getInsets(WindowInsets.Type.ime()).bottom; } else { arr = w.getSystemWindowInsetTop(); int b0 = w.getSystemWindowInsetBottom(); teclado = b0 > getResources().getDisplayMetrics().density * 140 ? b0 : 0; aba = teclado > 0 ? 0 : b0; } v.bordes(arr, teclado > 0 ? 0 : aba); FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) v.getLayoutParams(); if (p.bottomMargin != teclado) { p.bottomMargin = teclado; v.setLayoutParams(p); } v.post(this::ubicar); return w; });
         IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK); t.addAction(Intent.ACTION_TIME_CHANGED); t.addAction(Intent.ACTION_TIMEZONE_CHANGED); t.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED); registerReceiver(reloj, t); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.registerCallback(cambios, h); listar();
     }
     @Override protected void onResume() {
-        super.onResume(); if (i == null) return; frente = true; abierta = this; i.quieto = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0; i.esInicio = soyInicio(this); poner(); ancla.pon(this); aNexa("inicio", true); h.postDelayed(sano, Arranque.SANO);
+        super.onResume(); if (sencillo) { alSencillo(); return; } if (i == null) return; frente = true; abierta = this; i.quieto = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0; i.esInicio = soyInicio(this); poner(); ancla.pon(this); aNexa("inicio", true); h.postDelayed(sano, Arranque.SANO);
     }
+    /** Tras fallar dos veces. Si es el inicio del celular se queda debajo, vacío: Android siempre necesita uno, y así «atrás» no lleva a la nada. */
+    private boolean sencillo; private void alSencillo() { Log.w(TAG, "inicio: falló dos veces, abro el sencillo"); startActivity(new Intent(this, SeguroActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); if (!soyInicio(this)) finish(); }
     // Salir por las buenas (irse, volver al inicio de siempre) no es una caída
     @Override protected void onPause() { super.onPause(); if (i == null) return; frente = false; h.removeCallbacks(sano); Arranque.bien(this); aNexa("inicio", false); ancla.quita(this); reposo(); }
     private final Ancla.Cabo ancla = new Ancla.Cabo();
@@ -86,7 +88,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     static void lleno(Activity a) { if (Build.VERSION.SDK_INT >= 30) a.getWindow().setDecorFitsSystemWindows(false); else a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
     private final Runnable sano = () -> Arranque.bien(this);
     /** Tocar «inicio» estando en el inicio: vuelve al dial. */
-    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (i == null) return; reposo(); i.ir("inicio"); buscando(false); v.pinta(); }
+    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (sencillo && !Arranque.fallando(this)) { recreate(); return; } if (i == null) return; reposo(); i.ir("inicio"); buscando(false); v.pinta(); }
     @Override public void onBackPressed() { if (i == null) { super.onBackPressed(); return; } if (caja.getVisibility() == View.VISIBLE && caja.hasFocus() && !i.busca.isEmpty()) { caja.setText(""); return; } boolean q = i.atras(); v.pinta(); if (!q && !soyInicio(this)) super.onBackPressed(); }
     static boolean soyInicio(Context c) { ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY); return r != null && c.getPackageName().equals(r.activityInfo.packageName); }
 
