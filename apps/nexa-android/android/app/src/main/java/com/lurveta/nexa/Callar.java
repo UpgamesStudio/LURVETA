@@ -137,6 +137,10 @@ final class Callar {
         return !sin.isEmpty() && P_AFIRMA.matcher(sin).matches();
     }
 
+    private static final Pattern P_ESPERA = Pattern.compile("(?:(?:no|ay|uy|nexa|por favor|porfa|ya|mejor) )*(?:esper\\w*|aguant\\w*|un (?:momento|momentico|segundo|segundito)|momento|momentico|tantico|para|pare|detente|detengase)(?: (?:un|una|momento|momentico|segundo|segundito|tantico|poquito|ahi|ya|por favor|porfa|nexa|todavia|no))*");
+    /** «Espera» o «un momento» solos: contestando una pregunta de sí o no, es que todavía no. */
+    static boolean espera(String dicho) { return P_ESPERA.matcher(Parecido.llano(dicho)).matches(); }
+
     /** Un sí que trae un «no» de cortesía. «No canceles» no entra: a «¿lo cancelo?» sería que no. */
     static boolean siCortes(String dicho) { return P_INOFENSIVO.matcher(Parecido.llano(dicho)).find() && afirma(dicho); }
 

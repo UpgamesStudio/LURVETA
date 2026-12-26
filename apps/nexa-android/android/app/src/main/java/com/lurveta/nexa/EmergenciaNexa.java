@@ -243,6 +243,7 @@ final class EmergenciaNexa {
 
     /** «Falsa alarma»: detiene lo que falte y les avisa a quienes ya se les escribió. */
     String falsa() {
+        if (cuidada != null) { cuidada = null; cuidaVez++; if (!activa && avisados.isEmpty() && !ventana) return "Listo, qué bueno que estás bien."; }
         if (!activa && avisados.isEmpty() && !ventana) return "No hay ninguna emergencia en curso.";
         final List<String[]> a = new ArrayList<>(avisados);
         // la llamada que Nexa empezó y sigue sonando también se corta
@@ -393,6 +394,40 @@ final class EmergenciaNexa {
             if (l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo)\\b.*")) fin("Listo. Si necesitas más ayuda, di: nexa, ayuda.");
             else siguiente(l.isEmpty() ? "No te escuché." : "");
         }, tj);
+    }
+
+    // ── «Llama a mi mamá, me caí y no puedo levantarme» ── Es una llamada corriente a quien pidió, no la emergencia completa. Solo se mira cómo
+    // termina: si no contestó, no llegó a sonar o no pudo hablar, se ofrece la línea. Por WhatsApp no se sabe si contestó: se pregunta
+    private String[] cuidada; private boolean cuidaWa, cuidaSono; private int cuidaVez;
+    void cuida(String nombre, String numero, boolean porWhatsApp) {
+        if (activa) return;
+        cuidada = new String[] { nombre, numero }; cuidaWa = porWhatsApp; cuidaSono = false; llamadaDesde = System.currentTimeMillis();
+        final int v = ++cuidaVez; Registro.i(TAG, "emergencia: miro cómo termina la llamada a " + nombre);
+        ui.postDelayed(() -> miraCuidada(v, 0), 1500);
+    }
+    private void miraCuidada(int v, int seg) {
+        if (v != cuidaVez || cuidada == null) return;
+        if (activa) { cuidada = null; return; }
+        boolean en = enLlamada();
+        if (!en && cuidaWa) try { AudioManager am = (AudioManager) s.getSystemService(Context.AUDIO_SERVICE); en = am != null && (am.getMode() == AudioManager.MODE_IN_COMMUNICATION || am.getMode() == AudioManager.MODE_IN_CALL); } catch (Exception ignorada) { /* sin audio que mirar */ }
+        if (en) cuidaSono = true;
+        if (cuidaSono && !en) { ui.postDelayed(() -> terminoCuidada(v), 1800); return; }      // el registro de llamadas tarda un momento
+        if (!cuidaSono && seg >= 20) { String n = cuidada[0]; cuidada = null; Registro.i(TAG, "emergencia: esa llamada no llegó a sonar"); ofrecerLinea("No pude llamar a " + n + "."); return; }
+        ui.postDelayed(() -> miraCuidada(v, seg + 1), 1000);
+    }
+    private void terminoCuidada(int v) {
+        if (v != cuidaVez || cuidada == null) return;
+        final String[] k = cuidada; cuidada = null; if (activa) return;
+        int duro = cuidaWa ? -1 : duracion(k[1]);
+        if (pruebaDuracion > -2 && !cuidaWa) duro = pruebaDuracion;
+        Registro.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
+        if (duro == 0) { ofrecerLinea(k[0] + " no contestó."); return; }
+        s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
+            String l = Limites.deVerdad(Parecido.llano(dicho));
+            if (activa) return;
+            if (Socorro.cual(dicho) == 0 && l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo|ya viene|viene para aca)\\b.*")) { s.decirEnVoz("Listo. Si necesitas más ayuda, di: nexa, ayuda."); return; }
+            ofrecerLinea(l.isEmpty() ? "No te oí." : "");
+        });
     }
 
     // Segundos que duró la última llamada saliente a ese número desde que empezó esta; -1 si no se puede saber
