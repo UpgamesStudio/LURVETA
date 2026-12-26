@@ -23,13 +23,14 @@
   const CREAR = [['paginas+modelos_3d+documentos', 'Páginas, modelos 3D, Word, Excel, PDF y presentaciones, pedidos hablando'], ['paginas', 'Páginas para explicar o resolver algo, pedidas hablando'], ['modelos_3d', 'Modelos 3D que se abren por piezas'], ['documentos', 'Word, Excel, PDF y presentaciones, pedidos hablando']];
   const DICHO = {
     premium: [['rutinas_solas', 'Hasta 10 rutinas que arrancan solas'], ['contesto', '«Contesto por ti» en WhatsApp Business y en Lurveta'], ['resumen_dia+comparar', 'Tu día en Lurveta resumido y tus publicaciones comparadas'], ['resumen_dia', 'Tu día en Lurveta, resumido sin pedirlo'], ['comparar', 'Tus publicaciones comparadas'],
-      ['conversar_mas', '50 mensajes cada 3 horas, con el modelo más potente'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día'], ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D y documentos, pedidos hablando'], ...CREAR],
+      ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D y documentos, pedidos hablando'], ['uso_premium'], ['conversar_mas', '50 mensajes cada 3 horas, con el modelo más potente'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día'], ...CREAR],
     avanzado: [['rutinas_libres', 'Rutinas sin tope, inventadas por ti'], ['encargos', 'Encargos largos: busca y compara'], ...CREAR, ['dia_armado', 'Tu día armado, con un orden propuesto'], ['contesto_fino', '«Contesto por ti» con horario y tono'], ['publicar_luego', 'Publicaciones programadas en Lurveta'], ['alertas', 'Alertas a tu medida'], ['informe', 'Informe semanal para creadores'], ['varios_equipos', 'Tus rutinas en varios celulares'], ['primero', 'Las comodidades nuevas, primero']],
   };
+  // Un renglón sin frase aquí usa la del servidor (los cupos cambian allá).
   /** Los renglones de un plan con las funciones que el servidor da por hechas: [{ id, nombre, plan }] */
   function trae(plan, funciones) {
     const hay = new Map(funciones.filter(f => f.plan === plan).map(f => [f.id, f.nombre])), dichos = new Set(), out = [];
-    for (const [ids, txt] of DICHO[plan] || []) { const l = ids.split('+'); if (l.every(i => hay.has(i) && !dichos.has(i))) { l.forEach(i => dichos.add(i)); out.push(txt); } }
+    for (const [ids, txt] of DICHO[plan] || []) { const l = ids.split('+'); if (l.every(i => hay.has(i) && !dichos.has(i))) { l.forEach(i => dichos.add(i)); out.push(txt || l.map(i => hay.get(i)).join('. ')); } }
     for (const [id, nombre] of hay) if (!dichos.has(id)) out.push(nombre);     // una nueva que esta versión de la app aún no conoce
     return out;
   }
@@ -68,10 +69,10 @@
       pie: [dos(756, 64, { txt: 'Renovar', al: ac.renovar }, { txt: 'Listo', al: ac.listo || ac.volver })] }) };
   };
   /** 6-6. Se acabaron los mensajes para conversar: lo demás sigue. */
-  P.cupo = function ({ total = 10 }, ac = {}) {
-    return { nodo: pantalla('cupo', { cab: cabMenu('Conversar', ac.volver), cuerpo: [centrado(236, R, cuenta(0), linea(64, '0', { p: 500, centro: true, lh: 62 }), linea(16, 'mensajes hoy', { c: 'gris', centro: true })), T(392, 29, `Ya usaste tus ${total} mensajes para conversar`, { p: 500, lh: 36, n: 2, tag: 'h2' }),
-      T(482, 18, 'Vuelven mañana. Lo demás sigue igual y no gasta mensajes:', { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36)],
-      pie: [dos(744, 68, { txt: 'Seguir hoy', al: ac.seguir }, { txt: 'Hasta mañana', al: ac.no })] }) };
+  P.cupo = function ({ total = 10, lleno = null }, ac = {}) {
+    return { nodo: pantalla('cupo', { cab: cabMenu('Conversar', ac.volver), cuerpo: [centrado(236, R, cuenta(0), linea(64, '0', { p: 500, centro: true, lh: 62 }), linea(16, lleno ? 'mensajes' : 'mensajes hoy', { c: 'gris', centro: true })), T(392, 29, lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}` : `Ya usaste tus ${total} mensajes para conversar`, { p: 500, lh: 36, n: 2, tag: 'h2' }),
+      T(482, 18, lleno ? `Se renueva ${lleno.cuando}. Esto sigue funcionando:` : 'Vuelven mañana. Lo demás sigue igual y no gasta mensajes:', { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36)],
+      pie: [dos(744, 68, { txt: lleno ? 'Ver Premium' : 'Seguir hoy', al: ac.seguir }, { txt: lleno ? 'Ahora no' : 'Hasta mañana', al: ac.no })] }) };
   };
 
   // ── Límites ───────────────────────────────────────────────────────────────────────────────────

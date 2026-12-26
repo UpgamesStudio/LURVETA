@@ -121,7 +121,7 @@ function servir() {
 
   // Con la letra del teléfono en grande nada pasa el margen ni se sale de su botón (el valor de un billete, los precios, los planes)
   for (const z of [100, 130, 160]) { const mal = [];
-    for (const p of ['planes', 'premium', 'avanzado', 'premium-lleno', 'avanzado-lleno', 'premium-suelto', 'avanzado-suelto', 'mi-plan', 'cupo', 'micro', 'permiso', 'datos', 'borrar', 'pagar', 'pago-espera', 'pago-listo', 'pago-revision', 'pago-no', 'pago-fuera', 'cam-billete', 'cam-billete-100', 'cam-papel', 'rec-paso', 'ms-responde', 'enviar']) {
+    for (const p of ['planes', 'premium', 'avanzado', 'premium-lleno', 'avanzado-lleno', 'premium-suelto', 'avanzado-suelto', 'mi-plan', 'cupo', 'cupo-nuevo', 'micro', 'permiso', 'datos', 'borrar', 'pagar', 'pago-espera', 'pago-listo', 'pago-revision', 'pago-no', 'pago-fuera', 'cam-billete', 'cam-billete-100', 'cam-papel', 'rec-paso', 'ms-responde', 'enviar']) {
       const { pag, cierra } = await abre(p, { extra: '&t=0', ctx: { bypassCSP: true } });
       if (z !== 100) { await pag.addStyleTag({ content: `html, body, .ob-escena { -webkit-text-size-adjust: ${z}% !important; }` }); await pag.waitForTimeout(150); }
       const r = await pag.evaluate(() => { const o = [], w = document.createTreeWalker(document.querySelector('.ob-pantalla'), NodeFilter.SHOW_TEXT); let n;

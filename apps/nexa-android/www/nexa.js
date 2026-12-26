@@ -591,6 +591,14 @@
     return true;
   }
 
+  /** Los cupos nuevos («Tu uso de Nexa»): cuál se acabó y cuándo vuelve. null con los de antes, por día. */
+  function cupoLleno(c) {
+    const l = c && c.uso && Array.isArray(c.uso.limites) ? c.uso.limites.filter(x => x.mensajes <= 0).sort((a, b) => b.reinicio - a.reinicio)[0] : null;
+    if (!l) return null;
+    const f = new Date(l.reinicio), h = f.getHours(), hora = `a la${h % 12 === 1 ? '' : 's'} ${h % 12 || 12}${f.getMinutes() ? ':' + String(f.getMinutes()).padStart(2, '0') : ''} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+    return { semana: l.id === 'semana', cuando: (f.toDateString() === new Date().toDateString() ? '' : `el ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][f.getDay()]} `) + hora };
+  }
+
   /** Una pregunta para Nexa: va al servidor y la respuesta se ve en la conversación (y se dice, si se preguntó por voz). */
   async function charla(texto, porVoz) {
     S.enviando = true; S.pensando = pon('nexa', 'Pensando…');
@@ -608,8 +616,9 @@
         return;
       }
       if (PUB && r.d.code === 'IA_LIMITE' && !(r.d.cuota && r.d.cuota.premium)) {
-        ir(P.cupo({ total: (r.d.cuota && r.d.cuota.gratisDia) || 10 }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
-        if (porVoz || S.leer) di(`Ya usaste tus ${(r.d.cuota && r.d.cuota.gratisDia) || 10} mensajes para conversar. Vuelven mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen igual y no gastan mensajes.`);
+        const lleno = cupoLleno(r.d.cuota);
+        ir(P.cupo({ total: (r.d.cuota && r.d.cuota.gratisDia) || 10, lleno }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
+        if (porVoz || S.leer) di(lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.` : `Ya usaste tus ${(r.d.cuota && r.d.cuota.gratisDia) || 10} mensajes para conversar. Vuelven mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen igual y no gastan mensajes.`);
         return;
       }
       if (!PUB && (r.d.code === 'IA_LIMITE' || r.d.code === 'IA_SIN_LURS')) {
@@ -1579,14 +1588,14 @@
     if (m.status === 401 && SESION_FIN.includes(m.d.code)) { cerrarSesion('Tu sesión terminó. Entra otra vez.'); return null; }
     if (!c.ok || !m.ok || !Array.isArray(c.d.planes)) { tostada((!c.ok ? c : m).d.error || 'No pude cargar los planes. Inténtalo otra vez.'); return null; }
     const precios = av => c.d.planes.filter(x => !!x.avanzado === av).sort((a, b) => a.dias - b.dias);
-    tienda = { mio: m.d.plan || 'gratis', hasta: m.d.hasta, funciones: m.d.funciones || [], premium: precios(false), avanzado: precios(true), metodos: c.d.metodos || {}, local: c.d.local || {} };
+    tienda = { mio: m.d.plan || 'gratis', hasta: m.d.hasta, funciones: m.d.funciones || [], premium: precios(false), avanzado: precios(true), metodos: c.d.metodos || {}, local: c.d.local || {}, nexa: c.d.nexaPremium || {} };
     return tienda;
   }
   const conTienda = async fn => { callar(); dejaDeOir(); const aqui = escena.actual, d = await leerTienda(); if (d && escena.actual === aqui) fn(d); };
   const desde = l => (l.length ? 'desde US$' + Math.min(...l.map(x => x.usd)).toLocaleString('es-CO', { minimumFractionDigits: 2 }) : '');
   function verPlanes() { return conTienda(d => {
     const hay = x => O.publica.trae(x, d.funciones).length;
-    const datos = { mio: d.mio, planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: `Toda la asistencia y ${(S.cuota && S.cuota.gratisDia) || 10} mensajes al día para conversar` }, { id: 'premium', nombre: 'Premium', precio: desde(d.premium), nota: d.funciones.some(f => f.plan === 'premium' && f.id !== 'conversar_mas') ? 'Cosas que se hacen solas y más conversación' : 'Más conversación, con el modelo más potente' },
+    const datos = { mio: d.mio, planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: `Toda la asistencia y ${d.nexa.gratis && d.nexa.gratis.cada3h ? `unos ${d.nexa.gratis.cada3h} mensajes cada 3 horas` : `${(S.cuota && S.cuota.gratisDia) || 10} mensajes al día`} para conversar` }, { id: 'premium', nombre: 'Premium', precio: desde(d.premium), nota: d.funciones.some(f => f.plan === 'premium' && !['conversar_mas', 'uso_premium'].includes(f.id)) ? 'Cosas que se hacen solas y más conversación' : 'Más conversación, con el modelo más potente' },
       { id: 'avanzado', nombre: 'Avanzado', precio: desde(d.avanzado), nota: hay('avanzado') ? 'Todo lo de Premium, a tu medida' : 'Todo lo de Premium y más espacio en Lurveta' }].filter(x => x.precio) };
     const p = P.planes(datos, { volver: verAjustes, comparar: () => pintaPlan('premium', d), elegir: x => (x.id === d.mio && x.id !== 'gratis' ? verMiPlan() : x.id === 'gratis' ? null : pintaPlan(x.id, d)) });
     ir(p, { de: null });

@@ -591,7 +591,15 @@ const RESPUESTAS = {
     compra = { medio: 'mercadopago', estados: ['abierta'] }; estadoChat = 402; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 0 };
     [ctx, p] = await abre(); await llega(p, 'micro'); await chip('Cuando diga').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio'); c.prueba('«cuando diga nexa» enciende el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",true]');
     await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin mensajes: dice qué sigue gratis', /no gasta mensajes/.test(await texto(p)) && /Recordatorios y emergencia/.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
-    estadoChat = 200; await ctx.close();
+    // Con los cupos nuevos, el servidor dice cuál se acabó y cuándo vuelve
+    cuota = { ...cuota, uso: { limites: [{ id: '3h', mensajes: 0, deMensajes: 55, reinicio: Date.now() + 36e5 }, { id: 'semana', mensajes: 120, deMensajes: 350, reinicio: Date.now() + 3 * 864e5 }] } };
+    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('con los cupos nuevos: cuándo se renueva y nada de «mañana»', /Se acabó tu uso de Nexa de estas 3 horas/.test(await texto(p)) && /Se renueva .*a las? \d/.test(await texto(p)) && !/mañana|mensajes hoy/i.test(await texto(p)), await texto(p)); await foto(p, 'pub-15b-cupo-nuevo'); await boton(p, 'Ahora no').click(); await llega(p, 'inicio');
+    // Los planes con todo encendido, como el día de la salida: nada se tapa
+    estadoChat = 200; plan = { plan: 'gratis', hasta: null, funciones: [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'estilos', 'paginas', 'modelos_3d', 'documentos'].map(id => ({ id, plan: 'premium', nombre: id })), { id: 'uso_premium', plan: 'premium', nombre: 'Unos 110 mensajes cada 3 horas, el doble' },
+      ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos'].map(id => ({ id, plan: 'avanzado', nombre: id }))] }; CATALOGO.nexaPremium = { gratis: { cada3h: 55 } };
+    await escribe(p, 'qué planes hay'); await llega(p, 'planes'); c.prueba('con los cupos nuevos, Gratis dice cuánto hay cada 3 horas', /unos 55 mensajes cada 3 horas/.test(await texto(p)), await texto(p)); await foto(p, 'pub-18-planes');
+    await boton(p, 'Comparar planes').click(); await llega(p, 'premium'); c.prueba('Premium: las creaciones y el uso que dice el servidor', /Páginas, modelos 3D y documentos/.test(await texto(p)) && /Unos 110 mensajes/.test(await texto(p)), await texto(p)); await foto(p, 'pub-19-premium');
+    await boton(p, 'Ver Avanzado').click(); await llega(p, 'avanzado'); await foto(p, 'pub-20-avanzado'); delete CATALOGO.nexaPremium; await ctx.close();
     c.prueba('sin errores en la página', !errores.length, errores.join(' · '));
   }
   try {

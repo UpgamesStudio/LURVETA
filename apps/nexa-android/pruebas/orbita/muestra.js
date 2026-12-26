@@ -29,6 +29,7 @@
     avanzado: () => P.plan({ plan: 'avanzado', precios: AVA, funciones: TODAS }),
     'mi-plan': () => P.miPlan({ nombre: 'Premium', hasta: EN24, dias: 23, filas: [['Conversar', '38 de 50 hasta las 3 p. m.'], ['Rutinas', '4 de 10'], ['Asistencia', 'Gratis, con o sin plan']] }),
     cupo: () => P.cupo({ total: 10 }),
+    'cupo-nuevo': () => P.cupo({ lleno: { semana: true, cuando: 'el miércoles a las 12:30 p. m.' } }),
     micro: () => P.micro({ siempre: true }),
     permiso: () => P.permiso({ titulo: 'Leerte los mensajes', pide: 'Para esto necesito ver tus notificaciones', hago: ['Te digo quién escribió y te lo leo', 'Respondo solo lo que me dictes'], nohago: ['No guardo los mensajes que te leo', 'No entro a la app de tu banco'], toque: 'Te abro la pantalla de Android. Busca Nexa y enciéndelo. Yo no lo toco por ti.' }),
     datos: () => P.datos({}),

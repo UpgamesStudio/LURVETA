@@ -42,6 +42,17 @@ public class ApoyoPrueba {
         es("al final de un relato, 99 de cada 100", alFinal * 100 >= suyas * 99, true);
         es("al comienzo, 99 de cada 100", alComienzo * 100 >= suyas * 99, true);
         es("en medio, 99 de cada 100", enMedio * 100 >= suyas * 99, true);
+        // Al hablar no hay puntos: una orden, algo dañado o una película al lado no tapan una frase clara
+        int mezclas = 0;
+        for (int i = 0; i < lineas.size(); i++) {
+            String[] c = lineas.get(i).split("\t");
+            if (c[0].equals("#n")) { es("línea " + (i + 1) + ", no abre", Apoyo.caso(c[1]), ""); mezclas++; }
+            if (c[0].equals("#c")) for (int q = 0; q < lineas.size(); q++) { String[] o = lineas.get(q).split("\t"); if (!o[0].equals("#o")) continue;
+                for (String s : new String[] { " ", ", ", ". ", " y " }) { mezclas += 2;
+                    es("línea " + (i + 1) + " antes de la " + (q + 1), Apoyo.caso(c[2] + s + o[1]), c[1]);
+                    es("línea " + (i + 1) + " después de la " + (q + 1), Apoyo.caso(o[1] + s + c[2]), c[1]); } }
+        }
+        es("hay mezclas que revisar", mezclas > 5000, true);
         es("el relato solo", Apoyo.caso(RELATO), "");
         es("sin frase", Apoyo.caso(null), ""); es("vacía", Apoyo.caso("  "), ""); es("solo signos", Apoyo.caso("¿?…"), "");
 
@@ -64,7 +75,7 @@ public class ApoyoPrueba {
         es("sin desbordarse", error[0], null);
         es("en promedio, a tiempo", peor[1] / 2699 < 50, true);
         System.out.println("Textos largos: " + String.format(java.util.Locale.ROOT, "%.1f ms en promedio, %.1f el peor", peor[1] / 2699, peor[0]));
-        System.out.println("Apoyo: " + bien + " bien, " + mal + " mal (" + frases + " frases)");
+        System.out.println("Apoyo: " + bien + " bien, " + mal + " mal (" + frases + " frases y " + mezclas + " mezclas)");
         if (mal > 0) System.exit(1);
     }
 }
