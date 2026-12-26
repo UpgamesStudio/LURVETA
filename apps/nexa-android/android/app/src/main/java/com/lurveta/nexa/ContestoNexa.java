@@ -559,7 +559,8 @@ final class ContestoNexa {
             b.setSmallIcon(R.drawable.ic_aviso).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto)).setOnlyAlertOnce(corrige).setAutoCancel(true).setCategory(urgente ? Notification.CATEGORY_MESSAGE : Notification.CATEGORY_STATUS);
             android.content.Intent abrir = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (abrir != null) b.setContentIntent(android.app.PendingIntent.getActivity(c, id, abrir, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
-            nm.notify(id, b.build());
+            // Lo urgente va con su nombre: los números se repiten entre personas, y el aviso de una no puede tapar el de otra
+            if (urgente) nm.notify(titulo, id, b.build()); else nm.notify(id, b.build());
             return true;
         } catch (Exception e) { return false; }
     }
