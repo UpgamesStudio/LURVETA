@@ -1669,7 +1669,7 @@ public class ManosNexa extends AccessibilityService {
                             }
                             Registro.i(TAG, "plan: descartado, " + v.motivo);
                             // 0.6.11: quería apagar o cambiar algo que no nombraste: no se busca otro camino (ni la pantalla)
-                            if (no != null) { terminar(true, "NO_HACE", "Me dijiste que no, así que no hice nada.", new JSONArray()); return; }
+                            if (no != null) { terminar(true, "NO_HACE", PlanNo.dicho(frase), new JSONArray()); return; }
                             if (v.motivo != null && v.motivo.contains("no lo nombra")) { terminar(false, "NO_NOMBRADO", "No hice nada: no me quedó claro qué querías.", new JSONArray()); return; }
                         } else if (!pregunta.isEmpty() && anterior != null) {
                             // 0.6.11: ya preguntó una vez por esto: no encadena otra pregunta
