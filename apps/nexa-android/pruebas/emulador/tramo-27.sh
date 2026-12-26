@@ -15,7 +15,7 @@ decir 'nexa pasa mis rutinas a mi otro celular' 1; espera_n 'pase: espero al otr
 otro traer; espera_n 'pase: el otro celular llegó' 1 30; sleep 3; foto e27-02-numero
 N=$(num); echo "los dos muestran el mismo: $($ADB logcat -d -s ManosNexa | grep -c "Este es el número: $(echo "$N" | sed -E 's/(.)/\1.*/g')")"
 echo "antes de «pasarlas»: $(otro ver)"
-gancho "--es oido 'pasarlas'" 1; espera_n 'pase: la clave va para el otro' 1 20; espera_n 'panel: dice «Listo, tus rutinas ya están' 1 60; sleep 2; foto e27-03-dos-celulares; gancho "--es oido 'listo'" 2
+oye_ya 40; gancho "--es oido 'pasarlas'" 1; espera_n 'pase: la clave va para el otro' 1 20; espera_n 'panel: dice «Listo, tus rutinas ya están' 1 60; sleep 2; foto e27-03-dos-celulares; gancho "--es oido 'listo'" 2
 echo "en el otro: $(otro ver)"; gancho "--es pase_estado 1" 1
 marca 'LAS PASA' "$P" 60
 
@@ -35,8 +35,8 @@ otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué númer
 decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; echo "dos veces seguidas: lo pide $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿Qué número te muestra')"; gancho "--es oido ''" 4; gancho "--es oido 'gracias'" 2
 otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 3 40; echo "la segunda vez: lo pide $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿Qué número te muestra'), no pudo $($ADB logcat -d -s ManosNexa | grep -c 'No pude conectarme con tu otro celular')"; sleep 1; foto e27-06-otra-vez; gancho "--es oido 'gracias'" 2
 marca 'OTRA VEZ' "$P" 60
-otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; gancho "--es oido 'uno uno uno uno uno uno'" 3; gancho "--es oido 'dos dos dos dos dos dos'" 3; gancho "--es pase_estado 1" 1; gancho "--es oido 'gracias'" 2
-otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; N=$(num); gancho "--es oido '$N'" 1; espera_n 'pase: el número coincide' 1 20; otro pasarlas > /dev/null
+otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; oye_ya 20; gancho "--es oido 'uno uno uno uno uno uno'" 1; espera_n 'Ese no es. Mira' 1 15; oye_ya 24; gancho "--es oido 'dos dos dos dos dos dos'" 3; gancho "--es pase_estado 1" 1; gancho "--es oido 'gracias'" 2
+otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; oye_ya 20; N=$(num); gancho "--es oido '$N'" 1; espera_n 'pase: el número coincide' 1 20; otro pasarlas > /dev/null
 espera_n 'panel: dice «Listo. Tienes 2 rutinas' 1 60; sleep 3; foto e27-05-nuevo; gancho "--es pase_estado 1" 1; gancho "--es oido 'listo'" 2
 marca 'LAS TRAE' "$P" 60
 echo "lo que el servidor alcanzó a leer: $(grep -c 'se lee algo: sí' "$S/servidor-prueba${SUFIJO}.txt") de $(grep -c 'PUT /nexus/rutinas' "$S/servidor-prueba${SUFIJO}.txt")"; echo "en el registro: $($ADB logcat -d -s ManosNexa | grep 'pase:' | grep -ciE "nati|casa|$N")"
