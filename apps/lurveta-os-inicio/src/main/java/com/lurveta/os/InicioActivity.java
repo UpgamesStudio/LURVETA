@@ -99,10 +99,12 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     private void poner() {
         i.despierta = despierta;        Calendar c = Calendar.getInstance(); double ya = c.get(Calendar.HOUR_OF_DAY) + c.get(Calendar.MINUTE) / 60.; Locale es = new Locale("es", "CO"); i.hora = DateFormat.format(DateFormat.is24HourFormat(this) ? "H:mm" : "h:mm", c).toString(); String f = new java.text.SimpleDateFormat("EEEE d 'de' MMMM", es).format(c.getTime()); i.fecha = f.substring(0, 1).toUpperCase(es) + f.substring(1);
         List<Inicio.Cosa> l = new ArrayList<>(); for (Inicio.Cosa x : hoy) if (x.hora >= ya) l.add(x); AlarmManager m = getSystemService(AlarmManager.class); AlarmManager.AlarmClockInfo a = m == null ? null : m.getNextAlarmClock();
-        if (a != null) { Calendar q = Calendar.getInstance(); q.setTimeInMillis(a.getTriggerTime()); if (q.get(Calendar.DAY_OF_YEAR) == c.get(Calendar.DAY_OF_YEAR) && q.get(Calendar.YEAR) == c.get(Calendar.YEAR)) l.add(new Inicio.Cosa("Alarma", q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60., "Reloj")); }
+        if (a != null) { Calendar q = Calendar.getInstance(); q.setTimeInMillis(a.getTriggerTime()); if (q.get(Calendar.DAY_OF_YEAR) == c.get(Calendar.DAY_OF_YEAR) && q.get(Calendar.YEAR) == c.get(Calendar.YEAR) && !yaEsta(a, l, q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60.)) l.add(new Inicio.Cosa("Alarma", q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60., "Reloj")); }
         l.sort((x, y) -> Double.compare(x.hora, y.hora)); i.cosas = l; i.siguiente = l.isEmpty() ? "" : "Siguiente: " + l.get(0).que.substring(0, 1).toLowerCase(es) + l.get(0).que.substring(1) + ", " + Inicio.decirHora(l.get(0).hora);
         List<Inicio.Mensaje> s = new ArrayList<>(); for (String[] x : ultimos) s.add(new Inicio.Mensaje(x[0], x[1])); i.mensajes = s; Map<String, int[]> n = cuentas; for (Inicio.App x : i.apps) x.nota = nota(x, n); for (Inicio.App x : i.dial) x.nota = nota(x, n); v.pinta();
     }
+    /** Los recordatorios de Nexa suenan como alarma de Android: si ya vino con su nombre, no se cuenta otra vez como «Alarma». */
+    private boolean yaEsta(AlarmManager.AlarmClockInfo a, List<Inicio.Cosa> l, double hora) { if (a.getShowIntent() == null || !getPackageName().equals(a.getShowIntent().getCreatorPackage())) return false; for (Inicio.Cosa x : l) if (Math.abs(x.hora - hora) < 1.5 / 60) return true; return false; }
     private static String nota(Inicio.App a, Map<String, int[]> n) { int q = a.id.indexOf('/'); int[] k = q < 0 ? null : n.get(a.id.substring(0, q)); if (k == null || a.vetada) return ""; int c = k[0]; return c + (k[1] == 1 ? c == 1 ? " mensaje" : " mensajes" : c == 1 ? " aviso" : " avisos"); }
 
     // ── Las apps ──
