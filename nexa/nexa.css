@@ -6,7 +6,8 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--bg);color:var(--cr);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:5rem;color-scheme:dark}
-body{font:400 1.0625rem/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{overflow:clip}
+body{font:400 1.0625rem/1.5 Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:600;letter-spacing:-.03em;line-height:1.02;text-wrap:balance;outline:0}
 h2{font-size:clamp(2.6rem,10.5vw,5.25rem)}
 em,.am{font-style:normal;color:var(--am)}
@@ -38,7 +39,7 @@ main>section,.dos{padding:clamp(5.5rem,13vw,10rem) var(--lado);max-width:calc(va
 /* Barra */
 .barra{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.7rem var(--lado);padding-top:max(.7rem,env(safe-area-inset-top))}
 .barra::before{content:'';position:absolute;inset:0;z-index:-1;background:#09090bf0;opacity:0;transition:opacity .3s}
-.barra.lejos::before{opacity:1}
+.barra.bajo::before{opacity:1}
 .marca{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em;margin-right:auto;min-height:2.75rem}
 .marca svg{width:1.7rem;height:1.7rem}.marca path{stroke-width:20}.marca circle{fill:var(--am);stroke:none}
 .barra nav{display:none;gap:.4rem;margin-right:1rem}
@@ -114,7 +115,7 @@ html:not(.quieto) .hero .acciones{animation-delay:.48s}html:not(.quieto) .hero #
 main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
 .pared-cab{padding:clamp(6rem,16vw,11rem) var(--lado) 1rem;text-align:center;background:linear-gradient(#09090B,#4a2419 26%,#9A5540 74%,#8E4D38)}
 .pared h2{font-size:clamp(3.4rem,15.5vw,10rem)}
-.pared h2,.dicho h3{color:#FFF7EC;text-shadow:1px 1px #e3d3bd,2px 2px #cdb99f,3px 3px #b09a80,4px 4px #937d66,10px 14px 3px #2b0f0766,18px 24px 10px #2b0f0740}
+.pared h2,.dicho h3{color:#FFF7EC;text-shadow:.5px .5px #eee0cc,1px 1px #e3d3bd,1.5px 1.5px #d8c6ae,2px 2px #cdb99f,2.5px 2.5px #bfab91,3px 3px #b09a80,3.5px 3.5px #a28c73,4px 4px #937d66,10px 14px 3px #2b0f0766,18px 24px 10px #2b0f0740}
 .pared-cab p{font-size:clamp(1.1875rem,2.4vw,1.5rem);line-height:1.42;max-width:33rem;margin:1.8rem auto 1.6rem;color:#FFF0E2}
 .paso{position:relative;background:linear-gradient(var(--a),var(--b) 40%,var(--b) 78%,var(--c))}
 .p1{--a:#8E4D38;--b:#8a5238;--c:#87513a;--luz:#cba886}
@@ -127,11 +128,11 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
 .bola::before{content:'';position:absolute;inset:-160%;border-radius:50%;background:radial-gradient(closest-side,#ffb35a70,transparent);opacity:var(--brillo,0)}
 .p4 .bola{--brillo:1}
 .dicho{position:relative;z-index:1;padding:1.5rem var(--lado) .5rem}
-.dicho h3{font-size:clamp(3rem,13.2vw,5.4rem);margin-left:-.42em;padding-left:.42em;text-indent:-.42em}
+.dicho h3{font-size:clamp(2.4rem,13.2vw,5.4rem);margin-left:-.42em;padding-left:.42em;text-indent:-.42em}
 .dicho p{font-size:clamp(1.1875rem,2.2vw,1.4375rem);line-height:1.42;color:#FFF0E2;margin-top:1.5rem;max-width:27rem}
 .dicho .fino{font-size:1rem;color:#E9D3C6;margin-top:1rem}
 .paso .escena{overflow:visible;isolation:isolate}
-.paso .escena::before{content:'';position:absolute;inset:-4% -60%;z-index:-1;background:radial-gradient(closest-side,var(--luz) 45%,transparent)}
+.paso .escena::before{content:'';position:absolute;inset:-4% -60%;z-index:-1;background:var(--luz);-webkit-mask-image:radial-gradient(closest-side,#000 40%,#000c 56%,#0007 72%,#0002 88%,transparent);mask-image:radial-gradient(closest-side,#000 40%,#000c 56%,#0007 72%,#0002 88%,transparent)}
 .paso .escena img,.paso .escena video{-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 84%,transparent)}
 @media(max-width:61.99rem){.riel{order:2}.paso{display:flex;flex-direction:column}.paso .escena{order:3}.dicho{padding-top:4.5rem}}
 @media(min-width:62rem){
@@ -139,11 +140,11 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
   .riel{grid-column:1/-1;height:17rem;margin-bottom:-2.5rem}
   .dicho{grid-column:2;padding:0}
   .paso .escena{grid-column:3;width:33rem;justify-self:end}
-  .paso .escena::before{inset:-6% -28%}
+  .paso .escena::before{inset:-14% -42%}
   .al-reves .escena{grid-column:2;grid-row:2;justify-self:start}
   .al-reves{grid-template-columns:minmax(var(--lado),1fr) minmax(0,40rem) minmax(0,34rem) minmax(var(--lado),1fr)}
   .al-reves .dicho{grid-column:3;grid-row:2}
-  .paso .escena img,.paso .escena video{--h:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);--v:linear-gradient(transparent,#000 13%,#000 84%,transparent);-webkit-mask:var(--h),var(--v);-webkit-mask-composite:source-in;mask:var(--h),var(--v);mask-composite:intersect}
+  .paso .escena img,.paso .escena video{-webkit-mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent);mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent)}
   .bola{left:-1.4rem;top:-1.4rem;width:2.8rem;height:2.8rem}
 }
 
@@ -164,7 +165,7 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
 .nunca ul{margin-top:clamp(2.2rem,5vw,4rem);display:grid;gap:clamp(1.8rem,4vw,3rem)}
 .nunca li{position:relative;padding-left:1.6rem;border-left:3px solid var(--am)}
 .nunca b{display:block;font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-.02em;line-height:1.15}
-.nunca span{display:block;color:var(--gr);font-size:1.125rem;margin-top:.5rem;max-width:26rem}
+.nunca li span{display:block;color:var(--gr);font-size:1.125rem;margin-top:.5rem;max-width:26rem}
 @media(min-width:62rem){.nunca ul{grid-template-columns:repeat(3,1fr)}}
 
 /* Planes */
@@ -222,7 +223,7 @@ main>.casa{max-width:none;background:linear-gradient(#09090B,#262B4B 30%,#262B4B
 
 /* Final */
 .final{text-align:center;display:flex;flex-direction:column;align-items:center}
-.final .orbe{width:min(84vw,30rem);margin-bottom:1.5rem}
+.final .orbe{width:min(84vw,46svh,30rem);margin-bottom:1.5rem}
 .final h2{font-size:clamp(3rem,13vw,7rem)}
 .final .pri{margin-top:2.2rem}.final .chico{margin-top:1rem;min-height:1.5em}
 .pie{border-top:1px solid var(--li);padding:2rem var(--lado) max(2.5rem,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;max-width:calc(var(--ancho) + 2*var(--lado));margin:0 auto}

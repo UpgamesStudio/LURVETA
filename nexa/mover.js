@@ -70,7 +70,7 @@
     caja.append(v); const e = { caja, v, cerca: false, ve: false };
     v.addEventListener('playing', () => caja.classList.add('anda'));
     v.addEventListener('error', () => { if (/\.webm$/.test(v.src)) { v.src = v.src.replace(/\.webm$/, '.mp4'); aplicar(e); } });
-    new IntersectionObserver(x => { e.cerca = x[0].isIntersecting; aplicar(e); }, { rootMargin: '500px 0px' }).observe(caja);
+    new IntersectionObserver(x => { e.cerca = x[0].isIntersecting; aplicar(e); }, { rootMargin: '150px 0px' }).observe(caja);
     new IntersectionObserver(x => { e.ve = x[0].isIntersecting; aplicar(e); }, { threshold: .3 }).observe(caja);
     return e;
   });
@@ -133,7 +133,8 @@
     }
     if (sigue) mover();
   }
-  addEventListener('scroll', mover, { passive: true });
+  const alBajar = () => { $('barra').classList.toggle('bajo', scrollY > 24); mover(); };
+  addEventListener('scroll', alBajar, { passive: true }); alBajar();
 
   // ── El cine: los tres videos completos, con su sonido, solo cuando alguien los pide ──
   const VIDEOS = {

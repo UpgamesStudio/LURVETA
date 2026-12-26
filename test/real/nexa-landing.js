@@ -28,8 +28,8 @@ const servidor = http.createServer((q, s) => {
 
 (async () => {
     await new Promise(r => servidor.listen(0, r)); const U = `http://localhost:${servidor.address().port}/nexa/`;
-    const b = await chromium.launch(), CEL = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'America/Bogota', locale: 'es-CO' }, PC = { viewport: { width: 1440, height: 900 }, timezoneId: 'America/Bogota', locale: 'es-CO' };
-    const abrir = async (o = {}, antes) => { const c = await b.newContext({ ...CEL, ...o }), p = await c.newPage(); p.errores = []; p.on('pageerror', e => p.errores.push(e.message)); p.on('console', m => m.type() === 'error' && !/archivos\.invalid|ERR_EMPTY_RESPONSE|451|404/.test(m.text()) && p.errores.push(m.text())); await c.route('https://archivos.invalid/**', r => r.abort()); if (antes) await antes(p, c); await p.goto(U + (o.ancla || '')); await espera(400); return p; };
+    const b = await chromium.launch(), CEL = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'America/Bogota', locale: 'es-CO' }, PC = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false, timezoneId: 'America/Bogota', locale: 'es-CO' };
+    const abrir = async (o = {}, antes) => { const c = await b.newContext({ ...CEL, ...o }), p = await c.newPage(); p.errores = []; p.on('pageerror', e => p.errores.push(e.message)); p.on('console', m => m.type() === 'error' && !/archivos\.invalid|ERR_EMPTY_RESPONSE|451|404/.test(m.text()) && p.errores.push(m.text())); await c.route('https://archivos.invalid/**', r => r.fulfill({ status: 200, headers: { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="Nexa-0.7.0.apk"' }, body: 'x' })); if (antes) await antes(p, c); await p.goto(U + (o.ancla || '')); await espera(400); return p; };
     const txt = (p, s) => p.locator(s).innerText();
 
     console.log('Descarga');
@@ -64,7 +64,7 @@ const servidor = http.createServer((q, s) => {
         const x = await abrir({ reducedMotion: 'reduce', bypassCSP: true, ...o }); await x.addScriptTag({ path: process.env.AXE }); const r = await x.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         nota(!r.violations.length, `axe (${n}): ${r.passes.length} reglas pasan, 0 fallas`, r.violations.map(v => [v.id, v.nodes.slice(0, 4).map(k => k.target[0] + ' ' + (k.any[0]?.message || '')) ])); await x.context().close();
     }
-    for (const w of [320, 360, 412, 768, 1024, 1440, 1920]) { const x = await abrir({ viewport: { width: w, height: 800 }, isMobile: w < 800 }); const d = await x.evaluate(() => document.documentElement.scrollWidth - innerWidth); nota(d <= 0, `sin desborde a ${w} px`, d); await x.context().close(); }
+    for (const w of [320, 360, 412, 768, 1024, 1440, 1920]) { const x = await abrir({ viewport: { width: w, height: 800 }, isMobile: false }); await x.evaluate(() => scrollTo(0, 1500)); await espera(500); const d = await x.evaluate(() => ({ ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth, boton: innerWidth - document.querySelector('.mini').getBoundingClientRect().right, frase: innerWidth - Math.max(...[...document.querySelectorAll('.dicho h3')].map(h => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().right; })) })); nota(d.ancho <= 0 && d.boton >= 8 && d.frase >= 0, `cabe a ${w} px`, d); await x.context().close(); }
     nota(!p.errores.length, 'sin errores en la consola', p.errores); await p.context().close();
 
     console.log('Peso y tiempos (celular, 4 veces más lento, 4G de 9 Mb/s)');
