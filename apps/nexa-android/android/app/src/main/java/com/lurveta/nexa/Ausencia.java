@@ -43,6 +43,20 @@ final class Ausencia {
         final List<String[]> turnos = new ArrayList<>();
         /** Cuándo llegó lo último de ellos que ya se tomó (para no tomar dos veces el mismo mensaje). */
         long visto;
+        /** 0.7: cuándo salió lo último que le mandó Nexa. Se guarda antes de mandarlo, para reconocerlo aunque Android cierre la app ahí mismo. */
+        long enviada;
+        /** Y cuántas letras tenía (el texto no se guarda). */
+        int enviadaLargo;
+    }
+
+    /**
+     * Lo que mandó Nexa vuelve en la notificación como si fuera del dueño. Si Android cerró la app, la conversación ya no está y se conoce por la
+     * hora y el largo: justo cuando salió lo último de Nexa en ese chat. Ante la duda es del dueño, y Nexa se calla.
+     */
+    static boolean fueDeNexa(Persona p, long cuando, int largo) {
+        if (p == null || p.enviada <= 0) return false;
+        for (String[] t : p.turnos) if ("nexa".equals(t[0])) return false;      // con la conversación a la mano se compara el texto
+        return largo == p.enviadaLargo && cuando >= p.enviada - 1000 && cuando <= p.enviada + 8000;
     }
 
     // ── ¿Se le contesta a esta notificación? ──
@@ -320,7 +334,7 @@ final class Ausencia {
         for (Persona p : personas.values())
             b.append("p\t").append(limpio(p.clave)).append('\t').append(limpio(p.nombre)).append('\t').append(p.canal).append('\t').append(p.voz).append('\t').append(p.deNexa).append('\t')
              .append(p.callada ? 1 : 0).append('\t').append(p.urgente ? 1 : 0).append('\t').append(p.hablar ? 1 : 0).append('\t').append(p.avisado ? 1 : 0).append('\t').append(p.visto).append('\t')
-             .append(limpio(p.quiso)).append('\t').append(limpio(p.lediji)).append('\n');
+             .append(limpio(p.quiso)).append('\t').append(limpio(p.lediji)).append('\t').append(p.enviada).append('\t').append(p.enviadaLargo).append('\n');
         return b.toString();
     }
 
@@ -339,6 +353,7 @@ final class Ausencia {
                     p.clave = f[1]; p.nombre = f[2]; p.canal = f[3]; p.voz = f[4]; p.deNexa = Integer.parseInt(f[5]);
                     p.callada = f[6].equals("1"); p.urgente = f[7].equals("1"); p.hablar = f[8].equals("1"); p.avisado = f[9].equals("1"); p.visto = Long.parseLong(f[10]);
                     p.quiso = f[11]; p.lediji = f[12];
+                    if (f.length > 14 && f[13].matches("\\d{1,18}") && f[14].matches("\\d{1,6}")) { p.enviada = Long.parseLong(f[13]); p.enviadaLargo = Integer.parseInt(f[14]); }      // 0.7: lo guardado por una versión anterior no lo trae
                     a.personas.put(p.clave, p);
                 }
             } catch (Exception ignorada) { /* una línea rota no tumba el resto */ }

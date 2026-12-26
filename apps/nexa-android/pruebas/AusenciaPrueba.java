@@ -138,6 +138,15 @@ public class AusenciaPrueba {
         ok("vuelve la persona con su tope", g2.personas.get("Carlos Ruiz") != null && g2.personas.get("Carlos Ruiz").deNexa == 3 && "Quiere el reloj".equals(g2.personas.get("Carlos Ruiz").quiso));
         ok("la conversación no se guardó", !gu.contains("texto privado") && g2.personas.get("Carlos Ruiz").turnos.isEmpty());
         ok("vuelve el cariño y el tope por hora", "Te manda un abrazo.".equals(g2.carino) && g2.enviados.size() == 1);
+        // 0.7: Android cerró la app y lo que mandó Nexa vuelve en la notificación como si fuera del dueño
+        Ausencia n1 = new Ausencia(); n1.encendida = true; Ausencia.Persona np = new Ausencia.Persona(); np.clave = np.nombre = "Nati"; np.deNexa = 1; np.enviada = 1_000_000L; np.enviadaLargo = 20; np.visto = 900_000L; n1.personas.put("Nati", np);
+        Ausencia.Persona nv = Ausencia.leer(n1.guardar()).personas.get("Nati");
+        ok("se guarda cuándo salió lo último de Nexa", nv.enviada == 1_000_000L && nv.enviadaLargo == 20);
+        ok("al volver reconoce lo que mandó ella", Ausencia.fueDeNexa(nv, 1_002_000L, 20) && Ausencia.fueDeNexa(nv, 999_500L, 20));
+        ok("ante la duda es del dueño: otra hora, otro largo, o nunca mandó nada", !Ausencia.fueDeNexa(nv, 1_009_000L, 20) && !Ausencia.fueDeNexa(nv, 998_000L, 20) && !Ausencia.fueDeNexa(nv, 1_002_000L, 21) && !Ausencia.fueDeNexa(new Ausencia.Persona(), 5, 0) && !Ausencia.fueDeNexa(null, 5, 0));
+        nv.turnos.add(new String[] { "nexa", "Listo" }); ok("con la conversación a la mano se compara el texto, no la hora", !Ausencia.fueDeNexa(nv, 1_002_000L, 20));
+        Ausencia vieja = Ausencia.leer("e\t1\t5\t9\t1\t0\t0\t\np\tAna\tAna\tbusiness\tclientes\t2\t0\t1\t0\t1\t77\tquiere algo\tLe dije\n");
+        ok("lo guardado por la versión anterior se lee igual", vieja.encendida && vieja.personas.get("Ana").deNexa == 2 && vieja.personas.get("Ana").visto == 77 && vieja.personas.get("Ana").enviada == 0 && vieja.personas.get("Ana").lediji.equals("Le dije"));
         ok("algo roto no tumba nada", Ausencia.leer("basura\n\tmás").personas.isEmpty());
 
         System.out.println("AUSENCIA: " + bien + " bien, " + mal + " mal");

@@ -58,6 +58,8 @@ final class ContestoNexa {
     /** Los datos cambiaron por fuera (otra cuenta, o la persona los borró): se vuelven a leer. */
     static synchronized void releer() { a = null; pendientes.clear(); claves.clear(); }
 
+    /** Lo mismo, y espera a que quede escrito: justo después sale un mensaje y Android puede cerrar la app. */
+    private static synchronized void guardarYa(Context c) { if (a != null) prefs(c).edit().putString("a", a.guardar()).commit(); }
     static synchronized void guardar(Context c) { if (a != null) prefs(c).edit().putString("a", a.guardar()).apply(); }
 
     private static synchronized Handler hilo() {
@@ -280,7 +282,7 @@ final class ContestoNexa {
         if (!x.encendida) return;
         final List<String> suyos = new ArrayList<>();
         final List<Long> tiempos = new ArrayList<>();
-        boolean escribioEl = false; long suyoHasta = 0;
+        boolean escribioEl = false, unaVez = false; long suyoHasta = 0;
         String ultimo = texto;
         Ausencia.Persona p0;
         synchronized (ContestoNexa.class) { p0 = x.personas.get(titulo); }
@@ -299,6 +301,7 @@ final class ContestoNexa {
                     boolean deNexa = false;
                     if (p0 != null) for (String[] tu : p0.turnos) if ("nexa".equals(tu[0]) && tu[1].equals(t.toString().trim())) deNexa = true;
                     // lo que él escribió responde a lo de antes; solo lo que llegue después es nuevo
+                    if (!deNexa && !unaVez && Ausencia.fueDeNexa(p0, tm, t.toString().trim().length())) deNexa = unaVez = true;
                     if (!deNexa) { escribioEl = true; suyoHasta = tm; suyos.clear(); tiempos.clear(); }
                     continue;
                 }
@@ -404,13 +407,20 @@ final class ContestoNexa {
         sale = x.conCarino(sale, p);
         // Lo que ya se le dijo no se repite: si el chat cambió mientras tanto, se vuelve a mirar en el siguiente mensaje
         synchronized (ContestoNexa.class) { String k2 = claves.get(titulo); if (k2 != null) clave = k2; }
-        if (!MensajesNexa.responder(c, clave, sale)) { Registro.w(TAG, "contesto: la notificación no dejó contestar"); return; }
+        // Se anota antes de mandarlo: si Android cierra la app justo ahí, al volver sabe que ese mensaje era de Nexa
+        final long salio = ahora(), antes = p.enviada; final int antesLargo = p.enviadaLargo; final boolean callaba = p.callada; final String dije = p.lediji; final String[] turno = { "nexa", sale };
         synchronized (ContestoNexa.class) {
-            p.turnos.add(new String[] { "nexa", sale });
-            p.deNexa++;
-            x.enviados.add(ahora());
+            p.turnos.add(turno);
+            p.deNexa++; p.enviada = salio; p.enviadaLargo = sale.length();
+            x.enviados.add(salio);
             if (fin || p.deNexa >= Ausencia.TOPE_PERSONA) p.callada = true;
             p.lediji = Ausencia.lediji(p);
+        }
+        guardarYa(c);
+        if (!MensajesNexa.responder(c, clave, sale)) {
+            synchronized (ContestoNexa.class) { p.turnos.remove(turno); p.deNexa--; p.enviada = antes; p.enviadaLargo = antesLargo; x.enviados.remove(Long.valueOf(salio)); p.callada = callaba; p.lediji = dije; }
+            Registro.w(TAG, "contesto: la notificación no dejó contestar");
+            guardar(c); return;
         }
         guardar(c);
         Registro.i(TAG, "contesto: contesté por Business con la voz de " + p.voz + " (" + p.deNexa + " de " + Ausencia.TOPE_PERSONA + ")" + (p.callada ? "; ese chat terminó" : ""));
