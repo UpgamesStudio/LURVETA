@@ -1,0 +1,141 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:51 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAN89h8fhQTMIAqxsJn4JxcqPYu2R3w+b65++yEjN85Q+Xfx/aamGokC0inOTpzzKrPKOSSz+yLx0zfOZ4Q3XAqLzPYPnv7zudoYOtR+juQGWUJkoTDo3bEUhYEU3ZKn1Q4U8ZN8rbB/bgjvPtvYSnF6hMELwqQbtRP9Rp8UQX/AI4sFgm8adq8Y67rFMNRa/z1PP1NuGpMQfb8kfIC2B9GmSTPl7YA9d4fEcg2fQRMADlhf7ZDDcwVe3M9I+ZG/xdkMHEENnwwB5lMc4lZTXwCE+v0lQ9O57uyyeyDFSRdrWB8Sxgop3Z7mNggTASzZaYPIg6sgLbnsixyjzcmOWwbSzkWfWK5PiyS+Xv2YsxlHFuqm03/wXrssmV/94UP0wo7y6xwiho3zSfHPlMvvJwOsGiYtqfSlZ2JFpLyr6GvR75uYixK9DyHIjuB8s8YT8otDvRiUWXAX+djq4O/+4uyp2VbeK/csYzbKzWKAvxw9u0SJ++UyvtEfGXy5ZaQiYDgSvPgXa+K5GGIcvS0Ck/j+SYI4B1VJdCsymSVy19SbJKTpuMBpEjKjrtG2QMusU2IlwELw+/SVzUT7S3vcbfJKzXZ5bIRPRWBI2QTFQhiYC5W/Qk5iJEyRe2vZthj1AdseGuo/NuKnIIkEN7hgtTHtbFdSEBEkPYArJ7UQ//XPJMUx+pwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f2287a01000 as it is in the protected range from 0x7f21e7a00000 to 0x7f2287c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38480 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.as][com.android.systemui][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 QUÉ HAGO AQUÍ ===
+sin haber tocado nada: 0
+ella sola no tocó: 0
+12-26 21:53:45.905  3763  3920 I ManosNexa: guía: dónde está, 3 cosas para tocar
+12-26 21:53:45.908  3763  3920 I ManosNexa: paso: Estás en «Tu perfil», de Nexa. Aquí puedes tocar «Editar», «Tu foto» o «Nombre». ¿Qué quieres hacer?
+12-26 21:53:45.912  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:53:46.483  3763  3763 I ManosNexa: panel: guía «Estás en «Tu perfil», de Nexa»
+12-26 21:53:46.486  3763  3763 I ManosNexa: panel: dice «Estás en «Tu perfil», de Nexa. Aquí puedes tocar «Editar», «Tu foto» o «Nombre». ¿Qué quieres hacer?»
+12-26 21:53:53.303  3763  3920 I ManosNexa: guía: empieza
+12-26 21:53:53.702  3763  3763 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:53:55.644  3763  3920 I ManosNexa: guía: paso 1 «tocar»
+12-26 21:53:55.644  3763  3920 I ManosNexa: paso: Toca «Editar». Está arriba, a la derecha.
+12-26 21:53:55.711  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:53:56.186  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:53:56.792  3763  3763 I ManosNexa: panel: guía «Paso 1»
+12-26 21:53:56.793  3763  3763 I ManosNexa: panel: dice «Toca «Editar». Está arriba, a la derecha.»
+12-26 21:54:08.416  3763  3920 I ManosNexa: paso: Toca «Editar». Está arriba, a la derecha.
+12-26 21:54:08.421  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:08.950  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:54:08.990  3763  3763 I ManosNexa: panel: guía «Paso 1»
+12-26 21:54:09.023  3763  3763 I ManosNexa: panel: dice «Toca «Editar». Está arriba, a la derecha.»
+12-26 21:54:12.864  3763  3763 I ManosNexa: prueba: PERFIL tocaron editar
+12-26 21:54:15.217  3763  3920 I ManosNexa: guía: vio que lo hizo
+12-26 21:54:16.125  3763  3920 I ManosNexa: guía: paso 2 «tocar»
+12-26 21:54:16.323  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:54:16.504  3763  3763 I ManosNexa: panel: guía «Bien. Paso 2»
+12-26 21:54:16.505  3763  3763 I ManosNexa: panel: dice «Bien. Toca «Tu foto». Está arriba, en el centro.»
+--- UN PASO ---
+12-26 21:54:24.490  3763  3763 I ManosNexa: prueba: PERFIL tocaron foto
+12-26 21:54:25.929  3763  3920 I ManosNexa: guía: paso 3 «tocar», es de la persona (clave)
+12-26 21:54:25.930  3763  3920 I ManosNexa: paso: Hecho. Aquí va tu clave. Escríbela tú: yo no la leo ni la guardo.
+12-26 21:54:25.935  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:26.100  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:54:26.191  3763  3763 I ManosNexa: panel: guía «Este paso es tuyo»
+12-26 21:54:26.231  3763  3763 I ManosNexa: panel: dice «Hecho. Aquí va tu clave. Escríbela tú: yo no la leo ni la guardo.»
+12-26 21:54:34.779  3763  3920 I ManosNexa: paso: Ese paso es solo tuyo: no lo toco. Aquí va tu clave. Escríbela tú: yo no la leo ni la guardo.
+12-26 21:54:34.780  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:34.907  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:54:35.316  3763  3763 I ManosNexa: panel: guía «Este paso es tuyo»
+12-26 21:54:35.360  3763  3763 I ManosNexa: panel: dice «Ese paso es solo tuyo: no lo toco. Aquí va tu clave. Escríbela tú: yo no la leo ni la guardo.»
+--- LO TUYO ---
+tocó el que no tiene nombre: 0
+12-26 21:54:40.658  3763  3920 I ManosNexa: guía: sin nombre, no lo adivina
+12-26 21:54:40.658  3763  3920 I ManosNexa: paso: De esto no estoy segura. Hay un botón sin nombre en el centro. No sé qué hace, así que no te digo que lo toques.
+12-26 21:54:40.667  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:40.957  3763  3763 I ManosNexa: panel: guía «De esto no estoy segura»
+12-26 21:54:40.976  3763  3763 I ManosNexa: panel: dice «De esto no estoy segura. Hay un botón sin nombre en el centro. No sé qué hace, así que no te digo que lo toques.»
+--- NO ADIVINA ---
+12-26 21:54:46.214  3763  3920 I ManosNexa: guía: termina
+12-26 21:54:46.289  3763  3920 I ManosNexa: paso: Listo, hasta aquí. Si quieres seguir, pregúntame «¿qué hago aquí?».
+12-26 21:54:46.299  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:46.795  3763  3763 I ManosNexa: panel: dice «Listo, hasta aquí. Si quieres seguir, pregúntame «¿qué hago aquí?».»
+--- SALIR ---
+sigue hablando tras callarla: 0
+12-26 21:54:54.258  3763  3763 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:54:59.761  3763  3920 I ManosNexa: guía: empieza
+12-26 21:55:01.251  3763  3920 I ManosNexa: guía: paso 1 «tocar»
+12-26 21:55:01.251  3763  3920 I ManosNexa: paso: Toca «Editar». Está arriba, a la derecha.
+12-26 21:55:01.252  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:55:01.441  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:55:01.485  3763  3763 I ManosNexa: panel: guía «Paso 1»
+12-26 21:55:01.487  3763  3763 I ManosNexa: panel: dice «Toca «Editar». Está arriba, a la derecha.»
+12-26 21:55:02.508  3763  3763 I ManosNexa: guía: termina
+12-26 21:55:05.812  3763  3763 I ManosNexa: prueba: PERFIL tocaron editar
+--- CALLADA ---
+12-26 21:55:15.584  3763  3920 I ManosNexa: guía: empieza
+12-26 21:55:17.385  3763  3920 I ManosNexa: guía: paso 1 «tocar»
+12-26 21:55:17.394  3763  3920 I ManosNexa: paso: Toca «Editar». Está arriba, a la derecha.
+12-26 21:55:17.395  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:55:17.563  3763  3763 I ManosNexa: guía: marca puesta
+12-26 21:55:17.626  3763  3763 I ManosNexa: panel: guía «Paso 1»
+12-26 21:55:17.627  3763  3763 I ManosNexa: panel: dice «Toca «Editar». Está arriba, a la derecha.»
+12-26 21:55:19.317  3763  3763 I ManosNexa: guía: termina
+12-26 21:55:19.442  3763  3920 I ManosNexa: paso: Subí el brillo al 60 por ciento
+12-26 21:55:19.442  3763  3920 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:55:19.601  3763  3763 I ManosNexa: panel: dice «Subí el brillo al 60 por ciento.»
+--- OTRA ORDEN ---
