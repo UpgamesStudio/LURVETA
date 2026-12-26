@@ -617,35 +617,8 @@ function registrar(app, server, deps) {
         ok(res, { movimientos: movs.map(m => m.destinatario === req.usuario && m.usuario !== req.usuario ? { ...m, recibido: true, usd: undefined } : { ...m, creadorUsd: undefined }) });
     });
 
-    // Ruta antigua: vendía Lurs por PayPal sin la comisión de la pasarela ni la lista negra. Las compras van por /tienda/paypal/*.
-    // /monedas/capturar se mantiene solo para terminar órdenes creadas antes de este cambio.
-    app.post('/monedas/orden', verificarToken, (req, res) => err(res, 410, 'Compra Lurs desde Planes'));
-
-    app.post('/monedas/capturar', verificarToken, async (req, res) => {
-        try {
-            if (!ppActivo()) return err(res, 503, 'Los pagos aún no están disponibles');
-            const orderID = String(req.body?.orderID || '');
-            const ref = `paypal:${orderID}`;
-            const previa = await LiveTx.findOne({ ref }).lean();
-            if (previa && previa.usuario !== req.usuario) return err(res, 403, 'Esta orden no es tuya');
-            if (previa && previa.acreditada !== false) {   // ya entregada; si quedó a medias se sigue y se termina
-                const u = await Usuario.findOne({ usuario: req.usuario }).select('monedas').lean();
-                return ok(res, { monedas: u?.monedas || 0, acreditadas: previa.monedas, repetida: true });
-            }
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!L.paquete(r), usd: r => L.paquete(r).usd });
-            const p = L.paquete(referencia);
-            const UCm = require('../modulos/upcoins');
-            const e = await UCm.entregarUnaVez(LiveTx, { tipo: 'compra', usuario: req.usuario, monedas: p.monedas, usd: p.usd, ref, captureId: captura.id || '', estado: 'completada' },
-                doc => Usuario.updateOne({ usuario: req.usuario, ...UCm.filtroCompra(ref) }, { $inc: { monedas: doc.monedas }, $push: UCm.pushCompra(ref) }));
-            const u = await Usuario.findOne({ usuario: req.usuario }).select('monedas').lean();
-            if (e.repetida) return ok(res, { monedas: u?.monedas || 0, acreditadas: p.monedas, repetida: true });
-            logger.info(`[live] Compra @${req.usuario}: ${p.monedas} monedas por $${p.usd} (orden ${orderID})`);
-            ok(res, { monedas: u?.monedas || 0, acreditadas: p.monedas });
-        } catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[live] captura ${req.body?.orderID}: ${e.detalle}`); return err(res, e.status, e.message, e.reintentar ? { reintentar: true } : undefined); }
-            logger.error(`[live] capturar: ${e.message}`); err(res, 500, 'Error al confirmar el pago');
-        }
-    });
+    // Rutas antiguas de compra de Lurs con PayPal, ya sin órdenes por terminar (PayPal las vence a las pocas horas). Las compras van por /tienda/paypal/*.
+    app.post(['/monedas/orden', '/monedas/capturar'], verificarToken, (req, res) => err(res, 410, 'Compra Lurs desde Planes'));
 
     // Contracargos / reembolsos: se descuentan las monedas y se revierten los
     // regalos de ese comprador que aún estén retenidos (para eso existe la retención).
