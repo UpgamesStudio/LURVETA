@@ -269,7 +269,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 1
       matrix:
-        tramo: ['47', '48', '27', '46', '49', '50', '40', '45', '19']
+        tramo: ['45', '47', '48', '27', '46', '49', '50', '40', '19']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
