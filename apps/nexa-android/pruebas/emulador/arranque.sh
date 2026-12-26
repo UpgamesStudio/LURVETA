@@ -69,6 +69,22 @@ encender_manos() {
 pedir() { timeout 20 $ADB shell "$B --es pedir '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 decir() { timeout 20 $ADB shell "$B --es voz '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2}"; }
+# apagado_hasta MMDDhhmmAAAA.ss: el celular vuelve a encender en esa fecha, como tras horas o meses apagado. El reloj de este Android de prueba
+# vuelve al de la máquina en cada reinicio del aparato: por eso se apaga Android entero (todas las apps y sus alarmas), se cambia la fecha con él
+# apagado y se enciende otra vez. El reinicio del aparato completo, sin cambiar de día, lo hace reinicia
+espera_encendido() {
+  timeout 300 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 2; done' "$ADB"
+  $ADB shell input keyevent 82
+  local i; for i in $(seq 1 40); do gancho "--es oido_prueba 1" 1; $ADB logcat -d -s ManosNexa | grep -q 'llega por adb=true' && break; done
+}
+apagado_hasta() {
+  $ADB shell "stop; sleep 4; setprop sys.boot_completed 0; logcat -c; date $1 > /dev/null; start"; sleep 15; espera_encendido
+  echo "encendió: $($ADB shell date '+%Y-%m-%d_%H:%M:%S' | tr -d '\r'), accesibilidad: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
+}
+reinicia() {
+  touch "$RUNNER_TEMP/apagando"; $ADB shell reboot > /dev/null 2>&1 || true; sleep 25; timeout 200 $ADB wait-for-device; espera_encendido
+  rm -f "$RUNNER_TEMP/apagando"; $ADB root > /dev/null 2>&1; sleep 3; timeout 60 $ADB wait-for-device
+}
 # marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior y lo cierra con «--- TITULO ---». El resumen lee
 # cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
 # Además de lo pedido, siempre salen las señales de que el panel se quedó sin escuchar (para entender una espera que no llegó)

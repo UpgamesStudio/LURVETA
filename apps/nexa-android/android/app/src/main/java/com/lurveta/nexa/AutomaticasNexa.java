@@ -422,13 +422,16 @@ final class AutomaticasNexa {
 
     private void hacer(List<Automaticas.A> tocan) {
         if (!BuildConfig.PUBLICA) { ui.post(() -> hacerYa(tocan)); return; }
-        // Manda lo que diga ahora el servidor. Solo si no se le pudo preguntar vale lo último que dijo, hasta tres días
+        // Las de asistencia no dependen del plan: se hacen ya, conteste o no el servidor
+        List<Automaticas.A> ya = Automaticas.aparta(tocan, true), esperan = Automaticas.aparta(tocan, false);
+        if (!ya.isEmpty()) ui.post(() -> hacerYa(ya));
+        if (esperan.isEmpty()) return;
+        // En las demás manda lo que diga ahora el servidor. Solo si no se le pudo preguntar vale lo último que dijo, hasta tres días
         new Thread(() -> {
             String plan = plan(true); boolean trae = !Limites.sinRutinas(plan);
             if (trae && prefs(m).getBoolean("vencido", false)) { prefs(m).edit().remove("vencido").apply(); Registro.i(TAG, "automáticas: el plan volvió, siguen como estaban"); }
-            List<Automaticas.A> van = Automaticas.van(tocan, plan);
-            if (!van.isEmpty()) ui.post(() -> hacerYa(van));
-            if (van.size() == tocan.size()) return;
+            List<Automaticas.A> van = Automaticas.van(esperan, plan);
+            if (!van.isEmpty()) { ui.post(() -> hacerYa(van, ya.isEmpty() ? 1 : 8)); return; }
             Registro.i(TAG, "automáticas: " + (plan.isEmpty() ? "hace días que no puedo confirmar el plan" : "el plan ya no las trae") + ", en pausa");
             if (Automaticas.avisaPausa(plan, prefs(m).getBoolean("vencido", false), OfertaNexa.callada(m))) vencido();
         }, "nexa-automaticas").start();
@@ -439,12 +442,15 @@ final class AutomaticasNexa {
         CreadorNexa.notificar(m, 7455, "Tu plan terminó", Automaticas.EN_PAUSA); m.decirCuandoPueda(Automaticas.EN_PAUSA);
     }
 
-    private void hacerYa(List<Automaticas.A> tocan) {
+    private void hacerYa(List<Automaticas.A> tocan) { hacerYa(tocan, 1); }
+    /** `esperas`: cuántas veces de 15 segundos aguarda si Nexa está hablando; más si lo que habla es la de asistencia que salió primero. */
+    private void hacerYa(List<Automaticas.A> piden, int esperas) {
+        final List<Automaticas.A> tocan = Automaticas.porHacer(piden, leer(m)); if (tocan.isEmpty()) return;
         String no = m.mensajeDiaEnContra();
         if (no != null) {
             Registro.i(TAG, "automáticas: ahora no (" + no + ")");
             // Una hablando con Nexa espera un poco; en llamada, emergencia o un banco, esta vez no se hace
-            if (no.startsWith("Nexa")) ui.postDelayed(() -> { if (m.mensajeDiaEnContra() == null) hacerYa(tocan); }, 15000);
+            if (no.startsWith("Nexa") && esperas > 0) ui.postDelayed(() -> hacerYa(tocan, esperas - 1), 15000);
             return;
         }
         synchronized (candado) {

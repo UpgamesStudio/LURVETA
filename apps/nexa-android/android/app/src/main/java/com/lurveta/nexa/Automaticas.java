@@ -30,6 +30,10 @@ final class Automaticas {
     static final String SIGUEN = " Tu plan terminó: siguen las que te leen o te avisan algo, y las demás están en pausa. Si lo renuevas, vuelven como estaban.";
     /** Las que le leen, le ajustan la lectura o le avisan algo sirven de asistencia: no se pausan aunque el plan termine. Ante la duda, no se pausa. */
     static boolean deAsistencia(String pasos) { for (Map<String, String> p : Rutinas.leer(pasos)) if (p.getOrDefault("tipo", "").matches("lectura|mensajes|agenda|info|ubicacion|alarma|revisar")) return true; return false; }
+    /** De las que tocan ahora, las que se hacen de una vez, sin preguntar el plan (asistencia), o las que esperan lo que diga el servidor. */
+    static List<A> aparta(List<A> tocan, boolean asistencia) { List<A> r = new ArrayList<>(); for (A x : tocan) if (deAsistencia(x.pasos) == asistencia) r.add(x); return r; }
+    /** Las que siguen por hacer: si mientras esperaba el plan o el turno ya se hizo, o la borró, no sale otra vez. */
+    static List<A> porHacer(List<A> tocan, List<A> guardadas) { List<A> r = new ArrayList<>(); for (A x : tocan) for (A y : guardadas) if (y.id.equals(x.id) && y.ultima <= x.ultima) r.add(x); return r; }
     /** De las que tocan ahora, las que se hacen con ese plan. "" es que no se sabe: el servidor no contesta hace más de tres días. */
     static List<A> van(List<A> tocan, String plan) { List<A> r = new ArrayList<>(); for (A x : tocan) if (!Limites.sinRutinas(plan) || deAsistencia(x.pasos)) r.add(x); return r; }
     /** ¿Hay que decirle que quedaron en pausa? Una vez, solo si el servidor lo dijo, y nunca en algo que no se interrumpe. */
