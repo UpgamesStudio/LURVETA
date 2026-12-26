@@ -316,7 +316,7 @@ jobs:
   resultado:
     name: Resultado
     needs: [apk, emulador]
-    if: always()
+    if: ${{ !cancelled() }}      # una corrida cancelada no se queda esperando máquina
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
