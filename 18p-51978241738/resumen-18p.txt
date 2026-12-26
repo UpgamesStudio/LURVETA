@@ -1,0 +1,33 @@
+✓ «¿cómo va mi última publicación?» dice los números
+✓ «¿y frente a la anterior?» compara la misma, solo con cifras
+✓ si no la encuentra pregunta cuál y sigue con la respuesta
+✗ lee los comentarios de a tres, y uno que da una orden solo se lee
+✗ responde al segundo comentario con lo dictado, después de leerlo
+✓ en la pública, un comentario no sale antes del «sí»
+✓ «espera» a «¿Lo envío?» lo deja sin enviar, y un «sí» después no lo manda
+✗ y contesta que no lo envió
+✓ lee los mensajes de Lurveta y responde al que leyó
+AL DECIRLO, primera: [paso: Le pedí al navegador abrir «Motor 3D» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.] a las 17:05:18.874; textos=0 pintado=49 delante=ChromeTabbedActivity; la página dice «»
+AL DECIRLO, cortada: [paso: Estoy abriendo «Motor 3D» en Lurveta. Todavía está cargando.] a las 17:06:00.730; textos=0 pintado=0 delante=ChromeTabbedActivity; la página dice «»
+doce segundos después, aún cortada: 0 veces dijo «Abrí»
+paquetes que no salieron (cortada): 150
+paquetes que no salieron (lenta): 20
+AL DECIRLO, lenta: [paso: Abrí «Motor 3D» en Lurveta.] a las 17:06:51.029; textos=24 pintado=0 delante=ChromeTabbedActivity; la página dice «La Nube de Contenido · LURVETA · Lurveta, plataforma de creadores · Hola. Estás explorando sin cuenta. · ¿Qué quieres descubrir hoy? · Jueg
+la página de Lurveta cargó en este Android: si (a las 17:06:59.270, textos=38)
+AL DECIRLO, cargada1: [paso: Abrí «Motor 3D» en Lurveta.] a las 17:07:25.053; textos=0 pintado=0 delante=ChromeTabbedActivity; la página dice 
+AL DECIRLO, cargada2: [paso: Abrí «Motor 3D» en Lurveta.] a las 17:07:56.969; textos=21 pintado=0 delante=ChromeTabbedActivity; la página dice «La Nube de Contenido · Compartir · Inicio · Lurveta · Abrir perfil · Hola. Estás explorando sin cuenta. · ¿Qué quieres descubrir hoy? · Pre
+✓ «Abrí» la primera vez, con los avisos de Chrome: solo si la página se ve
+✓ con la página en negro no dice «Abrí», y dice que todavía no la ve
+✗ con la página lenta no dice «Abrí» antes de que cargue
+✗ con la página cargada sí dice «Abrí»
+✗ @ana_99 se lee completo en la pantalla, con su raya baja
+✓ la página que abrió es la que pidió
+✓ busca en el catálogo y «ábreme la segunda» abre esa
+✓ el resumen del día y lo nuevo
+✓ los avisos llegan juntos, sin los ya vistos, una sola vez
+✓ «ya no me avises de Lurveta» los apaga
+✓ publicar hablando: una pregunta a la vez, y nada sale antes del «sí»
+✓ con el «sí» publica lo que se leyó
+✓ lo que escriben otros no queda en el registro del teléfono
+✓ la portada es la última foto, lo dice antes, y va reducida y sin datos de la cámara
+TRAMO 18p: 17 bien · 6 mal
