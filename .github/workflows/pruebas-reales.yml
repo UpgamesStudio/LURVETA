@@ -118,6 +118,8 @@ jobs:
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
         if: ${{ !cancelled() }}
         run: node test/real/sesion-web.js
+      - name: Entrar y volver a donde estabas (Business, ?volver solo dentro de Lurveta, una sola recuperación de contraseña) y contadores de Academy
+        run: node test/real/entrar.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         if: ${{ !cancelled() }}
         run: node test/real/seo.js
