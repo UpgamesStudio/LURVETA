@@ -163,6 +163,7 @@ final class OidoPropio implements Runnable {
             long cadaNivel = SystemClock.uptimeMillis();
             long suma = 0; int cuenta = 0;
             String suelta = null;
+            long cadaMusica = 0;
             while (!parado && (suelta = noAhora(sesion)) == null) {
                 latido = SystemClock.uptimeMillis();
                 int n = g.read(b, 0, b.length);
@@ -184,6 +185,8 @@ final class OidoPropio implements Runnable {
                     DiarioOido.anotar(m, "oído propio oyendo · nivel medio " + nivel);
                     suma = 0; cuenta = 0; cadaNivel = SystemClock.uptimeMillis();
                 }
+                // 0.6.11: con música sonando, la comprobación del nombre es más exigente
+                if (SystemClock.uptimeMillis() - cadaMusica > 1000) { cadaMusica = SystemClock.uptimeMillis(); try { DetectorNexa.musica = Sonido.suenaOtraApp(m); } catch (Exception ignorada) { /* sin servicio de audio */ } }
                 if (d.oir(b, n) < UMBRAL) continue;
                 // Dijo su nombre: se suelta el micrófono antes de que pase al dictado (un solo oído a la vez)
                 try { g.stop(); } catch (Exception ignorada) { /* ya parado */ }

@@ -1131,6 +1131,9 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
+    /** 0.7.0: el pedido vino justo tras despertarla por voz; si no resulta una orden clara, ella se cierra callada. */
+    volatile boolean callaSiNoEntiende;
+
     boolean pedir(String texto) { return pedir(texto, false); }
 
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
@@ -1643,7 +1646,10 @@ public class ManosNexa extends AccessibilityService {
                             Registro.i(TAG, "plan: pregunta");
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray());
                             return;
-                        } else if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
+                        }
+                        // 0.7.0: tras «nexa» sola, algo que no es una orden clara ni una pregunta no se improvisa ni se charla
+                        if (callaSiNoEntiende && !Ordenes.esPregunta(frase)) { Registro.i(TAG, "plan: tras «nexa» no es una orden clara, no hago nada"); terminar(false, "NO_ENTENDI", "", new JSONArray()); return; }
+                        if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
                         else if (!Charla.soloNombra(frase).isEmpty()) {
                             esperar("plan", "respuesta", null, null, frase); esperaPregunta = "¿Qué hago con " + Charla.soloNombra(frase) + "?"; Registro.i(TAG, "plan: solo nombró algo, pregunto qué hago");
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray()); return;
@@ -1666,7 +1672,10 @@ public class ManosNexa extends AccessibilityService {
             String local = Ordenes.entender(frase);
             if (local != null) { ejecutar(new JSONArray(local)); return; }
         } catch (Exception ignorada) { /* sigue */ }
-        if (Ordenes.esPregunta(frase)) charla(frase); else pensar(frase);
+        if (Ordenes.esPregunta(frase)) charla(frase);
+        // 0.6.11: sin nada que pida hacer algo, no se le pasa a quien toca la pantalla
+        else if (!Ordenes.pareceTarea(frase)) { Registro.i(TAG, "plan: la frase no pide hacer nada, no toco la pantalla"); terminar(false, "NO_ENTENDI", "No te entendí bien, así que no hice nada.", new JSONArray()); }
+        else pensar(frase);
     }
     private volatile String esperaPregunta = "";
 
@@ -1724,7 +1733,12 @@ public class ManosNexa extends AccessibilityService {
         PanelNexa.Tarjeta tj = tomar();
         // 0.6.7: lo que pasó de verdad con una acción programada se dice en voz alta, aunque nadie haya abierto el panel
         if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) { if (tj != null && tj.pagina != null) proxima = tj; decirEnVoz(d); } } }
-        if (paraPanel && panel != null) panel.resultado(r, tj);
+        // 0.7.0: tras «nexa» sola, lo que se dijo luego no era una orden clara (la tele, una charla): pudo ser un despertar
+        // falso, así que se cierra callada, sin sonido, sin voz y sin hacer nada
+        boolean calla = callaSiNoEntiende && !bien && ("NO_NOMBRADO".equals(codigo) || "NO_ENTENDI".equals(codigo));
+        callaSiNoEntiende = false;
+        if (calla && paraPanel && panel != null) { Registro.i(TAG, "fin: tras «nexa» no fue una orden clara, me cierro sin sonido"); panel.cerrarSinNada(); }
+        else if (paraPanel && panel != null) panel.resultado(r, tj);
         else if (o != null && bien && panel != null && tj != null && tj.enApp) panel.ver(tj);          // pedido desde la app: ella lo dice y la página se ve encima
         paraPanel = false;
         sinClave = false;
@@ -6932,6 +6946,9 @@ public class ManosNexa extends AccessibilityService {
         if (!encender && !(wifi && wifiReal() == 0)) {
             String oido = decirYEsperar("Apago " + nombre + ".", 3000);
             if (oido != null && Callar.cancela(oido)) { Registro.i(TAG, "ajuste: frenado con la voz antes de apagar " + cual); return new Hecho("ajuste", true, "Listo, no apagué " + nombre + "."); }
+            // el panel que dejó oír se quita, para que no tape el interruptor
+            final PanelNexa p = panel;
+            if (p != null) { p.antesDeTocarOtraApp(); p.cerrar(); SystemClock.sleep(600); }
         }
         Hecho h = ajusteYa(cual, encender, wifi, nombre);
         if (!encender && h.ok) ultimoApagado = new String[] { cual, String.valueOf(SystemClock.uptimeMillis()) };
