@@ -1,0 +1,8 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 102 caracteres: "(Antes, en el teléfono: leí mensajes de Mamita; leí mensajes de nati; leí mensajes de mamita.) gracias"
+POST /nexus/plan frase="que es un agujero negro" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 98 caracteres: "(Antes, en el teléfono: subí el volumen; bajé el volumen; bajé el brillo.) que es un agujero negro"

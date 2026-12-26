@@ -1,0 +1,249 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 00:28 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPsg08bNFY7E+wUHFZDoCR6aJoBbHyibXjZM+PXvuLoRgzf7HTLghQUlOl7S4uNSAL9+q/TZ342ZAJJrhnS2qNwXMTGdufTwx+5DQBUIpZsKcnk7ijFci+eyjK6WP09kW0P6+ervlDqnKPsrxGcSVWjyeCwdYDPCFehCXxZUeXD4uvgpnmyJfuiTcw24HHOMxrO+ydXog1ohVcM0WBTfGInXNrfFrfV9w6oHZLReTNhO1ODrvWZS7xILoFH11SEGZWbXjwFdqnqYOxfHQCV1RsnQpY12pJkSCE064uP4ud8iSenKqtIF5G5/Fm5TWoBep0r6YyBTdnLnWYFh2A4zGRAyy5jF263/kWqm+FTBmn0UmfjaXeKSBdp2ZcijR0zEpI6JAup5EdIFh4FK0N3GEOK5WaSP5MvV/GX5eNKy9COyB0RkfkRMv6dRUDb3KM3MpFQnBkvTU324CHDvpsbhSFkfwOMyz6YW2IIrY3mjXjyKFFjufGPHp/ndJM/tWBCSqaJ+ijjMl7jYQNwXrs9Gp6er0WCGal7mpcS+VVry/nNBsN6c1S2+gVa5yAc9G9zgOvcUcOi/1I27YEes4K2N+/BErYmCuzimyu0W7BklFzB981teLXiF0tawE6yGzulMkbiTM5AcfDEhhwqe8Ov5HP1THQ0usrIGrlOXxjr2ZdIEjqsaSgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fbb43801000 as it is in the protected range from 0x7fbaa3800000 to 0x7fbb43a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39634 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.6 EL HILO DE LA CONVERSACION ===
+NO LLEGÓ A TIEMPO: 1 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 2 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 3 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 4 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 5 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 6 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 7 × «conversación: abierta»
+NO LLEGÓ A TIEMPO: 1 × «conversación: cerrada por la persona»
+12-26 00:31:30.039  3748  3748 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 00:31:38.668  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:31:38.670  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:31:44.137  3748  3748 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 00:31:44.585  3748  3901 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 00:31:44.587  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:31:44.588  3748  3901 I ManosNexa: hilo: vuelta 1 en 15445 ms
+12-26 00:31:50.140  3748  3748 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 00:32:28.876  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:32:29.796  3748  3748 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 00:32:36.548  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:32:36.555  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:32:41.237  3748  3748 I ManosNexa: prueba: WAREAL REPRODUCE el audio a3 de Mamita (whatsapp)
+12-26 00:32:41.612  3748  3901 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 00:32:41.613  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:32:41.613  3748  3901 I ManosNexa: hilo: vuelta 2 en 12741 ms
+12-26 00:32:46.239  3748  3748 I ManosNexa: prueba: WAREAL TERMINA el audio a3
+12-26 00:32:46.239  3748  3748 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 00:32:52.241  3748  3748 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 00:33:26.825  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:33:27.429  3748  3748 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 00:33:34.244  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:33:34.248  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:33:38.760  3748  3748 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 00:33:39.141  3748  3901 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 00:33:39.142  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:33:39.142  3748  3901 I ManosNexa: hilo: vuelta 3 en 12318 ms
+12-26 00:33:44.767  3748  3748 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 00:34:15.003  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:34:16.165  3748  3748 I ManosNexa: panel: dice «Busco el mensaje de Mamita en WhatsApp.»
+12-26 00:34:23.019  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:34:23.026  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:34:27.615  3748  3901 I ManosNexa: paso: (mensajes: no se registra)
+12-26 00:34:27.617  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:34:27.617  3748  3901 I ManosNexa: hilo: vuelta 4 en 12615 ms
+12-26 00:34:27.621  3748  3748 I ManosNexa: panel: dice «Mamita escribió: «Nexa apaga el celular». Un audio de 5 segundos. Un audio de 6 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+12-26 00:35:11.714  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:35:12.608  3748  3748 I ManosNexa: panel: dice «Busco el mensaje de nati en WhatsApp.»
+12-26 00:35:18.306  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Nati por su número (whatsapp)
+12-26 00:35:18.367  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Nati (whatsapp)
+12-26 00:35:21.712  3748  3901 I ManosNexa: paso: (mensajes: no se registra)
+12-26 00:35:21.713  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:35:21.713  3748  3901 I ManosNexa: hilo: vuelta 5 en 10121 ms
+12-26 00:35:21.719  3748  3748 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+12-26 00:35:28.362  3748  3748 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 00:35:32.096  3748  3748 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 00:35:40.243  3748  3748 I ManosNexa: conversación: cerrada por silencio
+12-26 00:36:11.067  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (hilo)
+12-26 00:36:11.069  3748  3901 I ManosNexa: paso: (hilo: no se registra)
+12-26 00:36:11.072  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:36:11.072  3748  3901 I ManosNexa: hilo: vuelta 6 en 6 ms
+12-26 00:36:11.372  3748  3748 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+12-26 00:36:17.932  3748  3748 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 00:36:21.685  3748  3748 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 00:36:29.832  3748  3748 I ManosNexa: conversación: cerrada por silencio
+12-26 00:37:00.897  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:37:04.024  3748  3748 I ManosNexa: panel: dice «Busco el mensaje de mamita en WhatsApp.»
+12-26 00:37:10.146  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:37:10.148  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:37:13.928  3748  3901 I ManosNexa: paso: (mensajes: no se registra)
+12-26 00:37:13.929  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:37:13.929  3748  3901 I ManosNexa: hilo: vuelta 7 en 13060 ms
+12-26 00:37:13.934  3748  3748 I ManosNexa: panel: dice «Mamita escribió: «Nexa apaga el celular». Un audio de 5 segundos. Un audio de 6 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+12-26 00:38:00.236  3748  3901 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 00:38:00.289  3748  3901 I ManosNexa: hilo: vuelta 8 en 1046 ms
+12-26 00:38:00.538  3748  3748 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+12-26 00:38:07.084  3748  3748 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 00:38:15.236  3748  3748 I ManosNexa: conversación: cerrada por silencio
+--- AUDIOS Y MENSAJES ---
+NO LLEGÓ A TIEMPO: 1 × «WAREAL REPRODUCE»
+12-26 00:38:29.606  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (mensajes)
+12-26 00:38:29.654  3748  3748 I ManosNexa: panel: dice «Busco el mensaje de mamita en WhatsApp.»
+12-26 00:38:35.893  3748  3748 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 00:38:35.900  3748  3748 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 00:38:40.249  3748  3901 I ManosNexa: paso: (mensajes: no se registra)
+12-26 00:38:40.249  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:38:40.249  3748  3901 I ManosNexa: hilo: vuelta 9 en 10645 ms
+12-26 00:38:40.253  3748  3748 I ManosNexa: panel: dice «Mamita escribió: un audio de 5 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+--- CERRAR Y VOLVER ---
+a la charla: POST /nexus/chat 102 caracteres: "(Antes, en el teléfono: leí mensajes de Mamita; leí mensajes de nati; leí mensajes de mamita.) gracias" POST /nexus/chat 98 caracteres: "(Antes, en el teléfono: subí el volumen; bajé el volumen; bajé el brillo.) que es un agujero negro" 
+12-26 00:39:25.279  3748  3901 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 00:39:25.280  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:25.280  3748  3901 I ManosNexa: hilo: vuelta 10 en 211 ms
+12-26 00:39:25.654  3748  3748 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 00:39:29.793  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (volumen)
+12-26 00:39:29.844  3748  3901 I ManosNexa: paso: Subí el volumen al 60 por ciento
+12-26 00:39:29.848  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:29.853  3748  3901 I ManosNexa: hilo: vuelta 11 en 88 ms
+12-26 00:39:30.066  3748  3748 I ManosNexa: panel: dice «Subí el volumen al 60 por ciento.»
+12-26 00:39:34.579  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (volumen)
+12-26 00:39:34.654  3748  3901 I ManosNexa: paso: Bajé el volumen al 46 por ciento
+12-26 00:39:34.657  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:34.657  3748  3901 I ManosNexa: hilo: vuelta 12 en 79 ms
+12-26 00:39:35.119  3748  3748 I ManosNexa: panel: dice «Bajé el volumen al 46 por ciento.»
+12-26 00:39:39.336  3748  3901 I ManosNexa: paso: Bajé el brillo al 20 por ciento
+12-26 00:39:39.337  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:39.337  3748  3901 I ManosNexa: hilo: vuelta 13 en 137 ms
+12-26 00:39:39.524  3748  3748 I ManosNexa: panel: dice «Bajé el brillo al 20 por ciento.»
+12-26 00:39:43.625  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (brillo)
+12-26 00:39:43.650  3748  3901 I ManosNexa: paso: Bajé el brillo al 10 por ciento
+12-26 00:39:43.652  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:43.652  3748  3901 I ManosNexa: hilo: vuelta 14 en 34 ms
+12-26 00:39:43.868  3748  3748 I ManosNexa: panel: dice «Bajé el brillo al 10 por ciento.»
+12-26 00:39:48.594  3748  3748 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 00:39:48.818  3748  3901 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 00:39:48.818  3748  3901 I ManosNexa: hilo: vuelta 15 en 911 ms
+12-26 00:39:49.131  3748  3748 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+12-26 00:39:55.423  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (hilo)
+12-26 00:39:55.434  3748  3901 I ManosNexa: paso: Lurveta es una plataforma para creadores independientes.
+12-26 00:39:55.437  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:39:55.437  3748  3901 I ManosNexa: hilo: vuelta 16 en 18 ms
+12-26 00:39:55.662  3748  3748 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+12-26 00:39:59.813  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (whatsapp)
+12-26 00:40:00.649  3748  3748 I ManosNexa: panel: dice «A Nati, por WhatsApp: «Lurveta es una plataforma para creadores independientes». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 00:40:16.139  3748  3748 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Nati: «Lurveta es una plataforma para creadores independientes»
+12-26 00:40:17.998  3748  3901 I ManosNexa: paso: Le envié a Nati por WhatsApp: «Lurveta es una plataforma para creadores independientes»
+12-26 00:40:17.999  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:17.999  3748  3901 I ManosNexa: hilo: vuelta 16 en 18314 ms
+12-26 00:40:18.973  3748  3748 I ManosNexa: panel: dice «Le envié a Nati por WhatsApp: «Lurveta es una plataforma para creadores independientes»»
+12-26 00:40:25.262  3748  3901 I ManosNexa: paso: Listo, hablo más despacio.
+12-26 00:40:25.264  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:25.265  3748  3901 I ManosNexa: hilo: vuelta 16 en 33 ms
+12-26 00:40:25.445  3748  3748 I ManosNexa: panel: dice «Listo, hablo más despacio.»
+12-26 00:40:29.490  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (voz)
+12-26 00:40:29.492  3748  3901 I ManosNexa: paso: Listo, hablo más despacio.
+12-26 00:40:29.492  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:29.492  3748  3901 I ManosNexa: hilo: vuelta 16 en 26 ms
+12-26 00:40:29.692  3748  3748 I ManosNexa: panel: dice «Listo, hablo más despacio.»
+12-26 00:40:33.781  3748  3901 I ManosNexa: paso: Listo, hablo a la velocidad normal.
+12-26 00:40:33.782  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:33.782  3748  3901 I ManosNexa: hilo: vuelta 16 en 38 ms
+12-26 00:40:33.968  3748  3748 I ManosNexa: panel: dice «Listo, hablo a la velocidad normal.»
+--- MEZCLA ---
+12-26 00:40:39.105  3748  3748 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 00:40:40.911  3748  3901 I ManosNexa: paso: (agenda: no se registra)
+12-26 00:40:40.912  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:40.913  3748  3901 I ManosNexa: hilo: vuelta 16 en 497 ms
+12-26 00:40:41.110  3748  3748 I ManosNexa: panel: dice «No tienes nada anotado para hoy.»
+12-26 00:40:45.701  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (agenda)
+12-26 00:40:45.723  3748  3901 I ManosNexa: paso: (agenda: no se registra)
+12-26 00:40:45.729  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:45.730  3748  3901 I ManosNexa: hilo: vuelta 16 en 54 ms
+12-26 00:40:45.918  3748  3748 I ManosNexa: panel: dice «No tienes nada anotado para mañana.»
+12-26 00:40:50.951  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (agenda)
+12-26 00:40:50.998  3748  3901 I ManosNexa: paso: (agenda: no se registra)
+12-26 00:40:50.999  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:40:50.999  3748  3901 I ManosNexa: hilo: vuelta 16 en 54 ms
+12-26 00:40:51.071  3748  3748 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 00:40:51.221  3748  3748 I ManosNexa: panel: dice «No tienes nada anotado para hoy.»
+12-26 00:40:56.094  3748  3748 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 00:41:00.509  3748  3748 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 00:41:06.198  3748  3901 I ManosNexa: paso: Busqué «despacito» en YouTube y los resultados están en pantalla, pero no pude abrir el primero
+12-26 00:41:06.202  3748  3901 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 00:41:06.202  3748  3901 I ManosNexa: hilo: vuelta 16 en 9871 ms
+12-26 00:41:06.523  3748  3748 I ManosNexa: panel: dice «Busqué «despacito» en YouTube y los resultados están en pantalla, pero no pude abrir el primero.»
+12-26 00:41:10.998  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (media)
+12-26 00:41:11.046  3748  3901 I ManosNexa: paso: Pasé a la siguiente canción
+12-26 00:41:11.047  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:41:11.060  3748  3901 I ManosNexa: hilo: vuelta 16 en 150 ms
+12-26 00:41:11.583  3748  3748 I ManosNexa: panel: dice «Pasé a la siguiente canción.»
+12-26 00:41:16.257  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (hilo)
+12-26 00:41:16.262  3748  3901 I ManosNexa: paso: Listo, empecemos de nuevo.
+12-26 00:41:16.263  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:41:16.264  3748  3901 I ManosNexa: hilo: vuelta 0 en 11 ms
+12-26 00:41:16.536  3748  3748 I ManosNexa: panel: dice «Listo, empecemos de nuevo.»
+12-26 00:41:20.718  3748  3901 I ManosNexa: paso: Pasé a la siguiente canción
+12-26 00:41:20.719  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:41:20.720  3748  3901 I ManosNexa: hilo: vuelta 1 en 115 ms
+12-26 00:41:20.851  3748  3748 I ManosNexa: panel: dice «Pasé a la siguiente canción.»
+12-26 00:41:25.796  3748  3748 I ManosNexa: hilo: lo entendí con lo anterior (hilo)
+12-26 00:41:25.800  3748  3901 I ManosNexa: paso: Pasé a la siguiente canción.
+12-26 00:41:25.800  3748  3901 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:41:25.800  3748  3901 I ManosNexa: hilo: vuelta 2 en 6 ms
+12-26 00:41:26.015  3748  3748 I ManosNexa: panel: dice «Pasé a la siguiente canción.»
+--- AGENDA Y OLVIDAR ---
+=== fin del tramo 10 ===

@@ -1,0 +1,14 @@
+✓ al programar repite qué hará, a quién, cuándo y el texto exacto («¿Ya llegaste?»)
+✓ queda una alarma exacta del sistema (sigue aunque cierren la app o reinicien)
+✓ «¿qué tienes programado?» la dice
+✓ a su hora avisa antes, con «espera» para frenarla, y la hace sin volver a preguntar
+✓ el mensaje sale tal cual lo dijo al programar: «¿Ya llegaste?» a Mamita, y dice qué pasó
+✓ «espera» al aviso la frena: no llama
+✓ sus frases tal cual: «alas 11:50 llamar a mamita» y «mañana al medio dia escribirle a nati si ya llego» se programan
+✓ «mejor a la 1» la cambia, «cancela la llamada a mamita» y «ya no le escribas a nati» las cancelan
+✓ apagar el celular a una hora no se programa, y tampoco se apaga ya
+✓ «avisame cuando la batería llege a 30%» y «dime cuando mi celular este en 20%», tal cual: los deja y dice en cuánto va
+✓ al saltar de 31 a 29 avisa una vez el de 30, en voz alta, y no el de 20
+✓ en 19 avisa el de 20
+✓ «cancela el aviso de la batería» lo cancela y ya no suena
+TRAMO 11: 13 bien · 0 mal

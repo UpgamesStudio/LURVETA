@@ -1,0 +1,227 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 00:28 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAFXLYWYDJvydEQORulwJEg1DgcaPtvcF4AOXfKT6FA7PMGddwQmrbTeMWHXBFaNuvwQOtMwnwuljmX+sJRPBVOFutwjfWnlstqN+7UIiw4HtDRbEQTU9myfYYqIXcfesnonX8HoqWq29Q7RVSduZyVSKJ35rpHHaHDEOMQLuCVVLNZ/x2Yq9YSPV+RQfjHBKXv1fXGDi2ogSesS+5Mc0b2icbAxDHfSpPsyVLZqzo+6F6OwINB/ESoP8AfzyKI98/zJq+b85++CGgGmrWwLDfnO+9fYNMJBU9y7WhhLsJtvYZASp0irrZK5OSBuAmKwZT+Fy3yhTdXhDkjJHSaFgmdAGl46wmNcZGw+jY14o/d53MU2TPibDb8Pr8m/7zLFwtqUBr5JugQD6nJ+yv0tJAAh0MDrtKxHGKA2wL9xX6BF/VHbACGQAOpBpzX+ClbGTigIqS2oLQiFtGj9tjK9mxWE44ssJQzP/blfkIN3L0dFsi0JyYbCDhKFf26WsOHtrbA63QEA2Tvx9/h7vC7iclukY+KEcXvToNhMlobfMrbC8EoczbHc75jyhjfzipfvWo+ZpgtF/yaeIDOgaNDj0qzooGIW5+Ocl/2XVRzvb57mRR7Lf3u22lwY5KydjpgvwWdHb9R2ykvS9Z4s9J1W661uK/QJsqSOkGQHkJVfNzdDcgvM3jAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcdc7001000 as it is in the protected range from 0x7fcd27000000 to 0x7fcdc7200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31991 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.lurveta.nexa][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.10 LETRA GRANDE ===
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui][com.lurveta.nexa]}]
+la página de la app:   ACTIVITY com.lurveta.nexa/.MainActivity 8eadf6b pid=5707 userId=0 uid=10192 displayId=0(type=INTERNAL) · WebView Current WebView Update Service state
+12-26 00:32:05.539  5707  5707 D Capacitor: App resumed
+12-26 00:32:05.637  5707  6116 D Capacitor: Handling local request: https://localhost/
+12-26 00:32:05.673  3257  3420 I cr_VariationsUtils: Throttling seed download job
+12-26 00:32:05.673  3257  3420 I cr_VariationsUtils: Writing new seed to app's data directory
+12-26 00:32:05.791  5707  6149 I CapacitorCookies: Getting cookies at: 'http://10.0.2.2:8787/nexus/app/version'
+12-26 00:32:06.230  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/orbita.css
+12-26 00:32:06.232  5707  6116 D Capacitor: Handling local request: https://localhost/nexa.css
+12-26 00:32:06.242  5707  6117 D Capacitor: Handling local request: https://localhost/orbita/nucleo.js
+12-26 00:32:06.887  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/aro.js
+12-26 00:32:07.351  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/dial.js
+12-26 00:32:07.400  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/piezas.js
+12-26 00:32:07.439  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/orden.js
+12-26 00:32:07.516  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/senales.js
+12-26 00:32:07.703  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/escena.js
+12-26 00:32:07.707  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/pantallas.js
+12-26 00:32:07.823  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/recordatorios.js
+12-26 00:32:07.842  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/ayuda.js
+12-26 00:32:07.926  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/camara.js
+12-26 00:32:07.958  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/mensajes.js
+12-26 00:32:07.972  5707  6116 D Capacitor: Handling local request: https://localhost/orbita/conversa.js
+12-26 00:32:08.017  5707  6117 D Capacitor: Handling local request: https://localhost/nexa.js
+12-26 00:32:08.221  5707  6115 D Capacitor: Handling local request: https://localhost/orbita/outfit.woff2
+12-26 00:32:08.597  5707  6116 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-26 00:32:13.571  5707  6207 I CapacitorCookies: Getting cookies at: 'http://10.0.2.2:8787/nexus/app/version'
+12-26 00:32:16.970   518   612 D ActivityManager: freezing 3257 com.google.android.webview:webview_service
+12-26 00:31:03.765  4256  4256 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 00:31:06.863  4256  4256 I ManosNexa: prueba: cortes en hoja con letra 1.3: 6 textos, ninguno cortado
+12-26 00:31:22.112  4256  4256 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp Business»
+12-26 00:31:25.721  4256  4256 I ManosNexa: prueba: cortes en llamada con letra 1.3: 5 textos, ninguno cortado
+12-26 00:31:37.853  4256  4256 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 00:31:40.735  4256  4256 I ManosNexa: prueba: cortes en mensaje con letra 1.3: 5 textos, ninguno cortado
+--- LETRA 1.3 ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui]}]
+la página de la app:   ACTIVITY com.lurveta.nexa/.MainActivity e3d398c pid=6736 userId=0 uid=10192 displayId=0(type=INTERNAL) · WebView Current WebView Update Service state
+12-26 00:33:44.977  6819  6834 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-26 00:33:45.036  6736  6736 D Capacitor: App started
+12-26 00:33:45.053  6736  6736 D Capacitor: App resumed
+12-26 00:33:45.099  6736  6869 I CapacitorCookies: Getting cookies at: 'http://10.0.2.2:8787/nexus/app/version'
+12-26 00:33:45.123  6736  6839 D Capacitor: Handling local request: https://localhost/
+12-26 00:33:45.463  6736  6833 D Capacitor: Handling local request: https://localhost/orbita/orbita.css
+12-26 00:33:45.465  6736  6835 D Capacitor: Handling local request: https://localhost/nexa.css
+12-26 00:33:45.468  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/nucleo.js
+12-26 00:33:46.451  6736  6835 D Capacitor: Handling local request: https://localhost/orbita/aro.js
+12-26 00:33:46.504  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/dial.js
+12-26 00:33:46.796  6736  6833 D Capacitor: Handling local request: https://localhost/orbita/piezas.js
+12-26 00:33:46.850  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/orden.js
+12-26 00:33:47.105  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/senales.js
+12-26 00:33:47.111  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/escena.js
+12-26 00:33:47.114  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/pantallas.js
+12-26 00:33:47.119  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/recordatorios.js
+12-26 00:33:47.151  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/ayuda.js
+12-26 00:33:47.158  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/camara.js
+12-26 00:33:47.162  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/mensajes.js
+12-26 00:33:47.167  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/conversa.js
+12-26 00:33:47.172  6736  6831 D Capacitor: Handling local request: https://localhost/nexa.js
+12-26 00:33:47.197  6736  6831 D Capacitor: Handling local request: https://localhost/orbita/outfit.woff2
+12-26 00:33:47.437  6736  6835 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-26 00:33:53.703  6736  6889 I CapacitorCookies: Getting cookies at: 'http://10.0.2.2:8787/nexus/app/version'
+12-26 00:33:56.520   518   612 D ActivityManager: freezing 3257 com.google.android.webview:webview_service
+12-26 00:32:47.534  5707  5707 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 00:32:50.578  5707  5707 I ManosNexa: prueba: cortes en hoja con letra 2.0: 6 textos, ninguno cortado
+12-26 00:33:04.721  5707  5707 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp Business»
+12-26 00:33:07.399  5707  5707 I ManosNexa: prueba: cortes en llamada con letra 2.0: 5 textos, ninguno cortado
+12-26 00:33:18.330  5707  5707 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 00:33:21.356  5707  5707 I ManosNexa: prueba: cortes en mensaje con letra 2.0: 5 textos, ninguno cortado
+--- LETRA 2.0 ---
+12-26 00:34:20.159  6736  6736 I ManosNexa: lectura: clara=true letra=grande (la del teléfono 1.0)
+12-26 00:34:20.160  6736  6736 I ManosNexa: lectura: la página al 115 %
+12-26 00:34:24.180  6736  6736 I ManosNexa: prueba: lectura clara=true letra=1 página=115
+12-26 00:34:25.204  6736  6736 I ManosNexa: lectura: clara=false letra=normal (la del teléfono 1.0)
+12-26 00:34:25.204  6736  6736 I ManosNexa: lectura: la página al 100 %
+12-26 00:34:29.225  6736  6736 I ManosNexa: prueba: lectura clara=false letra=0 página=100
+--- CONTRASTE DEL TELÉFONO ---
+12-26 00:34:31.308  6736  6779 I ManosNexa: lectura: clara=true letra=grande (la del teléfono 1.0)
+12-26 00:34:31.308  6736  6779 I ManosNexa: paso: Listo, encendí Lectura clara: más contraste y letra grande. Si es por la luz, di «sube el brillo».
+12-26 00:34:31.309  6736  6779 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:34:31.333  6736  6736 I ManosNexa: lectura: la página al 115 %
+12-26 00:34:32.800  6736  6736 I ManosNexa: prueba: lectura clara=true letra=1 página=115
+12-26 00:34:34.800  6736  6736 I ManosNexa: hilo: lo entendí con lo anterior (lectura)
+12-26 00:34:34.938  6736  6779 I ManosNexa: lectura: clara=true letra=más grande (la del teléfono 1.0)
+12-26 00:34:34.938  6736  6779 I ManosNexa: paso: Listo, mi letra quedó más grande.
+12-26 00:34:34.938  6736  6779 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:34:35.024  6736  6736 I ManosNexa: lectura: la página al 130 %
+12-26 00:34:35.591  6736  6736 I ManosNexa: prueba: lectura clara=true letra=2 página=130
+12-26 00:34:38.635  6736  6779 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+--- NO VEO BIEN ---
+12-26 00:34:40.512  6736  6779 I ManosNexa: lectura: clara=true letra=normal (la del teléfono 1.0)
+12-26 00:34:40.512  6736  6779 I ManosNexa: paso: Listo, mi letra quedó en tamaño normal.
+12-26 00:34:40.513  6736  6779 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:34:40.642  6736  6736 I ManosNexa: lectura: la página al 100 %
+12-26 00:34:41.562  6736  6736 I ManosNexa: prueba: lectura clara=true letra=0 página=100
+12-26 00:34:42.700  6736  6736 I ManosNexa: prueba: voz → orden «quita la lectura clara»
+12-26 00:34:42.782  6736  6779 I ManosNexa: lectura: clara=false letra=normal (la del teléfono 1.0)
+12-26 00:34:42.782  6736  6779 I ManosNexa: paso: Listo, apagué Lectura clara.
+12-26 00:34:42.783  6736  6779 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:34:43.937  6736  6736 I ManosNexa: prueba: lectura clara=false letra=0 página=100
+12-26 00:34:46.323  6736  6779 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+--- LECTURA APAGADA ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui]}]
+12-26 00:34:51.476  6736  6736 I ManosNexa: lectura: clara=true letra=grande (la del teléfono 1.0)
+12-26 00:34:51.477  6736  6736 I ManosNexa: lectura: la página al 115 %
+12-26 00:34:51.477  6736  6736 I ManosNexa: prueba: lectura clara=true letra=1 página=115
+12-26 00:34:52.798  6736  6736 I ManosNexa: lectura: clara=true letra=grande (la del teléfono 1.0)
+12-26 00:34:52.799  6736  6736 I ManosNexa: prueba: lectura clara=true letra=1 página=115
+12-26 00:35:30.895  6736  6736 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 00:35:34.185  6736  6736 I ManosNexa: prueba: cortes en hoja-clara-1.0-1 con letra 1.0: 6 textos, ninguno cortado
+12-26 00:35:48.181  6736  6736 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp»
+12-26 00:35:51.155  6736  6736 I ManosNexa: prueba: cortes en llamada-clara-1.0-1 con letra 1.0: 5 textos, ninguno cortado
+12-26 00:36:01.210  6736  6736 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 00:36:04.261  6736  6736 I ManosNexa: prueba: cortes en mensaje-clara-1.0-1 con letra 1.0: 4 textos, ninguno cortado
+12-26 00:36:26.669  7596  7596 I ManosNexa: lectura: la página al 115 %
+12-26 00:36:48.434  7596  7596 I ManosNexa: prueba: web, foto lista
+12-26 00:36:57.487  7596  7596 I ManosNexa: prueba: web, foto lista
+12-26 00:37:01.424  7596  7596 I ManosNexa: prueba: web dio "AjustesLecturaLectura claraMás contraste, letra más firme y bordes marcadosTamaño de letraGrandeAAAAMañana a las 3Entreg | clase nx-clara | ancho 412"
+12-26 00:37:03.447  7596  7596 I ManosNexa: prueba: lectura clara=true letra=1 página=115
+--- CLARA 1.0 1 ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+12-26 00:37:07.832  7596  7596 I ManosNexa: lectura: la página al 149 %
+12-26 00:37:10.566  7596  7596 I ManosNexa: lectura: clara=true letra=grande (la del teléfono 1.3)
+12-26 00:37:10.566  7596  7596 I ManosNexa: prueba: lectura clara=true letra=1 página=149
+12-26 00:37:11.614  7596  7596 I ManosNexa: lectura: clara=true letra=muy grande (la del teléfono 1.3)
+12-26 00:37:11.622  7596  7596 I ManosNexa: lectura: la página al 195 %
+12-26 00:37:11.622  7596  7596 I ManosNexa: prueba: lectura clara=true letra=3 página=195
+12-26 00:37:43.146  7596  7596 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 00:37:46.425  7596  7596 I ManosNexa: prueba: cortes en hoja-clara-1.3-3 con letra 1.3: 6 textos, ninguno cortado
+12-26 00:38:00.344  7596  7596 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp»
+12-26 00:38:03.204  7596  7596 I ManosNexa: prueba: cortes en llamada-clara-1.3-3 con letra 1.3: 5 textos, ninguno cortado
+12-26 00:38:13.402  7596  7596 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 00:38:16.516  7596  7596 I ManosNexa: prueba: cortes en mensaje-clara-1.3-3 con letra 1.3: 5 textos, ninguno cortado
+12-26 00:38:38.697  8220  8220 I ManosNexa: lectura: la página al 195 %
+12-26 00:38:59.338  8220  8220 I ManosNexa: prueba: web, foto lista
+12-26 00:39:08.389  8220  8220 I ManosNexa: prueba: web, foto lista
+12-26 00:39:12.324  8220  8220 I ManosNexa: prueba: web dio "AjustesLecturaLectura claraMás contraste, letra más firme y bordes marcadosTamaño de letraMuy grandeAAAAMañana a las 3En | clase nx-clara | ancho 412"
+12-26 00:39:14.346  8220  8220 I ManosNexa: prueba: lectura clara=true letra=3 página=195
+--- CLARA 1.3 3 ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+12-26 00:39:41.614  8540  8540 I ManosNexa: lectura: la página al 150 %
+12-26 00:40:04.290  8540  8678 I ManosNexa: lectura: clara=false letra=muy grande (la del teléfono 1.0)
+12-26 00:40:04.308  8540  8540 I ManosNexa: prueba: web dio "tocado: false"
+12-26 00:40:07.314  8540  8540 I ManosNexa: prueba: lectura clara=false letra=3 página=150
+12-26 00:40:08.337  8540  8678 I ManosNexa: lectura: clara=true letra=muy grande (la del teléfono 1.0)
+12-26 00:40:08.342  8540  8540 I ManosNexa: prueba: web dio "tocado: true"
+12-26 00:40:11.360  8540  8540 I ManosNexa: prueba: lectura clara=true letra=3 página=150
+12-26 00:40:12.491  8540  8540 I ManosNexa: prueba: web, foto lista
+--- INTERRUPTOR ---

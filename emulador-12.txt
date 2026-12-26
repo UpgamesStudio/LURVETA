@@ -1,0 +1,120 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 00:28 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAABt2khPti1hmUNlAZ/zVna0uWvNaS0lQqNW4ayOh2CTqoXU0DQvXnCWDLlCBEGRXl4reRe+pBzVSY2q/4ME0UXllgg+3grtEYghBcxafjUERCEsjAyoelHAmyAmh0XS30vtcbnssgexTwe035HeujYxhqWUzZlko0d09xL0ENgD/ik9mC0dxS8OOK684I7expEv328eAJ9FJ/iF0j5EP+iGDUSeL7EB0c33YnD3Wf+J6RWwRTi/ZZxUeD2h3uo5eKGfoSTp17V7kHuW43u4PHMXSQs9aHcqNMKi0mtPnp7uHajB3IOQvhbHIizNTLFl18U80HTxhj26k6GlN0UqdSROkZvPGelkREh3hsU0FoDzix2lrSb6AWlWh7q9RpOoLW3AVQpKMSUHDAeLatr6q3NhNgC/dpQKXn/mOYX2dAnL9D0kpVeKF+3BJpEgdAt3C5FRJyQ6IPCyq/1mj1LUuNMT18/zenheZyitMgIXUuOMxLiEmz2spU/X0expDP4ndTU2E4F7zYPopFtl09lZPknsMfGwzBHv0OYWo8D/CPMhGaSI++A09q5e7H6yL7uG2/pr64T+G0BRyIVGrWde99Uvpz/lxULF161DwlyaKAjJAfrrgpwJKdGYJr9Tb+Np362XbiTbE46PxKmpGyxYLxjzBU0T9XaO4LKXDr9loW/sNvW73KgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f27ec001000 as it is in the protected range from 0x7f274c000000 to 0x7f27ec200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38573 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.youtube][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.7 ACTUALIZAR ===
+12-26 00:30:24.994  3793  4735 I ManosNexa: actualizar: no se pudo consultar (estado 404); no se bloquea nada
+12-26 00:30:27.314  3793  4822 I ManosNexa: actualizar: no se pudo consultar (estado 404); no se bloquea nada
+12-26 00:30:28.881  3793  3904 I ManosNexa: paso: Busco la versión nueva.
+12-26 00:30:28.881  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:30:29.135  3793  3793 I ManosNexa: panel: dice «Busco la versión nueva.»
+12-26 00:30:30.590  3793  3793 I ManosNexa: panel: dice «Todavía no hay actualizaciones publicadas en Lurveta.»
+12-26 00:30:36.133  3793  3904 I ManosNexa: paso: Son las 12:30 de la madrugada
+12-26 00:30:36.134  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:30:36.379  3793  3793 I ManosNexa: panel: dice «Son las 12:30 de la madrugada.»
+--- SERVIDOR DE HOY ---
+12-26 00:30:41.532  3793  3793 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 00:30:57.748  3793  3904 I ManosNexa: paso: Busco la versión nueva.
+12-26 00:30:57.749  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:30:58.039  3793  3793 I ManosNexa: panel: dice «Busco la versión nueva.»
+12-26 00:30:59.617  3793  3793 I ManosNexa: panel: dice «Ya tienes la última versión de Nexa.»
+--- IGUAL ---
+12-26 00:31:06.275  3793  3904 I ManosNexa: paso: Busco la versión nueva.
+12-26 00:31:06.276  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:31:06.484  3793  3793 I ManosNexa: panel: dice «Busco la versión nueva.»
+12-26 00:31:07.441  3793  5257 W ManosNexa: actualizar: archivo rechazado (el archivo está dañado o no es el anunciado)
+12-26 00:31:07.988  3793  3793 I ManosNexa: panel: dice «Descargando la versión 0.6.11, 1 MB.»
+12-26 00:31:08.291  3793  3793 I ManosNexa: panel: dice «La descarga no pasó la comprobación (el archivo está dañado o no es el anunciado), así que la borré y no instalé nada.»
+--- DANADA ---
+12-26 00:31:20.339  3793  3904 I ManosNexa: paso: Busco la versión nueva.
+12-26 00:31:20.344  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:31:21.560  3793  3793 I ManosNexa: panel: dice «Busco la versión nueva.»
+12-26 00:31:22.714  3793  3793 I ManosNexa: panel: dice «Descargando la versión 0.6.11, 45 MB.»
+12-26 00:31:35.961  3793  5411 W ManosNexa: actualizar: archivo rechazado (no es la versión anunciada)
+12-26 00:31:36.020  3793  3793 I ManosNexa: panel: dice «La descarga no pasó la comprobación (no es la versión anunciada), así que la borré y no instalé nada.»
+--- OTRA APK ---
+12-26 00:31:48.631  3793  5617 I ManosNexa: actualizar: no se pudo consultar (estado 500); no se bloquea nada
+12-26 00:31:52.169  3793  3904 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 00:31:52.170  3793  3904 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 00:31:52.516  3793  3793 I ManosNexa: panel: dice «Este teléfono no tiene linterna.»
+12-26 00:31:57.196  3793  3904 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 00:31:57.197  3793  3904 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 00:31:57.475  3793  3793 I ManosNexa: panel: dice «Este teléfono no tiene linterna.»
+--- CAIDO ---
+12-26 00:32:02.833  3793  3793 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 00:32:02.938  3793  3904 I ManosNexa: actualizar: el servidor pide la versión 17 (esta ya no se puede usar)
+12-26 00:32:02.938  3793  3904 I ManosNexa: actualizar: aviso de la versión 17 (obligatoria)
+12-26 00:32:03.616  3793  3904 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 00:32:04.479  3793  3793 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+12-26 00:32:04.482  3793  3793 I ManosNexa: panel: dice «Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.11. Trae: Programar acciones y avisos de batería. ¿La instalo?»
+12-26 00:32:11.357  3793  3793 I ManosNexa: prueba: voz → orden «prende la linterna»
+12-26 00:32:12.100  3793  3793 I ManosNexa: actualizar: orden frenada, esta versión ya no se puede usar
+12-26 00:32:12.103  3793  3904 I ManosNexa: paso: Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.11. Trae: Programar acciones y avisos de batería. ¿La actualizo ahora?
+12-26 00:32:12.105  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:32:12.359  3793  3793 I ManosNexa: panel: dice «Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.11. Trae: Programar acciones y avisos de batería. ¿La actualizo ahora?»
+12-26 00:32:18.129  3793  3904 I ManosNexa: paso: Listo. Hasta que la actualices solo puedo actualizarme o pedir ayuda en una emergencia.
+12-26 00:32:18.141  3793  3904 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 00:32:18.611  3793  3793 I ManosNexa: panel: dice «Listo. Hasta que la actualices solo puedo actualizarme o pedir ayuda en una emergencia.»
+--- OBLIGATORIA ---
+=== fin del tramo 12 ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

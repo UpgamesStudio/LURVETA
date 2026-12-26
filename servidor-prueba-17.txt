@@ -1,0 +1,36 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: guardé un recordatorio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 58 caracteres: "(Antes, en el teléfono: hice recordatorio quitar.) gracias"
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: guardé un recordatorio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 58 caracteres: "(Antes, en el teléfono: hice recordatorio quitar.) gracias"
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 85 caracteres: "(Antes, en el teléfono: encendí Lectura clara; cambié el tamaño de mi letra.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 84 caracteres: "(Antes, en el teléfono: cambié el tamaño de mi letra; apagué Lectura clara.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: guardé un recordatorio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 58 caracteres: "(Antes, en el teléfono: hice recordatorio quitar.) gracias"
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: guardé un recordatorio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 58 caracteres: "(Antes, en el teléfono: hice recordatorio quitar.) gracias"
+GET /nexus/app/version versión="16" (nada)

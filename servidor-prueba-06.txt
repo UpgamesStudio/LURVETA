@@ -1,0 +1,76 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 138 caracteres: "(Antes, en el teléfono: intenté: le escribí a mamita por WhatsApp; le escribí a mamita por WhatsApp; hice escribir y hice enviar.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 60 caracteres: "(Antes, en el teléfono: hice escribir; hice enviar.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 45 caracteres: "(Antes, en el teléfono: hice enviar.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 67 caracteres: "(Antes, en el teléfono: le escribí a alguien por WhatsApp.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 47 caracteres: "(Antes, en el teléfono: puse un audio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: intenté: puse un audio.) gracias"
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si almorzo" otros=ninguno
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 64 caracteres: "(Antes, en el teléfono: le escribí a nati por WhatsApp.) gracias"
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si salio" otros=ninguno
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 64 caracteres: "(Antes, en el teléfono: le escribí a nati por WhatsApp.) gracias"
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si llego" otros=ninguno
+   → 404 (como un servidor sin esta pieza)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 64 caracteres: "(Antes, en el teléfono: le escribí a nati por WhatsApp.) gracias"
+POST /nexus/plan frase="sera que le preguntas a mamita como sigue" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"whatsapp","contacto":"Mamita","texto":"como sigue","modo":"pregunta"}]}
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 66 caracteres: "(Antes, en el teléfono: le escribí a Mamita por WhatsApp.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 65 caracteres: "(Antes, en el teléfono: le escribí a lumen por WhatsApp.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 55 caracteres: "(Antes, en el teléfono: puse un audio de nati.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 46 caracteres: "(Antes, en el teléfono: dije la hora.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 56 caracteres: "(Antes, en el teléfono: guardé un recordatorio.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 96 caracteres: "(Antes, en el teléfono: hice recordatorio quitar; hice decir; hice recordatorio quitar.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 76 caracteres: "(Antes, en el teléfono: hice foto; intenté: hice foto; hice avisos.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 7 caracteres: "gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 45 caracteres: "(Antes, en el teléfono: hice avisos.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 45 caracteres: "(Antes, en el teléfono: hice avisos.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 92 caracteres: "(Antes, en el teléfono: leí mensajes; hice decir; intenté: revisé la agenda de hoy.) gracias"
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 46 caracteres: "(Antes, en el teléfono: dije la hora.) gracias"
+POST /nexus/plan frase="gracias" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 60 caracteres: "(Antes, en el teléfono: dije la información pedida.) gracias"
+POST /auth/logout → sesión cerrada en el servidor
