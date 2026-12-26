@@ -151,6 +151,8 @@ final class Creador {
         boolean pa = a.isEmpty(), pb = b.isEmpty();
         if (a.length() > 60 || b.length() > 60) return null;
         // Sin decir Lurveta ni publicación, «compara A con B» puede ser de cualquier cosa: solo si los nombres suenan a los suyos lo sabe quien pregunta
+        // «Compara tu carro con el mío»: cosas de la vida, no publicaciones
+        if (!hay(LUR + "|publicacion(?:es)?|descargas|proyectos?", l) && (l.matches(".*\\bcompar\\w* (?:tu|su|mi|nuestr[oa]|este|esta|ese|esa) .*") || Codigos.llano(b).matches("(?:el |la )?(?:tuy|mi|suy|nuestr)[oa]s?\\b.*"))) return null;
         return paso("comparar", "a", pa ? "" : a, "b", pb ? "" : b, "dicho", o, "segura", hay(LUR + "|publicacion(?:es)?|descargas|proyectos?", l) || pa && pb ? "si" : "");
     }
 

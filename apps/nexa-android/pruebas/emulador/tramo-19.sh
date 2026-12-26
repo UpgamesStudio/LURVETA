@@ -143,17 +143,21 @@ gancho "--es auto_audio 'cable|Audifonos|1'" 5
 marca 'CONTAR Y BORRAR' "$P" 60
 gancho "--es ubica_prueba ''" 1
 
-# 9. «X no responde»: se congelan los Ajustes de verdad y Android saca su aviso. Con un «sí» la cierra; sin respuesta no toca nada
+# 9. «X no responde»: se congela una app de verdad y Android saca su aviso. Con un «sí» la cierra; sin respuesta no toca nada.
+# No los Ajustes: Android les sigue mandando trabajo por detrás y los mata él solo, con el aviso, antes de que Nexa pueda tocarlo
 $ADB logcat -c || true
 $ADB shell settings put global hide_error_dialogs 0      # en el resto de la prueba esos avisos van escondidos
-$ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
-$ADB shell 'kill -STOP $(pidof com.android.settings)'; sleep 1
+CONG=""; for a in com.google.android.deskclock com.android.deskclock com.google.android.contacts com.android.contacts com.google.android.calendar; do $ADB shell pm path $a 2> /dev/null | grep -q package: && { CONG=$a; break; }; done
+CA=$($ADB shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $CONG | tr -d '\r' | tail -n 1)
+$ADB shell am start -W -n "$CA" > /dev/null 2>&1; sleep 5; $ADB shell input tap 540 1700; sleep 2
+echo "congelo $CONG"; $ADB shell "kill -STOP \$(pidof $CONG)"; sleep 1
 $ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
 espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 1; foto e19-05-no-responde
 echo "aviso de Android a la vista: $($ADB shell dumpsys window windows | grep -c 'Application Not Responding')"
 gancho "--es oido 'ciérrala'" 9; foto e19-06-cerrada
+echo "la app sigue viva: $($ADB shell pidof $CONG | grep -c .)"; $ADB shell dumpsys activity exit-info $CONG | grep -m2 -E "reason=|description=" || true
 marca 'NO RESPONDE' "$P|no responde:" 30
-$ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true
+$ADB shell "kill -CONT \$(pidof $CONG)" > /dev/null 2>&1 || true
 $ADB shell settings put global hide_error_dialogs 1 || true
 
 # 10. Dentro de la app: va en el tramo 21, con las otras pantallas de la app
