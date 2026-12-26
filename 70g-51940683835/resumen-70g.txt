@@ -1,0 +1,37 @@
+✓ el servidor de prueba está en Gratis de verdad: hay funciones no incluidas
+✓ rutina que arranca sola: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ rutina: no quedó guardada
+✓ comparar dos publicaciones: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ comparar: no da la comparación
+✓ comparar la última con la anterior: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ tu día en Lurveta a una hora: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ tu día en Lurveta: no quedó puesto
+✓ avísame cuando: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ alerta: no quedó puesta
+✓ informe semanal: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ informe: no quedó puesto
+✓ contesto por ti: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ contesto: no se encendió
+✓ contesto con horario: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ horario: no quedó puesto
+✓ trato para cada quien: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ trato: no quedó guardado
+✓ tu día armado: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ día armado: no lo armó
+✓ rutinas en varios celulares: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ varios celulares: no empezó a pasar nada
+✓ burbuja de otro color: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ burbuja: sigue la de siempre
+✓ probar un estilo y quedarse con él: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ probar: vuelve a la de siempre
+✓ tema del mensaje del día: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ tema: no lo cambia
+✓ encargo largo: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ página: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ modelo 3D: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ documento: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ publicar a una hora: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ publicar luego: no quedó para una hora
+✓ nada se abrió por debajo: ni subidas, ni ausencias, ni encargos, ni creaciones
+✓ «ver Premium» abre los planes dentro de Nexa
+TRAMO 70g: 36 bien · 0 mal

@@ -1,0 +1,26 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/lurveta/numeros
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/semana
+POST /nexus/ausencia → 402 (Gratis)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /casa 
+POST /creaciones {"clase":"pagina","pedido":"hazme una pagina del ciclo del agua","id":"422a9eeb-7bc1-4e40-b85d-a955e52e6e2f"}
+POST /creaciones {"clase":"modelo","pedido":"un reloj por dentro pa ver las piezas","id":"5d62611b-90f2-451b-8022-2af976a4c224"}
+POST /creaciones {"clase":"word","pedido":"hazme una carta en word para pedir vacaciones","id":"80dd20bd-0605-4f0a-9373-289610f3e2e4"}
+POST /nexus/publicar/preparar {"orden":"publica musica.apk y ponle Musicor","archivo":{"nombre":"musica.apk","bytes":307200,"tipo":"application/vnd.android.package-archive"}}
+GET /nexus/app/plan
+GET /casa/encargos 
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
