@@ -48,6 +48,9 @@ const FUNCIONES = Object.freeze([
     { id: 'alertas',        plan: 'avanzado', existe: false, nombre: 'Alertas a tu medida' },
     { id: 'informe',        plan: 'avanzado', existe: false, nombre: 'Informe semanal para creadores' },
     { id: 'varios_equipos', plan: 'avanzado', existe: false, nombre: 'Tus rutinas en varios celulares' },
+    { id: 'paginas',        plan: 'avanzado', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
+    { id: 'modelos_3d',     plan: 'avanzado', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
+    { id: 'documentos',     plan: 'avanzado', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
 ].map(Object.freeze));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
