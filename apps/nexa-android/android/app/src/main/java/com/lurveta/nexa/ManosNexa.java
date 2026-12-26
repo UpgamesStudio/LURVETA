@@ -1091,8 +1091,10 @@ public class ManosNexa extends AccessibilityService {
     }
     void soltarEspera() {
         if (espera != null) Registro.i(TAG, "callada: olvido lo que esperaba respuesta");
-        espera = null;
+        espera = null; OfertaNexa.suelta();
     }
+    /** La pregunta que espera respuesta ahora mismo; null si ya se contestó, se cambió de tema, se descartó o se le pasó el tiempo. */
+    Object preguntaAbierta() { JSONObject e = espera; return e != null && SystemClock.uptimeMillis() < esperaHasta ? e : null; }
 
     /**
      * 0.6.11: sin «nexa» (con la conversación abierta, o un nombre parecido que pudo no ser para ella) solo vale lo que es
@@ -2101,8 +2103,8 @@ public class ManosNexa extends AccessibilityService {
 
     /** Ejecuta una acción. `nodos` es la pantalla que vio el cerebro (para «i»); si es null se lee al momento. */
     Hecho hacer(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
-        String t = a.optString("tipo"); Hecho h = null; OfertaNexa.empieza(t);      // mientras ayuda a ver, leer o llamar no se ofrece nada
-        try { return h = hace(a, nodos, conPaciencia); } finally { OfertaNexa.acaba(t, h == null ? "" : h.texto); }
+        String t = a.optString("tipo"); Hecho h = null; JSONObject antes = espera; OfertaNexa.empieza(t);      // mientras ayuda a ver, leer o llamar no se ofrece nada
+        try { return h = hace(a, nodos, conPaciencia); } finally { JSONObject e = espera; OfertaNexa.acaba(t, h == null ? "" : h.texto, e == antes ? null : e); }
     }
     private Hecho hace(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
         String tipo = a.optString("tipo");

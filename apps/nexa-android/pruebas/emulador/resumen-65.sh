@@ -5,8 +5,9 @@ apagado() { [ "$(tramo "$1 ---" "$2 ---" | grep -m1 '^brillo tras conectar' | gr
 ok "en una emergencia no se ofrece ningún plan, y sigue" "grep -q '^en la emergencia: ofertas 0,.*canceladas 0\$' '$E'"
 ok "leyendo un chat no se ofrece ningún plan" "grep -q '^leyendo: ofertas 0,' '$E'"
 [ $PUB = 1 ] && ok "en los dos sitios dice «Ahora no puedo cambiar eso»" "[ \$(n 'en la emergencia' 'ahora no') -ge 3 ] && [ \$(n 'leyendo' 'ahora no') -ge 1 ] && tramo 'LOS PLANES NO' 'EMERGENCIA ---' | grep -q 'panel: dice «Ahora no puedo cambiar eso'"
-ok "leyendo la pantalla, con la pregunta abierta, no se ofrece ningún plan" "grep -q '^la pantalla: ofertas 0,' '$E'"
-[ $PUB = 1 ] && ok "leyendo la pantalla dice «Ahora no puedo cambiar eso», y pasada la lectura sí ofrece" "[ \$(n 'la pantalla' 'ahora no') -ge 1 ] && grep -q '^pasada la lectura: ofertas [1-9]' '$E'"
+ok "leyendo la pantalla no se ofrece ningún plan" "grep -q '^la pantalla: ofertas 0,' '$E'"
+[ $PUB = 1 ] && ok "leyendo la pantalla dice «Ahora no puedo cambiar eso»" "[ \$(n 'la pantalla' 'ahora no') -ge 1 ]"
+[ $PUB = 1 ] && ok "si la calla, o si pide otra cosa con la pregunta abierta, sí ofrece" "grep -q '^callada la lectura: ofertas [1-9]' '$E' && grep -q '^otra orden con la pregunta abierta: ofertas [1-9]' '$E'"
 ok "con el plan al día la rutina arranca sola" "apagado 'PASADA LA LECTURA' 'CON EL PLAN AL DIA'"
 ok "si el servidor no contesta, sigue, y no dice que terminó" "apagado 'CON EL PLAN AL DIA' 'SIN SERVIDOR' && grep -q '^avisos sin internet: 0\$' '$E'"
 if [ $PUB = 1 ]; then
