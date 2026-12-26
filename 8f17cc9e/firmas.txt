@@ -1,0 +1,24 @@
+== 8f17cc9e/Nexa-final.apk
+5100152d39264cb73a5a8a0140b44b7fc426f50afa9bab737805bcd8ae77169d  8f17cc9e/Nexa-final.apk
+84871838 bytes
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+V2 Signer: certificate DN: CN="Nexa, version de prueba", O=Lurveta
+V2 Signer: certificate SHA-256 digest: 44d3fb2b0d9f3a50c44efa4df8d9415a29e94818baba724de5fbae7ef4fcd97b
+package: name='com.lurveta.nexa' versionCode='20' versionName='0.7.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+== 8f17cc9e/Nexa-publica-final.apk
+cb5a5c2de176f32e1ec5751ebbe4f55e8d0c4abf885d9f2810eb52c8b750d22a  8f17cc9e/Nexa-publica-final.apk
+46759420 bytes
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+V2 Signer: certificate DN: CN=Nexa, O=Lurveta
+V2 Signer: certificate SHA-256 digest: d9417cdb58aca5d5900c94054ea80bc10e0e28709cefa3c57bfb4fe4fbf502aa
+package: name='com.lurveta.nexa.app' versionCode='20' versionName='0.7.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
