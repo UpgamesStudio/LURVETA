@@ -9,7 +9,7 @@ const d=require('./ayuda-frases.json');
 // ── La regla ────────────────────────────────────────────────────────────────
 // Copiada tal cual de ayuda-comprobar.js, la que se compara con el teléfono. caso(texto) → la etiqueta de la lista: '', 'propia', 'otra',
 // 'dudosa', 'recado' y, si ya se hizo daño, con «+» al final. El orden y los tamaños los explica el json (`orden`, `largo`)
-const R=Object.fromEntries(Object.entries(d.patrones).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>new RegExp(x)):new RegExp(v,k==='contesta'?'i':['cosa','clave','corte','orilla'].includes(k)?'g':'')]));
+const R=Object.fromEntries(Object.entries(d.patrones).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>new RegExp(x)):new RegExp(v,k==='contesta'?'i':['cosa','clave','corte','orilla','antes_vio'].includes(k)?'g':'')]));
 const C=d.corrige.map(([a,b])=>[new RegExp(a,'g'),b]),Z=d.tamanos,GRAVE=['','dudosa','recado','otra','propia','recado+','otra+','propia+'];
 const NUM=new Map(),RZ=Object.fromEntries(Object.entries(d.raices).map(([k,l])=>[k,l.map(r=>r.map(x=>{if(!NUM.has(x))NUM.set(x,NUM.size);return NUM.get(x)}))])),TODAS=[...NUM.keys()];
 const trae=m=>TODAS.map(x=>m.includes(x));
@@ -25,9 +25,11 @@ const sola=(m,v)=>{const f=hay('ficcion',m),i=hay('info',m)&&!hay('cercano',m);
 const mas=(a,b)=>GRAVE.indexOf(b)>GRAVE.indexOf(a)?b:a,parte=(m,v)=>sola(m.replace(R.orilla,''),v);
 const una=m=>{const g=R.motivo.exec(m);if(g)m=g[1];const v=trae(m);let peor=sola(m,v);
   if(peor.startsWith('recado')||peor==='propia+'||hay('recado',m)||hay('texto',m)||hay('de_texto',m))return peor;
-  let de=0,n=0,vecina=hay('vecina',m);const t=R.completa.exec(m);if(t&&!hay('pega',t[0])){peor=mas(peor,parte(m.slice(t[0].length+1),v));n++}
+  const titulo=hay('hay_titulo',m),w=titulo&&R.visto.exec(m);if(w){const q=m.slice(w[0].length);let r=parte(q,v);if(r&&hay('solo_titulo',w[0].trim())&&!hay('hecho',q))r='dudosa';peor=mas(peor,r)}
+  if(titulo&&hay('cuenta_suyo',m)){let k=0;for(const x of m.matchAll(R.antes_vio)){if(k++>=4)break;const antes=m.slice(0,x.index);if(x.index>0&&!hay('pega',antes)){peor=mas(peor,parte((antes+' '+x[1]).trim(),v));break}}}
+  let de=0,n=0,viendo=titulo&&hay('viendo',m),vecina=hay('vecina',m);const t=R.completa.exec(m);if(t&&!hay('pega',t[0])){peor=mas(peor,parte(m.slice(t[0].length+1),v));n++}
   for(const c of m.matchAll(R.corte)){if(n>=9)break;const antes=m.slice(de,c.index),otra=hay('vecina',m.slice(c.index+1));
-    if(!otra&&!vecina||hay('pega',antes))continue;peor=mas(peor,parte(antes,v));de=c.index+1;vecina=otra;n++}
+    if(!otra&&!vecina||hay('pega',antes)||viendo&&!otra&&hay('de_la_trama',m.slice(c.index+1)))continue;peor=mas(peor,parte(antes,v));de=c.index+1;vecina=otra;n++}
   return n===0?peor:mas(peor,parte(m.slice(de),v))};
 const escoge=l=>{const r=[...new Set(l)];let z=0;for(const x of r)z+=x.length;if(z<=Z.mira&&r.length<=Z.piezas)return r;const n=new Map(r.map(x=>[x,new Set(x.match(R.clave)).size])),s=[r[0],r[r.length-1]];z=s[0].length+s[1].length;
   for(const x of r.slice(1,-1).sort((a,b)=>n.get(b)-n.get(a))){if(s.length>=Z.piezas)break;if(z+x.length>Z.mira)continue;s.push(x);z+=x.length}return s};
