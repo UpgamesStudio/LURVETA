@@ -28,6 +28,7 @@ const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
 const TopeDia = require('../modulos/nexus/topeDia');
+const Grupos = require('../modulos/nexus/grupos');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
 const Hilo = require('../modulos/nexus/hilo');
@@ -314,6 +315,8 @@ function registrar(app, deps) {
         if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
+        const freno = await Grupos.frena(req, { Usuario, mirada: true, logger });   // muchas cuentas nuevas de una misma persona
+        if (freno) return res.status(429).json(freno);
         // Preguntar por lo que ve en realidad aumentada es una comodidad: gasta como conversar (y no la mitad, como la asistencia)
         let mira = null;
         if (req.body?.para === 'realidad' && conBolsa(req)) {
@@ -345,6 +348,8 @@ function registrar(app, deps) {
         const v = Asistir.validar(req.body || {});
         if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que hay que leer o la pregunta.' });
         if (!(await Limites.permitir(`asistir:${usuario}`, [[Limites.MIN, 20]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
+        const freno = await Grupos.frena(req, { Usuario, logger });
+        if (freno) return res.status(429).json(freno);
         if (await noAlcanza(req, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);

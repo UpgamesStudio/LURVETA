@@ -203,7 +203,7 @@ async function abrir(req, u, { imagen = false, logger } = {}) {
     catch (e) { logger?.error?.(`[nexa bolsa] ${e.message}`); }   // si la base falla, la ayuda sigue: nunca se corta por la cuenta
     return true;
 }
-const anotar = (req, modelo, uso) => { if (req.bolsa && uso) { req.bolsa.micro += microUsd(modelo, uso); req.bolsa.veces++; } };
+const anotar = (req, modelo, uso) => { if (req.grupo && uso) require('./grupos').anotar(req, microUsd(modelo, uso)); if (req.bolsa && uso) { req.bolsa.micro += microUsd(modelo, uso); req.bolsa.veces++; } };
 async function cerrar(req, logger) {
     const b = req.bolsa; if (!b) return; req.bolsa = null;
     try { await (b.veces ? liquidar(req.usuario, b.id, { micro: b.micro }) : soltar(req.usuario, b.id)); } catch (e) { logger?.error?.(`[nexa bolsa] ${e.message}`); }
