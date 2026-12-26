@@ -599,7 +599,8 @@ final class Ordenes {
 
     /** ¿La frase trae una corrección a mitad («no, mejor…»)? Esas las entiende mejor el servidor cuando está. */
     static boolean dudosa(String texto) {
-        return Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find() && Negacion.entender(texto, false) == null;      // lo que ya resolvió el «no» no va a que lo adivinen
+        if (!Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find()) return false;
+        String p = Negacion.entender(texto, false); return p == null || !p.isEmpty() && !p.contains("\"tipo\":\"decir\"");      // lo que se retiró no va a que lo adivinen
     }
 
     // «ábrame», «búsqueme», «márquele», «llévame», «páramela»: el verbo con su «me», «le», «la» pegado
@@ -703,7 +704,7 @@ final class Ordenes {
             String p = Varias.silencio(texto);
             if (p == null) p = Negacion.entender(texto, hondo > 0);
             if (p == null) p = Varias.entender(texto);
-            return Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p);
+            return Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p, texto);
         } finally { if (hondo == 0) HONDO.remove(); else HONDO.set(hondo); }
     }
     /** Lo mismo sin mirar si la frase lo niega o se arrepiente: solo para Negacion y Varias. */

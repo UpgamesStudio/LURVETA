@@ -52,6 +52,7 @@ final class Varias {
     private static final String ANTES = "(?:(?:nexa|oye|oiga|hey|por favor|porfa|parce|bueno|listo|pues|entonces|ah|y)[ ,]+)*";
     private static final Pattern A_OTRO = Pattern.compile("(?<![a-zñ])(?:dile|digale|decile|diles|escribel[ea]s?|escribal[ea]s?|mandal[ea]s?|mandel[ea]s?|enviale|enviele|avisale|avisele|contestale|contestele|respondele|respondale|preguntale|preguntele|cuentale|cuentele|que diga|publi[a-z]+|escrib[ae])(?![a-zñ])");
     private static final Pattern NO_OLVIDE = Pattern.compile("^(?<x>" + ANTES + "(?:que )?)(?:no (?:me )?(?:dejes?|vaya[s]? a dejar|permitas?) (?:que )?(?:(?:se )?me )?olvid(?:ar|e|es)(?:me|se(?:me)?)?(?: de)?|no (?:te |se )?(?:le |te )?(?:olvides?|vaya[s]? a olvidar(?:te|se)?)(?: de)? (?:recordar|acordar|avisar)me(?: de)?)(?= )");
+    private static final Pattern DE_VOS = Pattern.compile("^(?<x>" + ANTES + ")(?<v>escribi|respondi)(?=l[eo]s? )");
     private static final Pattern WASAP = Pattern.compile("^(?<x>" + ANTES + ")(?<v>mandal?e|mandel?e|enviale|enviele|escribele|escribale|manda|mande|envia|envie)(?<n>(?: un| otro| el)? (?:whats?app|wasap|guasap|wasa|mensaje (?:de|por) (?:whats?app|wasap|guasap)))(?<a> (?:a|al) [a-zñ ]+?)(?= (?:que|diciendole que|diciendo que|para decirle que|y (?:digale|dile|le dices|le dice|digame|dime) que) )(?<q> (?:diciendole|diciendo|para decirle|y (?:digale|dile|le dices|le dice)))?(?= que )");
     /** «Póngale a Nati que ya voy» es escribirle, no poner música. */
     private static final Pattern PONGALE = Pattern.compile("^(?<x>" + ANTES + ")(?<v>ponle|pongale|ponele)(?= (?:a|al) (?!la |el |los |las |mi (?:musica|celular|telefono)|todo |ese |esa |eso |esto )[a-zñ]+(?: [a-zñ]+){0,2}? que )");
@@ -69,7 +70,9 @@ final class Varias {
             t = cambia(t, "^(?:nexa,? |oye,? |por favor,? )*pong(?:a|ale|ame|as) (?=(?:la |tu |su )?(?:burbuja|bolita)(?![a-zñ]))", "pon ");
             l = Ordenes.llano(t);
         }
-        if (l.length() != t.length()) return t; Matcher m = NO_OLVIDE.matcher(l);
+        if (l.length() != t.length()) return t; Matcher m = DE_VOS.matcher(l);      // «escribile a Nati que ya voy», de vos
+        if (m.find()) { t = t.substring(0, m.end("x")) + (m.group("v").startsWith("escrib") ? "escríbe" : "respónde") + t.substring(m.end("v")); l = Ordenes.llano(t); if (l.length() != t.length()) return t; }
+        m = NO_OLVIDE.matcher(l);
         if (m.find()) return "recuérdame" + t.substring(m.end());
         m = UN_WASAP.matcher(l); if (m.find()) return t.substring(0, m.end("a")) + " por WhatsApp" + t.substring(m.end());      // «mándele a Nati un wasap que ya voy»
         m = WASAP.matcher(l); if (m.find() && !m.group("a").matches(".* (?:que|y|si) .*")) return t.substring(0, m.end("v")) + t.substring(m.start("a"), m.end("a")) + " por WhatsApp" + t.substring(m.end());
@@ -161,7 +164,9 @@ final class Varias {
     private static String texto(String p) { Matcher m = TEXTO.matcher(p); return m.find() ? m.group(1) : ""; }
     private static String conTexto(String p, String t) { return p.contains("\"texto\":") ? TEXTO.matcher(p).replaceFirst(Matcher.quoteReplacement("\"texto\":\"" + t + "\"")) : p.substring(0, p.length() - 1) + ",\"texto\":\"" + t + "\"}"; }
     /** «La cita del martes» quedaba en «la cita del»: el día se fue a la fecha y dejó el enlace colgando. */
-    static String sinCola(String p) { return p == null || !p.contains("\"tipo\":\"recordatorio\"") ? p : p.replaceAll("(\"tipo\":\"recordatorio\",\"texto\":\"[^\"]*?[^\" ]) (?:del?|el|la|para|para el|para la|por|al?|en|en la)\"", "$1\""); }
+    static String sinCola(String p, String texto) {
+        if (p != null && Ordenes.llano(texto).contains(" que asi ") && p.contains(" que\",\"texto\":\"")) p = p.replaceAll("(\"contacto\":\"[^\"]+?) que\",\"texto\":\"([^\"]*)\",\"literal\":\"si\"", "$1\",\"texto\":\"así $2\"");      // «dile a Nati que así está bien»
+        return p == null || !p.contains("\"tipo\":\"recordatorio\"") ? p : p.replaceAll("(\"tipo\":\"recordatorio\",\"texto\":\"[^\"]*?[^\" ]) (?:del?|el|la|para|para el|para la|por|al?|en|en la)\"", "$1\""); }
 
     // ── «Llama a mamita y a papá» ──
     private static final Pattern LLAMADAS = Pattern.compile("^" + ANTES + "(?:llama|llame|marca|marque)(?:me|le)? (?<a>(?:a|al) [a-zñ]+(?: [a-zñ]+){0,2}?),? y (?:tambien |despues |luego )?(?:llama |llame )?(?<b>(?:a|al) [a-zñ]+(?: [a-zñ]+){0,2}?)(?:[ ,]+(?:por favor|porfa|gracias))*$");

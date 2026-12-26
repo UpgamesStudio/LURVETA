@@ -52,6 +52,7 @@ final class PlanNo {
     static List<N> prohibe(String frase) {
         List<N> r = new ArrayList<>(); String f = frase == null ? "" : frase, l = llano(f);
         for (String[] c : Negacion.niega(f)) {
+            if (c[0].equals("hacer") && c[1].startsWith("caso")) continue;      // «no me hagas caso, pon una alarma»
             N n = new N(c[1]); for (int i = 0; i < V.length; i++) if (V[i].matcher(c[0]).matches()) n.clases.add(VERBOS[i][0]);
             r.add(n);
         }
@@ -108,17 +109,21 @@ final class PlanNo {
     /** El tipo del primer paso que hace lo que la frase pidió que no, o null si ninguno. */
     static String choca(List<Map<String, String>> pasos, String frase) {
         // Lo que se retiró al final, y lo que solo se pregunta («¿qué pasa si apago el celular?»), no se hace
-        if (Negacion.retirada(frase) || CUENTO.matcher(llano(frase)).matches()) { for (Map<String, String> p : pasos) if (!hace(p).isEmpty() && !hace(p).matches("leer\\|abrir") && !"buscar".equals(p.get("tipo"))) return p.get("tipo"); return null; }
+        if (Negacion.retirada(frase) || CUENTO.matcher(llano(frase)).matches()) { for (Map<String, String> p : pasos) if (!hace(p).isEmpty() && (!llano(frase).endsWith("un momento") || DELICADO.matcher(p.get("tipo") + " " + p.get("estado")).matches()) && !hace(p).matches("leer\\|abrir") && !"buscar".equals(p.get("tipo"))) return p.get("tipo"); return null; }
+        // «Llama a Nati, no no, llama a mamita»: solo vale lo último
+        String fin = Negacion.ultima(frase);
+        if (!fin.isEmpty()) for (Map<String, String> p : pasos) { String h = hace(p), quien = llano(p.get("contacto")); boolean pide = h.isEmpty(); for (String c : h.split("\\|")) pide |= repite(fin, c); if (!pide || !quien.isEmpty() && llano(frase).contains(quien) && !llano(fin).contains(quien)) return p.get("tipo"); }
         if (CUENTA.matcher(llano(frase)).find() && !Negacion.manda(frase)) for (Map<String, String> p : pasos) if (DELICADO.matcher(p.get("tipo") + " " + p.get("estado")).matches()) return p.get("tipo");
         List<N> no = prohibe(frase); if (no.isEmpty()) return null; boolean pura = pura(frase); String resto = SIN.matcher(LE_DIJE.matcher(llano(Negacion.resto(frase))).replaceAll(" ")).replaceAll(" ");
-        for (Map<String, String> p : pasos) { String h = "|" + hace(p) + "|"; if (h.equals("||")) continue; for (N n : no) {
+        for (Map<String, String> p : pasos) { String h = "|" + hace(p) + "|"; if (h.equals("||")) continue; String quien = llano(p.get("contacto")); for (N n : no) {
+            if (!quien.isEmpty() && (" " + n.de + " ").contains(" " + quien + " ") && !(" " + llano(resto) + " ").contains(" " + quien + " ") && n.clases.stream().anyMatch(c -> h.contains("|" + c + "|"))) return p.get("tipo");      // «no le escribas a mamita, escríbele a Nati»
             if (n.clases.contains("todo") && !"decir".equals(p.get("tipo")) && (pura || !otra(n.de, cosa(p)) && !n.de.isEmpty())) return p.get("tipo");
             for (String c : n.clases) if (h.contains("|" + c + "|") && !otra(n.de, cosa(p)) && (pura || !repite(resto, c) || nombra(n.de, cosa(p)) && !nombra(resto, cosa(p)))) return p.get("tipo"); } }
         return null;
     }
     /** «no llames a Ana, llama a Luis»: esa clase también se pide sin el «no». */
     private static boolean repite(String resto, String clase) {
-        String r = " " + llano(resto) + " "; String[][] f = { { "subir", "sub[ei]\\w*|aumenta\\w*" }, { "bajar", "baj[ae]\\w*" }, { "apagar", "apag\\w*|quita\\w*|bloquea\\w*" }, { "prender", "prend\\w*|enciend\\w*|activ\\w*|pon\\w*" }, { "enviar", "dile\\w*|mand\\w*|envi\\w*|escrib\\w*|respond\\w*|contest\\w*" }, { "publicar", "public\\w*" }, { "llamar", "llam\\w*|marca\\w*" }, { "borrar", "borr\\w*|elimin\\w*|quita\\w*" }, { "abrir", "abr\\w*|pon\\w*|busca\\w*|entra\\w*|reproduce\\w*" }, { "crear", "pon\\w*|recuerda\\w*|crea\\w*|programa\\w*|despierta\\w*" }, { "pasar", "pasa\\w*|cambia\\w*|siguiente" }, { "leer", "lee\\w*" }, { "tocar", "toca\\w*" } };
+        String r = " " + llano(resto) + " "; String[][] f = { { "subir", "sub[aei]\\w*|aument\\w*" }, { "bajar", "baj[ae]\\w*" }, { "apagar", "apag\\w*|quit\\w*|bloque\\w*" }, { "prender", "prend\\w*|enciend\\w*|activ\\w*|pon\\w*" }, { "enviar", "dile\\w*|dig\\w*|avis\\w*|mand\\w*|envi\\w*|escrib\\w*|respond\\w*|contest\\w*" }, { "publicar", "public\\w*" }, { "llamar", "llam\\w*|marc\\w*|marqu\\w*" }, { "borrar", "borr\\w*|elimin\\w*|quit\\w*" }, { "abrir", "abr\\w*|pon\\w*|busc\\w*|busqu\\w*|entr[ae]\\w*|reprodu\\w*" }, { "crear", "pon\\w*|recuerd\\w*|cre[ae]\\w*|program\\w*|despiert\\w*" }, { "pasar", "pasa\\w*|cambia\\w*|siguiente" }, { "leer", "lee\\w*" }, { "tocar", "toca\\w*" } };
         for (String[] x : f) if (x[0].equals(clase)) return r.matches(".* (?:" + x[1] + ") .*"); return false;
     }
 }
