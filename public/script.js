@@ -4952,7 +4952,7 @@ document.addEventListener('keydown', e => {
     // Sin marca en este navegador (datos borrados, otra pestaña…): el servidor sabe si esta sesión ya aceptó
     try {
       const r = await api(s), d = await r.json().catch(() => ({}));
-      if (r.ok && d.aceptada && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
+      if (r.ok && d.enSesion && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
     } catch (_) {}
     if (sesion()?.token === s.token) mostrar(s, h);
   }
