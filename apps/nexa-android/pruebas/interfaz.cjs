@@ -180,6 +180,8 @@ const RESPUESTAS = {
       // La versión pública: planes de Lurveta y la compra, con un proveedor de mentira
       if (u.pathname === '/nexus/app/plan') return json(200, { ok: true, ...plan });
       if (u.pathname === '/tienda/catalogo') return json(200, CATALOGO);
+      if (compra.sinRed && u.pathname.startsWith('/tienda/ventana')) return route.abort('internetdisconnected');
+      if (u.pathname === '/tienda/ventana' && req.method() === 'POST' && compra.pregunta && compra.pregunta(cuerpo.si || [])) return json(409, compra.pregunta(cuerpo.si || []));
       if (u.pathname === '/tienda/ventana' && req.method() === 'POST') return compra.niega ? json(compra.niega[0], compra.niega[1]) : json(200, { success: true, url: cuerpo.medio === 'paypal' ? 'https://www.sandbox.paypal.com/checkoutnow?token=1' : 'https://sandbox.mercadopago.com.co/checkout?pref_id=1', compra: { ...COMPRA(cuerpo.medio), estado: 'abierta' } });
       if (/^\/tienda\/ventana\/[a-f\d]{24}\/cancelar$/.test(u.pathname)) return json(200, { success: true, compra: { ...COMPRA(compra.medio), estado: compra.alCancelar || 'cancelada' } });
       if (/^\/tienda\/ventana\/[a-f\d]{24}$/.test(u.pathname)) return json(200, { success: true, compra: { ...COMPRA(compra.medio), estado: compra.estados.length > 1 ? compra.estados.shift() : compra.estados[0], motivo: compra.motivo || null } });
@@ -293,7 +295,7 @@ const RESPUESTAS = {
 
     // Lo que puede salir mal al pagar
     plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 7 };
-    const otra = async (x, hace) => { compra = x; [ctx, p] = await abre(); await p.evaluate(() => { try { localStorage.setItem('nexa_micro', 'toque'); } catch (_) {} }); await p.reload(); await llega(p, 'inicio'); await alPago(); await boton(p, 'Pagar').click(); await hace(); await ctx.close(); };
+    const otra = async (x, hace) => { compra = x; [ctx, p] = await abre(); await p.evaluate(() => { try { localStorage.setItem('nexa_micro', 'toque'); } catch (_) {} }); await p.reload(); await llega(p, 'inicio'); if (x.lector) await pon(p, { lector: true }); await alPago(); await boton(p, 'Pagar').click(); await hace(); await ctx.close(); };
     await otra({ medio: 'mercadopago', estados: ['pendiente'] }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID }); await llega(p, 'pago-revision'); c.prueba('en revisión: que no pague otra vez', /No pagues otra vez/.test(await texto(p))); await foto(p, 'pub-12-revision'); });
     await otra({ medio: 'mercadopago', estados: ['rechazada'], motivo: 'La tarjeta no tiene fondos suficientes.' }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID }); await llega(p, 'pago-no'); c.prueba('rechazado: dice por qué', /La tarjeta no tiene fondos suficientes\. No compraste nada/.test(await texto(p)), await texto(p)); await foto(p, 'pub-13-no');
       await boton(p, 'Otro medio').click(); await llega(p, 'pagar'); c.prueba('«Otro medio» deja elegido el otro', await chip('PayPal').getAttribute('aria-checked') === 'true'); });
@@ -301,6 +303,91 @@ const RESPUESTAS = {
       compra.estados = ['aprobada']; plan = { plan: 'premium', hasta: EN(30), funciones: FUNCIONES }; await llega(p, 'pago-listo'); c.prueba('si el pago entra tarde, lo corrige solo', /Ya tienes Premium/.test(await texto(p))); plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }; });
     await otra({ medio: 'paypal', estados: ['abierta'], alCancelar: 'aprobada' }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID, no: true }); await llega(p, 'pago-listo'); c.prueba('salió, pero el pago sí había entrado: gana el pago', true); });
     await otra({ medio: 'mercadopago', estados: ['pendiente'], niega: [409, { success: false, code: 'PAGO_PENDIENTE', error: 'Tienes un pago en revisión.', compra: { ...COMPRA(), estado: 'pendiente' } }] }, async () => { await llega(p, 'pago-revision'); c.prueba('con un pago en revisión no abre otra ventana', !(await tel(p)).some(x => x[0] === 'abrirPago')); });
+
+    // La pregunta del servidor antes de cobrar: contesta solo la persona, y cada petición de pago se cuenta
+    const pagos = desde => pedidos.slice(desde).filter(x => x.m === 'POST' && x.ruta === '/tienda/ventana'), ventanas = async () => (await tel(p)).filter(x => x[0] === 'abrirPago').length;
+    const P1 = { success: false, code: 'OTRA_VEZ', error: 'Ya lo compraste hace 5 minutos. No se te cobró otra vez. Si quieres comprarlo de nuevo, recarga la página.', pregunta: { texto: 'Ya lo compraste hace 5 minutos. ¿Quieres comprarlo otra vez?', boton: 'Sí, comprarlo otra vez', si: 'a1'.repeat(16) } };
+    const P2 = { success: false, code: 'OTRO_PLAN', error: 'No se te cobró nada ahora.', pregunta: { texto: 'Tu pago de Avanzado 30 días sigue en revisión. Si se aprueba, tendrás los dos planes. ¿Quieres comprar también Premium 30 días?', boton: 'Sí, comprar también Premium 30 días', si: 'b2'.repeat(16) } };
+    const una = si => (si.includes(P1.pregunta.si) ? null : P1), dos = si => una(si) || (si.includes(P2.pregunta.si) ? null : P2), PASA = 1100;   // los botones no responden apenas sale la pregunta
+    const llano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const oido = async t => { await p.waitForTimeout(300); await terminaVoz(p); await p.waitForTimeout(300); await aviso(p, 'oido-final', { texto: t }); await p.waitForTimeout(300); };
+    let desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
+      await p.locator('.ob-pantalla button').last().click({ timeout: 700, force: true }).catch(() => {});
+      await llega(p, 'pago-pregunta'); const t = await texto(p);
+      c.prueba('la pregunta del servidor, con su texto y su botón', t.includes(P1.pregunta.texto) && t.includes(P1.pregunta.boton) && /No, no comprar/.test(t) && !/recarga la página/.test(t), t);
+      const f = await p.evaluate(() => { const a = document.activeElement, b = [...document.querySelectorAll('.ob-pie button')]; return { tag: a.tagName, txt: a.textContent, iguales: b.length === 2 && b[0].className === b[1].className, marcado: b.some(x => x.matches('[aria-checked=true],[aria-pressed=true],[autofocus]') || x === a) }; });
+      c.prueba('el lector de pantalla va al texto, y ningún botón viene marcado', f.tag === 'P' && f.txt === P1.pregunta.texto && f.iguales && !f.marcado, JSON.stringify(f));
+      const orden = await p.evaluate(x => { const l = []; const w = document.createTreeWalker(document.querySelector('.ob-pantalla:not([inert])'), NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('[aria-hidden=true]')) l.push(w.currentNode.textContent); return x.map(t => l.indexOf(t)); }, [P1.pregunta.texto, 'Premium por 30 días', '$56.000', P1.pregunta.boton]);
+      c.prueba('el lector pasa por el plan y el precio antes de llegar al botón de comprar', orden.every((n, i) => n >= 0 && (!i || n > orden[i - 1])), JSON.stringify(orden));
+      c.prueba('y en voz alta dice el plan y el precio', (await dichos(p)).some(x => /Es Premium por 30 días, 56\.000 pesos\./.test(x)));
+      c.prueba('la lee en voz alta', (await dichos(p)).some(x => x.startsWith(P1.pregunta.texto) && x.includes('di «sí» y enseguida «comprarlo otra vez»')));
+      await foto(p, 'pub-15-pregunta');
+      for (const d of ['sí', 'dale', 'Nexa, sí', 'cómpralo', 'sí, pero espera']) await oido(d);
+      c.prueba('un «sí» suelto no compra', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta', pagos(desde).length + ' ' + await cual(p));
+      await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300); await p.setViewportSize({ width: 390, height: 844 });
+      await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await aviso(p, 'pendiente'); await p.waitForTimeout(400);
+      c.prueba('al girar o volver a la app sigue la pregunta y no se pide nada', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta' && await ventanas() === 0);
+      await p.evaluate(() => { const b = document.querySelector('.ob-pie button'); b.click(); b.click(); b.click(); });
+      await llega(p, 'pago-espera'); await p.waitForTimeout(500); const l = pagos(desde);
+      c.prueba('con el sí se repite la misma petición, una vez, aunque se toque varias', l.length === 2 && JSON.stringify(l[1].cuerpo) === JSON.stringify({ ...l[0].cuerpo, si: [P1.pregunta.si] }) && await ventanas() === 1, JSON.stringify(l.map(x => x.cuerpo)));
+    });
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
+      await llega(p, 'pago-pregunta'); await p.evaluate(() => document.querySelectorAll('.ob-pie button').forEach(b => b.click())); await p.waitForTimeout(200);
+      c.prueba('un toque que venía de antes no contesta', await cual(p) === 'pago-pregunta' && pagos(desde).length === 1); await p.waitForTimeout(PASA);
+      await boton(p, 'No, no comprar').click(); await llega(p, 'inicio');
+      c.prueba('con el no, no se compra', pagos(desde).length === 1 && await ventanas() === 0 && (await dichos(p)).some(x => /No compré nada y no se te cobró/.test(x)));
+    });
+    // Su propia voz: nunca dice la frase entera, y ningún pedazo de lo que dijo, por donde lo corte el micrófono, compra
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
+      await llega(p, 'pago-pregunta'); const suyo = (await dichos(p)).pop();
+      c.prueba('en voz alta nunca dice entera la frase que compra', !(await dichos(p)).some(x => llano(x).includes(llano(P1.pregunta.boton))), suyo);
+      for (const eco of ['comprarlo otra vez', 'sí y enseguida comprarlo otra vez', 'o di sí y enseguida comprarlo otra vez', suyo]) await oido(eco);
+      c.prueba('el eco de lo que dijo no compra ni cuenta como una orden', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta', pagos(desde).length + ' ' + await cual(p));
+    });
+    // Los mismos cortes, todos, contra la regla: del final de lo que dijo, y de cualquier pedazo con el largo de la frase
+    { const l = llano(`${P1.pregunta.texto} Si no quieres, di «no». Para seguir, toca el botón, o di «sí» y enseguida «comprarlo otra vez».`).split(' '), f = llano(P1.pregunta.boton); let mal = 0;
+      for (let i = 0; i < l.length; i++) for (let j = i + 1; j <= l.length; j++) if (l.slice(i, j).join(' ') === f) mal++;
+      c.prueba('ningún corte de su voz es la frase', mal === 0); }
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una, lector: true }, async () => {
+      await llega(p, 'pago-pregunta'); await oido('sí, comprarlo otra vez');
+      c.prueba('con el lector de pantalla encendido, que lee el botón entero, por voz no se compra', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta' && (await dichos(p)).some(x => /toca el botón: por voz no vale/.test(x)));
+      await p.waitForTimeout(PASA); await boton(p, P1.pregunta.boton).click(); await llega(p, 'pago-espera'); c.prueba('y con el botón sí', pagos(desde).length === 2);
+    });
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: dos }, async () => {
+      await llega(p, 'pago-pregunta'); await oido('sí, comprarlo otra vez'); await hasta(p, t => document.body.innerText.includes(t), P2.pregunta.boton); await llega(p, 'pago-pregunta');
+      c.prueba('la frase completa sí vale, y cada pregunta pide la suya', pagos(desde).length === 2 && await ventanas() === 0); await foto(p, 'pub-16-pregunta-otro-plan');
+      await oido('sí, comprarlo otra vez'); c.prueba('la frase de la pregunta anterior no contesta esta', pagos(desde).length === 2); await p.waitForTimeout(PASA);
+      await boton(p, P2.pregunta.boton).click(); await llega(p, 'pago-espera'); const l = pagos(desde);
+      c.prueba('lleva los dos sí', l.length === 3 && JSON.stringify(l[2].cuerpo.si) === JSON.stringify([P1.pregunta.si, P2.pregunta.si]) && await ventanas() === 1, JSON.stringify(l.map(x => x.cuerpo)));
+    });
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: () => P1 }, async () => {
+      await llega(p, 'pago-pregunta'); await p.waitForTimeout(PASA); await boton(p, P1.pregunta.boton).click(); await p.waitForTimeout(900);
+      c.prueba('si pregunta otra vez lo mismo, no insiste', pagos(desde).length === 2 && await ventanas() === 0, String(pagos(desde).length));
+    });
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
+      await llega(p, 'pago-pregunta'); await p.waitForTimeout(PASA); compra.sinRed = true; await boton(p, P1.pregunta.boton).click(); await p.waitForTimeout(900);
+      c.prueba('sin internet no se da por comprado ni se repite solo', pagos(desde).length === 2 && await cual(p) === 'pago-pregunta' && await ventanas() === 0 && !(await boton(p, P1.pregunta.boton).isDisabled()), pagos(desde).length + ' ' + await cual(p));
+    });
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'] }, async () => {
+      await llega(p, 'pago-espera'); compra.sinRed = true; await aviso(p, 'compra-vuelta', { id: ID, no: true }); await p.waitForTimeout(1500);
+      c.prueba('cerró la ventana sin internet: sigue «Confirmando», ni pagado ni fallido', await cual(p) === 'pago-espera' && pagos(desde).length === 1, await cual(p));
+    });
+    const DUDA = 'Estamos confirmando tu pago anterior y no te cobramos otra vez. Puedes cerrar esta página: si pasó, te llega solo. Si no pasó, podrás usar otro medio en 8 minutos.';
+    for (const [code, estado, mas] of [['PAGO_POR_CONFIRMAR', 409, { compra: { ...COMPRA(), estado: 'abierta' } }], ['PAGO_POR_CONFIRMAR', 503, {}], ['PAGO_PENDIENTE', 409, {}]]) {
+      desde = pedidos.length;
+      await otra({ medio: 'mercadopago', estados: ['abierta'], niega: [estado, { success: false, code, error: DUDA, ...mas }] }, async () => {
+        await llega(p, 'pago-duda'); const t = await texto(p); if (mas.compra) await foto(p, 'pub-17-por-confirmar'); await oido('sí'); await p.waitForTimeout(400);
+        c.prueba(`${code} (${estado}${mas.compra ? ', con la compra abierta' : ''}): dice el texto y no ofrece ni intenta otro pago`, t.includes(DUDA) && !/Saliste sin pagar|Volver a pagar|Otro intento/.test(t) && pagos(desde).length === 1 && await ventanas() === 0 && await p.evaluate(x => document.activeElement.textContent === x, DUDA), t);
+      });
+    }
     compra = { medio: 'mercadopago', estados: ['abierta'] }; estadoChat = 402; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 0 };
     [ctx, p] = await abre(); await llega(p, 'micro'); await chip('Cuando diga').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio'); c.prueba('«cuando diga nexa» enciende el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",true]');
     await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin mensajes: dice qué sigue gratis', /no gasta mensajes/.test(await texto(p)) && /Recordatorios y emergencia/.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
