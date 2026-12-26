@@ -399,6 +399,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
             // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
+            if (i.hasExtra("pin_teclas")) { ManosNexa v = ManosNexa.viva; new Thread(() -> Log.i("ManosNexa", "prueba: teclas del bloqueo " + (v == null ? -1 : v.teclasDelPin().size()))).start(); return; }
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // 0.7: los límites de la versión pública
             if (i.hasExtra("compra")) {      // «tapa»: la pantalla de mentira hace de ventana de pago; «mira»: si Nexa la mira; «revisa=ID»: cómo quedó

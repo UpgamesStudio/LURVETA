@@ -133,6 +133,8 @@ final class Callar {
 
     // Colgar una llamada que acaba de marcar: solo una orden clara de colgar. «No», «espere» o «déjelo» pueden ser para quien ya contestó
     private static final Pattern P_CUELGA = Pattern.compile("(?:" + RELLENO + " )*(?:(?:cuelg[aou]\\w*|colg\\w+)(?: (?:ya|la|el|esa|ese|llamada|telefono))*|(?:cort|cancel|termin|fren|par|anul|deten)\\w* (?:la|esa|esta) llamada|cort(?:a|e|al[ao]|el[ao])|cancel(?:a|e|al[ao]|el[ao])(?: ya)?|(?:no|ya no|mejor no)(?: (?:l[aeo]s?|me l[ao]))? (?:llam|marqu)\\w*(?: (?:a|todavia|aun|ahora|mas|nada).*)?)(?: " + RELLENO + ")*");
+    /** ¿Dice que se trata de la llamada? «Cancela» o «no la llames» a secas no. */
+    static boolean nombraLlamada(String dicho) { return Parecido.llano(dicho).matches(".*\\b(?:cuelg|colg|cort|llamada).*"); }
     static boolean cuelga(String dicho) { return P_CUELGA.matcher(Parecido.llano(dicho)).matches(); }
 
     static boolean cancelaDictado(String dicho) { String l = Parecido.llano(dicho); return !l.isEmpty() && P_DICTADO.matcher(l).matches(); }

@@ -1096,6 +1096,11 @@ public class ManosNexa extends AccessibilityService {
             if (emergencia.frena(orden)) return;
             if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
         }
+        // «Nexa, cuelga» no hace fila: corta lo que esté haciendo o esperando y cuelga. Solo si nombra colgar o la llamada («cancela», ocupada, es para lo que hace)
+        if (ocupado && enUnaLlamada() && Callar.cuelga(orden) && Callar.nombraLlamada(orden)) {
+            parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "llamada: «cuelga» con Nexa ocupada, corta lo anterior");
+            Hecho c = colgar(); if (!c.ok) decirEnVoz(c.texto); else panel.callar(orden); return;
+        }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
         if (!Socorro.urgente(orden) && (Callar.cierra(orden, false) || ocupado && Callar.frena(orden) || marcando() && (Callar.cuelga(orden) || Callar.para(orden) && Ordenes.entender(orden) == null)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden, true); return; }
         if (parecida && !Socorro.urgente(orden)) { panel.enviar(orden, true); return; }
@@ -1887,7 +1892,8 @@ public class ManosNexa extends AccessibilityService {
         boolean[] calla = { false };
         AccessibilityNodeInfo r = raizDeApp(calla);
         int f = calla[0] ? NO_CONTESTA : r == null ? LIBRE : mira(r);
-        if (f == NO_CONTESTA && Vetadas.paquete(ultimaAppDelante)) return VETADA;      // el nombre ya lo había dicho Android
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && Vetadas.paquete(ultimaAppDelante)) return VETADA;      // el nombre ya lo había dicho Android
         if (f != LIBRE || !todas) return f;
         // Hay ventanas que Android no pone en la lista: ahí cuenta la última app que avisó que abría una
         if (r != null && Vetadas.paquete(ultimaAppDelante)) return VETADA;
@@ -1895,7 +1901,7 @@ public class ManosNexa extends AccessibilityService {
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                 AccessibilityNodeInfo x = w.getRoot();
-                if (x != null && propia(x)) continue;
+                if (x != null && propia(x) || x == null && pequena(w)) continue;
                 int g = mira(x);
                 if (g == VETADA) return VETADA;
                 if (g != LIBRE) f = g;
@@ -1936,7 +1942,7 @@ public class ManosNexa extends AccessibilityService {
                 for (AccessibilityWindowInfo w : getWindows()) {
                     if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                     AccessibilityNodeInfo x = w.getRoot();
-                    if (x == null) { entera = false; break; }
+                    if (x == null) { if (pequena(w)) continue; entera = false; break; }
                     if (propia(x)) continue;
                     ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); cola.add(x);
                     for (int vistos = 0; entera && !cola.isEmpty() && vistos < 3000; vistos++) {
@@ -1977,6 +1983,11 @@ public class ManosNexa extends AccessibilityService {
 
     /** La app que la persona tiene delante. Nexa no se mira ni se toca a sí misma: con su panel abierto, es la app de debajo. */
     AccessibilityNodeInfo raizDeApp() { boolean[] calla = { false }; AccessibilityNodeInfo r = raizDeApp(calla); return calla[0] ? null : r; }
+    /** Una ventanita del fabricante que nunca contesta no puede dejar a Nexa sin hacer nada: menos del 15 % de la pantalla no cuenta. Si contesta y es de un banco, sí. */
+    private boolean pequena(AccessibilityWindowInfo w) {
+        Rect b = new Rect(); w.getBoundsInScreen(b); DisplayMetrics dm = getResources().getDisplayMetrics();
+        return !b.isEmpty() && (long) b.width() * b.height() * 100 < 15L * dm.widthPixels * dm.heightPixels && !Vetadas.paquete(ultimaAppDelante);
+    }
     /** calla[0] queda en true si hay una app encima que no contestó: lo que devuelve, si devuelve algo, es otra de más abajo. */
     private AccessibilityNodeInfo raizDeApp(boolean[] calla) {
         final long desde = SystemClock.uptimeMillis();
@@ -1995,7 +2006,7 @@ public class ManosNexa extends AccessibilityService {
             for (AccessibilityWindowInfo w : ventanas) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                 AccessibilityNodeInfo x = w.getRoot();
-                if (x == null) capaCallada = Math.max(capaCallada, w.getLayer());
+                if (x == null && !pequena(w)) capaCallada = Math.max(capaCallada, w.getLayer());
                 if (x == null || propia(x)) continue;
                 if (w.getLayer() > capa) { capa = w.getLayer(); mejor = x; }
             }
@@ -2909,11 +2920,28 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // Las teclas del teclado numérico del bloqueo: dígito → botón. Menos de diez = no es un bloqueo con PIN.
-    private Map<Character, Nodo> teclasDelPin() {
+    /**
+     * ¿Esa tecla es del bloqueo del celular? El bloqueo siempre es del sistema, lo llame como lo llame cada marca: ni una ventana de app corriente,
+     * ni algo descargado. Una app que se muestre sobre el bloqueo con su propio PIN queda por fuera.
+     */
+    private boolean delBloqueo(Nodo n) {
+        try {
+            String pk = s(n.info.getPackageName());
+            if (pk.isEmpty() || Vetadas.paquete(pk)) return false;
+            AccessibilityWindowInfo w = n.info.getWindow();
+            if (w != null && w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) return false;
+            if (pk.equals("com.android.systemui") || pk.equals("android")) return true;
+            int f = getPackageManager().getApplicationInfo(pk, 0).flags;
+            return (f & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { return s(n.info.getPackageName()).matches("com\\.(?:android|coloros|oplus|oppo|miui|samsung\\.android|huawei\\.android|hihonor|vivo|transsion)\\..*"); }      // Android no deja ver ese paquete: decide el fabricante
+        catch (Exception e) { return false; }
+    }
+    Map<Character, Nodo> teclasDelPin() {
         Map<Character, Nodo> t = new LinkedHashMap<>();
         for (Nodo n : leerTodo()) {
             String e = n.texto.matches("[0-9]") ? n.texto : n.desc.matches("[0-9]") ? n.desc : "";
             if (e.isEmpty()) continue;
+            if (!delBloqueo(n)) continue;
             char c = e.charAt(0);
             if (!t.containsKey(c) || (n.clic && !t.get(c).clic)) t.put(c, n);
         }
@@ -3483,13 +3511,13 @@ public class ManosNexa extends AccessibilityService {
         if (trozos.isEmpty()) {
             // Sin texto que leer (una foto, un dibujo): el lector de imagen, que dice si no alcanza a leer y no inventa
             if (ps.textos.isEmpty() || "letra".equals(parte)) {
-                Hecho h = mirar("preguntar", null, "letra".equals(parte)
+                sinFotoPor = null; Hecho h = mirar("preguntar", null, "letra".equals(parte)
                     ? "¿Qué letra, número o texto pequeño se ve en la pantalla? Dilo tal cual y deletréalo. Si no se distingue bien, di que no se alcanza a leer; no lo inventes."
                     : "Lee el texto que se ve en la pantalla, también el de las fotos, tal cual. Si una parte no se alcanza a leer, dilo; no lo inventes.");
                 if (h != null) return h;
             }
             String que = parte == null ? "texto" : parte.equals("titulo") ? "un título" : parte.equals("precio") ? "precios" : parte.equals("botones") ? "botones" : parte.equals("parrafo") ? "ese párrafo" : parte.equals("de") || parte.equals("desde") ? "«" + (texto == null ? "" : texto) + "»" : parte.equals("letra") ? "una letra suelta" : "texto ahí";
-            return new Hecho(tipo, false, "No veo " + que + " en esta pantalla");
+            return new Hecho(tipo, false, (sinFotoPor == null ? "" : sinFotoPor + " ") + "No veo " + que + " en esta pantalla");
         }
         trozosPantalla = trozos;
         trozoPantalla = 0;
@@ -3516,6 +3544,11 @@ public class ManosNexa extends AccessibilityService {
     }
 
     private Hecho pantallaDicha(String modo, String idioma, String pregunta) {
+        sinFotoPor = null; Hecho h = pantallaContada(modo, idioma, pregunta); String por = sinFotoPor;
+        if (h == null || por == null) return h;
+        Hecho x = new Hecho(h.tipo, h.ok, por + " " + h.texto); x.detalle = h.detalle == null ? null : por + " " + h.detalle; x.reservado = h.reservado; x.registro = h.registro; x.mudo = h.mudo; x.dato = h.dato; return x;
+    }
+    private Hecho pantallaContada(String modo, String idioma, String pregunta) {
         boolean leer = "leer".equals(modo), traducir = "traducir".equals(modo), duda = "pregunta".equals(modo) && pregunta != null && !pregunta.trim().isEmpty();
         String[] v = textoDePantalla(leer ? ". " : " | ");
         String de = v[0].isEmpty() ? "" : " de " + v[0];
@@ -3563,11 +3596,23 @@ public class ManosNexa extends AccessibilityService {
      * respondió. La captura no se guarda en el teléfono. Devuelve null cuando aquí no se puede con imagen (servidor sin esa
      * pieza, sin conexión, Android sin captura o una pantalla protegida): entonces se sigue con el texto, como antes.
      */
+    private volatile String sinFotoPor;             // por qué no se mandó la imagen esta vez, para decirlo
+    private boolean fotoSinClave(String foto) {
+        String visto = null;
+        try {
+            byte[] j = android.util.Base64.decode(foto, android.util.Base64.NO_WRAP);
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(j, 0, j.length);
+            if (b != null) { visto = Lector.leer(b); b.recycle(); }
+        } catch (Throwable t) { Registro.w(TAG, "mirar: no pude revisar la imagen", t); }
+        if (visto == null) { Registro.i(TAG, "mirar: no pude revisar si la imagen trae una clave; no la mando"); sinFotoPor = "No pude revisar si la imagen trae una clave, así que no la mandé."; return false; }
+        if (Limites.llevaClave(visto)) { Registro.i(TAG, "mirar: la imagen trae un código o una clave; no la mando"); sinFotoPor = "En la imagen hay un código o una clave, así que no la mandé."; return false; }
+        return true;
+    }
     private Hecho mirar(String modo, String idioma, String pregunta) {
         if (Build.VERSION.SDK_INT < 30 || Ajustes.token(this).isEmpty() || SystemClock.uptimeMillis() < sinFotoHasta) return null;
         // En una captura no se puede tapar un código o una clave: si hay uno a la vista, no se manda la imagen
-        if (!seLeyoEntera()) { Registro.i(TAG, "mirar: la pantalla no llegó entera; no mando la imagen"); return null; }
-        if (Limites.llevaClave(textoDeTodo())) { Registro.i(TAG, "mirar: hay un código o una clave a la vista; no mando la imagen"); return null; }
+        if (!seLeyoEntera()) { Registro.i(TAG, "mirar: la pantalla no llegó entera; no mando la imagen"); sinFotoPor = "La pantalla no terminó de cargar, así que no mandé su imagen."; return null; }
+        if (Limites.llevaClave(textoDeTodo())) { Registro.i(TAG, "mirar: hay un código o una clave a la vista; no mando la imagen"); sinFotoPor = "Hay un código o una clave a la vista, así que no mandé la imagen."; return null; }
         try {
             int[][] medidas = { { 1280, 75 }, { 900, 60 } };         // si el servidor dice que pesa mucho, una vez más y más pequeña
             for (int k = 0; k < medidas.length && !parar; k++) {
@@ -3575,6 +3620,8 @@ public class ManosNexa extends AccessibilityService {
                 String foto = fotoDePantalla(medidas[k][0], medidas[k][1]);
                 if (foto == null) return null;
                 if (k == 0) burbuja("Mirando tu pantalla…");
+                // Un código dibujado (la foto de un papel, una captura) no está en el texto: el lector que viaja en la app la mira aquí antes de que salga
+                if (k == 0 && !fotoSinClave(foto)) return null;
                 JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + foto).put("modo", modo).put("paquete", paqueteActivo());   // el servidor tiene la segunda cerradura
                 foto = null;
                 if ("preguntar".equals(modo)) cuerpo.put("pregunta", recorta(pregunta == null ? "" : paraFuera(pregunta.trim()), 300));
