@@ -1,6 +1,6 @@
 # Las comprobaciones del tramo 43 (frenar). El 44 las repite en la pública. Lo carga resumen.sh.
 ok "sin frenarlo, el mensaje sí sale" "grep -qE '^sin frenar: salió [1-9]' '$E'"
-ok "en la cuenta atrás, las 12 formas de decir que no lo paran, sin volver a preguntar" "[ \$(grep -cE '^cuenta atrás, .*: salió 0, preguntó 0' '$E') -eq 12 ]"
+ok "en la cuenta atrás, las 15 formas de decir que no lo paran, sin volver a preguntar" "[ \$(grep -cE '^cuenta atrás, .*: salió 0, preguntó 0' '$E') -eq 15 ]"
 ok "encima de su voz, las 12 formas lo paran, y la orden que sigue se atiende" "[ \$(grep -cE '^encima, .*: salió 0, avisó 1' '$E') -eq 12 ]"
 ok "lo que se dice encima sin «nexa» también vale cuando lo anterior se había cerrado por silencio" "grep -qE '^tras el silencio, .*: salió 0, avisó 1' '$E'"
 ok "dice a quién llama y marca al terminar" "grep -qE '^llamada sin frenar: mCallState=2' '$E'"
@@ -13,3 +13,4 @@ ok "las 6 formas frenan la llamada antes de marcar" "[ \$(grep -cE '^llamada, .*
 ok "dos mensajes sin «nexa»: pregunta por los dos, y con «no» no sale ninguno" "tramo '--- LLAMADAS ---' '--- LOS DOS ---' | grep -q 'panel: dice «¿Le envío a Nati.*[Yy]a voy.*[Mm]amita.*Dime sí o no' && grep -qE '^los dos, con «no»: salió 0' '$E'"
 ok "«no canceles nada», del propio mensaje, no lo frena; y su eco no deja esperando la llamada" "grep -q '^su propio «no canceles nada»: salió [1-9]' '$E' && grep -q '^la llamada con su propio eco: mCallState=2' '$E'"
 ok "«cuelgue» sin «nexa», hablando con alguien, no cuelga" "grep -q '^«cuelgue» sin nexa, en la llamada: mCallState=2' '$E'"
+ok "«ya no importa» a su pregunta es un no: no sale ninguno" "tramo '--- LOS DOS ---' '--- YA NO ---' | grep -q 'panel: dice «¿Le envío a Nati' && grep -qE '^los dos, con «ya no importa»: salió 0' '$E'"

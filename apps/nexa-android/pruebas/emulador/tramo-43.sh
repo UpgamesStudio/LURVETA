@@ -18,7 +18,7 @@ echo "=== FRENAR ==="
 # 0. Para saber que la prueba sirve: sin frenar, sí sale
 decir 'nexa dile a mamita que ya voy' 1; espera_n 'mensajes: enviado y comprobado' 1 40; echo "sin frenar: salió $(salio)"; marca 'SIN FRENAR' "$P" 20; limpia
 # 1. En los tres segundos, sin decir «nexa»
-for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olvídelo' 'pare' 'bórrelo' 'no era para ella' 'aguantá' 'nada, nada' 'uy no'; do
+for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olvídelo' 'pare' 'bórrelo' 'no era para ella' 'aguantá' 'nada, nada' 'uy no' 'ya no importa' 'bueno, ya no importa' 'ya no hace falta'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'fin ok' 1 12; sleep 5
   echo "cuenta atrás, «$x»: salió $(salio), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"; limpia
 done
@@ -56,3 +56,6 @@ echo "--- LLAMADAS ---"
 # 4. Dos mensajes en una frase, con la conversación abierta y sin «nexa»: pregunta por los dos, y con «no» no sale ninguno
 decir 'nexa qué hora es' 1; espera_n 'conversación: abierta' 1 30; gancho "--es oido 'dile a Nati que ya voy y a mamita que me espere'" 1; espera_n 'panel: dice «¿Le' 1 25; sleep 1; foto e43-01-los-dos
 gancho "--es oido 'no'" 5; echo "los dos, con «no»: salió $(salio)"; marca 'LOS DOS' "$P|conversación:" 30
+# …y «ya no importa» a una pregunta tampoco es un sí
+decir 'nexa qué hora es' 1; espera_n 'conversación: abierta' 1 30; gancho "--es oido 'dile a Nati que ya voy y a mamita que me espere'" 1; espera_n 'panel: dice «¿Le' 1 25; sleep 1
+gancho "--es oido 'ya no importa'" 5; echo "los dos, con «ya no importa»: salió $(salio)"; marca 'YA NO' "$P|conversación:" 30

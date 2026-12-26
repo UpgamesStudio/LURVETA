@@ -77,6 +77,13 @@ public class CallarPrueba {
         for (String f : new String[] { "no canceles nada", "no lo canceles", "no pares" }) ok(!Callar.para(f), "«" + f + "» no frena");
         for (String f : new String[] { "no cancele", "cancele", "no, cancela", "no lo mandes" }) ok(Callar.para(f), "«" + f + "» sí frena");
         ok(Callar.esSuVoz("que no canceles nada", "A Nati, por WhatsApp: «No canceles nada». Lo envío en 3 segundos."), "eco con «que»"); ok(Callar.soloCortesia("no importa") && !Callar.soloCortesia("dale, no importa") && !Callar.soloCortesia("no"), "«no importa» se pregunta");
+        // «Ya no…» nunca es un sí, aunque «ya» suelto sí lo sea
+        for (String f : new String[] { "ya no importa", "no, ya no importa", "bueno, ya no importa", "listo, ya no importa", "dale, ya no importa", "ya no pasa nada", "ya no hace falta", "ya no, gracias", "ya no te preocupes", "no se preocupe, ya no", "ok, ya no hace falta", "ya no es necesario", "sí, ya no", "ya no hay problema", "ay ya no importa déjalo" }) {
+            ok(Callar.para(f), "«" + f + "» para la cuenta atrás"); ok(!Callar.afirma(f), "«" + f + "» no es un sí"); ok(!Callar.soloCortesia(f), "«" + f + "» no se pregunta, para");
+            String v = Limites.deVerdad(Parecido.llano(f)); ok(v.matches("(?:no|dej).*"), "«" + f + "» a una pregunta es un no: " + v); ok(!Limites.si(f), "«" + f + "» no da permiso"); }
+        for (String f : new String[] { "ya no importa", "ya no hace falta", "ya no, gracias", "ya no te preocupes", "ya no pasa nada", "bueno, ya no importa" }) ok(Callar.frena(f) && Callar.de(f) == Callar.Fuerza.FUERTE, "«" + f + "» desiste");
+        for (String f : new String[] { "ya", "ya mismo", "ya, mándalo", "dale, no importa", "sí, no hay problema", "sí, ya" }) ok(Callar.afirma(f) && !Callar.para(f), "«" + f + "» sigue siendo un sí");
+        ok(!Callar.cancelaDictado("ya no importa"), "dictando, «ya no importa» es el mensaje");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

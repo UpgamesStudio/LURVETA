@@ -118,6 +118,7 @@ final class Limites {
     // Para pagar, borrar, publicar o instalar hace falta más que un «listo» o un «bueno», que también sirven para cerrar la hoja
     private static final Pattern FUERTE = Pattern.compile(".*\\b(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|ok|okay|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|exacto|hagamoslo|metele|simon|correcto|" + VERBO + ")\\b.*");
     private static final Pattern SI_QUE_ES_NO = Pattern.compile("^(?:(?:si|sip|claro|por supuesto|obvio|dale|ok|okay|listo|bueno|pues|ay|uy|hagale|de una|correcto|perfecto|exacto|adelante|ya|vale|esta bien|coincide)(?: que(?= no\\b))?[,.; ]+)+(?=(?:no|nop|nunca|jamas|nada|(?:mejor|todavia|aun|ahora|ya) no|esper\\w*|aguant\\w*|par[ae](?: ya| ahi| un momento)?$|cancel\\w*|olvid\\w*|deten\\w*|un momento|un momentico|dejalo (?:quieto|para)|mas tarde|despues|luego)(?![a-z]))(.*)$", Pattern.DOTALL);
+    private static final Pattern YA_NO = Pattern.compile("(?s)^(?:.*? )?ya,? no\\b[ ,]*(.*)$");
     private static final Pattern SI_PERO = Pattern.compile("^(?:si|sip|claro|por supuesto|obvio|dale|ok|okay|listo|bueno|hagale|correcto|perfecto|vale|esta bien|coincide)\\b.{0,14}?\\b(?:pero|aunque|solo que|eso si)\\b[, ]*(.*)$", Pattern.DOTALL);
     /**
      * Un «sí» que en realidad no lo es: «claro que no», «ok, no la publiques», «sí, espera». Empieza por el «no» de verdad, para que
@@ -125,6 +126,7 @@ final class Limites {
      */
     static String deVerdad(String l) {
         if (l == null) return "";
+        Matcher y = YA_NO.matcher(l); if (y.matches()) return ("no " + y.group(1).trim()).trim();      // «ya no importa» no es un «ya»
         Matcher m = SI_QUE_ES_NO.matcher(l); if (m.matches()) { String r = m.group(1).trim(); return r.matches("(?s)^(?:no|nop)\\b.*") ? r : "no " + r; }
         m = SI_PERO.matcher(l); if (m.matches()) { String r = m.group(1).trim(); return r.isEmpty() ? "no" : r.startsWith("si ") || r.startsWith("ya ") ? r : deVerdad(r); }
         return l;

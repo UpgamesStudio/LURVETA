@@ -28,6 +28,12 @@ final class Callar {
         + "por favor|porfa|porfis|ahora|ahorita|un momento|un momentico|de verdad|en serio|ya mismo|mismo|y|que|si|todo bien|tranquila|"
         + "de una vez|una vez|un rato|por ahora|ya pues|ome|parce|hombre|mujer)";
 
+    // «Ya no importa», «ya no hace falta»: desiste. «Ya no…» nunca es un sí, aunque «ya» suelto sí lo sea
+    private static final String YA_NO = "ya no (?:importa|pasa nada|(?:me |nos )?hace falta|es necesario|(?:te|se) preocup\\w+|hay (?:problema|afan|necesidad)|vale la pena|tiene caso|tiene sentido|me interesa|se va a poder|sirve)(?: nada| mas)?";
+    private static final Pattern P_YA_NO = Pattern.compile("\\b(?:ya|ahora) no\\b");
+    /** ¿Trae un «ya no» en alguna parte? Ahí no hay un sí. */
+    static boolean yaNo(String dicho) { return P_YA_NO.matcher(Parecido.llano(dicho)).find(); }
+
     // Callar o despedirse sin duda (con lo que el reconocedor suele escribir mal: «cayate», «pagate», «a pagate»)
     private static final String FUERTE = "(?:"
         + "callate|callese|callense|calla|cayate|callete|callate la boca|callada|silencio|silencio total|shh+|sh+|chito|"
@@ -35,7 +41,7 @@ final class Callar {
         + "apagate|apaguese|apaga|pagate|a pagate|apagarte|desconectate|duermete|vete a dormir|a dormir|descansa|cierrate|cierra|vete|fuera|largate|"
         + "olvidalo|olvidate|olvida|dejalo|dejalo quieto|deja eso|dejame|dejame en paz|dejame tranquilo|cancela|cancelalo|cancela todo|"
         + "no quiero nada|no quiero nada mas|ya no quiero nada|no necesito nada|no necesito nada mas|ya no necesito nada|"
-        + "ya no|ya no mas|ya no gracias|no mas|nada mas|eso es todo|eso era todo|es todo|seria todo|eso seria todo|eso nomas|"
+        + "ya no|ya no mas|ya no gracias|" + YA_NO + "|no mas|nada mas|eso es todo|eso era todo|es todo|seria todo|eso seria todo|eso nomas|"
         + "ya estuvo|ya estuvo bien|"
         + "gracias|muchas gracias|mil gracias|gracias por todo|muchas gracias por todo|te lo agradezco|bien gracias|todo bien gracias|"
         + "chao|chau|adios|hasta luego|hasta manana|nos vemos|hablamos|despues hablamos|luego hablamos|bye|bai|"
@@ -57,6 +63,7 @@ final class Callar {
         + "esperese|esperame|espereme|espera un momento|espere un momento|espera tantico|aguanta|aguante|aguantate|aguantese|momento|momentico|tantico|olvidel[oa]|olvidese|dejel[oa]|dejel[oa] asi|dejel[oa] quiet[oa]|quiet[oa]|todavia no|aun no|mejor despues|mejor luego|mejor manana|despues|luego|me equivoque|ese no|esa no|asi no|"
         + "no,? (?:l[oae]s? |me l[oa] |te |se l[oa] )?(?:mand|envi|llam|marqu|hag|public|borr|elimin|escrib|respond|contest|compart|apag|quit|sub|abr|dig|muev|pas)\\w{0,5}(?: (?:nada|eso|esa|ese|todavia|aun|ya|a nadie|(?:el|ese|ningun) mensaje|(?:la|esa) llamada|nada a nadie))?";
     private static final String CANCELA = "(?:" + CANCELA_YA + "|"
+        + YA_NO + "|"
         // 0.7.0: un «no» dicho de otras formas («claro que no», «no, así está bien», «déjalo así»)
         + "claro que no|por supuesto que no|obvio no|obvio que no|no gracias|para nada|de ninguna manera|ni se te ocurra|nada de eso|no hace falta|"
         + NO_USTED + "|asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
@@ -112,7 +119,7 @@ final class Callar {
     static boolean soloCortesia(String dicho) { return Parecido.llano(dicho).matches("(?:" + RELLENO + " )*(?:no importa|no pasa nada|tranquil[oa]|no (?:te|se) preocup\\w+)(?: " + RELLENO + ")*"); }
     /** ¿Es un sí, aunque traiga un «no» de cortesía? Un solo freno de verdad («sí, no, espera») y ya no lo es. */
     static boolean afirma(String dicho) {
-        String l = Parecido.llano(dicho); if (l.isEmpty()) return false;
+        String l = Parecido.llano(dicho); if (l.isEmpty() || yaNo(l)) return false;
         if (P_COMO_NO.matcher(l).matches()) return true;
         String sin = P_INOFENSIVO.matcher(l).replaceAll(" ").replaceAll("\\s+", " ").trim();
         return !sin.isEmpty() && P_AFIRMA.matcher(sin).matches();
