@@ -1,0 +1,117 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 11:44 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAItjjbjdU2E93iyySZBFcQz/Mo020zGvXKXiGAHY8bRCiiQd/EU3yFfFkhWLrGVE1vHdXpS830Zczaky5Q3eZT4TMaAamtAU992678qJANcf1Aqqc8v4Qn8gx7XbVCyERfXqAsUby6NFXIcaNPoki1j2HaNJyGyqNF+Vbfu5uTCt7wesKxhmKRn+CFmkH+Cu32aLZ1lANC+x+8yOcGetVnGVGF4a3EAh1+kvNtPe3eO4z3g/bFGgMBOqEnpzjY0NJGo0W3oPzD7xGZ3nJsKtNY2qylJWJ0gF4Svjp5VjR+nKpQUrmkovSbMF8d+1g7DzLWr9GCUdXofFiU9AlptZcD1eYUm6oPL38+7z2nSkJYGOMSXjOPkLIeVR6ofkrtFQIana620xwd//yyJjWBkXEhJzc4jayZqJpyujpuLfUXsN4bZMwjW/ZpzamNNCYRCObDl6/w+jj0n9XMqtd/2czRJuLyJu+7bFx3VwiuIdnaBzXWljFGCFRth2CS3e23l9ihW7O3fu0+GZtE0AtIYFIHe+Mk/UrXhjhqy4L4zD8kkol3zSUSkZQ5ETQA1+tvNYLkbU85ScwcGVv6eQ0JU0l7tPpaZdTfQg8voGTD0evu29nSe6tALcUGPlth3lb+ofibnptN/l0b6KPfXbxSXDJ3xcBKYT6liPPH3A7mSQ8KV4irpATQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f0488a01000 as it is in the protected range from 0x7f03e8a00000 to 0x7f0488c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31943 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.contacts][com.lurveta.nexa.app][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.10 LETRA GRANDE ===
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox]}]
+la página de la app:   ACTIVITY com.lurveta.nexa.app/com.lurveta.nexa.MainActivity 9441492 pid=5953 userId=0 uid=10192 displayId=0(type=INTERNAL) · WebView Current WebView Update Service state
+12-26 11:47:40.639  5953  6130 D Capacitor: Handling local request: https://localhost/orbita/nucleo.js
+12-26 11:47:41.300  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/aro.js
+12-26 11:47:41.329  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/dial.js
+12-26 11:47:41.337  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/piezas.js
+12-26 11:47:41.343  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/orden.js
+12-26 11:47:41.362  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/senales.js
+12-26 11:47:41.382  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/escena.js
+12-26 11:47:41.413  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/pantallas.js
+12-26 11:47:41.448  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/recordatorios.js
+12-26 11:47:41.485  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/ayuda.js
+12-26 11:47:41.525  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/camara.js
+12-26 11:47:41.552  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/mensajes.js
+12-26 11:47:41.572  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/publica.js
+12-26 11:47:41.582  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/rutinas.js
+12-26 11:47:41.592  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/encargos.js
+12-26 11:47:41.596  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/conversa.js
+12-26 11:47:41.608  5953  6128 D Capacitor: Handling local request: https://localhost/nexa.js
+12-26 11:47:41.668  5953  6128 D Capacitor: Handling local request: https://localhost/orbita/outfit.woff2
+12-26 11:47:42.473  5953  6129 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-26 11:47:42.481  5953  6129 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-26 11:47:46.809  5953  6240 I CapacitorCookies: Getting cookies at: 'http://10.0.2.2:8787/nexus/app/version'
+12-26 11:47:50.332   515   597 D ActivityManager: freezing 2930 com.google.android.webview:webview_service
+12-26 11:47:51.692  2415  2642 I cr_CronetLibraryLoader: Cronet version: 109.0.5414.8, arch: x86_64
+12-26 11:47:51.743  2415  6249 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8b5629f
+12-26 11:47:51.744  2415  2870 W NetworkSpeechRecognizer: 	at org.chromium.net.impl.CronetBidirectionalStream.onError(PG:3)
+12-26 11:46:35.902  4298  4436 I ManosNexa: recordatorios: guardado uno, suena en 98004 s
+12-26 11:46:35.905  4298  4436 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 11:46:35.907  4298  4436 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:46:37.650  4298  4298 I ManosNexa: panel: dice «Listo. Mañana a las 3:00 de la tarde te recuerdo: entregar la tarea de calculo.»
+12-26 11:46:41.953  4298  4436 I ManosNexa: recordatorios: pregunto antes de borrar uno
+12-26 11:46:41.953  4298  4436 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 11:46:41.958  4298  4436 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:46:42.065  4298  4298 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 11:46:42.079  4298  4298 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 11:46:45.670  4298  4298 I ManosNexa: prueba: cortes en hoja con letra 1.3: 6 textos, ninguno cortado
+12-26 11:46:49.189  4298  4298 I ManosNexa: recordatorios: con el «sí» borro el que pregunté
+12-26 11:46:49.199  4298  4436 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 11:46:49.200  4298  4436 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:46:49.433  4298  4298 I ManosNexa: panel: dice «Borré el de mañana a las 3:00 de la tarde: entregar la tarea de calculo. Di «deshacer» si no era ese.»
+12-26 11:46:58.339  4298  4298 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp Business»
+12-26 11:46:58.340  4298  4298 I ManosNexa: panel: dice «Te llama Mamita por WhatsApp Business. ¿Contestas?»
+12-26 11:47:01.844  4298  4298 I ManosNexa: prueba: cortes en llamada con letra 1.3: 5 textos, ninguno cortado
+12-26 11:47:04.564  4298  4298 I ManosNexa: panel: dice «Listo, no contesté.»
+12-26 11:47:12.774  4298  4298 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 11:47:12.886  4298  4298 I ManosNexa: panel: dice «Tu mensaje de hoy, de Lao Tse: El árbol que llena los brazos nació de un brote diminuto.»
+12-26 11:47:15.697  4298  4298 I ManosNexa: prueba: cortes en mensaje con letra 1.3: 5 textos, ninguno cortado
+--- LETRA 1.3 ---

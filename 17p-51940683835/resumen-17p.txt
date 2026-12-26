@@ -1,0 +1,22 @@
+✓ con la letra al 1.3, «hoja» se lee entera
+✓ con la letra al 1.3, «llamada» se lee entera
+✓ con la letra al 1.3, «mensaje» se lee entera
+✗ con la letra al 2.0, «hoja» se lee entera
+✗ con la letra al 2.0, «llamada» se lee entera
+✗ con la letra al 2.0, «mensaje» se lee entera
+✗ si el teléfono pide alto contraste, Lectura clara se enciende sola con la letra grande
+✗ y se apaga sola al quitarlo
+✗ «no veo bien» enciende Lectura clara
+✗ «más grande», sin nombrar la letra, sube un paso
+✗ «ponme la letra normal»
+✗ «quita la lectura clara»
+✗ Lectura clara, teléfono al 1.0 y tamaño 1: «hoja» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.0 y tamaño 1: «llamada» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.0 y tamaño 1: «mensaje» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.0 y tamaño 1: la app toma la letra al 115 %
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «hoja» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «llamada» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: «mensaje» se lee entera, sin letra menor de 18
+✗ Lectura clara, teléfono al 1.3 y tamaño 3: la app toma la letra al 195 %
+✗ tocar «Lectura clara» en Ajustes la apaga y la vuelve a encender en todo Nexa
+TRAMO 17p: 3 bien · 18 mal
