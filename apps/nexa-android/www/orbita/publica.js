@@ -22,11 +22,13 @@
   // Lo que se dice de cada función, con las palabras de la lámina y en su orden. Solo sale si el servidor dice que ya existe.
   const CREAR = [['paginas+modelos_3d+documentos', 'Páginas, modelos 3D, Word, Excel, PDF y presentaciones, pedidos hablando'], ['paginas', 'Páginas para explicar o resolver algo, pedidas hablando'], ['modelos_3d', 'Modelos 3D que se abren por piezas'], ['documentos', 'Word, Excel, PDF y presentaciones, pedidos hablando']];
   // «Tu uso de Nexa»: nunca un número de mensajes, ni en los planes, ni al acabarse, ni por voz. Cuánto da cada plan sale del servidor
-  // (nexaPremium de /tienda/catalogo) y se compara con Gratis cada 3 horas; por semana la cuenta es otra, por eso siempre dice «cada 3 horas»
+  // (nexaPremium de /tienda/catalogo): `veces` el uso de Gratis cada 3 horas. Por semana la cuenta es otra, por eso siempre dice «cada 3 horas»
   const VECES = { 2: 'El doble de', 3: 'El triple de' };
   function uso(plan, nx = {}) {
-    const de = l => (l && l.cada3h > 0 ? l.cada3h : 0), g = de(nx.gratis), v = g ? de(plan === 'avanzado' ? nx.avanzado : nx) / g : 0;
+    // Un servidor de antes manda cada3h en vez de veces: se saca de ahí
+    const de = l => (l && l.cada3h > 0 ? l.cada3h : 0), g = nx.bolsa || de(nx.gratis), w = nx.veces && nx.veces[plan], v = w && w.ventana > 0 ? w.ventana : de(nx.gratis) ? de(plan === 'avanzado' ? nx.avanzado : nx) / de(nx.gratis) : 0;
     if (plan === 'gratis') return g ? 'Toda la asistencia y uso de Nexa cada 3 horas, con límite semanal' : 'Toda la asistencia y uso de Nexa para conversar cada día';
+    if (g && !(v > 1)) return 'Más uso de Nexa cada 3 horas, con límite semanal';
     if (!(v > 1)) return plan === 'avanzado' ? 'Más uso de Nexa que en Premium' : 'Más uso de Nexa, con el modelo más potente';
     const n = Math.floor(v + .001);
     return n < 2 ? 'Más uso de Nexa cada 3 horas, con límite semanal' : plan === 'avanzado' ? `${n} veces el uso de Gratis cada 3 horas, con límite semanal` : `${VECES[n] || n + ' veces el'} uso de Nexa cada 3 horas, con límite semanal`;

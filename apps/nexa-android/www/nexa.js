@@ -593,8 +593,8 @@
 
   /** Los cupos nuevos («Tu uso de Nexa»): cuál se acabó y cuándo vuelve. null con los de antes, por día. */
   function cupoLleno(c) {
-    // `queda` es el porcentaje que dice el servidor; si no dejó pasar, el que se acabó es el que menos tiene, y si son los dos, el que vuelve más tarde
-    const l = c && c.uso && Array.isArray(c.uso.limites) ? c.uso.limites.slice().sort((a, b) => a.queda - b.queda || new Date(b.reinicio) - new Date(a.reinicio))[0] : null;
+    // `primero` es el que se acaba antes. Si el servidor no lo manda, el que menos porcentaje tiene; y si empatan, el que vuelve más tarde
+    const u = c && c.uso, l = u && (u.primero || (Array.isArray(u.limites) ? u.limites.slice().sort((a, b) => a.queda - b.queda || new Date(b.reinicio) - new Date(a.reinicio))[0] : null));
     if (!l) return null;
     const f = new Date(l.reinicio), h = f.getHours(), hora = `a la${h % 12 === 1 ? '' : 's'} ${h % 12 || 12}${f.getMinutes() ? ':' + String(f.getMinutes()).padStart(2, '0') : ''} ${h < 12 ? 'a. m.' : 'p. m.'}`;
     return { semana: l.id === 'semana', cuando: (f.toDateString() === new Date().toDateString() ? '' : `el ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][f.getDay()]} `) + hora };
@@ -1618,13 +1618,15 @@
   }
   function verMiPlan() { return conTienda(async d => {
     if (d.mio === 'gratis') return verPlanes();
-    const c = await api('/nexus/cuota'), u = c.ok && c.d.uso && Array.isArray(c.d.uso.limites) ? c.d.uso.limites : [], v = c.ok && Array.isArray(c.d.premiumLimites) ? c.d.premiumLimites[0] : null,
-      l = u.find(x => x.id === '3h') || (v && v.max > 0 ? { queda: Math.floor(100 * Math.max(0, Math.min(1, v.quedan / v.max))), reinicio: v.reinicio } : null), sem = u.find(x => x.id === 'semana'), dias = Math.max(1, Math.ceil((new Date(d.hasta) - Date.now()) / 864e5));
+    const c = await api('/nexus/cuota'), u = c.ok && c.d.uso || {}, lim = Array.isArray(u.limites) ? u.limites : [], v = c.ok && Array.isArray(c.d.premiumLimites) ? c.d.premiumLimites[0] : null,
+      // El que se acaba antes manda. El otro se dice si no lo contradice: quien compró con el cupo de antes puede tener uno en cero y seguir
+      uno = u.primero || lim.slice().sort((a, b) => a.queda - b.queda)[0] || (v && v.max > 0 ? { id: '3h', queda: Math.floor(100 * Math.max(0, Math.min(1, v.quedan / v.max))), reinicio: v.reinicio } : null),
+      dos = uno && lim.find(x => x.id !== uno.id && x.queda >= uno.queda), l = [uno, dos].find(x => x && x.id !== 'semana'), sem = [uno, dos].find(x => x && x.id === 'semana'), dias = Math.max(1, Math.ceil((new Date(d.hasta) - Date.now()) / 864e5));
     const hora = f => { const x = new Date(f), hh = x.getHours(); return `${hh > 12 ? hh - 12 : hh || 12}${x.getMinutes() ? ':' + String(x.getMinutes()).padStart(2, '0') : ''} ${hh < 12 ? 'a. m.' : 'p. m.'}`; };
     const nombre = d.mio === 'avanzado' ? 'Avanzado' : 'Premium', filas = [l && ['Tu uso de Nexa', `Te queda ${l.queda} % hasta las ${hora(l.reinicio)}`], sem && ['Tu uso esta semana', `Te queda ${sem.queda} % hasta el ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(sem.reinicio).getDay()]}`], ['Asistencia', 'Gratis, con o sin plan']].filter(Boolean);
     const p = P.miPlan({ nombre, hasta: d.hasta, dias, total: dias > 30 ? 365 : 30, filas }, { volver: verAjustes, renovar: () => pintaPlan(d.mio, d) });
     ir(p);
-    preguntaVoz(p, `Tienes ${nombre} hasta el ${O.publica.dia(d.hasta)}: te quedan ${dias} día${dias === 1 ? '' : 's'}. No se renueva solo.${l ? ` De tu uso de Nexa te queda ${l.queda} por ciento hasta las ${hora(l.reinicio)}` : ''}${l && sem ? `, y ${sem.queda} por ciento de la semana` : ''}`, [[/renov|renuev/, () => pintaPlan(d.mio, d)], [/^(?:listo|no)/, verAjustes]]);
+    preguntaVoz(p, `Tienes ${nombre} hasta el ${O.publica.dia(d.hasta)}: te quedan ${dias} día${dias === 1 ? '' : 's'}. No se renueva solo.${l ? ` De tu uso de Nexa te queda ${l.queda} por ciento hasta las ${hora(l.reinicio)}` : ''}${sem ? `${l ? ', y' : ' De tu uso de Nexa te queda'} ${sem.queda} por ciento de esta semana` : ''}`, [[/renov|renuev/, () => pintaPlan(d.mio, d)], [/^(?:listo|no)/, verAjustes]]);
   }); }
 
   // La compra: la ventana es del proveedor y ahí paga la persona. El plan lo enciende el servidor; aquí solo se pregunta cómo va.
