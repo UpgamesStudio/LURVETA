@@ -823,12 +823,12 @@ public class ManosNexa extends AccessibilityService {
             Red.Respuesta resp = Red.pedir(this, "POST", "/nexus/manos", cuerpo, 45000);
             if (parar) { r.mensaje = "Lo paraste."; return; }      // la frenaron mientras pensaba: ese paso ya no se hace
             if (resp.status == 404 || resp.status == 405 || resp.status == 501) { r.codigo = "SIN_CEREBRO"; return; }
-            if (resp.status == 401) { r.codigo = "SESION"; return; }
+            if (resp.status == 401) { r.codigo = "SESION"; r.mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez. " + ApoyoNexa.aviso(this); return; }
             if (resp.status == 0) { r.codigo = "RED"; r.mensaje = "Sin conexión con Lurveta. " + ApoyoNexa.aviso(this); return; }
             JSONObject a = resp.json.optJSONObject("accion");
             if (resp.status >= 400 || a == null) {
                 r.codigo = resp.txt("code", "ERROR");
-                r.mensaje = resp.txt("error", "Nexa no pudo decidir el siguiente paso.");
+                r.mensaje = ApoyoNexa.conAviso(this, resp.txt("error", "Nexa no pudo decidir el siguiente paso."));
                 return;
             }
             // Un dato que llega como null no es la palabra «null»: se quita antes de leerlo
@@ -1307,6 +1307,7 @@ public class ManosNexa extends AccessibilityService {
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
+        if (!BuildConfig.PUBLICA) InicioNexa.mirar(this);      // una orden escrita en la app puede ser la primera: sin mirar, «abre Lurveta OS» se buscaba como app
         // Con la ayuda ya en marcha, un «cancela» a secas (dicho un instante tarde) es la falsa alarma: no es algo para que Nexa lo piense
         if (emergencia != null && emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(texto)).matches()) texto = "falsa alarma";
         // «Cállate» con la ayuda en marcha calla la voz y nada más: la ayuda sigue, y no se le pregunta a nadie qué quiso decir
@@ -1732,13 +1733,13 @@ public class ManosNexa extends AccessibilityService {
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
             if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez. " + ApoyoNexa.aviso(this); }
             else if (r.status == 0) mensaje = "Sin conexión con Lurveta. " + ApoyoNexa.aviso(this);
-            else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = r.txt("error", "Nexa no pudo responder ahora.");
+            else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = ApoyoNexa.conAviso(this, r.txt("error", "Nexa no pudo responder ahora."));
             else {
                 Hecho h = ayudaDelServidor(r.json); if (h != null) { terminar(h.ok, "OK", h.texto, new JSONArray().put(h.json())); return; }
                 bien = true; mensaje = r.txt("texto"); if (mensaje.isEmpty()) mensaje = "Esta vez no tengo una respuesta.";
             }
         } catch (Exception e) {
-            mensaje = "Nexa no pudo responder ahora.";
+            mensaje = "Nexa no pudo responder ahora. " + ApoyoNexa.aviso(this);
         }
         terminar(bien, codigo, mensaje, new JSONArray());
     }
@@ -2470,6 +2471,8 @@ public class ManosNexa extends AccessibilityService {
             }
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
+                // Lurveta OS no es una app aparte: va dentro de esta (solo en la versión de prueba)
+                if (!BuildConfig.PUBLICA) { InicioNexa.mirar(this); if (OrdenInicio.nombre(app)) return InicioNexa.hacer(this, OrdenInicio.puesto ? "inicio" : "poner"); }
                 String estaba = paqueteActivo(), nombre = abrirApp(app);
                 if (vetoAlAbrir) return veto(tipo);
                 if (nombre != null) return new Hecho(tipo, true, quedoDelante(estaba) ? "Abrí " + nombre : "Le di a abrir " + nombre + ", pero todavía no la veo en la pantalla");
@@ -7028,7 +7031,8 @@ public class ManosNexa extends AccessibilityService {
     /** Lo que contestó mientras sonaba. Con varios, «ya lo pagué» a secas no cierra ninguno: pregunta cuál, una vez. */
     private void contestaSuena(final String ids, String dicho, final boolean otraVez) {
         String[] r = RecordatoriosNexa.contesta(this, ids, dicho);
-        if (r == null) return;                                           // no respondió: se repite solo a los 5 minutos
+        // No respondió: se repite solo a los 5 minutos. La hoja se recoge: abierta, los demás avisos esperarían y se quedarían sin voz
+        if (r == null) { if (dicho == null || dicho.trim().isEmpty()) cerrarPanelDeVoz(); return; }
         boolean cual = "cual".equals(r[1]);
         if (cual && !otraVez) { preguntarEnVoz(r[0], d -> contestaSuena(ids, d, true), tarjetaCual(ids)); return; }
         JSONObject e = espera;

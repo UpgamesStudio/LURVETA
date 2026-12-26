@@ -15,6 +15,11 @@ final class OrdenInicio {
 
     // El reconocedor escribe «Urbeta OS», «Lurveta o ese», «Lurbeta os»
     private static final String OS = "(?:el )?(?:l?[uo]r[vb]e?ta|la urbeta|nurveta) ?(?:o ?s|o ?ese|ose|hos|oese|dos)";
+    /** ¿Ese nombre de app es Lurveta OS? No es una app aparte: va dentro de esta. Vale para lo que ya se partió, para una rutina y para el servidor. */
+    static boolean nombre(String app) { return app != null && hay && Pattern.matches("(?:(?:la )?app(?:licacion)? (?:de )?)?" + OS, llano(app)); }
+    private static String llano(String l) { return Parecido.llano(l).replaceAll("[^a-z0-9ñ ]", " ").replaceAll("\\s+", " ").trim(); }
+    /** Abrirlo, dicho como sea: «ejecuta», «lanza», «ve a», «métete a» o el nombre solo. */
+    private static final String ABRELO = "(?:(?:" + "ejecut[ae](?:me)?|ejecutar|lanz[ae](?:me)?|lanzar|inici[ae](?:me)?|iniciar|arranc[ae](?:me)?|arrancar|corre(?:me)?|correr|entr[ae](?: a| en)?|entrar a|ve a|vete a|ir a|vamos a|llev[ae]me a|metete (?:a|en)|abr[ea](?:me|melo)?|abrir|quiero (?:abrir|entrar a|ir a|ver)|a ver|ver|donde esta" + ") )?(?:la app (?:de )?)?";
     private static final String VOLVER = "(?:vuelve(?:me)?|volver|volvamos|regresa(?:me)?|regresar|devuelve(?:me)?|devolver|pon(?:me|le)?|poner|deja(?:me)?|dejar|quiero|dame|restaura(?:me)?|cambia(?:me)?|pasa(?:me)?|llevame)";
     private static final String VIEJO = "(?:de siempre|de antes|anterior|viejo|normal|original|de fabrica|del celular|del telefono|de(?:l| mi)? oppo|que tenia(?: antes)?|como estaba(?: antes)?|como antes)";
     private static final String RA = "(?:realidad (?:aumentada|aumentado|mixta|virtual)|realida aumentada|r ?a|modo gafas)";
@@ -38,12 +43,12 @@ final class OrdenInicio {
             if (m("(?:muestra(?:me)?|abre(?:me)?|ver|ensena(?:me)?|dame|quiero ver|saca)(?: la| el)?(?: lista| cajon| menu)?(?: de)?(?: todas)?(?: las| mis)? (?:apps|aplicaciones)", l)) return paso("todas");
             if (m("(?:muestra(?:me)?|abre(?:me)?|ver|ensena(?:me)?|quiero ver) (?:mi dia|lo de hoy|la pantalla de hoy|(?:mi )?hoy)", l)) return paso("hoy");
             if (m("(?:abre(?:me)?|muestra(?:me)?|cambia(?:me)?|ver|quiero cambiar)(?: los)?(?: ajustes| como se ve| la forma)?(?: de| del)? (?:mi |el )?(?:inicio|" + OS + ")", l) && !l.matches(".*(?:abre|abreme) (?:mi |el )?" + OS + ".*")) return paso("ajustes");
-            if (m("(?:abre(?:me)?|ve a|vamos a|llevame a|muestra(?:me)?|entra a) " + OS, l)) return paso("inicio");
+            if (m(ABRELO + OS, l) || m("(?:" + ABRE + ") " + OS, l)) return paso("inicio");
             return null;
         }
         if (m("(?:pon(?:me|le)?|poner|usa(?:r)?|activa(?:me)?|activar|prende(?:me)?|quiero(?: usar| probar| ver| poner| tener)?|abre(?:me)?|abrir|muestra(?:me)?|probemos|prueba|probar|instala(?:me)?|cambia(?:me)?(?: a)?|deja(?:me)?|vamos a|pasa(?:me)? a|vuelve(?: a poner)?(?: a)?|entra a) " + OS
             + "(?: (?:de|como|para|en)(?: (?:mi|el))? (?:inicio|launcher|lanzador|pantalla de inicio|principal|celular|telefono))?", l)
-            || m("(?:pon(?:me)?|poner|usa|quiero|cambia(?:me)?(?: a)?|activa(?:me)?) (?:el |mi )?(?:inicio|launcher|pantalla de inicio) (?:de |a |con |por )(?:nexa|lurveta|" + OS + ")", l)) return paso("poner");
+            || m("(?:pon(?:me)?|poner|usa|quiero|cambia(?:me)?(?: a)?|activa(?:me)?) (?:el |mi )?(?:inicio|launcher|pantalla de inicio) (?:de |a |con |por )(?:nexa|lurveta|" + OS + ")", l) || m(ABRELO + OS, l) || m("(?:" + ABRE + ") " + OS, l)) return paso("poner");
         return null;
     }
     private static String paso(String que) { return Ordenes.paso("inicio_os", "que", que); }

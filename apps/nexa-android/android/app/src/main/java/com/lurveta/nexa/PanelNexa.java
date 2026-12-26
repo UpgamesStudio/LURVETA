@@ -2782,7 +2782,7 @@ final class PanelNexa {
     }
 
     private void hablar(String t, Runnable despues) {
-        t = tierno(t);
+        t = LineasPais.enVoz(tierno(t));
         // 0.7.0: si empieza a decir algo, ya es otra conversación, aunque la orden haya llegado entera con el «nexa» y sin abrir otra escucha: un
         // «cállate» o un «espera» encima de su voz es para ahora, no un resto tardío de la que se cerró por silencio
         if (escucha == escuchaCerrada) escucha++;

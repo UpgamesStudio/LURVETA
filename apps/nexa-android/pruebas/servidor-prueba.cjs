@@ -40,8 +40,8 @@ const deCrea = (c, entera) => { const d = DATOS_CREA[c.cual], lista = c.estado =
 const APK_FALSA = require('crypto').randomBytes(300 * 1024);
 const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
-const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 20 : 21;
-  return { codigo, nombre: codigo === 20 ? '0.7.0' : '0.7.1', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 21 : 0 }; };
+const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 21 : 22;
+  return { codigo, nombre: codigo === 21 ? '0.7.1' : '0.7.2', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 21 : 0 }; };
 
 http.createServer((req, res) => {
   const trozos = [];

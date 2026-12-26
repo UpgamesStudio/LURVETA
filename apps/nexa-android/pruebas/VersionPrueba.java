@@ -43,6 +43,11 @@ public class VersionPrueba {
         es("obligatoria", Version.avisoNueva(v(14, "0.6.8", sha, 30000000, "", 0), true), "Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.8. ¿La instalo?");
         es("obligatoria, con el número antes de la pregunta", Version.conNumero(Version.avisoNueva(v(14, "0.6.8", sha, 30000000, "", 0), true), "Si es una emergencia, llama al 123."), "Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.8. Si es una emergencia, llama al 123. ¿La instalo?");
         es("el número del país", LineasPais.aviso(LineasPais.de("co", "")) + LineasPais.aviso(LineasPais.de("mx", "")) + LineasPais.aviso(LineasPais.de("", "Europe/Madrid")), "Si es una emergencia, llama al 123.Si es una emergencia, llama al 911.Si es una emergencia, llama al 112.");
+        String n1 = "Si es una emergencia, llama al 123.";
+        es("en voz, el número primero", LineasPais.enVoz("Sin conexión con Lurveta. " + n1), n1 + " Sin conexión con Lurveta.");
+        es("en voz, sin número en tu país", LineasPais.enVoz("Tu sesión terminó. Si es una emergencia, llama al número de emergencias de tu país."), "Si es una emergencia, llama al número de emergencias de tu país. Tu sesión terminó.");
+        es("en voz, lo demás igual", LineasPais.enVoz("Listo. Llamo a mamá.") + LineasPais.enVoz(n1) + LineasPais.enVoz(n1 + " ¿La actualizo?"), "Listo. Llamo a mamá." + n1 + n1 + " ¿La actualizo?");
+        es("la línea, una vez", LineasPais.conAviso("Nexa no pudo", n1) + "|" + LineasPais.conAviso("Ya. " + n1, n1) + "|" + LineasPais.conAviso("", n1), "Nexa no pudo. " + n1 + "|Ya. " + n1 + "|" + n1);
         es("sin número confirmado, ninguno inventado", LineasPais.aviso(LineasPais.de("jp", "Asia/Tokyo")), "Si es una emergencia, llama al número de emergencias de tu país.");
         es("megas", Version.megas(30000000), "29 MB");
 
