@@ -214,6 +214,15 @@ span.ob-t { display: block; }
 .ob-pago-ya { flex: none; min-height: 48px; margin-left: auto; padding: 0 24px 0 10px; font-weight: calc(500 + var(--peso, 0)); color: var(--ambar); }
 .ob-pago-si > b { flex: none; width: 28px; height: 28px; margin-right: 18px; border-radius: 50%; background: var(--boton); color: var(--ambar); display: flex; align-items: center; justify-content: center; }
 .ob-pago-si .ob-t { color: var(--gris); }
+/* Lámina 12: lo que hago sola */
+.ob-sola { display: flex; align-items: center; width: 100%; min-height: 82px; border-radius: 26px; background: var(--tarjeta); }
+.ob-sola-b { flex: 1; min-width: 0; min-height: 82px; padding: 15px 0 16px 22px; text-align: left; display: flex; flex-direction: column; justify-content: center; } .ob-sola-b .ob-t + .ob-t { margin-top: 3px; padding-right: 14px; }
+.ob-sola-i { flex: none; align-self: stretch; min-height: 48px; padding: 0 20px 0 8px; display: flex; align-items: center; }
+.ob-sola-i i { position: relative; width: 50px; height: 30px; border-radius: 15px; background: var(--boton); transition: background .2s; }
+.ob-sola-i i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--gris); transition: transform .25s cubic-bezier(.3, 1.3, .5, 1), background .2s; }
+.ob-sola-i[aria-checked='true'] i { background: var(--crema); } .ob-sola-i[aria-checked='true'] i::after { transform: translateX(20px); background: radial-gradient(circle, var(--ambar) 0 4.2px, var(--fondo) 4.8px); }
+.ob-sola-no .ob-t { color: var(--gris); }
+.ob-pantalla:is([data-pantalla='sola-nueva'], [data-pantalla='sola-una']) .ob-dentro { padding-top: 2px; }
 .ob-rec-num { fill: var(--gris); font-size: 20px; font-weight: calc(500 + var(--peso, 0)); }
 .ob-rec-giro { touch-action: none; user-select: none; -webkit-user-select: none; }
 .ob-rec-giro .ob-dentro { pointer-events: none; }
@@ -323,7 +332,8 @@ span.ob-t { display: block; }
 .ob-clara .ob-largo .ob-antes { opacity: .85; }
 .ob-clara :is(.ob-tarjeta, .ob-oscuro, .ob-aj-t, .ob-lee, .ob-aj-persona, .ob-aj-cosa, .ob-aviso, .ob-opcion, .ob-chip, .ob-campo, .ob-dato input, .ob-codigo i, .ob-ay-c, .ob-fila-g, .ob-rec-lados, .ob-tarj, .ob-conv-b .ob-boton) { box-shadow: inset 0 0 0 1.5px var(--borde); }
 .ob-clara .ob-aj-problema { border-color: var(--borde); }
-.ob-clara :is(.ob-pago, .ob-pu-plan:not(.ob-si), .ob-pu-precio, .ob-pu-dato, .ob-pu-op:not([aria-checked='true']), .ob-pu-caja) { box-shadow: inset 0 0 0 1.5px var(--borde); }
+.ob-clara .ob-sola-i i { box-shadow: inset 0 0 0 2px var(--gris); } .ob-clara .ob-sola-i[aria-checked='true'] i { box-shadow: none; }
+.ob-clara :is(.ob-pago, .ob-sola, .ob-pu-plan:not(.ob-si), .ob-pu-precio, .ob-pu-dato, .ob-pu-op:not([aria-checked='true']), .ob-pu-caja) { box-shadow: inset 0 0 0 1.5px var(--borde); }
 .ob-clara .ob-conv-b .ob-boton { background: var(--boton); }
 .ob-clara .ob-aj-t i { width: 54px; height: 31px; border-radius: 16px; box-shadow: inset 0 0 0 2.5px var(--gris); }
 .ob-clara .ob-aj-t i::after { left: 7px; top: 7px; width: 17px; height: 17px; background: var(--gris); }

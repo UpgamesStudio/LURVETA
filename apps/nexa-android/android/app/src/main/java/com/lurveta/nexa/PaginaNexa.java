@@ -56,11 +56,14 @@ final class PaginaNexa extends View {
 
     /** Desde qué y del dibujo las piezas van con el borde de abajo (por defecto 640). */
     PaginaNexa abajo(float desde) { abajo = desde; return this; }
+    private boolean entera;
+    /** Toda la página cabe siempre: en una pantalla baja se encoge en vez de juntar lo de abajo con lo del medio (lámina 12). */
+    PaginaNexa entera() { entera = true; return this; }
     private float x(float x) { return dx + x * k; }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         // En un celular bajito (16:9) la página entera se encoge un poco y queda centrada, para que lo de abajo no se monte
-        k = origen > 0 || fondo == 0 ? w / 390f : Math.min(w / 390f, h / 760f);
+        k = origen > 0 || fondo == 0 ? w / 390f : Math.min(w / 390f, h / (entera ? 844f : 760f));
         dx = (w - 390 * k) / 2;
         dy = origen > 0 ? 0 : h - 844 * k;        // pantalla más alta o más corta que el dibujo: lo de abajo va con el borde
         setContentDescription(dicho());
@@ -180,6 +183,50 @@ final class PaginaNexa extends View {
         aro(24 + 14, 46 + 14, 28 * .36f, 28 * .17f, -45, 40, CR, AM, 28 * .13f);
         T(60, 67, titulo, true, 17, CR, 'l');
         pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * k); p.setColor(CR); for (int d : new int[] { -4, 4 }) c.drawLine(x(356 - 9), y(60 + d), x(356 + 9), y(60 + d), p); });
+        return this;
+    }
+
+    /** La cabecera de la lámina 12, con la campana. Tocar la campana o el menú abre la app. */
+    PaginaNexa cabCampana(String titulo) {
+        cab(titulo);
+        pinceles.add(c -> {
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * k); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(CR);
+            c.drawArc(new RectF(x(304), y(49), x(320), y(65)), 180, 180, false, p);
+            c.drawLine(x(304), y(57), x(304), y(64), p); c.drawLine(x(320), y(57), x(320), y(64), p); c.drawLine(x(302), y(65), x(322), y(65), p);
+            p.setStyle(Paint.Style.FILL); c.drawCircle(x(312), y(69), 2 * k, p);
+        });
+        zona(290, 38, 44, 44, "abre nexa"); zona(334, 38, 44, 44, "abre nexa");
+        return this;
+    }
+
+    /** Lo que ocupa una pieza con esa letra y ese alto. */
+    float anchoPieza(String t, float z, float h) { p.setTypeface(media); p.setTextSize(z); return p.measureText(t) + h * .72f; }
+    /** Una pieza de Órbita: la cápsula con su punto. Si no cabe a lo ancho, la letra baja hasta que quepa. */
+    PaginaNexa pieza(float x0, float cy, String t, float z0, float h, String d) {
+        float zz = z0;
+        while (zz > 14 && x0 + anchoPieza(t, zz, h) > 368) zz -= .5f;
+        final float z = zz, w = anchoPieza(t, z, h), r = h / 2, px = x0 + w - r + (r + 1) * .7071f, py = cy - (r + 1) * .7071f;
+        pinceles.add(c -> {
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.6f * k); p.setColor(CR);
+            c.drawRoundRect(new RectF(x(x0 + 1.3f), y(cy - r + 1.3f), x(x0 + w - 1.3f), y(cy + r - 1.3f)), r * k, r * k, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(fondo); c.drawCircle(x(px), y(py), 7 * k, p);
+            p.setColor(AM); c.drawCircle(x(px), y(py), 4.5f * k, p);
+        });
+        T(x0 + h * .36f, cy + z * .34f, t, true, z, CR, 'l', 0);
+        zona(x0, cy - r, w, h, d);
+        return this;
+    }
+
+    /** Las doce marcas de un reloj alrededor del aro; las de las 12, 3, 6 y 9, más largas. */
+    PaginaNexa marcas(float cx, float cy, float r, float w, int fuerte, int suave) {
+        pinceles.add(c -> {
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < 12; i++) {
+                boolean f = i % 3 == 0; double g = Math.toRadians(i * 30 - 90); float a = r + w / 2 + (f ? 12 : 14), b = r + w / 2 + (f ? 26 : 20), co = (float) Math.cos(g), se = (float) Math.sin(g);
+                p.setStrokeWidth((f ? 2.6f : 2) * k); p.setColor(f ? fuerte : suave);
+                c.drawLine(x(cx + a * co), y(cy + a * se), x(cx + b * co), y(cy + b * se), p);
+            }
+        });
         return this;
     }
 

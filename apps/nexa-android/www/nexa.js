@@ -801,6 +801,7 @@
     if (S.espera) {
       const q = S.espera;
       pon('nexa', resultado);
+      if (q.tipo === 'rutina' && dato && dato.nueva) return verSolaNueva(dato.nueva, resultado, porVoz);
       if (q.tipo === 'apagar' && q.falta === 'confirmar') return verApagar(resultado, porVoz);
       if (dato && Array.isArray(dato.contactos) && dato.contactos.length > 1) return verCual(dato.nombre || '', dato.contactos, n => responder(n, porVoz), () => responder('ninguno', porVoz), porVoz, resultado);
       if (q.tipo === 'recordatorio' && (q.falta === 'hora' || q.falta === 'ampm' || q.falta === 'repite') && dato) return verRecFalta(dato, q.falta, resultado, porVoz);
@@ -811,6 +812,7 @@
     if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz, { sinHora: !!dato.sinHora }); } }
     if (d.ok && dato && dato.pagos) { pon('nexa', resultado); return verPagos(dato, { texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'recordatorio_quitar' && dato && dato.texto) { pon('nexa', resultado); return verRecBorrado(dato, resultado, porVoz); }
+    if (d.ok && dato && dato.solas) { pon('nexa', resultado); return verSolas({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'agenda') { pon('nexa', resultado); return verRecLista({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
 
@@ -949,6 +951,38 @@
     p = P.recPagos(Object.assign({}, d, { voz: !!o.porVoz }), ac);
     ir(p, { de: () => otra('', false) });
     conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz, acciones: { leer, nuevo } });
+  }
+
+  // ── Lo que hace sola (lámina 12) ─────────────────────────────────────────────
+  const solas = () => json(T && T.solas && T.solas(), {}).solas || [];
+  function verSolas(o = {}) {
+    let p = null;
+    const crear = () => escuchar({ promesa: 'te lo repito antes de guardarla', vuelve: () => verSolas({}) });
+    p = P.solas({ solas: solas(), voz: !!o.porVoz }, conOido(Object.assign(base(), {
+      crear, abrir: x => { dejaDeOir(); callar(); verSola(x); },
+      poner: (x, si) => { if (!T.solaPoner(x.id, si)) { tostada('Esa ya no está.'); return verSolas({}); } if (S.leer) di(`${x.titulo}: ${si ? 'prendida' : 'en pausa'}.`); },
+    }), () => p));
+    ir(p, { de: () => verSolas({}) });
+    conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz });
+  }
+  /** Todavía sin guardar: con «sí» o el botón queda; lo demás que diga la cambia. */
+  function verSolaNueva(x, texto, porVoz) {
+    let p = null;
+    p = P.solaNueva(Object.assign({}, x, { voz: !!porVoz }), conOido(Object.assign(base(), {
+      guardar: () => responder('guárdala', porVoz), cambiar: () => responder('cambiar algo', porVoz), pieza: () => verEscribir({ valor: x.valor }),
+    }), () => p));
+    ir(p);
+    conversar(p, { texto, porVoz: porVoz || conDictado(), mudo: !(porVoz || S.leer) });
+  }
+  /** Una guardada: se oye al abrirla, y desde aquí se cambia o se borra. */
+  function verSola(x) {
+    let p = null;
+    const quita = () => { dejaDeOir(); callar(); T.solaBorrar(x.id); tostada(`Borré la de ${x.titulo.charAt(0).toLowerCase() + x.titulo.slice(1)}.`); verSolas({}); };
+    p = P.solaUna(x, conOido(Object.assign(base(), {
+      bien: () => { dejaDeOir(); callar(); verSolas({}); }, borrar: quita, pieza: () => verEscribir({ valor: x.valor, alTexto: t => { T.solaBorrar(x.id); pedido(t, {}); } }),
+    }), () => p));
+    ir(p);
+    conversar(p, { texto: x.dicho });
   }
 
   // ── Emergencia: a quién llama y le escribe Nexa cuando dices «nexa, ayuda» ───
@@ -1186,6 +1220,7 @@
         va('Recordatorios y citas', () => verRecLista({})),
         va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
+        va('Lo que hago sola', () => verSolas({})),
         ...(PUB ? [] : [va('Permisos de Nexa', () => verPermisos())]));
     }
     ir(p, { de: verAjustes });

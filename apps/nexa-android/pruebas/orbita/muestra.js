@@ -80,6 +80,12 @@
     'rec-cada-largo': () => P.recGuardado({ piezas: [['p', 'Todos los lunes, miércoles y viernes']], hora: 20, minuto: 30, texto: 'Tomar la pastilla de la presión con comida' }, pendientes),
     'rec-pagos': () => P.recPagos({ titulo: 'Pagos de diciembre', queda: [{ dia: '30', texto: 'Arriendo', sub: 'Cada mes, a las 9 a. m.' }], sinDecir: [{ dia: '24', texto: 'Railway', sub: 'Era ayer' }], pagados: [{ dia: '10', texto: 'Internet', sub: 'Vuelve el 10 de enero' }, { dia: '15', texto: 'Celular', sub: 'Vuelve el 15 de enero' }] }, pendientes),
     'rec-pagos-nada': () => P.recPagos({ titulo: 'Pagos de diciembre' }, pendientes),
+    // 0.7, lámina 12: lo que hace sola
+    solas: () => P.solas({ solas: [{ id: '1', titulo: 'Al despertar', hace: 'Leo tu agenda y los mensajes de la noche', activa: true }, { id: '2', titulo: 'Al conectar los audífonos', hace: 'Pongo tu música', activa: true }, { id: '3', titulo: 'Al llegar a la casa', hace: 'Te recuerdo sacar la basura', activa: true }, { id: '4', titulo: 'Al dormir', hace: 'Silencio, brillo bajo y reviso la alarma', activa: false }] }, pendientes),
+    'solas-nada': () => P.solas({}, pendientes),
+    'sola-nueva': () => P.solaNueva({ cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música', 'Leo los mensajes'], nota: 'Di «mejor sin los mensajes» o toca una pieza para cambiarla.' }, pendientes),
+    'sola-nueva-larga': () => P.solaNueva({ cab: 'Cuando', cuando: 'Sean las 7:30 a. m., de lunes a viernes', hago: ['Leo tu agenda', 'Leo los mensajes', 'Subo el volumen', 'Prendo la linterna', 'Abro WhatsApp Business'], nota: 'Di «y también baja el brillo» o toca una pieza para cambiarla.' }, pendientes),
+    'sola-una': () => P.solaUna({ activa: true, cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música'], borra: 'borra la de los audífonos' }, pendientes),
     'rec-suena-pago': () => P.recSuena({ hora: 9, texto: 'Pagar Railway', pago: true }),
     'rec-falta': () => P.recFalta({ dia: 'Mañana', texto: 'Comprar el repuesto' }, pendientes),
     'rec-hora': () => P.recHora({ ...TAREA, minuto: 30 }, pendientes),

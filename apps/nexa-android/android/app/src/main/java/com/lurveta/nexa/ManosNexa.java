@@ -1225,6 +1225,10 @@ public class ManosNexa extends AccessibilityService {
                             g.put("pasos", otros).remove("confirmada");
                             return ordenar("[" + g + "]");
                         }
+                        // «Cambiar algo»: pregunta qué. «Mejor cuando me suba al carro»: la misma, en otro momento
+                        if (Automaticas.quiereCambiar(t)) { g.put("otra", true).remove("confirmada"); return ordenar("[" + g + "]"); }
+                        String momento = Automaticas.otroCuando(g.optString("cuando"), t);
+                        if (momento != null) { g.put("cuando", momento).remove("confirmada"); if (!momento.matches("(?:llega|sale):.*")) g.remove("una"); return ordenar("[" + g + "]"); }
                     }
                     if (l.matches("^(?:si|claro|dale|hazlo|hagale|hazla|guardala|guardalo|guarda|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien)\\b.{0,30}$"))
                         return ordenar("hacer".equals(e.optString("falta")) ? new JSONArray().put(new JSONObject().put("tipo", "rutina").put("nombre", e.optString("texto")).put("confirmada", true)).toString() : "[" + e.optString("texto") + "]");
@@ -1235,7 +1239,7 @@ public class ManosNexa extends AccessibilityService {
                 if ("auto_pide".equals(e.optString("tipo")) || "auto_carro".equals(e.optString("tipo"))) {
                     boolean carro = "auto_carro".equals(e.optString("tipo"));
                     boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|ok|okay|listo|de una|adelante|por supuesto|correcto|exacto|asi es|ese es|envialo|enviaselo|escribele|llamala|llamalo|llama|escribelo|mandalo|mandaselo)\\b.{0,30}$");
-                    if (!si && !l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no|todavia no|ahora no|ahorita no)\\b.{0,25}$")) throw new IllegalStateException("pedido nuevo");
+                    if (!si && !l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no|todavia no|ahora no|ahorita no|hoy no|esta vez no)\\b.{0,25}$")) throw new IllegalStateException("pedido nuevo");
                     if (carro) return ordenar("[{\"tipo\":\"auto_carro\",\"si\":" + si + "}]");
                     return ordenar(si ? e.optString("texto") : "[{\"tipo\":\"decir\",\"texto\":\"Listo, esta vez no.\"}]");
                 }
@@ -1575,7 +1579,7 @@ public class ManosNexa extends AccessibilityService {
         if (panel != null) panel.termino(bien, espera != null);
         PanelNexa.Tarjeta tj = tomar();
         // 0.6.7: lo que pasó de verdad con una acción programada se dice en voz alta, aunque nadie haya abierto el panel
-        if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) decirEnVoz(d); } }
+        if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) { if (tj != null && tj.pagina != null) proxima = tj; decirEnVoz(d); } } }
         if (paraPanel && panel != null) panel.resultado(r, tj);
         paraPanel = false;
         sinClave = false;
@@ -2079,6 +2083,7 @@ public class ManosNexa extends AccessibilityService {
                 ultimoNivel = "volumen"; ultimoNivelEn = SystemClock.uptimeMillis();
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 if (am == null) return new Hecho(tipo, false, "No pude cambiar el volumen");
+                if (a.has("todo") && a.optInt("nivel", 1) == 0) return solas.callarCelular(am);
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 if (a.has("nivel")) {
                     int pct = Math.max(0, Math.min(a.optInt("nivel", 50), 100));
@@ -2176,6 +2181,7 @@ public class ManosNexa extends AccessibilityService {
             case "auto_carro": return solas.carro(a.optBoolean("si"));
             case "auto_ya": ui.postDelayed(() -> solas.senal(a.optString("cuando")), 5000); return new Hecho(tipo, true, "Que descanses. Me encargo de lo de la noche.");
             case "revisar": return AutomaticasNexa.revisar(this, a.optString("que"));
+            case "noche": return solas.noche(a.optString("hizo"), a.has("silencio"));
             case "rutina_crear": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), false);
             case "rutina_agregar": return rutinaCrear(a.optString("nombre"), a.optJSONArray("pasos"), a.optBoolean("confirmada"), true);
             case "rutinas": return new Hecho(tipo, true, Rutinas.todas(RutinasNexa.cargar(this)));
@@ -2464,7 +2470,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "lectura|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
+    private static final String SIN_DESBLOQUEAR = "lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -5940,7 +5946,7 @@ public class ManosNexa extends AccessibilityService {
         final String dicho = x.nivel == 100 && "sube".equals(x.sentido) ? "Tu batería ya está cargada del todo." : "Tu batería " + ("baja".equals(x.sentido) ? "bajó" : "subió") + " a " + pct + " %.";
         Registro.i(TAG, "bateria: llegó al nivel del aviso (" + x.sentido + " a " + x.nivel + ", va en " + pct + ")");
         if (!x.pasos.isEmpty()) {
-            ui.post(() -> programadaSuena(x.texto.replaceFirst("^cuando la bater[ií]a [^,]+, ", ""), x.pasos, System.currentTimeMillis(), false, dicho));
+            ui.post(() -> programadaSuena(x.texto.replaceFirst("^cuando la bater[ií]a [^,]+, ", ""), x.pasos, System.currentTimeMillis(), false, dicho, null));
             return;
         }
         RecordatoriosNexa.notificar(this, dicho, "Me pediste que te avisara " + x.texto.replaceFirst("^avisarte ", "") + ".", "", true);
@@ -6006,10 +6012,10 @@ public class ManosNexa extends AccessibilityService {
         if (!callado() && !enLlamada()) decirEnVoz(t);
     }
 
-    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde) { programadaSuena(texto, pasos, cuando, tarde, null); }
+    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde) { programadaSuena(texto, pasos, cuando, tarde, null, null); }
 
     /** Llegó la hora de una acción programada: la avisa unos segundos antes, con «espera» para frenarla, y la hace. */
-    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde, final String primero) {
+    void programadaSuena(final String texto, final String pasos, final long cuando, final boolean tarde, final String primero, final String hoja) {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && !pm.isInteractive()) {
@@ -6057,10 +6063,11 @@ public class ManosNexa extends AccessibilityService {
             return;
         }
         // Lo dice en voz alta y escucha unos segundos por si dice «espera»
-        panel.decirYOir(aviso, 5000, dicho -> {
+        // Una que arrancó sola va en su hoja, con el aro que cuenta 3 (lámina 12-3)
+        panel.decirYOir(aviso, hoja != null ? 3000 : 5000, dicho -> {
             if (esFrenar(dicho)) programadaFrenada = true;
             decidir.run();
-        }, null);
+        }, hoja != null ? PanelNexa.Tarjeta.arranca(primero, hoja, 3) : null);
         // Si otra orden corta la escucha, igual se decide al acabar el plazo
         ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis() + 3000);
     }

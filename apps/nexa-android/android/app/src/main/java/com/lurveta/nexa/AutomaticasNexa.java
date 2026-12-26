@@ -108,15 +108,19 @@ final class AutomaticasNexa {
         if (!a.optBoolean("confirmada")) {
             String antes = "";
             if (ya != null) { x.pasos = Rutinas.unir(ya.pasos, x.pasos); if (Rutinas.leer(x.pasos).size() > Rutinas.MAX_PASOS) return no("Eso es mucho para una sola rutina: caben hasta " + Rutinas.MAX_PASOS + " cosas."); antes = "Ya tenías una para ese momento; se lo sumo. "; }
-            try { m.esperarDe("rutina", "guardar", new JSONObject(a.toString()).put("confirmada", true).toString()); } catch (Exception e) { return no("No pude guardar la rutina."); }
-            return di(antes + Automaticas.cuenta(x) + " ¿La guardo?");
+            boolean otra = a.optBoolean("otra");
+            try { JSONObject g = new JSONObject(a.toString()).put("confirmada", true); g.remove("otra"); m.esperarDe("rutina", "guardar", g.toString()); } catch (Exception e) { return no("No pude guardar la rutina."); }
+            m.proxima = paginaNueva(x);
+            JSONObject v = null;
+            try { v = new JSONObject().put("nueva", vista(x).put("valor", Automaticas.dicho(x.cuando, x.una) + ", " + x.dicho)); } catch (Exception ignorada) { /* sin su pantalla: igual se pregunta */ }
+            return di(otra ? "¿Qué le cambio? Di «mejor sin…», «y también…» u otro momento." : antes + Automaticas.cuenta(x) + " ¿La guardo?").dato(v);
         }
         if (ya != null) { ya.pasos = Rutinas.unir(ya.pasos, x.pasos); ya.activa = true; }
         else { x.id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString((int) (Math.random() * 1296), 36); l.add(x); }
         guardar(m, l);
         ui.post(this::mirarLugares);
         Registro.i(TAG, "automáticas: guardada (" + x.cuando.replaceAll(":.*", "") + "), van " + l.size());
-        return di("Listo, la guardé. " + falta(x.cuando));
+        return di("Listo, la guardé. " + falta(x.cuando)).dato(vistas(m));
     }
 
     /** Lo que hace falta para que esa señal llegue, dicho una vez, al guardar. */
@@ -161,7 +165,7 @@ final class AutomaticasNexa {
         return plan;
     }
 
-    ManosNexa.Hecho lista() { return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(leer(m))); }
+    ManosNexa.Hecho lista() { return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(leer(m))).dato(vistas(m)); }
 
     ManosNexa.Hecho cambia(String modo, String cuando) {
         List<Automaticas.A> l = leer(m), quedan = new ArrayList<>();
@@ -177,7 +181,117 @@ final class AutomaticasNexa {
         ui.post(this::mirarLugares);
         Registro.i(TAG, "automáticas: " + modo + ", quedan " + quedan.size());
         String d = dicho.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + dicho.substring(1);
-        return new ManosNexa.Hecho("auto_cambia", true, modo.equals("borrar") ? "Listo, borré la que hacía " + d + "." : modo.equals("prender") ? "Listo, " + d + " vuelvo a hacerla." : "Listo, " + d + " ya no la hago hasta que la prendas.");
+        return new ManosNexa.Hecho("auto_cambia", true, modo.equals("borrar") ? "Listo, borré la que hacía " + d + "." : modo.equals("prender") ? "Listo, " + d + " vuelvo a hacerla." : "Listo, " + d + " ya no la hago hasta que la prendas.").dato(vistas(m));
+    }
+
+    // ── Lo que se ve: láminas 12-1, 12-2 y 12-5 ─────────────────────────────────
+    static JSONObject vista(Automaticas.A x) throws org.json.JSONException {
+        return new JSONObject().put("id", x.id).put("titulo", Automaticas.dicho(x.cuando, x.una)).put("hace", Automaticas.frase(x.pasos, x.cuando)).put("activa", x.activa)
+            .put("cab", Automaticas.cabeza(x.una)).put("cuando", Automaticas.pieza(x.cuando)).put("hago", new JSONArray(Automaticas.hago(x.pasos, x.cuando)))
+            .put("nota", Automaticas.nota(x.pasos, x.pide)).put("dicho", Automaticas.cuenta(x)).put("borra", "borra la de " + Automaticas.corto(x.cuando)).put("valor", Automaticas.dicho(x.cuando, x.una) + ", " + x.dicho);
+    }
+    /** La lista para la pantalla «Lo que hago sola». Nunca va al registro. */
+    static JSONObject vistas(Context c) {
+        try { JSONArray a = new JSONArray(); for (Automaticas.A x : leer(c)) a.put(vista(x)); return new JSONObject().put("solas", a); } catch (Exception e) { return null; }
+    }
+    /** Desde la pantalla: prender, apagar o quitar una. */
+    static boolean poner(Context c, String id, boolean activa, boolean quitar) {
+        List<Automaticas.A> l = leer(c), quedan = new ArrayList<>(); boolean hubo = false;
+        for (Automaticas.A x : l) { if (x.id.equals(id)) { hubo = true; if (quitar) continue; x.activa = activa; } quedan.add(x); }
+        if (!hubo) return false;
+        guardar(c, quedan);
+        ManosNexa v = ManosNexa.viva; if (v != null) v.solas.ui.post(v.solas::mirarLugares);
+        Registro.i(TAG, "automáticas: " + (quitar ? "borrar" : activa ? "prender" : "apagar") + " desde la pantalla, quedan " + quedan.size());
+        return true;
+    }
+
+    /** 12-2: «¿La guardo?», con el cuándo y lo que hace en piezas. */
+    static PanelNexa.Tarjeta paginaNueva(final Automaticas.A x) {
+        final List<String> hago = Automaticas.hago(x.pasos, x.cuando);
+        return PanelNexa.Tarjeta.pagina("una nueva", "", c -> {
+            PaginaNexa g = new PaginaNexa(c, Tema.BG, 0).entera().abajo(684);
+            g.cabCampana("Una nueva");
+            g.aro(195, 250, 104, 16, -90, 8, Tema.CR, Tema.AM, 13);
+            g.T(195, 247, "¿La", true, 32, Tema.CR, 'm').T(195, 285, "guardo?", true, 32, Tema.CR, 'm');
+            g.T(24, 430, Automaticas.cabeza(x.una), true, 22, Tema.GR, 'l').pieza(24, 470, Automaticas.pieza(x.cuando), 25, 52, "cambiar algo");
+            g.T(24, 538, "Hago", true, 22, Tema.GR, 'l');
+            // Dos renglones caben como en la lámina; con más cosas las piezas se juntan y bajan un poco de tamaño
+            final boolean pocas = hago.size() <= 2;
+            float z = pocas ? 25 : 19, h = pocas ? 52 : 40, arriba = pocas ? 578 : 572, paso = pocas ? 62 : 47, fx = 24;
+            int fila = 0; final int ultima = pocas ? 1 : 2;
+            for (int i = 0; i < hago.size(); i++) {
+                float w = g.anchoPieza(hago.get(i), z, h), mas = g.anchoPieza("y 9 más", z, h);
+                boolean noCabe = i > 0 && (pocas || fx + w > 366);
+                if (noCabe && fila < ultima) { fila++; fx = 24; noCabe = false; }
+                // En el último renglón siempre queda sitio para decir cuántas faltan
+                if (noCabe || fila == ultima && !pocas && fx > 24 && i < hago.size() - 1 && fx + w + 8 + mas > 366) { g.pieza(fx, arriba + fila * paso, "y " + (hago.size() - i) + " más", z, h, "cambiar algo"); break; }
+                g.pieza(fx, arriba + fila * paso, hago.get(i), z, h, "cambiar algo");
+                fx += w + 8;
+            }
+            g.P(24, 698, Automaticas.nota(x.pasos, x.pide), false, 16, Tema.GR, 342, 22, 'l');
+            g.dos(744, "Guárdala", "Cambiar algo", 68, "guárdala", "cambiar algo");
+            return g;
+        });
+    }
+
+    /** El celular en silencio: ni llamadas ni avisos; la voz de Nexa y las alarmas siguen. Sin permiso para el silencio total, vibra. */
+    ManosNexa.Hecho callarCelular(AudioManager am) {
+        boolean sonaba = am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+        try { am.setRingerMode(AudioManager.RINGER_MODE_SILENT); }
+        catch (SecurityException e) { try { am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException e2) { return new ManosNexa.Hecho("volumen", false, "Android no me dejó ponerlo en silencio"); } }
+        if (sonaba) prefs(m).edit().putLong("silencio_puesto", System.currentTimeMillis()).apply();
+        return new ManosNexa.Hecho("volumen", true, am.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE ? "Lo dejé vibrando, sin sonido. Las alarmas sí suenan" : "Lo dejé en silencio. Las alarmas sí suenan");
+    }
+    /** El silencio de la noche lo quita ella misma al despertar, si nadie lo cambió: que no se pierdan las llamadas del día. */
+    private void quitarSilencioDeNoche() {
+        SharedPreferences p = prefs(m);
+        long de = p.getLong("silencio_noche", 0);
+        if (de == 0) return;
+        p.edit().remove("silencio_noche").apply();
+        AudioManager am = (AudioManager) m.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null || System.currentTimeMillis() - de > 18 * 3600000L || am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) return;
+        try { am.setRingerMode(AudioManager.RINGER_MODE_NORMAL); Registro.i(TAG, "automáticas: quité el silencio de la noche"); } catch (SecurityException e) { Registro.w(TAG, "automáticas: no pude quitar el silencio"); }
+    }
+
+    /** 12-5: después de lo de la noche, qué quedó listo y qué falta. Se muestra y se dice. */
+    ManosNexa.Hecho noche(String hizo, boolean silencio) {
+        long puesto = prefs(m).getLong("silencio_puesto", 0);
+        if (silencio && System.currentTimeMillis() - puesto < 3 * 60000L) prefs(m).edit().putLong("silencio_noche", puesto).apply();
+        AlarmManager.AlarmClockInfo i = ((AlarmManager) m.getSystemService(Context.ALARM_SERVICE)).getNextAlarmClock();
+        final java.util.Calendar k = java.util.Calendar.getInstance(), hoy = java.util.Calendar.getInstance();
+        // Una alarma de dentro de tres días no es la de mañana: se dice como que falta
+        final boolean hay = i != null && i.getTriggerTime() - System.currentTimeMillis() < 24 * 3600000L;
+        if (hay) k.setTimeInMillis(i.getTriggerTime());
+        int[] b = BateriaNexa.ahora(m);
+        final int h = k.get(java.util.Calendar.HOUR_OF_DAY), min = k.get(java.util.Calendar.MINUTE), h12 = h % 12 == 0 ? 12 : h % 12;
+        final String dia = k.get(java.util.Calendar.DAY_OF_YEAR) == hoy.get(java.util.Calendar.DAY_OF_YEAR) ? "Hoy" : "Mañana", hora = h12 + ":" + (min < 10 ? "0" : "") + min;
+        final List<String[]> filas = new ArrayList<>();        // título, renglón gris, "" si está bien o "!" si falta
+        StringBuilder di = new StringBuilder();
+        if (!hizo.isEmpty()) { filas.add(new String[] { hizo, silencio ? "Las alarmas sí suenan" : "Ya quedó", "" }); di.append(hizo).append(". "); }
+        filas.add(hay ? new String[] { "Tu alarma está puesta", dia + " a " + (h12 == 1 ? "la " : "las ") + hora + (h < 12 ? " a. m." : " p. m."), "" } : new String[] { "No tienes alarma", "Dime a qué hora te despierto", "!" });
+        di.append(hay ? "Tu alarma está puesta para " + dia.toLowerCase(java.util.Locale.ROOT) + " a " + Ordenes.horaDicha(h, min) + ". " : "No tienes ninguna alarma puesta. ");
+        if (b[0] >= 0) {
+            boolean carga = b[1] == 1;
+            filas.add(carga ? new String[] { "Está cargando", "Va en " + b[0] + " %", "" } : new String[] { "No está cargando", "Te queda " + b[0] + " %", "!" });
+            di.append(carga ? "Está cargando, va en " + b[0] + " por ciento. " : "No está cargando y le queda " + b[0] + " por ciento. ");
+        }
+        m.proxima = PanelNexa.Tarjeta.pagina("buenas noches", "", c -> {
+            PaginaNexa g = new PaginaNexa(c, Tema.BG, 0).entera().abajo(730);
+            g.T(195, 92, "Buenas noches", false, 20, Tema.GR, 'm');
+            g.marcas(195, 290, 116, 16, Tema.CR, Tema.clara ? Tema.BD : 0xFF55514C);
+            g.aro(195, 290, 116, 16, (h % 12 + min / 60f) * 30 - 90, 8, Tema.CR, Tema.AM, 12.8f);
+            g.T(195, 296, hora, true, 54, Tema.CR, 'm').T(195, 328, hay ? "tu alarma" : "sin alarma", false, 18, Tema.GR, 'm');
+            float y = 478;
+            for (String[] f : filas) {
+                boolean bien = f[2].isEmpty();
+                g.R(24, y, 342, 72, 24, Tema.CA).T(80, y + 32, f[0], true, 19, bien ? Tema.CR : Tema.AM, 'l').T(80, y + 55, f[1], false, 15.5f, Tema.GR, 'l').C(52, y + 36, 14, Tema.CA2);
+                if (bien) g.ok(52, y + 36, 14, Tema.AM, 2.4f); else g.T(52, y + 42, "!", true, 17, Tema.AM, 'm');
+                y += 80;
+            }
+            g.boton(24, 744, 342, 68, "Hasta mañana", Tema.CR, Tema.BG, "listo");
+            return g;
+        });
+        return new ManosNexa.Hecho("noche", true, di + "Hasta mañana.");
     }
 
     // ── Las señales ─────────────────────────────────────────────────────────────
@@ -306,32 +420,45 @@ final class AutomaticasNexa {
             if (m.bloqueado()) { pideAlDesbloquear = pide; pideHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular."); }
             else { String q = paso + ". " + Automaticas.pregunta(pide.pasos);
             m.esperarDe("auto_pide", "si", pide.pasos);     // con el «sí» se hace; con «no» o sin respuesta, nada
+            m.proxima = PanelNexa.Tarjeta.preguntaSola(paso, Automaticas.pregunta(pide.pasos), Automaticas.botonSi(pide.pasos));
             m.preguntarSola(q); }
         }
         if (decir.length() > 0) m.avisarSola(paso + ". " + decir);
         if (Rutinas.leer(pasos).isEmpty()) return;
         // Con la pantalla bloqueada la música sigue donde iba, sin abrir la app
+        final String cuando = tocan.get(0).cuando;
+        if (cuando.equals("dormir")) pasos = conNoche(pasos);
         final String p = m.puedeAhora("[{\"tipo\":\"musica\"}]") ? pasos : pasos.replaceAll("\\{\"tipo\":\"musica\",\"mias\":\"si\"\\}", "{\"tipo\":\"media\",\"tecla\":\"play\"}");
         // Con el teléfono bloqueado, lo que abre una pantalla espera a que lo desbloquee (hasta media hora)
         if (!m.puedeAhora(p)) {
-            Automaticas.A x = new Automaticas.A(); x.pasos = p; x.cuando = tocan.get(0).cuando;
+            Automaticas.A x = new Automaticas.A(); x.pasos = p; x.cuando = cuando;
             List<Automaticas.A> l = new ArrayList<>(); l.add(x); alDesbloquear = l; alDesbloquearHasta = SystemClock.uptimeMillis() + 30 * 60000L;
             Registro.i(TAG, "automáticas: espero a que lo desbloquee");
             return;
         }
-        ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(p), p, System.currentTimeMillis(), false, paso), decir.length() > 0 ? 5000 : 0);
+        ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(p), p, System.currentTimeMillis(), false, paso, Automaticas.frase(p, cuando)), decir.length() > 0 ? 5000 : 0);
+    }
+
+    /** Al dormir, revisar la alarma y la carga va al final, en una sola pantalla. */
+    private static String conNoche(String pasos) {
+        StringBuilder b = new StringBuilder();
+        java.util.regex.Matcher o = java.util.regex.Pattern.compile("\\{[^{}]*\\}").matcher(pasos);
+        while (o.find()) if (!o.group().contains("\"tipo\":\"revisar\"")) b.append(b.length() > 0 ? "," : "").append(o.group());
+        String quedan = "[" + b + "]", hizo = Automaticas.frase(quedan, "dormir");
+        return "[" + b + (b.length() > 0 ? "," : "") + "{\"tipo\":\"noche\",\"hizo\":\"" + hizo.replaceAll("[\"\\\\{}]", "") + "\"" + (quedan.matches(".*\"tipo\":\"volumen\"[^{}]*\"nivel\":\"0\".*") ? ",\"silencio\":\"si\"" : "") + "}]";
     }
 
     /** Al desbloquear: lo que quedó esperando y, de mañana, lo de «al despertar». */
     void desbloqueo() {
         Automaticas.A pide = pideAlDesbloquear; pideAlDesbloquear = null;
-        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> { m.esperarDe("auto_pide", "si", pide.pasos); m.preguntarSola(Automaticas.paso(pide.cuando) + ". " + Automaticas.pregunta(pide.pasos)); }, 1500);
+        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> { m.esperarDe("auto_pide", "si", pide.pasos); m.proxima = PanelNexa.Tarjeta.preguntaSola(Automaticas.paso(pide.cuando), Automaticas.pregunta(pide.pasos), Automaticas.botonSi(pide.pasos)); m.preguntarSola(Automaticas.paso(pide.cuando) + ". " + Automaticas.pregunta(pide.pasos)); }, 1500);
         List<Automaticas.A> l = alDesbloquear;
         if (!l.isEmpty()) {
             alDesbloquear = new ArrayList<>();
-            if (SystemClock.uptimeMillis() < alDesbloquearHasta) ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(l.get(0).pasos), l.get(0).pasos, System.currentTimeMillis(), false, Automaticas.paso(l.get(0).cuando)), 1200);
+            if (SystemClock.uptimeMillis() < alDesbloquearHasta) ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(l.get(0).pasos), l.get(0).pasos, System.currentTimeMillis(), false, Automaticas.paso(l.get(0).cuando), Automaticas.frase(l.get(0).pasos, l.get(0).cuando)), 1200);
         }
         int h = pruebaHora >= 0 ? pruebaHora : java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        if (h >= MensajeDia.DESDE && h < MensajeDia.HASTA) quitarSilencioDeNoche();
         // Después del mensaje del día, si ese día sale
         if (h >= MensajeDia.DESDE && h < MensajeDia.HASTA) ui.postDelayed(() -> senal("despertar"), 9000);
     }

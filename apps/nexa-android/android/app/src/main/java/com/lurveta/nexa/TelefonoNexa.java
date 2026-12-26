@@ -419,6 +419,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         return true;
     }
 
+    /** Lámina 12: lo que Nexa hace sola, para su pantalla; prender, apagar o quitar una. */
+    @JavascriptInterface
+    public String solas() { JSONObject o = AutomaticasNexa.vistas(actividad); return o == null ? "{\"solas\":[]}" : o.toString(); }
+    @JavascriptInterface
+    public boolean solaPoner(String id, boolean activa) { return AutomaticasNexa.poner(actividad, id, activa, false); }
+    @JavascriptInterface
+    public boolean solaBorrar(String id) { return AutomaticasNexa.poner(actividad, id, false, true); }
+
     /** Lámina 10: «Pagos de diciembre». */
     @JavascriptInterface
     public String pagos(String rango) { JSONObject o = ManosNexa.pagosVistos(actividad, rango == null || rango.isEmpty() ? "mes" : rango); return o == null ? "{}" : o.toString(); }

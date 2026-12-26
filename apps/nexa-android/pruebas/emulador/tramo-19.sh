@@ -13,8 +13,16 @@ echo "=== 0.7 LO QUE HACE SOLA ==="
 # 1. Se crea hablando: repite lo que entendió y la guarda con el «sí»
 decir 'nexa cuando conecte los audifonos baja el brillo y prende la linterna' 1
 espera_n 'panel: dice «Al conectar los audífonos voy a bajar el brillo y encender la linterna. ¿La guardo' 1 25
+sleep 1; foto e19-10-una-nueva
 gancho "--es oido 'mejor sin la linterna'" 1
 espera_n 'panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo' 1 25
+# «Cambiar algo» pregunta qué, y otro momento cambia el cuándo sin perder lo demás
+gancho "--es oido 'cambiar algo'" 1
+espera_n 'panel: dice «¿Qué le cambio' 1 25
+gancho "--es oido 'mejor cuando me quite los audífonos'" 1
+espera_n 'panel: dice «Al quitar los audífonos voy a bajar el brillo. ¿La guardo' 1 25
+gancho "--es oido 'mejor cuando conecte los audífonos'" 1
+espera_n 'panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo' 2 25
 gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25
 gancho "--es oido 'gracias'" 3
@@ -30,6 +38,7 @@ marca 'SE CREA HABLANDO' "$P" 40; $ADB logcat -c || true
 antes="$($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es auto_audio 'cable|Audifonos|1'" 1
 espera_n 'panel: dice «Conectaste los audífonos: voy a bajar el brillo' 1 25
+foto e19-11-arranca
 gancho "--es oido 'espera'" 6
 echo "brillo con espera: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es oido 'gracias'" 2
@@ -44,7 +53,7 @@ marca 'AUDIFONOS' "$P" 30; $ADB logcat -c || true
 gancho "--es ubica_prueba '4.598100,-74.076100,12'" 1
 decir 'nexa mi casa es aquí' 8
 decir 'nexa cuando llegue a casa recuerdame sacar la basura' 1
-espera_n 'panel: dice «La próxima vez que llegues a casa voy a recordarte: sacar la basura' 1 25
+espera_n 'panel: dice «La próxima vez que llegues a la casa voy a recordarte: sacar la basura' 1 25
 gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25
 gancho "--es oido 'gracias'" 3
@@ -52,11 +61,11 @@ gancho "--es auto_lugar 1" 2
 echo "estando ya en casa: $($ADB logcat -d -s ManosNexa | grep -c 'automáticas: toca')"
 gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 2
 gancho "--es ubica_prueba '4.598200,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1
-espera_n 'panel: dice «Llegaste a casa. Sacar la basura' 1 25; foto e19-02-llegar
+espera_n 'panel: dice «Llegaste a la casa. Sacar la basura' 1 25; foto e19-02-llegar
 gancho "--es oido 'gracias'" 2
 gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 2
 gancho "--es ubica_prueba '4.598200,-74.076100,12'" 1; gancho "--es auto_lugar 1" 5
-echo "veces que lo dijo: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Llegaste a casa')"
+echo "veces que lo dijo: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Llegaste a la casa')"
 marca 'LLEGAR' "$P" 60; $ADB logcat -c || true
 
 # 4. Escribir pregunta cada vez: con «no», nada sale; con «sí», sale
@@ -66,7 +75,7 @@ gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25
 gancho "--es oido 'gracias'" 3
 gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1
-espera_n 'panel: dice «Saliste de casa. ¿Le escribo a Nati' 1 25; sleep 6
+espera_n 'panel: dice «Saliste de la casa. ¿Le escribo a Nati' 1 25; sleep 1; foto e19-12-pregunta; sleep 5
 echo "envíos sin contestar: $($ADB logcat -d -s ManosNexa | grep -c 'paso: whatsapp\|enviado y comprobado')"
 gancho "--es oido 'no'" 5
 echo "envíos con no: $($ADB logcat -d -s ManosNexa | grep -c 'paso: whatsapp\|enviado y comprobado')"
@@ -88,7 +97,9 @@ gancho "--es auto_audio 'bluetooth|Toyota Corolla|0'" 3
 marca 'CARRO' "$P" 40; $ADB logcat -c || true
 
 # 6. Al dormir: de noche y al ponerlo a cargar, revisa la alarma. De día no
-decir 'nexa al dormir revisa que haya alarma y que este cargando' 1
+decir 'nexa pon una alarma a las 6 de la mañana' 6; gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
+$ADB shell cmd notification allow_listener com.lurveta.nexa/com.lurveta.nexa.MensajesNexa || true
+decir 'nexa al dormir silencia el celular baja el brillo y revisa que haya alarma y que este cargando' 1
 espera_n '¿La guardo' 1 25
 gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25
@@ -98,9 +109,14 @@ gancho "--es auto_hora 15" 1; $ADB shell dumpsys battery set ac 1; sleep 6
 echo "de día: $($ADB logcat -d -s ManosNexa | grep -c 'automáticas: toca (dormir')"
 $ADB shell dumpsys battery unplug; sleep 2
 gancho "--es auto_hora 22" 1; $ADB shell dumpsys battery set ac 1
-espera_n 'panel: dice «Buenas noches: voy a revisar' 1 25
-espera_n 'panel: dice «.*\(No tienes ninguna alarma puesta\|Tu próxima alarma\)' 1 45; sleep 3
-gancho "--es auto_hora -1" 1; $ADB shell dumpsys battery reset
+espera_n 'panel: dice «Buenas noches: voy a .*revisar' 1 25
+espera_n 'panel: dice «.*\(No tienes ninguna alarma puesta\|Tu alarma está puesta\)' 1 45; sleep 1; foto e19-13-buenas-noches; sleep 2
+echo "timbre de noche: $($ADB shell settings get global mode_ringer | tr -d '\r')"
+gancho "--es boton 'listo'" 2; gancho "--es oido 'gracias'" 2
+# En la mañana, al desbloquear, Nexa quita el silencio que puso
+gancho "--es auto_hora 7" 1; $ADB shell input keyevent 223; sleep 2; $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 1; $ADB shell wm dismiss-keyguard; sleep 4
+echo "timbre al despertar: $($ADB shell settings get global mode_ringer | tr -d '\r')"
+gancho "--es auto_hora -1" 1; $ADB shell dumpsys battery reset; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1 || true
 marca 'DORMIR' "$P" 50; $ADB logcat -c || true
 
 # 7. A una hora, con la alarma de verdad de Android
@@ -129,6 +145,7 @@ gancho "--es ubica_prueba ''" 1
 
 # 9. «X no responde»: se congelan los Ajustes de verdad y Android saca su aviso. Con un «sí» la cierra; sin respuesta no toca nada
 $ADB logcat -c || true
+$ADB shell settings put global hide_error_dialogs 0      # en el resto de la prueba esos avisos van escondidos
 $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
 $ADB shell 'kill -STOP $(pidof com.android.settings)'; sleep 1
 $ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
@@ -136,3 +153,16 @@ espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 2; foto e19-05
 gancho "--es oido 'ciérrala'" 6
 marca 'NO RESPONDE' "$P|no responde:" 30
 $ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true
+$ADB shell settings put global hide_error_dialogs 1 || true
+
+# 10. Dentro de la app: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
+$ADB logcat -c || true
+red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
+sesion() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; }
+webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
+abre_app() { $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion; gancho "--es oido_prueba 1" 1; $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15; }
+en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
+red disable; abre_app; en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
+gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
+red enable
+marca 'EN LA APP' "$P|web" 40

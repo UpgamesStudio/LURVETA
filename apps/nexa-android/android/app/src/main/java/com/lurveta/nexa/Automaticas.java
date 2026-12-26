@@ -118,7 +118,7 @@ final class Automaticas {
             // «Avísale a mamá cuando llegue a casa»: el mensaje es justo lo que pasó
             Matcher av = Pattern.compile("^(?:avisale|avisarle|escribele|mandale(?: un)? mensaje|dile)(?: a)? (?:mi )?(?<c>[a-zñ]+(?: [a-zñ]+)?)$").matcher(la);
             if (av.matches() && cuando.matches("(?:llega|sale):.*") && !av.group("c").matches(".*\\bque\\b.*")) {
-                String t = cuando.startsWith("llega:") ? "Ya llegué " + dicho(cuando, false).substring(10) : "Ya salí " + dicho(cuando, false).substring(9);
+                String t = cuando.startsWith("llega:") ? "Ya llegué" + (cuando.equals("llega:casa") ? "" : " " + dicho(cuando, false).substring(10)) : "Ya salí " + dicho(cuando, false).substring(9);
                 return "{\"tipo\":\"auto_crear\",\"cuando\":\"" + esc(cuando) + "\",\"accion\":\"" + esc(accion) + "\"" + (l.matches(".*\\b(?:siempre|cada vez)\\b.*") ? "" : ",\"una\":\"1\"") + ",\"pide\":\"1\",\"pasos\":\"" + esc("[{\"tipo\":\"whatsapp\",\"contacto\":\"" + esc(accion.substring(av.start("c"), av.end("c"))) + "\",\"texto\":\"" + esc(t) + "\"}]") + "\"}";
             }
             // «Revisa que haya alarma y que esté cargando»: no es una orden de siempre, solo existe aquí
@@ -132,6 +132,8 @@ final class Automaticas {
             if (pasos == null) { pasos = todo(queda); if (pasos != null && pasos.startsWith("[{") && revisa.length() > 0) pasos = pasos.substring(0, pasos.length() - 1) + "," + revisa + "]"; }
             if (pasos == null) { String imp = arregla(Programadas.limpiar(queda)); if (!imp.isEmpty() && !imp.equals(queda)) pasos = todo(imp); }
             if (pasos == null || !pasos.startsWith("[{")) return noSupe(cuando, la, primero);
+            // «Silencia el celular» al dormir es el celular entero (llamadas y avisos), no solo la música; las alarmas siguen
+            if (la.matches(".*\\b(?:celular|telefono|silencio|silencioso|mudo|todo|silenciate|silencialo)\\b.*")) pasos = pasos.replace("\"tipo\":\"volumen\",\"nivel\":\"0\"", "\"tipo\":\"volumen\",\"nivel\":\"0\",\"todo\":\"si\"");
             for (Map<String, String> p : Rutinas.leer(pasos)) {
                 String t = p.getOrDefault("tipo", "");
                 if (t.matches("whatsapp|llamar|responder")) { if (!primero) return null; pide = true; }          // «dile a mamá que le aviso cuando llegue» es un mensaje de ahora
@@ -228,8 +230,8 @@ final class Automaticas {
         String c = cuando.substring(cuando.indexOf(':') + 1);
         if (cuando.startsWith("con:")) return c.equals("audifonos") ? "Al conectar los audífonos" : c.equals("carro") ? "En el carro" : "Al ponerlo a cargar";
         if (cuando.startsWith("sin:")) return c.equals("audifonos") ? "Al quitar los audífonos" : c.equals("carro") ? "Al bajarte del carro" : "Al quitarle el cargador";
-        if (cuando.startsWith("llega:")) return (una ? "La próxima vez que llegues " : "Al llegar ") + (c.matches("casa|clase") || c.matches("[a-zñ]+a|universidad") ? "a " + (c.matches("casa|clase") ? "" : "la ") : "al ") + c;
-        if (cuando.startsWith("sale:")) return (una ? "La próxima vez que salgas " : "Al salir ") + (c.matches("casa|clase") ? "de " : c.matches("[a-zñ]+a|universidad") ? "de la " : "del ") + c;
+        if (cuando.startsWith("llega:")) return (una ? "La próxima vez que llegues " : "Al llegar ") + (c.equals("clase") ? "a " : c.matches("[a-zñ]+a|universidad") ? "a la " : "al ") + c;
+        if (cuando.startsWith("sale:")) return (una ? "La próxima vez que salgas " : "Al salir ") + (c.equals("clase") ? "de " : c.matches("[a-zñ]+a|universidad") ? "de la " : "del ") + c;
         String[] p = cuando.split(":", 4);
         String d = p.length < 4 || p[3].equals("dia") ? "Todos los días" : p[3].equals("semana:lunes,martes,miercoles,jueves,viernes") ? "De lunes a viernes" : p[3].equals("semana:sabado,domingo") ? "Los fines de semana" : "Los " + p[3].substring(7).replace("miercoles", "miércoles").replace("sabado", "sábados").replace("domingo", "domingos").replaceAll(",([^,]+)$", " y $1").replace(",", ", ");
         return d + ", a " + Ordenes.horaDicha(Integer.parseInt(p[1]), Integer.parseInt(p[2]));
@@ -263,6 +265,7 @@ final class Automaticas {
             case "mensajes": return "leerte los mensajes" + (p.get("app") != null ? " de " + p.get("app") : "");
             case "decir": return "recordarte: " + p.getOrDefault("texto", "").replaceAll("[.]+$", "").replaceFirst("^(.)", p.getOrDefault("texto", " ").substring(0, 1).toLowerCase(java.util.Locale.ROOT));
             case "revisar": return "alarma".equals(p.get("que")) ? "revisar que haya alarma" : "revisar que esté cargando";
+            case "noche": return "revisar que todo quede listo";
             case "rutina": return "hacer «" + p.getOrDefault("nombre", "") + "»";
             case "mensajedia": return "decirte el mensaje del día";
             case "lurveta": return "contarte cómo va Lurveta";
@@ -273,6 +276,82 @@ final class Automaticas {
     }
     /** «poner tu música y leerte los mensajes» */
     static String queHace(String pasos) { List<String> c = new ArrayList<>(); for (Map<String, String> p : Rutinas.leer(pasos)) c.add(describir(p)); return Rutinas.lista(c); }
+
+    // ── Lo que se ve (lámina 12): «Cuando · Conectes los audífonos», «Hago · Pongo tu música» ──
+    static String cabeza(boolean una) { return una ? "La próxima vez que" : "Cuando"; }
+    /** La pieza del cuándo, para leer después de «Cuando». */
+    static String pieza(String cuando) {
+        if (cuando.equals("despertar")) return "Te despiertes";
+        if (cuando.equals("dormir")) return "Te vayas a dormir";
+        String c = cuando.substring(cuando.indexOf(':') + 1);
+        if (cuando.startsWith("con:")) return c.equals("audifonos") ? "Conectes los audífonos" : c.equals("carro") ? "Te subas al carro" : "Lo pongas a cargar";
+        if (cuando.startsWith("sin:")) return c.equals("audifonos") ? "Te quites los audífonos" : c.equals("carro") ? "Te bajes del carro" : "Le quites el cargador";
+        if (cuando.startsWith("llega:")) return "Llegues " + dicho(cuando, false).substring(10);
+        if (cuando.startsWith("sale:")) return "Salgas " + dicho(cuando, false).substring(9);
+        int h = Integer.parseInt(cuando.substring(5, 7)), m = Integer.parseInt(cuando.substring(8, 10)), h12 = h % 12 == 0 ? 12 : h % 12;
+        String d = dicho(cuando, false);
+        return (h12 == 1 ? "Sea la " : "Sean las ") + h12 + (m == 0 ? "" : String.format(":%02d", m)) + (h < 12 ? " a. m." : " p. m.") + ", " + minus(d.substring(0, d.lastIndexOf(", a "))).replace("todos los días", "cada día");
+    }
+    private static String minus(String t) { return t.isEmpty() ? t : t.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + t.substring(1); }
+
+    // «poner una alarma» → «Pongo una alarma»: lo que hace, dicho por ella
+    private static final String[][] YO = { { "poner ", "Pongo " }, { "ponerlo ", "Lo pongo " }, { "dejar ", "Dejo " }, { "subir ", "Subo " }, { "bajar ", "Bajo " }, { "apagar ", "Apago " }, { "encender ", "Prendo " }, { "cambiar ", "Cambio " }, { "bloquear ", "Bloqueo " },
+        { "pausar ", "Pauso " }, { "seguir ", "Sigo " }, { "pasar ", "Paso " }, { "volver ", "Vuelvo " }, { "abrir ", "Abro " }, { "ir ", "Voy " }, { "buscar ", "Busco " }, { "decirte ", "Te digo " }, { "contarte ", "Te cuento " }, { "leerte ", "Leo " }, { "recordarte: ", "Te recuerdo " },
+        { "hacer ", "Hago " }, { "escribirle ", "Le escribo " }, { "llamar ", "Llamo " }, { "revisar ", "Reviso " } };
+    private static String yo(Map<String, String> p, String cuando) {
+        String t = p.getOrDefault("tipo", ""), n = p.get("nivel");
+        if (t.equals("volumen") && "0".equals(n)) return "Silencio";
+        if (t.equals("volumen") && n != null) return "Volumen al " + n + " %";
+        if (t.equals("brillo") && (n != null ? n.matches("1?\\d|20") : !p.getOrDefault("direccion", "").startsWith("sub"))) return "Brillo bajo";
+        if (t.equals("brillo") && n != null) return "Brillo al " + n + " %";
+        if (t.equals("mensajes")) return "Leo los mensajes" + (p.get("app") != null ? " de " + p.get("app") : cuando.equals("despertar") ? " de la noche" : "");
+        if (t.equals("agenda")) return "Leo tu agenda" + ("manana".equals(p.get("dia")) ? " de mañana" : "");
+        if (t.equals("noche")) return "Reviso la alarma y la carga";
+        if (t.equals("revisar")) return "alarma".equals(p.get("que")) ? "Reviso la alarma" : "Reviso la carga";
+        String d = describir(p);
+        for (String[] v : YO) if (d.startsWith(v[0])) return v[1] + d.substring(v[0].length());
+        return Rutinas.mayuscula(d);
+    }
+    /** Una pieza por cada cosa que hace. */
+    static List<String> hago(String pasos, String cuando) { List<String> l = new ArrayList<>(); for (Map<String, String> p : Rutinas.leer(pasos)) l.add(yo(p, cuando)); return l; }
+    /** Todo en un renglón: «Leo tu agenda y los mensajes de la noche», «Silencio, brillo bajo y reviso la alarma». */
+    static String frase(String pasos, String cuando) {
+        List<String> l = hago(pasos, cuando), c = new ArrayList<>();
+        for (int i = 0; i < l.size(); i++) {
+            String verbo = l.get(i).split(" ")[0], antes = i == 0 ? "" : l.get(i - 1).split(" ")[0];
+            c.add(i == 0 ? l.get(i) : verbo.equals(antes) && verbo.matches("Leo|Reviso|Prendo|Apago|Abro") ? l.get(i).substring(verbo.length() + 1) : minus(l.get(i)));
+        }
+        return Rutinas.lista(c);
+    }
+    /** El renglón gris de «¿La guardo?»: cómo cambiarla, con algo que de verdad tiene. */
+    static String nota(String pasos, boolean pide) {
+        List<Map<String, String>> l = Rutinas.leer(pasos);
+        if (pide) return "Te pregunto cada vez antes de " + (pasos.contains("\"llamar\"") ? "llamar" : "escribir") + ". Toca una pieza para cambiarla.";
+        String t = l.isEmpty() ? "" : l.get(l.size() - 1).getOrDefault("tipo", ""), sin = t.equals("mensajes") ? "los mensajes" : t.equals("musica") ? "la música" : t.equals("brillo") ? "el brillo" : t.equals("volumen") ? "el silencio" : t.equals("agenda") ? "la agenda" : t.equals("linterna") ? "la linterna" : t.equals("revisar") ? "la alarma" : "";
+        return (l.size() > 1 && !sin.isEmpty() ? "Di «mejor sin " + sin + "»" : pasos.contains("\"brillo\"") ? "Di «y también pon mi música»" : "Di «y también baja el brillo»") + " o toca una pieza para cambiarla.";
+    }
+    /** Los botones cuando pregunta: «Sí, escríbele» o «Sí, llama». */
+    static String botonSi(String pasos) { boolean e = pasos.contains("\"whatsapp\""), c = pasos.contains("\"llamar\""); return e && !c ? "Sí, escríbele" : c && !e ? "Sí, llama" : "Sí, hazlo"; }
+
+    private static final Pattern CAMBIAR = Pattern.compile("^(?:(?:no|si|bueno|espera|pero|mejor) )*(?:cambia(?:r|la|le|rla|rle|mela)?|quiero cambiar(?:la|le)?|cambiemos(?:la|le)?|le cambio|dejame cambiar(?:la|le)?|corrige(?:la)?|editar(?:la)?|edita(?:la)?)(?: (?:algo|una cosa|unas cosas|eso|una pieza|algunas cosas))?$");
+    /** «Cambiar algo», «no, cámbiala»: todavía no dijo qué. */
+    static boolean quiereCambiar(String dicho) { return CAMBIAR.matcher(llano(dicho == null ? "" : dicho).replaceAll("[¿?¡!.,]+", " ").replaceAll("\\s+", " ").trim()).matches(); }
+    /** Otro momento para la misma: «mejor cuando me suba al carro», «que sea a las 7», o null si no habla del cuándo. */
+    static String otroCuando(String cuando, String dicho) {
+        String l = llano(dicho == null ? "" : dicho).replaceAll("[¿?¡!.,]+", " ").replaceAll("\\s+", " ").trim();
+        Matcher x = Pattern.compile("^(?:(?:no|si|pero|bueno|dale) )*(?:mejor(?: que sea)?|que sea|que mejor sea|cambialo? (?:a|por|para)|cambiala (?:a|por|para)|ponla(?: mejor)?|hazlo|hazla|pero|no) (?:mejor )?(?<q>.+)$").matcher(l);
+        String q = x.matches() ? x.group("q") : l;
+        if (cuando.startsWith("hora:")) {
+            Matcher h = HORA.matcher(q);
+            if (!h.find() || !(q.substring(0, h.start()) + q.substring(h.end())).trim().isEmpty()) { h = HORA.matcher("a " + q); if (!h.find() || !(("a " + q).substring(0, h.start()) + ("a " + q).substring(h.end())).trim().isEmpty()) return null; }
+            // Sin decir «de la noche», se queda en la mitad del día que ya tenía
+            int[] n = hora(h, h.group("p") == null ? (Integer.parseInt(cuando.substring(5, 7)) >= 12 ? "noche" : "manana") : h.group("p"));
+            return n == null ? null : String.format("hora:%02d:%02d%s", n[0], n[1], cuando.substring(10));
+        }
+        for (String[] s : SENALES) if (Pattern.compile("^(?:" + s[1] + ")$").matcher(q).matches()) return s[0];
+        Matcher m = LLEGA.matcher(q); if (m.matches()) return "llega:" + lugar(m.group("q"));
+        m = SALE.matcher(q); return m.matches() ? "sale:" + lugar(m.group("q")) : null;
+    }
 
     /** La pregunta de cada vez cuando toca escribir o llamar. */
     static String pregunta(String pasos) {
@@ -316,7 +395,7 @@ final class Automaticas {
         for (int i = 0; i < l.size(); i++) { String d = dicho(l.get(i).cuando, l.get(i).una); s.append(i == 0 ? "" : ". ").append(i == 0 ? d.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + d.substring(1) : d).append(", ").append(queHace(l.get(i).pasos)).append(l.get(i).activa ? "" : " (está en pausa)"); }
         return s.append(". Para quitar una, dime cuál: «borra la de ").append(corto(l.get(0).cuando)).append("».").toString();
     }
-    private static String corto(String cuando) {
+    static String corto(String cuando) {
         if (cuando.equals("despertar") || cuando.equals("dormir")) return cuando;
         String c = cuando.substring(cuando.indexOf(':') + 1);
         if (cuando.startsWith("con:") || cuando.startsWith("sin:")) return c.equals("audifonos") ? "los audífonos" : c.equals("carro") ? "cuando me subo al carro" : "cuando lo pongo a cargar";

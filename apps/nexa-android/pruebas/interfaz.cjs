@@ -89,6 +89,9 @@ const TELEFONO = () => {
     pedir: x => { anota('pedir', x); return true; }, ordenar: x => { anota('ordenar', x); return true; },
     recordatorios: () => JSON.stringify(t.recordatorios),
     recordatorioBorrar: id => { anota('recordatorioBorrar', id); t.borrado = t.recordatorios.find(r => r.id === id); t.recordatorios = t.recordatorios.filter(r => r.id !== id); },
+    solas: () => JSON.stringify({ solas: t.solas || [] }),
+    solaPoner: (id, si) => { anota('solaPoner', id, si); const x = (t.solas || []).find(y => y.id === id); if (x) x.activa = si; return !!x; },
+    solaBorrar: id => { anota('solaBorrar', id); t.solas = (t.solas || []).filter(y => y.id !== id); return true; },
     pagos: rango => { anota('pagos', rango); return JSON.stringify(t.pagos || {}); },
     recordatorioPagado: id => { anota('recordatorioPagado', id); const x = t.pagos.sinDecir.find(f => f.id === id); t.pagos.sinDecir = t.pagos.sinDecir.filter(f => f.id !== id); t.pagos.pagados.push(Object.assign({}, x, { sub: 'Vuelve el 24 de enero' })); return 'Listo, pagar Railway ya quedó. Te lo vuelvo a recordar el 24 de enero.'; },
     recordatorioDeshacer: () => { anota('recordatorioDeshacer'); if (!t.borrado) return false; t.recordatorios.push(t.borrado); t.borrado = null; return true; },
@@ -608,6 +611,36 @@ const RESPUESTAS = {
     await hasta(p, () => /Pagados/.test(document.querySelector('.ob-pantalla:not([inert])').innerText));
     c.prueba('«Ya lo pagué» lo pasa a pagados, sin pagar nada', /Vuelve el 24 de enero/.test(await texto(p)) && !(await tel(p)).some(l => /comprar|pagar$/i.test(l[0])), await texto(p));
     await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
+    if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
+
+    // ── 7b · Lo que hace sola (lámina 12) ───────────────────────────────────
+    c.seccion('Lo que hago sola');
+    const SOLA = { id: '', titulo: 'Al conectar los audífonos', hace: 'Pongo tu música y leo los mensajes', activa: true, cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música', 'Leo los mensajes'], nota: 'Di «mejor sin los mensajes» o toca una pieza para cambiarla.', dicho: 'Al conectar los audífonos voy a poner tu música y leerte los mensajes.', borra: 'borra la de los audífonos', valor: 'Al conectar los audífonos, pon mi música y léeme los mensajes' };
+    await escribe(p, 'recordatorio: cuando conecte los audífonos pon mi música y léeme los mensajes');
+    await fin(p, { codigo: 'PREGUNTA', espera: true, pregunta: { tipo: 'rutina', falta: 'guardar' }, pasos: [{ accion: 'auto_crear', ok: true, texto: SOLA.dicho + ' ¿La guardo?', dato: { nueva: SOLA } }] });
+    await llega(p, 'sola-nueva');
+    c.prueba('una nueva muestra cuándo y qué hace, y pregunta si la guarda', /¿La guardo\?/.test(await texto(p)) && /Conectes los audífonos/.test(await texto(p)) && /Leo los mensajes/.test(await texto(p)), await texto(p));
+    await foto(p, '22e-sola-nueva');
+    await boton(p, 'Cambiar algo').click();
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'pedir' && l[1] === 'cambiar algo'));
+    await fin(p, { codigo: 'PREGUNTA', espera: true, pregunta: { tipo: 'rutina', falta: 'guardar' }, pasos: [{ accion: 'auto_crear', ok: true, texto: '¿Qué le cambio?', dato: { nueva: SOLA } }] });
+    await llega(p, 'sola-nueva');
+    await boton(p, 'Guárdala').click();
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'pedir' && l[1] === 'guárdala'));
+    await p.evaluate(x => { window.__tel.solas = [Object.assign({}, x, { id: 's1' }), Object.assign({}, x, { id: 's2', titulo: 'Al dormir', hace: 'Silencio y brillo bajo', activa: false })]; }, SOLA);
+    await fin(p, { pasos: [{ accion: 'auto_crear', ok: true, texto: 'Listo, la guardé.', dato: { solas: [] } }] });
+    await llega(p, 'solas');
+    c.prueba('al guardarla queda en la lista, con su interruptor', (await p.locator('.ob-pantalla:not([inert]) .ob-sola-i').evaluateAll(l => l.map(b => b.getAttribute('aria-checked')).join())) === 'true,false', await texto(p));
+    await foto(p, '22f-solas');
+    await p.locator('.ob-pantalla:not([inert]) .ob-sola-i').nth(1).click();
+    c.prueba('el interruptor la prende sin abrirla', (await tel(p)).some(l => l[0] === 'solaPoner' && l[1] === 's2' && l[2] === true) && (await cual(p)) === 'solas');
+    await p.locator('.ob-pantalla:not([inert]) .ob-sola-b').first().click();
+    await llega(p, 'sola-una');
+    c.prueba('tocar una dice qué hace y cómo borrarla hablando', /Prendida/.test(await texto(p)) && /borra la de los audífonos/.test(await texto(p)), await texto(p));
+    await boton(p, 'Borrarla').click();
+    await llega(p, 'solas');
+    c.prueba('borrarla la quita de la lista', (await tel(p)).some(l => l[0] === 'solaBorrar' && l[1] === 's1') && (await p.locator('.ob-pantalla:not([inert]) .ob-sola').count()) === 1, await texto(p));
+    await escribe(p, 'recuérdame algo').catch(() => {}); await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
     if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
 
     // ── 8 · Emergencia ──────────────────────────────────────────────────────

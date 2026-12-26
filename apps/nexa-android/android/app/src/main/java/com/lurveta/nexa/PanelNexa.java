@@ -575,6 +575,18 @@ final class PanelNexa {
             t.cuido = true; t.subCabeza = de; t.codigo = codigo;
             return t;
         }
+        /** Lámina 12: «Cuando arranca» (el aro que cuenta 3, qué pasó y qué hace) y «Si le toca escribir» (la pregunta de cada vez). */
+        boolean sola;
+        static Tarjeta arranca(String paso, String hace, int segundos) {
+            Tarjeta t = hoja("", "", "", "", hace, "Di «espera» y no lo hago esta vez.", new String[] { "Espera", "Hazlo ya" }, new String[] { "espera", "hazlo ya" }, 62);
+            t.cuido = t.sola = true; t.subCabeza = paso; t.cuenta = segundos;
+            return t;
+        }
+        static Tarjeta preguntaSola(String paso, String pregunta, String si) {
+            Tarjeta t = hoja(paso, "", "", "", pregunta, "Escribir, llamar, pagar o borrar nunca lo hago sola. Si no contestas, no pasa nada.", new String[] { si, "Hoy no" }, new String[] { "sí", "hoy no" }, 62);
+            t.cuido = t.sola = true;
+            return t;
+        }
         static Tarjeta resultado(String texto, String sub) { Tarjeta t = new Tarjeta(texto, sub, "", "", null, null, false, false); t.simple = true; return t; }
         Tarjeta(String titulo, String sub, String cuerpo, String nota, String[] botones, String[] dichos, boolean ambar, boolean arriba) {
             this.titulo = titulo == null ? "" : titulo; this.sub = sub == null ? "" : sub; this.cuerpo = cuerpo == null ? "" : cuerpo; this.nota = nota == null ? "" : nota;
@@ -782,8 +794,8 @@ final class PanelNexa {
                 ln.topMargin = px(19);
                 caja.addView(n, ln);
             }
-            cuentaHoja = null;
-            if (t.cuenta > 0) {
+            if (!t.sola) cuentaHoja = null;
+            if (t.cuenta > 0 && !t.sola) {
                 // 2-1: el aro de la cuenta atrás con el número, y «Lo envío en 3 segundos»
                 final Cuenta cu = new Cuenta(s, t.cuenta);
                 LinearLayout.LayoutParams lcu = new LinearLayout.LayoutParams(px(96), px(96));
@@ -828,7 +840,7 @@ final class PanelNexa {
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
             panel = caja;
-            Registro.i(TAG, "panel: hoja «" + (t.titulo.isEmpty() && t.cuenta > 0 ? "antes de enviar" : t.titulo) + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
+            Registro.i(TAG, "panel: hoja «" + (t.sola && t.cuenta > 0 ? "cuenta tres" : t.titulo.isEmpty() && t.cuenta > 0 ? "antes de enviar" : t.titulo) + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
             return true;
         } catch (Exception e) {
             Registro.w(TAG, "sin hoja", e);
@@ -845,6 +857,7 @@ final class PanelNexa {
 
     /** Lo de en medio de las dos hojas de «Te cuido» (láminas 11-1 y 11-2), con las medidas del dibujo. */
     private void ponerCuido(LinearLayout caja, Tarjeta t) {
+        if (t.sola) { ponerSola(caja, t); return; }
         if (!t.subCabeza.isEmpty()) { TextView d = texto(t.subCabeza, 17, false, GR); d.setIncludeFontPadding(false); bajo(caja, d, 11); }
         if (!t.codigo.isEmpty()) {
             LinearLayout fila = new LinearLayout(s);
@@ -882,6 +895,33 @@ final class PanelNexa {
         }
         TextView n = texto(t.nota, 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(2.6f), 1f);
         bajo(caja, n, 21);
+    }
+
+    /** Lo de en medio de las hojas 12-3 y 12-4. */
+    private void ponerSola(LinearLayout caja, Tarjeta t) {
+        cuentaHoja = null;
+        if (t.cuenta > 0) {
+            LinearLayout fila = new LinearLayout(s);
+            fila.setGravity(Gravity.CENTER_VERTICAL);
+            Cuenta cu = new Cuenta(s, t.cuenta); cu.sola = true;
+            LinearLayout.LayoutParams lc = new LinearLayout.LayoutParams(px(84), px(84)); lc.leftMargin = px(10);
+            fila.addView(cu, lc);
+            LinearLayout dos = new LinearLayout(s);
+            dos.setOrientation(LinearLayout.VERTICAL);
+            TextView a = texto(t.subCabeza, 20, true, CR); a.setIncludeFontPadding(false);
+            dos.addView(a);
+            TextView b = texto(t.cuerpo, 18, false, GR); b.setIncludeFontPadding(false); b.setLineSpacing(px(2), 1f); b.setMaxLines(4); b.setEllipsize(TextUtils.TruncateAt.END);
+            bajo(dos, b, 6);
+            LinearLayout.LayoutParams ld = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); ld.leftMargin = px(14);
+            fila.addView(dos, ld);
+            bajo(caja, fila, 35);
+            cuentaHoja = cu;
+        } else {
+            TextView q = texto(t.cuerpo, 24, true, CR); q.setIncludeFontPadding(false); q.setLineSpacing(px(2.5f), 1f); q.setMaxLines(6); q.setEllipsize(TextUtils.TruncateAt.END);
+            bajo(caja, q, 16);
+        }
+        TextView n = texto(t.nota, 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(2.6f), 1f);
+        bajo(caja, n, t.cuenta > 0 ? 19 : 18);
     }
 
     private boolean armarLlamada(final Tarjeta t) {
@@ -1077,6 +1117,7 @@ final class PanelNexa {
     /** El aro de la cuenta atrás de la pantalla 2-1: carril gris, arco ámbar que se acorta y el número en el centro. */
     private final class Cuenta extends View {
         final int total; long desde; TextView leyenda; int ultimo = -1;
+        boolean sola;                       // lámina 12: aro crema de 34 con el punto en la punta de lo que queda
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Cuenta(Context c, int total) { super(c); this.total = total; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         void empezar() { desde = SystemClock.uptimeMillis(); invalidate(); }
@@ -1085,6 +1126,19 @@ final class PanelNexa {
         @Override protected void onDraw(Canvas k) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = 40 * dp;
             float queda = desde == 0 ? 1f : Math.max(0f, 1f - (SystemClock.uptimeMillis() - desde) / (total * 1000f));
+            if (sola) {
+                r = 34 * dp; float g = 350 * queda;
+                p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
+                p.setColor(CA2); k.drawCircle(cx, cy, r, p);
+                p.setColor(CR); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, g, false, p);
+                p.setStyle(Paint.Style.FILL); p.setColor(AM); double q = Math.toRadians(g - 90);
+                k.drawCircle(cx + r * (float) Math.cos(q), cy + r * (float) Math.sin(q), 7 * dp, p);
+                p.setColor(CR); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(27 * dp);
+                if (Letra.media(getContext()) != null) p.setTypeface(Letra.media(getContext()));
+                k.drawText(String.valueOf(Math.max(1, falta())), cx, cy + 9 * dp, p);
+                if (desde != 0 && queda > 0) postInvalidateOnAnimation();
+                return;
+            }
             p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(8 * dp);
             p.setColor(CA2); k.drawCircle(cx, cy, r, p);
             p.setColor(AM); k.drawArc(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), -90, 360 * queda, false, p);
