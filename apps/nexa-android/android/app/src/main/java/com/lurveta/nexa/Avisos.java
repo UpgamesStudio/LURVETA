@@ -96,18 +96,18 @@ final class Avisos {
     }
 
     // Lo que nunca se dice en voz alta: códigos de verificación y claves (de cualquier app), y todo lo de una app de banco o de dinero
-    private static final Pattern CODIGO = Pattern.compile(".*\\b(?:codigo|code|clave|pin|otp|token|verificacion|verification|contrasena|password|passcode|seguridad|security)\\b.*");
-    private static final Pattern CIFRAS = Pattern.compile(".*(?<![\\d.,$])\\d(?:[ -]?\\d){3,7}(?![\\d.,]).*");
+    private static final Pattern CODIGO = Pattern.compile("\\b(?:codigo|code|clave|pin|otp|token|verificacion|verification|contrasena|password|passcode|seguridad|security)\\b");
+    private static final Pattern CIFRAS = Pattern.compile("(?<![\\d.,$])\\d(?:[ -]?\\d){3,7}(?![\\d.,])");
     static boolean secreto(String paquete, String appDicha, String titulo, String texto) {
         if (Vetadas.paquete(paquete) || Vetadas.nombre(appDicha)) return true;
         String crudo = (titulo == null ? "" : titulo) + " " + (texto == null ? "" : texto);
         // las cifras se miran en el texto tal cual: un precio («$120.000») no es un código
-        return CODIGO.matcher(Parecido.llano(crudo)).matches() && CIFRAS.matcher(crudo.replace('\n', ' ')).matches();
+        return CODIGO.matcher(Parecido.llano(crudo)).find() && CIFRAS.matcher(crudo.replace('\n', ' ')).find();
     }
 
-    private static final Pattern URGENTE = Pattern.compile(".*\\b(?:urgente|urgencia|urge|emergencia|ayuda|ayudame|auxilio|socorro|hospital|clinica|accidente|grave|peligro|policia|llamame ya|contesta ya|contestame ya|es importante|muy importante|lo mas pronto|cuanto antes|rapido por favor)\\b.*");
+    private static final Pattern URGENTE = Pattern.compile("\\b(?:urgente|urgencia|urge|emergencia|ayuda|ayudame|auxilio|socorro|hospital|clinica|accidente|grave|peligro|policia|llamame ya|contesta ya|contestame ya|es importante|muy importante|lo mas pronto|cuanto antes|rapido por favor)\\b");
     /** ¿El texto de un mensaje parece urgente? Solo sirve para decidir si se avisa; nunca para hacer algo. */
-    static boolean urgente(String texto) { return texto != null && URGENTE.matcher(Parecido.llano(texto)).matches(); }
+    static boolean urgente(String texto) { return texto != null && URGENTE.matcher(Parecido.llano(texto)).find(); }
 
     /** ¿Esta notificación entra en lo que la persona pidió que le avisen? */
     static boolean aplica(String modo, String quien, String appDicha, String titulo, String texto, boolean esMensaje) {

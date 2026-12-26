@@ -131,8 +131,8 @@ final class Estafas {
     /** `pariente`: quién dice ser, si se sabe («hijo»). */
     static String dicho(Aviso a, String quien, String app, String pariente) {
         StringBuilder b = new StringBuilder("Ojo con el mensaje de ").append(quien.isEmpty() || quien.matches("[+\\d ()-]+") ? "un número que no tienes guardado" : quien).append(app.isEmpty() ? "" : ", por " + app).append(". ");
-        int n = Math.min(3, a.senales.size());
-        for (int i = 0; i < n; i++) b.append(!pariente.isEmpty() && a.senales.get(i).id.equals("familiar") ? "Dice ser tu " + conTilde(pariente) + ", pero ese número no lo tienes guardado" : a.senales.get(i).dicho).append(". ");
+        if (a.tiene("familiar")) b.append(frase(a, pariente, quien)).append(' ');
+        for (String x : todas(a)) b.append(x).append(". ");      // las mismas de la hoja y ninguna de menos: quien no la ve solo tiene esto
         return b.append(consejo(a)).toString();
     }
 
@@ -155,7 +155,9 @@ final class Estafas {
     }
 
     /** Las señales de la lista, tres como mucho, sin repetir la de la frase. */
-    static List<String> lista(Aviso a) {
+    static List<String> lista(Aviso a) { List<String> l = todas(a); return l.size() > 3 ? new ArrayList<>(l.subList(0, 3)) : l; }
+    /** Todas las señales menos la del pariente, que va en la frase. */
+    private static List<String> todas(Aviso a) {
         List<String> l = new ArrayList<>();
         boolean junta = false;
         if (a.tiene("plata")) for (Senal s : a.senales) if (s.id.equals("afan") && s.dicho.startsWith("Te mete")) junta = true;
@@ -165,7 +167,7 @@ final class Estafas {
             if (s.id.equals("afan") && junta) continue;
             l.add(s.dicho);
         }
-        return l.size() > 3 ? new ArrayList<>(l.subList(0, 3)) : l;
+        return l;
     }
     static String nota(Aviso a) { String c = consejo(a); return c.startsWith("No ") ? c : "No abrí nada. " + c.replace("llama al número de siempre", "llámalo al número de siempre"); }
 

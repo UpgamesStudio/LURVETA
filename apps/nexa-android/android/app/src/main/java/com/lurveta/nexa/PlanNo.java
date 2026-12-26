@@ -19,7 +19,7 @@ final class PlanNo {
     // clase → raíces, en las formas de prohibir (subas, suba, suban) y en infinitivo (no quiero subir, no vayas a subir)
     private static final String[][] VERBOS = {
         { "subir", "sub(?:as?|an|ir)|aument(?:es?|en|ar)" }, { "bajar", "baj(?:es?|en|ar)|disminuy(?:as?|an)|disminuir|reduzc(?:as?|an)|reducir" },
-        { "apagar", "apag(?:ues?|uen|ar)|desactiv(?:es?|en|ar)|desconect(?:es?|en|ar)|quit(?:es?|en|ar)|reinici(?:es?|en|ar)|bloque(?:es?|en|ar)" },
+        { "apagar", "apag(?:ues?|uen|ar)|desactiv(?:es?|en|ar)|desconect(?:es?|en|ar)|quit(?:es?|en|ar)|reinici(?:es?|en|ar)|bloque(?:es?|en|ar)|cuelgu(?:es?|en)|colgar" },
         { "prender", "prend(?:as?|an|er)|enciend(?:as?|an)|encender|activ(?:es?|en|ar)|conect(?:es?|en|ar)|pong(?:as?|an)|poner" },
         { "enviar", "envi(?:es?|en|ar)|mand(?:es?|en|ar)|escrib(?:as?|an|ir)|dig(?:as?|an)|decir|respond(?:as?|an|er)|contest(?:es?|en|ar)|reenvi(?:es?|en|ar)|avis(?:es?|en|ar)" },
         { "publicar", "publiqu(?:es?|en)|publicar|sub(?:as?|an|ir)|comparta?s?|compartir" }, { "llamar", "llam(?:es?|en|ar)|marqu(?:es?|en)|marcar|timbr(?:es?|en|ar)" },

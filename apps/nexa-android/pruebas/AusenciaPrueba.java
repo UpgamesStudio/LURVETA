@@ -118,6 +118,10 @@ public class AusenciaPrueba {
         String r = Ausencia.resumenDicho(l, 7200_000L);
         ok("el resumen: " + r, r.startsWith("Mientras no estabas, hablé con 3 personas. Nati, por Business, era urgente: se le quedaron las llaves adentro. Le dije que ya te había avisado.")
             && r.contains("Carlos Ruiz, por Business: quiere saber el precio del reloj azul. Le dije que te dejaba el mensaje.") && r.contains("@laura, por Lurveta: quiere publicar su juego. No le prometí nada."));
+        Ausencia.Persona pc = new Ausencia.Persona(); pc.nombre = "Proveedor Carnes"; pc.turnos.add(new String[] { "persona", "Le llevo el pedido el martes" }); pc.turnos.add(new String[] { "nexa", "Recibí tu mensaje y se lo paso." });
+        pc.quiso = Ausencia.quiso(pc, "Le llevo el pedido el martes.");
+        ok("sus palabras van como suyas: " + pc.quiso, pc.quiso.equals("Escribió: «Le llevo el pedido el martes»") && Ausencia.resumenDicho(java.util.Arrays.asList(pc), 1000).contains("Proveedor Carnes, por Business, escribió: «Le llevo el pedido el martes». Le dije que"));
+        ok("un resumen no se pone entre comillas", Ausencia.quiso(pc, "avisa que lleva el pedido el martes").equals("Avisa que lleva el pedido el martes"));
         ok("nunca promete por él", !r.matches(".*\\b(?:te responde hoy|te llama|a las \\d).*"));
         ok("sin nadie", "Mientras no estabas no me escribió nadie.".equals(Ausencia.resumenDicho(new java.util.ArrayList<>(), 1000)));
         ok("la frase de lo urgente", "Nati dice que es urgente: se le quedaron las llaves adentro y necesita que la llames.".equals(Ausencia.frasUrgente("Nati", "Se le quedaron las llaves adentro y necesita que la llames")));

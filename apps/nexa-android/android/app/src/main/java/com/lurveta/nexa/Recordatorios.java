@@ -419,6 +419,8 @@ final class Recordatorios {
     private static final String[] MESES = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
 
     /** «hoy», «mañana», «pasado mañana», «el viernes», «el 4 de enero»: el día, para decirlo. */
+    /** «del 4 de diciembre», «de hoy»: nunca «de el». */
+    static String de(String cuando) { return cuando.startsWith("el ") ? "del " + cuando.substring(3) : "de " + cuando; }
     static String diaDicho(long cuando, long ahora, TimeZone tz) {
         int n = diasEntre(ahora, cuando, tz);
         Calendar c = Calendar.getInstance(tz);
@@ -475,7 +477,7 @@ final class Recordatorios {
     }
 
     static String paso(R r, long ahora, TimeZone tz) {
-        return "Con el teléfono apagado se pasó un recordatorio de " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ".";
+        return "Con el teléfono apagado se pasó un recordatorio " + de(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ".";
     }
 
     /** Pantalla 3-1: lo que va bajo «¿Lo borro?»: «Mañana a las 3 de la tarde. Si lo borro, no te aviso.» */
@@ -486,8 +488,8 @@ final class Recordatorios {
     }
 
     static String borrado(R r, long ahora, TimeZone tz) {
-        if (!r.repite.isEmpty()) return "Borré el de " + Repite.dicho(r.repite) + ": " + r.texto + ". Ya no te aviso más. Di «deshacer» si no era ese.";
-        return "Borré el de " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ". Di «deshacer» si no era ese.";
+        if (!r.repite.isEmpty()) return "Borré el " + de(Repite.dicho(r.repite)) + ": " + r.texto + ". Ya no te aviso más. Di «deshacer» si no era ese.";
+        return "Borré el " + de(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ". Di «deshacer» si no era ese.";
     }
 
     /** Lo pendiente, dicho por días. `dia`: "" = todo; o el día pedido (como en el contrato). Como mucho seis, y dice cuántos faltan. */

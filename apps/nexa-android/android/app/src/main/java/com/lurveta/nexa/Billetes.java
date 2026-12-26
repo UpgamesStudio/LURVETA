@@ -106,7 +106,7 @@ final class Billetes {
     // Un valor de dinero nunca se adivina: ni el servidor puede decir «2 pesos mexicanos» o «50 centavos» por algo que
     // no leyó con claridad. Se acepta solo un valor de billete colombiano (VALORES) y nada que lo contradiga.
     private static final Pattern OTRA_MONEDA = Pattern.compile("centavo|mexican|dolar|euro|real(?:es)?\\b|sol(?:es)?\\b|bolivar|quetzal|moneda|\\busd\\b|\\bmxn\\b|\\beur\\b");
-    private static final Pattern DINERO = Pattern.compile("\\$\\s?\\d|\\d[\\d.,]*\\s*(?:mil\\s+)?(?:pesos|centavos|dolares|euros|reales)\\b|\\b(?:un|una|uno|dos|tres|cuatro|cinco|diez|veinte|cincuenta|cien|doscientos|quinientos|mil)\\s+(?:mil\\s+)?(?:pesos|centavos|dolares|euros)\\b|\\bbillete(?:s)? de\\b|\\bmoneda(?:s)? de\\b|\\bdenominacion\\b");
+    private static final Pattern DINERO = Pattern.compile("\\$\\s?\\d|(?<!\\d)\\d[\\d.,]*\\s*(?:mil\\s+)?(?:pesos|centavos|dolares|euros|reales)\\b|\\b(?:un|una|uno|dos|tres|cuatro|cinco|diez|veinte|cincuenta|cien|doscientos|quinientos|mil)\\s+(?:mil\\s+)?(?:pesos|centavos|dolares|euros)\\b|\\bbillete(?:s)? de\\b|\\bmoneda(?:s)? de\\b|\\bdenominacion\\b");
 
     /** La respuesta del servidor sobre un billete, ya revisada: solo un valor colombiano válido, o que no se distingue. */
     static String delServidor(String texto) {

@@ -169,6 +169,7 @@ public class RecordatoriosPrueba {
         ok("«más tarde» sin decir cuánto: 10 minutos", Recordatorios.respuesta("más tarde", min).equals("luego") && min[0] == 10 && Recordatorios.respuesta("ahorita no", min).equals("luego") && min[0] == 10);
         ok("otra cosa no es una respuesta", Recordatorios.respuesta("abre whatsapp", min).isEmpty() && Recordatorios.respuesta("", min).isEmpty() && Recordatorios.respuesta("que rico el almuerzo", min).isEmpty());
 
+        ok("nunca «de el»", Recordatorios.de("el 4 de diciembre").equals("del 4 de diciembre") && Recordatorios.de("hoy").equals("de hoy") && Recordatorios.de("el lunes").equals("del lunes") && Recordatorios.de("cada mes, el 24").equals("de cada mes, el 24"));
         System.out.println("Recordatorios: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

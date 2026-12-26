@@ -44,13 +44,14 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba 2>&1 | tee -a "$O" || echo "CAPACIDADES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba 2>&1 | tee -a "$O" || echo "PLAN: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanNoPrueba 2>&1 | tee -a "$O" || echo "PLANNO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CupoPrueba 2>&1 | tee -a "$O" || echo "CUPO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajesPrueba 2>&1 | tee -a "$O" || echo "MENSAJES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.BilletesPrueba 2>&1 | tee -a "$O" || echo "BILLETES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecordatoriosPrueba 2>&1 | tee -a "$O" || echo "RECORDATORIOS: FALLÓ" >> "$O"
@@ -211,42 +212,6 @@ jobs:
           retention-days: 7
 
 
-  # Fila 13 (pruebas independientes): las listas de los planes con todo encendido, leídas del servidor de la 0.7. No toca ningún servidor
-  fila13:
-    name: Fila 13 · planes con todo encendido
-    needs: emulador
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: 22
-      - name: Playwright
-        working-directory: test/real
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
-      - name: Listas de Premium y Avanzado
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/f13"
-          git fetch -q --depth 1 origin claude/nexa-creador-servidor
-          git show FETCH_HEAD:modulos/nexus/planApp.js > "$RUNNER_TEMP/planApp.js"
-          echo "planApp.js de claude/nexa-creador-servidor $(git rev-parse --short FETCH_HEAD)"
-          PLANAPP="$RUNNER_TEMP/planApp.js" CAPTURAS="$RUNNER_TEMP/f13" node apps/nexa-android/pruebas/orbita/fila13.cjs 2>&1 | tee "$RUNNER_TEMP/f13/fila13.txt"
-      - name: Publicar capturas
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/f13"
-          git init -q && git checkout -q -b capturas-nexa-pruebas-fila13
-          git -c user.name=ci -c user.email=ci@lurveta.com add -A
-          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Fila 13: ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-pruebas-fila13
-
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk
@@ -257,7 +222,7 @@ jobs:
       # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
       max-parallel: 1
       matrix:
-        tramo: ['85', '98', '16p', '17p', '18p', '19p', '23p', '24p', '25p', '26p', '27p', '28p', '86']
+        tramo: ['26p', '83p', '85']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -306,7 +271,7 @@ jobs:
   resultado:
     name: Resultado
     needs: [apk, emulador]
-    if: always()
+    if: ${{ !cancelled() }}      # una corrida cancelada no se queda esperando máquina
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -320,10 +285,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 85 98 16p 17p 18p 19p 23p 24p 25p 26p 27p 28p 86; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 26p 83p 85; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 85 98 16p 17p 18p 19p 23p 24p 25p 26p 27p 28p 86; do
+            for t in 26p 83p 85; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

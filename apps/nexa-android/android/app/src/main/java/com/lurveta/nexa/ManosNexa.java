@@ -1507,6 +1507,7 @@ public class ManosNexa extends AccessibilityService {
             return false;
         }
         // 0.7: «apaga eso»: no dijo qué. No se va a buscar por los Ajustes algo que apagar: lo dice y ya
+        if (pasos == null && callaSiNoEntiende && Ordenes.sinDecirQue(texto)) { empezar(); trabajo.post(() -> terminar(false, "NO_ENTENDI", "", new JSONArray())); return true; }      // tras un «nexa» que pudo ser la tele, «apaga eso» no es una orden clara: se calla
         if (pasos == null && Ordenes.sinDecirQue(texto)) return ordenar("[" + Ordenes.paso("decir", "texto", Ordenes.norma0(texto).contains("prend") || Ordenes.norma0(texto).contains("enciend") ? "No me dijiste qué prender. Dime, por ejemplo, «prende la linterna»." : "No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».") + "]");
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);
         return planear(texto, null);
@@ -1606,6 +1607,11 @@ public class ManosNexa extends AccessibilityService {
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (parar) { terminar(false, "PARADA", "Lo paraste.", new JSONArray()); return; }
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
+                    // 0.7: sin cupo de IA, lo que el teléfono sabe solo; si no alcanza, se dice una vez y ya: ni charla ni tocar la pantalla, que también piden IA
+                    if (r.sinCupo()) {
+                        String local = Ordenes.entender(frase); if (local != null) { ejecutar(new JSONArray(local)); return; }
+                        terminar(false, Cupo.CODIGO, r.txt("error"), new JSONArray()); return;
+                    }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
                     else if (r.status >= 200 && r.status < 300 && r.json.optBoolean("ok")) {
                         String pregunta = r.txt("pregunta");
@@ -2114,12 +2120,12 @@ public class ManosNexa extends AccessibilityService {
             }
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
-                String nombre = abrirApp(app);
+                String estaba = paqueteActivo(), nombre = abrirApp(app);
                 if (vetoAlAbrir) return veto(tipo);
-                if (nombre != null) return new Hecho(tipo, true, "Abrí " + nombre);
+                if (nombre != null) return new Hecho(tipo, true, quedoDelante(estaba) ? "Abrí " + nombre : "Le di a abrir " + nombre + ", pero todavía no la veo en la pantalla");
                 // Sin app con ese nombre: si es un sitio conocido («Lurveta», «lurveta punto com», «Wikipedia»), se abre en el navegador
                 String url = Ordenes.sitio(app);
-                if (url != null && abrirUrl(url)) return new Hecho(tipo, true, "Abrí " + url.replaceFirst("^https?://(?:www\\.)?", "") + " en el navegador");
+                if (url != null && abrirUrl(url)) return new Hecho(tipo, true, paginaDicha(url, url.replaceFirst("^https?://(?:www\\.)?", ""), "en el navegador"));
                 return new Hecho(tipo, false, "No encontré una app ni un sitio que se llame «" + app + "»");
             }
             case "tocar": {
@@ -2682,7 +2688,7 @@ public class ManosNexa extends AccessibilityService {
     private static boolean necesitaPantalla(JSONArray pasos) {
         for (int i = 0; i < pasos.length(); i++) {
             JSONObject a = pasos.optJSONObject(i);
-            if (a != null && !a.optString("tipo").matches(SIN_DESBLOQUEAR)) return true;
+            if (a != null && !a.optString("tipo").matches(SIN_DESBLOQUEAR) && !(a.optString("tipo").equals("apagar") && a.optString("modo").equals("cual"))) return true;      // «¿Qué apago?» es solo una pregunta: no enciende ni desbloquea nada
         }
         return false;
     }
@@ -2860,6 +2866,31 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static final String NO_ES_APP = "(?:|com\\.android\\.systemui|com\\.lurveta\\.nexa(?:\\.app)?|.*launcher.*)";
+    private volatile String abierta = "";          // el paquete que se acaba de pedir abrir (abrirApp)
+    /** ¿La app que se pidió quedó delante de verdad? Hasta cinco segundos: en un celular lento tarda en pintar. */
+    private boolean quedoDelante(String estaba) {
+        for (int k = 0; k < 25 && !parar; k++) { String p = paqueteActivo(); if (p.equals(abierta) || !p.equals(estaba) && !p.matches(NO_ES_APP)) return true; dormir(200); }
+        Registro.i(TAG, "abrir: no quedó delante (" + abierta + "; está " + paqueteActivo() + ")"); return false;
+    }
+    private static final java.util.regex.Pattern NO_CARGO = java.util.regex.Pattern.compile("(?i)err_[a-z_]{4,}|(?:no hay|sin|no) (?:conexi[oó]n a )?internet|can.t be reached|no se puede acceder a este sitio|webpage not available|p[aá]gina web no disponible");
+    /** Una página pedida al navegador: 2, su dirección está a la vista y cargó; 1, el navegador está delante pero no se ve la página (bienvenida, sin internet); 0, ni eso. */
+    int pagina(String url) {
+        String casa = Uri.parse(url).getHost(); if (casa == null) return 0; casa = casa.replaceFirst("^www\\.", ""); String nav = "";
+        try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin navegador */ }
+        boolean delante = false; for (int k = 0; k < 24 && !parar; k++) {
+            String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; boolean dir = false, mal = false;
+                for (Nodo n : leer()) { String t = n.texto + " " + n.desc; if ((n.id.matches(".*(?:url|location|address|omnibox|toolbar).*") || t.length() < 200) && t.toLowerCase(java.util.Locale.ROOT).contains(casa)) dir = true; if (NO_CARGO.matcher(t).find()) mal = true; }
+                if (dir && !mal && k > 1) return 2; }
+            dormir(400);
+        }
+        Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
+    }
+    /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. */
+    String paginaDicha(String url, String que, String donde) {
+        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
     }
 
     // ── Los límites de la versión pública (Limites.java, aprobados el 25 de diciembre de 2026) ─────────────────────
@@ -3356,7 +3387,7 @@ public class ManosNexa extends AccessibilityService {
             if (r.status == 401) return new Hecho("pantalla", false, "Tu sesión terminó. Abre Nexa y entra otra vez");
             if (r.status == 0) return new Hecho("pantalla", false, "Sin conexión con Lurveta. Puedo leerte la pantalla tal cual: di «lee la pantalla»");
             String t = r.txt("texto");
-            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.txt("error", "Nexa no pudo responder ahora") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
+            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.txt("error", "Nexa no pudo responder ahora").replaceAll("[.\\s]+$", "") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
             return new Hecho("pantalla", true, t);
         } catch (Exception e) {
             return new Hecho("pantalla", false, "No pude " + (traducir ? "traducir" : "describir") + " la pantalla ahora");
@@ -3403,6 +3434,7 @@ public class ManosNexa extends AccessibilityService {
                 String t = r.txt("texto");
                 if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) {
                     String e = r.txt("error").replaceAll("[.\\s]+$", "");
+                    if (r.sinCupo()) e += ". Puedo leerte la pantalla tal cual: di «lee la pantalla»";      // eso no pide IA
                     return new Hecho("pantalla", false, e.isEmpty() ? "No pude mirar la pantalla ahora" : e);
                 }
                 // Mirando la pantalla tampoco se dice de cuánto es un billete o una moneda (su reporte del 23 dic: «50 centavos»)
@@ -6639,7 +6671,7 @@ public class ManosNexa extends AccessibilityService {
         ui.post(() -> {
             if (ocupadaConVoz() || enLlamada()) { if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> preguntarCuandoPueda(t, tj, g, hasta), 3000); return; }
             if (callado()) return;
-            g.run(); proxima = tj; decirEnVoz(t);
+            g.run(); proxima = tj; PanelNexa.Tarjeta hoja = tomar(); if (panel != null) panel.anunciarPregunta(t, hoja);
         });
     }
     private Hecho publicar(String orden, String archivo, long cuando) {
@@ -7052,7 +7084,7 @@ public class ManosNexa extends AccessibilityService {
         Intent i = getPackageManager().getLaunchIntentForPackage(app[0]);
         if (i == null) return null;
         try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            abierta = app[0]; startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return app[1];
         } catch (Exception e) {
             return null;
