@@ -201,7 +201,7 @@ public class ManosNexa extends AccessibilityService {
     private void pideCandado(String pk) {
         final Handler h = candado; final PanelNexa p = panel;
         if (h == null || p == null) return;
-        if (Vetadas.paquete(pk) || CompraNexa.tapa(pk)) p.vetar(true);      // por el nombre ya se sabe: se esconde sin esperar
+        if (esVetada(pk) || CompraNexa.tapa(pk)) p.vetar(true);      // por el nombre ya se sabe: se esconde sin esperar
         candadoPedidos++; candadoOtra = 0;
         h.removeCallbacks(miraCandado);
         h.post(miraCandado);
@@ -289,9 +289,9 @@ public class ManosNexa extends AccessibilityService {
     private volatile boolean avisoVetada; private String teclado = "";
     private void aviso(String pk, String clase) {
         boolean suya = pk.equals(getPackageName()); if (pk.isEmpty() || pk.equals("com.android.systemui") || pk.contains(".inputmethod") || pk.equals(teclado) || suya && !clase.matches("com\\.lurveta\\..*Activity")) return;
-        if (!suya && !Vetadas.paquete(pk) && !avisoVetada) return;
+        if (!suya && !esVetada(pk) && !avisoVetada) return;
         if (!suya && !pk.equals(ultimaAppDelante)) { String t = s(Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD)); teclado = t.contains("/") ? t.substring(0, t.indexOf('/')) : ""; if (pk.equals(teclado)) return; }      // el teclado encima del banco no es salir de él
-        boolean v = !suya && Vetadas.paquete(pk); if (v == avisoVetada) return; avisoVetada = v;
+        boolean v = !suya && esVetada(pk); if (v == avisoVetada) return; avisoVetada = v;
         getSharedPreferences("nexa_delante", MODE_PRIVATE).edit().putLong("vetada", v ? SystemClock.elapsedRealtime() : 0).apply();
     }
 
@@ -1871,7 +1871,7 @@ public class ManosNexa extends AccessibilityService {
         try {
             String pk = raiz == null ? "" : s(raiz.getPackageName());
             if (pk.isEmpty()) return NO_CONTESTA;
-            if (Vetadas.paquete(pk) || CompraNexa.tapa(pk)) return VETADA;       // la ventana de pago de un plan de Nexa también es solo de la persona
+            if (esVetada(pk) || CompraNexa.tapa(pk)) return VETADA;       // la ventana de pago de un plan de Nexa también es solo de la persona
             if (!Vetadas.navegador(pk)) return LIBRE;
             // En el navegador se mira la barra de direcciones: los campos editables y lo primero de la pantalla, no los resultados
             ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
@@ -1896,6 +1896,18 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) { return NO_CONTESTA; }            // se fue mientras se miraba
     }
     private boolean vetada(AccessibilityNodeInfo raiz) { return mira(raiz) != LIBRE; }
+    /** Por su paquete o por el nombre que se ve bajo su icono. */
+    boolean esVetada(String paquete) { return NombreApp.vetada(this, paquete); }
+    /** ¿Android pone en su lista una ventana de esa app? (en la pantalla partida, sí) */
+    private boolean enLista(String pk) {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo x = w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION ? w.getRoot() : null;
+                if (x != null && pk.equals(s(x.getPackageName()))) return true;
+            }
+        } catch (Exception ignorada) { /* cambiaron mientras se miraba */ }
+        return false;
+    }
 
     /** Qué tiene delante la persona, preguntado una sola vez. `todas`: también las demás apps que se ven (la pantalla partida, una ventana flotante). */
     private int delante(boolean todas) {
@@ -1903,10 +1915,11 @@ public class ManosNexa extends AccessibilityService {
         AccessibilityNodeInfo r = raizDeApp(calla);
         int f = calla[0] ? NO_CONTESTA : r == null ? LIBRE : mira(r);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && (avisoVetada || Vetadas.paquete(ultimaAppDelante))) return VETADA;      // el nombre ya lo había dicho Android
-        if (f != LIBRE || !todas) return f;
+        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && (avisoVetada || esVetada(ultimaAppDelante))) return VETADA;      // el nombre ya lo había dicho Android
+        if (f != LIBRE) return f;
         // Hay ventanas que Android no pone en la lista: ahí cuenta la última app que avisó que abría una
-        if (r != null && avisoVetada) return VETADA;
+        if (r != null && avisoVetada && (todas || !enLista(ultimaAppDelante))) return VETADA;
+        if (!todas) return f;
         try {
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
@@ -1996,7 +2009,7 @@ public class ManosNexa extends AccessibilityService {
     /** Una ventanita del fabricante que nunca contesta no puede dejar a Nexa sin hacer nada: menos del 15 % de la pantalla no cuenta. Si contesta y es de un banco, sí. */
     private boolean pequena(AccessibilityWindowInfo w) {
         Rect b = new Rect(); w.getBoundsInScreen(b); DisplayMetrics dm = getResources().getDisplayMetrics();
-        return !b.isEmpty() && (long) b.width() * b.height() * 100 < 15L * dm.widthPixels * dm.heightPixels && !Vetadas.paquete(ultimaAppDelante);
+        return !b.isEmpty() && (long) b.width() * b.height() * 100 < 15L * dm.widthPixels * dm.heightPixels && !esVetada(ultimaAppDelante);
     }
     /** calla[0] queda en true si hay una app encima que no contestó: lo que devuelve, si devuelve algo, es otra de más abajo. */
     private AccessibilityNodeInfo raizDeApp(boolean[] calla) {
@@ -2271,7 +2284,7 @@ public class ManosNexa extends AccessibilityService {
         // El candado: con una app de banco, de dinero o de claves delante no se lee, no se toca y no se escribe; y nunca se abre una
         boolean entera = "captura".equals(tipo) || "deslizar".equals(tipo) || "tocar".equals(tipo) && a.has("x") && a.has("y");
         if (EN_PANTALLA.contains(tipo) && (entera ? vetadaALaVista() : vetadaDelante())) return vetoDelante(tipo);
-        if ("abrir_app".equals(tipo) && (Vetadas.paquete(a.optString("paquete")) || Vetadas.nombre(a.optString("app", texto)))) return veto(tipo);
+        if ("abrir_app".equals(tipo) && (esVetada(a.optString("paquete")) || Vetadas.nombre(a.optString("app", texto)))) return veto(tipo);
         if ("tocar".equals(tipo) && Vetadas.nombre(texto)) return veto(tipo);
         if (BuildConfig.PUBLICA && nodos != null) { Hecho l = limiteDeLoPensado(a, tipo); if (l != null) return l; }
         // Lo privado con el celular bloqueado: también por dentro de una rutina o de un plan
@@ -2937,7 +2950,7 @@ public class ManosNexa extends AccessibilityService {
     private boolean delBloqueo(Nodo n) {
         try {
             String pk = s(n.info.getPackageName());
-            if (pk.isEmpty() || Vetadas.paquete(pk)) return false;
+            if (pk.isEmpty() || esVetada(pk)) return false;
             AccessibilityWindowInfo w = n.info.getWindow();
             if (w != null && w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) return false;
             if (pk.equals("com.android.systemui") || pk.equals("android")) return true;
@@ -4093,7 +4106,7 @@ public class ManosNexa extends AccessibilityService {
 
     // El destinatario es una app (Claude, por ejemplo): se abre, se escribe en su chat y se envía, con las mismas comprobaciones
     private Hecho recadoEnApp(String[] ap, JSONObject a) {
-        if (Vetadas.paquete(ap[0]) || Vetadas.nombre(ap[1])) return veto("whatsapp");
+        if (esVetada(ap[0]) || Vetadas.nombre(ap[1])) return veto("whatsapp");
         Redaccion.Texto x = pulir(a, "tu", componer(a, "tu"));
         if (x.texto.isEmpty()) { esperarRecado("texto", a); return new Hecho("whatsapp", true, "¿Qué le escribo a " + ap[1] + "?"); }
         if (!pantallaLista()) return new Hecho("whatsapp", false, "Para escribir en " + ap[1] + " necesito el celular desbloqueado");
@@ -4163,7 +4176,7 @@ public class ManosNexa extends AccessibilityService {
     // Tras enviar, de vuelta a la app donde estaba la persona. Devuelve su nombre, o null si no hacía falta volver.
     private String volverA(String antes, String donde) {
         try {
-            if (antes == null || antes.isEmpty() || antes.equals(donde) || antes.equals(getPackageName()) || antes.startsWith("com.whatsapp") || Vetadas.paquete(antes)) {
+            if (antes == null || antes.isEmpty() || antes.equals(donde) || antes.equals(getPackageName()) || antes.startsWith("com.whatsapp") || esVetada(antes)) {
                 Registro.i(TAG, "mensajes: no vuelvo a otra app (" + (antes == null || antes.isEmpty() ? "no sé dónde estabas" : antes.equals(donde) ? "ya estás en ella" : "es " + antes) + ")");
                 return null;
             }
@@ -4203,7 +4216,7 @@ public class ManosNexa extends AccessibilityService {
 
     /** juego, seguir (video o serie) o trabajo; null = no se observa (bancos y todo lo demás quedan fuera). */
     private String tipoDeApp(String pk) {
-        if (pk == null || pk.isEmpty() || Vetadas.paquete(pk)) return null;
+        if (pk == null || pk.isEmpty() || esVetada(pk)) return null;
         String pr = pruebaCostumbreTipo;
         if (pr != null && pr.startsWith(pk + "=")) return pr.substring(pk.length() + 1);
         if (pk.matches("com\\.zhiliaoapp\\.musically|com\\.ss\\.android\\.ugc\\.trill|com\\.google\\.android\\.youtube|com\\.netflix\\.mediaclient|com\\.disney\\.disneyplus|com\\.amazon\\.avod\\.thirdpartyclient")) return "seguir";
@@ -4282,7 +4295,7 @@ public class ManosNexa extends AccessibilityService {
             if (pide) { decirEnVoz("Listo. Desde mañana te lo propongo a esta hora."); return; }
             // se abre la app que vio, por su paquete (nunca una de banco: esas ni se observan)
             boolean abierta = false;
-            try { Intent i = Vetadas.paquete(pk) ? null : getPackageManager().getLaunchIntentForPackage(pk); if (i != null) { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); abierta = true; } }
+            try { Intent i = esVetada(pk) ? null : getPackageManager().getLaunchIntentForPackage(pk); if (i != null) { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); abierta = true; } }
             catch (Exception ignorada) { /* no se pudo */ }
             decirEnVoz(abierta ? "Listo, abrí " + app + "." : "No pude abrir " + app + ".");
         }));
@@ -6479,7 +6492,7 @@ public class ManosNexa extends AccessibilityService {
         if (emergencia != null && emergencia.activa()) return "emergencia";
         if (panel != null && panel.enUso()) return "Nexa está hablando contigo";
         // La ventana de delante, y también la última app que se vio delante (al desbloquear la ventana puede tardar en llegar)
-        try { if (vetadaDelante() || Vetadas.paquete(ultimaAppDelante)) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
+        try { if (vetadaDelante() || esVetada(ultimaAppDelante)) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
         return null;
     }
     boolean conTalkBack() {
@@ -7051,7 +7064,7 @@ public class ManosNexa extends AccessibilityService {
         String[] destino = nombro ? buscarApp(app) : instalada("com.spotify.music") ? new String[] { "com.spotify.music", "Spotify" } : null;
         if (nombro && destino == null) return new Hecho("musica", false, "No encontré " + app.trim() + " en tu celular");
         if (destino == null) return tecla("play");                                // sin Spotify ni app nombrada: lo último que sonaba
-        if (Vetadas.paquete(destino[0]) || Vetadas.nombre(destino[1])) return new Hecho("musica", false, "Esa app no la puedo usar");
+        if (esVetada(destino[0]) || Vetadas.nombre(destino[1])) return new Hecho("musica", false, "Esa app no la puedo usar");
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (!destino[0].equals("com.spotify.music")) {
             if (abrirApp(destino[0]) == null) return new Hecho("musica", false, "No pude abrir " + destino[1]);
@@ -7317,7 +7330,7 @@ public class ManosNexa extends AccessibilityService {
         vetoAlAbrir = false;
         String[] app = buscarApp(pedido);
         if (app == null) return null;
-        if (Vetadas.paquete(app[0]) || Vetadas.nombre(app[1])) { vetoAlAbrir = true; return null; }
+        if (esVetada(app[0]) || Vetadas.nombre(app[1])) { vetoAlAbrir = true; return null; }
         Intent i = getPackageManager().getLaunchIntentForPackage(app[0]);
         if (i == null) return null;
         try {
