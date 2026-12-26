@@ -93,6 +93,10 @@ final class Ausencia {
         return largo == p.enviadaLargo && cuando >= p.enviada - 1000 && cuando <= p.enviada + 8000;
     }
 
+    static final long HUECO = 540_000L;
+    /** La hora de la ronda, corrida hasta la próxima alarma de Nexa si esa viene antes de nueve minutos después. */
+    static long juntoA(long t, List<Long> otras) { long r = Long.MAX_VALUE; for (long u : otras) if (u > t && u - t < HUECO) r = Math.min(r, u); return r == Long.MAX_VALUE ? t : r; }
+
     // ── ¿Se le contesta a esta notificación? ──
     /**
      * null si se le puede contestar; si no, por qué no (para el registro, sin nombres ni textos).
@@ -186,10 +190,13 @@ final class Ausencia {
         return respuesta + " " + carino;
     }
 
+    /** Lo urgente que llegó donde Nexa no contestó. */
+    static String sinContestar(boolean avisado) { return avisado ? "A eso no le contesté, pero te avisé." : "A eso no le contesté."; }
+
     /** Lo que Nexa le dijo, para el resumen: nunca promete por él. */
     static String lediji(Persona p) {
         boolean fam = "familia".equals(p.voz);
-        if (p.urgente && p.deNexa == 0 && "business".equals(p.canal)) return p.avisado ? "No le contesté, pero te avisé." : "No le contesté.";
+        if (p.urgente && p.deNexa == 0 && "business".equals(p.canal)) return sinContestar(p.avisado);
         if (p.urgente) return p.avisado ? "Le dije que ya te había avisado." : "Le dije que te estaba avisando.";
         if (p.hablar) return "Le dije que te avisaba que quiere hablar contigo.";
         if (p.callada && p.deNexa <= 1 && p.turnos.size() > 0 && p.quiso.startsWith("Pidió que")) return "No le volví a escribir.";

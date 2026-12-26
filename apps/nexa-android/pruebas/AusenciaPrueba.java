@@ -166,13 +166,15 @@ public class AusenciaPrueba {
         yp.vistoAntes = 100; ok("lo que llegó y no se alcanzó a atender se toma otra vez al volver", Ausencia.leer(y.guardar()).personas.get("Nati").visto == 100);
         ok("la frase que pide ayuda no se guarda en el celular", !y.guardar().contains("caí"));
         for (String t : new String[] { Ausencia.CALLA, Ausencia.SIN_RED, Ausencia.SIN_CUPO, Ausencia.FALLO }) ok("no dice que contesta cuando no contesta: " + t, t.contains("no le contesté") || t.contains("No le contesté")); ok("y cuando contesta, lo dice", Ausencia.CONTESTA.contains("contestando por ti") && !Ausencia.CONTESTA.contains("No le"));
-        yp.urgente = true; yp.deNexa = 0; yp.avisado = true; ok("en el resumen no dice que le escribió", Ausencia.lediji(yp).equals("No le contesté, pero te avisé.")); yp.avisado = false; ok("ni que avisó si no pudo", Ausencia.lediji(yp).equals("No le contesté."));
+        yp.urgente = true; yp.deNexa = 0; yp.avisado = true; ok("en el resumen no dice que le escribió", Ausencia.lediji(yp).equals("A eso no le contesté, pero te avisé.")); yp.avisado = false; ok("ni que avisó si no pudo", Ausencia.lediji(yp).equals("A eso no le contesté."));
         // La ronda con el celular dormido
         Ausencia z = new Ausencia(); ok("apagado no despierta al celular", z.proximaRonda(1000) == 0);
         z.encendida = true; z.hasta = 7_200_000L; ok("con Lurveta, cada diez minutos", z.proximaRonda(0) == 600_000L && z.proximaRonda(600_000L) == 1_200_000L);
         ok("la última es para cerrar al final", z.proximaRonda(7_000_000L) == 7_201_000L); z.lurveta = false; ok("solo Business: una sola, al final", z.proximaRonda(0) == 7_201_000L);
         ok("si el final pasó con el celular apagado, cierra enseguida", z.proximaRonda(8_000_000L) == 8_001_000L);
         z.lurveta = true; int veces = 0; for (long t = 0; (t = z.proximaRonda(t)) <= 3_600_000L; ) veces++; ok("seis despertadas por hora, ni una más", veces == 6);
+        ok("otra alarma de Nexa enseguida: suenan juntas y no se atrasa", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 400_000L, 300_000L)) == 300_000L);
+        ok("si está lejos, ya pasó o no hay, la ronda va a su hora", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 1000L, 541_000L)) == 1000 && Ausencia.juntoA(1000, new java.util.ArrayList<>()) == 1000);
         Ausencia.pideAyuda = t -> false;
         ok("algo roto no tumba nada", Ausencia.leer("basura\n\tmás").personas.isEmpty());
 

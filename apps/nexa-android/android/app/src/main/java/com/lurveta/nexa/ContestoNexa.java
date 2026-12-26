@@ -8,6 +8,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -258,8 +259,18 @@ final class ContestoNexa {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
         PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(RONDA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long t = estado(c).proximaRonda(ahora());
-        try { if (t == 0) am.cancel(pi); else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudo programar la ronda", e); }
+        try {
+            if (t == 0) { am.cancel(pi); return; }
+            // La inexacta puede tardar hasta 17 minutos con el celular dormido. Si Android quitó el permiso de las exactas, esa es la que queda
+            boolean exacta = !pruebaSinExactas && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+            // Hasta Android 11, dormido, una app solo suena una vez cada nueve minutos: si otra de Nexa viene enseguida, esta suena con ella y no la atrasa
+            if (Build.VERSION.SDK_INT < 31 || !exacta) t = Ausencia.juntoA(t, AlarmasNexa.otras(c));
+            if (exacta) try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); return; } catch (SecurityException e) { Registro.w(TAG, "contesto: sin alarmas exactas"); }
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+        } catch (Exception e) { Registro.w(TAG, "contesto: no se pudo programar la ronda", e); }
     }
+    /** Solo pruebas: como si Android hubiera quitado el permiso de alarmas exactas. */
+    static volatile boolean pruebaSinExactas;
 
     /** Android volvió a abrir Nexa, se reinició el celular o cambió la hora: si estaba encendido, sigue. */
     static void volver(Context c) { if (estado(c).encendida) vigilar(c, true); else alarma(c.getApplicationContext()); }
@@ -470,7 +481,7 @@ final class ContestoNexa {
         // «Ya le avisé» solo si el aviso de esto salió de verdad (o salió hace nada)
         final boolean leAvise = toca ? avisado : p.avisado;
         if (!habla) {
-            synchronized (ContestoNexa.class) { if (fin) p.callada = true; }
+            synchronized (ContestoNexa.class) { if (fin) p.callada = true; if (ayuda) p.lediji = Ausencia.sinContestar(leAvise); }
             guardar(c);
             Registro.i(TAG, calla ? "contesto: ahí ya no contesto; solo te avisé" : "contesto: Lurveta dijo no mandar nada" + (o.has("code") ? " (" + o.optString("code") + ")" : "") + (fin ? "; ese chat terminó" : ""));
             return;
@@ -518,7 +529,7 @@ final class ContestoNexa {
         synchronized (ContestoNexa.class) { p.urgente = true; if (p.quiso.isEmpty()) p.quiso = "Pidió ayuda"; }
         if (!Ausencia.tocaAyuda(p.ayudaAvisada, ahora())) { Registro.i(TAG, "contesto: vuelve a pedir ayuda; te avisé hace menos de diez minutos"); guardar(c); return true; }
         boolean avisado = avisaUrgente(c, titulo, "", clave, texto);
-        anota(p, true, avisado); guardar(c);
+        anota(p, true, avisado); p.lediji = Ausencia.sinContestar(avisado); guardar(c);
         Registro.i(TAG, "contesto: pidió ayuda; sin el servidor, " + (avisado ? "te avisé desde el teléfono" : "el aviso no pudo salir"));
         return avisado;
     }

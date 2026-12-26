@@ -46,6 +46,7 @@ final class LuegoNexa {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = -1; for (Luego.P q : leer(c)) if (!q.avisada && (t < 0 || q.cuando < t)) t = q.cuando; 
         long ahora = System.currentTimeMillis(); if (t > 0 && t < ahora) t = ahora + 25000;      // se pasó con el celular apagado: unos segundos, para que las manos de Nexa ya estén arriba
         PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(SUENA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmasNexa.anota(c, "luego", t);
         try { if (t < 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); }
         catch (Exception e) { Registro.w(TAG, "luego: no se pudo programar", e); }
     }
