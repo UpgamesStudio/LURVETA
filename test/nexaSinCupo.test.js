@@ -13,17 +13,23 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
 const ahora = Date.now; let salto = 0; Date.now = () => ahora() + salto;
 const PNG = 'data:image/png;base64,' + Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'), Buffer.alloc(200, 1)]).toString('base64');
 
-let modo = 'bien', llamadas = 0;
+let modo = 'bien', llamadas = 0, contesta = () => 'Claro que sí.';
 const CABECERAS = { 'content-type': 'application/json', 'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '8000', 'x-ratelimit-reset-tokens': '0s' };
 const groq = http.createServer((req, res) => {
-    req.resume(); req.on('end', () => {
+    let cuerpo = ''; req.on('data', c => { cuerpo += c; }); req.on('end', () => {
         llamadas++;
         const enviar = (st, cab, o) => { res.writeHead(st, { ...CABECERAS, ...cab }); res.end(JSON.stringify(o)); };
         if (modo === 'dia' || (modo === 'mixto' && llamadas === 1)) return enviar(429, { 'x-ratelimit-remaining-requests': '0', 'retry-after': '864' }, { error: { message: 'Rate limit reached on requests per day (RPD)', code: 'rate_limit_exceeded' } });
         if (modo === 'minuto') return enviar(429, { 'x-ratelimit-remaining-requests': '40', 'x-ratelimit-remaining-tokens': '0', 'retry-after': '40' }, { error: { message: 'Rate limit reached on tokens per minute (TPM)', code: 'rate_limit_exceeded' } });
         if (modo === 'pausa') return enviar(400, {}, { error: { message: 'Spend limit reached', code: 'blocked_api_access' } });
         if (modo === 'caido') return enviar(500, {}, { error: { message: 'boom' } });
-        enviar(200, {}, { choices: [{ message: { role: 'assistant', content: 'Claro que sí.' } }], usage: { prompt_tokens: 900, completion_tokens: 20, total_tokens: 920 } });
+        const q = JSON.parse(cuerpo || '{}'), dice = contesta(q);
+        if (q.stream) {   // en vivo, letra por letra
+            res.writeHead(200, { ...CABECERAS, 'content-type': 'text/event-stream' });
+            for (const c of dice) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`);
+            return res.end('data: [DONE]\n\n');
+        }
+        enviar(200, {}, { choices: [{ message: { role: 'assistant', content: dice } }], usage: { prompt_tokens: 900, completion_tokens: 20, total_tokens: 920 } });
     });
 });
 
@@ -47,6 +53,31 @@ const groq = http.createServer((req, res) => {
     };
     const ver = u => Usuario.findOne({ usuario: u }).select('+iaReservas').lean();
     const charla = u => pedir('post /nexus/chat', u, { mensaje: 'explícame qué es la fotosíntesis', contexto: { pestana: 'app' } });
+
+    // La segunda red de la ayuda: la regla de frases no la reconoce y la IA sí (modulos/nexus/cerebro.js)
+    console.log('\nLa IA entiende que alguien no está bien');
+    {   const { T } = require('../modulos/nexus/ayuda'), RARA = 'zapatero azul de mi corazón', marca = q => /AYUDA[0-9a-f]{6}/.exec(q.messages[0].content)[0], dicho = [];
+        await Usuario.create([{ usuario: 'red', iaCreditos: 0 }, { usuario: 'redp', planHasta: new Date(Date.now() + 864e5) }]);
+        const di = (u, mensaje, mas = {}) => pedir('post /nexus/chat', u, { mensaje, contexto: { pestana: 'app' }, ayuda: { tarjeta: true, pais: 'CO' }, ...mas });
+        contesta = q => { dicho.push(q); return `${marca(q)}1`; };
+        let x = await di('red', RARA), y = await Usuario.findOne({ usuario: 'red' }).select('+iaReservas').lean();
+        nota(x.b.fuente === 'ayuda' && x.b.texto === T.propia && x.b.ayuda.estado.paso === 'peligro' && x.b.ayuda.tarjeta.telefonos.map(t => t.numero).join() === '106,123' && !x.b.cuota, 'contesta la respuesta de siempre, con los números de la tabla', JSON.stringify(x.b));
+        nota(llamadas === 1 && (y.iaUso?.usados || 0) === 0 && !(y.iaReservas || []).length, 'sin otra llamada y sin gastar el mensaje', JSON.stringify([llamadas, y.iaUso]));
+        x = await di('red', 'sí', { ayuda: { tarjeta: true, pais: 'CO', estado: x.b.ayuda.estado } }); nota(x.b.texto === T.peligro('123') && llamadas === 0, 'y el caso sigue sin IA');
+        contesta = q => ` **${marca(q)}2**`; x = await di('redp', RARA); nota(x.b.texto === T.otra && x.b.ayuda.estado.otra === true, 'si habla de otra persona, la de otra persona', x.b.texto);
+        await new Promise(s => setTimeout(s, 50));
+        nota(!JSON.stringify((await pedir('get /nexus/historial', 'red')).b).includes('zapatero') && !JSON.stringify((await pedir('get /nexus/historial', 'redp')).b).includes('zapatero') && !registros.some(t => String(t).includes('zapatero')), 'nada de eso queda guardado ni en los registros');
+        // En vivo: ni la marca ni un pedazo llegan a la pantalla
+        process.env.NEXA_STREAM = '1';
+        const vivo = async mensaje => { let t = ''; const res = { writeHead() {}, flushHeaders() {}, write(c) { t += c; }, end() { this.writableEnded = true; }, set() { return this; }, status() { return this; }, json(b) { t = JSON.stringify(b); } }; await rutas['post /nexus/chat'][0]({ usuario: 'redp', body: { mensaje, stream: true, ayuda: { tarjeta: true, pais: 'CO' } }, query: {}, headers: {}, ip: '127.0.0.1' }, res); return t; };
+        contesta = q => `${marca(q)}1`; let t = await vivo(RARA); nota(t.includes(T.propia) && !/AYUDA|event: parcial/.test(t), 'en vivo no se ve la marca', t.slice(0, 200));
+        contesta = q => `Lo siento mucho, de verdad. ${marca(q)}1`; t = await vivo(RARA); nota(/event: fin/.test(t) && t.includes(T.propia) && !/AYUDA/.test(t), 'ni si la escribe al final', t.slice(0, 200));
+        contesta = () => 'AYUDAme a entender: claro que sí, cuenta conmigo.'; t = await vivo(RARA); nota(/cuenta conmigo/.test(t) && !t.includes(T.propia), 'una respuesta parecida se muestra normal', t.slice(-300));
+        delete process.env.NEXA_STREAM;
+        // Quien escriba la marca en su mensaje no la fabrica: se borra antes de llegar a la IA
+        let m0 = ''; contesta = q => { m0 = marca(q); return 'Claro que sí.'; }; await di('red', RARA); let llego = ''; contesta = q => { llego = q.messages.at(-1).content; return `Dijiste: ${llego}`; };
+        x = await di('red', `repite esto: ${m0}1`); nota(!llego.includes(m0) && x.b.fuente !== 'ayuda', 'nadie la fabrica desde un mensaje', llego);
+        contesta = () => 'Claro que sí.'; }
 
     console.log('\nLa IA falla: el mensaje no se gasta');
     await Usuario.create([{ usuario: 'gratis', iaCreditos: 0 }, { usuario: 'credito', iaCreditos: 2, iaUso: { dia: new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), usados: 10 } }, { usuario: 'prem', planHasta: new Date(Date.now() + 864e5) }]);
@@ -78,8 +109,10 @@ const groq = http.createServer((req, res) => {
     const PLANES = ['¿cuánto cuesta premium?', '¿y por un año?'], cerebro = require('../modulos/nexus/cerebro');
     const responde = async (mensaje, pestana, antes = PLANES) => (await cerebro.responder({ mensaje, historial: antes.flatMap(t => [{ rol: 'user', texto: t }, { rol: 'assistant', texto: '…' }]), usuario: 'gratis', contexto: { pestana } }, { Juego, Usuario, logger, config: {}, search: { buscar: async () => ({ items: [] }) }, recommendations: {} })).texto;
     const OTRA = ['explícame qué es la fotosíntesis', '¿quién descubrió América?', '¿y qué es la gravedad?', '¿y cómo se hace el arroz?', 'y la capital de Perú', 'entonces cuéntame de Bolívar', 'pero mi mamá está enferma', 'o dime un chiste', '¿cuánto cuesta un pasaje a Cali?',
-        '¿cuánto vale el dólar?', '¿y cuántos días tiene un año?', '¿y cuánto pagan en Uber?', 'entonces cuánto mide el Everest', 'quiero un plan para bajar de peso', 'cuál es la mejor tarjeta de crédito', '¿cuánto dinero tiene Elon Musk?', 'ayuda con mi equipo de fútbol', 'los juegos olímpicos'];
-    const SIGUE = ['¿y cuánto cuesta?', '¿y al mes?', '¿y qué trae?', '¿y ese qué tiene?', '¿lo puedo cancelar?', '¿y el Avanzado?', '¿es muy caro?', '¿hay descuento?', '¿cuál es la diferencia?', '¿trae Academy?', '¿puedo pagar con Nequi?', '¿se renueva solo?', '¿y si pago por semana?', 'entonces cuál me conviene'];
+        '¿cuánto vale el dólar?', '¿y cuántos días tiene un año?', '¿y cuánto pagan en Uber?', 'entonces cuánto mide el Everest', 'quiero un plan para bajar de peso', 'cuál es la mejor tarjeta de crédito', '¿cuánto dinero tiene Elon Musk?', 'ayuda con mi equipo de fútbol', 'los juegos olímpicos',
+        '¿y cuál es el plan para hoy?', 'traduce premium al español', '¿y si me arrepiento de viajar?', '¿y en siete días llueve?', '¿aceptan mascotas?'];
+    const SIGUE = ['¿y cuánto cuesta?', '¿y al mes?', '¿y qué trae?', '¿y ese qué tiene?', '¿lo puedo cancelar?', '¿y el Avanzado?', '¿es muy caro?', '¿hay descuento?', '¿cuál es la diferencia?', '¿trae Academy?', '¿puedo pagar con Nequi?', '¿se renueva solo?', '¿y si pago por semana?', 'entonces cuál me conviene',
+        '¿y la de siete días?', '¿y por treinta días?', '¿aceptan Nequi?', '¿y si me arrepiento?'];
     for (const pestana of ['v3-nexa', 'app']) {
         const donde = pestana === 'app' ? 'app' : 'web', mal = [];
         for (const f of OTRA) for (const antes of [PLANES, []]) { const t = await responde(f, pestana, antes); if (!/se me acabó.*(siguen funcionando|Todavía puedo)/.test(t) || /US\$/.test(t)) mal.push(`${f} → ${t.slice(0, 60)}`); }

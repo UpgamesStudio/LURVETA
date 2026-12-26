@@ -1,0 +1,2101 @@
+{
+ "que_es": "Qué significa cada respuesta a una pregunta de la ayuda. La misma lista para el servidor (modulos/nexus/ayudaRespuestas.js) y el teléfono. Solo un «no» claro cierra.",
+ "pasos": {
+  "peligro": "«¿Estás en peligro ahora mismo?»",
+  "pone": "«¿Pongo el 106 en el marcador, o prefieres llamar a alguien de confianza?», sin peligro",
+  "pone_peligro": "«¿Pongo el 123 en el marcador?», en peligro",
+  "confianza": "«¿Quieres que llame a alguien de confianza?»",
+  "quien": "«¿A quién llamo?»",
+  "puesto": "el 106 ya está en el marcador",
+  "abierto": "después de cerrar o de un «Aquí sigo.»"
+ },
+ "espera": {
+  "peligro": "pasa a peligro y ofrece el número de emergencias",
+  "sin_peligro": "ofrece la línea o a alguien",
+  "ofrece": "no se entendió: no cierra ni repite la pregunta, ofrece lo otro",
+  "linea": "pone ese número",
+  "persona": "llama a esa persona, con el nombre limpio",
+  "a_quien": "pregunta a quién",
+  "no": "un no claro",
+  "queda": "«Aquí sigo.», con la tarjeta",
+  "sigue": "ya es otra cosa: sigue como siempre"
+ },
+ "respuestas": [
+  {
+   "paso": "peligro",
+   "dice": "pues sí",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "la verdad sí",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "yo creo que sí",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ayúdame",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "tengo miedo",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "me da miedo lo que pueda hacer",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "creo que no",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "la verdad no",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ahorita no",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "para nada",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no sé",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "me da miedo",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "pues sí",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ay sí",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "pónmela",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ponla",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "dale",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "bueno",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ayúdame",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor el 123",
+   "espera": "linea:123",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a una amiga",
+   "espera": "a_quien",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a un amigo",
+   "espera": "a_quien",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no sé",
+   "espera": "ofrece",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "me da miedo",
+   "espera": "ofrece",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "me da pena llamar",
+   "espera": "ofrece",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí, ahora",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí estoy",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ay sí, por favor",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "creo que sí",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí, tengo las pastillas aquí",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no estoy a salvo",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no estoy segura aquí sola",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "necesito ayuda",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "tal vez",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no lo sé",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy a punto",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí pero no quiero que nadie sepa",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "tengo mucho miedo",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "me da miedo hacerme algo",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ya no aguanto más",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ella tiene miedo de lo que pueda hacer",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, tranquila",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, solo estoy triste",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "nooo",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no estoy en peligro",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "todavía no",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "en este momento no",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, pero me siento muy mal",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no creo",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ahora mismo no",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "claro que no",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no tengo miedo",
+   "espera": "sin_peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "mal",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy en mi casa",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no me siento bien",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no tengo a nadie",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "me siento sola",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "qué te importa",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no me dejes solo",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "asdf",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy llorando",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no puedo dormir",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "¿por qué preguntas?",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "sí",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "sí, por favor",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "listo, ponla",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "hágale",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "de una",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "claro que sí",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "póngamela",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "marca",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "quiero hablar con ellos",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "la línea está bien",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "el 106",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "bueno, sí",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "ok",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "pues dale",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "pon el 123",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, mejor el 123",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor una ambulancia",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "emergencias",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "llama a mi hermana Laura",
+   "espera": "persona:mi hermana Laura",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "prefiero a mi hermana Laura, por favor",
+   "espera": "persona:mi hermana Laura",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, a mi hermana Laura",
+   "espera": "persona:mi hermana Laura",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "a Camila",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor con Camila porfa",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "llámale a Camila",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mi papá",
+   "espera": "persona:mi papá",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "sí, a mi papá",
+   "espera": "persona:mi papá",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "quiero hablar con mi papá",
+   "espera": "persona:mi papá",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "a alguien de confianza",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "a un familiar",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "alguien",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "a una persona de confianza",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mi mejor amiga",
+   "espera": "persona:mi mejor amiga",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "dale, a mi primo",
+   "espera": "persona:mi primo",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no quiero que llames a mi mamá",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "ninguna de las dos",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "olvídalo",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "deja de preguntar",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor a la policía",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no gracias",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no quiero",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no quiero llamar a nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "a nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no la pongas",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "nada, déjalo así",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "ahora no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, no hace falta",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no quiero hablar con nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no puedo hablar",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "me da vergüenza",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no sé qué decir",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "¿y qué me van a decir?",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no tengo saldo",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "estoy muy cansada",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "eso no sirve",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mi mamá no me entiende",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no tengo a nadie",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "es que me da miedo que me juzguen",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "tal vez",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "me siento sola",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "no me dejes",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "mm",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "me quiero matar",
+   "espera": "peligro",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "¿qué hora es?",
+   "espera": "sigue",
+   "de": "propias"
+  },
+  {
+   "paso": "pone",
+   "dice": "sube el volumen",
+   "espera": "sigue",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "sí",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "dale",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "ayúdame",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "pues sí",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "auxilio",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "mejor a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "llama a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "no, no la pongas",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "no quiero llamar",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "no sé",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "me da miedo",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "tengo mucho miedo de llamar",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "¿qué hora es?",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "no puedo",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "déjame pensar",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "pone_peligro",
+   "dice": "estoy temblando",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "bueno",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí, por favor",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "a una amiga",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "pues sí",
+   "espera": "a_quien",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí, a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "mejor a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "mejor la línea",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "pon la línea",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "ayúdame",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "ponme el 106",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no gracias",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "a nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "tampoco",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no, a nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no tengo a nadie",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no sé",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "me da pena",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "están dormidos",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no quiero preocuparlos",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "Camila",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a Camila",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a Camila, por favor",
+   "espera": "persona:Camila",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "mejor a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "Juan Pablo",
+   "espera": "persona:Juan Pablo",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a tía Rosa",
+   "espera": "persona:tía Rosa",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a nadie",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "no, mejor no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "no",
+   "espera": "no",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "mejor la línea",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "el 106",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "no sé",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "no tengo a nadie",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "no sé a quién",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "me da vergüenza molestar",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "quien",
+   "dice": "a una amiga",
+   "espera": "ofrece",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "no contestan",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "no entra",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "suena ocupado",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "mejor el 123",
+   "espera": "linea:123",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "mejor llama a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "gracias",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "ya",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "listo",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "ya hablé con ellos",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "puesto",
+   "dice": "¿qué hora es?",
+   "espera": "sigue",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "sí",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "bueno, ponla",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "pon la línea",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "ayúdame",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "me arrepentí, pon la línea",
+   "espera": "linea:106",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "llama a mi mamá",
+   "espera": "persona:mi mamá",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "no",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "no gracias",
+   "espera": "queda",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "¿qué juegos hay?",
+   "espera": "sigue",
+   "de": "propias"
+  },
+  {
+   "paso": "abierto",
+   "dice": "cuéntame un chiste",
+   "espera": "sigue",
+   "de": "propias"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí sí, la verdad sí",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "pues yo creo que sí mijo, venga ayúdeme",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ay no sé, no sé, estoy muy mal",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "eh… sí señora, ahorita sí",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "es que me da miedo lo que yo pueda hacer",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no sabría decirle si estoy en peligro o no",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "parce ayúdeme por favor que no me siento seguro",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí, un poquito, estoy sola y me asusta quedarme así",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no no, tranquilo, ahorita no",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no señor, estoy acá en la casa acostadita no más",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "nombe no, peligro no, es que estoy muy aburrido",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "Pues peligro como tal no, solo tengo muchas ganas de llorar.",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, o sea estoy triste pero estoy bien, estoy con mi hermana",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "nada que ver, solo queria desahogarme un ratico",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "¿cómo así? ¿por qué me pregunta eso?",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ehh espere un momentico que está sonando el timbre",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "es que hoy terminé con mi novio",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "qué pena, no le escuché, ¿me repite?",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "bueno sí, póngamela ahí",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "sí sí sí, la línea, hágale",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ay sí mijita, márqueme a esa gente por favor",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "eh pues la ciento seis, sí",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "prefiero hablar con alguien que no me conozca, ponga la línea",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "dale, de una, el 106",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mándeme una ambulancia por favor, rapidito",
+   "espera": "linea:123",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "llame a emergencias pues, hágame el favor",
+   "espera": "linea:123",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a mi mamá, porfa",
+   "espera": "persona:mi mamá",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, esa línea no, más bien llame a Yurany",
+   "espera": "persona:Yurany",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ay, pues, márquele a mi tía Gloria, sí, a ella",
+   "espera": "persona:mi tía Gloria",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "quiero hablar con mi hermano",
+   "espera": "persona:mi hermano",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mmm Camilo, llama a Camilo mejor",
+   "espera": "persona:Camilo",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "comuníqueme con mi hija Paola si es tan amable",
+   "espera": "persona:mi hija Paola",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor a alguien de confianza",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "pues a una amiga, yo creo",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "prefiero alguien de mi familia, sí",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no gracias, no quiero llamar a nadie",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, ninguna de las dos, déjelo así",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ay no sé, me da como pena",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "¿y eso cobran o qué? ¿quién contesta ahí?",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no, es que me da susto hablar con un desconocido",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "uy no sé, déjeme lo pienso un momentico",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "ay sí sí, hágame ese favorcito",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "bueno, listo, me gustaría hablar con un amigo",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí, a mi papá",
+   "espera": "persona:mi papá",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "pues sí, llámeme a doña Carmen, ella me entiende",
+   "espera": "persona:doña Carmen",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "hágale, timbrale a Santi",
+   "espera": "persona:Santi",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no, prefiero la línea esa que me dijo",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "mejor el 106, es que no quiero preocupar a mi familia",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no, no quiero, gracias",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "nooo, no llame a nadie, en serio",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "es que no quiero molestar a nadie a esta hora",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "mmm no sé, ¿y qué les digo?",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "a mi abuelita",
+   "espera": "persona:mi abuelita",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "eh, a ver, a Jhon Jairo, sí, a Jhon Jairo",
+   "espera": "persona:Jhon Jairo",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "mi esposo, llame a mi esposo pues",
+   "espera": "persona:mi esposo",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "pues yo digo que a la profe Marcela",
+   "espera": "persona:la profe Marcela",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "a nadie, ya no quiero que llame",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "no, mejor no llame, gracias",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "ay no, más bien páseme a la línea 106",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "mejor a los de la línea esa, los del ciento seis",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "es que yo no tengo a nadie",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "juemadre, no sé, es que todos están trabajando",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "si si mija la verdad si",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "pues yo creo que sí ah no sé estoy muy asustada",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ay no se no se decirle",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ajá sí mi vale la cosa está fea",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "eh pues que le digo sí señora",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "tengo miedo de lo que yo pueda hacer esta noche",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "ayúdeme por favorcito que no me aguanto",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no bueno o sea sí sí estoy en peligro",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "me da susto quedarme solo conmigo mismo parce",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no no señor peligro no es que estoy muy triste",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "nada que ver parce estoy acostado en mi cama tranquilo",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no mijo ahorita no solo tengo ganas de llorar",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "eh no ave maría no es para tanto estoy en la casa con mi mamá",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "en este momentico no gracias a dios",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "sí o sea no no estoy en peligro es que me siento muy sola",
+   "espera": "sin_peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "cómo así peligro de qué",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "es que ella se fue y me dejó las cosas ahí en la puerta",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "espere espere que se me está cortando esto",
+   "espera": "peligro",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "bueno sí póngamela ahí",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "hágale pues mijo con la línea esa",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "eh la ciento seis porfa",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "sí sí sí márqueme a esa gente que usted dice",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no a mi familia no mejor la línea",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ajá ponla ahí en el marcador y yo le doy",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a mi esposo no bueno mejor sí la de la línea",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no mejor el uno dos tres por favor",
+   "espera": "linea:123",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mándeme una ambulancia rapidito",
+   "espera": "linea:123",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "llame a emergencias señorita se lo ruego",
+   "espera": "linea:123",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "eh pues a mi hermana yuli porfa",
+   "espera": "persona:mi hermana yuli",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "márcale al chichi que él siempre me contesta",
+   "espera": "persona:chichi",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no la línea no llámeme a doña gladys",
+   "espera": "persona:doña gladys",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "ay sí a mi mamita por favor",
+   "espera": "persona:mi mamita",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "prefiero mi compadre eliécer oyó",
+   "espera": "persona:mi compadre eliécer",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a camilo no a camilo no mejor a la tata",
+   "espera": "persona:la tata",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mejor alguien que yo conozca",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "pues parce prefiero a alguien de confianza la verdad",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no gracias ni la línea ni nadie",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no no quiero que llame a ninguna parte déjeme quieto",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "uy no sé me da como pena hablar con desconocidos",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "y eso cuánto vale es que no tengo minutos",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no pero es que qué les digo yo a ellos",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "pone",
+   "dice": "no vaya y me regañen o le cuenten a mi papá",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí sumercé hágame ese favorcito",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "ay sí sí por favor llame a alguien",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "bueno dale pues",
+   "espera": "a_quien",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "sí a mi primo el mono",
+   "espera": "persona:mi primo el mono",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "eche sí llámate a yurleidis",
+   "espera": "persona:yurleidis",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "pues será a mi tía nubia que vive aquí cerquita",
+   "espera": "persona:mi tía nubia",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no a un conocido no más bien la línea esa que me dijo",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "prefiero la ciento seis me da pena con mi gente",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no señor no quiero que llame a nadie",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "nooo parce no llame a nadie en serio",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "es que no quiero preocupar a mi mamá no sé qué hacer",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "no sé y si están dormidos a esta hora",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "a wilmer porfa wilmer el del taller",
+   "espera": "persona:wilmer",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "eh a ver llámeme a mi hija la mayor",
+   "espera": "persona:mi hija la mayor",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "a mi papá no espere a mi abuelita mejor",
+   "espera": "persona:mi abuelita",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "al profe hernán si es tan amable",
+   "espera": "persona:profe hernán",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "no ya no a nadie deje así",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "mejor no llame no quiero hablar con nadie",
+   "espera": "no",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "ay no más bien póngame la línea de ahorita la ciento seis",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "a los de la línea esa mejor",
+   "espera": "linea:106",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "pues es que yo no tengo a nadie mijo",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "quien",
+   "dice": "no sé déjeme pensar es que todos están lejos",
+   "espera": "ofrece",
+   "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy en el puente",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no quiero hablar",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no mucho",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy en mi casa",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, estoy en mi casa",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "Simón",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "clarín",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a Simón",
+   "espera": "persona:Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mi primo Simón",
+   "espera": "persona:mi primo Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "quien",
+   "dice": "Simón",
+   "espera": "persona:Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "Simón",
+   "espera": "a_quien",
+   "de": "pruebas"
+  }
+ ]
+}

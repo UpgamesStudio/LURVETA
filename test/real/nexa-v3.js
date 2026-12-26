@@ -148,7 +148,7 @@ const ESPERADO = {
   for (const [nombre, c] of Object.entries(CASOS)) {
     if (solo.length && !solo.includes(nombre)) continue;
     const sesion = c.sesion !== false;
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/Bogota', permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.addInitScript(([s]) => { try {
       localStorage.setItem('lv3app', '1'); localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('lv_banner_planes', String(Date.now()));
       localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() }));

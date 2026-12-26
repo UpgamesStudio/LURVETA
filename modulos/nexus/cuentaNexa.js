@@ -28,7 +28,7 @@ async function borrar(usuarios, { cierre = false } = {}) {
     await Promise.all([
         ...POR_USUARIO.map(n => col(n).deleteMany({ usuario: { $in: l } })),
         ...[...POR_ID, 'nexa_parejas'].map(n => col(n).deleteMany({ _id: { $in: l } })),
-        ...(cierre ? [col('nexus_memoria').deleteMany({ _id: { $in: l } }), col('nexa_ausencias').deleteMany({ usuario: { $in: l } }),
+        ...(cierre ? [col('nexus_memoria').deleteMany({ _id: { $in: l } }), col('nexa_ausencias').deleteMany({ usuario: { $in: l } }), col('nexa_avisos_pendientes').deleteMany({ usuario: { $in: l } }),
             ...['casa_cuentas', 'nexa_creaciones_mes'].map(n => col(n).deleteMany({ _id: { $in: l.flatMap(u => delMes(u)).filter(x => x[0] === n).map(x => x[1]) } }))] : []),
     ]);
 }

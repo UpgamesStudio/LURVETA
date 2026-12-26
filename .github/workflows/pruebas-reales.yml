@@ -70,6 +70,18 @@ jobs:
         run: node test/real/nexa.js
       - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
         run: node test/real/nexa-v3.js
+      - name: Tarjeta de apoyo en la web (celular, computador, teclado, letra al doble y pantalla baja; sin red)
+        run: mkdir -p capturas-apoyo && node test/real/apoyo.js
+        env:
+          CAPTURAS: capturas-apoyo
+      - name: Capturas de la tarjeta de apoyo
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: capturas-apoyo
+          path: capturas-apoyo
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Nexa en la web con el aro · escuchar, pensar, responder y fallar (celular y computador; API y dictado simulados)
         run: node test/real/nexa-aro.js
       - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
