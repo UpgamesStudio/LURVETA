@@ -37,18 +37,20 @@ public class PuenteInicio extends Service {
             if (x.what == ADIOS) suelta();
             else if (x.what == HOLA) { nexa = x.replyTo; Log.i(InicioActivity.TAG, "puente: Nexa conectada"); if (nexa != null) try { final Messenger esta = nexa; esta.getBinder().linkToDeath(() -> post(() -> { if (nexa == esta) suelta(); }), 0); } catch (RemoteException e) { suelta(); } Bundle b = new Bundle(); b.putBoolean("si", InicioActivity.abierta != null); aNexa("inicio", b); }
             // «Cámara con la mano» es otro módulo y otro proceso: lo suyo pasa por aquí, para que Nexa tenga un solo puente
-            else if (x.what == CAMARA) { camara = x.replyTo; if (camara != null) { Bundle b = new Bundle(); b.putString("op", "hoy"); double h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) + java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) / 60.; for (Inicio.Cosa q : InicioActivity.hoy) if (q.hora >= h) { b.putString("que", q.que); b.putDouble("hora", q.hora); break; } aCamara(b); } }
+            else if (x.what == CAMARA) { camara = x.replyTo; sigueHoy(); }
             else if (x.what == A_NEXA) { Bundle b = x.getData(); if (!aNexa(b.getString("op", ""), b)) { Bundle no = new Bundle(); no.putString("op", "sinnexa"); aCamara(no); } }
             else if (x.what == ORDEN) try { orden(c, x.getData()); } catch (RuntimeException e) { Log.w(InicioActivity.TAG, "puente: orden mala: " + e); }
         }
     }
+    /** Lo próximo de hoy, para la ventana de la hora de la cámara. */
+    private static void sigueHoy() { if (camara == null) return; Bundle b = new Bundle(); b.putString("op", "hoy"); double h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) + java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) / 60.; for (Inicio.Cosa q : InicioActivity.hoy) if (q.hora >= h) { b.putString("que", q.que); b.putDouble("hora", q.hora); break; } aCamara(b); }
     private static void aCamara(Bundle b) { Messenger c = camara; if (c == null) return; try { Message m = Message.obtain(null, ORDEN); m.setData(new Bundle(b)); c.send(m); } catch (RemoteException e) { camara = null; } }
     /** Lo que se guarda aunque el inicio no esté a la vista; lo demás es para dibujar ya. */
     private static void orden(Context c, Bundle b) {
         switch (b.getString("op", "")) {
             case "estado": InicioActivity.despierta = b.getBoolean("si"); InicioActivity.refresca(false); break;
             case "vetadas": { String[] p = b.getStringArray("paquetes"); if (p == null || p.length > 500) return; Apps.prefs(c).edit().putStringSet("vetadas", new HashSet<>(Arrays.asList(p))).apply(); InicioActivity.refresca(true); break; }
-            case "hoy": { String[] q = b.getStringArray("que"), d = b.getStringArray("detalle"); double[] o = b.getDoubleArray("hora"); List<Inicio.Cosa> l = new ArrayList<>(); if (q != null && o != null) for (int k = 0; k < Math.min(20, Math.min(q.length, o.length)); k++) if (q[k] != null && !q[k].trim().isEmpty()) l.add(new Inicio.Cosa(corta(q[k], 120), o[k], d != null && k < d.length && d[k] != null ? corta(d[k], 120) : "")); InicioActivity.hoy = l; InicioActivity.refresca(false); break; }
+            case "hoy": { String[] q = b.getStringArray("que"), d = b.getStringArray("detalle"); double[] o = b.getDoubleArray("hora"); List<Inicio.Cosa> l = new ArrayList<>(); if (q != null && o != null) for (int k = 0; k < Math.min(20, Math.min(q.length, o.length)); k++) if (q[k] != null && !q[k].trim().isEmpty()) l.add(new Inicio.Cosa(corta(q[k], 120), o[k], d != null && k < d.length && d[k] != null ? corta(d[k], 120) : "")); InicioActivity.hoy = l; InicioActivity.refresca(false); sigueHoy(); break; }
             case "mensajes": {
                 String[] a = b.getStringArray("app"), q = b.getStringArray("quien"), t = b.getStringArray("texto"); int[] n = b.getIntArray("n"); boolean[] s = b.getBooleanArray("chat"); Map<String, int[]> r = new HashMap<>(); List<String[]> l = new ArrayList<>();
                 if (a != null && n != null) for (int k = 0; k < Math.min(200, Math.min(a.length, n.length)); k++) if (a[k] != null && n[k] > 0) r.put(a[k], new int[] { n[k], s != null && k < s.length && s[k] ? 1 : 0 });
