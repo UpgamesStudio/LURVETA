@@ -1,0 +1,28 @@
+# Páginas, modelos 3D y documentos de Nexa, lado del servidor. Las pruebas generales solo corren en los PR hacia main;
+# esta es corta y corre en el PR que cambia las creaciones, también con un Mongo de verdad (en memoria).
+name: Creaciones de Nexa · servidor
+on:
+  pull_request:
+    paths:
+      - 'modulos/creaciones/**'
+      - 'rutas/creaciones.js'
+      - 'test/creaciones*.test.js'
+      - '.github/workflows/creaciones-servidor.yml'
+permissions:
+  contents: read
+concurrency:
+  group: creaciones-servidor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  creaciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node test/creaciones.test.js
+      - run: node test/creaciones.mongo.test.js

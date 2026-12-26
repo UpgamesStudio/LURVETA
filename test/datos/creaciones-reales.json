@@ -1,0 +1,219 @@
+{
+ "nota": "Respuestas de verdad de la IA de Nexa (26 dic 2026) con errores que el código no ve: una fecha falsa, pasos en mal orden y un porcentaje viejo.",
+ "casos": [
+  {
+   "id": "e3",
+   "clase": "pagina",
+   "pedido": "la independencia de colombia las fechas importantes resumido pa exponer mañana",
+   "json": {
+    "titulo": "Independencia de Colombia – Fechas clave",
+    "bajada": "Resumen de los momentos más importantes para la exposición de mañana.",
+    "color": "azul",
+    "voz": "He creado una página con las fechas clave de la independencia y un breve texto resumen. No falta nada.",
+    "faltan": [],
+    "bloques": [
+     {
+      "tipo": "linea",
+      "titulo": "Fechas importantes",
+      "momentos": [
+       {
+        "cuando": "1810-07-20",
+        "que": "Grito de Independencia en Bogotá"
+       },
+       {
+        "cuando": "1819-08-07",
+        "que": "Batalla de Boyacá"
+       },
+       {
+        "cuando": "1819-08-10",
+        "que": "Declaración oficial de independencia"
+       }
+      ]
+     },
+     {
+      "tipo": "texto",
+      "titulo": "Resumen",
+      "parrafos": [
+       "El 20 de julio de 1810, los criollos de Bogotá iniciaron el movimiento independentista con el famoso Grito de Independencia.",
+       "Nueve años después, el 7 de agosto de 1819, la victoria en la Batalla de Boyacá aseguró la liberación del interior del país.",
+       "Tres días después, el 10 de agosto de 1819, se proclamó oficialmente la independencia de la Nueva Granada, sentando las bases de la Colombia actual."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g1",
+   "clase": "pagina",
+   "pedido": "como se cambia una llanta paso a paso pa mi tio q no sabe",
+   "json": {
+    "titulo": "Cambio de llanta paso a paso",
+    "bajada": "Guía sencilla para que tu tío pueda cambiar una llanta sin complicaciones.",
+    "color": "azul",
+    "voz": "He creado una guía paso a paso para cambiar una llanta, con instrucciones claras y breves. No falta nada.",
+    "faltan": [],
+    "bloques": [
+     {
+      "tipo": "pasos",
+      "titulo": null,
+      "pasos": [
+       {
+        "que": "Estaciona el vehículo en un lugar plano y seguro",
+        "detalle": null
+       },
+       {
+        "que": "Apaga el motor y pon el freno de mano",
+        "detalle": null
+       },
+       {
+        "que": "Coloca cuñas delante y detrás de las ruedas opuestas",
+        "detalle": null
+       },
+       {
+        "que": "Saca el gato y colócalo bajo el punto de apoyo indicado en el manual",
+        "detalle": null
+       },
+       {
+        "que": "Levanta el coche hasta que la llanta quede libre del suelo",
+        "detalle": null
+       },
+       {
+        "que": "Afloja los pernos con la llave de cruz, pero no los quites todavía",
+        "detalle": null
+       },
+       {
+        "que": "Quita los pernos completamente y retira la llanta dañada",
+        "detalle": null
+       },
+       {
+        "que": "Coloca la llanta de repuesto alineando los agujeros con los pernos",
+        "detalle": null
+       },
+       {
+        "que": "Enrosca a mano los pernos para asegurar la llanta",
+        "detalle": null
+       },
+       {
+        "que": "Aprieta los pernos con la llave de cruz en forma de estrella",
+        "detalle": null
+       },
+       {
+        "que": "Baja el coche con el gato hasta que la llanta toque el suelo",
+        "detalle": null
+       },
+       {
+        "que": "Retira el gato y aprieta nuevamente los pernos con la llave",
+        "detalle": null
+       },
+       {
+        "que": "Guarda el equipo y verifica la presión de la llanta",
+        "detalle": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p4",
+   "clase": "presentacion",
+   "cambio": "no eran 11 eran 13 los de julio a septiembre",
+   "json": {
+    "titulo": "Resumen de Ventas 2026",
+    "subtitulo": null,
+    "color": "azul",
+    "faltan": [],
+    "voz": "He creado una presentación con cinco láminas que muestra las ventas por trimestres y un gráfico de barras; faltan datos de costos y margen.",
+    "laminas": [
+     {
+      "lamina": {
+       "tipo": "puntos",
+       "titulo": "Objetivo",
+       "puntos": [
+        "Presentar el desempeño de ventas del año",
+        "Comparar los cuatro trimestres",
+        "Facilitar la toma de decisiones con el socio"
+       ]
+      },
+      "para_decir": "En esta lámina explico el objetivo de la presentación y por qué es importante revisar los resultados."
+     },
+     {
+      "lamina": {
+       "tipo": "tabla",
+       "titulo": "Ventas por Trimestre (millones)",
+       "columnas": [
+        "Periodo",
+        "Ventas"
+       ],
+       "filas": [
+        [
+         "Ene‑Mar",
+         "12"
+        ],
+        [
+         "Abr‑Jun",
+         "15"
+        ],
+        [
+         "Jul‑Sep",
+         "13"
+        ],
+        [
+         "Oct‑Dic",
+         "21"
+        ]
+       ]
+      },
+      "para_decir": "Aquí vemos la tabla con los valores de ventas para cada trimestre del año."
+     },
+     {
+      "lamina": {
+       "tipo": "barras",
+       "titulo": "Ventas Trimestrales",
+       "unidad": "millones",
+       "barras": [
+        {
+         "nombre": "Ene‑Mar",
+         "valor": 12
+        },
+        {
+         "nombre": "Abr‑Jun",
+         "valor": 15
+        },
+        {
+         "nombre": "Jul‑Sep",
+         "valor": 13
+        },
+        {
+         "nombre": "Oct‑Dic",
+         "valor": 21
+        }
+       ]
+      },
+      "para_decir": "Este gráfico de barras muestra visualmente la evolución de las ventas a lo largo del año."
+     },
+     {
+      "lamina": {
+       "tipo": "puntos",
+       "titulo": "Análisis rápido",
+       "puntos": [
+        "El mejor trimestre fue Oct‑Dic con 21 M",
+        "El peor trimestre fue Jul‑Sep con 13 M",
+        "Crecimiento del primer al segundo trimestre: +25 %",
+        "Crecimiento del tercer al cuarto trimestre: +91 %"
+       ]
+      },
+      "para_decir": "Resalto los puntos clave del desempeño y los porcentajes de crecimiento entre trimestres."
+     },
+     {
+      "lamina": {
+       "tipo": "frase",
+       "texto": "¿Qué acciones proponemos para mantener el impulso del último trimestre?"
+      },
+      "para_decir": "Invito al socio a discutir estrategias basadas en los resultados mostrados."
+     }
+    ]
+   }
+  }
+ ]
+}

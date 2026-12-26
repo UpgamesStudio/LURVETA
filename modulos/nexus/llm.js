@@ -117,6 +117,10 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
 // Si ningún modelo configurado existe ya, se pregunta al proveedor cuáles tiene (como mucho una vez por hora)
 const descubiertos = { texto: { t: 0, ids: [] }, vision: { t: 0, ids: [] } };
 const PREFERENCIA = [/gpt-oss-120b/, /gpt-oss-20b/, /llama.*70b/, /qwen/, /llama/, /gemma|mistral|deepseek|kimi/];
+/** El JSON que el proveedor botó por no calzar exacto con el esquema, o null si venía cortado o no era un objeto. */
+function casiBueno(cuerpo) {
+    try { const e = JSON.parse(cuerpo).error; if (e?.code !== 'json_validate_failed') return null; const o = JSON.parse(e.failed_generation); return o && typeof o === 'object' && !Array.isArray(o) ? JSON.stringify(o) : null; } catch (_) { return null; }
+}
 async function descubrir(key, vision = false) {
     const d = descubiertos[vision ? 'vision' : 'texto'];
     if (d.t > Date.now() - 3600e3) return d.ids;
@@ -170,7 +174,7 @@ async function leerStream(r, alTexto) {
     return { choices: [{ message: msg }], usage: usage || {} };
 }
 
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low' }) {
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
@@ -179,7 +183,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     // Una imagen cuesta un número fijo de tokens (~1.500), no lo que ocupa su base64: contarla por caracteres hacía
     // que un fotograma de un live «no cupiera» nunca y se descartara sin llegar a enviarse.
     let imagenes = 0; const sinImagenes = JSON.stringify(mensajes, (k, v) => k === 'image_url' ? (imagenes++, undefined) : v);
-    const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
+    const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0) + (esquema ? JSON.stringify(esquema.forma).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
     if (!(await turno(fin - Date.now()))) { fallo('cola', cadena[0], 0, ''); return null; }
     try {
     const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {
@@ -188,9 +192,10 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
         if (espera < 1500) return null;   // no queda tiempo útil: mejor el respaldo que una respuesta que ya nadie espera
         const body = { model, temperature: temperatura, max_tokens: maxTokens, messages: mensajes };
         if (json) body.response_format = { type: 'json_object' };
+        if (esquema) body.response_format = { type: 'json_schema', json_schema: { name: esquema.nombre, strict: true, schema: esquema.forma } };   // la respuesta sale con esa forma exacta
         if (herramientas?.length) { body.tools = herramientas; body.tool_choice = 'auto'; }
         if (/gpt-oss/.test(model)) body.reasoning_effort = ['low', 'medium', 'high'].includes(esfuerzo) ? esfuerzo : 'low';
-        const enVivo = typeof alTexto === 'function' && !json;
+        const enVivo = typeof alTexto === 'function' && !json && !esquema;
         if (enVivo) body.stream = true;
         const t0 = Date.now(), c = cupo(model);
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), espera);
@@ -203,14 +208,19 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
             });
             liberar(c, estimado, false); contado = true; sincronizar(c, r.headers);
             if (!r.ok) {
-                const cuerpo = (await r.text().catch(() => '')).slice(0, 2000);
+                const entero = await r.text().catch(() => ''), cuerpo = entero.slice(0, 2000);
+                // Con esquema, el proveedor a veces rechaza un JSON bueno por un detalle (un «titulo» de más, probado el 26 dic 2026) y lo
+                // devuelve en failed_generation: se aprovecha, porque quien pide con esquema revisa y limpia cada dato por su cuenta.
+                const casi = esquema && r.status === 400 && casiBueno(entero);
+                if (casi) { salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0; return { mensaje: { role: 'assistant', content: casi }, modelo: model, tokens: 0, uso: { entrada: Math.ceil(JSON.stringify(mensajes).length / 3.6), salida: Math.ceil(casi.length / 2.6) }, rescatado: true }; }
                 const tipo = tipoHttp(r.status, cuerpo);
                 fallo(tipo, model, r.status, codigoSeguro(cuerpo));
                 if (tipo === 'autenticacion') { claveRechazadaHasta = Date.now() + 60e3; return null; }   // la clave falla igual en todos
                 if (tipo === 'modelo') enfriando.set(model, Date.now() + 3600e3);
                 else if (tipo === 'limite') {
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
-                    const ms = Math.min(60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
+                    // (si lo que se acabó es el cupo del DÍA no se insiste cada minuto: se usa otro modelo y se vuelve en media hora)
+                    const ms = Math.min(/per day|\((?:TPD|RPD)\)/i.test(cuerpo) ? 30 * 60e3 : 60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
                     enfriando.set(model, Date.now() + ms); saturados.add(model); salud.http429++;
                 }
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }
@@ -320,4 +330,8 @@ const estado = () => ({ configurado: disponible(), variable: process.env.GROQ_AP
     cupos: Object.fromEntries([...cupos].map(([m, c]) => [m, { tokensPorMinuto: c.visto ? Math.round(c.rate * 60e3) : null, tokensRestantes: Math.round(alDia(c).tok), enVuelo: c.pend, enReposoS: Math.max(0, Math.round(((enfriando.get(m) || 0) - Date.now()) / 1000)) }])) });
 function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.length ? { muestras: o.length, p50ms: o[Math.floor(o.length * 0.5)], p95ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.95))], p99ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.99))] } : { muestras: 0 }; }
 
-module.exports = { completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+/** Tokens por minuto que da la cuenta, según lo último que contestó el proveedor; null si aún no se sabe. */
+const cupoMinuto = () => salud.cupo?.tokensMin || null;
+/** Cuánto falta para que el modelo grande vuelva a recibir, por un alto del proveedor o por el cupo del minuto. 0 = ya. Para trabajos que pueden esperar. */
+const espera = (estimado = 6000, m = MODELOS[0]) => Math.max(0, saturados.has(m) ? (enfriando.get(m) || 0) - Date.now() : 0, cupo(m).visto ? faltaMs(m, estimado) : 0);
+module.exports = { espera, cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
