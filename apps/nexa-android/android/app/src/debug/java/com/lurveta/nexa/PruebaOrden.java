@@ -169,7 +169,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
             // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
             if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
-            // 0.6.10: la página de la app, que en el Android de prueba no sale en las capturas: «web interruptor» toca «Lectura clara» en Ajustes y «web pantalla» dice qué hay;
+            // 0.6.10: la página de la app, que en el Android de prueba no sale en las capturas: «web interruptor» toca «Lectura clara» en Ajustes y «web pantalla» dice qué hay («web todo», entero);
             // «web_foto nombre» la dibuja en un PNG (files/nombre.png)
             if (i.hasExtra("web") || i.hasExtra("web_foto")) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -177,7 +177,7 @@ public class PruebaOrden extends BroadcastReceiver {
                     for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
                     if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
                     if ("suave".equals(i.getStringExtra("web"))) { w.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); Log.i("ManosNexa", "prueba: web, pintada sin la tarjeta gráfica"); return; }      // la del emulador se cae pintando esta página
-                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
+                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : "todo".equals(q) ? WEB_PANTALLA.replace("120", "900") : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
                     try {
                         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w.getWidth(), w.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
                         w.draw(new android.graphics.Canvas(b));
