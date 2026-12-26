@@ -1,0 +1,125 @@
+/**
+ * Cuando la IA no contesta (Groq sin cupo, caído o cortado por el límite de gasto): Nexa lo dice claro, no insiste y no le
+ * gasta el mensaje a la persona. MongoDB en memoria y un Groq de mentira en este equipo. Autónomo: `node test/nexaSinCupo.test.js`.
+ */
+'use strict';
+const http = require('http');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+let bien = 0, mal = 0;
+const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' : '✗'} ${n}${ok || !det ? '' : `\n      ${det}`}`); };
+
+// Reloj adelantado: los descansos de minutos se prueban sin esperar
+const ahora = Date.now; let salto = 0; Date.now = () => ahora() + salto;
+const PNG = 'data:image/png;base64,' + Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'), Buffer.alloc(200, 1)]).toString('base64');
+
+let modo = 'bien', llamadas = 0;
+const CABECERAS = { 'content-type': 'application/json', 'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '8000', 'x-ratelimit-reset-tokens': '0s' };
+const groq = http.createServer((req, res) => {
+    req.resume(); req.on('end', () => {
+        llamadas++;
+        const enviar = (st, cab, o) => { res.writeHead(st, { ...CABECERAS, ...cab }); res.end(JSON.stringify(o)); };
+        if (modo === 'dia' || (modo === 'mixto' && llamadas === 1)) return enviar(429, { 'x-ratelimit-remaining-requests': '0', 'retry-after': '864' }, { error: { message: 'Rate limit reached on requests per day (RPD)', code: 'rate_limit_exceeded' } });
+        if (modo === 'minuto') return enviar(429, { 'x-ratelimit-remaining-requests': '40', 'x-ratelimit-remaining-tokens': '0', 'retry-after': '40' }, { error: { message: 'Rate limit reached on tokens per minute (TPM)', code: 'rate_limit_exceeded' } });
+        if (modo === 'pausa') return enviar(400, {}, { error: { message: 'Spend limit reached', code: 'blocked_api_access' } });
+        if (modo === 'caido') return enviar(500, {}, { error: { message: 'boom' } });
+        enviar(200, {}, { choices: [{ message: { role: 'assistant', content: 'Claro que sí.' } }], usage: { prompt_tokens: 900, completion_tokens: 20, total_tokens: 920 } });
+    });
+});
+
+(async () => {
+    await new Promise(r => groq.listen(0, '127.0.0.1', r));
+    process.env.GROQ_API_URL = `http://127.0.0.1:${groq.address().port}`; process.env.GROQ_API_KEY = 'gsk_prueba'; process.env.NEXA_PUBLICA = '1';
+    const m = await MongoMemoryServer.create();
+    await mongoose.connect(m.getUri('nexasincupo'));
+    const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, planHasta: Date, iaCreditos: Number, iaUso: Object, iaReservas: { type: Array, select: false } }, { strict: false }));
+    const rutas = {}, registros = [], nada = () => {}, sigue = (q, s, n) => n();
+    const app = Object.fromEntries(['get', 'post', 'put', 'delete'].map(k => [k, (r, ...f) => { rutas[`${k} ${r}`] = f; }]));
+    const logger = { debug: () => {}, info: x => registros.push(x), warn: x => registros.push(x), error: x => registros.push(x) };
+    const Juego = { findOne: () => ({ select: () => ({ lean: async () => null }) }) };
+    const Q = require('../rutas/nexus').registrar(app, { verificarToken: sigue, usuarioOpcional: q => q.usuario, Juego, Usuario, logger, config: { CPM_VALUE: 1, AUTHOR_PERCENTAGE: 1, MIN_WITHDRAWAL: 10, MAX_DOWNLOADS_PER_IP_PER_DAY: 2 }, LINKS_PERMITIDOS: [] });
+    require('../rutas/nexusManos').registrar(app, { verificarToken: sigue, Usuario, logger });
+    const pedir = async (ruta, usuario, body) => {
+        const res = { c: 200, b: null, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; }, set() { return this; } };
+        const req = { usuario, body, query: {}, headers: { 'x-nexa-canal': 'publica' }, ip: '127.0.0.1' }, f = rutas[ruta];
+        let i = 0; const next = async () => { const fn = f[++i]; if (fn) await fn(req, res, next); };
+        llamadas = 0; await f[0](req, res, next); return res;
+    };
+    const ver = u => Usuario.findOne({ usuario: u }).select('+iaReservas').lean();
+    const charla = u => pedir('post /nexus/chat', u, { mensaje: 'explícame qué es la fotosíntesis', contexto: { pestana: 'app' } });
+
+    console.log('\nLa IA falla: el mensaje no se gasta');
+    await Usuario.create([{ usuario: 'gratis', iaCreditos: 0 }, { usuario: 'credito', iaCreditos: 2, iaUso: { dia: new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), usados: 10 } }, { usuario: 'prem', planHasta: new Date(Date.now() + 864e5) }]);
+    modo = 'caido';
+    let r = await charla('gratis'), u = await ver('gratis');
+    nota(r.c === 200 && r.b.limitada === true && (u.iaUso?.usados || 0) === 0 && !(u.iaReservas || []).length && r.b.cuota.restantesHoy === r.b.cuota.gratisDia, 'Gratis: vuelve a tener todos los del día', JSON.stringify({ uso: u.iaUso, cuota: r.b.cuota?.restantesHoy }));
+    r = await charla('credito'); u = await ver('credito');
+    nota(r.b.limitada === true && u.iaCreditos === 2 && !(u.iaReservas || []).length, 'mensajes extra comprados: vuelve el que se había apartado', JSON.stringify({ c: u.iaCreditos }));
+    r = await charla('prem');
+    nota(r.b.limitada === true && (await Q.cuota('prem')).premiumLimites.every(l => l.usados === 0), 'Premium: vuelve en las 3 horas y en la semana');
+    const dos = await Promise.all([charla('gratis'), charla('gratis')]); u = await ver('gratis');
+    nota(dos.every(x => x.b.limitada) && (u.iaUso?.usados || 0) === 0, 'dos a la vez no devuelven de más ni de menos', JSON.stringify(u.iaUso));
+
+    console.log('\nLímite del día: aviso claro, sin insistir');
+    const llm = require('../modulos/nexus/llm'), pasa = ms => { salto += ms; };
+    pasa(20e3); modo = 'dia';
+    r = await charla('gratis'); u = await ver('gratis');
+    nota(r.c === 200 && r.b.limitada && r.b.sinCupo === 'dia' && /se me acabó la inteligencia artificial\. Es el límite de todo Lurveta, no el tuyo, y no te desconté nada\. Llamar/.test(r.b.texto), 'el chat del teléfono lo dice claro', JSON.stringify(r.b));
+    nota(llamadas === 3 && (u.iaUso?.usados || 0) === 0, 'cada modelo se prueba una sola vez y no se gasta el mensaje', String(llamadas));
+    r = await charla('gratis');
+    nota(r.b.sinCupo === 'dia' && llamadas === 0, 'el siguiente mensaje ni llama al proveedor', String(llamadas));
+    await new Promise(s => setTimeout(s, 50));
+    nota(!(await pedir('get /nexus/historial', 'gratis')).b.historial.some(x => /se me acabó/.test(x.texto)), 'el aviso no queda en la conversación');
+    r = await pedir('post /nexus/chat', 'gratis', { mensaje: '¿cuánto cuesta premium?' });
+    nota(r.b.limitada && r.b.sinCupo === 'dia' && !/se me acabó/.test(r.b.texto) && /Premium/.test(r.b.texto), 'lo que Lurveta sabe sin IA se sigue contestando', r.b.texto);
+    r = await pedir('post /nexus/chat', 'gratis', { mensaje: 'explícame qué es la fotosíntesis' });
+    nota(/buscar en el catálogo/.test(r.b.texto) && !/abrir tus apps/.test(r.b.texto), 'en la web no habla de llamar ni de abrir apps', r.b.texto);
+
+    const claro = (x, limite) => x.c === 429 && x.b.ok === false && x.b.code === 'IA_SIN_CUPO' && x.b.limite === limite && x.b.error.length > 40;
+    const TELEFONO = [['plan', { frase: 'haz algo raro con el teléfono', acciones: ['abrir_app'] }], ['manos', { tarea: 'sube el brillo', paso: 1, pantalla: { paquete: 'com.android.settings', ancho: 1080, alto: 2400, nodos: [{ i: 0, t: 'Pantalla', k: 1, r: [0, 0, 1080, 100] }] } }],
+        ['asistir', { modo: 'describir', texto: 'Una pantalla cualquiera' }], ['pantalla', { imagen: PNG }]];
+    const probar = async limite => { const o = {}; for (const [k, b] of TELEFONO) { const x = await pedir(`post /nexus/${k}`, 'gratis', b); o[k] = claro(x, limite) || `${x.c} ${JSON.stringify(x.b)}`; } return o; };
+    let o = await probar('dia');
+    nota(Object.values(o).every(x => x === true), 'plan, manos, texto y pantalla: 429 IA_SIN_CUPO con el límite', JSON.stringify(o));
+    const topes = await mongoose.connection.collection('limites').find({ _id: { $regex: '^nexa-(manos|manos-publica|asistencia|mirar):gratis\\|864' } }).toArray();
+    nota(topes.length >= 3 && topes.every(d => d.n === 0), 'los topes del día de la asistencia quedan como estaban', JSON.stringify(topes));
+    r = await pedir('post /nexus/redactar', 'gratis', { dicho: 'dile que ya voy', texto: 'dile que ya voy', frase: 'dile que ya voy' });
+    nota(r.b.code !== 'IA_SIN_CUPO', 'pulir un recado sigue como siempre: el teléfono usa lo que se dictó', JSON.stringify(r.b));
+    const e = llm.estado().sinCupo;
+    nota(e.rapido === 'dia' && Object.keys(e.modelos).length === 3 && Object.values(e.modelos).every(x => x.limite === 'dia' && x.desde instanceof Date), 'el panel ve qué límite se acabó y desde cuándo', JSON.stringify(e));
+
+    console.log('\nVuelve sola');
+    modo = 'bien'; pasa(9 * 60e3);
+    r = await charla('gratis');
+    nota(r.b.sinCupo === 'dia' && llamadas === 0, 'antes de 10 minutos no insiste');
+    pasa(70e3); r = await charla('gratis'); u = await ver('gratis');
+    nota(r.c === 200 && !r.b.limitada && !('sinCupo' in r.b) && r.b.texto === 'Claro que sí.' && u.iaUso.usados === 1 && llm.sinCupo({ rapido: true }) === null, 'a los 10 minutos contesta otra vez, sin reiniciar, y ese sí cuenta', JSON.stringify(r.b));
+
+    console.log('\nLímite del minuto y corte por gasto');
+    modo = 'minuto';
+    r = await charla('prem');
+    nota(r.b.sinCupo === 'minuto' && /^Hay mucha gente hablando conmigo ahora mismo\. Prueba otra vez en un minuto\.$/.test(r.b.texto) && llamadas <= 3, 'el del minuto pide esperar un minuto', `${llamadas} ${r.b.texto}`);
+    r = await pedir('post /nexus/asistir', 'gratis', { modo: 'describir', texto: 'Una pantalla' });
+    nota(claro(r, 'minuto') && llamadas === 0, 'la asistencia también, y sin llamar otra vez', JSON.stringify(r.b));
+    modo = 'bien'; pasa(61e3); r = await charla('prem');
+    nota(!r.b.limitada, 'al minuto vuelve');
+    modo = 'pausa'; r = await charla('gratis');
+    nota(r.b.sinCupo === 'pausa' && llamadas === 1 && /se me acabó/.test(r.b.texto), 'cortado por gasto: una sola llamada, porque vale para todos los modelos', String(llamadas));
+    r = await charla('gratis');
+    nota(r.b.sinCupo === 'pausa' && llamadas === 0, 'y no insiste');
+    modo = 'bien'; pasa(11 * 60e3); r = await charla('gratis');
+    nota(!r.b.limitada, 'cuando lo levantan vuelve sola');
+
+    console.log('\nLo que no es falta de cupo no se disfraza');
+    modo = 'caido'; r = await charla('gratis');
+    nota(r.b.limitada && !('sinCupo' in r.b) && !/se me acabó|mucha gente/.test(r.b.texto), 'con Groq caído no dice que se acabó el cupo', r.b.texto);
+    r = await pedir('post /nexus/asistir', 'gratis', { modo: 'describir', texto: 'Una pantalla' });
+    nota(r.c === 503 && r.b.code === 'IA_NO_DISPONIBLE', 'la asistencia responde como siempre', JSON.stringify(r.b));
+    pasa(20e3); modo = 'mixto'; r = await charla('gratis');
+    nota(!r.b.limitada && llamadas === 2, 'si solo un modelo agotó el día, contesta el siguiente', `${llamadas} ${r.b.texto}`);
+    nota(!registros.some(x => /fotos[ií]ntesis|dile que ya voy|Una pantalla/.test(x)), 'los registros no llevan lo que dijo la persona');
+
+    await mongoose.disconnect(); await m.stop(); groq.close();
+    console.log(`\nNexa sin cupo: ${bien} bien, ${mal} mal`);
+    process.exit(mal ? 1 : 0);
+})().catch(e => { console.error('  ✗', e); process.exit(1); });

@@ -22,6 +22,7 @@ const Editorial = require('../modulos/blogs/editorial');
 const Anuncios = require('../modulos/blogs/anuncios');
 const Escritor = require('../modulos/blogs/escritor');
 const llm = require('../modulos/nexus/llm');
+const Agotada = require('../modulos/nexus/iaAgotada');
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const ACORTADORES = /^(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|shorturl\.at|rb\.gy|ow\.ly|acortar\.link|shre\.ink|ouo\.io|adf\.ly|linkvertise\.com)$/i;
@@ -667,7 +668,7 @@ function registrar(app, deps) {
             const tipo = Escritor.TIPOS[req.body?.tipo] ? req.body.tipo : 'resena';
             const o = await llm.json(Escritor.SISTEMA, Escritor.pedido(j, tipo, req.body?.nota), { temperatura: 0.6, maxTokens: 2200, timeout: 40000 });
             const borrador = Escritor.armar(o, j, tipo);
-            if (!borrador) return res.status(502).json({ success: false, error: 'Nexa no pudo armar el borrador esta vez. Inténtalo de nuevo o usa una plantilla.' });
+            if (!borrador) return noSalio(res, 'Nexa no pudo armar el borrador esta vez. Inténtalo de nuevo o usa una plantilla.');
             res.json({ success: true, ...borrador, fuente: o._fuente || 'Nexa' });
         } catch (e) { fallo(res, e, 'nexus escribir'); }
     });
@@ -688,13 +689,15 @@ function registrar(app, deps) {
         if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { await devolver(); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
         return { ok: true, premium, devolver, quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
     }
+    // La IA no entregó: si fue por el cupo de Lurveta se dice claro; si no, el aviso de siempre
+    const noSalio = (res, error) => { const l = llm.sinCupo(); return l ? res.status(503).json({ ...Agotada.cuerpo(l), success: false }) : res.status(502).json({ success: false, error }); };
     // El uso solo se gasta si Nexa entrega algo. Un dato que falta (4xx) lo devuelve siempre, porque no llegó a la IA; un fallo
     // de la IA también, hasta 30 al día por cuenta, para que nadie la haga fallar a propósito sin límite.
     function gastarSiSale(res, usuario, cu) {
         const json = res.json.bind(res);
         res.json = async o => {
             if (o?.success) return json({ ...o, cupo: { premium: cu.premium, quedan: cu.quedan } });
-            try { if (res.statusCode < 500 || await Limites.permitir(`blog-nexus-devueltos:${usuario}`, [[Limites.DIA, 30]])) await cu.devolver(); }
+            try { if (res.statusCode < 500 || o?.code === Agotada.CODE || await Limites.permitir(`blog-nexus-devueltos:${usuario}`, [[Limites.DIA, 30]])) await cu.devolver(); }
             catch (e) { logger.warn(`[blogs] nexus devolver: ${e.message}`); }
             return json(o);
         };
@@ -718,7 +721,7 @@ function registrar(app, deps) {
             const cu = await cupoNexus(req.usuario, accion);
             if (!cu.ok) return sinCupo(res, cu);
             gastarSiSale(res, req.usuario, cu);
-            const fallaNexus = () => res.status(502).json({ success: false, error: 'Nexa no pudo hacerlo esta vez. Inténtalo de nuevo.' });
+            const fallaNexus = () => noSalio(res, 'Nexa no pudo hacerlo esta vez. Inténtalo de nuevo.');
 
             let contextoEditorial = '';
             if (['landing', 'editorial'].includes(accion) && c.blog) {

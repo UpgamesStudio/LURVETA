@@ -14,6 +14,7 @@
 
 const Hilo = require('./hilo');
 const llm = require('./llm');
+const Agotada = require('./iaAgotada');
 const H = require('./herramientas');
 const { sinEnlaces } = H;
 const { clasificar } = require('./intencion');
@@ -245,11 +246,13 @@ async function responder(p, deps) {
         }
     }
 
-    const limitada = !texto;
+    const limitada = !texto, agotada = limitada ? llm.sinCupo({ rapido: !p.premium }) : null;
+    let aviso = null;
     if (limitada) {
         // Lo que el modelo alcanzó a proponer no se mezcla con el respaldo: empieza limpio
         salida.items.clear(); salida.acciones.length = 0;
-        texto = await modoBasico(p, ejecutores, intento);
+        aviso = agotada ? Agotada.texto(agotada, desdeTelefono(p) ? 'telefono' : 'chat') : null;
+        texto = await modoBasico(p, ejecutores, intento, aviso);
         fuente = fuente ? `${fuente} (respaldo)` : 'Nexa · modo básico';
         deps.logger?.warn?.(`[nexus] respaldo · motivo=${motivo} · intencion=${intento.intencion}`);
     }
@@ -266,7 +269,7 @@ async function responder(p, deps) {
     }
     medir(Date.now() - t0, intento.intencion, limitada ? motivo : null);
     // Si Nexa falló y respondió en modo básico, no se cobra (Términos: «si Nexa falla, la respuesta no se cobra»)
-    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
+    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, sinCupo: agotada, soloAviso: !!aviso && texto === aviso, uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
 }
 
 /**
@@ -274,7 +277,7 @@ async function responder(p, deps) {
  * No convierte una pregunta general en una búsqueda ni devuelve publicaciones ante una petición educativa:
  * si no puede ayudar, lo dice y ofrece lo que sí tiene.
  */
-async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
+async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial), aviso = null) {
     const lista = rs => rs.map(r => `- **${r.titulo}** · ${r.categoria}${r.descargas ? ` · ${r.descargas} descargas` : ''}`).join('\n');
     const regla = async tema => (await ej.reglas_upgames({ tema })).texto;
     const accion = (valor, etiqueta, extra) => ej.proponer_accion({ tipo: 'ir_a', valor, etiqueta, ...extra });
@@ -297,6 +300,7 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
 
     if (i === 'tecnica') {
         if (intento.aprender) { const r = await ej.academy_cursos({ tema: intento.aprender }); if (r.hay_curso_del_tema) await accion('academy', 'Ver el curso en Academy', { curso: r.cursos[0].slug }); }
+        if (aviso) return aviso;
         return 'Puedo ayudarte con eso, pero ahora mismo mi IA está con disponibilidad limitada y no puedo revisar código ni diagnosticar un problema con precisión. Vuelve a preguntarme en unos minutos. Si es un problema con una publicación concreta, usa «Reportar» en su detalle; si es con tu cuenta, escribe a Soporte desde el botón ? de la biblioteca.';
     }
 
@@ -337,6 +341,7 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
         return regla(intento.tema);
     }
 
+    if (aviso) return aviso;   // la IA se quedó sin cupo: se dice claro, sin fingir que se entendió
     // Sin señal clara: no se improvisa una lista de publicaciones; se pide una aclaración breve
     return 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
 }

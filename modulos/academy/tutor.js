@@ -11,6 +11,7 @@
  * soluciones completas (se le pide pista progresiva y se recortan bloques largos de código).
  */
 'use strict';
+const Agotada = require('../nexus/iaAgotada');
 
 const MODOS = {
     explicar: 'Explica el concepto que pregunta el estudiante con un ejemplo breve y distinto al del ejercicio.',
@@ -85,6 +86,8 @@ function crear({ llm, cuota, M, logger = console }) {
         } catch (e) {
             try { await cuota.reembolsar(usuario, via); } catch (error) { logger.error?.(`[academy/tutor/reembolso] ${error.message}`); }
             logger.warn?.(`[academy/tutor] ${e.message}`);
+            const agotada = llm.sinCupo?.({ rapido: via.via !== 'premium' });
+            if (agotada) throw falla(429, Agotada.texto(agotada), Agotada.CODE);
             throw falla(502, 'Nexa tuvo un problema. Inténtalo de nuevo.');
         }
     }
