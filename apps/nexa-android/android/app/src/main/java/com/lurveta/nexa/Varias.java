@@ -125,7 +125,7 @@ final class Varias {
         NO_ES_DE_AHORA = Pattern.compile(AB + "(?:cancion|canto|noticias?|pelicula|serie|novela|partido|equipo|(?:primer|segundo) tiempo|video(?:juego)?|capitulo|libro|trafico|trancon|cuentame|cuenteme|hablame|hableme|leeme|leame|extintor|incendios (?:forestales|en [a-z]+)|alerta de|seguro contra|prevenir|curso|juego|cuando (?:era|estaba|tenia)|siempre que|cada vez|a veces|todos los dias|por las noches|temprano|la alarma|gimnasio|el gym|entrenar)" + CB);
     /** ¿Cuenta un peligro que está pasando? Solo se mira si la frase no traía otra orden. */
     static String peligro(String texto) {
-        String t = java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFC).replaceAll("[¿¡!«»\"“”]", " ").replaceAll("\\s*[,;:.]+(?=\\s|$)\\s*", ", ").replaceAll("\\s+", " ").replaceAll("^[ ,]+|[ ,]+$", ""), l = Ordenes.llano(t).replaceAll("(?:[ ,]+(?:por favor|porfa|porfavor|nexa))+$", "");
+        String t = java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFC).replaceAll("[¿¡!«»\"“”]", " ").replaceAll("\\s*[,;:.]+(?=\\s|$)\\s*", ", ").replaceAll("\\s+", " ").replaceAll("^[ ,]+|[ ,]+$", ""), l = Ordenes.llano(t).replaceAll("(?:[ ,]+(?:por favor|porfa|porfavor|nexa))+$", "").replaceAll("[ ,]*\\bno (?:es|son|digo) (?:un |una |ningun |ninguna )?(?:broma|mentiras?|juego|simulacro)\\b[ ,]*", ", ").replaceAll("^, |, $", "");
         if (l.length() > 400 || l.contains("?") || NADA_GRAVE.matcher(l).find() || NO_ES_DE_AHORA.matcher(l).find()) return null;
         Matcher m = YA_PASA.matcher(l);
         for (int de = 0; de < l.length() && m.find(de); de = m.start() + 1) {

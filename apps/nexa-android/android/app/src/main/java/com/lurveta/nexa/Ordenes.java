@@ -600,6 +600,7 @@ final class Ordenes {
     /** ¿La frase trae una corrección a mitad («no, mejor…»)? Esas las entiende mejor el servidor cuando está. */
     static boolean dudosa(String texto) {
         if (!Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find()) return false;
+        String ya = entender(texto); if (ya != null && ya.contains("\"tipo\":\"emergencia\"")) return false;      // «ay no, llame a la ambulancia»: una emergencia no espera a la IA
         String p = Negacion.entender(texto, false); return p == null || !p.isEmpty() && !p.contains("\"tipo\":\"decir\"");      // lo que se retiró no va a que lo adivinen
     }
 
