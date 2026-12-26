@@ -1430,6 +1430,8 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 live.alCompletar((orderID, usuario) => tienda.completarPayPal(orderID, usuario));
+// Comprar un plan en la ventana de Mercado Pago o PayPal, desde la app de Nexa o la web (mismo precio y misma entrega que la tienda)
+require('./rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal: live.paypal, mongoose, urlApi: () => API_URL_SELF, notificacionMP: tienda.notificacionMP, logger });
 // Usos extra de los Lurs: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });
 // Números en tiempo real: panel admin (GET /admin/panel/vivo) y MCP de solo lectura para Claude (/mcp/<LURVETA_MCP_TOKEN>)

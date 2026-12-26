@@ -26,4 +26,12 @@ async function resolver(Usuario, logger = console) {
     } catch (e) { logger.error?.(`[dueño] ${e.message}`); }
 }
 
-module.exports = { correos, resolver, huella };
+/** ¿Esta cuenta es la del dueño? Con la base caída responde que no. */
+async function es(Usuario, usuario) {
+    const l = correos();
+    if (!l.length || !usuario) return false;
+    const u = await Usuario.findOne({ usuario }).select('email').lean().catch(() => null);
+    return !!u?.email && l.includes(String(u.email).trim().toLowerCase());
+}
+
+module.exports = { correos, resolver, huella, es };

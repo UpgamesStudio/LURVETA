@@ -141,14 +141,45 @@ function crear({ transporte, env = process.env } = {}) {
         return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, referencia: r.data.external_reference };
     }
 
+    const aPago = x => ({ id: String(x.id), status: x.status, detalle: x.status_detail, monto: x.transaction_amount, moneda: x.currency_id, referencia: x.external_reference,
+        reembolsado: Number(x.transaction_amount_refunded) || 0 });
     async function obtener(id) {
         const r = await req('GET', `/v1/payments/${encodeURIComponent(id)}`);
-        if (r.status !== 200) return null;
-        return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, moneda: r.data.currency_id, referencia: r.data.external_reference,
-            reembolsado: Number(r.data.transaction_amount_refunded) || 0 };
+        return r.status === 200 ? aPago(r.data) : null;
     }
 
-    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, req };
+    // ── Checkout Pro: la ventana de Mercado Pago (tarjeta, PSE o saldo). La usan la app de Nexa y la web (modulos/compras.js) ──
+    /** Crea la ventana de pago. El monto lo pone el servidor. Sin efectivo: puede tardar días y deja compras a medias. → { id, url } */
+    async function crearPreferencia({ producto, titulo, monto, referencia, vuelta, correo, expira, notificacion, idempotencia }) {
+        const r = await req('POST', '/checkout/preferences', {
+            items: [{ id: producto, title: String(titulo).slice(0, 200), quantity: 1, unit_price: monto, currency_id: estado.moneda }],
+            payer: correo ? { email: String(correo).slice(0, 120) } : undefined,
+            external_reference: referencia, statement_descriptor: 'LURVETA', binary_mode: false,
+            back_urls: { success: vuelta, pending: vuelta, failure: vuelta }, auto_return: 'approved',
+            payment_methods: { excluded_payment_types: [{ id: 'ticket' }, { id: 'atm' }], installments: 1 },
+            expires: true, expiration_date_to: new Date(expira).toISOString(),
+            notification_url: notificacion || undefined,
+        }, { 'X-Idempotency-Key': idempotencia });
+        const url = estado.prueba ? r.data?.sandbox_init_point || r.data?.init_point : r.data?.init_point;
+        if ((r.status !== 201 && r.status !== 200) || !r.data?.id || !/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//.test(url || '')) {
+            const e = new Error('Mercado Pago no pudo abrir la ventana de pago. Inténtalo de nuevo.'); e.status = 502; e.detalle = JSON.stringify(r.data || {}).slice(0, 300); throw e;
+        }
+        return { id: String(r.data.id), url };
+    }
+    /** Cierra una ventana que ya no se va a usar, para que nadie pague dos veces. */
+    async function vencerPreferencia(id) {
+        if (!/^[\w-]{8,80}$/.test(String(id || ''))) return false;
+        const r = await req('PUT', `/checkout/preferences/${id}`, { expires: true, expiration_date_to: new Date(Date.now() - 1000).toISOString() });
+        return r.status === 200;
+    }
+    /** Los pagos hechos con esa referencia, del más nuevo al más viejo. null si no se pudo consultar. */
+    async function buscarPorReferencia(referencia) {
+        const r = await req('GET', `/v1/payments/search?sort=date_created&criteria=desc&limit=20&external_reference=${encodeURIComponent(referencia)}`);
+        if (r.status !== 200 || !Array.isArray(r.data?.results)) return null;
+        return r.data.results.filter(x => x.external_reference === referencia).map(aPago);
+    }
+
+    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, crearPreferencia, vencerPreferencia, buscarPorReferencia, req };
 }
 
 /** Motivo de rechazo en lenguaje claro (status_detail de Mercado Pago). */
