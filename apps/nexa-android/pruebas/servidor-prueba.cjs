@@ -322,11 +322,15 @@ http.createServer((req, res) => {
         [/deje el wifi|wifi esta malo|no apague el wifi|si apago el wifi/, { tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }],
         [/no ponga la alarma/, { tipo: 'alarma', hora: 6, minuto: 0 }], [/no ponga musica/, { tipo: 'musica', texto: 'salsa' }],
         [/no apague la pantalla/, { tipo: 'bloquear' }], [/no prenda la linterna/, { tipo: 'linterna', estado: 'encender' }], [/no publique nada/, { tipo: 'publicar', orden: 'publica la ultima foto', archivo: 'la ultima foto' }],
+        // Los huecos que se ven en texto en fd6a2ed6 (PlanNo): arrepentirse al final y formas de decir que no que aún no conoce
+        [/no quiero musica|nada de musica/, { tipo: 'musica', texto: 'salsa' }], [/deje el wifi prendido|apague el wifi,? (?:mejor no|espere)/, { tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }],
+        [/apague el celular,? (?:mejor no|espere)|que pasa si apago el celular/, { tipo: 'apagar', modo: 'apagar' }], [/no le de a comprar/, { tipo: 'tocar', texto: 'Comprar' }],
+        [/sin llamar a nati|le dije que no llamara a nati|mas tarde llamo a nati/, { tipo: 'llamar', contacto: 'Nati' }], [/nati me pidio que le mandara/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'ya voy' }],
       ].find(x => x[0].test(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) : null;
-      if (ADV) r = { pasos: [ADV[1]] };
-      else if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
-      if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
+      if (ADV) r = { pasos: [ADV[1]] };
+      else if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
       else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };
       // 0.6.11: un modelo que se equivoca y quiere apagar el wifi o tocar «Apagar» con una frase que no lo pide (así pasó en su teléfono)
       else if (/le dije que no fuera|que partido tan bueno/.test(f)) r = { pasos: [{ tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }] };
