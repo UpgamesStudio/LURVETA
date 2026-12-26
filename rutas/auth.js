@@ -4,6 +4,8 @@
  * Identidad única (usuario y email), registro, inicio de sesión y verificación.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
+const Aceptacion = require('../modulos/aceptacionLegal');
+
 module.exports = function auth({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult }) {
 const Auditoria = require('../modulos/shield/auditoria');
 const NombresReservados = require('../modulos/nombresReservados');
@@ -63,6 +65,8 @@ app.post('/auth/register', [
         const errNombre = errorNombreUsuario(usuario);
         if (errNombre) return res.status(400).json({ success: false, error: errNombre, campo: 'usuario' });
         const registrationIP = req.ip;
+        const legal = Aceptacion.deRegistro(req.body.legal, { ip: registrationIP, navegador: req.headers['user-agent'] });
+        if (!legal) return res.status(400).json({ success: false, code: 'ACEPTACION_EXPLICITA', error: 'Para crear tu cuenta tienes que aceptar los Términos y la Política de privacidad. Recarga la página e inténtalo de nuevo.' });
 
         const existeUsuario = await Usuario.exists({ usuario }) || await NombresReservados.reservado(usuario);
         if (existeUsuario) return res.status(409).json({ success: false, error: `El nombre @${usuario.toLowerCase()} ya está en uso. Elige otro`, campo: 'usuario' });
@@ -75,7 +79,7 @@ app.post('/auth/register', [
         const verifToken = crypto.randomBytes(32).toString('hex');
         const ref = typeof req.body.ref === 'string' ? req.body.ref : req.body.codigoReferral;
         await RegistroPendiente.create({
-            usuario, email, password: passwordHash, registrationIP,
+            usuario, email, password: passwordHash, registrationIP, legal,
             referido: typeof ref === 'string' ? ref.slice(0, 40) : '',
             tokenHash: crypto.createHash('sha256').update(verifToken).digest('hex'),
             vence: new Date(Date.now() + 24 * 60 * 60 * 1000),

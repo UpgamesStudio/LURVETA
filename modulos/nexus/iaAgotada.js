@@ -1,0 +1,17 @@
+/**
+ * nexus/iaAgotada.js — Lo que Nexa dice cuando el proveedor de IA se queda sin cupo (llm.sinCupo()). Es el límite de todo
+ * Lurveta, no el de la persona: nunca se ofrece un plan ni Lurs por esto, y no se promete una hora, porque Groq no la da.
+ */
+'use strict';
+const CODE = 'IA_SIN_CUPO';
+const MINUTO = 'Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto.';
+const LARGO = 'Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te desconté nada. Prueba más tarde.';
+const SIGUE = {
+    telefono: ' Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando.',
+    chat: ' Todavía puedo buscar en el catálogo, mostrarte los cursos de Academy o revisar tu cuenta.',
+};
+/** limite: 'minuto' | 'dia' | 'pausa' (corte por gasto). donde: qué sigue funcionando ahí ('telefono', 'chat' o nada). */
+const texto = (limite, donde) => limite === 'minuto' ? MINUTO : LARGO + (SIGUE[donde] || '');
+const cuerpo = (limite, donde) => ({ ok: false, code: CODE, limite, error: texto(limite, donde) });
+
+module.exports = { CODE, texto, cuerpo };

@@ -26,6 +26,7 @@ const Derechos = require('../modulos/derechos');
 const Dueno = require('../modulos/dueno');
 const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
+const Agotada = require('../modulos/nexus/iaAgotada');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
 const Hilo = require('../modulos/nexus/hilo');
@@ -264,8 +265,9 @@ function registrar(app, deps) {
             if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);
             // Una clave, un PIN o una tarjeta que la persona dictó sin querer no queda en su historial
-            memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
+            // …y un «no tengo cupo» tampoco: no es conversación
+            if (!r.soloAviso) memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
+            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(r.sinCupo ? { sinCupo: r.sinCupo } : {}), ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
             if (enVivo) { clearTimeout(temporizador); evento('fin', fin); return res.end(); }
             res.json(fin);
         } catch (e) {
@@ -320,6 +322,8 @@ function registrar(app, deps) {
             const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
                 await (mira ? reembolsar(usuario, mira) : devolver(req, true));
+                const agotada = llm.sinCupo({ vision: true });
+                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono'));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
             }
             if (mira) await confirmar(usuario, mira); else { Bolsa.anotar(req, r.modelo, r.uso); await Bolsa.cerrar(req, logger); }
@@ -341,7 +345,12 @@ function registrar(app, deps) {
         if (await noAlcanza(req, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);
-            if (!r) { await devolver(req, false); return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' }); }
+            if (!r) {
+                await devolver(req, false);
+                const agotada = llm.sinCupo({ rapido: true });
+                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono'));
+                return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' });
+            }
             Bolsa.anotar(req, Bolsa.LIGERO, r.uso); await Bolsa.cerrar(req, logger);
             res.json({ ok: true, modo: v.modo, texto: r.texto });
         } catch (e) {

@@ -507,7 +507,7 @@ mongoose.connect(MONGODB_URI, config.MONGODB_OPTIONS)
         .then(() => J.updateMany({ motivoRechazo: { $regex: /\broms?\b/i } }, { $set: { motivoRechazo: MOTIVO } }))
         .catch(e => logger.warn(`[copias] ${e.message}`));
 })
-.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/dueno').resolver(mongoose.model('Usuario'), logger); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); })
+.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/dueno').resolver(mongoose.model('Usuario'), logger); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); AceptacionLegal.marcarCuentas(AceptacionLegal.modelo(mongoose), mongoose.model('Usuario'), logger).catch(e => logger.error(`[legal] cuentas de las constancias: ${e.message}`)); })
 .catch(err => {
     logger.error(`ERROR CONEXIÓN MONGODB: ${err.message}`);
     process.exit(1);
@@ -912,10 +912,12 @@ const RegistroPendiente = mongoose.model('RegistroPendiente', new mongoose.Schem
     password: { type: String, required: true },
     registrationIP: String,
     referido: String,
+    legal: { type: Object, default: undefined },   // qué versión de los Términos y la Privacidad aceptó, y cuándo
     tokenHash: { type: String, required: true, unique: true },
     vence: { type: Date, required: true, expires: 0 },
 }));
 
+const AceptacionLegal = require('./modulos/aceptacionLegal');
 function buscarRegistro(token) {
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return null;
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -923,8 +925,9 @@ function buscarRegistro(token) {
 }
 
 async function activarRegistro(pendiente) {
-    const { usuario, email, password, registrationIP, referido, _id } = pendiente;
+    const { usuario, email, password, registrationIP, referido, legal, _id } = pendiente;
     const cuenta = await Usuario.create({ usuario, email, password, registrationIP, emailVerificado: true });
+    await AceptacionLegal.guardarRegistro(AceptacionLegal.modelo(mongoose), cuenta, legal).catch(e => logger.error(`[legal] constancia del registro: ${e.name}`));
     await RegistroPendiente.deleteOne({ _id }).catch(() => {});
     if (referido) {
         await Referidos.alRegistrar(Usuario, usuario, referido, registrationIP).catch(() => {});
@@ -1252,7 +1255,7 @@ app.post('/auth/logout-all', verificarToken, async (req, res, next) => {
         res.json({ success: true, mensaje: 'Se cerró tu sesión en todos los dispositivos. Vuelve a entrar.' });
     } catch (e) { next(e); }
 });
-require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
+require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), cuentaDe: usuario => Usuario.findOne({ usuario }).select('_id').lean(), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
 const { errorNombreUsuario, mensajeDuplicado } = require('./rutas/auth')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult });   // Autenticación: registro, login y sesión
 
 // ==========================================
@@ -1404,6 +1407,7 @@ require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, 
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
 require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
 require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
+require('./rutas/nexaReportes').registrar(app, { verificarToken, verificarAdmin, Usuario, logger });   // Nexa 0.7, beta: «reporta un fallo»; en el panel, solo el dueño
 require('./rutas/casa').registrar(app, { verificarToken, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
 require('./rutas/creaciones').registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl: API_URL_SELF });   // Nexa 0.7: páginas, modelos 3D y documentos; apagado mientras NEXA_CREACIONES no sea 1
 // ================================================================================================

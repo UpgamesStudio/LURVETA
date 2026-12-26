@@ -85,6 +85,8 @@ function canalDe(req) {
     return v === 'publica' ? 'publica' : 'prueba';
 }
 const abierta = (env = process.env) => env.NEXA_PUBLICA === '1';
+/** La marca «Beta» que muestran la app y la página de descarga. Va por defecto en esta versión; NEXA_BETA=0 la quita. */
+const beta = (env = process.env) => env.NEXA_BETA === '0' ? {} : { beta: true };
 
 /**
  * Los permisos de la app, para las rutas. `esDueno(usuario)` y `cuenta(usuario)` (los campos del plan) los pone la ruta.
@@ -140,4 +142,4 @@ function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('enca
     };
 }
 
-module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };
+module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, beta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };

@@ -626,6 +626,8 @@
             }
         }
 
+        // La versión que se acepta al crear la cuenta: igual que modulos/versionLegal.js
+        const TERMINOS_VERSION = 'T9.3-P4.8';
         // ⭐ FUNCIÓN: REGISTRO
         async function registrarUsuario(usuario, email, password) {
             setLoading(true);
@@ -638,6 +640,7 @@
                         usuario, 
                         email, 
                         password,
+                        legal: { acepto: true, version: TERMINOS_VERSION },   // «Al crear tu cuenta aceptas…» está a la vista en esta pantalla
                         ref: (() => { try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); return r && Date.now() - r.t < 30 * 864e5 ? r.c : ''; } catch (_) { return ''; } })()
                     })
                 });

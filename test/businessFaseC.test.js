@@ -100,14 +100,15 @@ const serializable = (finA, marca, msg) => assert.ok(marca.fin === null || marca
             const d = await cuenta('d06'), x = await cuenta('x06'), w = await espacio(d);
             const mx = await unir(w, d, x, 'colaborador');
             const c = await ctxDe(w, d), eq = await E.crearEquipo(c, { nombre: 'Eq' }), prj = await E.crearProyecto(c, Juego, { nombre: 'P' });
-            const marca = carrera(B.Proyecto, 'countDocuments', f => f?.workspaceId === w._id && f._id?.$in, async () => E.quitar(await ctxDe(w, d), mx._id));
+            // Se mira el estado y no el reloj: después de confirmar, editarEquipo todavía arma su respuesta, y quitar puede terminar en ese rato.
+            let alQuitar = null;
+            const marca = carrera(B.Proyecto, 'countDocuments', f => f?.workspaceId === w._id && f._id?.$in, async () => { await E.quitar(await ctxDe(w, d), mx._id); alQuitar = await E.Equipo.findById(eq.id).lean(); });
             await E.editarEquipo(await ctxDe(w, d), eq.id, { rev: eq.rev, miembros: [mx._id], proyectos: [prj._id] });
-            const finA = Date.now();
             await marca.promesa; assert.ifError(marca.error);
             const final = await E.Equipo.findById(eq.id).lean();
             assert.equal(await E.Miembro.countDocuments({ workspaceId: w._id, usuarioId: x._id }), 0, 'la persona quedó fuera del espacio');
             assert.equal(final.miembros.length, 0, 'ningún equipo conserva a alguien sin membresía');
-            serializable(finA, marca, '06 · quitar no se confirma entre la validación y la escritura del equipo');
+            assert.deepEqual(alQuitar?.proyectos, [prj._id], '06 · quitar no se confirma entre la validación y la escritura del equipo (al quitar, el equipo ya estaba escrito)');
             ok('06 · los miembros del equipo se validan en la misma transacción que lo escribe');
         });
 
@@ -194,11 +195,12 @@ const serializable = (finA, marca, msg) => assert.ok(marca.fin === null || marca
             for (let i = 0; i < 10; i++) await E.crearEquipo(c, { nombre: 'E' + i });
             const sub = await P.Suscripcion.findOne({ workspaceId: w._id }).lean();
             // Mientras el alta lee su límite (12, plan grande), Lurveta vuelve al plan base (10)
-            const marca = carrera(P.Plan, 'findOne', f => f?._id === 'grande', () => P.revocar(w._id, { ...admin, motivo: 'fin', rev: sub.rev }));
+            // Se mira el estado y no el reloj: al terminar la bajada, el equipo nuevo ya debía estar confirmado
+            let alBajar = null;
+            const marca = carrera(P.Plan, 'findOne', f => f?._id === 'grande', async () => { await P.revocar(w._id, { ...admin, motivo: 'fin', rev: sub.rev }); alBajar = await E.Equipo.countDocuments({ workspaceId: w._id }); });
             await E.crearEquipo(await ctxDe(w, d), { nombre: 'E10' });
-            const finA = Date.now();
             await marca.promesa; assert.ifError(marca.error);
-            serializable(finA, marca, '13 · la bajada de plan no se confirma entre la lectura del límite y la reserva');
+            assert.equal(alBajar, 11, '13 · la bajada de plan no se confirma entre la lectura del límite y la reserva (al bajar, el equipo nuevo ya estaba)');
             await falla(E.crearEquipo(await ctxDe(w, d), { nombre: 'E11' }), 'LIMITE');
             ok('13 · el límite del plan se lee en la transacción de la reserva; un cambio de plan simultáneo se serializa');
         });

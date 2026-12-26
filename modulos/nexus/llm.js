@@ -9,6 +9,7 @@
  *  • completar()  → una vuelta del modelo (admite herramientas)
  *  • texto()      → respuesta de texto simple    → { texto, fuente } | null
  *  • json()       → respuesta JSON ya parseada   → objeto | null
+ *  • sinCupo()    → tras un null, si fue por cupo: 'minuto' | 'dia' | 'pausa' | null
  *  • estado()     → para el diagnóstico del panel admin
  *
  *  GROQ_API_URL permite apuntar a otro endpoint compatible (pruebas).
@@ -71,8 +72,36 @@ function fallo(tipo, model, status, codigo) {
 // El texto del error solo se usa aquí, para clasificar; no sale de esta función.
 const tipoHttp = (status, det) => status === 401 || status === 403 ? 'autenticacion'
     : /tool_use_failed|failed_generation/i.test(det) ? 'herramienta'
+    : /blocked_api_access/.test(det) ? 'pausa'
     : status === 404 || /model_not_found|decommission/i.test(det) ? 'modelo'
     : status === 429 ? 'limite' : status === 413 ? 'tamano' : status >= 500 ? 'proveedor' : 'peticion';
+
+// ── Sin cupo ────────────────────────────────────────────────────────────────
+// Un 429 por minuto se arregla en segundos; uno del día o el corte por gasto, no. Ahí se descansa 10 minutos y se prueba otra
+// vez: no se insiste en cadena, y si la cuenta pasa a un plan de pago vuelve sola, sin reiniciar ni tocar nada.
+const DESCANSO = 10 * 60e3;
+const agotado = new Map();   // modelo → { limite: 'minuto' | 'dia', desde, hasta }
+let pausa = { desde: 0, hasta: 0 }, apreton = 0;   // pausa: corte por gasto, vale para todos los modelos · apreton: aquí no cupo una petición
+/** ¿Qué límite dice este 429? Primero lo que diga el proveedor; si no lo dice, los pedidos del día que quedan o cuánto pide esperar. */
+const limiteDe = (det, h, esperaS) => /per day|\b(?:RPD|TPD)\b/i.test(det) ? 'dia' : /per minute|\b(?:RPM|TPM)\b/i.test(det) ? 'minuto'
+    : h.get('x-ratelimit-remaining-requests') === '0' || esperaS > 90 ? 'dia' : 'minuto';
+function agotar(model, limite, ms) {
+    const antes = agotado.get(model), hasta = Date.now() + ms;
+    agotado.set(model, { limite, desde: antes?.limite === limite && antes.hasta > Date.now() - DESCANSO ? antes.desde : Date.now(), hasta });
+    enfriando.set(model, hasta);
+}
+/**
+ * Después de un completar() sin respuesta: ¿fue por cupo? → 'minuto' | 'dia' | 'pausa' | null (otro fallo, o sí hay cupo).
+ * Con las mismas opciones de la petición. Los modelos que el proveedor retiró no cuentan.
+ */
+function sinCupo({ rapido = false, vision = false } = {}) {
+    const n = Date.now();
+    if (pausa.hasta > n) return 'pausa';
+    const l = (vision ? MODELOS_VISION : rapido ? MODELOS_RAPIDOS : MODELOS).map(m => ({ a: agotado.get(m)?.hasta > n ? agotado.get(m).limite : null, retirado: (enfriando.get(m) || 0) > n + 60e3 }))
+        .filter(x => x.a || !x.retirado);
+    if (l.length && l.every(x => x.a)) return l.some(x => x.a === 'minuto') ? 'minuto' : 'dia';
+    return apreton > n ? 'minuto' : null;
+}
 
 // ── Capacidad: cupo por modelo, reparto y cola ──────────────────────────────
 // Cada modelo tiene su propio cupo de tokens por minuto, que se repone de forma continua. Aquí se lleva la cuenta de
@@ -176,7 +205,7 @@ async function leerStream(r, alTexto) {
 
 async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema }) {
     const key = clave();
-    if (!key || claveRechazadaHasta > Date.now()) return null;
+    if (!key || claveRechazadaHasta > Date.now() || pausa.hasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
     const fin = limite || Date.now() + timeout + 8000;   // sin plazo de quien llama: el de la petición más una espera corta
     // Estimación de tokens de la petición (≈ 1 token por 3,5 caracteres) + la respuesta: para repartir entre modelos
@@ -184,7 +213,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     // que un fotograma de un live «no cupiera» nunca y se descartara sin llegar a enviarse.
     let imagenes = 0; const sinImagenes = JSON.stringify(mensajes, (k, v) => k === 'image_url' ? (imagenes++, undefined) : v);
     const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0) + (esquema ? JSON.stringify(esquema.forma).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
-    if (!(await turno(fin - Date.now()))) { fallo('cola', cadena[0], 0, ''); return null; }
+    if (!(await turno(fin - Date.now()))) { apreton = Date.now() + 5000; fallo('cola', cadena[0], 0, ''); return null; }
     try {
     const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {
         if ((enfriando.get(model) || 0) > Date.now()) continue;
@@ -216,12 +245,14 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 const tipo = tipoHttp(r.status, cuerpo);
                 fallo(tipo, model, r.status, codigoSeguro(cuerpo));
                 if (tipo === 'autenticacion') { claveRechazadaHasta = Date.now() + 60e3; return null; }   // la clave falla igual en todos
+                if (tipo === 'pausa') { pausa = { desde: pausa.desde && pausa.hasta > Date.now() - DESCANSO ? pausa.desde : Date.now(), hasta: Date.now() + DESCANSO }; return null; }   // corta a toda la cuenta
                 if (tipo === 'modelo') enfriando.set(model, Date.now() + 3600e3);
                 else if (tipo === 'limite') {
+                    const pide = parseFloat(r.headers.get('retry-after')); salud.http429++;
+                    if (limiteDe(cuerpo, r.headers, pide) === 'dia') { agotar(model, 'dia', Math.min(DESCANSO, Math.max(60e3, pide * 1000 || DESCANSO))); saturados.delete(model); continue; }
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
-                    // (si lo que se acabó es el cupo del DÍA no se insiste cada minuto: se usa otro modelo y se vuelve en media hora)
-                    const ms = Math.min(/per day|\((?:TPD|RPD)\)/i.test(cuerpo) ? 30 * 60e3 : 60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
-                    enfriando.set(model, Date.now() + ms); saturados.add(model); salud.http429++;
+                    const ms = Math.min(60e3, Math.max(1000, (pide * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
+                    agotar(model, 'minuto', ms); saturados.add(model);
                 }
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }
                 continue;
@@ -230,7 +261,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
             const mensaje = j.choices?.[0]?.message;
             const contenido = limpiar(mensaje?.content);
             if (!mensaje || (!contenido && !mensaje.tool_calls?.length)) { fallo('vacia', model, 200, ''); continue; }
-            saturados.delete(model);
+            saturados.delete(model); agotado.delete(model);
             salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0;
             salud.porModelo[model] = (salud.porModelo[model] || 0) + 1;
             salud.tokens.entrada += j.usage?.prompt_tokens || 0; salud.tokens.salida += j.usage?.completion_tokens || 0;
@@ -249,7 +280,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     const vivos = cadena.filter(m => (enfriando.get(m) || 0) <= Date.now());
     if (vivos.length && vivos.every(m => cupo(m).visto && faltaMs(m, estimado) > 0)) {
         const m = vivos.reduce((a, b) => faltaMs(a, estimado) <= faltaMs(b, estimado) ? a : b), ms = faltaMs(m, estimado);
-        if (!cabe(ms)) { fallo('cupo', m, 0, ''); return null; }
+        if (!cabe(ms)) { apreton = Date.now() + 5000; fallo('cupo', m, 0, ''); return null; }
         const c = cupo(m); reservar(c, estimado);
         salud.esperas++; esperado += ms; await dormir(ms);
         liberar(c, estimado, true);   // la reserva pasa a ser el envío (sin ningún await entre medias)
@@ -258,7 +289,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     if (r) { if (esperado) salud.recuperadas++; return r; }
     if (r === null) return null;   // no tiene sentido seguir (clave rechazada, sin tiempo)
     // Todos los modelos configurados fueron retirados por el proveedor: se usan los que él anuncia
-    if ((vision || !modelos?.length) && cadena.every(m => (enfriando.get(m) || 0) > Date.now() + 60e3)) return (await intentar((await descubrir(key, vision)).filter(m => !cadena.includes(m)))) || null;
+    if ((vision || !modelos?.length) && cadena.every(m => (enfriando.get(m) || 0) > Date.now() + 60e3 && !(agotado.get(m)?.hasta > Date.now()))) return (await intentar((await descubrir(key, vision)).filter(m => !cadena.includes(m)))) || null;
     // Aun así llegó un 429 (el cupo real era menor que el estimado): se espera al primer modelo que se libere y se
     // reintenta. Acotado: como mucho DOS esperas y 8 s en total entre todas; si no cabe en el plazo, respaldo inmediato.
     // (solo por límite de cupo: un proveedor caído no se arregla esperando unos segundos)
@@ -326,12 +357,14 @@ async function pingReal() {
 // Diagnóstico (solo panel admin): números, nombres de modelo y códigos. Ningún texto de conversaciones ni del proveedor.
 const estado = () => ({ configurado: disponible(), variable: process.env.GROQ_API_KEY?.trim() ? 'GROQ_API_KEY' : (Object.keys(process.env).find(n => /groq/i.test(n) && /^\s*gsk_/.test(process.env[n] || '')) ? 'otra variable GROQ*' : null),
     modelos: MODELOS, modelosRapidos: MODELOS_RAPIDOS, modelosVision: MODELOS_VISION, ...salud, ...percentiles(),
+    sinCupo: { ahora: sinCupo(), rapido: sinCupo({ rapido: true }), vision: sinCupo({ vision: true }), pausaDesde: pausa.hasta > Date.now() ? new Date(pausa.desde) : null,
+        modelos: Object.fromEntries([...agotado].filter(([, a]) => a.hasta > Date.now()).map(([m, a]) => [m, { limite: a.limite, desde: new Date(a.desde), hasta: new Date(a.hasta) }])) },
     carga: { simultaneasMax: MAX_SIMULTANEAS, activas, enCola: cola.length, ...carga },
     cupos: Object.fromEntries([...cupos].map(([m, c]) => [m, { tokensPorMinuto: c.visto ? Math.round(c.rate * 60e3) : null, tokensRestantes: Math.round(alDia(c).tok), enVuelo: c.pend, enReposoS: Math.max(0, Math.round(((enfriando.get(m) || 0) - Date.now()) / 1000)) }])) });
 function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.length ? { muestras: o.length, p50ms: o[Math.floor(o.length * 0.5)], p95ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.95))], p99ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.99))] } : { muestras: 0 }; }
 
 /** Tokens por minuto que da la cuenta, según lo último que contestó el proveedor; null si aún no se sabe. */
 const cupoMinuto = () => salud.cupo?.tokensMin || null;
-/** Cuánto falta para que el modelo grande vuelva a recibir, por un alto del proveedor o por el cupo del minuto. 0 = ya. Para trabajos que pueden esperar. */
-const espera = (estimado = 6000, m = MODELOS[0]) => Math.max(0, saturados.has(m) ? (enfriando.get(m) || 0) - Date.now() : 0, cupo(m).visto ? faltaMs(m, estimado) : 0);
-module.exports = { espera, cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+/** Cuánto falta para que el modelo grande vuelva a recibir: por el corte por gasto, por su cupo del día o del minuto. 0 = ya. Para trabajos que pueden esperar. */
+const espera = (estimado = 6000, m = MODELOS[0]) => { const n = Date.now(); return Math.max(0, pausa.hasta - n, (agotado.get(m)?.hasta || 0) - n, saturados.has(m) ? (enfriando.get(m) || 0) - n : 0, cupo(m).visto ? faltaMs(m, estimado) : 0); };
+module.exports = { espera, cupoMinuto, sinCupo, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
