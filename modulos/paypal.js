@@ -78,6 +78,16 @@ function crear(config, getToken, { transporte } = {}) {
         return r.data.id;
     }
 
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, usuario } o null si PayPal no respondió. */
+    async function consultarOrden(orderID) {
+        if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
+        const r = await req('GET', `/v2/checkout/orders/${orderID}`);
+        if (r.status === 404) return { estado: 'VOIDED', captura: '', referencia: '', usuario: '' };   // PayPal borra las que nadie cobró
+        if (r.status !== 200) return null;
+        const pu = r.data?.purchase_units?.[0];
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', usuario: pu?.custom_id || '' };
+    }
+
     /**
      * Verifica dueño, producto y monto de la orden y la captura (idempotente si
      * ya estaba capturada). Devuelve { captura, referencia }.
@@ -98,7 +108,7 @@ function crear(config, getToken, { transporte } = {}) {
             const c = await req('POST', `/v2/checkout/orders/${orderID}/capture`, {}, { 'PayPal-Request-Id': `ug-cap-${orderID}` });
             if (c.status !== 201 && c.status !== 200) {
                 const rechazo = c.data?.details?.[0]?.issue === 'INSTRUMENT_DECLINED';
-                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, detalle: JSON.stringify(c.data).slice(0, 300) });
+                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, incierto: c.status >= 500, detalle: JSON.stringify(c.data).slice(0, 300) });
             }
             captura = c.data.purchase_units?.[0]?.payments?.captures?.[0];
         }
@@ -153,7 +163,7 @@ function crear(config, getToken, { transporte } = {}) {
         return { estado: '', item: r.data?.transaction_status || '', itemId: r.data?.payout_item_id || itemId, error: '', procesado: r.data?.time_processed || '' };
     }
 
-    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
+    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, consultarOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
 }
 
 module.exports = { crear };

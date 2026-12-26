@@ -1,0 +1,126 @@
+/**
+ * modulos/pagosPorConfirmar.js — Cada cobro con dinero queda anotado ANTES de pedirlo y se borra cuando se sabe cómo terminó.
+ *
+ *  - Si la pasarela o el banco todavía no contestan, el servidor vuelve a preguntar por su cuenta, sin depender del aviso, también
+ *    después de reiniciarse. Si el pago pasó, lo entrega; la entrega es única por referencia (LiveTx.ref).
+ *  - Mientras tanto no se cobra otra vez lo mismo (misma cuenta y mismo producto). Otro producto sí se puede comprar.
+ *  - Nadie queda esperando para siempre: pasado el tope se puede volver a pagar, y el pago sin respuesta queda en el panel.
+ *
+ * Estados: en_curso → (se borra) | pendiente (lo revisa el banco) | aprobada (se entregó y falta decírselo a la persona).
+ */
+'use strict';
+const mongoose = require('mongoose');
+
+const MIN = 60e3, HORA = 60 * MIN, DIA = 24 * HORA;
+const BUSCAR = 10 * MIN;        // si la pasarela contesta que ese cobro no existe, se espera esto antes de darlo por no hecho
+const TOPE = { en_curso: HORA, pendiente: 3 * DIA };   // hasta cuándo impide volver a pagar lo mismo
+const DECIR = 30 * MIN;         // lo entregado por su cuenta se recuerda esto, para decirlo si vuelve a tocar pagar
+const FIN = 30 * DIA;           // después ya no se pregunta más; queda en el panel
+
+const M = mongoose.models.PagoPorConfirmar || mongoose.model('PagoPorConfirmar', new mongoose.Schema({
+    _id: String,                                       // mp:<intento> | paypal:<orden>
+    usuario: String, titular: String,                  // `usuario` sigue a la cuenta si cambia de nombre; `titular` es el que conoce la pasarela
+    producto: String, usd: Number, via: String, referencia: String, orden: String,
+    estado: { type: String, default: 'en_curso' }, bloquea: { type: Boolean }, avisar: { type: Boolean },
+    creado: Date, revisarEn: Date, hasta: Date,
+}, { collection: 'pagos_por_confirmar', versionKey: false })
+    .index({ usuario: 1, producto: 1 }, { unique: true, partialFilterExpression: { bloquea: true } })
+    .index({ revisarEn: 1 }));
+
+const FRASE = {
+    en_curso: 'Estamos confirmando tu pago anterior. No te cobramos otra vez. Si pasó, lo recibes solo en unos minutos.',
+    pendiente: 'Tu pago anterior de esto mismo sigue en revisión. No te cobramos otra vez: lo recibes apenas lo aprueben.',
+    aprobada: 'Tu pago anterior sí pasó y ya lo tienes. No te cobramos otra vez. Si quieres comprar más, vuelve a tocar pagar.',
+};
+const fallo = (estado, status = 409) => Object.assign(new Error(FRASE[estado]), { status, code: { en_curso: 'PAGO_POR_CONFIRMAR', pendiente: 'PAGO_PENDIENTE', aprobada: 'YA_PAGADA' }[estado] });
+
+/**
+ * @param {object} d { buscarMP(referencia) → pagos|null, aplicarPagoMP(pago) → { estado }, ordenPayPal(id) → { estado, captura }|null,
+ *   completarPayPal(id, titular), entregado(ref) → boolean, evento(tipo, usuario, detalle), logger, ahora? }
+ */
+function crear(d) {
+    const ahora = d.ahora || (() => new Date());
+    let listo = null; const indices = () => (listo = listo || M.init().catch(e => { listo = null; throw e; }));
+    const cerrar = id => M.deleteOne({ _id: id });
+    const poner = (id, set, quitar = []) => M.updateOne({ _id: id }, { $set: set, ...(quitar.length ? { $unset: Object.fromEntries(quitar.map(k => [k, 1])) } : {}) });
+
+    async function verMP(c) {
+        const l = await d.buscarMP(c.referencia);
+        if (!l) throw new Error('Mercado Pago no respondió la búsqueda');
+        const pagados = l.filter(p => p.status === 'approved');
+        if (pagados.length) { const r = []; for (const p of pagados) r.push((await d.aplicarPagoMP(p)).estado); return r.includes('aprobada') ? 'aprobada' : r.includes('revision') ? 'revision' : 'no'; }
+        if (l.some(p => ['pending', 'in_process', 'authorized', 'in_mediation'].includes(p.status))) return 'pendiente';
+        return l.length ? 'no' : 'nada';
+    }
+    async function verPayPal(c) {
+        const o = await d.ordenPayPal(c.orden);
+        if (!o) throw new Error('PayPal no respondió la consulta');
+        if (o.captura === 'PENDING') return 'pendiente';
+        if (['DECLINED', 'FAILED'].includes(o.captura) || o.estado === 'VOIDED') return 'no';
+        if (o.estado !== 'COMPLETED') return 'nada';   // no se llegó a cobrar
+        await d.completarPayPal(c.orden, c.titular);
+        if (!(await d.entregado(`paypal:${c.orden}`))) throw new Error('pagado y sin entregar todavía');
+        return 'aprobada';
+    }
+
+    /** Pregunta a la pasarela cómo quedó y, si pasó, entrega. → el registro como queda (`estado: 'no'` si no hubo cobro). Nunca lanza por la pasarela. */
+    async function conciliar(c) {
+        const t = +ahora(), edad = t - +new Date(c.creado);
+        if (c.estado === 'aprobada') { if (t > +new Date(c.hasta)) { await cerrar(c._id); return { ...c, estado: 'no', bloquea: false }; } return c; }
+        let r = null;
+        try { r = c.via === 'mp' ? await verMP(c) : await verPayPal(c); }
+        catch (e) { d.logger.warn(`[pagos] ${c._id}: sin confirmar todavía (${e.message}); se vuelve a preguntar`); }
+        if (r === 'aprobada') {
+            const hasta = new Date(t + DECIR);
+            await poner(c._id, { estado: 'aprobada', hasta, revisarEn: new Date(t + DECIR + MIN) }, ['avisar']);
+            d.logger.info(`[pagos] ${c._id}: confirmado y entregado sin esperar el aviso`);
+            return { ...c, estado: 'aprobada', hasta };
+        }
+        if (r === 'no' || (r === 'nada' && edad > BUSCAR && c.estado !== 'pendiente')) { await cerrar(c._id); return { ...c, estado: 'no', bloquea: false }; }
+        const estado = r === 'pendiente' ? 'pendiente' : c.estado, soltar = r === 'revision' || edad > TOPE[estado];
+        const espera = edad < 20 * MIN ? MIN : edad < 6 * HORA ? 10 * MIN : edad < 7 * DIA ? HORA : 12 * HORA, sigue = r !== 'revision' && edad < FIN;
+        await poner(c._id, { estado, ...(sigue ? { revisarEn: new Date(t + espera) } : {}), ...(soltar ? { avisar: true } : {}) }, [...(soltar ? ['bloquea'] : []), ...(sigue ? [] : ['revisarEn'])]);
+        if (soltar && !c.avisar) { d.evento('pago: sin confirmar por la pasarela', c.usuario, `${c.producto} · ${c._id} · revisar en la pasarela`); d.logger.error(`[pagos] ${c._id}: la pasarela no confirmó a tiempo; queda en el panel`); }
+        return { ...c, estado, bloquea: c.bloquea && !soltar };
+    }
+
+    /** ¿Hay un cobro anterior de esto mismo sin resolver? Lo mira ya en la pasarela y, si sigue así, lanza con lo que hay que decirle. */
+    async function libre(usuario, producto, salvo = '') {
+        const previa = await M.findOne({ usuario, producto, bloquea: true }).lean();
+        if (!previa || previa._id === salvo) return;
+        const c = await conciliar(previa);
+        if (c.estado === 'aprobada') { await cerrar(c._id); throw fallo('aprobada'); }
+        if (c.bloquea) throw fallo(c.estado);
+    }
+
+    /** Anota el cobro que se va a pedir. Repetir el mismo intento (misma clave o misma orden) no es otro cobro. → true si es nuevo */
+    async function abrir({ id, usuario, producto, usd, via, referencia = '', orden = '' }) {
+        await indices();
+        for (let i = 0; i < 3; i++) {
+            await libre(usuario, producto, id);
+            const t = ahora();
+            try { await M.create({ _id: id, usuario, titular: usuario, producto, usd, via, referencia, orden, estado: 'en_curso', bloquea: true, creado: t, revisarEn: new Date(+t + 2 * MIN) }); return true; }
+            catch (e) { if (e?.code !== 11000) throw e; }
+            if (await M.exists({ _id: id })) return false;
+        }
+        throw fallo('en_curso');
+    }
+    const pendiente = id => poner(id, { estado: 'pendiente', revisarEn: new Date(+ahora() + 2 * MIN) });
+
+    /** Lo que nadie está mirando. Cada registro se aparta antes de consultarlo: dos copias del servidor no preguntan por el mismo. */
+    async function revisar(n = 30) {
+        let k = 0;
+        for (let i = 0; i < n; i++) {
+            const t = ahora(), c = await M.findOneAndUpdate({ revisarEn: { $lte: t } }, { $set: { revisarEn: new Date(+t + 2 * MIN) } }, { sort: { revisarEn: 1 } }).lean();
+            if (!c) break;
+            if ((await conciliar(c)).estado === 'aprobada' && c.estado !== 'aprobada') k++;
+        }
+        return k;
+    }
+    return { abrir, cerrar, pendiente, libre, conciliar, revisar };
+}
+
+/** Para el panel: pagos que la pasarela no confirmó a tiempo. */
+const sinConfirmar = (desde = new Date(Date.now() - 90 * DIA)) => M.find({ avisar: true, creado: { $gte: desde } }).sort({ creado: -1 }).limit(20).lean();
+
+module.exports = { crear, sinConfirmar, fallo, Modelo: M, TOPE, BUSCAR, DECIR };

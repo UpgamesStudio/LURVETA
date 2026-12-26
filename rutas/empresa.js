@@ -263,6 +263,7 @@ function generarAlertas(d) {
     if (d.erroresNuevos24h) add('media', 'Sistema', `${d.erroresNuevos24h} error(es) nuevo(s) en las últimas 24 h`, 'api');
     if (d.runwayMeses !== null && d.runwayMeses !== undefined && d.runwayMeses < 3) add('alta', 'Finanzas', `La caja alcanza para ${decTxt(d.runwayMeses)} mes(es) al ritmo de pérdidas actual`, 'emp');
     if (d.pyg && d.pyg.ingresos.total > 0 && d.pyg.ganancia < 0) add(d.enCurso ? 'media' : 'alta', 'Finanzas', `El mes ${d.enCurso ? 'va' : 'cerró'} con pérdida (${usdTxt(d.pyg.ganancia)})`, 'emp');
+    for (const x of d.sinConfirmar || []) add('alta', 'Finanzas', `La pasarela no confirmó un pago de @${x.usuario} (${x.producto}, ${usdTxt(x.usd)}, ${new Date(x.creado).toISOString().slice(0, 16).replace('T', ' ')} UTC). Búscalo en ${x.via === 'mp' ? `Mercado Pago por la referencia ${x.referencia}` : `PayPal por la orden ${x.orden}`}`, 'econ');
     if (d.contracargos?.n) add('media', 'Finanzas', `${d.contracargos.n} reembolso(s) o contracargo(s) este mes (${usdTxt(d.contracargos.usd)})`, 'econ');
     for (const m of d.metas || []) if (m.atrasada) add('media', 'Metas', `${m.nombre}: ${decTxt(m.pct)} % de la meta (se esperaba ~${decTxt(Math.round(m.esperadoPct))} %)`, 'emp');
     if (d.enRevision >= 20) add('media', 'Contenido', `${d.enRevision} publicaciones esperando revisión`, 'revn');
@@ -479,7 +480,7 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
         };
         t.alertas = generarAlertas({ pagos, incidentesAbiertos: incidentes, fraude: fr, erroresNuevos24h: erroresNuevos, runwayMeses: runway,
             pyg: actual.pyg, enCurso, contracargos: actual.contracargos, metas, enRevision, respaldo: t.operacion.respaldo, cfg, costosMesN: costosMes.filter(x => x.tipo !== 'ingreso').length,
-            diagnostico: t.operacion.diagnostico, monitor: t.operacion.monitor });
+            diagnostico: t.operacion.diagnostico, monitor: t.operacion.monitor, sinConfirmar: await require('../modulos/pagosPorConfirmar').sinConfirmar().catch(() => []) });
         return t;
     }
 

@@ -58,6 +58,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
                 pagos.set(String(pg.id), pg);
                 return { status: 201, data: pg };
             }
+            if (ruta.startsWith('/v1/payments/search')) { const ref = new URL('https://x' + ruta).searchParams.get('external_reference'); return { status: 200, data: { results: [...pagos.values()].filter(x => x.external_reference === ref) } }; }
             const pg = pagos.get(ruta.split('/').pop());
             return pg ? { status: 200, data: pg } : { status: 404, data: {} };
         } });
@@ -139,7 +140,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             assert.equal(r.d.estado, 'aprobado');
             const cuerpo = llamadasPago[llamadasPago.length - 1];
             assert.equal(cuerpo.transaction_amount, 80000, 'monto del servidor, no el transaction_amount del navegador');
-            assert.equal(cuerpo.external_reference, `${dueno.usuario}|${producto}|80000|20`);
+            assert.match(cuerpo.external_reference.replace(`${dueno.usuario}|${producto}|80000|20||`, 'ok|'), /^ok\|[a-f\d]{24}$/, 'usuario, producto, monto, usd y el intento');
             pagoAlta = idPago;
             const c = await P.capacidades(w);
             assert.deepEqual([c.plan.id, c.suscripcion.origen, c.limites.miembros, c.funciones.academy], ['equipo', 'proveedor', 50, true]);
@@ -224,7 +225,10 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
             const u = await cuenta('conc'), w5 = await espacio(u);
             siguiente = 'in_process';
             await pagar(u.usuario, `business:${w5._id}:equipo`); const a = idPago;
-            await pagar(u.usuario, `business:${w5._id}:equipo`); const b = idPago;
+            // Mientras el primero está en revisión no se abre otro por aquí; el segundo llega como lo haría uno anterior a esa regla
+            const otra = await pagar(u.usuario, `business:${w5._id}:equipo`);
+            assert.deepEqual([otra.status, otra.d.code, idPago], [409, 'PAGO_PENDIENTE', a]); assert.match(otra.d.error, /sigue en revisión/);
+            const b = ++idPago; pagos.set(String(b), { ...pagos.get(String(a)), id: b });
             siguiente = 'approved';
             estadoMP(a, 'approved'); estadoMP(b, 'approved');
             const inicio = new Date();
@@ -464,7 +468,7 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
                 assert.equal(r.status, 200, JSON.stringify(r.d));
                 const cuerpo = llamadasPago[llamadasPago.length - 1];
                 assert.equal(cuerpo.transaction_amount, local);
-                assert.equal(cuerpo.external_reference, `${u.usuario}|${prod}|${local}|${total}|20`, 'el neto viaja en la referencia');
+                assert.match(cuerpo.external_reference.replace(`${u.usuario}|${prod}|${local}|${total}|20|`, 'ok|'), /^ok\|[a-f\d]{24}$/, 'el neto viaja en la referencia');
                 assert.equal((await LiveTx.findOne({ usuario: u.usuario, tipo: 'business' }).lean()).usd, total, 'el registro guarda lo cobrado');
                 assert.deepEqual((await sub(ws._id)).pagos.map(x => x.usd), [20], 'la suscripción cuenta el precio del plan');
             } finally { process.env.RECARGO_PASARELA = '0'; }

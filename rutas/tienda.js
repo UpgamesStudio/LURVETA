@@ -15,12 +15,14 @@
  */
 'use strict';
 
+const { createHash } = require('node:crypto');
 const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const L = require('../modulos/live');
 const MP = require('../modulos/mercadopago');
 const REPARTO = require('../modulos/reparto');
 const UC = require('../modulos/upcoins');
+const PagosPC = require('../modulos/pagosPorConfirmar');
 const Antifraude = require('../modulos/antifraude');
 const Extras = require('../modulos/extras');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
@@ -478,6 +480,7 @@ function registrar(app, deps) {
                 const dest = /^[a-z0-9_.-]{3,20}$/.test(para) ? await Usuario.findOne({ usuario: para }).select('suspendido').lean() : null;
                 if (!dest || dest.suspendido) return err(res, 404, `No encontramos a @${para}`);
             }
+            if (!para && p.tipo !== 'monedas') await PC.libre(req.usuario, p.id);   // si lo mismo está por confirmarse con dinero, no gasta Lurs
             const k = `${req.usuario}:${clave}`;
             if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para).finally(() => enCurso.delete(k)));
             const [code, body] = await enCurso.get(k);
@@ -498,6 +501,7 @@ function registrar(app, deps) {
         } catch (e) { logger.error(`[tienda] paypal orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden'); }
     });
     app.post('/tienda/paypal/capturar', verificarToken, async (req, res) => {
+        let intento = '', nuevo = false;
         try {
             if (!paypal.activo()) return err(res, 503, 'PayPal no está disponible en este momento');
             const orderID = String(req.body?.orderID || '');
@@ -505,11 +509,17 @@ function registrar(app, deps) {
             const previa = await LiveTx.findOne({ ref }).lean();
             if (previa && previa.usuario !== req.usuario) return err(res, 403, 'Esta orden no es tuya');
             if (previa && previa.acreditada !== false) return ok(res, { repetida: true });   // a medias: se termina abajo
+            // Antes de cobrar: que no haya un pago anterior de lo mismo sin resolver, y este queda anotado (modulos/pagosPorConfirmar.js)
+            const o = await paypal.consultarOrden(orderID).catch(() => null), po = parsear(o?.referencia);
+            if (!o && /^[A-Z0-9]{10,30}$/.test(orderID)) return err(res, 503, 'PayPal no respondió y no se te cobró nada. Inténtalo en un momento.');
+            if (po && po.tipo !== 'business' && o.usuario === req.usuario && o.estado !== 'COMPLETED') { nuevo = await PC.abrir({ id: ref, usuario: req.usuario, producto: po.id, usd: precioUsd(po, 'paypal'), via: 'paypal', orden: orderID }); intento = ref; }
             const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
-            const p = parsear(referencia);
-            ok(res, await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') }));
+            const p = parsear(referencia), entrega = await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
+            await PC.cerrar(ref);
+            ok(res, entrega);
         } catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${e.detalle}`); return err(res, e.status, e.message, e.reintentar ? { reintentar: true } : undefined); }
+            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] paypal captura sin confirmar: ${e.message}`); return err(res, 503, PagosPC.fallo('en_curso').message, { code: 'PAGO_POR_CONFIRMAR' }); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${e.detalle}`); return err(res, e.status, e.message, { ...(e.reintentar ? { reintentar: true } : {}), ...(e.code ? { code: e.code } : {}) }); }
             logger.error(`[tienda] paypal capturar: ${e.message}`); err(res, 500, 'Error al confirmar el pago');
         }
     });
@@ -521,6 +531,7 @@ function registrar(app, deps) {
         return `${apiUrlSelf}/pagos/mercadopago/webhook`;
     };
     app.post('/pagos/mp/pagar', verificarToken, async (req, res) => {
+        let intento = '', nuevo = false;
         try {
             if (!mp.activo()) return err(res, 503, 'El pago con tarjeta no está disponible en este momento');
             const p = parsear(req.body?.producto);
@@ -533,7 +544,12 @@ function registrar(app, deps) {
             const usd = precioUsd(p, 'tarjeta_mp');
             const monto = mp.montoLocal(usd);
             // Business con comisión: el neto del plan va al final (las referencias sin él siguen valiendo: neto = usd)
-            const referencia = `${req.usuario}|${p.id}|${monto}|${usd}${p.tipo === 'business' && usd !== p.usd ? `|${p.usd}` : ''}`;
+            // Al final, el intento: siempre el mismo para la misma clave, así cada cobro se puede buscar por aparte
+            const idIntento = createHash('sha256').update(`${req.usuario}|${clave}|${p.id}`).digest('hex').slice(0, 24);
+            const referencia = `${req.usuario}|${p.id}|${monto}|${usd}|${p.tipo === 'business' && usd !== p.usd ? p.usd : ''}|${idIntento}`;
+            // Que no haya un pago anterior de lo mismo sin resolver, y este queda anotado antes de pedirlo (modulos/pagosPorConfirmar.js)
+            nuevo = await PC.abrir({ id: `mp:${idIntento}`, usuario: req.usuario, producto: p.id, usd, via: 'mp', referencia });
+            intento = `mp:${idIntento}`;
             const pago = await mp.pagar({
                 formData: req.body?.formData, monto, descripcion: descripcion(p),
                 // El monto cobrado va en la referencia (la fija el servidor): el webhook valida contra él, no contra el precio de ese momento
@@ -545,25 +561,53 @@ function registrar(app, deps) {
             // el pago original lo entrega el webhook con su propia referencia.
             if (pago.referencia !== referencia || Number(pago.monto) !== monto) {
                 logger.warn(`[tienda] MP ${enLog(pago.id)}: la respuesta no corresponde a ${p.id} (clave de pago reutilizada)`);
+                await PC.cerrar(intento);
                 require('../modulos/shield/auditoria').evento('pago: clave reutilizada', req.usuario, req.ip, `MP ${enLog(pago.id)} · ${p.id}`, 409);
                 return err(res, 409, 'Ese pago ya se usó para otra compra. Recarga la página e inténtalo de nuevo.');
             }
             if (pago.status === 'approved') {
                 const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd, neto: p.usd });
+                await PC.cerrar(intento);
                 if (entrega.incidencia) return err(res, 409, entrega.incidencia);
                 return ok(res, { estado: 'aprobado', ...entrega });
             }
             if (pago.status === 'in_process' || pago.status === 'pending' || pago.status === 'authorized') {
                 logger.info(`[tienda] Pago MP ${pago.id} de @${req.usuario} pendiente (${pago.detalle})`);
+                await PC.pendiente(intento);
                 return ok(res, { estado: 'pendiente', mensaje: 'Tu banco está revisando el pago. Te lo entregaremos apenas se apruebe (suele tardar minutos).' });
             }
+            await PC.cerrar(intento);
             return err(res, 402, MP.traducirRechazo(pago.detalle), { detalle: pago.detalle });
         } catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${e.detalle}`); return err(res, e.status, e.message); }
+            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] MP sin confirmar: ${e.detalle || e.message}`); return err(res, 503, PagosPC.fallo('en_curso').message, { code: 'PAGO_POR_CONFIRMAR' }); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${e.detalle}`); return err(res, e.status, e.message, e.code ? { code: e.code } : undefined); }
             logger.error(`[tienda] MP pagar: ${e.message}`); err(res, 500, 'No se pudo completar el pago');
         }
     });
 
+    /** Un pago consultado a Mercado Pago con nuestro token → entrega o reversión, una sola vez por pago. Lo usan el webhook y
+     *  la revisión de pagos sin confirmar. → { estado: 'aprobada'|'revision'|'ajena'|'otro' } */
+    async function aplicarPagoMP(pago) {
+        const [usuarioRef, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
+        const usuario = await cuentaActual(usuarioRef);   // si se cambió el nombre mientras el pago estaba pendiente
+        const p = parsear(producto);
+        if (!usuario || !p) return { estado: 'ajena' };
+        // Reembolso parcial: Mercado Pago deja el pago en «approved». No se vuelve a entregar y queda para revisión en el panel.
+        if (pago.status === 'approved' && pago.reembolsado > 0) {
+            require('../modulos/shield/auditoria').evento('pago: reembolso parcial por revisar', usuario || usuarioRef, '', `MP ${enLog(pago.id)} · reembolsado ${enLog(pago.reembolsado)} de ${enLog(pago.monto)}`, 409);
+            logger.warn(`[tienda] MP ${enLog(pago.id)}: reembolso parcial (${enLog(pago.reembolsado)}), revisar en el panel`);
+        } else if (pago.status === 'approved') {
+            // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
+            if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(pago.id)}: plan Business sin monto en la referencia`); return { estado: 'revision' }; }
+            const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
+            if (!v.ok) { require('../modulos/shield/auditoria').evento('conciliación: monto no coincide', usuario, '', `MP ${enLog(pago.id)} · ${p.id} · recibido ${enLog(pago.monto)} ${enLog(pago.moneda)} · esperado ${v.esperado}`, 409); logger.warn(`[tienda] MP ${enLog(pago.id)}: monto ${enLog(pago.monto)} ${enLog(pago.moneda)} no coincide con ${enLog(p.id)} (esperado ${enLog(v.esperado)})`); return { estado: 'revision' }; }
+            await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd, neto: parseFloat(netoRef) || undefined });
+            return { estado: 'aprobada' };
+        } else if (['refunded', 'charged_back', 'cancelled'].includes(pago.status)) {
+            await revertir(`mp:${pago.id}`, `Mercado Pago ${pago.status}`, pago.status === 'charged_back');   // reembolso propio (retracto) no restringe la cuenta
+        }
+        return { estado: 'otro' };
+    }
     // Webhook: se consulta el pago a Mercado Pago con NUESTRO token, así que un
     // aviso falso no puede aprobar nada. Entrega pendientes y revierte reembolsos.
     // Se responde DESPUÉS de procesar: si la base falla, 500 y Mercado Pago reintenta (antes respondía 200
@@ -586,23 +630,7 @@ function registrar(app, deps) {
             if (tipo !== 'payment' || !/^\d{5,20}$/.test(String(id || ''))) return res.sendStatus(200);
             const pago = await mp.obtener(id);
             if (!pago) return res.sendStatus(500);   // no se pudo consultar: que Mercado Pago reintente
-            const [usuarioRef, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
-            const usuario = await cuentaActual(usuarioRef);   // si se cambió el nombre mientras el pago estaba pendiente
-            const p = parsear(producto);
-            if (!usuario || !p) return res.sendStatus(200);
-            // Reembolso parcial: Mercado Pago deja el pago en «approved». No se vuelve a entregar y queda para revisión en el panel.
-            if (pago.status === 'approved' && pago.reembolsado > 0) {
-                require('../modulos/shield/auditoria').evento('pago: reembolso parcial por revisar', usuario || usuarioRef, '', `MP ${enLog(pago.id)} · reembolsado ${enLog(pago.reembolsado)} de ${enLog(pago.monto)}`, 409);
-                logger.warn(`[tienda] MP ${enLog(pago.id)}: reembolso parcial (${enLog(pago.reembolsado)}), revisar en el panel`);
-            } else if (pago.status === 'approved') {
-                // Business: el precio solo existe en la referencia que fijó el servidor (no hay precio "de hoy" con qué comparar)
-                if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(id)}: plan Business sin monto en la referencia`); return res.sendStatus(200); }
-                const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
-                if (!v.ok) { require('../modulos/shield/auditoria').evento('conciliación: monto no coincide', usuario, '', `MP ${enLog(id)} · ${p.id} · recibido ${enLog(pago.monto)} ${enLog(pago.moneda)} · esperado ${v.esperado}`, 409); logger.warn(`[tienda] MP ${enLog(id)}: monto ${enLog(pago.monto)} ${enLog(pago.moneda)} no coincide con ${enLog(p.id)} (esperado ${enLog(v.esperado)})`); return res.sendStatus(200); }
-                await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd, neto: parseFloat(netoRef) || undefined });
-            } else if (['refunded', 'charged_back', 'cancelled'].includes(pago.status)) {
-                await revertir(`mp:${pago.id}`, `Mercado Pago ${pago.status}`, pago.status === 'charged_back');   // reembolso propio (retracto) no restringe la cuenta
-            }
+            await aplicarPagoMP(pago);
             res.sendStatus(200);
         } catch (e) { logger.error(`[tienda] webhook MP: ${e.message}`); if (!res.headersSent) res.sendStatus(500); }
     });
@@ -641,6 +669,20 @@ function registrar(app, deps) {
         alDevolver: (u, a) => require('../modulos/shield/auditoria').evento('cobro sin registro devuelto', u, '', `${a.c + a.g} Lurs`) }).catch(e => logger.error('[tienda/cobros] ' + e.message));
     setInterval(recuperarCobros, 60000).unref();
     setTimeout(recuperarCobros, 5000).unref();
+    // Cobros con dinero que la pasarela dejó sin responder: se le pregunta de nuevo y, si pasaron, se entregan
+    const PC = PagosPC.crear({ buscarMP: r => mp.buscarPorReferencia(r), aplicarPagoMP, ordenPayPal: id => paypal.consultarOrden(id), completarPayPal, logger,
+        entregado: async ref => !!(await LiveTx.exists({ ref, acreditada: { $ne: false } })),
+        evento: (tipo, u, detalle) => require('../modulos/shield/auditoria').evento(tipo, u, '', detalle, 409) });
+    /** Un error al cobrar: ¿quedó la duda de si se cobró? Si la hay, el pago sigue anotado; si no, se borra. */
+    async function sinSaber(intento, nuevo, e) {
+        if (e.detalle === 'PENDING') { await PC.pendiente(intento); return false; }   // PayPal lo está revisando: se dice como siempre
+        // Repetir un intento que ya estaba en duda tampoco la aclara, aunque esta vez conteste que no
+        if (!nuevo || (!e.antesDeEnviar && (e.incierto || !e.status))) return true;
+        await PC.cerrar(intento); return false;
+    }
+    const revisarPagos = () => PC.revisar().catch(e => logger.error('[tienda/pagos] ' + e.message));
+    setInterval(revisarPagos, 60000).unref();
+    setTimeout(revisarPagos, 15000).unref();
 
     // Nombre que trae una referencia de pago → nombre actual de esa misma cuenta (los nombres cambiados quedan reservados con su _id)
     async function cuentaActual(nombre) {
@@ -672,7 +714,7 @@ function registrar(app, deps) {
         }
     }
 
-    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
+    return { PLANES, parsear, precioUsd, entregar, revertir, recuperarPlanes, recuperarCobros, revisarPagos: n => PC.revisar(n), mp, metodos, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; } };
 }
 
 /**
