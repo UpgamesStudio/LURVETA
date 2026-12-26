@@ -2,7 +2,7 @@
 SOLA="tramo '--- BORRAR ---' '--- LO QUE HAGO SOLA ---'"; VA="tramo '--- LO QUE HAGO SOLA ---' '--- EL QUE VA ---'"; TRAJO="tramo '--- EL QUE VA ---' '--- EN LA APP ---'"
 ok "en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor" "$SOLA | grep -q 'Una nueva¿La guardo' && $SOLA | grep -q 'Lo que hago sola.*Al conectar los aud'"
 ok "en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo" "$VA | grep -q 'Un encargo¿Lo empiezo.*Tres portátiles' && $VA | grep -q 'Sigo con tu encargo'"
-ok "en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla" "$TRAJO | grep -q 'Tu tabla está lista' && $TRAJO | grep -q 'Terminé a las.*Modelo C es el más barato'"
+ok "en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla" "$TRAJO | grep -q 'Tu tabla está lista' && $TRAJO | grep -q 'Terminé a la.*Modelo C es el más barato'"
 MES="tramo '--- EN LA APP ---' '--- SIN CUENTA DEL MES ---'"
 ok "la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice" "$VA | grep -q 'Un encargo¿Lo empiezo.*Llevas 6 de 30 encargos este mes' && $MES | grep -q 'Un encargo¿Lo empiezo.*Trabajo hasta 30 minutos' && ! $MES | grep -q 'encargos este mes'"
 # Una página en blanco pesa unos 12 KB; con lo suyo pintado, de 90 para arriba

@@ -24,8 +24,15 @@ espera_web() {
 # La tarjeta gráfica simulada del emulador se cae (falla de segmento de su proceso, no de Nexa) mientras pinta esta página: seis veces, siempre
 # aquí. Apenas hay página se le pide a Android que la pinte por programa: es la misma página, y no pasa por esa pieza
 sin_tarjeta() { local i; for i in $(seq 1 20); do gancho "--es web suave" 1; $ADB logcat -d -s ManosNexa | grep -q 'web, pintada sin la tarjeta' && return 0; done; echo "la página sigue con la tarjeta gráfica del emulador"; }
+# Tras un force-stop, Android a veces da el servicio por caído y no lo vuelve a unir si el ajuste no cambia: se apaga, se enciende y se mira que quedó
+manos_otra_vez() {
+  local i; for i in 1 2 3; do
+    $ADB shell settings put secure enabled_accessibility_services '""'; sleep 1; encender_manos
+    $ADB shell dumpsys accessibility | grep -q 'Bound services:{Service\[label=Nexa' && return 0
+  done; echo "las manos de Nexa no quedaron unidas"
+}
 abre_app() {
-  $ADB shell am force-stop $QUIEN > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
+  $ADB shell am force-stop $QUIEN > /dev/null 2>&1; sleep 2; manos_otra_vez; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
   $ADB logcat -c || true; $ADB shell am start -W -n $QUIEN/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sin_tarjeta; sleep 10
 }
 abre_app
@@ -43,7 +50,7 @@ marca 'EL QUE VA' "$P|web" 120
 # Termina con la app cerrada; al abrirla y pedirlos, ahí está lo que trajo
 $ADB shell am force-stop $QUIEN > /dev/null 2>&1; casa 'encargo=termina'; abre_app
 en_la_app 'muéstrame mis encargos'; espera_web 'Tu tabla está lista'; webfoto e21-13-app-listo
-gancho "--es web 'toca:Abrir'" 3; espera_web 'Terminé a las'; webfoto e21-14-app-abierto
+gancho "--es web 'toca:Abrir'" 3; espera_web 'Terminé a la'; webfoto e21-14-app-abierto
 marca 'EN LA APP' "$P|web" 120
 # Si el servidor no dice cuántos encargos trae el mes, la hoja no inventa la cuenta
 casa 'mes=no'; abre_app
