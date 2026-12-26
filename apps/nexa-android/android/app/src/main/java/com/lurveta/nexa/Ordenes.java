@@ -702,6 +702,7 @@ final class Ordenes {
         if (texto == null) return null;
         int hondo = HONDO.get() == null ? 0 : HONDO.get(); HONDO.set(hondo + 1);
         try {
+            if (hondo == 0) texto = Varias.porSuNombre(texto);
             String ya = hondo == 0 && texto != null ? Varias.linea(texto) : null; if (ya != null) return ya;
             ya = hondo == 0 && texto != null ? Varias.llamaPorPeligro(texto) : null; if (ya != null) return ya;
             texto = Varias.comun(Varias.despertador(texto));
@@ -710,6 +711,8 @@ final class Ordenes {
             if (p == null) p = Varias.entender(texto);
             p = Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p, texto);
             // Un peligro sin decir a quién llamar: si la frase no pedía otra cosa, se ofrece la línea. «Me están robando» no es una estafa por mensaje
+            // «Llama al que sea»: no hay a quién buscar; se pregunta
+            Matcher aQuien = Pattern.compile("(?<=\"tipo\":\"llamar\",\"contacto\":\")[^\"]+(?=\")").matcher(p == null ? "" : p); if (hondo == 0 && aQuien.find() && Varias.aNadie(aQuien.group())) p = aQuien.replaceFirst("alguien");
             if (hondo == 0 && (p == null || p.matches("\\[\\{\"tipo\":\"(?:estafa|buscar|decir|musica|video)\".*"))) { String ayuda = Varias.peligro(texto); if (ayuda != null) return ayuda; }
             return p;
         } finally { if (hondo == 0) HONDO.remove(); else HONDO.set(hondo); }
