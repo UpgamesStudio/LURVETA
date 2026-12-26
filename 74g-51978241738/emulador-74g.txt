@@ -1,0 +1,118 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAvs66JdwKmkKdARRWPqzze/tqLfjkECvr8RhbYtUMv9+c1FOC9HspQ1/7Hz9WHMF77pwtZUQfQ8Pu5GBPaQotOStRxwPYhuo++Qb+H5tAjLp7C502dGOjX13/ishrCqGbrVQ/YPzX04gv3dH8rFUY4p927B5UeQaDD54nuHsCdVSvg/OvU+KrR2l91O5vgDqFuN0Z35eX7Js7lDhbhye/oKrXgLDOxZnab6wMICoucEA2MvT0gBumdKe95ml48sYXkiof3w8OqTFQcQqWCYAqo9WKkRNtOse6qJ8Pl+lVqLhfsIwE9hHq+/Y1xFxgkWoU46BF6cwdqGN2oErkdFJfPrzcGcw0cCBE/g1MKHqqWzgv394+6kyR1jzy3FRmceL3aRaICFLPubSb4GeMCRlPaPcAhL5CR2wnT/to0XjXNigOtp61npjj2ma6gfAqmVaQjBDzEoOcnBgQiZpr2+XovNqgfdMWgaLbeRVANiRjyfSuqS8JVHDhi9nm2CcEODF2sl9IF3zy6RgITwwsoSFLngdOlcschWWopsa9z02sYSk0aSuPf4YPyGN5j1MrJxToHSDPPgJ6m/0nZhgKDLiE0mKshuycCenUEyPHzqxOju+fvUlOr/ldH1e9AdjkrEe+oOieYKlHL8Dn7Y49X3xhhX2s7qLois1tbUJVmYaRy7uaJanAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fde14401000 as it is in the protected range from 0x7fdd74400000 to 0x7fde14600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33048 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.inputmethod.latin][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== VER LOS PLANES ===
+dicho, delante: mCurrentFocus=Window{6421bd9 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 17:26:30.410  4448  4448 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:26:30.411  4448  4448 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:26:33.148  4448  4448 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 17:26:37.324  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:26:45.906  4448  4448 I ManosNexa: prueba: web dio "PremiumQue se haga solo«Contesto por ti» en WhatsApp Business y en Lurveta50 mensajes cada 3 horas, con el modelo más po | clase  | ancho 412"
+12-26 17:26:48.164  4448  4448 I ManosNexa: prueba: web, foto lista
+--- DICHO ---
+tocado, delante: mCurrentFocus=Window{6421bd9 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 17:26:57.790  4448  4448 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:26:57.803  4448  4448 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 17:27:04.165  4448  4448 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 17:27:08.079  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:27:16.308  4448  4448 I ManosNexa: prueba: web dio "AvanzadoTodo lo de Premium, y a tu medidaTodo lo de Premium20 GB para tus archivos en Lurveta30 díasUS$18,991 añoUS$139, | clase  | ancho 412"
+12-26 17:27:18.547  4448  4448 I ManosNexa: prueba: web, foto lista
+--- TOCADO ---
+12-26 17:27:36.485  4448  4448 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:27:43.145  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:27:48.919  4448  4448 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 17:27:52.847  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:28:00.571  4448  4448 I ManosNexa: prueba: web "dice: Premium Que se haga solo «Contesto por ti» en WhatsApp Business y en Lurveta 50 mensajes cada 3 horas, con el modelo más potente 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 17:28:02.414  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos PREMIUM ---
+12-26 17:28:06.419  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:28:09.423  4448  4448 I ManosNexa: prueba: web "dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $57.000"
+12-26 17:28:11.530  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos PAGAR ---
+12-26 17:28:15.531  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:28:18.568  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:28:21.620  4448  4448 I ManosNexa: prueba: web "dice: Avanzado Todo lo de Premium, y a tu medida Todo lo de Premium 30 días US$19,99 1 año US$146,99 Elegir cómo pagar Volver a Premium"
+12-26 17:28:24.035  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos AVANZADO ---
+12-26 17:28:39.395  4448  4448 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:28:46.071  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:28:50.992  4448  4448 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 17:28:54.856  4448  4448 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:29:03.207  4448  4448 I ManosNexa: prueba: web "dice: Premium Que se haga solo «Contesto por ti» en WhatsApp Business y en Lurveta 50 mensajes cada 3 horas, con el modelo más potente 7 días 7,77 US$ 30 días 15,55 US$ 1 año 88,88 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 17:29:05.160  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados PREMIUM ---
+12-26 17:29:09.151  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:29:12.162  4448  4448 I ManosNexa: prueba: web "dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $62.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$15,55 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $62.000"
+12-26 17:29:14.268  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados PAGAR ---
+12-26 17:29:18.271  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:29:21.298  4448  4448 I ManosNexa: prueba: web dio "tocado"
+12-26 17:29:24.303  4448  4448 I ManosNexa: prueba: web "dice: Avanzado Todo lo de Premium, y a tu medida Todo lo de Premium 30 días US$23,45 1 año US$161,61 Elegir cómo pagar Volver a Premium"
+12-26 17:29:26.407  4448  4448 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados AVANZADO ---
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+interruptor: precios=7.77,15.55,88.88,23.45,161.61
+GET /tienda/catalogo: 7.77, 15.55, 88.88, 23.45, 161.61
+--- FIN PRECIOS ---
