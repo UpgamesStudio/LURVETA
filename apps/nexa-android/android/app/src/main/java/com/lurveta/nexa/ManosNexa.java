@@ -2472,7 +2472,7 @@ public class ManosNexa extends AccessibilityService {
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
                 // Lurveta OS no es una app aparte: va dentro de esta (solo en la versión de prueba)
-                if (!BuildConfig.PUBLICA) { InicioNexa.mirar(this); if (OrdenInicio.nombre(app)) return InicioNexa.hacer(this, OrdenInicio.puesto ? "inicio" : "poner"); }
+                if (!BuildConfig.PUBLICA) { InicioNexa.mirar(this); if (OrdenInicio.nombre(app)) return InicioNexa.hacer(this, OrdenInicio.puesto ? "inicio" : "poner"); if (OrdenInicio.nombreMano(app)) return InicioNexa.hacer(this, "mano"); }
                 String estaba = paqueteActivo(), nombre = abrirApp(app);
                 if (vetoAlAbrir) return veto(tipo);
                 if (nombre != null) return new Hecho(tipo, true, quedoDelante(estaba) ? "Abrí " + nombre : "Le di a abrir " + nombre + ", pero todavía no la veo en la pantalla");

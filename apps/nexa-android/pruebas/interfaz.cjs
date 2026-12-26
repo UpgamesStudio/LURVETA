@@ -1000,6 +1000,14 @@ const RESPUESTAS = {
     await foto(p, '22k-crear-sin-permisos');
     await p.evaluate(v => { window.__tel.estado.manos = v; window.__tel.creaciones = 2; }, manosAntes);
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    c.prueba('sin Lurveta OS (la pública), Ajustes no ofrece ni el inicio ni la realidad aumentada', !/Lurveta OS|Realidad aumentada/.test(await texto(p)));
+    await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
+    await p.evaluate(() => Object.assign(window.NexaTelefono, { inicioOs: () => 'apagado', abrirInicioOs: () => true, manoOs: () => true, abrirManoOs: () => { window.__tel.llamadas.push(['mano']); return true; } }));
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await boton(p, 'Realidad aumentada').click();
+    c.prueba('en la de prueba, junto a «Lurveta OS como inicio» está «Realidad aumentada» y abre la cámara con la mano', /Lurveta OS como inicio\s*Realidad aumentada/.test(await texto(p)) && (await tel(p)).some(l => l[0] === 'mano'));
+    await boton(p, 'Realidad aumentada').scrollIntoViewIfNeeded(); await foto(p, '22m-ajustes-mano');
+    await p.evaluate(() => ['inicioOs', 'abrirInicioOs', 'manoOs', 'abrirManoOs'].forEach(k => { delete window.NexaTelefono[k]; }));
     await boton(p, 'Mis creaciones').click();
     c.prueba('en Ajustes se llega a lo guardado', (await tel(p)).some(l => l[0] === 'creaciones'));
     await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);

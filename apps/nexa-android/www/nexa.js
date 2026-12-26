@@ -1289,6 +1289,7 @@
     const problema = T && e.oidoFalla ? { titulo: 'Último problema del oído', nota: e.oidoFalla } : null;
     const p = P.ajustes({ lectura: lectura(), grupos, problema, pista: T ? 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' : '' }, {
       inicio: T && T.inicioOs && T.inicioOs() ? () => T.abrirInicioOs() : null,   // solo la versión de prueba lo trae
+      mano: T && T.manoOs && T.manoOs() ? () => T.abrirManoOs() : null,
       volver: () => { if (fuera) history.back(); else verInicio(); },
       tamano: cambiaTamano,
       cambia: (id, si) => {

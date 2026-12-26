@@ -17,6 +17,8 @@ final class OrdenInicio {
     private static final String OS = "(?:el )?(?:l?[uo]r[vb]e?ta|la urbeta|nurveta) ?(?:o ?s|o ?ese|ose|hos|oese|dos)";
     /** ¿Ese nombre de app es Lurveta OS? No es una app aparte: va dentro de esta. Vale para lo que ya se partió, para una rutina y para el servidor. */
     static boolean nombre(String app) { return app != null && hay && Pattern.matches("(?:(?:la )?app(?:licacion)? (?:de )?)?" + OS, llano(app)); }
+    /** Lo mismo con la realidad aumentada: «la cámara con la mano» tampoco es una app aparte. */
+    static boolean nombreMano(String app) { return app != null && hayMano && Pattern.matches("(?:(?:la )?app(?:licacion)? (?:de )?)?(?:la |el )?(?:modo )?(?:" + RA + "|camara (?:de |con )(?:la |las |los )?(?:manos?|dedos))", llano(app)); }
     private static String llano(String l) { return Parecido.llano(l).replaceAll("[^a-z0-9ñ ]", " ").replaceAll("\\s+", " ").trim(); }
     /** Abrirlo, dicho como sea: «ejecuta», «lanza», «ve a», «métete a» o el nombre solo. */
     private static final String ABRELO = "(?:(?:" + "ejecut[ae](?:me)?|ejecutar|lanz[ae](?:me)?|lanzar|inici[ae](?:me)?|iniciar|arranc[ae](?:me)?|arrancar|corre(?:me)?|correr|entr[ae](?: a| en)?|entrar a|ve a|vete a|ir a|vamos a|llev[ae]me a|metete (?:a|en)|abr[ea](?:me|melo)?|abrir|quiero (?:abrir|entrar a|ir a|ver)|a ver|ver|donde esta" + ") )?(?:la app (?:de )?)?";

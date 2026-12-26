@@ -530,6 +530,11 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** Lo abre. Ponerlo de inicio lo decide la persona allá, con la ventana de Android. */
     @JavascriptInterface
     public boolean abrirInicioOs() { return InicioNexa.abrir(actividad); }
+    /** ¿Trae la cámara con la mano (la realidad aumentada de prueba)? En la pública, no. */
+    @JavascriptInterface
+    public boolean manoOs() { InicioNexa.mirar(actividad); return OrdenInicio.hayMano; }
+    @JavascriptInterface
+    public boolean abrirManoOs() { return InicioNexa.hacer(actividad, "mano").ok; }
 
     /** Lámina 10: «Pagos de diciembre». */
     @JavascriptInterface
