@@ -54,4 +54,16 @@ async function registrar(Modelo, { usuario, token, datosToken = {}, ip = '', nav
     }
 }
 
-module.exports = { huella, modelo, buscar, registrar, Version };
+/**
+ * Lo que la CUENTA ya aceptó, en cualquier sesión, en la web o en la app → { vigente: fecha | null, anterior: versión | null }.
+ * El nombre de una cuenta eliminada puede volver a usarse: con `uid` (su ObjectId guarda cuándo se creó) no se hereda lo que
+ * aceptó quien lo tuvo antes. Siete días de margen, porque al registrarse se acepta antes de que la cuenta exista.
+ */
+async function deLaCuenta(Modelo, usuario, uid) {
+    const nacio = /^[a-f\d]{24}$/i.test(uid || '') ? parseInt(String(uid).slice(0, 8), 16) * 1000 - 7 * 864e5 : 0;
+    const suyas = { usuario, fecha: { $gte: new Date(nacio) } }, ultima = v => Modelo.findOne({ ...suyas, version: v }).sort({ fecha: -1 }).select('fecha version').lean();
+    const vigente = await ultima(Version.VERSION);
+    return { vigente: vigente?.fecha || null, anterior: vigente ? null : (await ultima({ $ne: Version.VERSION }))?.version || null };
+}
+
+module.exports = { huella, modelo, buscar, registrar, deLaCuenta, Version };

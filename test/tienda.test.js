@@ -39,8 +39,7 @@ const yo = { 'GET /users/me': { status: 200, data: { site_id: 'MCO' } } };
         const hoy = [5.99, 13.99, 99.99, 18.99, 139.99], nuevos = [6.29, 14.29, 99.99, 19.99, 146.99];
         for (const e of [{}, { PRECIOS_PLANES_DESDE: '' }, { PRECIOS_PLANES_DESDE: 'mañana' }]) assert.deepStrictEqual(ver(t + 9e9, e), hoy);
         assert.deepStrictEqual(ver(t - 1, env), hoy); assert.deepStrictEqual(ver(t, env), nuevos);
-        assert.strictEqual(P.minimo('avanzado30'), 18.99); assert.strictEqual(P.anterior('avanzado30', t + 1000, env), 18.99);
-        for (const [id, en] of [['pase365', t + 1000], ['avanzado30', t - 1], ['avanzado30', t + 8 * 864e5]]) assert.strictEqual(P.anterior(id, en, env), null);
+        assert.strictEqual(P.minimo('avanzado30'), 18.99);
     });
     await test('precioUsd: acceso US$1, planes a su precio', () => {
         assert.strictEqual(precioUsd(parsear('acceso:' + 'b'.repeat(24)), 'tarjeta'), 1);

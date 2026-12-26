@@ -136,7 +136,7 @@ function crear({ transporte, env = process.env } = {}) {
         };
         const r = await req('POST', '/v1/payments', cuerpo, { 'X-Idempotency-Key': idempotencia });
         if (r.status !== 201 && r.status !== 200) {
-            const e = new Error(traducirError(r.data)); e.status = 402; e.detalle = JSON.stringify(r.data).slice(0, 300); throw e;
+            const e = new Error(traducirError(r.data)); e.status = 402; e.detalle = JSON.stringify(r.data).slice(0, 300); e.incierto = r.status >= 500; throw e;
         }
         return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, referencia: r.data.external_reference };
     }

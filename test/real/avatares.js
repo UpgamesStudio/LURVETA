@@ -61,7 +61,7 @@ async function abrir(b, web, o = {}) {
     if (api === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
     if (api === '/economia/mi-saldo') return json({ success: true, saldo: 0, upcoins: { total: 2480, ganadas: 0, retenidas: 0 } });
     if (api.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
-    if (api.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.3-P4.8' });
+    if (api.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.3-P4.8' });
     if (api.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     if (api.startsWith('/comentarios/')) return json([{ usuario: 'creador', texto: 'Muy bueno', fecha: new Date().toISOString() }, { usuario: 'sinfoto', texto: 'Gracias', fecha: new Date().toISOString() }]);
     return json([]);

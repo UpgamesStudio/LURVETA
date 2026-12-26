@@ -26,7 +26,5 @@ const de = (id, en = Date.now(), env = process.env) => (en >= desde(env) ? NUEVO
 const minimo = id => Math.min(HOY[id].usd, NUEVOS[id].usd);
 /** Los precios en dólares con los que pudo empezar un pago creado en `en`. Dos minutos de margen: el reloj del proveedor no es el nuestro. */
 const posibles = (id, en) => [...new Set([de(id, en).usd, de(id, en - 120e3).usd])];
-/** El precio anterior, mientras pueda quedar un pago en revisión hecho con él (hasta 7 días); si no, null. */
-const anterior = (id, en = Date.now(), env = process.env) => { const d = desde(env); return en >= d && en - d < 7 * 864e5 && HOY[id].usd !== NUEVOS[id].usd ? HOY[id].usd : null; };
 
-module.exports = { HOY, NUEVOS, desde, de, minimo, posibles, anterior };
+module.exports = { HOY, NUEVOS, desde, de, minimo, posibles };
