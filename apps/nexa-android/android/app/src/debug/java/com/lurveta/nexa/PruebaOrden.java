@@ -131,6 +131,22 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("costumbre_revisar")) { final ManosNexa mm = ManosNexa.viva; if (mm != null) new Thread(() -> mm.revisarCostumbres(true)).start(); return; }
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
+            // 0.7, lámina 9: la sesión de prueba entra con los Términos ya aceptados, salvo que el tramo pida probarlos («sin_terminos 1»)
+            if (i.hasExtra("token") && BuildConfig.PUBLICA && !"1".equals(i.getStringExtra("sin_terminos"))) TerminosNexa.guardar(app, "T9.3-P4.8");
+            // Mantener la tecla de volumen un tiempo exacto («subir 3600»): el emulador no siempre deja mantenerla con «input»
+            if (i.hasExtra("tecla_terminos")) {
+                String[] t = i.getStringExtra("tecla_terminos").split(" ");
+                final int k = "subir".equals(t[0]) ? android.view.KeyEvent.KEYCODE_VOLUME_UP : android.view.KeyEvent.KEYCODE_VOLUME_DOWN;
+                final long ms = t.length > 1 ? Long.parseLong(t[1]) : 3600;
+                final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                final long d = android.os.SystemClock.uptimeMillis();
+                Log.i("ManosNexa", "prueba: mantengo «" + t[0] + "» " + ms + " ms");
+                h.post(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, d, android.view.KeyEvent.ACTION_DOWN, k, 0)));
+                h.postDelayed(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, android.os.SystemClock.uptimeMillis(), android.view.KeyEvent.ACTION_UP, k, 0)), ms);
+                return;
+            }
+            if (i.hasExtra("terminos_ver")) { Log.i("ManosNexa", "prueba: términos guardados=«" + TerminosNexa.guardada(app) + "»"); return; }
+            if (i.hasExtra("terminos")) { TerminosNexa.guardar(app, i.getStringExtra("terminos")); Log.i("ManosNexa", "prueba: términos=" + TerminosNexa.guardada(app)); return; }
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
             if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();      // por si los permisos de teléfono llegaron después de encender el servicio
             if ("1".equals(i.getStringExtra("avisos"))) {
@@ -192,7 +208,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
             // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
             if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
-            // 0.6.10: la página de la app, que en el Android de prueba no sale en las capturas: «web interruptor» toca «Lectura clara» en Ajustes y «web pantalla» dice qué hay;
+            // 0.6.10: la página de la app, que en el Android de prueba no sale en las capturas: «web interruptor» toca «Lectura clara» en Ajustes y «web pantalla» dice qué hay («web todo», entero);
             // «web_foto nombre» la dibuja en un PNG (files/nombre.png)
             if (i.hasExtra("web") || i.hasExtra("web_foto")) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -200,7 +216,13 @@ public class PruebaOrden extends BroadcastReceiver {
                     for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
                     if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
                     if ("suave".equals(i.getStringExtra("web"))) { w.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); Log.i("ManosNexa", "prueba: web, pintada sin la tarjeta gráfica"); return; }      // la del emulador se cae pintando esta página
-                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
+                    // 0.7, la pregunta antes de pagar: «web compra:caso» (la tienda de mentira), «web pagos» (cuántas peticiones de pago salieron), «web foco» y «web dedo:Pagar» (dónde queda ese botón, para tocarlo de verdad)
+                    if (i.hasExtra("web") && i.getStringExtra("web").matches("(?s)compra:.*|pagos|foco|dedo:.*")) {
+                        String q = i.getStringExtra("web"), x = q.replaceFirst("^\\w+:?", ""), k = org.json.JSONObject.quote(x);
+                        int[] en = new int[2]; w.getLocationOnScreen(en);
+                        w.evaluateJavascript(q.startsWith("compra:") ? WEB_COMPRA.replace("%T", k) : "pagos".equals(q) ? "'peticiones de pago='+(window.__pagos||[]).length+' '+JSON.stringify(window.__pagos||[])" : "foco".equals(q) ? WEB_FOCO
+                            : WEB_DEDO.replace("%T", org.json.JSONObject.quote(x.toLowerCase(java.util.Locale.ROOT))).replace("%X", "" + en[0]).replace("%Y", "" + en[1]), r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
+                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("terminos:") ? WEB_TERMINOS.replace("%M", org.json.JSONObject.quote(q.substring(9))).replace("%L", "true") : q.startsWith("terminos-modo:") ? WEB_TERMINOS.replace("%M", org.json.JSONObject.quote(q.substring(14))).replace("%L", "false") : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : "todo".equals(q) ? WEB_PANTALLA.replace("120", "900") : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
                     try {
                         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w.getWidth(), w.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
                         w.draw(new android.graphics.Canvas(b));
@@ -310,9 +332,18 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
             if (i.hasExtra("gafas_sin_firma")) { PuenteGafas.pruebaSinFirma = true; PuenteGafas.desconectar(app); PuenteGafas.conectar(app, null); return; }
+            if (i.hasExtra("vetadas_puestas")) {        // qué apps instaladas cierra el candado, y cuánto tarda en saberlo
+                StringBuilder q = new StringBuilder(); int n = 0; long t0 = android.os.SystemClock.elapsedRealtimeNanos();
+                for (android.content.pm.ResolveInfo r : app.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { n++; if (NombreApp.vetada(app, r.activityInfo.packageName)) q.append(' ').append(r.activityInfo.packageName); }
+                long t1 = android.os.SystemClock.elapsedRealtimeNanos(); for (int k = 0; k < 1000; k++) NombreApp.vetada(app, "com.android.settings");
+                Log.i("ManosNexa", "prueba: candado en " + n + " apps:" + (q.length() == 0 ? " ninguna" : q) + " · " + (t1 - t0) / 1000000 + " ms · mil veces más " + (android.os.SystemClock.elapsedRealtimeNanos() - t1) / 1000000 + " ms");
+                return;
+            }
             if (i.hasExtra("vetada_prueba")) {
                 String pk = i.getStringExtra("vetada_prueba");
-                Vetadas.deMentira = pk == null || pk.isEmpty() ? null : pk.toLowerCase(java.util.Locale.ROOT);
+                boolean conNombre = pk != null && pk.contains("=");        // «paquete=Nombre»: un nombre visible de mentira para una app instalada
+                NombreApp.deMentira = conNombre ? pk : null; NombreApp.olvidar();
+                Vetadas.deMentira = pk == null || pk.isEmpty() || conNombre ? null : pk.toLowerCase(java.util.Locale.ROOT);
                 ManosNexa m0 = ManosNexa.viva;
                 Log.i("ManosNexa", "prueba: vetada de mentira=" + Vetadas.deMentira + " delante=" + (m0 != null && m0.vetadaDelante()));
                 return;
@@ -355,6 +386,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("cuido")) { PanelNexa.capturaDePrueba = true; String cu = i.getStringExtra("cuido"); if (cu.contains("codigos=")) Ajustes.codigosSolos(app, cu.contains("codigos=1")); if (cu.contains("estafas=")) Ajustes.avisaEstafas(app, cu.contains("estafas=1")); Log.i("ManosNexa", "prueba: cuido " + cu); return; }
             if (i.hasExtra("rec_proximos")) { for (Recordatorios.R r : RecordatoriosNexa.leer(app)) Log.i("ManosNexa", "prueba: repite=" + r.repite + " próxima=" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date(r.cuando)) + " pendiente=" + (r.pendiente > 0) + " hecho=" + (r.hecho > 0)); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
+            if (i.hasExtra("sos_pais")) { String[] v = i.getStringExtra("sos_pais").split(";", -1); EmergenciaNexa.pruebaPais = v.length == 3 ? v : null; Log.i("ManosNexa", "prueba: país " + i.getStringExtra("sos_pais")); return; }      // «red;SIM;zona», o vacío para el de verdad
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
             if (i.hasExtra("sos_vence")) { EmergenciaNexa.pruebaVence = Integer.parseInt(i.getStringExtra("sos_vence")); return; }
             if (i.hasExtra("motivo")) { Log.i("ManosNexa", "prueba: a oscuras: " + (ManosNexa.viva == null ? "sin servicio" : ManosNexa.viva.motivoDePrueba())); return; }
@@ -421,6 +453,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
             // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
+            if (i.hasExtra("pin_teclas")) { ManosNexa v = ManosNexa.viva; new Thread(() -> Log.i("ManosNexa", "prueba: teclas del bloqueo " + (v == null ? -1 : v.teclasDelPin().size()))).start(); return; }
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // 0.7: los límites de la versión pública
             if (i.hasExtra("compra")) {      // «tapa»: la pantalla de mentira hace de ventana de pago; «mira»: si Nexa la mira; «revisa=ID»: cómo quedó
@@ -716,11 +749,33 @@ public class PruebaOrden extends BroadcastReceiver {
     }
 
     private static final String V = "document.querySelector('.ob-pantalla:not([inert])')",
+        WEB_TERMINOS = "(function(){var M=%M,L=%L,o=window.__fetchOriginal||window.fetch;window.__fetchOriginal=o;window.__terminosModo=M;"
+            + "function r(s,d){return Promise.resolve(new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json'}}))}"
+            + "window.fetch=function(u,x){u=String(u&&u.url||u);var post=!!(x&&x.method==='POST'),m=window.__terminosModo,V='T9.4-P4.9',D=[{id:'terminos',titulo:'T\u00e9rminos y Condiciones',version:'9.4'},{id:'privacidad',titulo:'Pol\u00edtica de Privacidad',version:'4.9'}],"
+            + "R=['Nexa para Android es una beta, una versi\u00f3n de prueba: puede fallar.','Debes tener 18 a\u00f1os o m\u00e1s.'],C='contacto@ejemplo.com';"
+            + "if(!/api\\.lurveta\\.com/.test(u))return o.apply(this,arguments);var ruta=u.replace(/^https:\\/\\/api\\.lurveta\\.com/,'').split('?')[0];"
+            + "if(ruta!=='/legal/aceptacion'){console.log('prueba: terminos otra '+(x&&x.method||'GET')+' '+ruta);return r(200,{success:true});}"
+            + "console.log('prueba: terminos '+(post?'POST '+(x.body||''):'GET')+' modo='+m);"
+            + "if(m==='sin-red')return Promise.reject(new TypeError('sin red'));"
+            + "if(post){if(m==='409')return r(409,{success:false,code:'VERSION_DESACTUALIZADA',version:V});if(m==='503')return r(500,{success:false,error:'No se pudo'});window.__terminosModo='aceptada';return r(200,{success:true,version:JSON.parse(x.body).version,fecha:new Date().toISOString()});}"
+            + "if(m==='aceptada')return r(200,{success:true,version:V,aceptada:true,anterior:null,documentos:D,resumen:R,contacto:C});"
+            + "return r(200,{success:true,version:V,aceptada:false,anterior:m==='cambio'?'T9.3-P4.8':null,documentos:D,resumen:R,contacto:C})};"
+            + "if(L&&window.nexaTerminos)window.nexaTerminos();return 'terminos '+M})()",
         WEB_INTERRUPTOR = "(function(){var p=" + V + ";if(!p)return 'sin pantalla';var b=[].slice.call(p.querySelectorAll('[role=switch]')).filter(function(x){return /Lectura clara/.test(x.textContent+(x.getAttribute('aria-label')||''))})[0];if(!b)return 'sin interruptor';b.click();return 'tocado: '+b.getAttribute('aria-checked')})()",
         // 0.7: «web escribe:una frase» abre «Escribir» si hace falta, la pone y la envía, como con el teclado
         WEB_ESCRIBE = "(function(){function p(){return " + V + "}function va(){var f=p()&&p().querySelector('form.ob-escribe');if(!f)return false;f.querySelector('input').value=%T;f.requestSubmit();return true}if(va())return 'enviada';var b=p()&&p().querySelector('.ob-campo-t');if(!b)return 'sin botón de escribir';b.click();setTimeout(va,1200);return 'abrí escribir'})()",
         // 0.7: los planes con datos fijos y sin red, para mirar las pantallas. Aquí no se abre ningún cobro: la ventana de pago responde que no
         WEB_TIENDA = "(function(){var F=[{ id: 'leer', plan: 'gratis', nombre: 'Leer' }, { id: 'conversar_mas', plan: 'premium', nombre: 'Más conversación' }, { id: 'contesto', plan: 'premium', nombre: '«Contesto por ti»' }],C={ success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: { 'plan:pase7': 24000, 'plan:pase30': 56000, 'plan:pase365': 400000, 'plan:avanzado30': 76000, 'plan:avanzado365': 560000 }, planes: [{ id: 'pase7', nombre: 'Premium 7 días', dias: 7, usd: 5.99, monedasRegalo: 75 }, { id: 'pase30', nombre: 'Premium 30 días', dias: 30, usd: 13.99, monedasRegalo: 140 }, { id: 'pase365', nombre: 'Premium 1 año', dias: 365, usd: 99.99, monedasRegalo: 2085 }, { id: 'avanzado30', nombre: 'Avanzado 30 días', dias: 30, usd: 18.99, monedasRegalo: 190, avanzado: true, resumen: 'Todo Premium + 20 GB' }, { id: 'avanzado365', nombre: 'Avanzado 1 año', dias: 365, usd: 139.99, monedasRegalo: 2915, avanzado: true }] },o=window.fetch;window.fetch=function(u,x){u=String(u&&u.url||u);var d=/\\/tienda\\/catalogo/.test(u)?C:/\\/nexus\\/app\\/plan/.test(u)?{plan:'gratis',hasta:null,funciones:F}:/\\/tienda\\/ventana/.test(u)?{error:'En la prueba no se cobra.'}:null;return d?Promise.resolve(new Response(JSON.stringify(d),{status:d.error?503:200,headers:{'content-type':'application/json'}})):o.apply(this,arguments)};return 'tienda de prueba'})()",
+        // Un pago de mentira de principio a fin, sin red: la dirección de la ventana no existe. Cuenta cada petición de pago que sale de la página
+        WEB_COMPRA = "(function(){var c=%T,P=window.__pagos=[],S='" + "a1b2c3d4".repeat(4) + "',X={id:'b5f0a1b2c3d4e5f6a7b8c9d0',producto:'plan:pase30',nombre:'Premium 30 días',medio:'mercadopago',monto:56000,moneda:'COP',regalo:140},o=window.__f0||(window.__f0=window.fetch);"
+            + "function J(s,d){return new Promise(function(ok){setTimeout(function(){ok(new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json'}}))},300)})}function E(e,m){var y=Object.assign({},X,{estado:e});if(m)y.motivo=m;return y}"
+            + "window.fetch=function(u,x){var r=String(u&&u.url||u),m=x&&x.method||'GET';if(!/\\/tienda\\/ventana/.test(r))return o.apply(this,arguments);if(m==='POST'&&!/cancelar/.test(r)){var b=JSON.parse(x.body);P.push(b);"
+            + "if(c==='duda')return J(409,{success:false,code:'PAGO_POR_CONFIRMAR',error:'Estamos confirmando tu pago anterior y no te cobramos otra vez. Puedes cerrar esta página: si pasó, te llega solo. Si no pasó, podrás usar otro medio en 8 minutos.',compra:E('abierta')});"
+            + "if(!(b.si||[]).length)return J(409,{success:false,code:'OTRA_VEZ',error:'Ya lo compraste hace 5 minutos. No se te cobró otra vez.',pregunta:{texto:'Ya lo compraste hace 5 minutos. ¿Quieres comprarlo otra vez?',boton:'Sí, comprarlo otra vez',si:S}});"
+            + "if(c==='sinred')return Promise.reject(new TypeError('Failed to fetch'));return J(200,{success:true,url:'https://nexa-prueba.mercadopago.com/checkout',compra:E('abierta')})}"
+            + "if(c==='corte')return Promise.reject(new TypeError('Failed to fetch'));return J(200,{success:true,compra:c==='rechazada'?E('rechazada','La tarjeta no tiene fondos suficientes.'):c==='cerrada'?E(/cancelar/.test(r)?'cancelada':'abierta'):E('aprobada')})};return 'compra de prueba: '+c})()",
+        WEB_FOCO = "(function(){var p=" + V + ",a=document.activeElement,b=p?[].slice.call(p.querySelectorAll('.ob-pie button')):[];return 'foco en '+a.tagName+' «'+a.textContent.slice(0,90)+'» botones='+b.map(function(x){return x.textContent+(x===a||x.getAttribute('aria-checked')==='true'||x.getAttribute('aria-pressed')==='true'?' (marcado)':'')}).join(' / ')+' iguales='+(b.length>1&&b[0].className===b[1].className)})()",
+        WEB_DEDO = "(function(){var p=" + V + ",b=p&&[].slice.call(p.querySelectorAll('button')).filter(function(x){return ((x.getAttribute('aria-label')||'')+' '+x.textContent).toLowerCase().indexOf(%T)>=0})[0];if(!b)return 'no está';var r=b.getBoundingClientRect(),d=devicePixelRatio;return 'dedo '+Math.round(%X+(r.left+r.width/2)*d)+' '+Math.round(%Y+(r.top+r.height/2)*d)})()",
         // «web toca:Premium» toca el primer botón de la pantalla que diga eso
         WEB_TOCA = "(function(){var p=" + V + ";if(!p)return 'sin pantalla';var b=[].slice.call(p.querySelectorAll('button')).filter(function(x){return ((x.getAttribute('aria-label')||'')+' '+x.textContent).toLowerCase().indexOf(%T)>=0})[0];if(!b)return 'no está';b.click();return 'tocado'})()",
         WEB_PANTALLA = "(function(){var p=" + V + ";return (p?p.textContent.slice(0,120):'sin pantalla')+' | clase '+document.documentElement.className+' | ancho '+innerWidth})()";

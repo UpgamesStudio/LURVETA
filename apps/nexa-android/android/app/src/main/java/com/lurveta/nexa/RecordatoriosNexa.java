@@ -165,40 +165,40 @@ final class RecordatoriosNexa {
         TimeZone tz = TimeZone.getDefault();
         StringBuilder dicho = new StringBuilder(), ids = new StringBuilder(), corto = new StringBuilder();
         boolean pregunta = false;
-        List<Recordatorios.R> hacer = new ArrayList<>();
+        List<Recordatorios.R> hacer = new ArrayList<>(), suenan = new ArrayList<>(), enPunto = new ArrayList<>(); String uno = ""; int previos = 0;
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
             boolean cambio = false;
             for (Recordatorios.R r : new ArrayList<>(l)) {
-                if (r.proximo() > ahora + 15000) continue;
+                if (r.proximo() > ahora + Repite.JUNTO) continue;
                 cambio = true;
                 if (!r.repite.isEmpty()) {
                     // 0.7: con el teléfono apagado varias vueltas solo se dice la última; «cada 8 horas» ya pasadas no se dicen
-                    if (r.cuando <= ahora) Repite.alDia(r, ahora, tz);
+                    if (r.cuando <= ahora) Repite.alDia(r, ahora + Repite.JUNTO, tz);
                     if (r.repite.startsWith("min:") && r.sigue == 0 && ahora - r.cuando > 10 * 60000L) { Repite.vencer(r, ahora, tz); r.pendiente = 0; continue; }
                 }
                 // 0.6.7: una acción programada no se repite ni se pospone: se hace una vez (o se pregunta si se pasó la hora)
                 if (r.pasos != null && !r.pasos.isEmpty()) { l.remove(r); hacer.add(r); continue; }
                 boolean previo = r.cita && r.antes > 0 && !r.previoDado && r.sigue == 0 && ahora < r.cuando - 60000;
-                if (dicho.length() > 0) dicho.append(' ');
+                if (dicho.length() > 0 && dicho.charAt(dicho.length() - 1) != ' ') dicho.append(' ');
                 if (corto.length() > 0) corto.append(" · ");
                 corto.append(r.texto);
                 if (previo) {
-                    r.previoDado = true;
+                    r.previoDado = true; previos++;
                     dicho.append(Recordatorios.suena(r, ahora, tz, true));
                     continue;
                 }
                 boolean sePaso = r.veces == 0 && r.sigue == 0 && ahora - r.cuando > 10 * 60000L;
-                r.previoDado = true;
-                r.veces++;
-                dicho.append(sePaso ? Recordatorios.paso(r, ahora, tz) + " Di «listo», o «en " + Recordatorios.LUEGO_MIN + " minutos» para más tarde." : Recordatorios.suena(r, ahora, tz, false));
+                suenan.add(r); uno = sePaso ? Recordatorios.paso(r, ahora, tz) + Recordatorios.contestar(suenan) : Recordatorios.suena(r, ahora, tz, false);
+                if (sePaso) dicho.append(Recordatorios.paso(r, ahora, tz)); else if (r.cita) dicho.append("Es la hora: ").append(r.texto).append('.'); else enPunto.add(r);
                 if (ids.length() > 0) ids.append(',');
                 ids.append(r.id);
                 pregunta = true;
-                // Sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación)
-                if (r.veces >= Recordatorios.VECES && !r.repite.isEmpty()) Repite.vencer(r, ahora, tz);     // y la próxima vez también suena
-                else r.sigue = r.veces >= Recordatorios.VECES ? Recordatorios.NUNCA : ahora + Recordatorios.REPITE_MIN * 60000L;
+                Recordatorios.sono(r, ahora, tz);
             }
+            // Uno solo se dice como siempre. Varios a la vez: el nombre de todos y, una sola vez al final, qué contestar
+            if (suenan.size() == 1 && previos == 0) { dicho.setLength(0); dicho.append(uno); }
+            else if (!suenan.isEmpty()) { if (!enPunto.isEmpty()) dicho.append(dicho.length() > 0 && dicho.charAt(dicho.length() - 1) != ' ' ? " " : "").append(Recordatorios.suenan(enPunto)); dicho.append(Recordatorios.contestar(suenan)); }
             // Los que nadie atendió se sueltan al día siguiente
             for (Recordatorios.R r : new ArrayList<>(l)) if (r.sigue == Recordatorios.NUNCA && ahora - r.cuando > 86400000L) { l.remove(r); cambio = true; }
             if (cambio) escribir(c, l);
@@ -218,8 +218,12 @@ final class RecordatoriosNexa {
         if (m != null) m.recordatorioSuena(dicho.toString(), ids.toString(), pregunta);
     }
 
-    /** «Listo»: se quitan y se cierra el aviso. */
+    /** «Listo» a secas. Con varios y pagos de por medio no cierra ninguno: devuelve la pregunta de cuál. */
     static String listo(Context c, String ids) {
+        List<Recordatorios.R> l = cuales(c, ids); return l.size() > 1 && "cual".equals(Recordatorios.contesta(l, "listo").que) ? Recordatorios.cual(l) : cierra(c, ids);
+    }
+    /** Se quitan y se cierra el aviso. */
+    private static String cierra(Context c, String ids) {
         String vuelve = "";
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
@@ -232,6 +236,30 @@ final class RecordatoriosNexa {
         programar(c);
         Registro.i(TAG, "recordatorios: listo" + (vuelve.isEmpty() ? "" : ", y queda para la próxima"));
         return cuantos(ids) > 1 ? "Listo." : "Listo." + vuelve;
+    }
+
+    /** Los que sonaron juntos y siguen esperando respuesta. */
+    static List<Recordatorios.R> cuales(Context c, String ids) {
+        List<String> q = java.util.Arrays.asList(ids.split(",")); List<Recordatorios.R> l = new ArrayList<>(); for (Recordatorios.R r : leer(c)) if (q.contains(r.id)) l.add(r); return l;
+    }
+    static String ids(List<Recordatorios.R> l) { StringBuilder b = new StringBuilder(); for (Recordatorios.R r : l) b.append(b.length() > 0 ? "," : "").append(r.id); return b.toString(); }
+    /**
+     * Lo que la persona contestó a los que suenan: se hace, y vuelve lo que hay que decir. Con varios, nunca se cierra uno que no nombró.
+     * [frase, "cual"]: hay que preguntarle cuál · [frase, "otro"]: hablaba de algo que no es de estos · null: no era una respuesta.
+     */
+    static String[] contesta(Context c, String ids, String dicho) {
+        List<Recordatorios.R> l = cuales(c, ids), siguen = new ArrayList<>(l); Recordatorios.Contesta q = Recordatorios.contesta(l, dicho); siguen.removeAll(q.cuales);
+        long ahora = System.currentTimeMillis(); boolean insiste = !siguen.isEmpty(); for (Recordatorios.R r : siguen) insiste &= r.sigue > ahora && r.sigue <= ahora + Recordatorios.REPITE_MIN * 60000L;
+        String quedan = siguen.isEmpty() ? "" : (siguen.size() == 1 ? "Sigue pendiente " : "Siguen pendientes ") + Recordatorios.nombres(siguen) + (insiste ? ". Te lo repito en " + Recordatorios.REPITE_MIN + " minutos." : ".");
+        if (!q.que.isEmpty() && l.size() > 1) Registro.i(TAG, "recordatorios: de " + l.size() + " que suenan, " + q.que + " " + q.cuales.size());
+        switch (q.que) {
+            case "listo": { String t = cierra(c, ids(q.cuales)); return new String[] { l.size() == 1 ? t : "Listo: " + Recordatorios.nombres(q.cuales) + "." + (quedan.isEmpty() ? "" : " " + quedan), "" }; }
+            case "luego": posponer(c, ids(q.cuales), q.min); return new String[] { (q.cuales.size() == 1 ? "Te lo recuerdo en " : "Te los recuerdo en ") + Ordenes.duracionDicha(q.min * 60) + "." + (quedan.isEmpty() ? "" : " " + quedan), "" };
+            case "cual": return new String[] { Recordatorios.cual(l), "cual" };
+            case "ninguno": return new String[] { quedan, "" };
+            case "otro": return new String[] { quedan, "otro" };
+            default: return null;
+        }
     }
 
     private static int cuantos(String ids) { return ids.split(",").length; }
@@ -255,10 +283,9 @@ final class RecordatoriosNexa {
 
     /** «En 10 minutos»: vuelven a sonar entonces, y la cuenta de repeticiones empieza de nuevo. */
     static void posponer(Context c, String ids, int minutos) {
-        long cuando = System.currentTimeMillis() + Math.max(1, minutos) * 60000L;
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
-            for (Recordatorios.R r : l) for (String id : ids.split(",")) if (r.id.equals(id)) { r.sigue = cuando; r.veces = 0; }
+            for (Recordatorios.R r : l) for (String id : ids.split(",")) if (r.id.equals(id)) Repite.posponer(r, minutos, System.currentTimeMillis());
             escribir(c, l);
         }
         cerrarAviso(c);
@@ -322,7 +349,10 @@ final class RecordatoriosNexa {
                 .setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c, 2, abrir == null ? new Intent() : abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             if (!ids.isEmpty()) {
-                b.addAction(new Notification.Action.Builder(null, "Listo", pendiente(c, LISTO, ids, 3)).build());
+                List<Recordatorios.R> l = cuales(c, ids); boolean pago = false; for (Recordatorios.R r : l) pago |= Pagos.es(r);
+                if (l.size() < 2 || !pago) b.addAction(new Notification.Action.Builder(null, "Listo", pendiente(c, LISTO, ids, 3)).build());
+                // Con pagos de por medio, «Listo» no dice cuál: un botón por cada uno (caben dos y «En 10 min»); con más, se contesta a la voz o en la app
+                else if (l.size() == 2) for (int k = 0; k < 2; k++) b.addAction(new Notification.Action.Builder(null, Recordatorios.boton(l.get(k)), pendiente(c, LISTO, l.get(k).id, 5 + k)).build());
                 b.addAction(new Notification.Action.Builder(null, "En " + Recordatorios.LUEGO_MIN + " min", pendiente(c, LUEGO, ids, 4)).build());
             }
             nm.notify(AVISO, b.build());

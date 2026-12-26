@@ -30,6 +30,84 @@ public class RepitePrueba {
     static String fila(Pagos.Fila f) { return f.dia + "|" + f.texto + "|" + f.sub; }
     static Recordatorios.R r(String texto, String repite, long cuando, boolean pago) { Recordatorios.R x = new Recordatorios.R(); x.id = texto; x.texto = texto; x.repite = repite; x.cuando = cuando; x.pago = pago; return x; }
 
+    // ── Un celular de mentira: el reloj corre, la alarma del próximo suena y se anota cuándo y qué (los mismos pasos de RecordatoriosNexa.alSonar) ──
+    static final List<Recordatorios.R> L = new ArrayList<>();
+    static List<String> suena(long desde, long hasta) {
+        List<String> s = new ArrayList<>();
+        for (long ahora = desde; ; ) {
+            long p = Long.MAX_VALUE; for (Recordatorios.R r : L) p = Math.min(p, r.proximo());
+            ahora = Math.max(p, ahora + 500); if (p == Long.MAX_VALUE || ahora >= hasta) return s;
+            StringBuilder b = new StringBuilder();
+            for (Recordatorios.R r : L) {
+                if (r.proximo() > ahora + Repite.JUNTO) continue;
+                if (!r.repite.isEmpty() && r.cuando <= ahora) Repite.alDia(r, ahora + Repite.JUNTO, TZ);
+                b.append(b.length() > 0 ? " + " : "").append(r.texto).append(r.veces == 0 && r.sigue == 0 && ahora - r.cuando > 600000L ? " (el del " + f(r.cuando).substring(5, 10) + ")" : r.veces > 0 ? " otra vez" : "");
+                Recordatorios.sono(r, ahora, TZ);
+            }
+            s.add(f(ahora).substring(5) + " " + b);
+        }
+    }
+    static void van(String que, List<String> v, String... es) { ok(que, v.equals(java.util.Arrays.asList(es)), v); }
+    static Recordatorios.R solo(String texto, String repite, long cuando, boolean pago) { L.clear(); Recordatorios.R x = r(texto, repite, cuando, pago); L.add(x); return x; }
+
+    /** Cada uno suena a su hora: insistir en el que se pasó, o aplazarlo, no corre ni tapa el siguiente. */
+    static void aSuHora() {
+        TimeZone antes = TimeZone.getDefault(); TimeZone.setDefault(TZ);
+        // El último día de cada mes, prendido y contestando, y sin contestar
+        Recordatorios.R x = solo("la luz", "mes:31", t(2026, 12, 31, 9, 0), true); StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 6; i++) { b.append(suena(x.cuando - 1000, x.cuando + 1000)); Repite.cerrar(x, x.cuando + 60000, TZ); }
+        ok("el último día de cada mes, uno por mes", b.toString().equals("[12-31 09:00 la luz][01-31 09:00 la luz][02-28 09:00 la luz][03-31 09:00 la luz][04-30 09:00 la luz][05-31 09:00 la luz]"), b);
+        solo("la luz", "mes:31", t(2026, 12, 31, 9, 0), true);
+        van("si nadie contesta insiste tres veces y el otro mes suena igual", suena(t(2026, 12, 31, 8, 0), t(2027, 2, 1, 0, 0)), "12-31 09:00 la luz", "12-31 09:05 la luz otra vez", "12-31 09:10 la luz otra vez", "01-31 09:00 la luz", "01-31 09:05 la luz otra vez", "01-31 09:10 la luz otra vez");
+        // Apagado desde enero: enciende el 28 de febrero, segundos antes de la hora
+        long enciende = t(2027, 2, 28, 8, 59) + 35000;
+        x = solo("la luz", "mes:31", t(2027, 1, 31, 9, 0), true);
+        van("apagado y enciende justo antes: dice el que se pasó y el de hoy suena a su hora", suena(enciende, t(2027, 2, 28, 12, 0)), "02-28 08:59 la luz (el del 01-31)", "02-28 09:00 la luz", "02-28 09:05 la luz otra vez", "02-28 09:10 la luz otra vez");
+        ok("y marzo queda programado", f(x.proximo()).equals("2027-03-31 09:00"), f(x.proximo()));
+        // Aplazar el que se pasó no corre el de hoy, y el de antes no vuelve a sonar aparte
+        x = solo("la luz", "mes:31", t(2027, 1, 31, 9, 0), true); suena(enciende, enciende + 1000); Repite.posponer(x, 120, enciende + 10000);
+        ok("aplazado dos horas, el de hoy sigue a las 9", f(x.proximo()).equals("2027-02-28 09:00"), f(x.proximo()));
+        van("suena a las 9, no a las 11", suena(enciende + 10000, t(2027, 2, 28, 9, 1)), "02-28 09:00 la luz");
+        ok("el de enero queda sin decir si se pagó", x.pendiente == t(2027, 1, 31, 9, 0), f(x.pendiente));
+        Repite.cerrar(x, t(2027, 2, 28, 9, 2), TZ);
+        van("contestado, no revive a las 11", suena(t(2027, 2, 28, 9, 2), t(2027, 3, 31, 8, 0)));
+        // Contestar el que se pasó no se lleva el de hoy
+        x = solo("la luz", "mes:31", t(2027, 1, 31, 9, 0), true); suena(enciende, enciende + 1000); Repite.cerrar(x, enciende + 8000, TZ);
+        ok("pagado el de enero, el de hoy suena", x.hecho == t(2027, 1, 31, 9, 0) && f(x.proximo()).equals("2027-02-28 09:00"), f(x.proximo()));
+        // Diario: aplazado casi un día, y la insistencia que se cruza con el siguiente
+        x = solo("la pastilla", "dia", t(2026, 12, 23, 9, 0), false); suena(t(2026, 12, 23, 8, 0), t(2026, 12, 23, 9, 1)); Repite.posponer(x, 1440, t(2026, 12, 23, 9, 1));
+        van("aplazado un día entero: mañana suena una vez a su hora", suena(t(2026, 12, 23, 9, 2), t(2026, 12, 24, 9, 4)), "12-24 09:00 la pastilla");
+        x = solo("la pastilla", "dia", t(2026, 12, 23, 9, 0), false); suena(t(2026, 12, 23, 8, 0), t(2026, 12, 23, 9, 1)); Repite.posponer(x, 10, t(2026, 12, 23, 9, 1));
+        van("aplazado diez minutos: suena a los diez", suena(t(2026, 12, 23, 9, 2), t(2026, 12, 23, 9, 12)), "12-23 09:11 la pastilla");
+        for (String q : new String[] { "dia", "dias:7", "min:480", "semana:lunes,jueves", "mes:24", "meses:3:24", "anio:12-24", "mesdia:-1:jueves" }) { long c0 = t(2026, 12, 24, 9, 0); ok("la que sigue a una nunca es la misma: " + q, Repite.proxima(q, c0, c0, TZ) > c0, f(Repite.proxima(q, c0, c0, TZ))); }
+        x = solo("la pastilla", "dia", t(2026, 12, 20, 9, 0), false);
+        van("diario, apagado tres días: dice el último, no el primero, y mañana suena", suena(t(2026, 12, 23, 9, 30), t(2026, 12, 24, 9, 1)), "12-23 09:30 la pastilla (el del 12-23)", "12-23 09:35 la pastilla otra vez", "12-23 09:40 la pastilla otra vez", "12-24 09:00 la pastilla");
+        x = solo("la pastilla", "dia", t(2026, 12, 24, 9, 0), false); Repite.cerrar(x, t(2026, 12, 24, 8, 30), TZ);
+        ok("diario, hecho media hora antes: ya no suena hoy", f(x.proximo()).equals("2026-12-25 09:00"), f(x.proximo()));
+        ok("diario, dicho por la noche: mañana sí suena", Repite.cerrar(x, t(2026, 12, 24, 22, 0), TZ).equals("ya") && f(x.proximo()).equals("2026-12-25 09:00"), f(x.proximo()));
+        // Media hora: aplazar una hora no tapa las de en medio
+        x = solo("agua", "min:30", t(2026, 12, 23, 9, 0), false); suena(t(2026, 12, 23, 8, 59), t(2026, 12, 23, 9, 1)); Repite.posponer(x, 60, t(2026, 12, 23, 9, 1));
+        ok("cada media hora sigue a su media hora", f(x.proximo()).equals("2026-12-23 09:30"), f(x.proximo()));
+        // Dejó de insistir y toca «en 10 min» en la notificación: se aplaza ese; si ya lo contestó, no revive
+        x = solo("la luz", "mes:24", t(2026, 12, 24, 9, 0), true); suena(t(2026, 12, 24, 8, 0), t(2026, 12, 24, 9, 30)); Repite.posponer(x, 10, t(2026, 12, 24, 9, 40));
+        van("tras dejar de insistir, «en 10 minutos» lo vuelve a decir", suena(t(2026, 12, 24, 9, 40), t(2026, 12, 24, 9, 52)), "12-24 09:50 la luz");
+        Repite.cerrar(x, t(2026, 12, 24, 9, 53), TZ); ok("y al pagarlo pasa a enero", x.hecho == t(2026, 12, 24, 9, 0) && x.pendiente == 0 && f(x.proximo()).equals("2027-01-24 09:00"), f(x.proximo()));
+        Repite.posponer(x, 10, t(2026, 12, 24, 9, 54)); ok("uno ya contestado no revive con «en 10 minutos»", f(x.proximo()).equals("2027-01-24 09:00"), f(x.proximo()));
+        // Dos a la misma hora: suenan juntos, y contestar uno no calla el otro
+        solo("la luz", "mes:31", t(2026, 12, 31, 9, 0), true); L.add(r("el arriendo", "mes:31", t(2026, 12, 31, 9, 0), true)); L.add(r("la reunión", "", t(2026, 12, 31, 9, 0), false));
+        van("tres a la misma hora, de una sola vez", suena(t(2026, 12, 31, 8, 0), t(2026, 12, 31, 9, 4)), "12-31 09:00 la luz + el arriendo + la reunión");
+        Repite.cerrar(L.get(0), t(2026, 12, 31, 9, 4), TZ); L.remove(2);
+        van("pagada la luz y borrada la reunión, insiste solo en el arriendo", suena(t(2026, 12, 31, 9, 4), t(2027, 1, 1, 0, 0)), "12-31 09:05 el arriendo otra vez", "12-31 09:10 el arriendo otra vez");
+        // Enciende con segundos de diferencia: el de hoy no suena dos veces
+        x = solo("la luz", "mes:31", t(2027, 1, 31, 9, 0), true);
+        van("a diez segundos de la hora, dice solo el de hoy", suena(t(2027, 2, 28, 8, 59) + 50000, t(2027, 2, 28, 9, 4)), "02-28 08:59 la luz");
+        Repite.cerrar(x, t(2027, 2, 28, 8, 59) + 58000, TZ); ok("contestado antes de las 9 en punto, no vuelve a las 9", f(x.proximo()).equals("2027-03-31 09:00"), f(x.proximo()));
+        // Uno que es una sola vez sigue igual: tres veces y no más
+        solo("la reunión", "", t(2026, 12, 24, 9, 0), false);
+        van("el de una sola vez, tres veces", suena(t(2026, 12, 24, 8, 0), t(2026, 12, 25, 0, 0)), "12-24 09:00 la reunión", "12-24 09:05 la reunión otra vez", "12-24 09:10 la reunión otra vez");
+        L.clear(); TimeZone.setDefault(antes);
+    }
+
     public static void main(String[] a) {
         AHORA = t(2026, 12, 23, 16, 30);
         Ordenes.relojDePrueba = AHORA; Ordenes.zonaDePrueba = TZ;
@@ -204,6 +282,8 @@ public class RepitePrueba {
         ok("tras meses apagado solo dice el último que se pasó", f(c.cuando).equals("2026-11-24 09:00"), f(c.cuando));
         c = r("tomar agua", "min:60", t(2026, 12, 23, 8, 0), false); Repite.alDia(c, AHORA, TZ);
         ok("cada hora: se pone al día", f(c.cuando).equals("2026-12-23 16:00"), f(c.cuando));
+
+        aSuHora();
 
         // ── La agenda ──
         ok("la agenda de un día futuro trae lo que se repite", Recordatorios.agendaDicha(todos, "2027-02-24", AHORA, TZ).contains("pagar Railway"), Recordatorios.agendaDicha(todos, "2027-02-24", AHORA, TZ));

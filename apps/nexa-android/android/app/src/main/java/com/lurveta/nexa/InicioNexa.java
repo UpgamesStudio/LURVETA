@@ -135,13 +135,13 @@ final class InicioNexa {
     }
     private static void vetadas(Context c) {
         List<String> l = new ArrayList<>(); PackageManager p = c.getPackageManager();
-        for (ResolveInfo r : p.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { String k = r.activityInfo.packageName; if (!l.contains(k) && (Vetadas.paquete(k) || Vetadas.nombre(String.valueOf(r.loadLabel(p))))) l.add(k); }
+        for (ResolveInfo r : p.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { String k = r.activityInfo.packageName; if (!l.contains(k) && (NombreApp.vetada(c, k) || Vetadas.nombre(String.valueOf(r.loadLabel(p))))) l.add(k); }
         Bundle x = b("vetadas"); x.putStringArray("paquetes", l.toArray(new String[0])); envia(x);
     }
     private static void mensajes() {
         Map<String, int[]> n = new LinkedHashMap<>(); List<String> quien = new ArrayList<>(), texto = new ArrayList<>();
         for (MensajesNexa.Vista v : MensajesNexa.activas()) {
-            if (Vetadas.paquete(v.paquete)) continue;
+            if (v.vetada) continue;
             int[] k = n.computeIfAbsent(v.paquete, z -> new int[2]); k[0] += Math.max(1, v.cuantos); if (v.mensaje) k[1] = 1;
             // Un código o algo privado cuenta, pero no se escribe
             if (v.mensaje && !v.secreta && quien.size() < 2 && !v.titulo.isEmpty()) { quien.add(v.titulo); texto.add(Limites.enOtraPantalla(v.entero())); }

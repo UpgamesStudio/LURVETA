@@ -43,7 +43,8 @@ final class LuegoNexa {
     private static String titulo(JSONObject pub) { JSONObject b = pub.optJSONObject("borrador"); return b == null ? "" : b.optString("title"); }
 
     static void programar(Context c) {
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = -1; for (Luego.P q : leer(c)) if (!q.avisada && (t < 0 || q.cuando < t)) t = q.cuando;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = -1; for (Luego.P q : leer(c)) if (!q.avisada && (t < 0 || q.cuando < t)) t = q.cuando; 
+        long ahora = System.currentTimeMillis(); if (t > 0 && t < ahora) t = ahora + 25000;      // se pasó con el celular apagado: unos segundos, para que las manos de Nexa ya estén arriba
         PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(SUENA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try { if (t < 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); }
         catch (Exception e) { Registro.w(TAG, "luego: no se pudo programar", e); }
@@ -57,11 +58,11 @@ final class LuegoNexa {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Lo tuyo en Lurveta", NotificationManager.IMPORTANCE_DEFAULT));
             PendingIntent abrir = PendingIntent.getActivity(c, 10, new Intent(c, MainActivity.class).putExtra("abrir", "creador:luego").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            nm.notify(AVISO, nota(c, "¿Publico «" + toca.titulo + "»?", "La dejaste para esta hora. Sin tu «sí» no sale.").setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, "Nexa", "Desbloquea para verlo").build()).build());
+            nm.notify(AVISO, nota(c, "¿Publico «" + toca.titulo + "»?", "La dejaste para " + Luego.para(toca.cuando, ahora, TimeZone.getDefault()) + ". Sin tu «sí» no sale.").setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, "Nexa", "Desbloquea para verlo").build()).build());
         } catch (Exception e) { Registro.w(TAG, "luego: no se pudo notificar", e); }
-        ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
-        if (m.cerrado()) { pendiente = toca.id; pendienteHasta = ahora + 12 * 3600000L; return; }
-        preguntar(m, toca, true);
+        ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
+        if (m == null || m.cerrado()) { pendiente = toca.id; pendienteHasta = ahora + 12 * 3600000L; return; }
+        preguntar(m, toca, ahora - toca.cuando < 10 * 60000L);
     }
     /** Pruebas: como si ya fuera la hora de la primera. */
     static void pruebaYa(Context c) { List<Luego.P> l = leer(c); if (l.isEmpty()) return; l.get(0).cuando = System.currentTimeMillis() + 1200; l.get(0).avisada = false; guardar(c, l); alSonar(c); }
@@ -69,19 +70,20 @@ final class LuegoNexa {
     private static volatile String pendiente = ""; private static volatile long pendienteHasta;
     /** Al desbloquear: la que llegó a su hora con el celular bloqueado se pregunta una vez. */
     static void alVolver(ManosNexa m) {
+        if (m.cerrado()) return;
         String id = pendiente; pendiente = ""; if (id.isEmpty() || System.currentTimeMillis() > pendienteHasta || m.callado()) return;
         for (Luego.P q : leer(m)) if (q.id.equals(id)) { preguntar(m, q, false); return; }
     }
     private static void preguntar(ManosNexa m, Luego.P q, boolean enPunto) {
         String son = Luego.son(enPunto ? System.currentTimeMillis() : q.cuando, TimeZone.getDefault());
-        try { m.preguntarCuandoPueda((enPunto ? son + ". " : "") + "¿Publico «" + q.titulo + "»? " + (enPunto ? "" : "La dejaste para " + Luego.dicho(q.cuando, System.currentTimeMillis(), TimeZone.getDefault()).replaceFirst("^hoy ", "") + ". ") + "Dime sí, o a qué hora.", hoja(q, enPunto ? son : "La dejaste lista"), marca(q)); }
+        try { m.preguntarCuandoPueda((enPunto ? son + ". " : "") + "¿Publico «" + q.titulo + "»? " + (enPunto ? "" : "La dejaste para " + Luego.para(q.cuando, System.currentTimeMillis(), TimeZone.getDefault()) + ". ") + "Dime sí, o a qué hora.", hoja(q, enPunto ? son : "La dejaste lista"), marca(q)); }
         catch (Exception e) { Registro.w(TAG, "luego", e); }
     }
     /** Lo que espera el «sí» de siempre, con la marca de cuál es, para quitarla de la lista cuando salga. */
     private static JSONObject marca(Luego.P q) throws Exception { return new JSONObject(q.pub).put("luego", q.id); }
     private static PanelNexa.Tarjeta hoja(Luego.P q, String cabeza) {
         boolean portada = false; try { portada = !new JSONObject(q.pub).getJSONObject("borrador").optString("portadaRuta").isEmpty(); } catch (Exception e) { /* sin portada */ }
-        return PanelNexa.Tarjeta.hoja(cabeza, "", "¿Publico «" + q.titulo + "»?", "", "", "La dejaste para esta hora. Sin tu «sí» no sale.", new String[] { "Sí, publícala", "Más tarde" }, new String[] { "sí", "más tarde" }, 52).fila(q.titulo, portada ? "Listo, con portada y archivo" : "Listo, con su archivo");
+        return PanelNexa.Tarjeta.hoja(cabeza, "", "¿Publico «" + q.titulo + "»?", "", "", "La dejaste para " + Luego.para(q.cuando, System.currentTimeMillis(), TimeZone.getDefault()) + ". Sin tu «sí» no sale.", new String[] { "Sí, publícala", "Más tarde" }, new String[] { "sí", "más tarde" }, 52).fila(q.titulo, portada ? "Listo, con portada y archivo" : "Listo, con su archivo");
     }
 
     // ── Lo que se pide ───────────────────────────────────────────────────────────
@@ -96,7 +98,7 @@ final class LuegoNexa {
         long ahora = System.currentTimeMillis(); if (cuando < ahora + 30000) return no("Esa hora ya pasó. ¿A qué hora la dejo?");
         String id = pub.optString("luego"); List<Luego.P> l = leer(m); Luego.P q = null; for (Luego.P x : l) if (!id.isEmpty() && x.id.equals(id)) q = x;
         if (q == null) {
-            String falta = sinPlan(m); if (falta != null) { m.publicarGuardada(pub); m.proxima = PanelNexa.Tarjeta.hoja("Eso viene con Avanzado", "", "", "", "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis.", "Lo digo una vez y no insisto.", new String[] { "Ver Avanzado", "Ahora no" }, new String[] { "ver avanzado", "no" }, 54); return si(falta); }
+            ManosNexa.Hecho falta = OfertaNexa.falta(m, "luego", "publicar_luego", true, "No pude mirar tu plan ahora. Si quieres, la publico de una vez."); if (falta != null) { m.publicarGuardada(pub); return falta; }
             if (l.size() >= Luego.MAX) return no("Ya tienes " + Luego.MAX + " para más tarde. Publica o quita una y dejo esta.");
             q = new Luego.P(); q.id = Long.toString(ahora, 36); JSONObject limpio; try { limpio = new JSONObject(pub.toString()); limpio.remove("luego"); } catch (Exception e) { return no("No pude guardarla."); } q.pub = limpio.toString(); q.titulo = titulo(limpio); l.add(q);
         }
@@ -115,13 +117,5 @@ final class LuegoNexa {
             if (que.equals("ya")) { m.publicarGuardada(marca(q)); m.proxima = hoja(q, "La dejaste lista"); return si("¿Publico «" + q.titulo + "» ahora?"); }
         } catch (Exception e) { Registro.w(TAG, "luego", e); }
         return no("No pude hacer eso ahora.");
-    }
-    /** null si el plan lo trae; si no, lo que se dice. En la versión de prueba no hay planes. */
-    private static String sinPlan(ManosNexa m) { return sinPlan(m, "publicar_luego", "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis: di «publícala».", "No pude mirar tu plan ahora. Si quieres, la publico de una vez."); }
-    static String sinPlan(ManosNexa m, String funcion, String falta, String fallo) {
-        if (!BuildConfig.PUBLICA) return null;
-        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000); if (r.status != 200) return fallo;
-        JSONArray f = r.json.optJSONArray("funciones"); for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && funcion.equals(x.optString("id")) && x.optBoolean("incluida")) return null; }
-        return falta;
     }
 }

@@ -217,7 +217,9 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   si no se dijo «nexa». Los botones siguen ahí.
 - **Emergencia.** «Nexa, ayuda» (o tres toques seguidos a un botón de volumen, con 3 segundos para cancelar) llama a los
   contactos de emergencia en orden y les manda un SMS con la ubicación. Los contactos se eligen en la app. Sin contactos,
-  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. «Falsa alarma» lo detiene y avisa.
+  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. Si la persona nombra la
+  policía, la ambulancia, los bomberos o ese número («ayuda, llame a la policía»), la línea se ofrece primero y a los contactos se
+  les escribe al mismo tiempo; se les llama solo si nadie contesta la pregunta (`…/Socorro.java`). «Falsa alarma» lo detiene y avisa.
   Hay una prueba que no llama ni envía.
 - **Mensajes.** Lee en voz alta los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones, sin abrir el chat
   (no marca «visto»). Si el último es un audio, pregunta antes de abrir el chat para reproducirlo. Responde por la misma
@@ -412,7 +414,10 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `android/app/src/debug/` — solo en la versión de prueba: `PruebaOrden` (receptor no exportado, para probar con adb en
   el emulador) y permiso de http únicamente hacia `10.0.2.2` (el servidor simulado de las pruebas).
 - `…/Ordenes.java` — las órdenes directas (Java puro) y `…/Parecido.java` — nombres parecidos; se prueban sin Android con
-  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
+  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. Antes de reconocer nada, `…/Negacion.java` mira lo que se pide que
+  no y lo que se retira («no suba el volumen», «…, mejor no»), y `…/Varias.java` las frases con dos órdenes; `…/PlanNo.java` usa el
+  mismo criterio para frenar un plan del servidor que haga lo contrario (`pruebas/NegacionPrueba.java` y `PlanNoPrueba.java`).
+  `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
 - `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
   freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
   `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).

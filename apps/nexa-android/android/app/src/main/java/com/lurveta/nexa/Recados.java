@@ -35,7 +35,8 @@ final class Recados {
     static String entender(String original) {
         String o = original == null ? "" : original.trim().replaceAll("[.]+$", "").trim();
         String antes;
-        do { antes = o; o = o.replaceAll("(?i)^(?:porfa|por favor|oye|mira|a ver|bueno|listo|ahora|entonces|y)[ ,]+", "").replaceAll("(?i)[ ,]+(?:por favor|porfa|porfis|gracias)$", "").trim(); } while (!o.equals(antes));
+        // «Dile que muchas gracias»: esas gracias son el mensaje; las de «dile que ya voy, gracias» son para Nexa
+        do { antes = o; o = o.replaceAll("(?i)^(?:porfa|por favor|oye|mira|a ver|bueno|listo|ahora|entonces|y)[ ,]+", "").replaceAll("(?i)(?<!\\b(?:muchas|muchísimas|muchisimas|mil|tantas|que|las|dar|doy|no|sí|si))[ ,]+(?:por favor|porfa|porfis|gracias)$", "").trim(); } while (!o.equals(antes));
         String l = Ordenes.llano(o);
         if (l.length() != o.length() || l.isEmpty()) return null;
         Matcher x;
@@ -77,8 +78,13 @@ final class Recados {
         if ((x = m("(?:preguntale|preguntele|preguntarle)(?: que)? ((?:que si|si|sobre|acerca de|" + Q + ")\\b.*)", l)) != null)
             return "[" + Ordenes.paso("whatsapp", "app", app, "texto", sub(o, x, 1), "modo", "pregunta", "destino", "aqui", "cola", cola(o, l)) + "]";
 
+        // «mándale a Nati un mensaje que diga ya voy»: el «un mensaje» no es parte del nombre
+        if ((x = m("(?:" + DECIR + "|envia|manda|escribe) (?:a|al) (?:mi |la |el )?((?:(?!\\b(?:que|y|un|una)\\b).)+?)(?: (?:por|en|al) (" + WA + "))? un(?:a)? (?:mensaje|mensajito|recado|recadito|texto|nota|(whatsapp|wasap|guasap))(?: (?:por|en|al) (" + WA + "))?(?: que diga(?: que)?| que dice(?: que)?| diciendole(?: que)?| diciendo(?: que)?| que|:|,) (.+)", l)) != null)
+            return "[" + Ordenes.paso("whatsapp", "contacto", sub(o, x, 1), "app", x.group(2) != null ? x.group(2) : x.group(4) != null ? x.group(4) : x.group(3) != null ? "whatsapp" : app, "texto", sub(o, x, 5)) + "]";
+
         // «envíale a Claude Duet este mensaje: lo envió Nexa», «escríbele a mamá tal cual: …»: va como se dictó
-        if ((x = m("(?:" + DECIR + "|envia|manda|escribe)(?: un)?(?: mensaje| mensajito)? (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? (?:este mensaje|esto|lo siguiente|tal cual|textualmente|literal|literalmente|asi)[: ,]+(.+)", l)) != null)
+        if ((x = m("(?:" + DECIR + "|envia|manda|escribe)(?: un)?(?: mensaje| mensajito)? (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))?(?: que diga| diciendo| que dice)? (?:este mensaje|esto|lo siguiente|tal cual|textualmente|literal|literalmente|asi)[: ,]+(.+)", l)) != null
+            && !x.group(1).matches(".*\\b(?:que|y)\\b.*"))      // «dile a mamita que ya voy así no más»: ese «así» es del mensaje
             return "[" + Ordenes.paso("whatsapp", "contacto", sub(o, x, 1), "app", x.group(2) != null ? x.group(2) : app, "texto", sub(o, x, 3), "literal", "si") + "]";
         // «dile a Nati cómo amaneciste», «dile a mamita que cómo está»: es una pregunta aunque no se diga «pregúntale»
         if ((x = m("(?:" + DECIR + ") (?:a|al) (?:mi |la |el )?(.+?)(?: (?:por|en|al) (" + WA + "))? (" + DILE_Q + ")", l)) != null && !x.group(1).matches(".*\\bque\\b.*"))

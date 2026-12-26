@@ -51,8 +51,9 @@ final class AutomaticasNexa {
     private LocationListener lugar;
     private long desde;
     private volatile List<Automaticas.A> alDesbloquear = new ArrayList<>();
-    private volatile long alDesbloquearHasta, pideHasta;
+    private volatile long alDesbloquearHasta, pideHasta, carroHasta;
     private volatile Automaticas.A pideAlDesbloquear;
+    private volatile String carroAlDesbloquear;         // bloqueado o con la pantalla apagada no se pregunta: queda para cuando lo desbloquee
     private volatile String porConocer = "";             // el nombre del bluetooth que se preguntó si es el carro
 
     AutomaticasNexa(ManosNexa m) { this.m = m; }
@@ -114,7 +115,7 @@ final class AutomaticasNexa {
         if (!x.una && !x.pide) for (Automaticas.A y : l) if (y.cuando.equals(x.cuando) && !y.una && !y.pide) ya = y;
         if (ya == null) {
             String tope = tope(l);
-            if (tope != null) return no(tope);
+            if (tope != null) { ManosNexa.Hecho ahoraNo = OfertaNexa.ahoraNo(m, TIPO); return ahoraNo != null ? ahoraNo : tope.isEmpty() ? OfertaNexa.dar(m, TIPO, "rutinas_solas") : no(tope); }
         }
         if (!a.optBoolean("confirmada")) {
             String antes = "";
@@ -150,22 +151,22 @@ final class AutomaticasNexa {
         return "";
     }
 
-    /** null si cabe otra; si no, por qué, dicho para la persona. En la de prueba no hay tope. */
+    /** null si cabe otra; si no, por qué, dicho para la persona, o "" si su plan no las trae. En la de prueba no hay tope. */
     private String tope(List<Automaticas.A> l) {
         if (!BuildConfig.PUBLICA) return null;
         String plan = plan(true);
         if (plan.equals("avanzado")) return null;
         if (plan.equals("premium")) return l.size() < TOPE_PREMIUM ? null : "Ya tienes " + TOPE_PREMIUM + ", el tope de Premium. Borra una, o con Avanzado no hay tope.";
         if (plan.isEmpty()) return "No pude revisar tu plan. Mira el internet y pídemelo otra vez.";
-        return "Las rutinas que arrancan solas vienen con Premium, el mismo plan de Lurveta. Si me lo pides en el momento, lo hago siempre.";
+        return "";
     }
-    /** El plan de la cuenta: lo dice el servidor. Sin internet vale el último que dijo, hasta tres días. "" si no se sabe. */
+    /** El plan de la cuenta: lo dice el servidor. Solo si no contesta vale lo último que dijo, hasta tres días. "" si no se sabe. */
     private String plan(boolean preguntar) {
         if (pruebaPlan != null) return pruebaPlan;
         SharedPreferences p = prefs(m);
         String guardado = Ajustes.usuario(m).equals(p.getString("plan_de", "")) && System.currentTimeMillis() - p.getLong("plan_visto", 0) < 3 * 86400000L ? p.getString("plan", "") : "";
         if (!preguntar) return guardado;
-        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000);
+        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 8000);
         if (r.status != 200) return guardado;
         String plan = r.txt("plan");
         JSONArray f = r.json.optJSONArray("funciones");
@@ -176,7 +177,7 @@ final class AutomaticasNexa {
         return plan;
     }
 
-    ManosNexa.Hecho lista() { return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(leer(m))).dato(vistas(m)); }
+    ManosNexa.Hecho lista() { List<Automaticas.A> l = leer(m); return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(l) + (!l.isEmpty() && prefs(m).getBoolean("vencido", false) ? Automaticas.SIGUEN : "")).dato(vistas(m)); }
 
     ManosNexa.Hecho cambia(String modo, String cuando) {
         List<Automaticas.A> l = leer(m), quedan = new ArrayList<>();
@@ -361,13 +362,39 @@ final class AutomaticasNexa {
         boolean quiereCarro = false;
         for (Automaticas.A x : Automaticas.cargadas) quiereCarro |= viva(x) && x.cuando.endsWith(":carro");
         if (entra && quiereCarro && tipo.equals("bluetooth") && p.getString("carro", "").isEmpty() && !n.isEmpty() && !p.getString("no_carro", "").contains("|" + n + "|") && !n.matches(".*\\b(?:buds|airpods|audifonos?|headphones?|earbuds|pods|headset|tws|watch|band|jbl|bose|sony wh|sony wf)\\b.*")) {
+            // En una emergencia o encima de un banco no se atraviesa: la próxima vez que se conecte lo pregunta
+            String no = m.mensajeDiaEnContra();
+            if (no != null && no.matches("emergencia|encima de un banco")) { Registro.i(TAG, "automáticas: ahora no pregunto por el carro (" + no + ")"); return; }
             porConocer = n;
-            m.esperarDe("auto_carro", "carro", nombre);
-            m.preguntarSola("Se conectó «" + nombre + "». ¿Es tu carro?");
-            Registro.i(TAG, "automáticas: pregunto si ese bluetooth es el carro");
+            if (seVe()) { esElCarro(nombre); return; }
+            carroAlDesbloquear = nombre; carroHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular.");
+            Registro.i(TAG, "automáticas: al desbloquear pregunto si ese bluetooth es el carro");
             return;
         }
+        if (!entra && !n.isEmpty() && n.equals(porConocer)) { porConocer = ""; carroAlDesbloquear = null; }
         senal((entra ? "con:" : "sin:") + "audifonos");
+    }
+    /** ¿Se puede preguntar ya? Solo con la pantalla prendida y sin bloqueo: a oscuras no se abre el micrófono. */
+    private boolean seVe() { return m.puedeAhora("[{\"tipo\":\"tocar\"}]"); }
+    /**
+     * Una pregunta que Nexa hace sola: la hoja con sus botones, la dice cuando nadie esté hablando y oye la respuesta. Lo que se contesta se deja a la
+     * espera justo antes de decirla, para que un «sí» a otra cosa no cuente para esta. Sin respuesta no hace nada.
+     */
+    private void pregunta(String q, PanelNexa.Tarjeta hoja, Runnable espera) {
+        RecordatoriosNexa.notificar(m, "Nexa pregunta", q, "", true);
+        if (m.callado() && !m.ocupadaConVoz()) espera.run();      // en silencio no la dice ni abre el micrófono: queda en la notificación, y «nexa, sí» vale
+        m.preguntarCuandoPueda(q, hoja, espera);
+    }
+    private void esElCarro(String nombre) {
+        PanelNexa.Tarjeta t = PanelNexa.Tarjeta.hoja("Al subirte al carro", "", "", "", "Se conectó «" + nombre + "». ¿Es tu carro?", "Te lo pregunto una vez, para saber cuándo te subes. Si no contestas, no pasa nada.", new String[] { "Sí, es mi carro", "No es" }, new String[] { "sí", "no" }, 62);
+        t.cuido = t.sola = true;
+        Registro.i(TAG, "automáticas: pregunto si ese bluetooth es el carro");
+        pregunta("Se conectó «" + nombre + "». ¿Es tu carro?", t, () -> m.esperarDe("auto_carro", "carro", nombre));
+    }
+    /** «Saliste de la casa. ¿Le escribo a mamá?»: con el «sí» se hace; con «no» o sin respuesta, nada. */
+    private void pidePermiso(Automaticas.A x) {
+        String paso = Automaticas.paso(x.cuando), q = Automaticas.pregunta(x.pasos);
+        pregunta(paso + ". " + q, PanelNexa.Tarjeta.preguntaSola(paso, q, Automaticas.botonSi(x.pasos)), () -> m.esperarDe("auto_pide", "si", x.pasos));
     }
     /** Contestó si ese bluetooth es su carro. */
     ManosNexa.Hecho carro(boolean si) {
@@ -394,20 +421,36 @@ final class AutomaticasNexa {
     void suena(String id) { for (Automaticas.A x : leer(m)) if (x.id.equals(id) && viva(x)) { List<Automaticas.A> u = new ArrayList<>(); u.add(x); hacer(u); } }
 
     private void hacer(List<Automaticas.A> tocan) {
-        if (BuildConfig.PUBLICA && Limites.sinRutinas(plan(false))) {
-            // El plan se venció (o hace días que no se confirma): se pregunta al servidor antes de decidir
-            new Thread(() -> { if (!Limites.sinRutinas(plan(true))) ui.post(() -> hacerYa(tocan)); else Registro.i(TAG, "automáticas: el plan ya no las trae, no la hago"); }).start();
-            return;
-        }
-        ui.post(() -> hacerYa(tocan));
+        if (!BuildConfig.PUBLICA) { ui.post(() -> hacerYa(tocan)); return; }
+        // Las de asistencia no dependen del plan: se hacen ya, conteste o no el servidor
+        List<Automaticas.A> ya = Automaticas.aparta(tocan, true), esperan = Automaticas.aparta(tocan, false);
+        if (!ya.isEmpty()) ui.post(() -> hacerYa(ya));
+        if (esperan.isEmpty()) return;
+        // En las demás manda lo que diga ahora el servidor. Solo si no se le pudo preguntar vale lo último que dijo, hasta tres días
+        new Thread(() -> {
+            String plan = plan(true); boolean trae = !Limites.sinRutinas(plan);
+            if (trae && prefs(m).getBoolean("vencido", false)) { prefs(m).edit().remove("vencido").apply(); Registro.i(TAG, "automáticas: el plan volvió, siguen como estaban"); }
+            List<Automaticas.A> van = Automaticas.van(esperan, plan);
+            if (!van.isEmpty()) { ui.post(() -> hacerYa(van, ya.isEmpty() ? 1 : 8)); return; }
+            Registro.i(TAG, "automáticas: " + (plan.isEmpty() ? "hace días que no puedo confirmar el plan" : "el plan ya no las trae") + ", en pausa");
+            if (Automaticas.avisaPausa(plan, prefs(m).getBoolean("vencido", false), OfertaNexa.callada(m))) vencido();
+        }, "nexa-automaticas").start();
+    }
+    /** El plan terminó: se dice una sola vez que quedaron en pausa. No se borra ni se apaga ninguna: al renovar siguen solas. */
+    private void vencido() {
+        prefs(m).edit().putBoolean("vencido", true).apply();
+        CreadorNexa.notificar(m, 7455, "Tu plan terminó", Automaticas.EN_PAUSA); m.decirCuandoPueda(Automaticas.EN_PAUSA);
     }
 
-    private void hacerYa(List<Automaticas.A> tocan) {
+    private void hacerYa(List<Automaticas.A> tocan) { hacerYa(tocan, 1); }
+    /** `esperas`: cuántas veces de 15 segundos aguarda si Nexa está hablando; más si lo que habla es la de asistencia que salió primero. */
+    private void hacerYa(List<Automaticas.A> piden, int esperas) {
+        final List<Automaticas.A> tocan = Automaticas.porHacer(piden, leer(m)); if (tocan.isEmpty()) return;
         String no = m.mensajeDiaEnContra();
         if (no != null) {
             Registro.i(TAG, "automáticas: ahora no (" + no + ")");
             // Una hablando con Nexa espera un poco; en llamada, emergencia o un banco, esta vez no se hace
-            if (no.startsWith("Nexa")) ui.postDelayed(() -> { if (m.mensajeDiaEnContra() == null) hacerYa(tocan); }, 15000);
+            if (no.startsWith("Nexa") && esperas > 0) ui.postDelayed(() -> hacerYa(tocan, esperas - 1), 15000);
             return;
         }
         synchronized (candado) {
@@ -429,11 +472,9 @@ final class AutomaticasNexa {
         Registro.i(TAG, "automáticas: toca (" + tocan.get(0).cuando.replaceAll("^(llega|sale):.*", "$1").replaceAll("^hora:.*", "hora") + ", " + Rutinas.leer(pasos).size() + " cosas" + (decir.length() > 0 ? ", un recordatorio" : "") + (pide != null ? ", pregunto antes de enviar" : "") + ")");
         if (pide != null) {
             // Bloqueado, ni a quién ni qué: se pregunta al desbloquear
-            if (m.bloqueado()) { pideAlDesbloquear = pide; pideHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular."); }
-            else { String q = paso + ". " + Automaticas.pregunta(pide.pasos);
-            m.esperarDe("auto_pide", "si", pide.pasos);     // con el «sí» se hace; con «no» o sin respuesta, nada
-            m.proxima = PanelNexa.Tarjeta.preguntaSola(paso, Automaticas.pregunta(pide.pasos), Automaticas.botonSi(pide.pasos));
-            m.preguntarSola(q); }
+            if (!seVe()) { pideAlDesbloquear = pide; pideHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular."); }
+            // Si además hay algo que decir o hacer, la pregunta va al final: si no, eso le cortaría la escucha
+            else { final Automaticas.A x = pide; ui.postDelayed(() -> pidePermiso(x), (decir.length() > 0 ? 5000 : 0) + (Rutinas.leer(pasos).isEmpty() ? 0 : 1500)); }
         }
         if (decir.length() > 0) m.avisarSola(paso + ". " + decir);
         if (Rutinas.leer(pasos).isEmpty()) return;
@@ -463,7 +504,9 @@ final class AutomaticasNexa {
     /** Al desbloquear: lo que quedó esperando y, de mañana, lo de «al despertar». */
     void desbloqueo() {
         Automaticas.A pide = pideAlDesbloquear; pideAlDesbloquear = null;
-        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> { m.esperarDe("auto_pide", "si", pide.pasos); m.proxima = PanelNexa.Tarjeta.preguntaSola(Automaticas.paso(pide.cuando), Automaticas.pregunta(pide.pasos), Automaticas.botonSi(pide.pasos)); m.preguntarSola(Automaticas.paso(pide.cuando) + ". " + Automaticas.pregunta(pide.pasos)); }, 1500);
+        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> pidePermiso(pide), 1500);
+        String carro = carroAlDesbloquear; carroAlDesbloquear = null;
+        if (carro != null && !porConocer.isEmpty() && SystemClock.uptimeMillis() < carroHasta) ui.postDelayed(() -> esElCarro(carro), 1500);
         List<Automaticas.A> l = alDesbloquear;
         if (!l.isEmpty()) {
             alDesbloquear = new ArrayList<>();

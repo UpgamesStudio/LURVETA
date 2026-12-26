@@ -130,6 +130,9 @@
 
   // ── API ─────────────────────────────────────────────────────────────────────
   async function api(ruta, { metodo = 'GET', cuerpo, ms = 15000, sinSesion = false } = {}) {
+    if (PUB && S.token && !sinSesion && !rutaLibre(ruta, metodo) && !terminosHechos()) {      // 0.7: sin los Términos aceptados no sale nada al servidor
+      return { ok: false, status: 428, d: { code: 'TERMINOS_PENDIENTES', error: 'Para eso falta que aceptes los Términos. Ábreme y te los leo.' } };
+    }
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
     try {
       const cab = {};
@@ -152,7 +155,7 @@
     // Cerrarla de verdad: el servidor deja de aceptar ese pase. En el teléfono lo avisa la parte nativa; sin ella, desde aquí.
     if (S.token && !T && !mensaje) api('/auth/logout', { metodo: 'POST', ms: 8000 }).catch(() => {});
     S.token = ''; S.turnos = []; S.viejos = []; S.cuota = null; S.noLeidas = 0; S.agente = null;
-    guardado.poner('nexa_token', '');
+    guardado.poner('nexa_token', ''); guardado.poner('nexa_terminos', ''); terminosYa = false; tm = null; terminosTecla(false); tmPantalla(false);
     // «Tu sesión terminó» que llega de otro servidor (solo en la versión de prueba) no borra la sesión del teléfono
     if (T && (!mensaje || typeof T.mismoServidor !== 'function' || T.mismoServidor() !== false)) T.cerrarSesion();
     verEntrar(mensaje || '');
@@ -240,6 +243,8 @@
     if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
     if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
     if (evento === 'lectura') return void ponLectura();
+    if (evento === 'terminos-tecla') return teclaDeTerminos(d);
+    if (evento === 'terminos-documento') { if (tm && tm.pantalla === 'doc' && tm.doc === d.id && tm.docPon) tm.docPon(Array.isArray(d.parrafos) ? d.parrafos.map(String) : []); return; }
     if (evento === 'creacion') { quitaPensando(); const t = String(d.texto || ''); if (!t) return; pon('nexa', t); return verConversacion({ texto: t, mudo: !S.leer }); }
     if (evento === 'encargos' || evento === 'encargo-tocado') return encargosCambio(d);
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
@@ -327,7 +332,7 @@
   function verEntrar(mensaje) {
     let ocupado = false;
     const p = P.entrar({ usuario: S.usuario, error: mensaje || '' }, {
-      crear: () => abrirWeb('/login.html'),
+      crear: () => abrirWeb('/login.html'), ayuda: PUB ? () => pedirAyudaSinAceptar() : null,
       entrar: async ({ usuario, clave }) => {
         if (ocupado) return;
         if (!usuario || !clave) return p.error('Escribe tu usuario o correo y tu contraseña.');
@@ -367,7 +372,14 @@
     ir(p, { secreta: true });
   }
   /** Con sesión: el historial, la cuota y los avisos; la primera vez, los permisos. */
+  let terminosYa = false;
   function empezar(recien) {
+    if (PUB && !terminosYa) {
+      // Lámina 9: aceptar va antes del micrófono y de todo lo demás. Si esta sesión ya aceptó, no se espera al servidor
+      // (sin internet entra normal); se vuelve a consultar al llegar a Inicio y, si cambiaron, se preguntan ahí
+      if (terminosHechos()) { terminosYa = true; S.terminosVisto = 0; }
+      else return verTerminos(() => { terminosYa = true; empezar(recien); });
+    }
     if (PUB && !guardado.leer('nexa_micro')) verMicro();          // pública: lo primero que se elige es cuándo te oye, y los permisos salen con cada función
     else if (recien && !PUB && T && !telefono().manos && !guardado.leer('nexa_pasos')) { guardado.poner('nexa_pasos', '1'); verPermisos(); }
     else verInicio();
@@ -405,7 +417,7 @@
     escuchar({ prefijo: PREFIJOS[a.id] || '', promesa: PROMESAS[a.id] });
   }
   function verInicio() {
-    callar(); dejaDeOir();
+    callar(); dejaDeOir(); revisarTerminos();
     const ac = Object.assign(base(), { elegir });
     const p = S.lista ? P.lista({}, ac) : letraGrande() ? P.inicioGrande({}, ac) : P.inicio({}, ac);
     return ir(p, { casa: true, de: verInicio });
@@ -1290,6 +1302,199 @@
     oye({ final: t => { if (escena.actual !== p || !t) return; const l = llano(t), o = opciones.find(x => x[0].test(l)); if (o) o[1](); else if (!CIERRE.test(l)) pedido(t, { porVoz: true }); }, error: () => {} });
   }
 
+  // ── Lámina 9: aceptar los Términos (solo la pública) ──────────────────────────────────────────────────
+  // Va después de entrar y antes del micrófono y de cualquier permiso. Cuenta solo cuando el servidor responde bien: Nexa
+  // nunca acepta por la persona, ni la edad. La emergencia no depende de esto («Pedir ayuda» abre el marcador sin permiso).
+  const TM = O.terminos;
+  let tm = null;                     // { info, modo, despues, p, lee, intentos, guardando, tecla }
+  const terminosHechos = () => !PUB || !!(T && typeof T.terminos === 'function' ? T.terminos() : guardado.leer('nexa_terminos'));
+  const terminosGuarda = v => { if (T && typeof T.terminosGuardar === 'function') T.terminosGuardar(v || ''); else guardado.poner('nexa_terminos', v || ''); };
+  const terminosTecla = si => { if (T && typeof T.terminosTecla === 'function') T.terminosTecla(!!si); if (tm) tm.tecla = !!si; };
+  const tmPantalla = si => { if (T && typeof T.terminosPantalla === 'function') T.terminosPantalla(!!si); };
+  const terminosEstado = () => json(T && typeof T.terminosEstado === 'function' && T.terminosEstado(), {});
+  /** Lo que se puede pedir al servidor sin haber aceptado: entrar, aceptar, actualizar y borrar lo suyo. */
+  const rutaLibre = (ruta, metodo) => { const r = String(ruta).split('?')[0]; return /^\/(?:auth\/|legal\/aceptacion$|nexus\/app\/version$|nexus\/app\/apk\/)/.test(r) || metodo === 'DELETE' && /^\/(?:nexus\/(?:datos|historial)$|(?:nexus\/)?(?:casa|creaciones)(?:\/|$))/.test(r); };
+
+  async function verTerminos(despues) {
+    callar(); dejaDeOir(); terminosTecla(false);
+    const r = await api('/legal/aceptacion', { ms: 12000 });
+    if (r.status === 401) return cerrarSesion(SESION_FIN.includes(r.d.code) ? 'Tu sesión terminó. Entra otra vez.' : '');
+    if (!r.ok || typeof r.d.aceptada !== 'boolean') {
+      if (terminosHechos()) return despues();             // sin internet y ya se sabe que aceptó: entra normal
+      return verTerminosSinRed(despues);
+    }
+    S.terminosVisto = Date.now();
+    if (r.d.aceptada) { terminosGuarda(r.d.version); return despues(); }
+    terminosGuarda('');
+    tm = { info: r.d, modo: r.d.anterior ? 'cambio' : 'primera', despues, intentos: 0 };
+    mostrarTerminos(true);
+  }
+  // Para las pruebas del emulador (y sin daño en uso): vuelve a consultar los Términos como al abrir
+  window.nexaTerminos = () => { if (PUB && !S.token && cofre) { const x = sesionInicial(); S.token = x.token; S.usuario = x.usuario || S.usuario; } if (PUB && S.token) { terminosYa = false; tm = null; verTerminos(() => { terminosYa = true; verInicio(); }); } };
+  /** Una vez al día, al volver a Inicio: si cambiaron, se preguntan otra vez. Nunca en medio de una tarea o una emergencia. */
+  function revisarTerminos() {
+    if (!PUB || !S.token || Date.now() - (S.terminosVisto || 0) < 864e5 || S.tarea || S.pensando || S.enviando) return;
+    S.terminosVisto = Date.now();
+    api('/legal/aceptacion', { ms: 12000 }).then(r => { if (r.ok && r.d.aceptada === false && en('inicio') && !S.tarea) verTerminos(verInicio); });
+  }
+  const docsDe = () => (tm && tm.info && Array.isArray(tm.info.documentos) ? tm.info.documentos : []).filter(d => d && /^(?:terminos|privacidad)$/.test(d.id));
+  function mostrarTerminos(leer) {
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
+    const e = terminosEstado();
+    const p = P.terminos({ modo: tm.modo, documentos: docsDe(), grande: letraGrande() }, {
+      acepto: () => aceptar(), no: () => noAcepta(), doc: id => verDocTerminos(id), leer: () => leerTerminos(), decir: () => decirTerminos(), ayuda: () => pedirAyudaSinAceptar(),
+    });
+    tm.p = p; tm.pantalla = 'terminos';
+    ir(p, { casa: true });
+    if (e.volumenCero && T && T.terminosVibra) { T.terminosVibra(); p.estado(TM.di.volumen); }
+    if (leer && !e.lector) leePregunta(p, TM.di[tm.modo]);    // con TalkBack, Nexa no habla encima y la tecla no se usa
+  }
+  /** Lee (si hace falta, el texto de antes) y la pregunta. Solo si terminó de leerla entera, la tecla de volumen vale. */
+  async function leePregunta(p, antes, otraVez) {
+    const bien = await di(`${antes ? antes + ' ' : ''}${TM.PREG} ${TM.di.tecla}`);
+    if (!tm || escena.actual !== p) return;
+    if (bien) return terminosTecla(true);
+    if (!otraVez && conVoz()) { await new Promise(ok => setTimeout(ok, 400)); if (tm && escena.actual === p && !tm.guardando) leePregunta(p, '', true); }   // se cortó: vuelve a leer la pregunta
+  }
+  /** 9-2: «Léemelo». El resumen del servidor (manda sobre la pantalla), la pregunta y cómo contestar. */
+  async function leerTerminos() {
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
+    const resumen = TM.di.resumen(tm.info.resumen);
+    const p = P.terminosLee({ cambio: tm.modo === 'cambio', grande: letraGrande() }, { acepto: () => aceptar(), no: () => noAcepta() });
+    tm.p = p; tm.pantalla = 'lee';
+    ir(p, { casa: true });
+    const texto = `${resumen} ${TM.PREG} ${TM.di.tecla}`, t0 = Date.now(), dura = Math.max(4000, texto.length * 62);
+    let vivo = true; const paso = () => { if (!vivo || escena.actual !== p) return; p.avance(Math.min(.98, (Date.now() - t0) / dura)); requestAnimationFrame(paso); }; paso();
+    const bien = await di(texto); vivo = false;
+    if (!tm || escena.actual !== p) return;
+    p.avance(1);
+    if (bien && !terminosEstado().lector) terminosTecla(true);
+    else if (!bien && conVoz()) leePregunta(p, '', true);
+  }
+  /** Un documento dentro de la app: «Volver» regresa a la misma pantalla. */
+  function verDocTerminos(id) {
+    callar(); dejaDeOir(); terminosTecla(false);
+    const d = docsDe().find(x => x.id === id); if (!d) return;
+    const titulo = id === 'terminos' ? `Términos ${d.version}` : `Privacidad ${d.version}`;
+    let parrafos = null;
+    const p = P.terminosDoc({ titulo }, { volver: () => { callar(); mostrarTerminos(false); }, leer: () => { if (parrafos && parrafos.length) di(TM.di.documento(parrafos)); } });
+    tm.p = p; tm.pantalla = 'doc'; tm.doc = id; tm.docPon = l => { parrafos = l; p.pon(l); };
+    ir(p, { casa: true });
+    if (T && typeof T.terminosDocumento === 'function') T.terminosDocumento(id);
+    else abrirWeb(id === 'terminos' ? '/public/terminos_condiciones.html' : '/public/politica-privacidad.html');
+  }
+  /** 9-5: decirlo. Sin permiso del micrófono, primero se explica para qué es; Android pregunta en su ventana. */
+  function decirTerminos(sinExplicar) {
+    callar(); dejaDeOir(); terminosTecla(false);
+    if (!conDictado()) return tostada('Este teléfono no tiene activo el reconocimiento de voz de Android. Usa los botones o el volumen.');
+    if (!sinExplicar && !(N && N.permisoMicrofono())) {
+      const p = P.permiso({ titulo: 'Tu micrófono', pide: 'Para esto necesito el micrófono', hago: ['Lo uso ahora para oír tu respuesta'], nohago: ['No guardo tu voz'], toque: VENTANA, abrir: 'Seguir' }, { volver: () => mostrarTerminos(false), abrir: () => decirTerminos(true), no: () => mostrarTerminos(false) });
+      tm.p = p; tm.pantalla = 'permiso'; return ir(p, { casa: true });
+    }
+    const p = P.terminosVoz({ cambio: tm.modo === 'cambio', grande: letraGrande() }, { acepto: () => aceptar(), no: () => noAcepta() });
+    tm.p = p; tm.pantalla = 'voz'; tm.intentos = 0;
+    ir(p, { casa: true });
+    pregunta(p, `${TM.PREG} ${TM.di.frase}`);
+  }
+  /** Pregunta y oye. El micrófono se abre 0,7 s después de que Nexa terminó, para que no se oiga a sí misma. Solo el resultado final cuenta. */
+  async function pregunta(p, texto) {
+    await di(texto);
+    if (!tm || escena.actual !== p) return;
+    await new Promise(ok => setTimeout(ok, 700));
+    if (!tm || escena.actual !== p || tm.guardando) return;
+    const otra = () => { if (!tm || escena.actual !== p) return; if (++tm.intentos >= 2) { p.estado(TM.di.noEntendi); return di(`${TM.di.noEntendi} Usa los botones de abajo.`); } pregunta(p, `${TM.di.noEntendi} ${TM.PREG} ${TM.di.frase}`); };
+    oye({ nivel: v => p.nivel && p.nivel(v),
+      final: t => {
+        if (!tm || escena.actual !== p) return;
+        const k = TM.entiende(t);                          // lo dicho no se guarda: se mira aquí y se suelta
+        if (k === 'acepto') return aceptar();
+        if (k === 'no') return noAcepta();
+        if (k === 'leer') return leerTerminos();
+        if (k === 'tuya') { p.estado(TM.di.tuya); return di(`${TM.di.tuya} ${TM.PREG}`).then(() => otra()); }
+        otra();
+      },
+      error: () => otra() });
+  }
+  /** Acepto: POST con la versión que dio el GET. Mientras, los botones quietos. Solo con respuesta buena se guarda y sigue. */
+  async function aceptar() {
+    if (!tm || tm.guardando) return;
+    callar(); dejaDeOir(); terminosTecla(false);
+    tm.guardando = true;
+    const p = tm.p.estado ? tm.p : null;
+    if (p) { p.quieto(true); p.estado(TM.di.guardando + '…'); }
+    const r = await api('/legal/aceptacion', { metodo: 'POST', cuerpo: { version: tm.info.version, acepto: true }, ms: 20000 });
+    tm.guardando = false;
+    if (r.ok && r.d && r.d.success !== false && r.d.version === tm.info.version) {
+      terminosGuarda(r.d.version); tmPantalla(false);
+      const sigue = tm.despues; tm = null;
+      tostada(TM.di.listo); di(TM.di.listo);
+      return sigue();
+    }
+    if (r.status === 401) return cerrarSesion(SESION_FIN.includes(r.d.code) ? 'Tu sesión terminó. Entra otra vez.' : '');
+    if (r.status === 409) {                                 // cambiaron mientras: se muestran otra vez, nunca se acepta solo
+      tostada(TM.di.cambiaron); await di(TM.di.cambiaron);
+      return verTerminos(tm ? tm.despues : verInicio);
+    }
+    if (r.status === 0) return verTerminosSinRed(tm.despues);
+    if (p) { p.quieto(false); p.estado(TM.di.noGuardo, true); p.foco('acepto'); }
+    di(TM.di.noGuardo);
+  }
+  /** Ahora no (9-6): lo de siempre sigue; lo que usa el servidor espera. */
+  function noAcepta() {
+    if (!tm || tm.guardando) return;
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
+    const t = tm;
+    const p = P.terminosNo({}, {
+      escribir: () => { if (!(T && typeof T.terminosCorreo === 'function' && T.terminosCorreo(String(t.info.contacto || '')))) tostada(`Escríbenos a ${t.info.contacto || 'Lurveta'}.`); },
+      ver: () => { tm = t; mostrarTerminos(true); },
+      ayuda: () => pedirAyudaSinAceptar(),
+      seguir: () => { callar(); tm = null; tmPantalla(false); t.despues(); },
+      solo: () => { callar(); tm = null; tmPantalla(false); t.despues(); },
+      salir: () => { callar(); tm = null; tmPantalla(false); cerrarSesion(); },
+    });
+    tm.p = p; tm.pantalla = 'no';
+    ir(p, { casa: true });
+    if (!terminosEstado().lector) di(TM.di.no);
+  }
+  /** 9-7: sin internet no se guarda ni se da por aceptado. */
+  function verTerminosSinRed(despues) {
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
+    const p = P.terminosSinRed({}, { ayuda: () => pedirAyudaSinAceptar(), otra: () => verTerminos(despues), seguir: () => { callar(); tm = null; tmPantalla(false); despues(); } });
+    if (tm) { tm.p = p; tm.pantalla = 'sin-red'; }
+    ir(p, { casa: true });
+    if (!terminosEstado().lector) di(TM.di.sinRed);
+  }
+  /** «Pedir ayuda» sin aceptar: el marcador, con el primer contacto de emergencia o la línea del país. La persona toca llamar. */
+  function pedirAyudaSinAceptar() {
+    callar(); dejaDeOir();
+    const t = T && typeof T.pedirAyuda === 'function' ? T.pedirAyuda() : '';
+    if (t) tostada(t); else tostada('Marca el número de emergencias de tu país.');
+  }
+  /** La tecla de volumen (la parte nativa avisa): 9-3 mientras se mantiene, y al llegar a 3 s, la misma respuesta que el botón. */
+  function teclaDeTerminos(d) {
+    if (!tm) return;
+    if (d.que === 'empieza') {
+      const de = tm.p, sube = d.tecla === 'subir';
+      tm.oprime = P.terminosOprime({ tecla: d.tecla, documentos: docsDe() }, { cancelar: () => { terminosTecla(false); vuelveDeOprimir(de); } });
+      tm.oprimeDe = de; tm.oprime.cuenta(0, 0);
+      ir(tm.oprime, { casa: true });
+      di(sube ? TM.di.oprime : TM.di.oprimeNo);
+      return;
+    }
+    if (d.que === 'segundo' && tm.oprime) { tm.oprime.cuenta(d.segundos, d.segundos / 3); if (d.segundos < 3) di(d.segundos === 1 ? 'dos' : 'uno'); return; }
+    if (d.que === 'suelta') { const de = tm.oprimeDe; tm.oprime = null; di(d.tecla === 'subir' ? 'No aceptaste nada.' : 'No pasa nada.'); vuelveDeOprimir(de); return; }
+    if (d.que === 'listo') {
+      const de = tm.oprimeDe; tm.oprime = null;
+      if (de && escena.actual !== de) { de.nodo.inert = false; ir(de, { casa: true }); }
+      return d.tecla === 'subir' ? aceptar() : noAcepta();
+    }
+  }
+  function vuelveDeOprimir(de) {
+    if (!tm) return;
+    if (de) { tm.p = de; de.nodo.inert = false; ir(de, { casa: true }); }
+    if (!terminosEstado().lector) setTimeout(() => { if (tm && escena.actual === de) terminosTecla(true); }, 300);    // ya había leído la pregunta: la tecla sigue valiendo
+  }
+
   /** 7-1: la persona elige cuándo se abre el micrófono. Nada queda encendido sin que lo escoja. */
   function verMicro(despues) {
     callar(); dejaDeOir();
@@ -1405,12 +1610,21 @@
     ir(p);
     preguntaVoz(p, O.publica.di.pagar(datos), [[/^(?:no|ahora no|volver|cancela)/, () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d)], ...l.map(m => [m.id === 'paypal' ? /pay ?pal|dolar/ : /mercado|pse|tarjeta|peso|saldo/, () => abrirPago(p, x, d, m)])]);
   }
-  async function abrirPago(p, x, d, m) {
-    callar(); dejaDeOir(); p.espera(true);
-    const r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: { producto: 'plan:' + x.id, medio: m.id }, ms: 30000 });
+  let pagando = false;       // una sola petición de pago a la vez, venga de un toque, de la voz o de la pregunta
+  /** si: las preguntas del servidor que la persona ya aceptó en esta compra. Sin ninguna, la petición es la de siempre. */
+  async function abrirPago(p, x, d, m, si = []) {
+    if (escena.actual !== p) return;
+    if (pagando) return tostada('Un momento.');
+    pagando = true; callar(); dejaDeOir(); p.espera(true);
+    let r;
+    try { r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: Object.assign({ producto: 'plan:' + x.id, medio: m.id }, si.length ? { si } : {}), ms: 30000 }); } finally { pagando = false; }
     if (escena.actual !== p) return p.espera(false);
     if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
-    const base0 = { medio: m.id, x, d, turno: 0 };
+    const base0 = { medio: m.id, x, d, turno: 0 }, q = !r.ok && r.d.pregunta;
+    // Antes de cobrar, el servidor pregunta algo: solo la persona contesta. Si vuelve a preguntar lo ya aceptado, no se insiste
+    if (q && q.texto && q.boton && q.si && !si.includes(String(q.si))) return preguntaPago({ texto: String(q.texto), boton: String(q.boton), que: `${nombreDe(x)} por ${O.publica.tiempo(x.dias)}`, monto: m.monto, moneda: m.moneda }, pp => abrirPago(pp, x, d, m, [...si, String(q.si)]));
+    // Un pago de antes sin resolver: se dice y no se vuelve a pedir. Aunque la compra siga «abierta», no es que haya salido sin pagar
+    if (r.d.code === 'PAGO_POR_CONFIRMAR' || (r.d.code === 'PAGO_PENDIENTE' && !r.d.compra)) return pagoEnDuda(r.d.error);
     if (!r.ok && r.d.compra) { pago = Object.assign(base0, { id: r.d.compra.id, medio: r.d.compra.medio }); return pintaCompra(r.d.compra); }      // ya pagada o en revisión: no se cobra otra vez
     if (!r.ok || !r.d.url) { p.espera(false); const t = r.d.error || 'No se pudo abrir la ventana de pago. Inténtalo en un momento.'; tostada(t); return dice(t); }
     pago = Object.assign(base0, { id: String(r.d.compra.id), medio: m.id, fuera: true });
@@ -1418,16 +1632,47 @@
     // Detrás de la ventana queda «Confirmando»: es lo que se ve al volver
     setTimeout(() => { if (pago && escena.actual === p) verConfirmando(); }, 400);
   }
+  /** La pregunta del servidor antes de cobrar. Sigue solo con el botón o con su frase completa dicha en voz alta; un «sí» suelto no compra. */
+  function preguntaPago(q, sigue) {
+    callar(); dejaDeOir();
+    const no = () => { if (escena.actual !== p) return; callar(); dejaDeOir(); verInicio(); const t = 'No compré nada y no se te cobró.'; tostada(t); dice(t); };
+    const si = () => sigue(p);             // abrirPago no deja salir dos peticiones ni seguir si ya se cambió de pantalla
+    const p = P.pagoPregunta(q, { volver: no, si, no });
+    ir(p);
+    // Lo que Nexa dice en voz alta nunca lleva la frase entera: si el micrófono recoge su eco, no puede comprar. Con un lector de
+    // pantalla encendido, que sí lee el botón entero, por voz solo se puede decir que no
+    const frase = llano(q.boton), resto = (/^\s*s[ií][\s,]+(.+)$/i.exec(q.boton) || [])[1] || '', porVoz = frase.split(' ').length > 2 && !!resto && !telefono().lector;
+    const como = `Si no quieres, di «no». Para seguir, toca el botón${porVoz ? `, o di «sí» y enseguida «${resto}»` : ': por voz no vale'}.`;
+    let dicho = ' ', ecos = 4;
+    const oir = (texto, veces) => {
+      if (texto) dicho += llano(texto) + ' ';
+      preguntaVoz(p, texto, [
+        [/^(?:nexa )?(?:que )?(?:no|nada|mejor no|ahora no|cancel\w*|dej[ae]\w*|olvid\w*|volver|atras)\b/, no],
+        [{ test: l => l.includes(' ') && dicho.includes(' ' + l + ' ') }, () => { if (ecos-- > 0) oir('', veces); }],      // es su propia voz: ni compra ni es una orden
+        [{ test: l => porVoz && l.replace(/^nexa /, '').replace(/(?: (?:por favor|porfa|nexa))+$/, '') === frase }, si],
+        // «sí», «dale» o «cómpralo» sueltos pueden ser para otra persona o venir de un televisor: no compran
+        [/^(?:nexa )?(?:si|sip|sisas|claro|dale|hagale|hazlo|listo|ok|okay|vale|bueno|ya|de una|obvio|por supuesto|confirm\w*|acept\w*|adelante|correcto|compr\w*|pag\w*|quiero)\b/, () => { if (veces) oir('Con eso no compro. ' + como, veces - 1); }]]);
+    };
+    // El texto del servidor no siempre dice qué es ni cuánto vale: se dice y se ve en la hoja, antes del botón
+    oir(`${q.texto} Es ${q.que}, ${q.moneda === 'USD' ? O.publica.plata(q.monto, 'USD').replace('US$', '') + ' dólares' : Math.round(q.monto).toLocaleString('es-CO') + ' pesos'}. ${como}`, 2);
+  }
+  /** Un pago anterior sigue sin resolver: el texto del servidor y nada que cobre. */
+  function pagoEnDuda(texto) {
+    callar(); dejaDeOir(); O.senal('fallo', { sonido: false });
+    const t = String(texto || 'Estamos confirmando tu pago anterior y no te cobramos otra vez.');
+    ir(P.pagoDuda({ texto: t }, { volver: verInicio, listo: () => { callar(); verInicio(); } }));
+    return dice(t);
+  }
   function verConfirmando() { const p = P.pagoEspera({ medio: pago.medio }, { volver: verCasa, seguir: () => { callar(); verInicio(); } }); ir(p); return p; }
-  /** Al volver de la ventana. por: vino por el enlace de vuelta (terminó algo ahí); no: el proveedor dijo que salió sin pagar. */
-  async function volvioDePagar(id, no, sinEnlace) {
+  /** Al volver de la ventana. no: el proveedor dijo que salió sin pagar; sinEnlace: solo cerró la ventana; sigue: ya se estaba confirmando y se vuelve a mirar. */
+  async function volvioDePagar(id, no, sinEnlace, sigue) {
     if (!PUB || !S.token || !/^[a-f\d]{24}$/.test(id)) return;
     if (!pago || pago.id !== id) pago = { id, medio: 'mercadopago', turno: 0 };
     pago.fuera = false;
     const yo = ++pago.turno, mia = pago, vigente = () => pago === mia && mia.turno === yo;
     const p = en('pago-espera') ? escena.actual : verConfirmando();
-    if (!no && !sinEnlace) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
-    const veces = no ? 1 : sinEnlace ? 4 : 12;
+    if (!no && !sinEnlace && !sigue) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
+    const veces = no || sigue ? 1 : sinEnlace ? 4 : 12;
     let c = null;
     for (let i = 0; i < veces; i++) {
       if (i) await new Promise(ok => setTimeout(ok, 2500));
@@ -1439,7 +1684,11 @@
     }
     // Cerró la ventana sin pagar: se le pregunta al servidor antes de decirlo (si el pago entró, gana el pago). Si volvió por el enlace, puede estar en camino: se sigue esperando.
     if ((!c || c.estado === 'abierta') && (no || sinEnlace)) { const r = await api(`/tienda/ventana/${id}/cancelar`, { metodo: 'POST', cuerpo: {} }); if (!vigente()) return; if (r.ok && r.d.compra) c = r.d.compra; }
-    if (!c || c.estado === 'abierta') return;            // sigue «Confirmando»; el teléfono pregunta solo y avisa
+    // Sin internet o todavía en camino: mientras «Confirmando» siga en la pantalla no deja de preguntarle al servidor (el teléfono, además, avisa)
+    if (!c || c.estado === 'abierta') {
+      do { await new Promise(ok => setTimeout(ok, 12000)); if (!vigente() || escena.actual !== p) return; } while (document.hidden);
+      return volvioDePagar(id, no, sinEnlace, true);
+    }
     if (escena.actual === p) pintaCompra(c); else if (c.estado === 'aprobada') tostada(`Ya tienes ${/avanzado/i.test(c.nombre) ? 'Avanzado' : 'Premium'}.`);
   }
   async function pintaCompra(c) {

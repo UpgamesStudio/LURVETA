@@ -238,7 +238,7 @@ final class Encargos {
     static int ventana(int total, int va) { return total <= 3 || va <= 1 ? 0 : Math.min(va - 1, total - 3); }
 
     // Lo que se contesta a «¿lo empiezo?»
-    static boolean esSi(String l) { return l.matches("(?:(?:si|claro|dale|hazlo|hagale|empieza|empiezalo|empiezala|arranca|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien|asi es|asi esta bien|perfecto|vale|bueno|hecho|va|sale|encargate|ponte en eso)\\b[ ,]*)+.{0,24}") && !l.matches(".*\\b(?:pero|mejor|cambia|que sean|menos|solo|mas)\\b.*"); }
+    static boolean esSi(String l) { return !Callar.yaNo(l) && l.matches("(?:(?:si|claro|dale|hazlo|hagale|empieza|empiezalo|empiezala|arranca|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien|asi es|asi esta bien|perfecto|vale|bueno|hecho|va|sale|encargate|ponte en eso)\\b[ ,]*)+.{0,24}") && !l.matches(".*\\b(?:pero|mejor|cambia|que sean|menos|solo|mas)\\b.*"); }
     static boolean esNo(String l) { return l.matches("(?:no|nada|cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|mejor no|todavia no|ahora no|dejalo asi|no gracias|no lo empieces|no empieces)\\b.{0,20}") && !l.matches(".*\\b(?:que sean|menos de|mejor (?!no)|sino|cambia)\\b.*"); }
     static boolean esCambio(String l) { return l.matches("(?:cambiar? algo|cambialo|cambiale(?: algo)?|quiero cambiar(?:le|lo)?(?: algo)?|corrige(?:lo)?|corregir|editar|edita(?:lo)?|hay que cambiar(?:le|lo)?(?: algo)?|espera,? cambia algo|le falta algo|falta algo)"); }
     /** «Mejor de menos de tres millones», «que sean HP», «y que tengan garantía», «cinco»: corrige lo que se acaba de repetir. */

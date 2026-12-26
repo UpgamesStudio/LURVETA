@@ -68,8 +68,8 @@ public class CompraNexa extends JobService {
     /** Solo la versión de prueba (PruebaOrden): esa pantalla hace de ventana de pago, o esa compra queda en camino. */
     static void prueba(String paquete) { if (BuildConfig.DEBUG) { con = paquete; abierta = System.currentTimeMillis(); } }
     static void sigue(Context c, String id) { if (BuildConfig.DEBUG) seguir(c, id, 0); }
-    /** La persona volvió a Nexa: se acabó la ventana. */
-    static void volvio() { abierta = 0; con = ""; }
+    /** La persona volvió a Nexa: se acabó la ventana. true si había una puesta. */
+    static boolean volvio() { boolean habia = abierta > 0; abierta = 0; con = ""; return habia; }
 
     // ── Seguimiento: el plan lo enciende el servidor; aquí solo se pregunta y se avisa ──
     private static void seguir(Context c, String id, int vez) {

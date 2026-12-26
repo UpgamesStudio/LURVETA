@@ -14,3 +14,8 @@ ok "con el «sí» pasa las dos, y avisó una sola vez" "tramo '--- SIN CHOQUE -
 ok "lo muestra ya con las horas nuevas y nada se cruza" "tramo '--- SE CORRIO ---' '--- VER Y QUITAR ---' | grep -q 'A las 10 de la mañana, reunión con Laura, hasta las 3 de la tarde.*A las 3 y media de la tarde, entregar la portada.*A las 5 y media de la tarde, pagar la luz' && ! tramo '--- SE CORRIO ---' '--- VER Y QUITAR ---' | grep -q 'te cae en plena'"
 ok "«borra el plan de hoy» lo quita y lo devuelve a los pendientes" "tramo '--- SE CORRIO ---' '--- VER Y QUITAR ---' | grep -q 'Entregar la portada vuelve a tus pendientes' && tramo '--- SE CORRIO ---' '--- VER Y QUITAR ---' | grep -q 'prueba: día pendientes 1, plan no'"
 ok "«¿dónde me cabe ir al banco?» le busca hueco" "tramo '--- SE CORRIO ---' '--- VER Y QUITAR ---' | grep -q 'te propongo.*ir al banco'"
+T26="tramo '--- VER Y QUITAR ---' '--- SACAR UNA ---'"
+ok "«quita ir al banco de mi día», ya aceptado: sale del día con su recordatorio" "$T26 | grep -q 'Listo, quité ir al banco de tu día y su recordatorio'"
+ok "al mostrarlo ya no está, y lo demás sigue" "$T26 | grep 'panel: dice' | grep -q 'reunión con Laura.*entregar la portada' && ! $T26 | grep 'panel: dice' | grep 'reunión con Laura' | grep -q 'banco'"
+ok "la reunión, que es con otra persona, no la quita" "$T26 | grep -q 'puede ser con otra persona, así que no lo quito yo'"
+ok "«ya no voy a entregar la portada hoy» también la saca, sin la IA" "$T26 | grep -q 'Listo, quité entregar la portada de tu día'"

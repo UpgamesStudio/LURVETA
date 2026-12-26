@@ -158,7 +158,7 @@ final class LlamadasNexa extends BroadcastReceiver {
         Registro.i(TAG, "llamadas: respuesta «" + l + "»");
         boolean si = l.matches(".*\\b(?:si|contesta|contestar|contestala|responde|responder|respondela|acepta|aceptar|atiende|dale|claro|de una|hagale|okay|ok)\\b.*");
         boolean no = l.matches(".*\\b(?:no|rechaza|rechazar|rechazala|cuelga|colgar|cuelgala|ignora|ignorala|despues|ahora no)\\b.*");
-        if (no && !l.matches("^si\\b.*")) { rechazar(); return; }
+        if (no && (!l.matches("^si\\b.*") || Callar.yaNo(l))) { rechazar(); return; }
         if (si) { contestar(); return; }
         if (++intentos < 2) { preguntar(); return; }
         restaurarTimbre();

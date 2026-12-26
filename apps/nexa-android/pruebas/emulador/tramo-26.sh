@@ -58,4 +58,12 @@ decir 'nexa borra el plan de hoy' 1; espera_n 'dia: quitado' 1 20; gancho "--es 
 decir 'nexa mis pendientes' 1; espera_n 'fin ok' 1 20; sleep 2; gancho "--es oido 'gracias'" 3
 decir 'nexa donde me cabe ir al banco' 1; espera_n 'te propongo' 1 25; sleep 1; gancho "--es oido 'dale'" 1; espera_n 'dia: aceptado' 1 20; gancho "--es oido 'gracias'" 3
 marca 'VER Y QUITAR' "$P" 60
+
+# 6. Con el día ya aceptado, sacar una sola cosa: se va del día y su recordatorio también, sin preguntarle a la IA. Lo que es con otra persona no se quita
+gancho "--es dia_estado 1" 1
+decir 'nexa quita ir al banco de mi dia' 1; espera_n 'dia: sacada una' 1 20; gancho "--es dia_estado 1" 1; gancho "--es oido 'gracias'" 3
+decir 'nexa quita la reunion con laura de mi dia' 1; espera_n 'no lo quito yo' 1 20; gancho "--es oido 'gracias'" 3
+decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 25; sleep 3; foto e26-05-sin-banco; gancho "--es oido 'listo'" 3
+decir 'nexa ya no voy a entregar la portada hoy' 1; espera_n 'dia: sacada una' 2 20; gancho "--es dia_estado 1" 1; gancho "--es oido 'gracias'" 3
+marca 'SACAR UNA' "$P" 60
 $ADB shell "content delete --uri 'content://com.android.calendar/calendars/$CAL?$AC'" > /dev/null 2>&1 || true; gancho "--es dia_borrar 1" 1

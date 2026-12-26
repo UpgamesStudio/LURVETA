@@ -53,14 +53,47 @@ public class CallarPrueba {
         // La cuenta atrás de un envío, una llamada o una publicación: cualquier «no», de tú, de usted o de vos, lo para. En la duda no sale
         for (String d : new String[] { "no", "no lo mandes", "no lo mande", "no lo mandés", "no la llame", "no la llames", "no la llamés", "no le escriba", "no lo envíe", "no lo haga", "no publique", "no la publique todavía", "cancele", "cancelá", "cancélelo", "cancele la llamada",
             "cancela el mensaje", "mejor no", "no mejor no", "espere", "esperá", "espérese", "espéreme un momento", "aguante", "aguantá", "déjelo así", "déjalo", "dejá", "dejalo quieto", "detenga eso", "deténgase", "frene", "frená", "pare", "pará", "párelo", "quieta", "todavía no", "aún no", "después",
-            "mejor luego", "me equivoqué", "ese no era", "a ella no", "uy no no no", "ay, ese no", "nexa no lo mande por favor", "cámbielo", "cambiá eso", "borre eso", "bórralo", "corrige eso", "olvídelo", "olvidate", "un momento", "un segundito no", "ya no", "no señora", "no gracias", "cállate", "apágate", "eso no era así" })
+            "mejor luego", "me equivoqué", "ese no era", "a ella no", "uy no no no", "ay, ese no", "nexa no lo mande por favor", "cámbielo", "cambiá eso", "borre eso", "bórralo", "corrige eso", "olvídelo", "olvidate", "un momento", "un segundito no", "ya no", "no señora", "no gracias", "cállate", "apágate", "eso no era así", "nada", "nada, nada", "bórrelo", "quieto ahí", "no era para ella" })
             ok(Callar.para(d), "«" + d + "» debería parar la cuenta atrás");
+        // Un «no» de cortesía es un sí; un freno de verdad después, ya no
+        for (String d : new String[] { "sí, no hay problema", "dale, no importa", "cómo no", "claro, cómo no", "no hay problema", "sí, no te preocupes", "sí, no se preocupe", "hágale, no pasa nada", "dale sin miedo", "por qué no", "listo, no hay lío", "sí señora, cómo no", "bueno, no importa", "mándelo, no hay problema", "nexa sí, no hay problema", "envíalo, no pasa nada", "no faltaba más" })
+            { ok(!Callar.para(d), "«" + d + "» es un sí, no para"); ok(Callar.afirma(d), "«" + d + "» es un sí"); }
+        for (String d : new String[] { "sí, no, espera", "dale, no, mejor no", "no hay problema, pero no lo mande", "sí, pero todavía no", "claro que no", "no, no importa", "olvídalo, no importa", "no importa, déjalo", "cómo no, espere", "sí, espera", "no, tranquila", "listo, no lo mande", "no pasa nada, bórrelo" })
+            { ok(Callar.para(d), "«" + d + "» sí para"); ok(!Callar.afirma(d), "«" + d + "» no es un sí"); }
+        ok(!Callar.afirma("no importa"), "«no importa» solo no alcanza para enviar");
+        // Un pedazo de su propio aviso no es la persona
+        String av = "A Mamita, por WhatsApp: «No me esperes, llego después». Lo envío en 3 segundos. Di «espera» para detenerlo.";
+        for (String d : new String[] { "no me esperes", "no me esperes llego después", "di espera para detenerlo", "llego después", "para detenerlo" }) ok(!Callar.para(d, av), "«" + d + "» es su propia voz");
+        for (String d : new String[] { "espera", "no", "no lo mandes", "no, no lo mande", "cancele", "después", "espere un momento", "mejor no me esperes no lo mandes" }) ok(Callar.para(d, av), "«" + d + "» sí es la persona");
+        // Ya marcando: solo cuelga una orden clara de colgar
+        for (String d : new String[] { "cuelga", "cuelgue", "cuélgale", "cuelga ya", "cuelgue la llamada", "corta la llamada", "corte", "córtala", "cancela", "cancele la llamada", "no la llames", "no la llame", "no la llamés", "no llames a Nati", "mejor no la llame", "no la llame todavía", "termina la llamada", "nexa cuelga por favor", "colgá" }) ok(Callar.cuelga(d), "«" + d + "» cuelga");
+        for (String d : new String[] { "cuelga", "cuelgue", "corta la llamada", "cancela la llamada" }) ok(Callar.nombraLlamada(d), "«" + d + "» nombra la llamada");
+        for (String d : new String[] { "cancela", "no la llames", "cancélalo" }) ok(!Callar.nombraLlamada(d), "«" + d + "» no nombra la llamada");
+        for (String d : new String[] { "no", "espere", "espérame un momento", "espera", "un momento", "déjelo así", "mejor no", "todavía no", "no cuelgues", "no cuelgue", "aguanta", "nada", "cállate", "gracias", "chao", "olvídalo", "ya no", "no señora", "para", "quieta", "corta el pan", "no me llames", "no corte" }) ok(!Callar.cuelga(d), "«" + d + "» no cuelga una llamada");
         for (String d : new String[] { "", "sí", "dale", "mándalo ya", "mándelo", "envíalo", "hágale", "de una", "ya", "gracias", "listo", "ok", "sí señora", "claro que sí", "correcto" }) ok(!Callar.para(d), "«" + d + "» no para la cuenta atrás");
         // …y mientras trabaja, la frase entera de cancelar, también de usted y de vos
         for (String d : new String[] { "cancele", "cancele eso", "no la llame", "no lo mande", "nexa, no lo haga", "espérese", "cancelá", "frene", "no la llamés", "pare eso" }) ok(Callar.frena(d), "«" + d + "» frena lo que hace");
         for (String d : new String[] { "no suba el volumen", "dile a Nati que no lo mande", "espera a mi mamá en la puerta", "llama a mamita", "no llegues tarde le digo siempre" }) ok(!Callar.frena(d), "«" + d + "» no es cancelar");
         for (String d : new String[] { "no la llame", "espéreme", "aguante", "después" }) ok(!Callar.cancelaDictado(d), "dictando, «" + d + "» es el mensaje");
         for (String d : new String[] { "cancele", "no lo mande" }) ok(Callar.cancelaDictado(d), "dictando, «" + d + "» cancela");
+        for (String f : new String[] { "no canceles nada", "no lo canceles", "no pares" }) ok(!Callar.para(f), "«" + f + "» no frena");
+        for (String f : new String[] { "no cancele", "cancele", "no, cancela", "no lo mandes" }) ok(Callar.para(f), "«" + f + "» sí frena");
+        ok(Callar.esSuVoz("que no canceles nada", "A Nati, por WhatsApp: «No canceles nada». Lo envío en 3 segundos."), "eco con «que»"); ok(Callar.soloCortesia("no importa") && !Callar.soloCortesia("dale, no importa") && !Callar.soloCortesia("no"), "«no importa» se pregunta");
+        // «Ya no…» nunca es un sí, aunque «ya» suelto sí lo sea
+        for (String f : new String[] { "ya no importa", "no, ya no importa", "bueno, ya no importa", "listo, ya no importa", "dale, ya no importa", "ya no pasa nada", "ya no hace falta", "ya no, gracias", "ya no te preocupes", "no se preocupe, ya no", "ok, ya no hace falta", "ya no es necesario", "sí, ya no", "ya no hay problema", "ay ya no importa déjalo", "no importa ya", "ya qué", "ay, ya qué", "ya para qué", "ya qué más da", "bueno, ya qué", "no hace falta ya" }) {
+            ok(Callar.para(f), "«" + f + "» para la cuenta atrás"); ok(!Callar.afirma(f), "«" + f + "» no es un sí"); ok(!Callar.soloCortesia(f), "«" + f + "» no se pregunta, para");
+            String v = Limites.deVerdad(Parecido.llano(f)); ok(v.matches("(?:no|dej).*"), "«" + f + "» a una pregunta es un no: " + v); ok(!Limites.si(f), "«" + f + "» no da permiso"); ok(!Encargos.esSi(Parecido.llano(f)), "«" + f + "» no empieza un encargo"); }
+        for (String f : new String[] { "ya no importa", "ya no hace falta", "ya no, gracias", "ya no te preocupes", "ya no pasa nada", "bueno, ya no importa" }) ok(Callar.frena(f) && Callar.de(f) == Callar.Fuerza.FUERTE, "«" + f + "» desiste");
+        for (String f : new String[] { "ya", "ya mismo", "ya, mándalo", "dale, no importa", "sí, no hay problema", "sí, ya",
+            "mándalo así no más", "así no más, mándelo", "envíalo no más", "dale no más", "mándelo nomás", "hágale no más", "déjalo así y mándalo", "déjelo así y mándelo ya", "así está bien, mándalo", "no le cambies nada y mándalo", "sí, mándalo así no más por favor", "no importa, ya mándalo", "no importa, mándalo" })
+            { ok(Callar.afirma(f) && !Callar.para(f), "«" + f + "» sigue siendo un sí"); ok(!Limites.deVerdad(Parecido.llano(f)).matches("no\\b(?! importa).*|dej.*"), "«" + f + "» a una pregunta no es un no"); }
+        for (String f : new String[] { "no más", "ya no más", "déjalo así", "déjalo así no más", "déjelo así", "no, no más", "bueno, no más", "mándalo no, mejor no", "no lo mandes no más", "no mandes más", "déjalo así y no lo mandes", "no lo mandes así no más" }) ok(Callar.para(f) && !Callar.afirma(f), "«" + f + "» frena");
+        for (String f : new String[] { "sí, no hay problema", "cómo no", "claro, cómo no", "dale, no importa" }) ok(Limites.deVerdad(Parecido.llano(f)).equals("si"), "«" + f + "» a una pregunta es un sí");
+        for (String f : new String[] { "no lo canceles", "no", "claro que no", "no importa", "sí, no, espera", "no hay problema, pero no" }) ok(!Limites.deVerdad(Parecido.llano(f)).equals("si"), "«" + f + "» a una pregunta no es un sí");
+        for (String f : new String[] { "espera", "espérate", "un momento", "no, espera", "nexa espera un momento", "aguanta" }) ok(Callar.espera(f), "«" + f + "» es que todavía no");
+        for (String f : new String[] { "espera a mi mamá", "sí", "no", "espérame en la casa", "para mamita" }) ok(!Callar.espera(f), "«" + f + "» no es solo esperar");
+        ok(!Callar.para("así no más") && !Callar.afirma("así no más"), "«así no más» suelto se pregunta");
+        ok(!Callar.cancelaDictado("ya no importa"), "dictando, «ya no importa» es el mensaje");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

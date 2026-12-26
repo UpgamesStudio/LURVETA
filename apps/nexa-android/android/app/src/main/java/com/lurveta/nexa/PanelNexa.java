@@ -381,7 +381,7 @@ final class PanelNexa {
     /** Tras una orden, se queda oyendo un pedido más. Devuelve false si no conviene y el panel se cierra como siempre. */
     private boolean seguir() {
         String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada" : apagada() && motivoAOscuras() == null ? "pantalla apagada"
-            : enLlamada() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
+            : enLlamada() || s.marcando() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
         if (no != null) { Registro.i(TAG, "conversación: no queda abierta, " + no); return false; }
         // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
         // de darlo por música: así un sonido que justo se acaba no cierra la conversación
@@ -474,15 +474,17 @@ final class PanelNexa {
     /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
     /** ¿Lo último que dijo terminaba en pregunta? */
     boolean acabaDePreguntar() { return ultimoDicho != null && ultimoDicho.trim().replaceAll("[»\"]+$", "").endsWith("?"); }
-    void callar(final String dicho) {
+    void callar(final String dicho) { callar(dicho, false); }
+    /** conNexa: lo dijo llamándola por su nombre. */
+    void callar(final String dicho, final boolean conNexa) {
         ui.post(() -> {
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
             // Lo que avisaba que iba a hacer (enviar, apagar) también se entera: antes, con «nexa, cancela» dicho encima, la cuenta seguía
             if (s.emergencia != null) s.emergencia.lineaLista();
-            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena || Callar.para(dicho) && !Callar.agradece(dicho) ? "cancela" : ""); } else if (tocarHoja != null && frena) tocarHoja.dicho("cancela");
-            s.soltarEspera(); s.frenar(dicho); GuiaNexa.fin(s);
+            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena || Callar.para(dicho) && !Callar.agradece(dicho) ? "cancela" : ""); } else if (tocarHoja != null && (frena || Callar.para(dicho) && !Callar.agradece(dicho))) tocarHoja.dicho("cancela");
+            s.soltarEspera(); s.frenar(dicho, conNexa); GuiaNexa.fin(s);
             cerrarCallada();
         });
     }
@@ -515,6 +517,7 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
+            boolean suToque = sostenido || hojaPorToque || !pidieron;
             if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
             if (!t.isEmpty()) hojaPorToque = false;           // lo que siga (otra pregunta, la conversación abierta) va sin la hoja
             aroLibre();
@@ -527,9 +530,24 @@ final class PanelNexa {
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
             if (esEco(t, true)) {
                 Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
+                // Mientras dice lo que va a hacer («Llamo a Nati»), ponerse a oír otra vez dejaba la llamada esperando: sigue donde iba
+                if (tocarHoja != null && alOir == null) { String sigue = cortado; Runnable despues = trasCortado; cortado = null; trasCortado = null; if (sigue != null) hablar(sigue, despues); else if (despues != null) despues.run(); return; }
                 if (abierta) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); }
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
+            }
+            // Mientras avisa lo que va a hacer, un pedazo de su propio aviso («no me esperes», del mensaje) no es la persona: sigue la cuenta
+            if (!t.isEmpty() && tocarHoja != null && Callar.esSuVoz(t, ultimoDicho) && !Callar.cancela(t) && !Callar.frena(t)) {
+                Registro.i(TAG, "panel: es su propio aviso, la cuenta sigue");
+                if (alOir != null) { escuchar(); return; }
+                if (cortado == null) return;
+                t = "";
+            }
+            // Con una llamada andando, un «cuelgue» sin «nexa» puede ser para quien está al otro lado: solo cuelga si se lo dijeron a ella
+            if (!t.isEmpty() && !suToque && alOir == null && tocarHoja == null && (enLlamada() || s.marcando()) && EscuchaNexa.orden(t) == null && Callar.cuelga(t)) { Registro.i(TAG, "panel: en una llamada y sin «nexa», «cuelga» puede ser para la otra persona"); return; }
+            // 0.7.0: «no, llame a la policía» dicho en la cuenta atrás de otra cosa: esa cosa no se hace, y la ayuda se atiende. Antes solo se oía el «no»
+            if (!t.isEmpty() && (alOir != null || tocarHoja != null) && !EmergenciaNexa.enCurso && !s.confirmaAyuda && !(s.emergencia != null && s.emergencia.preguntoLaLinea()) && Socorro.urgente(t)) {
+                Registro.i(TAG, "panel: pidió ayuda encima de otra cosa, eso no se hace"); final Oido r = alOir != null ? alOir : tocarHoja; alOir = null; tocarHoja = null; sinTonoFin = false; cortado = null; trasCortado = null; r.dicho("cancela"); enviar(t, false); return;
             }
             // 0.6.11: «cállate», «silencio», «apágate», «gracias», «chao»… la callan en cualquier momento, sin responder ni preguntar
             // nada, y nunca van al servidor ni a la pantalla. Una emergencia en curso no se corta así. En el texto de un mensaje
@@ -537,7 +555,7 @@ final class PanelNexa {
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
-                if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || (s.ocupado() || s.marcando()) && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
+                if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
                     if (s.emergencia != null) s.emergencia.lineaLista();
                     if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.para(t) && !Callar.agradece(t) || Callar.cancela(t) ? "cancela" : ""); }
                     else if (tocarHoja != null && (Callar.cancela(t) || Callar.frena(t))) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
@@ -1373,10 +1391,40 @@ final class PanelNexa {
             k.drawText(q, cx, cy - 8 * dp, p);
             if (!por.isEmpty()) {
                 p.setColor(GR);
-                ajusta(p, por, Math.min(18 * sp, 26 * dp), 11 * dp, ancho);
-                entero &= p.measureText(por) <= ancho + 1;
-                k.drawText(por, cx, cy + 16 * dp + p.getTextSize() * .45f, p);
+                float nombre = p.getTextSize(), ideal = Math.min(18 * sp, 26 * dp);
+                ajusta(p, por, ideal, 11 * dp, ancho);
+                float una = p.getTextSize();
+                // «WhatsApp Business» no crece en un renglón: si queda muy por debajo de lo que pide la letra, va en dos (nunca más grande que el nombre)
+                String[] dos = una < ideal * .8f ? partir(por) : null;
+                float z = dos == null ? 0 : enDos(dos, Math.min(ideal, Math.max(una, nombre)));
+                if (z > una * 1.1f) {
+                    p.setTextSize(z);
+                    for (int i = 0; i < 2; i++) k.drawText(dos[i], cx, cy + 16 * dp + z * (.45f + 1.12f * i), p);
+                } else {
+                    p.setTextSize(una);
+                    entero &= p.measureText(por) <= ancho + 1;
+                    k.drawText(por, cx, cy + 16 * dp + una * .45f, p);
+                }
             }
+        }
+        /** Los dos renglones más parejos; null si es una sola palabra. */
+        private String[] partir(String t) {
+            String[] m = null; float menor = Float.MAX_VALUE;
+            for (int i = t.indexOf(' '); i > 0; i = t.indexOf(' ', i + 1)) {
+                String a = t.substring(0, i), b = t.substring(i + 1); float w = Math.max(p.measureText(a), p.measureText(b));
+                if (w < menor) { menor = w; m = new String[] { a, b }; }
+            }
+            return m;
+        }
+        /** El tamaño más grande con el que los dos renglones quedan dentro del aro, que abajo se cierra; 0 si no caben. */
+        private float enDos(String[] l, float ideal) {
+            float libre = 80 * dp;
+            for (float z = ideal; z >= 11 * dp; z -= .5f * dp) {
+                p.setTextSize(z); boolean cabe = true;
+                for (int i = 0; i < 2 && cabe; i++) { float abajo = 16 * dp + z * (.45f + 1.12f * i) + z * .22f; cabe = abajo < libre && p.measureText(l[i]) / 2 <= Math.sqrt(libre * libre - abajo * abajo); }
+                if (cabe) return z;
+            }
+            return 0;
         }
         @Override public boolean entero() { return entero; }
     }
@@ -2536,6 +2584,11 @@ final class PanelNexa {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
             if (t.isEmpty()) return;
+            // 0.7.0: «nexa, bórrelo» dicho encima de «Lo envío en 3 segundos»: es para lo que está por hacer. Antes contestaba «Sigo con lo anterior», y con
+            // eso cortaba su propio aviso y se quedaba esperando sin atender la siguiente orden
+            if ((alOir != null || tocarHoja != null) && s.ocupado() && !EmergenciaNexa.enCurso && !Socorro.urgente(t)) {
+                Registro.i(TAG, "panel: con «nexa», encima de lo que iba a hacer"); cortado = null; trasCortado = null; tocado(t); return;
+            }
             // (si la pantalla se apagó justo al terminar de hablarle, sigue siendo la misma conversación a la vista: no cuenta como llamarla a oscuras)
             pidieron = true; claroUltimo = SystemClock.uptimeMillis(); if (claroUltimo < oscuraHasta) oscuraHasta = claroUltimo + OSCURA_LLAMADA;
             soltarOido();
@@ -2659,9 +2712,12 @@ final class PanelNexa {
         if (!mensaje.isEmpty()) t = mensaje;
         else if (!r.optBoolean("ok")) t = !fallo.isEmpty() ? fallo : !ultimo.isEmpty() ? ultimo : "No pude terminar.";
         else t = ultimo.isEmpty() ? "Hecho." : ultimo;
-        t = t.replaceAll("[*#`_]+", "").replaceAll("[ \\t]+", " ").replaceAll(" ?\\n ?", "\n").replaceAll("\\n{2,}", "\n\n").trim();
+        t = SIGNOS.matcher(t).replaceAll("$1").replaceAll("[ \\t]+", " ").replaceAll(" ?\\n ?", "\n").replaceAll("\\n{2,}", "\n\n").trim();
         return t.matches("(?s).*[.!?…»]$") ? t : t + ".";
     }
+
+    // Los signos de formato sobran; el guion bajo de un usuario («@ana_99») o de un nombre de archivo, no
+    static final java.util.regex.Pattern SIGNOS = java.util.regex.Pattern.compile("(@[\\w.-]+)|[*#`]+|(?<![\\p{L}\\d])_+|_+(?![\\p{L}\\d])");
 
     // 0.6.9: lo de todos los días con el tono «más tierna» (Tono.java). Con «más seria», o en las pruebas, sale como siempre.
     private int vezTierna;
@@ -2672,6 +2728,9 @@ final class PanelNexa {
 
     private void hablar(String t, Runnable despues) {
         t = tierno(t);
+        // 0.7.0: si empieza a decir algo, ya es otra conversación, aunque la orden haya llegado entera con el «nexa» y sin abrir otra escucha: un
+        // «cállate» o un «espera» encima de su voz es para ahora, no un resto tardío de la que se cerró por silencio
+        if (escucha == escuchaCerrada) escucha++;
         // Una frase nueva con algo que hacer después manda sobre un cierre que hubiera quedado programado de la frase anterior
         if (despues != null) ui.removeCallbacks(autoCierre);
         ui.removeCallbacks(finDeVoz);
@@ -2727,6 +2786,7 @@ final class PanelNexa {
         cortado = null; trasCortado = null; cortadoPorToque = false;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
         if (s.emergencia != null && s.emergencia.insiste(false)) { s.soltarEspera(); return; }      // la línea de emergencias sí se pregunta otra vez
+        if (s.saludSinRespuesta()) return;
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
         if (quedaHoja > 0 && panel != null) { int q = quedaHoja; quedaHoja = 0; oyePregunta = false; Registro.i(TAG, "panel: no contestó, la hoja se queda un rato y no oigo más"); EscuchaNexa.pausa(false); ui.removeCallbacks(autoCierre); ui.postDelayed(autoCierre, q); return; }

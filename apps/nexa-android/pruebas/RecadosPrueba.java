@@ -138,6 +138,11 @@ public class RecadosPrueba {
         dicta("dile a Nati que buenos días que la amo", "Buenos días. Te amo");
         dicta("dile a Juan que gracias por todo y que lo espero mañana", "Gracias por todo y te espero mañana");
         dicta("dile a Nati que ya voy y que me espere", "Ya voy y espérame");
+        // Lo dictado se queda entero: el final no es una muletilla de la orden
+        dicta("dígale a Nati que espere un momento", "Espera un momento"); dicta("dile a Nati que me espere un momento", "Espérame un momento"); dicta("dile a Nati que llego en un momento", "Llego en un momento");
+        dicta("dile a Nati que muchas gracias", "Muchas gracias"); { String r = Ordenes.entender("dile que muchas gracias"); if (r == null || !r.contains("\"texto\":\"muchas gracias\"")) System.out.println("✗ dile que muchas gracias → " + r); } dicta("dile a Nati que venga ya", "Ven ya"); dicta("dile a Nati que venga ahora mismo", "Ven ahora mismo"); dicta("dile a Nati que no salga ahora", "No salgas ahora");
+        dicta("dile a Nati que sí", "Sí"); dicta("escríbele a Nati que ya voy, un segundo", "Ya voy, un segundo"); dicta("mándale a Nati que me espere un ratico", "Espérame un ratico");
+        es("dile a Nati que ya voy y prende la linterna ya", "[{\"tipo\":\"whatsapp\",\"contacto\":\"Nati\",\"texto\":\"ya voy\"},{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
         dicta("dile a mamita que ya llegué y que si necesita algo", "Ya llegué. ¿Necesitas algo?");
         dicta("dile a Nati que la amo", "Te amo");
         dicta("dile a Nati que la amo mucho", "Te amo mucho");
@@ -186,6 +191,20 @@ public class RecadosPrueba {
         dicta("dile a Nati que la llamo mañana y que buenas noches", "Te llamo mañana y buenas noches");
         dicta("dile a Nati que lo siento y que la quiero", "Lo siento y te quiero");
         dicta("dile a Nati que la quiero pero que estoy ocupado", "Te quiero pero que estoy ocupado");
+        // El nombre es solo el nombre: ni «un mensaje» ni lo que sigue
+        varias(w("contacto", "Nati", "texto", "ya voy"), "mándale a Nati un mensaje que diga ya voy", "mándale a Nati un mensaje que diga que ya voy", "envíale a mi Nati un mensajito diciendo que ya voy", "escríbele a Nati un texto: ya voy", "manda a Nati un recado que ya voy");
+        es("mándale a Nati un whatsapp que diga ya voy", w("contacto", "Nati", "app", "whatsapp", "texto", "ya voy"));
+        es("mándale a Nati un mensaje por whatsapp business que diga ya voy", w("contacto", "Nati", "app", "whatsapp business", "texto", "ya voy"));
+        es("escríbele a Nati así: ya voy", w("contacto", "Nati", "texto", "ya voy", "literal", "si"));
+        es("dile a Nati así te quiero mucho", w("contacto", "Nati", "texto", "te quiero mucho", "literal", "si"));
+        es("mándale a Nati que diga así: ya voy", w("contacto", "Nati", "texto", "ya voy", "literal", "si"));
+        dicta("dile a mamita que ya voy así no más", "Ya voy así no más");
+        dicta("dile a Nati que me quedó así de grande", "Me quedó así de grande");
+        dicta("dile a Nati que lo hice tal cual me dijo mi papá", "Lo hice tal cual me dijo mi papá");
+        // Sin decir a quién: las gracias que son el mensaje van enteras; las que son para Nexa, no
+        for (String[] f : new String[][] { { "dile que muchas gracias", "muchas gracias" }, { "dile que gracias", "gracias" }, { "dile que mil gracias", "mil gracias" }, { "dile que muchísimas gracias", "muchísimas gracias" }, { "dile que no gracias", "no gracias" }, { "dile que muchas gracias por favor", "muchas gracias" }, { "dile que ya voy gracias", "ya voy" }, { "dile que ya voy, por favor", "ya voy" } }) {
+            String x = Ordenes.entender(f[0]); boolean si = x != null && x.contains("\"texto\":\"" + f[1] + "\""); if (si) bien++; else { mal++; System.out.println("  ✗ «" + f[0] + "» → " + x); }
+        }
         System.out.println("Recados: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

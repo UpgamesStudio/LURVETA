@@ -32,6 +32,9 @@ espera_n 'panel: dice «En el carro voy a encender la linterna' 1 25
 gancho "--es oido 'no'" 4
 gancho "--es auto_estado 1" 1
 foto e19-01-crear
+# La conversación la cierra la persona. Si se cerraba sola por silencio justo antes del aviso de los audífonos, el «espera» de la prueba
+# llegaba con el número de esa conversación cerrada y se descartaba; en un celular, lo que se dice abre siempre una escucha nueva
+gancho "--es oido 'gracias'" 3
 marca 'SE CREA HABLANDO' "$P" 40; $ADB logcat -c || true
 
 # 2. Se conectan: lo dice, y con «espera» no lo hace. La siguiente vez sí

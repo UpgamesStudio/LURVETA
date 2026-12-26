@@ -110,7 +110,7 @@ public class MensajesNexa extends NotificationListenerService {
     // Las apps de SMS de fábrica: algunas no marcan sus avisos como «mensaje»
     private static final java.util.regex.Pattern SMS = java.util.regex.Pattern.compile("com\\.google\\.android\\.apps\\.messaging|com\\.android\\.(?:mms|messaging)(?:\\..*)?|com\\.samsung\\.android\\.messaging");
     static final class Vista {
-        String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, correo; long cuando; int cuantos = 1;
+        String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, vetada, correo; long cuando; int cuantos = 1;
         /** El texto completo, cuando la notificación trae más que el renglón que se ve. */
         String entero() { return largo.length() > texto.length() ? largo : texto; }
         Avisos.Llegada llegada() { return new Avisos.Llegada(app, secreta ? "" : titulo, mensaje, grupo); }
@@ -151,7 +151,8 @@ public class MensajesNexa extends NotificationListenerService {
         if (dePrueba && x.getString("nexa.tapado") != null) v.texto = "Sensitive notification content hidden";
         v.largo = str(cs(x, Notification.EXTRA_BIG_TEXT));
         v.correo = Notification.CATEGORY_EMAIL.equals(n.category);
-        v.secreta = Avisos.secreto(paquete, v.app, titulo, v.texto);
+        v.vetada = NombreApp.vetada(this, paquete) || Vetadas.nombre(v.app);
+        v.secreta = v.vetada || Avisos.secreto(paquete, v.app, titulo, v.texto);
         v.cuando = s.getPostTime();
         return v;
     }
@@ -309,8 +310,11 @@ public class MensajesNexa extends NotificationListenerService {
     }
 
     /** Nexa ya dijo este chat en voz alta: no lo repite hasta que llegue algo nuevo. */
+    /** Cuándo empezó a leerle el último chat, en el reloj que no se mueve. */
+    static volatile long leidoEn = -1;
     static void dicho(Mensajes.Chat c) {
         if (c == null || c.mensajes.isEmpty()) return;
+        leidoEn = android.os.SystemClock.uptimeMillis();
         c.dichoHasta = c.mensajes.get(c.mensajes.size() - 1).cuando;
         synchronized (chats) { dichos.put(c.clave, c.dichoHasta); }
     }

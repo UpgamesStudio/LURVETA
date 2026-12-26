@@ -50,7 +50,12 @@ final class Ajustes {
     static void sesion(Context c, String token, String usuario) {
         synchronized (Ajustes.class) {
             String t = token == null ? "" : token;
-            p(c).edit().remove("token").putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();
+            // La aceptación de los Términos va con la sesión: otra sesión (o ninguna) la vuelve a consultar. La página vuelve a
+            // pasar la misma sesión al abrir; esa no borra nada
+            boolean otra = t.isEmpty() || !t.equals(token(c)) || !(usuario == null ? "" : usuario).equals(usuario(c));
+            SharedPreferences.Editor e = p(c).edit().remove("token");
+            if (otra) e.remove("terminos");
+            e.putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();
             tokenVivo = t;
         }
         if (token != null && !token.isEmpty()) DatosNexa.entro(c, usuario);

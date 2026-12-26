@@ -70,6 +70,8 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** «No veo bien», dicho en la app sin el servicio de accesibilidad: es de la propia app y se hace igual. */
     @JavascriptInterface
     public String pideLectura(String clara, String letra, String segun) { return LecturaNexa.pide(actividad, clara, letra, segun); }
+    /** Cerró la ventana de pago y Nexa está delante otra vez: la página le pregunta al servidor cómo quedó. */
+    void volvioSinEnlace() { Registro.i("ManosNexa", "compra: la ventana de pago ya no está; se le pregunta al servidor"); avisar("pendiente", null); }
     void lecturaCambio() { avisar("lectura", null); }
 
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
@@ -97,6 +99,40 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     @JavascriptInterface
     public void cerrarSesion() { salir(actividad); }
+
+    // ── 0.7, lámina 9: los Términos ──────────────────────────────────────────────────────────────────────
+    /** La versión aceptada en esta sesión ("" si falta). */
+    @JavascriptInterface
+    public String terminos() { return TerminosNexa.guardada(actividad); }
+    /** Solo después de que el servidor respondió bien al POST, o de que el GET dijo que la cuenta ya aceptó. "" la olvida. */
+    @JavascriptInterface
+    public void terminosGuardar(String version) { TerminosNexa.guardar(actividad, version); }
+    /** Arma o desarma la tecla de volumen de la pantalla de los Términos. */
+    @JavascriptInterface
+    public void terminosTecla(boolean si) { TerminosNexa.armar(actividad, si, this::avisar); }
+    /** La pantalla de los Términos se abrió o se fue: mientras está, Nexa no acepta por la persona. */
+    @JavascriptInterface
+    public void terminosPantalla(boolean si) { TerminosNexa.pantalla(si); }
+    /** { lector, volumenCero } */
+    @JavascriptInterface
+    public String terminosEstado() {
+        try { return new JSONObject().put("lector", TerminosNexa.lector(actividad)).put("volumenCero", TerminosNexa.volumenCero(actividad)).toString(); } catch (Exception e) { return "{}"; }
+    }
+    @JavascriptInterface
+    public void terminosVibra() { TerminosNexa.vibraDos(actividad); }
+    /** Abre el marcador con el primer contacto de emergencia o la línea de emergencias. Devuelve lo que se dice. */
+    @JavascriptInterface
+    public String pedirAyuda() { final String[] r = { "" }; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); actividad.runOnUiThread(() -> { r[0] = TerminosNexa.pedirAyuda(actividad); l.countDown(); }); try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* sigue */ } return r[0]; }
+    /** «Escribir a Lurveta»: abre el correo con la dirección que dio el servidor. La persona escribe y envía. */
+    @JavascriptInterface
+    public boolean terminosCorreo(String correo) {
+        if (correo == null || !correo.matches("^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,120}\\.[A-Za-z]{2,12}$")) return false;
+        try { actividad.startActivity(new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + correo)).putExtra(android.content.Intent.EXTRA_SUBJECT, "Mis datos en Lurveta")); return true; }
+        catch (Exception e) { return false; }
+    }
+    /** El documento en párrafos; responde por el evento «terminos-documento». */
+    @JavascriptInterface
+    public void terminosDocumento(String id) { TerminosNexa.armar(actividad, false, this::avisar); TerminosNexa.documento(actividad, id); }
 
     /**
      * ¿La interfaz y la parte nativa hablan con el mismo servidor? En la versión final, siempre. En la de prueba, la parte
@@ -176,6 +212,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("android", Build.VERSION.SDK_INT)
                 .put("avisos", Ajustes.avisos(actividad) && AvisosNexa.permiso(actividad))
                 .put("manos", m != null || manosEnAjustes())
+                .put("lector", lectorDePantalla())
                 .put("ocupado", m != null && m.ocupado())
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
@@ -207,6 +244,12 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     private boolean manosEnAjustes() {
         String lista = Settings.Secure.getString(actividad.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         return lista != null && lista.contains(new ComponentName(actividad, ManosNexa.class).flattenToString());
+    }
+
+    /** ¿Hay un lector de pantalla encendido (TalkBack)? Lee en voz alta los botones, y el micrófono podría oírlo. */
+    private boolean lectorDePantalla() {
+        android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) actividad.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE);
+        return am != null && am.isTouchExplorationEnabled();
     }
 
     // ── Avisos ──────────────────────────────────────────────────────────────────

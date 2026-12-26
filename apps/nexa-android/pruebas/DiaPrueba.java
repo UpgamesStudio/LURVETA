@@ -20,7 +20,16 @@ public class DiaPrueba {
     static void seRepite() {
         { List<Dia.C> l = lamina(); for (Dia.C c : l) if (c.id.equals("r1")) c.fija = true; String antes = ver(l), r = Dia.cambia(l, "pasa lo de la luz a las 4 de la tarde", AHORA, D0, TZ); ok("lo que se repite no se corre desde el día", r != null && r.startsWith("Ese se repite") && ver(l).equals(antes), r + " / " + ver(l)); }
     }
-    public static void main(String[] a) {
+    static void saca(boolean dia, String q, String... fs) { for (String f : fs) { String r = Dia.saca(f, dia); ok("sacar «" + f + "» → " + q, Objects.equals(r, q), r); if (dia && q != null) ok("«" + f + "» es de su día", String.valueOf(Dia.entender(f)).contains("\"que\":\"sacar\""), Dia.entender(f)); } }
+    static void sacarUna() {
+        saca(true, "lavar el carro", "quita lavar el carro de mi día", "nexa, quítame lavar el carro del plan", "quite lavar el carro de mi día, por favor", "saca lavar el carro del día de hoy", "borra lavar el carro de mi plan de hoy", "ya no voy a lavar el carro hoy, quítalo de mi día", "bájale lavar el carro a mi día".replace(" a mi", " de mi"));
+        saca(true, "carro", "saca lo del carro de mi día", "quita lo del carro de mi plan"); saca(true, "ir al banco", "elimina ir al banco del horario de hoy");
+        saca(true, null, "quita el plan de mi día", "borra todo de mi día", "quita lavar el carro", "quita eso de mi día");
+        saca(false, "lavar el carro", "quita lavar el carro", "ya no voy a lavar el carro hoy", "hoy no alcanzo a lavar el carro", "al final no voy a lavar el carro", "quítame lavar el carro de hoy"); saca(false, null, "voy a lavar el carro", "quita todo", "no voy a salir");
+        Dia.C c = new Dia.C("1", "Lavar el carro", "pend", D0, D0), l = new Dia.C("2", "Llamar a Laura", "pend", D0, D0);
+        ok("todas sus palabras", Dia.toda(c, "lo del carro") && Dia.toda(c, "lavar el carro") && Dia.toda(l, "llamar a laura"), ""); ok("no es la misma cosa", !Dia.toda(l, "el mensaje de laura") && !Dia.toda(c, "la foto del carro") && !Dia.toda(c, "eso"), "");
+    }
+    public static void main(String[] a) { sacarUna();
         da("armar", "hoy", "¿cómo me organizo hoy?", "organízame el día", "nexa, ármame el día", "arma mi día", "ayúdame a organizarme", "ayúdame a organizar mi día por favor", "no sé por dónde empezar", "¿qué hago primero hoy?", "por dónde empiezo", "acomódame el día", "planéame la tarde",
             "hazme un plan para hoy", "hoy cómo me organizo", "cuádrame el día", "organízame que tengo mil cosas", "me puedes ayudar a organizarme hoy", "¿en qué orden hago mis cosas hoy?", "no me alcanza el día", "me va a alcanzar el tiempo hoy", "repárteme las tareas de hoy", "tengo mil cosas que hacer, organízame",
             "organízame la agenda", "reorganízame el día", "ey, hágame un horario para hoy", "ay nexa ayúdame a ordenar mi día que estoy enredado", "dame un plan para el día", "quiero organizar mi día", "¿cómo hago para que me alcance el día?", "ordéname las cosas de hoy", "prográmame el día");

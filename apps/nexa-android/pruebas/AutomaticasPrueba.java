@@ -132,6 +132,22 @@ public class AutomaticasPrueba {
             { "al dormir silencia el celular baja el brillo y revisa que haya alarma y que este cargando", "volumen|todo|brillo|alarma|carga" }, { "cuando conecte los audífonos pon mi música sube el volumen léeme los mensajes", "volumen|mensajes" } };
         for (String[] pg : pegadas) { String pp = Ordenes.entender(pg[0]); boolean si = pp != null; for (String q : pg[1].split("\\|")) si &= pp != null && pp.contains(q); ok("pegadas: «" + pg[0] + "»", si, pp); }
         for (String s : new String[] { "dile a Nati baja el volumen prende la linterna", "pon la canción sube el volumen", "cuando conecte los audífonos baja el brillo", "baja el brillo" }) ok("no se parte: " + s, Ordenes.pegadas(s).equals(s), Ordenes.pegadas(s));
+        // El plan terminó: se pausan sin borrarlas, se dice una vez y vuelven solas al renovar; las de asistencia siguen
+        java.util.List<Automaticas.A> hay = new java.util.ArrayList<>();
+        for (String s : new String[] { "volumen:0|brillo:20", "musica:mi lista", "lectura:grande", "mensajes:leer", "linterna:si|agenda:hoy" }) { String[] q = s.split("\\|"); StringBuilder b = new StringBuilder("["); for (String z : q) b.append(b.length() > 1 ? "," : "").append("{\"tipo\":\"").append(z.split(":")[0]).append("\",\"accion\":\"").append(z.split(":")[1]).append("\"}"); Automaticas.A x = new Automaticas.A(); x.pasos = b.append("]").toString(); hay.add(x); }
+        for (String p : new String[] { "premium", "avanzado" }) ok("con " + p + " van todas", Automaticas.van(hay, p).size() == 5 && !Automaticas.avisaPausa(p, false, false), "");
+        java.util.List<Automaticas.A> van = Automaticas.van(hay, "gratis");
+        ok("vencido: siguen las de asistencia y no las otras", van.size() == 3 && !van.contains(hay.get(0)) && !van.contains(hay.get(1)), van.size()); ok("vencido: no se borra ninguna", hay.size() == 5, "");
+        java.util.List<Automaticas.A> ya = Automaticas.aparta(hay, true), esperan = Automaticas.aparta(hay, false);
+        ok("servidor lento o caído: las de asistencia salen antes de preguntarle", ya.equals(java.util.Arrays.asList(hay.get(2), hay.get(3), hay.get(4))), ya.size());
+        ok("cada una sale por un solo lado", ya.size() + esperan.size() == hay.size() && java.util.Collections.disjoint(ya, esperan), "");
+        ok("las que esperan dependen del plan", Automaticas.van(esperan, "premium").equals(esperan) && Automaticas.van(esperan, "gratis").isEmpty() && Automaticas.van(esperan, "").isEmpty(), "");
+        java.util.List<Automaticas.A> luego = new java.util.ArrayList<>(); for (int i = 0; i < 5; i++) { hay.get(i).id = "r" + i; hay.get(i).ultima = 1000; Automaticas.A y = new Automaticas.A(); y.id = "r" + i; y.ultima = i == 1 ? 9000 : 1000; if (i != 0) luego.add(y); }
+        ok("ni la que ya se hizo mientras esperaba ni la que borró salen otra vez", Automaticas.porHacer(hay, luego).equals(hay.subList(2, 5)), "");
+        ok("al renovar vuelven", Automaticas.van(hay, "premium").equals(hay), "");
+        ok("vencido: se dice", Automaticas.avisaPausa("gratis", false, false), ""); ok("se dice una sola vez", !Automaticas.avisaPausa("gratis", true, false), "");
+        ok("no se dice en una emergencia ni en una llamada", !Automaticas.avisaPausa("gratis", false, true), ""); ok("sin saber el plan no se dice que terminó", !Automaticas.avisaPausa("", false, false) && Automaticas.van(hay, "").size() == 3, "");
+
         System.out.println("Rutinas que arrancan solas: " + bien + " bien, " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

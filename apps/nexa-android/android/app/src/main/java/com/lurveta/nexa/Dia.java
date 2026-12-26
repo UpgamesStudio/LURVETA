@@ -41,6 +41,17 @@ final class Dia {
     private static String limpio(String t) { return java.text.Normalizer.normalize(t == null ? "" : t, java.text.Normalizer.Form.NFC).replaceAll("[¿?¡!.;:«»\"]+(?=\\s|$)|(?<=\\s|^)[¿?¡!.;:«»\"]+", " , ").replaceAll("[¿?¡!«»\"]+", " ").replaceAll("\\s*(?:,\\s*)+", ", ").replaceAll("\\s+", " ").replaceAll("^[, ]+|[, ]+$", ""); }
     static String llano(String t) { return igual(limpio(t)).replaceAll("^(?:(?:nexa|oye|hey|ey|hola|mira|ve|bueno|pues|listo|ay|uy|por favor|porfa)[ ,]+)+", "").replaceAll("[ ,]+(?:por favor|porfa|nexa|gracias)$", "").trim(); }
 
+    private static final String SACA = "(?:quita|quitame|quite|quiteme|saca|sacame|saque|saqueme|borra|borrame|borre|borreme|elimina|elimine|tacha|tache|cancela|cancele|olvida|bajale|descarta)(?:l[ao]s?)?";
+    /** Qué cosa quiere sacar de su día. `nombraElDia`: solo si lo dice («de mi día», «del plan»); sin eso puede ser cualquier otra cosa y hay que mirar si está en su día. */
+    static String saca(String original, boolean nombraElDia) {
+        String l = llano(original), del = " (?:(?:de|en) (?:mi|el)|del) (?:dia(?: de hoy| armado)?|plan(?: de hoy| del dia| de mi dia)?|horario(?: de hoy)?)";
+        Matcher m = p(SACA + "(?: lo)?(?: de(?:l| la)?)? (?<q>.{2,70}?)" + del).matcher(l); if (m.matches()) return de(m.group("q"));
+        m = p("(?:ya )?no (?:quiero|voy a|alcanzo a|puedo|pude) (?<q>.{3,70}?)(?: hoy)?[ ,]+" + SACA + del).matcher(l); if (m.matches()) return de(m.group("q"));
+        if (nombraElDia) return null;
+        m = p(SACA + "(?: lo)?(?: de(?:l| la)?)? (?<q>.{2,70}?)(?: de hoy| hoy| para hoy)?").matcher(l); if (m.matches()) return de(m.group("q"));
+        m = p("(?:(?:hoy )?ya no|hoy no|(?:al final|mejor|siempre) (?:hoy )?no) (?:voy a|alcanzo a|puedo|pude|quiero|toca|hay que|tengo que) (?<q>.{3,70}?)(?: hoy)?").matcher(l); return m.matches() ? de(m.group("q")) : null;
+    }
+    private static String de(String q) { q = q.trim(); return q.matches("(?:el |la |mi |todo(?: el| mi)? ?)?(?:dia|plan|todo|eso|esto|horario)?") ? null : q; }
     /** Lo que se pide del día armado o de los pendientes. null si no es de esto. */
     static String entender(String original) {
         String l = llano(original); if (l.isEmpty() || l.matches(".*\\b(?:lurveta|publicaciones|descargas|viaje|cumpleanos|fiesta|fotos|galeria|carpetas?|archivos|contactos|escritorio|apps|aplicaciones|playlist|canciones)\\b.*")) return null;
@@ -59,6 +70,8 @@ final class Dia {
         if (dia.isEmpty()) return null;
         // Quitar el que se armó
         if (l.matches("(?:quita|borra|cancela|olvida|deshaz|elimina|ya no quiero)(?:me)? (?:el (?:dia|plan)(?: de hoy)? que (?:me )?(?:armaste|hiciste|organizaste)|(?:mi |el )?(?:dia armado|plan del dia|plan de hoy|plan de mi dia))")) return paso("quitar");
+        // Sacar una sola cosa del día ya aceptado: «quita lavar el carro de mi día»
+        String saca = saca(original, true); if (saca != null) return paso("sacar", "de", saca);
         if (l.matches("(?:muestra(?:me)?|a ver|ver|dime|lee(?:me)?|como (?:va|quedo|esta|queda))(?: como (?:va|quedo|esta|queda))? (?:mi dia(?: armado)?|el dia armado|mi plan(?: de hoy| del dia)?|el plan (?:de hoy|del dia))(?: armado| de hoy)?|mi dia armado|que sigue (?:hoy|en mi dia|ahora en mi dia)")) return paso("ver");
         // «¿Dónde me cabe ir al banco?», «¿a qué hora puedo ir al banco hoy?», «búscale un hueco a lo de la portada»
         m = p("(?:(?:en que (?:momento|hueco|rato)|donde|cuando|a que horas?) (?:me cabe|me queda(?: tiempo| un hueco| espacio| rato)?(?: para)?|puedo meter|meto|podria|puedo|me conviene|me da tiempo de|alcanzo a)|(?:busca|buscame|buscale|hazme|hazle|abreme|encuentrame|encuentra) (?:un )?(?:hueco|espacio|rato|campo|ratico|tiempo|espacito|huequito)(?: hoy| manana)? (?:para|a))(?: hoy| manana)?(?: lo de| a)? (?<q>.{3,80}?)(?: (?:hoy|manana))?").matcher(l);
@@ -136,6 +149,12 @@ final class Dia {
         C mejor = null; int puntos = 0, empate = 0;
         for (C c : l) { int n = 0; String t = " " + Parecido.llano(c.que).replaceAll("[^a-z0-9ñ ]", " ") + " "; for (String w : s.trim().split(" ")) if (w.length() >= 3 && (t.contains(" " + w + " ") || w.length() > 4 && t.contains(" " + w.substring(0, w.length() - 1)))) n++; if (n > puntos) { puntos = n; mejor = c; empate = 1; } else if (n == puntos && n > 0) empate++; }
         return empate == 1 ? mejor : null;
+    }
+    /** ¿Todo lo que dijo está en esa cosa? «borra el mensaje de Laura» no es «Llamar a Laura». */
+    static boolean toda(C c, String q) {
+        String t = " " + Parecido.llano(c.que).replaceAll("[^a-z0-9ñ ]", " ") + " "; int n = 0;
+        for (String w : Parecido.llano(q).replaceAll("\\b(?:el|la|los|las|lo|un|una|de|del|con|para|por|mi|mis|que|a|al|y|en|ir|hacer|esa|ese|eso)\\b", " ").replaceAll("[^a-z0-9ñ ]", " ").trim().split(" +")) { if (w.isEmpty()) continue; if (!t.contains(" " + (w.length() > 4 ? w.substring(0, w.length() - 1) : w + " "))) return false; n++; }
+        return n > 0;
     }
     /** Cambia el día con lo dicho. Devuelve lo que se dice si no se pudo («»: se cambió), o null si no habla de esto. */
     static String cambia(List<C> l, String dicho, long ahora, long dia0, TimeZone tz) {
