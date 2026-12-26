@@ -86,6 +86,8 @@ final class Luego {
         String hora = "a " + Creador.horaDicha(c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE));
         long dias = dia(c) - dia(h); return (dias == 0 ? "hoy " : dias == 1 ? "mañana " : "el " + new String[] { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }[c.get(java.util.Calendar.DAY_OF_WEEK) - 1] + " " + c.get(java.util.Calendar.DAY_OF_MONTH) + " ") + hora;
     }
+    /** Para cuándo la dejó, en la pregunta y en su hoja: «esta hora» solo si de verdad es a esa hora; si salió tarde o la pidió antes, cuál era. */
+    static String para(long t, long ahora, TimeZone tz) { return Math.abs(ahora - t) < 10 * 60000L ? "esta hora" : dicho(t, ahora, tz).replaceFirst("^hoy a ", ""); }
     private static long dia(java.util.Calendar c) { return Math.floorDiv(c.getTimeInMillis() + c.get(java.util.Calendar.ZONE_OFFSET) + c.get(java.util.Calendar.DST_OFFSET), 86400000L); }
     /** La cabeza de la hoja: «Son las 6 de la tarde», «Es la 1 de la tarde». */
     static String son(long t, TimeZone tz) { java.util.Calendar c = java.util.Calendar.getInstance(tz); c.setTimeInMillis(t); String h = Creador.horaDicha(c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)); return (h.startsWith("la ") ? "Es " : "Son ") + h; }

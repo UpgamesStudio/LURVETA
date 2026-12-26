@@ -317,7 +317,7 @@ http.createServer((req, res) => {
     }
     // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
     if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return OTRO(req, ruta, json, d);
-    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
+    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); if (process.env.NEXA_PLAN) return json(200, { plan: process.env.NEXA_PLAN, hasta: null, funciones: ['recordatorios', 'rutinas_solas', 'rutinas_libres', 'publicar_luego', 'contesto', 'contesto_fino', 'resumen_dia', 'comparar', 'alertas', 'estilos', 'dia_armado', 'varios_equipos', 'informe'].map(id => ({ id, nombre: id, plan: 'avanzado', incluida: true })) }); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
