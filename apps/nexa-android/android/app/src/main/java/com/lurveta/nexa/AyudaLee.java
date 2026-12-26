@@ -137,12 +137,13 @@ final class AyudaLee {
     // ── Un recado u otra orden: «dile a Camila que ya voy» nombra a Camila y no pide llamarla ──
     private static final String LE = "(?:dil|dig[ae]l|decil|escrib[ae]l|escribil|mand[ae]l|envi[ae]l|reenvi[ae]l|avis[ae]l|cuent[ae]l|contal|coment[ae]l|respond[ae]l|contest[ae]l|pregunt[ae]l|recuerd[ae]l|dej[ae]l)es?";
     private static final Pattern DILE = p("\\b" + LE + "\\b|\\b(?:mand[ae]|envi[ae]|escrib[ae]|dej[ae]|mandar|enviar|escribir|dejar)(?:me|les?)? (?:(?:un|una|el|la|este|esta|otro|otra) )?(?:mensaj(?:e|ito)|recad(?:o|ito)|razon|audio|nota|whatsapp|texto|correo)\\b|\\bescrib[ae] a\\b"
-            + "|\\b(?:pued[eo]s?|podrias?|quiero|quisiera|necesito)(?: (?:que|me|hacer|el|favor|de))* (?:decir|escribir|mandar|enviar|avisar|contar|responder|contestar|preguntar)les?\\b.* (?:que|si)\\b"),
+            + "|\\b(?:pued[eo]s?|podrias?|quiero|quisiera|necesito)(?: (?:que|me|hacer|el|favor|de))* (?:decir|escribir|mandar|enviar|avisar|contar|responder|contestar|preguntar)les?\\b.* (?:que|si)\\b|\\bles? (?:dig|avis|escrib|mand|cuent|pregunt|respond|contest)[ae]s? (?:a|al) .*\\b(?:que|si)\\b"),
         LLAMA = p("(?<!\\bno )(?<!\\bno (?:la|lo|le|me) )\\b(?:llam|marc|marqu|timbr|comuniq|comunic)[a-z]*\\b"), DILE_A_ALGUIEN = p("\\b(?:a|al) (?:alguien|cualquiera|una persona|quien sea)\\b"),
-        SIN_RECADO = p("^(?:dil|dig[ae]l|avis[ae]l)e (?:a|al) (?!.*\\b(?:que|si|dile|digale)\\b)"), LLAMAR = p("\"tipo\":\"(?:llamar|emergencia|decir)\""), PONE_O_BUSCA = p("\"tipo\":\"(?:musica|buscar)\"");
+        NO_LE = p("\\bno (?:\\w+ ){0,3}$"), SIN_RECADO = p("^(?:dil|dig[ae]l|avis[ae]l)e (?:a|al) (?!.*\\b(?:que|si|dile|digale)\\b)"), LLAMAR = p("\"tipo\":\"(?:llamar|emergencia|decir)\""), PONE_O_BUSCA = p("\"tipo\":\"(?:musica|buscar)\"");
     /** «Escríbele a mamá que llego tarde», «a Camila dile que ya voy»: es un mensaje. «Llama a mi mamá y dile que venga» es llamarla, y «avísale a mi mamá» contesta a «¿a quién llamo?». */
     static boolean recado(String dicho, String paso) {
         String m = pelar(norma(dicho)); Matcher x = DILE.matcher(m); if (!x.find()) return false;
+        if (x.group().startsWith("le") && es(NO_LE, m.substring(0, x.start()))) return false;      // «no quiero que le avises a mi mamá»
         if (es(LLAMA, m.substring(0, x.start())) || es(DILE_A_ALGUIEN, m) || es(URGENCIAS, m) || es(LINEA, m)) return false;
         return !((paso.equals("quien") || paso.equals("confianza")) && es(SIN_RECADO, m.substring(x.start())));
     }

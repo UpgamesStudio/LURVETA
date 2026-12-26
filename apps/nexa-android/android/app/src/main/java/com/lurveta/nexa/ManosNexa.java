@@ -1205,6 +1205,8 @@ public class ManosNexa extends AccessibilityService {
 
     /** Con un caso de ayuda abierto (menos en «¿estás en peligro?»), un mensaje para otra persona. */
     private static boolean esRecado(String texto) { AyudaCaso.Estado va = ApoyoNexa.viva(); return va != null && !va.paso.equals("peligro") && AyudaLee.recado(texto, va.paso); }
+    /** Nexa preguntó algo que no es del caso de ayuda y todavía espera la respuesta. */
+    private boolean otraPregunta() { JSONObject e = espera; return e != null && SystemClock.uptimeMillis() < esperaHasta && !"ayuda".equals(e.optString("tipo")); }
     /** Si es de ayuda, o sigue un caso abierto, contesta aquí mismo. false: es un pedido cualquiera. */
     private boolean acompana(String texto) {
         if (emergencia == null || EmergenciaNexa.enCurso) return false;
@@ -1213,6 +1215,7 @@ public class ManosNexa extends AccessibilityService {
         boolean dicta = va == null && espera != null && SystemClock.uptimeMillis() < esperaHasta && "texto".equals(espera.optString("falta"));
         if (dicta || caso.startsWith("recado")) { if (!caso.isEmpty()) trasRecado(caso); if (dicta || va == null) return false; caso = ""; }
         if (va == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return false;
+        if (otraPregunta() && AyudaCaso.paraOtraPregunta(va, texto, caso)) return false;      // «¿Lo envío?» «Sí»: contesta a eso, y el caso sigue abierto
         // «Llama a mi mamá, me quiero…»: llamar es lo que quiere y va primero, con su pregunta de siempre; si no se logra, ofrece la línea
         if (!caso.isEmpty() && norma(texto).matches(".*\\b(?:llam|marc|marqu|comunic)[a-z]*\\b.*")) {
             String o = Ordenes.entender(texto);
@@ -1228,7 +1231,7 @@ public class ManosNexa extends AccessibilityService {
         // «Llame a la ambulancia» en medio del caso: es el número de emergencias, y ya
         if (va != null && caso.isEmpty() && l.n != null && Socorro.cual(texto) > 0 && (p == null || p.marcar == null)) p = AyudaCaso.sigue(va, "pon el " + l.n, "", l);
         // Pidió otra cosa mientras se le ofrecía el número: se hace, y el caso sigue abierto
-        if (va != null && caso.isEmpty() && p != null && p.sigue != null && p.sigue.dudas > va.dudas && Ordenes.entender(texto) != null) return false;
+        if (va != null && caso.isEmpty() && p != null && p.llamarA == null && p.marcar == null && p.sigue != null && (p.sigue.dudas > va.dudas || va.paso.equals("puesto")) && Ordenes.entender(texto) != null) return false;
         if (p == null) { ApoyoNexa.queda(null); return false; }
         ayudar(p); return true;
     }
@@ -1280,7 +1283,7 @@ public class ManosNexa extends AccessibilityService {
     /** Escrito: se contesta en la tarjeta, sin voz. false: no es de ayuda. */
     boolean apoyoContesta(String texto) {
         if (emergencia == null || EmergenciaNexa.enCurso) return false; String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) { trasRecado(caso); return false; }
-        if (caso.isEmpty() && esRecado(texto)) return false;
+        if (caso.isEmpty() && esRecado(texto) || otraPregunta() && AyudaCaso.paraOtraPregunta(ApoyoNexa.viva(), texto, caso)) return false;
         AyudaCaso.Paso p = ApoyoNexa.oye(this, texto); if (p == null) return false; espera = null; emergencia.yaNoCuida();
         ApoyoActivity.mostrar(this, p, true); if (p.marcar != null && !ApoyoActivity.marca(p.marcar)) emergencia.pon(p.marcar);
         if (p.llamarA != null) { paraPanel = true; yaMismo("[" + Ordenes.paso("llamar", "contacto", ApoyoNexa.aQuien(ApoyoNexa.soloElNombre(p.llamarA)), "peligro", "si") + "]"); }

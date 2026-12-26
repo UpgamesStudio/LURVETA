@@ -63,6 +63,8 @@ final class AyudaCaso {
 
     /** ¿Pide poner una línea, del país que sea? Solo para no preguntar el país con cada frase. */
     static boolean pideAlgunaLinea(String dicho) { return es(PIDE_LINEA, numeros(AyudaLee.norma(dicho))); }
+    /** Con un caso abierto y otra pregunta sin contestar («¿Lo envío?», «¿A cuál Camila?», «¿Qué le digo?»): lo que dice es para esa pregunta. No lo es una frase de ayuda, pedir la línea o una emergencia, ni nada mientras no diga si está en peligro. */
+    static boolean paraOtraPregunta(Estado e, String dicho, String caso) { return e != null && !e.paso.equals("peligro") && caso.isEmpty() && !pideAlgunaLinea(dicho) && Socorro.cual(dicho) == 0; }
     /** Por voz los números llegan de varias formas: «uno cero seis», «1 0 6». */
     private static String numeros(String m) { for (int i = 0; i < CIFRAS.length; i++) m = CIFRAS[i].matcher(m).replaceAll(CIFRA[i]); return m.replaceAll("\\b(\\d) (\\d) (\\d)\\b", "$1$2$3"); }
 
