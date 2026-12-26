@@ -71,7 +71,7 @@ espera_n 'panel: escuchando' 1 20
 gancho "--es oido 'eh'" 1
 espera_n 'no vino nada claro, me cierro sin sonido' 1 20
 sleep 4
-marca 'INSISTE UNA VEZ' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido|tampoco oí|panel: escuchando' 30
+marca 'INSISTE UNA VEZ' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido|tampoco oí|panel: escuchando|oigo callada|no vino nada claro' 30
 
 # 0.6.10: una respuesta que termina con «¿Quieres que te ayude con algo más?»: se dice sin esa pregunta, y sigue oyendo como siempre
 decir 'nexa cuentame un dato curioso' 1

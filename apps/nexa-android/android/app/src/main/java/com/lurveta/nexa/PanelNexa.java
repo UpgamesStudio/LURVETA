@@ -505,7 +505,7 @@ final class PanelNexa {
             // 0.6.10: lo mismo tras despertarla o tocarla: un ruido cuenta como no haber oído nada (sin volver a empezar la cuenta)
             if (!t.isEmpty() && !era && !pregunta && Ruido.parece(t, esOrden(t))) { Registro.i(TAG, "panel: lo oído parece ruido, no es un pedido"); t = ""; }
             if (t.isEmpty()) { noEscuche(false); return; }
-            tono(false);
+            if (!trasNombre) tono(false);     // 0.7.0: tras «nexa» sola no suena nada hasta saber que era una orden clara
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
@@ -1912,6 +1912,7 @@ final class PanelNexa {
             vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
+            callada = false;
             oyePregunta = false; faltaTexto = false;
             porVoz = escuchar && !hojaPorToque;
             // 0.6.11: tras «nexa», primero oye callada (sin «Dime» ni tono). Si viene una orden, la hace; si viene charla o
@@ -2191,6 +2192,7 @@ final class PanelNexa {
     void resultado(final JSONObject r, final Tarjeta tj) {
         ui.post(() -> {
             soltarOido();
+            callada = false;      // 0.7.0: le pidieron algo nuevo después de callarla: lo que respondan ahora sí cuenta
             String t = frase(r);
             // 0.6.10: «¿Quieres que haga algo más con él?» al final de una respuesta no se dice (una pregunta de verdad, sí)
             if (!r.optBoolean("espera")) t = Ruido.sinPreguntaDeRelleno(t);
