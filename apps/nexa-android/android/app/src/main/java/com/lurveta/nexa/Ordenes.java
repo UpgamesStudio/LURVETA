@@ -706,7 +706,10 @@ final class Ordenes {
             String p = Varias.silencio(texto);
             if (p == null) p = Negacion.entender(texto, hondo > 0);
             if (p == null) p = Varias.entender(texto);
-            return Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p, texto);
+            p = Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p, texto);
+            // Un peligro sin decir a quién llamar: si la frase no pedía otra cosa, se ofrece la línea. «Me están robando» no es una estafa por mensaje
+            if (hondo == 0 && (p == null || p.matches("\\[\\{\"tipo\":\"(?:estafa|buscar|decir|musica|video)\".*"))) { String ayuda = Varias.peligro(texto); if (ayuda != null) return ayuda; }
+            return p;
         } finally { if (hondo == 0) HONDO.remove(); else HONDO.set(hondo); }
     }
     /** Lo mismo sin mirar si la frase lo niega o se arrepiente: solo para Negacion y Varias. */
