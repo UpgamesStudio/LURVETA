@@ -21,11 +21,24 @@ $ADB logcat -G 8M > /dev/null 2>&1
 echo "@ Android $(sh_ getprop ro.build.version.release), memoria $(sh_ grep MemTotal /proc/meminfo | tr -s ' '), página $(sh_ dumpsys webviewupdate | grep -m1 -i 'current webview package' | cut -c1-110)"
 # Otra app corriente, para saber si es la máquina
 O=com.google.android.contacts; sh_ monkey -p $O -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 6; $ADB logcat -b all -c > /dev/null 2>&1; vigila $O 'otra app (contactos)' 120; $ADB shell input keyevent 3
-for v in 1 2 3; do nueva "$PUB" "publicada $v"; abre "publicada $v"; sleep 8; vigila $Q "publicada $v" 120; echo "@ publicada $v, en pantalla: $(textos)"; done
-for v in 1 2; do nueva "$ANT" "probada $v"; abre "probada $v"; sleep 8; vigila $Q "probada $v" 120; echo "@ probada $v, en pantalla: $(textos)"; done
+for v in 1 2; do nueva "$PUB" "candidata $v"; abre "candidata $v"; sleep 8; vigila $Q "candidata $v" 120; echo "@ candidata $v, en pantalla: $(textos)"; done
+# Encima de la 0.7.0 publicada, sin perder lo guardado: una marca en su carpeta y lo que la app ya había escrito
+nueva "$ANT" 'la publicada'; abre 'la publicada'; sleep 12; $ADB root > /dev/null 2>&1; sleep 5; timeout 60 $ADB wait-for-device
+sh_ "echo marca-151 > /data/data/$Q/files/marca151; chown \$(stat -c %u:%g /data/data/$Q) /data/data/$Q/files/marca151"
+guarda() { sh_ "cd /data/data/$Q; ls shared_prefs databases files 2>/dev/null | sort | tr '\n' ' '; echo; cat shared_prefs/*.xml 2>/dev/null | md5sum"; }
+sh_ am force-stop $Q; sleep 3; echo "@ guardado antes: $(guarda | tr '\n' ' ')"
+echo "@ encima: $(timeout 180 $ADB install -r "$PUB" 2>&1 | tail -n 1 | tr -d '\r') $(sh_ dumpsys package $Q | grep -m2 -E 'versionName|versionCode' | tr -s ' \n' ' ')"
+echo "@ guardado después: $(guarda | tr '\n' ' ') marca: $(sh_ cat /data/data/$Q/files/marca151)"
+abre 'actualizada'; sleep 8; vigila $Q 'actualizada' 60; echo "@ actualizada, en pantalla: $(textos)"
+# Con las manos encendidas y los permisos dados: el servicio arranca entero (ahí cargan el oído propio y el lector)
+$ADB logcat -b all -c > /dev/null 2>&1; for q in RECORD_AUDIO CAMERA POST_NOTIFICATIONS READ_CONTACTS; do sh_ pm grant $Q android.permission.$q; done
+sh_ settings put secure enabled_accessibility_services $Q/com.lurveta.nexa.ManosNexa; sh_ settings put secure accessibility_enabled 1; sleep 25
+echo "@ manos: $(sh_ dumpsys accessibility | grep -c 'Service\[label=Nexa') enlazado"; vigila $Q 'con las manos' 60; $ADB exec-out screencap -p > "$S/e151-manos.png"
 # Tocar «Entrar» con los campos vacíos, volver atrás, abrirla otra vez, dejarla detrás y volver a ella
 nueva "$PUB" 'tocar'; abre 'tocar'; sleep 15; textos > /dev/null
 C="$(sh_ cat /sdcard/u.xml | tr '>' '\n' | grep -E '(text|content-desc)="Entrar"' | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"; echo "@ tocar: Entrar en «$C»"
 [ -n "$C" ] && $ADB shell input tap $C; sleep 4; echo "@ tocar, en pantalla: $(textos)"; vigila $Q 'tras tocar Entrar' 30
 $ADB shell input keyevent 4; sleep 4; echo "@ tras atrás: delante=$(delante $Q)"; abre 'vuelve a abrir'; sleep 5; $ADB shell input keyevent 3; vigila $Q 'detrás' 90; abre 'vuelve de atrás'; sleep 6; vigila $Q 'de nuevo delante' 30; echo "@ al final, en pantalla: $(textos)"
 echo "@ caídas: $($ADB logcat -b crash -d 2>/dev/null | grep -A3 'FATAL EXCEPTION' | grep -c "$Q")"
+
+timeout 50 $ADB logcat -b all -d 2>/dev/null | grep -aE "ClassNotFound|NoSuchMethod|NoSuchField|NoClassDefFound|VerifyError|IncompatibleClassChange|UnsatisfiedLink|ExceptionInInitializer|flogger|MlKit|mlkit|tflite|TfLite" | grep -a "$(sh_ pidof $Q | cut -d' ' -f1)\|$Q\|lurveta" | cut -c1-230 | awk '!v[$0]++' | head -20 | sed 's/^/@ clases: /'

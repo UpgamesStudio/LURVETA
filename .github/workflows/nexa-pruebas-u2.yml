@@ -9,8 +9,8 @@ jobs:
     name: Sigue abierta · Android ${{ matrix.vez }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { vez: ['28 a', '33 a', '34 a', '34 b', '35 a', '26 a'] } }
-    env: { GH_TOKEN: '${{ github.token }}', HUELLA: 84af71675891e612ca1ea75fd8e92f874ba9cbcdb840a5d0a064bf48363f5916 }
+    strategy: { fail-fast: false, matrix: { vez: ['34 a', '28 a', '35 a'] } }
+    env: { GH_TOKEN: '${{ github.token }}', CORRIDA: '52026006831', COMMIT: 1c42250a9a8776bdbbd2508d564ebf7fb50221a3, HUELLA: 84af71675891e612ca1ea75fd8e92f874ba9cbcdb840a5d0a064bf48363f5916 }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: |
@@ -20,9 +20,12 @@ jobs:
         run: |
           S="$RUNNER_TEMP/salida"; mkdir -p "$S"; V="${{ matrix.vez }}"; export API="${V%% *}"
           sed -i "s/system-images;android-34;/system-images;android-$API;/" apps/nexa-android/pruebas/emulador/emulador.sh; grep -c "android-$API;" apps/nexa-android/pruebas/emulador/emulador.sh
-          curl -sfL --retry 3 -o "$RUNNER_TEMP/probada.apk" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/capturas-nexa-pruebas-u5/8f17cc9e/Nexa-publica-final.apk"
-          gh run download 52022160923 -R "$GITHUB_REPOSITORY" -n Nexa-publica-apk -D "$RUNNER_TEMP/pub" && mv "$RUNNER_TEMP/pub/Nexa-publica.apk" "$S/Nexa-prueba.apk"
-          echo "$HUELLA  $S/Nexa-prueba.apk" | sha256sum -c
+          gh run download 52022160923 -R "$GITHUB_REPOSITORY" -n Nexa-publica-apk -D "$RUNNER_TEMP/pub" && mv "$RUNNER_TEMP/pub/Nexa-publica.apk" "$RUNNER_TEMP/probada.apk"
+          echo "$HUELLA  $RUNNER_TEMP/probada.apk" | sha256sum -c
+          for i in $(seq 1 60); do R="$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$CORRIDA --jq '[.status,.conclusion,.head_sha]|@tsv')"; case "$R" in completed*) break;; esac; sleep 20; done
+          echo "@ compilación: $R"; [ "$R" = "$(printf 'completed\tsuccess\t%s' $COMMIT)" ]
+          gh run download $CORRIDA -R "$GITHUB_REPOSITORY" -n Nexa-publica-apk -D "$RUNNER_TEMP/cand" && mv "$RUNNER_TEMP/cand/Nexa-publica.apk" "$S/Nexa-prueba.apk"
+          echo "@ candidata sha256 $(sha256sum "$S/Nexa-prueba.apk" | cut -d' ' -f1) $(stat -c %s "$S/Nexa-prueba.apk") bytes"; unzip -v "$S/Nexa-prueba.apk" | grep -E "dex$|\.tflite$|\.so$" | awk '{print "@ dentro " $7, $8, $1}'; mkdir -p "$RUNNER_TEMP/copia"; cp "$S/Nexa-prueba.apk" "$RUNNER_TEMP/copia/Nexa-publica-final.apk"
           T="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; "$T/apksigner" verify --print-certs "$S/Nexa-prueba.apk" | grep -m1 'SHA-256 digest' | sed 's/^/@ firma /'; "$T/aapt2" dump badging "$S/Nexa-prueba.apk" | grep -m1 package: | cut -c1-90 | sed 's/^/@ /'
           python3 - "$S/Nexa-prueba.apk" "$RUNNER_TEMP/probada.apk" <<'P'
           import sys, zipfile
@@ -38,4 +41,4 @@ jobs:
         if: always()
         run: |
           rm -f "$RUNNER_TEMP/salida/"*.apk; D="$RUNNER_TEMP/ram"
-          for i in 1 2 3 4 5 6; do rm -rf "$D"; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$D" && mkdir -p "$D/151-$GITHUB_RUN_ID-$(echo '${{ matrix.vez }}' | tr -d ' ')" && cp "$RUNNER_TEMP/salida/"* "$D/151-$GITHUB_RUN_ID-$(echo '${{ matrix.vez }}' | tr -d ' ')/" && cd "$D" && git config user.name pruebas && git config user.email pruebas@users.noreply.github.com && git add -A && git commit -qm "Pruebas: la pública final abre" && git push -q && break; cd /; sleep $((RANDOM % 15 + 4)); done
+          for i in 1 2 3 4 5 6; do rm -rf "$D"; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$D" && mkdir -p "$D/151-$GITHUB_RUN_ID-$(echo '${{ matrix.vez }}' | tr -d ' ')" && mkdir -p "$D/1c42250a" && cp "$RUNNER_TEMP/copia/"*.apk "$D/1c42250a/" && cp "$RUNNER_TEMP/salida/"* "$D/151-$GITHUB_RUN_ID-$(echo '${{ matrix.vez }}' | tr -d ' ')/" && cd "$D" && git config user.name pruebas && git config user.email pruebas@users.noreply.github.com && git add -A && git commit -qm "Pruebas: la pública final abre" && git push -q && break; cd /; sleep $((RANDOM % 15 + 4)); done
