@@ -73,6 +73,8 @@ llm.completar = async o => { const q = o.esquema?.nombre; if (AUX[q]) return { u
     r = await pide('jefe', 'GET', `/creaciones/${p.id}/vista?tema=oscuro`); nota(r.c === 200 && /id="datos"/.test(r.t) && !/https?:\/\/(?!www\.w3|threejs|github)[a-z]/.test(r.t.replace(/<script>[\s\S]*<\/script>/, '')), 'el visor va completo, sin pedir nada afuera');
     const suelto = OTRA(M.mesita); suelto.piezas.at(-1).mover = { x: 9000, y: 9000, z: 0 }; const an = vistos.length; p = await crea('jefe', 'modelo', 'otro mueblecito', { molde: null }, suelto, M.mesita); nota(vistos.length === an + 3 && /queda en el aire/.test(vistos.at(-1).mensajes.at(-1).content) && p.estado === 'lista', 'si una pieza queda suelta, la manda a corregir');
 
+    {   const pasos = []; let esperas = 0; await H.hacer({ clase: 'modelo', pedido: 'un aparato raro', alVivir: async () => { pasos.push('vive'); }, llm: { MODELOS: ['m'], cupoMinuto: () => 8000, completar: async () => { pasos.push('pide'); return null; }, espera: () => (esperas++ ? 0 : 1) } });
+        const i = pasos.indexOf('pide'), j = pasos.indexOf('pide', i + 1); nota(i >= 0 && pasos.slice(i, j).includes('vive'), 'mientras espera el cupo renueva el turno: otro no toma el mismo trabajo', pasos); }
     for (const f of ['visor.js', 'revisor3d.cjs']) nota(!/Math\.random\(\)\*4294967295/.test(require('fs').readFileSync(require('path').join(__dirname, '../modulos/creaciones/armado', f), 'utf8')), `${f}: los identificadores salen de crypto`);
 
     console.log('\nModelos 3D a partir de un molde');
