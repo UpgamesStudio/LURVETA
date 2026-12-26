@@ -186,6 +186,10 @@ public class RecadosPrueba {
         dicta("dile a Nati que la llamo mañana y que buenas noches", "Te llamo mañana y buenas noches");
         dicta("dile a Nati que lo siento y que la quiero", "Lo siento y te quiero");
         dicta("dile a Nati que la quiero pero que estoy ocupado", "Te quiero pero que estoy ocupado");
+        // Sin decir a quién: las gracias que son el mensaje van enteras; las que son para Nexa, no
+        for (String[] f : new String[][] { { "dile que muchas gracias", "muchas gracias" }, { "dile que gracias", "gracias" }, { "dile que mil gracias", "mil gracias" }, { "dile que muchísimas gracias", "muchísimas gracias" }, { "dile que no gracias", "no gracias" }, { "dile que muchas gracias por favor", "muchas gracias" }, { "dile que ya voy gracias", "ya voy" }, { "dile que ya voy, por favor", "ya voy" } }) {
+            String x = Ordenes.entender(f[0]); boolean si = x != null && x.contains("\"texto\":\"" + f[1] + "\""); if (si) bien++; else { mal++; System.out.println("  ✗ «" + f[0] + "» → " + x); }
+        }
         System.out.println("Recados: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }
