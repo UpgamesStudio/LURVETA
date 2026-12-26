@@ -84,7 +84,7 @@ public class ManosNexa extends AccessibilityService {
     static volatile Oyente oyente;
     static volatile String ultimo = "";          // resultado de la última tarea, por si la interfaz estaba dormida
 
-    private final Handler ui = new Handler(Looper.getMainLooper());
+    final Handler ui = new Handler(Looper.getMainLooper());
     private HandlerThread hilo;
     private Handler trabajo;
     private volatile boolean parar, ocupado;
@@ -161,6 +161,7 @@ public class ManosNexa extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         ultimoEvento = SystemClock.uptimeMillis();
+        if (GuiaNexa.activa()) GuiaNexa.evento(this, e);
         // El candado: con una app de banco, de dinero o de claves delante, la burbuja se esconde. Se mira al cambiar de
         // ventana y, dentro de un navegador, cada tanto (la dirección cambia sin cambiar de ventana).
         try {
@@ -524,7 +525,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Versión pública: una clave o el número de una tarjeta que se dictó no sale del teléfono, vaya a donde vaya la frase. */
-    private static String paraFuera(String t) { return BuildConfig.PUBLICA ? Limites.tapar(t) : t; }
+    static String paraFuera(String t) { return BuildConfig.PUBLICA ? Limites.tapar(t) : t; }
 
     private JSONArray hiloParaServidor() {
         JSONArray a = new JSONArray();
@@ -819,7 +820,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // Una huella corta de lo que hay en pantalla, para notar que nada cambia
-    private static int huella(List<Nodo> nodos) {
+    static int huella(List<Nodo> nodos) {
         int h = nodos.size();
         for (Nodo n : nodos) h = h * 31 + n.texto.hashCode() * 7 + n.desc.hashCode() * 3 + n.r.top + (n.marcado ? 1 : 0);
         return h;
@@ -1148,6 +1149,8 @@ public class ManosNexa extends AccessibilityService {
         }
         sinClave = oidoSinClave;
         hiloDesde = SystemClock.uptimeMillis();
+        // 0.7, lámina 16: con la guía andando, «otra vez», «tócalo tú», «ya», «salir»; o lo que quiere lograr
+        if (!Ordenes.esEmergencia(texto)) { String deGuia = GuiaNexa.respuesta(this, texto); if (deGuia != null) { espera = null; return ordenar(deGuia); } }
         conversa.dijo(hiloDesde, texto, "reglas", null);
         JSONObject e = espera;
         espera = null;
@@ -1701,7 +1704,7 @@ public class ManosNexa extends AccessibilityService {
         return c == null ? "" : c.toString().trim();
     }
 
-    private List<Nodo> leer() {
+    List<Nodo> leer() {
         return leer(raizDeApp());
     }
 
@@ -1720,7 +1723,7 @@ public class ManosNexa extends AccessibilityService {
     // ── El candado de apps de banco, de dinero y de claves (Vetadas) ────────────
     // Todo lo que lee, captura, toca o escribe pasa por leer() y por hacer(): ahí se cierra, venga la orden de la voz,
     // del plan del servidor, de una rutina o de un texto en pantalla. No hay interruptor para apagarlo.
-    private static final java.util.Set<String> EN_PANTALLA = new java.util.HashSet<>(java.util.Arrays.asList("tocar", "escribir", "enviar", "deslizar", "elegir", "pantalla", "captura", "video"));
+    private static final java.util.Set<String> EN_PANTALLA = new java.util.HashSet<>(java.util.Arrays.asList("tocar", "escribir", "enviar", "deslizar", "elegir", "pantalla", "captura", "video", "guia_paso"));
 
     /** ¿Esta ventana es de una app vetada, o es la web de un banco abierta en el navegador? */
     private boolean vetada(AccessibilityNodeInfo raiz) {
@@ -1763,7 +1766,7 @@ public class ManosNexa extends AccessibilityService {
     private static boolean enLasGafas(AccessibilityNodeInfo raiz) { return PuenteGafas.APP.contentEquals(raiz.getPackageName() == null ? "" : raiz.getPackageName()); }
 
     /** La app que la persona tiene delante. Nexa no se mira ni se toca a sí misma: con su panel abierto, es la app de debajo. */
-    private AccessibilityNodeInfo raizDeApp() {
+    AccessibilityNodeInfo raizDeApp() {
         AccessibilityNodeInfo r = getRootInActiveWindow();
         // Con otra pantalla conectada (las gafas, un televisor), la ventana activa puede ser la de allá y taparle a Nexa el banco que
         // está abierto en el celular: manda lo que hay en el celular. Un banco en la otra pantalla también cierra el candado
@@ -1919,7 +1922,7 @@ public class ManosNexa extends AccessibilityService {
         return out.size() > 300 ? new ArrayList<>(out.subList(0, 300)) : out;
     }
 
-    private JSONObject pantalla(List<Nodo> nodos) throws Exception {
+    JSONObject pantalla(List<Nodo> nodos) throws Exception {
         AccessibilityNodeInfo raiz = raizDeApp();
         DisplayMetrics dm = getResources().getDisplayMetrics();
         JSONArray lista = new JSONArray();
@@ -1955,7 +1958,7 @@ public class ManosNexa extends AccessibilityService {
         return Normalizer.normalize(t == null ? "" : t, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase().replaceAll("[\"'«»“”]", "").replaceAll("\\s+", " ").trim();
     }
 
-    private Nodo buscar(List<Nodo> nodos, String texto, boolean soloEditables) {
+    Nodo buscar(List<Nodo> nodos, String texto, boolean soloEditables) {
         String q = norma(texto);
         if (q.isEmpty()) return null;
         Nodo mejor = null;
@@ -2022,7 +2025,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Ejecuta una acción. `nodos` es la pantalla que vio el cerebro (para «i»); si es null se lee al momento. */
-    private Hecho hacer(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
+    Hecho hacer(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
         String tipo = a.optString("tipo");
         String texto = a.optString("texto");
         // El candado: con una app de banco, de dinero o de claves delante no se lee, no se toca y no se escribe; y nunca se abre una
@@ -2285,6 +2288,7 @@ public class ManosNexa extends AccessibilityService {
             }
             case "encargo": return EncargosNexa.hacer(this, a);
             case "creador": return CreadorNexa.hacer(this, a);
+            case "guia_paso": return GuiaNexa.hacer(this, a);
             case "luego": return LuegoNexa.hacer(this, a);
             case "luego_dejar": { JSONObject g = publicacion; publicacion = null; if (g == null) return new Hecho("luego", false, "Ya no tengo ese borrador. Pídemelo otra vez."); Hecho h = LuegoNexa.dejar(this, g, a.optLong("cuando")); if (!h.ok) { publicacion = g; esperar("luego", "hora", null, null, ""); } return h; }
             case "auto_crear": return solas.crear(a);
@@ -2512,6 +2516,14 @@ public class ManosNexa extends AccessibilityService {
     void tarjetaCodigo(boolean enLlamada) { if (panel != null) panel.tarjetaCodigo(enLlamada); }
     Hecho faltaVerAvisos(String tipo) { Hecho h = sinAccesoAMensajes(tipo); return h != null ? h : new Hecho(tipo, false, "Todavía no pude ver tus notificaciones. Pídemelo otra vez en un momento."); }
     Mensajes.Chat chatEnLectura() { if (enLectura()) for (Mensajes.Chat c : MensajesNexa.pendientes()) if (c.clave.equals(lecturaClave)) return c; return null; }
+    boolean esperaDe(String tipo) { JSONObject e = espera; return e != null && tipo.equals(e.optString("tipo")) && SystemClock.uptimeMillis() < esperaHasta; }
+    void enTrabajo(Runnable r) { if (trabajo != null) trabajo.post(r); }
+    int altoDePantalla() { DisplayMetrics d = new DisplayMetrics(); ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(d); return d.heightPixels; }
+    /** El paso que sigue de la guía, que llega solo cuando la persona hizo el anterior: se dice y se oye la respuesta una vez. */
+    void guiaSigue(Hecho h) {
+        if (h == null || h.texto.isEmpty() || panel == null || ocupado) return;
+        try { PanelNexa.Tarjeta tj = tomar(); panel.resultado(new JSONObject().put("ok", h.ok).put("mensaje", h.texto).put("dicho", h.texto).put("espera", espera != null).put("pasos", new JSONArray().put(h.json())), tj); } catch (Exception e) { Registro.w(TAG, "guía", e); }
+    }
     void esperarDe(String tipo, String falta, String texto) { esperar(tipo, falta, null, null, texto); }
     String escritoPara(String quien, String dicho) { return comoSeEscribe(quien, dicho); }
     /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
@@ -2815,7 +2827,7 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "límite: " + clase + (si ? ", dijo que sí" : ", sin un sí"));
         return si;
     }
-    private String nombreDeApp(String pk) {
+    String nombreDeApp(String pk) {
         try { return pk.isEmpty() ? "" : s(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pk, 0))); } catch (Exception e) { return ""; }
     }
     /** Lo que acompaña al botón en la hoja: el precio y el nombre más cercanos que hay a la vista, para saber qué se paga o se borra. */
@@ -2925,7 +2937,7 @@ public class ManosNexa extends AccessibilityService {
         return b.toString();
     }
 
-    private String paqueteActivo() {
+    String paqueteActivo() {
         AccessibilityNodeInfo r = raizDeApp();
         return r == null ? "" : s(r.getPackageName());
     }
@@ -6962,7 +6974,7 @@ public class ManosNexa extends AccessibilityService {
         return paquete == null ? null : new String[] { paquete, nombre };
     }
 
-    private JSONArray apps() {
+    JSONArray apps() {
         JSONArray out = new JSONArray();
         PackageManager pm = getPackageManager();
         try {

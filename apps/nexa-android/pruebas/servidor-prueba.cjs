@@ -353,6 +353,13 @@ http.createServer((req, res) => {
         console.log('   →', JSON.stringify(accion));
         return json(200, { ok: true, accion });
       }
+      // 0.7, lámina 16: la guía en la pantalla de perfil de mentira. Editar, la foto, la clave, un botón sin nombre y ya
+      if (d.guia && nodos.some(n => /perfil/i.test(n.t || ''))) {
+        const h = d.historial || [], de = re => nodos.find(x => re.test(x.t || '') || re.test(x.d || '')), hecho = re => h.some(x => re.test(x.texto || ''));
+        const clave = nodos.find(n => n.p), mudo = nodos.find(n => n.k && !n.t && !n.d && !n.e), editar = de(/^Editar$/);
+        accion = editar ? { tipo: 'tocar', i: editar.i } : !hecho(/Tu foto/) && de(/Tu foto/) ? { tipo: 'tocar', i: de(/Tu foto/).i } : !hecho(/clave/) && clave ? { tipo: 'tocar', i: clave.i } : !hecho(/no tenía nombre/) && mudo ? { tipo: 'tocar', i: mudo.i } : { tipo: 'fin', mensaje: 'Tu foto quedó cambiada.' };
+        console.log('   (guía) →', JSON.stringify(accion)); return json(200, { ok: true, accion });
+      }
       // Con la lista de acciones directas, el cerebro pide «volumen» en vez de tocar la pantalla
       if (/como para dormir/.test(d.tarea || '')) {
         const sabe = (d.acciones || []).includes('volumen');

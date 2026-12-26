@@ -259,7 +259,9 @@ final class PanelNexa {
 
     // Se cierra en el acto (ya está en el hilo de la interfaz). Si pasara por la cola, una orden nueva que llegara en ese
     // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
-    private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
+    private final Runnable autoCierre = () -> { if (esperaGuia()) return; if (!escribiendo) cerrarYa(false); };
+    /** Con un paso de la guía a la vista la hoja no se va por tiempo: la persona está haciéndolo. */
+    private boolean esperaGuia() { if (tarjeta == null || !tarjeta.guia || !GuiaNexa.activa()) return false; ui.postDelayed(this.autoCierre, 5000); return true; }
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
     private final Runnable finDeVoz = () -> { if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
@@ -604,7 +606,7 @@ final class PanelNexa {
     static final class Tarjeta {
         final String titulo, sub, cuerpo, nota;
         final String[] botones, dichos;
-        final boolean ambar, arriba;
+        final boolean ambar; boolean arriba;
         boolean simple;                 // lo que resultó, como bajo el dial del diseño: el texto, un renglón gris y la equis
         // 0.6: la hoja de abajo de las pantallas 2-1, 2-2 y 3-1 (asa, título grande, una caja, una nota y dos botones grandes)
         boolean hoja, llamada;
@@ -635,6 +637,11 @@ final class PanelNexa {
         /** Lámina 13-4: la hoja con lo que está por hacerse en una fila (nombre, cómo está) y la pregunta más pequeña. */
         String filaNombre = "", filaEstado = "";
         Tarjeta fila(String nombre, String estado) { filaNombre = nombre; filaEstado = estado; return this; }
+        /** Lámina 16: «¿qué hago aquí?» y cada paso de la guía. */
+        boolean guia, bien; String paso = ""; String[] piezas = {};
+        static Tarjeta guia(String paso, boolean bien, String cabeza, String frase, String nota, String[] piezas, String[] botones, String[] dichos) {
+            Tarjeta t = hoja(cabeza, "", "", "", frase, nota, botones, dichos, 45); t.guia = true; t.paso = paso; t.bien = bien; t.piezas = piezas; return t;
+        }
         String[] senales = {}; String codigo = "", subCabeza = ""; boolean cuido;
         static Tarjeta mensajeRaro(String frase, java.util.List<String> senales, String nota, String[] botones, String[] dichos) {
             Tarjeta t = hoja("Ojo con este mensaje", "", "", "", frase, nota, botones, dichos, 49);
@@ -817,12 +824,13 @@ final class PanelNexa {
                 lc.leftMargin = px(12);
                 fila.addView(c, lc);
                 LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lf.topMargin = px(t.cuido ? 23 : 25);
-                if (t.cuido || !t.filaNombre.isEmpty()) c.setTextSize(z(22));
+                lf.topMargin = px(t.cuido || t.guia ? 23 : 25);
+                if (t.cuido || t.guia || !t.filaNombre.isEmpty()) c.setTextSize(z(22));
                 caja.addView(fila, lf);
                 ultimo = fila;
             }
             if (t.cuido) ponerCuido(caja, t);
+            if (t.guia) ponerGuia(caja, t);
             if (!t.encima.isEmpty()) {
                 TextView e = texto(t.encima, 18, true, GR); e.setIncludeFontPadding(false);
                 LinearLayout.LayoutParams le = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -837,7 +845,7 @@ final class PanelNexa {
                 lt.topMargin = px(!t.filaNombre.isEmpty() ? 16 : ultimo == asa ? 19 : 12);
                 caja.addView(titulo, lt);
             }
-            if (!t.cuerpo.isEmpty() && !t.cuido) {
+            if (!t.cuerpo.isEmpty() && !t.cuido && !t.guia) {
                 LinearLayout cx = new LinearLayout(s);
                 cx.setOrientation(LinearLayout.VERTICAL);
                 cx.setBackground(fondo(CA, 24, 0));
@@ -866,7 +874,7 @@ final class PanelNexa {
                 tx.addView(n1); LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); l2.topMargin = px(4); tx.addView(n2, l2); LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); l3.leftMargin = px(16); f.addView(tx, l3);
                 LinearLayout.LayoutParams lf2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf2.topMargin = px(16); caja.addView(f, lf2);
             }
-            if (!t.nota.isEmpty() && !t.cuido) {
+            if (!t.nota.isEmpty() && !t.cuido && !t.guia) {
                 TextView n = texto(t.nota, t.filaNombre.isEmpty() ? 18 : 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
                 LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 ln.topMargin = px(19);
@@ -914,10 +922,13 @@ final class PanelNexa {
             // Quien esté viendo la pantalla compartida (una estafa de «soporte técnico») no alcanza a ver el código
             if (!t.codigo.isEmpty() && !capturaDePrueba) p.flags |= WindowManager.LayoutParams.FLAG_SECURE;
             p.gravity = Gravity.BOTTOM;
+            // Lo que hay que tocar está abajo: la hoja de la guía sale arriba y no lo tapa
+            if (t.guia && t.arriba) { p.gravity = Gravity.TOP; g.setCornerRadii(new float[] { 0, 0, 0, 0, r, r, r, r }); asa.setVisibility(View.INVISIBLE); caja.setPadding(px(24), px(28), px(24), px(28)); }
             pPanel = p;
             escribiendo = false; teclado = false;
             wm.addView(caja, p);
             panel = caja;
+            if (t.guia) Registro.i(TAG, "panel: guía «" + (t.paso.isEmpty() ? t.aroCabeza : t.paso) + "»" + (t.arriba ? ", arriba" : "")); else
             Registro.i(TAG, "panel: hoja «" + (t.sola && t.cuenta > 0 ? "cuenta tres" : t.titulo.isEmpty() && t.cuenta > 0 ? "antes de enviar" : t.titulo) + "»" + (t.aroCabeza.isEmpty() ? "" : " bajo «" + t.aroCabeza + "»"));
             return true;
         } catch (Exception e) {
@@ -931,6 +942,33 @@ final class PanelNexa {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         l.topMargin = px(arriba);
         caja.addView(v, l);
+    }
+
+    /** Lo de en medio de la lámina 16: el paso en ámbar (con su «bien»), la frase, las piezas y la nota. */
+    private void ponerGuia(LinearLayout caja, Tarjeta t) {
+        boolean pregunta = t.paso.isEmpty(), suyo = t.paso.startsWith("Este");
+        if (!pregunta) {
+            LinearLayout f = new LinearLayout(s); f.setGravity(Gravity.CENTER_VERTICAL);
+            if (t.bien) { View v = new View(s) {
+                    final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    @Override protected void onDraw(Canvas k) { float c = getWidth() / 2f, u = getWidth() / 26f; p.setStyle(Paint.Style.FILL); p.setColor(CR); k.drawCircle(c, c, c, p); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(2.4f * u); p.setColor(BG); k.drawLine(c - 4.2f * u, c, c - u, c + 3.1f * u, p); k.drawLine(c - u, c + 3.1f * u, c + 4.7f * u, c - 3.1f * u, p); }
+                }; LinearLayout.LayoutParams lv = new LinearLayout.LayoutParams(px(26), px(26)); lv.rightMargin = px(10); f.addView(v, lv); }
+            TextView p = texto(t.paso, 17, true, AM); p.setIncludeFontPadding(false); f.addView(p); bajo(caja, f, t.bien ? 22 : 27);
+        }
+        TextView q = texto(t.cuerpo, pregunta ? 22 : suyo ? 24 : 25, true, CR); q.setIncludeFontPadding(false); q.setLineSpacing(px(pregunta ? 3 : 4), 1f); q.setMaxLines(7); q.setEllipsize(TextUtils.TruncateAt.END); bajo(caja, q, pregunta ? 26 : t.bien ? 13 : 15);
+        if (t.piezas.length > 0) {
+            LinearLayout f = new LinearLayout(s); float ancho = 0; int w = s.getResources().getDisplayMetrics().widthPixels - px(48);
+            for (final String z : t.piezas) {
+                TextView b = new TextView(s) {
+                    final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    @Override protected void onDraw(Canvas k) { float a = 5 * dp, x = getWidth() - 6 * dp, y = getHeight() - a, h = y - a, rr = h / 2; p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.6f * dp); p.setColor(CR); k.drawRoundRect(2 * dp, a, x, y, rr, rr, p); float c = (float) Math.sqrt(.5) * (rr + dp), px = x - rr + c, py = a + rr - c; p.setStyle(Paint.Style.FILL); p.setColor(BG); k.drawCircle(px, py, 7 * dp, p); p.setColor(AM); k.drawCircle(px, py, 4.5f * dp, p); super.onDraw(k); }
+                };
+                b.setText(z); b.setTextSize(z(21)); b.setTextColor(CR); Letra.media(b); b.setIncludeFontPadding(false); b.setSingleLine(true); b.setEllipsize(TextUtils.TruncateAt.END); b.setGravity(Gravity.CENTER); b.setPadding(px(19), px(5), px(23), px(5)); b.setMinHeight(px(56)); b.setFocusable(true); b.setOnClickListener(v -> tocado(z));
+                float an = b.getPaint().measureText(z) + px(42) + px(10); if (ancho > 0 && ancho + an > w) break; ancho += an; LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); l.rightMargin = px(8); f.addView(b, l);
+            }
+            bajo(caja, f, 32);
+        }
+        TextView n = texto(t.nota, 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f); bajo(caja, n, t.piezas.length > 0 ? 28 : 30);
     }
 
     /** Lo de en medio de las dos hojas de «Te cuido» (láminas 11-1 y 11-2), con las medidas del dibujo. */
@@ -2286,6 +2324,7 @@ final class PanelNexa {
     private void cerrarYa(boolean pedido) {
         {
             hojaPorToque = false;
+            if (tarjeta != null && tarjeta.guia) GuiaNexa.fin(s);
             if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);

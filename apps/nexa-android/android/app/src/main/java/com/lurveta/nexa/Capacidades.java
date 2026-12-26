@@ -36,6 +36,7 @@ final class Capacidades {
         new C("pantalla", "", "leer o traducir tu pantalla", "Describir, leer o traducir lo que hay en la pantalla", "describe mi pantalla · lee la pantalla · traduce la pantalla"),
         new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
         new C("pasos", "", "usar otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
+        new C("guia", "", "llevarte paso a paso", "Decirte qué hacer en la pantalla que tienes y llevarte de a un paso", "¿qué hago aquí? · enséñame a cambiar la foto de perfil · no entiendo esta pantalla"),
         new C("publicar", "archivos", "publicar archivos en Lurveta", "Publicar en Lurveta un archivo del teléfono", "publica musica.apk en Lurveta"),
         new C("lurveta", "sesion", "ayudarte en Lurveta", "Decirte los números de tus publicaciones, leer y responder comentarios y mensajes de Lurveta, avisarte, buscar y ayudarte a publicar", "¿cómo va mi última publicación? · ¿qué me comentaron? · ayúdame a publicar · busca juegos de carros en Lurveta"),
     };
