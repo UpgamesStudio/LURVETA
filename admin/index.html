@@ -113,6 +113,16 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .nbadge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--tx2);font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .nbadge.hot{background:var(--bad);color:#fff}
 .side-ft{padding:12px;border-top:1px solid var(--line)}
+/* Segundo paso de mi cuenta */
+.sp-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--tx2);font-weight:600;font-size:.84rem;text-align:left}
+.sp-btn[hidden]{display:none}.sp-btn b{margin-left:auto;font-size:.74rem;color:var(--warn)}.sp-btn b.si{color:var(--ok)}
+.sp p{margin:0 0 14px;color:var(--tx2);font-size:.92rem;line-height:1.5}.sp h4{margin:18px 0 6px;font-size:.95rem}
+.sp .in{font-size:16px}.sp .btn{min-height:46px;white-space:normal;text-decoration:none}.sp .sp-w{width:100%}
+.sp-clave{display:block;padding:12px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.28);font-family:var(--ff-mono);font-size:.95rem;letter-spacing:.06em;word-break:break-word;user-select:all}
+.sp-cods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.sp-cods li{padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.28);text-align:center;font-family:var(--ff-mono);font-size:.95rem;letter-spacing:.06em}
+.sp-ok{display:flex;gap:10px;align-items:center;margin:14px 0;font-size:.9rem;color:var(--tx);line-height:1.45}.sp-ok input{width:22px;height:22px;flex-shrink:0;accent-color:#39FF88}
+.sp-err{min-height:1.3em;margin-top:10px;color:#ff8a8d;font-size:.88rem;font-weight:600}
 .me{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--glass)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;color:#06140c;flex-shrink:0;overflow:hidden;font-size:.9rem}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -920,8 +930,8 @@ body::before{opacity:.45}body::after{display:none}
         <label class="al-campo" for="lgPass"><span class="al-etq">Contraseña</span>
           <span class="al-fila"><input id="lgPass" type="password" autocomplete="current-password" placeholder="••••••••">
           <button type="button" class="al-ojo" onclick="togglePw()" aria-label="Mostrar contraseña"><ion-icon name="eye-outline" id="pwIco"></ion-icon></button></span></label>
-        <label class="al-campo" id="lg2fa" for="lgCode" style="display:none"><span class="al-etq">Código 2FA</span>
-          <input class="mono" id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
+        <label class="al-campo" id="lg2fa" for="lgCode" style="display:none"><span class="al-etq">Código de tu app (o uno de respaldo)</span>
+          <input class="mono" id="lgCode" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
       </div>
       <div id="lgPinBox" style="display:none">
         <label class="al-campo" for="lgPin"><span class="al-etq">Llave maestra (ADMIN_PIN)</span>
@@ -958,6 +968,7 @@ body::before{opacity:.45}body::after{display:none}
         <button class="btn icon ghost" onclick="logout()" title="Cerrar sesión"><ion-icon name="log-out-outline"></ion-icon></button>
       </div>
       <div class="row" id="mePerm" style="gap:4px;margin-top:8px"></div>
+      <button class="sp-btn" id="spBtn" type="button" onclick="spAbrir()" hidden><ion-icon name="shield-checkmark-outline"></ion-icon><span>Segundo paso</span><b id="spEst"></b></button>
       <div class="small muted" id="meExp" style="text-align:center;margin-top:8px"></div>
     </div>
   </aside>
@@ -1406,6 +1417,12 @@ body::before{opacity:.45}body::after{display:none}
   <div class="mf"><button class="btn" onclick="cm('mTxt')">Cancelar</button><button class="btn pri" id="mtOk">Confirmar</button></div>
 </div></div>
 
+<!-- Segundo paso de MI cuenta (voluntario): lo pinta spPintar -->
+<div class="modal" id="mSp"><div class="mc glass sp">
+  <div class="mh"><h3>Segundo paso para entrar</h3><button class="mx" onclick="spCerrar()" aria-label="Cerrar">✕</button></div>
+  <div id="spB" aria-live="polite"></div>
+</div></div>
+
 <div class="modal" id="mDetail"><div class="mc glass" style="max-width:600px">
   <div class="mh"><h3 id="mdT">Usuario</h3><button class="mx" onclick="cm('mDetail')">✕</button></div>
   <div id="mdB"></div>
@@ -1543,6 +1560,7 @@ function cm(id) {
   const m = $(id), abierto = m.classList.contains('on'), foco = modalFocus.get(id);
   m.classList.remove('on'); m.inert = false; modalFocus.delete(id); syncModalInert();
   if (id === 'mVideo') $('mvBox').innerHTML = '';
+  if (id === 'mSp') { SP = null; $('spB').innerHTML = ''; }   // ni la clave ni los códigos quedan en la página al cerrar
   if (abierto && foco?.isConnected && !foco.closest('[inert]')) foco.focus({ preventScroll: true });
   else if (abierto && modalTop()) modalTop().focus({ preventScroll: true });
   else if (abierto && !$('turno').hidden) $('turno').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
@@ -1577,6 +1595,80 @@ async function olvide() {
     $('lgErr').style.color = '#7ff5b8'; $('lgErr').textContent = d.mensaje || 'Si el email existe, recibirás un enlace para crear una contraseña nueva.';
     setTimeout(() => { $('lgErr').style.color = ''; }, 8000);
   } catch (_) { $('lgErr').textContent = 'No hay conexión con el servidor'; }
+}
+// ─────────── Segundo paso de mi cuenta (voluntario) ───────────
+// La clave y los códigos de respaldo solo viven en esta ventana mientras está abierta: no se guardan en el navegador.
+let SP = null;   // { clave, enlace, respaldo } durante la activación
+const spErr = t => { const e = $('spErr'); if (e) e.textContent = t || ''; };
+async function spCargar() {
+  $('spBtn').hidden = S.admin?.usuario === 'llave-maestra';
+  if ($('spBtn').hidden) return null;
+  try { const { ok, d } = await api('/admin/auth/2fa'); if (!ok) return null; $('spEst').textContent = d.activo ? 'Activo' : 'Apagado'; $('spEst').className = d.activo ? 'si' : ''; return d; } catch (_) { return null; }
+}
+async function spAbrir() { SP = null; $('spB').innerHTML = '<p>Un momento…</p>'; closeMenu(); om('mSp'); const d = await spCargar(); if (!$('mSp').classList.contains('on')) return; d ? spPintar(d) : $('spB').innerHTML = '<p>No se pudo consultar tu cuenta. Cierra esta ventana e inténtalo de nuevo.</p>'; }
+const spCerrar = () => cm('mSp');
+const spCampo = (id, l, extra) => `<div class="fg"><label class="lbl" for="${id}">${l}</label><input class="in" id="${id}" ${extra}></div>`;
+const spCodigo = l => spCampo('spCod', l, 'inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="123456"');
+const spLista = c => `<ul class="sp-cods">${c.map(x => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn sp-w" type="button" onclick="cp([...document.querySelectorAll('.sp-cods li')].map(x=>x.textContent).join('\n'))">Copiar los códigos</button>`;
+function spPintar(d) {
+  $('spB').innerHTML = d.activo ? `
+    <p>Está <b>activo</b>. Al entrar te pedimos tu contraseña y un código de tu app.</p>
+    <p>Te quedan <b>${Number(d.backupCodesDisponibles) || 0}</b> códigos de respaldo sin usar.</p>
+    ${spCodigo('Código de tu app (o uno de respaldo)')}
+    <button class="btn sp-w" type="button" onclick="spRespaldo(this)">Crear códigos de respaldo nuevos</button>
+    <button class="btn bad sp-w" type="button" style="margin-top:9px" onclick="spApagar(this)">Apagar el segundo paso</button>
+    <div class="sp-err" id="spErr" role="status"></div>` : `
+    <p>Hoy a tu cuenta se entra solo con la contraseña. Con el segundo paso, quien la descubra tampoco podrá entrar: hará falta un código que cambia en tu celular.</p>
+    <p>Es voluntario y lo puedes apagar cuando quieras. También te lo pediremos al entrar a Lurveta y a la app de Nexa con esta cuenta.</p>
+    <p>Necesitas una app de códigos, como Google Authenticator.</p>
+    <form onsubmit="spIniciar(event)"><input type="text" autocomplete="username" value="${esc(S.admin?.usuario || '')}" hidden>
+    ${spCampo('spPass', 'Tu contraseña de Lurveta', 'type="password" autocomplete="current-password"')}
+    <button class="btn pri sp-w">Empezar</button></form>
+    <div class="sp-err" id="spErr" role="status"></div>`;
+}
+async function spPedir(btn, ruta, body) {
+  spErr(''); btn.disabled = true;
+  try { const { ok, d } = await api('/admin/auth/2fa/' + ruta, { method: 'POST', body }); if (ok && d.success) return d; spErr(d.error || 'No se pudo completar'); }
+  catch (e) { spErr('No hay conexión con el servidor'); }
+  finally { btn.disabled = false; }
+  return null;
+}
+async function spIniciar(e) {
+  e.preventDefault();
+  const password = $('spPass').value; if (!password) return spErr('Escribe tu contraseña');
+  const d = await spPedir(e.target.querySelector('button'), 'iniciar', { password }); if (!d) return;
+  SP = d;
+  $('spB').innerHTML = `
+    <h4 style="margin-top:0">1. Agrega Lurveta a tu app de códigos</h4>
+    <a class="btn sp-w" href="${esc(d.enlace)}">Abrir mi app de códigos</a>
+    <p style="margin:12px 0 6px">Si no se abre, agrega la cuenta a mano con esta clave:</p>
+    <span class="sp-clave" id="spClave">${esc(String(d.clave).replace(/(.{4})(?=.)/g, '$1 '))}</span>
+    <button class="btn sp-w" type="button" style="margin-top:8px" onclick="cp(SP?.clave)">Copiar la clave</button>
+    <h4>2. Guarda tus códigos de respaldo</h4>
+    <p>Sirven una vez cada uno, por si pierdes el celular. No los volverás a ver.</p>
+    ${spLista(d.respaldo)}
+    <label class="sp-ok"><input type="checkbox" id="spGuarde"><span>Ya los guardé en un lugar que no es solo este celular</span></label>
+    <h4>3. Escribe el código que muestra tu app</h4>
+    ${spCodigo('Código de 6 números')}
+    <button class="btn pri sp-w" type="button" onclick="spConfirmar(this)">Activar el segundo paso</button>
+    <div class="sp-err" id="spErr" role="status"></div>`;
+  $('mSp').querySelector('.mc').scrollTop = 0;
+}
+async function spConfirmar(btn) {
+  if (!$('spGuarde').checked) return spErr('Primero guarda los códigos de respaldo y marca la casilla');
+  const token2fa = $('spCod').value.trim(); if (!/^\d{6}$/.test(token2fa)) return spErr('Escribe los 6 números de tu app');
+  if (!(await spPedir(btn, 'confirmar', { token2fa }))) return;
+  SP = null; toast('Segundo paso activo', 'ok'); const d = await spCargar(); d ? spPintar(d) : spCerrar();
+}
+async function spRespaldo(btn) {
+  const token2fa = $('spCod').value.trim(); if (!token2fa) return spErr('Escribe un código para confirmar que eres tú');
+  const d = await spPedir(btn, 'respaldo', { token2fa }); if (!d) return;
+  $('spB').innerHTML = `<p>Estos son tus códigos nuevos. Los anteriores ya no sirven y estos no los volverás a ver.</p>${spLista(d.respaldo)}<button class="btn pri sp-w" type="button" style="margin-top:9px" onclick="spCerrar()">Ya los guardé</button>`;
+}
+async function spApagar(btn) {
+  const token2fa = $('spCod').value.trim(); if (!token2fa) return spErr('Escribe un código para confirmar que eres tú');
+  if (!(await spPedir(btn, 'apagar', { token2fa }))) return;
+  toast('Segundo paso apagado'); const d = await spCargar(); d ? spPintar(d) : spCerrar();
 }
 $('lgForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1640,7 +1732,7 @@ async function entrar() {
   $('mePerm').innerHTML = isOwner() ? '<span class="tag t-info">👑 Control total</span>' : (S.admin.permisos || []).map(p => `<span class="tag t-mut">${esc(PERMS[p]?.nombre || p)}</span>`).join('') + (S.admin.hasta ? `<div class="small muted" style="width:100%;margin-top:4px">Acceso hasta ${fdate(S.admin.hasta)}</div>` : '');
   $('meAv').textContent = (S.admin.usuario || 'A')[0].toUpperCase();
   $('hola').textContent = `Hola, ${S.admin.usuario} 👋`;
-  buildNav(); tnBoton();
+  buildNav(); tnBoton(); spCargar();
   const h = (location.hash || '').slice(1);
   // El diseño L es la entrada de trabajo para todos los roles habilitados, incluido el dueño.
   // Los enlaces explícitos a secciones siguen abriendo el panel completo, y pausar se respeta en la sesión.

@@ -9,6 +9,8 @@
         <!-- 0.6.4: WhatsApp de mentira completa (lista, lupa, chats largos, audios) para probar audios y lectura sin notificación -->
         <activity android:name=".WhatsReal" android:exported="false" android:label="WhatsReal" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name=".TextoFalso" android:exported="false" android:label="TextoFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <!-- 0.7: botones de pagar, borrar, publicar e instalar, y una clave, para probar los límites de la versión pública -->
+        <activity android:name=".PeligroFalso" android:exported="false" android:label="Tienda de mentira" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <activity android:name=".WhatsFalso" android:exported="false" android:label="WhatsFalso" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

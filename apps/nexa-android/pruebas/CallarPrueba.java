@@ -1,0 +1,56 @@
+package com.lurveta.nexa;
+
+/** Prueba de Callar.java sin Android: javac + java. Sale con 1 si algo falla. */
+public class CallarPrueba {
+    static int bien = 0, mal = 0;
+    static void ok(boolean c, String que) { if (c) bien++; else { mal++; System.out.println("  ✗ " + que); } }
+
+    public static void main(String[] a) {
+        // Lo cierran siempre, en cualquier momento, también con una pregunta abierta
+        for (String d : new String[] { "cállate", "Cállate", "callate ya", "ya cállate", "cállate nexa", "nexa cállate", "cayate", "silencio", "silencio nexa",
+            "Silencio, por favor", "apágate", "apagate", "pagate", "a pagate", "ya apágate", "apágate ya", "apaga", "basta", "ya basta", "para ya", "detente",
+            "gracias", "ya gracias", "muchas gracias", "muchas gracias por todo", "no gracias", "ok gracias", "listo gracias", "chao", "chao nexa", "adiós",
+            "hasta luego", "ya estuvo", "olvídalo", "eso es todo", "nada más", "deja de hablar", "déjame en paz", "no era contigo",
+            "vete", "duérmete", "ya no", "nexa silencio por favor", "oye cállate", "bueno ya gracias" }) {
+            ok(Callar.de(d) == Callar.Fuerza.FUERTE, "«" + d + "» debería callarla siempre");
+            ok(Callar.cierra(d, true), "«" + d + "» debería callarla aunque haya una pregunta");
+        }
+        // Suaves: cierran sin pregunta abierta; con una pregunta, son la respuesta
+        for (String d : new String[] { "ya", "listo", "ok", "vale", "no", "nada", "perfecto", "ya listo", "no nada", "ok nexa" }) {
+            ok(Callar.cierra(d, false), "«" + d + "» debería cerrar sin pregunta abierta");
+            ok(!Callar.cierra(d, true), "«" + d + "» con una pregunta abierta es la respuesta");
+        }
+        // «¿Lo dejo así?»: contestar «así está bien» o «déjalo así» es un sí, no un cállate; sin pregunta, sí cierra
+        for (String d : new String[] { "sí, así está bien", "así está bien", "está bien así", "ya está bien", "déjalo así", "sí déjalo así", "así está", "está bien" }) { ok(!Callar.cierra(d, true), "«" + d + "» con una pregunta abierta es la respuesta"); ok(Callar.cierra(d, false), "«" + d + "» sin pregunta debería cerrar"); }
+        // Un «sí» suelto, sin decir a qué, no es una orden
+        for (String d : new String[] { "sí", "dale", "sí, pásala", "claro que sí", "sí hazlo", "dale, mándalo", "nexa sí", "hágale pues", "sí sí", "de una" }) ok(Callar.soloResponde(d) || d.contains("pues"), "«" + d + "» solo responde");
+        for (String d : new String[] { "sí, llama a mamá", "dale play", "pon música", "hazlo sonar más duro", "sí quiero que apagues la luz", "eso que suena qué es", "claro oscuro", "léelos", "ese mensaje léelo", "dale volumen" }) ok(!Callar.soloResponde(d), "«" + d + "» dice qué hacer");
+        // Lo que lleva contenido no la calla nunca
+        for (String d : new String[] { "para mañana ponme una alarma", "dile que muchas gracias por todo", "ya voy para allá", "basta con diez minutos",
+            "apaga el wifi", "apaga la linterna", "apaga la pantalla", "silencia el celular", "pon el celular en silencio", "gracias a ti mamá te quiero",
+            "cierra whatsapp", "para la música", "no sé qué hacer", "ya llegué", "listo para salir", "chao pescao está buena esa canción", "vete a la página de inicio",
+            "olvídalo y llama a mamá", "abre youtube", "qué hora es", "" }) {
+            ok(Callar.de(d) != Callar.Fuerza.FUERTE, "«" + d + "» no debería callarla");
+            ok(!Callar.cierra(d, false), "«" + d + "» no debería cerrar");
+        }
+        // Cancelar lo pendiente: para, espera, cancela, no lo mandes; una despedida no cancela
+        for (String d : new String[] { "para", "espera", "espérate", "cancela", "cancélalo", "no", "no no", "mejor no", "no lo mandes", "no lo envíes", "olvídalo",
+            "déjalo", "nexa espera", "un momento", "no lo apagues", "cállate",
+            "claro que no", "sí, espera", "no, así está bien", "así está bien", "déjalo así", "no gracias", "ni se te ocurra", "no, déjalo como está", "ay no, para nada" })
+            ok(Callar.cancela(d), "«" + d + "» debería frenar lo pendiente");
+        for (String d : new String[] { "gracias", "listo", "ok", "chao", "muchas gracias", "dile que gracias", "ya voy", "para mañana", "espera a que llegue mamá", "sí", "sí, apágalo", "claro que sí", "así está bien, mándalo", "no sé, apágalo" })
+            ok(!Callar.cancela(d), "«" + d + "» no debería frenar lo pendiente");
+        // Lo que está haciendo en ese momento: se frena con «cállate», «para» o «apágate»; no con un «gracias»
+        for (String d : new String[] { "cállate", "nexa cállate ya", "para", "para ya", "cancela", "apágate", "silencio", "detente", "déjame en paz", "olvídalo", "basta" }) ok(Callar.frena(d), "«" + d + "» debería parar lo que hace");
+        for (String d : new String[] { "gracias", "chao", "listo gracias", "ok", "eso es todo", "para mañana", "apaga el wifi", "dile que se calle" }) ok(!Callar.frena(d), "«" + d + "» no debería parar lo que hace");
+        // Dictando un mensaje, eso mismo puede ser el mensaje
+        for (String d : new String[] { "no gracias", "así está bien", "para nada", "no hace falta", "claro que no", "por supuesto que no" }) ok(!Callar.cancelaDictado(d), "dictando, «" + d + "» es el mensaje");
+        for (String d : new String[] { "cancela", "no lo mandes", "olvídalo", "nexa cancela", "ay no, espera" }) ok(Callar.cancelaDictado(d), "dictando, «" + d + "» lo frena");
+        // Con música: «para» o «pausa» solos pausan la música
+        for (String d : new String[] { "para", "pausa", "nexa para", "pausa eso", "pare por favor" }) ok(Callar.esPausa(d), "«" + d + "» es pausar");
+        for (String d : new String[] { "cállate", "para la música ya", "gracias" }) ok(!Callar.esPausa(d), "«" + d + "» no es solo pausar");
+        for (String x : new String[] { "para de hablar", "deja de escuchar", "guarda silencio", "haz silencio", "no hables más", "que te calles", "quédate callada", "ya no te necesito", "nexa, guarda silencio por favor" }) ok(Callar.de(x) == Callar.Fuerza.FUERTE, "calla: " + x);
+        System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
+        if (mal > 0) System.exit(1);
+    }
+}

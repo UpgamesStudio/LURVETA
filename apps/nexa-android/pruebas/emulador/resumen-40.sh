@@ -1,0 +1,3 @@
+# Las comprobaciones del tramo 40: lo de los encargos y las rutinas dentro de la app. Lo carga resumen.sh.
+ok "en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor" "tramo '--- BORRAR ---' '--- LO QUE HAGO SOLA ---' | grep -q 'Una nueva¿La guardo' && tramo '--- BORRAR ---' '--- LO QUE HAGO SOLA ---' | grep -q 'Lo que hago sola.*Al conectar los aud'"
+ok "en la app: el nuevo, el que va y lo que trajo" "tramo '--- LO QUE HAGO SOLA ---' '--- EN LA APP ---' | grep -q 'Un encargo¿Lo empiezo' && tramo '--- LO QUE HAGO SOLA ---' '--- EN LA APP ---' | grep -q 'Sigo con tu encargo' && tramo '--- LO QUE HAGO SOLA ---' '--- EN LA APP ---' | grep -q 'Tu tabla está lista'"

@@ -7,6 +7,7 @@
 module.exports = function chat({ CeroTolerancia, Limites, Mensaje, Moderacion, Notificacion, Usuario, app, imagenes, logger, push, urlImagenSegura, verificarToken }) {
 const SyncChat = require('../modulos/syncChat');
 const Cifra = require('../modulos/shield/chat');   // texto cifrado en reposo (Shield H11); aquí se abre para los participantes
+const Ausencia = require('../modulos/nexus/ausencia');   // «Contesto por ti»: Nexa contesta por el dueño mientras está ocupado
 const CHAT_REACCIONES = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
 const CHAT_PAGINA = 40;
 const chatEscribiendo = new Map();          // "de->para" → timestamp
@@ -23,6 +24,7 @@ function chatSerializar(m) {
         leido: !!m.leido, fecha: m.fecha, editado: !!m.editado, borrado: !!m.borrado,
         replyTo: m.replyTo && m.replyTo.id ? { id: m.replyTo.id, de: m.replyTo.de, texto: Cifra.abrir(m._id, 'replyTo.texto', m.replyTo.texto), imagen: !!m.replyTo.imagen } : null,
         reacciones: m.borrado ? [] : (m.reacciones || []),
+        ...(m.deNexa ? { deNexa: true } : {}),
     };
 }
 async function chatRelacion(yo, otro) {
@@ -42,6 +44,17 @@ async function chatRelacion(yo, otro) {
         puedeChatear: yoSigo && meSigue && !yoBloqueo && !meBloqueo,
     };
 }
+
+// Nexa escribe por el dueño (modulos/nexus/ausencia.js): un mensaje como cualquier otro, marcado deNexa, con su aviso.
+// No pasa por /chat/enviar, así que nunca despierta a otra Nexa.
+async function enviarComoNexa(de, para, texto) {
+    const _id = new Mensaje.base.Types.ObjectId(), ahora = new Date();
+    await new Mensaje({ _id, de, para, texto: Cifra.sellar(_id, 'texto', texto), deNexa: true, actualizado: ahora, fecha: ahora }).save();
+    Notificacion.findOneAndUpdate({ destinatario: para, emisor: de, tipo: 'sistema', leida: false, itemTitle: `Mensaje de @${de}` },
+        { $set: { fecha: ahora, itemId: String(_id), itemImage: '', mensaje: '' } }, { upsert: true }).catch(() => {});
+    push.alCrear([{ destinatario: para, emisor: de, tipo: 'sistema', itemTitle: `Mensaje de @${de}`, mensaje: `Nexa, asistente de @${de}: ${texto}` }]);
+}
+Ausencia.configurar({ Mensaje, Notificacion, Cifra, relacion: chatRelacion, enviarComoNexa, logger });
 
 app.post('/chat/enviar', verificarToken, async (req, res) => {
     try {
@@ -90,6 +103,7 @@ app.post('/chat/enviar', verificarToken, async (req, res) => {
             push.alCrear([{ destinatario: para, emisor: de, tipo: 'sistema', itemTitle: `Mensaje de @${de}`, mensaje: texto || (imagen ? '📷 Foto' : '') }]);
 
         res.json({ success: true, mensaje: chatSerializar(msg.toObject()), cursor: Date.now() });
+        Ausencia.alRecibir({ de, para });   // si @para encendió «Contesto por ti», Nexa le contesta (en segundo plano)
     } catch (err) {
         logger.error(`Error enviando mensaje: ${err.message}`);
         res.status(500).json({ success: false, error: 'Error interno' });
@@ -152,6 +166,7 @@ app.get('/chat/conversaciones', verificarToken, async (req, res) => {
                 ultimaFecha:  { $first: '$fecha' },
                 ultimoLeido:  { $first: '$leido' },
                 ultimoBorrado:{ $first: '$borrado' },
+                ultimoDeNexa: { $first: '$deNexa' },
                 noLeidos:     { $sum: { $cond: ['$esNoLeido', 1, 0] } }
             } },
             { $sort: { ultimaFecha: -1 } },
@@ -176,7 +191,7 @@ app.get('/chat/conversaciones', verificarToken, async (req, res) => {
                 noLeidos: c.noLeidos,
                 ultimoMensaje: {
                     texto: c.ultimoBorrado ? '' : Cifra.abrir(c.ultimoId, 'texto', c.ultimoTexto), imagen: c.ultimoBorrado ? '' : c.ultimaImagen,
-                    de: c.ultimoDe, fecha: c.ultimaFecha, leido: c.ultimoLeido, borrado: !!c.ultimoBorrado
+                    de: c.ultimoDe, fecha: c.ultimaFecha, leido: c.ultimoLeido, borrado: !!c.ultimoBorrado, ...(c.ultimoDeNexa ? { deNexa: true } : {})
                 }
             };
         }) });

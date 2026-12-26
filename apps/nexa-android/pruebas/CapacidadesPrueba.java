@@ -28,22 +28,22 @@ public class CapacidadesPrueba {
         ok("sin el permiso de la cámara no la ofrece y dice qué falta", !sinCamara.contains("leer billetes") && sinCamara.contains("el permiso de la cámara"));
         ok("ofrece los recordatorios", todo.contains("recordarte cosas y citas"));
         ok("ofrece las rutinas", todo.contains("hacer rutinas"));
-        ok("ofrece la ubicación", todo.contains("decirte dónde estás y guiarte"));
+        ok("ofrece la ubicación", todo.contains("decirte dónde estás"));
         ok("sin el permiso de ubicación no la ofrece y dice qué falta", !Capacidades.dicho(Arrays.asList("ubicacion")).contains("decirte dónde estás") && Capacidades.dicho(Arrays.asList("ubicacion")).contains("el permiso de ubicación"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
-        ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
+        ok("sin archivos no ofrece publicar", !sin.contains("publicar en Lurveta"));
         String lista = Capacidades.lista(Collections.<String>emptySet());
         ok("la lista tiene una línea por capacidad", lista.split("\n- ").length - 1 == Capacidades.TODAS.length);
         ok("la lista sin permisos separa lo que falta", Capacidades.lista(Arrays.asList("contactos")).contains("Con un permiso más también puedo") && Capacidades.lista(Arrays.asList("contactos")).contains("(falta Contactos)"));
         ok("las negritas de la lista cierran", lista.split("\\*\\*", -1).length % 2 == 1);
         ok("los ejemplos dichos son frases", Capacidades.ejemplosDichos(Collections.<String>emptySet()).startsWith("Por ejemplo: «abre WhatsApp»"));
         ok("la ayuda tiene sus líneas", Capacidades.ayuda().split("\n").length == Capacidades.TODAS.length - 1);
-        // Cada ejemplo anunciado tiene que ser una orden directa de verdad (o, en Lurveta, una pregunta para Nexa)
+        // Cada ejemplo anunciado tiene que ser una orden directa de verdad
         for (Capacidades.C c : Capacidades.TODAS) {
             if (c.clave.equals("contestar")) continue;
             for (String e : c.ejemplos.split(" · ")) {
                 String r = Ordenes.entender(e);
-                if (c.clave.equals("lurveta")) ok("«" + e + "» va a Nexa", r == null && Ordenes.esPregunta(e));
+                if (c.clave.equals("lurveta")) ok("«" + e + "» es una orden de Lurveta", r != null && r.contains("\"tipo\":\"lurveta\""));      // 0.7: ya no pasan por el chat
                 else ok("«" + e + "» es una orden directa", r != null);
             }
         }

@@ -1,0 +1,108 @@
+package com.lurveta.nexa;
+
+import java.util.regex.Pattern;
+
+/**
+ * 0.6.11: callar a Nexa o despedirla con lo que la gente dice de verdad («ya, gracias», «cállate», «silencio», «apágate»,
+ * «chao nexa», «ya estuvo», «déjalo así», «muchas gracias por todo»), también mal oído, no con una frase exacta.
+ * Sin Android, para probarlo aparte.
+ *
+ * La frase ENTERA tiene que ser de callar: «para mañana ponme una alarma», «dile que muchas gracias por todo», «ya voy para
+ * allá» o «basta con diez minutos» no lo son. Nada de esto llega nunca al servidor ni a un botón de la pantalla, y
+ * «apágate» es callar a Nexa, nunca apagar el celular ni otra cosa.
+ *
+ * Tres cosas distintas:
+ *  - callar (fuerte): «cállate», «silencio», «apágate», «basta», «gracias», «chao», «olvídalo»… Cierra siempre.
+ *  - suave: «ya», «listo», «ok», «no», «nada». Cierra solo si Nexa no espera una respuesta (con una pregunta abierta,
+ *    «no» o «listo» son la respuesta y la decide quien preguntó).
+ *  - cancelar: «para», «espera», «cancela», «olvídalo», «no lo mandes»… Detiene lo que está por hacerse (un envío con su
+ *    cuenta atrás, un apagado con sus 3 segundos). Una despedida no cancela: «gracias» o «listo» no frenan un envío.
+ */
+final class Callar {
+    private Callar() {}
+
+    enum Fuerza { NADA, SUAVE, FUERTE }
+
+    // Lo que se dice alrededor sin cambiar nada: su nombre (también mal oído), muletillas, «por favor»
+    private static final String RELLENO = "(?:nexa|nexo|nexus|neza|next|alexa|oye|oiga|hey|ey|bueno|pues|ah|eh|mm+|ay|uy|hola|mira|ve|vea|amiga|mija|mi amor|"
+        + "por favor|porfa|porfis|ahora|ahorita|un momento|un momentico|de verdad|en serio|ya mismo|mismo|y|que|si|todo bien|tranquila|"
+        + "de una vez|una vez|un rato|por ahora|ya pues|ome|parce|hombre|mujer)";
+
+    // Callar o despedirse sin duda (con lo que el reconocedor suele escribir mal: «cayate», «pagate», «a pagate»)
+    private static final String FUERTE = "(?:"
+        + "callate|callese|callense|calla|cayate|callete|callate la boca|callada|silencio|silencio total|shh+|sh+|chito|"
+        + "basta|ya basta|para ya|ya para|parale|parele|detente|detenete|frena|alto|"
+        + "apagate|apaguese|apaga|pagate|a pagate|apagarte|desconectate|duermete|vete a dormir|a dormir|descansa|cierrate|cierra|vete|fuera|largate|"
+        + "olvidalo|olvidate|olvida|dejalo|dejalo quieto|deja eso|dejame|dejame en paz|dejame tranquilo|cancela|cancelalo|cancela todo|"
+        + "no quiero nada|no quiero nada mas|ya no quiero nada|no necesito nada|no necesito nada mas|ya no necesito nada|"
+        + "ya no|ya no mas|ya no gracias|no mas|nada mas|eso es todo|eso era todo|es todo|seria todo|eso seria todo|eso nomas|"
+        + "ya estuvo|ya estuvo bien|"
+        + "gracias|muchas gracias|mil gracias|gracias por todo|muchas gracias por todo|te lo agradezco|bien gracias|todo bien gracias|"
+        + "chao|chau|adios|hasta luego|hasta manana|nos vemos|hablamos|despues hablamos|luego hablamos|bye|bai|"
+        + "ya terminamos|terminamos|termina|fin|ya acabamos|ya acabe|ya termine|"
+        + "para de hablar|pare de hablar|deja de escuchar|deja de oir|deja de molestar|no escuches|no escuches mas|no me escuches|guarda silencio|haz silencio|has silencio|silenciate|no hables mas|no hables tanto|que te calles|quedate callada|quedate quieta|quedate en silencio|estate callada|ya no te necesito|no te necesito|puedes irte|ya puedes irte|"
+        + "no me hables|deja de hablar|no hables|ya no hables|callate ya|ya callate|ya deja|no te pregunte|nadie te hablo|no te hable|no era contigo|no es contigo"
+        + ")";
+
+    // Solo cierra cuando no hay una pregunta abierta. «Así está bien» y «déjalo así» también: a «¿Lo dejo así?» son un sí, no un cállate
+    private static final String SUAVE = "(?:ya|listo|ok|okay|okey|vale|perfecto|de acuerdo|entendido|no|nada|nop|nel|ninguno|ninguna|asi|ya esta|ya esta bien|esta bien asi|asi esta bien|asi esta|asi estamos|ya quedo|ya quedamos|dejalo asi|dejala asi|deja asi|dejalo ahi|esta bien)";
+
+    // Detener lo que está por hacerse. Una despedida no está aquí a propósito
+    private static final String CANCELA_YA = "para|pare|parale|detente|frena|alto|espera|esperate|espere|un momento|un segundo|"
+        + "cancela|cancelalo|cancelala|cancelar|cancela eso|cancela todo|olvidalo|olvidate|dejalo|deja eso|no|no no|mejor no|ya no|"
+        + "no lo mandes|no lo envies|no lo envies todavia|no la mandes|no mandes nada|no envies nada|no le digas nada|no lo hagas|no lo apagues|no apagues nada|"
+        + "callate|cayate|silencio|basta|ya basta";
+    private static final String CANCELA = "(?:" + CANCELA_YA + "|"
+        // 0.7.0: un «no» dicho de otras formas («claro que no», «no, así está bien», «déjalo así»)
+        + "claro que no|por supuesto que no|obvio no|obvio que no|no gracias|para nada|de ninguna manera|ni se te ocurra|nada de eso|no hace falta|"
+        + "asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
+
+    private static final Pattern P_FUERTE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + ") )*" + FUERTE + "(?: (?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + "))*");
+    private static final Pattern P_SUAVE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + ") )*" + SUAVE + "(?: (?:" + RELLENO + "|" + SUAVE + "))*");
+    // Mientras dicta un mensaje, «no gracias» o «así está bien» son el mensaje: ahí solo frena un «cancela» o un «no lo mandes»
+    private static final Pattern P_DICTADO = Pattern.compile("(?:(?:" + RELLENO + "|" + CANCELA_YA + ") )*(?:" + CANCELA_YA + ")(?: (?:" + RELLENO + "|" + CANCELA_YA + "))*");
+    private static final Pattern P_CANCELA = Pattern.compile("(?:(?:" + RELLENO + "|" + CANCELA + ") )*" + CANCELA + "(?: (?:" + RELLENO + "|" + CANCELA + "))*");
+
+    /** Qué tanto es una frase de callar o despedirse. Una frase vacía, o que pide algo más, es NADA. */
+    static Fuerza de(String dicho) {
+        String l = Parecido.llano(dicho).replaceAll("\\b(?:dejal[oa]|deja) asi\\b", "asi");
+        if (l.isEmpty()) return Fuerza.NADA;
+        if (P_FUERTE.matcher(l).matches()) return Fuerza.FUERTE;
+        if (P_SUAVE.matcher(l).matches()) return Fuerza.SUAVE;
+        return Fuerza.NADA;
+    }
+
+    /** ¿Cierra? `hayPregunta`: Nexa está esperando la respuesta a una pregunta suya; ahí solo cuenta lo fuerte. */
+    static boolean cierra(String dicho, boolean hayPregunta) {
+        Fuerza f = de(dicho);
+        return f == Fuerza.FUERTE || (f == Fuerza.SUAVE && !hayPregunta);
+    }
+
+    private static final Pattern P_RESPUESTA = Pattern.compile("(?:nexa |bueno |ah |pues )*(?:(?:si|sip|sisas|claro|claro que si|dale|dale pues|hazlo|hazla|hagale|adelante|de una|por supuesto|correcto|exacto|asi es|confirmo|confirmado|eso|esa|ese|esta bien|asi esta bien|esta bien asi|dejalo asi)(?: |$)){1,3}(?:[a-z]{2,10}l[oa]s?)?(?: (?:por favor|porfa|ya|de una|nexa))*");
+    /** Solo una respuesta («sí», «dale», «sí, pásala»), sin decir a qué. Sin nada preguntado no es una orden. */
+    static boolean soloResponde(String dicho) { return P_RESPUESTA.matcher(Parecido.llano(dicho)).matches(); }
+
+    /** ¿Frena lo que está por hacerse (un envío con su cuenta atrás, un apagado con sus 3 segundos)? Una despedida no. */
+    static boolean cancela(String dicho) {
+        String l = Parecido.llano(dicho);
+        return !l.isEmpty() && P_CANCELA.matcher(l).matches();
+    }
+
+    static boolean cancelaDictado(String dicho) { String l = Parecido.llano(dicho); return !l.isEmpty() && P_DICTADO.matcher(l).matches(); }
+
+    /** ¿Para lo que Nexa está haciendo en ese momento? «Cállate», «cancela», «para» y «apágate», sí; «gracias» o «chao», no. */
+    static boolean frena(String dicho) {
+        return cancela(dicho) || de(dicho) == Fuerza.FUERTE && Parecido.llano(dicho).matches(".*\\b(?:callate|callese|calla|cayate|silencio|basta|apagate|apaguese|pagate|desconectate|duermete|cierrate|vete|para|parale|detente|frena|alto|olvidalo|olvidate|dejalo|deja eso|dejame|cancel[ao]|cancelalo|no quiero nada|ya no|no mas)\\b.*");
+    }
+
+    /** «para» o «pausa» solos con música sonando: es pausar la música, no callar a Nexa (que no está hablando). */
+    static boolean esPausa(String dicho) {
+        return Parecido.llano(dicho).matches("(?:(?:nexa|oye|ya|por favor|porfa) )*(?:para|pare|pausa|pausala|pausalo|pausa eso|detente|detenla|detenlo)(?: (?:por favor|porfa|ya|nexa))*");
+    }
+
+    /** ¿Es una despedida con agradecimiento? Para elegir el tono de vuelta. */
+    static boolean agradece(String dicho) {
+        String l = Parecido.llano(dicho);
+        return l.contains("gracias") || l.contains("agradezco");
+    }
+}

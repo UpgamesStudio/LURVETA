@@ -13,7 +13,34 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NexaVozPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
+        letra();
+        // Atrás: primero la página vuelve a su inicio; si ya está ahí, la app queda guardada, como hacen las demás
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (getBridge() == null) { moveTaskToBack(true); return; }
+                getBridge().getWebView().evaluateJavascript("!!(window.nexaAtras&&window.nexaAtras())", r -> { boolean volvio = "true".equals(r); Registro.i("ManosNexa", "app: atrás, " + (volvio ? "la página volvió a su inicio" : "queda guardada")); if (!volvio) moveTaskToBack(true); });
+            }
+        });
     }
+
+    /** 0.6.10: el tamaño de la página es el de la letra del teléfono por el elegido en Ajustes. */
+    private void letra() {
+        LecturaNexa.cargar(this);
+        if (getBridge() == null) return;
+        android.webkit.WebSettings w = getBridge().getWebView().getSettings();
+        int z = LecturaNexa.porcentaje(this);
+        if (w.getTextZoom() != z) { w.setTextZoom(z); Registro.i("ManosNexa", "lectura: la página al " + z + " %"); }
+    }
+
+    private void lecturaCambio() {
+        letra();
+        if (getBridge() == null) return;
+        PluginHandle h = getBridge().getPlugin("NexaVoz");
+        if (h != null && h.getInstance() instanceof NexaVozPlugin && ((NexaVozPlugin) h.getInstance()).telefono != null) ((NexaVozPlugin) h.getInstance()).telefono.lecturaCambio();
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); lecturaCambio(); }
 
     // ── 0.6.7: la ventana de actualizar ──────────────────────────────────────────
     private android.app.AlertDialog ventana;
@@ -21,6 +48,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        CompraNexa.volvio();                        // Nexa está otra vez delante: ya no hay ventana de pago encima
+        LecturaNexa.alCambiar = () -> runOnUiThread(this::lecturaCambio);
+        lecturaCambio();
         ActualizarNexa.alAbrir = () -> runOnUiThread(this::ventanaDeActualizar);
         ventanaDeActualizar();                      // con lo que ya se sabe (también sin internet)
         ActualizarNexa.consultar(this, false);      // y pregunta de nuevo: si hay algo, vuelve a llamar a alAbrir
@@ -29,6 +59,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onPause() {
         ActualizarNexa.alAbrir = () -> {};
+        LecturaNexa.alCambiar = () -> {};
         super.onPause();
     }
 

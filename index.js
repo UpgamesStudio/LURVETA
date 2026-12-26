@@ -830,7 +830,8 @@ const MensajeSchema = new mongoose.Schema({
     borrado:     { type: Boolean, default: false },                 // eliminado para todos
     ocultoPara:  { type: [String], default: [] },                   // eliminado/vaciado solo para esos usuarios
     replyTo:     { id: String, de: String, texto: String, imagen: Boolean },
-    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] }
+    reacciones:  { type: [{ u: String, e: String, _id: false }], default: [] },
+    deNexa:      { type: Boolean }                                  // lo escribió Nexa por el dueño mientras estaba ocupado (punto 41)
 }, { collection: 'mensajes', timestamps: false });
 MensajeSchema.index({ de: 1, para: 1, fecha: 1 });
 MensajeSchema.index({ para: 1, leido: 1 });
@@ -1392,8 +1393,15 @@ const nexusDeps = {
     Juego, Usuario, Favorito, series, search: searchModule, recommendations,
     academy: null,   // se enlaza más abajo, cuando Academy ya está registrada (Nexa consulta su catálogo)
 };
+// Nexa 0.6.7: versiones de la app Android. Las rutas de Nexa que usa la APP rechazan (426) una versión menor a la mínima;
+// la web de Nexa no se toca. Va antes de las rutas para que el bloqueo corra primero. NEXA_APP_SIN_BLOQUEO=1 lo apaga.
+const VersionApp = require('./modulos/nexus/versionApp');
+let almacenApp = null;
+const versionApp = VersionApp.crear({ repo: VersionApp.repoMongo(mongoose), almacen: () => (almacenApp = almacenApp || require('./modulos/almacenamiento').crear()), logger });
+app.use(VersionApp.RUTAS_APP, versionApp.exigir);
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
-require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
+require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
+require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========

@@ -16,8 +16,7 @@
   function T(y, z, txt, o = {}) {
     const lh = o.lh || 1.26 * z, n = o.n || 1;
     const el = h(o.tag || 'p', { class: `ob-t ob-c-${o.c || 'crema'}${o.centro ? ' ob-centro' : ''}`, tabindex: o.titulo && -1, 'data-titulo': o.titulo }, txt);
-    letra(el, z, lh); el.style.fontWeight = o.p || 400;
-    if (o.holgado) el.style.marginRight = '-12px';   // el renglón cabe justo: sin esto parte una palabra antes que en el diseño
+    letra(el, z, lh); el.style.setProperty('--p', o.p || 400);
     if (o.gap != null) el.style.marginTop = o.gap + 'px';
     if (o.ancho) el.style.maxWidth = o.ancho + 'px';
     return { y: y - lh / 2 - .37 * z, alto: n * lh, el };
@@ -33,7 +32,7 @@
   /** o: tono 'claro'|'oscuro'|'tarjeta'|'mudo', ico, z tamaño de letra */
   function boton(y, alto, txt, alTocar, o = {}) {
     const el = h('button', { type: 'button', class: `ob-boton ob-${o.tono || 'tarjeta'}`, 'data-ico': o.ico, onclick: alTocar || nada }, o.ico && icono(o.ico, 24, 2), h('span', {}, txt));
-    el.style.minHeight = alto + 'px'; letra(el, o.z || 19); if (o.p) el.style.fontWeight = o.p;
+    el.style.minHeight = alto + 'px'; letra(el, o.z || 19); if (o.p) el.style.fontWeight = `calc(${o.p} + var(--peso, 0))`;
     return N(y, alto, el);
   }
   function dos(y, alto, a, b) {
@@ -42,9 +41,13 @@
   }
   const bIcono = (ico, nombre, al, o = {}) => h('button', { type: 'button', class: 'ob-bico ' + (o.clase || ''), 'aria-label': nombre, onclick: al || nada }, icono(ico, o.z || 26, o.trazo || 1.6));
   /** Aro centrado en y, con texto dentro si lo lleva. */
-  function centrado(cy, r, aro, ...dentro) { return N(cy - r, 2 * r, h('div', { class: 'ob-centro-aro' }, aro.nodo, dentro.length ? h('div', { class: 'ob-dentro' }, dentro) : null)); }
+  function centrado(cy, r, aro, ...dentro) {
+    const d = dentro.length ? h('div', { class: 'ob-dentro' }, dentro) : null, caja = h('div', { class: 'ob-centro-aro' }, aro.nodo, d);
+    if (d) O.cabe(caja, d, aro.libre);
+    return N(cy - r, 2 * r, caja);
+  }
   /** Aro pequeño a la izquierda con uno o dos renglones al lado. */
-  function junto(y, r, x, aro, textos, o = {}) { const el = h('div', { class: 'ob-junto' }, aro.nodo, h('div', {}, textos)); el.style.setProperty('--x', x - 24 + 'px'); if (o.x) aro.nodo.style.marginLeft = o.x + 'px'; return N(y, 2 * r, el); }
+  function junto(y, r, x, aro, textos, o = {}) { const el = h('div', { class: 'ob-junto' }, aro.nodo, h('div', {}, textos)); el.style.setProperty('--x', x - 24 + 'px'); el.style.minHeight = 2 * r + 'px'; if (o.x) aro.nodo.style.marginLeft = o.x + 'px'; return N(y, 2 * r, el); }
   const linea = (z, txt, o = {}) => T(0, z, txt, o).el;
 
   /** Cabecera: logo, título y, según la pantalla, avisos y menú. */
@@ -65,7 +68,12 @@
     return n;
   }
 
-  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, pantalla };   // para recordatorios, ayuda, cámara y mensajes
+  /** Cabecera de las pantallas 0.6 de ajustes (1-5, 2-5, 3-4): logo, título y el menú, que aquí vuelve. */
+  function cabMenu(titulo, al) {
+    return h('header', { class: 'ob-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo), bIcono('menu', 'Volver', al));
+  }
+
+  O.maqueta = { T, N, letra, columna, boton, dos, centrado, junto, linea, cabecera, cabMenu, pantalla };   // para recordatorios, ayuda, cámara y mensajes
 
   // ── Inicio ────────────────────────────────────────────────────────────────────────────────────
   P.ACCIONES = [
@@ -147,14 +155,14 @@
   };
   function barras(n) { const b = h('div', { class: 'ob-barras', 'aria-hidden': 'true' }, Array.from({ length: 9 }, () => h('i', {}))); b.pon = q => [...b.children].forEach((x, i) => x.classList.toggle('ob-si', i < q)); b.pon(n); return b; }
   /** Dictado largo: el texto manda y el aro se hace pequeño. Lo último se ve entero; lo anterior, más suave. */
-  P.largo = function ({ texto, nivel = .9 }, ac = {}) {
+  P.largo = function ({ texto, nivel = .9, titulo = 'Va largo, no hay prisa' }, ac = {}) {
     const aro = O.aroQueOye({ r: 30, w: 8, h: 16, pr: 6.5, pd: 3, voz: nivel }), cuenta = linea(17, '', { c: 'gris' }), cuerpo = h('p', { class: 'ob-t ob-largo', role: 'status' }); letra(cuerpo, 27, 38);
     let palabras = [];
     /** Los tres últimos renglones se ven enteros; los de antes, más suaves. */
     const tono = () => { const filas = [...new Set(palabras.map(p => p.offsetTop))].sort((a, b) => a - b), corte = filas[Math.max(0, filas.length - 3)]; for (const p of palabras) p.classList.toggle('ob-antes', p.offsetTop < corte); };
     const oye = t => { const l = t.trim().split(/\s+/); palabras = l.map(x => h('span', {}, x)); cuerpo.replaceChildren(...palabras.flatMap(x => [x, ' '])); cuenta.textContent = l.length + (l.length === 1 ? ' palabra' : ' palabras'); tono(); };
     oye(texto); new ResizeObserver(tono).observe(cuerpo);
-    return { nodo: pantalla('largo', { cab: cabecera('Te escucho', ac), cuerpo: [junto(122, 30, 122, aro, [linea(20, 'Va largo, no hay prisa', { p: 500 }), cuenta], { x: 12 }), N(223, 304, cuerpo), T(672, 18, 'Haz una pausa para pensar. Lo envío cuando digas «listo».', { c: 'gris', lh: 26, n: 2 })], pie: [dos(744, 68, { txt: 'Listo', al: ac.listo }, { txt: 'Cancelar', al: ac.cancelar })] }), oye };
+    return { nodo: pantalla('largo', { cab: cabecera('Te escucho', ac), cuerpo: [junto(122, 30, 122, aro, [linea(20, titulo, { p: 500 }), cuenta], { x: 12 }), N(223, 304, cuerpo), T(672, 18, 'Haz una pausa para pensar. Lo envío cuando digas «listo».', { c: 'gris', lh: 26, n: 2 })], pie: [dos(744, 68, { txt: 'Listo', al: ac.listo }, { txt: 'Cancelar', al: ac.cancelar })] }), oye };
   };
   /** Escribir: el teclado manda, Nexa deja de escuchar y vuelve sola al enviar. */
   P.escribir = function ({ ejemplos = [], valor = '' }, ac = {}) {
@@ -175,7 +183,7 @@
   P.enviar = function ({ quien, app, dice, otro = 'otra persona', verbo = 'Le escribo a', nota, fase = 'espera', pieza = -1, faltan = 0, avance = 0, grande = false }, ac = {}) {
     const z = grande ? 38 : 32, alto = grande ? 82 : 62, trazo = grande ? 3.4 : 2.6, piezas = [];
     const pz = (t, i) => { const p = O.pieza(t, { trazo, alTocar: () => (ac.cambiar || nada)(i) }); p.classList.add(grande ? 'ob-pieza-g' : 'ob-pieza-m'); piezas[i] = p; return p; };
-    const suelta = t => { const s = h('span', { class: 'ob-suelta' }, t); s.style.fontWeight = 500; return s; };
+    const suelta = t => { const s = h('span', { class: 'ob-suelta' }, t); s.style.fontWeight = 'calc(500 + var(--peso, 0))'; return s; };
     const fila = (...x) => { const r = h('div', { class: 'ob-orden-f' }, x); letra(r, z); return r; };
     const titulo = linea(grande ? 34 : 23, '', { p: 500 }), ayuda = linea(17, '', { c: 'gris' }), num = linea(30, '', { p: 500 }), voz = icono('voz', 26, 2);
     const aro = O.aroCuenta({ r: 38, w: 10, p: avance, pr: 8.5 }), barra = h('i', {});
@@ -195,7 +203,7 @@
       n = pantalla('enviar-grande', { desde: 0, cuerpo: [N(54, 47.9, fila(suelta(verbo))), N(113, 82, fila(pz(quien, 0))), N(209, 82, fila(suelta('por'), pz(app, 1))), N(305, 82, fila(pz(dice, 2))), Object.assign(T(452, 34, titulo, { p: 500 }), {}), N(478, 16, h('div', { class: 'ob-barra', 'aria-hidden': 'true' }, barra))], pie: [boton(546, 112, 'Enviar ya', ac.ya, { tono: 'claro', z: 38, p: 600 }), boton(682, 112, 'Esperar', ac.esperar, { tono: 'oscuro', z: 38, p: 600 })] });
     } else {
       const j = junto(126, 38, 130, { nodo: h('div', { class: 'ob-cuenta' }, aro.nodo, h('div', { class: 'ob-dentro' }, num, voz)) }, [titulo, ayuda]); j.el.classList.add('ob-junto-c');
-      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, nota || `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2, holgado: !!nota })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
+      n = pantalla('enviar', { cab: cabecera('Antes de enviar', ac), cuerpo: [j, N(254, 40.3, fila(suelta(verbo))), N(309, 62, fila(pz(quien, 0))), N(385, 62, fila(suelta('por'), pz(app, 1))), N(461, 62, fila(pz(dice, 2))), T(572, 18, nota || `Toca una pieza para cambiarla, o di «cambia ${quien.split(' ')[0]} por ${otro}».`, { c: 'gris', lh: 26, n: 2 })], pie: [boton(664, 68, 'Enviar ya', ac.ya, { tono: 'claro' }), boton(744, 68, 'Esperar', ac.esperar, { tono: 'oscuro' })] });
     }
     titulo.setAttribute('aria-live', 'off');
     pon({}, avance);
@@ -229,7 +237,7 @@
     const filas = pasos.map((x, i) => N(484 + i * 46, 30, h('li', { class: 'ob-paso' }, h('i', { 'aria-hidden': 'true' }), h('span', {}))));
     const lista = columna('ob-pasos', 484, filas, 'ol'), cab = cabecera('Usando tu teléfono', ac), medio = h('div', { class: 'ob-dentro', role: 'status' }, verbo, de);
     const parar = boton(740, 68, 'Parar', () => (hecho ? ac.abrir || nada : ac.parar || nada)(), { tono: 'claro' }), caja = centrado(300, 130, aro);
-    caja.el.append(medio);
+    caja.el.append(medio); O.cabe(caja.el, medio);
     let hecho = false;
     function pinta(q) {
       hecho = q >= n; const i = Math.min(n - 1, Math.floor(q));
@@ -259,7 +267,7 @@
     return { nodo: pantalla('no-pude', { cab: cabecera('No pude', ac), cuerpo: [centrado(250, 96, O.aroRoto({ r: 96, w: 16, en, n: de }), ...m), T(430, 30, motivo, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(520, 19, hecho, { c: 'gris', lh: 27 })], pie: [...salidas.slice(0, 2).map((x, i) => boton(560 + i * 70, 58, x.txt, x.al)), dos(744, 68, { txt: 'Reintentar', al: ac.reintentar }, { txt: 'Dejarlo así', al: ac.dejar })] }) };
   };
   P.sinRed = function ({ puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {
-    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2', holgado: true }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
+    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2' }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
   };
   P.limite = function ({ total = 10 }, ac = {}) {
     const aro = O.aroCuenta({ r: 96, w: 16, p: 0, pr: 13 });
@@ -323,13 +331,9 @@
     return { nodo: pantalla('permisos', { cab: cabecera('Primeros pasos', ac, { avisos: false, menu: false }), cuerpo: [centrado(240, 100, aro, linea(34, `${Math.min(n, dados + 1)} de ${n}`, { p: 500, centro: true, lh: 38 }), linea(18, 'permisos', { c: 'gris', centro: true })), N(384, 268, columna('ob-permisos', 384, filas, 'ol'))], pie: [boton(692, 68, txt, ac.dar, { tono: 'claro' }), N(768, 44, leer)] }) };
   };
   /** grupos: [{ titulo, filas: [{ id, nombre, nota?, si }] }] */
-  /** Cabecera de las pantallas 0.6 de ajustes (1-5, 2-5, 3-4): logo, título y el menú, que aquí vuelve. */
-  function cabMenu(titulo, al) {
-    return h('header', { class: 'ob-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo), bIcono('menu', 'Volver', al));
-  }
   /** Un ajuste en su tarjeta, como en la pantalla 1-5: nombre, nota debajo y el interruptor a la derecha. */
   function ajuste(f, ac) {
-    const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = !f.si; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },
+    const b = h('button', { type: 'button', role: 'switch', class: 'ob-ajuste ob-aj-t', 'aria-checked': String(!!f.si), onclick: () => { f.si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(f.si)); (ac.cambia || nada)(f.id, f.si); } },
       h('span', {}, linea(20, f.nombre, { p: 500, tag: 'span', lh: 26 }), f.nota ? linea(16, f.nota, { c: 'gris', tag: 'span', lh: 22 }) : null), h('i', { 'aria-hidden': 'true' }));
     return b;
   }
@@ -338,8 +342,26 @@
    * Pantalla 1-5 aprobada: «Voz» con sus tarjetas, el último problema del oído en un recuadro y cómo preguntar por él.
    * Lo demás (teléfono, pantalla, las otras pantallas y la sesión) sigue debajo, con las mismas tarjetas.
    */
-  P.ajustes = function ({ grupos, problema, pista }, ac = {}) {
-    const cuerpo = []; let y = 128;
+  P.TAMANOS = ['Normal', 'Grande', 'Más grande', 'Muy grande'];
+  P.ajustes = function ({ grupos, problema, pista, lectura }, ac = {}) {
+    const cuerpo = []; let y = 128, ponLectura = nada;
+    if (lectura) {
+      // El aro de Órbita señala el tamaño elegido y viaja de una «A» a otra; la muestra de abajo cambia al instante
+      const elegido = O.aro({ r: 25, w: 4.5, a: -45, h: 15, pr: 5, pd: 1 }).nodo, cual = linea(17, '', { c: 'ambar', p: 500, tag: 'span' }), clara = ajuste({ id: 'lectura', nombre: 'Lectura clara', nota: 'Más contraste, letra más firme y bordes marcados', si: lectura.si }, ac);
+      // La «A» va dibujada (es la de Outfit): así cada una mide siempre lo mismo y cabe en su aro, también con la letra al máximo
+      const as = P.TAMANOS.map((n, i) => { const a = O.s('svg', { class: 'ob-lee-l', viewBox: '0 -700 702 700', 'aria-hidden': 'true' }, O.s('path', { transform: 'scale(1 -1)', d: 'M24 0 312 700H392L678 0H554L330 567H372L146 0ZM166 135V235H537V135Z' })); a.style.setProperty('--z', [18, 22, 26, 31][i]); return h('button', { type: 'button', role: 'radio', class: 'ob-lee-a', 'aria-label': n, onclick: () => (ac.tamano || nada)(i) }, a); });
+      ponLectura = l => {
+        clara.setAttribute('aria-checked', String(!!l.si)); cual.textContent = P.TAMANOS[l.tam];
+        as.forEach((b, i) => { b.setAttribute('aria-checked', String(i === l.tam)); if (i === l.tam) b.prepend(elegido); });
+      };
+      ponLectura(lectura);
+      cuerpo.push(T(y, 26, 'Lectura', { p: 500, tag: 'h2' }), N(y + 32, 118, clara),
+        N(y + 162, 236, h('div', { class: 'ob-lee' }, h('p', { class: 'ob-lee-cab' }, linea(20, 'Tamaño de letra', { p: 500, tag: 'span' }), cual),
+          h('div', { class: 'ob-lee-as', role: 'radiogroup', 'aria-label': 'Tamaño de letra' }, as),
+          h('div', { class: 'ob-lee-m' }, linea(20, 'Mañana a las 3', { p: 500, tag: 'span' }), linea(16, 'Entregar la tarea. Te aviso una hora antes.', { c: 'gris', tag: 'span', lh: 22 })))),
+        T(y + 440, 17, 'O dímelo: «no veo bien», «ponme la letra más grande».', { c: 'gris', lh: 24, n: 2 }));
+      y += 534;
+    }
     grupos.forEach((g, i) => {
       if (i) y += 66;
       cuerpo.push(T(y, 26, g.titulo, { p: 500, tag: 'h2' })); y += 32;
@@ -353,10 +375,10 @@
         if (pista) { cuerpo.push(T(y + 56, 17, pista, { c: 'gris', lh: 24, n: 2 })); y += 72; }
       }
     });
-    cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
-    for (const [txt, al] of [['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
+    cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, lectura ? 'El tamaño de letra se suma al de tu teléfono. Las animaciones siguen las suyas.' : 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
+    for (const [txt, al] of [...(ac.inicio ? [['Lurveta OS como inicio', ac.inicio]] : []), ['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
     cuerpo.push(N(y - 13, 46, h('button', { type: 'button', class: 'ob-va ob-salir', onclick: ac.salir || nada }, linea(19, 'Cerrar sesión', { p: 500, tag: 'span' }))));
-    return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }) };
+    return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }), lectura: l => ponLectura(l) };
   };
 
   /** Pantalla 2-5 aprobada: por cuál app le escribe a cada persona, con «Cambiar», y «Listo» abajo. */
@@ -367,8 +389,9 @@
     personas.forEach((q, i) => {
       if (i) y += 12;
       const av = h('span', { class: 'ob-aj-avatar', 'aria-hidden': 'true' }, linea(19, (q.nombre || '?').trim().charAt(0).toUpperCase(), { p: 500, tag: 'span' }));
-      const cambiar = h('button', { type: 'button', class: 'ob-aj-link', 'aria-label': `Cambiar la app de ${q.nombre}. Ahora ${q.app}`, onclick: () => (ac.cambiar || nada)(i) }, linea(15, 'Cambiar', { p: 500, c: 'ambar', tag: 'span' }));
-      cuerpo.push(N(y, 84, h('div', { class: 'ob-aj-persona' }, av, h('span', {}, linea(20, q.nombre, { p: 500, tag: 'span', lh: 25 }), linea(16, 'Siempre por ' + q.app, { c: 'gris', tag: 'span', lh: 20 })), cambiar)));
+      const cambiar = h('button', { type: 'button', class: 'ob-aj-link', 'aria-label': `Cambiar la app de ${q.nombre}. Ahora ${q.app}`, onclick: () => (ac.cambiar || nada)(i) }, linea(15, 'Cambiar', { p: 500, c: 'ambar', tag: 'span' })), nombre = linea(20, q.nombre, { p: 500, tag: 'span', lh: 25 });
+      if (window.ResizeObserver) new ResizeObserver(() => { nombre.style.paddingRight = Math.max(76, cambiar.offsetWidth + 4) + 'px'; }).observe(cambiar);   // «Cambiar» crece con la letra
+      cuerpo.push(N(y, 84, h('div', { class: 'ob-aj-persona' }, av, h('span', {}, nombre, linea(16, 'Siempre por ' + q.app, { c: 'gris', tag: 'span', lh: 20 })), cambiar)));
       y += 84;
     });
     cuerpo.push(T(y + 28 + 17 * .8 + 3.5, 17, 'Dilo por voz: «a Nati escríbele siempre por WhatsApp Business».', { c: 'gris', lh: 24, n: 2 }));

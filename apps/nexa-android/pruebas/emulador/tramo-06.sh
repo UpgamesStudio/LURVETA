@@ -196,9 +196,17 @@ espera_n 'mensajes: enviado y comprobado' 1 25
 sleep 3
 marca 'POR PARTES' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 
+# 6b. «Nexa, cancela» y «nexa, para» dichos encima, mientras avisa que lo va a enviar o en los tres segundos: no sale
+gancho "--es oido 'gracias'" 3; $ADB shell input keyevent 3; sleep 1
+n=0; for x in '0:cancela' '4:cancela' '0:para' '2:espera'; do n=$((n+1)); decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' $n 25; sleep ${x%%:*}; decir "nexa ${x#*:}" 9; gancho "--es oido 'gracias'" 2; done
+marca 'CANCELA ENCIMA' 'paso:|fin ok|mensajes:|panel: dice|panel: callada|callada:|prueba: WAFALSO' 80
+
 # 7. Un texto que no escribió Nexa: antes de enviarlo lo lee y pregunta
 gancho "--es oido 'gracias'" 3
 gancho "--es falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú' --es texto hola" 4
+# Un «sí» que es no tampoco envía: ni «claro que no», ni «sí, espera», ni «no, así está bien»
+for t in 'claro que no' 'sí, espera' 'no, así está bien'; do decir 'nexa envia el mensaje' 6; gancho "--es oido '$t'" 5; gancho "--es oido 'gracias'" 2; done
+marca 'UN SÍ QUE ES NO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 60; $ADB logcat -c || true
 decir 'nexa envia el mensaje' 6
 gancho "--es oido 'si'" 1
 espera_n 'mensajes: enviado y comprobado' 1 25
@@ -477,6 +485,7 @@ espera_n 'panel: escuchando' 1 20
 gancho "--es oido 'no'" 5
 marca 'AVISO EN RAFAGA' "$FA" 30
 # 5. Un código de verificación y un aviso de una app de banco: eso nunca se dice en voz alta
+gancho "--es cuido codigos=0" 0           # 0.7: con la lectura de códigos apagada, un aviso nunca lo dice (encendida se prueba en el 16)
 gancho "--es otra_aviso 'id=35;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=890123;texto=Tu codigo de verificacion es 482913'" 1
 gancho "--es otra_aviso 'id=36;app=Bancolombia;paquete=com.todo1.mobile;titulo=Bancolombia;texto=Compra aprobada'" 9
 marca 'AVISO SECRETO' "$FA" 30

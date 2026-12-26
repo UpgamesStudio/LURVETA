@@ -31,6 +31,10 @@ final class Recordatorios {
         long sigue;              // la próxima vez que suena, si se pospuso o se repite; 0 = a su hora
         long evento;             // id del evento en el calendario del teléfono, si se guardó ahí; 0 = no
         String pasos = "";       // 0.6.7: una acción programada (los pasos de Nexa); vacío = un recordatorio de siempre
+        String repite = "";      // 0.7: cada cuánto (Repite); vacío = una sola vez
+        long pendiente;          // la última vez que sonó sin que dijeran «listo» o «ya lo pagué»; 0 = nada pendiente
+        long hecho;              // la última vez que la cerraron; 0 = ninguna
+        boolean pago;            // es algo que se paga
 
         /** La próxima vez que este recordatorio debe sonar. */
         long proximo() {
@@ -66,12 +70,12 @@ final class Recordatorios {
         + "|(?:en|dentro de) (?<sems>una|un|" + N + ") semanas?(?![a-z]))");
     private static final Pattern EN = Pattern.compile("(?<![a-z])(?:en|dentro de|de aqui a|al cabo de) ((?:(?:una? )?media hor(?:a|ita)|(?:un )?cuarto de hora|tres cuartos de hora|(?:" + N + " )?(?:segundos?|minutos?|minuticos?|minutitos?|mins?|horas?|horitas?)(?: (?:y |con )?(?:media|medio|cuarto|" + N + " (?:segundos?|minutos?|mins?)))?))(?![a-z])");
 
-    private static final String PIDE = "recuerdamelo|recuerdemelo|recuerdame|recuerdeme|recordame|recordarme|me (?:lo )?recuerdas|me (?:lo )?recuerde|que me (?:lo )?recuerdes?|me haces? acordar|hazme acordar|haceme acordar|acuerdame|acuerdeme"
+    private static final String PIDE = "recuerda melo|recuerda me|acuerda me|acuerdamelo|acordame|acordamelo|me acuerdas|me lo acuerdas|que me acuerdes?|acuerdate de (?:decirme|recordarme|avisarme)|(?:que )?no se me (?:vaya a )?(?:pase|pasar|olvidar)|no me dejes pasar|recuerdamelo|recuerdemelo|recuerdame|recuerdeme|recordame|recordarme|me (?:lo )?recuerdas|me (?:lo )?recuerde|que me (?:lo )?recuerdes?|me haces? acordar|hazme acordar|haceme acordar|acuerdame|acuerdeme"
         + "|no me dejes olvidar(?:lo)?|que no se me olvide|no se me puede olvidar|para que no se me olvide"
         + "|(?:pon|ponme|crea|creame|programa|programame|guarda|guardame|agrega|agregame|hazme|deja|dejame)(?: un| el| otro)? recordatorio(?: (?:de|para|que diga))?"
         + "|(?:anota|anotame|apunta|apuntame|agenda|agendame)(?: que| una?| la| el| mi)?"
         + "|(?:programa|programame|pon|ponme|crea|creame|guarda|guardame)(?: una| la| mi)? cita";
-    private static final String AVISA = "avisame|aviseme|me avisas|me avise|que me avises?|me das aviso";
+    private static final String AVISA = "avisa me|avisamelo|avisame|aviseme|me avisas|me avise|que me avises?|me das aviso";
     private static final String CITA = "cita|citas|reunion|junta|entrevista|consulta|turno|control";
 
     /** Lo que se entendió de una frase de recordatorio: lo que falte queda sin poner (hora -1, día ""). */
@@ -80,6 +84,8 @@ final class Recordatorios {
         int hora = -1, minuto = 0, enSegundos = -1;
         boolean duda, cita;
         String parte = "";       // «por la tarde» sin hora: ayuda a no preguntar de más
+        String repite = "";      // 0.7: cada cuánto (Repite); con «?», lo que falta por saber
+        boolean pago;            // habló de pagar
         boolean conTiempo() { return hora >= 0 || enSegundos > 0 || !dia.isEmpty(); }
     }
 
@@ -186,14 +192,14 @@ final class Recordatorios {
 
     // Verbos frecuentes dichos como «que saque…», «que llame…»: se guardan en infinitivo, como se lee mejor
     private static final String[][] VERBOS = {
-        { "saque", "sacar" }, { "llame", "llamar" }, { "compre", "comprar" }, { "pague", "pagar" }, { "tome", "tomar" }, { "vaya", "ir" }, { "haga", "hacer" }, { "lleve", "llevar" },
+        { "saque", "sacar" }, { "levante", "levantar" }, { "acueste", "acostar" }, { "bañe", "bañar" }, { "conecte", "conectar" }, { "cargue", "cargar" }, { "renueve", "renovar" }, { "riegue", "regar" }, { "llame", "llamar" }, { "compre", "comprar" }, { "pague", "pagar" }, { "tome", "tomar" }, { "vaya", "ir" }, { "haga", "hacer" }, { "lleve", "llevar" },
         { "recoja", "recoger" }, { "envie", "enviar" }, { "mande", "mandar" }, { "apague", "apagar" }, { "revise", "revisar" }, { "traiga", "traer" }, { "busque", "buscar" }, { "salga", "salir" },
         { "escriba", "escribir" }, { "entregue", "entregar" }, { "estudie", "estudiar" }, { "lave", "lavar" }, { "cocine", "cocinar" }, { "prenda", "prender" }, { "cierre", "cerrar" }, { "abra", "abrir" },
         { "riegue", "regar" }, { "saques", "sacar" }, { "llames", "llamar" }, { "compres", "comprar" }, { "pagues", "pagar" }, { "tomes", "tomar" }, { "vayas", "ir" }, { "hagas", "hacer" },
         { "baje", "bajar" }, { "suba", "subir" }, { "pida", "pedir" }, { "devuelva", "devolver" }, { "limpie", "limpiar" }, { "descanse", "descansar" }, { "coma", "comer" }, { "almuerce", "almorzar" },
     };
 
-    private static final String BORDE = "que|de que|de|para|pa|y|e|es|son|sera|hay|tengo que|tengo|debo|hay que|toca|me toca|necesito|voy a|vamos a|lo de|sobre|acerca de|es que|pues|oye|mira|por favor|porfa|el|la|a|,";
+    private static final String BORDE = "que|de que|de|del|para|pa|y|e|es|son|sera|hay|tengo que|tengo|debo|hay que|toca|me toca|necesito|voy a|vamos a|lo de|sobre|acerca de|es que|pues|oye|mira|por favor|porfa|el|la|a|,";
 
     // Lo que hay que recordar: la frase original sin lo ya usado (la hora, el día, el «recuérdame»), limpia por los bordes
     private static String texto(String l, String original, boolean[] fuera) {
@@ -214,6 +220,7 @@ final class Recordatorios {
         String ll = Parecido.llano(t);
         for (String[] v : VERBOS) {
             if (ll.equals(v[0]) || ll.startsWith(v[0] + " ")) { t = v[1] + t.substring(v[0].length()); break; }
+            if (v[0].equals("pague") && ll.matches("pago (?!de\\b|del\\b).+")) { t = "pagar" + t.substring(4); break; }
             if (ll.startsWith("me " + v[0] + " ")) { t = v[1] + "me" + t.substring(3 + v[0].length()); break; }
         }
         return t.length() > 200 ? t.substring(0, 200).trim() : t;
@@ -228,7 +235,7 @@ final class Recordatorios {
         // Lo que tiene su propia orden: alarmas, temporizadores y mensajes para otra persona
         if (l.matches(".*\\b(?:alarma|temporizador|cronometro|timer|despiertame|levantame)\\b.*")) return null;
         if (l.matches("^(?:envia|enviale|manda|mandale|dile|digale|escribele|escribe|avisale|respondele|responde|contestale|pregunta|preguntale)\\b.*")) return null;
-        if (l.matches("^(?:cancela|cancelar|borra|borrar|quita|quitar|elimina|eliminar|que|cuales|cuando|a que hora|donde|quien)\\b.*")) return null;
+        if (l.matches("^(?:cancela|cancelar|borra|borrar|quita|quitar|elimina|eliminar|que|cuales|cuando|a que hora|donde|quien)\\b.*") && !l.matches("^que (?:no se me|me (?:lo )?(?:recuerd|avis|acuerd))[a-z]*\\b.*")) return null;
         boolean[] fuera = new boolean[l.length()];
         boolean pide = false, avisa = false;
         Matcher x = Pattern.compile("(?<![a-z])(?:" + PIDE + ")(?![a-z])").matcher(l);
@@ -238,16 +245,29 @@ final class Recordatorios {
         boolean tengo = l.matches("(?:.* )?(?:tengo que|tengo (?:una? |la |mi |el )?(?:" + CITA + "|clase|examen|parcial|vuelo|partido|ensayo|almuerzo|cena|visita)|debo|me toca|hay que) .*");
         if (!pide && !avisa && !tengo) return null;
         Pedido p = new Pedido();
+        Repite.leer(l, p, fuera);
         tiempos(l, p, fuera, ahora, tz);
         // «avísame…» y «tengo que…» solo son recordatorios si traen cuándo; «recuérdame…» lo es siempre
-        if (!pide && !p.conTiempo()) return null;
+        if (!pide && !p.conTiempo() && p.repite.isEmpty()) return null;
         p.texto = texto(l, original, fuera);
+        p.pago = l.matches(".*\\b(?:pag(?:o|os|ar|arle|arles|arlo|arla|ue|a)|cobran?|cobro|vence|cuota|factura|recibo|arriendo|mensualidad|suscripcion)\\b.*");
+        // «este pago», «pagar eso»: así no se sabe qué es cuando suene; se pregunta
+        if (!p.repite.isEmpty() && Parecido.llano(p.texto).matches(VAGO)) p.texto = "";
+        // «El 24 me toca lo de Railway, acuérdame siempre»: una cuenta de cada mes se paga, aunque no digan «pagar» (lámina 10).
+        // Solo con lo que de verdad es una cuenta: «lo de la abuela» se queda como lo dijeron
+        if (p.repite.matches("(?:mes|anio).*") && CUENTA.matcher(Parecido.llano(p.texto)).matches()) { p.pago = true; p.texto = "pagar " + (l.contains(" del " + Parecido.llano(p.texto)) ? "el " : "") + p.texto; }
         // «recuérdame en una hora», sin nada que recordar: eso es el aviso por tiempo de siempre
         if (p.texto.isEmpty() && p.enSegundos > 0) return null;
-        if (p.texto.isEmpty() && !pide) return null;
+        if (p.texto.isEmpty() && !pide && p.repite.isEmpty()) return null;
         p.cita = Parecido.llano(p.texto).matches(".*\\b(?:" + CITA + ")\\b.*");
         return p;
     }
+
+    private static final Pattern CUENTA = Pattern.compile("(?:(?:el|la|los|las|mi|mis) )?(?:railway|netflix|spotify|youtube premium|disney(?: plus)?|hbo(?: max)?|prime video|amazon prime|paramount(?: plus)?|crunchyroll|icloud|google one|canva|chat ?gpt|vercel|hosting|dominio|servidor"
+        + "|internet|wifi|luz|energia|agua|acueducto|gas|cable|parabolica|direc ?tv|directv|movistar|tigo|wom|etb|epm|enel|codensa|vanti|plan (?:del celular|de datos|del telefono)"
+        + "|arriendo|alquiler|renta|hipoteca|administracion|tarjeta(?: de credito)?|credito|prestamo|cuota|seguro|soat|icetex|mensualidad|matricula|gimnasio|gym|predial|recibos?|servicios|facturas?|suscripcion)"
+        + "(?: (?:de|del) .{1,40})?");
+    private static final String VAGO = "(?:(?:pagar|pago|hacer|tomar|lo de|hacer el) )?(?:(?:este|ese|esta|esa|el|la|un|una|mi|estos|esos) )?(?:pago|pagos|cuenta|eso|esto|cosa|pagar|vaina|tarea esta)";
 
     /** 0.6.7: el tiempo dicho en la frase y, en resto[0], la frase sin él (para programar una acción a esa hora). */
     static Pedido soloTiempo(String l, String original, long ahora, TimeZone tz, String[] resto) {
@@ -301,6 +321,8 @@ final class Recordatorios {
             if (!p.parte.isEmpty() && p.hora < 0) b.append(",\"parte\":\"").append(p.parte).append('"');
         }
         if (p.cita) b.append(",\"cita\":true");
+        if (!p.repite.isEmpty()) b.append(",\"repite\":\"").append(p.repite).append('"');
+        if (p.pago && !p.repite.isEmpty()) b.append(",\"pago\":true");
         return b.append('}').toString();
     }
 
@@ -409,6 +431,12 @@ final class Recordatorios {
         return "el " + c.get(Calendar.DAY_OF_MONTH) + " de " + MESES[c.get(Calendar.MONTH)];
     }
 
+    /** Como en las piezas de la app: «9 a. m.», «8:30 p. m.», «12 m.». */
+    static String horaCorta(long cuando, TimeZone tz) {
+        Calendar c = Calendar.getInstance(tz); c.setTimeInMillis(cuando);
+        int h = c.get(Calendar.HOUR_OF_DAY), m = c.get(Calendar.MINUTE), d = h % 12 == 0 ? 12 : h % 12;
+        return d + (m == 0 ? "" : ":" + (m < 10 ? "0" : "") + m) + (h == 12 && m == 0 ? " m." : h < 12 ? " a. m." : " p. m.");
+    }
     static String horaDicha(long cuando, TimeZone tz) {
         Calendar c = Calendar.getInstance(tz);
         c.setTimeInMillis(cuando);
@@ -424,6 +452,13 @@ final class Recordatorios {
     // ── Lo que Nexa dice ────────────────────────────────────────────────────────
     static String guardado(R r, long ahora, TimeZone tz, boolean seDijoHora, boolean enCalendario) {
         long falta = r.cuando - ahora;
+        if (!r.repite.isEmpty()) {
+            String cada = Repite.dicho(r.repite), nota = Repite.nota(r.repite);
+            boolean corrido = r.repite.startsWith("min:");
+            return "Listo. " + mayuscula(cada) + (corrido ? "" : (cada.contains(",") ? "," : "") + " a " + horaDicha(r.cuando, tz)) + " te recuerdo: " + r.texto + "."
+                + (seDijoHora || corrido ? "" : " No me dijiste la hora, si quieres otra dímela.")
+                + (corrido ? " El primero es a " + horaDicha(r.cuando, tz) + "." : r.repite.equals("dia") ? " Empiezo " + diaDicho(r.cuando, ahora, tz) + "." : " El próximo es " + diaDicho(r.cuando, ahora, tz) + ".") + (nota.isEmpty() ? "" : " " + nota);
+        }
         String cuando = !seDijoHora && falta < 6 * 3600000L ? "En " + Ordenes.duracionDicha((int) Math.max(1, Math.round(falta / 1000.0))) + ", a " + horaDicha(r.cuando, tz) + ","
             : mayuscula(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz);
         if (r.cita) return "Listo. " + mayuscula(r.texto) + ", " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ". Te aviso "
@@ -436,7 +471,7 @@ final class Recordatorios {
             int min = (int) Math.max(1, Math.round((r.cuando - ahora) / 60000.0));
             return "En " + Ordenes.duracionDicha(min * 60) + ": " + r.texto + ", a " + horaDicha(r.cuando, tz) + ".";
         }
-        return (r.cita ? "Es la hora: " : "Recordatorio: ") + r.texto + ". Di «listo», o «en " + LUEGO_MIN + " minutos» para más tarde.";
+        return (r.cita ? "Es la hora: " : "Recordatorio: ") + r.texto + ". Di «" + (r.pago && !r.repite.isEmpty() ? "ya lo pagué" : "listo") + "», o «en " + LUEGO_MIN + " minutos» para más tarde.";
     }
 
     static String paso(R r, long ahora, TimeZone tz) {
@@ -446,10 +481,12 @@ final class Recordatorios {
     /** Pantalla 3-1: lo que va bajo «¿Lo borro?»: «Mañana a las 3 de la tarde. Si lo borro, no te aviso.» */
     static String borrarNota(R r, long ahora, TimeZone tz) {
         // como en la pantalla 3-1: «Mañana a las 3 de la tarde» (en punto, sin «:00»)
+        if (!r.repite.isEmpty()) return mayuscula(Repite.dicho(r.repite)) + (r.repite.startsWith("min:") ? "" : (Repite.dicho(r.repite).contains(",") ? "," : "") + " a " + horaDicha(r.cuando, tz).replaceFirst(":00 ", " ")) + ". Si lo borro, no te aviso ninguna vez más.";
         return mayuscula(diaDicho(r.cuando, ahora, tz)) + " a " + horaDicha(r.cuando, tz).replaceFirst(":00 ", " ") + ". Si lo borro, no te aviso.";
     }
 
     static String borrado(R r, long ahora, TimeZone tz) {
+        if (!r.repite.isEmpty()) return "Borré el de " + Repite.dicho(r.repite) + ": " + r.texto + ". Ya no te aviso más. Di «deshacer» si no era ese.";
         return "Borré el de " + diaDicho(r.cuando, ahora, tz) + " a " + horaDicha(r.cuando, tz) + ": " + r.texto + ". Di «deshacer» si no era ese.";
     }
 
@@ -464,6 +501,17 @@ final class Recordatorios {
             desde = dia0(medio, tz).getTimeInMillis(); hasta = desde + 86400000L;
             nombre = diaDicho(medio, ahora, tz);
         }
+        final long abre = desde, cierra = hasta;
+        if (!nombre.isEmpty()) {
+            List<R> con = new ArrayList<>();
+            for (R r : todos) {
+                con.add(r);
+                if (r.repite.isEmpty() || r.repite.startsWith("min:") || r.cuando >= abre) continue;
+                long t = Repite.proxima(r.repite, r.cuando, Math.max(abre - 1, r.cuando), tz);
+                if (t > 0 && t < cierra) { R k = new R(); k.id = r.id; k.texto = r.texto; k.cuando = t; k.cita = r.cita; k.repite = r.repite; con.add(k); }
+            }
+            todos = con;
+        }
         for (R r : todos) if (r.cuando >= Math.max(desde, nombre.isEmpty() ? ahora - 3600000L : desde) && r.cuando < hasta) l.add(r);
         l.sort((a, b) -> Long.compare(a.cuando, b.cuando));
         if (l.isEmpty()) return nombre.isEmpty() ? "No tienes recordatorios pendientes." : "No tienes nada anotado para " + nombre + ".";
@@ -476,7 +524,7 @@ final class Recordatorios {
             R r = l.get(i);
             String d = diaDicho(r.cuando, ahora, tz);
             if (i > 0) b.append(i == n - 1 && n == l.size() ? "; y " : "; ");
-            b.append(d.equals(antes) ? "" : d + " ").append("a ").append(horaDicha(r.cuando, tz)).append(", ").append(r.texto);
+            b.append(d.equals(antes) ? "" : d + " ").append("a ").append(horaDicha(r.cuando, tz)).append(", ").append(r.texto).append(nombre.isEmpty() && !r.repite.isEmpty() ? " (" + Repite.dicho(r.repite) + ")" : "");
             antes = d;
         }
         if (l.size() > n) b.append("; y ").append(l.size() - n).append(" más");
@@ -487,6 +535,12 @@ final class Recordatorios {
     static R buscar(List<R> todos, String texto) {
         String q = Parecido.llano(texto == null ? "" : texto).replaceAll("^(?:lo |el |la |los |las )?(?:de |del |de la )?", "").replaceAll("\\b(?:el|la|los|las|un|una|de|del|con|para|mi|mis|que)\\b", " ").replaceAll("\\s+", " ").trim();
         if (q.isEmpty()) return todos.size() == 1 ? todos.get(0) : null;
+        java.util.regex.Matcher hh = java.util.regex.Pattern.compile("(?:a )?(\\d{1,2})(?::(\\d{2}))?(?: (?:de )?(?:manana|tarde|noche|am|pm|a m|p m))*").matcher(q);
+        if (hh.matches()) {      // «el de las 5»: por la hora, si hay uno solo a esa hora
+            R uno = null; int n = 0, h = Integer.parseInt(hh.group(1)), min = hh.group(2) == null ? -1 : Integer.parseInt(hh.group(2)); boolean pm = q.matches(".*(?:tarde|noche|pm|p m).*"), am = q.matches(".*(?:manana|am|a m).*");
+            for (R r : todos) { java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(r.cuando); int hr = c.get(java.util.Calendar.HOUR_OF_DAY); if (hr % 12 == h % 12 && (h <= 12 || hr == h) && (min < 0 || c.get(java.util.Calendar.MINUTE) == min) && !(pm && hr < 12) && !(am && hr >= 12)) { uno = r; n++; } }
+            return n == 1 ? uno : null;
+        }
         R mejor = null;
         int puntos = 0, empate = 0;
         for (R r : todos) {
@@ -503,6 +557,7 @@ final class Recordatorios {
     static String respuesta(String dicho, int[] min) {
         String l = Parecido.llano(dicho == null ? "" : dicho).replaceAll("^(?:nexa[ ,]+)", "").trim();
         min[0] = LUEGO_MIN;
+        if (l.matches("^(?:si |listo |nexa )?(?:ya )?(?:lo |la |le |los |las |eso )?(?:pague|cancele|hice|consigne|compre|tome|di)(?: (?:ya|hoy|ayer|esta manana|hace rato))?$|^(?:si )?ya (?:esta|quedo|estaba) (?:pago|paga|pagado|pagada|listo|hecho|cancelado|al dia)\\b.{0,25}$|^(?:pago|pagado|cancelado)$")) return "listo";
         if (l.matches("^(?:listo|ya|ya lo hice|ya esta|hecho|ok|okay|gracias|entendido|ya voy|vale|si|bien|de acuerdo|ya lo se|ya se)\\b.{0,25}$")) return "listo";
         Matcher x = Pattern.compile("^(?:en|dentro de|recuerdame(?:lo)? en|avisame en|otra vez en|de nuevo en|posponlo|posponer|pospon|aplazalo|mas tarde|luego|despues|ahorita no|ahora no|espera)(?: (?:en|por|de))? ?(.*)$").matcher(l);
         if (x.matches()) {

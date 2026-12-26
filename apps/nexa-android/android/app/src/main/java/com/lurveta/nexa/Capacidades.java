@@ -20,22 +20,27 @@ final class Capacidades {
         new C("apps", "", "abrir apps y sitios", "Abrir apps y sitios", "abre WhatsApp · abre Lurveta · entra a YouTube"),
         new C("buscar", "", "buscar en internet", "Buscar en Google, YouTube, TikTok, Spotify, Maps y la Play Store", "busca arepas en Google · busca Soda Stereo en YouTube"),
         new C("musica", "", "poner música y videos", "Poner música y videos", "pon Soda Stereo en Spotify · pausa · siguiente"),
-        new C("chat", "contactos", "abrir chats y mandar WhatsApp", "Abrir un chat o mandar un WhatsApp", "entra al chat de mamá · dile a mamá por WhatsApp que ya voy"),
-        new C("mensajes", "notificaciones", "leerte los mensajes de WhatsApp y responderlos", "Leerte los mensajes de WhatsApp y WhatsApp Business, y responderlos", "léeme los mensajes · ¿quién me escribió? · respóndele que ya voy"),
-        new C("recordatorios", "", "recordarte cosas y citas", "Guardar recordatorios y citas, avisarte a su hora y decirte qué tienes pendiente", "mañana a las 3 tengo que entregar una tarea, recuérdamelo · ¿qué tengo mañana? · borra lo de la tarea"),
-        new C("rutinas", "", "hacer rutinas", "Hacer varias cosas con una sola frase: «buenas noches», «buenos días» o las que tú crees", "buenas noches · cuando diga modo clase, silencia y baja el brillo · ¿qué rutinas tengo?"),
-        new C("ubicacion", "ubicacion", "decirte dónde estás y guiarte", "Decirte dónde estás, guardar tus lugares y abrir la ruta a un sitio", "¿dónde estoy? · mi casa es aquí · llévame a la casa"),
+        new C("chat", "contactos", "escribir por WhatsApp", "Abrir un chat o mandar un WhatsApp", "entra al chat de mamá · dile a mamá por WhatsApp que ya voy"),
+        new C("mensajes", "notificaciones", "leerte los mensajes de WhatsApp y responder", "Leerte los mensajes de WhatsApp y WhatsApp Business, y responderlos", "léeme los mensajes · ¿quién me escribió? · respóndele que ya voy"),
+        new C("cuido", "notificaciones", "leerte códigos y notar estafas", "Leerte los códigos que te mandan, solo con el celular desbloqueado, y decirte si un mensaje tiene señales de estafa", "¿qué código me llegó? · ¿esto es una estafa?"),
+        new C("recordatorios", "", "recordarte cosas y citas", "Guardar recordatorios y citas, avisarte a su hora y decirte qué tienes pendiente", "mañana a las 3 tengo que entregar una tarea, recuérdamelo · el 24 de cada mes recuérdame pagar la luz · ya la pagué · ¿qué tengo mañana?"),
+        new C("dia", "", "armarte el día", "Armarte el día: junto lo que ya tiene hora y le busco hueco a tus pendientes, sin mover nada hasta que digas «sí»", "¿cómo me organizo hoy? · anota de pendiente entregar la portada · ¿dónde me cabe ir al banco?"),
+        new C("gusto", "", "", "Cambiar cómo me veo y de qué te hablo en el mensaje del día: filosofía, ánimo, naturaleza o ciencia", "ponte en ámbar · ponte como siempre · hoy háblame de ciencia · ya no más de ánimo"),
+        new C("rutinas", "", "hacer rutinas", "Hacer varias cosas con una frase, como «buenas noches», o yo sola cuando pase algo: al despertar, con los audífonos, en el carro, al llegar a un lugar o a una hora", "buenas noches · cuando diga modo clase, silencia y baja el brillo · cuando conecte los audífonos, pon mi música · ¿qué rutinas tengo?"),
+        new C("ubicacion", "ubicacion", "decirte dónde estás", "Decirte dónde estás, guardar tus lugares y abrir la ruta a un sitio", "¿dónde estoy? · mi casa es aquí · llévame a la casa"),
         new C("camara", "camara", "leer billetes y papeles", "Decirte de cuánto es un billete, leerte un papel y contarte qué tienes al frente", "¿de cuánto es este billete? · léeme este papel · ¿qué tengo al frente?"),
         new C("llamar", "contactos", "llamar", "Llamar a un contacto", "llama a mamá · cuelga"),
         new C("contestar", "llamadas", "contestar llamadas por voz", "Decirte quién llama y contestar por voz", "cuando suene: «sí, contesta» o «no»"),
-        new C("niveles", "", "cambiar el brillo y el volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
+        new C("niveles", "", "cambiar brillo y volumen", "Cambiar el brillo y el volumen", "sube el brillo · más bajito · silencio · brillo al 40"),
+        new C("lectura", "", "agrandar la letra", "Hacerme más fácil de leer: Lectura clara y letra más grande", "no veo bien · letra más grande · sube el contraste · letra normal"),
         new C("telefono", "", "decirte la batería y la hora", "Decirte la batería, la hora y la conexión; linterna, wifi, alarmas y temporizador", "¿cuánta batería tengo? · prende la linterna · pon una alarma a las 7"),
-        new C("emergencia", "", "pedir ayuda a tus contactos de emergencia", "Pedir ayuda: llamar a tus contactos de emergencia y escribirles con tu ubicación", "nexa, ayuda · agrega a mamá como contacto de emergencia · prueba de emergencia"),
+        new C("emergencia", "", "pedir ayuda en una emergencia", "Pedir ayuda: llamar a tus contactos de emergencia y escribirles con tu ubicación", "nexa, ayuda · agrega a mamá como contacto de emergencia · prueba de emergencia"),
         new C("pantalla", "", "leer o traducir tu pantalla", "Describir, leer o traducir lo que hay en la pantalla", "describe mi pantalla · lee la pantalla · traduce la pantalla"),
-        new C("bloquear", "", "apagar la pantalla o el celular", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
-        new C("pasos", "", "moverme por otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
-        new C("publicar", "archivos", "publicar archivos en Lurveta", "Publicar en Lurveta un archivo del teléfono", "publica musica.apk en Lurveta"),
-        new C("lurveta", "sesion", "responder dudas de Lurveta", "Responder dudas de Lurveta y buscar en su catálogo", "busca juegos de carros en Lurveta"),
+        new C("bloquear", "", "apagar la pantalla", "Apagar la pantalla, tomar una captura, o apagar el celular si me lo confirmas", "apaga la pantalla · toma una captura · apaga el celular"),
+        new C("pasos", "", "usar otras apps", "Moverme por otras apps paso a paso", "abre WhatsApp, toca Buscar, escribe hola"),
+        new C("guia", "", "llevarte paso a paso", "Decirte qué hacer en la pantalla que tienes y llevarte de a un paso", "¿qué hago aquí? · enséñame a cambiar la foto de perfil · no entiendo esta pantalla"),
+        new C("publicar", "archivos", "publicar en Lurveta", "Publicar en Lurveta un archivo del teléfono", "publica musica.apk en Lurveta"),
+        new C("lurveta", "sesion", "ayudarte en Lurveta", "Decirte los números de tus publicaciones, leer y responder comentarios y mensajes de Lurveta, avisarte, buscar y ayudarte a publicar", "¿cómo va mi última publicación? · ¿qué me comentaron? · ayúdame a publicar · busca juegos de carros en Lurveta"),
     };
 
     private static String nombre(String permiso) {
@@ -61,7 +66,7 @@ final class Capacidades {
     /** Lo que se dice en voz alta: una frase, solo con lo que está activo. `faltan`: permisos que no están dados. */
     static String dicho(Collection<String> faltan) {
         List<String> si = new ArrayList<>(), no = new ArrayList<>();
-        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) si.add(c.voz); else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
+        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) { if (!c.voz.isEmpty()) si.add(c.voz); } else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
         return "En tu celular puedo " + junta(si) + "." + (no.isEmpty() ? "" : " Haría más cosas si me permites " + junta(no) + ".") + " Di «ejemplos» y te digo cómo pedirlo.";
     }
 

@@ -23,7 +23,7 @@ prueba('el dial pone la elegida en el centro y las vecinas a los lados', () => {
   const g = O.DIAL.normal, c = O.lugarDial(0, g);
   casi(404 + c.x, 404 - 226 + 4); casi(c.y, 0); assert.strictEqual(c.z, 48); assert.ok(c.elegida);
   const abajo = O.lugarDial(1, g), arriba = O.lugarDial(-1, g);
-  assert.ok(abajo.y > 60 && arriba.y < -60 && abajo.z === 23 && abajo.o === .62); assert.strictEqual(O.lugarDial(3, g), null);
+  assert.ok(abajo.y > 60 && arriba.y < -60 && abajo.z === 23 && abajo.o === .7); assert.strictEqual(O.lugarDial(3, g), null);
 });
 prueba('los cuatro tramos se llenan en orden', () => {
   const a = O.arcosProgreso(2.5);

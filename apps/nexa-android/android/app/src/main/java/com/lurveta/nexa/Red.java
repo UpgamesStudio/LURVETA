@@ -77,6 +77,7 @@ final class Red {
             con.setRequestProperty("Accept", "application/json");
             con.setRequestProperty("User-Agent", "NexaAndroid");
             con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c)));   // 0.6.7: el servidor rechaza las viejas
+            if (BuildConfig.PUBLICA) con.setRequestProperty("X-Nexa-Canal", "publica");   // 0.7: el servidor aplica plan, país y topes a la versión pública
             String token = Ajustes.token(c);
             if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
             if (cuerpo != null) {
@@ -103,6 +104,31 @@ final class Red {
         }
         if (r.status == 426 && "ACTUALIZACION_REQUERIDA".equals(r.txt("code"))) ActualizarNexa.alRechazo(c, r.json.toString());
         return r;
+    }
+
+    /** Un archivo de texto de la cuenta (la tabla de un encargo), o null si no llegó. Con la sesión y solo del servidor de Lurveta. */
+    static String texto(Context c, String ruta) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection(); con.setConnectTimeout(12000); con.setReadTimeout(20000); con.setUseCaches(false); con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("User-Agent", "NexaAndroid"); con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c))); if (BuildConfig.PUBLICA) con.setRequestProperty("X-Nexa-Canal", "publica"); con.setRequestProperty("Authorization", "Bearer " + Ajustes.token(c));
+            if (con.getResponseCode() != 200) return null;
+            ByteArrayOutputStream out = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n, total = 0;
+            try (InputStream in = con.getInputStream()) { while ((n = in.read(buf)) > 0 && (total += n) < 800_000) out.write(buf, 0, n); }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) { return null; } finally { if (con != null) con.disconnect(); }
+    }
+
+    /** Baja algo de la cuenta a un archivo (la página, el documento). Se escribe aparte y se cambia al final: nunca queda a medias. */
+    static boolean bajar(Context c, String ruta, java.io.File a, int maximo) {
+        HttpURLConnection con = null; java.io.File t = new java.io.File(a.getPath() + ".parte");
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection(); con.setConnectTimeout(12000); con.setReadTimeout(30000); con.setUseCaches(false); con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("User-Agent", "NexaAndroid"); con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c))); if (BuildConfig.PUBLICA) con.setRequestProperty("X-Nexa-Canal", "publica"); con.setRequestProperty("Authorization", "Bearer " + Ajustes.token(c));
+            if (con.getResponseCode() != 200) return false; byte[] buf = new byte[16384]; int n, total = 0;
+            try (InputStream in = con.getInputStream(); OutputStream o = new java.io.FileOutputStream(t)) { while ((n = in.read(buf)) > 0) { if ((total += n) > maximo) return false; o.write(buf, 0, n); } }
+            return total > 0 && (t.renameTo(a) || a.delete() && t.renameTo(a));
+        } catch (Exception e) { return false; } finally { if (con != null) con.disconnect(); t.delete(); }
     }
 
     /**

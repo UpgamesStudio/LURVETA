@@ -14,7 +14,27 @@
   const NOMBRES = ['Tomás Rey', 'Camila Rojas', 'Camila Díaz', 'Andrés'];
   const pendientes = { pendientes: true };
 
+  // La Nexa pública (0.7), con los datos de las láminas 6, 7 y 9. Aquí salen todas las funciones aunque falten por programar.
+  const ENC = { titulo: 'Tres portátiles', estado: 'listo', fin: 'Terminé a las 4:12 p. m., con tu celular apagado.', cols: [0, 1, 2], filas: [['Portátil', 'Memoria', 'Precio'], ['Modelo A', '16 GB', '$2.390.000'], ['Modelo B', '16 GB', '$2.480.000'], ['Modelo C', '8 GB', '$1.980.000']] };
+  const TODAS = [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'conversar_mas', 'estilos'].map(id => ({ id, plan: 'premium', nombre: id })), ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos', 'primero'].map(id => ({ id, plan: 'avanzado', nombre: id }))];
+  const PRE = [{ id: 'pase7', dias: 7, usd: 5.99 }, { id: 'pase30', dias: 30, usd: 13.99 }, { id: 'pase365', dias: 365, usd: 99.99 }], AVA = [{ id: 'avanzado30', dias: 30, usd: 18.99 }, { id: 'avanzado365', dias: 365, usd: 139.99 }];
+  const EN24 = new Date(new Date().getFullYear() + (new Date().getMonth() > 0 ? 1 : 0), 0, 24, 12), MEDIOS = [{ id: 'mercadopago', monto: 56000, moneda: 'COP' }, { id: 'paypal', monto: 13.99, moneda: 'USD' }];
   const M = {
+    planes: () => P.planes({ mio: 'gratis', planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: 'Toda la asistencia y 10 mensajes al día para conversar' }, { id: 'premium', nombre: 'Premium', precio: 'desde US$5,99', nota: 'Cosas que se hacen solas y más conversación' }, { id: 'avanzado', nombre: 'Avanzado', precio: 'desde US$18,99', nota: 'Todo lo de Premium, a tu medida' }] }),
+    premium: () => P.plan({ plan: 'premium', precios: PRE, sel: 1, funciones: TODAS }),
+    avanzado: () => P.plan({ plan: 'avanzado', precios: AVA, funciones: TODAS }),
+    'mi-plan': () => P.miPlan({ nombre: 'Premium', hasta: EN24, dias: 23, filas: [['Conversar', '38 de 50 hasta las 3 p. m.'], ['Rutinas', '4 de 10'], ['Asistencia', 'Gratis, con o sin plan']] }),
+    cupo: () => P.cupo({ total: 10 }),
+    micro: () => P.micro({ siempre: true }),
+    permiso: () => P.permiso({ titulo: 'Leerte los mensajes', pide: 'Para esto necesito ver tus notificaciones', hago: ['Te digo quién escribió y te lo leo', 'Respondo solo lo que me dictes'], nohago: ['No guardo los mensajes que te leo', 'No entro a la app de tu banco'], toque: 'Te abro la pantalla de Android. Busca Nexa y enciéndelo. Yo no lo toco por ti.' }),
+    datos: () => P.datos({}),
+    borrar: () => P.borrar({}),
+    pagar: () => P.pagarCon({ nombre: 'Premium', dias: 30, hasta: EN24, medios: MEDIOS, regalo: 140 }),
+    'pago-espera': () => P.pagoEspera({ medio: 'mercadopago' }),
+    'pago-listo': () => P.pagoListo({ nombre: 'Premium', hasta: EN24, regalo: 140, monto: 56000, moneda: 'COP', medio: 'mercadopago' }),
+    'pago-revision': () => P.pagoRevision({ nombre: 'Premium' }),
+    'pago-no': () => P.pagoNo({ motivo: 'La tarjeta no tiene fondos suficientes.' }),
+    'pago-fuera': () => P.pagoFuera({}),
     inicio: () => P.inicio({}, pendientes),
     lista: () => P.lista({}, pendientes),
     grande: () => P.inicioGrande({}),
@@ -42,7 +62,7 @@
     codigo: () => { const c = P.codigo({}); c.pon('482'); return c; },
     permisos: () => P.permisos({ permisos: [{ nombre: 'Micrófono', para: 'Para oírte', estado: 'dado' }, { nombre: 'Accesibilidad', para: 'Para tocar y escribir por ti', estado: 'ahora' }, { nombre: 'Contactos y llamadas', para: 'Para llamar y contestar', estado: 'falta' }, { nombre: 'Mostrar sobre otras apps', para: 'Para la burbuja', estado: 'falta' }], boton: 'Encender accesibilidad' }),
     // 0.6: pantallas 1-5, 2-5 y 3-4 con los datos del dibujo aprobado
-    ajustes: () => P.ajustes({ grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
+    ajustes: () => P.ajustes({ lectura: q.has('tam') || q.has('clara') ? { si: q.has('clara'), tam: +(q.get('tam') || 0) } : null, grupos: [{ titulo: 'Voz', filas: [{ id: 'despertar', nombre: 'Despertar con «Nexa»', nota: 'Te oigo por el reconocedor de la burbuja. El del teléfono no tiene español.', si: true }, { id: 'sonidos', nombre: 'Tonos al escuchar', nota: 'Un sonido corto al empezar y al terminar', si: true }, { id: 'leer', nombre: 'Leer en voz alta', nota: 'Respuestas y mensajes', si: true }] }, { titulo: 'Conversación', filas: [{ id: 'conversa', nombre: 'Seguir oyendo entre órdenes', nota: 'Se cierra con «gracias» o con silencio', si: true }] }], problema: { titulo: 'Último problema del oído', nota: 'Hoy 12:21 · no tiene el español (código 12)' }, pista: 'Pregúntame «¿me oyes?» y te digo cómo estoy oyendo.' }),
     apps: () => P.apps({ personas: [{ nombre: 'Mamita', app: 'WhatsApp Business' }, { nombre: 'Nati', app: 'WhatsApp' }, { nombre: 'Marta Gil', app: 'Mensaje de texto' }] }),
     aprendi: () => P.aprendi({ cosas: [{ texto: '«Mamita» es tu contacto «Mamá»', nota: 'Lo aprendí el 22 de diciembre' }, { texto: 'A Mamita le hablas de tú', nota: 'Me lo dijiste hoy' }, { texto: '«Pon mi música» es tu lista de Spotify', nota: 'Lo pediste 4 veces' }] }),
   };
@@ -53,6 +73,30 @@
     'rec-oye': () => P.escuchando({ renglones: O.orden.partes('mañana a las 3 tengo que entregar una tarea, recuérdamelo'), promesa: 'lo guardo' }, pendientes),
     'rec-guardado': () => P.recGuardado(TAREA, pendientes),
     'rec-cita': () => P.recGuardado({ dia: 'El viernes', hora: 10, minuto: 30, texto: 'Odontología', antes: 60 }, pendientes),
+    // 0.7, lámina 10: lo que se repite
+    'rec-cada': () => P.recGuardado({ piezas: [['p', 'Cada mes'], ['t', 'el'], ['p', '24']], hora: 9, texto: 'Pagar Railway', pago: true, sinHora: true }, pendientes),
+    'rec-cada-dia': () => P.recFalta(Object.assign({ texto: 'Pagar la luz', piezas: [['p', 'Cada mes'], ['f', '¿qué día?']] }, P.CADA.mes), pendientes),
+    'rec-cada-voz': () => P.recGuardado({ piezas: [['p', 'Cada mes'], ['t', 'el'], ['p', '24']], hora: 9, texto: 'Pagar Railway', pago: true, sinHora: true, voz: true }, pendientes),
+    'rec-cada-dia-voz': () => P.recFalta(Object.assign({ texto: 'Pagar la luz', piezas: [['p', 'Cada mes'], ['f', '¿qué día?']], voz: true }, P.CADA.mes), pendientes),
+    'rec-cada-largo': () => P.recGuardado({ piezas: [['p', 'Todos los lunes, miércoles y viernes']], hora: 20, minuto: 30, texto: 'Tomar la pastilla de la presión con comida' }, pendientes),
+    'rec-pagos': () => P.recPagos({ titulo: 'Pagos de diciembre', queda: [{ dia: '30', texto: 'Arriendo', sub: 'Cada mes, a las 9 a. m.' }], sinDecir: [{ dia: '24', texto: 'Railway', sub: 'Era ayer' }], pagados: [{ dia: '10', texto: 'Internet', sub: 'Vuelve el 10 de enero' }, { dia: '15', texto: 'Celular', sub: 'Vuelve el 15 de enero' }] }, pendientes),
+    'rec-pagos-nada': () => P.recPagos({ titulo: 'Pagos de diciembre' }, pendientes),
+    // 0.7, lámina 12: lo que hace sola
+    solas: () => P.solas({ solas: [{ id: '1', titulo: 'Al despertar', hace: 'Leo tu agenda y los mensajes de la noche', activa: true }, { id: '2', titulo: 'Al conectar los audífonos', hace: 'Pongo tu música', activa: true }, { id: '3', titulo: 'Al llegar a la casa', hace: 'Te recuerdo sacar la basura', activa: true }, { id: '4', titulo: 'Al dormir', hace: 'Silencio, brillo bajo y reviso la alarma', activa: false }] }, pendientes),
+    'encargo-nuevo': () => P.encargoNuevo({ cab: 'Te traigo', trae: 'Tres portátiles', sean: ['De menos de $2.500.000'], como: 'Que sean', tope: 'Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.' }, pendientes),
+    'encargo-nuevo-varios': () => P.encargoNuevo({ cab: 'Te traigo', trae: 'Un apartamento', sean: ['En Bogotá', 'De hasta $1.200.000', 'Que tenga parqueadero'], como: 'Así lo busco', tope: 'Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.' }, pendientes),
+    'encargo-nuevo-largo': () => P.encargoNuevo({ cab: 'Averiguo', trae: 'Qué papeles piden para sacar el pasaporte', sean: [], tope: 'Trabajo hasta 30 minutos y te aviso.' }, pendientes),
+    'encargo-voy': () => P.encargoVoy({ titulo: 'Tres portátiles', estado: 'trabajando', va: 2, pasos: [{ texto: 'Buscar los modelos', estado: 'ok' }, { texto: 'Mirar precios en seis tiendas', detalle: 'Voy por la cuarta', estado: 'va' }, { texto: 'Hacerte la tabla', estado: 'falta' }], topeTxt: 'Tope de este encargo: 30 minutos. Van 11.' }, pendientes),
+    'encargo-fila': () => P.encargoVoy({ titulo: 'Cursos de inglés', estado: 'fila', va: 0, pasos: [], topeTxt: 'Tope de este encargo: 30 minutos. Van 0.' }, pendientes),
+    'encargo-listo': () => P.encargos({ encargos: [ENC, { titulo: 'Cursos de inglés gratis', estado: 'trabajando', resumen: 'En fila, empieza ahora' }, { titulo: 'Ideas para mi portada', estado: 'listo', resumen: 'Terminado ayer' }] }, pendientes),
+    'encargos-nada': () => P.encargos({}, pendientes),
+    'encargo-todo': () => P.encargoTodo(Object.assign({}, ENC, { titulo: 'Tres portátiles', texto: 'El Modelo C es el más barato, pero tiene la mitad de memoria. El Modelo A es el que mejor te sirve.' }), pendientes),
+    'encargo-plan': () => P.encargoPlan({}, pendientes),
+    'solas-nada': () => P.solas({}, pendientes),
+    'sola-nueva': () => P.solaNueva({ cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música', 'Leo los mensajes'], nota: 'Di «mejor sin los mensajes» o toca una pieza para cambiarla.' }, pendientes),
+    'sola-nueva-larga': () => P.solaNueva({ cab: 'Cuando', cuando: 'Sean las 7:30 a. m., de lunes a viernes', hago: ['Leo tu agenda', 'Leo los mensajes', 'Subo el volumen', 'Prendo la linterna', 'Abro WhatsApp Business'], nota: 'Di «y también baja el brillo» o toca una pieza para cambiarla.' }, pendientes),
+    'sola-una': () => P.solaUna({ activa: true, cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música'], borra: 'borra la de los audífonos' }, pendientes),
+    'rec-suena-pago': () => P.recSuena({ hora: 9, texto: 'Pagar Railway', pago: true }),
     'rec-falta': () => P.recFalta({ dia: 'Mañana', texto: 'Comprar el repuesto' }, pendientes),
     'rec-hora': () => P.recHora({ ...TAREA, minuto: 30 }, pendientes),
     'rec-suena': () => P.recSuena(TAREA),
@@ -99,7 +143,7 @@
     'conv-oyo': () => { const p = P.recSuena(TAREA); p.oido.oye('en diez minutos'); return p; }
   });
 
-  const raiz = document.getElementById('raiz'), escena = O.escena(raiz);
+  const raiz = document.getElementById('raiz'), escena = O.escena(raiz); escena.clara(q.has('clara'));
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
   const muestra = window.muestra = { M, escena, lista: Object.keys(M), hechos: [], listo: false };
 

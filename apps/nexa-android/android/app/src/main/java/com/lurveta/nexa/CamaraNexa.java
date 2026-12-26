@@ -70,6 +70,13 @@ public class CamaraNexa extends Activity {
      * Bloquea hasta 40 segundos. Nunca devuelve null: si algo falla, `error` lo dice.
      */
     static Resultado tomar(Context c, String guia, int tomas, long espera) {
+        // Con las gafas puestas se mira por ellas: ya apuntan a donde mira la persona y no hay que abrir nada en el teléfono
+        // En la pública, solo si la persona ya le permitió la cámara a Nexa: si no, sigue abajo y la pide
+        if (pruebaFotos == null && PuenteGafas.ojos(c) && (!BuildConfig.PUBLICA || c.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED)) {
+            Resultado g = new Resultado();
+            for (int i = 0; i < Math.max(1, Math.min(2, tomas)); i++) { Bitmap b = PuenteGafas.foto(c); if (b != null) g.fotos.add(b); }
+            if (!g.fotos.isEmpty()) return g;
+        }
         Pedido p = new Pedido(guia, Math.max(1, Math.min(2, tomas)), espera);
         synchronized (CamaraNexa.class) {
             if (pedido != null) { p.r.error = "La cámara ya está ocupada"; return p.r; }
@@ -111,6 +118,7 @@ public class CamaraNexa extends Activity {
     private int quietas;
 
     private int px(float v) { return (int) (v * getResources().getDisplayMetrics().density); }
+    @Override public android.content.res.Resources getResources() { return LecturaNexa.recursos(this, super.getResources()); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -127,7 +135,8 @@ public class CamaraNexa extends Activity {
         letrero.setTextColor(Color.WHITE);
         letrero.setTextSize(22);
         letrero.setGravity(Gravity.CENTER);
-        letrero.setBackgroundColor(0xCC09090B);
+        letrero.setBackgroundColor(Tema.clara ? 0xFF000000 : 0xCC09090B);
+        Letra.media(letrero);
         letrero.setPadding(px(20), px(18), px(20), px(28));
         Pedido p = pedido;
         letrero.setText(p == null ? "" : p.guia);

@@ -29,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Vuelta de la ventana de pago (CompraNexa): solo trae el número de la compra, y nada se da por pagado por eso -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lurvetanexa" android:host="compra" />
+            </intent-filter>
         </activity>
 
         <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
@@ -57,12 +64,46 @@
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
-            android:taskAffinity="com.lurveta.nexa.camara"
+            android:taskAffinity="${applicationId}.camara"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:turnScreenOn="true" />
 
+        <!-- Páginas, modelos 3D y documentos (láminas 18 a 20): lo creado en su pantalla, aislado y sin red -->
+        <activity
+            android:name=".CreacionActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:exported="false"
+            android:label="Mis creaciones"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="${applicationId}.creaciones"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- Presta un documento de Nexa a la app que la persona eligió, solo para leer y solo ese -->
+        <provider
+            android:name=".CreacionArchivo"
+            android:authorities="${applicationId}.creaciones"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".AvisosJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+
+        <!-- «Tus encargos» (EncargosNexa): mientras haya uno andando, pregunta cada 15 minutos si terminó -->
+        <service
+            android:name=".EncargosNexa"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+        <service
+            android:name=".CreadorNexa"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+
+        <!-- Comprar un plan (CompraNexa): pregunta a Lurveta cómo quedó el pago aunque la app esté cerrada -->
+        <service
+            android:name=".CompraNexa"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="true" />
 
@@ -101,6 +142,10 @@
     <!-- Android 11+: para ver el motor de voz y el reconocimiento de voz del teléfono, abrir lurveta.com en el
          navegador y, para las manos, ver qué apps se pueden abrir desde el cajón de apps -->
     <queries>
+        <!-- Qué navegadores saben abrir la ventana de pago encima de Nexa -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

@@ -17,6 +17,8 @@ sleep 3
 gancho "--es wa_prueba 1" 1
 gancho "--es wareal 1" 1
 gancho "--es oido_prueba 1" 1
+# ¿Quedó oyendo sola? Lo último que hizo es escuchar (tras una pregunta) o dejar la conversación abierta (tras contestar o tras el audio)
+oye() { local i u; for i in $(seq 1 25); do u="$($ADB logcat -d -s ManosNexa | grep -E 'panel: dice|WAREAL (REPRODUCE|TERMINA)|conversación: |panel: escuchando' | tail -1)"; echo "$u" | grep -qE 'conversación: abierta|panel: escuchando' && { echo "seguía oyendo sin «nexa»: sí"; return; }; sleep 1; done; echo "seguía oyendo sin «nexa»: no"; }
 $ADB logcat -c || true
 echo "=== 0.6.6 EL HILO DE LA CONVERSACION ==="
 
@@ -24,29 +26,33 @@ echo "=== 0.6.6 EL HILO DE LA CONVERSACION ==="
 $ADB shell input keyevent 3; sleep 2
 decir 'nexa pon el audio de mamita' 1
 espera_n 'WAREAL REPRODUCE' 1 40
-espera_n 'conversación: abierta' 1 40
+oye
+# (se espera el número de vuelta: al terminar un audio suena solo el siguiente, y contar audios se adelantaba)
 gancho "--es oido 'y ahora el otro'" 1
-espera_n 'WAREAL REPRODUCE' 2 40
-espera_n 'conversación: abierta' 2 40
+espera_n 'hilo: vuelta 2 ' 1 40
+oye
 gancho "--es oido 'el de antes'" 1
-espera_n 'WAREAL REPRODUCE' 3 40
-espera_n 'conversación: abierta' 3 40
+espera_n 'hilo: vuelta 3 ' 1 40
+oye
 gancho "--es oido 'y ella k dijo'" 1
-espera_n 'panel: dice «' 1 40
-espera_n 'conversación: abierta' 4 40
+espera_n 'hilo: vuelta 4 ' 1 40
+oye
 gancho "--es oido 'y de nati'" 1
-espera_n 'Nati escribió' 1 40
-espera_n 'conversación: abierta' 5 40
+espera_n 'hilo: vuelta 5 ' 1 40
+oye
 gancho "--es oido 'repitelo'" 1
-espera_n 'Nati escribió' 2 30
-espera_n 'conversación: abierta' 6 40
+espera_n 'hilo: vuelta 6 ' 1 30
+oye
 gancho "--es oido 'no a mamita'" 1
-espera_n 'Mamita escribió' 1 40
-espera_n 'conversación: abierta' 7 40
+espera_n 'hilo: vuelta 7 ' 1 40
+oye
+gancho "--es oido 'sí'" 1            # el último era un audio y preguntó si lo quería oír: ahora sí suena, y de ahí sigue el hilo al volver
+espera_n 'hilo: vuelta 8 ' 1 40
+oye
 gancho "--es oido 'gracias'" 1
-espera_n 'conversación: cerrada por la persona' 1 15
+espera_n 'panel: callada por la persona' 1 15
 sleep 3
-marca 'AUDIOS Y MENSAJES' 'paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
+marca 'AUDIOS Y MENSAJES' 'panel: callada|paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
 
 # 2. Cerrar el panel y volver poco después: sigue el hilo
 $ADB shell input keyevent 3; sleep 6

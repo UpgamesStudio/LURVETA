@@ -26,6 +26,11 @@ final class OidoPropio implements Runnable {
     /** El detector de «nexa»: da, por cada trozo de 80 ms, qué tan seguro está de que la llamaron (0 a 1). */
     interface Detector extends AutoCloseable {
         float oir(short[] trozo, int n);
+        /**
+         * 0.6.10: olvida lo que oyó antes. Sin esto, tras despertarla, al volver a abrir el micrófono el detector seguía con
+         * el mismo «nexa» en su memoria del último segundo y se despertaba sola, una y otra vez, sin que nadie hablara.
+         */
+        default void reiniciar() { }
         @Override void close();
     }
     /** El detector que viene en la APK (DetectorNexa); null si la APK no lo trae. */
@@ -158,6 +163,7 @@ final class OidoPropio implements Runnable {
             long cadaNivel = SystemClock.uptimeMillis();
             long suma = 0; int cuenta = 0;
             String suelta = null;
+            long cadaMusica = 0;
             while (!parado && (suelta = noAhora(sesion)) == null) {
                 latido = SystemClock.uptimeMillis();
                 int n = g.read(b, 0, b.length);
@@ -179,6 +185,8 @@ final class OidoPropio implements Runnable {
                     DiarioOido.anotar(m, "oído propio oyendo · nivel medio " + nivel);
                     suma = 0; cuenta = 0; cadaNivel = SystemClock.uptimeMillis();
                 }
+                // 0.6.11: con música sonando, la comprobación del nombre es más exigente
+                if (SystemClock.uptimeMillis() - cadaMusica > 1000) { cadaMusica = SystemClock.uptimeMillis(); try { DetectorNexa.musica = Sonido.suenaOtraApp(m); } catch (Exception ignorada) { /* sin servicio de audio */ } }
                 if (d.oir(b, n) < UMBRAL) continue;
                 // Dijo su nombre: se suelta el micrófono antes de que pase al dictado (un solo oído a la vez)
                 try { g.stop(); } catch (Exception ignorada) { /* ya parado */ }
@@ -186,6 +194,7 @@ final class OidoPropio implements Runnable {
                 DiarioOido.anotar(m, "oído propio: oyó nexa");
                 suelta = null;
                 conMicrofono = false;
+                d.reiniciar();                 // 0.6.10: ese «nexa» ya se usó: al volver a abrir el micrófono no la despierta otra vez
                 m.despertar("");
                 dormir(1500);                  // el panel toma la pausa al empezar a dictar; si no, se vuelve a escuchar
                 return;

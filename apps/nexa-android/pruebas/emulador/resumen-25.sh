@@ -1,0 +1,17 @@
+# Las comprobaciones del tramo 25 (0.7, lámina 13-5: horario y trato). Lo carga resumen.sh.
+R0='=== 0.7 CONTESTO CON HORARIO'
+ok "dice el horario entero y pregunta antes de ponerlo" "tramo '$R0' '--- HORARIO ---' | grep -q 'panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a sábado de 9 a. m. a 5 p. m., y al terminar te cuento. ¿Lo dejo así?' && tramo '$R0' '--- HORARIO ---' | grep -q 'prueba: horario ninguno'"
+ok "«mejor de 8 a 6» lo corrige y vuelve a preguntar" "tramo '$R0' '--- HORARIO ---' | grep -q 'de 8 a. m. a 6 p. m.*¿Lo dejo así?'"
+ok "con el «sí» queda" "tramo '$R0' '--- HORARIO ---' | grep -q 'prueba: horario 63,480,1080,0,1'"
+ok "guarda el trato de cada quien y lo repite" "tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'digo tal cual: «el corte vale 20 mil»' && tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'tratos 3\$'"
+ok "«¿cómo le hablas a cada quien?» lo muestra y lo dice" "tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'panel: página «contesto por ti, horario»' && tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'Laura: de tú, con cariño.*Proveedores: solo recibo el recado'"
+ok "a su hora empieza sola y sin hablar" "tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'contesto: empieza su horario' && tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'habló al empezar: 0\$'"
+ok "al cliente nuevo, de usted y con el precio que él dio" "tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'WAFALSO RESPUESTA a Carlos Ruiz.*me dejó dicho: el corte vale 20 mil'"
+ok "a Laura, con cariño y por su nombre" "tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'WAFALSO RESPUESTA a Laura Gomez.*Hola, Laura'"
+ok "al proveedor solo le recibe el recado" "tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'WAFALSO RESPUESTA a Proveedor Carnes.*Recibí tu mensaje y se lo paso'"
+ok "en WhatsApp normal no contesta nada" "! tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'RESPUESTA a Pedro'"
+ok "al servidor va el trato, y solo mientras contesta" "tramo '--- A SU HORA ---' '--- LO QUE VIAJA ---' | grep -q 'otros=fino,tratos' && tramo '--- A SU HORA ---' '--- LO QUE VIAJA ---' | grep -q 'trato: .*\"usted\":true.*20 mil'"
+ok "«ya volví» cuenta lo que pasó y hoy no vuelve a empezar" "tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'panel: página «mientras no estabas»' && ! tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'contesto: empieza su horario' && tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'encendida false'"
+ok "«ya no los sábados» deja de lunes a viernes" "tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -q 'prueba: horario 31,480,1080,0,1'"
+ok "con «no» no cambia nada" "[ \"\$(tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -c 'prueba: horario 31,480,1080,0,1')\" -ge 2 ]"
+ok "«quita el horario» lo quita" "tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -q 'prueba: horario ninguno'"

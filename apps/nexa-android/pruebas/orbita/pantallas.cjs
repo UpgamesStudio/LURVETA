@@ -102,7 +102,7 @@ function servir() {
 
   // Conversar: tras una pregunta Nexa ya está escuchando, los botones siguen y no hay que tocarlos
   { const { pag, cierra } = await abre('inicio', { extra: '' });
-    const r = await pag.evaluate(() => { const P = window.Orbita.pantallas, mal = [], V = window.VISTAS.mesa, d = { ayAgregar: { nombre: 'Marta' }, ayVolumen: { nombre: 'Marta Gil' }, aySigue: { nombre: 'Marta Gil' }, ayBien: { contactos: ['Marta'] }, camMirar: { vista: V() }, camFrente: { vista: V(), titulo: 'Una mesa', cosas: [] }, camPapel: { vista: V(), que: 'Un recibo' }, camBillete: { vista: V(), valor: 2000 }, camDuda: { vista: V() }, msQuien: { chats: [{ nombre: 'Marta', app: 'WhatsApp', n: 1 }] }, msLee: { nombre: 'Marta', app: 'WhatsApp', mensajes: [{ txt: 'Hola' }] }, msAudio: { nombre: 'Marta', app: 'WhatsApp' }, enviar: { quien: 'Marta', app: 'WhatsApp', dice: 'Hola' }, cual: { nombre: 'Marta', contactos: [{ nombre: 'Marta Gil' }, { nombre: 'Marta Rey' }] }, llamada: { nombre: 'Marta' }, noEntendi: { oido: 'x' }, recGuardado: { dia: 'Hoy', hora: 8, texto: 'Algo' }, recFalta: { dia: 'Hoy', texto: 'Algo' }, recSuena: { hora: 8, texto: 'Algo' }, recPaso: { hora: 8, texto: 'Algo', hace: 5 }, recBorrado: { dia: 'Hoy', hora: 8, texto: 'Algo' } };
+    const r = await pag.evaluate(() => { const P = window.Orbita.pantallas, mal = [], V = window.VISTAS.mesa, d = { recPagos: { voz: true, queda: [{ dia: '30', texto: 'Arriendo', sub: 'Cada mes' }] }, ayAgregar: { nombre: 'Marta' }, ayVolumen: { nombre: 'Marta Gil' }, aySigue: { nombre: 'Marta Gil' }, ayBien: { contactos: ['Marta'] }, camMirar: { vista: V() }, camFrente: { vista: V(), titulo: 'Una mesa', cosas: [] }, camPapel: { vista: V(), que: 'Un recibo' }, camBillete: { vista: V(), valor: 2000 }, camDuda: { vista: V() }, msQuien: { chats: [{ nombre: 'Marta', app: 'WhatsApp', n: 1 }] }, msLee: { nombre: 'Marta', app: 'WhatsApp', mensajes: [{ txt: 'Hola' }] }, msAudio: { nombre: 'Marta', app: 'WhatsApp' }, enviar: { quien: 'Marta', app: 'WhatsApp', dice: 'Hola' }, cual: { nombre: 'Marta', contactos: [{ nombre: 'Marta Gil' }, { nombre: 'Marta Rey' }] }, llamada: { nombre: 'Marta' }, noEntendi: { oido: 'x' }, recGuardado: { dia: 'Hoy', hora: 8, texto: 'Algo' }, recFalta: { dia: 'Hoy', texto: 'Algo' }, recSuena: { hora: 8, texto: 'Algo' }, recPaso: { hora: 8, texto: 'Algo', hace: 5 }, recBorrado: { dia: 'Hoy', hora: 8, texto: 'Algo' } };
       for (const k in window.Orbita.conversa.PREGUNTAN) { const p = P[k](d[k] || {}, {}); if (!p.oido || p.oido.estadoActual !== 'oye' || p.nodo.querySelector('.ob-conv').textContent.indexOf('Te escucho') !== 0) mal.push(k); if (k !== 'recFalta' && k !== 'camMirar' && !p.nodo.querySelectorAll('.ob-conv-b .ob-boton').length) mal.push(k + ' sin botones'); } return mal; });
     c.prueba('todas las pantallas que preguntan nacen escuchando y con sus botones', !r.length, r.join(', '));
     await pag.evaluate(() => { window.hizo = []; const p = window.Orbita.pantallas.recFalta({ dia: 'Mañana', texto: 'Algo' }, { hablar: () => window.hizo.push('hablar') }); window.pq = p; return window.muestra.escena.ir(p); });
@@ -118,6 +118,19 @@ function servir() {
     await pag.getByRole('button', { name: 'Falsa alarma, estoy bien' }).click(); c.prueba('«Falsa alarma» avisa a la app', await pag.evaluate(() => window.hizo) === 'falsa');
     await pag.evaluate(() => window.muestra.escena.ir(window.Orbita.pantallas.ayContactos({ contactos: [{ nombre: 'Marta Gil' }, { nombre: 'Andrés Peña' }] }, { mover: (i, j) => { window.hizo = [i, j].join('>'); } })));
     await pag.getByRole('button', { name: 'Subir a Andrés Peña' }).click(); c.prueba('subir a una persona la pone primero', await pag.evaluate(() => window.hizo) === '1>0'); await cierra(); }
+
+  // Con la letra del teléfono en grande nada pasa el margen ni se sale de su botón (el valor de un billete, los precios, los planes)
+  for (const z of [100, 130, 160]) { const mal = [];
+    for (const p of ['planes', 'premium', 'avanzado', 'mi-plan', 'cupo', 'micro', 'permiso', 'datos', 'borrar', 'pagar', 'pago-espera', 'pago-listo', 'pago-revision', 'pago-no', 'pago-fuera', 'cam-billete', 'cam-billete-100', 'cam-papel', 'rec-paso', 'ms-responde', 'enviar']) {
+      const { pag, cierra } = await abre(p, { extra: '&t=0', ctx: { bypassCSP: true } });
+      if (z !== 100) { await pag.addStyleTag({ content: `html, body, .ob-escena { -webkit-text-size-adjust: ${z}% !important; }` }); await pag.waitForTimeout(150); }
+      const r = await pag.evaluate(() => { const o = [], w = document.createTreeWalker(document.querySelector('.ob-pantalla'), NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) { const e = n.parentElement; if (!n.data.trim() || e.closest('.ob-solo-voz, [hidden]')) continue;
+          const g = document.createRange(); g.selectNodeContents(n); const b = e.closest('button'), a = b && b.getBoundingClientRect();
+          for (const q of g.getClientRects()) if (q.right > 367 || q.left < 22.5 || (a && (q.right > a.right + 1 || q.left < a.left - 1 || q.bottom > a.bottom + 2))) { o.push(n.data.slice(0, 40)); break; } }
+        return o; });
+      if (r.length) mal.push(`${p}: ${r.join(' · ')}`); await cierra(); }
+    c.prueba(`con la letra al ${z} % nada pasa el margen`, !mal.length, mal.join(' | ')); }
 
   // Los cambios de pantalla no se quedan a medias
   { const { pag, cierra } = await abre('inicio', { extra: '' });

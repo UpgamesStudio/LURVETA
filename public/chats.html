@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="/public/lurveta-chats.css?v=1">
 <script src="/public/lurveta-retorno.js?v=1"></script>
 <link rel="stylesheet" href="/public/lurveta-v3.css?v=3">
-<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=5">
+<link rel="stylesheet" href="/public/lurveta-chats-v3.css?v=6">
 <script>try { if (localStorage.getItem('lv3') !== '0' && localStorage.getItem('lv3app') !== '0') document.documentElement.classList.add('v3c'); } catch (_) { document.documentElement.classList.add('v3c'); }</script>
 <script src="/public/lurveta-v3.js?v=3"></script>
 </head>
@@ -396,7 +396,7 @@ function renderConvs() {
     const mine = u.de === ME;
     let prev = u.borrado ? '<ion-icon name="ban-outline"></ion-icon><span>Mensaje eliminado</span>'
       : u.imagen && !u.texto ? '<ion-icon name="image-outline"></ion-icon><span>Imagen</span>'
-      : `<span>${esc(u.texto || '')}</span>`;
+      : `<span>${u.deNexa ? 'Nexa: ' : ''}${esc(u.texto || '')}</span>`;
     if (mine && !u.borrado) prev = `<ion-icon name="${u.leido ? 'checkmark-done' : 'checkmark'}" style="color:${u.leido ? 'var(--cy)' : 'var(--txt3)'}"></ion-icon>` + prev;
     const unread = c.noLeidos > 0 && !mine;
     return `<button class="conv${unread ? ' unread' : ''}${c.contacto === S.contact && S.kind === 'dm' ? ' on' : ''}" style="--i:${Math.min(i, 12)}" onclick="openChat('${esc(c.contacto)}')">
@@ -619,7 +619,7 @@ function renderAll(toBottom, keepFrom) {
     const day = new Date(m.fecha).toDateString();
     if (day !== lastDay) { lastDay = day; prev = null; prevEl = null; const d = document.createElement('div'); d.className = 'day'; d.textContent = fmtDia(m.fecha); frag.appendChild(d); }
     if (m.tipo === 'sistema') { const d = document.createElement('div'); d.className = 'sys' + (S.nuevos?.has(String(m.id)) ? ' new-row' : ''); d.textContent = m.texto; frag.appendChild(d); prev = null; prevEl = null; return; }
-    const cont = prev && prev.de === m.de && (new Date(m.fecha) - new Date(prev.fecha)) < 5 * 60e3;
+    const cont = prev && prev.de === m.de && !!prev.deNexa === !!m.deNexa && (new Date(m.fecha) - new Date(prev.fecha)) < 5 * 60e3;
     const el = rowEl(m, cont, lastMine && lastMine.id === m.id);
     if (cont && prevEl) prevEl.classList.add('next');   // el anterior continúa en este: esquina inferior recta
     prevEl = el;
@@ -644,6 +644,8 @@ function rowEl(m, cont, isLastMine) {
   const time = `${m.editado && !m.borrado ? 'editado · ' : ''}${fmtHora(m.fecha)}`;
   const tick = mine && !m.borrado && !isG() ? `<ion-icon name="${m.leido ? 'checkmark-done' : 'checkmark'}" class="${m.leido ? 'seen' : ''}"></ion-icon>` : '';
   const sender = isG() && !mine && !cont ? `<button class="sender" style="--hue:${hue(m.de)}" onclick="verPerfil('${esc(m.de)}')">@${esc(m.de)}</button>` : '';
+  // «Contesto por ti»: lo escribió Nexa por el dueño mientras estaba ocupado
+  const nexaTag = m.deNexa && !m.borrado && !cont ? `<span class="nexa-tag"><ion-icon name="sparkles"></ion-icon>Nexa, asistente${mine ? ' · contestó por ti' : ''}</span>` : '';
   let inner;
   if (m.borrado) {
     const por = m.borradoPor === 'NEXUS' ? 'Eliminado por Nexa (contenido prohibido)' : m.borradoPor ? `Eliminado por @${esc(m.borradoPor)} (admin)` : mine ? 'Eliminaste este mensaje' : 'Mensaje eliminado';
@@ -663,7 +665,7 @@ function rowEl(m, cont, isLastMine) {
     const mineE = (rx.find(r => r.u === ME) || {}).e;
     reacts = `<button class="reacts" onclick="openMsgMenu('${m.id}')">${Object.keys(count).map(e => `<span class="${e === mineE ? 'me' : ''}">${e}</span>`).join('')}${rx.length > 1 ? `<small>${rx.length}</small>` : ''}</button>`;
   }
-  row.innerHTML = `${slot}<div class="bwrap">${sender}${inner}${reacts}${m.borrado ? '' : `<button class="more-btn" onclick="openMsgMenu('${m.id}')" aria-label="Opciones del mensaje"><ion-icon name="ellipsis-horizontal"></ion-icon></button>`}</div>`;
+  row.innerHTML = `${slot}<div class="bwrap${m.deNexa ? ' de-nexa' : ''}">${sender}${nexaTag}${inner}${reacts}${m.borrado ? '' : `<button class="more-btn" onclick="openMsgMenu('${m.id}')" aria-label="Opciones del mensaje"><ion-icon name="ellipsis-horizontal"></ion-icon></button>`}</div>`;
   if (!m.borrado) bindPress(row.querySelector('.bubble'), m.id);
   return row;
 }

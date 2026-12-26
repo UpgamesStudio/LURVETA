@@ -120,6 +120,8 @@ public class HiloPrueba {
         es("4.10 «súbele más» 5 minutos después ya no es el volumen de antes (lo deciden las reglas)", h.resolver(t + 5 * m, "súbele más", x -> Ordenes.entender(x) != null), null);
         es("4.11 un número largo no sale del teléfono", Hilo.enmascarar("llama al 3001234567"), "llama al …");
 
+        // 0.7: «nexa, la tele» nombra algo y no dice qué hacer: se pregunta, no se improvisa por la pantalla
+        for (String[] x : new String[][] { { "nexa la tele", "la tele" }, { "con la vecina", "la vecina" }, { "la puerta de la casa", "la puerta de la casa" }, { "mi celular", "tu celular" }, { "nexa, mis fotos", "tus fotos" }, { "apaga la tele", "" }, { "la tele apágala", "" }, { "abre mi galería", "" }, { "el volumen más duro", "" }, { "llama a mamá", "" } }) es(x[0] + " solo nombra", Charla.soloNombra(x[0]), x[1]);
         System.out.println("Hilo: " + bien + " bien · " + mal + " mal · la vuelta más lenta tardó " + (peor / 1000) + " µs");
         if (mal > 0) System.exit(1);
     }

@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -15,8 +17,6 @@ import java.util.List;
  * las pruebas puede ser cualquier otro. Todo en dp. El cerebro (oír, pensar, hacer) sigue en PanelNexa: aquí solo se ve.
  */
 final class Horizonte {
-    // ── Colores del diseño ──
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, AM = 0xFFF2A65A, GR = 0xFF9A948C, OS = 0xFF55514C, BD = 0xFF2E2D33, APAGADA = 0xFF77726B;
     static final double PI = Math.PI, G = PI / 180;
 
     /** Con qué se dibuja: el Canvas en el teléfono. Medidas en dp; ángulos en radianes. */
@@ -76,6 +76,8 @@ final class Horizonte {
 
     // ── Estado ──
     double W, H, radio = 36; boolean quieto, ligera;
+    /** 0.6.10: cuánto crece la letra (la del teléfono por la de Ajustes, de 1 a 2). Con 1 todo mide lo del diseño aprobado. */
+    double letra = 1, zAtajo = 16.5, zOp = 18, renglon = 24, sep = 82;
     double t = 0, te = 0; String est = "reposo"; final List<double[]> cola = new ArrayList<>(); final List<Runnable> colaF = new ArrayList<>();
     Oyente al; boolean fija;
     int lado = 1; double casaY;
@@ -218,7 +220,9 @@ final class Horizonte {
     }
     private long relojHold;
     private void sostiene() { hold = true; relojHold = System.nanoTime(); if (al != null) al.sostiene(); }
-    boolean conAcc() { return "oyendo".equals(est) && np == 0 && !hold && !porVoz && te > .55; }
+    // 0.6.11: al tocarla, los atajos («Escribir» entre ellos) salen enseguida y se quedan mientras oye, aunque oiga palabras
+    // o ruido, hasta que elija uno o la cierre. Si la despertaron con la voz, sale lo que oye
+    boolean conAcc() { return "oyendo".equals(est) && !hold && !porVoz; }
     String[] acciones() { return new String[] { primeroAcc, "leer", "escribir" }; }
 
     // ── Cada cuadro ──
@@ -239,10 +243,10 @@ final class Horizonte {
         else ob = vozA * (q ? .6 : s);
         voz += (ob - voz) * (1 - Math.exp(-dt * (ob > voz ? 26 : 11)));
         kTxt = "hablando".equals(est) ? cl(te / durTxt) : 1;
-        double top = H - kb.a - 72 - ("preguntando".equals(est) ? 118 : 50);
+        double top = H - kb.a - 72 - ("preguntando".equals(est) ? 36 + sep : 50);
         if (!arr) by.a = cl(kb.a > 0 ? Math.min(casaY, top) : casaY, 70, H - 70);
         String e = est; boolean activa = !("reposo".equals(e) || "banco".equals(e) || "sorda".equals(e) || "dia".equals(e)); act = activa; int L = lado;
-        oculta.a = "banco".equals(e) ? 1 : 0; boolean chica = lleva() && !activa && "reposo".equals(e) && t > asoma; mini.a = chica ? 1 : 0;
+        oculta.a = "banco".equals(e) ? 1 : 0; boolean chica = (lleva() || estilo == Estilo.HILO) && !activa && "reposo".equals(e) && t > asoma; mini.a = chica ? 1 : 0;
         rev.a = lin.a = activa || "dia".equals(e) ? 1 : 0;
         bb.a = activa ? 48 : "sorda".equals(e) ? 40 : 27; bs.a = activa ? 42 : "sorda".equals(e) ? 40 : 34; rx.a = activa ? 24 : "sorda".equals(e) ? 18 : 5;
         if ("reposo".equals(e) && d != null && d.en) { bb.a = 38; rx.a = 14; }
@@ -275,12 +279,22 @@ final class Horizonte {
     // ── La lengüeta: dónde sale y cuánto mide. Busca el hueco donde no tape letras ──
     private Lapiz medidor;
     void medidor(Lapiz l) { medidor = l; }
+    private boolean grande() { return clara || letra > 1.02; }
+    /** El tamaño de un texto: 17 y 15 del diseño, 17,7 y 16 con Lectura clara, por la letra elegida. */
+    private double talla(boolean chico) { return (clara ? chico ? 16 : 17.7 : chico ? 15 : 17) * letra; }
+    /** Las dos respuestas caben siempre enteras en su orilla: primero ocupan más ancho y, si no alcanza, baja un poco la letra. */
+    private double anchoOp() { return grande() ? W * .485 : W * .44; }
+    private double altoOp() { return Math.max(56, 26 + zOp * 1.25); }
+    private void medirOps() {
+        zOp = 18 * letra; if (!grande()) return;
+        for (int g = 0; g < 40 && zOp > 15; g++) { boolean cabe = true; for (String o : ops) if (ancho(o, zOp) + 40 > anchoOp()) cabe = false; if (cabe) break; zOp *= .97; }
+    }
     private double ancho(String s, double z) { return medidor == null ? s.length() * z * .52 : medidor.ancho(s, z); }
 
     private List<String> letras(boolean[] mio, boolean[] chico, int[] n) {
         String e = est; mio[0] = false; chico[0] = false;
         if ("oyendo".equals(e)) { if (np > 0) { mio[0] = true; n[0] = np; return pals; } if (hold) { chico[0] = true; n[0] = 99; return Arrays.asList("‹", "Desliza", "para", "cancelar"); } return null; }
-        if ("hablando".equals(e)) { List<String> p = Arrays.asList(txt.split(" ")); n[0] = (int) Math.ceil(kTxt * p.size() + .001); return p; }
+        if ("hablando".equals(e)) { if (txt.isEmpty()) return null; List<String> p = Arrays.asList(txt.split(" ")); n[0] = (int) Math.ceil(kTxt * p.size() + .001); return p; }
         if ("preguntando".equals(e)) { n[0] = 99; return Arrays.asList((aviso.isEmpty() ? txt : aviso).split(" ")); }
         if ("fallo".equals(e)) { n[0] = 99; return Arrays.asList(txt.split(" ")); }
         if ("haciendo".equals(e) && !paso.isEmpty()) { chico[0] = true; n[0] = 99; return Arrays.asList(paso.split(" ")); }
@@ -289,28 +303,41 @@ final class Horizonte {
 
     private void lengua() {
         String e = est; boolean[] mio = { false }, chico = { false }; int[] nn = { 0 };
-        List<String> l = letras(mio, chico, nn); boolean acc = conAcc(); double max = Math.min(264, W * .68), w = 0, h = 44;
+        List<String> l = letras(mio, chico, nn); boolean acc = conAcc(); double max = Math.min(264 * Math.max(1, letra / 1.2), W * (letra > 1.2 ? .82 : .68)), w = 0, h = 44; renglon = 24;
         visAcc = null; visLs = null;
-        if (acc) { visAcc = acciones(); wAcc = new double[visAcc.length]; for (int i = 0; i < visAcc.length; i++) { wAcc[i] = ancho(nombreAcc(visAcc[i]), 16.5); w += wAcc[i]; } w += visAcc.length * 28 + 14; h = 48; }
+        if (acc) {
+            visAcc = acciones(); wAcc = new double[visAcc.length]; zAtajo = 16.5 * letra * (clara ? 1.05 : 1);
+            if (grande()) for (int g = 0; g < 40; g++) { double q = visAcc.length * 28 + 14; for (String k : visAcc) q += ancho(nombreAcc(k), zAtajo); if (q <= W - 76) break; zAtajo *= .97; }
+            for (int i = 0; i < visAcc.length; i++) { wAcc[i] = ancho(nombreAcc(visAcc[i]), zAtajo); w += wAcc[i]; } w += visAcc.length * 28 + 14; h = Math.max(48, 24 + zAtajo * 1.3);
+        }
         else if (l != null && !l.isEmpty()) {
-            double z = chico[0] ? 15 : 17;
+            double z = talla(chico[0]); int tope = 2;
             List<String> todo = mio[0] ? l.subList(0, Math.min(nn[0], l.size())) : l;
-            List<String> ls = parte(String.join(" ", todo), z, max - 40); int pag = 0;
-            if (ls.size() > 2) {
+            String frase = String.join(" ", todo);
+            List<String> ls = parte(frase, z, max - 40); int pag = 0;
+            if (grande()) {
+                // Con la letra en grande, lo que se queda escrito (una pregunta, un aviso) sale entero, hasta en cuatro renglones, y ninguna palabra se corta
+                boolean fijo = nn[0] == 99 && !mio[0]; if (fijo) tope = 4;
+                for (int g = 0; g < 40 && z > 15; g++) { boolean cabe = !(fijo && ls.size() > 4); for (String p : todo) if (ancho(p, z) > max - 40) cabe = false; if (cabe) break; z *= .97; ls = parte(frase, z, max - 40); }
+            }
+            renglon = Math.max(24, z * 1.2);
+            if (ls.size() > tope) {
                 int k = 0; for (int i = 0; i < ls.size(); i++) { k += ls.get(i).split(" ").length; pag = i; if (k >= nn[0] && !mio[0]) break; }
                 if (mio[0]) pag = ls.size() - 1;
-                pag = "hablando".equals(e) ? 2 * (pag / 2) : Math.max(0, pag - 1);
+                pag = "hablando".equals(e) ? 2 * (pag / 2) : Math.max(0, pag - (tope - 1));
             }
             int salto = 0; for (int i = 0; i < pag; i++) salto += ls.get(i).split(" ").length;
-            List<String> v = new ArrayList<>(ls.subList(pag, Math.min(ls.size(), pag + 2)));
+            List<String> v = new ArrayList<>(ls.subList(pag, Math.min(ls.size(), pag + tope)));
             for (String s : v) w = Math.max(w, ancho(s, z));
             if ("hablando".equals(e) && ls.size() > 1) for (String s : ls) w = Math.max(w, ancho(s, z));
-            w += 40; h = v.size() > 1 || "hablando".equals(e) && ls.size() > 1 ? 68 : chico[0] ? 40 : 44;
+            w += 40; int nr = Math.max(v.size(), "hablando".equals(e) && ls.size() > 1 ? 2 : 1); h = nr > 1 ? 20 + nr * renglon : (chico[0] ? 16 : 20) + renglon;
             visLs = v; visN = nn[0] - salto; visMio = mio[0]; visZ = z;
         }
-        boolean preg = "preguntando".equals(e);
-        if (w > 0 && lwAntes == 0) { ly.ya(hueco(preg ? 126 : "oyendo".equals(e) || "hablando".equals(e) ? 68 : h, max, preg)); lh.ya(h); estL = e; }
-        else if (w > 0 && !e.equals(estL)) { estL = e; double HH = preg ? 126 : h; if (preg || choca(ly.a, HH, w, preg) > 260) ly.a = hueco(HH, max, preg); }
+        boolean preg = "preguntando".equals(e); double dosR = 20 + 2 * renglon;
+        if (preg) { medirOps(); sep = 82 + Math.max(0, (h - 68) / 2) + (altoOp() - 56) / 2; }
+        double HP = 44 + sep;
+        if (w > 0 && lwAntes == 0) { ly.ya(hueco(preg ? HP : "oyendo".equals(e) || "hablando".equals(e) ? Math.max(dosR, h) : h, max, preg)); lh.ya(h); estL = e; }
+        else if (w > 0 && !e.equals(estL)) { estL = e; double HH = preg ? HP : h; if (preg || choca(ly.a, HH, w, preg) > 260) ly.a = hueco(HH, max, preg); }
         if (w > 0 && junto) w += 40;
         lwAntes = w; boolean oy = "oyendo".equals(e); lw.k = oy ? 1000 : 210; lw.c = oy ? 60 : 23; lw.a = w; la.a = w > 0 ? 1 : 0; if (w > 0) lh.a = h; if (w == 0) la.x *= .7;
     }
@@ -325,7 +352,7 @@ final class Horizonte {
     /** Cuánta letra ajena taparía una lengüeta de ese alto, centrada en y. */
     double choca(double y, double h, double w, boolean dos) {
         double x0 = lado > 0 ? W - w : 0, x1 = x0 + w; double[] s = { 0 };
-        if (dos) { cubre(s, x0, y - 30, x1, y + 30); cubre(s, 0, y + 34, 130, y + h - 26); cubre(s, W - 130, y + 34, W, y + h - 26); }
+        if (dos) { double e = sep - 82, an = Math.max(130, grande() ? anchoOp() : 0); cubre(s, x0, y - 30 - e, x1, y + 30 + e); cubre(s, 0, y + 34 + e, an, y + h - 26); cubre(s, W - an, y + 34 + e, W, y + h - 26); }
         else cubre(s, x0, y - h / 2 - 4, x1, y + h / 2 + 4);
         return s[0];
     }
@@ -336,13 +363,13 @@ final class Horizonte {
     double hueco(double h, double w, boolean dos) {
         double b = by.a, fin = H - kb.a, mejor = b, c0 = choca(b, dos ? 44 : h, w + 40, false) + 700; junto = true;
         for (double y = 78; y <= fin - (dos ? h + 8 : h / 2 + 24); y += 6) {
-            double dy = Math.abs(y - b), y2 = y + 82;
-            if (dy < (dos ? 22 : h / 2) + 68 || dos && (Math.abs(y2 - b) < 96 || b > y && b < y2)) continue;
+            double dy = Math.abs(y - b), y2 = y + sep;
+            if (dy < (dos ? 22 + (sep - 82) : h / 2) + 68 || dos && (Math.abs(y2 - b) < 68 + altoOp() / 2 || b > y && b < y2)) continue;
             // Un sitio cuenta solo si de verdad está libre: tapar un poco de letra lejos de la burbuja es peor que ir junto a ella
             double tapa = choca(y, h, w, dos); if (tapa > 60) continue;
             double c = tapa + dy * 4; if (c < c0) { c0 = c; mejor = y; junto = false; }
         }
-        abajo = !dos || !junto || b + 82 + 36 < fin; return mejor;
+        abajo = !dos || !junto || b + sep + 8 + altoOp() / 2 < fin; return mejor;
     }
 
     // ── Dibujo ──
@@ -429,8 +456,8 @@ final class Horizonte {
         List<Sal> sal = new ArrayList<>();
         double lwx = lw.x, lhx = lh.x, lyv = junto ? by0 : cl(ly.x, radio + lhx / 2 + 16, HH - rb - lhx / 2 - 16);
         if (lwx > 4 && la.a + la.x > .02) pone(sal, Sm, L, lyv, lwx, lhx);
-        double yo = lyv + (!abajo ? -82 : 82), oa = ow.x; double[] wo = new double[0];
-        if (oa > .03 && ops.length >= 2) { wo = new double[] { Math.min(W * .44, ancho(ops[0], 18) + 50), Math.min(W * .44, ancho(ops[1], 18) + 50) }; pone(sal, Sm, -1, yo, wo[0] * oa, 56); pone(sal, Sm, 1, yo, wo[1] * oa, 56); }
+        double yo = lyv + (!abajo ? -sep : sep), hop = altoOp(), oa = ow.x; double[] wo = new double[0];
+        if (oa > .03 && ops.length >= 2) { wo = new double[] { Math.min(anchoOp(), ancho(ops[0], zOp) + (grande() ? 40 : 50)), Math.min(anchoOp(), ancho(ops[1], zOp) + (grande() ? 40 : 50)) }; pone(sal, Sm, -1, yo, wo[0] * oa, hop); pone(sal, Sm, 1, yo, wo[1] * oa, hop); }
         // El contorno final
         int cap = n + 200; if (Zx == null || Zx.length < cap) { Zx = new double[cap]; Zy = new double[cap]; Zv = new double[cap]; Zds = new double[cap]; Zm = new double[cap]; Zl = new double[cap]; Zpx = new double[cap]; Zpy = new double[cap]; Zox = new double[cap]; Zoy = new double[cap]; }
         int N = 0;
@@ -458,10 +485,10 @@ final class Horizonte {
         c.guardar();
         if (revx > .02) sombra(10, 0, .26 * revx);
         c.empezar(); c.rect(-40, -40, W + 80, HH + 40 + (kbx > 1 ? 0 : 40)); vuelta(N);
-        if (kbx > 1) { c.guardar(); c.recortar(true); c.empezar(); c.rect(-40, -40, W + 80, HH + 40); c.llenar(BG, false); c.restaurar(); }
-        else c.llenar(BG, true);
+        if (kbx > 1) { c.guardar(); c.recortar(true); c.empezar(); c.rect(-40, -40, W + 80, HH + 40); c.llenar(EF, false); c.restaurar(); }
+        else c.llenar(EF, true);
         c.sinSombra();
-        c.guardar(); c.recortarRect(0, 0, W, HH); c.empezar(); vuelta(N); c.trazo(BD, 1); c.restaurar();
+        c.guardar(); c.recortarRect(0, 0, W, HH); c.empezar(); vuelta(N); c.trazo(EB, 1); c.restaurar();
         c.restaurar();
         // La brasa: un hilo ámbar que asoma dentro de la ola cuando la voz la levanta
         if (olas > .03) {
@@ -480,41 +507,43 @@ final class Horizonte {
         // La línea viva
         double linx = lin.x;
         if (linx > .02) {
-            int col = mc(OS, CR, apaga.x); c.alfa(linx); tramo(N, -1, 0, col, 2.3);
-            if ("haciendo".equals(e)) { double hasta = cl(pr.x) * TL; tramo(N, 0, hasta, CR, 2.3); double[] q = en(hasta, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.6, AM); }
+            int col = mc(EG, EA, apaga.x); c.alfa(linx); tramo(N, -1, 0, col, 2.3);
+            if ("haciendo".equals(e)) { double hasta = cl(pr.x) * TL; tramo(N, 0, hasta, EA, 2.3); double[] q = en(hasta, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.6, EP); }
             if ("hecho".equals(e)) {
                 double u = quieto ? 1 : eo(te / .62), h2 = u * TL / 2, bri = 1 - .85 * ss(.75, 1.35, te);
-                tramo(N, 1, h2, mc(CR, AM, bri), 2.3);
-                if (u < .995) for (double l2 : new double[] { h2, -h2 }) { double[] q = en(l2, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, AM); }
+                tramo(N, 1, h2, mc(EA, EP, bri), 2.3);
+                if (u < .995) for (double l2 : new double[] { h2, -h2 }) { double[] q = en(l2, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, EP); }
             }
             boolean gira = "pensando".equals(e) || ("oyendo".equals(e) && !oyeDeVerdad);
             if (gira) {
                 for (int k = 44; k >= 0; k--) {
                     double u = 1 - k / 44.0, l2 = sp - k * 7; if (l2 < 0 && !quieto && !ligera) continue;
                     double[] a2 = en(l2, I0, TL, N), b2 = en(l2 - 7, I0, TL, N); if (a2[2] < .3) continue;
-                    c.alfa(u * linx); c.empezar(); c.mover(b2[0], b2[1]); c.linea(a2[0], a2[1]); c.trazo(mc(OS, AM, u * u), 1.2 + 3.4 * u);
+                    c.alfa(u * linx); c.empezar(); c.mover(b2[0], b2[1]); c.linea(a2[0], a2[1]); c.trazo(mc(EG, AM, u * u), 1.2 + 3.4 * u);
                 }
-                c.alfa(linx); double[] q = en(sp, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, AM);
+                c.alfa(linx); double[] q = en(sp, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, EP);
             }
-            if ("oyendo".equals(e) && oyeDeVerdad) { double[] q = en(-(78 + 26 * Math.sin(tt * 1.4)) * (L > 0 ? 1 : -1), I0, TL, N); disco(q[0], q[1], 4.2 + 2.4 * voz, AM); }
-            if ("fallo".equals(e)) { double k = quieto ? 1 : rebote(te / 1.05), ru = quieto ? 1 : eo((te - .35) / 1.1); disco(hor - L * mix(9, 70, ru), mix(by0 + 52, HH - 9, k), 5.4, AM); }
+            if ("oyendo".equals(e) && oyeDeVerdad) { double[] q = en(-(78 + 26 * Math.sin(tt * 1.4)) * (L > 0 ? 1 : -1), I0, TL, N); disco(q[0], q[1], 4.2 + 2.4 * voz, EP); }
+            if ("fallo".equals(e)) { double k = quieto ? 1 : rebote(te / 1.05), ru = quieto ? 1 : eo((te - .35) / 1.1); disco(hor - L * mix(9, 70, ru), mix(by0 + 52, HH - 9, k), 5.4, EP); }
             c.alfa(1);
         }
         // La burbuja, asomada
         double prx = presa.x, x = suelta > .5 ? hor - L * (30 + sxx) : hor - L * (rx.x - 34 * o);
-        if (suelta > .02) { sombra(16, 6, .3); disco(hor - L * (30 + sxx), by0, 27 * suelta, BG); c.sinSombra(); }
-        int col = mc(CR, OS, gris.x); double ga = gc.x * G, vb = 1 - minix;
+        if (suelta > .02) { sombra(16, 6, .3); disco(hor - L * (30 + sxx), by0, 27 * suelta, EF); c.sinSombra(); }
+        int col = mc(EA, EG, gris.x); double ga = gc.x * G, vb = 1 - minix;
         if (vb > .02) {
             c.alfa(vb); double ye = by0 + ("fallo".equals(e) ? -2 : 0);
             aro(x, ye, rr.x * prx, 5.2, gc.x, Math.max(0, gh.x), col);
-            if ("hecho".equals(e) || hablan && !"dia".equals(e)) disco(x, by0, "hecho".equals(e) ? 5.2 : 3.4 + 3 * voz, AM);
-            else if ("reposo".equals(e) || "banco".equals(e) || "preguntando".equals(e) || "dia".equals(e)) disco(x + rr.x * 1.42 * Math.cos(ga), by0 + rr.x * 1.42 * Math.sin(ga), 4.1, AM);
+            if ("hecho".equals(e) || hablan && !"dia".equals(e)) disco(x, by0, "hecho".equals(e) ? 5.2 : 3.4 + 3 * voz, EP);
+            else if ("reposo".equals(e) || "banco".equals(e) || "preguntando".equals(e) || "dia".equals(e)) disco(x + rr.x * 1.42 * Math.cos(ga), by0 + rr.x * 1.42 * Math.sin(ga), 4.1, EP);
             c.alfa(1);
         }
         if (minix > .02) {
-            c.alfa(minix * .85); double mx = hor - L * 4;
-            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 9); c.trazo(BG, 5.5);
-            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 2); c.trazo(CR, 2.6); disco(mx, by0 + 9, 2.2, AM); c.alfa(1);
+            // 0.7, lámina 17: «Hilo» es una rayita de 6 por 40, sin punto. Lo que se toca mide lo mismo que en las demás
+            boolean hilo = estilo == Estilo.HILO && !lleva(); c.alfa(minix * (hilo ? 1 : .85)); double mx = hor - L * (hilo ? 7 : 4);
+            if (hilo) { c.empezar(); c.mover(mx, by0 - 17); c.linea(mx, by0 + 17); c.trazo(EF, 8.4); c.empezar(); c.mover(mx, by0 - 17); c.linea(mx, by0 + 17); c.trazo(col, 6); c.alfa(1); } else {
+            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 9); c.trazo(EF, 5.5);
+            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 2); c.trazo(EA, 2.6); disco(mx, by0 + 9, 2.2, EP); c.alfa(1); }
         }
         if (tacha.x > .02) {
             double k = 11.5 * tacha.x; c.empezar(); c.mover(x - k, by0 - k); c.linea(x + k, by0 + k); c.trazo(AM, 3.4);
@@ -529,16 +558,16 @@ final class Horizonte {
             if (visAcc != null) {
                 double X = xi + (L > 0 ? 20 : 22); zAcc = new double[visAcc.length][];
                 for (int i = 0; i < visAcc.length; i++) {
-                    c.alfa(al0); c.texto(nombreAcc(visAcc[i]), X, lyv + 5.6, 16.5, CR, 'l');
+                    c.alfa(al0); c.texto(nombreAcc(visAcc[i]), X, lyv + zAtajo * 5.6 / 16.5, zAtajo, ET, 'l');
                     zAcc[i] = new double[] { X - 14, lyv - 27, wAcc[i] + 28, 54 }; X += wAcc[i] + 28;
-                    if (i < visAcc.length - 1) disco(X - 14, lyv, 1.7, OS);
+                    if (i < visAcc.length - 1) disco(X - 14, lyv, 1.7, EG);
                 }
             } else {
                 int k = 0;
                 for (int fi = 0; fi < visLs.size(); fi++) {
-                    double X = xi + 20, Y = lyv + visZ * .34 + (fi - (visLs.size() - 1) / 2.0) * 24;
+                    double X = xi + 20, Y = lyv + visZ * .34 + (fi - (visLs.size() - 1) / 2.0) * renglon;
                     for (String p : visLs.get(fi).split(" ")) {
-                        k++; int cc = visMio || k <= visN ? CR : APAGADA;
+                        k++; int cc = visMio || k <= visN ? ET : EN;
                         c.alfa(al0 * (visMio && k == visN ? nueva() : 1)); c.texto(p, X, Y, visZ, cc, 'l'); X += ancho(p + " ", visZ);
                     }
                 }
@@ -549,17 +578,17 @@ final class Horizonte {
         if (oa > .1 && wo.length == 2) {
             zOps = new double[2][];
             for (int i = 0; i < 2; i++) {
-                double w = wo[i] * oa; boolean izq = i == 0; double x0 = izq ? 0 : W - w; zOps[i] = new double[] { x0, yo - 28, w, 56 };
+                double w = wo[i] * oa; boolean izq = i == 0; double x0 = izq ? 0 : W - w; zOps[i] = new double[] { x0, yo - hop / 2, w, hop };
                 c.guardar(); c.alfa(cl(oa * 1.6 - .6)); double p = iLleno == i ? lleno.x : 0;
                 if (p > .01) {
                     Sal z = null; for (Sal q : sal) if (q.lado == (izq ? -1 : 1) && Math.abs((q.y0 + q.y1) / 2 - yo) < 2) { z = q; break; }
                     if (z != null) {
                         c.guardar(); c.empezar();
-                        for (int j = 0; j < z.q.length; j++) { double[] q = z.q[j]; double xx = q[0] + (izq ? -5.6 : 5.6) * (Math.abs(q[1] - yo) > 24 ? .6 : 1), yy = yo + (q[1] - yo) * .82; if (j == 0) c.mover(xx, yy); else c.linea(xx, yy); }
-                        c.cerrar(); c.recortar(false); c.rellenoRect(izq ? 0 : W - w * p, yo - 30, w * p, 60, AM); c.restaurar();
+                        for (int j = 0; j < z.q.length; j++) { double[] q = z.q[j]; double xx = q[0] + (izq ? -5.6 : 5.6) * (Math.abs(q[1] - yo) > hop / 2 - 4 ? .6 : 1), yy = yo + (q[1] - yo) * .82; if (j == 0) c.mover(xx, yy); else c.linea(xx, yy); }
+                        c.cerrar(); c.recortar(false); c.rellenoRect(izq ? 0 : W - w * p, yo - hop / 2 - 2, w * p, hop + 4, AM); c.restaurar();
                     }
                 }
-                c.texto(ops[i], izq ? w / 2 - 3 : W - w / 2 + 3, yo + 6.2, 18, p > .55 ? BG : CR, 'c');
+                c.texto(ops[i], izq ? w / 2 - 3 : W - w / 2 + 3, yo + zOp * 6.2 / 18, zOp, p > .55 ? 0xFF09090B : ET, 'c');
                 c.restaurar();
             }
         }

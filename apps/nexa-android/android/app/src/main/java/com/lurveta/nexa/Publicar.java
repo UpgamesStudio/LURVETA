@@ -122,9 +122,65 @@ final class Publicar {
         return r.json;
     }
 
+    // ── La portada (0.7) ────────────────────────────────────────────────────────
+    /** La última foto de la cámara, o la última captura. null si no hay. */
+    static File ultimaImagen(boolean captura) {
+        File raiz = Environment.getExternalStorageDirectory(), mejor = null;
+        List<File> l = new ArrayList<>();
+        for (String d : captura ? new String[] { "Pictures/Screenshots", "DCIM/Screenshots", "Pictures/Capturas" } : new String[] { "DCIM/Camera", "DCIM" }) listar(new File(raiz, d), 1, l);
+        for (File f : l) {
+            boolean esCaptura = f.getAbsolutePath().toLowerCase().matches(".*(?:screenshot|captura).*");
+            if (esCaptura == captura && extension(f.getName()).toLowerCase().matches("jpe?g|png|webp") && (mejor == null || f.lastModified() > mejor.lastModified())) mejor = f;
+        }
+        return mejor;
+    }
+
+    /** Pruebas: a dónde se sube la portada en vez de Cloudinary. En la app de verdad queda vacía. */
+    static volatile String pruebaPortada = "";
+
+    /** Sube la portada como lo hace la web de Lurveta y devuelve su dirección. La foto va reducida y sin la ubicación ni los datos de la cámara. */
+    private static String subirPortada(File f) throws Fallo {
+        java.net.HttpURLConnection con = null;
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            int s = 1;
+            while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= 1600) s *= 2;
+            o.inJustDecodeBounds = false; o.inSampleSize = s;
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            if (b == null) throw new Fallo("Esa imagen no se puede abrir. No publiqué nada");
+            int giro = 0;
+            try { int e = new android.media.ExifInterface(f.getAbsolutePath()).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1); giro = e == 6 ? 90 : e == 3 ? 180 : e == 8 ? 270 : 0; } catch (Exception ignorada) { /* sin ese dato, como viene */ }
+            float k = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.postScale(k, k); m.postRotate(giro);
+            b = android.graphics.Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            java.io.ByteArrayOutputStream j = new java.io.ByteArrayOutputStream();
+            b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, j);
+            String limite = "----nexa" + Long.toHexString(System.nanoTime());
+            byte[] antes = ("--" + limite + "\r\nContent-Disposition: form-data; name=\"upload_preset\"\r\n\r\nupgames_videos\r\n--" + limite + "\r\nContent-Disposition: form-data; name=\"folder\"\r\n\r\ncovers\r\n--"
+                + limite + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"portada.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n").getBytes("UTF-8"), despues = ("\r\n--" + limite + "--\r\n").getBytes("UTF-8");
+            con = (java.net.HttpURLConnection) new java.net.URL(pruebaPortada.isEmpty() ? "https://api.cloudinary.com/v1_1/dd4w2plxn/image/upload" : pruebaPortada).openConnection();
+            con.setRequestMethod("POST"); con.setConnectTimeout(15000); con.setReadTimeout(60000); con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + limite);
+            con.setFixedLengthStreamingMode(antes.length + j.size() + despues.length);
+            try (java.io.OutputStream sale = con.getOutputStream()) { sale.write(antes); j.writeTo(sale); sale.write(despues); }
+            if (con.getResponseCode() != 200) throw new Fallo("No pude subir la portada. No publiqué nada");
+            java.io.ByteArrayOutputStream r = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream e = con.getInputStream()) { byte[] x = new byte[8192]; for (int n; (n = e.read(x)) > 0 && r.size() < 200000; ) r.write(x, 0, n); }
+            String url = new JSONObject(r.toString("UTF-8")).optString("secure_url");
+            if (!url.startsWith("https://res.cloudinary.com/")) throw new Fallo("No pude subir la portada. No publiqué nada");
+            return url;
+        } catch (Fallo e) { throw e; }
+        catch (Exception e) { throw new Fallo("No pude subir la portada. No publiqué nada"); }
+        finally { if (con != null) con.disconnect(); }
+    }
+
     // ── Subir y publicar ────────────────────────────────────────────────────────
     static JSONObject subirYPublicar(Context c, File f, JSONObject borrador, boolean declara, Progreso p) throws Fallo {
         try {
+            String portada = "", rutaPortada = borrador.optString("portadaRuta");
+            if (!rutaPortada.isEmpty()) { p.decir("Subiendo la portada"); portada = subirPortada(new File(rutaPortada)); }
             // 1) El espacio de archivos de la persona (se crea solo si no lo tenía)
             Red.Respuesta me = Red.pedir(c, "GET", "/business/me", null, 20000);
             JSONObject ws = me.json.optJSONObject("workspace");
@@ -187,6 +243,7 @@ final class Publicar {
                 .put("description", descripcion.length() > 1000 ? descripcion.substring(0, 1000) : descripcion)
                 .put("tags", borrador.optJSONArray("tags") == null ? new JSONArray() : borrador.optJSONArray("tags"))
                 .put("guiaInstalacion", borrador.optString("guiaInstalacion")).put("archivoId", id);
+            if (!portada.isEmpty()) item.put("image", portada);
             if (declara) item.put("declaraDerechos", true);
             Red.Respuesta pub = Red.pedir(c, "POST", "/items/add", item, 45000);
             if (pub.status != 201 && pub.status != 200) throw new Fallo("El archivo quedó subido a tu espacio, pero Lurveta no aceptó la publicación: " + error(pub, "no dijo por qué"));

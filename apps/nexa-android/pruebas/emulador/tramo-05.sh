@@ -54,8 +54,34 @@ espera_n 'conversación: cerrada por silencio' 1 20
 sleep 2
 marca 'SILENCIO' 'paso:|fin ok|conversación:|panel: tono' 20
 
+# 0.6.10: con la conversación abierta, un ruido (un sonido suelto, una muletilla) no es un pedido: sigue oyendo callada y se cierra sola
+decir 'nexa sube el volumen' 1
+espera_n 'conversación: abierta' 1
+gancho "--es oido 'eh'" 1
+espera_n 'parece ruido, sigo oyendo en silencio' 1 20
+gancho "--es oido 'mm'" 1
+espera_n 'parece ruido, sigo oyendo en silencio' 2 20
+espera_n 'conversación: cerrada por silencio' 1 25
+sleep 2
+marca 'RUIDO CON LA CONVERSACION ABIERTA' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido' 30
+
+# 0.6.11: tras «nexa» oye callada; si lo que viene es un ruido (un despertar falso), se cierra sin decir nada y sin sonido
+decir 'nexa' 1
+espera_n 'panel: escuchando' 1 20
+gancho "--es oido 'eh'" 1
+espera_n 'no vino nada claro, me cierro sin sonido' 1 20
+sleep 4
+marca 'INSISTE UNA VEZ' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido|tampoco oí|panel: escuchando|oigo callada|no vino nada claro' 30
+
+# 0.6.10: una respuesta que termina con «¿Quieres que te ayude con algo más?»: se dice sin esa pregunta, y sigue oyendo como siempre
+decir 'nexa cuentame un dato curioso' 1
+espera_n 'panel: dice «El pulpo' 1 40
+espera_n 'conversación: abierta' 1 25
+gancho "--es oido 'gracias'" 3
+marca 'SIN PREGUNTA DE RELLENO' 'paso:|fin ok|conversación:|panel: dice' 20
+
 # Nexa pregunta y escucha sola la respuesta, sin tocar nada
-decir 'nexa apaga' 1
+decir 'nexa apágalo' 1
 espera_n 'panel: escuchando' 1
 gancho "--es oido 'la musica'" 6
 marca 'PREGUNTA Y RESPUESTA' 'paso:|fin ok|conversación:|panel: escuchando|panel: dice' 20
@@ -199,7 +225,8 @@ foto e05-04-cuenta-atras
 gancho "--es oido 'cancela'" 5
 gancho "--es teclas 3" 1
 gancho "--es teclas 1" 5
-echo "tras cancelar dos veces: $(estado_llamada)"
+gancho "--es teclas 3" 1; sleep 1; decir 'nexa cancela' 5      # llamándola por su nombre, dentro de los segundos
+echo "tras cancelar tres veces: $(estado_llamada)"
 marca 'TRES TOQUES CANCELADOS' 'emergencia:|panel: dice' 20
 # …y si nadie la cancela, a los 3 segundos (los de verdad) pide ayuda
 gancho "--es sos_ventana 3000" 1

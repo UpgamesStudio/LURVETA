@@ -31,6 +31,11 @@ final class DetectorNexa implements OidoPropio.Detector {
     /** El último puntaje del detector (0 a 1), para el registro y las pruebas. Nunca el audio. */
     volatile float ultimo;
     private int seguidos;
+    /** 0.6.11: la segunda comprobación callada (y con música, más exigente). */
+    private final Confirmar confirma = new Confirmar();
+    /** 0.6.11: ¿suena otra app (música, un video)? Lo pone el oído propio una vez por segundo. */
+    static volatile boolean musica;
+    int descartados() { return confirma.descartados; }
     private final short[] crudo = new short[TROZO + PREVIO];
     private final float[][] mels = new float[VENTANA + 16][MEL];
     private int nMels;
@@ -43,8 +48,20 @@ final class DetectorNexa implements OidoPropio.Detector {
         // El modelo ya viene con esta entrada (1760 muestras): Android lo prepara al abrirlo y con 1 muestra fallaba
         mel.resizeInput(0, new int[] { 1, TROZO + PREVIO });
         mel.allocateTensors();
+        reiniciar();
+    }
+
+    /** 0.6.10: vacía la memoria del último segundo y medio (audio, melespectrograma y rasgos). */
+    @Override
+    public void reiniciar() {
+        java.util.Arrays.fill(crudo, (short) 0);
         for (float[] f : mels) java.util.Arrays.fill(f, 1f);
         nMels = VENTANA;
+        for (float[] f : feats) java.util.Arrays.fill(f, 0f);
+        nFeats = 0;
+        llenos = 0;
+        seguidos = 0;
+        confirma.reiniciar();
     }
 
     /** null si la APK no trae el detector. */
@@ -67,6 +84,9 @@ final class DetectorNexa implements OidoPropio.Detector {
     @Override
     public float oir(short[] trozo, int n) {
         if (n != TROZO) return 0;
+        double e2 = 0;
+        for (int i = 0; i < n; i++) { double x = trozo[i] / 32768.0; e2 += x * x; }
+        final float nivel = (float) Math.sqrt(e2 / n + 1e-12);
         System.arraycopy(crudo, TROZO, crudo, 0, PREVIO);
         System.arraycopy(trozo, 0, crudo, PREVIO, TROZO);
         if (++llenos < 2) return 0;
@@ -94,10 +114,11 @@ final class DetectorNexa implements OidoPropio.Detector {
         // 3. ¿Dijeron «nexa»? El detector, el verificador (si viene) y varios trozos seguidos, según la medición
         float pd = c.puntaje(feats);
         ultimo = pd;
-        boolean pasa = pd >= OidoPropio.UMBRAL && (verificador == null || verificador.puntaje(feats) >= UMBRAL_VERIFICADOR);
-        seguidos = pasa ? seguidos + 1 : 0;
-        if (seguidos < SEGUIDOS) return 0;
-        seguidos = 0;
+        float pv = verificador == null ? 1f : verificador.puntaje(feats);
+        // 0.6.11: un trozo que pasa es solo un candidato; despierta si la comprobación callada lo confirma (sin tono ni voz antes)
+        if (!confirma.paso(pd, pv, nivel, musica)) return 0;
+        // 0.6.10: el mismo «nexa» sigue pasando el umbral unos 8 trozos más: se olvida aquí, para que no vuelva a despertarla
+        reiniciar();
         return 1f;
     }
 

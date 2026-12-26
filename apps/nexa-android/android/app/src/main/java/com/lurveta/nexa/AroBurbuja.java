@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -16,7 +18,6 @@ import android.view.View;
 final class AroBurbuja extends View {
     static final int LISTA = 0, OYE = 1, TRABAJA = 2, HECHO = 3, FALLO = 4;
     static final String[] NOMBRES = { "lista", "te oye", "trabaja", "hecho", "falló" };
-    private static final int FONDO = 0xFF09090B, CREMA = 0xFFF4F1EC, AMBAR = 0xFFF2A65A, CARRIL = 0xFF232227, BORDE = 0xFF2E2D33;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF o = new RectF();
@@ -33,13 +34,12 @@ final class AroBurbuja extends View {
     }
 
     private boolean suelto;             // sin el círculo de fondo: el aro como ícono de una tarjeta
-    private int tinta = CREMA, punto = AMBAR;
+    private int tinta, punto;           // 0: los de Órbita, que cambian con Lectura clara
 
     /** El aro solo, con otros colores: para la cabeza de una tarjeta. */
     void suelto(int tinta, int punto) { suelto = true; this.tinta = tinta; this.punto = punto; invalidate(); }
 
     private boolean sorda;              // no oye «nexa»: el aro en gris y tachado en ámbar (pantalla 1-2)
-    private static final int GRIS = 0xFF55514C;
 
     void sorda(boolean si) {
         if (sorda == si) return;
@@ -73,11 +73,11 @@ final class AroBurbuja extends View {
         final float w = Math.min(getWidth(), getHeight()), cx = getWidth() / 2f, cy = getHeight() / 2f, u = w / 56f;
         final long t = SystemClock.uptimeMillis() - desde;
         if (!suelto) {
-            punto(c, cx, cy, w / 2f - u, FONDO);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(BORDE);
+            punto(c, cx, cy, w / 2f - u, EF);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(EB);
             c.drawCircle(cx, cy, w / 2f - u, p);
         }
-        final int CREMA = tinta, AMBAR = punto;      // en una tarjeta ámbar el aro va en negro y el punto en crema
+        final int CREMA = tinta == 0 ? suelto ? CR : EA : tinta, AMBAR = punto == 0 ? suelto ? AM : EP : punto;      // en una tarjeta ámbar el aro va en negro y el punto en crema
         final float k = suelto ? 1.55f : 1f;         // suelto, el dibujo llena la vista
         switch (estado) {
             case OYE: {
@@ -116,7 +116,7 @@ final class AroBurbuja extends View {
                     // sin oído: el aro en gris, sin su punto, y una raya ámbar que lo cruza (el «!» va aparte, fuera de la burbuja)
                     // como en el dibujo 1-2 (burbuja de 30): aro de 15 y trazo 5, abierto donde iría el punto; raya de 12,6 y trazo 3,4
                     float d = 0.9f * u;
-                    aro(c, cx, cy, 15f * d, 5f * d, GRIS, -45 + 16, 360 - 32);
+                    aro(c, cx, cy, 15f * d, 5f * d, OS, -45 + 16, 360 - 32);
                     p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(3.4f * d); p.setColor(AMBAR);
                     float r = 12.6f * d;
                     c.drawLine(cx - r, cy - r, cx + r, cy + r, p);

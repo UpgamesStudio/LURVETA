@@ -74,6 +74,24 @@ public class EscuchaNexa extends Service {
     /** El panel pide silencio mientras dicta una orden o Nexa habla, para no oírse a sí misma. */
     static void pausa(boolean si) { OidoClave.pausa(si); }
 
+    /** «Nexa te escucha»: el aviso fijo, con «Apagar». */
+    private static Notification aviso(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Nexa te escucha", NotificationManager.IMPORTANCE_LOW));
+        PendingIntent parar = PendingIntent.getService(c, 1, new Intent(c, EscuchaNexa.class).setAction("parar"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL) : new Notification.Builder(c);
+        return b.setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle("Nexa te escucha").setContentText("Di «nexa» y lo que necesitas. Toca Apagar para cerrar el micrófono.")
+            .setOngoing(true).addAction(new Notification.Action.Builder(null, "Apagar", parar).build()).build();
+    }
+    /**
+     * Tras reiniciar, Android no deja arrancar este servicio y el oído lo lleva el de accesibilidad: el aviso fijo se pone igual,
+     * para que siempre se vea que el micrófono está abierto (en Android 8 a 11 no hay punto verde).
+     */
+    static void avisoFijo(Context c, boolean si) {
+        if (viva != null) return;
+        try { NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE); if (si) nm.notify(7302, aviso(c)); else nm.cancel(7302); } catch (Exception e) { Registro.w(TAG, "sin el aviso fijo de la escucha"); }
+    }
+
     @Override
     public IBinder onBind(Intent i) { return null; }
 
@@ -81,12 +99,7 @@ public class EscuchaNexa extends Service {
     public int onStartCommand(Intent i, int flags, int id) {
         if (i != null && "parar".equals(i.getAction())) { apagar(this); stopSelf(); return START_NOT_STICKY; }   // la persona tocó «Apagar»
         try {
-            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Nexa te escucha", NotificationManager.IMPORTANCE_LOW));
-            PendingIntent parar = PendingIntent.getService(this, 1, new Intent(this, EscuchaNexa.class).setAction("parar"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
-            Notification n = b.setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle("Nexa te escucha").setContentText("Di «nexa» y lo que necesitas. Toca Apagar para cerrar el micrófono.")
-                .setOngoing(true).addAction(new Notification.Action.Builder(null, "Apagar", parar).build()).build();
+            Notification n = aviso(this);
             if (Build.VERSION.SDK_INT >= 30) startForeground(7302, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(7302, n);
             if (pruebaSinArranque) throw new SecurityException("prueba: sin arranque");
         } catch (Exception e) {

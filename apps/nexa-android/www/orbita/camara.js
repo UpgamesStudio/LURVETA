@@ -56,7 +56,7 @@
    */
   P.camPapel = function ({ vista, que, dato, nota, texto, recordar }, ac = {}) {
     const aro = O.aro({ r: 95, w: 15, a: -45, h: 11, pr: 11, pd: 3 });
-    const cuerpo = que ? [T(362, 29, que, { p: 500, lh: 36, tag: 'h2' }), dato ? T(430, 58, dato, { p: 500, lh: 60 }) : null, nota ? T(468, 20, nota, { c: 'gris' }) : null, T(520, 18, 'Lo importante va primero. Si quieres, te leo el resto.', { c: 'gris', lh: 26, n: 2, holgado: true })]
+    const cuerpo = que ? [T(362, 29, que, { p: 500, lh: 36, tag: 'h2' }), dato ? T(430, 58, dato, { p: 500, lh: 60 }) : null, nota ? T(468, 20, nota, { c: 'gris' }) : null, T(520, 18, 'Lo importante va primero. Si quieres, te leo el resto.', { c: 'gris', lh: 26, n: 2 })]
       : [T(362, 29, 'Dice esto', { p: 500, lh: 36, tag: 'h2' }), T(406, 21, texto, { lh: 30, n: 4 })];
     const pie = [boton(recordar ? 584 : 664, 68, que ? 'Leer todo' : 'Leer otra vez', ac.todo, { tono: 'claro', ico: 'voz' }), recordar ? boton(664, 68, recordar, ac.recordar, { tono: 'oscuro' }) : null, boton(744, 68, 'Leer otro papel', ac.otro, { tono: 'oscuro' })].filter(Boolean);
     return { nodo: pantalla('cam-papel', { cab: cabecera('Un papel', ac), cuerpo: [lente(206, 86, aro, vista), ...cuerpo], pie }), aro, di: que ? '' : 'Di «repite» o «otro papel»' };
@@ -64,6 +64,8 @@
   /** El valor, solo cuando dos lecturas seguidas coinciden. ac: { otro, cerrar } */
   P.camBillete = function ({ vista, valor, moneda = 'pesos' }, ac = {}) {
     const aro = O.aro({ r: 126, w: 18, a: -45, h: .01, pr: 15 }), n = T(492, 94, plata(valor), { p: 500, lh: 94, centro: true, tag: 'h2' }); n.el.classList.add('ob-cam-valor'); if (valor >= 100000) n.el.style.setProperty('--z', 80);
+    // Con la letra del teléfono en grande, el número se encoge lo justo: el valor de un billete nunca se corta
+    if (window.ResizeObserver) new ResizeObserver(() => { const caja = n.el.parentElement, ancho = caja && caja.clientWidth - 2 * parseFloat(getComputedStyle(caja).paddingLeft), mide = n.el.scrollWidth; if (ancho > 0 && mide > ancho + 1) n.el.style.setProperty('--z', Math.floor(parseFloat(n.el.style.getPropertyValue('--z')) * ancho / mide)); }).observe(n.el);
     return { nodo: pantalla('cam-billete', { cab: cabecera('Billete', ac), cuerpo: [lente(246, 116, aro, vista), n, T(536, 30, moneda, { p: 500, c: 'ambar', centro: true }), T(596, 19, 'Leí el número, no si es auténtico', { c: 'gris', centro: true })], pie: [boton(664, 68, 'Otro billete', ac.otro, { tono: 'claro' }), boton(744, 68, 'Cerrar la cámara', ac.cerrar, { tono: 'oscuro' })] }), aro };
   };
   /** No está segura: el punto se sale del aro. guia: qué hacer (O.camara.GUIAS). segundo: el otro botón. ac: { otra, segundo } */

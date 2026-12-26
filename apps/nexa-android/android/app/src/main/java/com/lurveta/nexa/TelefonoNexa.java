@@ -41,6 +41,14 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     /** Si la app se abrió desde una notificación, la interfaz lo lee con pendiente(). */
     void anotar(Intent i) {
+        String enlace = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) ? "" : String.valueOf(i.getDataString()), compra = Compra.vuelta(enlace);
+        if (!compra.isEmpty()) {      // volvió de la ventana de pago: solo dice cuál compra mirar, nunca que esté pagada
+            CompraNexa.volvio();
+            Registro.i("ManosNexa", "compra: volvió de la ventana de pago; se le pregunta al servidor");
+            i.setData(null);
+            try { avisar("compra-vuelta", new JSONObject().put("id", compra).put("no", Compra.dijoQueNo(enlace))); } catch (Exception ignorada) { /* claves fijas */ }
+            return;
+        }
         String abrir = i == null ? null : i.getStringExtra("abrir");
         if (abrir == null) return;
         Ajustes.pendiente(actividad, abrir);
@@ -51,6 +59,18 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         final String js = "window.__nexaNativo&&window.__nexaNativo(" + JSONObject.quote(evento) + "," + (datos == null ? "{}" : datos.toString()) + ")";
         web.post(() -> web.evaluateJavascript(js, null));
     }
+
+    // ── 0.6.10: Lectura clara y tamaño de letra ──
+    @JavascriptInterface
+    public String lectura() { return "{\"si\":" + LecturaNexa.clara(actividad) + ",\"tam\":" + LecturaNexa.tamano(actividad) + "}"; }
+    @JavascriptInterface
+    public void lecturaClara(boolean si) { LecturaNexa.clara(actividad, si); }
+    @JavascriptInterface
+    public void tamanoLetra(int i) { LecturaNexa.tamano(actividad, i); }
+    /** «No veo bien», dicho en la app sin el servicio de accesibilidad: es de la propia app y se hace igual. */
+    @JavascriptInterface
+    public String pideLectura(String clara, String letra, String segun) { return LecturaNexa.pide(actividad, clara, letra, segun); }
+    void lecturaCambio() { avisar("lectura", null); }
 
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────
     /** 0.6, punto 27: con la contraseña o el código a la vista, Android no deja capturar ni grabar la pantalla de Nexa. */
@@ -85,6 +105,36 @@ public class TelefonoNexa implements ManosNexa.Oyente {
      */
     @JavascriptInterface
     public boolean mismoServidor() { return Ajustes.API.equals(Ajustes.api(actividad)); }
+
+    // ── La versión pública (0.7): canal, compra de un plan y borrar lo que sabe ─────────────────────────────────
+    /** ¿Es la versión pública? La interfaz muestra ahí los planes, la elección del micrófono y «Tus datos». */
+    @JavascriptInterface
+    public boolean publica() { return BuildConfig.PUBLICA; }
+
+    /** Abre la ventana de Mercado Pago o PayPal encima de Nexa. false si no se pudo. */
+    @JavascriptInterface
+    public boolean abrirPago(final String url, final String id) {
+        final java.util.concurrent.FutureTask<Boolean> t = new java.util.concurrent.FutureTask<>(() -> CompraNexa.abrir(actividad, url, id));
+        actividad.runOnUiThread(t);
+        try { return t.get(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { return false; }
+    }
+    /** La compra que quedó en camino, para retomarla al abrir la app. */
+    @JavascriptInterface
+    public String compraPendiente() { return CompraNexa.pendiente(actividad); }
+    @JavascriptInterface
+    public void compraVista() { CompraNexa.olvidar(actividad); }
+
+    /** Borra lo de esta cuenta en el teléfono y en Lurveta. Al terminar avisa «datos-borrados» con lo que pasó de verdad. */
+    @JavascriptInterface
+    public void borrarDatos() {
+        new Thread(() -> {
+            boolean cuenta = false;
+            try { int st = Red.pedir(actividad, "DELETE", "/nexus/datos", null, 20000).status; cuenta = st >= 200 && st < 300; } catch (Exception ignorada) { /* sin conexión: se dice */ }
+            ManosNexa m = ManosNexa.viva;
+            if (m != null) m.olvidarTodo(); else DatosNexa.borrar(actividad);
+            try { avisar("datos-borrados", new JSONObject().put("cuenta", cuenta)); } catch (Exception ignorada) { /* claves fijas */ }
+        }, "nexa-borrar").start();
+    }
 
     /** 0.6.7: la versión instalada (versionCode), para que el servidor sepa si esta app ya no se puede usar. */
     @JavascriptInterface
@@ -369,6 +419,51 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         return true;
     }
 
+    /** Lámina 12: lo que Nexa hace sola, para su pantalla; prender, apagar o quitar una. */
+    // Lámina 14: «Tus encargos». Lo guardado sale al momento; `encargosMirar` le pregunta al servidor y avisa con «encargos»
+    @JavascriptInterface
+    public String encargos() { JSONObject o = EncargosNexa.vista(actividad); return o == null ? "{\"encargos\":[]}" : o.toString(); }
+    @JavascriptInterface
+    public String encargo(String id) { JSONObject o = EncargosNexa.uno(actividad, id); return o == null ? "{}" : o.toString(); }
+    @JavascriptInterface
+    public void encargosMirar() { new Thread(() -> { boolean si = EncargosNexa.mirar(actividad); try { avisar("encargos", new JSONObject().put("red", si)); } catch (Exception ignorada) { /* claves fijas */ } }, "nexa-encargos").start(); }
+    @JavascriptInterface
+    public void encargoTocar(String id, String que) { new Thread(() -> avisar("encargo-tocado", EncargosNexa.tocar(actividad, id, que)), "nexa-encargos").start(); }
+
+    // Láminas 18 a 20: «Mis creaciones» se abre en su pantalla
+    @JavascriptInterface
+    public void creaciones() { new Thread(() -> CreacionesNexa.mirar(actividad), "nexa-creaciones").start(); CreacionActivity.abrir(actividad, "mias", ""); }
+    /** Pedida desde la app sin «las manos» encendidas: se hace igual y lo que Nexa diría llega con «creacion». */
+    @JavascriptInterface
+    public void crear(final String paso) { new Thread(() -> { try { JSONObject a = new JSONObject(paso); if (!Creaciones.TIPO.equals(a.optString("tipo"))) return; ManosNexa.Hecho h = CreacionesNexa.hacer(actividad, null, a); avisar("creacion", new JSONObject().put("ok", h.ok).put("texto", h.texto)); } catch (Exception e) { Registro.w("ManosNexa", "creaciones: desde la app", e); } }, "nexa-creaciones").start(); }
+    @JavascriptInterface
+    public int hayCreaciones() { return CreacionesNexa.lista(actividad).length(); }
+
+    @JavascriptInterface
+    public String solas() { JSONObject o = AutomaticasNexa.vistas(actividad); return o == null ? "{\"solas\":[]}" : o.toString(); }
+    @JavascriptInterface
+    public boolean solaPoner(String id, boolean activa) { return AutomaticasNexa.poner(actividad, id, activa, false); }
+    @JavascriptInterface
+    public boolean solaBorrar(String id) { return AutomaticasNexa.poner(actividad, id, false, true); }
+
+    /** Lurveta OS como inicio: «» si esta versión no lo trae (la pública), «apagado» o «puesto». */
+    @JavascriptInterface
+    public String inicioOs() { return InicioNexa.como(actividad); }
+    /** Lo abre. Ponerlo de inicio lo decide la persona allá, con la ventana de Android. */
+    @JavascriptInterface
+    public boolean abrirInicioOs() { return InicioNexa.abrir(actividad); }
+
+    /** Lámina 10: «Pagos de diciembre». */
+    @JavascriptInterface
+    public String pagos(String rango) { JSONObject o = ManosNexa.pagosVistos(actividad, rango == null || rango.isEmpty() ? "mes" : rango); return o == null ? "{}" : o.toString(); }
+
+    /** «Ya lo pagué» tocado en la lista: cierra esa vez y vuelve en la próxima. Nexa no paga nada. Devuelve lo que se dice. */
+    @JavascriptInterface
+    public String recordatorioPagado(String id) {
+        for (Recordatorios.R r : RecordatoriosNexa.leer(actividad)) if (r.id.equals(id)) { String como = RecordatoriosNexa.cerrar(actividad, r); return Pagos.cerrado(r, como, System.currentTimeMillis(), java.util.TimeZone.getDefault()); }
+        return "";
+    }
+
     @JavascriptInterface
     public void recordatorioListo(String id) { RecordatoriosNexa.listo(actividad, id); }
 
@@ -480,7 +575,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
 
     /** La persona acaba de dar el micrófono: «di nexa» se enciende sola, salvo que ya la hubiera apagado alguna vez. Así la app sirve sin mirar desde el principio. */
     void alDarMicrofono() {
-        if (Ajustes.escuchaElegida(actividad)) return;
+        if (BuildConfig.PUBLICA || Ajustes.escuchaElegida(actividad)) return;      // versión pública: el micrófono siempre encendido lo elige la persona
         permiso(PERMISO_ESCUCHA, true);
     }
 

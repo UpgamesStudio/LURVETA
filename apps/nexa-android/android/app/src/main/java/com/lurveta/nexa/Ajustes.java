@@ -53,6 +53,7 @@ final class Ajustes {
             p(c).edit().remove("token").putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();
             tokenVivo = t;
         }
+        if (token != null && !token.isEmpty()) DatosNexa.entro(c, usuario);
     }
 
     static boolean avisos(Context c) { return p(c).getBoolean("avisos", false); }
@@ -114,8 +115,15 @@ final class Ajustes {
         return otra;
     }
 
-    /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. */
-    static boolean privadoBloqueado(Context c) { return p(c).getBoolean("privado_bloqueado", false); }
+    /** Versión pública: lo enviado en el último día, en huellas (sin nombres ni textos), para el tope contra el correo basura. */
+    static String envios(Context c) { return p(c).getString("envios", ""); }
+    static void envios(Context c, String v) { p(c).edit().putString("envios", v == null ? "" : v).apply(); }
+    /** Versión pública: marcar el PIN dictado viene apagado. En la de prueba sigue como siempre. */
+    static boolean pinDictado(Context c) { return !BuildConfig.PUBLICA || p(c).getBoolean("pin_dictado", false); }
+    static void pinDictado(Context c, boolean si) { p(c).edit().putBoolean("pin_dictado", si).apply(); }
+
+    /** Lo privado (mensajes, agenda, cámara, ubicación) con el celular bloqueado: por defecto pide desbloquear. En la versión pública, siempre. */
+    static boolean privadoBloqueado(Context c) { return !BuildConfig.PUBLICA && p(c).getBoolean("privado_bloqueado", false); }
     static void privadoBloqueado(Context c, boolean si) { p(c).edit().putBoolean("privado_bloqueado", si).apply(); }
 
     // La última falla del oído de «nexa»: código, cuál reconocedor, desde dónde y cuándo. Solo eso (nada de lo que se oyó).
@@ -137,11 +145,28 @@ final class Ajustes {
     }
     static String avisosQuien(Context c) { return p(c).getString("avisos_quien", ""); }
 
+    /** 0.7: decir solo los códigos que llegan. En la pública viene apagado y se enciende en los ajustes o por voz. */
+    static boolean codigosSolos(Context c) { return p(c).getBoolean("codigos_solos", !BuildConfig.PUBLICA); }
+    static void codigosSolos(Context c, boolean si) { p(c).edit().putBoolean("codigos_solos", si).apply(); }
+    /** 0.7: decir en voz alta los avisos de Lurveta, y hasta cuál se dijeron. */
+    static boolean lurvetaVoz(Context c) { return p(c).getBoolean("lurveta_voz", false); }
+    static void lurvetaVoz(Context c, boolean si) { p(c).edit().putBoolean("lurveta_voz", si).apply(); }
+    static long lurvetaCursor(Context c) { return p(c).getLong("lurveta_cursor", 0); }
+    static void lurvetaCursor(Context c, long v) { p(c).edit().putLong("lurveta_cursor", v).apply(); }
+    /** 0.7: avisar sola de los mensajes con señales de estafa. */
+    static boolean avisaEstafas(Context c) { return p(c).getBoolean("avisa_estafas", true); }
+    static void avisaEstafas(Context c, boolean si) { p(c).edit().putBoolean("avisa_estafas", si).apply(); }
+    // 0.6.10: «Lectura clara» ("si", "no" o "" = la persona no ha elegido y sigue al teléfono) y el tamaño de letra (0 a 3; -1 = sin elegir)
+    static String lecturaClara(Context c) { return p(c).getString("lectura_clara", ""); }
+    static void lecturaClara(Context c, String v) { p(c).edit().putString("lectura_clara", v == null ? "" : v).apply(); }
+    static int tamanoLetra(Context c) { return Math.max(-1, Math.min(3, p(c).getInt("letra_tamano", -1))); }
+    static void tamanoLetra(Context c, int i) { p(c).edit().putInt("letra_tamano", i).apply(); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */
     static float ritmo(Context c) { return Math.max(0.6f, Math.min(1.6f, p(c).getFloat("ritmo", 1f))); }
     static void ritmo(Context c, float r) { p(c).edit().putFloat("ritmo", Math.max(0.6f, Math.min(1.6f, r))).apply(); }
-    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); InicioNexa.estado(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */
     static boolean escuchaElegida(Context c) { return p(c).contains("escucha"); }
     // Dónde dejó la persona el botón flotante, como fracción del espacio libre de la pantalla (así sirve al girarla). -1: sin mover.
@@ -159,7 +184,7 @@ final class Ajustes {
     static boolean sonidos(Context c) { return p(c).getBoolean("sonidos", true); }
     static void sonidos(Context c, boolean si) { p(c).edit().putBoolean("sonidos", si).apply(); }
     // Callar a Nexa hablándole encima. Experimental: depende de que el teléfono quite bien el eco (apagado por defecto)
-    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", false); }
+    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", true); }      // 0.6.11: encendido de fábrica (callarla hablándole encima)
     static void interrumpir(Context c, boolean si) { p(c).edit().putBoolean("interrumpir", si).apply(); }
 
     // Emergencia: los contactos (lista ordenada en JSON, el primero es el principal) y el disparador de tres toques al volumen

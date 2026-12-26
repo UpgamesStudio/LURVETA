@@ -9,7 +9,15 @@
  *       GET  /nexus/agente                         resumen y decisiones pendientes
  *       POST /nexus/agente/decisiones/:id/revisar  { acuerdo, correcta?, nota? }
  *       POST /nexus/agente/decisiones/:id/deshacer
- *  4. POST /nexus/plan { frase, contexto?, acciones } → { pasos | pregunta | charla | improvisar } (frase entera → acciones directas)
+ *  4. POST /nexus/plan { frase, contexto?, acciones, version? } → { pasos | pregunta | charla | improvisar } (frase entera → acciones directas)
+ *  5. POST /nexus/redactar { dicho, trato?: tu|usted, tipo?: recado|pregunta } → { ok, texto } | { ok:false, code:'NO_REDACTADO' }
+ *  6. «Contesto por ti» (punto 41, solo el dueño): Nexa contesta por él mientras está ocupado.
+ *       POST /nexus/ausencia { encendida, hasta, canales: { business, lurveta }, familia: [usuarios], nombre? } → estado
+ *       GET  /nexus/ausencia                    → { ok, encendida, desde, hasta, canales, familia }
+ *       GET  /nexus/ausencia/resumen            → { ok, personas: [{ canal: 'lurveta', quien, quiso, lediji, urgente }] } (se borra al entregarse)
+ *       POST /nexus/atender { canal: 'business', voz, nombre, conversacion, deNexa } → { respuesta, urgente, motivo, resumen, fin }
+ *     El chat de Lurveta lo vigila el servidor (modulos/nexus/ausencia.js); WhatsApp Business, el teléfono. Nada de lo
+ *     que dicen se guarda ni va a los registros.
  *  3. Publicar desde el teléfono con una orden («publica musica.apk, ponle Musicor y saca la info de la última PR de X»):
  *       POST /nexus/github                 { repo, numero? }  → descripción del repo, la PR y el README (solo lectura)
  *       POST /nexus/publicar/preparar      { orden, archivo: { nombre, bytes, tipo } } → BORRADOR de la publicación
@@ -106,6 +114,10 @@ Reglas:
   resuelves tú (busca en la app, desliza, prueba otra vía). Si de verdad no hay camino o llevas varios pasos sin avanzar, «preguntar»
   con «No encuentro por dónde se hace en este teléfono.» y una propuesta corta de otra forma de lograrlo. «fin» es SOLO para la tarea cumplida.
 - «nota»: una frase corta de lo que haces, para la burbuja (ej. «Abriendo el chat de mamá»).
+- Tono de Nexa («Más tierna»): cálida y cercana, frases cortas, sin repetir siempre el mismo cierre. En «fin» di lo que quedó hecho
+  solo si lo ves en la pantalla; si das un valor, di el valor. Para enviar o borrar, pocas palabras y claras.
+- Lo hace el teléfono solo, no tú: anunciar y contestar o rechazar llamadas (también de WhatsApp), y nunca entra a apps de banco,
+  de dinero ni de claves.
 Caminos habituales (úsalos si la pantalla coincide; si no, guíate por lo que ves):
 - Canción en Spotify: abrir_app com.spotify.music → tocar «Buscar» → tocar el campo de búsqueda → escribir el nombre de la canción y artista con enviar → tocar el primer resultado que coincida (canción, no álbum) → fin cuando se esté reproduciendo.
 - Mensaje de WhatsApp a un contacto: abrir_app com.whatsapp → tocar la lupa o «Buscar» → escribir el nombre del contacto → tocar el chat cuyo nombre coincide → tocar el campo «Mensaje» → escribir el texto de la tarea → tocar el botón de enviar → fin. Si hay varios contactos con ese nombre o ninguno, «preguntar».
@@ -116,6 +128,9 @@ Responde SOLO JSON: {"accion":{"tipo":"…", …, "nota":"…"}}`;
 // ── Preparar una publicación a partir de una orden ──
 const GH = require('../modulos/nexus/github');
 const Plan = require('../modulos/nexus/plan');
+const Redactar = require('../modulos/nexus/redactar');
+const Atender = require('../modulos/nexus/atender');
+const Ausencia = require('../modulos/nexus/ausencia');
 const cortaML = (t, n) => { t = String(t ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const CATEGORIAS_ARCHIVO = ['Juego', 'Mod', 'Apps', 'Software', 'Ajustes', 'Optimizacion'];
 const ENTENDER = `Extrae de la ORDEN del dueño de Lurveta los datos para publicar un archivo. Responde SOLO JSON:
@@ -171,7 +186,7 @@ async function prepararPublicacion({ orden, archivo, conToken = false }) {
     };
 }
 
-function registrar(app, { verificarToken, Usuario, logger }) {
+function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     async function esDueno(usuario) {
         const correos = dueno.correos();
         if (!correos.length) return false;
@@ -179,6 +194,8 @@ function registrar(app, { verificarToken, Usuario, logger }) {
         return !!u?.email && correos.includes(String(u.email).trim().toLowerCase());
     }
     const soloDueno = async (req, res, next) => (await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora solo la cuenta del dueño de Lurveta puede usar esto.' });
+    // 7. Versiones de la app (0.6.7): consultar, descargar, publicar y la mínima (modulos/nexus/versionApp.js). Solo el dueño.
+    if (versionApp) versionApp.registrar(app, { verificarToken, soloDueno });
 
     // Tope por minuto y por día, por cuenta (protege la cuota y el gasto de Groq). Va en Mongo: no se reinicia con cada
     // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
@@ -194,13 +211,64 @@ function registrar(app, { verificarToken, Usuario, logger }) {
             const frase = corta(b.frase, 500);
             if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
             if (!llm.disponible()) return res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });
-            const r = await Plan.planear({ frase, contexto: b.contexto, acciones: b.acciones });
+            const r = await Plan.planear({ frase, contexto: b.contexto, acciones: b.acciones, version: b.version });
             logger.info(`[nexa plan] @${req.usuario} ${r.charla ? 'charla' : r.improvisar ? 'improvisar' : r.pregunta ? 'pregunta' : r.pasos.map(p => p.tipo).join('+')} en ${r.ms} ms`);
             res.json({ ok: true, pasos: r.pasos, pregunta: r.pregunta, charla: r.charla, improvisar: r.improvisar, ms: r.ms });
         } catch (e) {
             logger.error(`[nexa plan] ${e.message}`);
             res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });   // la app sigue con su camino de siempre
         }
+    });
+
+    // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
+    app.post('/nexus/redactar', verificarToken, async (req, res) => {
+        try {
+            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const v = Redactar.validar(req.body || {});
+            if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
+            if (!llm.disponible()) return res.json({ ok: false, code: 'NO_REDACTADO' });
+            const t0 = Date.now();
+            const r = await Redactar.redactar(v);
+            logger.info(`[nexa redactar] @${req.usuario} ${r ? 'listo' : 'sin texto'} en ${Date.now() - t0} ms`);   // nunca el recado
+            res.json(r ? { ok: true, texto: r.texto } : { ok: false, code: 'NO_REDACTADO' });
+        } catch (e) {
+            logger.error(`[nexa redactar] ${e.message}`);
+            res.json({ ok: false, code: 'NO_REDACTADO' });
+        }
+    });
+
+    // ── 6. «Contesto por ti» ──
+    app.post('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+        try {
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const r = await Ausencia.poner(req.usuario, req.body || {});
+            if (r.ok === false) return res.status(r.status || 400).json(r);
+            logger.info(`[nexa ausencia] @${req.usuario} ${r.encendida ? `encendida (${Object.keys(r.canales).filter(c => r.canales[c]).join(', ')})` : 'apagada'}`);
+            res.json(r);
+        } catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude cambiarlo ahora. Inténtalo otra vez.' }); }
+    });
+    app.get('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+        try { res.json(await Ausencia.estado(req.usuario)); }
+        catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude leerlo ahora.' }); }
+    });
+    app.get('/nexus/ausencia/resumen', verificarToken, soloDueno, (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
+    app.post('/nexus/atender', verificarToken, soloDueno, async (req, res) => {
+        try {
+            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            const b = req.body || {};
+            if (b.canal !== 'business') return res.status(400).json({ ok: false, code: 'CANAL', error: 'Por ahora solo contesto WhatsApp Business desde el teléfono.' });
+            const a = await Ausencia.encendida(req.usuario, 'business');
+            if (!a) return res.status(409).json({ ok: false, code: 'APAGADA', error: '«Contesto por ti» está apagado para Business.' });
+            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre });
+            if (!v) return res.status(400).json({ ok: false, error: 'Falta la conversación, y lo último tiene que ser de la otra persona.' });
+            const t0 = Date.now();
+            const r = await Atender.atender(v);
+            if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+            logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin });
+        } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
     app.post('/nexus/manos', verificarToken, async (req, res) => {

@@ -55,6 +55,9 @@ final class ContestoNexa {
         return a;
     }
 
+    /** Los datos cambiaron por fuera (otra cuenta, o la persona los borró): se vuelven a leer. */
+    static synchronized void releer() { a = null; pendientes.clear(); claves.clear(); }
+
     static synchronized void guardar(Context c) { if (a != null) prefs(c).edit().putString("a", a.guardar()).apply(); }
 
     private static synchronized Handler hilo() {
@@ -130,8 +133,11 @@ final class ContestoNexa {
         JSONArray fam = new JSONArray();
         if (lurveta) for (Map.Entry<String, String> e : enLurveta(c).entrySet()) fam.put(new JSONObject().put("usuario", e.getValue()).put("nombre", nombre(e.getKey())));
         b.put("familia", fam);
+        JSONArray tratos = TratoNexa.enLurveta(c); if (!TratoNexa.tratos(c).isEmpty()) b.put("fino", true).put("tratos", tratos);
         return b;
     }
+
+    static final String PIDE_PLAN = "Eso viene con Premium. Leerte los mensajes y responder lo que me dictes es gratis siempre";
 
     /** null si quedó encendido; si no, lo que se le dice a la persona. */
     static String encender(Context c, long hasta, boolean volver, boolean business, boolean lurveta) {
@@ -140,6 +146,7 @@ final class ContestoNexa {
         Red.Respuesta r;
         try { r = Red.pedir(c, "POST", "/nexus/ausencia", cuerpo(c, true, hasta, business, lurveta), 15000); }
         catch (Exception e) { return "No pude encenderlo: no me pude conectar con Lurveta. No contesté nada"; }
+        if (r.status == 402) return PIDE_PLAN;
         if (r.status == 401) return "Tu sesión de Lurveta se venció. Entra a Nexa y me lo vuelves a pedir";
         if (r.status != 200 || r.json == null || !r.json.optBoolean("ok")) { Registro.w(TAG, "contesto: el servidor no lo encendió (" + r.status + ")"); return "No pude encenderlo: Lurveta no me respondió bien. No contesté nada"; }
         synchronized (ContestoNexa.class) {
@@ -213,7 +220,8 @@ final class ContestoNexa {
     // ── El reloj de la ausencia y los avisos de Lurveta ──
     private static final Runnable[] vigia = { null };
 
-    static void vigilar(final Context c) {
+    static void vigilar(final Context c) { vigilar(c, false); }
+    static void vigilar(final Context c, boolean ya) {
         final Context app = c.getApplicationContext();
         synchronized (vigia) {
             if (vigia[0] != null) hilo().removeCallbacks(vigia[0]);
@@ -224,7 +232,7 @@ final class ContestoNexa {
                 if (x.lurveta) try { avisosDeLurveta(app, x); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudieron mirar los avisos de Lurveta"); }
                 hilo().postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
             } };
-            hilo().postDelayed(vigia[0], pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
+            hilo().postDelayed(vigia[0], ya ? 0 : pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
         }
     }
 
@@ -346,8 +354,13 @@ final class ContestoNexa {
             try {
                 JSONArray conv = new JSONArray();
                 int desde = Math.max(0, p.turnos.size() - 10);
-                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", p.turnos.get(i)[1]));
+                // «Te mando el código» y, en otro mensaje, «482913»: se mira la conversación entera, no cada mensaje suelto
+                StringBuilder junto = new StringBuilder();
+                for (int i = desde; i < p.turnos.size(); i++) junto.append(p.turnos.get(i)[1]).append(" | ");
+                java.util.Set<String> codigos = Limites.codigos(junto.toString());
+                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", Limites.tapar(p.turnos.get(i)[1], codigos)));
                 b = new JSONObject().put("canal", "business").put("voz", p.voz).put("nombre", p.nombre).put("conversacion", conv).put("deNexa", p.deNexa);
+                JSONObject trato = TratoNexa.para(c, titulo, "familia".equals(p.voz)); if (trato != null) b.put("trato", trato);
             } catch (Exception e) { return; }
         }
         Red.Respuesta r;
@@ -358,7 +371,7 @@ final class ContestoNexa {
         JSONObject o = r.json;
         String respuesta = o.isNull("respuesta") ? null : o.optString("respuesta", null);
         boolean urgente = o.optBoolean("urgente"), aviso = o.optBoolean("aviso", urgente), fin = o.optBoolean("fin");
-        String motivo = o.optString("motivo"), resumen = o.optString("resumen");
+        String motivo = Limites.tapar(o.optString("motivo")), resumen = Limites.tapar(o.optString("resumen"));
         boolean avisado = false;
         synchronized (ContestoNexa.class) {
             if (!motivo.isEmpty()) p.quiso = motivo.substring(0, 1).toUpperCase() + motivo.substring(1);

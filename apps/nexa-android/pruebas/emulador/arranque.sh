@@ -12,7 +12,7 @@ done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
 "$SDK/emulator/emulator" -list-avds
 ls "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2>/dev/null || true
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back "$([ "$T" = 20 ] && echo virtualscene || echo none)" -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
 sleep 45
 echo "--- registro del emulador (45 s) ---"; tail -n 40 "$RUNNER_TEMP/emulador.log"
 # Vigia: el emulador a veces se cae solo (fallo de segmento al pintar paginas web). Si pasa, se deja escrito y se
@@ -33,27 +33,32 @@ echo "ARRANCÓ"
 # 0.6.9: si Nexa se cae, su motivo queda escrito (el búfer de caídas de Android, solo de este Android de prueba)
 ( timeout 7200 $ADB logcat -b crash -v time > "$S/caidas${SUFIJO}.txt" 2>/dev/null & ) || true
 $ADB shell input keyevent 82 || true
+# Con la máquina cargada, el inicio de Android a veces se queda pensando y su aviso («Pixel Launcher isn't responding») tapa todo lo que
+# venga después. No es de Nexa: se oculta. Si la que se cae o se cuelga es Nexa, sigue quedando en su archivo de caídas
+$ADB shell settings put global hide_error_dialogs 1 || true
 
 # --- Ayudas para los tramos nuevos (el tramo 04 trae sus propios pasos, tal como pasaron en la 0.4) ---
-B="am broadcast -n com.lurveta.nexa/.PruebaOrden"
+# Los tramos corren en la versión de prueba (la del dueño). El 32 repite el 22 en la pública: cambia QUIEN y CUAL antes de preparar
+QUIEN=com.lurveta.nexa; CUAL=Nexa-prueba.apk
+B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden"
 # Deja la app instalada, con la accesibilidad encendida, los permisos dados y apuntando al servidor simulado
 preparar() {
-  $ADB install -r "$S/Nexa-prueba.apk"
+  $ADB install -r "$S/$CUAL"
   $ADB logcat -c || true
-  NEXA_APK="$S/Nexa-prueba.apk" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
+  NEXA_APK="$S/$CUAL" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
   $ADB root || true
   sleep 6
   timeout 60 $ADB wait-for-device || true
   encender_manos
-  for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG $PERMISOS; do $ADB shell pm grant com.lurveta.nexa android.permission.$p > /dev/null 2>&1 || true; done
+  for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG $PERMISOS; do $ADB shell pm grant $QUIEN android.permission.$p > /dev/null 2>&1 || true; done
   $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"
   sleep 4
 }
 encender_manos() {
   # «Modificar ajustes del sistema» (brillo): a veces el primer intento no queda; se repite y se dice cómo quedó
-  for k in 1 2 3; do $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
-  echo "permiso del brillo: $($ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
-  $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+  for k in 1 2 3; do $ADB shell appops set $QUIEN WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get $QUIEN WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
+  echo "permiso del brillo: $($ADB shell appops get $QUIEN WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
+  $ADB shell settings put secure enabled_accessibility_services $QUIEN/com.lurveta.nexa.ManosNexa
   $ADB shell settings put secure accessibility_enabled 1
   sleep 8
   $ADB shell dumpsys accessibility | grep -iE "Bound services|lurveta" | head -n 4 || true
@@ -66,6 +71,9 @@ gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2
 # cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
 # Además de lo pedido, siempre salen las señales de que el panel se quedó sin escuchar (para entender una espera que no llegó)
 marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
+# Apaga la pantalla y se asegura: recién prendida, el Android de prueba a veces ignora el botón o se vuelve a prender
+apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
+apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return 0 ;; esac; done; echo "la pantalla no se apagó"; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
 # espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
 espera_n() {

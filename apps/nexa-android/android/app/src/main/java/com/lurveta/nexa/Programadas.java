@@ -61,6 +61,7 @@ final class Programadas {
         if (antesDeLaHora.matches(".*\\b(?:dile|digale|decirle|escribele|escribirle|escribale|contestale|contestarle|respondele|responderle|enviale|enviarle|mandale|mandarle|preguntale|preguntarle|avisale|avisarle|ponle|cuentale)\\b.* que .*")) return null;
         String accion = limpiar(resto[0]);
         if (accion.isEmpty()) return null;
+        if (accion.matches("(?i)^(?:cancela|quita|borra|elimina|anula|olvida|cambia|mueve|pasa)\\w* .*\\brecordatorios?\\b.*")) return null;      // «borra el recordatorio de las 5»: la hora dice cuál
         String pasos = Ordenes.entender(accion);
         if (pasos == null) return null;
         List<Map<String, String>> l2 = mapas(pasos);
@@ -100,7 +101,7 @@ final class Programadas {
             || t.matches("^(?:dime|leeme|muestrame) (?:lo|las acciones|las cosas|que tienes) programad[ao]s?$"))
             return "[" + Ordenes.paso("programar", "modo", "lista") + "]";
         Matcher x = Pattern.compile("^(?:cancela|cancelar|cancelame|quita|quitale|borra|anula|olvida)(?: la| el| lo| las| los)? (?:accion |llamada |mensaje |programad[ao] )?(?:(?:de|a|al|para) )?(.{2,60})$").matcher(t);
-        if (x.matches() && t.matches(".*\\b(?:programad[ao]s?|llamada|llamar|llames|mensaje|escribir|escribas|escribirle|accion)\\b.*")) {
+        if (x.matches() && !t.matches(".*\\brecordatorios?\\b.*") && t.matches(".*\\b(?:programad[ao]s?|llamada|llamar|llames|mensaje|escribir|escribas|escribirle|accion)\\b.*")) {
             String q = x.group(1).replaceAll("^(?:programad[ao]s? )?(?:de |a |al |para )?", "").trim();
             if (t.matches("^(?:cancela|quita|borra|anula)(?: (?:todo|todas|todos))? (?:lo|las|los)? ?programad[ao]s?$")) q = "todo";
             return "[" + Ordenes.paso("programar", "modo", "quitar", "texto", q) + "]";
@@ -272,7 +273,7 @@ final class Programadas {
     }
 
 
-    private static String limpiar(String r) {
+    static String limpiar(String r) {
         String t = (r == null ? "" : r).replaceAll("[,;:.]+", " ").replaceAll("\\s+", " ").trim();
         String antes;
         do {

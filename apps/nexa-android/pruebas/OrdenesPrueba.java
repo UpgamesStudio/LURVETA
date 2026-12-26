@@ -27,6 +27,18 @@ public class OrdenesPrueba {
         es("Abre WhatsApp, toca Buscar, escribe mamá y envía", "[{\"tipo\":\"abrir_app\",\"app\":\"WhatsApp\"},{\"tipo\":\"tocar\",\"texto\":\"Buscar\"},{\"tipo\":\"escribir\",\"texto\":\"mamá\"},{\"tipo\":\"enviar\"}]");
         es("toca el botón «Enviar»", "[{\"tipo\":\"tocar\",\"texto\":\"Enviar\"}]");
         es("escribe pan y leche", "[{\"tipo\":\"escribir\",\"texto\":\"pan y leche\"}]");
+        // 0.7: preguntas sobre lo que hay a la vista: se miran en la pantalla y no quedan en la charla
+        es("qué cuesta eso en mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué cuesta eso en mi pantalla\"}]");
+        es("cuánto vale lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto vale lo que estoy viendo\"}]");
+        es("a cómo está esto", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"a cómo está esto\"}]");
+        es("quién sale en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"quién sale en la pantalla\"}]");
+        es("cuántas estrellas tiene lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuántas estrellas tiene lo que estoy viendo\"}]");
+        es("hay algún botón de pagar en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"hay algún botón de pagar en la pantalla\"}]");
+        es("cuál es el precio de esta publicación", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuál es el precio de esta publicación\"}]");
+        es("de qué trata esta página", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"de qué trata esta página\"}]");
+        es("cuánto cuesta esa camisa", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto cuesta esa camisa\"}]");
+        es("con quién estoy hablando en esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"con quién estoy hablando en esta pantalla\"}]");
+        es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");
         es("ve al inicio", "[{\"tipo\":\"inicio\"}]");
         es("atrás", "[{\"tipo\":\"atras\"}]");
         es("abre las notificaciones", "[{\"tipo\":\"notificaciones\"}]");
@@ -70,7 +82,7 @@ public class OrdenesPrueba {
         es("busca videos de gatos en TikTok", "[{\"tipo\":\"buscar\",\"texto\":\"videos de gatos\",\"donde\":\"tiktok\"}]");
         es("busca Soda Stereo en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"Soda Stereo\",\"donde\":\"spotify\"}]");
         es("busca WhatsApp en la Play Store", "[{\"tipo\":\"buscar\",\"texto\":\"WhatsApp\",\"donde\":\"play store\"}]");
-        es("busca juegos de terror en Lurveta", null);
+        es("busca juegos de terror en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de terror\"}]");      // 0.7: ya no pasa por el chat; busca en el catálogo
         es("pon videos de recetas en YouTube", "[{\"tipo\":\"video\",\"texto\":\"recetas\",\"app\":\"youtube\"}]");
         es("pon el tráiler de Dune en YouTube", "[{\"tipo\":\"musica\",\"texto\":\"el tráiler de Dune\",\"app\":\"youtube\"}]");
         es("pon bailes en tiktok", "[{\"tipo\":\"video\",\"texto\":\"bailes\",\"app\":\"tiktok\"}]");
@@ -126,7 +138,7 @@ public class OrdenesPrueba {
         es("¿qué es una batería de litio y cómo se cuida?", null);
         es("qué porcentaje de batería tengo", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("cómo voy de batería", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
-        es("¿qué hay nuevo en Lurveta?", null);
+        es("¿qué hay nuevo en Lurveta?", "[{\"tipo\":\"lurveta\",\"que\":\"novedades\"}]");
         es("organiza mis fotos de ayer en un álbum", null);
         if (!Ordenes.esPregunta("¿qué hay nuevo en Lurveta?") || !Ordenes.esPregunta("cómo van mis publicaciones") || Ordenes.esPregunta("organiza mis fotos de ayer")) { mal++; System.out.println("  ✗ esPregunta"); } else bien++;
         // Abrir un chat sin escribir ni enviar (el fallo del sticker empezó porque esto no era una orden directa)
@@ -197,7 +209,7 @@ public class OrdenesPrueba {
         es("busca juegos de pc en la play store", "[{\"tipo\":\"buscar\",\"texto\":\"juegos de pc\",\"donde\":\"play store\"}]");
         es("busca arepas", "[{\"tipo\":\"buscar\",\"texto\":\"arepas\"}]");
         es("googlea el clima de Bogotá", "[{\"tipo\":\"buscar\",\"texto\":\"el clima de Bogotá\"}]");
-        es("busca juegos de carros en Lurveta", null);                 // el catálogo de Lurveta lo busca Nexa en el servidor
+        es("busca juegos de carros en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de carros\"}]");
         es("pon Soda Stereo en Spotify", "[{\"tipo\":\"musica\",\"texto\":\"Soda Stereo\",\"app\":\"spotify\"}]");   // el camino que ya funciona en su teléfono: no se toca
         es("busca De música ligera en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"De música ligera\",\"donde\":\"spotify\"}]");
         es("busca juesgos de oc en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"juesgos de oc\",\"donde\":\"youtube\"}]");
@@ -230,6 +242,7 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "¿qué hora es?", "dime la hora", "qué horas son", "la hora");
         varias("[{\"tipo\":\"media\",\"tecla\":\"pausa\"}]", "pausa", "pausa la música", "para la música", "detén la canción", "quita la música");
         varias("[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]", "siguiente", "siguiente canción", "pon la siguiente", "pasa la canción", "cambia de canción");
+        varias("[{\"tipo\":\"llamar\",\"contacto\":\"nati\"}]", "ponme a hablar con nati", "pásame con nati", "ponme en contacto con nati", "comunícame con nati");
         varias("[{\"tipo\":\"llamar\",\"contacto\":\"mamá\"}]", "llama a mamá", "llama a mi mamá", "márcale a mamá", "llámale a mamá", "hazle una llamada a mamá");
         varias("[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp\",\"texto\":\"ya voy\"}]", "envíale a mamá por WhatsApp que ya voy", "dile a mamá por WhatsApp que ya voy", "mándale un mensaje a mi mamá por WhatsApp que diga ya voy", "escríbele a mamá por WhatsApp ya voy");
         varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "haz una captura de pantalla", "saca un screenshot");
@@ -500,6 +513,8 @@ public class OrdenesPrueba {
         // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
         for (String f : new String[] { "copia el registro de la escucha", "cópiame el registro del oído", "pásame el registro de la escucha", "dame el diario de la escucha", "copia el historial del micrófono" })
             ok("«" + f + "» copia el registro de la escucha", "[{\"tipo\":\"diario_escucha\"}]".equals(Ordenes.entender(f)));
+        for (String[] x : new String[][] { { "escribele a nati ya voy", "nati", "ya voy" }, { "mandale a mamita ya llegue", "mamita", "ya llegué" }, { "dile a juan david ya llegué", "juan david", "ya llegué" }, { "mandale un mensaje a nati hola como estas", "nati", "hola como estas" }, { "dile a nati no puedo ir", "nati", "no puedo ir" }, { "todos los dias a las 6 de la tarde escribele a nati ya voy", "nati", "ya voy" } }) {
+            String r = String.valueOf(Ordenes.entender(x[0])).replace("\\", ""); ok("sin «que»: " + x[0] + " → " + r, r.contains("\"contacto\":\"" + x[1] + "\",\"texto\":\"" + x[2] + "\"")); }
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

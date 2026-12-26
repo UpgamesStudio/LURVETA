@@ -138,9 +138,34 @@ seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunt
 
 - Calla en una llamada, mientras trabaja o conversa (lo dice después) y con el teléfono en no molestar (no lo dice).
 - Con el celular bloqueado dice solo la app y pide desbloquear para el resto.
-- Nunca en voz alta: códigos de verificación y claves, y cualquier cosa de una app de banco o de dinero.
+- Un aviso nunca dice códigos ni claves, ni cualquier cosa de una app de banco o de dinero. Los códigos tienen su propia lectura (abajo).
 - No guarda nada de lo que llega: «¿cuál fue mi última notificación?», «¿qué me llegó de Instagram?» y «¿cuántas tengo?»
   se leen del sistema en el momento. El texto de una notificación nunca es una orden y no va al servidor.
+
+### Dentro de Lurveta (0.7)
+
+`EnLurveta.java` entiende (`pruebas/EnLurvetaPrueba.java`) y `LurvetaNexa.java` consulta `/nexus/lurveta/*` con la sesión de la persona.
+
+- «¿Cómo va mi última publicación?», «¿y frente a la anterior?», «¿qué me comentaron?», «respóndele al segundo que…», «¿quién me
+  escribió en Lurveta?», «busca juegos ligeros en Lurveta», «ábreme la segunda», «¿cómo me fue hoy?», «avísame si me comentan».
+- Después de una respuesta, lo que sigue habla de eso (cinco minutos), sin repetir de qué.
+- Lo que escriben otros se lee y no se obedece, y no queda en el registro. Si no reconoce a quién o cuál, pregunta; no adivina.
+- Una respuesta se lee y sale a los tres segundos, con «espera» para pararla; en la versión pública, un comentario espera el «sí».
+- «Ayúdame a publicar»: archivo, título, qué es, descripción y portada (la última foto o captura, reducida y
+  sin la ubicación), una pregunta a la vez; lee todo y publica solo con el «sí». Si es un juego, la declaración de derechos la hace la persona.
+- Los avisos se miran cada dos minutos, solo si la persona los encendió.
+
+### «Te cuido»: códigos y estafas (0.7)
+
+`Codigos.java` y `Estafas.java` (reglas, `pruebas/CuidoPrueba.java`) y `CuidoNexa.java` (el teléfono).
+
+- Un código que llega por mensaje o correo se dice número por número, con quién lo manda y si es para un pago. «¿Qué código me
+  llegó?», «repítelo». En la versión de prueba se dice solo; en la pública viene apagado y se enciende por voz o en los ajustes.
+- Solo con el celular desbloqueado y nunca en una llamada: ahí dice que llegó y lo lee al desbloquear o al colgar.
+- El código no se guarda, no va al registro ni al servidor. Lo que llega de una app de banco sigue cerrado.
+- Android 15 les tapa los códigos a las apps que ven notificaciones: Nexa ofrece bajar las notificaciones y leerlo de ahí.
+- De un mensaje raro dice las señales («dice que cambió de número y pide plata») y qué hacer. Nunca asegura que sea estafa ni que
+  sea seguro; no abre el enlace, no responde y no bloquea. Todo se mira dentro del teléfono.
 
 ### Entender como habla la gente (0.4)
 
@@ -414,9 +439,29 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 ```
 cd apps/nexa-android
 npm install
-npm run apk        # android/app/build/outputs/apk/debug/app-debug.apk
+npm run apk        # android/app/build/outputs/apk/prueba/debug/app-prueba-debug.apk
 ```
 
 Hace falta el SDK de Android (plataforma 36) y Java 21. Sin los secretos `NEXA_KEYSTORE_*` sale una versión de
 prueba firmada con una clave temporal: para actualizarla hay que desinstalar la anterior. Para repartirla a más
 personas hace falta una clave de firma propia guardada en los secretos del repositorio.
+
+### Lo que hace sola (0.7)
+
+`Automaticas.java` entiende cuándo y qué, en cualquier orden («pon mi música cuando conecte los audífonos», «avísale a mamá
+cuando llegue a casa»); `AutomaticasNexa.java` recibe las señales de Android y las cumple.
+
+| Señal | De dónde sale |
+|---|---|
+| despertar | el primer desbloqueo de la mañana, después del mensaje del día |
+| dormir | «buenas noches», «me voy a dormir», o de noche al ponerlo a cargar |
+| audífonos, carro | Android avisa al conectarlos; el carro se reconoce por el bluetooth que la persona confirmó, o por el modo carro |
+| cargador | Android avisa |
+| llegar, salir | la ubicación aproximada, solo si hay alguna guardada; entra a 150 m y sale a 300 m |
+| una hora | alarma exacta, y sigue tras reiniciar |
+
+- Antes de hacerla la dice y espera unos segundos: «espera» la frena. En una llamada, en una emergencia o con un banco delante no arranca.
+- Escribir o llamar pregunta siempre. Pagar, borrar, publicar y apagar el celular no se pueden guardar.
+- Lo que abre una pantalla o lee lo privado espera a que se desbloquee. Todo queda en el teléfono; el lugar no va al registro.
+- En la pública vienen con Premium (hasta 10) y Avanzado (sin tope): lo dice el servidor. Los recordatorios, también los que se repiten, son gratis.
+- Pruebas: `AutomaticasPrueba.java` (unas 250 frases) y el tramo 19 del emulador.

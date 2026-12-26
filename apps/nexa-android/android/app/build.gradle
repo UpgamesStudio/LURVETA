@@ -7,8 +7,8 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "0.6.9"
+        versionCode 20
+        versionName "0.7.0"
         // 0.6.7: la versión que se instala desde Lurveta se actualiza sola (aviso, descarga comprobada e instalador).
         // Una compilación para Play Store la pone en false: allí actualiza Google.
         buildConfigField "boolean", "ACTUALIZA_SOLA", "true"
@@ -35,6 +35,24 @@ android {
         }
     }
     buildFeatures { buildConfig true }
+    // Un solo código, dos apps (0.7). «prueba»: la del dueño, sin límites, con el nombre de paquete de siempre para que se
+    // instale encima. «publica»: la que se descarga de Lurveta.com, con los límites de Limites.java y los planes. BuildConfig.PUBLICA
+    // es fijo al compilar: ningún mensaje, servidor ni ajuste puede quitarle los límites a la pública.
+    flavorDimensions = ['canal']
+    productFlavors {
+        prueba {
+            dimension 'canal'
+            isDefault = true
+            buildConfigField "boolean", "PUBLICA", "false"
+        }
+        publica {
+            dimension 'canal'
+            applicationIdSuffix ".app"
+            // Android 8 o más nuevo: las reglas usan grupos con nombre (Matcher.group) y los avisos usan canales, que Android 7 no tiene
+            minSdkVersion 26
+            buildConfigField "boolean", "PUBLICA", "true"
+        }
+    }
     buildTypes {
         // 0.6, punto 27: R8 en la versión final, y también en la de prueba para que todas las pruebas corran sobre el
         // código ya encogido (R8 puede romper lo que se llama por su nombre). Los recursos no se tocan.
@@ -59,6 +77,10 @@ repositories {
 }
 
 dependencies {
+    // El inicio de Lurveta OS, solo en la versión de prueba (decisión del dueño, 25 dic 2026): la pública ni lo compila
+    pruebaImplementation project(':inicio')
+    // La realidad aumentada con la cámara y la mano, en su propio proceso. Tampoco va en la pública
+    pruebaImplementation project(':mano')
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

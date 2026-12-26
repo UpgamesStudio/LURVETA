@@ -102,12 +102,17 @@ public class MensajesNexa extends NotificationListenerService {
         boolean mensaje = false;
         try { mensaje = tomar(s); } catch (Exception e) { Registro.w(TAG, "mensajes: una notificación no se pudo leer"); }
         try { avisar(s, mensaje); } catch (Exception e) { Registro.w(TAG, "avisos: una notificación no se pudo mirar"); }
+        InicioNexa.cambio();
     }
 
     // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
     /** Una notificación vista por fuera: de qué app, su título, y si se puede decir. Su texto solo se usa para decidir; no se guarda. */
+    // Las apps de SMS de fábrica: algunas no marcan sus avisos como «mensaje»
+    private static final java.util.regex.Pattern SMS = java.util.regex.Pattern.compile("com\\.google\\.android\\.apps\\.messaging|com\\.android\\.(?:mms|messaging)(?:\\..*)?|com\\.samsung\\.android\\.messaging");
     static final class Vista {
-        String clave, paquete, app, titulo, texto; boolean mensaje, grupo, secreta; long cuando;
+        String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, correo; long cuando; int cuantos = 1;
+        /** El texto completo, cuando la notificación trae más que el renglón que se ve. */
+        String entero() { return largo.length() > texto.length() ? largo : texto; }
         Avisos.Llegada llegada() { return new Avisos.Llegada(app, secreta ? "" : titulo, mensaje, grupo); }
     }
 
@@ -135,13 +140,17 @@ public class MensajesNexa extends NotificationListenerService {
         else try { v.app = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(paquete, 0))); } catch (Exception e) { v.app = "una app"; }
         Parcelable[] crudos = null;
         try { crudos = x.getParcelableArray(Notification.EXTRA_MESSAGES); } catch (Exception ignorada) { /* sin estilo de mensajes */ }
-        v.mensaje = deWhatsApp || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
+        v.mensaje = deWhatsApp || SMS.matcher(v.paquete).matches() || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
+        if (crudos != null) v.cuantos = Math.max(1, crudos.length);
         v.grupo = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false);
         String titulo = str(cs(x, Notification.EXTRA_CONVERSATION_TITLE));
         if (titulo.isEmpty()) titulo = str(cs(x, Notification.EXTRA_TITLE));
         v.titulo = Mensajes.limpiarTitulo(titulo);
         v.texto = str(cs(x, Notification.EXTRA_TEXT));
         if (crudos != null && crudos.length > 0 && crudos[crudos.length - 1] instanceof Bundle) { String t = str(((Bundle) crudos[crudos.length - 1]).getCharSequence("text")); if (!t.isEmpty()) v.texto = t; }
+        if (dePrueba && x.getString("nexa.tapado") != null) v.texto = "Sensitive notification content hidden";
+        v.largo = str(cs(x, Notification.EXTRA_BIG_TEXT));
+        v.correo = Notification.CATEGORY_EMAIL.equals(n.category);
         v.secreta = Avisos.secreto(paquete, v.app, titulo, v.texto);
         v.cuando = s.getPostTime();
         return v;
@@ -152,7 +161,7 @@ public class MensajesNexa extends NotificationListenerService {
     private void avisar(StatusBarNotification s, boolean deWhatsApp) {
         ManosNexa m = ManosNexa.viva;
         String modo = Ajustes.avisosModo(this);
-        if (m == null || modo.isEmpty()) return;
+        if (m == null) return;
         Vista v = ver(s, deWhatsApp);
         if (v == null) return;
         // La misma notificación vuelta a publicar sin nada nuevo (pasa al encender la pantalla) no se dice dos veces
@@ -160,6 +169,9 @@ public class MensajesNexa extends NotificationListenerService {
         if (ya != null && ya == v.cuando) return;
         if (avisadas.size() > 200) avisadas.clear();
         avisadas.put(v.clave, v.cuando);
+        // 0.7: un código o un mensaje con señales de estafa lo dice CuidoNexa, a su manera
+        if (System.currentTimeMillis() - v.cuando < 120000 && m.cuido.llego(v)) return;
+        if (modo.isEmpty()) return;
         if (v.secreta) { Registro.i(TAG, "avisos: llegó una que no se dice en voz alta (un código, o de una app de banco)"); return; }
         if (!Avisos.aplica(modo, Ajustes.avisosQuien(this), v.app, v.titulo, v.texto, v.mensaje)) return;
         m.llegoAviso(v.llegada());
@@ -184,6 +196,7 @@ public class MensajesNexa extends NotificationListenerService {
         synchronized (chats) { if (chats.remove(s.getKey()) != null) dichos.remove(s.getKey()); }
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.llamadaDeAppSeFue(s.getKey());
+        InicioNexa.cambio();
     }
 
     private static android.app.PendingIntent boton(Bundle x, String k) { try { Parcelable p = x.getParcelable(k); return p instanceof android.app.PendingIntent ? (android.app.PendingIntent) p : null; } catch (Exception e) { return null; } }

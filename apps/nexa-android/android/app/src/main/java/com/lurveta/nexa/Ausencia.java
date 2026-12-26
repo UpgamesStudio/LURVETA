@@ -127,8 +127,8 @@ final class Ausencia {
         Matcher m = Pattern.compile("Le estoy avisando a ([^.,]+?) ahora mismo(?:, ([^.]+))?\\.").matcher(r);
         if (m.find()) return r.substring(0, m.start()) + (m.group(2) != null ? "Ya le avisé, " + m.group(2) + "." : "Ya le avisé a " + m.group(1) + ".") + r.substring(m.end());
         // clientes, quiere hablar: «Le estoy avisando al dueño que quieres hablar con él. ¿Prefieres…?» → «Ya le avisé que quieres hablar con él. ¿Prefieres…?»
-        m = Pattern.compile("Le estoy avisando a [^.,]+? que quieres").matcher(r);
-        if (m.find()) return r.substring(0, m.start()) + "Ya le avisé que quieres" + r.substring(m.end());
+        m = Pattern.compile("Le estoy avisando a [^.,]+? que quiere(s?)").matcher(r);
+        if (m.find()) return r.substring(0, m.start()) + "Ya le avisé que quiere" + m.group(1) + r.substring(m.end());
         return r;
     }
 
@@ -144,6 +144,7 @@ final class Ausencia {
         if (p.urgente) return p.avisado ? "Le dije que ya te había avisado." : "Le dije que te estaba avisando.";
         if (p.hablar) return "Le dije que te avisaba que quiere hablar contigo.";
         if (p.callada && p.deNexa <= 1 && p.turnos.size() > 0 && p.quiso.startsWith("Pidió que")) return "No le volví a escribir.";
+        for (String[] t : p.turnos) if (t.length > 1 && "nexa".equals(t[0]) && t[1] != null && t[1].contains("me dejó dicho: ")) return "Le di el dato que dejaste dicho.";      // «el corte vale 20 mil»: sí le contestó
         return fam ? "Le dije que te dejaba dicho." : "Le dije que te dejaba el mensaje.";
     }
 

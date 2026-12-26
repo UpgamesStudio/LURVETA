@@ -1,0 +1,17 @@
+# Las comprobaciones del tramo 24 (0.7, lámina 16: «¿qué hago aquí?»). Lo carga resumen.sh.
+R0='=== 0.7 QUÉ HAGO AQUÍ'
+ok "dice en qué pantalla está y qué se puede tocar" "tramo '$R0' '--- UN PASO ---' | grep -q 'panel: dice «Estás en «Tu perfil».*Aquí puedes tocar «Editar».*¿Qué quieres hacer?'"
+ok "preguntar no toca nada" "tramo '$R0' '--- UN PASO ---' | grep -q 'sin haber tocado nada: 0\$'"
+ok "dice qué tocar y dónde está" "tramo '$R0' '--- UN PASO ---' | grep -q 'panel: dice «Toca «Editar». Está arriba, a la derecha'"
+ok "lo marca en la pantalla" "tramo '$R0' '--- UN PASO ---' | grep -q 'guía: marca puesta'"
+ok "espera a la persona: ella sola no toca" "tramo '$R0' '--- UN PASO ---' | grep -q 'ella sola no tocó: 0\$'"
+ok "«otra vez» repite el mismo paso, sin avanzar" "[ \"\$(tramo '$R0' '--- UN PASO ---' | grep -c 'panel: dice «Toca «Editar»')\" -ge 2 ]"
+ok "ve que lo tocó la persona y sigue con el siguiente" "tramo '$R0' '--- UN PASO ---' | grep -q 'PERFIL tocaron editar' && tramo '$R0' '--- UN PASO ---' | grep -q 'panel: dice «Bien. Toca «Tu foto». Está '"
+ok "«tócalo tú»: lo toca ella y sigue" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'PERFIL tocaron foto' && tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'panel: dice «Hecho'"
+ok "la clave es de la persona: lo dice" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'Aquí va tu clave. Escríbela tú'"
+ok "aunque le pidan tocar la clave, no la toca" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'panel: dice «Ese paso es solo tuyo'"
+ok "un botón sin nombre: dice que no está segura y no lo toca" "tramo '--- LO TUYO ---' '--- NO ADIVINA ---' | grep -q 'De esto no estoy segura. Hay un botón sin nombre' && tramo '--- LO TUYO ---' '--- NO ADIVINA ---' | grep -q 'tocó el que no tiene nombre: 0\$'"
+ok "«salir» la termina" "tramo '--- NO ADIVINA ---' '--- SALIR ---' | grep -q 'guía: termina' && tramo '--- NO ADIVINA ---' '--- SALIR ---' | grep -q 'panel: dice «Listo, hasta aquí'"
+ok "«enséñame a cambiar la foto» empieza de una vez" "tramo '--- SALIR ---' '--- CALLADA ---' | grep -q 'panel: dice «Toca «Editar»'"
+ok "«cállate» la cierra y no sigue sola" "tramo '--- SALIR ---' '--- CALLADA ---' | grep -q 'sigue hablando tras callarla: 0\$' && tramo '--- SALIR ---' '--- CALLADA ---' | grep -q 'guía: termina'"
+ok "otra orden la suelta y se cumple" "tramo '--- CALLADA ---' '--- OTRA ORDEN ---' | grep -q 'guía: termina' && tramo '--- CALLADA ---' '--- OTRA ORDEN ---' | grep -q 'paso: .*brillo'"

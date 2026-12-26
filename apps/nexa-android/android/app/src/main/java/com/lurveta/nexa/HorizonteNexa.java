@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -68,7 +70,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     private final List<View> zonas = new ArrayList<>(); private String firmaZonas = "", nombresZonas = "";
     private boolean corriendo, escondida, quitada, grande;
     private long antes;
-    private final Typeface letra;
+    private Typeface letra;
     private String visto = "";
     static volatile boolean pruebaDibujo;           // en las pruebas: registra cada cambio de estado del dibujo
 
@@ -76,15 +78,20 @@ final class HorizonteNexa implements Horizonte.Oyente {
         this.s = s; this.panel = panel;
         wm = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
         d = s.getResources().getDisplayMetrics().density;
-        letra = Letra.media(s);
         double[] wh = pantalla();
         m = new Horizonte(wh[0], wh[1]);
         m.al = this;
         m.radio = esquina();
         m.quieto = sinAnimaciones();
+        ropa();
         float fx = Ajustes.flotanteX(s), fy = Ajustes.flotanteY(s);
         m.lugar(fx < 0 || fx >= .5f ? 1 : -1, fy < 0 ? wh[1] * .5 : 70 + fy * (wh[1] - 140));
     }
+
+    /** 0.6.10: la letra y su tamaño, los de Lectura clara y Ajustes sumados a los del teléfono. Los colores los toma de Tema en cada cuadro. */
+    private void ropa() { letra = Letra.media(s); m.letra = Math.max(1, Math.min(2, s.getResources().getConfiguration().fontScale)); if (lienzo != null) lienzo.vestir(); }
+    /** Cambió Lectura clara, el tamaño de letra o la letra del teléfono: la burbuja se vuelve a pintar ya. */
+    void vestir() { ui.post(() -> { ropa(); arrancar(); if (lienzo != null) lienzo.invalidate(); }); }
 
     // ── Medidas ──
     private double[] pantalla() {
@@ -163,17 +170,31 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void esconder(boolean si) {
         ui.post(() -> {
             escondida = si;
-            if (lienzo != null) lienzo.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
-            if (toque != null) toque.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
-            for (View z : zonas) z.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
+            visible();
         });
+    }
+
+    /** Con el inicio de Lurveta OS al frente, todo se dibuja allá: la burbuja se guarda y vuelve al abrir otra app. */
+    private boolean enInicio;
+    void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); if (si) cuenta(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
+    /** El inicio (o la cámara con la mano) se acaba de poner delante y no sabe en qué va Nexa. Si oye o pregunta, se dibuja allá. */
+    private void cuenta() { if ("oyendo".equals(m.est)) InicioNexa.di("oir"); else if ("preguntando".equals(m.est) && m.eleg < 0) InicioNexa.preguntar(m.txt, m.ops); }
+    /** Dejó de oír sin decir nada: las dos notas de cierre. `siempre`: aunque los tonos estén apagados. */
+    void fin(boolean siempre) { Sonidos.tocar(s, "cierra", siempre || panel.sonidos()); Registro.i(TAG, siempre ? "horizonte: suena el fin, siempre" : panel.sonidos() ? "horizonte: suena el fin" : "horizonte: fin sin sonido, tonos apagados"); }
+    /** Solo para las pruebas: en qué va y dónde se dibuja. */
+    String aLaVista() { return m.est + (enInicio ? " · allá" : escondida ? " · escondida" : " · burbuja"); }
+    private void visible() {
+        int v = escondida || enInicio ? View.INVISIBLE : View.VISIBLE;
+        if (lienzo != null) lienzo.setVisibility(v);
+        if (toque != null) toque.setVisibility(v);
+        for (View z : zonas) z.setVisibility(v);
     }
 
     /** La pantalla giró: se conserva la orilla y la altura en proporción. */
     void recolocar() {
         ui.post(() -> {
             double[] wh = pantalla();
-            m.medidas(wh[0], wh[1]); m.radio = esquina();
+            m.medidas(wh[0], wh[1]); m.radio = esquina(); ropa();
             medirLienzo(grande); medirToque();
             Registro.i(TAG, "boton: recolocado en " + (m.lado > 0 ? "la derecha" : "la izquierda") + ", " + Math.round(m.by.x) + " dp de " + Math.round(m.H));
             arrancar();
@@ -181,19 +202,21 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── Lo que llega del panel ──
-    void oir(boolean deVoz) { ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
-    void abrio() { ui.post(() -> { m.abrio(); arrancar(); }); }
-    void palabras(String p) { ui.post(() -> { m.palabras(p); arrancar(); }); }
-    void nivel(float rmsDb) { m.nivel(Math.max(0, Math.min(1, (rmsDb + 2) / 12.0))); }
-    void pensar() { ui.post(() -> { m.pensar(); arrancar(); }); }
-    void hacer(String paso) { ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
-    void decir(String t) { ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
-    void dijo() { ui.post(() -> { m.dijo(); arrancar(); }); }
-    void acabar() { ui.post(() -> { m.acabar(); arrancar(); }); }
-    void fallar(String t) { ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }
-    void cerrar() { ui.post(() -> { if (!"reposo".equals(m.est) && !"sorda".equals(m.est) && !"banco".equals(m.est)) { m.cerrar(true); arrancar(); } }); }
-    void preguntar(String q, String[] ops, boolean riesgo, String pide) { ui.post(() -> { leerAparte(false); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
-    void sorda(boolean si) { ui.post(() -> { m.sorda(si); arrancar(); if (toque != null) toque.describir(); }); }
+    void oir(boolean deVoz) { PuenteGafas.conectar(s, null); InicioNexa.conectar(s, null); PuenteGafas.di("oir"); ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
+    void abrio() { PuenteGafas.di("abrio"); ui.post(() -> { m.abrio(); arrancar(); }); }
+    void palabras(String p) { PuenteGafas.di("palabras", p, 0); ui.post(() -> { m.palabras(p); arrancar(); }); }
+    void nivel(float rmsDb) { double n = Math.max(0, Math.min(1, (rmsDb + 2) / 12.0)); m.nivel(n); PuenteGafas.nivel(n); }
+    void pensar() { PuenteGafas.di("pensar"); ui.post(() -> { m.pensar(); arrancar(); }); }
+    void hacer(String paso) { PuenteGafas.di("hacer", paso, 0); ui.post(() -> { double av = "haciendo".equals(m.est) ? Math.min(.9, m.pr.a + .2) : .15; m.hacer(paso, av); arrancar(); }); }
+    void decir(String t) { PuenteGafas.di("decir", t, Math.max(1.2, t.length() * .066)); ui.post(() -> { leerAparte(false); m.decir(t, Math.max(1.2, t.length() * .066)); arrancar(); }); }
+    /** Habla sin letras en la lengüeta: lo que dice ya está escrito en una hoja o una tarjeta. */
+    void decirSinLetras(String t) { PuenteGafas.di("decir", t, Math.max(1.2, t.length() * .066)); ui.post(() -> { leerAparte(false); m.decir("", Math.max(1.2, t.length() * .066)); arrancar(); }); }
+    void dijo() { PuenteGafas.di("dijo"); ui.post(() -> { m.dijo(); arrancar(); }); }
+    void acabar() { PuenteGafas.di("acabar"); ui.post(() -> { m.acabar(); arrancar(); }); }
+    void fallar(String t) { PuenteGafas.di("fallar", t, 0); ui.post(() -> { leerAparte(false); m.fallar(t); arrancar(); }); }
+    void cerrar() { PuenteGafas.di("cerrar"); ui.post(() -> { if (!"reposo".equals(m.est) && !"sorda".equals(m.est) && !"banco".equals(m.est)) { m.cerrar(true); arrancar(); } }); }
+    void preguntar(String q, String[] ops, boolean riesgo, String pide) { PuenteGafas.preguntar(q, ops); ui.post(() -> { leerAparte(false); m.preguntar(q, ops, riesgo, pide); arrancar(); }); }
+    void sorda(boolean si) { PuenteGafas.si("sorda", si); ui.post(() -> { m.sorda(si); arrancar(); if (toque != null) toque.describir(); }); }
     void mensajeDelDia(boolean si) { ui.post(() -> { m.mensajeDelDia(si); arrancar(); }); }
     void escena(String e) {
         ui.post(() -> {
@@ -210,6 +233,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void banco(boolean si) {
         ui.post(() -> {
             if (si) {
+                PuenteGafas.di("cerrar");
                 m.banco(true); arrancar(); quitarZonas();
                 if (toque != null) { try { wm.removeView(toque); } catch (Exception ignorada) { /* ya no estaba */ } toque = null; }
                 ui.postDelayed(() -> { if ("banco".equals(m.est)) quitarTodo(); }, 900);
@@ -397,9 +421,10 @@ final class HorizonteNexa implements Horizonte.Oyente {
         Lienzo(Context c) {
             super(c);
             pt.setStrokeCap(Paint.Cap.ROUND); pt.setStrokeJoin(Paint.Join.ROUND);
-            if (letra != null) tp.setTypeface(letra);
+            vestir();
             m.medidor(this);
         }
+        void vestir() { if (letra != null) tp.setTypeface(letra); }
         @Override protected void onDraw(Canvas c) {
             k = c;
             c.save();

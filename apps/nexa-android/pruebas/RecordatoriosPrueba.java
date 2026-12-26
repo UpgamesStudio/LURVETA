@@ -150,6 +150,9 @@ public class RecordatoriosPrueba {
 
         // Encontrar el que hay que borrar
         ok("«lo de la tarea» encuentra la tarea", Recordatorios.buscar(todos, "lo de la tarea") == tarea && Recordatorios.buscar(todos, "la tarea") == tarea);
+        { java.util.List<Recordatorios.R> h = new java.util.ArrayList<>(); for (int[] x : new int[][] { { 17, 0 }, { 9, 30 }, { 21, 30 } }) { java.util.Calendar c = java.util.Calendar.getInstance(); c.set(java.util.Calendar.HOUR_OF_DAY, x[0]); c.set(java.util.Calendar.MINUTE, x[1]); Recordatorios.R r = new Recordatorios.R(); r.cuando = c.getTimeInMillis(); r.texto = "algo " + x[0]; h.add(r); }
+            ok("«el de las 5» por la hora", Recordatorios.buscar(h, "las 5") == h.get(0)); ok("«las 9» son dos: pregunta", Recordatorios.buscar(h, "las 9") == null); ok("«las 9 de la noche»", Recordatorios.buscar(h, "las 9 de la noche") == h.get(2)); }
+        ok("borra el de llamar a Rosa", String.valueOf(Ordenes.entender("borra el recordatorio de llamar a Rosa")).contains("recordatorio_quitar") && String.valueOf(Ordenes.entender("borra el recordatorio de las 5")).contains("\"recordatorio_quitar\",\"texto\":\"las 5"));
         ok("«el odontólogo» encuentra la cita", Recordatorios.buscar(todos, "el odontólogo") == cita);
         ok("«la luz» encuentra el pago", Recordatorios.buscar(todos, "la luz").texto.equals("pagar la luz"));
         ok("lo que no se parece a ninguno no borra nada", Recordatorios.buscar(todos, "el gimnasio") == null);
