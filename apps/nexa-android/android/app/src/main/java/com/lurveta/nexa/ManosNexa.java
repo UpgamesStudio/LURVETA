@@ -3626,7 +3626,7 @@ public class ManosNexa extends AccessibilityService {
         try {
             byte[] j = android.util.Base64.decode(foto, android.util.Base64.NO_WRAP);
             android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeByteArray(j, 0, j.length);
-            if (b != null) { visto = Lector.leer(b); b.recycle(); }
+            if (b != null) { visto = Lector.leer(b, 3); if (visto != null) b.recycle(); }
         } catch (Throwable t) { Registro.w(TAG, "mirar: no pude revisar la imagen", t); }
         if (visto == null) { Registro.i(TAG, "mirar: no pude revisar si la imagen trae una clave; no la mando"); sinFotoPor = "No pude revisar si la imagen trae una clave, así que no la mandé."; return false; }
         if (Limites.llevaClave(visto)) { Registro.i(TAG, "mirar: la imagen trae un código o una clave; no la mando"); sinFotoPor = "En la imagen hay un código o una clave, así que no la mandé."; return false; }
