@@ -153,6 +153,18 @@ marca 'COMPRA CONFIRMADA' "$P|compra:|prueba: ventana" 40
 pedir 'qué trae premium' 6; foto 45-publica-planes
 marca 'VER PLANES' "$P" 20
 
+# Las pantallas de planes y de compra dentro de la app, con datos fijos y sin red: se dibujan desde adentro
+webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/$PUB/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
+red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
+red disable; $ADB shell am start -W -n $PUB/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 12
+webfoto 49-micro; gancho "--es web 'toca:solo si toco'" 1; gancho "--es web toca:seguir" 4
+gancho "--es web tienda" 1; gancho "--es web 'escribe:qué planes hay'" 7; gancho "--es web pantalla" 1; webfoto 50-planes
+gancho "--es web toca:Premium" 4; gancho "--es web pantalla" 1; webfoto 51-premium
+gancho "--es web 'toca:ver avanzado'" 4; gancho "--es web pantalla" 1; webfoto 52-avanzado
+gancho "--es web 'toca:volver a premium'" 4; gancho "--es web 'toca:elegir cómo pagar'" 4; gancho "--es web pantalla" 1; webfoto 53-pagar
+marca 'PLANES EN LA APP' 'prueba: web' 30
+red enable; $ADB shell input keyevent 3; sleep 2
+
 # 10. Las rutinas que arrancan solas vienen con Premium; los recordatorios, también los que se repiten, son gratis siempre
 pedir 'cuando conecte los audífonos pon mi música' 8
 pedir 'recuérdame tomar la pastilla todos los días a las 8 de la noche' 8
