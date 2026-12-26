@@ -34,6 +34,8 @@ timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/nul
 echo "ARRANCÓ"
 # 0.6.9: si Nexa se cae, su motivo queda escrito (el búfer de caídas de Android, solo de este Android de prueba)
 ( timeout 7200 $ADB logcat -b crash -v time > "$S/caidas${SUFIJO}.txt" 2>/dev/null & ) || true
+# Ensayo: todo lo que Nexa y Android dicen de ella, sin filtro
+( timeout 7200 $ADB logcat -v threadtime -s ManosNexa:V ActivityManager:I lowmemorykiller:I lmkd:I chromium:W cr_ChildProcessConn:W > "$S/todo${SUFIJO}.txt" 2>/dev/null & ) || true
 $ADB shell input keyevent 82 || true
 # Con la máquina cargada, el inicio de Android a veces se queda pensando y su aviso («Pixel Launcher isn't responding») tapa todo lo que
 # venga después. No es de Nexa: se oculta. Si la que se cae o se cuelga es Nexa, sigue quedando en su archivo de caídas

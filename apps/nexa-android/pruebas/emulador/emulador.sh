@@ -14,3 +14,16 @@ mkdir -p "$S"
   . "$DIR/tramo-$T.sh"
 } 2>&1 | tee "$S/emulador$SUFIJO.txt" || true
 if [ -s "$S/caidas$SUFIJO.txt" ]; then { echo "=== CAÍDAS DE NEXA EN ESTE TRAMO ==="; grep -A30 "com.lurveta.nexa" "$S/caidas$SUFIJO.txt" | head -150; } | tee -a "$S/emulador$SUFIJO.txt"; fi
+
+# Ensayo: por qué se cerró Nexa, si se cerró, y el registro entero del tramo
+{
+  echo "=== CIERRES DE NEXA (los que cuenta Android) ==="
+  timeout 30 "$ADB" shell dumpsys activity exit-info com.lurveta.nexa | grep -E "timestamp=|reason=|importance=|description=|trace=" | head -40
+  echo "=== EVENTOS ==="
+  timeout 30 "$ADB" logcat -b events -d -v time | grep -E "am_(kill|proc_died|anr|crash|low_memory|wtf|proc_start|schedule_service_restart)|killinfo" | grep -E "lurveta|low_memory|anr" | tail -40
+  echo "=== HILO PRINCIPAL SI SE QUEDÓ PENSANDO ==="
+  for f in $(timeout 20 "$ADB" shell 'ls -t /data/anr 2>/dev/null' | tr -d '\r' | head -4); do timeout 20 "$ADB" shell "cat /data/anr/$f" | grep -m1 -A70 'Cmd line: com.lurveta.nexa' | grep -A45 '"main"'; done
+  echo "=== REGISTRO ENTERO ==="
+  grep -E "ManosNexa|lurveta|lowmemory|lmkd" "$S/todo$SUFIJO.txt" | cut -c1-330 | tail -4000
+  echo "=== FIN DEL REGISTRO ==="
+} 2>&1 | tee "$S/ensayo$SUFIJO.txt" || true

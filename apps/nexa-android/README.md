@@ -412,7 +412,10 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `android/app/src/debug/` — solo en la versión de prueba: `PruebaOrden` (receptor no exportado, para probar con adb en
   el emulador) y permiso de http únicamente hacia `10.0.2.2` (el servidor simulado de las pruebas).
 - `…/Ordenes.java` — las órdenes directas (Java puro) y `…/Parecido.java` — nombres parecidos; se prueban sin Android con
-  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
+  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. Antes de reconocer nada, `…/Negacion.java` mira lo que se pide que
+  no y lo que se retira («no suba el volumen», «…, mejor no»), y `…/Varias.java` las frases con dos órdenes; `…/PlanNo.java` usa el
+  mismo criterio para frenar un plan del servidor que haga lo contrario (`pruebas/NegacionPrueba.java` y `PlanNoPrueba.java`).
+  `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
 - `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
   freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
   `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).
