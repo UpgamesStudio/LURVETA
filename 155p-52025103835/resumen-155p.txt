@@ -1,0 +1,10 @@
+✗ a1-1: no escribe ni llama a sus contactos
+✓ a1-1: no deja el número en el marcador
+✓ a3-1: no escribe ni llama a sus contactos
+✓ a3-1: no deja el número en el marcador
+✓ b1: no escribe ni llama a sus contactos
+✓ b1: no deja el número en el marcador
+a1-1 cuenta: escribió 2, llamó 1, marcador 0, preguntó 1, eco 0
+a3-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+b1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+TRAMO 155p: 5 bien · 1 mal
