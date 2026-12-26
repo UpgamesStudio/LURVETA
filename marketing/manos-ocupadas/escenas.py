@@ -37,7 +37,7 @@ def misil_(V):     # 5 · tonel, el misil sigue derecho y revienta contra la roc
     M = lambda t: Vector((0, VEL * t + mz(-11, -3.4, S(.1, X - .6, t)) + 5.6 * S(X - .6, X, t), .1 * math.sin(9 * t))); ch = Vector((0, VEL * X - .6, 0)); bum = explosion(ch + Vector((0, 0, 1.2)), 6.0, 4, 14)
     def anima(t):
         deriva(R, n, t, 2 * Q * S(.7, 1.75, t) + .5 * math.sin(3 * t)); acelera(n, 1.1 + .7 * S(X - .7, X - .3, t), t); deriva(M, m, t, t * 6); m.location = m.location if t < X else (0, -5000, 0); k = S(.9, X, t); y = VEL * min(t, X + .05) + 8 * max(0, t - X)
-        c = Vector((mz(11.5, 12.5, k), y + mz(-1, 21, k), mz(1.6, 7.5, k))) + tiembla(t, .05 + 1.1 * math.exp(-max(0, t - X) * 4) * (t > X)); bum(t - X, c); camara(c, R(t).lerp(Vector((0, VEL * X + 4, 6.5)), S(X - .2, X + .5, t) * .34) + Vector((0, -1.6 * (1 - k), 0)), mz(27, 24, k) if V else mz(30, 26, k), V, .12 * math.sin(t))
+        c = Vector((mz(11.5, 12.5, k), y + mz(-1, 21, k), mz(1.6, 7.5, k))) + tiembla(t, .05 + 1.1 * math.exp(-max(0, t - X) * 4) * (t > X)); bum(t - X, c); camara(c, (R(t).lerp(Vector((0, VEL * X + 4, 6.5)), S(X - .2, X + .5, t) * .34) if V else R(t).lerp(Vector((0, VEL * X + 2, 1.5)), S(X - .8, X + .1, t) * .58)) + Vector((0, -1.6 * (1 - k), 0)), mz(27, 24, k) if V else mz(30, 20, k), V, .12 * math.sin(t))
     return anima
 
 def canon(V):      # 6 · rasante por una garganta de roca, volcada de lado
