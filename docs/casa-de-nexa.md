@@ -6,7 +6,8 @@ Un encargo largo («compárame tres portátiles y me avisas») sigue aunque el c
 
 | Variable nueva | Para qué |
 |---|---|
-| `NEXA_CASA` | `1` la enciende |
+| `NEXA_CASA` | `1` la enciende, para la versión de prueba del dueño |
+| `NEXA_CASA_PLANES` | `1` la abre a Avanzado y la muestra en los planes. Sola no hace nada. Mientras falte, a los demás `/casa` les responde que no existe |
 | `NEXA_CASA_TOPE_DIA` | gasto máximo de modelo en un día entre todas las personas, en centavos de dólar. Vacía: 200 (US$2). Al llegar, todo espera a mañana |
 | `NEXA_CASA_CUENTAS` | cuentas que pueden usarla además de la del dueño, separadas por comas. Una cuenta de prueba va aquí |
 

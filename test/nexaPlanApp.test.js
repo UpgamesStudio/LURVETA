@@ -95,17 +95,22 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
 
     console.log('\nPáginas, modelos 3D y documentos: lo que se anuncia y lo que deja el servidor');
     {
-        const fs = require('node:fs'), Module = require('node:module'), donde = require.resolve('../modulos/nexus/planApp'), TRES = ['paginas', 'modelos_3d', 'documentos'];
-        nota(TRES.every(id => { const f = A.FUNCIONES.find(x => x.id === id); return f.plan === 'premium' && f.existe === false; }) && A.FUNCIONES.find(f => f.id === 'encargos').plan === 'avanzado', 'vienen con Premium y Avanzado, los encargos solo con Avanzado, y siguen apagados');
-        // Una copia del mismo archivo con las tres encendidas: así se prueba la puerta de verdad sin ofrecerlas todavía
-        const m = new Module(donde, module); m.filename = donde; m.paths = Module._nodeModulePaths(require('node:path').dirname(donde));
-        m._compile(fs.readFileSync(donde, 'utf8').replace(/(id: '(?:paginas|modelos_3d|documentos)',.*?existe: )false/g, '$1true'), donde); const E = m.exports;
-        const Limites = require('../modulos/limites'), G = require('../modulos/creaciones/guardado'), permitir = Limites.permitir, normal = require.cache[donde], ruta = require.resolve('../rutas/creaciones'), antes = process.env.NEXA_BOLSA;
+        const TRES = ['paginas', 'modelos_3d', 'documentos'], ABREN = ['NEXA_CREACIONES', 'NEXA_CREACIONES_PLANES', 'NEXA_CASA', 'NEXA_CASA_PLANES'], de = Object.fromEntries(ABREN.map(k => [k, process.env[k]]));
+        const con = (...v) => ABREN.forEach((k, i) => { if (v[i]) process.env[k] = v[i]; else delete process.env[k]; }), hay = () => A.publico(AVANZADO).funciones.map(f => f.id).filter(id => [...TRES, 'encargos'].includes(id)).join();
+        con();
+        nota(TRES.every(id => { const f = A.FUNCIONES.find(x => x.id === id); return f.plan === 'premium' && f.existe === false; }) && A.FUNCIONES.find(f => f.id === 'encargos').plan === 'avanzado', 'vienen con Premium y Avanzado, los encargos solo con Avanzado, y sin sus variables siguen apagados');
+        nota(A.FUNCIONES.filter(f => f.existe).map(f => f.id).join() === 'voz,leer,llamar,camara,emergencia,recordatorios,telefono,mensaje_dia,estafas,conversar_mas,contesto,resumen_dia,comparar,estilos,dia_armado,contesto_fino,publicar_luego,alertas,informe', 'esto es lo que se enciende el día de la salida, y nada más', A.FUNCIONES.filter(f => f.existe).map(f => f.id));
+        // La primera variable enciende el trabajo, la segunda lo abre a los planes: hacen falta las dos, y ninguna sola ofrece algo que no responde
+        const casos = [[['1'], ''], [['', '1'], ''], [['0', '1'], ''], [['paginas', '1'], ''], [['1', '1'], TRES.join()], [['1', 'paginas, documentos'], 'paginas,documentos'], [['1', 'otra'], ''], [['', '', '1'], ''], [['', '', '', '1'], ''], [['', '', '1', '1'], 'encargos']].map(([v, d]) => { con(...v); return hay() === d; });
+        nota(casos.every(Boolean), 'cada interruptor, solo y con el otro', casos); con();
+        nota(!A.existe('varios_equipos') && !A.existe('rutinas_solas') && !A.existe('inventada'), 'las rutinas en varios celulares esperan a las que arrancan solas');
+        con('1', '1'); const E = A;   // las tres encendidas, como se encienden de verdad
+        const Limites = require('../modulos/limites'), G = require('../modulos/creaciones/guardado'), permitir = Limites.permitir, ruta = require.resolve('../rutas/creaciones'), antes = process.env.NEXA_BOLSA;
         const HOY = { ...PREMIUM, planId: 'cortesia', academyHasta: en(3) }, CUENTAS = { gratis: {}, premium: PREMIUM, avanzado: AVANZADO, cortesia: HOY, vencido: VENCIDO, cortesia_vencida: { planId: 'cortesia', planHasta: en(-1), academyHasta: en(3) }, solo_vence_avanzado: { planHasta: en(3), avanzadoHasta: en(-1) } }, PUEDEN = ['premium', 'avanzado', 'cortesia', 'solo_vence_avanzado'];
         const CLASES = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
         let hechas = 0, n = 0;
         try {
-            require.cache[donde] = m; delete require.cache[ruta]; const Rutas = require('../rutas/creaciones');
+            delete require.cache[ruta]; const Rutas = require('../rutas/creaciones');
             for (const bolsa of ['', '1']) {
                 process.env.NEXA_BOLSA = bolsa; const B = require('../modulos/nexus/bolsa'); B.usar({ repo: B.repoMemoria() }); Limites.permitir = async () => true; hechas = 0;
                 const repo = G.repoMemoria(), rs = {}, app = {}; for (const k of ['get', 'post', 'delete', 'use']) app[k] = (r, ...f) => { if (typeof r === 'string') rs[`${k} ${r}`] = f; };
@@ -133,7 +138,7 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
                 await repo.suma('cortesia', 'modelo', Rutas.MES.modelo - 1); const b = hechas, tope = await crear('cortesia', 'modelo'); nota(tope.c === 429 && tope.b.code === 'TOPE_MES' && hechas === b, `${con}: con el mes lleno, no hace más`);
                 Limites.permitir = async () => false; const dia = await crear('avanzado', 'pagina'); nota(dia.c === 429 && dia.b.code === 'MUCHAS_HOY' && hechas === b, `${con}: y hay un tope por día`);
             }
-        } finally { require.cache[donde] = normal; delete require.cache[ruta]; Limites.permitir = permitir; if (antes === undefined) delete process.env.NEXA_BOLSA; else process.env.NEXA_BOLSA = antes; }
+        } finally { ABREN.forEach(k => { if (de[k] === undefined) delete process.env[k]; else process.env[k] = de[k]; }); delete require.cache[ruta]; Limites.permitir = permitir; if (antes === undefined) delete process.env.NEXA_BOLSA; else process.env.NEXA_BOLSA = antes; }
     }
 
     console.log('\nPaís y canal de descarga');
