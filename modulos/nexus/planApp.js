@@ -55,6 +55,10 @@ const FUNCIONES = Object.freeze([
 ].map(Object.freeze));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
 
+// Con «Tu uso de Nexa» (NEXA_BOLSA=1), páginas, modelos y documentos pasan a Premium: gastan de la bolsa, al mismo precio que en Avanzado
+const GASTAN = new Set(['paginas', 'modelos_3d', 'documentos']);
+const planPara = f => (GASTAN.has(f.id) && require('./bolsa').activa() ? 'premium' : f.plan);
+
 /** El plan vigente de la cuenta. Avanzado incluye todo lo de Premium. */
 function planDe(u, en) {
     if (Derechos.avanzado(u, en)) return 'avanzado';
@@ -66,15 +70,16 @@ const venceDe = (u, en) => { const p = planDe(u, en); return p === 'avanzado' ? 
 function puede(u, id, en) {
     const f = PORID.get(id);
     if (!f || !f.existe) return { ok: false, status: 404, code: 'NO_EXISTE', error: 'Eso todavía no lo sé hacer.' };
-    if (rango(planDe(u, en)) >= rango(f.plan)) return { ok: true, funcion: f };
-    const nombre = f.plan === 'avanzado' ? 'Avanzado' : 'Premium';
-    return { ok: false, status: 402, code: 'PLAN', plan: f.plan, funcion: f.id, error: `${f.nombre} viene con ${nombre}. Es el mismo plan de Lurveta.` };
+    const pide = planPara(f);
+    if (rango(planDe(u, en)) >= rango(pide)) return { ok: true, funcion: f };
+    const nombre = pide === 'avanzado' ? 'Avanzado' : 'Premium';
+    return { ok: false, status: 402, code: 'PLAN', plan: pide, funcion: f.id, error: `${f.nombre} viene con ${nombre}. Es el mismo plan de Lurveta.` };
 }
 
 /** Lo que ve la app: el plan, hasta cuándo y solo las funciones que existen. */
 function publico(u, en) {
     const plan = planDe(u, en);
-    return { plan, hasta: venceDe(u, en), funciones: FUNCIONES.filter(f => f.existe).map(f => ({ id: f.id, nombre: f.nombre, plan: f.plan, incluida: rango(plan) >= rango(f.plan) })) };
+    return { plan, hasta: venceDe(u, en), funciones: FUNCIONES.filter(f => f.existe).map(f => ({ id: f.id, nombre: f.nombre, plan: planPara(f), incluida: rango(plan) >= rango(planPara(f)) })) };
 }
 
 // ── El canal y la llave general ──

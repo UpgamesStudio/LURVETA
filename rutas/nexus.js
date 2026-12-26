@@ -11,6 +11,7 @@
  *  DELETE /nexus/historial     empezar de cero              (sesión)
  *  POST   /nexus/pantalla      mirar una captura o una foto (sesión; asistencia, no gasta mensajes)
  *  POST   /nexus/asistir       lo mismo con el texto de la pantalla (sesión; asistencia, no gasta mensajes)
+ *  POST   /nexus/uso/mano     minutos de mano y cámara (sesión; solo con NEXA_BOLSA=1)
  *  DELETE /nexus/datos         borrar todo lo que Nexa sabe de la cuenta (sesión)
  *  POST   /nexus/evento        señal de gusto (view, category…) (sesión)
  *  GET    /nexus/perfil        gustos aprendidos            (sesión)
@@ -36,6 +37,7 @@ const Pantalla = require('../modulos/nexus/pantalla');
 const Vetadas = require('../modulos/nexus/vetadas');
 const Ausencia = require('../modulos/nexus/ausencia');
 const PlanApp = require('../modulos/nexus/planApp');
+const Bolsa = require('../modulos/nexus/bolsa');
 const Asistir = require('../modulos/nexus/asistir');
 const Secretos = require('../modulos/nexus/secretos');
 const CuentaNexa = require('../modulos/nexus/cuentaNexa');
@@ -48,6 +50,7 @@ const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 // modelo más potente), contados en `limites` y compartidos por el chat y el tutor de Academy.
 // Sin cupo (y sin créditos de mensajes comprados antes), quien lo activa sigue con Lurs: cada respuesta cuesta
 // según los tokens que usó (modulos/nexus/tarifa.js). Se activa una vez (POST /nexus/lurs) y vale para el chat y el tutor.
+// Con NEXA_BOLSA=1 todo eso lo reemplaza «Tu uso de Nexa» (modulos/nexus/bolsa.js): créditos y Lurs siguen igual, para después.
 const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
 const Limites = require('../modulos/limites');
 const REGLAS_PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]);
@@ -80,14 +83,22 @@ function registrar(app, deps) {
     const LiveTx = () => deps.LiveTx || Usuario.db.models.LiveTx;
     const limUsuario = limitador(12, 1000), limEvento = limitador(60, 3000);
     const { PAQUETES_IA } = require('./tienda');
+    if (Bolsa.activa()) Bolsa.empezar().catch(e => logger.warn(`[nexa bolsa] ${e.message}`));
     llm.usarLogger(logger);   // fallos del proveedor: tipo, modelo y código (sin conversaciones ni claves)
 
     async function cuota(usuario) {
-        const u = await Usuario.findOne({ usuario }).select('planHasta iaUso iaCreditos iaPagoLurs iaLursAcum monedas saldo solicitudPagoPendiente').lean();
+        const u = await Usuario.findOne({ usuario }).select('planHasta avanzadoHasta iaUso iaCreditos iaPagoLurs iaLursAcum monedas saldo solicitudPagoPendiente').lean();
         const premium = Derechos.premium(u);
         const usados = u?.iaUso?.dia === hoy() ? (u.iaUso.usados || 0) : 0;
         const c = { premium, gratisDia: IA_GRATIS, usadosHoy: usados, restantesHoy: premium ? null : Math.max(0, IA_GRATIS - usados), creditos: u?.iaCreditos || 0, paquetes: PAQUETES_IA,
             lurs: { activo: !!u?.iaPagoLurs, disponibles: Math.max(0, Math.floor(Tarifa.disponible(u || {}))), ...Tarifa.publico() } };
+        if (Bolsa.activa()) {
+            // `uso` es lo que se muestra; los campos de siempre van en mensajes típicos para las versiones de la app que solo conocen esos
+            const x = c.uso = await Bolsa.estado(usuario, u), quedan = Math.min(...x.limites.map(l => l.mensajes)), [v] = x.limites;
+            Object.assign(c, { gratisDia: v.deMensajes, usadosHoy: v.deMensajes - Math.min(quedan, v.deMensajes), restantesHoy: premium ? null : quedan });
+            if (premium) { c.premiumLimites = x.limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio })); c.premiumQuedan = Math.max(quedan, x.conserva?.quedan || 0); }
+            return c;
+        }
         if (premium) {
             const est = await Limites.consultar(clavePremium(usuario), REGLAS_PREMIUM);
             c.premiumLimites = est.map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e }));
@@ -97,6 +108,10 @@ function registrar(app, deps) {
     }
     // Texto para cuando no queda cupo (lo usan el chat y el tutor de Academy)
     function aviso(c) {
+        if (c?.uso) {
+            const lleno = c.uso.limites.filter(l => l.mensajes <= 0).sort((a, b) => b.reinicio - a.reinicio)[0], mas = c.uso.plan === 'gratis' ? `, o hacerte Premium: ${Derechos.nexaPremiumTexto()}` : '';
+            return `Se acabó tu uso de Nexa ${lleno?.id === 'semana' ? 'de esta semana' : 'de estas 3 horas'}.${lleno ? ` Se renueva el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''} Leerte la pantalla, llamar y ayudarte con el teléfono sigue funcionando. Para seguir conversando puedes usar Lurs (${conLurs()})${mas}.`;
+        }
         if (c?.premium) {
             const lleno = (c.premiumLimites || []).filter(l => l.quedan <= 0).sort((a, b) => b.reinicio - a.reinicio)[0];
             return `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}.${lleno ? ` Se reinicia el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''}${c.creditos ? '' : ` Mientras tanto puedes seguir con Lurs: ${conLurs()}.`}`;
@@ -116,6 +131,7 @@ function registrar(app, deps) {
     async function reembolsar(usuario, reserva) {
         if (!reserva) return;
         if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM);
+        if (reserva.via === 'bolsa') return Bolsa.soltar(usuario, reserva.id);
         if (reserva.via === 'lurs') return soltarLurs(usuario);   // con Lurs no se cobra nada antes de la respuesta
         const filtro = { usuario, 'iaReservas.id': reserva.id };
         const cambio = {
@@ -134,6 +150,12 @@ function registrar(app, deps) {
         await recuperar(usuario);
         const c = await cuota(usuario), dia = hoy(), id = randomUUID(), fecha = new Date();
         await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
+        if (Bolsa.activa()) {
+            const b = await Bolsa.conversar(usuario, await Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean());
+            if (b) { await Usuario.updateOne({ usuario }, { $inc: { [c.premium ? 'iaUso.premium' : 'iaUso.usados']: 1 } }); return b; }   // solo estadística
+            const credito = { id, dia, fecha, via: 'credito' };
+            return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : conLursSiAlcanza(usuario, c);
+        }
         // Premium con cupo: cuenta en las dos ventanas. Sin cupo, sigue con los créditos comprados (si hay).
         if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
         // Premium sin cupo: créditos comprados y, si no hay, «Seguir con Lurs» (antes Premium nunca llegaba a usar Lurs)
@@ -160,6 +182,7 @@ function registrar(app, deps) {
     /** Cierra la reserva. Con Lurs cobra los tokens de la respuesta (`uso`): → { costo, cobrados, pendiente } o undefined. */
     async function confirmar(usuario, reserva, uso) {
         if (reserva.via === 'premium') return;
+        if (reserva.via === 'bolsa') return Bolsa.liquidar(usuario, reserva.id, { uso }).catch(e => logger.error(`[nexa bolsa] @${usuario}: ${e.message}`));   // la respuesta ya está: no se pierde por la cuenta
         if (reserva.via === 'lurs') return Tarifa.cobrarUso({ Usuario, LiveTx: LiveTx(), usuario, uso, logger }).catch(e => { logger.error(`[nexus/lurs] cobro de @${usuario}: ${e.message}`); return null; }).finally(() => soltarLurs(usuario));
         const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
         if (!r.matchedCount) throw new Error('Reserva de Nexa no vigente');
@@ -233,8 +256,9 @@ function registrar(app, deps) {
 
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
-            const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium', alTexto }, deps);
-            const cobro = await confirmar(usuario, reserva, r.uso);
+            const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium' || !!reserva.potente, alTexto }, deps);
+            // Con la bolsa, si la IA no contestó y salió el respaldo, no gasta nada: vuelve a la ventana y a la semana de donde salió
+            const cobro = await (r.limitada && Bolsa.activa() ? reembolsar(usuario, reserva).then(() => null) : confirmar(usuario, reserva, r.uso));
             // Una clave, un PIN o una tarjeta que la persona dictó sin querer no queda en su historial
             memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
             const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
@@ -263,6 +287,11 @@ function registrar(app, deps) {
         await Limites.devolver(`nexa-asistencia:${usuario}`, REGLAS_ASISTENCIA);
         if (mirada) await Limites.devolver(`nexa-mirar:${usuario}`, REGLAS_MIRAR);
     };
+    /** Con la bolsa: aparta lo de esta ayuda y la cierra al terminar. La versión de prueba del dueño sigue con el tope de siempre. */
+    const conBolsa = req => Bolsa.activa() && !req.nexa?.sinLimites;
+    const cuentaDe = usuario => Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean();
+    const noAlcanza = async (req, mirada) => (conBolsa(req) ? !(await Bolsa.abrir(req, await cuentaDe(req.usuario), { imagen: mirada, logger })) : !!(await topeAsistencia(req.usuario, mirada)));
+    const devolver = (req, mirada) => (conBolsa(req) ? Bolsa.cerrar(req, logger) : devolverAsistencia(req.usuario, mirada));
     const sinAsistencia = res => res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelve. Llamar, los recordatorios y la emergencia siguen funcionando.' });
 
     // Nexa mira tu pantalla o lo que ve la cámara: describe, traduce su texto o responde una pregunta sobre la imagen.
@@ -276,17 +305,23 @@ function registrar(app, deps) {
         if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        if (await topeAsistencia(usuario, true)) return sinAsistencia(res);
+        // Preguntar por lo que ve en realidad aumentada es una comodidad: gasta como conversar (y no la mitad, como la asistencia)
+        let mira = null;
+        if (req.body?.para === 'realidad' && conBolsa(req)) {
+            try { mira = await Bolsa.conversar(usuario, await cuentaDe(usuario), 'mirar'); } catch (e) { logger.error(`[nexa bolsa] ${e.message}`); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
+            if (!mira) return res.status(402).json(await sinCupo(usuario));
+        } else if (await noAlcanza(req, true)) return sinAsistencia(res);
         try {
             const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
             const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
-                await devolverAsistencia(usuario, true);
+                await (mira ? reembolsar(usuario, mira) : devolver(req, true));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
             }
+            if (mira) await confirmar(usuario, mira); else { Bolsa.anotar(req, r.modelo, r.uso); await Bolsa.cerrar(req, logger); }
             res.json({ ok: true, modo, origen, texto: r.texto });
         } catch (e) {
-            await devolverAsistencia(usuario, true).catch(() => {});
+            await (mira ? reembolsar(usuario, mira) : devolver(req, true)).catch(() => {});
             logger.error(`[nexus/pantalla] ${e.message}`);   // nunca la imagen ni lo que dice
             res.status(500).json({ ok: false, error: 'Nexa tuvo un problema mirando tu pantalla. Inténtalo de nuevo.' });
         }
@@ -299,16 +334,26 @@ function registrar(app, deps) {
         const v = Asistir.validar(req.body || {});
         if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que hay que leer o la pregunta.' });
         if (!(await Limites.permitir(`asistir:${usuario}`, [[Limites.MIN, 20]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        if (await topeAsistencia(usuario, false)) return sinAsistencia(res);
+        if (await noAlcanza(req, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);
-            if (!r) { await devolverAsistencia(usuario, false); return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' }); }
+            if (!r) { await devolver(req, false); return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' }); }
+            Bolsa.anotar(req, Bolsa.LIGERO, r.uso); await Bolsa.cerrar(req, logger);
             res.json({ ok: true, modo: v.modo, texto: r.texto });
         } catch (e) {
-            await devolverAsistencia(usuario, false).catch(() => {});
+            await devolver(req, false).catch(() => {});
             logger.error(`[nexus/asistir] ${e.message}`);   // nunca el texto de la pantalla
             res.status(500).json({ ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' });
         }
+    });
+
+    // Mano y cámara: no usan IA, pero cuentan. La app avisa al empezar cada tramo; `id` es del tramo, para no contarlo dos veces.
+    if (Bolsa.activa()) app.post('/nexus/uso/mano', verificarToken, soloApp, async (req, res) => {
+        const { id, minutos, asistencia } = req.body || {};
+        if (typeof id !== 'string' || !/^[\w-]{8,64}$/.test(id) || !Number.isInteger(minutos) || minutos < 1 || minutos > 10) return res.status(400).json({ ok: false, error: 'Faltan los minutos.' });
+        if (!conBolsa(req)) return res.json({ ok: true, puede: true });
+        try { res.json({ ok: true, ...(await Bolsa.mano(req.usuario, await cuentaDe(req.usuario), { id, minutos, asistencia: asistencia === true })) }); }
+        catch (e) { logger.error(`[nexa bolsa] ${e.message}`); res.json({ ok: true, puede: true }); }   // no cuesta dinero: una falla de la cuenta no la apaga
     });
 
     app.get('/nexus/historial', verificarToken, async (req, res) => {
