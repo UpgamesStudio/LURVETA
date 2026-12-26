@@ -1,0 +1,5 @@
+✓ se pide hablando y empieza con el «sí»
+✓ el celular se apagó de verdad, y el encargo terminó mientras tanto
+✓ al encenderlo lo cuenta sola, una vez, y deja el aviso
+✓ y lee lo que trajo
+TRAMO 75p: 4 bien · 0 mal
