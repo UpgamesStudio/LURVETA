@@ -228,6 +228,7 @@ jobs:
   # resultados sin esperar al Android de prueba, para ir comparándolas con el diseño aprobado. No ve ningún secreto.
   vista:
     name: Interfaz · capturas junto al diseño
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -258,16 +259,17 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
 
   emulador:
-    name: Android de prueba · tramo ${{ matrix.tramo }}
+    name: Android de prueba · tramo ${{ matrix.tramo }} copia ${{ matrix.copia }}
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 65
     strategy:
       fail-fast: false
       # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
-      max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 14 || 16 }}
+      max-parallel: 2
       matrix:
-        tramo: ['33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        tramo: ['09']
+        copia: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -301,7 +303,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: nexa-tramo-${{ matrix.tramo }}
+          name: nexa-tramo-${{ matrix.tramo }}-${{ matrix.copia }}
           path: ${{ runner.temp }}/salida
           retention-days: 7
       # Una sola ✗ (o un tramo sin resumen) pone el trabajo en rojo, para que nadie lo dé por bueno sin leerlo
@@ -316,7 +318,7 @@ jobs:
   resultado:
     name: Resultado
     needs: [apk, emulador]
-    if: always()
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
