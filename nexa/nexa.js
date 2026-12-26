@@ -23,6 +23,8 @@
     if (t) t.focus({ preventScroll: true });
   });
 
+  // Cerrada: los otros botones no prometen una descarga; llevan arriba, donde lo dice
+  function pronto() { for (const b of todos('[data-bajar]')) { b.textContent = 'Muy pronto'; b.classList.add('pronto'); } }
   function decir(t) { $('datos').textContent = t; }
   async function cargar() {
     try {
@@ -31,7 +33,7 @@
       datos = await r.json();
     } catch { decir('No pude conectarme. Revisa tu internet y vuelve a abrir la página.'); return; }
     const v = datos.abierta && datos.version;
-    if (!v) { decir('Muy pronto'); ver(); return; }
+    if (!v) { decir('Muy pronto'); pronto(); ver(); return; }
     const ficha = Math.round(v.bytes / 1048576) + ' MB · Android 8 o más nuevo';
     decir(ficha);
     if (datos.permitido) for (const n of todos('[data-datos]')) n.textContent = ficha;

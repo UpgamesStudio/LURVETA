@@ -34,6 +34,7 @@ main>section,.dos{padding:clamp(5.5rem,13vw,10rem) var(--lado);max-width:calc(va
 .ver svg{width:1.4rem;height:1.4rem;fill:currentColor;stroke-width:1}
 .ver.claro{background:#1a0c07;color:#fff}
 @media(hover:hover){.pri:not(:disabled):hover{background:#fff}.pri:not(:disabled):hover i{transform:translateY(.28rem) scale(1.25)}.ver:hover{background:#ffffff26}.ver.claro:hover{background:#331a10}.barra nav a:hover{color:var(--cr)}}
+.pronto{background:var(--ca2);color:var(--gr)}
 .chico{color:var(--gr);font-size:.9375rem}
 
 /* Barra */
@@ -145,6 +146,7 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
   .al-reves{grid-template-columns:minmax(var(--lado),1fr) minmax(0,40rem) minmax(0,34rem) minmax(var(--lado),1fr)}
   .al-reves .dicho{grid-column:3;grid-row:2}
   .paso .escena img,.paso .escena video{-webkit-mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent);mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent)}
+  .dicho h3{font-size:clamp(3rem,5.6vw,5.4rem)}
   .bola{left:-1.4rem;top:-1.4rem;width:2.8rem;height:2.8rem}
 }
 

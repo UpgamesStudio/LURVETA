@@ -23,3 +23,20 @@ test('solo habla con la API de Lurveta y no carga nada de fuera', () => {
     assert.match(html, /connect-src https:\/\/api\.lurveta\.com 'self'/);
     assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:\/\/(?!lurveta\.com)/.test(html));
 });
+test('se puede encontrar: sin noindex, con su dirección, su imagen y datos que dicen lo mismo que la página', () => {
+    assert.ok(!/noindex/.test(html)); assert.ok(html.includes('<link rel="canonical" href="https://lurveta.com/nexa/">'));
+    const datos = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])), todo = datos.flatMap(d => d['@graph'] || d), de = t => todo.filter(x => x['@type'] === t);
+    const app = de('SoftwareApplication')[0]; assert.strictEqual(app.offers.price, '0'); assert.ok(!app.aggregateRating && !app.review, 'sin calificaciones inventadas');
+    const visibles = [...html.matchAll(/<details[^>]*><summary>([^<]+)<\/summary><p>([^<]+)<\/p><\/details>/g)].map(m => [m[1], m[2]]);
+    assert.ok(visibles.length >= 8); assert.deepStrictEqual(de('FAQPage')[0].mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visibles);
+    const archivos = [/property="og:image" content="([^"]+)"/.exec(html)[1], ...de('VideoObject').flatMap(v => [v.contentUrl, v.thumbnailUrl])];
+    assert.strictEqual(archivos.length, 7); for (const a of archivos) assert.ok(fs.existsSync(path.join(__dirname, '..', a.replace('https://lurveta.com/', ''))), a);
+});
+test('los planes no dicen cantidades de mensajes ni precios escritos a mano', () => {
+    assert.ok(!/\d+\s+mensajes/i.test(html)); assert.deepStrictEqual(html.match(/US\$\d[\d.,]*/g), ['US$0']); assert.ok(js.includes("'/tienda/catalogo'"));
+});
+test('cada escena y cada video tiene sus archivos, y ninguno suena ni arranca al abrir', () => {
+    const mover = leer('nexa/mover.js'), nombres = [...html.matchAll(/data-(clip|cine)="(\w+)"/g)];
+    assert.ok(nombres.length >= 9); for (const [, , n] of nombres) for (const x of ['webm', 'mp4', 'webp']) assert.ok(fs.existsSync(path.join(__dirname, '../nexa/m', n + '.' + x)), n + '.' + x);
+    assert.ok(!/<video[^>]*autoplay/.test(html)); assert.match(mover, /v\.muted = v\.defaultMuted/); assert.match(mover, /prefers-reduced-motion/);
+});
