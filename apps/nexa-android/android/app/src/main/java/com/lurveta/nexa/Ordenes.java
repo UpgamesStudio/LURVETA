@@ -703,6 +703,7 @@ final class Ordenes {
         int hondo = HONDO.get() == null ? 0 : HONDO.get(); HONDO.set(hondo + 1);
         try {
             String ya = hondo == 0 && texto != null ? Varias.linea(texto) : null; if (ya != null) return ya;
+            ya = hondo == 0 && texto != null ? Varias.llamaPorPeligro(texto) : null; if (ya != null) return ya;
             texto = Varias.comun(Varias.despertador(texto));
             String p = Varias.silencio(texto);
             if (p == null) p = Negacion.entender(texto, hondo > 0);
