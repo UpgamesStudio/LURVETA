@@ -1,0 +1,35 @@
+✓ recién terminada una llamada, «no sé» no cuenta como «no»: ofrece el número o pregunta otra vez
+✓ recién terminada una llamada, «no» es de este caso
+✓ recién terminada una llamada, «sí» ofrece el número
+✓ recién terminada una llamada, si no contesta pregunta otra vez, una sola, y luego ofrece el número
+✓ tras una que no contestaron, «no sé» no cuenta como «no»: ofrece el número o pregunta otra vez
+✓ tras una que no contestaron, «no» es de este caso
+✓ tras una que no contestaron, «sí» ofrece el número
+✓ tras una que no contestaron, si no contesta pregunta otra vez, una sola, y luego ofrece el número
+✓ con la llamada todavía andando, «no sé» no cuenta como «no»: ofrece el número o pregunta otra vez
+✓ con la llamada todavía andando, «no» es de este caso
+✓ con la llamada todavía andando, «sí» ofrece el número
+✓ con la llamada todavía andando, si no contesta pregunta otra vez, una sola, y luego ofrece el número
+✓ «nexa, cuelga» sigue colgando una llamada de verdad
+✓ y «espera, no la llames» la frena antes de marcar
+✓ con el caso abierto, «dile a Nati que ya voy» no llama a nadie
+✓ …y arma el mensaje (recado-nati)
+✓ con el caso abierto, «dile a Nati que ya voy» no llama a nadie
+✓ …y arma el mensaje (recado-nati-oido)
+✓ con el caso abierto, «escríbele a mamá que llego tarde» no llama a nadie
+✓ …y arma el mensaje (recado-mama)
+✓ con el caso abierto, «mándale a Nati que estoy ocupado» no llama a nadie
+✓ …y arma el mensaje (recado-manda)
+✓ con el caso abierto, «dile a Nati que no puedo respirar de la gripa» no llama a nadie
+✓ …y arma el mensaje (recado-gripa)
+✓ con el caso abierto, «llama a Nati» la llama
+✓ con el caso abierto, «Nati» la llama
+✓ con el caso abierto, «a Nati» la llama
+✓ «pon música» se hace o pregunta por la música, sin llamar
+✓ «qué hora es» dice la hora
+✓ después de eso el caso sigue abierto (recado-nati)
+✓ después de eso el caso sigue abierto (recado-mama)
+✓ después de eso el caso sigue abierto (musica)
+✓ después de eso el caso sigue abierto (hora)
+✓ llegó al final
+TRAMO 146: 34 bien · 0 mal
