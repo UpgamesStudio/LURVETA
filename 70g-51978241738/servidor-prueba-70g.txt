@@ -1,0 +1,32 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/lurveta/numeros
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/semana
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)
+GET /casa 
+GET /nexus/app/version versión="20" (nada)
+POST /creaciones {"clase":"pagina","pedido":"hazme una pagina del ciclo del agua","id":"0a395c1d-4b41-47c0-be91-8cf35a9ac4b1"}
+POST /creaciones {"clase":"modelo","pedido":"un reloj por dentro pa ver las piezas","id":"947911ef-5d00-4ef1-a2ba-0bba9bcc897f"}
+POST /creaciones {"clase":"word","pedido":"hazme una carta en word para pedir vacaciones","id":"2aafdbc1-2eba-4a36-8819-4f26468fa67d"}
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /casa/encargos 
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)

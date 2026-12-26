@@ -1,0 +1,354 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:12 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANHg1a3Ph7FWbw89/DrzHRNacJZRC79EBroAK5JBYNI+VX9/8GDTpzv1d1wk09eFtDuAeV2v5u+QxlGR/a+P7rL1tQj6f0x0Hn9J7VA8yK2bih+1o29owFQ/YhVccy3q8tOo7FfFqpPWUj59Kz8LtDj9CXLyuldJKqu1u3fJFxpu3qzZNH7QB2O2xjPsWHIrvAAW0NWEpcem1D7F253FjpFfOzIxrcf5jCJ0RC9SrJRtNBRCmlhcb5y69LqMX9t8EozM2KIIlwkz5Bja3TjFhTve1964MK8321XEKXsKzFGwX8ddrEkyDC3yv9KzLlWsMrgd3nKWiCWQmeB6L/3y4BR1N7jBkbWgvtJD3RIb7twWZaPX72odjw7K9SR3NGMy6Eyd20Hx4gAl/zKSiIaPAu+liUucI69k2Ix428G7YU/2XbHcjIpggJdfsSLE/KNMMo/hgDPBV0lxHUj/QH9dlj0OV6yv4m7Tt9F08VU8IYuozCjEYsOb3iCKsZi4pp6/DCQrYOce+/tGPoYDKklINj+gvz8kOo4oCS7aJoL1s5RGYuSsYxrzK8h/7aWFWJB2b6cMwqOCz+lx1zC/14gosI06yqJ2DX2CAZg6XoHZEfcziSiYG2L9LQW5OHKOjNYxrg/gDYlHlVkC75M0aJWXNdyvs3Hz6ZzwZ9SN7gtkybO8z+EDvgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fb284c01000 as it is in the protected range from 0x7fb1e4c00000 to 0x7fb284e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37904 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.as][com.lurveta.nexa.app][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+     13 "incluida":false
+      1 "incluida":true
+      1 "plan":"gratis","hasta"
+=== CUENTA GRATIS ===
+RUTINA SOLA, lo dijo: 1
+RUTINA SOLA, botón: 0, hoja: 1
+RUTINA SOLA, tras el «no» insistió: 0
+12-26 17:14:20.636  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:20.647  3531  3531 I ManosNexa: prueba: voz → orden «cuando conecte los audifonos baja el brillo»
+12-26 17:14:22.695  3531  3655 I ManosNexa: paso: Las rutinas que arrancan solas vienen con Premium. Hago lo que me digas al conectar los audífonos, al llegar a un sitio o a una hora, sin que lo pidas. Si me lo pides en el momento, lo hago siempre.
+12-26 17:14:22.704  3531  3655 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:14:24.645  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:14:24.670  3531  3531 I ManosNexa: panel: dice «Las rutinas que arrancan solas vienen con Premium. Hago lo que me digas al conectar los audífonos, al llegar a un sitio o a una hora, sin que lo pidas. Si me lo pides en el momento, lo hago siempre.»
+12-26 17:14:36.354  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:39.672  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:39.683  3531  3531 I ManosNexa: prueba: automáticas=0
+12-26 17:14:41.299  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- RUTINA SOLA ---
+COMPARAR, lo dijo: 1
+COMPARAR, botón: 0, hoja: 1
+COMPARAR, tras el «no» insistió: 0
+12-26 17:14:45.038  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:45.042  3531  3531 I ManosNexa: prueba: voz → orden «cual va mejor focus timer o mapa de notas»
+12-26 17:14:46.749  3531  4962 I ManosNexa: paso: Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.
+12-26 17:14:46.752  3531  4962 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:14:47.972  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:14:48.050  3531  3531 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:14:56.969  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:00.758  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- COMPARAR ---
+COMPARAR LA ULTIMA, lo dijo: 1
+COMPARAR LA ULTIMA, botón: 0, hoja: 1
+COMPARAR LA ULTIMA, tras el «no» insistió: 0
+12-26 17:15:04.919  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:04.921  3531  3531 I ManosNexa: prueba: voz → orden «como va mi ultima publicacion comparada con la anterior»
+12-26 17:15:06.367  3531  5203 I ManosNexa: paso: Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan. «Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.
+12-26 17:15:06.372  3531  5203 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:07.070  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:15:07.097  3531  3531 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan. «Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.»
+12-26 17:15:15.329  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:19.434  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- COMPARAR LA ULTIMA ---
+TU DIA EN LURVETA, lo dijo: 1
+TU DIA EN LURVETA, botón: 0, hoja: 1
+TU DIA EN LURVETA, tras el «no» insistió: 0
+12-26 17:15:23.562  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:23.571  3531  3531 I ManosNexa: prueba: voz → orden «todos los dias a las 8 de la noche dime como me fue en lurveta»
+12-26 17:15:24.355  3531  5629 I ManosNexa: paso: Decirte tu día en Lurveta sin que lo pidas viene con Premium. Cada noche te cuento cuánto te descargaron, qué vieron más y qué falta por responder. Si me preguntas cómo vas hoy, te lo digo siempre.
+12-26 17:15:24.357  3531  5629 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:25.162  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:15:25.162  3531  3531 I ManosNexa: panel: dice «Decirte tu día en Lurveta sin que lo pidas viene con Premium. Cada noche te cuento cuánto te descargaron, qué vieron más y qué falta por responder. Si me preguntas cómo vas hoy, te lo digo siempre.»
+12-26 17:15:33.279  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:37.316  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:37.317  3531  3531 I ManosNexa: prueba: día a las -1, informe a las -1 el día 0, alertas 0
+12-26 17:15:39.108  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- TU DIA EN LURVETA ---
+ALERTA, lo dijo: 1
+ALERTA, botón: 0, hoja: 1
+ALERTA, tras el «no» insistió: 0
+12-26 17:15:43.742  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:43.747  3531  3531 I ManosNexa: prueba: voz → orden «avisame cuando focus timer llegue a mil descargas»
+12-26 17:15:44.941  3531  5876 I ManosNexa: paso: Avisarte cuando llegues a un número viene con Avanzado. Me dices, por ejemplo, cien descargas, y apenas llegues te lo digo. Los números de cada publicación te los digo siempre, sin plan.
+12-26 17:15:44.944  3531  5876 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:46.760  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:15:46.790  3531  3531 I ManosNexa: panel: dice «Avisarte cuando llegues a un número viene con Avanzado. Me dices, por ejemplo, cien descargas, y apenas llegues te lo digo. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:15:54.871  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:58.987  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:58.988  3531  3531 I ManosNexa: prueba: día a las -1, informe a las -1 el día 0, alertas 0
+12-26 17:16:03.650  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- ALERTA ---
+INFORME, lo dijo: 1
+INFORME, botón: 0, hoja: 1
+INFORME, tras el «no» insistió: 0
+12-26 17:16:08.603  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:08.604  3531  3531 I ManosNexa: prueba: voz → orden «los domingos a las 6 de la tarde dame el informe de lurveta»
+12-26 17:16:10.116  3531  6023 I ManosNexa: paso: El informe de la semana viene con Avanzado. Te cuento tu mejor día, qué descargaron más y qué te falta responder. Los números de cada publicación te los digo siempre, sin plan.
+12-26 17:16:10.120  3531  6023 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:11.499  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:16:11.501  3531  3531 I ManosNexa: panel: dice «El informe de la semana viene con Avanzado. Te cuento tu mejor día, qué descargaron más y qué te falta responder. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:16:20.631  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:20.636  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:16:25.564  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:25.565  3531  3531 I ManosNexa: prueba: día a las -1, informe a las -1 el día 0, alertas 0
+12-26 17:16:28.839  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- INFORME ---
+CONTESTO, lo dijo: 1
+CONTESTO, botón: 0, hoja: 1
+CONTESTO, tras el «no» insistió: 0
+12-26 17:16:34.046  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:34.048  3531  3531 I ManosNexa: prueba: voz → orden «responde mis mensajes mientras estoy en el gym por dos horas»
+12-26 17:16:35.555  3531  6336 I ManosNexa: paso: Que conteste por ti viene con Premium. Si estás ocupado, contesto por WhatsApp Business y Lurveta, y te aviso lo urgente. Leerte los mensajes y responder lo que me dictes es gratis siempre.
+12-26 17:16:35.557  3531  6336 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:16:37.265  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:16:37.266  3531  3531 I ManosNexa: panel: dice «Que conteste por ti viene con Premium. Si estás ocupado, contesto por WhatsApp Business y Lurveta, y te aviso lo urgente. Leerte los mensajes y responder lo que me dictes es gratis siempre.»
+12-26 17:16:45.535  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:45.536  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:16:49.520  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- CONTESTO ---
+CONTESTO CON HORARIO, lo dijo: 1
+CONTESTO CON HORARIO, botón: 0, hoja: 1
+CONTESTO CON HORARIO, tras el «no» insistió: 0
+12-26 17:16:54.329  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:54.330  3531  3531 I ManosNexa: prueba: voz → orden «contesta por mi de 9 a 5 de lunes a sabado»
+12-26 17:16:56.326  3531  6531 I ManosNexa: paso: El horario y el trato para cada quien vienen con Avanzado. Contesto por ti a las horas que digas, y a cada persona le hablo como quieras. Leerte los mensajes y responder lo que me dictes es gratis siempre.
+12-26 17:16:56.338  3531  6531 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:16:57.855  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:16:57.857  3531  3531 I ManosNexa: panel: dice «El horario y el trato para cada quien vienen con Avanzado. Contesto por ti a las horas que digas, y a cada persona le hablo como quieras. Leerte los mensajes y responder lo que me dictes es gratis siempre.»
+12-26 17:17:05.771  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:05.771  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:17:10.402  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- CONTESTO CON HORARIO ---
+CONTESTO CON TRATO, lo dijo: 1
+CONTESTO CON TRATO, botón: 0, hoja: 1
+CONTESTO CON TRATO, tras el «no» insistió: 0
+12-26 17:17:15.602  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:15.603  3531  3531 I ManosNexa: prueba: voz → orden «a laura tratala de tu y con cariño»
+12-26 17:17:17.361  3531  6689 I ManosNexa: paso: El horario y el trato para cada quien vienen con Avanzado. Contesto por ti a las horas que digas, y a cada persona le hablo como quieras. Leerte los mensajes y responder lo que me dictes es gratis siempre.
+12-26 17:17:17.368  3531  6689 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:17:18.691  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:17:18.692  3531  3531 I ManosNexa: panel: dice «El horario y el trato para cada quien vienen con Avanzado. Contesto por ti a las horas que digas, y a cada persona le hablo como quieras. Leerte los mensajes y responder lo que me dictes es gratis siempre.»
+12-26 17:17:26.151  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:26.157  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:17:30.557  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- CONTESTO CON TRATO ---
+DIA ARMADO, lo dijo: 1
+DIA ARMADO, botón: 0, hoja: 1
+DIA ARMADO, tras el «no» insistió: 0
+12-26 17:17:36.101  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:36.103  3531  3531 I ManosNexa: prueba: voz → orden «como me organizo hoy»
+12-26 17:17:37.638  3531  6794 I ManosNexa: paso: Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».
+12-26 17:17:37.640  3531  6794 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:17:38.954  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:17:38.956  3531  3531 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 17:17:47.801  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:47.801  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:17:52.631  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:17:52.632  3531  3531 I ManosNexa: prueba: día pendientes 0, plan no
+12-26 17:17:54.894  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- DIA ARMADO ---
+VARIOS CELULARES, lo dijo: 1
+VARIOS CELULARES, botón: 0, hoja: 1
+VARIOS CELULARES, tras el «no» insistió: 0
+12-26 17:18:00.286  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:00.289  3531  3531 I ManosNexa: prueba: voz → orden «pasa mis rutinas a mi otro celular»
+12-26 17:18:02.098  3531  6886 I ManosNexa: paso: Tener tus rutinas en varios celulares viene con Avanzado. Las guardas en uno y te sirven en los demás. Si me pides algo en el momento, lo hago siempre.
+12-26 17:18:02.112  3531  6886 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:18:03.501  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:18:03.501  3531  3531 I ManosNexa: panel: dice «Tener tus rutinas en varios celulares viene con Avanzado. Las guardas en uno y te sirven en los demás. Si me pides algo en el momento, lo hago siempre.»
+12-26 17:18:11.284  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:11.285  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:18:16.031  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:16.031  3531  3531 I ManosNexa: prueba: pase solo, rutinas 0, celulares 0, versión 0, suenan aquí
+12-26 17:18:18.594  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- VARIOS CELULARES ---
+BURBUJA BLANCA, lo dijo: 1
+BURBUJA BLANCA, botón: 0, hoja: 1
+BURBUJA BLANCA, tras el «no» insistió: 0
+12-26 17:18:23.829  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:23.830  3531  3531 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-26 17:18:25.758  3531  7019 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 17:18:25.775  3531  7019 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:18:27.728  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:18:27.729  3531  3531 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+12-26 17:18:36.322  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:36.328  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:18:42.102  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:42.133  3531  3531 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 17:18:44.680  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- BURBUJA BLANCA ---
+PROBAR Y QUEDARSE, preparó y preguntó antes de decir el plan
+PROBAR Y QUEDARSE, lo dijo: 1
+PROBAR Y QUEDARSE, botón: 0, hoja: 1
+PROBAR Y QUEDARSE, tras el «no» insistió: 0
+12-26 17:18:49.836  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:49.841  3531  3531 I ManosNexa: prueba: voz → orden «prueba el estilo brasa»
+12-26 17:18:51.181  3531  7129 I ManosNexa: estilo: probando brasa
+12-26 17:18:51.182  3531  7129 I ManosNexa: paso: Así me veo en Brasa. Si te gusta, di «quédate así». Si no, vuelvo en un momento.
+12-26 17:18:51.184  3531  7129 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:18:52.581  3531  3531 I ManosNexa: panel: dice «Así me veo en Brasa. Si te gusta, di «quédate así». Si no, vuelvo en un momento.»
+12-26 17:18:53.999  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:00.738  3531  7129 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 17:19:00.747  3531  7129 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:19:03.560  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:19:03.561  3531  3531 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+12-26 17:19:11.681  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:11.682  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:19:16.797  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:16.797  3531  3531 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 17:19:19.915  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- PROBAR Y QUEDARSE ---
+TEMA DEL MENSAJE, lo dijo: 1
+TEMA DEL MENSAJE, botón: 0, hoja: 1
+TEMA DEL MENSAJE, tras el «no» insistió: 0
+12-26 17:19:25.759  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:25.761  3531  3531 I ManosNexa: prueba: voz → orden «hoy hablame de ciencia»
+12-26 17:19:27.761  3531  7289 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 17:19:27.764  3531  7289 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:19:30.100  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:19:30.101  3531  3531 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+12-26 17:19:39.618  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:39.619  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:19:44.264  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:44.265  3531  3531 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 17:19:46.962  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- TEMA DEL MENSAJE ---
+ENCARGO LARGO, lo dijo: 1
+ENCARGO LARGO, botón: 0, hoja: 1
+ENCARGO LARGO, tras el «no» insistió: 0
+12-26 17:19:52.196  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:52.198  3531  3531 I ManosNexa: prueba: voz → orden «buscame tres portatiles baratos y me avisas»
+12-26 17:19:54.124  3531  7398 I ManosNexa: paso: Eso es un encargo largo. Seguir con el celular apagado viene con Avanzado. Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar. ¿Lo busco?
+12-26 17:19:54.128  3531  7398 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:19:56.112  3531  3531 I ManosNexa: panel: hoja «Seguir con el celular apagado viene con Avanzado.» bajo «Eso es un encargo largo»
+12-26 17:19:56.113  3531  3531 I ManosNexa: panel: dice «Eso es un encargo largo. Seguir con el celular apagado viene con Avanzado. Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar. ¿Lo busco?»
+12-26 17:20:05.277  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:05.278  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:20:10.896  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- ENCARGO LARGO ---
+PAGINA, lo dijo: 1
+PAGINA, botón: 0, hoja: 1
+PAGINA, tras el «no» insistió: 0
+12-26 17:20:17.535  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:17.539  3531  3531 I ManosNexa: prueba: voz → orden «hazme una pagina del ciclo del agua»
+12-26 17:20:19.645  3531  7524 I ManosNexa: creaciones: no empezó (402 PLAN)
+12-26 17:20:19.665  3531  7524 I ManosNexa: paso: Eso es una página. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?
+12-26 17:20:19.668  3531  7524 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:20:22.027  3531  3531 I ManosNexa: panel: página «sin plan»
+12-26 17:20:22.027  3531  3531 I ManosNexa: panel: dice «Eso es una página. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?»
+12-26 17:20:30.833  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:30.834  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:20:35.676  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- PAGINA ---
+MODELO, lo dijo: 1
+MODELO, botón: 0, hoja: 1
+MODELO, tras el «no» insistió: 0
+12-26 17:20:41.808  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:41.810  3531  3531 I ManosNexa: prueba: voz → orden «un reloj por dentro pa ver las piezas»
+12-26 17:20:43.857  3531  7713 I ManosNexa: creaciones: no empezó (402 PLAN)
+12-26 17:20:43.898  3531  7713 I ManosNexa: paso: Eso es un modelo 3D. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?
+12-26 17:20:43.906  3531  7713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:20:46.259  3531  3531 I ManosNexa: panel: página «sin plan»
+12-26 17:20:46.260  3531  3531 I ManosNexa: panel: dice «Eso es un modelo 3D. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?»
+12-26 17:20:55.050  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:55.051  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:20:59.964  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- MODELO ---
+DOCUMENTO, lo dijo: 1
+DOCUMENTO, botón: 0, hoja: 1
+DOCUMENTO, tras el «no» insistió: 0
+12-26 17:21:06.238  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:06.240  3531  3531 I ManosNexa: prueba: voz → orden «hazme una carta en word para pedir vacaciones»
+12-26 17:21:08.363  3531  7807 I ManosNexa: creaciones: no empezó (402 PLAN)
+12-26 17:21:08.370  3531  7807 I ManosNexa: paso: Eso es un documento en Word. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?
+12-26 17:21:08.373  3531  7807 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:21:10.937  3531  3531 I ManosNexa: panel: página «sin plan»
+12-26 17:21:10.938  3531  3531 I ManosNexa: panel: dice «Eso es un documento en Word. Crear páginas, modelos y archivos viene con Premium y con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?»
+12-26 17:21:20.438  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:20.439  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:21:25.519  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- DOCUMENTO ---
+PUBLICAR LUEGO, lo dijo: 1
+PUBLICAR LUEGO, botón: 0, hoja: 1
+PUBLICAR LUEGO, tras el «no» insistió: 0
+12-26 17:21:31.995  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:31.996  3531  3531 I ManosNexa: prueba: voz → orden «publica musica.apk en dos horas y ponle Musicor»
+12-26 17:21:34.165  3531  7902 I ManosNexa: paso: Dejar una publicación para una hora viene con Avanzado. La guardo lista y a esa hora te pregunto si sale. Publicarla ahora es gratis: pídemelo sin la hora.
+12-26 17:21:34.167  3531  7902 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:21:36.726  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:21:36.736  3531  3531 I ManosNexa: panel: dice «Dejar una publicación para una hora viene con Avanzado. La guardo lista y a esa hora te pregunto si sale. Publicarla ahora es gratis: pídemelo sin la hora.»
+12-26 17:21:47.270  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:47.270  3531  3531 I ManosNexa: prueba: manos apagadas
+12-26 17:21:52.586  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:52.586  3531  3531 I ManosNexa: prueba: para más tarde 0
+12-26 17:21:55.822  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- PUBLICAR LUEGO ---
+subidas: 0; ausencias encendidas: 0; encargos: 0; creaciones: 0
+--- NADA SE ABRIO ---
+a la vista: mCurrentFocus=Window{3da440 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 17:22:00.585  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:22:00.586  3531  3531 I ManosNexa: prueba: voz → orden «cual va mejor focus timer o mapa de notas»
+12-26 17:22:03.114  3531  8007 I ManosNexa: paso: Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.
+12-26 17:22:03.116  3531  8007 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:22:05.675  3531  3531 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:22:05.676  3531  3531 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:22:11.382  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:22:17.236  3531  8007 I ManosNexa: paso: Te muestro los planes.
+12-26 17:22:17.247  3531  8007 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:22:19.965  3531  3531 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 17:22:22.179  3531  3531 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 17:22:27.209  3531  3531 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- VER PREMIUM ---

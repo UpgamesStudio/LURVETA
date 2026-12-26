@@ -1,0 +1,79 @@
+✓ el servidor de prueba está en Gratis de verdad: hay funciones no incluidas
+✓ rutina que arranca sola: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ rutina: no quedó guardada
+✓ rutina que arranca sola: explica qué es, no solo «eso»
+✓ rutina que arranca sola: trae el botón para ver el plan
+✓ comparar dos publicaciones: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ comparar dos publicaciones: explica qué es, no solo «eso»
+✓ comparar dos publicaciones: trae el botón para ver el plan
+✓ comparar: no da la comparación
+✓ comparar la última con la anterior: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ comparar la última con la anterior: explica qué es, no solo «eso»
+✓ comparar la última con la anterior: trae el botón para ver el plan
+✓ tu día en Lurveta a una hora: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ tu día en Lurveta: no quedó puesto
+✓ tu día en Lurveta a una hora: explica qué es, no solo «eso»
+✓ tu día en Lurveta a una hora: trae el botón para ver el plan
+✓ avísame cuando: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ alerta: no quedó puesta
+✓ avísame cuando: explica qué es, no solo «eso»
+✓ avísame cuando: trae el botón para ver el plan
+✓ informe semanal: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ informe: no quedó puesto
+✓ informe semanal: explica qué es, no solo «eso»
+✓ informe semanal: trae el botón para ver el plan
+✓ contesto por ti: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ contesto: no se encendió
+✓ contesto por ti: explica qué es, no solo «eso»
+✓ contesto por ti: trae el botón para ver el plan
+✓ contesto por ti: dice el plan antes de preparar nada
+✓ contesto con horario: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ horario: no quedó puesto
+✓ contesto con horario: explica qué es, no solo «eso»
+✓ contesto con horario: trae el botón para ver el plan
+✓ contesto con horario: no dice que lo demás «sigue igual», porque en Gratis no lo tiene
+✓ trato para cada quien: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ trato: no quedó guardado
+✓ trato para cada quien: explica qué es, no solo «eso»
+✓ trato para cada quien: trae el botón para ver el plan
+✓ trato para cada quien: no dice que lo demás «sigue igual», porque en Gratis no lo tiene
+✓ tu día armado: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ día armado: no lo armó
+✓ tu día armado: explica qué es, no solo «eso»
+✓ tu día armado: trae el botón para ver el plan
+✓ rutinas en varios celulares: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ varios celulares: no empezó a pasar nada
+✓ rutinas en varios celulares: explica qué es, no solo «eso»
+✓ rutinas en varios celulares: trae el botón para ver el plan
+✓ burbuja de otro color: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ burbuja: sigue la de siempre
+✓ burbuja de otro color: explica qué es, no solo «eso»
+✓ burbuja de otro color: trae el botón para ver el plan
+✓ probar un estilo y quedarse con él: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ probar: vuelve a la de siempre
+✓ probar un estilo y quedarse con él: explica qué es, no solo «eso»
+✓ probar un estilo y quedarse con él: trae el botón para ver el plan
+✓ tema del mensaje del día: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ tema: no lo cambia
+✓ tema del mensaje del día: explica qué es, no solo «eso»
+✓ tema del mensaje del día: trae el botón para ver el plan
+✓ encargo largo: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ encargo largo: explica qué es, no solo «eso»
+✓ encargo largo: trae el botón para ver el plan
+✓ página: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ página: explica qué es, no solo «eso»
+✓ página: trae el botón para ver el plan
+✓ modelo 3D: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ modelo 3D: explica qué es, no solo «eso»
+✓ modelo 3D: trae el botón para ver el plan
+✓ documento: dice que viene con Premium, una sola vez, y no insiste tras el «no»
+✓ documento: explica qué es, no solo «eso»
+✓ documento: trae el botón para ver el plan
+✓ publicar a una hora: dice que viene con Avanzado, una sola vez, y no insiste tras el «no»
+✓ publicar luego: no quedó para una hora
+✓ publicar a una hora: explica qué es, no solo «eso»
+✓ publicar a una hora: trae el botón para ver el plan
+✓ publicar a una hora: dice el plan antes de preparar nada
+✓ nada se abrió por debajo: ni subidas, ni ausencias, ni encargos, ni creaciones
+✓ «ver Premium» abre los planes dentro de Nexa
+TRAMO 70g: 78 bien · 0 mal
