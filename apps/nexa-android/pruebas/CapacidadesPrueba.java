@@ -28,10 +28,10 @@ public class CapacidadesPrueba {
         ok("sin el permiso de la cámara no la ofrece y dice qué falta", !sinCamara.contains("leer billetes") && sinCamara.contains("el permiso de la cámara"));
         ok("ofrece los recordatorios", todo.contains("recordarte cosas y citas"));
         ok("ofrece las rutinas", todo.contains("hacer rutinas"));
-        ok("ofrece la ubicación", todo.contains("decirte dónde estás y guiarte"));
+        ok("ofrece la ubicación", todo.contains("decirte dónde estás"));
         ok("sin el permiso de ubicación no la ofrece y dice qué falta", !Capacidades.dicho(Arrays.asList("ubicacion")).contains("decirte dónde estás") && Capacidades.dicho(Arrays.asList("ubicacion")).contains("el permiso de ubicación"));
         ok("sin Contactos dice qué permiso falta", sin.contains("Contactos") && sin.contains("Teléfono") && sin.contains("archivos"));
-        ok("sin archivos no ofrece publicar", !sin.contains("publicar archivos"));
+        ok("sin archivos no ofrece publicar", !sin.contains("publicar en Lurveta"));
         String lista = Capacidades.lista(Collections.<String>emptySet());
         ok("la lista tiene una línea por capacidad", lista.split("\n- ").length - 1 == Capacidades.TODAS.length);
         ok("la lista sin permisos separa lo que falta", Capacidades.lista(Arrays.asList("contactos")).contains("Con un permiso más también puedo") && Capacidades.lista(Arrays.asList("contactos")).contains("(falta Contactos)"));

@@ -170,9 +170,11 @@ public class ManosNexa extends AccessibilityService {
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 String pk = s(e.getPackageName());
                 if (pk.equals(PuenteGafas.APP)) { AccessibilityNodeInfo enCelular = raizDeApp(); pk = enCelular == null ? "" : pkDe(enCelular); }
-                if (!pk.isEmpty() && !pk.equals("com.android.systemui") && !pk.contains("inputmethod") && (!pk.equals(getPackageName()) || s(e.getClassName()).matches("com\\.lurveta\\..*Activity"))) InicioNexa.camaraDelante(s(e.getClassName()).equals("com.lurveta.os.CamaraManoActivity"));
-                // El inicio de Lurveta OS va en esta misma app: estar ahí es estar en el inicio, no en lo que había abierto antes
-                if (pk.equals(getPackageName()) && s(e.getClassName()).startsWith("com.lurveta.os.")) { ultimaAppDelante = pk; if (panel != null) panel.escena(escenaDelante(pk)); }
+                if (!BuildConfig.PUBLICA) {      // el inicio de Lurveta OS solo va en la versión de prueba: en la pública no queda ni su nombre
+                    if (!pk.isEmpty() && !pk.equals("com.android.systemui") && !pk.contains("inputmethod") && (!pk.equals(getPackageName()) || s(e.getClassName()).matches("com\\.lurveta\\..*Activity"))) InicioNexa.camaraDelante(s(e.getClassName()).equals("com.lurveta.os.CamaraManoActivity"));
+                    // El inicio de Lurveta OS va en esta misma app: estar ahí es estar en el inicio, no en lo que había abierto antes
+                    if (pk.equals(getPackageName()) && s(e.getClassName()).startsWith("com.lurveta.os.")) { ultimaAppDelante = pk; if (panel != null) panel.escena(escenaDelante(pk)); }
+                }
                 if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
