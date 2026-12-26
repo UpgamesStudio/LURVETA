@@ -313,7 +313,10 @@
     const otra = h('button', { type: 'button', class: 'ob-enlace', onclick: ac.crear || nada }, 'Crear cuenta u olvidé mi contraseña'); letra(otra, 17.5);
     const f = columna('ob-form', 367, [us, clave, N(574, 0, mal), Object.assign(entra, {}), N(682, 44, otra), T(762, 16, 'Tu contraseña no se guarda en el teléfono.', { c: 'gris', centro: true, lh: 22 })], 'form');
     f.addEventListener('submit', e => { e.preventDefault(); (ac.entrar || nada)({ usuario: us.el.querySelector('input').value.trim(), clave: clave.el.querySelector('input').value }); });
-    return { nodo: pantalla('entrar', { fondo: h('div', { class: 'ob-esquina' }, aro.nodo), cuerpo: [T(300, 40, 'Entra a Nexa', { p: 500, titulo: true, tag: 'h1' }), T(334, 19, 'Con tu cuenta de Lurveta', { c: 'gris' }), N(367, 400, f)] }), aro, error: t => { mal.textContent = t; } };
+    const n = pantalla('entrar', { fondo: h('div', { class: 'ob-esquina' }, aro.nodo), cuerpo: [T(300, 40, 'Entra a Nexa', { p: 500, titulo: true, tag: 'h1' }), T(334, 19, 'Con tu cuenta de Lurveta', { c: 'gris' }), N(367, 400, f)] });
+    // 0.7 pública: «Pedir ayuda» funciona antes de entrar (lámina 9, sin aceptar nada)
+    if (ac.ayuda && O.ayudaChica) { const b = O.ayudaChica(ac.ayuda); b.classList.add('ob-tm-entrar-sos'); n.append(b); }
+    return { nodo: n, aro, error: t => { mal.textContent = t; } };
   };
   P.codigo = function (_, ac = {}) {
     const cajas = Array.from({ length: 6 }, () => h('i', {})), entrada = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, pattern: '[0-9]*', 'aria-label': 'Código de 6 números' });

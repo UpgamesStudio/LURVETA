@@ -66,6 +66,11 @@ final class Red {
 
     static Respuesta pedir(Context c, String metodo, String ruta, JSONObject cuerpo, int ms) {
         Respuesta r = new Respuesta();
+        if (!TerminosNexa.permitida(c, metodo, ruta)) {      // 0.7 pública: sin los Términos aceptados no sale nada
+            r.status = 428;
+            try { r.json = new JSONObject().put("success", false).put("code", "TERMINOS_PENDIENTES").put("error", "Para eso falta que aceptes los Términos. Ábreme y te los leo."); } catch (Exception ignorada) { /* nada */ }
+            return r;
+        }
         HttpURLConnection con = null;
         try {
             con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection();
@@ -108,6 +113,7 @@ final class Red {
 
     /** Un archivo de texto de la cuenta (la tabla de un encargo), o null si no llegó. Con la sesión y solo del servidor de Lurveta. */
     static String texto(Context c, String ruta) {
+        if (!TerminosNexa.permitida(c, "GET", ruta)) return null;
         HttpURLConnection con = null;
         try {
             con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection(); con.setConnectTimeout(12000); con.setReadTimeout(20000); con.setUseCaches(false); con.setInstanceFollowRedirects(false);
@@ -121,6 +127,7 @@ final class Red {
 
     /** Baja algo de la cuenta a un archivo (la página, el documento). Se escribe aparte y se cambia al final: nunca queda a medias. */
     static boolean bajar(Context c, String ruta, java.io.File a, int maximo) {
+        if (!TerminosNexa.permitida(c, "GET", ruta)) return false;
         HttpURLConnection con = null; java.io.File t = new java.io.File(a.getPath() + ".parte");
         try {
             con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection(); con.setConnectTimeout(12000); con.setReadTimeout(30000); con.setUseCaches(false); con.setInstanceFollowRedirects(false);
