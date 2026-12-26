@@ -101,7 +101,7 @@ async function reglas(guarda, titulo) {
     const rutas = {}, app = { get(r, ...f) { rutas['GET ' + r] = f; }, post(r, ...f) { rutas['POST ' + r] = f; }, delete() {}, put() {} }, errores = [], logger = { info() {}, warn: x => errores.push(x), error: x => errores.push(x) };
     const deps = { verificarToken: (q, s, n) => n(), usuarioOpcional: q => q.usuario, Juego: null, Usuario, logger };
     const Q = require('../rutas/nexus').registrar(app, deps); require('../rutas/nexusManos').registrar(app, deps);
-    const pide = async (usuario, met, ruta, body = {}) => { const res = { c: 200, b: null, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; } }, f = rutas[`${met} ${ruta}`], req = { usuario, body, headers: { 'x-nexa-canal': 'publica' }, query: {} }; let i = 0; const sigue = async () => { const g = f[++i]; if (g) await g(req, res, sigue); }; await f[0](req, res, sigue); return res; };
+    const pide = async (usuario, met, ruta, body = {}) => { const res = { c: 200, b: null, locals: {}, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; } }, f = rutas[`${met} ${ruta}`], req = { usuario, body, headers: { 'x-nexa-canal': 'publica' }, query: {} }; let i = 0; const sigue = async () => { const g = f[++i]; if (g) await g(req, res, sigue); }; await f[0](req, res, sigue); return res; };
     await Usuario.create([{ usuario: 'gina', iaCreditos: 0 }, { usuario: 'pre', planHasta: new Date(hoy + 9 * DIA), iaCreditos: 0 }, { usuario: 'cred', iaCreditos: 1 }]);
     const puntos = async u => (await base.lee(u))?.s.p || 0, lleno = async (u, p) => { const d = await base.lee(u); await base.pon(u, d.rev, { ...d, v: { ...d.v, p } }); };
     let limitada = false, potente = null; cerebro.responder = async o => { potente = o.premium; return { texto: 'Hola.', items: [], acciones: [], fuente: 'ia', limitada, uso: limitada ? { entrada: 0, salida: 0 } : TIPICO }; };
@@ -143,6 +143,17 @@ async function reglas(guarda, titulo) {
     await lleno('pau', 10900); r = await crea('pau'); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && r.b.uso.queda === 0 && (await repoC.lista('pau')).length === 3, 'si no alcanza, lo dice y no deja nada a medias', r.b);
     await crea('jefe'); nota(await puntos('jefe') === 0, 'el dueño, en su versión de prueba, no gasta');
     nota(P.publico(cuentas.pau).plan === 'premium' && !P.publico(cuentas.pau).funciones.some(f => f.id === 'paginas'), 'y la app todavía no los muestra');
+
+    console.log('\nEl editor de Blogs');
+    const Limites = require('../modulos/limites'), Escritor = require('../modulos/blogs/escritor');
+    require('../rutas/blogs').registrar(app, { verificarToken: (q, s, n) => n(), verificarAdmin: (q, s, n) => n(), Usuario, Limites, logger, mongoose, JWT_SECRET: 'x', APP_URL: '', API_URL_SELF: '' });
+    await Usuario.create([{ usuario: 'bea', planHasta: new Date(hoy + 9 * DIA) }, { usuario: 'blas' }]);
+    const ayuda = u => pide(u, 'POST', '/blogs/nexus/ayuda', { accion: 'texto', modo: Object.keys(Escritor.ACCIONES_TEXTO)[0], texto: 'Este es un texto para mejorar.' }).then(async x => { await new Promise(k => setTimeout(k, 40)); return x; }), propio = () => Limites.leer('blog-nexus-texto:blas', Limites.DIA);
+    llm.json = async () => null; r = await ayuda('bea'); nota(r.c === 502 && await puntos('bea') === 0 && !(await base.lee('bea')).r.length, 'Premium: si la IA falla, vuelve a la bolsa', [r.b, await puntos('bea')]);
+    r = await ayuda('blas'); nota(r.c === 502 && await propio() === 0, 'Gratis: vuelve a su cupo del editor', [r.b, await propio()]);
+    llm.json = async () => ({ texto: 'Este texto quedó mejor.' }); r = await ayuda('bea'); nota(r.c === 200 && await puntos('bea') === 100 && r.b.cupo.quedan === 109, 'si sale, un mensaje típico', r.b);
+    r = await ayuda('blas'); nota(r.c === 200 && await propio() === 1 && !(await base.lee('blas')), 'y en Gratis, uno de su cupo del editor, sin tocar la bolsa');
+    process.env.NEXA_BOLSA = '0'; llm.json = async () => null; await ayuda('bea'); nota(await puntos('bea') === 100, 'apagada, el editor no toca la bolsa'); process.env.NEXA_BOLSA = '1';
     await mongoose.disconnect(); await m.stop();
     console.log(`\n«Tu uso de Nexa»: ${bien} pruebas bien${mal ? `, ${mal} mal` : ''}`); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error('  ✗', e); process.exit(1); });

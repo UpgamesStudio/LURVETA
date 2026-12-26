@@ -687,17 +687,23 @@ function registrar(app, deps) {
         if (premium && Bolsa.activa()) {
             const b = await Bolsa.conversar(usuario, await cuentaNexa(usuario)); if (!b) return { ok: false, premium, error: 'Se acabó tu uso de Nexa por ahora. Mira en el editor cuándo se renueva.' };
             if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { await Bolsa.soltar(usuario, b.id); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
-            return { ok: true, premium, bolsa: b.id, quedan: Math.min(...(await usoNexa(usuario)).map(l => l.quedan)) };
+            return { ok: true, premium, bolsa: b.id, devolver: () => Bolsa.soltar(usuario, b.id), quedan: Math.min(...(await usoNexa(usuario)).map(l => l.quedan)) };
         }
         const c = CUPO_NEXUS[accion], clave = premium ? clavePremium(usuario) : `blog-nexus-${accion}:${usuario}`;
         const reglas = premium ? PREMIUM : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]];
-        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}. Mira en el editor cuándo se reinicia.` : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium tienes ${Derechos.nexaPremiumTexto()}.` };
+        const en = Date.now();
+        if (!(await Limites.permitir(clave, reglas, en))) return { ok: false, premium, error: premium ? `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}. Mira en el editor cuándo se reinicia.` : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium tienes ${Derechos.nexaPremiumTexto()}.` };
         if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { if (premium) await Limites.devolver(clave, reglas); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
-        return { ok: true, premium, quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
+        return { ok: true, premium, devolver: () => Limites.devolver(clave, reglas, en), quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
     }
     const cuentaNexa = usuario => Usuario.findOne({ usuario }).select('planHasta avanzadoHasta').lean();
     const usoNexa = async usuario => (await Bolsa.estado(usuario, await cuentaNexa(usuario))).limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio }));
-    const alCerrar = (req, res, cu) => { if (cu.bolsa) res.once('close', () => { Promise.resolve(res.statusCode < 400 ? Bolsa.liquidar(req.usuario, cu.bolsa) : Bolsa.soltar(req.usuario, cu.bolsa)).catch(e => logger.error(`[nexa bolsa] ${e.message}`)); }); };
+    // Al responder se sabe si la IA contestó: si no, el uso vuelve (el de la bolsa y, en Gratis, el del cupo propio del editor)
+    const alCerrar = (req, res, cu) => {
+        if (!Bolsa.activa()) return;
+        const json = res.json.bind(res);
+        res.json = o => { res.json = json; Promise.resolve(o?.success ? cu.bolsa && Bolsa.liquidar(req.usuario, cu.bolsa) : cu.devolver?.()).catch(e => logger.error(`[nexa bolsa] ${e.message}`)); return json(o); };
+    };
     const sinCupo = (res, cu) => res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
     app.get('/blogs/nexus/cupo', verificarToken, async (req, res) => {
