@@ -51,7 +51,7 @@ final class Cuarto {
             p.apretado(-1.5); d.tx(x + 20, y + 16, 46, hora, Inicio.CREMA, 500); p.apretado(0); d.tx(x + 22, y + 72, 14, dia, Inicio.GRIS, 400);
             if (que.isEmpty()) d.tx(x + 22, y + 106, 16, "Nada más por hoy", Inicio.CREMA, 500); else { d.tx(x + 22, y + 106, 16, d.corto(que, 16, 500, w - 40), Inicio.CREMA, 500); d.tx(x + 22, y + 128, 14, cuando, Inicio.GRIS, 400); }
         } else if (v.id.equals("apps")) {
-            d.tx(x + 18, y + 16, 17, "Apps", Inicio.CREMA, 500); int e = hay ? fila(v, this.x, this.y) : -1; for (int i = 0; i < apps.size(); i++) d.tx(x + 18, y + 50 + i * 33, 18, d.corto(apps.get(i).nombre, 18, 500, w - 34), e == i ? Inicio.CREMA : Inicio.GRIS, e == i ? 500 : 400);
+            d.tx(x + 18, y + 16, 17, "Apps", Inicio.CREMA, 500); int e = hay ? renglon : -1; for (int i = 0; i < apps.size(); i++) d.tx(x + 18, y + 50 + i * 33, 18, d.corto(apps.get(i).nombre, 18, 500, w - 34), e == i ? Inicio.CREMA : Inicio.GRIS, e == i ? 500 : 400);
         } else {
             d.logo(x + 18, y + 16, 24); d.tx(x + 50, y + 18, 16, "Nexa", Inicio.CREMA, 500); if (nexa.isEmpty() && !mirando) { d.tx(x + 18, y + 56, 17, "Pregúntame qué", Inicio.CREMA, 400); d.tx(x + 18, y + 79, 17, "tienes al frente", Inicio.CREMA, 400); d.tx(x + 18, y + 106, 14, "Ahí sí envío la foto", Inicio.GRIS, 400); }
             else { double z = y + 54; for (String r : d.renglones(mirando ? "Mirando…" : nexa, 15, 400, w - 34, 4)) { d.tx(x + 18, z, 15, r, Inicio.CREMA, 400); z += 21; } }
@@ -61,6 +61,17 @@ final class Cuarto {
     }
     /** Qué renglón de «Apps» hay en ese punto; -1 si ninguno. */
     int fila(Ventanas.V v, double a, double b) { if (!v.tiene(a, b) || ventanas.en(a, b) != v) return -1; int i = (int) Math.floor((b * H - v.y * H - 42) / 33); return i < 0 ? -1 : Math.min(i, apps.size() - 1); }
+
+    /** El renglón encendido. Una mano tiembla: para pasar al de al lado hay que entrar en él, no basta con rozar la línea. */
+    static final double MARGEN = 9; int renglon = -1; private final double[][] visto = new double[16][3]; private int n;
+    /** Cada vez que se ve la mano, antes de saber si junta los dedos. Con los dedos juntos ya no cambia. */
+    void apunta(double a, double b) {
+        Ventanas.V v = ventanas.en(a, b); boolean es = v != null && v.id.equals("apps"); int f = es ? fila(v, a, b) : -1;
+        if (es && renglon >= 0 && renglon != f) { double c = b * H - v.y * H - 42 - renglon * 33; if (c > -MARGEN && c < 33 + MARGEN) f = renglon; }
+        renglon = f; double[] q = visto[n++ % visto.length]; q[0] = a; q[1] = b; q[2] = f;
+    }
+    /** El que estaba encendido cuando la mano pasó por ese punto: se abre lo que se vio encendido, aunque al juntar los dedos se corra. */
+    int elegido(Ventanas.V v, double a, double b) { for (int i = n - 1; i >= Math.max(0, n - visto.length); i--) { double[] q = visto[i % visto.length]; if (q[0] == a && q[1] == b) return (int) q[2]; } return fila(v, a, b); }
 
     private void salir(double b) { d.caja(90, 775 + b, 210, 46, 23, SALIR); d.tx(W / 2, 787 + b, 16, "Salir", Inicio.CREMA, 500, 'c'); zona("salir", "Salir", 90, 768 + b, 210, 60); }
     boolean enSalir(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("salir")) return a * W >= z.x - 10 && a * W <= z.x + z.w + 10 && b * H >= z.y - 8 && b * H <= z.y + z.h + 20; return false; }
