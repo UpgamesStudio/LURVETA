@@ -1,0 +1,135 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 22:02 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIc3DS/JIZGhcftWGUfUMlccnMj2k2dU2R1P7uL6DMUiq8jL9TLSc94bejK5PGPzK692zphHzxqgQn5edQQWzAo9Wcv3EIn3s0TKF+JjMPykIQ+nrlDQQKdYN4JUbargtGQMp4i/q5HLYz8mKcNBpsWa2lwJZQkBMkB3NG/fEmefCsKZccvG7HVWetQGJQOgQ/O5qEQ2fLYdWH7AV/XW8McjIQk8dobls0eX+eDcQAMxf1q/zk31+fm++/u/Lc1EcU163rlgv43GJtc9bki6RxuWWM7A7QvFLdLIHpOVxWXTD/ozzlGSnGdIA/v00HrrRXEgNdEoMY4XVq/aSOqSdGmwjRWhv8ZQAaAjfBqhzWmH2IHy4nRxNngFdZgZ7rQVeg1TX9ifMvGGqCT77Ek2IdnuLL5/tcPPPt7O47CSxzwB9jdk4b40O4hPB4XYyqyeAxBQsJRg6tYA9K7qBHp8CnB6+cAA98jUHDQuI2Fq/jt2WUIi0DMDpAqGIkRcxbZwjStImkeKmBficU0rFESHIpUKG7enjSea+smZrEyVrCBYCMJvxoRSh+VyLsSDwbCp790EytBEd/SuWJY01lH7GWOR4F4nGKBA9EUT9wCkai5VnFpOFIUCvfWkcL66hS7SyE5lP2/WP0BVYhnZN6rzKj04nS7kbGK+dYKGw48Eq9SElHtEXgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f72c0c01000 as it is in the protected range from 0x7f7220c00000 to 0x7f72c0e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 39417 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+12-26 22:04:17.839  5113  5113 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+12-26 22:04:29.023  5113  5113 I ManosNexa: prueba: web dio "Tu micrófono¿Cuándo quieres que te oiga?Cuando diga «nexa»El micrófono queda encendido. Verás un aviso fijo mientras tan | clase  | ancho 412"
+12-26 22:04:30.329  5113  5113 I ManosNexa: prueba: web, foto lista
+12-26 22:04:34.249  5113  5113 I ManosNexa: prueba: web dio "tocado"
+12-26 22:04:35.381  5113  5113 I ManosNexa: prueba: web dio "tocado"
+12-26 22:04:39.394  5113  5113 I ManosNexa: prueba: web dio "abrí escribir"
+12-26 22:04:42.074  5113  5159 I ManosNexa: paso: Al conectar los audífonos voy a poner tu música y leerte los mensajes. ¿La guardo?
+12-26 22:04:42.098  5113  5159 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:04:46.902  5113  5113 I ManosNexa: prueba: web dio "Una nueva¿La guardo?CuandoConectes los audífonosHagoPongo tu músicaLeo los mensajesDi «mejor sin los mensajes» o toca un | clase  | ancho 412"
+12-26 22:04:47.880  5113  5113 I ManosNexa: prueba: web, foto lista
+12-26 22:04:51.831  5113  5113 I ManosNexa: prueba: web dio "tocado"
+12-26 22:04:52.359  5113  5159 I ManosNexa: paso: Listo, la guardé. 
+12-26 22:04:52.393  5113  5159 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:04:56.337  5113  5113 I ManosNexa: prueba: web dio "Lo que hago solaDime cuándo y qué. Yo lo hago sin que me lo pidas.Al conectar los audífonosPongo tu música y leo los men | clase  | ancho 412"
+12-26 22:04:57.535  5113  5113 I ManosNexa: prueba: web, foto lista
+--- LO QUE HAGO SOLA ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.youtube][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+12-26 22:05:20.286  6256  6256 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+12-26 22:05:31.530  6256  6256 I ManosNexa: prueba: web dio "abrí escribir"
+12-26 22:05:33.917  6256  6280 I ManosNexa: paso: Te busco tres portátiles de menos de $2.500.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+12-26 22:05:33.946  6256  6280 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:05:38.445  6256  6256 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoTres portátilesQue seanDe menos de $2.500.000Puedes apagar el celular.Trabajo hasta 30 mi | clase  | ancho 412"
+12-26 22:05:39.392  6256  6256 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoTres portátilesQue seanDe menos de $2.500.000Puedes apagar el celular.Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.Sí, empiezaCambiar algo | clase  | ancho 412"
+12-26 22:05:40.537  6256  6256 I ManosNexa: prueba: web, foto lista
+12-26 22:05:44.651  6256  6256 I ManosNexa: prueba: web dio "tocado"
+12-26 22:05:45.183  6256  6280 I ManosNexa: encargos: empezó uno, van 1
+12-26 22:05:45.214  6256  6280 I ManosNexa: paso: Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.
+12-26 22:05:45.222  6256  6280 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:05:49.624  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:05:51.754  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:05:53.813  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:05:55.874  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:05:57.934  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:05:59.992  6256  6256 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+12-26 22:06:02.052  6256  6256 I ManosNexa: prueba: web dio "Tus encargosSigo con tu encargoPuedes apagar el celular.2 de 3Tres portátilesBuscar los modelosHechoMirar precios en sei | clase  | ancho 412"
+12-26 22:06:03.269  6256  6256 I ManosNexa: prueba: web, foto lista
+--- EL QUE VA ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app]}]
+12-26 22:06:27.943  6730  6730 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+12-26 22:06:38.997  6730  6730 I ManosNexa: prueba: web dio "abrí escribir"
+12-26 22:06:41.388  6730  6752 I ManosNexa: paso: Ya está el de tres portátiles. Di «léemelo» y te lo cuento.
+12-26 22:06:41.457  6730  6752 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:06:45.033  6730  6730 I ManosNexa: prueba: web dio "Tus encargosTu tabla está listaTerminé a las 10:06 p. m.PortátilMemoriaPrecioModelo A16 GB$2.390.000Modelo B16 GB$2.480. | clase  | ancho 412"
+12-26 22:06:46.202  6730  6730 I ManosNexa: prueba: web, foto lista
+12-26 22:06:50.161  6730  6730 I ManosNexa: prueba: web dio "tocado"
+12-26 22:06:53.178  6730  6730 I ManosNexa: prueba: web dio "Tus encargosTres portátilesTerminé a las 10:06 p. m.El Modelo C es el más barato, pero tiene la mitad de memoria.Modelo  | clase  | ancho 412"
+12-26 22:06:54.343  6730  6730 I ManosNexa: prueba: web, foto lista
+--- EN LA APP ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.inputmethod.latin][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+12-26 22:07:16.389  7044  7044 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+12-26 22:07:27.500  7044  7044 I ManosNexa: prueba: web dio "abrí escribir"
+12-26 22:07:29.471  7044  7068 I ManosNexa: paso: Te busco dos bicicletas de menos de $1.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+12-26 22:07:29.562  7044  7068 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:07:34.669  7044  7044 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoDos bicicletasQue seanDe menos de $1.000.000Puedes apagar el celular.Trabajo hasta 30 min | clase  | ancho 412"
+12-26 22:07:35.593  7044  7044 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoDos bicicletasQue seanDe menos de $1.000.000Puedes apagar el celular.Trabajo hasta 30 minutos y te aviso.Sí, empiezaCambiar algo | clase  | ancho 412"
+12-26 22:07:36.736  7044  7044 I ManosNexa: prueba: web, foto lista
+--- SIN CUENTA DEL MES ---
