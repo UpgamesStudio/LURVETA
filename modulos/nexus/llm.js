@@ -174,7 +174,7 @@ async function leerStream(r, alTexto) {
     return { choices: [{ message: msg }], usage: usage || {} };
 }
 
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema }) {
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema, sinPensar = false }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
@@ -186,7 +186,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0) + (esquema ? JSON.stringify(esquema.forma).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
     if (!(await turno(fin - Date.now()))) { fallo('cola', cadena[0], 0, ''); return null; }
     try {
-    const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {
+    let ligero = sinPensar;   // qwen razona por defecto y ese razonamiento se paga como salida; con `sinPensar` responde directo
+    const intentar = async cadena => { const orden = repartir(cadena, estimado); for (const model of orden) {
         if ((enfriando.get(model) || 0) > Date.now()) continue;
         const espera = Math.min(timeout, fin - Date.now());
         if (espera < 1500) return null;   // no queda tiempo útil: mejor el respaldo que una respuesta que ya nadie espera
@@ -195,6 +196,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
         if (esquema) body.response_format = { type: 'json_schema', json_schema: { name: esquema.nombre, strict: true, schema: esquema.forma } };   // la respuesta sale con esa forma exacta
         if (herramientas?.length) { body.tools = herramientas; body.tool_choice = 'auto'; }
         if (/gpt-oss/.test(model)) body.reasoning_effort = ['low', 'medium', 'high'].includes(esfuerzo) ? esfuerzo : 'low';
+        if (ligero && /qwen/.test(model)) body.reasoning_effort = 'none';
         const enVivo = typeof alTexto === 'function' && !json && !esquema;
         if (enVivo) body.stream = true;
         const t0 = Date.now(), c = cupo(model);
@@ -213,6 +215,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 // devuelve en failed_generation: se aprovecha, porque quien pide con esquema revisa y limpia cada dato por su cuenta.
                 const casi = esquema && r.status === 400 && casiBueno(entero);
                 if (casi) { salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0; return { mensaje: { role: 'assistant', content: casi }, modelo: model, tokens: 0, uso: { entrada: Math.ceil(JSON.stringify(mensajes).length / 3.6), salida: Math.ceil(casi.length / 2.6) }, rescatado: true }; }
+                // Si el proveedor deja de aceptar «none», la misma petición va otra vez como siempre: la ayuda no se cae por ahorrar
+                if (r.status === 400 && body.reasoning_effort === 'none') { ligero = false; orden.push(model); }
                 const tipo = tipoHttp(r.status, cuerpo);
                 fallo(tipo, model, r.status, codigoSeguro(cuerpo));
                 if (tipo === 'autenticacion') { claveRechazadaHasta = Date.now() + 60e3; return null; }   // la clave falla igual en todos

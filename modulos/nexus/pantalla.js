@@ -113,11 +113,33 @@ const TAREA = {
     preguntar: p => `Responde esta pregunta sobre la pantalla, solo con lo que se ve en ella, empezando por la respuesta en una frase corta: «${p}»`,
 };
 
+// ── Cuándo basta con responder sin razonar (NEXA_IMAGEN_LIGERA=1; apagado por defecto) ──
+// El modelo de imágenes razona antes de responder y eso cuesta tokens. Solo se le pide que no lo haga cuando se sabe que la imagen
+// es corriente: una captura con la pantalla de inicio o una app de video o música delante. Todo lo demás razona como siempre: la
+// cámara (medicinas, billetes, un escalón), traducir, el navegador, los chats, las tiendas, la galería y cualquier app sin reconocer.
+const CORRIENTES = new Set([
+    'com.google.android.apps.nexuslauncher', 'com.sec.android.app.launcher', 'com.miui.home', 'com.mi.android.globallauncher', 'com.motorola.launcher3', 'com.android.launcher3',
+    'com.huawei.android.launcher', 'com.hihonor.android.launcher', 'com.transsion.hilauncher', 'com.transsion.XOSLauncher', 'com.oppo.launcher', 'com.realme.launcher', 'com.bbk.launcher2',
+    'com.google.android.youtube', 'com.google.android.apps.youtube.music', 'com.google.android.apps.youtube.kids', 'com.zhiliaoapp.musically', 'com.ss.android.ugc.trill',
+    'com.spotify.music', 'deezer.android.app', 'com.netflix.mediaclient', 'com.disney.disneyplus', 'com.amazon.avod.thirdpartyclient', 'com.wbd.stream', 'tv.twitch.android.app',
+]);
+// En esas mismas apps, una pregunta sobre dinero, salud, seguridad o letra que hay que leer exacta también razona
+const DELICADA = new RegExp(String.raw`\b(?:diner|plata\b|peso|dolar|precio|cuest|cuant|vale\b|valor|billete|moneda|pag[aou]|cobr|compr|cuenta|banc|tarjet|deuda|premio|gan[ae]|invert|inversion|transfer|nequi|daviplata`
+    + String.raw`|medic|medicin|pastill|dosis|remedi|jarabe|gota|receta|formula|mg\b|ml\b|venc|caduc|alerg|ingredient|venen|toxic|sintoma|enferm|doctor|hospital|embaraz|bebe`
+    + String.raw`|pelig|segur|estaf|fraud|engan|falso|real\b|verdad|clave|contrasen|pin\b|codigo|enlace|link|qr\b|semaforo|cruz|escalon|fuego|humo|gas\b|emergen|urgen|auxilio|ayuda|advert|cuidado|alert|quem|sangr|herid|arma|cuchill|notific|mensaj|llamad`
+    + String.raw`|le[ae]|leer|dice|diga|escrit|texto|letra|numer|fecha|hora|telefono|direccion)`);
+const llano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** ¿Se puede responder sin razonar? Solo si se sabe que la imagen es corriente; ante la duda, false. */
+function corriente({ origen, modo, pregunta = '', paquete = '' }, env = process.env) {
+    if (env.NEXA_IMAGEN_LIGERA !== '1' || origen !== 'pantalla' || !CORRIENTES.has(String(paquete))) return false;
+    return modo === 'describir' || (modo === 'preguntar' && !DELICADA.test(llano(pregunta)));
+}
+
 /**
- * @param {object} o { imagen: dataUrl validada, modo, pregunta?, idioma? }
+ * @param {object} o { imagen: dataUrl validada, modo, pregunta?, idioma?, paquete?: la app que se ve en la captura }
  * @returns {Promise<{texto, modelo, uso}|null>} null si el modelo no respondió
  */
-async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'español', origen = 'pantalla', pais = '', zona = '' }) {
+async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'español', origen = 'pantalla', pais = '', zona = '', paquete = '' }) {
     const donde = paisDe({ pais, zona });
     if (!MODOS.includes(modo)) modo = 'describir';
     if (!ORIGENES.includes(origen)) origen = 'pantalla';
@@ -125,8 +147,9 @@ async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'espa
     pregunta = String(pregunta || '').replace(/[\u0000-\u001f«»]+/g, ' ').trim().slice(0, 300);
     idioma = String(idioma || 'español').replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español';
     if (modo === 'preguntar' && !pregunta) modo = 'describir';
+    const sinPensar = corriente({ origen, modo, pregunta, paquete });
     const instruccion = modo === 'traducir' ? tarea.traducir(idioma) : modo === 'preguntar' ? tarea.preguntar(pregunta) : tarea.describir;
-    const r = await llm.completar({ vision: true, maxTokens: modo === 'traducir' ? 900 : 500, temperatura: 0.2, timeout: 25000, mensajes: [
+    const r = await llm.completar({ vision: true, sinPensar, maxTokens: modo === 'traducir' ? 900 : 500, temperatura: 0.2, timeout: 25000, mensajes: [
         { role: 'system', content: SISTEMA(origen, donde) },
         { role: 'user', content: [{ type: 'text', text: instruccion }, { type: 'image_url', image_url: { url: imagen } }] },
     ] }).catch(() => null);
@@ -136,4 +159,4 @@ async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'espa
     return texto ? { texto, modelo: r.modelo, uso: r.uso || {} } : null;
 }
 
-module.exports = { validarImagen, mirar, paisDe, valoresDichos, revisarDinero, NO_DISTINGO, MONEDA, MODOS, ORIGENES, MAX_BYTES };
+module.exports = { validarImagen, mirar, corriente, paisDe, valoresDichos, revisarDinero, NO_DISTINGO, MONEDA, MODOS, ORIGENES, MAX_BYTES };
