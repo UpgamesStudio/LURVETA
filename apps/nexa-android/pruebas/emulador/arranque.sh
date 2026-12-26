@@ -23,6 +23,7 @@ rm -f "$RUNNER_TEMP/apagando"
     [ -f "$RUNNER_TEMP/apagando" ] && exit 0
     [ -f "$RUNNER_TEMP/vigia.txt" ] || { echo "EL ANDROID DE PRUEBA SE CAYO: $(date -u +%H:%M:%S)"; tail -n 6 "$RUNNER_TEMP/emulador.log"; } > "$RUNNER_TEMP/vigia.txt" 2>&1
     pkill -f "platform-tools/adb" || true
+    [ -n "$PASADA" ] && { kill "$PASADA"; sleep 1; pkill -f "platform-tools/adb"; exit 0; }
   done ) > /dev/null 2>&1 &
 # Las paginas web no se prueban aqui, solo que Nexa las pida: el navegador y el buscador se cierran enseguida
 # Chrome sin su pantalla de bienvenida, como en un celular ya usado: así una página pedida se ve de verdad

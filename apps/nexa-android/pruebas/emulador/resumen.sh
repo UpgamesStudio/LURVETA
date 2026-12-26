@@ -13,6 +13,7 @@ bien=0; mal=0
 ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else echo "✗ $1"; mal=$((mal+1)); fi; }
 tramo() { sed -n "/$1/,/$2/p" "$E"; }
 {
+  cat "repetido$SUFIJO.txt" 2>/dev/null || true
   [ -f "$RUNNER_TEMP/vigia.txt" ] && cat "$RUNNER_TEMP/vigia.txt" || true
   . "$DIR/resumen-$T.sh"
   echo "TRAMO $T: $bien bien · $mal mal"
