@@ -1,0 +1,12 @@
+--------- beginning of main
+12-26 03:04:20.357  5039  5039 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 03:04:20.368  5039  5039 I ManosNexa: prueba: voz → orden «qué tengo al frente»
+12-26 03:04:20.885  5039  5039 I ManosNexa: panel: pedido aceptado
+12-26 03:04:21.254  5039  5039 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 03:04:22.833  5039  5068 I ManosNexa: paso: Mirando…
+12-26 03:04:22.979  5039  5068 I ManosNexa: foto de la cámara: 1280x720, 46 KB
+12-26 03:04:25.702  5039  5068 I ManosNexa: cámara: foto enviada, respuesta 200
+12-26 03:04:25.711  5039  5068 I ManosNexa: paso: (camara: no se registra)
+12-26 03:04:25.712  5039  5068 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 03:04:25.712  5039  5068 I ManosNexa: hilo: vuelta 5 en 4866 ms
+12-26 03:04:26.813  5039  5039 I ManosNexa: panel: dice «Tienes al frente una mesa con una taza azul y un cuaderno cerrado.»

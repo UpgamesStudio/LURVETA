@@ -1,0 +1,4 @@
+12-26 03:03:28.338  6611  6644 I LurvetaOS: vista: VISOR 2400x1080, una imagen por ojo
+12-26 03:03:28.355  6611  6644 I LurvetaOS: vista: abro la cámara del celular
+12-26 03:03:33.344  6611  6644 I LurvetaOS: medida: vista 4/s · cámara 3/s · cuadro más lento 625 ms
+12-26 03:03:38.354  6611  6644 I LurvetaOS: medida: vista 11/s · cámara 10/s · cuadro más lento 142 ms

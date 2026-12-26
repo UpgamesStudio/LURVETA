@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.lurveta.os/.InicioActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.lurveta.os/.InicioActivity
+TotalTime: 2445
+WaitTime: 2447
+Complete

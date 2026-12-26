@@ -1,0 +1,7 @@
+package: name='com.lurveta.os' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='com.lurveta.os.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Lurveta OS'
+e72996b72518aaf48fd9c76b274b68a1fce1b817c65f4ea3330080756972d4e1  LurvetaOS-gafas-prueba.apk
+ddfdba13d5a5700a1a502e7f5a1c2d7dd8a88f81f7cc2437beb0c584bd06843f  LurvetaOS-gafas-0.1.0.apk

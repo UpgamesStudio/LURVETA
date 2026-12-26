@@ -1,0 +1,1 @@
+12-26 03:02:28.427  3436  4629 I LurvetaOS: medida: vista 4/s · cámara 4/s · cuadro más lento 303 ms

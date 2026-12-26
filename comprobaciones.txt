@@ -1,0 +1,35 @@
+✓ el centro de cada ojo mira al frente
+✓ las gafas de 46° dan unos 41° × 23° (dan 41° × 24°)
+✓ la izquierda queda a la izquierda
+✓ lo que está al frente cae cerca del centro de cada cámara
+✓ acercar al doble mira la mitad del ancho
+✓ el panel se ve un poco cruzado, a su distancia, no en el infinito
+✓ el panel queda centrado
+✓ la malla trae todos sus puntos y ninguno roto
+✓ los triángulos apuntan a puntos que existen
+✓ la del visor de lupas tampoco trae puntos rotos
+✓ con imagen no avisa
+✓ con tapas y sin imagen, avisa y casi apaga lo de atrás
+✓ cuando vuelve la imagen, se quita el aviso
+✓ sin tapas no hay aviso: el mundo se ve directo
+✓ mientras enciende no deja ver la cámara
+✓ al terminar de encender, sí
+✓ en reposo no hay que volver a dibujar
+✓ con un aviso, sí
+✓ el aviso se va solo
+✓ cincuenta avisos seguidos no lo atascan
+✓ al bloquear el celular, los avisos dejan de verse
+✓ no muestra avisos de com.nequi.MobileApp
+✓ no muestra avisos de com.davivienda.daviplataapp
+✓ no muestra avisos de com.bancolombia.app
+✓ no muestra avisos de com.nu.production
+✓ no muestra avisos de co.com.bbva.mb
+✓ no muestra avisos de com.binance.dev
+✓ no muestra avisos de com.x8bit.bitwarden
+✓ no muestra avisos de com.google.android.apps.walletnfcrel
+✓ sí muestra los de com.whatsapp
+✓ sí muestra los de com.google.android.gm
+✓ sí muestra los de com.lurveta.nexa
+✓ sí muestra los de com.android.menu
+✓ sí muestra los de com.spotify.music
+COMPROBACIONES: 34 bien · 0 mal

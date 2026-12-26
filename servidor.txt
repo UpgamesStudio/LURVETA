@@ -1,0 +1,26 @@
+servidor de prueba en :8787
+interruptor: foto=si
+POST /nexus/plan frase="acércalo" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="acércalo [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=android nodos=3 apps=20 acciones=39
+   pantalla: Pixel Launcher isn't responding | Close app* | Wait*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="acércalo [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=android nodos=3 apps=0 acciones=39
+   pantalla: Pixel Launcher isn't responding | Close app* | Wait*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"deslizar","direccion":"abajo"}
+POST /nexus/manos paso=2 tarea="acércalo [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=android nodos=3 apps=0 acciones=39
+   pantalla: Pixel Launcher isn't responding | Close app* | Wait*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="acércalo [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=android nodos=3 apps=0 acciones=39
+   pantalla: Pixel Launcher isn't responding | Close app* | Wait*
+   historial: [{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+GET /nexus/app/version versión="15" (nada)
+POST /nexus/manos paso=4 tarea="acércalo [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.googlequicksearchbox nodos=4 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve." idioma="" imagen=JPEG 1280x720 46 KB otros=origen paquete=""

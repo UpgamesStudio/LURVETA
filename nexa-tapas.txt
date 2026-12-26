@@ -1,0 +1,8 @@
+--------- beginning of main
+12-26 03:03:42.614  5039  5039 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 03:03:42.615  5039  5039 I ManosNexa: prueba: voz → orden «me puse las tapas»
+12-26 03:03:43.953  5039  5039 I ManosNexa: panel: pedido aceptado
+12-26 03:03:43.964  5039  5068 I ManosNexa: paso: Ahora ves por la cámara. No camines así
+12-26 03:03:43.965  5039  5068 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 03:03:43.965  5039  5068 I ManosNexa: hilo: vuelta 2 en 496 ms
+12-26 03:03:45.455  5039  5039 I ManosNexa: panel: dice «Ahora ves por la cámara. No camines así.»

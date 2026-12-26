@@ -1,0 +1,36 @@
+✓ con otra firma, Nexa no se enlaza
+✓ y si insiste, las gafas no la dejan entrar
+✓ ni queda conectada
+✓ Nexa se enlaza sola con Lurveta OS
+✓ con las gafas cerradas no hay órdenes de gafas
+✓ abren las gafas
+✓ y Nexa lo sabe
+✓ «atrás» no cierra las gafas
+✓ y siguen abiertas
+✓ «me puse las tapas»: ve por la cámara
+✓ «acércalo al doble»: acerca
+✓ captura: Nexa contesta en las gafas
+✓ «¿qué tengo al frente?» usa la cámara de las gafas
+✓ y contesta
+✓ sin abrir la cámara del celular
+✓ captura: la respuesta en las gafas
+✓ captura: ayuda
+✓ un toque en las gafas la pone a oír
+✓ captura: oyendo
+✓ banco abierto en el celular: Nexa se esconde
+✓ con el foco en las gafas sigue escondida
+✓ y sabe que el banco está delante
+✓ no lo lee
+✓ captura: las gafas con un banco abierto en el celular
+✓ el botón de inicio lleva a Lurveta OS
+✓ «abre ajustes»: los abre
+✓ «toca battery»: entra
+✓ «ve al inicio»: vuelve a Lurveta OS
+✓ «pon una alarma a las seis y media»: queda en el reloj
+✓ «baja el brillo»: baja
+✓ «recuérdame en 20 segundos…»: avisa
+✓ «abre nequi»: no, los bancos siguen cerrados
+✓ si Lurveta OS se cierra, Nexa lo nota y sigue
+✓ Nexa sigue viva
+✓ ninguna caída
+CON NEXA: 35 bien · 0 mal

@@ -1,0 +1,34 @@
+✓ se instala
+✓ el inicio muestra «Abrir en las gafas»
+✓ y dice que conectes las gafas
+✓ ser el inicio del celular viene apagado
+✓ no pide internet, micrófono ni archivos
+✓ el inicio nota que las gafas están conectadas en 3D
+✓ la vista abre en las gafas con una imagen por ojo
+✓ Nexa se conecta por el puente
+✓ captura: reposo con tapas
+✓ captura: Nexa oyendo
+✓ captura: Nexa respondiendo
+✓ captura: acercar
+✓ Nexa recibe una foto de las gafas
+✓ si la cámara se muere, avisa
+✓ y lo dice en voz alta
+✓ captura: sin cámara
+✓ sin imagen no entrega una foto vieja
+✓ cuando vuelve la imagen, sigue
+✓ captura: sin tapas
+✓ un toque le avisa a Nexa
+✓ hay medidas de velocidad
+✓ desbloqueado: el aviso sale en las gafas
+✓ captura: aviso
+✓ bloqueado: el aviso espera
+✓ y no se muestra quién es
+✓ al desbloquear, ahí sí
+✓ al desconectarlas la app sigue viva
+✓ en la mano abre la cámara del celular
+✓ y llega imagen
+✓ dentro del visor da dos imágenes
+✓ la que se instala abre
+✓ y no trae las puertas de prueba
+✓ ninguna caída
+EMULADOR: 33 bien · 0 mal
