@@ -42,6 +42,35 @@ public class EncargosPrueba {
         da("te encargo tres opciones de regalo para mi mamá", "Te traigo", "Tres opciones de regalo", "Para mi mamá");
         da("busca vuelos baratos a Lima, y cuando termines avísame", "Te traigo", "Vuelos baratos a Lima".equals("") ? "" : "Vuelos", "Baratos a Lima");
 
+        // Como habla la gente: de usted, con muletillas, con rodeos y sin orden
+        da("parce búsqueme unos zapatos que no estén tan caros y me avisa", "Te traigo", "Unos zapatos", "Que no estén tan caros");
+        da("hágame el favor y me averigua lo de la visa americana y me cuenta después", "Averiguo", "La visa americana");
+        da("necesito que mires cuánto cuesta un viaje a San Andrés y me digas cuando ya tengas eso", "Averiguo", "Cuánto cuesta un viaje a San Andrés");
+        da("búscame ahí unas tres casas en arriendo por Kennedy y me vas diciendo", "Te traigo", "Tres casas", "En arriendo por Kennedy");
+        da("mira a ver si consigues un repuesto pal celular mío y me avisas", "Te traigo", "Un repuesto pal celular mío");
+        da("búscame una funda para mi celular y me avisas", "Te traigo", "Una funda", "Para mi celular");
+        da("me voy a dormir, búscame trabajo en Bogotá", "Te traigo", "Trabajo", "En Bogotá");
+        da("me voy a trabajar búscame trabajo de noche", "Te traigo", "Trabajo de noche");
+        da("déjame eso buscando mientras yo trabajo: motos usadas", "Te traigo", "Motos", "Usadas");
+        da("ve buscándome un regalo para mi novia y me avisas", "Te traigo", "Un regalo", "Para mi novia");
+        da("averigüe pues qué universidad es mejor y me avisa cuando acabe", "Averiguo", "Qué universidad es mejor");
+        da("quiero saber cuál es el mejor celular de gama media, compáralos y me avisas", "Averiguo", "Cuál es el mejor celular de gama media");
+        da("compara precios de relojes Casio en Mercado Libre y en Falabella y me dices el más barato", "Comparo", "Precios de relojes Casio", "En Mercado Libre", "En Falabella");
+        da("sácame un listado de los proveedores de relojes en Bogotá y me lo pasas cuando termines", "Hago", "Un listado de los proveedores de relojes en Bogotá");
+        da("investígame bien eso de los créditos del Icetex y me haces un resumen", "Averiguo", "Los créditos del Icetex");
+        da("haz una investigación de los muiscas", "Hago", "Una investigación de los muiscas");
+        da("te dejo de tarea buscar un curso de matemáticas", "Te traigo", "Un curso de matemáticas");
+        da("averigua bien averiguado cuánto vale una casa en Soacha y me avisas", "Averiguo", "Cuánto vale una casa en Soacha");
+        da("puedes ir buscando tiquetes a Medellín mientras me baño", "Te traigo", "Tiquetes a Medellín");
+        da("avísame cuando encuentres una moto barata", "Te traigo", "Una moto", "Barata");
+        da("tú que tienes tiempo búscame un hotel en Melgar", "Te traigo", "Un hotel", "En Melgar");
+        da("oiga nexa hágame una vuelta: averigüe lo del pasado judicial", "Averiguo", "Lo del pasado judicial");
+        da("quiero que me ayudes a buscar un psicólogo y me avisas", "Te traigo", "Un psicólogo");
+        da("búsquenme por ahí una lavadora de segunda y me avisan", "Te traigo", "Una lavadora", "De segunda");
+        ok("al servidor va limpio", Encargos.armar("mira a ver si consigues un repuesto barato y me avisas").orden.equals("Buscar un repuesto barato") && Encargos.armar("sácame un listado de tiendas y me avisas").orden.equals("Hacer un listado de tiendas"));
+        for (String s : new String[] { "búscame a ver si hay entradas para Shakira y me cuentas", "busca quién ganó el partido y me dices" }) ok("contesta ella, no abre Google: " + s + " → " + Ordenes.entender(s), Ordenes.entender(s) == null);
+        ok("sin pedir respuesta sigue abriendo la búsqueda", String.valueOf(Ordenes.entender("búscame un restaurante")).contains("buscar"));
+
         for (String f : new String[] { "¿cómo vas con el encargo?", "cómo van mis encargos", "ya terminaste el encargo", "qué pasó con el encargo que te di", "cuánto te falta del encargo", "por dónde vas con el encargo", "nexa cómo te fue con el encargo", "en qué va el encargo" }) que(f, "como");
         for (String f : new String[] { "muéstrame mis encargos", "qué encargos tienes", "abre mis encargos", "mis encargos", "qué encargos tengo pendientes" }) que(f, "ver");
         for (String f : new String[] { "léeme el resultado del encargo", "qué encontraste con el encargo", "léeme el encargo", "dame la respuesta del encargo", "léeme la tabla del encargo" }) que(f, "leer");
@@ -54,7 +83,7 @@ public class EncargosPrueba {
         // Lo que sigue como siempre: preguntas cortas, cosas del celular, avisos y mensajes
         for (String f : new String[] { "busca a mamá en WhatsApp", "averigua cuánto vale el dólar", "averigua a cómo está el dólar y me dices", "busca restaurantes cerca", "búscame una canción de Diomedes", "busca mis fotos y me avisas", "avísame cuando llegue la batería a 30", "avísame si escribe Nati",
             "compara mis publicaciones", "recuérdame buscar los papeles", "dile a Nati que me busque y me avise", "cuando conecte los audífonos pon mi música", "cuál va mejor de mis proyectos", "busca en Google recetas de arepas", "busca un video de gatos en YouTube", "qué tengo hoy",
-            "te encargo a mi hermano", "llama a mamá y me avisas", "abre WhatsApp mientras cocino", "pon música mientras trabajo", "léeme los mensajes mientras manejo", "a las 8 búscame el parte del clima", "busca el número de mamá y me dices", "revisa mis mensajes y me cuentas", "responde mis mensajes mientras duermo",
+            "te encargo a mi hermano", "encárgate de todo", "encárgate de los mensajes", "encárgate del brillo", "compara estos dos celulares", "me averiguas el horario de la DIAN", "avísame si baja el precio del iPhone", "avísame cuando llegue Nati", "me voy a dormir", "voy a buscar trabajo", "me voy a dormir apaga la linterna", "buenas noches me voy a dormir", "haz una lista de mercado", "quiero saber qué hora es", "busca el celular", "cuando pueda llámame", "llama a mamá y me avisas", "abre WhatsApp mientras cocino", "pon música mientras trabajo", "léeme los mensajes mientras manejo", "a las 8 búscame el parte del clima", "busca el número de mamá y me dices", "revisa mis mensajes y me cuentas", "responde mis mensajes mientras duermo",
             "escríbele a Nati que busque tres portátiles y me avise", "toma una foto y me dices qué es", "mira la pantalla y me dices", "qué es un encargo", "cancela", "pausa", "para", "sigue" }) no(f);
 
         plata("dos millones y medio", "$2.500.000"); plata("de menos de 500 mil", "de menos de $500.000"); plata("un millón", "$1.000.000"); plata("2 millones 300 mil", "$2.300.000"); plata("treinta y cinco mil pesos", "$35.000"); plata("mil", "mil"); plata("300 dólares", "300 dólares"); plata("tres mil dólares", "US$3.000"); plata("1.5 millones", "$1.500.000"); plata("dos portátiles", "dos portátiles");

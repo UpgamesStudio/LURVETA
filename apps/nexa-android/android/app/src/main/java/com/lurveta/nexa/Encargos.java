@@ -26,23 +26,31 @@ final class Encargos {
     /** Sin tildes ni mayúsculas, pero del mismo largo: así lo que se encuentra aquí se corta igual en lo que se dijo. */
     static String igual(String s) {
         StringBuilder b = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) { char c = Character.toLowerCase(s.charAt(i)); int k = "áéíóúüàèìòù".indexOf(c); b.append(k < 0 ? c : "aeiouuaeiou".charAt(k)); }
+        for (int i = 0; i < s.length(); i++) { char c = Character.toLowerCase(s.charAt(i)); int k = "áéíóúüàèìòùñ".indexOf(c); b.append(k < 0 ? c : "aeiouuaeioun".charAt(k)); }
         return b.toString();
     }
 
-    private static final String FIN = "(?:(?:cuando|apenas|en cuanto|ni bien|al)(?: ya)? (?:acabes|termines|acabar|terminar|finalices|(?:lo|la|los|las) (?:tengas|encuentres|halles|consigas)|est(?:e|en) list[oa]s?|tengas (?:algo|todo|eso|el resultado|la respuesta|listo)|puedas|sepas(?: algo)?))";
-    private static final String FUERTE = "(?:avisas?|avisame|avises|avisarme|dejas? saber|notificas?|escribes)", FLOJA = "(?:cuentas?|cuentame|cuentes|dices?|dime|digas|muestras?|muestrame|traes?|traeme|pasas?|informas?|entregas?|das|respondes?)";
-    private static final Pattern COLA_FUERTE = Pattern.compile("[ ,]+(?:y |e )?(?:(?:luego|despues|ahi|mas tarde|ahorita|al final|" + FIN + ")[ ,]*)?(?:me |nos )?" + FUERTE + "(?: (?:por favor|porfa|porfis|gracias|luego|despues|mas tarde|ahorita|al final|" + FIN + "))*[ .!]*$");
-    private static final Pattern COLA_FIN = Pattern.compile("[ ,]+(?:y |e )?(?:(?:me |nos )?" + FLOJA + "[^,.]{0,30}? " + FIN + "|" + FIN + "[ ,]*(?:me |nos )?" + FLOJA + "[^,.]{0,30})[ .!]*$");
-    private static final Pattern COLA_FLOJA = Pattern.compile("[ ,]+(?:y |e )?(?:(?:luego|despues|ahi|mas tarde|ahorita|al final)[ ,]*)?(?:me |nos )" + FLOJA + "(?: (?:por favor|porfa|porfis|gracias|luego|despues|mas tarde|ahorita|que (?:tal|encontraste|encuentras|hay)|lo que (?:encuentres|encontraste|halles|haya)|como te fue|cual es (?:el|la) mejor|el resultado))*[ .!]*$");
-    private static final String MIENTRAS = "(?:mientras (?:(?:yo |me |que )*(?:duermo|descanso|trabajo|manejo|estudio|cocino|como|almuerzo|salgo|entreno|bano|voy|llego|tanto|estoy [^,]{2,24}?|hago [^,]{2,24}?))|aunque (?:yo |se |me )?(?:apague|apago|cierre|bloquee|quede sin (?:bateria|carga|pila))(?: (?:el |la )?(?:celular|telefono|cel|app|pantalla))?|con el (?:celular|telefono|cel) apagado|(?:con|a) (?:toda la )?calma|sin (?:afan|prisa|apuro)|(?:toda|durante|por|en) la noche|esta noche|en (?:tu|la) casa|en segundo plano|cuando puedas|cuando tengas tiempo)";
-    private static final Pattern ALREDEDOR = Pattern.compile("(?:^|[ ,]+)" + MIENTRAS + "(?=$|[ ,.])");
-    private static final Pattern CABEZA = Pattern.compile("^(?:(?:oye|hola|bueno|listo|ve|mira|parce|porfa|por favor|nexa|a ver)[ ,]+)*(?:(?:tengo|te tengo|te dejo|dejo|quiero dejarte|quiero hacerte|quiero darte|te doy|te hago|te pido|hazme|haceme|necesito|va)(?: (?:un|este|otro))? (?:encargo|encarguito|mandado|trabajito|trabajo largo)(?: (?:para ti|largo|aqui))?|te encargo(?: (?:que|esto|algo|una cosa))?|encargate de(?: que)?|te quiero encargar(?: que| algo)?|quiero encargarte(?: que| algo)?|encargo)[ ,:.]*");
-    private static final String DAME = "(?:(?:puedes|podrias|podes|me puedes|me podrias|quiero que|necesito que|me gustaria que|ayudame a|me ayudas a|ponte a|pongase a|vete a|ve y|anda y|dejate) )?(?:ir )?(?:me )?";
-    private static final Pattern VERBO = Pattern.compile("^" + DAME + "(?:(?<compara>compar(?:a|as|e|es|ar)(?:me|nos|te)?(?:los|las|lo|la)?)|(?<cotiza>cotiz(?:a|as|ar)(?:me|nos)?|cotices)|(?<busca>busc(?:a|as|ar|ate)(?:me|nos)?|busques|busque|encuentr(?:a|as|es)(?:me|nos)?|encontrar(?:me)?|consig(?:ue|ues|as|a)(?:me|nos)?|conseguir(?:me)?|rastrea(?:me|r)?|hall(?:a|ar)(?:me)?)|(?<averigua>averigu(?:a|as|ar|e|es)(?:me|nos)?|investig(?:a|as|ar)(?:me|nos)?|investigues?|indag(?:a|as|ar|ues)(?:me)?|estudi(?:a|ar)(?:me)?|revis(?:a|as|ar|es)(?:me)?|mir(?:a|as|ar|es)(?:me)? (?=cuanto|cuanta|precios|que tan|cual|donde))"
-        + "|(?<lista>(?:haz|has|haces|hagas|hacer|arma|armas|armar|prepara|preparas|preparar|dejame|saca|sacas|sacar)(?:me|nos)? (?:un|una|el|la) (?:lista|tabla|cuadro|comparacion|comparativo|investigacion|resumen|informe|busqueda|cotizacion)(?: (?:completa|bien hecha|larga|detallad[oa]))?(?: (?:de|con|sobre))?))[ ,:]+");
+    // La gente habla de tú, de usted y con rodeos: «parce búsqueme…», «mira a ver si consigues…», «ve buscándome…», «hágame una vuelta»
+    private static final String MUL = "(?:oye|oiga|hey|hola|bueno|listo|ve|vea|mira|mire|parce|parcero|mano|porfa|por favor|nexa|a ver|pues|entonces|ya que (?:estas|andas) ahi|(?:hazme|hagame|haceme|me haces|me hace) (?:un|el) favor(?: y| de|,)?)";
+    private static final String FIN = "(?:(?:cuando|apenas|en cuanto|ni bien|al)(?: ya)? (?:acabes?|termines?|acabar|terminar|finalices?|(?:lo |la |los |las )?(?:tengas?|encuentres?|halles?|consigas?)(?: (?:algo|todo|eso|el resultado|la respuesta|listo|list[ao]s?))?|est(?:e|en) list[oa]s?|puedas?|sepas?(?: algo)?))";
+    private static final String AMI = "(?:me |nos )?(?:lo |la |los |las )?", LUEGO = "(?:luego|despues|ahi|mas tarde|ahorita|al final|al ratico|" + FIN + ")", ADORNO = "(?: (?:por favor|porfa|porfis|gracias|si|de una|" + LUEGO + "))*[ .!]*$";
+    private static final String FUERTE = "(?:avis[ae]n|avisas?|aviseme|avisame|avises?|avisarme|dejas? saber|notificas?|escribes?|vas? (?:avisando|diciendo|contando|mostrando|informando))", FLOJA = "(?:cuent[ae]n|dicen|cuentas?|cuentame|cuentes?|cuenteme|dices?|dime|digame|digas?|muestras?|muestrame|traes?|traeme|pasas?|mandas?|informas?|entregas?|das?|respondes?|haces? un (?:resumen|informe)|resumes?)";
+    private static final Pattern COLA_FUERTE = Pattern.compile("[ ,]+(?:y |e )?(?:" + LUEGO + "[ ,]*)?" + AMI + FUERTE + ADORNO);
+    private static final Pattern COLA_FIN = Pattern.compile("[ ,]+(?:y |e )?(?:" + AMI + FLOJA + "[^,.]{0,30}? " + FIN + "|" + FIN + "[ ,]*" + AMI + FLOJA + "[^,.]{0,30})[ .!]*$");
+    private static final Pattern COLA_FLOJA = Pattern.compile("[ ,]+(?:y |e )?(?:" + LUEGO + "[ ,]*)?(?:me |nos )(?:lo |la |los |las )?" + FLOJA + "(?: (?:por favor|porfa|porfis|gracias|luego|despues|mas tarde|ahorita|que (?:tal|encontraste|encuentras|hay)|lo que (?:encuentres?|encontraste|halles?|haya)|como te fue|(?:cual es )?(?:el|la|lo) (?:mejor|mas \\w+)|el resultado))*[ .!]*$");
+    private static final String MIENTRAS = "(?:mientras (?:(?:yo |me |que )*(?:duermo|descanso|trabajo|manejo|estudio|cocino|como|almuerzo|salgo|entreno|bano|voy|llego|tanto|estoy [^,:]{2,24}?|hago [^,:]{2,24}?))|aunque (?:yo |se |me )?(?:apague|apago|cierre|bloquee|quede sin (?:bateria|carga|pila))(?: (?:el |la )?(?:celular|telefono|cel|app|pantalla))?|con el (?:celular|telefono|cel) apagado|(?:con|a) (?:toda la )?calma|sin (?:afan|prisa|apuro)|(?:toda|durante|por|en) la noche|esta noche|en (?:tu|la) casa|en segundo plano|cuando pueda[s]?|cuando tengas? (?:tiempo|un tiempo|un rato|un ratico))";
+    private static final Pattern ALREDEDOR = Pattern.compile("(?:^|[ ,]+)" + MIENTRAS + "(?=$|[ ,.:])");
+    private static final Pattern MULETILLAS = Pattern.compile("^(?:" + MUL + "[ ,:]+)+");
+    private static final Pattern CABEZA = Pattern.compile("^(?:(?:tengo|te tengo|le tengo|te dejo|le dejo|dejo|quiero dejarte|quiero hacerte|quiero darte|te doy|te hago|te pido|le pido|hazme|hagame|haceme|necesito|va)(?: (?:un|este|otro|una|esta|otra))? (?:encargo|encarguito|mandado|vuelta|vueltica|trabajito|trabajo largo|tarea)(?: (?:para ti|largo|aqui))?|(?:te dejo |le dejo |va )?de tarea|tu que tienes tiempo|(?:te|le) encargo(?: (?:que|esto|algo|una cosa))?|encarg(?:ate|uese) de(?: que)?|(?:te|le) quiero encargar(?: que| algo)?|quiero encargarte(?: que| algo)?|encargo|(?:me voy|ya me voy|me toca|voy|salgo) (?:a |pa |para )?(?:dormir|acostar(?:me)?|trabajar|la cama|la calle|estudiar|almorzar|banar(?:me)?|entrenar|al gym|al gimnasio|turno|clase|salir)(?: y)?)[ ,:.]+");
+    private static final String DAME = "(?:(?:puedes|podrias|podes|puede|podria|me puedes|me podrias|me puede|quiero que|necesito que|me gustaria que|quisiera que|ayudame a|ayudeme a|me ayud(?:as|a|es|e|en|an) a|ponte a|pongase a|vete a|ve y|vaya y|anda y|dejate|ve|vaya|anda|vete|quedate|dejame|dejeme|deja|vas|te vas|a ver si|si|fijate si|(?:mira|mire|revisa|revise) (?:a ver )?si) )*(?:ir )?(?:me )?(?:lo |eso )?";
+    private static final String BUSCA = "(?:bus(?:c|qu)(?!ador|ada)[a-z]{1,9}|encuentr[ae][a-z]{0,4}|encontrar(?:me)?|consig(?:ue|a)[a-z]{0,4}|conseguir(?:me)?|rastre[a-z]{1,6}|hall(?:a|ar|es)(?:me)?)", SABE = "(?:averig[a-z]{1,10}|investig(?!acion|ador)[a-z]{1,10}|indag[a-z]{1,8}|estudi(?:a|ar|es|e)(?:me)?|(?:revis|mir)(?:a|as|ar|es?)(?:me)?(?= (?:cuanto|cuanta|precios|que tan|cual|donde)\\b)|(?:quiero|necesito|quisiera|me gustaria) saber)";
+    private static final String BIEN = "(?:(?: (?:bien averiguado|bien|ahi|pues|por ahi|a ver si hay|a ver|eso de|lo de|sobre|acerca de))*)";
+    private static final Pattern VERBO = Pattern.compile("^" + DAME + "(?:(?<compara>compar(?!aci|ti)[a-z]{1,9})|(?<cotiza>coti[zc][a-z]{1,7})|(?<busca>" + BUSCA + ")|(?<averigua>" + SABE + ")"
+        + "|(?<lista>(?:haz|has|haces?|hagas?|haga|hacer|arma|armas|armar|arme|prepara|preparas|preparar|prepare|dejame|saca|sacas|sacar|saque)(?:me|nos)? (?:un|una|el|la) (?:lista|listado|tabla|cuadro|comparacion|comparativo|investigacion|resumen|informe|busqueda|cotizacion)(?: (?:completa|bien hecha|larga|detallad[oa]))?(?: (?:de|con|sobre))?))" + BIEN + "[ ,:]+");
+    /** «Avísame cuando encuentres una moto barata». */
+    private static final Pattern AVISA = Pattern.compile("^(?:me )?(?:avisa(?:me|s)?|aviseme|dime|digame) (?:cuando|apenas|en cuanto|si) (?:me )?(?:encuentres?|consigas?|halles?|encuentra|consigue)[ ,:]+");
     // Cosas del propio celular o de Lurveta: eso Nexa lo hace aquí y ahora, no es para la web
-    private static final Pattern DE_AQUI = Pattern.compile("\\b(?:mis? (?:foto|fotos|archivos?|contactos?|mensajes?|chats?|correos?|calendario|agenda|alarmas?|recordatorios?|celular|telefono|galeria|musica|playlist|publicacion(?:es)?|proyectos?|notas?|notificaciones|citas?|llamadas?)|contactos?|whatsapp|spotify|youtube|tiktok|instagram|facebook|cancion(?:es)?|la pantalla|esta pantalla|este chat|este mensaje|galeria|numero de (?:mi|mam|pap)|el volumen|el brillo|la app|una app|la aplicacion|lurveta)\\b");
+    private static final Pattern DE_AQUI = Pattern.compile("^(?:en |a |de |lo de )?(?:el |la |los |las |un |una |unos |unas |estos? |estas? |esos? |esas? |dos |tres )*(?:mis? (?:foto|fotos|archivos?|contactos?|mensajes?|chats?|correos?|calendario|agenda|alarmas?|recordatorios?|celular|telefono|galeria|musica|playlist|publicacion(?:es)?|proyectos?|notas?|notificaciones|citas?|llamadas?)|mensajes|contactos?|whatsapp|spotify|youtube|tiktok|instagram|facebook|cancion(?:es)?|chats?|numero de (?:mi|mam|pap)|volumen|brillo|linterna|lurveta|eso|todo|esto)\\b|^(?:el|la|en la|en el) (?:pantalla|galeria|app|aplicacion|celular|telefono)\\b(?! (?:de|para|con|bueno|barat|mas|que))|\\b(?:en|de) (?:whatsapp|spotify|youtube|tiktok|instagram|facebook|lurveta|la galeria|mi (?:galeria|celular|telefono|correo|agenda|calendario))$|^(?:estos|estas|esos|esas|ese|este|esa|esta)\\b");
     private static final Pattern VARIOS_SITIOS = Pattern.compile("\\ben (?:varias?|varios|diferentes|distint[ao]s|muchas|muchos|todas las|las (?:mejores|principales)|(?:por lo menos |al menos |unas |unos )?(?:tres|cuatro|cinco|seis|siete|ocho|diez|[3-9]|1\\d)) (?:tiendas|paginas|sitios|webs|almacenes|lugares|partes)\\b");
     private static final Pattern CANTIDAD = Pattern.compile("^(?:unos |unas )?(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|varios|varias|algunos|algunas|[2-9]|[1-4]\\d)\\b");
     // Donde empieza cómo lo quiere
@@ -54,6 +62,9 @@ final class Encargos {
         String q = deLosQueHay(l.replaceAll("[¿?¡!.,;:]+", " ").replaceAll("\\s+", " ").trim()); if (q != null) return Ordenes.paso("encargo", "que", q);
         E e = armar(t); return e == null ? null : Ordenes.paso("encargo", "que", "nuevo", "orden", e.orden);
     }
+
+    /** «Búscame si hay entradas y me cuentas»: quiere la respuesta, no que se abra Google. */
+    static boolean quiereOir(String original) { String l = igual(original == null ? "" : original.trim()); return COLA_FLOJA.matcher(l).find() || COLA_FUERTE.matcher(l).find(); }
 
     /** Lo que se dice de los que ya están: cómo van, el resultado, pausar, cancelar. */
     static String deLosQueHay(String l) {
@@ -73,30 +84,34 @@ final class Encargos {
 
     /** Lee el encargo. null si no lo es. */
     static E armar(String original) {
-        String t = original.replaceAll("[¿?¡!]", "").replaceAll("\\s+", " ").trim(), l = igual(t); boolean suelta = false, floja = false;
-        Matcher m = CABEZA.matcher(l); if (m.find() && m.end() > 0) { suelta = true; t = t.substring(m.end()); l = l.substring(m.end()); }
-        else { String sin = l.replaceFirst("^(?:(?:oye|hola|bueno|listo|ve|parce|porfa|por favor|nexa|a ver)[ ,]+)+", ""); t = t.substring(l.length() - sin.length()); l = sin; }
+        String t = original.replaceAll("[¿?¡!]", "").replaceAll("\\s+", " ").trim(), l = igual(t); boolean suelta = false, floja = false, cabeza = false; Matcher m;
         for (int v = 0; v < 3; v++) {
             boolean otra = false;
+            for (Pattern p : new Pattern[] { MULETILLAS, CABEZA }) { m = p.matcher(l); if (m.find() && m.end() < l.length()) { if (p == CABEZA) { suelta = true; cabeza = true; } otra = true; t = t.substring(m.end()); l = l.substring(m.end()); } }
             for (Pattern p : new Pattern[] { COLA_FUERTE, COLA_FIN }) { m = p.matcher(l); if (m.find() && m.start() > 6) { suelta = true; otra = true; t = t.substring(0, m.start()); l = l.substring(0, m.start()); } }
-            m = COLA_FLOJA.matcher(l); if (m.find() && m.start() > 6) { floja = true; otra = true; t = t.substring(0, m.start()); l = l.substring(0, m.start()); }
-            m = ALREDEDOR.matcher(l); if (m.find()) { suelta = true; otra = true; t = (t.substring(0, m.start()) + " " + t.substring(m.end())).trim(); l = igual(t); String sin = l.replaceFirst("^[ ,.]+", ""); t = t.substring(l.length() - sin.length()); l = sin; }
+            m = COLA_FLOJA.matcher(l); if (m.find() && m.start() > 6) { floja = true; otra = true; if (l.substring(m.start()).matches(".*\\b(?:luego|despues|mas tarde|al ratico|cuando|apenas)\\b.*")) suelta = true; t = t.substring(0, m.start()); l = l.substring(0, m.start()); }
+            m = ALREDEDOR.matcher(l); if (m.find()) { suelta = true; otra = true; t = (t.substring(0, m.start()) + " " + t.substring(m.end())).trim(); l = igual(t); String sin = l.replaceFirst("^[ ,.:]+(?:y )?", ""); t = t.substring(l.length() - sin.length()); l = sin; }
             m = Pattern.compile("[ ,.]+(?:por favor|porfa|porfis|gracias|si)?[ ,.]*$").matcher(l); if (m.find() && m.end() > m.start()) { t = t.substring(0, m.start()); l = l.substring(0, m.start()); }
             if (!otra) break;
         }
-        m = VERBO.matcher(l); boolean verbo = m.find(); if (!verbo && !(suelta && l.length() > 0 && CABEZA.matcher(igual(original.trim())).lookingAt())) return null;
-        String o = verbo ? t.substring(m.end()).trim() : t.trim(), ol = igual(o); if (ol.length() < 4 || DE_AQUI.matcher(ol).find()) return null;
-        boolean compara = verbo && (m.group("compara") != null || m.group("cotiza") != null), lista = verbo && m.group("lista") != null, investiga = verbo && m.group("averigua") != null && m.group("averigua").startsWith("investig");
+        // «Quiero saber cuál es el mejor, compáralos»: lo segundo repite lo mismo
+        m = Pattern.compile("[ ,]+(?:y )?(?:comparal[oa]s?|buscal[oa]s?|averigual[oa]|investigal[oa])$").matcher(l); if (m.find()) { t = t.substring(0, m.start()); l = l.substring(0, m.start()); }
+        m = AVISA.matcher(l); if (m.find()) { suelta = true; t = "Busca " + t.substring(m.end()); l = "busca " + l.substring(m.end()); }
+        m = VERBO.matcher(l); boolean verbo = m.find(); if (!verbo && !(cabeza && l.length() > 0)) return null;
+        String o = (verbo ? t.substring(m.end()) : t).trim().replaceFirst("(?i)^(?:unos |unas )(?=(?:dos|tres|cuatro|cinco|seis|siete|ocho|diez|\\d+) )", ""), ol = igual(o); if (ol.length() < 4 || DE_AQUI.matcher(ol).find()) return null;
+        boolean compara = verbo && (m.group("compara") != null || m.group("cotiza") != null), lista = verbo && m.group("lista") != null, investiga = verbo && m.group("averigua") != null && m.group("averigua").startsWith("investig") || lista && m.group("lista").matches(".*(?:investigacion|informe|cotizacion|comparativo)\\b.*");
+        if (lista && investiga) suelta = true;        // una investigación siempre es un trabajo largo
         boolean sitios = VARIOS_SITIOS.matcher(ol).find();
         // «y me dices» solo suelta el tema si es trabajo de verdad; «averigua a cómo está el dólar y me dices» se contesta ya
         if (!suelta && !(floja && (compara || lista || investiga || CANTIDAD.matcher(ol).find())) && !(sitios && verbo)) return null;
         // Sin verbo de buscar no se adivina: «te encargo a mi hermano» no es para la web
         if (!verbo && !ol.matches("(?:que )?(?:unos |unas )?(?:dos|tres|cuatro|cinco|seis|siete|ocho|diez|\\d+|una lista|una tabla|los precios|el precio|informacion|todo sobre)\\b.*")) return null;
-        E e = new E(); e.orden = mayus(limpia(verbo ? t.substring(verboDesde(l)) : t)); e.cab = compara ? m.group("cotiza") != null ? "Cotizo" : "Comparo" : lista ? "Hago" : verbo && m.group("averigua") != null ? "Averiguo" : "Te traigo";
-        if (lista) { String que = l.substring(0, m.end()).replaceAll(".*?((?:una? |el |la )(?:lista|tabla|cuadro|comparacion|comparativo|investigacion|resumen|informe|busqueda|cotizacion)\\b.*)", "$1").trim(); int d = l.indexOf(que); o = t.substring(d < 0 ? m.end() : d); ol = igual(o); }
+        E e = new E(); e.orden = ""; e.cab = compara ? m.group("cotiza") != null ? "Cotizo" : "Comparo" : lista ? "Hago" : verbo && m.group("averigua") != null ? "Averiguo" : "Te traigo";
+        if (lista) { String cual = l.substring(0, m.end()).replaceAll(".*?((?:una? |el |la )(?:lista|listado|tabla|cuadro|comparacion|comparativo|investigacion|resumen|informe|busqueda|cotizacion)\\b.*)", "$1").trim(); int d = l.indexOf(cual); o = t.substring(d < 0 ? m.end() : d); ol = igual(o); }
+        // Al servidor va limpio y siempre igual («Buscar…»), con las palabras de la persona en lo que importa
+        String que = limpia(o); e.orden = !verbo ? mayus(que) : (compara ? m.group("cotiza") != null ? "Cotizar " : "Comparar " : lista ? "Hacer " : m.group("averigua") != null ? "Averiguar " : "Buscar ") + minus(que);
         partir(e, o, ol); return e;
     }
-    private static int verboDesde(String l) { Matcher m = Pattern.compile("^" + DAME).matcher(l); return m.find() ? m.end() : 0; }
     private static String limpia(String s) { return s.replaceAll("[ ,.;:]+$", "").replaceAll("^[ ,.;:]+", "").replaceAll("\\s+", " "); }
 
     private static void partir(E e, String o, String ol) {
