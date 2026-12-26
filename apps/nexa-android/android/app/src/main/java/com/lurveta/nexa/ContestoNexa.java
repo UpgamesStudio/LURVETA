@@ -280,7 +280,7 @@ final class ContestoNexa {
         if (!x.encendida) return;
         final List<String> suyos = new ArrayList<>();
         final List<Long> tiempos = new ArrayList<>();
-        boolean escribioEl = false;
+        boolean escribioEl = false; long suyoHasta = 0;
         String ultimo = texto;
         Ausencia.Persona p0;
         synchronized (ContestoNexa.class) { p0 = x.personas.get(titulo); }
@@ -298,7 +298,8 @@ final class ContestoNexa {
                     // lo que mandó Nexa vuelve en la notificación como si fuera del dueño: eso no cuenta
                     boolean deNexa = false;
                     if (p0 != null) for (String[] tu : p0.turnos) if ("nexa".equals(tu[0]) && tu[1].equals(t.toString().trim())) deNexa = true;
-                    if (!deNexa) escribioEl = true;
+                    // lo que él escribió responde a lo de antes; solo lo que llegue después es nuevo
+                    if (!deNexa) { escribioEl = true; suyoHasta = tm; suyos.clear(); tiempos.clear(); }
                     continue;
                 }
                 suyos.add(t.toString().trim()); tiempos.add(tm);
@@ -306,7 +307,7 @@ final class ContestoNexa {
             }
         } else if (cuando > visto && texto != null && !texto.trim().isEmpty()) { suyos.add(texto.trim()); tiempos.add(cuando); }
         if (escribioEl) {
-            synchronized (ContestoNexa.class) { Ausencia.Persona p = persona(c, x, titulo); p.callada = true; }
+            synchronized (ContestoNexa.class) { Ausencia.Persona p = persona(c, x, titulo); p.callada = true; p.visto = Math.max(p.visto, suyoHasta); }
             guardar(c);
             Registro.i(TAG, "contesto: escribiste tú en ese chat; ahí ya no contesto");
             return;
