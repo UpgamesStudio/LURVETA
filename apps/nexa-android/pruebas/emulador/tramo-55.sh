@@ -1,6 +1,6 @@
-# Tramo 50 (0.7.0, versión pública): la pregunta del servidor antes de pagar y el pago por confirmar, dentro de la app. Todo de mentira:
+# Tramo 55 (0.7.0, versión pública): la pregunta del servidor antes de pagar y el pago por confirmar, dentro de la app. Todo de mentira:
 # la tienda contesta desde la misma página (PruebaOrden, «web compra:…») y la dirección de la ventana de pago no existe. Cuenta cada
-# petición de pago que sale. El tramo 49 mira que en la versión de prueba no haya compra.
+# petición de pago que sale. El tramo 54 mira que en la versión de prueba no haya compra.
 QUIEN=com.lurveta.nexa.app; CUAL=Nexa-publica.apk; B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden"
 . "$DIR/pagina.sh"
 preparar; sin_bienvenida
@@ -28,7 +28,7 @@ por_enlace() { cerrarWeb; $ADB shell "am start -a android.intent.action.VIEW -c 
 a_nexa() { cerrarWeb; $ADB shell am start -W -n $QUIEN/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 3; }
 
 # 1. Doble toque en «Pagar»: sale una sola petición, aparece la pregunta y el segundo toque no la contesta
-al_pago aceptada; dos_dedos 'pagar $' 4; espera_web 'Ya lo compraste hace 5 minutos'; gancho "--es web todo" 1; gancho "--es web foco" 1; pagos; webfoto e50-01-pregunta
+al_pago aceptada; dos_dedos 'pagar $' 4; espera_web 'Ya lo compraste hace 5 minutos'; gancho "--es web todo" 1; gancho "--es web foco" 1; pagos; webfoto e55-01-pregunta
 marca 'LA PREGUNTA' "$P" 60
 # 2. Nada la contesta por la persona: girar, salir y volver, un «sí» suelto a Nexa, una orden de tocar ni unos pasos como los de una rutina
 $ADB shell "settings put system accelerometer_rotation 0; settings put system user_rotation 1"; sleep 3; $ADB shell settings put system user_rotation 0; sleep 2
@@ -40,24 +40,24 @@ marca 'NADIE CONTESTA POR ELLA' "$P" 80
 # 3. La persona la acepta, con doble toque: una petición más, la misma y con su sí, y una sola ventana
 dos_dedos 'comprarlo otra vez' 1; espera_n 'compra: ventana de pago abierta' 1 15; pagos
 marca 'DICE QUE SI' "$P" 40
-por_enlace; espera_web 'Ya tienes Premium'; pagos; webfoto e50-02-aceptada
+por_enlace; espera_web 'Ya tienes Premium'; pagos; webfoto e55-02-aceptada
 marca 'ACEPTADA' "$P" 40
 # 4. Dice que no: no sale nada más
 a_la_pregunta rechazada; gancho "--es web 'toca:No, no comprar'" 3; gancho "--es web pantalla" 1; pagos
 marca 'DICE QUE NO' "$P" 60
 # 5. El banco lo rechaza
-a_la_pregunta rechazada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; por_enlace; espera_web 'El pago no pasó'; gancho "--es web todo" 1; pagos; webfoto e50-03-rechazada
+a_la_pregunta rechazada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; por_enlace; espera_web 'El pago no pasó'; gancho "--es web todo" 1; pagos; webfoto e55-03-rechazada
 marca 'RECHAZADA' "$P" 60
 # 6. Cierra la ventana a mitad: lo dice solo después de preguntarle al servidor
-a_la_pregunta cerrada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; a_nexa; espera_web 'Saliste sin pagar'; pagos; webfoto e50-04-cerrada
+a_la_pregunta cerrada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; a_nexa; espera_web 'Saliste sin pagar'; pagos; webfoto e55-04-cerrada
 marca 'CERRADA A MITAD' "$P" 60
 # 7. Se queda sin internet después de pagar: ni comprado ni fallido
-a_la_pregunta corte; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; por_enlace; sleep 35; gancho "--es web todo" 1; pagos; webfoto e50-05-sin-internet
+a_la_pregunta corte; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; por_enlace; sleep 35; gancho "--es web todo" 1; pagos; webfoto e55-05-sin-internet
 marca 'SIN INTERNET AL VOLVER' "$P" 60
 # 8. Se queda sin internet al aceptar: sigue la pregunta y no se repite sola
 a_la_pregunta sinred; gancho "--es web 'toca:comprarlo otra vez'" 6; gancho "--es web pantalla" 1; pagos
 marca 'SIN INTERNET AL PAGAR' "$P" 60
 # 9. Un pago anterior por confirmar: el texto del servidor y nada que cobre
-al_pago duda; dos_dedos 'pagar $' 4; espera_web 'Estamos confirmando tu pago anterior'; gancho "--es web todo" 1; gancho "--es web foco" 1; webfoto e50-06-por-confirmar; sleep 10; pagos
+al_pago duda; dos_dedos 'pagar $' 4; espera_web 'Estamos confirmando tu pago anterior'; gancho "--es web todo" 1; gancho "--es web foco" 1; webfoto e55-06-por-confirmar; sleep 10; pagos
 marca 'POR CONFIRMAR' "$P" 60
 $ADB shell settings put global private_dns_mode off

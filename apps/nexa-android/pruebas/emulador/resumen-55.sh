@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 50: la pregunta antes de pagar, contando las peticiones de pago que salieron. Lo carga resumen.sh.
+# Las comprobaciones del tramo 55: la pregunta antes de pagar, contando las peticiones de pago que salieron. Lo carga resumen.sh.
 entre() { tramo "--- $1 ---" "--- $2 ---"; }
 ultimo() { entre "$1" "$2" | grep -oE 'peticiones de pago=[0-9]+' | tail -n 1 | cut -d= -f2; }
 ventanas() { entre "$1" "$2" | grep -c 'compra: ventana de pago abierta'; }
