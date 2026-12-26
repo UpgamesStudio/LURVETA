@@ -160,7 +160,7 @@ final class Creador {
     static String nombre(String t) {
         String s = t.replaceAll("[«»\"“”¿?]", "").trim(), a;
         do { a = s; s = s.replaceAll("(?i)^(?:mi|mis|la|el|los|las|una?|de|del|en|a|al|que|ya|se|le|me|yo|esa|ese|esta|este)\\s+", "").replaceAll("(?i)^(?:nueva |nuevo |[uú]ltima |[uú]ltimo )?(?:publicaci[oó]n|publicaciones|app|aplicaci[oó]n|juego|mod|proyecto|programa|video|post|cosa)(?:\\s+(?:nueva|nuevo|[uú]ltima|anterior|de|del|llamad[oa]|que se llama))*(?:\\s+|$)", "").trim(); } while (!a.equals(s));
-        return Codigos.llano(s).matches("|mi|mis|la|el|lurveta|en lurveta|yo|esta|este|esa|eso|otra|otro|ultima|ultimo|nueva|nuevo|anterior|pasada|primera|publicacion|proyecto|que|se|le|me|ya|las dos|ella|el total|total") ? "" : s;
+        return Codigos.llano(s).matches("|mi|mis|la|el|lurveta|en lurveta|yo|esta|este|esa|eso|otra|otro|ultima|ultimo|nueva|nuevo|(?:anterior|pasada|otra)(?: (?:o |a ver |y |que |va |mejor|peor|comparala|comparalas|con ).*)?|primera|publicacion|proyecto|que|se|le|me|ya|las dos|ella|el total|total") ? "" : s;
     }
 
     static String cosa(String q) {
