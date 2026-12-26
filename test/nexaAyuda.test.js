@@ -25,6 +25,8 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     nota(Object.values(frases).flat().length >= 414 && mias.every(f => Object.values(frases).some(l => l.includes(f))), 'la lista está completa');
     const t0 = Date.now(); for (const x of ['mi '.repeat(1300), 'me quiero '.repeat(400), 'mi hermano dice que '.repeat(190), 'el la mi un '.repeat(330), 'no quiero '.repeat(390), 'camila se '.repeat(390), 'dile que '.repeat(440)]) F.reconocer(x);
     nota(Date.now() - t0 < 300, 'un texto largo y repetido no traba el servidor', `${Date.now() - t0} ms`);
+    {   const { leer } = require('../modulos/nexus/ayudaRespuestas'), l = linea({ zona: 'America/Bogota' }), que = t => leer(t, l, 'pone').tipo;
+        nota(['ya pues ponlo', 'ya ponla', 'bueno, ya ponlo', 'ya pónmelo pues', 'ya marca'].every(t => que(t) === 'linea') && ['ya pues no lo pongas', 'ya pues déjalo'].every(t => que(t) === 'no') && ['ya llamé', 'ya me pone mal'].every(t => que(t) === 'duda'), '«ya pues» delante no cambia lo que pide', ['ya pues ponlo', 'ya pues no lo pongas', 'ya llamé'].map(que).join()); }
     // Textos preparados de 4.000 letras con palabras de la propia lista: el peor de 400 y la respuesta completa, no solo la regla
     const voces = [...new Set(Object.values(frases).flat().join(' ').split(' '))]; let sem = 11, tiempos = []; const azar = n => (sem = (sem * 1103515245 + 12345) & 0x7fffffff) % n;
     for (let q = 0; q < 400; q++) { let t = ''; const sep = [' ', '. ', ' y ', ', '][azar(4)]; while (t.length < 4000) t += voces[azar(voces.length)] + (azar(6) ? ' ' : sep); const a = performance.now(); respuesta({ mensaje: t.slice(0, 4000), ayuda: { estado: { paso: 'pone', n: '106' } } }, null); tiempos.push(performance.now() - a); }

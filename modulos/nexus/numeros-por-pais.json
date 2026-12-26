@@ -20,7 +20,7 @@
     "cobertura": "Nacional, según el regulador (CRC). La ambulancia por el 123 solo está dicha con esas palabras para Bogotá.",
     "fuente": "https://www.crcom.gov.co/sites/default/files/normatividad/2025511624.pdf",
     "leido": "2026-12-26",
-    "cita": "NÚMERO ÚNICO NACIONAL DE SERVICIOS DE EMERGENCIAS"
+    "cita": "la línea 1XY-123 está atribuida como el «NÚMERO ÚNICO NACIONAL DE SERVICIOS DE EMERGENCIAS»"
    },
    "apoyo": {
     "marcar": "106",
@@ -30,7 +30,7 @@
     "gratis": true,
     "fuente": "https://minsalud.gov.co/salud/publica/salud-mental/Paginas/linea-106.aspx",
     "leido": "2026-12-26",
-    "cita": "Es gratuita, confidencial y funciona 24/7."
+    "cita": "La Línea 106 es un servicio de orientación en salud mental"
    },
    "nota": "El directorio del mismo ministerio muestra departamentos sin línea activa o con otro horario: el 123 va siempre al lado."
   },
@@ -82,7 +82,7 @@
     "gratis": true,
     "fuente": "https://www.minsal.cl/linea-de-atencion-4141-no-estas-solo-no-estas-sola/",
     "leido": "2026-12-26",
-    "cita": "La línea de prevención del suicidio es gratuita.",
+    "cita": "Para eso deberán llamar desde celulares de cualquier compañía al *4141 cuando requieran asistencia.",
     "detalle": "Con asterisco; desde celular"
    },
    "tambien": [
@@ -98,7 +98,7 @@
     "cobertura": "Casi nacional: 88,7 % (marzo de 2026).",
     "fuente": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192",
     "leido": "2026-12-26",
-    "cita": "A ligação é gratuita, para telefones fixo e móvel."
+    "cita": "O serviço é gratuito, acessado pelo número 192"
    },
    "apoyo": {
     "marcar": "188",
@@ -124,7 +124,7 @@
     "cobertura": "La página no dice en qué provincias funciona.",
     "fuente": "https://www.argentina.gob.ar/tema/emergencias",
     "leido": "2026-12-26",
-    "cita": "Llamalos si necesitás pedir una ambulancia de emergencias o presencia de la policía."
+    "cita": "911 Central de Emergencias Nacional"
    },
    "apoyo": {
     "marcar": "08009990091",
@@ -149,7 +149,7 @@
     "cobertura": "Nacional, 24 horas, gratis.",
     "fuente": "https://www.gob.ec/ecu-911/tramites/solicitud-atencion-emergencia-traves-diferentes-mecanismos-alerta",
     "leido": "2026-12-26",
-    "cita": "Se atiende en todo el territorio Ecuatoriano, las 24 horas del día, los 365 días del año."
+    "cita": "Llamar a la línea única de emergencias 911."
    },
    "apoyo": null,
    "apoyo_sin_usar": "171, opción 6 (Ministerio de Salud): gratis, pero el último horario oficial, de 2023, es de 7:00 a 20:00. https://www.salud.gob.ec/la-prevencion-del-suicidio-en-ecuador-una-prioridad-para-el-gobierno-nacional/"
@@ -192,7 +192,7 @@
     "gratis": true,
     "fuente": "https://www.mspbs.gov.py/portal/36836/linea-gratuita-155-salud-mental-espacio-seguro-que-contiene-y-orienta-durante-todo-el-antildeo.html",
     "leido": "2026-12-26",
-    "cita": "un servicio gratuito, confidencial y de cobertura nacional"
+    "cita": "Si necesitas hablar, llama al 155 para recibir contención emocional de forma gratuita y confidencial."
    },
    "tambien": [
     "911 es la Policía Nacional"
@@ -208,7 +208,7 @@
     "cobertura": "Nacional, gratis, 24 horas.",
     "fuente": "https://www.gob.mx/cms/uploads/attachment/file/895276/NT_CALLE_2023_II-2024_final.pdf",
     "leido": "2026-12-26",
-    "cita": "Número único armonizado a nivel nacional para la prestación de servicios de emergencia"
+    "cita": "Denominación oficial del Servicio de Emergencia 9-1-1 (nueve, uno, uno)."
    },
    "apoyo": {
     "marcar": "8009112000",
@@ -218,7 +218,7 @@
     "gratis": true,
     "fuente": "https://mision.salud.gob.mx/Archivos/historieta11/libro/files/basic-html/page12.html",
     "leido": "2026-12-26",
-    "cita": "La Línea de la Vida atiende las 24 horas los 365 días del año."
+    "cita": "Línea de la Vida 800 911 2000"
    },
    "nota": "Que es gratis lo dice una página oficial del estado de Morelos."
   },
@@ -241,7 +241,7 @@
     "gratis": true,
     "fuente": "https://www.samhsa.gov/mental-health/988",
     "leido": "2026-12-26",
-    "cita": "Providing 24/7, free and confidential support to people in suicidal crisis or emotional distress works.",
+    "cita": "Text, call, or chat 988.",
     "detalle": "En español, opción 2 (https://www.fcc.gov/988-suicide-and-crisis-lifeline)"
    }
   },
@@ -293,7 +293,7 @@
     "cobertura": "Toda España, gratis.",
     "fuente": "https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/asistencia-sanitaria/numeros-urgencia",
     "leido": "2026-12-26",
-    "cita": "It works in the whole of Spain."
+    "cita": "In Spain, 112 is the general number for contacting the emergency services."
    },
    "apoyo": {
     "marcar": "024",
@@ -303,7 +303,7 @@
     "gratis": true,
     "fuente": "https://www.sanidad.gob.es/linea024/home.htm",
     "leido": "2026-12-26",
-    "cita": "servicio de alcance nacional (accesible desde todo el territorio nacional)"
+    "cita": "El Ministerio de Sanidad promueve la Línea 024 de atención a la conducta suicida."
    }
   },
   "PR": {
@@ -325,7 +325,7 @@
     "gratis": true,
     "fuente": "https://prevencionsuicidio.salud.pr.gov/en/directorio/",
     "leido": "2026-12-26",
-    "cita": "9-8-8 | 1-800-981-0023"
+    "cita": "ASSMCA PAS Line at: 9-8-8 | 1-800-981-0023"
    },
    "tambien": [
     "1-800-981-0023, la misma Línea PAS"
@@ -340,7 +340,7 @@
     "cobertura": "Cerca del 94 % de la población (febrero de 2026).",
     "fuente": "https://minpre.gob.do/comunicacion/notas-de-prensa/gobierno-pone-en-funcionamiento-el-sistema-9-1-1-en-constanza-y-jima-abajo/",
     "leido": "2026-12-26",
-    "cita": "contará con 11 ambulancias equipadas para soporte vital básico",
+    "cita": "Sistema Nacional de Atención a Emergencias y Seguridad 9-1-1",
     "publicado": "2026-02-26"
    },
    "apoyo": null,
