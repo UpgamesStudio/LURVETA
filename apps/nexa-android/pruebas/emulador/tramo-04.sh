@@ -246,6 +246,12 @@ $ADB exec-out screencap -p > "$S/emulador-26-burbuja-movida.png"
 $ADB shell run-as com.lurveta.nexa cat shared_prefs/nexa.xml | grep flotante || echo "sin sitio guardado"
 $ADB logcat -d -s ManosNexa | grep -E 'boton: movido|burbuja: centro' | tail -n 4
 # Tocarla es hablar: oye enseguida, sin abrir el panel
+# Se toca cuando ya está en reposo: si aún oía de la conversación anterior, tocarla la cierra, que también es lo diseñado
+for i in $(seq 1 20); do
+  $ADB logcat -c || true; $ADB shell "$B --es horizonte estado" > /dev/null 2>&1 || true; espera_n 'prueba: horizonte está' 1 5
+  $ADB logcat -d -s ManosNexa | grep -q 'horizonte está «reposo»' && break; sleep 2
+done
+$ADB logcat -d -s ManosNexa | grep 'horizonte está' | tail -n 1
 $ADB logcat -c || true
 $ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; espera_n 'burbuja: centro' 1 15
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
@@ -503,7 +509,9 @@ if [ "$(timeout 10 $ADB get-state 2>/dev/null | tr -d '\r')" != "device" ]; then
 fi
 guarda
 echo "--- FIN DEL BLOQUEO ---"
-echo "veces que el PIN quedo escrito por la app: $(grep -cE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' "$CRUDO" || true)"
+# Los tiempos de dibujo que mide Android («Davey! duration=…», solo números de reloj) no son texto de la app: una de esas
+# cifras puede dar 1234 por casualidad
+echo "veces que el PIN quedo escrito por la app: $(grep -vE 'Davey! duration=[0-9]+ms; Flags=' "$CRUDO" | grep -cE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' || true)"
 echo "lineas revisadas: $(wc -l < "$CRUDO")"
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell "$B --es pin_prueba 0" > /dev/null
