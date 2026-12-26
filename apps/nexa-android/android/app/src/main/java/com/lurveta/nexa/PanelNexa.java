@@ -2682,9 +2682,12 @@ final class PanelNexa {
         if (!mensaje.isEmpty()) t = mensaje;
         else if (!r.optBoolean("ok")) t = !fallo.isEmpty() ? fallo : !ultimo.isEmpty() ? ultimo : "No pude terminar.";
         else t = ultimo.isEmpty() ? "Hecho." : ultimo;
-        t = t.replaceAll("[*#`_]+", "").replaceAll("[ \\t]+", " ").replaceAll(" ?\\n ?", "\n").replaceAll("\\n{2,}", "\n\n").trim();
+        t = SIGNOS.matcher(t).replaceAll("$1").replaceAll("[ \\t]+", " ").replaceAll(" ?\\n ?", "\n").replaceAll("\\n{2,}", "\n\n").trim();
         return t.matches("(?s).*[.!?…»]$") ? t : t + ".";
     }
+
+    // Los signos de formato sobran; el guion bajo de un usuario («@ana_99») o de un nombre de archivo, no
+    static final java.util.regex.Pattern SIGNOS = java.util.regex.Pattern.compile("(@[\\w.-]+)|[*#`]+|(?<![\\p{L}\\d])_+|_+(?![\\p{L}\\d])");
 
     // 0.6.9: lo de todos los días con el tono «más tierna» (Tono.java). Con «más seria», o en las pruebas, sale como siempre.
     private int vezTierna;

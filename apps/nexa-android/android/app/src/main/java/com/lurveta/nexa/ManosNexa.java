@@ -1201,6 +1201,12 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t); if (e.optString("falta").matches("si|confirmar|declarar|tarde|abrir|leer|audio|permiso|suena|guardar|ahora|borrar|empezar|pasarlas|mover|sigue|mirar|repite|hacer|salud")) l = Limites.deVerdad(l);      // «claro que no» y «sí, espera» no son un sí
             try {
+                // «Espera» a «¿Lo envío?»: no se hace, y se dice. Antes lo tomaba como la orden de esperar un momento
+                if (Callar.espera(t) && e.optString("falta").matches("si|confirmar|declarar") && !"linea".equals(e.optString("tipo"))) {
+                    boolean manda = (e.optString("tipo") + " " + e.optString("texto")).matches("(?s).*(?:recado|whatsapp|enviar|\"lurveta\").*"); if (!manda) publicacion = null;
+                    Registro.i(TAG, "a su pregunta le dijeron que espere: no lo hago");
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", manda ? "Listo, no lo envié" : "Listo, no lo hago")).toString());
+                }
                 if ("salud".equals(e.optString("falta"))) { String p = cualDeSalud(e, t, l); if (p == null) throw new IllegalStateException("pedido nuevo"); return ordenar(p); }
                 // 0.6.7: «hay una versión nueva, ¿la instalo?»
                 if ("actualizar".equals(e.optString("tipo"))) {
@@ -2911,17 +2917,38 @@ public class ManosNexa extends AccessibilityService {
     int pagina(String url) {
         String casa = Uri.parse(url).getHost(); if (casa == null) return 0; casa = casa.replaceFirst("^www\\.", ""); String nav = "";
         try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin navegador */ }
-        boolean delante = false; for (int k = 0; k < 24 && !parar; k++) {
+        boolean delante = false, vista = false; for (int k = 0; k < 24 && !parar; k++) {
             String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; boolean dir = false, mal = false;
                 for (Nodo n : leer()) { String t = n.texto + " " + n.desc; if ((n.id.matches(".*(?:url|location|address|omnibox|toolbar).*") || t.length() < 200) && t.toLowerCase(java.util.Locale.ROOT).contains(casa)) dir = true; if (NO_CARGO.matcher(t).find()) mal = true; }
-                if (dir && !mal && k > 1) return 2; }
+                if (dir && !mal && k > 1) { vista = true; if (cargada(nav)) return 2; } }
             dormir(400);
         }
+        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return 3; }
         Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
+    }
+    /** ¿La página ya trae algo adentro? Mientras carga, Chrome muestra la dirección encima de una página vacía o su barra de avance. Los que no son de esa familia no lo dejan ver: vale la dirección. */
+    private boolean cargada(String nav) {
+        if (nav.matches(".*(?:mozilla|firefox|focus|duckduckgo).*")) return true;
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); AccessibilityNodeInfo r = raizDeApp(); if (r != null) cola.add(r);
+        boolean web = false; int adentro = 0;
+        ArrayDeque<AccessibilityNodeInfo> pag = new ArrayDeque<>();
+        for (int n = 0; !cola.isEmpty() && n < 400; n++) {
+            AccessibilityNodeInfo x = cola.poll();
+            if (s(x.getViewIdResourceName()).endsWith("progress") && x.isVisibleToUser()) return false;
+            if (s(x.getClassName()).endsWith("WebView")) { web = true; pag.add(x); continue; }
+            for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) cola.add(h); }
+        }
+        if (!web) return false;
+        for (int n = 0; !pag.isEmpty() && n < 200; n++) {
+            AccessibilityNodeInfo x = pag.poll();
+            if (n > 0 && (!s(x.getText()).isEmpty() || !s(x.getContentDescription()).isEmpty() || s(x.getClassName()).endsWith("Button") || s(x.getClassName()).endsWith("Image")) && ++adentro >= 2) return true;
+            for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) pag.add(h); }
+        }
+        return false;
     }
     /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. */
     String paginaDicha(String url, String que, String donde) {
-        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
+        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 3 ? "Estoy abriendo " + que + " " + donde + ". Todavía está cargando" : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
     }
 
     // ── Los límites de la versión pública (Limites.java, aprobados el 25 de diciembre de 2026) ─────────────────────
