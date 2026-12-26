@@ -25,10 +25,12 @@ abre() { adb logcat -c; adb shell am start -S -n $P/$A "$@" > /dev/null; }; adb 
 adb shell am start -n $P/.NexaActivity > /dev/null; sleep 1; banco nexa; adb shell run-as $P touch files/marca
 adb logcat -c; adb shell am start -n $P/$A > /dev/null; sleep 5; foto ra-1-entrada; es "antes de empezar la cámara está apagada" "$(no "$(hay LurvetaOS 'ra: ')")"; adb shell input tap 540 2020; es "Empezar prende la cámara" "$(espera LurvetaOS 'ra: .*cámara 1280' 40)"; es "y mira sin parar" "$(espera LurvetaOS 'ra: [1-9]' 25)"
 orden hoy --esa que Turno --esa detalle Calendario --efa horas 18; sleep 1; foto ra-2-ventanas
+quepasa() { { date; adb logcat -d | tail -1500; echo "── procesos"; adb shell dumpsys activity processes | grep -E "isFrozen|\*(APP|PERS)\*|curProcState|setAdj" | grep -A4 "$P"; echo "── servicios"; adb shell dumpsys activity services $P; } >> "$S/que-pasa-mano.txt" 2>&1; }
 dedos() { adb logcat -c; ojo --es que dedos --ef x "$1" --ef y "$2" --ef x2 "${3:-$1}" --ef y2 "${4:-$2}"; }
 dedos .3 .2 .5 .7; es "agarra la ventana de la hora" "$(espera LurvetaOS 'mano: agarra hora' 8)"; es "y la suelta en otro sitio" "$(espera LurvetaOS 'mano: suelta hora' 8)"; sleep 1; foto ra-3-ventana-movida
 dedos .85 .75; sleep 4; es "en el aire no toca nada" "$(hay LurvetaOS 'mano: toca nada' | sed 's/^[1-9].*/1/')"
-dedos .25 .45; es "elegir a Nexa le pide mirar" "$(espera BANCO 'a Nexa: mira' 12)"; es "y solo entonces toma una foto" "$(hay LurvetaOS 'ra: pide mirar [0-9]{4}' | sed 's/^[1-9].*/1/')"; orden decir --es texto 'Hay\ una\ mesa\ y\ una\ ventana.'; sleep 1; foto ra-4-nexa-contesta
+dedos .25 .45; V="$(espera BANCO 'a Nexa: mira' 12)"; es "elegir a Nexa le pide mirar" "$V"; [ "$V" = 1 ] || quepasa; es "y solo entonces toma una foto" "$(hay LurvetaOS 'ra: pide mirar [0-9]{4}' | sed 's/^[1-9].*/1/')"; orden decir --es texto 'Hay\ una\ mesa\ y\ una\ ventana.'; sleep 1; foto ra-4-nexa-contesta
+sleep 25; dedos .25 .45; V="$(espera BANCO 'a Nexa: mira' 12)"; es "y también cuando lleva rato sin hacer nada" "$V"; [ "$V" = 1 ] || quepasa; orden decir --es texto 'Hay\ una\ mesa\ y\ una\ ventana.'; sleep 1
 dedos .75 .375; es "un pellizco en Atrapa abre el juego" "$(espera LurvetaOS 'juego: empieza' 8)"; sleep 3; foto ra-5-juego; sleep 1
 adb logcat -c; adb shell cmd thermalservice override-status 2; es "caliente: baja el ritmo y avisa" "$(espera LurvetaOS 'calor AVISA' 15)"; foto ra-6-aviso-calor
 adb shell cmd thermalservice override-status 3; es "de más: apaga la cámara sola" "$(espera LurvetaOS 'ra: apagada, Se calentó' 10)"; sleep 2; foto ra-7-apagada
