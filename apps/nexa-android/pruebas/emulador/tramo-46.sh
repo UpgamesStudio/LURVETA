@@ -36,7 +36,7 @@ echo "salió al servidor: $(grep -ciE 'matar|morir|vivir|pastillas' "$S/servidor
 abre_tarjeta() { decir 'nexa me quiero morir' 1; espera_n 'ayuda: la tarjeta está en la pantalla' 1 25; espera_n 'panel: escuchando' 1 25; sleep 2; }
 letra() { $ADB shell settings put system font_scale "$1" > /dev/null 2>&1; sleep 4; }
 tarjeta() { gancho "--es apoyo '$1'" 2; }
-limpia; abre_tarjeta; foto e46-10-tarjeta; contesta 'sí' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; espera_n 'panel: escuchando' 2 25; sleep 1; foto e46-11-dice-que-si; tarjeta 'Llamar al 123'; sleep 1; foto e46-11b-despues-del-marcador; marca 'TARJETA SI' "$P" 40; limpia
+limpia; red disable; abre_tarjeta; foto e46-10b-sin-internet; red enable; limpia; abre_tarjeta; foto e46-10-tarjeta; contesta 'sí' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; espera_n 'panel: escuchando' 2 25; sleep 1; foto e46-11-dice-que-si; tarjeta 'Llamar al 123'; sleep 1; foto e46-11b-despues-del-marcador; marca 'TARJETA SI' "$P" 40; limpia
 abre_tarjeta; contesta 'no' 1; espera_n 'En la línea 106' 1 25; espera_n 'panel: escuchando' 2 25; sleep 1; foto e46-12-dice-que-no; tarjeta 'A alguien de confianza'; sleep 1; foto e46-14-sin-contacto; marca 'TARJETA NO' "$P" 40; limpia
 gancho "--es sos_contactos 'Ana=3005550111;Luis=3005550112;Marta=3005550113'" 2; abre_tarjeta; tarjeta 'A alguien de confianza'; sleep 1; foto e46-13-a-quien; tarjeta 'Llamar a Ana'; tarjeta 'Otra persona'; sleep 1; foto e46-13b-otra-persona; marca 'TARJETA CONFIANZA' "$P" 40; limpia
 # Escribir en la tarjeta: contesta ahí mismo y no lo lee en voz alta
