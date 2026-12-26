@@ -106,6 +106,17 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
         if (!r.on || !r.migas.trim() || r.sobra > 2) malas.push(`${id} (${JSON.stringify(r)})`);
       }
       C.prueba('cada sección abre, con área › sección y sin desborde horizontal', malas.length === 0, malas.join(' · '));
+      C.prueba('los iconos salen del propio panel (sin red externa)', await p.evaluate(() => { const x = [...document.querySelectorAll('ion-icon')].filter(i => i.getAttribute('name')); return x.length > 20 && x.every(i => i.shadowRoot?.querySelector('svg')?.childElementCount) && document.querySelectorAll('script[src*="//"]').length === 0; }));
+      if (nombre === 'móvil') {
+        // Empresa: tocar Guardar dos veces seguidas guarda un solo costo
+        await p.evaluate(() => { go('emp'); }); await p.waitForFunction(() => EMP, null, { timeout: 15000 }).catch(() => {});
+        const boton = await p.evaluate(async () => { empTab = 'fin'; rEmp(); $('ecCat2').value = 'herramientas'; $('ecCon').value = 'Costo de prueba'; $('ecUsd').value = '88'; $('ecRec').checked = true;
+          const uno = empGuardarMov(), dos = empGuardarMov(), v = { quieto: $('ecBtn').disabled, texto: $('ecBtn').textContent }; await Promise.all([uno, dos]); return { ...v, libre: !$('ecBtn').disabled }; });
+        const nCostos = () => db.collection('empresa_costos').countDocuments({ concepto: 'Costo de prueba' });
+        C.prueba('dos toques en Guardar: un solo costo, botón quieto mientras guarda y libre al terminar', await nCostos() === 1 && boton.quieto && /Guardando/.test(boton.texto) && boton.libre, JSON.stringify({ n: await nCostos(), ...boton }));
+        const cat = await p.evaluate(async () => { go('econ'); await new Promise(r => setTimeout(r, 1500)); return document.getElementById('v-econ').innerText; });
+        C.prueba('Economía muestra el reparto vigente (90 %), sin el tope viejo', /Apoyos\s*90 %/.test(cat) && !/tope 30/.test(cat), cat.slice(-600));
+      }
       await p.evaluate(() => go('pays')); await espera(600);
       const migas = await p.evaluate(() => document.getElementById('topT').innerText.replace(/\s+/g, ' ').trim());
       C.prueba('migas de Pagos: «Finanzas › Pagos y retiros»', /Finanzas/.test(migas) && /Pagos y retiros/.test(migas), migas);
