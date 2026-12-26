@@ -266,6 +266,9 @@ final class PanelNexa {
     private final Runnable finDeVoz = () -> { if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
     private Runnable trasCallar;
+    /** La callaron o la cerraron: lo que iba a decir enseguida («¿Necesitas algo más?», volver a oír) ya no va. */
+    private void sinLoQueSeguia() { alCallar = null; ui.removeCallbacks(finDeVoz); if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; } ui.removeCallbacks(abreConSonido); }
+    private final Runnable abreConSonido = () -> { if (panel == null || escribiendo) return; abrirOido(suenaAlgo()); };
 
     // ── Conversación abierta ────────────────────────────────────────────────────
     private android.media.AudioManager audio() { return (android.media.AudioManager) s.getSystemService(Context.AUDIO_SERVICE); }
@@ -300,10 +303,7 @@ final class PanelNexa {
         // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
         // de darlo por música: así un sonido que justo se acaba no cierra la conversación
         if (sonaba || suenaAlgo()) {
-            ui.postDelayed(() -> {
-                if (panel == null || escribiendo) return;
-                abrirOido(suenaAlgo());
-            }, 700);
+            ui.removeCallbacks(abreConSonido); ui.postDelayed(abreConSonido, 700);
             return true;
         }
         abrirOido(false);
@@ -392,7 +392,7 @@ final class PanelNexa {
     /** Se cierra sin decir nada: solo el tono de fin, que suena aunque los tonos estén apagados (quien no ve la pantalla lo oye). */
     private void cerrarCallada() {
         vigilando = false; abierta = false; alOir = null; oyePregunta = false; faltaTexto = false; cortado = null; trasCortado = null;
-        ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); ui.removeCallbacks(finDeVoz); alCallar = null; resto = "";
+        ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); sinLoQueSeguia(); resto = "";
         ui.removeCallbacks(soltarFoco); soltarFoco.run();
         if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
@@ -2345,7 +2345,7 @@ final class PanelNexa {
 
     void cerrar() { ui.post(() -> cerrarYa(true)); }
     /** La persona la cerró (la X, atrás, tocar fuera, «listo»): por un rato no vuelve a salir sola. Las llamadas no cuentan. */
-    void cerrarLaPersona() { cerradoEn = SystemClock.uptimeMillis(); cerrar(); }
+    void cerrarLaPersona() { cerradoEn = SystemClock.uptimeMillis(); ui.post(this::sinLoQueSeguia); cerrar(); }
     /** Solo para las pruebas: como si nadie la hubiera cerrado. */
     void olvidarCierre() { cerradoEn = 0; }
 

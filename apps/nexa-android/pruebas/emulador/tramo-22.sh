@@ -176,6 +176,12 @@ foto e22-03-escribiendo
 gancho "--es oido_estado 1" 1
 marca 'ESCRIBIR FIJO' 'horizonte:|panel: escribiendo|panel: no escucha|panel: escuchando|prueba: oído|atajo' 60
 $ADB shell input keyevent 4; sleep 2; $ADB shell input keyevent 4; sleep 2
+echo "=== CALLADA JUSTO AL TERMINAR ==="
+# «Cállate» en el instante en que acaba de hablar: ya no puede salir con «¿Necesitas algo más?»
+for d in 1.6 1.9 2.2 2.5 2.8 3.1; do
+  reposo; decir 'nexa sube el volumen' 0; espera_n 'panel: dice «' 1 20; sleep $d; gancho "--es oido 'cállate'" 0; espera_n 'callada por la persona' 1 10; sleep 6
+  $ADB logcat -d -s ManosNexa | sed -n '/callada por la persona/,$p' | grep -E 'panel: dice|panel: escuchando|conversación: abierta' | sed 's/^/tras callarla: /'
+done
 echo "=== UN SÍ QUE ES NO ==="
 # «Claro que no», «sí, espera» y «no, así está bien» no son permiso para nada: ni borrar, ni apagar, ni enviar (publicar: tramo 23; pagar: tramo 15)
 decir 'nexa recuerdame manana a las 3 de la tarde entregar la tarea de calculo' 1; espera_n 'fin ok' 1 25; gancho "--es oido 'gracias'" 3

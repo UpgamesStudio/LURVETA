@@ -512,6 +512,8 @@ public class OrdenesPrueba {
         // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
         for (String f : new String[] { "copia el registro de la escucha", "cópiame el registro del oído", "pásame el registro de la escucha", "dame el diario de la escucha", "copia el historial del micrófono" })
             ok("«" + f + "» copia el registro de la escucha", "[{\"tipo\":\"diario_escucha\"}]".equals(Ordenes.entender(f)));
+        for (String[] x : new String[][] { { "escribele a nati ya voy", "nati", "ya voy" }, { "mandale a mamita ya llegue", "mamita", "ya llegué" }, { "dile a juan david ya llegué", "juan david", "ya llegué" }, { "mandale un mensaje a nati hola como estas", "nati", "hola como estas" }, { "dile a nati no puedo ir", "nati", "no puedo ir" }, { "todos los dias a las 6 de la tarde escribele a nati ya voy", "nati", "ya voy" } }) {
+            String r = String.valueOf(Ordenes.entender(x[0])).replace("\\", ""); ok("sin «que»: " + x[0] + " → " + r, r.contains("\"contacto\":\"" + x[1] + "\",\"texto\":\"" + x[2] + "\"")); }
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

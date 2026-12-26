@@ -4450,7 +4450,7 @@ public class ManosNexa extends AccessibilityService {
      */
     private Hecho llamar(String contacto, String app) {
         String quien = contacto == null ? "" : contacto.trim();
-        if (quien.isEmpty()) return new Hecho("llamar", false, "No me dijiste a quién llamar");
+        if (quien.isEmpty() || norma(quien).matches("(?:con )?(?:alguien|una persona|otra persona|una amiga|un amigo|un contacto)")) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "¿A quién llamo?"); }
         String numero = null, nombre = null;
         String digitos = quien.replaceAll("[\\s().-]", "");
         boolean porWa = !norma(app).isEmpty();

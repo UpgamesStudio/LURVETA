@@ -55,9 +55,9 @@ echo "avisos del encargo: $(grep -c 'Terminé un encargo' "$RUNNER_TEMP/notas.tx
 echo "versión para la pantalla bloqueada: $(grep -c 'Desbloquea para verlo\|publicNotification' "$RUNNER_TEMP/notas.txt")"
 echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Terminé un encargo')"
 abre_pin() {      # escribe el PIN en el teclado de Android hasta que el celular quede abierto de verdad
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5; do
     # Si Nexa ya dejó el teclado del PIN delante, se escribe ahí; si no, se despierta y se abre
-    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 2; fi; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
+    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; for d in 1 2 3 4 5 6 7 8; do $ADB shell input keyevent 67; done; fi; foto "e21-pin${puesto:+-ella}-$i"; $ADB shell input text 1234; sleep 1; $ADB shell input keyevent 66; sleep 4
     $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || { echo "abierto al intento $i"; return; }
   done; echo "no abrió"; $ADB shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|isKeyguardShowing|mDreamingLockscreen" | head -4
 }
@@ -97,9 +97,11 @@ en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; web
 gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
 marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
 # La lista de rutinas no tiene «Escribir»: se vuelve al inicio. El primer «atrás» puede irse en cerrar el teclado
+# (el cambio de pantalla tarda en este Android: se mira varias veces antes de volver a oprimir, porque un segundo «atrás» guarda la app)
+en_solas() { $ADB logcat -c || true; gancho "--es web pantalla" 1; espera_n 'web dio' 1 10 > /dev/null; $ADB logcat -d -s ManosNexa | grep 'web dio' | grep -q 'Lo que hago sola'; }
 for i in 1 2 3; do
-  $ADB shell input keyevent 4; sleep 2; $ADB logcat -c || true; gancho "--es web pantalla" 2
-  $ADB logcat -d -s ManosNexa | grep 'web dio' | grep -q 'Lo que hago sola' || break
+  $ADB shell input keyevent 4; sleep 2; echo "atrás $i: $($ADB logcat -d -s ManosNexa | grep -oE 'app: atrás.*' | tail -1)"
+  for j in $(seq 1 8); do en_solas || break 2; sleep 1; done
 done
 en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy

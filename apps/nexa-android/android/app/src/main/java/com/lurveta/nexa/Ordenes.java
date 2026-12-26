@@ -673,6 +673,7 @@ final class Ordenes {
         if (texto != null) texto = texto.replaceFirst("(?i)^((?:nexa,? )?(?:por favor,? )?)cancele(?= (?:la|el|las|los|mi|mis|ese|esa|eso|todo|todas|todos)(?: (?:alarmas?|citas?|recordatorios?|temporizador|rutinas?|reuni[oó]n|evento|encargos?|mensaje|env[ií]o))?(?: |$))(?! (?:la|el|las|los|mi|mis) (?!alarma|cita|recordatorio|temporizador|rutina|reuni|evento|encargo|mensaje|env))", "$1cancela");
         if (texto != null) { String c = DeUsted.comun(texto); if (!c.equals(texto)) { String q = entiende(c); if (q != null) texto = c; } }
         String p = entiende(texto);
+        if (p == null && texto != null) { String q = conQue(texto); if (q != null) { p = entiende(q); if (p != null) texto = q; } }      // «escríbele a Nati ya voy»: le falta el «que»
         // Un cronómetro no es una canción
         if (p != null && p.startsWith("[{\"tipo\":\"musica\"") && p.matches("(?s).*\"texto\":\"(?:un |el )?(?:cron[oó]metro|contador|temporizador|silencio|modo .*)\".*")) p = null;
         // «Apagué el wifi», «me apaga el wifi», «pon la mesa»: se cuenta o va para otra persona. Lo ya hecho de un recordatorio sí se anota
@@ -685,6 +686,13 @@ final class Ordenes {
         if (p != null && p.startsWith("[{\"tipo\":\"llamar\"") && p.contains(" que ")) { String corta = DeUsted.sinMotivo(texto); if (corta != null) { String q = entiende(corta); if (q != null && q.startsWith("[{\"tipo\":\"llamar\"")) p = q; } }
         // «Búscame si hay entradas y me cuentas»: que conteste ella; abrir Google no le sirve a quien no ve la pantalla
         return p != null && p.startsWith("[{\"tipo\":\"buscar\"") && p.indexOf("\"tipo\"", 10) < 0 && !p.contains("\"donde\":\"") && Encargos.quiereOir(texto) ? null : p;
+    }
+    private static final Pattern SIN_QUE = Pattern.compile("(?i)^(?<a>.*?\\b(?:escr[ií]bele|escribile|m[aá]ndale|env[ií]ale|dile|d[ií]gale|av[ií]sale|cont[eé]stale|resp[oó]ndele)(?: un)?(?: mensaje| recado| texto| whatsapp)? (?:a |al )(?:mi |la |el )?\\p{L}{2,}(?: \\p{L}{2,})??),? "
+        + "(?<t>(?:ya|voy|estoy|vengo|llego|llegu[eé]|salgo|sal[ií]|hola|buen[oa]s|feliz|felicidades|gracias|perd[oó]n(?:ame)?|te (?:amo|quiero|extra[nñ]o|llamo|espero|aviso|veo|adoro)|nos vemos|c[oó]mo (?:est[aá]s?|vas?|sigues?|le fue|te fue)|d[oó]nde (?:est[aá]s?|andas?)|no (?:puedo|voy|llego|alcanzo|me esperes?))\\b.*)$");
+    /** «Escríbele a Nati ya voy» → «…a Nati que ya voy». null si no es eso o ya trae el «que». */
+    static String conQue(String o) {
+        Matcher m = SIN_QUE.matcher(o.trim()); if (!m.matches() || m.group("a").toLowerCase(java.util.Locale.ROOT).endsWith(" que")) return null;
+        return m.group("a") + " que " + m.group("t").replaceFirst("(?i)^((?:ya )?)llegue\\b", "$1llegué").replaceFirst("(?i)^((?:ya )?)sali\\b", "$1salí");
     }
     /** «Los ajustes del celular», «la calculadora de mi teléfono»: la app es ajustes, calculadora. */
     private static String sinCelular(String a) { return a.replaceFirst("(?i)\\s+(?:de mi|del|de este|de el|en el|en mi)\\s+(?:celular|cel|tel[eé]fono|m[oó]vil|aparato|oppo)$", ""); }

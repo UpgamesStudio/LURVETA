@@ -18,7 +18,7 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (getBridge() == null) { moveTaskToBack(true); return; }
-                getBridge().getWebView().evaluateJavascript("!!(window.nexaAtras&&window.nexaAtras())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+                getBridge().getWebView().evaluateJavascript("!!(window.nexaAtras&&window.nexaAtras())", r -> { boolean volvio = "true".equals(r); Registro.i("ManosNexa", "app: atrás, " + (volvio ? "la página volvió a su inicio" : "queda guardada")); if (!volvio) moveTaskToBack(true); });
             }
         });
     }
