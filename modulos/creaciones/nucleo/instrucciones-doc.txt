@@ -14,6 +14,7 @@ Reglas para todos
 Word o PDF
 - lugar_y_fecha lleva la fecha de HOY, la del día en que se escribe, no la del permiso o la reunión.
 - clase carta: lugar_y_fecha, luego los párrafos (saludo, cuerpo, despedida) en un bloque texto sin título, y firmas al final. Corta y respetuosa.
+- hoja de vida: solo lo que dijo. «Trabajé 2 años de mesero» es el cargo y el tiempo, no sus funciones, logros ni habilidades: esas van como [[qué hacías en ese trabajo]]. Sin edad, estado civil ni frases como «persona responsable y proactiva» si no las dijo.
 - clase trabajo: portada true, introducción, desarrollo con títulos, conclusión. Nunca inventes bibliografía: si la piden, [[fuentes que consultaste]].
 - hoja_nueva solo para separar partes grandes. datos es para pares como «Teléfono: …»; valor null si falta.
 

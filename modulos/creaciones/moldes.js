@@ -15,10 +15,17 @@ const LISTA = {
     motor: [/motor(?:es)? electricos?|motor(?:cito)? de (?:juguete|ventilador|corriente)|motor(?:cito)?/, /gasolina|diesel|combustion|carro|moto\b|avion|cilindros|piston/], engranaje: [/engranajes?|piñon(?:es)?/, null], reloj: [/reloj(?:es)?/, /pared|arena|sol|bolsillo|cuco|digital|torre/], robot: [/robots?|robotic[oa]/, /brazo/], caja_organizadora: [/caja (?:organizadora|con (?:tapa|divisiones)|para guardar|de herramientas|de tornillos)|organizador/, null, true],
     sistema_solar: [/sistema solar|(?:los|ocho) planetas/, null], tierra: [/capas de la tierra|tierra por (?:dentro|capas)|interior de la tierra|(?:el )?planeta tierra/, null], celula: [/celulas?/, /vegetal|solar|nerviosa|bacteria/], atomo: [/atomos?/, null], agua: [/molecula(?: de(?:l)?)? (?:agua|h2o)|h2o/, null], adn: [/adn|dna|doble helice/, null], corazon: [/corazon(?:es)?/, /amor|colgar|dije|san valentin|chocolate|llavero|regalo/], volcan: [/volcan(?:es)?/, null],
     perro: [/perr(?:o|a|it[oa])s?|cachorr[oa]/, /caliente|casa/], gato: [/gat(?:o|a|it[oa])s?/, /hidraulico/], pez: [/pez|peces|pescad(?:o|ito)/, /globo|espada|martillo/], casa: [/casas?|casitas?|vivienda/, /pisos|muñecas|arbol/], castillo: [/castillos?/, /arena|inflable/], puente: [/puentes?/, /arco|piedra|madera/], piramide: [/piramides?/, /egipto|egipcia|keops|giza|triang|cuadrangular|regular|geometric/], arbol: [/arbol(?:es)?/, /navidad|genealogico|bonsai|palma/],
+    camion: [/camion(?:es)?|tractomula|furgon/, /volqueta|mezclador|bomberos|basura|grua|cisterna|tanque|monstruo/], tractor: [/tractor(?:es)?/, null], tren: [/tren(?:es)?|locomotora/, /bala|metro|engranajes|aterrizaje|electrico|delantero|trasero/], helicoptero: [/helicopteros?/, null],
+    helado: [/helados?|cono de helado/, /paleta|vaso|carro|copa/], torta: [/tortas?|pastel(?:es)?|ponque/, /matrimonio|boda|bodas|pollo|grafic[ao]/], hamburguesa: [/hamburguesas?/, null], pizza: [/pizzas?/, null], manzana: [/manzanas?/, /casas|barrio|urbana/],
+    diente: [/dientes?|muelas?/, /leon|ajo|engranaje|sierra/], ojo: [/ojos?|globo ocular/, /cerradura|agua/], cerebro: [/cerebros?/, null], pulmones: [/pulmon(?:es)?|sistema respiratorio/, null], celula_vegetal: [/celulas? (?:de (?:la |una )?planta|vegetal(?:es)?)/, null], cuerpos: [/(?:cuerpos|figuras|solidos) geometric[oa]s/, null],
+    microscopio: [/microscopios?/, /electronico/], telescopio: [/telescopios?/, /hubble|espacial|james/], balanza: [/balanzas?/, /digital|bascula/], martillo: [/martillos?/, /neumatico|pez|tiburon/], tornillo: [/tornillos?|tuercas?/, /caja|destornillador/], llave: [/llaves?/, /llavero|inglesa|tubo|agua|paso|bristol|mecanico/], candado: [/candados?/, null],
+    caballo: [/caballos?|yeguas?|potros?/, /mar|ajedrez|carrusel|fuerza/], vaca: [/vacas?/, null], pajaro: [/pajar(?:o|it[oa])s?|aves?|azulejo/, /casa|jaula|nido|carpintero/], conejo: [/conej(?:o|a|it[oa])s?/, null], dinosaurio: [/dinosaurios?|braquiosaurio|diplodocus/, /rex|tiranosaurio|triceratops|velociraptor|estegosaurio|volador/], mariposa: [/mariposas?/, null],
+    flor: [/flor(?:es)?|girasol(?:es)?|margaritas?/, /ramo|rosa|tulipan|orquidea|partes/], arbol_navidad: [/(?:arbol(?:es)?|pinos?|arbolito) (?:de |pa(?:ra)? )?(?:la )?navidad|arbol navideño|arbolito navideño/, null], gafas: [/gafas|lentes|anteojos/, /contacto|bucear|realidad|camara/], audifonos: [/audifonos?|auriculares|cascos de musica/, /inalambricos chiquitos|de boton|airpods/], camara: [/camaras?(?: de fotos| fotografica)?/, /seguridad|aire|video|web|magmatica/], zapato: [/tenis|zapatos?|zapatillas?/, /mesa|raqueta|cancha|pelota|tacon|ballet/],
+    edificio: [/edificios?|rascacielos|torre de apartamentos/, null], faro: [/faros?/, /carro|moto|delantero/], semaforo: [/semaforos?/, null], columpio: [/columpios?/, null], molino: [/molinos?(?: de viento)?/, /cafe|maiz|carne|agua|eolic/], luna: [/(?:la )?luna/, /fases|media|menguante|creciente|eclipse/], dado: [/dados?/, /veinte|ocho|doce/], nevera: [/neveras?|refrigerador(?:a)?|frigorifico/, /icopor|portatil|playa/], ventilador: [/ventilador(?:es)?|abanico electrico/, /techo|computador|procesador/], puerta: [/puertas?/, /garaje|vidrio|corrediza|reja/],
     guitarra: [/guitarras?/, /electrica/], balon: [/balon(?:es)?|pelotas?/, /baloncesto|basquet|tenis|beisbol|voleibol|playa|rugby|americano/], trofeo: [/trofeos?|copa (?:de campeon|del mundial|dorada)/, null], anillo: [/anillos?|sortijas?/, /saturno/],
 };
 const CLAVES = Object.keys(LISTA); let hechos;
-const uno = k => { if (!LISTA[k]) return null; hechos = hechos || { ...require('./moldes/hechos-1'), ...require('./moldes/hechos-2') }; return JSON.parse(JSON.stringify(hechos[k] ? hechos[k]() : require(path.join(__dirname, 'moldes', `base-${k}.json`)))); };
+const uno = k => { if (!LISTA[k]) return null; hechos = hechos || { ...require('./moldes/hechos-1'), ...require('./moldes/hechos-2'), ...require('./moldes/hechos-3'), ...require('./moldes/hechos-4') }; return JSON.parse(JSON.stringify(hechos[k] ? hechos[k]() : require(path.join(__dirname, 'moldes', `base-${k}.json`)))); };
 /** El molde de lo que se pidió: gana lo primero que se nombra («una lámpara para el escritorio» es una lámpara). null si no hay. */
 function elegir(pedido) {
     const t = llano(pedido); let mejor = null;
@@ -55,6 +62,7 @@ function escala(j, k) {
     const r = JSON.parse(JSON.stringify(j)); for (const p of r.piezas) { estira(p, k); p.mover = { x: (p.mover?.x || 0) * k.x, y: (p.mover?.y || 0) * k.y, z: (p.mover?.z || 0) * k.z }; const q = p.repetir; if (q?.paso) q.paso = { x: q.paso.x * k.x, y: q.paso.y * k.y, z: q.paso.z * k.z }; if (q?.radio) q.radio *= Math.min(k.x, k.y, k.z); }
     return r;
 }
+const DETALLE = /^(?:ojos?|pupilas?|nariz|collar|placa|lengua|dientes|luz|luces|farol|vidrio|parabrisas|ventanas?|llantas?|rines|manijas?|botones|boton)(?: |$)/, luz = c => { const n = parseInt(String(c).slice(1), 16); return .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255); };
 const malas = j => armar(j).avisos.filter(a => /^(suelta|pieza sin)/.test(a)).length, COLOR = /^#[0-9a-f]{6}$/i;
 /** Lleva el modelo a las medidas pedidas. Si solo dijo una y la cosa no se estira (un carro), crece todo parejo. */
 function medir(j, med, libre, vez = 1) {
@@ -67,7 +75,9 @@ function medir(j, med, libre, vez = 1) {
 /** Aplica lo que pidió la IA. Un cambio que no se entiende o que daña el modelo no se hace, y queda en `no`. */
 function ajustar(base, a, { libre = false } = {}) {
     let j = JSON.parse(JSON.stringify(base)); const no = [], hay = id => j.piezas.find(p => p.id === id), antes = malas(j);
-    const mapa = new Map((a.colores || []).filter(c => COLOR.test(c.a) && COLOR.test(c.de)).map(c => [c.de.toLowerCase(), c.a])); for (const p of j.piezas) p.color = mapa.get(String(p.color).toLowerCase()) || p.color;
+    const mapa = new Map((a.colores || []).filter(c => COLOR.test(c.a) && COLOR.test(c.de)).map(c => [c.de.toLowerCase(), c.a])); const grande = j.piezas.map(p => { const m = armar({ ...j, piezas: [p] }).piezas[0]?.medidas || []; return [m.reduce((t, [, v]) => t * v, 1), p]; }).sort((x, y) => y[0] - x[0])[0]?.[1], cuerpo = grande && mapa.get(String(grande.color).toLowerCase());
+    // «un perro negro»: la IA manda todos los colores al negro y se pierden los ojos y el collar. Los detalles se quedan como estaban
+    for (const p of j.piezas) { const a2 = mapa.get(String(p.color).toLowerCase()); if (a2 && !(a2 === cuerpo && p !== grande && DETALLE.test(llano(p.nombre)))) p.color = a2; }
     for (const c of a.piezas || []) {
         const p = hay(c.id); if (!p) { no.push(c.id); continue; } if (COLOR.test(c.color)) p.color = c.color; if (MATERIALES.includes(c.material)) p.material = c.material;
         if (c.tamano > .1 && c.tamano < 10 && c.tamano !== 1) { const q = JSON.stringify(p), m = malas(j); estira(p, { x: c.tamano, y: c.tamano, z: c.tamano }); if (malas(j) > m) { Object.assign(p, JSON.parse(q)); no.push(p.nombre); } }
@@ -77,7 +87,10 @@ function ajustar(base, a, { libre = false } = {}) {
         // Lo que se apoyaba en una pieza quitada conserva su sitio solo si no dependía de ella
         const q = { ...j, piezas: j.piezas.filter(p => !fuera.has(p.id) && !(p.junto_a && fuera.has(p.junto_a))) }; if (malas(q) > antes) no.push(...[...fuera].map(id => hay(id).nombre)); if (q.piezas.length > 1) j = q;
     }
-    j = medir(j, a.medidas, libre);
+    { const f = grande && j.piezas.find(p => p.id === grande.id); if (f && luz(f.color) < 70) for (const p of j.piezas) if (/^ojos?(?: |$)/.test(llano(p.nombre)) && luz(p.color) < 90) p.color = '#e0a030'; }   // en un animal oscuro los ojos se tienen que ver
+    // Si dijo una medida, lo que no nombró se queda como estaba («una mesa de dos metros» no crece de fondo)
+    const med = a.medidas || {}, dijo = ['ancho', 'alto', 'fondo'].filter(q => +med[q] > 0), s0 = dijo.length && libre ? lados(base) : null;
+    j = medir(j, s0 ? { ancho: +med.ancho > 0 ? med.ancho : s0.x, alto: +med.alto > 0 ? med.alto : s0.y, fondo: +med.fondo > 0 ? med.fondo : s0.z } : med, libre);
     for (const p of (a.agregar || []).slice(0, 12)) { if (!p?.id || !p.forma) continue; const id = hay(p.id) ? p.id + '_n' : p.id; if (p.junto_a && !hay(p.junto_a)) { no.push(p.nombre); continue; } const q = { ...j, piezas: [...j.piezas, { ...p, id }] }; j = q; }
     for (const q of ['nombre', 'descripcion', 'voz']) if (String(a[q] || '').trim()) j[q] = String(a[q]).trim();
     j.supuse = [...new Set([...(a.supuse || []).filter(Boolean).slice(0, 3), ...(base.supuse || []).filter(s => /escala|ampliada|modelo de Bohr|cáscara/.test(s))])];

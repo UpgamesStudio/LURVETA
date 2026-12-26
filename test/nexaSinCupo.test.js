@@ -119,6 +119,18 @@ const groq = http.createServer((req, res) => {
     nota(!r.b.limitada && llamadas === 2, 'si solo un modelo agotó el día, contesta el siguiente', `${llamadas} ${r.b.texto}`);
     nota(!registros.some(x => /fotos[ií]ntesis|dile que ya voy|Una pantalla/.test(x)), 'los registros no llevan lo que dijo la persona');
 
+    console.log('\nLas creaciones esperan el cupo en vez de rendirse');
+    pasa(20 * 60e3); nota(llm.espera() === 0, 'con cupo no hay que esperar', String(llm.espera()));
+    modo = 'dia'; llamadas = 0; await charla('gratis');
+    const falta = llm.espera(); nota(falta > 9 * 60e3 && falta <= 10 * 60e3, 'con el cupo del día agotado, espera() dice cuánto falta para probar otra vez', String(falta));
+    const H = require('../modulos/creaciones/hacer');
+    llamadas = 0; r = await H.hacer({ clase: 'modelo', pedido: 'un mueblecito', llm, topes: { ...H.REVISION, ms: 60e3 } });
+    nota(!r.ok && r.motivo === 'SIN_IA' && llamadas === 0, 'si no cabe en su tiempo, queda para otro turno sin llamar al proveedor', JSON.stringify([r, llamadas]));
+    pasa(llm.espera() - 400); modo = 'bien'; llamadas = 0;
+    await H.hacer({ clase: 'modelo', pedido: 'un mueblecito', llm });
+    nota(llamadas > 0, 'si falta poco, espera y sigue');
+    pasa(20 * 60e3); modo = 'pausa'; await charla('gratis'); nota(llm.espera() > 9 * 60e3, 'con el corte por gasto también espera', String(llm.espera()));
+
     await mongoose.disconnect(); await m.stop(); groq.close();
     console.log(`\nNexa sin cupo: ${bien} bien, ${mal} mal`);
     process.exit(mal ? 1 : 0);

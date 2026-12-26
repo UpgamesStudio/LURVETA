@@ -175,12 +175,6 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
         w.pagos[0].status = 'approved'; await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'YA_PAGADA');
         await w.C.antesDePagar('ana', 'plan:pase30'); assert.strictEqual(w.entregas.length, 1);
     });
-    await test('tarjeta de la web en revisión en el banco: no se abre la ventana ni se cobra otra vez, hasta que responda', async () => {
-        const w = await mundo(), D = { producto: 'plan:pase30', medio: 'paypal' }, p = { id: 1, status: 'in_process', transaction_amount: 56000, currency_id: 'COP', external_reference: 'ana|plan:pase30|56000|13.99', date_created: '2026-12-25T19:55:00Z' };
-        w.pagos.push(p); await falla(w.C.iniciar('ana', D), 'PAGO_PENDIENTE'); await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'PAGO_PENDIENTE');
-        await w.C.iniciar('beto', D); p.status = 'rejected'; assert.ok((await w.C.iniciar('ana', D)).url);
-        p.status = 'in_process'; w.caer(true); await falla(w.C.iniciar('caro', D), 'PROVEEDOR');   // sin respuesta de la búsqueda no se inventa un pago
-    });
     await test('una dirección que no es de Mercado Pago no se abre', async () => {
         const mp = MP.crear({ env: { MERCADOPAGO_ACCESS_TOKEN: 'APP_USR-x', MERCADOPAGO_PUBLIC_KEY: 'k' }, transporte: async (m, r) => r === '/users/me' ? { status: 200, data: { site_id: 'MCO' } } : { status: 201, data: { id: 'prefabcdef', init_point: 'https://mercadopago.com.co.malo.example/x' } } });
         await mp.verificar(); await assert.rejects(mp.crearPreferencia({ producto: 'p', titulo: 't', monto: 1, referencia: 'r', vuelta: 'https://a', expira: Date.now(), idempotencia: 'x' }));

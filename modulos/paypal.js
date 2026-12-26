@@ -85,20 +85,32 @@ function crear(config, getToken, { transporte } = {}) {
         return r.data;
     }
 
-    /** Cómo va una orden, sin cobrar nada: { estado, captura } o null si PayPal no respondió. */
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, creada } o null si PayPal no respondió. */
     async function consultarOrden(orderID) {
         if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
         const r = await req('GET', `/v2/checkout/orders/${orderID}`);
         if (r.status !== 200) return null;
-        return { estado: r.data?.status || '', captura: r.data?.purchase_units?.[0]?.payments?.captures?.[0]?.status || '' };
+        const pu = r.data?.purchase_units?.[0];
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', creada: r.data?.create_time || null };
+    }
+
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, usuario, creada } o null si PayPal no respondió. */
+    async function consultarOrden(orderID) {
+        if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
+        const r = await req('GET', `/v2/checkout/orders/${orderID}`);
+        if (r.status === 404) return { estado: 'VOIDED', captura: '', referencia: '', usuario: '', creada: null };   // PayPal borra las que nadie cobró
+        if (r.status !== 200) return null;
+        const pu = r.data?.purchase_units?.[0];
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', usuario: pu?.custom_id || '', creada: r.data?.create_time || null };
     }
 
     /**
      * Verifica dueño, producto y monto de la orden y la captura (idempotente si
-     * ya estaba capturada). Devuelve { captura, referencia }.
+     * ya estaba capturada). Devuelve { captura, referencia, creada }.
      * `validarRef(ref)` decide si la referencia corresponde a lo que se compra.
+     * `antesDeCobrar({ referencia, creada })` corre solo si todavía no se ha cobrado; si lanza, no se cobra.
      */
-    async function capturar(orderID, { usuario, validarRef, usd }) {
+    async function capturar(orderID, { usuario, validarRef, usd, antesDeCobrar }) {
         const fallo = (status, msg, extra = {}) => { const e = new Error(msg); e.status = status; Object.assign(e, extra); return e; };
         if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) throw fallo(400, 'Orden no válida');
         const o = await req('GET', `/v2/checkout/orders/${orderID}`);
@@ -110,16 +122,17 @@ function crear(config, getToken, { transporte } = {}) {
 
         let captura = pu.payments?.captures?.[0];
         if (o.data.status !== 'COMPLETED') {
+            await antesDeCobrar?.({ referencia: pu.reference_id, creada: o.data.create_time || null });
             const c = await req('POST', `/v2/checkout/orders/${orderID}/capture`, {}, { 'PayPal-Request-Id': `ug-cap-${orderID}` });
             if (c.status !== 201 && c.status !== 200) {
                 const rechazo = c.data?.details?.[0]?.issue === 'INSTRUMENT_DECLINED';
-                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, detalle: JSON.stringify(c.data).slice(0, 300) });
+                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, incierto: c.status >= 500, detalle: JSON.stringify(c.data).slice(0, 300) });
             }
             captura = c.data.purchase_units?.[0]?.payments?.captures?.[0];
         }
         if (!captura || captura.status !== 'COMPLETED' || Math.abs(parseFloat(captura.amount?.value) - monto) > 0.001)
             throw fallo(402, 'El pago quedó pendiente en PayPal. Se acreditará cuando se confirme.', { detalle: captura?.status });
-        return { captura, referencia: pu.reference_id };
+        return { captura, referencia: pu.reference_id, creada: o.data.create_time || null };
     }
 
     /**

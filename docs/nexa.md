@@ -118,13 +118,23 @@ cambia: todo sigue siendo solo del dueño.
   pago en revisión no se abre otro. Las compras vivas se revisan solas cada minuto, por si el aviso no llega.
   En la web (`public/upgames-pagos.js`) los planes siguen cobrándose con tarjeta en el formulario de Mercado Pago y con el botón de
   PayPal, y suman «PSE o saldo de Mercado Pago», que abre esta misma ventana y vuelve a `biblioteca.html?compra=ID`. Antes de cobrar
-  un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago en revisión: con uno así, no se cobra otro.
+  un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago de ese plan en revisión o por confirmar: con uno así, no se
+  cobra otro. Los pagos con tarjeta y PayPal de la web los sigue `modulos/pagosPorConfirmar.js`: quedan anotados antes de pedirlos,
+  se vuelve a preguntar por ellos hasta saber cómo terminaron y, pasado su plazo, se puede volver a pagar y salen en el panel.
+  La ventana de Mercado Pago está apagada hasta poner `TIENDA_PSE=1`, en la web y en la app: mientras tanto solo la abre la cuenta del
+  dueño. Lo ya empezado termina y se entrega aunque se apague.
+  Antes de cobrar algo que la cuenta acaba de recibir, o un plan cuando hay otro sin resolver, el servidor pregunta (`preguntar` en
+  `rutas/tienda.js`): responde 409 con `pregunta: { texto, boton, si }` y solo cobra si la misma petición se repite con ese valor en
+  `si: [...]`. La web y la app muestran el texto y dos botones; `POST /tienda/ventana` también lo hace. Al quedar pagado un plan, la
+  ventana que estuviera abierta para él se cierra o no se cobra. Si aun así
+  entran dos pagos, se entregan los dos y Empresa lo avisa en el panel (`LiveTx.dobleDe`) con las referencias; nada se devuelve solo.
 
 | Variable (todas opcionales) | Efecto |
 |---|---|
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
 | `NEXA_BETA=0` | Quita la marca «Beta» de las respuestas |
 | `NEXA_REPORTES=0` | Cierra los reportes de fallos nuevos; los que hay se pueden seguir viendo y borrando |
+| `TIENDA_PSE=1` | Ofrece PSE, saldo y tarjeta en la página de Mercado Pago, en la web y en la app. Sin ella, la app cobra solo con PayPal |
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |

@@ -102,7 +102,20 @@ async function servidor(uri, extra = {}) {
     C.prueba('el login guarda el token Bearer de siempre', /^eyJ/.test(tok || ''));
     C.prueba('sin cookie de sesión', !(await o.ctx.cookies()).some(c => c.name === 'lurveta_web'));
     C.prueba('la API responde con Bearer', (await o.p.evaluate(async () => (await fetch(location.origin + '/notificaciones/count/otto', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })).status)) === 200);
-    await o.ctx.close();
+
+    C.seccion('Términos: la web los pide en cada inicio de sesión; la cuenta los acepta una vez');
+    const pide = p => p.locator('#ug-legal').waitFor({ state: 'attached', timeout: 15000 }).then(() => true, () => false);
+    const segun = p => p.evaluate(async () => { const d = await (await fetch(location.origin + '/legal/aceptacion', { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })).json(); return [d.aceptada, d.enSesion].join(); });
+    C.prueba('al iniciar sesión pide aceptar', await pide(o.p));
+    await o.p.evaluate(() => { const c = document.querySelector('#ug-legal .ugl-cuerpo'); c.scrollTop = c.scrollHeight; });
+    await o.p.locator('#ug-legal .ugl-si[aria-disabled="false"]').click();
+    await o.p.locator('#ug-legal').waitFor({ state: 'detached', timeout: 15000 });
+    C.prueba('al aceptar queda guardado en la cuenta y en la sesión', await segun(o.p) === 'true,true', await segun(o.p));
+    await o.ctx.close(); await espera(1100);
+    const otra = await entrar(S, 'otto');
+    C.prueba('en otro inicio de sesión la web lo vuelve a pedir', await pide(otra.p));
+    C.prueba('y la cuenta sigue aceptada, que es lo que mira la app', await segun(otra.p) === 'true,false', await segun(otra.p));
+    await otra.ctx.close();
 
     C.prueba('sin errores de JavaScript en las páginas', errores.length === 0, errores.join(' | '));
   } catch (e) {

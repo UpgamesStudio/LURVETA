@@ -41,8 +41,11 @@ function fechaDeCarta(clase, j, pedido, H = hoy()) {
 function arreglar(clase, j, pedido, H = hoy()) {
     if (!j || ['modelo', 'excel'].includes(clase)) return j; const p = llano(pedido), dias = resueltas(pedido, H).slice(1), iva = /\biva\b/.test(p) && !/\bsin (?:el )?iva\b|iva incluido|con iva ya/.test(p);
     const unDia = dias.length === 1 ? new RegExp(`(\\d+) de (${MES.join('|')}) de (\\d{4})`).exec(dias[0]) : null, iso = unDia && `${unDia[3]}-${String(MES.indexOf(unDia[2]) + 1).padStart(2, '0')}-${unDia[1].padStart(2, '0')}`;
-    const falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
-    const r = limpia(j); if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
+    const nada = /^(?:null|undefined|n\/?a|sin datos?|desconocid[oa]|—|-)$/i, falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? nada.test(v.trim()) ? '' : (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
+    const r = limpia(j), tapa = !pideSuyo(clase, pedido) && !/llenar|en blanco|formato|planilla|plantilla/.test(p);
+    // Una columna sin datos en casi ninguna fila no enseña nada: se va, y con ella las filas que queden vacías
+    if (tapa) for (const b of [...(r.bloques || []), ...(r.laminas || [])]) if (Array.isArray(b?.columnas) && Array.isArray(b.filas) && b.filas.length) { const hay = (f, i) => Array.isArray(f) && String(f[i] ?? '').trim() && !/^\[\[/.test(f[i]), van = b.columnas.map((_, i) => i).filter(i => !i || b.filas.filter(f => hay(f, i)).length >= b.filas.length / 2); if (van.length > 1 && van.length < b.columnas.length) { b.columnas = van.map(i => b.columnas[i]); b.filas = b.filas.map(f => van.map(i => (Array.isArray(f) ? f[i] : '') ?? '')); } }
+    if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
 }
 /** El total que se dice en voz es el que sacó el código. */
 const totalDicho = (voz, totales) => totales.length !== 1 ? voz : String(voz || '').replace(/(\btotal\b[^.\d]{0,24}?)(\d{1,3}(?:[.,]\d{3})+|\d{4,})/i, (_, a) => a + corta(totales[0]));
@@ -70,9 +73,10 @@ const adorno = l => l.replace(/^(?:Lámina|Paso|Hoja)\s+\d+:?/i, '').replace(/^\
 /**
  * Las cifras escritas que no salen ni de lo que dijo la persona ni de la fuente. `libre`: líneas que no se miran (ejercicios de un quiz).
  */
+const MUCHOS = /\b(?:(?:varios |muchos |miles de |cientos de )(?:miles de )?(?:millones|miles|billones)|(?:decenas|cientos|centenares|miles|millones) de (?:v[ií]ctimas|muert[oe]s|personas|heridos|habitantes|desplazados|desaparecidos|soldados|especies))\b/i;
 function sinSustento(texto, sabe, { libre = () => false, mas = [] } = {}) {
     const hay = [...numeros(sabe).map(x => Math.abs(x.v)), ...mas], H = hoy(), cal = [H.getUTCFullYear(), H.getUTCFullYear() + 1], r = [];
-    for (const l of renglones(texto)) { if (libre(l)) continue; const q = adorno(l); for (const x of numeros(q)) { const v = Math.abs(x.v); if (!x.unidad && Number.isInteger(v) && v <= 12 || cal.includes(v) || esta(x, hay)) continue; if (/\d/.test(q[x.i - 1] || '') || new RegExp(`${x.texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} de (?:${MES.join('|')})`).test(llano(q)) && hay.includes(v)) continue; r.push({ cifra: (x.texto + (x.unidad ? ' ' + x.unidad : '')).trim(), frase: l }); break; } }
+    for (const l of renglones(texto)) { if (libre(l)) continue; const q = adorno(l), mm = MUCHOS.exec(q); if (mm && !llano(sabe).includes(llano(mm[0]))) { r.push({ cifra: mm[0], frase: l }); continue; } for (const x of numeros(q)) { const v = Math.abs(x.v); if (!x.unidad && Number.isInteger(v) && v <= 12 || cal.includes(v) || esta(x, hay)) continue; if (/\d/.test(q[x.i - 1] || '') || new RegExp(`${x.texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} de (?:${MES.join('|')})`).test(llano(q)) && hay.includes(v)) continue; r.push({ cifra: (x.texto + (x.unidad ? ' ' + x.unidad : '')).trim(), frase: l }); break; } }
     return r;
 }
 
@@ -89,6 +93,14 @@ function fechasSinFuente(texto, fuente, tema = '', pedido = '') {
         const mio = [...claves(l)].filter(w => !T.has(w)), igual = dia.some(q => { const s = claves(q.x); return !mio.length || mio.some(w => s.has(w)); });
         if (!dia.length || !igual) { r.push({ cifra: `${m[1]} de ${m[2]}${m[3] ? ' de ' + m[3] : ''}`, frase: l, ...(dia[0] ? { fuente: dia[0].x.slice(0, 300) } : {}) }); break; }
     } return r;
+}
+
+/** Una fecha que está en la fuente general pero el artículo de ese mismo hecho da otra: gana el suyo. */
+function choques(texto, hechos, pedido = '') {
+    const r = [], re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')}) (?:de|del) (\\d{4})`, 'g'), dicho = llano(pedido);
+    for (const l of renglones(texto)) { const m = [...llano(l).matchAll(re)]; if (m.length !== 1 || dicho.includes(`${m[0][1]} de ${m[0][2]}`)) continue; const [, d, mes, an] = m[0], C = claves(l);
+        for (const h of hechos) { const T = [...claves(h.titulo)]; if (!T.length || !T.every(w => C.has(w))) continue; const F = frasesDe(h.texto).slice(0, 4), fechas = F.flatMap(x => [...llano(x).matchAll(re)].map(q => ({ q, x }))).filter(o => o.q[3] === an); if (!fechas.length || fechas.some(o => o.q[1] === d && o.q[2] === mes) || new RegExp(`(?<!\\d)${d}(?:º|°|ro)? de ${mes}`).test(llano(h.texto))) continue; r.push({ cifra: `${d} de ${mes} de ${an}`, frase: l, fuente: fechas[0].x.slice(0, 300) }); break; } }
+    return r;
 }
 
 // ── Cuentas ──
@@ -116,8 +128,18 @@ function esSuyo(clase, j, pedido) {
     if (clase === 'excel' || PERSONAL.includes(j?.clase)) return true; if (clase === 'pagina' && (j?.bloques || []).every(b => ['evento', 'cuentas', 'marcar', 'nota'].includes(b?.tipo) || b?.tipo === 'texto') && (j?.bloques || []).some(b => ['evento', 'cuentas'].includes(b?.tipo))) return true;
     return SUYO.test(llano(pedido).replace(/\b(?:para|pa|a|de|con) (?:mi|mis) (?:hij|herman|sobrin|prim|ti|abuel|mama|papa|profe|jefe|soci|novi|espos|amig|clase|cole|tarea|expo|trabajo)\w*/g, ''));
 }
+/** Antes de escribir: ¿pide algo suyo (una carta, su hoja de vida, una cuenta) o algo que se consulta? */
+const pideSuyo = (clase, pedido) => clase === 'excel' || /\b(?:carta|acta|permiso|renuncia|hoja de vida|curriculum|cotiza\w*|presupuesto|cobro|factura|recibo|invitacion|invita|cumple\w*|lista del|lista de|mercado|contrato|rutina|receta|partido|grado de|mas iva)\b/.test(llano(pedido)) || esSuyo(clase, { clase: '', bloques: [{ tipo: 'texto' }, { tipo: 'x' }] }, pedido);
 const PROMESAS = [[/garant[ií]a\w*|garantizad\w+/i, /garant/], [/(?:en )?menos de (?:una|\d+) (?:hora|minuto|d[ií]a)s?/i, /menos de/], [/24 ?horas|24\/7|todos los d[ií]as/i, /24|todos los dias/], [/env[ií]o gratis|domicilio gratis|sin costo|gratis/i, /gratis|sin costo/], [/certificad[oa]s?/i, /certific/], [/precios? (?:justos?|transparentes?|bajos?|econ[oó]micos?)/i, /preci|econom|barat/], [/repuestos? originales?/i, /original/], [/clientes satisfechos|miles de clientes/i, /clientes/], [/licenciad[oa]s?|titulad[oa]s?/i, /licencia|titul/], [/entrega (?:inmediata|el mismo d[ií]a)/i, /entrega|mismo dia/]];
 function promesas(texto, pedido) { const p = llano(pedido), r = []; for (const l of renglones(texto)) for (const [ve, dijo] of PROMESAS) { const m = ve.exec(l); if (m && !dijo.test(p)) { r.push(f(`La persona no dijo «${m[0]}». Quítalo: no le inventes promesas a su negocio.`, 2, l)); break; } } return r; }
+
+/** En una hoja de vida, lo que la persona no dijo que hacía o sabía queda para confirmar, nunca como cierto. */
+function confirma(j, pedido) {
+    if (j?.clase !== 'hoja_de_vida' || !Array.isArray(j.bloques)) return j; const P = claves(pedido), OK = claves('bachiller mesero vendedor restaurante tienda experiencia laboral trabajo cargo empresa busco deseo aplicar años meses formacion academica estudios idioma'); let hubo = false;
+    const ve = t => { const s = String(t || ''); if (s.length < 5 || /\[\[/.test(s)) return s; const c = [...claves(s)], nuevas = c.filter(w => !P.has(w) && !OK.has(w)); if (!c.length || nuevas.length < Math.max(1, c.length * .4)) return s; hubo = true; return `[[confirma: ${s.replace(/[.\s]+$/, '')}]]`; };
+    const bloques = j.bloques.map(b => b?.tipo === 'texto' && !/formaci|estudi|educa/.test(llano(b.titulo)) ? { ...b, parrafos: (b.parrafos || []).filter(x => String(x).trim()).map(ve) } : b?.tipo === 'lista' || Array.isArray(b?.puntos) ? { ...b, puntos: (b.puntos || []).map(x => typeof x === 'string' ? ve(x) : x) } : b);
+    return { ...j, lugar_y_fecha: null, bloques, faltan: hubo ? [...new Set([...(j.faltan || []).filter(x => !/^foto/i.test(x)).slice(0, 5), 'si es cierto lo que dejé marcado para confirmar'])] : j.faltan };
+}
 
 // ── Quitar lo que quedó sin sustento ──
 const junta = s => llano(s).replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9ñ%]+/g, ' ').trim();
@@ -137,4 +159,4 @@ function podar(j, frases) {
     if (r.bloques) r = { ...r, bloques: r.bloques.filter(b => !vacio(b)) }; if (r.laminas) r = { ...r, laminas: r.laminas.filter(l => l && !vacio(l.lamina)) };
     return { json: r, quite };
 }
-module.exports = { arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
+module.exports = { pideSuyo, confirma, choques, arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
