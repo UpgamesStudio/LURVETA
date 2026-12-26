@@ -79,6 +79,19 @@
             android:taskAffinity="${applicationId}.creaciones"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
+        <!-- Lámina 10: la tarjeta de apoyo. No sale en las apps recientes ni se abre desde fuera de Nexa -->
+        <activity
+            android:name=".ApoyoActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="Nexa"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="${applicationId}.apoyo"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
         <!-- Presta un documento de Nexa a la app que la persona eligió, solo para leer y solo ese -->
         <provider
             android:name=".CreacionArchivo"

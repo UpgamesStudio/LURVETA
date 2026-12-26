@@ -126,6 +126,8 @@
   let sec = 0;
   const nuevoId = () => 'n' + (++sec).toString(36) + Date.now().toString(36).slice(-5);
   const pon = (de, txt, mas) => { const t = Object.assign({ de, txt: String(txt || '') }, mas || {}); S.turnos.push(t); S.turnos = S.turnos.slice(-40); return t; };
+  /** Lo último que dijo se quita de la conversación (una frase de ayuda no se guarda). */
+  const quitaDicho = txt => { for (let i = S.turnos.length - 1; i >= 0; i--) if (S.turnos[i].de === 'tu' && S.turnos[i].txt === txt) { S.turnos.splice(i, 1); break; } S.ultima = ''; };
   const quitaPensando = () => { if (S.pensando) { S.turnos = S.turnos.filter(t => t !== S.pensando); S.pensando = null; } };
 
   // ── API ─────────────────────────────────────────────────────────────────────
@@ -246,6 +248,7 @@
     if (evento === 'terminos-tecla') return teclaDeTerminos(d);
     if (evento === 'terminos-documento') { if (tm && tm.pantalla === 'doc' && tm.doc === d.id && tm.docPon) tm.docPon(Array.isArray(d.parrafos) ? d.parrafos.map(String) : []); return; }
     if (evento === 'creacion') { quitaPensando(); const t = String(d.texto || ''); if (!t) return; pon('nexa', t); return verConversacion({ texto: t, mudo: !S.leer }); }
+    if (evento === 'apoyo-habla') return escuchar();
     if (evento === 'encargos' || evento === 'encargo-tocado') return encargosCambio(d);
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
@@ -551,9 +554,9 @@
     if (!texto || S.enviando) return;
     if (S.tarea) { if (telefono().ocupado) return tostada('Sigo con lo anterior. Di «para» o toca Parar.'); S.tarea = null; }   // una tarea que el teléfono ya soltó no bloquea
     callar(); dejaDeOir();
+    if (deAyuda(texto, porVoz)) return;      // antes de anotarla: esa frase no queda en la conversación
     S.ultima = texto;
     pon('tu', texto);
-    if (deAyuda(texto, porVoz)) return;
     if (!T) return charla(texto, porVoz);
     // La respuesta a una pregunta del teléfono («¿a cuál?», «¿apago?») vuelve al teléfono tal cual
     if (S.espera && conManos()) { S.espera = null; return enTelefono(texto, porVoz, null, { respuesta: true }); }
@@ -576,23 +579,15 @@
     return enTelefono(texto, porVoz, null);          // hay que pensarlo: el teléfono le pide el plan al servidor
   }
 
-  /** Respuesta de ayuda: la contesta el teléfono, sin internet, sin IA y sin cupo. Del caso solo se guarda en qué pregunta va, en memoria. */
+  /** Respuesta de ayuda: la contesta el teléfono en la tarjeta de apoyo, sin internet, sin IA y sin cupo. Esas vueltas no quedan en la conversación. */
   function deAyuda(texto, porVoz) {
     if (!T || typeof T.ayuda !== 'function') return false;
-    const r = json(T.ayuda(texto, S.ayuda ? JSON.stringify(S.ayuda) : ''), null);
-    S.ayuda = (r && r.estado) || null;
-    if (!r || !r.texto) return false;
-    S.espera = null; S.ultima = '';
-    if (r.llamarA && conManos()) {
-      const quien = String(r.llamarA).replace(/^(?:(?:no|s[ií]|mejor|por favor|pues)[, ]+)*(?:(?:ll[aá]ma(?:r|la|lo)?|llame|m[aá]rca(?:le)?|quiero llamar)[, ]+)?(?:(?:al?)[, ]+)?/i, '').trim() || r.llamarA;
-      pon('nexa', r.texto);
-      const pasos = [{ tipo: 'llamar', contacto: quien, peligro: 'si' }];
-      enTelefono('', porVoz, pasos, { directo: pasos });
-      return true;
-    }
-    const t = r.llamarA ? 'Busca a alguien que te acompañe ahora. ' + r.texto : r.texto;
-    pon('nexa', t);
-    verConversacion({ texto: t, porVoz });
+    return enTarjeta(json(T.ayuda(texto, !!porVoz), null), porVoz);
+  }
+  function enTarjeta(r, porVoz) {
+    if (!r) return false;
+    S.espera = null; S.ultima = ''; verInicio();
+    if (porVoz && !r.dicho && r.texto) setTimeout(() => di(r.texto), 1200);      // la tarjeta ya tapó la app, y al taparla se había callado
     return true;
   }
 
@@ -600,7 +595,7 @@
   async function charla(texto, porVoz) {
     S.enviando = true; S.pensando = pon('nexa', 'Pensando…');
     verConversacion();
-    const r = await api('/nexus/chat', { metodo: 'POST', cuerpo: { mensaje: texto, contexto: { pestana: 'app' } }, ms: 40000 });
+    const r = await api('/nexus/chat', { metodo: 'POST', cuerpo: Object.assign({ mensaje: texto, contexto: { pestana: 'app' } }, T && T.ayudaPide ? { ayuda: json(T.ayudaPide(), {}) } : {}), ms: 40000 });
     S.enviando = false;
     quitaPensando();
     if (r.status === 401 && (r.d.code === 'IA_LOGIN' || SESION_FIN.includes(r.d.code))) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
@@ -626,6 +621,8 @@
       pon('nexa', error);
       return verConversacion({ texto: error, porVoz });
     }
+    // El servidor reconoció una frase de ayuda que el teléfono no: va en la tarjeta, y ni la frase ni la respuesta quedan aquí
+    if (r.d.fuente === 'ayuda' && T && T.ayudaServidor && enTarjeta(json(T.ayudaServidor(JSON.stringify(r.d), !!porVoz), null), porVoz)) return quitaDicho(texto);
     const items = Array.isArray(r.d.items) ? r.d.items : [];
     const crudo = String(r.d.texto || '').trim() || (items.length ? `Encontré ${items.length} resultado${items.length === 1 ? '' : 's'}.` : 'Esta vez no tengo una respuesta.');
     const filas = (Array.isArray(r.d.acciones) ? r.d.acciones : []).slice(0, 3).map(a => [a.tipo === 'buscar' ? 'lupa' : 'abrir', String(a.etiqueta || a.valor || 'Abrir'), a.tipo === 'buscar' ? 'Buscar en Lurveta' : 'Abrir en Lurveta', a]);

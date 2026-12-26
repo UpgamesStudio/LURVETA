@@ -92,6 +92,9 @@ final class Hilo {
 
     synchronized void olvidar() { vueltas.clear(); persona = ""; personaApp = ""; ultimo = 0; }
 
+    /** La vuelta que va se borra entera, como si no se hubiera dicho (lo de la respuesta de ayuda no se guarda). */
+    synchronized void olvida() { Vuelta v = vueltas.peekLast(); if (v != null && !v.respondida) vueltas.removeLast(); }
+
     synchronized int vueltas() { return vueltas.size(); }
 
     /** ¿Sigue la conversación? Si pasó mucho sin hablar, empieza de nuevo. */
@@ -327,6 +330,7 @@ final class Hilo {
 
     /** Lo que no entra al hilo ni sale del teléfono: claves, códigos y bancos. */
     static boolean sensible(String frase) {
+        if (!Apoyo.caso(frase).isEmpty()) return true;      // una frase de ayuda no se guarda nunca
         String l = Parecido.llano(frase == null ? "" : frase);
         return l.matches(".*\\b(?:clave|contrasena|password|pin|codigo|cvv|tarjeta|banco|bancaria|nequi|daviplata|bancolombia|cuenta de ahorros|transferencia|token)\\b.*")
             || l.replaceAll("[^0-9]", "").length() >= 6 && l.matches(".*\\d{4,}.*");

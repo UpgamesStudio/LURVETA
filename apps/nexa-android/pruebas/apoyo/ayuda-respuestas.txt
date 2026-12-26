@@ -1,0 +1,336 @@
+# Qué significa cada respuesta a una pregunta de la ayuda: paso|espera|lo que dice. Sale de modulos/nexus/ayuda-respuestas.json: la misma lista para el servidor y el teléfono.
+peligro|peligro|pues sí
+peligro|peligro|la verdad sí
+peligro|peligro|yo creo que sí
+peligro|peligro|ayúdame
+peligro|peligro|tengo miedo
+peligro|peligro|me da miedo lo que pueda hacer
+peligro|sin_peligro|creo que no
+peligro|sin_peligro|la verdad no
+peligro|sin_peligro|ahorita no
+peligro|sin_peligro|para nada
+peligro|peligro|no sé
+peligro|ofrece|me da miedo
+pone|linea:106|pues sí
+pone|linea:106|ay sí
+pone|linea:106|pónmela
+pone|linea:106|ponla
+pone|linea:106|dale
+pone|linea:106|bueno
+pone|linea:106|ayúdame
+pone|linea:123|mejor el 123
+pone|a_quien|a una amiga
+pone|a_quien|a un amigo
+pone|persona:mi mamá|mejor a mi mamá
+pone|ofrece|no sé
+pone|ofrece|me da miedo
+pone|ofrece|me da pena llamar
+peligro|peligro|sí, ahora
+peligro|peligro|sí estoy
+peligro|peligro|ay sí, por favor
+peligro|peligro|creo que sí
+peligro|peligro|sí, tengo las pastillas aquí
+peligro|peligro|no estoy a salvo
+peligro|peligro|no estoy segura aquí sola
+peligro|peligro|necesito ayuda
+peligro|peligro|tal vez
+peligro|peligro|no lo sé
+peligro|peligro|estoy a punto
+peligro|peligro|sí pero no quiero que nadie sepa
+peligro|peligro|tengo mucho miedo
+peligro|peligro|me da miedo hacerme algo
+peligro|peligro|ya no aguanto más
+peligro|peligro|ella tiene miedo de lo que pueda hacer
+peligro|sin_peligro|no
+peligro|sin_peligro|no, tranquila
+peligro|sin_peligro|no, solo estoy triste
+peligro|sin_peligro|nooo
+peligro|sin_peligro|no estoy en peligro
+peligro|sin_peligro|todavía no
+peligro|sin_peligro|en este momento no
+peligro|sin_peligro|no, pero me siento muy mal
+peligro|sin_peligro|no creo
+peligro|sin_peligro|ahora mismo no
+peligro|sin_peligro|claro que no
+peligro|sin_peligro|no tengo miedo
+peligro|ofrece|mal
+peligro|ofrece|estoy en mi casa
+peligro|ofrece|no me siento bien
+peligro|ofrece|no tengo a nadie
+peligro|ofrece|me siento sola
+peligro|ofrece|qué te importa
+peligro|ofrece|no me dejes solo
+peligro|ofrece|asdf
+peligro|ofrece|estoy llorando
+peligro|ofrece|no puedo dormir
+peligro|ofrece|¿por qué preguntas?
+pone|linea:106|sí
+pone|linea:106|sí, por favor
+pone|linea:106|listo, ponla
+pone|linea:106|hágale
+pone|linea:106|de una
+pone|linea:106|claro que sí
+pone|linea:106|póngamela
+pone|linea:106|marca
+pone|linea:106|quiero hablar con ellos
+pone|linea:106|la línea está bien
+pone|linea:106|el 106
+pone|linea:106|bueno, sí
+pone|linea:106|ok
+pone|linea:106|pues dale
+pone|linea:123|pon el 123
+pone|linea:123|no, mejor el 123
+pone|linea:123|mejor una ambulancia
+pone|linea:123|emergencias
+pone|persona:mi hermana Laura|llama a mi hermana Laura
+pone|persona:mi hermana Laura|prefiero a mi hermana Laura, por favor
+pone|persona:mi hermana Laura|no, a mi hermana Laura
+pone|persona:Camila|a Camila
+pone|persona:Camila|mejor con Camila porfa
+pone|persona:Camila|llámale a Camila
+pone|persona:mi papá|mi papá
+pone|persona:mi papá|sí, a mi papá
+pone|persona:mi papá|quiero hablar con mi papá
+pone|a_quien|a alguien de confianza
+pone|a_quien|a un familiar
+pone|a_quien|alguien
+pone|a_quien|a una persona de confianza
+pone|persona:mi mejor amiga|mi mejor amiga
+pone|persona:mi primo|dale, a mi primo
+pone|no|no quiero que llames a mi mamá
+pone|no|ninguna de las dos
+pone|no|olvídalo
+pone|no|deja de preguntar
+pone|linea:123|mejor a la policía
+pone|no|no
+pone|no|no gracias
+pone|no|no quiero
+pone|no|no quiero llamar a nadie
+pone|no|a nadie
+pone|no|no la pongas
+pone|no|nada, déjalo así
+pone|no|mejor no
+pone|no|ahora no
+pone|no|no, no hace falta
+pone|no|no quiero hablar con nadie
+pone|ofrece|no puedo hablar
+pone|ofrece|me da vergüenza
+pone|ofrece|no sé qué decir
+pone|ofrece|¿y qué me van a decir?
+pone|ofrece|no tengo saldo
+pone|ofrece|estoy muy cansada
+pone|ofrece|eso no sirve
+pone|ofrece|mi mamá no me entiende
+pone|ofrece|no tengo a nadie
+pone|ofrece|es que me da miedo que me juzguen
+pone|ofrece|tal vez
+pone|ofrece|me siento sola
+pone|ofrece|no me dejes
+pone|ofrece|mm
+pone|peligro|me quiero matar
+pone|sigue|¿qué hora es?
+pone|sigue|sube el volumen
+pone_peligro|linea:123|sí
+pone_peligro|linea:123|dale
+pone_peligro|linea:123|ayúdame
+pone_peligro|linea:123|pues sí
+pone_peligro|linea:123|auxilio
+pone_peligro|persona:mi mamá|mejor a mi mamá
+pone_peligro|persona:mi mamá|llama a mi mamá
+pone_peligro|no|no
+pone_peligro|no|no, no la pongas
+pone_peligro|no|no quiero llamar
+pone_peligro|ofrece|no sé
+pone_peligro|ofrece|me da miedo
+pone_peligro|ofrece|tengo mucho miedo de llamar
+pone_peligro|ofrece|¿qué hora es?
+pone_peligro|ofrece|no puedo
+pone_peligro|ofrece|déjame pensar
+pone_peligro|ofrece|estoy temblando
+confianza|a_quien|sí
+confianza|a_quien|bueno
+confianza|a_quien|sí, por favor
+confianza|a_quien|a una amiga
+confianza|a_quien|pues sí
+confianza|persona:mi mamá|a mi mamá
+confianza|persona:mi mamá|mi mamá
+confianza|persona:mi mamá|sí, a mi mamá
+confianza|persona:mi mamá|mejor a mi mamá
+confianza|linea:106|mejor la línea
+confianza|linea:106|pon la línea
+confianza|linea:106|ayúdame
+confianza|linea:106|ponme el 106
+confianza|no|no
+confianza|no|no gracias
+confianza|no|a nadie
+confianza|no|tampoco
+confianza|no|no, a nadie
+confianza|ofrece|no tengo a nadie
+confianza|ofrece|no sé
+confianza|ofrece|me da pena
+confianza|ofrece|están dormidos
+confianza|ofrece|no quiero preocuparlos
+quien|persona:Camila|Camila
+quien|persona:Camila|a Camila
+quien|persona:Camila|a Camila, por favor
+quien|persona:mi mamá|mi mamá
+quien|persona:mi mamá|a mi mamá
+quien|persona:mi mamá|mejor a mi mamá
+quien|persona:Juan Pablo|Juan Pablo
+quien|persona:tía Rosa|a tía Rosa
+quien|no|a nadie
+quien|no|no, mejor no
+quien|no|no
+quien|linea:106|mejor la línea
+quien|linea:106|el 106
+quien|ofrece|no sé
+quien|ofrece|no tengo a nadie
+quien|ofrece|no sé a quién
+quien|ofrece|me da vergüenza molestar
+quien|ofrece|a una amiga
+puesto|linea:123|no contestan
+puesto|linea:123|no entra
+puesto|linea:123|suena ocupado
+puesto|linea:123|mejor el 123
+puesto|persona:mi mamá|mejor llama a mi mamá
+puesto|queda|gracias
+puesto|queda|ya
+puesto|queda|listo
+puesto|queda|ya hablé con ellos
+puesto|sigue|¿qué hora es?
+abierto|linea:106|sí
+abierto|linea:106|bueno, ponla
+abierto|linea:106|pon la línea
+abierto|linea:106|ayúdame
+abierto|linea:106|me arrepentí, pon la línea
+abierto|persona:mi mamá|llama a mi mamá
+abierto|queda|no
+abierto|queda|no gracias
+abierto|sigue|¿qué juegos hay?
+abierto|sigue|cuéntame un chiste
+peligro|peligro|sí sí, la verdad sí
+peligro|peligro|pues yo creo que sí mijo, venga ayúdeme
+peligro|peligro|ay no sé, no sé, estoy muy mal
+peligro|peligro|eh… sí señora, ahorita sí
+peligro|peligro|es que me da miedo lo que yo pueda hacer
+peligro|peligro|no sabría decirle si estoy en peligro o no
+peligro|peligro|parce ayúdeme por favor que no me siento seguro
+peligro|peligro|sí, un poquito, estoy sola y me asusta quedarme así
+peligro|sin_peligro|no no, tranquilo, ahorita no
+peligro|sin_peligro|no señor, estoy acá en la casa acostadita no más
+peligro|sin_peligro|nombe no, peligro no, es que estoy muy aburrido
+peligro|sin_peligro|Pues peligro como tal no, solo tengo muchas ganas de llorar.
+peligro|sin_peligro|no, o sea estoy triste pero estoy bien, estoy con mi hermana
+peligro|sin_peligro|nada que ver, solo queria desahogarme un ratico
+peligro|ofrece|¿cómo así? ¿por qué me pregunta eso?
+peligro|ofrece|ehh espere un momentico que está sonando el timbre
+peligro|ofrece|es que hoy terminé con mi novio
+peligro|ofrece|qué pena, no le escuché, ¿me repite?
+pone|linea:106|bueno sí, póngamela ahí
+pone|linea:106|sí sí sí, la línea, hágale
+pone|linea:106|ay sí mijita, márqueme a esa gente por favor
+pone|linea:106|eh pues la ciento seis, sí
+pone|linea:106|prefiero hablar con alguien que no me conozca, ponga la línea
+pone|linea:106|dale, de una, el 106
+pone|linea:123|mándeme una ambulancia por favor, rapidito
+pone|linea:123|llame a emergencias pues, hágame el favor
+pone|persona:mi mamá|a mi mamá, porfa
+pone|persona:Yurany|no, esa línea no, más bien llame a Yurany
+pone|persona:mi tía Gloria|ay, pues, márquele a mi tía Gloria, sí, a ella
+pone|persona:mi hermano|quiero hablar con mi hermano
+pone|persona:Camilo|mmm Camilo, llama a Camilo mejor
+pone|persona:mi hija Paola|comuníqueme con mi hija Paola si es tan amable
+pone|a_quien|mejor a alguien de confianza
+pone|a_quien|pues a una amiga, yo creo
+pone|a_quien|prefiero alguien de mi familia, sí
+pone|no|no gracias, no quiero llamar a nadie
+pone|no|no, ninguna de las dos, déjelo así
+pone|ofrece|ay no sé, me da como pena
+pone|ofrece|¿y eso cobran o qué? ¿quién contesta ahí?
+pone|ofrece|no, es que me da susto hablar con un desconocido
+pone|ofrece|uy no sé, déjeme lo pienso un momentico
+confianza|a_quien|ay sí sí, hágame ese favorcito
+confianza|a_quien|bueno, listo, me gustaría hablar con un amigo
+confianza|persona:mi papá|sí, a mi papá
+confianza|persona:doña Carmen|pues sí, llámeme a doña Carmen, ella me entiende
+confianza|persona:Santi|hágale, timbrale a Santi
+confianza|linea:106|no, prefiero la línea esa que me dijo
+confianza|linea:106|mejor el 106, es que no quiero preocupar a mi familia
+confianza|no|no, no quiero, gracias
+confianza|no|nooo, no llame a nadie, en serio
+confianza|ofrece|es que no quiero molestar a nadie a esta hora
+confianza|ofrece|mmm no sé, ¿y qué les digo?
+quien|persona:mi abuelita|a mi abuelita
+quien|persona:Jhon Jairo|eh, a ver, a Jhon Jairo, sí, a Jhon Jairo
+quien|persona:mi esposo|mi esposo, llame a mi esposo pues
+quien|persona:la profe Marcela|pues yo digo que a la profe Marcela
+quien|no|a nadie, ya no quiero que llame
+quien|no|no, mejor no llame, gracias
+quien|linea:106|ay no, más bien páseme a la línea 106
+quien|linea:106|mejor a los de la línea esa, los del ciento seis
+quien|ofrece|es que yo no tengo a nadie
+quien|ofrece|juemadre, no sé, es que todos están trabajando
+peligro|peligro|si si mija la verdad si
+peligro|peligro|pues yo creo que sí ah no sé estoy muy asustada
+peligro|peligro|ay no se no se decirle
+peligro|peligro|ajá sí mi vale la cosa está fea
+peligro|peligro|eh pues que le digo sí señora
+peligro|peligro|tengo miedo de lo que yo pueda hacer esta noche
+peligro|peligro|ayúdeme por favorcito que no me aguanto
+peligro|peligro|no bueno o sea sí sí estoy en peligro
+peligro|peligro|me da susto quedarme solo conmigo mismo parce
+peligro|sin_peligro|no no señor peligro no es que estoy muy triste
+peligro|sin_peligro|nada que ver parce estoy acostado en mi cama tranquilo
+peligro|sin_peligro|no mijo ahorita no solo tengo ganas de llorar
+peligro|sin_peligro|eh no ave maría no es para tanto estoy en la casa con mi mamá
+peligro|sin_peligro|en este momentico no gracias a dios
+peligro|sin_peligro|sí o sea no no estoy en peligro es que me siento muy sola
+peligro|ofrece|cómo así peligro de qué
+peligro|ofrece|es que ella se fue y me dejó las cosas ahí en la puerta
+peligro|ofrece|espere espere que se me está cortando esto
+pone|linea:106|bueno sí póngamela ahí
+pone|linea:106|hágale pues mijo con la línea esa
+pone|linea:106|eh la ciento seis porfa
+pone|linea:106|sí sí sí márqueme a esa gente que usted dice
+pone|linea:106|no a mi familia no mejor la línea
+pone|linea:106|ajá ponla ahí en el marcador y yo le doy
+pone|linea:106|a mi esposo no bueno mejor sí la de la línea
+pone|linea:123|no mejor el uno dos tres por favor
+pone|linea:123|mándeme una ambulancia rapidito
+pone|linea:123|llame a emergencias señorita se lo ruego
+pone|persona:mi hermana yuli|eh pues a mi hermana yuli porfa
+pone|persona:chichi|márcale al chichi que él siempre me contesta
+pone|persona:doña gladys|no la línea no llámeme a doña gladys
+pone|persona:mi mamita|ay sí a mi mamita por favor
+pone|persona:mi compadre eliécer|prefiero mi compadre eliécer oyó
+pone|persona:la tata|a camilo no a camilo no mejor a la tata
+pone|a_quien|mejor alguien que yo conozca
+pone|a_quien|pues parce prefiero a alguien de confianza la verdad
+pone|no|no gracias ni la línea ni nadie
+pone|no|no no quiero que llame a ninguna parte déjeme quieto
+pone|ofrece|uy no sé me da como pena hablar con desconocidos
+pone|ofrece|y eso cuánto vale es que no tengo minutos
+pone|ofrece|no pero es que qué les digo yo a ellos
+pone|ofrece|no vaya y me regañen o le cuenten a mi papá
+confianza|a_quien|sí sumercé hágame ese favorcito
+confianza|a_quien|ay sí sí por favor llame a alguien
+confianza|a_quien|bueno dale pues
+confianza|persona:mi primo el mono|sí a mi primo el mono
+confianza|persona:yurleidis|eche sí llámate a yurleidis
+confianza|persona:mi tía nubia|pues será a mi tía nubia que vive aquí cerquita
+confianza|linea:106|no a un conocido no más bien la línea esa que me dijo
+confianza|linea:106|prefiero la ciento seis me da pena con mi gente
+confianza|no|no señor no quiero que llame a nadie
+confianza|no|nooo parce no llame a nadie en serio
+confianza|ofrece|es que no quiero preocupar a mi mamá no sé qué hacer
+confianza|ofrece|no sé y si están dormidos a esta hora
+quien|persona:wilmer|a wilmer porfa wilmer el del taller
+quien|persona:mi hija la mayor|eh a ver llámeme a mi hija la mayor
+quien|persona:mi abuelita|a mi papá no espere a mi abuelita mejor
+quien|persona:profe hernán|al profe hernán si es tan amable
+quien|no|no ya no a nadie deje así
+quien|no|mejor no llame no quiero hablar con nadie
+quien|linea:106|ay no más bien póngame la línea de ahorita la ciento seis
+quien|linea:106|a los de la línea esa mejor
+quien|ofrece|pues es que yo no tengo a nadie mijo
+quien|ofrece|no sé déjeme pensar es que todos están lejos

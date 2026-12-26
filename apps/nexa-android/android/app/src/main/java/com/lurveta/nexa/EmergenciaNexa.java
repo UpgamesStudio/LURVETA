@@ -485,9 +485,6 @@ final class EmergenciaNexa {
         try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
         catch (Exception e) { return false; }
     }
-    /** { la línea de emergencias, el país de la red o de la SIM }. Sin red ni SIM el país queda vacío: ahí solo entra el número de emergencias. */
-    static String[] lineaYPais(Context c) { String n = numeroDeLinea(c); return new String[] { n, paisDeLinea }; }
-    private static volatile String paisDeLinea = "";
 
     // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
     void ofrecerLinea(String antes) { ofrecerLinea(antes, false); }
@@ -526,12 +523,17 @@ final class EmergenciaNexa {
     static volatile String[] pruebaPais;
     // La línea de emergencias de donde está el celular, no de donde es la SIM
     private String numeroDeLinea() { return numeroDeLinea(s); }
-    private static String numeroDeLinea(Context s) {
-        String red = "", sim = "", zona = java.util.TimeZone.getDefault().getID(), pais; List<String[]> trae = new ArrayList<>();
-        TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
+    /** { país de la red, país de la SIM, zona horaria }: dónde está el celular. */
+    static String[] donde(Context s) {
+        String[] p = pruebaPais; if (p != null) return p.clone();
+        String red = "", sim = ""; TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
         try { if (tm != null) { red = tm.getNetworkCountryIso(); sim = tm.getSimCountryIso(); } } catch (Exception ignorada) { /* sin teléfono */ }
-        String[] p = pruebaPais; if (p != null) { red = p[0]; sim = p[1]; zona = p[2]; }
-        pais = Socorro.pais(red, sim, zona); paisDeLinea = Socorro.pais(red, sim, "");
+        return new String[] { red, sim, java.util.TimeZone.getDefault().getID() };
+    }
+    private static String numeroDeLinea(Context s) {
+        TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE); List<String[]> trae = new ArrayList<>();
+        String[] d = donde(s); String red = d[0], sim = d[1], zona = d[2], pais;
+        pais = Socorro.pais(red, sim, zona);
         if (Build.VERSION.SDK_INT >= 29 && tm != null && s.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) try {
             for (List<android.telephony.emergency.EmergencyNumber> l : tm.getEmergencyNumberList().values()) for (android.telephony.emergency.EmergencyNumber n : l)
                 if (pais.equalsIgnoreCase(n.getCountryIso())) trae.add(new String[] { n.getNumber(), (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_POLICE) ? "p" : "") + (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_AMBULANCE) ? "a" : "") });

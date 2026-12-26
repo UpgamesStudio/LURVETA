@@ -124,32 +124,33 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public String pedirAyuda() { final String[] r = { "" }; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); actividad.runOnUiThread(() -> { r[0] = TerminosNexa.pedirAyuda(actividad); l.countDown(); }); try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* sigue */ } return r[0]; }
     /**
-     * Respuesta de ayuda dentro de la app: la misma de la voz, aquí mismo y sin servidor. `estado`: el que devolvió la vez
-     * anterior, o "". Devuelve { texto, estado, marcar?, llamarA? } o "" si no es de ayuda. No anota ni registra la frase.
+     * Respuesta de ayuda dentro de la app: la misma de la voz, aquí mismo y sin servidor. Sale en la tarjeta de apoyo. Devuelve
+     * { texto, dicho } (dicho: Nexa ya lo dice en voz alta), o "" si no es de ayuda. No anota ni registra la frase.
      */
     @JavascriptInterface
-    public String ayuda(String texto, String estado) {
-        if (!Ayuda.LISTA) return "";
+    public String ayuda(String texto, boolean porVoz) {
         try {
-            AyudaCaso.Estado e = null; JSONObject j = estado == null || estado.isEmpty() ? null : new JSONObject(estado);
-            if (j != null) e = new AyudaCaso.Estado(j.optString("paso"), j.optString("n"), j.optBoolean("otra"), j.optBoolean("peligro"), j.optBoolean("vez"));
-            String caso = Ayuda.caso(texto); if (caso.startsWith("recado")) caso = "";
-            if (e == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return "";
-            String orden = caso.isEmpty() ? null : Ordenes.entender(texto);
-            if (orden != null && orden.contains("\"tipo\":\"llamar\"")) return "";      // pide llamar a alguien: eso va primero, por el camino de siempre
-            String[] l = EmergenciaNexa.lineaYPais(actividad);
-            AyudaCaso.Paso p = AyudaCaso.sigue(e, texto, caso, l[0], "co".equals(l[1])); if (p == null) return "";
-            JSONObject o = new JSONObject().put("texto", p.texto);
-            if (p.sigue != null) o.put("estado", new JSONObject().put("paso", p.sigue.paso).put("n", p.sigue.n == null ? "" : p.sigue.n).put("otra", p.sigue.otra).put("peligro", p.sigue.peligro).put("vez", p.sigue.vez));
-            if (p.llamarA != null) o.put("llamarA", p.llamarA);
-            if (p.marcar != null) {
-                o.put("marcar", p.marcar);
-                if (EmergenciaNexa.simulada) Registro.i("ManosNexa", "emergencia: marcador con el " + p.marcar + " (simulado)");
-                else try { actividad.startActivity(new android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", p.marcar, null))); }
-                catch (Exception x) { o.put("texto", "No pude abrir el marcador. Marca el " + p.marcar + " tú."); }
-            }
-            return o.toString();
+            ManosNexa m = ManosNexa.viva; ApoyoActivity.alHablar = () -> avisar("apoyo-habla", null);
+            if (m != null) return (porVoz ? m.apoyoDijo(texto) : m.apoyoContesta(texto)) ? new JSONObject().put("texto", "").put("dicho", true).toString() : "";
+            String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) { ApoyoActivity.mostrar(actividad, ApoyoNexa.primero(actividad, caso), true); return ""; }
+            return enTarjeta(ApoyoNexa.oye(actividad, texto));
         } catch (Exception x) { return ""; }
+    }
+    /** Lo mismo cuando la frase la reconoció el servidor: `r` es su respuesta entera. */
+    @JavascriptInterface
+    public String ayudaServidor(String r, boolean porVoz) {
+        try {
+            JSONObject j = new JSONObject(r); ManosNexa m = ManosNexa.viva; ApoyoActivity.alHablar = () -> avisar("apoyo-habla", null);
+            if (m != null) return m.apoyoServidor(j, porVoz) ? new JSONObject().put("texto", "").put("dicho", true).toString() : "";
+            return enTarjeta(ApoyoNexa.delServidor(actividad, j.optJSONObject("ayuda"), j.optString("texto")));
+        } catch (Exception x) { return ""; }
+    }
+    /** Por dónde va el caso y el país, para mandárselo al servidor. */
+    @JavascriptInterface
+    public String ayudaPide() { return ApoyoNexa.paraServidor(actividad, true).toString(); }
+    private String enTarjeta(AyudaCaso.Paso p) throws org.json.JSONException {
+        if (p == null) return ""; ApoyoActivity.mostrar(actividad, p, true); if (p.marcar != null) ApoyoNexa.marcador(actividad, p.marcar);
+        return new JSONObject().put("texto", p.texto).put("dicho", false).toString();
     }
     /** «Escribir a Lurveta»: abre el correo con la dirección que dio el servidor. La persona escribe y envía. */
     @JavascriptInterface

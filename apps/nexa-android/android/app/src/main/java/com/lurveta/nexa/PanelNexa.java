@@ -282,6 +282,11 @@ final class PanelNexa {
     }
     private int quedaHoja;
 
+    /** 0.7, lámina 10: oye encima de una pantalla propia de Nexa, sin taparla y sin decir nada antes. */
+    void oyeSobre(final Tarjeta t) { ui.post(() -> { ui.removeCallbacks(autoCierre); soltarOido(); alOir = null; vestir(t); if (panel == null && !armar()) return; fallos = 0; callada = false; otraVez = false; pidieron = true; empiezaYa(); oyePregunta = true; escuchar(); }); }
+    /** La persona tocó algo en esa pantalla: se calla y deja de oír, sin sonido. */
+    void callaSobre(final String nombre) { ui.post(() -> { if (tarjeta != null && nombre.equals(tarjeta.nombrePagina)) cerrarCallada(false); }); }
+
     /** 0.7: la página sola, sin voz: la app ya dijo la respuesta. */
     void ver(final Tarjeta t) { ui.post(() -> { if (bloqueada()) return; ui.removeCallbacks(autoCierre); vestir(t); if (panel == null) armar(); ui.postDelayed(autoCierre, 60000); }); }
 
@@ -1517,6 +1522,7 @@ final class PanelNexa {
     private final Runnable aLista = () -> ponAro(trabajando ? AroBurbuja.TRABAJA : AroBurbuja.LISTA);
 
     private void ponAro(int e) {
+        ApoyoActivity.oyendo(e == AroBurbuja.OYE);      // la tarjeta de apoyo también enseña cuándo oye
         if (hz != null) {
             ui.removeCallbacks(cierreHz);
             if (estHz == e) return;
