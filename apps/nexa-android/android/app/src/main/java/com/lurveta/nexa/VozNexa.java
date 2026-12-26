@@ -81,6 +81,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     // Solo la última frase de una lectura avisa a la página (id «<lectura>#fin»)
     private void finDeFrase(String id) {
         if (id == null || !id.endsWith("#fin")) return;
+        EcoAyuda.callo(android.os.SystemClock.uptimeMillis());
         String lectura = id.substring(0, id.length() - 4);
         if (lectura.matches("[a-z0-9]{1,16}")) avisar("voz-fin", dato("id", lectura));
     }
@@ -94,7 +95,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         final String lectura = id != null && id.matches("[a-z0-9]{1,16}") ? id : "x";
         if (!vozLista || texto == null || texto.trim().isEmpty()) { avisar("voz-fin", dato("id", lectura)); return; }
         ArrayList<String> frases = partir(texto.length() > 6000 ? texto.substring(0, 6000) : texto);
-        tts.stop();
+        tts.stop(); EcoAyuda.dijo(texto, android.os.SystemClock.uptimeMillis());
         for (int i = 0; i < frases.size(); i++) {
             boolean ultima = i == frases.size() - 1;
             tts.speak(frases.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), lectura + (ultima ? "#fin" : "#" + i));
@@ -124,7 +125,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     }
 
     @JavascriptInterface
-    public void callar() { if (vozLista) tts.stop(); }
+    public void callar() { if (vozLista) tts.stop(); EcoAyuda.callo(android.os.SystemClock.uptimeMillis()); }
 
     // ── Dictado ────────────────────────────────────────────────────────────────
     @JavascriptInterface
@@ -226,7 +227,9 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         @Override public void onResults(Bundle results) {
             escuchando = false;
             tono(false);
-            avisar("oido-final", dato("texto", mejor(results)));
+            String oyo = mejor(results); long ya = android.os.SystemClock.uptimeMillis();
+            if (EcoAyuda.pideAyuda(oyo, ya)) { Registro.i("VozNexa", "oído: se parece a su propio aviso de emergencia, solo se pregunta"); EcoAyuda.marca(oyo, ya); }
+            avisar("oido-final", dato("texto", oyo));
         }
         @Override public void onPartialResults(Bundle partial) {
             String t = mejor(partial);

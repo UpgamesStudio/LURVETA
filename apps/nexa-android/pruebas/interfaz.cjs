@@ -1004,8 +1004,10 @@ const RESPUESTAS = {
     await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
     await p.evaluate(() => { Object.assign(window.NexaTelefono, { inicioOs: () => 'apagado', abrirInicioOs: () => true, manoOs: () => true, abrirManoOs: () => { window.__tel.llamadas.push(['mano']); return true; } }); });
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
-    await boton(p, 'Realidad aumentada').click();
-    c.prueba('en la de prueba, junto a «Lurveta OS como inicio» está «Realidad aumentada» y abre la cámara con la mano', /Lurveta OS como inicio\s*Realidad aumentada/.test(await texto(p)) && (await tel(p)).some(l => l[0] === 'mano'));
+    const van = await p.evaluate(() => [...document.querySelectorAll('.ob-pantalla:not([inert]) .ob-va')].map(b => b.textContent.trim()));
+    c.prueba('en la de prueba, «Realidad aumentada» está junto a «Lurveta OS como inicio»', van.indexOf('Realidad aumentada') > 0 && van[van.indexOf('Realidad aumentada') - 1] === 'Lurveta OS como inicio', JSON.stringify(van));
+    await boton(p, 'Realidad aumentada').click(); const abrio = await tel(p);
+    c.prueba('y abre la cámara con la mano', abrio.some(l => l && l[0] === 'mano'), JSON.stringify(abrio.slice(-6)));
     await boton(p, 'Realidad aumentada').scrollIntoViewIfNeeded(); await foto(p, '22m-ajustes-mano');
     await p.evaluate(() => ['inicioOs', 'abrirInicioOs', 'manoOs', 'abrirManoOs'].forEach(k => { delete window.NexaTelefono[k]; }));
     await boton(p, 'Mis creaciones').click();

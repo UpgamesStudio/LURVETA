@@ -299,7 +299,7 @@ final class PanelNexa {
     /** Con un paso de la guía a la vista la hoja no se va por tiempo: la persona está haciéndolo. */
     private boolean esperaGuia() { if (tarjeta == null || !tarjeta.guia || !GuiaNexa.activa()) return false; ui.postDelayed(this.autoCierre, 5000); return true; }
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
-    private final Runnable finDeVoz = () -> { if (diceAhora()) return; if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
+    private final Runnable finDeVoz = () -> { if (diceAhora()) return; if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EcoAyuda.callo(calloEn); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
     private Runnable trasCallar;
     /** La callaron o la cerraron: lo que iba a decir enseguida («¿Necesitas algo más?», volver a oír) ya no va. */
@@ -541,6 +541,7 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
+            final boolean conElDedo = sostenido;              // abrió el micrófono con el dedo puesto: lo que dice es suyo
             boolean suToque = sostenido || hojaPorToque || panel != null && !pidieron;      // con el panel ya cerrado, lo que llega tarde no es de un toque suyo
             if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
             if (!t.isEmpty()) hojaPorToque = false;           // lo que siga (otra pregunta, la conversación abierta) va sin la hoja
@@ -551,8 +552,15 @@ final class PanelNexa {
             boolean suelta = soltoEn > 0; ui.removeCallbacks(trasSoltar);
             if (!t.isEmpty() && oidoAOscuras()) { cierraAOscuras("panel: lo oído llegó con la pantalla apagada y sin motivo, se descarta"); return; }
             soltoEn = 0; if (suelta && t.isEmpty() && alOir == null) { Registro.i(TAG, "burbuja: la soltó sin decir nada, me cierro"); EscuchaNexa.pausa(false); cerrarCallada(); return; }
+            // 0.7.1: acaba de decir «Si es una emergencia, llama al 123» y oye algo parecido: nunca llama, ni escribe, ni pone el número. Si no esperaba
+            // otra respuesta, lo pregunta (sin un «sí» no pasa nada): pudo ser su voz, pero también alguien que de verdad lo necesita
+            final long yaMs = SystemClock.uptimeMillis();
+            boolean suAviso = !t.isEmpty() && !conElDedo && EcoAyuda.pideAyuda(t, yaMs), espera123 = s.emergencia != null && s.emergencia.preguntoLaLinea();
+            if (suAviso && !espera123 && alOir == null && tocarHoja == null && !EmergenciaNexa.enCurso) { Registro.i(TAG, "panel: se parece a su propio aviso de emergencia, no la activa: pregunta"); fallos = 0; EcoAyuda.marca(t, yaMs); enviar(t, false); return; }
+            // Con la pregunta «¿Pongo el 123 en el marcador?» puesta, solo se descarta la pregunta misma: «llama al 123» ahí ya es un «sí»
+            suAviso = suAviso && (!espera123 || EcoAyuda.esLaPregunta(t));
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
-            if (esEco(t, true)) {
+            if (suAviso || esEco(t, true)) {
                 Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
                 // Mientras dice lo que va a hacer («Llamo a Nati»), ponerse a oír otra vez dejaba la llamada esperando: sigue donde iba
                 if (tocarHoja != null && alOir == null) { String sigue = cortado; Runnable despues = trasCortado; cortado = null; trasCortado = null; if (sigue != null) hablar(sigue, despues); else if (despues != null) despues.run(); return; }
@@ -2805,7 +2813,7 @@ final class PanelNexa {
             dicho = t.substring(0, corte + 1).trim() + " Di «sigue» para oír el resto.";
             resto = t.substring(corte + 1).trim();
         }
-        ultimoDicho = dicho;
+        ultimoDicho = dicho; EcoAyuda.dijo(dicho, SystemClock.uptimeMillis());
         ecoVisto = "";
         if (hz != null && !dicho.isEmpty() && !diaHz) { if (falloHz) hz.fallar(dicho); else if (yaEscrito()) hz.decirSinLetras(dicho); else hz.decir(dicho); falloHz = false; }
         // tiempo de sobra para decirlo, por si el motor de voz nunca avisa que terminó (o lo lee TalkBack)

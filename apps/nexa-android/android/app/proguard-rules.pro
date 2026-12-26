@@ -42,3 +42,12 @@
 # TensorFlow Lite (el oído propio): su código nativo busca clases y métodos de Java por su nombre
 -keep class org.tensorflow.lite.** { *; }
 -dontwarn org.tensorflow.lite.**
+
+# 0.7.1: encoger y renombrar sí, reescribir no. Las pruebas corren sobre una versión depurable, donde R8 no optimiza; en la que se reparte sí lo
+# hacía, y eso puede dañar librerías que buscan sus propias clases o miran quién las llama. Así las dos quedan hechas con las mismas reglas
+-dontoptimize
+
+# ML Kit y lo que usa por dentro (leer textos e imágenes): registra sus piezas por nombre
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-dontwarn com.google.mlkit.**

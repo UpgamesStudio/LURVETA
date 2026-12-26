@@ -1096,6 +1096,8 @@ public class ManosNexa extends AccessibilityService {
     /** parecida: no se oyó «nexa» tal cual sino una palabra que suena casi igual al empezar la frase; pudo no ser para ella. */
     void despertar(String orden, boolean parecida) {
         if (panel == null) return;
+        // 0.7.1: «…Nexa ya no se puede usar. Si es una emergencia, llama al 123» dicho por ella misma no la despierta con una emergencia
+        if (orden != null && EcoAyuda.pideAyuda("nexa " + orden, SystemClock.uptimeMillis())) { Registro.i(TAG, "escucha: es su propio aviso de emergencia, no lo tomo"); return; }
         // 0.6.4: mientras suena un audio de un chat que Nexa puso, un «nexa» que se oiga sale de ese audio: no es una orden y
         // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
         // En la pública, una emergencia pedida mientras algo suena en el celular tiene cuenta atrás: pudo decirla un video. Sin un «no», llama
@@ -1308,6 +1310,11 @@ public class ManosNexa extends AccessibilityService {
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
         if (!BuildConfig.PUBLICA) InicioNexa.mirar(this);      // una orden escrita en la app puede ser la primera: sin mirar, «abre Lurveta OS» se buscaba como app
+        // 0.7.1: lo oyó el micrófono y se parece a su propio aviso («…llama al 123»): no se avisa ni se llama a nadie. Solo pregunta si pone el número
+        if (emergencia != null && EcoAyuda.marcada(texto, SystemClock.uptimeMillis())) {
+            if (emergencia.preguntoLaLinea()) { if (!EcoAyuda.esLaPregunta(texto)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]"); if (emergencia.insiste(true)) return true; emergencia.lineaLista(); }
+            espera = null; Registro.i(TAG, "emergencia: se parece a su propio aviso, solo pregunta"); return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"linea\"}]");
+        }
         // Con la ayuda ya en marcha, un «cancela» a secas (dicho un instante tarde) es la falsa alarma: no es algo para que Nexa lo piense
         if (emergencia != null && emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(texto)).matches()) texto = "falsa alarma";
         // «Cállate» con la ayuda en marcha calla la voz y nada más: la ayuda sigue, y no se le pregunta a nadie qué quiso decir
