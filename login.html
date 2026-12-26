@@ -12,10 +12,10 @@
         // Enlace de invitación (?ref=usuario): se recuerda 30 días para el registro
         var ref = (p.get('ref') || '').replace(/[^\w.-]/g, '').slice(0, 40);
         try { if (ref) localStorage.setItem('ug_ref', JSON.stringify({ c: ref, t: Date.now() })); } catch (e) {}
-        // ?volver=./ o ./public/... → tras iniciar sesión vuelve a donde estaba (solo rutas internas).
+        // ?volver=./, ./nexa/ o ./public/... → tras iniciar sesión vuelve a donde estaba (solo rutas internas).
         var v = p.get('volver') || '';
         if (/[?&](volver|login|registro|reset_token|verif)(=|&|$)/.test(v)) v = '';   // la portada los reenvía aquí: evitaría un bucle
-        window.UG_VOLVER = /^\.\/((public\/[\w.-]+\.html)?(\?[\w=&%.~+-]*)?)$/.test(v) ? v : './public/biblioteca.html';
+        window.UG_VOLVER = /^\.\/((public\/[\w.-]+\.html|nexa\/)?(\?[\w=&%.~+-]*)?)$/.test(v) ? v : './public/biblioteca.html';
         if (!p.get('reset_token') && !p.get('verif')) {
           if (localStorage.getItem('user_admin') && localStorage.getItem('token')) {
             location.replace(window.UG_VOLVER);
@@ -620,6 +620,8 @@
             }
         }
 
+        // La versión que se acepta al crear la cuenta: igual que modulos/versionLegal.js
+        const TERMINOS_VERSION = 'T9.4-P4.9';
         // ⭐ FUNCIÓN: REGISTRO
         async function registrarUsuario(usuario, email, password) {
             setLoading(true);
@@ -632,6 +634,7 @@
                         usuario, 
                         email, 
                         password,
+                        legal: { acepto: true, version: TERMINOS_VERSION },   // «Al crear tu cuenta aceptas…» está a la vista en esta pantalla
                         ref: (() => { try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); return r && Date.now() - r.t < 30 * 864e5 ? r.c : ''; } catch (_) { return ''; } })()
                     })
                 });

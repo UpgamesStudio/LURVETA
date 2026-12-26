@@ -41,6 +41,7 @@
 'use strict';
 
 const mongoose = require('mongoose');
+const sinEtiquetas = require('../modulos/sinEtiquetas');
 const crypto = require('crypto');
 const SyncChat = require('../modulos/syncChat');
 
@@ -49,7 +50,7 @@ const PAGINA = 40, MAX_MIEMBROS = 5000, MAX_GRUPOS_POR_USUARIO = 80;
 const ETIQUETAS = ['juegos', 'mods', 'emuladores', 'android', 'pc', 'consolas', 'creadores', 'arte', 'musica', 'memes', 'noticias', 'ayuda', 'competitivo', 'anime', 'tecnologia', 'social'];
 const MOTIVOS_REPORTE = { menores: 1, zoofilia: 1, abuso: 1, gore: 1, sexual: 1, odio: 1, acoso: 1, spam: 1, estafa: 1, otro: 1 };
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
-const limpio = (s, max) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
+const limpio = (s, max) => sinEtiquetas(String(s ?? '')).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
 const linea = (s, max) => limpio(s, max).replace(/\s+/g, ' ');
 const nuevoCodigo = () => crypto.randomBytes(6).toString('base64url').replace(/[-_]/g, '').slice(0, 8).padEnd(8, 'x');
 const online = f => !!f && Date.now() - new Date(f).getTime() < 2 * 60e3;

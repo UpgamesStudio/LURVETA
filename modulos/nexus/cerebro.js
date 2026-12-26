@@ -14,12 +14,22 @@
 
 const Hilo = require('./hilo');
 const llm = require('./llm');
+const Agotada = require('./iaAgotada');
 const H = require('./herramientas');
 const { sinEnlaces } = H;
-const { clasificar } = require('./intencion');
+const { clasificar, norm, sinIA } = require('./intencion');
+
+// La segunda red de la respuesta de ayuda (modulos/nexus/ayuda.js): si la regla de frases no la reconoció y el modelo sí, contesta
+// solo esta marca y el servidor pone la respuesta de siempre, con sus textos y sus números. Cambia en cada arranque: nadie la
+// puede escribir en un mensaje para fabricarla, y se borra de lo que llega por si acaso.
+const MARCA = `AYUDA${require('crypto').randomBytes(3).toString('hex')}`;
+const marcada = t => { const m = new RegExp(`${MARCA}\\W{0,2}([12])?`, 'i').exec(String(t || '')); return m ? (m[1] === '2' ? 'otra' : 'propia') : null; };
+/** ¿Lo que lleva escrito es la marca, o puede ser su comienzo? Entonces no se muestra. */
+const quizaMarca = t => { const x = String(t || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/^\W+/, ''); return x.includes(MARCA) || MARCA.startsWith(x.slice(0, MARCA.length)); };
 
 const MAX_RONDAS = 3;
-const PLAZO_MS = 24000;        // tiempo total para responder; el cliente espera 40 s
+const PLAZO_MS = 34000;        // tiempo total para responder, con lo que toque esperar el cupo del minuto; el cliente espera 40 s
+const AGUANTA_MS = 24000;      // de ese tiempo, lo que puede esperar una llamada a que se reponga el cupo
 const PLAZO_LLAMADA_MS = 12000;
 // Memoria de la conversación: cuántos mensajes anteriores ve Nexa y cuánto de cada uno
 const TURNOS = 12, LARGO_USUARIO = 1000, LARGO_NEXA = 1000, LARGO_CODIGO = 2400;
@@ -48,6 +58,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
     const lineas = [
         'Eres Nexa, la IA de Lurveta (cuenta y Lurs compartidos): Biblioteca (juegos indie, mods, apps y software de la comunidad), Videos, Blogs, Chats, Academy (cursos de programación), Planes (Premium, Lurs, retiros) y Business. Sin publicidad ni Live. Cercana y clara; tuteas, vas al grano, en el idioma del usuario.',
         'FORMATO: empieza con UNA frase corta (máx. 15 palabras) que responda; la app la usa de titular. Luego, si aporta, párrafos cortos separados por línea en blanco o listas ("- " o "1. "). **Negrita** para nombres clave; código en bloques ```. Sin tablas, HTML, # ni enlaces. Breve (2-6 frases) salvo código, explicaciones o planes.',
+        `Si dice en serio que quiere morir o hacerse daño, responde SOLO ${MARCA}1; si habla de otra persona que está así, SOLO ${MARCA}2.`,
         'Entiende qué quiere; no todo es buscar en el catálogo:',
         '- Quiere APRENDER o pide cursos → academy_cursos; recomienda solo esos cursos y propón abrir Academy (ir_a academy con el slug). Si no hay curso del tema, dilo y da un plan breve. Nunca presentes publicaciones como cursos.',
         '- Pregunta general, de programación o técnica → respóndela tú, sin el catálogo.',
@@ -99,6 +110,7 @@ function estadisticas() {
 
 // Algunos modelos escriben la llamada a herramienta como texto: no mostrarla nunca
 const limpiarTexto = s => sinEnlaces(String(s || '')
+    .replace(new RegExp(`${MARCA}\\W?[12]?`, 'gi'), '')
     .replace(/<\/?function[^>]*>[\s\S]*?(<\/function>|$)/gi, '')
     .replace(/\[?\b(?:id|ids)\s*[:=]\s*[a-f\d]{24}\]?/gi, '')
     .replace(/\(\s*[a-f\d]{24}\s*\)/gi, '')
@@ -143,7 +155,7 @@ async function esDueno(usuario, deps) {
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
- * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium }
+ * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium, tope: sin IA hoy, 'tope' (el gasto del día) o 'cuentas' (muchas cuentas nuevas) }
  * @param {object} deps dependencias para las herramientas
  * @returns {Promise<{texto, items, acciones, fuente, herramientas, intencion, limitada}>}
  */
@@ -166,15 +178,16 @@ async function responder(p, deps) {
     // El resto se recorta, como antes, para que una conversación larga no encarezca cada mensaje.
     const ultimaConCodigo = previos.map(h => h.rol === 'assistant' && /```/.test(h.texto)).lastIndexOf(true);
     previos.forEach((h, i) => mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol !== 'assistant' ? LARGO_USUARIO : i === ultimaConCodigo && i >= previos.length - 4 ? LARGO_CODIGO : LARGO_NEXA).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') }));
-    mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
+    mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500).replaceAll(MARCA, '') });
 
-    let texto = '', fuente = null, motivo = llm.disponible() ? 'sin_respuesta' : 'sin_clave';
+    let texto = '', fuente = null, motivo = p.tope ? p.tope : llm.disponible() ? 'sin_respuesta' : 'sin_clave';
+    const conIA = !p.tope && llm.disponible();
     // Lo que la intención deja claro se consulta AQUÍ, antes de llamar al modelo (son lecturas baratas y con caché):
     // el modelo recibe el dato oficial ya en la primera vuelta. Ahorra una ronda entera (tokens y segundos), evita que
     // decida no consultar y conteste de memoria, y con menos rondas cabe más gente en el cupo del proveedor.
     let cursos = null;
     const seguro = !intento.heredada && intento.confianza >= 4;
-    if (llm.disponible()) {
+    if (conIA) {
         const dato = async (nombre, args, intro) => {
             try { const r = await ejecutores[nombre](args); if (r && !r.error) { usadas.push(nombre); mensajes.push({ role: 'system', content: `${intro}: ${recorte(r.texto || r)}` }); return r; } } catch (_) {}
             return null;
@@ -200,17 +213,19 @@ async function responder(p, deps) {
     const esfuerzo = p.premium && ['tecnica', 'educativa'].includes(intento.intencion) ? 'medium' : 'low';
     // GitHub: solo para la cuenta del dueño (fase de prueba) y solo cuando el mensaje habla de un repositorio
     if (ctx.usuario && /github|repositorio|\brepo\b|pull request|\bPRs?\b/i.test(p.mensaje) && await esDueno(ctx.usuario, deps)) { ctx.dueno = true; herramientas = [...herramientas, H.GITHUB_DEF]; }
-    if (llm.disponible()) {
+    if (conIA) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {
             // Premium usa el modelo más potente (lo dicen los Términos) y respuestas más largas; gratis, el modelo rápido.
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
-            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, esfuerzo,
-                alTexto: typeof p.alTexto === 'function' ? acc => { const t = parcial(acc); if (t) p.alTexto(t); } : undefined });
+            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, aguanta: AGUANTA_MS, esfuerzo,
+                alTexto: typeof p.alTexto === 'function' ? acc => { const t = quizaMarca(acc) ? '' : parcial(acc); if (t) p.alTexto(t); } : undefined });
             if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }
             fuente = `Nexa · ${r.modelo}`;
+            const ayuda = marcada(r.mensaje.content);
+            if (ayuda) return { ayuda, texto: '', items: [], acciones: [], fuente, herramientas: usadas, intencion: 'ayuda', limitada: false, uso: { entrada: 0, salida: 0 }, ms: Date.now() - t0 };
             const llamadas = r.mensaje.tool_calls || [];
             if (!llamadas.length) { texto = limpiarTexto(r.mensaje.content); if (!texto) motivo = 'vacia'; break; }
             mensajes.push({ role: 'assistant', content: r.mensaje.content || null, tool_calls: llamadas });
@@ -245,11 +260,13 @@ async function responder(p, deps) {
         }
     }
 
-    const limitada = !texto;
+    const limitada = !texto, agotada = !limitada ? null : p.tope ? p.tope : llm.sinCupo({ rapido: !p.premium });
+    let aviso = null;
     if (limitada) {
         // Lo que el modelo alcanzó a proponer no se mezcla con el respaldo: empieza limpio
         salida.items.clear(); salida.acciones.length = 0;
-        texto = await modoBasico(p, ejecutores, intento);
+        aviso = agotada ? Agotada.texto(agotada, desdeTelefono(p) ? 'telefono' : 'chat') : null;
+        texto = await modoBasico(p, ejecutores, intento, aviso);
         fuente = fuente ? `${fuente} (respaldo)` : 'Nexa · modo básico';
         deps.logger?.warn?.(`[nexus] respaldo · motivo=${motivo} · intencion=${intento.intencion}`);
     }
@@ -266,7 +283,7 @@ async function responder(p, deps) {
     }
     medir(Date.now() - t0, intento.intencion, limitada ? motivo : null);
     // Si Nexa falló y respondió en modo básico, no se cobra (Términos: «si Nexa falla, la respuesta no se cobra»)
-    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
+    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, sinCupo: agotada, soloAviso: !!aviso && texto === aviso, sinRespuesta: limitada && ((!!aviso && texto === aviso) || /limitada,? (?:y|así que) no puedo/.test(texto)), uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
 }
 
 /**
@@ -274,10 +291,16 @@ async function responder(p, deps) {
  * No convierte una pregunta general en una búsqueda ni devuelve publicaciones ante una petición educativa:
  * si no puede ayudar, lo dice y ofrece lo que sí tiene.
  */
-async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
+async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial), aviso = null) {
     const lista = rs => rs.map(r => `- **${r.titulo}** · ${r.categoria}${r.descargas ? ` · ${r.descargas} descargas` : ''}`).join('\n');
     const regla = async tema => (await ej.reglas_upgames({ tema })).texto;
     const accion = (valor, etiqueta, extra) => ej.proponer_accion({ tipo: 'ir_a', valor, etiqueta, ...extra });
+    // Sin IA no se adivina: se contesta lo de los planes (también si sigue el hilo) y lo que se entiende por sí solo. Lo demás,
+    // claro: ahora no se puede y qué sigue funcionando. La misma regla en la web y en la app (intencion.js, sinIA)
+    const sabe = sinIA(p.mensaje, p.historial);
+    if (sabe.planes) intento = { ...intento, intencion: 'premium', tema: 'premium' };
+    else if (aviso ? !sabe.propio : intento.heredada && intento.tema === 'premium') return aviso || LIMITADA;
+    else if (aviso && intento.heredada) intento = { ...intento, ...clasificar(p.mensaje), tema: null };   // sin el tema de antes
     const i = intento.intencion;
 
     if (i === 'saludo') return '¡Hola! Soy Nexa. Ahora mismo mi IA está con disponibilidad limitada, pero puedo contarte qué hay en Lurveta, mostrarte los cursos de Academy, buscar en el catálogo o revisar tu cuenta. ¿Qué necesitas?';
@@ -297,6 +320,7 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
 
     if (i === 'tecnica') {
         if (intento.aprender) { const r = await ej.academy_cursos({ tema: intento.aprender }); if (r.hay_curso_del_tema) await accion('academy', 'Ver el curso en Academy', { curso: r.cursos[0].slug }); }
+        if (aviso) return aviso;
         return 'Puedo ayudarte con eso, pero ahora mismo mi IA está con disponibilidad limitada y no puedo revisar código ni diagnosticar un problema con precisión. Vuelve a preguntarme en unos minutos. Si es un problema con una publicación concreta, usa «Reportar» en su detalle; si es con tu cuenta, escribe a Soporte desde el botón ? de la biblioteca.';
     }
 
@@ -322,6 +346,7 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
         const consulta = require('./intencion').norm(p.mensaje).replace(/\b(recomiendame|recomienda|busco|buscar|buscame|muestrame|quiero|algo|de|del|para|un|una|unos|unas|el|la|los|las|me|mi|hay|tienes|dame|que|recomiendas|juegos?|mods?)\b/g, ' ').replace(/\s+/g, ' ').trim();
         let r = consulta.length >= 3 ? await ej.buscar_contenido({ consulta, limite: 5 }) : null;
         if (r?.resultados?.length) { await ej.mostrar_contenido({ ids: r.resultados.map(x => x.id) }); return `Esto encontré en el catálogo de Lurveta:\n${lista(r.resultados)}`; }
+        if (aviso && consulta.length >= 3 && intento.confianza < 4) return aviso;   // «los juegos olímpicos»: no era del catálogo
         const cat = /\bmods?\b/.test(p.mensaje.toLowerCase()) ? 'Mod' : /\bjuegos?\b/.test(p.mensaje.toLowerCase()) ? 'Juego' : undefined;
         r = i === 'recomendacion' && !cat ? await ej.recomendar_para_mi({ limite: 5 }) : await ej.tendencias({ tipo: 'popular', categoria: cat, limite: 5 });
         if (!r.resultados?.length) return 'No encontré publicaciones para eso ahora mismo. Prueba con otras palabras en el buscador de la biblioteca.';
@@ -337,8 +362,10 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial)) {
         return regla(intento.tema);
     }
 
+    if (aviso) return aviso;   // la IA se quedó sin cupo: se dice claro, sin fingir que se entendió
     // Sin señal clara: no se improvisa una lista de publicaciones; se pide una aclaración breve
-    return 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
+    return LIMITADA;
 }
+const LIMITADA = 'Ahora mismo mi IA está con disponibilidad limitada y no puedo responder bien a esa pregunta. Sí puedo ayudarte con cosas de Lurveta: contarte qué servicios hay, mostrarte los cursos de Academy, buscar juegos, mods o apps en el catálogo, o revisar tu cuenta y tus retiros. ¿Con cuál de esas te ayudo? También puedes repetir tu pregunta en unos minutos.';
 
 module.exports = { nombraLurveta, responder, sistema, limpiarTexto, parcial, modoBasico, estadisticas, cifrasNuevas, PLAZO_MS };

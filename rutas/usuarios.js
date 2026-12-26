@@ -91,6 +91,7 @@ app.delete('/auth/users/:id', verificarAdmin, async (req, res) => {
         if (u && adminPanel.esOwnerEmail(u.email)) return res.status(400).json({ success: false, error: 'La cuenta del dueño no se puede eliminar' });
         await Usuario.findByIdAndDelete(req.params.id);
         if (u?.usuario) await NombresReservados.reservar(u.usuario).catch(e => logger.warn(`[nombres] reservar: ${e.message}`));
+        if (u?.usuario) await require('../modulos/nexus/cuentaNexa').borrar(u.usuario, { cierre: true }).catch(e => logger.warn(`[nexa] al eliminar cuenta: ${e.message}`));
         // Espacio Business del usuario: si esto falla, la reconciliación periódica lo termina
         await require('../modulos/business').alEliminarCuentas([req.params.id]).catch(e => logger.warn(`[business] al eliminar cuenta: ${e.message}`));
         res.json({ success: true, ok: true });

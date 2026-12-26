@@ -18,8 +18,10 @@ const MODOS = ['describir', 'traducir', 'preguntar'];
 
 /** → { ok:true, dataUrl, bytes, tipo } o { ok:false, status, code, error } */
 function validarImagen(imagen) {
-    const m = typeof imagen === 'string' && imagen.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!m) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'Manda la captura como imagen JPEG, PNG o WebP.' };
+    // Primero el comienzo y después las letras, buscando una que no sirva: así una foto muy grande no llena la pila de la expresión
+    const c = typeof imagen === 'string' && imagen.slice(0, 40).match(/^data:(image\/(?:jpeg|png|webp));base64,(?=[A-Za-z0-9+/])/);
+    const m = c && [c[0], c[1], imagen.slice(c[0].length)], cola = m ? m[2].slice(-2) : '';
+    if (!m || /[^A-Za-z0-9+/]/.test(m[2].slice(0, m[2].length - (cola === '==' ? 2 : cola.endsWith('=') ? 1 : 0)))) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'Manda la captura como imagen JPEG, PNG o WebP.' };
     const bytes = Math.floor(m[2].length * 3 / 4) - (m[2].endsWith('==') ? 2 : m[2].endsWith('=') ? 1 : 0);
     if (bytes > MAX_BYTES) return { ok: false, status: 413, code: 'IMAGEN_GRANDE', error: 'La captura pesa demasiado (máximo 3 MB). Bájale la calidad e inténtalo de nuevo.' };
     if (bytes < 100) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'La captura llegó vacía.' };
@@ -123,10 +125,10 @@ async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'espa
     if (!ORIGENES.includes(origen)) origen = 'pantalla';
     const tarea = origen === 'camara' ? TAREA_CAMARA : TAREA;
     pregunta = String(pregunta || '').replace(/[\u0000-\u001f«»]+/g, ' ').trim().slice(0, 300);
-    idioma = String(idioma || 'español').replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español';
+    idioma = String(idioma || 'español').slice(0, 200).replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español';
     if (modo === 'preguntar' && !pregunta) modo = 'describir';
     const instruccion = modo === 'traducir' ? tarea.traducir(idioma) : modo === 'preguntar' ? tarea.preguntar(pregunta) : tarea.describir;
-    const r = await llm.completar({ vision: true, maxTokens: modo === 'traducir' ? 900 : 500, temperatura: 0.2, timeout: 25000, mensajes: [
+    const r = await llm.completar({ vision: true, maxTokens: modo === 'traducir' ? 900 : 500, temperatura: 0.2, timeout: 25000, aguanta: 15000, mensajes: [
         { role: 'system', content: SISTEMA(origen, donde) },
         { role: 'user', content: [{ type: 'text', text: instruccion }, { type: 'image_url', image_url: { url: imagen } }] },
     ] }).catch(() => null);

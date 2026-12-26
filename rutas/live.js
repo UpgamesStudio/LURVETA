@@ -78,12 +78,14 @@ const TxSchema = new mongoose.Schema({
     metodo:       { type: String, default: '' },                   // tarjeta_mp | paypal | monedas | saldo | pase
     ref:          { type: String, required: true, unique: true },  // idempotencia (orden PayPal / clave del regalo)
     captureId:    { type: String, default: '', index: true },
+    dobleDe:      { type: String },                                 // ref del otro pago del mismo plan en el mismo intento: el panel lo avisa para decidir si se devuelve
     acreditada:   { type: Boolean },                                // false = registrada pero aún sin entregar (modulos/upcoins.entregarUnaVez)
     estado:       { type: String, enum: ['completada', 'retenida', 'liberada', 'revertida'], default: 'completada' },
     liberarEn:    { type: Date, default: null },
     fecha:        { type: Date, default: Date.now, index: true },
 }, { collection: 'live_transacciones', timestamps: false });
 TxSchema.index({ estado: 1, liberarEn: 1 });
+TxSchema.index({ dobleDe: 1 }, { sparse: true });
 TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { creadorPendiente: true } });
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);
@@ -102,7 +104,7 @@ const livesActivos = () => process.env.LIVES_ACTIVOS === '1';
 
 function registrar(app, server, deps) {
     const { verificarToken, verificarAdmin, Usuario, Notificacion, logger, config, validarSesion, usuarioOpcional, estaSuspendido, getPayPalAccessToken } = deps;
-    const paypal = PayPal.crear(config, getPayPalAccessToken);
+    const paypal = deps.paypal || PayPal.crear(config, getPayPalAccessToken);
     const pp = paypal.req;
     const ppActivo = paypal.activo;
     // Verificar credenciales con PayPal al arrancar (y reintentar si falla la red)
@@ -492,7 +494,7 @@ function registrar(app, server, deps) {
     app.post('/live/muestra', verificarToken, async (req, res) => {
         try {
             const img = String(req.body?.img || '');
-            if (!/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 400000) return err(res, 400, 'Imagen no válida');
+            if (img.length > 400000 || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(img)) return err(res, 400, 'Imagen no válida');
             const l = await Live.findOne({ creador: req.usuario, estado: 'en_vivo' }).select('_id titulo').lean();
             if (!l) return ok(res, { revisado: false });
             if (!(await Limites.permitir(`muestra:${l._id}`, [[60000, 1]]))) return ok(res, { revisado: false });
@@ -704,6 +706,8 @@ function registrar(app, server, deps) {
                     return res.sendStatus(200);
                 }
             }
+            // La tienda sabe devolver todo lo que vende (planes, Business, Lurs y accesos), igual que con Mercado Pago
+            if (reversorExtra) { if (captureId) await reversorExtra(String(captureId), sancionar); return res.sendStatus(200); }
             // Acceso directo pagado con PayPal: anular la parte del creador y el desbloqueo
             const acceso = captureId && await UC.ledger.cambiarEstado(Usuario, LiveTx, { tipo: 'acceso', captureId, $or: [{ estado: { $in: ['retenida', 'liberada'] } }, { estado: 'revertida', creadorEstado: { $exists: true } }] }, 'revertida');
             if (acceso) {
@@ -714,7 +718,7 @@ function registrar(app, server, deps) {
             }
             // No se marca «revertida» hasta terminar: si el proceso cae a medias, el reintento de PayPal o la recuperación lo completan
             const compra = captureId && await LiveTx.findOne({ tipo: 'compra', captureId: String(captureId), estado: { $ne: 'revertida' } }).lean();
-            if (!compra) { if (captureId && reversorExtra) await reversorExtra(captureId, sancionar); return res.sendStatus(200); }
+            if (!compra) return res.sendStatus(200);
             // Con las monedas se anula todo lo que pagó con ellas y sigue retenido (regalos y accesos directos)
             const { regalos: revertidos } = await UC.revertirCompra(Usuario, LiveTx, compra, { motivo: `PayPal ${ev.event_type}`, sancionar, cascada: true });
             logger.warn(`[live] ${ev.event_type}: compra de @${compra.usuario} revertida, ${revertidos} regalo(s) retenido(s) anulados`);

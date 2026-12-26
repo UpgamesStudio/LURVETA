@@ -69,6 +69,8 @@ const PANTALLA = { paquete: 'com.whatsapp', ancho: 1080, alto: 2400, android: 34
     r = await llamar('POST /nexus/manos', 'jhonatan', { paso: 0, pantalla: PANTALLA });
     nota(r.c === 400, 'sin tarea responde 400');
     nota(M.validarAccion({ tipo: 'abrir_app', paquete: 'com.whatsapp; rm -rf /' }, M.limpiarPantalla(PANTALLA)) === null, 'un paquete con caracteres raros no pasa');
+    const conCodigo = JSON.stringify(M.limpiarPantalla({ nodos: [{ i: 0, t: 'Tu código de verificación' }, { i: 1, t: '482913', k: 1 }, { i: 2, d: 'Copiar 482913' }, { i: 3, t: 'Cuesta 35.000 pesos' }] }));
+    nota(!/482913/.test(conCodigo) && /35\.000/.test(conCodigo) && /"i":1/.test(conCodigo), 'un código a la vista no llega al modelo, y lo demás sí');
     nota(M.limpiarPantalla({ nodos: Array.from({ length: 500 }, (_, i) => ({ i, t: 'x'.repeat(400) })) }).nodos.length === 300 && M.limpiarPantalla({ nodos: [{ i: 0, t: 'x'.repeat(400) }] }).nodos[0].t.length === 160, 'hasta 300 nodos y textos de 160');
 
     console.log('\nNexa · órdenes al agente desde la app');

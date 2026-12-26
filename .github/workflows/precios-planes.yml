@@ -1,0 +1,33 @@
+# Los precios de los planes y sus cobros, con un Mongo de verdad (en memoria) y las pasarelas simuladas. Las pruebas generales solo
+# corren en los PR hacia main; esta es corta y corre en el PR que toca los precios.
+name: Precios de los planes
+on:
+  pull_request:
+    paths:
+      - 'modulos/preciosPlanes.js'
+      - '.github/workflows/precios-planes.yml'
+permissions:
+  contents: read
+concurrency:
+  group: precios-planes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node test/tienda.test.js
+      - run: node test/paypal.test.js
+      - run: node test/compras.test.js
+      - run: node test/comprasTienda.test.js
+      - run: node test/academy.test.js
+      - run: node test/academyUnidad.test.js
+      - run: node test/businessPagos.test.js
+      - run: node test/nexa-inteligencia.test.js
+      - run: node test/vigenciasPremium.test.js

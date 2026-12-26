@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.lurveta.com 'self'; base-uri 'none'; form-action 'none'">
+<title>Nexa para Android | Lurveta</title>
+<meta name="description" content="Nexa, la asistente de Lurveta para tu celular Android. Pídeselo hablando y lo hace en tu teléfono. Solo en Latinoamérica.">
+<!-- Se indexa cuando la descarga esté abierta: hasta entonces, no -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lurveta.com/nexa/">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" type="image/png" sizes="96x96" href="/public/icons/icon-96.png?v=4">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nexa.css">
+</head>
+<body>
+<main>
+  <!-- La página: un botón y tres respuestas -->
+  <section id="inicio" class="centro">
+    <svg class="aro" viewBox="0 0 160 160" aria-hidden="true"><path d="M136 49A64 64 0 1 1 111 24" /><circle cx="125.3" cy="34.7" r="10"/></svg>
+    <h1>Nexa</h1>
+    <p class="lema">Pídeselo hablando. Lo hace en tu celular.</p>
+    <button id="bajar" class="pri alto" type="button" disabled>Descargar para Android</button>
+    <p id="datos" class="chico" role="status">Un momento</p>
+    <nav aria-label="Antes de instalarla">
+      <a class="fila" href="#instalar"><b>Cómo se instala</b><span>Tres pasos, con lo que verás en pantalla</span></a>
+      <a class="fila" href="#permisos"><b>Qué permisos pide</b><span>Uno por uno, y para qué sirve cada uno</span></a>
+      <a class="fila" href="#oficial"><b>Cómo sé que es la oficial</b><span>La huella de esta versión</span></a>
+    </nav>
+  </section>
+
+  <section id="instalar" hidden>
+    <h1 tabindex="-1">Cómo se instala</h1>
+    <ol class="pasos">
+      <li><b>Abre el archivo que bajaste</b><span>Se llama <span data-archivo>Nexa.apk</span> y está en Descargas.</span></li>
+      <li><b>Permite instalar desde tu navegador</b><span>Android lo pregunta la primera vez. Después puedes quitarlo.</span></li>
+      <li><b>Toca Instalar y entra con tu cuenta</b><span>Es la misma de Lurveta.</span></li>
+    </ol>
+    <div class="aviso"><b>Si te sale un aviso</b><p>Nexa lee la pantalla y toca por ti, y Android avisa de cualquier app así. Si la bloquea, no apagues tu protección: <a href="mailto:mr.m0onster@protonmail.com?subject=Nexa%20no%20se%20deja%20instalar">escríbenos</a>.</p></div>
+    <a class="sec" href="#inicio">Ya la instalé</a>
+  </section>
+
+  <section id="permisos" hidden>
+    <h1 tabindex="-1">Qué permisos pide</h1>
+    <p class="sub">Ninguno al abrirla. Cada uno, cuando enciendes su función.</p>
+    <ul class="lista">
+      <li><b>Accesibilidad</b><span>Abrir apps, tocar y leer la pantalla</span></li>
+      <li><b>Micrófono</b><span>Oírte. No guarda tu voz</span></li>
+      <li><b>Notificaciones</b><span>Leerte mensajes y avisos</span></li>
+      <li><b>Contactos y llamadas</b><span>Llamar y escribir por el nombre</span></li>
+      <li><b>Cámara</b><span>Billetes, papeles y qué hay al frente</span></li>
+      <li><b>Ubicación</b><span>«¿Dónde estoy?» y la emergencia</span></li>
+    </ul>
+    <p class="fuerte">Nunca entra a apps de banco. No se puede activar.</p>
+  </section>
+
+  <section id="oficial" hidden>
+    <h1 tabindex="-1">Cómo sé que es la oficial</h1>
+    <p class="sub">Nexa solo se descarga aquí, en lurveta.com. Si te la pasan por un chat o está en otra página, no es la nuestra.</p>
+    <div class="aviso"><b>La huella de esta versión</b><p>Es un código que cambia si alguien toca el archivo. Compáralo con el del que bajaste.</p><code id="huella" class="huella">Todavía no hay una versión publicada.</code><button id="copiar" class="copiar" type="button" hidden>Copiar</button></div>
+  </section>
+
+  <section id="fuera" hidden>
+    <svg class="aro grande" viewBox="0 0 200 200" aria-hidden="true"><circle class="base" cx="100" cy="100" r="80"/><path class="gris" d="M177.3 120.7A80 80 0 1 1 79.3 22.7"/><circle cx="156.6" cy="43.4" r="11"/></svg>
+    <h1 tabindex="-1">Por ahora, Nexa está en Latinoamérica</h1>
+    <p class="sub">Desde aquí todavía no se puede descargar. En la web de Lurveta sí puedes conversar con Nexa.</p>
+    <a class="pri" href="/?lv=nexus">Hablar con Nexa aquí</a>
+    <button id="declara" class="sec" type="button">Estoy en Latinoamérica</button>
+  </section>
+  <noscript><p class="sub">Para descargar Nexa, enciende JavaScript en tu navegador.</p></noscript>
+</main>
+<script src="/public/ug-session.js"></script>
+<script src="nexa.js"></script>
+</body>
+</html>

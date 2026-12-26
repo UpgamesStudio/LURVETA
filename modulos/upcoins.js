@@ -142,8 +142,8 @@ async function revertirCompra(Usuario, LiveTx, tx, { motivo = '', sancionar = fa
         if (await ledger.cambiarEstado(Usuario, LiveTx, { _id: g._id, estado: 'retenida' }, 'revertida')) regalos++;
     await despues?.();
     if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de ${tx.monedas} monedas`, fechaListaNegra: new Date() } });
-    await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
-    return { regalos };
+    const fin = await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+    return { regalos, primera: fin.modifiedCount === 1 };
 }
 
 /** Mensaje claro cuando no alcanza. */

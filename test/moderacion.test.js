@@ -84,4 +84,17 @@ test('promoción de lives: rendimiento decreciente (no se compra el primer puest
     assert.ok(L.puntosPromo(300) < 100 * 3);                        // 100 espectadores (×3) siempre ganan
 });
 
+test('limpieza de textos: quita las mismas etiquetas de siempre', () => {
+    const limpia = require('../modulos/sinEtiquetas');
+    for (const [t, sale] of [['hola', 'hola'], ['', ''], ['<b>hola</b>', 'hola'], ['a < b', 'a < b'], ['a < b > c', 'a  c'], ['3 > 2', '3 > 2'], ['<>', ''], ['<<b>>', '>'],
+        ['<scr<b>ipt>x', 'ipt>x'], ['<img src=x\nonerror=y>z', 'z'], ['uno <b', 'uno <b'], ['<b>uno</b> <i', 'uno <i'], ['><', '><'], ['te quiero <3 😀 <u>ñ</u>', 'te quiero ñ']]) assert.strictEqual(limpia(t), sale, t);
+    // Igual a la expresión de antes en miles de textos, bien y mal cerrados
+    const piezas = ['<', '>', '<<', '>>', '<b>', '</b>', '<a href="x">', '<script', '</script>', '<!--', '-->', ' ', '\n', 'hola', 'ñ', '😀', '"', "'", '=', '/', '&lt;', '3', '\u0000', '\ud83d'];
+    let n = 7; const azar = m => (n = (n * 48271) % 2147483647) % m;
+    for (let i = 0; i < 20000; i++) { let t = ''; for (let k = azar(14); k >= 0; k--) t += piezas[azar(piezas.length)]; assert.strictEqual(limpia(t), t.replace(/<[^>]*>/g, ''), JSON.stringify(t)); }
+    const t0 = Date.now();
+    for (const p of ['<', '<b', '<b>', '> <', 'a']) limpia(p.repeat(1e6));
+    assert.ok(Date.now() - t0 < 3000, `${Date.now() - t0} ms`);
+});
+
 console.log(`\n${passed} pruebas OK`);

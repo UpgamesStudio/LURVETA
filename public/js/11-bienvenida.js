@@ -9,7 +9,7 @@
 //     (y cierra la sesión si la hay).
 (function ugAceptacionLegal() {
   // Súbela al publicar una versión nueva de los Términos o de la Privacidad (igual que modulos/versionLegal.js)
-  const TERMINOS_VERSION = 'T9.3-P4.8';
+  const TERMINOS_VERSION = 'T9.4-P4.9';
   const [, VT, VP] = /^T([\d.]+)-P([\d.]+)$/.exec(TERMINOS_VERSION);
   const K_INV = 'ug_legal_inv', K_SES = 'ug_legal_ses';
   const LANDING = '/';
@@ -43,7 +43,7 @@
     // Sin marca en este navegador (datos borrados, otra pestaña…): el servidor sabe si esta sesión ya aceptó
     try {
       const r = await api(s), d = await r.json().catch(() => ({}));
-      if (r.ok && d.aceptada && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
+      if (r.ok && d.enSesion && d.version === TERMINOS_VERSION) { LS.setJSON(K_SES, { v: TERMINOS_VERSION, u: s.usuario, s: h, f: d.fecha }); return; }
     } catch (_) {}
     if (sesion()?.token === s.token) mostrar(s, h);
   }

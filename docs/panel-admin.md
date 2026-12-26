@@ -37,6 +37,7 @@ La empresa completa en una pantalla. Código: `rutas/empresa.js` · pruebas: `te
 | Resumen | Ingresos, costos, ganancia y margen contra el mes anterior; caja y meses que alcanza; cuentas activas, nuevas y Premium; deuda con creadores; **alertas** por urgencia; **metas** del mes; gráfico de 6 meses |
 | Finanzas | Estado de resultados de 6 meses; **costos e ingresos reales** del mes (se agregan, editan ✏️ y quitan); balance de hoy; proyección al cierre; ventas por producto |
 | Operación | **Diagnóstico** real de cada servicio, **monitoreo en vivo** (disponibilidad, errores, tiempos de respuesta), servidor, errores, seguridad y fraude, trabajo pendiente, **respaldo** y cuánto se guarda cada dato |
+| Operación → Computador de los encargos | Si está conectado, cuántos encargos hay y la IA gastada hoy. **Crear clave** la muestra una sola vez y anula la de antes; **Anular** lo deja afuera al instante. Pide la sesión del dueño, no la llave maestra |
 | Crecimiento | ARPU, ARPPU, conversión a pago, % Premium, churn de Premium, CAC, LTV, LTV ÷ CAC, usuarios y referidos |
 | Metas y parámetros | Comisión de la pasarela, caja disponible y metas mensuales |
 
@@ -98,6 +99,9 @@ PUT    /admin/empresa/costos/:id         { mes, categoria, concepto, usd, recurr
 DELETE /admin/empresa/costos/:id?mes=AAAA-MM
 POST   /admin/empresa/diagnostico
 POST   /admin/empresa/respaldo
+GET    /admin/empresa/casa               { encendida, casas, encargos, hoy, iaVuelve }
+POST   /admin/empresa/casa               crea la clave de la casa (se ve solo aquí) y anula las de antes
+DELETE /admin/empresa/casa/:id           la anula
 ```
 
 ## Actividad en vivo

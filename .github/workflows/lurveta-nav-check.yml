@@ -6,6 +6,10 @@ on:
     branches: [main]
 permissions:
   contents: read
+# Un commit nuevo cancela la corrida anterior de su rama o PR; en main cada corrida va aparte y ninguna se cancela
+concurrency:
+  group: lurveta-nav-check-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest

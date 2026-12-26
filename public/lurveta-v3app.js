@@ -163,7 +163,7 @@ ${micro()}
 <button data-a="banner-cerrar" aria-label="Cerrar" style="${BTN};position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#C9C2B8">${ic('M6 6l12 12M18 6L6 18', 16)}</button>
 <span style="position:relative;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:${A}">PREMIUM</span>
 <span style="position:relative;display:block;margin-top:8px;padding-right:30px;${SERIF};font-size:27px;line-height:1">Saca más de <em style="color:${A}">Lurveta.</em></span>
-<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más mensajes de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
+<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más uso de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
 <button class="v3-press" data-a="ir" data-s="economy" style="${BTN};position:relative;margin-top:14px;height:40px;padding:0 18px;border-radius:20px;background:${A};color:#0B0A0C;font-size:13.5px;font-weight:600">Ver planes</button>
 </div>`;
   function decidirBanner() {
@@ -376,7 +376,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
       // Falló de verdad: el punto se cae del aro. Lo que pide la cuenta o el cupo no es un fallo y va con la firma de siempre
       if (!E) actual = `${nxYo(N.q)}${nxConAro('falla', 'No pude responder.', esc(N.error), `<button data-a="nexa-reintentar" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 29px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px;white-space:nowrap">Intentar otra vez</button>`)}`;
       else actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
-<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</p>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button></div>`;
     } else {
       const acc = (N.acciones || []).length ? `<div class="${nxaFase === 'escribe' ? 'nx-entra' : ''}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
@@ -462,7 +462,7 @@ ${NX ? NX.hueco('piensa', 36, 9.6) : ''}
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
-<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</span>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button>
 </div>`;
     } else {
@@ -610,7 +610,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
   // La respuesta anterior pasa al hilo (solo las que salieron bien; como mucho 8 turnos en pantalla)
   function archivarTurno() {
     const N = S.nexa;
-    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length }].slice(-8);
+    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length, ayuda: N.ayuda }].slice(-8);
   }
   const PAUSA_CONV = 3 * 3600e3;   // igual que el servidor (modulos/nexus/memoria.js): una pausa de 3 h empieza otra conversación
   function turnosDe(historial) {
@@ -651,7 +651,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       const r = await jenviar('/nexus/historial', 'DELETE');
       if (!r.ok) { if (b) { b.disabled = false; b.textContent = 'Nueva conversación'; } toastV3('No se pudo empezar de cero. Inténtalo otra vez.'); return; }
     }
-    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true;
+    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true; S.nxAyuda = null;
     S.nexa = { q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     toastV3('Conversación nueva. Nexa ya no recuerda lo anterior.');
     ir('home', { foco: true });
@@ -682,6 +682,28 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     if (n === nexaSeq) S.nexa = { ...S.nexa, escribiendo: false };
     return fin || { ok: false, error: 'La respuesta se cortó. Inténtalo otra vez.' };
   }
+  const zonaDe = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } };
+  const NEXA_VACIA = () => ({ q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' });
+  function tarjetaApoyo(j) {
+    ++nexaSeq; S.nxAyuda = null; S.nexa = NEXA_VACIA(); S.nxHilo = (S.nxHilo || []).filter(t => !t.ayuda);
+    ir('home', { reemplazar: true, sinAnim: true, sinFoco: true });
+    window.LurvetaApoyo.abrir({
+      respuesta: j,
+      enviar: async (mensaje, estado) => {
+        const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        try { const r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje, contexto: { pestana: 'v3-nexa' }, ayuda: { estado, zona: zonaDe(), tarjeta: true } }) }); return r.ok ? await r.json() : null; }
+        finally { clearTimeout(t); }
+      },
+      // Ya habla de otra cosa: esa respuesta sigue en el chat de siempre
+      alSalir: (r, mensaje) => { if (r) { ponerRespuesta(mensaje, r); ir('nexa', { sinAnim: true }); } },
+    });
+  }
+  function ponerRespuesta(q, j) {
+    const lista = Array.isArray(j.items) ? j.items : [], { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+    S.nexa = { ...NEXA_VACIA(), q, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+    S.nxIrActual = true;
+  }
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
@@ -699,14 +721,16 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     try {
       // El equipo (sistema, RAM aproximada, GPU) solo sirve para «¿me funciona en mi celular?»; se pide una vez por sesión
       if (S.nxEquipo === undefined) S.nxEquipo = window.UGDispositivo ? await Promise.race([window.UGDispositivo().catch(() => null), new Promise(ok => setTimeout(() => ok(null), 800))]) : null;
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ayuda: { estado: S.nxAyuda || null, zona: zonaDe(), tarjeta: true }, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
       // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
       j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
     finally { clearTimeout(t); }
     if (n !== nexaSeq) return;
+    // La respuesta de ayuda sale en su tarjeta, a pantalla completa. Lo que escribió no queda en la conversación ni en la pantalla
+    if (r && r.ok && j.ok && j.ayuda && j.ayuda.tarjeta && window.LurvetaApoyo) return tarjetaApoyo(j);
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
-      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabó tu uso de Nexa por ahora.', code: j.code };
     } else if (r && (r.status === 401 || r.status === 429)) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || (r.status === 401 ? 'Crea tu cuenta gratis para hablar con Nexa.' : 'Espera unos segundos y vuelve a preguntar.'), code: r.status === 401 ? 'IA_LOGIN' : (j.code || 'IA_EN_CURSO') };
     } else if (!r || !r.ok || !j.ok) {
@@ -719,7 +743,8 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       }
       if (n !== nexaSeq) return;
       const { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
-      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null, ayuda: !!j.ayuda };
+      S.nxAyuda = (j.ayuda && j.ayuda.estado) || null;   // por dónde va la respuesta de ayuda, sin lo que se escribió
     }
     // La respuesta entra con un fundido suave (en el chat); si ya se fue escribiendo en vivo, no se repite la entrada
     S.nxEntra = !S.nexa.escribio;
@@ -2146,7 +2171,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   function eco2Pagina(pg) {
     const D2 = pg.datos, f = pg.f || {};
-    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
+    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Tu uso', 'de Nexa.'] }[pg.tipo];
     let h = h1V3(cab[0], cab[1]);
     if (!D2) return h + pNota('Cargando…');
     if (D2.error) return h + pNota(esc(D2.error));
@@ -2155,7 +2180,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
       const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
       h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
-      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+      return h + kpisV3([c.uso ? ['Tu uso de Nexa', `${c.uso.queda} %`, `te queda · se renueva ${new Date(c.uso.primero.reinicio).toLocaleString('es-CO', { ...(c.uso.primero.id === 'semana' ? { weekday: 'long' } : {}), hour: 'numeric', minute: '2-digit' })}`, 1] : ['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
         + botonesPub(pl.dias ? `Renovar (+${pl.dias} días)` : 'Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
     }
@@ -2168,7 +2193,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
       return h + pasos3(0, L3)
         + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
-        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', D2.nexa && D2.nexa.bolsa ? 'Se renueva cada 3 horas' : '10 al día', D2.nexa && D2.nexa.bolsa ? 'El doble cada 3 horas. Con Avanzado, 6 veces' : D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ...(D2.nexa && D2.nexa.crea ? [['Crear con Nexa', 'No', esc(D2.nexa.crea[0].toUpperCase() + D2.nexa.crea.slice(1))]] : []), ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
         + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
         + botonesPub('Continuar al pago', 'pl-pagar');
     }
@@ -2208,7 +2233,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
     if (pg.tipo === 'nexa-mensajes') {
       const L = D2.lurs || {};
-      return h + kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]])
+      return h + (D2.uso ? kpisV3(D2.uso.limites.map((l, i) => [i ? 'Esta semana' : 'Estas 3 horas', `${l.queda} %`, `te queda · se renueva ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`, !i])) : kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]]))
         + pSec('Por uso') + tablaV3(['', 'Entrada', 'Salida'], [['Por millón de tokens', `${lurs(L.lursMillonEntrada || 0)} Lurs`, `${lurs(L.lursMillonSalida || 0)} Lurs`]], 'minmax(0,1.6fr) repeat(2,minmax(0,1fr))')
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px">Seguir con Lurs al acabar el cupo</span><span style="font-size:12px;color:#A39C93">Tienes ${lurs(L.disponibles || 0)} Lurs disponibles</span></span>${cambiaSw(!!L.activo, 'nx-lurs')}</span></div>`)
         + pNota('Nexa guarda tu historial 30 días. Comparte el límite con Blogs y Academy.')
@@ -2474,10 +2499,13 @@ ${cuenta}
     const gb = s => { const m = String(s || '').match(/(\d+)\s*GB/i); return m ? +m[1] : null; };
     const p30 = ps.find(x => x.id === 'pase30') || ps.find(x => !x.avanzado), a30 = ps.find(x => x.id === 'avanzado30') || ps.find(x => x.avanzado);
     const gbPrem = gb((c.beneficios || []).join(' ')), gbAv = gb(a30?.resumen) || (mp?.avanzado?.gb ?? null);
+    const nx = c.nexaPremium?.bolsa ? c.nexaPremium : null, crea = c.nexaPremium?.crea ? [`Nexa te hace ${c.nexaPremium.crea}`] : [];
     const curId = mp?.plan?.id || '', curPrem = !!curId && !/^avanzado/.test(curId), curAv = /^avanzado/.test(curId);
+    // `monedas` es el precio en Lurs; lo que se recibe es `monedasRegalo`, y solo pagando con dinero
+    const regalo = x => +x.monedasRegalo > 0 ? [`+${lurs(x.monedasRegalo)} Lurs de regalo al pagar ${x.dias || 30} días con dinero`] : [];
     const L = [];
-    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, 'Más mensajes de Nexa', gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
-    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, 'Más mensajes de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
+    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', ...regalo(p30), nx ? nx.textos.premium : 'Más uso de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
+    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', ...regalo(a30), nx ? nx.textos.avanzado : 'Más uso de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
     return L;
   }
   function economia() {
@@ -2486,7 +2514,7 @@ ${cuenta}
     const dias = E.retencionDias || 7;
     const planes = planesEco();
     const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
-    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
+    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
     const filas = [
       { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'metodo-cobro', data: '', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
@@ -2495,12 +2523,12 @@ ${cuenta}
       { a: 'eco2', data: ' data-k="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
       { a: 'eco2', data: ' data-k="regalar-premium"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
       { a: 'eco2', data: ' data-k="referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
-      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
+      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Tu uso de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('PLANES')}
 ${h1V3('Elige tu', 'plan.')}
-${planes.length ? `<div class="v3-hs v3-rise" style="gap:12px;margin:22px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
+${planes.length ? `<div class="v3-hs v3-rise" style="gap:12px;margin:22px -24px 0;padding:0 24px 6px;scroll-padding:0 24px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
 ${titSec('Tus Lurs')}
 <div class="v3-rise" style="position:relative;margin-top:14px;padding:22px;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.06s">
 <div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
@@ -3159,6 +3187,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
     engancharBiz();
   }
-  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, planes: () => { if (S.legado) salirDeLegado(); abrirEco2('planes'); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

@@ -83,7 +83,7 @@ const esOwnerEmail = email => ownerEmails().includes(String(email || '').toLower
  * 'owner' = solo el dueño; null = cualquier admin con sesión.
  */
 function permisoRequerido(method, path) {
-    if (/^\/admin\/(equipo|auditoria|empresa)/.test(path)) return 'owner';   // Empresa: finanzas reales, caja y respaldo completo
+    if (/^\/admin\/(equipo|auditoria|empresa|nexa\/reportes)/.test(path)) return 'owner';   // Empresa: finanzas reales, caja y respaldo completo · lo que escribe la gente al reportar un fallo de Nexa
     if (/^\/admin\/auth/.test(path)) return null;
     // Lurveta Academy: el contenido es de «academy»; el dinero (reembolsos, estados de compra, cortesías) de «finanzas»
     if (/^\/admin\/academy\/(compras\/|cortesia)/.test(path) && method !== 'GET') return ['finanzas'];

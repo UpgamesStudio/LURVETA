@@ -210,7 +210,7 @@ const opcionesCors = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id']
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id', 'x-nexa-equipo']
 };
 // El preflight usa la misma lista (antes respondía «*» a cualquier origen)
 app.options('*', cors(opcionesCors));
@@ -252,6 +252,8 @@ function limpiarPublico(v, yo, prof) {
 // fichas, ajustes de cuenta…) lo agotaba, y también varias personas tras la misma IP (datos móviles).
 // A partir de ahí TODO respondía 429 hasta reiniciar el servidor (el contador vive en memoria): parecía
 // que producción se había caído. Ahora el tope es amplio y, con sesión, se cuenta por usuario y no por IP.
+const Ayuda = require('./modulos/nexus/ayuda');   // la respuesta de ayuda de Nexa pasa aunque haya un límite o la app sea vieja
+const DEMASIADAS = { success: false, error: "Demasiadas peticiones seguidas. Espera un momento e inténtalo de nuevo.", code: 'RATE_LIMIT' };
 const generalLimiter = rateLimit({
     windowMs: config.RATE_LIMIT.GENERAL.windowMs,
     max: config.RATE_LIMIT.GENERAL.max,
@@ -260,7 +262,12 @@ const generalLimiter = rateLimit({
         if (t && t.length > 20) { try { return 'u:' + jwt.verify(t, JWT_SECRET).usuario; } catch (_) {} }
         return req.ip;
     },
-    message: { success: false, error: "Demasiadas peticiones seguidas. Espera un momento e inténtalo de nuevo.", code: 'RATE_LIMIT' },
+    // Un mensaje corto al chat de Nexa o al tutor de Academy se lee antes de rechazarlo: si es de ayuda, se contesta (ver «req.limitado»)
+    handler: (req, res, next) => {
+        const largo = Number(req.headers['content-length']);
+        if (req.method === 'POST' && /^\/(?:nexus\/chat|academy\/tutor)\/?$/i.test(req.path) && largo > 0 && largo <= 16384) { req.limitado = true; return next(); }
+        res.status(429).json(DEMASIADAS);
+    },
     standardHeaders: true,
     legacyHeaders: false,
     skip: req => config.NODE_ENV === 'development' || req.path === '/salud'
@@ -351,6 +358,9 @@ app.use((req, res, next) => {
     return limiteCarga(req, res, () => carga[2](req, res, next));
 });
 app.use(express.urlencoded({ extended: true, limit: '128kb' }));
+// Una emergencia escrita en el chat de Nexa o en el tutor recibe el número aunque haya un límite, la app sea vieja o no haya cupo. Va antes de lo que rechaza
+app.use((req, res, next) => { if (req.method === 'POST' && /^\/(?:nexus\/chat|academy\/tutor)\/?$/i.test(req.path)) try { Ayuda.cuidar(req, res, usuarioOpcional(req)); } catch (e) { logger.warn(`[nexa] ${e.message}`); } next(); });
+app.use((req, res, next) => req.limitado && !Ayuda.toca(req, usuarioOpcional(req)) ? res.status(429).json(DEMASIADAS) : next());
 app.use((req, res, next) => {
     if ((req.method === 'POST' || req.method === 'PUT') && /^\/(admin\/)?items(\/|$)/.test(req.path) && req.body && esCategoriaRom(req.body.category))
         return res.status(400).json({ success: false, error: 'Esa categoría ya no existe en Lurveta. Elige otra categoría.', code: 'SIN_ROMS' });
@@ -507,7 +517,7 @@ mongoose.connect(MONGODB_URI, config.MONGODB_OPTIONS)
         .then(() => J.updateMany({ motivoRechazo: { $regex: /\broms?\b/i } }, { $set: { motivoRechazo: MOTIVO } }))
         .catch(e => logger.warn(`[copias] ${e.message}`));
 })
-.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/dueno').resolver(mongoose.model('Usuario'), logger); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); })
+.then(() => { logger.info('MONGODB CONECTADO EXITOSAMENTE'); require('./modulos/dueno').resolver(mongoose.model('Usuario'), logger); require('./modulos/upcoins').migrar(mongoose.model('Usuario'), logger).catch(e => logger.error(`[upcoins] migración: ${e.message}`)); require('./modulos/descargaIP').asegurarIndice(mongoose.model('DescargaIP'), logger).catch(e => logger.error(`[descargas] índice: ${e.message}`)); AceptacionLegal.marcarCuentas(AceptacionLegal.modelo(mongoose), mongoose.model('Usuario'), logger).catch(e => logger.error(`[legal] cuentas de las constancias: ${e.message}`)); })
 .catch(err => {
     logger.error(`ERROR CONEXIÓN MONGODB: ${err.message}`);
     process.exit(1);
@@ -914,10 +924,12 @@ const RegistroPendiente = mongoose.model('RegistroPendiente', new mongoose.Schem
     password: { type: String, required: true },
     registrationIP: String,
     referido: String,
+    legal: { type: Object, default: undefined },   // qué versión de los Términos y la Privacidad aceptó, y cuándo
     tokenHash: { type: String, required: true, unique: true },
     vence: { type: Date, required: true, expires: 0 },
 }));
 
+const AceptacionLegal = require('./modulos/aceptacionLegal');
 function buscarRegistro(token) {
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return null;
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -925,8 +937,9 @@ function buscarRegistro(token) {
 }
 
 async function activarRegistro(pendiente) {
-    const { usuario, email, password, registrationIP, referido, _id } = pendiente;
+    const { usuario, email, password, registrationIP, referido, legal, _id } = pendiente;
     const cuenta = await Usuario.create({ usuario, email, password, registrationIP, emailVerificado: true });
+    await AceptacionLegal.guardarRegistro(AceptacionLegal.modelo(mongoose), cuenta, legal).catch(e => logger.error(`[legal] constancia del registro: ${e.name}`));
     await RegistroPendiente.deleteOne({ _id }).catch(() => {});
     if (referido) {
         await Referidos.alRegistrar(Usuario, usuario, referido, registrationIP).catch(() => {});
@@ -1254,7 +1267,7 @@ app.post('/auth/logout-all', verificarToken, async (req, res, next) => {
         res.json({ success: true, mensaje: 'Se cerró tu sesión en todos los dispositivos. Vuelve a entrar.' });
     } catch (e) { next(e); }
 });
-require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
+require('./rutas/legal').registrar(app, { verificarToken, tokenDePeticion, ipDe: req => CeroTolerancia.ipDe(req), cuentaDe: usuario => Usuario.findOne({ usuario }).select('_id').lean(), mongoose, logger });   // Constancia de aceptación de Términos y Privacidad (por cuenta y sesión)
 const { errorNombreUsuario, mensajeDuplicado } = require('./rutas/auth')({ API_URL_SELF, EMAIL_NORMALIZE_OPTS, Limites, RegistroPendiente, Usuario, app, bcrypt, body, crypto, correoPermitido, emailVerifTemplate, firmarToken, gamification, gmailLegacyEmail, logger, sendEmail, twoFactor, validationResult });   // Autenticación: registro, login y sesión
 
 // ==========================================
@@ -1400,10 +1413,15 @@ const nexusDeps = {
 const VersionApp = require('./modulos/nexus/versionApp');
 let almacenApp = null;
 const versionApp = VersionApp.crear({ repo: VersionApp.repoMongo(mongoose), almacen: () => (almacenApp = almacenApp || require('./modulos/almacenamiento').crear()), logger });
-app.use(VersionApp.RUTAS_APP, versionApp.exigir);
+app.use(VersionApp.RUTAS_APP, (req, res, next) => Ayuda.toca(req, usuarioOpcional(req)) ? next() : versionApp.exigir(req, res, next));
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
+require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
+require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
+require('./rutas/nexaReportes').registrar(app, { verificarToken, verificarAdmin, Usuario, logger });   // Nexa 0.7, beta: «reporta un fallo»; en el panel, solo el dueño
+require('./rutas/casa').registrar(app, { verificarToken, verificarAdmin, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
+require('./rutas/creaciones').registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl: API_URL_SELF });   // Nexa 0.7: páginas, modelos 3D y documentos; apagado mientras NEXA_CREACIONES no sea 1
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========
@@ -1432,6 +1450,8 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 live.alCompletar((orderID, usuario) => tienda.completarPayPal(orderID, usuario));
+// Comprar un plan en la ventana de Mercado Pago o PayPal, desde la app de Nexa o la web (mismo precio y misma entrega que la tienda)
+require('./rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal: live.paypal, mongoose, urlApi: () => API_URL_SELF, notificacionMP: tienda.notificacionMP, logger });
 // Usos extra de los Lurs: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });
 // Números en tiempo real: panel admin (GET /admin/panel/vivo) y MCP de solo lectura para Claude (/mcp/<LURVETA_MCP_TOKEN>)

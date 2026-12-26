@@ -920,22 +920,29 @@
     host.innerHTML = `<div class="ac-nexus"><div class="ac-nexus-msgs" aria-live="polite"><div class="m nx">Hola, soy Nexa. Conozco esta sesión, tu ejercicio y tu código. Te doy pistas y explicaciones; las soluciones completas las construyes tú. 🙂<small>Tutor de Lurveta Academy</small></div></div>
       <div class="ac-nexus-acc">${[['explicar', 'Explica esta sesión'], ['pista', 'Dame una pista'], ['error', 'Analiza mi error'], ['codigo', 'Explica mi código'], ['ejercicio', 'Más ejercicios'], ['repaso', '¿Qué repaso?']].map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}</div>
       <form class="ac-nexus-form"><label class="ac-sr" for="ac-nx-q">Pregunta a Nexa</label><textarea id="ac-nx-q" rows="1" placeholder="${sesion ? 'Pregunta lo que no entiendas…' : 'Entra para hablar con Nexa'}"${sesion ? '' : ' disabled'}></textarea><button type="submit" aria-label="Enviar"${sesion ? '' : ' disabled'}>${ic('enviar')}</button></form>
-      <p class="ac-nexus-pie" id="ac-nx-cuota">Usa tu cuota de Nexa (Premium: 50 mensajes cada 3 horas, hasta 700 por semana).</p></div>`;
+      <p class="ac-nexus-pie" id="ac-nx-cuota">Usa el mismo cupo de Nexa que el chat.</p></div>`;
     const msgs = host.querySelector('.ac-nexus-msgs'), q = host.querySelector('textarea');
     const poner = (html, quien, pie) => { const d = document.createElement('div'); d.className = `m ${quien}`; d.innerHTML = html + (pie ? `<small>${esc(pie)}</small>` : ''); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
-    const nivel = {};
+    const nivel = {}; let ayuda = null, conAyuda = [];   // ayuda: por dónde va la respuesta de ayuda, sin lo que se escribió
+    const zona = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })();
+    const apoyo = (respuesta, enviar) => window.LurvetaApoyo.abrir({ respuesta, enviar,
+      alSalir: (r, dicho) => { if (r) { poner(esc(dicho), 'yo'); poner(T.markdown(r.texto), 'nx', r.fuente || 'Nexa'); } } });   // ya habla de otra cosa: sigue en el tutor
     async function pedir(modo, pregunta) {
       if (!sesion) { location.href = App().loginURL(); return; }
       const ej = E.ejActivo, cod = E.editor?.valor() || '';
       if (modo === 'error' && !E.ultimoError) { poner('Ejecuta tu código primero: cuando haya un error, te ayudo a entenderlo.', 'nx'); return; }
       if (modo === 'pista') nivel[ej?.id || '_'] = Math.min(3, (nivel[ej?.id || '_'] || 0) + 1);
       const etiquetas = { alternativa: 'Explícamelo de otra forma', explicar: 'Explícame esta sesión', pista: `Pista ${nivel[ej?.id || '_'] || 1}${ej ? ` para «${ej.titulo || 'el ejercicio'}»` : ''}`, error: 'Analiza mi error', codigo: 'Explica mi código', ejercicio: 'Propón más ejercicios', repaso: '¿Qué debería repasar?' };
-      poner(esc(pregunta || etiquetas[modo]), 'yo');
+      const mio = poner(esc(pregunta || etiquetas[modo]), 'yo');
       const esperando = poner('<span class="ac-muted">Nexa está pensando…</span>', 'nx');
       try {
-        const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno() } });
-        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
-        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `${Number(r.cuota.restantesHoy) === 1 ? 'Te queda' : 'Te quedan'} ${App().cuantos(r.cuota.restantesHoy, 'mensaje', 'mensajes')} gratis hoy${r.cuota.creditos ? ` y ${App().cuantos(r.cuota.creditos, 'crédito', 'créditos')}` : ''}.`;
+        const mandar = (pregunta, ayuda) => App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno(), ayuda: { estado: ayuda, zona, tarjeta: true } } });
+        const r = await mandar(pregunta, ayuda);
+        // La respuesta de ayuda sale en su tarjeta, a pantalla completa; aquí no queda nada de lo que escribió
+        if (r.ayuda?.tarjeta && window.LurvetaApoyo) { [...conAyuda, mio, esperando].forEach(x => x.remove()); conAyuda = []; ayuda = null; return apoyo(r, mandar); }
+        ayuda = r.ayuda?.estado || null; if (r.ayuda) conAyuda.push(mio, esperando);
+        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.ayuda ? 'Nexa' : r.fuente || 'Nexa')}</small>`;
+        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.uso ? `Tu uso de Nexa: te queda ${r.cuota.uso.queda} %. Se renueva ${new Date(r.cuota.uso.primero.reinicio).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}.` : r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `${Number(r.cuota.restantesHoy) === 1 ? 'Te queda' : 'Te quedan'} ${App().cuantos(r.cuota.restantesHoy, 'mensaje', 'mensajes')} gratis hoy${r.cuota.creditos ? ` y ${App().cuantos(r.cuota.creditos, 'crédito', 'créditos')}` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
     }
