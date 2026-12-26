@@ -128,7 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
-        EncargosNexa.programar(this); EncargosNexa.alVolver(this);
+        EncargosNexa.programar(this); EncargosNexa.alVolver(this); CreacionesNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -1260,6 +1260,12 @@ public class ManosNexa extends AccessibilityService {
                     if ("que".equals(falta) && (Ordenes.entender(t) == null || Encargos.entender(t) != null)) { Encargos.E x = Encargos.armar(t); return ordenar("[" + new JSONObject().put("tipo", "encargo").put("que", "nuevo").put("orden", x == null ? Encargos.mayus(t) : x.orden) + "]"); }
                     throw new IllegalStateException("pedido nuevo");
                 }
+                // 0.7, láminas 18 a 20: lo que se contesta, o se dice con una creación abierta («léemela», «ponle más ejemplos», «ábrelo»)
+                if ("crear".equals(e.optString("tipo"))) {
+                    String r = CreacionesNexa.respuesta(this, e, t);
+                    if (r != null) return ordenar(r);
+                    throw new IllegalStateException("pedido nuevo");
+                }
                 // 0.7: «¿le escribo a mamá?» de una rutina que arrancó sola, y «¿es tu carro?»
                 if ("auto_pide".equals(e.optString("tipo")) || "auto_carro".equals(e.optString("tipo"))) {
                     boolean carro = "auto_carro".equals(e.optString("tipo"));
@@ -1384,6 +1390,8 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
         }
+        // Con una página, un modelo o un documento a la vista: «léemela», «gíralo», «¿qué es el rotor?»
+        if ((e == null || SystemClock.uptimeMillis() >= esperaHasta) && !CreacionActivity.abierta().isEmpty()) { String cr = CreacionesNexa.respuesta(this, null, texto); if (cr != null) return ordenar(cr); }
         // Recién leído un chat: «siguiente», «repite» y «dile que…» hablan de esos mensajes
         String deLectura = deLaLectura(texto);
         if (deLectura != null) return ordenar(deLectura);
@@ -2201,6 +2209,7 @@ public class ManosNexa extends AccessibilityService {
                 return h;
             }
             case "encargo": return EncargosNexa.hacer(this, a);
+            case "crear": return CreacionesNexa.hacer(this, this, a);
             case "auto_crear": return solas.crear(a);
             case "auto_lista": return solas.lista();
             case "auto_cambia": return solas.cambia(a.optString("modo"), a.optString("cuando"));
@@ -2409,7 +2418,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
+    private static final String PRIVADO = "encargo|crear|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
         // En la pública, oír, crear o borrar rutinas también: dicen a quién le escribes y dónde vives. Hacer una («buenas noches») sigue libre
         + (BuildConfig.PUBLICA ? "|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|aprendido|olvidar" : "");
 
@@ -2498,7 +2507,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
+    private static final String SIN_DESBLOQUEAR = "encargo|crear|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2518,6 +2527,7 @@ public class ManosNexa extends AccessibilityService {
     void alDesbloquear() {
         solas.desbloqueo();
         EncargosNexa.alVolver(this);
+        CreacionesNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -3530,7 +3540,30 @@ public class ManosNexa extends AccessibilityService {
     private static String appDicha(String pk) { return "com.whatsapp.w4b".equals(pk) ? "WhatsApp Business" : "WhatsApp"; }
 
     /** «pregúntale a mamita cómo está», «dile que la quiero», «salúdame a Nati», «envíale dos te amo»: el mensaje entero, de punta a punta. */
-    private Hecho recado(JSONObject a) {
+    /**
+     * 0.7, lámina 20: un archivo de Nexa a una persona, con su «sí» ya dado. Se abre WhatsApp con el archivo puesto en ese chat, por su
+     * número; solo se toca Enviar si el nombre de la persona está a la vista. Si no, se deja abierto y lo termina ella.
+     */
+    Hecho enviarArchivo(Uri u, String mime, String[] c, String pk, String por, String nombre) {
+        final String tipo = "crear"; boolean prueba = pruebaChat != null; if (!pantallaLista()) return new Hecho(tipo, false, "Para enviarlo necesito el celular desbloqueado.");
+        if (!prueba && getPackageManager().getLaunchIntentForPackage(pk) == null) return new Hecho(tipo, false, "No tienes " + por + " instalado.");
+        Hecho tope = topeDeEnvio(tipo, c[0], nombre); if (tope != null) return tope; if (panel != null) panel.antesDeTocarOtraApp();
+        try {
+            Intent i = prueba ? new Intent().setClassName(this, "com.lurveta.nexa.WhatsFalso").putExtra("archivo", nombre).putExtra("para", "otro".equals(pruebaChat) ? "Marta" : c[0]).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK) : new Intent(Intent.ACTION_SEND).setPackage(pk).putExtra("jid", c[1] + "@s.whatsapp.net");
+            i.putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION); if (prueba) i.setData(u); else i.setType(mime); i.setClipData(android.content.ClipData.newRawUri(nombre, u)); startActivity(i);
+        } catch (Exception e) { return new Hecho(tipo, false, "No pude abrir " + por + ". No envié nada."); }
+        Nodo boton = null; boolean esEl = false; long fin = SystemClock.uptimeMillis() + 12000; String q = Parecido.llano(c[0]);
+        while (SystemClock.uptimeMillis() < fin && !parar && !(boton != null && esEl)) {
+            dormir(600); AccessibilityNodeInfo r = raizDeApp(); if (r == null || !(prueba ? pruebaWa : pk.equals(pkDe(r)))) continue; boton = null; esEl = false;
+            for (Nodo n : leer()) { String d = Parecido.llano(n.desc + " " + n.texto); if (n.id.endsWith(":id/send") || d.matches("^(?:enviar|send)\\b.*")) boton = n; else if (!n.texto.isEmpty() && Parecido.notaPersona(n.texto, q) >= Parecido.MINIMO) esEl = true; }
+        }
+        if (boton == null || !esEl) { Registro.i(TAG, "archivo: " + (boton == null ? "sin botón de enviar" : "no se ve el nombre") + "; no se envía"); return new Hecho(tipo, false, boton == null ? "Abrí " + por + ", pero no llegué a enviarlo. No salió nada." : "Lo dejé puesto en " + por + ", pero no vi el nombre de " + c[0] + ", así que no lo envié. Revisa el chat y toca enviar tú."); }
+        tocar(boton); fin = SystemClock.uptimeMillis() + 6000; boolean salio = false; while (SystemClock.uptimeMillis() < fin && !salio) { dormir(500); boolean sigue = false; for (Nodo n : leer()) sigue |= n.id.equals(boton.id) && n.r.equals(boton.r) && Parecido.llano(n.desc + n.texto).equals(Parecido.llano(boton.desc + boton.texto)); salio = !sigue; }
+        anotarEnvio(c[0], nombre); Registro.i(TAG, "archivo: " + (salio ? "enviado" : "toqué enviar, sin confirmar"));
+        return new Hecho(tipo, true, salio ? "Listo, le envié a " + c[0] + " «" + nombre + "» por " + por + "." : "Toqué enviar a " + c[0] + ", pero no alcancé a confirmar que salió. No lo vuelvo a enviar, para que no le llegue dos veces.");
+    }
+
+    Hecho recado(JSONObject a) {
         final String tipo = "whatsapp";
         String contacto = a.optString("contacto").trim(), app = a.optString("app"), destino = a.optString("destino");
         boolean prueba = pruebaChat != null;
@@ -4253,7 +4286,7 @@ public class ManosNexa extends AccessibilityService {
      * Si varios contactos distintos coinciden igual de bien, no elige: devuelve { null, "Ana, Ana María" } para preguntar,
      * porque un mensaje enviado a quien no era no se puede recoger.
      */
-    private String[] buscarContacto(String pedido, String paqueteWa) {
+    String[] buscarContacto(String pedido, String paqueteWa) {
         String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
         if (q.isEmpty()) return null;
         // nombre llano → { nombre, número, nota }

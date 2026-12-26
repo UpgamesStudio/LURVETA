@@ -66,6 +66,7 @@ const TELEFONO = () => {
     if (/premium|planes|mi plan|avanzado/.test(l)) return { pasos: [{ tipo: 'planes', cual: /mi plan/.test(l) ? 'mio' : /avanzado/.test(l) ? 'avanzado' : /premium/.test(l) ? 'premium' : 'planes' }] };
     if (/borra todo lo que sabes/.test(l)) return { pasos: [{ tipo: 'borrar_datos' }] };
     if (/lugares|rutinas/.test(l)) return { pasos: [{ tipo: /lugares/.test(l) ? 'lugares' : 'rutinas' }] };
+    if (/p[aá]gina/.test(l)) return { pasos: [{ tipo: 'crear', que: 'nueva', clase: 'pagina', pedido: l }] };
     if (/^reserva/.test(l)) return {};
     return { pregunta: true };
   };
@@ -92,6 +93,7 @@ const TELEFONO = () => {
     solas: () => JSON.stringify({ solas: t.solas || [] }),
     solaPoner: (id, si) => { anota('solaPoner', id, si); const x = (t.solas || []).find(y => y.id === id); if (x) x.activa = si; return !!x; },
     solaBorrar: id => { anota('solaBorrar', id); t.solas = (t.solas || []).filter(y => y.id !== id); return true; },
+    crear: x => anota('crear', x), hayCreaciones: () => t.creaciones || 0, creaciones: () => anota('creaciones'),
     encargos: () => JSON.stringify({ encargos: t.encargos || [], hay: !!t.encargos }), encargo: id => JSON.stringify((t.encargos || []).find(e => e.id === id) || {}),
     encargosMirar: () => anota('encargosMirar'), encargoTocar: (id, que) => anota('encargoTocar', id, que),
     pagos: rango => { anota('pagos', rango); return JSON.stringify(t.pagos || {}); },
@@ -682,6 +684,23 @@ const RESPUESTAS = {
     c.prueba('el segundo toque sí', (await tel(p)).some(l => l[0] === 'encargoTocar' && l[1] === 'e1' && l[2] === 'borrar'));
     await p.evaluate(() => { window.__tel.encargos = null; });
     await escribe(p, 'recuérdame algo').catch(() => {}); await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
+    if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
+
+    // ── 7d · Páginas, modelos y documentos (láminas 18 a 20) ────────────────
+    c.seccion('Páginas, modelos 3D y documentos');
+    const manosAntes = await p.evaluate(() => { const v = window.__tel.estado.manos; window.__tel.estado.manos = false; return v; });
+    await escribe(p, 'hazme una página del ciclo del agua');
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'crear'));
+    c.prueba('sin la accesibilidad encendida también crea, y no manda a los permisos', /"clase":"pagina"/.test((await tel(p)).find(l => l[0] === 'crear')[1]) && (await cual(p)) === 'conversacion' && !/necesito la accesibilidad/.test(await texto(p)), await texto(p));
+    await aviso(p, 'creacion', { ok: true, texto: 'Ya la estoy haciendo. Puedes apagar el celular.' });
+    await hasta(p, () => /Puedes apagar el celular/.test(document.querySelector('.ob-pantalla:not([inert])').innerText));
+    c.prueba('lo que Nexa responde sale en la conversación', /Ya la estoy haciendo/.test(await texto(p)), await texto(p));
+    await foto(p, '22k-crear-sin-permisos');
+    await p.evaluate(v => { window.__tel.estado.manos = v; window.__tel.creaciones = 2; }, manosAntes);
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Ajustes"]').click(); await llega(p, 'ajustes');
+    await boton(p, 'Mis creaciones').click();
+    c.prueba('en Ajustes se llega a lo guardado', (await tel(p)).some(l => l[0] === 'creaciones'));
+    await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
     if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
 
     // ── 8 · Emergencia ──────────────────────────────────────────────────────

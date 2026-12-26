@@ -1,0 +1,217 @@
+{
+ "agua": {
+  "clase": "pagina",
+  "titulo": "El ciclo del agua",
+  "voz": "Listo, hice la página del ciclo del agua para tu hermanito. Explica cuatro etapas: evaporación, condensación, precipitación y recolección. Al final hay tres preguntas para que repase. No falta nada.",
+  "leer": "El ciclo del agua.\nEl viaje que hace el agua una y otra vez, explicado para quinto grado.\n¿Qué es?\nEl agua de la Tierra nunca se queda quieta. Sube al cielo, forma nubes, cae y vuelve a empezar.\nEl Sol es el motor: su calor pone el agua en movimiento.\nLas etapas.\nEvaporación: El Sol calienta mares, ríos y lagos. El agua se vuelve vapor y sube.\nCondensación: Arriba hace frío. El vapor se convierte en gotitas y forma las nubes.\nPrecipitación: Las gotas se juntan, pesan más y caen como lluvia, nieve o granizo.\nRecolección: El agua llega a ríos, mares y al suelo. De ahí vuelve a evaporarse.\nMíralo en tu casa.\nLa ropa que se seca: El agua se evapora con el calor y el viento.\nEl espejo empañado: El vapor de la ducha toca el espejo frío y se vuelve gotitas.\n¿Cuánto aprendiste?\n¿Qué hace que el agua se evapore? La Luna; El calor del Sol; Las nubes.\n¿Cómo se forman las nubes? Con vapor que se enfría y se vuelve gotitas; Con humo; Con polvo del suelo.\n¿Cuál de estas es una precipitación? Un río; El vapor; El granizo.\nDato curioso: el agua que tomas hoy es la misma que existía en tiempos de los dinosaurios.",
+  "faltan": [],
+  "piezas": [],
+  "archivo": null
+ },
+ "reloj": {
+  "clase": "modelo",
+  "titulo": "Reloj automático de 40 mm",
+  "voz": "Listo, un reloj automático de cuarenta milímetros en diecinueve piezas. Ábrelo y verás el rotor, que da cuerda con tu movimiento. Supuse caja de acero y correa de cuero.",
+  "leer": "Reloj automático de 40 mm.\nUn reloj de pulsera por dentro: la caja, el movimiento que le da cuerda al mover la muñeca y todo lo que va encima.\nMide 43,2 de ancho, 9,9 de alto y 191,1 de fondo, en milímetros.\nSupuse: caja de acero de 40 mm; correa de cuero de 20 mm.\nTapa de atrás. Cierra la caja y protege el movimiento del polvo y el agua. Diámetro: 36, Largo: 1,6 milímetros.\nCaja. El cuerpo del reloj: sostiene todo lo demás. Ancho: 39,9, Alto: 7, Fondo: 40 milímetros.\nAsas. Son 2 iguales. Sujetan la correa a la caja. Ancho: 3, Alto: 4, Fondo: 7 milímetros.\nAsas de arriba. Son 2 iguales. Sujetan la otra mitad de la correa. Ancho: 3, Alto: 4, Fondo: 7 milímetros.\nRotor. Media luna pesada que gira cuando mueves la mano y le da cuerda al reloj. Ancho: 30, Alto: 0,9, Fondo: 17,5 milímetros.\nBase del movimiento. La placa donde van montados los engranajes. Diámetro: 30, Largo: 2,4 milímetros.\nBarrilete. Guarda el resorte que mueve todo el reloj. Diámetro: 11, Largo: 0,9 milímetros.\nVolante. Va y viene varias veces por segundo: es lo que marca el ritmo. Diámetro: 9,5, Grosor: 0,9 milímetros.\nRubíes. Son 7 iguales. Piedras duras donde giran los ejes, para que no se gasten. Diámetro: 1,6, Largo: 0,5 milímetros.\nEsfera. La cara del reloj. Diámetro: 33,6, Largo: 0,5 milímetros.\nMarcas de las horas. Son 12 iguales. Señalan las doce horas. Ancho: 0,9, Alto: 0,4, Fondo: 3,4 milímetros.\nAguja de las horas. Da una vuelta cada doce horas. Ancho: 9,1, Alto: 0,3, Fondo: 6,7 milímetros.\nAguja de los minutos. Da una vuelta cada hora. Ancho: 13,6, Alto: 0,3, Fondo: 8,2 milímetros.\nEje de las agujas. Las tres agujas giran sobre él. Diámetro: 1,8, Largo: 1 milímetros.\nBisel. El aro que sujeta el cristal. Diámetro: 38,6, Hueco: 34, Largo: 1,6 milímetros.\nCristal de zafiro. Protege la cara y casi no se raya. Diámetro: 34, Largo: 1,5 milímetros.\nCorona. Se jala para poner la hora y se gira para dar cuerda. Diámetro: 5,4, Largo: 3,4 milímetros.\nCorrea de abajo. La mitad con los huecos para ajustar. Ancho: 20, Alto: 3, Fondo: 80 milímetros.\nCorrea de arriba. La mitad corta, donde va la hebilla. Ancho: 20, Alto: 3, Fondo: 60 milímetros.\nHebilla. Cierra la correa en la muñeca. Grosor: 2, Ancho: 23,2, Alto: 2, Fondo: 13,1 milímetros.",
+  "faltan": [],
+  "piezas": [
+   {
+    "nombre": "Tapa de atrás",
+    "veces": 1,
+    "dice": "Cierra la caja y protege el movimiento del polvo y el agua. Diámetro: 36, Largo: 1,6 milímetros."
+   },
+   {
+    "nombre": "Caja",
+    "veces": 1,
+    "dice": "El cuerpo del reloj: sostiene todo lo demás. Ancho: 39,9, Alto: 7, Fondo: 40 milímetros."
+   },
+   {
+    "nombre": "Asas",
+    "veces": 2,
+    "dice": "Son 2 iguales. Sujetan la correa a la caja. Ancho: 3, Alto: 4, Fondo: 7 milímetros."
+   },
+   {
+    "nombre": "Asas de arriba",
+    "veces": 2,
+    "dice": "Son 2 iguales. Sujetan la otra mitad de la correa. Ancho: 3, Alto: 4, Fondo: 7 milímetros."
+   },
+   {
+    "nombre": "Rotor",
+    "veces": 1,
+    "dice": "Media luna pesada que gira cuando mueves la mano y le da cuerda al reloj. Ancho: 30, Alto: 0,9, Fondo: 17,5 milímetros."
+   },
+   {
+    "nombre": "Base del movimiento",
+    "veces": 1,
+    "dice": "La placa donde van montados los engranajes. Diámetro: 30, Largo: 2,4 milímetros."
+   },
+   {
+    "nombre": "Barrilete",
+    "veces": 1,
+    "dice": "Guarda el resorte que mueve todo el reloj. Diámetro: 11, Largo: 0,9 milímetros."
+   },
+   {
+    "nombre": "Volante",
+    "veces": 1,
+    "dice": "Va y viene varias veces por segundo: es lo que marca el ritmo. Diámetro: 9,5, Grosor: 0,9 milímetros."
+   },
+   {
+    "nombre": "Rubíes",
+    "veces": 7,
+    "dice": "Son 7 iguales. Piedras duras donde giran los ejes, para que no se gasten. Diámetro: 1,6, Largo: 0,5 milímetros."
+   },
+   {
+    "nombre": "Esfera",
+    "veces": 1,
+    "dice": "La cara del reloj. Diámetro: 33,6, Largo: 0,5 milímetros."
+   },
+   {
+    "nombre": "Marcas de las horas",
+    "veces": 12,
+    "dice": "Son 12 iguales. Señalan las doce horas. Ancho: 0,9, Alto: 0,4, Fondo: 3,4 milímetros."
+   },
+   {
+    "nombre": "Aguja de las horas",
+    "veces": 1,
+    "dice": "Da una vuelta cada doce horas. Ancho: 9,1, Alto: 0,3, Fondo: 6,7 milímetros."
+   },
+   {
+    "nombre": "Aguja de los minutos",
+    "veces": 1,
+    "dice": "Da una vuelta cada hora. Ancho: 13,6, Alto: 0,3, Fondo: 8,2 milímetros."
+   },
+   {
+    "nombre": "Eje de las agujas",
+    "veces": 1,
+    "dice": "Las tres agujas giran sobre él. Diámetro: 1,8, Largo: 1 milímetros."
+   },
+   {
+    "nombre": "Bisel",
+    "veces": 1,
+    "dice": "El aro que sujeta el cristal. Diámetro: 38,6, Hueco: 34, Largo: 1,6 milímetros."
+   },
+   {
+    "nombre": "Cristal de zafiro",
+    "veces": 1,
+    "dice": "Protege la cara y casi no se raya. Diámetro: 34, Largo: 1,5 milímetros."
+   },
+   {
+    "nombre": "Corona",
+    "veces": 1,
+    "dice": "Se jala para poner la hora y se gira para dar cuerda. Diámetro: 5,4, Largo: 3,4 milímetros."
+   },
+   {
+    "nombre": "Correa de abajo",
+    "veces": 1,
+    "dice": "La mitad con los huecos para ajustar. Ancho: 20, Alto: 3, Fondo: 80 milímetros."
+   },
+   {
+    "nombre": "Correa de arriba",
+    "veces": 1,
+    "dice": "La mitad corta, donde va la hebilla. Ancho: 20, Alto: 3, Fondo: 60 milímetros."
+   },
+   {
+    "nombre": "Hebilla",
+    "veces": 1,
+    "dice": "Cierra la correa en la muñeca. Grosor: 2, Ancho: 23,2, Alto: 2, Fondo: 13,1 milímetros."
+   }
+  ],
+  "archivo": null
+ },
+ "carta": {
+  "clase": "word",
+  "titulo": "Solicitud de permiso laboral",
+  "voz": "Te hice la carta para pedir permiso el viernes 8 de enero, porque acompañas a tu mamá a una cita médica. Falta tu nombre, tu cargo, la ciudad y a quién va dirigida.",
+  "leer": "falta ciudad, 25 de diciembre de 2026.\nSeñor(a) falta nombre de tu jefe, falta nombre de la empresa.\nReciba un cordial saludo.\nYo, falta tu nombre completo, le solicito de manera respetuosa permiso para ausentarme de mi trabajo el viernes 8 de enero de 2027, ya que ese día debo acompañar a mi mamá a una cita médica.\nQuedo pendiente de su respuesta y de cualquier soporte que necesite para tramitar el permiso.\nAgradezco su atención y su comprensión.\nAtentamente,.\nPara firmar: falta tu nombre completo, falta tu cargo.",
+  "faltan": [
+   "ciudad",
+   "nombre de tu jefe",
+   "nombre de la empresa",
+   "tu nombre completo",
+   "tu cargo"
+  ],
+  "piezas": [],
+  "archivo": "Solicitud de permiso laboral.docx"
+ },
+ "gastos": {
+  "clase": "excel",
+  "titulo": "Gastos del mes",
+  "voz": "Hice la tabla con tus gastos del mes: arriendo 800 mil, mercado 450 mil, luz 95 mil e internet 70 mil. Abajo se suma sola, y si cambias un valor el total se actualiza.",
+  "leer": "Gastos del mes.\nGasto: Arriendo, Valor: $ 800.000.\nGasto: Mercado, Valor: $ 450.000.\nGasto: Luz, Valor: $ 95.000.\nGasto: Internet, Valor: $ 70.000.\nTotal de Valor: $ 1.415.000.",
+  "faltan": [],
+  "piezas": [],
+  "archivo": "Gastos del mes.xlsx"
+ },
+ "gastos2": {
+  "clase": "excel",
+  "titulo": "Gastos del mes",
+  "voz": "Agregué el celular por 45 mil a tus gastos del mes. El total de abajo ya lo incluye.",
+  "leer": "Gastos del mes.\nGasto: Arriendo, Valor: $ 800.000.\nGasto: Mercado, Valor: $ 450.000.\nGasto: Luz, Valor: $ 95.000.\nGasto: Internet, Valor: $ 70.000.\nGasto: Celular, Valor: $ 45.000.\nTotal de Valor: $ 1.460.000.",
+  "faltan": [],
+  "piezas": [],
+  "archivo": "Gastos del mes.xlsx",
+  "cambio": "Agregué: Gasto: Celular, Valor: $ 45.000. Y ahora: Total de Valor: $ 1.460.000."
+ },
+ "solar": {
+  "clase": "presentacion",
+  "titulo": "El sistema solar",
+  "voz": "Tu presentación del sistema solar tiene siete láminas además de la portada: qué es, el Sol, los planetas, sus tamaños, la Tierra, Plutón y el cierre. Cada una trae lo que puedes decir mañana.",
+  "leer": "El sistema solar.\nNuestro vecindario en el espacio.\nLámina 2: ¿Qué es el sistema solar?\nUna estrella, el Sol, y todo lo que gira a su alrededor.\nOcho planetas con sus lunas.\nPlanetas enanos, asteroides y cometas.\nSe formó hace unos 4.600 millones de años.\nLámina 3: El Sol.\n99,8 %. de toda la masa del sistema solar está en el Sol, una estrella que nos da luz y calor.\nLámina 4: Dos clases de planetas.\nRocosos: Mercurio, Venus, Tierra y Marte; Pequeños y de suelo sólido; Más cerca del Sol.\nGigantes: Júpiter, Saturno, Urano y Neptuno; Enormes, de gas y hielo; Con anillos y muchas lunas.\nLámina 5: ¿Qué tan grandes son?\nJúpiter: 140.000 km de diámetro,….\nSaturno: 116.500 km de diámetro,….\nUrano: 50.700 km de diámetro,….\nNeptuno: 49.200 km de diámetro,….\nTierra: 12.700 km de diámetro,….\nVenus: 12.100 km de diámetro,….\nMarte: 6.800 km de diámetro,….\nMercurio: 4.900 km de diámetro,….\nLámina 6: La Tierra, un planeta especial.\nTercer planeta desde el Sol.\nTiene agua líquida en la superficie.\nSu atmósfera nos protege y nos deja respirar.\nEs el único lugar conocido con vida.\nLámina 7: ¿Y Plutón?\nFue descubierto en 1930.\nSe consideró el noveno planeta durante décadas.\nDesde 2006 es un planeta enano.\nEs más pequeño que nuestra Luna.\nLámina 8.\nEntre ocho planetas, solo en el nuestro sabemos que hay vida: cuidémoslo.",
+  "faltan": [],
+  "piezas": [],
+  "archivo": "El sistema solar.pptx",
+  "laminas": 8,
+  "ensayo": [
+   {
+    "titulo": "¿Qué es el sistema solar?",
+    "decir": "El sistema solar es el Sol y todo lo que gira a su alrededor. Se formó hace unos 4.600 millones de años a partir de una nube de gas y polvo. Está en una galaxia que se llama Vía Láctea."
+   },
+   {
+    "titulo": "El Sol",
+    "decir": "El Sol es una estrella hecha sobre todo de hidrógeno y helio. Tiene casi toda la masa del sistema solar, y por eso su gravedad mantiene a los planetas girando. Su luz tarda unos ocho minutos en llegar a la Tierra."
+   },
+   {
+    "titulo": "Dos clases de planetas",
+    "decir": "Los cuatro planetas más cercanos al Sol son rocosos, con suelo firme. Los cuatro de afuera son gigantes y no tienen un suelo donde pararse. Entre los dos grupos está el cinturón de asteroides."
+   },
+   {
+    "titulo": "¿Qué tan grandes son?",
+    "decir": "Aquí se ve la diferencia de tamaño. Júpiter es el más grande: a lo ancho cabrían unas once Tierras. Mercurio es el más pequeño de todos."
+   },
+   {
+    "titulo": "La Tierra, un planeta especial",
+    "decir": "La Tierra está a la distancia justa del Sol para tener agua líquida. Su atmósfera nos da el aire y nos protege. Hasta hoy es el único lugar donde sabemos que hay vida."
+   },
+   {
+    "titulo": "¿Y Plutón?",
+    "decir": "Plutón fue el noveno planeta durante muchos años. En 2006 los astrónomos cambiaron la definición de planeta y quedó como planeta enano. No desapareció: sigue girando alrededor del Sol."
+   },
+   {
+    "titulo": "",
+    "decir": "Para terminar, el sistema solar es enorme y todavía falta mucho por descubrir. Pero solo conocemos un planeta con vida, y es este. Gracias, ¿tienen preguntas?"
+   }
+  ]
+ },
+ "hoja": {
+  "clase": "pdf",
+  "titulo": "Hoja de vida",
+  "voz": "Tu hoja de vida quedó armada con tus dos años de mesero, el año de vendedor de celulares y tu título de bachiller. Falta poner tus datos personales, los lugares donde trabajaste, las fechas, el colegio y las referencias.",
+  "leer": "Hoja de vida.\nfalta tu nombre completo.\nDatos personales.\nNombre completo: falta nombre completo.\nCédula: falta cédula.\nTeléfono: falta teléfono.\nCorreo: falta correo.\nCiudad: falta ciudad.\nPerfil.\nBachiller con tres años de experiencia en atención al cliente: dos como mesero en un restaurante y uno como vendedor de celulares.\nExperiencia laboral.\nMesero, 2 años: falta nombre del restaurante, falta fecha de inicio y de salida. Atención a los clientes en las mesas.\nVendedor de celulares, 1 año: falta nombre del local, falta fecha de inicio y de salida. Atención y venta a los clientes.\nEstudios.\nBachiller: falta nombre del colegio, falta año de grado.\nReferencias.\nfalta nombre. Relación: falta laboral o personal. Teléfono: falta teléfono.\nfalta nombre. Relación: falta laboral o personal. Teléfono: falta teléfono.\nPara firmar: falta tu nombre completo, C. C. falta tu cédula.",
+  "faltan": [
+   "tu nombre completo",
+   "cédula",
+   "teléfono",
+   "correo",
+   "ciudad",
+   "nombre del restaurante",
+   "fecha de inicio y de salida",
+   "nombre del local",
+   "nombre del colegio",
+   "año de grado",
+   "laboral o personal",
+   "Dos referencias"
+  ],
+  "piezas": [],
+  "archivo": "Hoja de vida.pdf"
+ }
+}

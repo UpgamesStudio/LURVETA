@@ -696,6 +696,9 @@ final class Ordenes {
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
+        // 0.7, láminas 18 a 20: «hazme una página del ciclo del agua», «un reloj por dentro», «mis gastos en Excel»
+        String creacion = Creaciones.entender(original);
+        if (creacion != null) return "[" + creacion + "]";
         // 0.7, lámina 14: «búscame tres portátiles baratos y me avisas»: un encargo largo, que sigue con el celular apagado
         String encargo = Encargos.entender(original);
         if (encargo != null) return "[" + encargo + "]";

@@ -430,6 +430,15 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public void encargoTocar(String id, String que) { new Thread(() -> avisar("encargo-tocado", EncargosNexa.tocar(actividad, id, que)), "nexa-encargos").start(); }
 
+    // Láminas 18 a 20: «Mis creaciones» se abre en su pantalla
+    @JavascriptInterface
+    public void creaciones() { new Thread(() -> CreacionesNexa.mirar(actividad), "nexa-creaciones").start(); CreacionActivity.abrir(actividad, "mias", ""); }
+    /** Pedida desde la app sin «las manos» encendidas: se hace igual y lo que Nexa diría llega con «creacion». */
+    @JavascriptInterface
+    public void crear(final String paso) { new Thread(() -> { try { JSONObject a = new JSONObject(paso); if (!Creaciones.TIPO.equals(a.optString("tipo"))) return; ManosNexa.Hecho h = CreacionesNexa.hacer(actividad, null, a); avisar("creacion", new JSONObject().put("ok", h.ok).put("texto", h.texto)); } catch (Exception e) { Registro.w("ManosNexa", "creaciones: desde la app", e); } }, "nexa-creaciones").start(); }
+    @JavascriptInterface
+    public int hayCreaciones() { return CreacionesNexa.lista(actividad).length(); }
+
     @JavascriptInterface
     public String solas() { JSONObject o = AutomaticasNexa.vistas(actividad); return o == null ? "{\"solas\":[]}" : o.toString(); }
     @JavascriptInterface

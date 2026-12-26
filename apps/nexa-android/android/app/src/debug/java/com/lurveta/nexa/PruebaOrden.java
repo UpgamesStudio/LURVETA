@@ -229,6 +229,8 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.9, la voz: dice la misma frase con la voz de antes (la que da el motor) y con la que Nexa elige, en dos archivos
             if (i.hasExtra("voz_muestra")) { muestrasDeVoz(app, i.getStringExtra("voz_muestra")); return; }
             if (i.hasExtra("version_consulta")) { ActualizarNexa.consultar(app, "1".equals(i.getStringExtra("version_consulta"))); return; }
+            if (i.hasExtra("creacion_js")) { CreacionActivity.prueba(i.getStringExtra("creacion_js")); return; }
+            if (i.hasExtra("creacion_toca")) { CreacionActivity.toque(i.getStringExtra("creacion_toca")); return; }
             if (i.hasExtra("muere")) { Log.i("ManosNexa", "prueba: el teléfono mata el proceso de Nexa"); android.os.Process.killProcess(android.os.Process.myPid()); return; }
             // La app de mensajería de mentira (WhatsFalso), para reproducir fallos en el emulador
             // 0.6, mensajes: la mensajería de mentira hace de WhatsApp («si»), abre el chat de otra persona («otro») o su botón no envía («mudo»)

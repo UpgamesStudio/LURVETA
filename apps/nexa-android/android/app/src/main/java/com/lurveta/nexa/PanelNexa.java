@@ -552,6 +552,13 @@ final class PanelNexa {
             t.pagina = h; t.nombrePagina = nombre;
             return t;
         }
+        /** 0.7, láminas 18 a 20: lo que se dice va sobre la pantalla de la creación, sin taparla (una ventana de un punto que deja tocar). */
+        boolean encimaDeTodo;
+        static Tarjeta sobre(String nombre) { Tarjeta t = pagina(nombre, "", c -> new PaginaNexa(c, 0, 0)); t.encimaDeTodo = true; return t; }
+        /** 18-5: la hoja «Eso es una página», cuando el plan no la trae. */
+        static Tarjeta sinPlan(String que, String dice, String nota, String[] b, String[] d) { return pagina("sin plan", dice, c -> { PaginaNexa g = new PaginaNexa(c, 0, 0).abajo(0).hoja(404).aro(52, 466, 16, 5, -45, 16, CR, AM, 4.4f); g.T(84, 473, que, true, 22, CR, 'l'); g.P(24, 524, dice, true, 22, CR, 342, 30, 'l'); g.P(24, 602, nota, false, 17, GR, 342, 24, 'l'); return g.boton(24, 664, 342, 68, b[0], CR, BG, d[0]).boton(24, 744, 342, 68, b[1], CA2, CR, d[1]); }); }
+        /** 20-5: a quién se le manda y qué le falta. */
+        static Tarjeta enviar(String cab, String titulo, String sub, String pregunta, String[] b, String[] d) { return pagina("enviar", pregunta, c -> { PaginaNexa g = new PaginaNexa(c, 0, 0).abajo(0).hoja(424).aro(52, 484, 16, 5, -45, 16, CR, AM, 4.4f); g.T(84, 491, cab, true, 22, CR, 'l'); g.fila(520, titulo, sub, "", null); g.P(24, 630, pregunta, true, 21, CR, 342, 29, 'l'); return g.dos(744, b[0], b[1], 68, d[0], d[1]); }); }
         /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
         static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
             Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);
@@ -1000,6 +1007,7 @@ final class PanelNexa {
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
             pantallaEntera(p);
+            if (t.encimaDeTodo) { p.width = p.height = 1; p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; }
             pPanel = p;
             escribiendo = false; teclado = false;
             wm.addView(caja, p);

@@ -17,7 +17,7 @@ final class DatosNexa {
     private DatosNexa() {}
 
     private static final String NEXA = "nexa", DUENO = "datos_de";
-    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria", "nexa_automaticas", "nexa_compra", "nexa_encargos" };
+    private static final String[] ARCHIVOS = { "nexa_costumbres", "nexa_ausencia", "nexa_bateria", "nexa_automaticas", "nexa_compra", "nexa_encargos", "nexa_creaciones" };
     private static boolean suya(String k) { return k.matches("(?:app_de|trato_de|nombre_de):.*|cuando_.*|recordatorios|rutinas|lugares|modo_viaje|avisos_(?:modo|quien|hasta)|ultimo_aviso|pendiente|envios"); }
 
     private static SharedPreferences p(Context c, String n) { return c.getApplicationContext().getSharedPreferences(n, Context.MODE_PRIVATE); }
@@ -74,6 +74,7 @@ final class DatosNexa {
         for (String k : p(c, NEXA).getAll().keySet()) if (suya(k) && !"envios".equals(k)) e.remove(k);      // el tope de mensajes no se salta borrando
         e.commit();
         for (String a : ARCHIVOS) p(c, a).edit().clear().commit();
+        CreacionesNexa.vaciar(c);
     }
 
     @SuppressWarnings("unchecked")

@@ -68,6 +68,24 @@
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:turnScreenOn="true" />
 
+        <!-- Páginas, modelos 3D y documentos (láminas 18 a 20): lo creado en su pantalla, aislado y sin red -->
+        <activity
+            android:name=".CreacionActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:exported="false"
+            android:label="Mis creaciones"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="${applicationId}.creaciones"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- Presta un documento de Nexa a la app que la persona eligió, solo para leer y solo ese -->
+        <provider
+            android:name=".CreacionArchivo"
+            android:authorities="${applicationId}.creaciones"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".AvisosJob"
             android:permission="android.permission.BIND_JOB_SERVICE"

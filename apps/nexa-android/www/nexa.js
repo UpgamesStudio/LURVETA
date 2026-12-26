@@ -240,6 +240,7 @@
     if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
     if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
     if (evento === 'lectura') return void ponLectura();
+    if (evento === 'creacion') { quitaPensando(); const t = String(d.texto || ''); if (!t) return; pon('nexa', t); return verConversacion({ texto: t, mudo: !S.leer }); }
     if (evento === 'encargos' || evento === 'encargo-tocado') return encargosCambio(d);
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
@@ -550,6 +551,7 @@
         let t = ''; e.pasos.forEach(p => { t = T.pideLectura(p.clara || '', p.letra || '', p.segun || ''); });
         pon('nexa', t); return verConversacion({ texto: t, porVoz });
       }
+      if (!conManos() && e.pasos.length === 1 && e.pasos[0].tipo === 'crear' && T.crear) return enTelefono(texto, porVoz, e.pasos);
       if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
       const m = e.pasos.length === 1 && e.pasos[0];
       if (m && m.tipo === 'whatsapp' && m.contacto && m.texto) return antesDeEnviar({ contacto: m.contacto, app: m.app || '', texto: m.texto }, porVoz);
@@ -720,7 +722,7 @@
 
   // ── Que Nexa use el teléfono ────────────────────────────────────────────────
   // Lo que solo contesta o guarda algo: no hay «pasos» que mostrar, la respuesta va a la conversación
-  const DICE = /^(?:info|hora|fecha|bateria|almacenamiento|red|decir|capacidades|agenda|recordatorio|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|recordatorio_respuesta|lugares|lugar_guardar|lugar_quitar|ubicacion|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar|mensajes|responder|camara|pantalla|resumen|repite|siguiente|emergencia_contacto|notificaciones|apagar)$/;
+  const DICE = /^(?:crear|info|hora|fecha|bateria|almacenamiento|red|decir|capacidades|agenda|recordatorio|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|recordatorio_respuesta|lugares|lugar_guardar|lugar_quitar|ubicacion|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar|mensajes|responder|camara|pantalla|resumen|repite|siguiente|emergencia_contacto|notificaciones|apagar)$/;
   const cita = t => (t ? `«${String(t).slice(0, 28)}${String(t).length > 28 ? '…' : ''}»` : '');
   function etiqueta(p) {
     const app = mayus(p.app || p.texto || 'la app'), q = cita(p.texto), a = (v, hecho, ahora, falta) => ({ verbo: v, hecho, ahora, falta });
@@ -747,6 +749,8 @@
    * o.directo: pasos ya revisados en «antes de enviar», que se ejecutan tal cual. o.respuesta: contesta una pregunta del teléfono.
    */
   function enTelefono(texto, porVoz, plan, o = {}) {
+    // Láminas 18 a 20: una página, un modelo o un documento no necesita usar el teléfono; se abre en su pantalla
+    if (!conManos() && T && T.crear && plan && plan.length === 1 && plan[0].tipo === 'crear') { S.pensando = pon('nexa', '…'); T.crear(JSON.stringify(plan[0])); return verConversacion(); }
     if (!conManos()) { pon('nexa', 'Para hacer eso en tu teléfono primero necesito la accesibilidad de Android.'); return verPermisos(); }
     const actua = !o.respuesta && (o.directo || !plan || plan.some(p => !DICE.test(p.tipo)));
     let pant = null, pasos = [];
@@ -1267,6 +1271,7 @@
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
         va('Lo que hago sola', () => verSolas({})),
         ...(json(T.encargos && T.encargos(), {}).hay ? [va('Tus encargos', () => { verEncargos({}); if (T.encargosMirar) T.encargosMirar(); })] : []),
+        ...(T.hayCreaciones && T.hayCreaciones() > 0 ? [va('Mis creaciones', () => T.creaciones())] : []),
         ...(PUB ? [] : [va('Permisos de Nexa', () => verPermisos())]));
     }
     ir(p, { de: verAjustes });

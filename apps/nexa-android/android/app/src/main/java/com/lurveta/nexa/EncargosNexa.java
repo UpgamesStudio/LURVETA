@@ -34,7 +34,7 @@ public class EncargosNexa extends JobService {
     private static final String VIVOS = "fila|trabajando|espera_si|pausa", ANDANDO = "fila|trabajando";
 
     @Override public boolean onStartJob(final JobParameters q) {
-        new Thread(() -> { boolean bien = true; try { bien = mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-encargos").start();
+        new Thread(() -> { boolean bien = true; try { if (CreacionesNexa.andando(getApplicationContext())) bien = CreacionesNexa.mirar(getApplicationContext()); if (primero(lista(getApplicationContext()), ANDANDO) != null) bien &= mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-encargos").start();
         return true;
     }
     @Override public boolean onStopJob(JobParameters q) { return true; }
@@ -49,7 +49,7 @@ public class EncargosNexa extends JobService {
 
     static void programar(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE); if (js == null) return;
-        if (primero(lista(c), ANDANDO) == null) { js.cancel(TRABAJO); return; }
+        if (primero(lista(c), ANDANDO) == null && !CreacionesNexa.andando(c)) { js.cancel(TRABAJO); return; }
         if (js.getPendingJob(TRABAJO) != null) return;
         try { js.schedule(new JobInfo.Builder(TRABAJO, new ComponentName(c, EncargosNexa.class)).setPeriodic(CADA_MS).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()); }
         catch (Exception e) { Registro.w(TAG, "encargos: no se pudo programar", e); }
