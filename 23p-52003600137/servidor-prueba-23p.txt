@@ -1,0 +1,28 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/dia
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/semana
+GET /nexus/lurveta/semana
+GET /nexus/lurveta/semana
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/resumen
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/app/plan
+POST /nexus/publicar/preparar {"orden":"publica musica.apk y ponle Musicor","archivo":{"nombre":"musica.apk","bytes":307200,"tipo":"application/vnd.android.package-archive"}}
+GET /nexus/app/plan
+GET /business/me
+POST /business/ws/ws_aaaaaaaaaaaaaaaaaaaaaaaa/archivos {"nombre":"musica.apk","bytes":307200,"tipo":"application/vnd.android.package-archive","idem":"nexamy4yiudv1ahkesy11q5hp"} → arc_00000000000001a2b458fd2a, 1 partes
+PUT /r2/arc_00000000000001a2b458fd2a/1 307200 bytes sin sesión (bien)
+POST completar arc_00000000000001a2b458fd2a: 307200 bytes de 307200, sha256=29f348776b2054f4fac18be6a4f56e328b888db36aa6bfa8b6a1bae0f238334d
+POST /items/add {"title":"Musicor","category":"Apps","description":"Reproductor de música sin conexión, con listas y ecualizador.","tags":["musica","reproductor"],"guiaInstalacion":"Instala el APK y abre la app.","archivoId":"arc_00000000000001a2b458fd2a"}
