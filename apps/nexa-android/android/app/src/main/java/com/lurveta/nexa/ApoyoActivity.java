@@ -115,10 +115,10 @@ public class ApoyoActivity extends Activity {
         raiz.removeAllViews(); final boolean g = grande(); AyudaCaso.Linea l = ApoyoNexa.linea(this);
         // Lo de abajo, siempre en su sitio: los botones y el campo. Lo de arriba se corre si no cabe
         LinearLayout pie = columna(), alto = columna(); String titulo = aQuien ? "¿A quién quieres llamar?" : texto;
-        letrero = letra(titulo, 25, true, CR); letrero.setId(TEXTO); renglon(letrero, g ? 25 : 35 / 1f, g); letrero.setFocusable(true);
+        letrero = letra(titulo, 25, true, CR); letrero.setId(TEXTO); renglon(letrero, 35, g); letrero.setFocusable(true);
         if (Build.VERSION.SDK_INT >= 28) letrero.setAccessibilityHeading(true); letrero.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); alto.addView(letrero);
         if (aQuien) escoge(l, g ? alto : pie, alto); else {
-            if (l.n == null && l.a == null) { TextView n = letra("Marca el número de emergencias del lugar donde estás.", 17, false, GR); renglon(n, 24, g); pon(pie, n, 0, 34); boton(pie, "Abrir el marcador", Icono.TECLAS, false, () -> marcado(""), 0); }
+            if (l.n == null && l.a == null) { TextView n = letra("Marca el número de emergencias del lugar donde estás.", 17, false, GR); renglon(n, 24, g); pon(pie, n, 0, 44); boton(pie, "Abrir el marcador", Icono.TECLAS, false, () -> marcado(""), 0); }
             else {
                 if (sinRed()) { TextView n = letra("Puedes llamar sin internet.", 17, false, GR); n.setGravity(Gravity.CENTER_HORIZONTAL); pon(pie, n, 0, 14); }
                 boolean dos = l.a != null && l.n != null && !l.a.equals(l.n);
@@ -139,20 +139,20 @@ public class ApoyoActivity extends Activity {
     }
 
     /** Los márgenes de la lámina; si las barras del celular son más altas, todo sube o baja lo que falte. */
-    private void bordes() { if (caja == null) return; boolean g = grande(); caja.setPadding(px(24), Math.max(px(g ? 21 : 38), arriba + px(2)), px(24), Math.max(px(g ? 24 : 32), abajo + px(12))); }
+    private void bordes() { if (caja == null) return; boolean g = grande(); caja.setPadding(px(24), Math.max(px(g ? 22 : 38), arriba + px(2)), px(24), Math.max(px(g ? 24 : 32), abajo + px(12))); }
 
     private void cabeza(LinearLayout en, boolean g) {
         FrameLayout f = new FrameLayout(this); Logo aro = new Logo(this); int lado = px(g ? 34 : 26); FrameLayout.LayoutParams la = new FrameLayout.LayoutParams(lado, lado, Gravity.CENTER_VERTICAL | Gravity.START); f.addView(aro, la); aro.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if (!g) { TextView n = letra("Nexa", 18, false, CR); FrameLayout.LayoutParams ln = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.START); ln.leftMargin = px(36); f.addView(n, ln); }
         TextView x = letra("Cerrar", 18, true, CR); x.setId(CERRAR); x.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); x.setMinWidth(px(64)); x.setMinHeight(px(48)); comoBoton(x, "Cerrar", null); x.setOnClickListener(v -> cierra());
-        f.addView(x, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.END)); en.addView(f, new LinearLayout.LayoutParams(-1, px(g ? 48 : 48)));
-        View aire = new View(this); en.addView(aire, new LinearLayout.LayoutParams(1, px(g ? 0 : aQuien ? 45 : texto.length() > 130 ? 35 : 45)));
+        f.addView(x, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.END)); en.addView(f, new LinearLayout.LayoutParams(-1, px(g ? 44 : 48)));
+        View aire = new View(this); en.addView(aire, new LinearLayout.LayoutParams(1, px(g ? 0 : aQuien || texto.length() <= 130 ? 39 : 29)));
     }
 
     /** «¿A quién quieres llamar?»: los de emergencia en su orden, o buscar y marcar. Las dos líneas siguen a la vista. */
     private void escoge(AyudaCaso.Linea l, LinearLayout en, LinearLayout alto) {
         List<String[]> suyos = EmergenciaNexa.contactos(this); boolean g = grande(), pocos = suyos.isEmpty() || sinNombres; int van = sinNombres ? 2 : 0;
-        TextView n = letra(pocos ? "Escoge a la persona en tus contactos, o marca su número." : "Te dejo su número en el marcador. Tú tocas llamar.", 18, false, GR); renglon(n, 26, g); pon(alto, n, 10, g ? 10 : 0); float hueco = 0, sep = g ? 8.5f : 10;
+        TextView n = letra(pocos ? "Escoge a la persona en tus contactos, o marca su número." : "Te dejo su número en el marcador. Tú tocas llamar.", 18, false, GR); renglon(n, 26, g); pon(alto, n, g ? 10 : 14, g ? 10 : 0); float hueco = 0, sep = g ? 8.5f : 10;
         LinearLayout nombres = pocos && sinNombres && suyos.size() > 2 ? alto : en;      // los demás pueden ser muchos: van donde se puede correr
         for (int i = van; i < suyos.size() && (sinNombres || i < 2); i++) { final String[] q = suyos.get(i); boton(nombres, "Llamar a " + (q[0].trim().isEmpty() ? q[1] : q[0].trim()), Icono.TEL, false, () -> marcado(q[1]), nombres == alto && i == van ? 18 : hueco); hueco = sep; }
         if (nombres != en) hueco = 0;
@@ -160,7 +160,7 @@ public class ApoyoActivity extends Activity {
         else boton(en, "Otra persona", Icono.PERSONA, false, () -> { sinNombres = true; pinta(); }, hueco);
         if (l.a == null && l.n == null) return;
         View raya = new View(this); raya.setBackgroundColor(CARRIL); LinearLayout.LayoutParams lr = new LinearLayout.LayoutParams(-1, Math.max(1, px(1))); lr.topMargin = px(g ? 20 : 40); en.addView(raya, lr);
-        TextView o = letra("O una de estas líneas", 17, false, GR); pon(en, o, 22, g ? 8 : 19); LinearLayout dos = new LinearLayout(this); dos.setOrientation(g ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL); en.addView(dos, new LinearLayout.LayoutParams(-1, -2));
+        TextView o = letra("O una de estas líneas", 17, false, GR); pon(en, o, 21, g ? 8 : 19); LinearLayout dos = new LinearLayout(this); dos.setOrientation(g ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL); en.addView(dos, new LinearLayout.LayoutParams(-1, -2));
         String[][] q = l.a != null && l.n != null && !l.a.equals(l.n) ? new String[][] { { l.a, l.aT }, { l.n, l.nT } } : new String[][] { { l.a != null ? l.a : l.n, l.a != null ? l.aT : l.nT } };
         for (int i = 0; i < q.length; i++) { final String num = q[i][0]; TextView b = letra("Llamar al " + q[i][1], 19, true, CR); b.setGravity(Gravity.CENTER); b.setMinHeight(px(g ? 67 : 70)); b.setPadding(px(8), px(4), px(8), px(4)); b.setBackground(forma(CA, 38, APAGADA)); comoBoton(b, "Llamar al " + q[i][1], PISTA); b.setOnClickListener(v -> marcado(num));
             LinearLayout.LayoutParams lb = g ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -1, 1); if (i > 0) { if (g) lb.topMargin = px(8.5f); else lb.leftMargin = px(12); } dos.addView(b, lb); }
