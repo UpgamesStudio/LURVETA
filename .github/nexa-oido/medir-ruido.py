@@ -121,17 +121,33 @@ def puntajes(x):
 # al menos n de ellos pasan detector ≥ u y verificador ≥ v, y el detector llega a m. Si no, vuelve a dormir sin hacer
 # nada y no mira de nuevo durante `pausa` trozos.
 REGLAS = [("hoy (0.6.10)", None)]
-for K in (4, 6, 8, 10):
-    for n in (2, 3, 4, 5, 6):
-        if n > K:
-            continue
-        for u in (0.85, 0.92):
-            for v in (0.5, 0.7, 0.85):
-                for m in (0.9, 0.95, 0.97):
-                    REGLAS.append(("muda K=%d n=%d u=%.2f v=%.2f m=%.2f" % (K, n, u, v, m), (K, n, u, v, m)))
+for f in (None, 0.35, 0.6):
+    for K in (4, 6, 8):
+        for n in (2, 3, 4):
+            for u in (0.85, 0.92):
+                for v in (0.5, 0.7):
+                    for m in (0.9, 0.95):
+                        REGLAS.append(("muda K=%d n=%d u=%.2f v=%.2f m=%.2f%s" % (K, n, u, v, m, "" if f is None else " pausa<%.2f" % f), (K, n, u, v, m, f)))
+    if f is not None:
+        REGLAS.append(("hoy + pausa<%.2f" % f, (1, 1, 0.85, 0.5, 0.85, f)))
 
 
-def despertares(sd, sv, regla, pausa=25):
+def energia(x):
+    """El nivel de cada trozo de 80 ms (para ver si hubo una pausa antes del nombre)."""
+    n = len(x) // 1280
+    return np.sqrt(np.mean(x[:n * 1280].reshape(n, 1280) ** 2, axis=1) + 1e-12) if n else np.zeros(0)
+
+
+def hubo_pausa(E, j, f):
+    """¿Antes del nombre hubo una pausa? Al llamar a alguien se empieza a hablar; al nombrarlo en una charla, no."""
+    k = int((0.08 * j + 1.96) / 0.08)
+    pre, pal = E[max(0, k - 13):max(0, k - 9)], E[max(0, k - 8):k + 1]
+    if len(pre) == 0 or len(pal) == 0:
+        return True
+    return float(np.median(pre)) < f * float(np.max(pal))
+
+
+def despertares(sd, sv, regla, pausa=25, E=None):
     """Índices de los trozos donde despertaría (y cuántos trozos de espera agregó la confirmación)."""
     t, demoras = [], []
     i, N = 0, len(sd)
@@ -140,7 +156,7 @@ def despertares(sd, sv, regla, pausa=25):
             i += 1; continue
         if regla is None:
             t.append(i); demoras.append(0); i += 25; continue
-        K, n, u, v, m = regla
+        K, n, u, v, m, fp = regla
         ok, cuenta, maximo = None, 0, 0.0
         for j in range(i, min(N, i + K)):
             if sd[j] >= u and sv[j] >= v:
@@ -148,6 +164,8 @@ def despertares(sd, sv, regla, pausa=25):
             maximo = max(maximo, sd[j])
             if cuenta >= n and maximo >= m:
                 ok = j; break
+        if ok is not None and fp is not None and E is not None and not hubo_pausa(E, ok, fp):
+            ok = None
         if ok is not None:
             t.append(ok); demoras.append(ok - i); i = ok + 25
         else:
@@ -271,23 +289,108 @@ def juntar(gen, horas, nombre):
     return np.concatenate(partes) if partes else np.zeros(0, np.float32)
 
 
+# Solo audio cuya licencia deja usarlo así (medir un producto): MUSAN (Creative Commons; se usa solo lo que su
+# ANNOTATIONS o LICENSE marque sin «no comercial»), habla de Colombia (CC BY-SA 4.0), VoxPopuli (CC0), FLEURS (CC BY 4.0)
+# y MLS (CC BY 4.0). Nada de conjuntos «solo investigación» ni «no comercial».
 FUENTES = {
-    # nombre: (lista de (repo, horas, dentro, fuera, columna_filtro, valores))
-    "música (varios géneros, con y sin voz)": [("marsyas/gtzan", H("H_MUSICA", 3), (), (), None, None),
-                                              ("lewtun/music_genres", H("H_MUSICA", 3), (), (), None, None)],
-    "música latina y pop con voz": [("lewtun/music_genres", H("H_MUSICA_LATINA", 2), (), (), "genre", ("latin", "international", "pop", "hip-hop", "rock", "electronic")),
-                                    ("lewtun/music_genres_small", H("H_MUSICA_LATINA", 2), (), (), "genre", ("latin", "international", "pop", "hip-hop", "rock"))],
     "charla en español de Colombia": [("ylacombe/google-colombian-spanish", H("H_COLOMBIA", 3), (), (), None, None)],
     "habla espontánea en español (parlamento)": [("facebook/voxpopuli", H("H_ESPONTANEA", 2), ("es",), ("train",), None, None),
                                                  ("google/fleurs", H("H_ESPONTANEA", 2), ("es_419",), ("train",), None, None)],
-    "golpes y ruidos de la casa": [("ashraq/esc50", H("H_RUIDO", 3), (), (), None, None),
-                                   ("karolpiczak/ESC-50", H("H_RUIDO", 3), (), (), None, None)],
     "libros leídos (la medida de antes)": [("facebook/multilingual_librispeech", H("H_LIBROS", 1.5), ("spanish/test",), (), None, None)],
 }
 
+
+def musan(sub, horas, voz=None):
+    """Audio de MUSAN ya bajado (lo baja el flujo desde OpenSLR, sin guardarlo): música con o sin voz, o ruido.
+    Se salta todo archivo cuya licencia diga «no comercial» (NC)."""
+    raiz = os.environ.get("MUSAN", "")
+    base = os.path.join(raiz, sub)
+    if not raiz or not os.path.isdir(base):
+        p("  MUSAN/%s: no está" % sub); return
+    import glob
+    malos, notas = set(), {}
+    carpetas_nc = set()
+    for lic in glob.glob(os.path.join(base, "*", "LICENSE")) + glob.glob(os.path.join(base, "*", "README")):
+        txt = open(lic, encoding="utf-8", errors="ignore").read()
+        if re.search(r"non.?commercial|by-nc|\bnc\b", txt, re.I) and not re.search(r"ANNOTATIONS", txt):
+            carpetas_nc.add(os.path.basename(os.path.dirname(lic)))
+    if carpetas_nc:
+        p("  MUSAN/%s: carpetas fuera por licencia no comercial: %s" % (sub, ", ".join(sorted(carpetas_nc))))
+    for anot in glob.glob(os.path.join(base, "*", "ANNOTATIONS")):
+        for l in open(anot, encoding="utf-8", errors="ignore"):
+            partes = l.split()
+            if not partes:
+                continue
+            nombre = partes[0]
+            if re.search(r"\bnc\b|non.?commercial|by-nc", l, re.I):
+                malos.add(nombre)
+            notas[nombre] = l.lower()
+    archivos = sorted(glob.glob(os.path.join(base, "*", "*.wav")))
+    rng.shuffle(archivos)
+    seg, saltados = 0.0, 0
+    for f in archivos:
+        n = os.path.splitext(os.path.basename(f))[0]
+        if n in malos or os.path.basename(os.path.dirname(f)) in carpetas_nc:
+            saltados += 1; continue
+        if voz is not None:
+            l = notas.get(n, "")
+            tiene = bool(re.search(r"\b(y|yes|vocals?)\b", " ".join(l.split()[1:3]))) if l else None
+            if (tiene if tiene is not None else True) != voz:     # sin nota, va con la música con voz
+                continue
+        a = decodificar(open(f, "rb").read())
+        if a is None:
+            continue
+        seg += len(a) / SR
+        yield a
+        if seg >= horas * 3600:
+            break
+    p("  MUSAN/%s%s: %.2f h (saltados por licencia NC: %d)" % (sub, "" if voz is None else (" con voz" if voz else " sin voz"), seg / 3600, saltados))
+
+
+import re
+
+
+def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
+    """Baja MUSAN de OpenSLR leyendo el tar sobre la marcha: guarda solo hasta h_* horas por carpeta y sus notas de licencia."""
+    import urllib.request
+    url = os.environ.get("MUSAN_URL", "")
+    if not url or os.path.isdir(os.path.join(dest, "music")):
+        return
+    p("  MUSAN: bajando de %s (solo unas horas por carpeta)" % url)
+    usado = {}
+    try:
+        with urllib.request.urlopen(url, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
+            for m in t:
+                partes = m.name.split("/")
+                if len(partes) < 4 or partes[1] not in ("music", "noise"):
+                    continue
+                sub = partes[1] + "/" + partes[2]
+                os.makedirs(os.path.join(dest, partes[1], partes[2]), exist_ok=True)
+                if not m.isfile():
+                    continue
+                if partes[3] in ("ANNOTATIONS", "LICENSE", "README"):
+                    open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(t.extractfile(m).read()); continue
+                if not partes[3].endswith(".wav"):
+                    continue
+                tope = (h_musica if partes[1] == "music" else h_ruido) * 3600 * SR * 2
+                if usado.get(sub, 0) >= tope:
+                    continue
+                datos = t.extractfile(m).read()
+                usado[sub] = usado.get(sub, 0) + len(datos)
+                open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(datos)
+    except Exception as e:
+        p("  MUSAN: se cortó (%s); sigo con lo bajado" % repr(e)[:120])
+    p("  MUSAN: " + ", ".join("%s %.1f h" % (k, v / SR / 2 / 3600) for k, v in sorted(usado.items())))
 p("Detector de la app:", os.path.join(APP, "nexa.bin"), "· verificador:", "sí" if VER is not None else "no")
 p("1. Audio de una casa (Hugging Face; solo se mide, no se guarda)")
 NEG = {}
+if os.environ.get("MUSAN"):
+    bajar_musan(os.environ["MUSAN"])
+for nombre, sub, h, voz in (("música con voz", "music", H("H_MUSICA", 3), True), ("música sin voz", "music", H("H_MUSICA", 3), False),
+                            ("golpes y ruidos de la casa", "noise", H("H_RUIDO", 3), None)):
+    t = juntar(musan(sub, h, voz), h, nombre)
+    if len(t) > 60 * SR:
+        NEG[nombre] = t
 if os.environ.get("NEG_LOCAL"):
     import glob
     for d in sorted(glob.glob(os.path.join(os.environ["NEG_LOCAL"], "*"))):
@@ -305,7 +408,7 @@ for nombre, cands in FUENTES.items():
     if len(tira) > 60 * SR:
         NEG[nombre] = tira
 # Tele: habla espontánea o de Colombia con música debajo
-musica = NEG.get("música (varios géneros, con y sin voz)", NEG.get("música latina y pop con voz", np.zeros(0, np.float32)))
+musica = NEG.get("música con voz", NEG.get("música sin voz", np.zeros(0, np.float32)))
 habla = NEG.get("charla en español de Colombia", NEG.get("habla espontánea en español (parlamento)", np.zeros(0, np.float32)))
 if len(musica) > 60 * SR and len(habla) > 60 * SR:
     n = min(len(habla), len(musica), int(H("H_TELE", 2) * 3600 * SR))
@@ -349,6 +452,10 @@ def decir(voz, texto, vel=1.0):
         return None
 
 
+NOMBRADA = ["ayer nexa me apagó la tele", "le dije a nexa que pusiera música", "nexa es la asistente de lurveta", "mi mamá dice que nexa habla bonito",
+            "estaba hablando con nexa hace rato", "eso lo hizo nexa sola", "la aplicación se llama nexa", "y entonces nexa no me hacía caso",
+            "qué tal te parece nexa", "voy a probar a nexa mañana", "el otro día nexa se despertó sola", "le pregunté a nexa la hora"]
+PARECIDOS = ["nitza", "netza", "neksa", "oye nitza", "hola netza"]
 LLAMADAS = {"«nexa» sola": ["nexa", "¡nexa!", "nexa?"],
             "«oye/hey/hola nexa»": ["oye nexa", "hey nexa", "hola nexa", "oye, nexa"],
             "«nexa» y una orden": ["nexa, abre youtube", "nexa, qué hora es", "nexa, llama a mamá", "nexa, cállate", "nexa, sube el volumen", "nexa, pon música"]}
@@ -390,27 +497,44 @@ for voz in VOCES:
                         clip = clip + nrng.normal(0, 0.002, len(clip)).astype(np.float32)
                     POS.append((tipo, fnom, np.clip(clip, -1, 1).astype(np.float32), lead))
 p("  %d voces, %d llamadas en total" % (len(VOCES), len(POS)))
+# Frases donde se NOMBRA a Nexa sin llamarla, y nombres parecidos (solo para informar)
+EXTRA = []
+for voz in VOCES:
+    for grupo, frases in (("nombrada en una charla", NOMBRADA), ("nombres parecidos", PARECIDOS)):
+        for fr in frases:
+            a = decir(voz, fr, 1.0)
+            if a is None:
+                continue
+            a = a / (np.max(np.abs(a)) + 1e-6) * rng.uniform(0.3, 0.7)
+            # dentro de una charla: con habla antes y después, no con silencio
+            if grupo == "nombrada en una charla" and len(habla) > 10 * SR:
+                antes, despues = fondo_de(habla, int(1.6 * SR)), fondo_de(habla, int(1.2 * SR))
+                clip = np.concatenate([antes / (np.max(np.abs(antes)) + 1e-6) * 0.5, a, despues / (np.max(np.abs(despues)) + 1e-6) * 0.5])
+            else:
+                clip = np.concatenate([np.zeros(int(1.6 * SR), np.float32), a, np.zeros(int(1.2 * SR), np.float32)])
+            EXTRA.append((grupo, np.clip(clip, -1, 1).astype(np.float32)))
 
 # ───────────────────────── Medición ─────────────────────────
 p("3. Puntajes")
 NEGP = {}
 for k, tira in NEG.items():
-    NEGP[k] = (puntajes(tira), len(tira) / SR / 3600)
+    NEGP[k] = (puntajes(tira), len(tira) / SR / 3600, energia(tira))
     p("  %s: %.2f h" % (k, NEGP[k][1]))
 POSP = []
 for tipo, fnom, clip, lead in POS:
     sd, sv = puntajes(clip)
-    POSP.append((tipo, fnom, sd, sv, int(lead / SR / 0.08) - 16))
+    POSP.append((tipo, fnom, sd, sv, int(lead / SR / 0.08) - 16, energia(clip)))
 
+EXTRAP = [(g, *puntajes(c), energia(c)) for g, c in EXTRA]
 res = []
 for nombre, regla in REGLAS:
     fila = {"regla": nombre, "falsos": {}, "aciertos": {}, "demora_ms": 0}
-    for k, ((sd, sv), horas) in NEGP.items():
-        t, _ = despertares(sd, sv, regla)
+    for k, ((sd, sv), horas, E) in NEGP.items():
+        t, _ = despertares(sd, sv, regla, E=E)
         fila["falsos"][k] = (len(t), horas)
     dem = []
-    for tipo, fnom, sd, sv, ini in POSP:
-        t, d = despertares(sd, sv, regla)
+    for tipo, fnom, sd, sv, ini, E in POSP:
+        t, d = despertares(sd, sv, regla, E=E)
         ok = [x for x, dd in zip(t, d) if x >= ini - 2]
         key = tipo + " · " + fnom
         b, n = fila["aciertos"].get(key, (0, 0))
@@ -418,6 +542,11 @@ for nombre, regla in REGLAS:
         if ok:
             dem.append(d[t.index(ok[0])])
     fila["demora_ms"] = int(np.mean(dem) * 80) if dem else 0
+    fila["extra"] = {}
+    for g, sd, sv, E in EXTRAP:
+        t, _ = despertares(sd, sv, regla, E=E)
+        b, n = fila["extra"].get(g, (0, 0))
+        fila["extra"][g] = (b + (1 if t else 0), n + 1)
     res.append(fila)
 
 json.dump(res, open(os.path.join(SALIDA, "medida.json"), "w"), ensure_ascii=False, indent=1)
@@ -445,6 +574,8 @@ for f in mostrar:
     p("\n%s · demora extra %d ms" % (f["regla"], f["demora_ms"]))
     p("  falsos: %d en %.1f h (%.2f por hora) · " % (n, h, n / max(h, 1e-6)) + " · ".join("%s %d (%.2f/h)" % (k, f["falsos"][k][0], f["falsos"][k][0] / max(f["falsos"][k][1], 1e-6)) for k in cats))
     p("  aciertos: %d/%d en total · en silencio %d/%d" % (b, t, bs, ts))
+    for g, (x, y) in sorted(f.get("extra", {}).items()):
+        p("  %s: responde %d de %d" % (g, x, y))
     for k in sorted(f["aciertos"]):
         p("    %s: %d/%d" % (k, *f["aciertos"][k]))
 

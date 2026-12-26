@@ -26,7 +26,8 @@ jobs:
       # La APK de la que se toma el detector (nexa.bin y verificador.bin)
       RAMA_APP: claude/nexa-lectura-clara
       H_MUSICA: '3'
-      H_MUSICA_LATINA: '2'
+      # MUSAN (Creative Commons) de OpenSLR; se salta lo que su licencia marque «no comercial»
+      MUSAN_URL: https://us.openslr.org/resources/17/musan.tar.gz
       H_COLOMBIA: '3'
       H_ESPONTANEA: '2'
       H_RUIDO: '3'
@@ -48,7 +49,7 @@ jobs:
       - name: Medir
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
-          python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
       - name: Resumen
         if: always()
         run: |
