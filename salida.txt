@@ -1,0 +1,9 @@
+celular
+  ✓ antes del final el botón no se toca
+  ✓ al final sí
+  ✓ y lleva a crear la cuenta
+computador
+  ✓ antes del final el botón no se toca
+  ✓ al final sí
+  ✓ y lleva a crear la cuenta
+mal: 0
