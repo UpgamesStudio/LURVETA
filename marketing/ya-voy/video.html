@@ -8,7 +8,7 @@
 #s i{font-style:normal;display:block}#s.n{background:#fffdf8f5;color:#1d2740}#s svg{position:absolute;left:50%;top:0;transform:translate(-50%,-58%)}
 #z{text-align:center;font-weight:600;letter-spacing:-.02em;line-height:1.06}#z div{will-change:transform}#z .m{display:flex;align-items:center;justify-content:center;letter-spacing:-.01em}#z .w{font-weight:500;letter-spacing:0}
 .v #s{bottom:430px;font-size:54px;padding:22px 40px 26px}.v #s.oye{bottom:330px}.v #z{left:0;right:0;top:112px}.v #z .a{font-size:88px}.v #z .m{font-size:52px;margin-top:26px;gap:20px}
-.h #s{bottom:64px;font-size:46px;padding:16px 36px 20px}.h #z{left:110px;top:250px;text-align:left}.h #z .a{font-size:104px}.h #z .m{font-size:52px;margin-top:52px;justify-content:flex-start;gap:20px}</style></head>
+.h #s{bottom:64px;font-size:46px;padding:16px 36px 20px}.h #s.oye{left:67%;bottom:120px}.h #s.abrazo{left:80%;bottom:120px}.h #z{left:110px;top:250px;text-align:left}.h #z .a{font-size:104px}.h #z .m{font-size:52px;margin-top:52px;justify-content:flex-start;gap:20px}</style></head>
 <body><div id="c"><div id="toma"><img id="f"><img id="p"></div><div id="s"></div><div id="z"><div class="a">No tienes que ver<br>la pantalla.</div><div class="a" style="color:#b23606">Solo habla.</div><div class="m"><svg viewBox="0 0 48 48" width="1.15em"><path d="M34.5 9.1A18 18 0 1 0 41 19" fill="none" stroke="#1d2740" stroke-width="6.5" stroke-linecap="round"/><circle cx="40.6" cy="8.6" r="4.6" fill="#e8772e"/></svg><span>Nexa, la IA de Lurveta<br><span class="w">lurveta.com</span></span></div></div></div>
 <script type="module">
 const $ = q => document.querySelector(q), V = new URLSearchParams(location.search).get('v') === '1', F = V ? 'v' : 'h', G = await (await fetch('guion.json')).json(), FD = 12; document.body.className = F;
@@ -28,7 +28,7 @@ window.render = async t => {
   await Promise.all([pon($('#f'), `cuadros/${F}/${p.e}/${String(j).padStart(5, '0')}.jpg`), q && pon($('#p'), `../nexa-futuro/tomas/${q[0]}`)]);
   $('#p').style.display = q ? '' : 'none'; $('#toma').style.transform = `scale(${z})`; if (q) $('#p').style.transform = plano(q[1].map(([x, y]) => [x * W, y * H]), 1014, 2194);
   const v = VOZ.find(o => t >= o.a - .05 && t < o.b + .3), s = $('#s'); s.style.display = v ? '' : 'none';
-  if (v) { s.className = v.k[0] === 'n' ? 'n ' + p.e : ''; s.innerHTML = (v.k[0] === 'n' ? ARO : '') + G.texto[v.k].split('|').map(x => `<i>${x}</i>`).join(''); const e = sal(t, v.a - .05, .25); s.style.paddingTop = v.k[0] === 'n' ? '40px' : ''; s.style.opacity = e; s.style.transform = `translateX(-50%) scale(${.92 + .08 * e})`; }
+  if (v) { s.className = (v.k[0] === 'n' ? 'n ' : '') + p.e; s.innerHTML = (v.k[0] === 'n' ? ARO : '') + G.texto[v.k].split('|').map(x => `<i>${x}</i>`).join(''); const e = sal(t, v.a - .05, .25); s.style.paddingTop = v.k[0] === 'n' ? '40px' : ''; s.style.opacity = e; s.style.transform = `translateX(-50%) scale(${.92 + .08 * e})`; }
   const c = en.fiesta.a + G.cierre; [...$('#z').children].forEach((o, j) => { const e = sal(t, c + [0, 1.0, 1.9][j], .6); o.style.opacity = e; o.style.transform = `translateY(${(1 - e) * 40}px)`; });
 };
 window.listo = document.fonts.load('600 50px Outfit').then(() => true);

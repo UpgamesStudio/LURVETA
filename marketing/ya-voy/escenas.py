@@ -218,7 +218,7 @@ def cincuenta(V): # 8 · la app responde
     for o in a.raiz.children_recursive: o.hide_render = True
     def anima(t):
         P.pon('mirar', L(40, 46, S(0, .3, t)) if t < .5 else 62); w = .003 * math.sin(t * 5); m = (.0 + w, -.55, 1.0); tel.location = m; tel.rotation_euler = (RAD(-6), RAD(-2), RAD(4)); bi.location = (.165, -.50, .985 + w); bi.rotation_euler = (RAD(4), RAD(-78), RAD(-8))
-        a.pose((.04, -.30, -.28), manos=[((m[0] - .105, m[1] + .012, m[2] - .10), (92, 62, 0)), ((.175, -.49, .845), (92, -10, 0))], dedos=(1, 1))
+        a.pose((.04, -.30, -.28), manos=[((m[0] - (.105 if V else .078), m[1] + .012, m[2] - .10), (92, 62, 0)), ((.175, -.49, .845), (92, -10, 0))], dedos=(1, 1))
         for o in a.raiz.children_recursive: o.hide_render = True
         camara((.06, -1.58, 1.03), (.075 if V else .10, 0, .985), 62 if V else 38, foco=(0, -.56, 1.0), f=1.2, vertical=V)
     return anima
