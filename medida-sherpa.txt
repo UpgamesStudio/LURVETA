@@ -1,0 +1,103 @@
+modelo: sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01 · encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+  «NEXA» en piezas: ▁NE X A
+  «NEKSA» en piezas: ▁NE K S A
+  «NECKSA» en piezas: ▁NE CK S A
+  «NEXAH» en piezas: ▁NE X A H
+  «NEK SA» en piezas: ▁NE K ▁SA
+audios: 240 llamadas · 141 frases que no la llaman (481 s de voz)
+
+== sherpa NEXA · umbral 0.10 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.10 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.20 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.20 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.30 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.30 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.45 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA · umbral 0.45 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.10 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.10 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.20 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.20 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.30 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.30 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.45 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA · umbral 0.45 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.10 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.10 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.20 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.20 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.30 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.30 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.45 · empuje 1.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0
+
+== sherpa NEXA+NEKSA+NECKSA · umbral 0.45 · empuje 2.0 ==
+aciertos al llamarla: 0 de 240 (0%) · sin ruido 0/80 · ruido 20 dB 0/80 · ruido 10 dB 0/80
+despertares falsos: comunes 0 de 21 · voz de Nexa 0 de 120 · por hora de voz: 0.0

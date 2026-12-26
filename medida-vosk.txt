@@ -1,0 +1,264 @@
+palabras probadas: 24 · que el modelo conoce: 16
+  en el vocabulario «nexa»: no
+  en el vocabulario «nexo»: si
+  en el vocabulario «nexos»: si
+  en el vocabulario «anexa»: si
+  en el vocabulario «anexo»: si
+  en el vocabulario «next»: si
+  en el vocabulario «alexa»: si
+  en el vocabulario «neza»: si
+  en el vocabulario «nesa»: no
+  en el vocabulario «necsa»: no
+  en el vocabulario «nexus»: si
+  en el vocabulario «texas»: si
+  en el vocabulario «flexa»: no
+  en el vocabulario «nex»: no
+  en el vocabulario «neka»: no
+  en el vocabulario «nexia»: no
+  en el vocabulario «oye»: si
+  en el vocabulario «hey»: si
+  en el vocabulario «hola»: si
+  en el vocabulario «hello»: si
+  en el vocabulario «hi»: si
+  en el vocabulario «conexa»: no
+  en el vocabulario «sexta»: si
+  en el vocabulario «mexa»: si
+
+== lo que escribe el modelo, sin lista, cuando la llaman (96 audios) ==
+  «de»: 23
+  «okay»: 12
+  «hoy»: 7
+  «el»: 7
+  «eh»: 6
+  «en»: 5
+  «next»: 2
+  «me»: 2
+  «heine»: 2
+  «holandesa»: 2
+  «le»: 1
+  «e»: 1
+  «exa»: 1
+  «esa»: 1
+  «ine»: 1
+  «hojas»: 1
+  «hogar»: 1
+
+== lista corta «nexo» · confianza mínima 0.75 ==
+aciertos al llamarla: 189 de 240 (79%)
+  sin ruido: 58 de 80
+  ruido 20 dB: 63 de 80
+  ruido 10 dB: 68 de 80
+despertares falsos con frases comunes: 4 de 21
+despertares falsos con la voz de la propia Nexa: 10 de 120
+despertares falsos por hora de voz: 148.3
+  ejemplos: anexa el archivo al correo | conexión perdida | flexible | anexo dos | Me enredé con eso. ¿Me lo explicas distinto? | Tienes diez por ciento. Mejor conéctalo pronto.
+
+== lista corta «nexo» · confianza mínima 0.90 ==
+aciertos al llamarla: 167 de 240 (70%)
+  sin ruido: 47 de 80
+  ruido 20 dB: 60 de 80
+  ruido 10 dB: 60 de 80
+despertares falsos con frases comunes: 4 de 21
+despertares falsos con la voz de la propia Nexa: 8 de 120
+despertares falsos por hora de voz: 127.1
+  ejemplos: next | nena ven acá | conexión perdida | anexo dos | Tienes diez por ciento. Mejor conéctalo pronto. | Va en diez. Alcanza de sobra.
+
+== lista corta «neza» · confianza mínima 0.75 ==
+aciertos al llamarla: 188 de 240 (78%)
+  sin ruido: 56 de 80
+  ruido 20 dB: 63 de 80
+  ruido 10 dB: 69 de 80
+despertares falsos con frases comunes: 3 de 21
+despertares falsos con la voz de la propia Nexa: 14 de 120
+despertares falsos por hora de voz: 180.1
+  ejemplos: nena ven acá | la mesa está lista | me llamo vanessa | Descansa. Mañana aquí estaré. | Alarma a las diez. Yo te despierto. | No capté tu voz. Inténtalo otra vez.
+
+== lista corta «neza» · confianza mínima 0.90 ==
+aciertos al llamarla: 166 de 240 (69%)
+  sin ruido: 49 de 80
+  ruido 20 dB: 55 de 80
+  ruido 10 dB: 62 de 80
+despertares falsos con frases comunes: 1 de 21
+despertares falsos con la voz de la propia Nexa: 4 de 120
+despertares falsos por hora de voz: 52.4
+  ejemplos: me llamo vanessa | Descansa. Mañana aquí estaré. | Alarma puesta: diez. No se me pasa. | Aquí está lo de diez. | Sueles hacer esto por las noches. ¿Quieres que te lo proponga yo?
+
+== lista corta «next» · confianza mínima 0.75 ==
+aciertos al llamarla: 197 de 240 (82%)
+  sin ruido: 63 de 80
+  ruido 20 dB: 66 de 80
+  ruido 10 dB: 68 de 80
+despertares falsos con frases comunes: 5 de 21
+despertares falsos con la voz de la propia Nexa: 19 de 120
+despertares falsos por hora de voz: 254.8
+  ejemplos: anexa el archivo al correo | hay un nexo entre las dos | necesito agua | me llamo vanessa | conexión perdida | Descansa. Mañana aquí estaré.
+
+== lista corta «next» · confianza mínima 0.90 ==
+aciertos al llamarla: 175 de 240 (73%)
+  sin ruido: 52 de 80
+  ruido 20 dB: 61 de 80
+  ruido 10 dB: 62 de 80
+despertares falsos con frases comunes: 2 de 21
+despertares falsos con la voz de la propia Nexa: 13 de 120
+despertares falsos por hora de voz: 158.1
+  ejemplos: next | necesito agua | Descansa. Mañana aquí estaré. | Son las diez. Si puedes, descansa otro ratico. | Alarma a las diez. Yo te despierto. | Tienes diez por ciento. Mejor conéctalo pronto.
+
+== lista corta «juntas: nexo neza next» · confianza mínima 0.75 ==
+aciertos al llamarla: 31 de 240 (13%)
+  sin ruido: 6 de 80
+  ruido 20 dB: 10 de 80
+  ruido 10 dB: 15 de 80
+despertares falsos con frases comunes: 3 de 21
+despertares falsos con la voz de la propia Nexa: 12 de 120
+despertares falsos por hora de voz: 158.5
+  ejemplos: hay un nexo entre las dos | me llamo vanessa | anexo dos | Me enredé con eso. ¿Me lo explicas distinto? | Te queda diez por ciento y ya casi es tu hora de jugar. ¿Lo conectas? | Alarma a las diez. Yo te despierto.
+
+== lista corta «juntas: nexo neza next» · confianza mínima 0.90 ==
+aciertos al llamarla: 12 de 240 (5%)
+  sin ruido: 3 de 80
+  ruido 20 dB: 2 de 80
+  ruido 10 dB: 7 de 80
+despertares falsos con frases comunes: 2 de 21
+despertares falsos con la voz de la propia Nexa: 8 de 120
+despertares falsos por hora de voz: 106.9
+  ejemplos: me llamo vanessa | anexo dos | Buenas tardes. ¿Cómo va el día? | Tienes diez por ciento. Mejor conéctalo pronto. | Vas en diez por ciento. Ya es hora de cargar. | No soy una persona, soy Nexa. Eso sí, te acompaño de verdad.
+
+== lista corta «libre» · confianza mínima 0.75 ==
+aciertos al llamarla: 26 de 240 (11%)
+  sin ruido: 5 de 80
+  ruido 20 dB: 8 de 80
+  ruido 10 dB: 13 de 80
+despertares falsos con frases comunes: 0 de 21
+despertares falsos con la voz de la propia Nexa: 5 de 120
+despertares falsos por hora de voz: 52.5
+  ejemplos: Buenas noches. Gracias por el día de hoy. | Te queda diez por ciento y ya casi es tu hora de jugar. ¿Lo conectas? | Batería en diez. Busquemos un cargador. | No soy una persona, soy Nexa. Eso sí, te acompaño de verdad. | Alarma puesta: diez. No se me pasa.
+
+== lista corta «libre» · confianza mínima 0.90 ==
+aciertos al llamarla: 14 de 240 (6%)
+  sin ruido: 1 de 80
+  ruido 20 dB: 4 de 80
+  ruido 10 dB: 9 de 80
+despertares falsos con frases comunes: 0 de 21
+despertares falsos con la voz de la propia Nexa: 3 de 120
+despertares falsos por hora de voz: 31.6
+  ejemplos: Buenas noches. Gracias por el día de hoy. | No soy una persona, soy Nexa. Eso sí, te acompaño de verdad. | Eso no lo sé, y prefiero no inventarte. ¿Lo busco?
+
+== lista corta «nexo» · solo al inicio · confianza mínima 0.60 ==
+aciertos al llamarla: 198 de 240 (82%)
+  sin ruido: 63 de 80
+  ruido 20 dB: 67 de 80
+  ruido 10 dB: 68 de 80
+despertares falsos con frases comunes: 5 de 21
+despertares falsos con la voz de la propia Nexa: 21 de 120
+despertares falsos por hora de voz: 271.8
+  ejemplos: anexa el archivo al correo | hay un nexo entre las dos | next | flexible | anexo dos | Me enredé con eso. ¿Me lo explicas distinto?
+
+== lista corta «nexo» · solo al inicio · confianza mínima 0.75 ==
+aciertos al llamarla: 190 de 240 (79%)
+  sin ruido: 59 de 80
+  ruido 20 dB: 63 de 80
+  ruido 10 dB: 68 de 80
+despertares falsos con frases comunes: 3 de 21
+despertares falsos con la voz de la propia Nexa: 14 de 120
+despertares falsos por hora de voz: 177.9
+  ejemplos: anexa el archivo al correo | hay un nexo entre las dos | anexo dos | Listo, con más cariño. | Listo, más pasito: diez. | Buenas tardes. ¿Cómo va el día?
+
+== lista corta «nexo» · solo al inicio · confianza mínima 0.90 ==
+aciertos al llamarla: 167 de 240 (70%)
+  sin ruido: 47 de 80
+  ruido 20 dB: 60 de 80
+  ruido 10 dB: 60 de 80
+despertares falsos con frases comunes: 3 de 21
+despertares falsos con la voz de la propia Nexa: 12 de 120
+despertares falsos por hora de voz: 156.8
+  ejemplos: next | necesito agua | anexo dos | Tienes diez por ciento. Mejor conéctalo pronto. | Buenas tardes. ¿En qué te ayudo? | Le subí al diez. Que se escuche.
+
+== lista corta «neza» · solo al inicio · confianza mínima 0.60 ==
+aciertos al llamarla: 194 de 240 (81%)
+  sin ruido: 58 de 80
+  ruido 20 dB: 66 de 80
+  ruido 10 dB: 70 de 80
+despertares falsos con frases comunes: 5 de 21
+despertares falsos con la voz de la propia Nexa: 18 de 120
+despertares falsos por hora de voz: 244.8
+  ejemplos: next | necesito agua | nena ven acá | la mesa está lista | me llamo vanessa | Descansa. Mañana aquí estaré.
+
+== lista corta «neza» · solo al inicio · confianza mínima 0.75 ==
+aciertos al llamarla: 188 de 240 (78%)
+  sin ruido: 57 de 80
+  ruido 20 dB: 62 de 80
+  ruido 10 dB: 69 de 80
+despertares falsos con frases comunes: 4 de 21
+despertares falsos con la voz de la propia Nexa: 15 de 120
+despertares falsos por hora de voz: 200.6
+  ejemplos: necesito agua | nena ven acá | la mesa está lista | me llamo vanessa | Descansa. Mañana aquí estaré. | Son las diez. Si puedes, descansa otro ratico.
+
+== lista corta «neza» · solo al inicio · confianza mínima 0.90 ==
+aciertos al llamarla: 169 de 240 (70%)
+  sin ruido: 51 de 80
+  ruido 20 dB: 56 de 80
+  ruido 10 dB: 62 de 80
+despertares falsos con frases comunes: 2 de 21
+despertares falsos con la voz de la propia Nexa: 7 de 120
+despertares falsos por hora de voz: 94.8
+  ejemplos: necesito agua | nena ven acá | Descansa. Mañana aquí estaré. | Ahí tienes diez. | No soy una persona, soy Nexa. Eso sí, te acompaño de verdad. | Abierta diez. Aquí sigo si me necesitas.
+
+== lista corta «next» · solo al inicio · confianza mínima 0.60 ==
+aciertos al llamarla: 203 de 240 (85%)
+  sin ruido: 63 de 80
+  ruido 20 dB: 70 de 80
+  ruido 10 dB: 70 de 80
+despertares falsos con frases comunes: 6 de 21
+despertares falsos con la voz de la propia Nexa: 21 de 120
+despertares falsos por hora de voz: 287.3
+  ejemplos: anexa el archivo al correo | hay un nexo entre las dos | necesito agua | nena ven acá | la mesa está lista | conexión perdida
+
+== lista corta «next» · solo al inicio · confianza mínima 0.75 ==
+aciertos al llamarla: 199 de 240 (83%)
+  sin ruido: 63 de 80
+  ruido 20 dB: 68 de 80
+  ruido 10 dB: 68 de 80
+despertares falsos con frases comunes: 7 de 21
+despertares falsos con la voz de la propia Nexa: 12 de 120
+despertares falsos por hora de voz: 201.8
+  ejemplos: anexa el archivo al correo | next | alexa | necesito agua | conexión perdida | flexible
+
+== lista corta «next» · solo al inicio · confianza mínima 0.90 ==
+aciertos al llamarla: 177 de 240 (74%)
+  sin ruido: 53 de 80
+  ruido 20 dB: 61 de 80
+  ruido 10 dB: 63 de 80
+despertares falsos con frases comunes: 5 de 21
+despertares falsos con la voz de la propia Nexa: 10 de 120
+despertares falsos por hora de voz: 154.6
+  ejemplos: anexa el archivo al correo | next | necesito agua | conexión perdida | anexo dos | Son las diez. Si puedes, descansa otro ratico.
+
+== lista corta «juntas: nexo neza next» · solo al inicio · confianza mínima 0.60 ==
+aciertos al llamarla: 88 de 240 (37%)
+  sin ruido: 32 de 80
+  ruido 20 dB: 25 de 80
+  ruido 10 dB: 31 de 80
+despertares falsos con frases comunes: 9 de 21
+despertares falsos con la voz de la propia Nexa: 14 de 120
+despertares falsos por hora de voz: 240.7
+  ejemplos: anexa el archivo al correo | hay un nexo entre las dos | next | necesito agua | nena ven acá | la mesa está lista
+
+== lista corta «juntas: nexo neza next» · solo al inicio · confianza mínima 0.75 ==
+aciertos al llamarla: 29 de 240 (12%)
+  sin ruido: 6 de 80
+  ruido 20 dB: 8 de 80
+  ruido 10 dB: 15 de 80
+despertares falsos con frases comunes: 3 de 21
+despertares falsos con la voz de la propia Nexa: 16 de 120
+despertares falsos por hora de voz: 200.8
+  ejemplos: hay un nexo entre las dos | me llamo vanessa | anexo dos | Descansa. Mañana aquí estaré. | Alarma a las diez. Yo te despierto. | Tienes diez por ciento. Vamos sobrados.
+
+== lista corta «juntas: nexo neza next» · solo al inicio · confianza mínima 0.90 ==
+aciertos al llamarla: 12 de 240 (5%)
+  sin ruido: 2 de 80
+  ruido 20 dB: 2 de 80
+  ruido 10 dB: 8 de 80
+despertares falsos con frases comunes: 2 de 21
+despertares falsos con la voz de la propia Nexa: 6 de 120
+despertares falsos por hora de voz: 85.5
+  ejemplos: me llamo vanessa | anexo dos | Me enredé con eso. ¿Me lo explicas distinto? | Listo, con más cariño. | Va en diez. Alcanza de sobra. | No estoy segura, así que mejor no te digo algo falso.
