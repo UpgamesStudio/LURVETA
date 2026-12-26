@@ -39,4 +39,9 @@ audifonos; echo "avisos la segunda vez: $(veces 'panel: dice «Tu plan terminó'
 decir 'nexa que rutinas tengo' 1; espera_n 'fin ok' 1 25; sleep 2; foto e65-4-mis-rutinas; calla; marca 'MIS RUTINAS' "$P" 20
 # 6. Renueva: vuelve sola, sin tocar nada
 server plan=premium; audifonos; marca 'RENOVADO' "$P" 30
+# 7. El servidor tarda siete segundos: la que le lee algo sale enseguida, la otra espera el plan, y cada una sale una sola vez
+decir 'nexa cuando desconecte los audifonos dime la hora' 1; espera_n '¿La guardo' 1 25; gancho "--es oido 'sí'" 1; espera_n 'la guardé' 1 20; calla
+tocan() { veces 'automáticas: toca ('; }
+server lento=7; $ADB logcat -c || true; gancho "--es auto_audio 'cable|Audifonos|0'" 3; echo "la de asistencia, a los tres segundos: $(tocan)"; sleep 12; echo "la de asistencia, en total: $(tocan)"; calla; sleep 45
+$ADB shell settings put system screen_brightness 200; $ADB logcat -c || true; gancho "--es auto_audio 'cable|Audifonos|1'" 3; echo "la otra, a los tres segundos: $(tocan)"; sleep 14; echo "la otra, en total: $(tocan), brillo $(brillo)"; server lento=0; marca 'SERVIDOR LENTO' "$P" 40
 gancho "--es sos_contactos ''" 1; gancho "--es sos_duracion -2" 1; gancho "--es sos_prueba 0" 1; gancho "--es auto_borrar 1" 1; gancho "--es estilo_borrar 1" 1
