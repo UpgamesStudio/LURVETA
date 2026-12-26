@@ -1,0 +1,22 @@
+# Las comprobaciones del tramo 58 (0.7, el aviso urgente de «Contesto por ti»). Lo carga resumen.sh.
+n() { grep -m1 "^$1" "$E" | grep -oE "$2 [0-9]+" | grep -oE '[0-9]+$'; }
+una() { [ "$(grep -m1 "^$1: " "$E" | grep -oE '[0-9]+$')" -ge 1 ]; }
+ok "con el servidor: avisa y dice que Nexa está contestando" "grep -q '^normal: .*Nexa le está contestando por ti' '$E'"
+ok "y le dice «ya le avisé» después de avisar" "tramo 'ENCENDIDO ---' 'NORMAL ---' | grep -q 'RESPUESTA a Nati.*Ya le avisé'"
+ok "la misma persona, antes de diez minutos: no repite el aviso" "[ \"\$(n 'otra vez' 'avisos')\" = 1 ] && [ \"\$(n 'otra vez' 'diez minutos')\" -ge 1 ]"
+ok "donde escribió el dueño sigue callada" "[ \"\$(n 'escribió el dueño' 'respuestas')\" = 1 ] && [ \"\$(n 'escribió el dueño' 'avisos')\" = 0 ]"
+ok "ahí, si piden ayuda, le avisa al dueño y no le escribe a esa persona" "[ \"\$(n 'pide ayuda ahí' 'respuestas')\" = 1 ] && grep -q '^pide ayuda ahí: .*No le contesté' '$E'"
+ok "sin conexión avisa desde el teléfono y no dice que contesta" "[ \"\$(n 'sin conexión' 'respuestas')\" = 0 ] && grep -q '^sin conexión: .*Estoy sin conexión y no le contesté' '$E'"
+ok "sin cupo avisa desde el teléfono y no dice que contesta" "[ \"\$(n 'sin cupo' 'respuestas')\" = 0 ] && grep -q '^sin cupo: .*sin inteligencia artificial y no le contesté' '$E'"
+ok "lo urgente de Lurveta sale, y no se repite cuando Android cierra la app" "grep -q '^Lurveta, la primera vez: 1\$' '$E' && grep -q '^Lurveta, tras cerrarla: 0\$' '$E'"
+ok "tras cerrarla no confunde lo que mandó Nexa con el dueño: sigue contestando" "[ \"\$(n 'Nati tras cerrarla' 'respuestas')\" = 1 ] && [ \"\$(n 'Nati tras cerrarla' 'dueño')\" = 0 ]"
+ok "y se acuerda de los diez minutos" "[ \"\$(n 'Nati tras cerrarla' 'avisos')\" = 0 ] && [ \"\$(n 'Nati tras cerrarla' 'diez minutos')\" -ge 1 ]"
+ok "si la cierra antes de atender la ayuda, al volver la atiende" "grep -q '^a medias: android.text' '$E'"
+ok "dormido, lo de Business avisa" "grep -qE '^dormido, Business: [0-9]+ s, IDLE.*android.text' '$E'"
+ok "dormido, la alarma despierta para mirar Lurveta y deja puesta la siguiente" "[ \"\$(n 'dormido, rondas' 'rondas:')\" -ge 1 ] && [ \"\$(n 'dormido, rondas' 'pedidos')\" -ge 1 ] && una 'la siguiente quedó puesta'"
+ok "dormido, entre una ronda y otra pasan entre 9 y 12 minutos" "S=\$(grep -m1 '^entre rondas: ' '$E' | grep -oE '[0-9]+' | head -1); [ \"\$S\" -ge 540 ] && [ \"\$S\" -le 720 ]"
+ok "sin permiso de alarmas exactas usa la otra, sin caerse ni abrir pantallas" "grep -qE '^con permiso: window=0' '$E' && grep -qE '^sin permiso: window=\+?[1-9].*, puestas 1, delante 0' '$E' && grep -qE '^con permiso otra vez: window=0' '$E' && grep -q '^negado por Android: puestas 1' '$E'"
+ok "al terminar no deja despierto el celular" "grep -q '^quedó despierto: 0\$' '$E'"
+ok "la alarma se pone al encender y sigue tras cerrar la app, actualizarla y reiniciar el celular" "una 'alarma encendido' && una 'alarma tras cerrarla' && una 'alarma tras actualizar' && una 'alarma tras reiniciar'"
+ok "antes de encender y al apagar no hay alarma" "grep -q '^alarma antes de encender: 0\$' '$E' && grep -q '^alarma apagado: 0\$' '$E'"
+ok "el registro no guarda lo que escribieron" "! grep 'contesto:' '$E' | grep -qi 'me caí\|ven rápido'"

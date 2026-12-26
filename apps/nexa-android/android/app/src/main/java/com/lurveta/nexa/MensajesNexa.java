@@ -90,6 +90,7 @@ public class MensajesNexa extends NotificationListenerService {
         int n = 0;
         try { StatusBarNotification[] a = getActiveNotifications(); if (a != null) for (StatusBarNotification s : a) if (tomar(s)) n++; } catch (Exception ignorada) { /* sin acceso todavía */ }
         Registro.i(TAG, "mensajes: acceso a notificaciones activo, " + n + " chats con mensajes");
+        ContestoNexa.volver(this);      // 0.7: si Android había cerrado la app con «Contesto por ti» encendido, sigue
     }
 
     @Override public void onListenerDisconnected() {

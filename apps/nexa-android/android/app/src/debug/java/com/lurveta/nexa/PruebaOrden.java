@@ -75,6 +75,11 @@ public class PruebaOrden extends BroadcastReceiver {
             if (Alma.enPrueba < 0) Alma.enPrueba = 0;
             // Punto 41, «Contesto por ti»: contestar al segundo, mirar la hora y Lurveta seguido, y empezar de cero
             if (i.hasExtra("contesto_ritmo")) { ContestoNexa.pruebaRitmoMs = Long.parseLong(i.getStringExtra("contesto_ritmo")); Log.i("ManosNexa", "prueba: contesto a los " + ContestoNexa.pruebaRitmoMs + " ms"); return; }
+            // 0.7: las frases de ayuda de esta prueba, separadas por «|» (la lista de verdad va en su clase); se guardan, porque la prueba cierra la app
+            if (i.hasExtra("contesto_ayuda")) { app.getSharedPreferences("nexa_prueba", 0).edit().putString("ayuda", i.getStringExtra("contesto_ayuda")).commit(); reglaDePrueba(app); Log.i("ManosNexa", "prueba: frases de ayuda puestas"); return; }
+            // 0.7: quita los WhatsApp de mentira de la barra, para que la foto no muestre lo que escribieron («todo»: también los de Nexa, para que cada foto muestre uno)
+            if (i.hasExtra("wa_quita")) { if ("todo".equals(i.getStringExtra("wa_quita"))) ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancelAll(); android.app.NotificationManager nq = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE); for (android.service.notification.StatusBarNotification n : nq.getActiveNotifications()) if ("wafalso".equals(n.getTag())) nq.cancel("wafalso", n.getId()); return; }
+            if (i.hasExtra("contesto_sin_exactas")) { ContestoNexa.pruebaSinExactas = "si".equals(i.getStringExtra("contesto_sin_exactas")); ContestoNexa.volver(app); Log.i("ManosNexa", "prueba: contesto sin alarmas exactas=" + ContestoNexa.pruebaSinExactas); return; }
             if (i.hasExtra("contesto_vigia")) { ContestoNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("contesto_vigia")); Log.i("ManosNexa", "prueba: contesto mira cada " + ContestoNexa.pruebaVigiaMs + " ms"); return; }
             // 0.7: el horario de «Contesto por ti», como si fuera su hora: empieza en este minuto y dura dos horas; o solo lo que hay guardado
             if (i.hasExtra("contesto_hora")) {
@@ -492,6 +497,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 android.os.Bundle r = android.app.RemoteInput.getResultsFromIntent(i);
                 CharSequence t = r == null ? null : r.getCharSequence("respuesta");
                 Log.i("ManosNexa", "prueba: WAFALSO RESPUESTA a " + i.getStringExtra("wa_respuesta") + " por " + i.getStringExtra("wa_app") + ": «" + t + "»");
+                app.getSharedPreferences("nexa_prueba", 0).edit().putString("r" + i.getIntExtra("wa_id", 0), String.valueOf(t)).putLong("rt" + i.getIntExtra("wa_id", 0), System.currentTimeMillis()).commit();
                 ((android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("wafalso", i.getIntExtra("wa_id", 0));
                 return;
             }
@@ -595,7 +601,13 @@ public class PruebaOrden extends BroadcastReceiver {
         Log.i("ManosNexa", "prueba: notificación de otra app " + id + " puesta (" + d.getOrDefault("app", "Otra app") + ")");
     }
 
+    /** Pone las frases de ayuda de la prueba (también cuando Android vuelve a abrir la app: lo llama el primer aviso de mentira). */
+    private static void reglaDePrueba(Context app) {
+        final String f = app.getSharedPreferences("nexa_prueba", 0).getString("ayuda", ""); if (f.isEmpty()) return;
+        Ausencia.pideAyuda = t -> { for (String x : f.split("\\|")) if (!x.isEmpty() && t.toLowerCase(java.util.Locale.ROOT).contains(x)) return true; return false; };
+    }
     private static void avisoFalso(Context app, String datos) {
+        reglaDePrueba(app);
         java.util.Map<String, String> d = new java.util.HashMap<>();
         for (String par : datos.split(";")) { int k = par.indexOf('='); if (k > 0) d.put(par.substring(0, k).trim(), par.substring(k + 1).trim()); }
         int id = Integer.parseInt(d.getOrDefault("id", "1"));
@@ -615,7 +627,12 @@ public class PruebaOrden extends BroadcastReceiver {
             else if (t.equals("[video]")) t = "\uD83C\uDFA5 Video";
             else if (t.equals("[sticker]")) t = "\uD83D\uDC9F Sticker";
             String quien = grupo ? (k < de.length && !de[k].isEmpty() ? de[k] : "Alguien") : chat;
-            estilo.addMessage(t, t0 + k * 1000L, new android.app.Person.Builder().setName(quien).build());
+            // Como el WhatsApp de verdad: «fijo=1», cada mensaje conserva su hora aunque el aviso se vuelva a poner; «yo:», lo que escribió el dueño; «[nexa]», lo último que mandó ella
+            android.content.SharedPreferences g = app.getSharedPreferences("nexa_prueba", 0); long cuando = t0 + k * 1000L;
+            if ("1".equals(d.get("fijo"))) { cuando = g.getLong("t" + id + "_" + k, System.currentTimeMillis()); g.edit().putLong("t" + id + "_" + k, cuando).commit(); }
+            if (t.equals("[nexa]")) { estilo.addMessage(g.getString("r" + id, ""), g.getLong("rt" + id, 0), (android.app.Person) null); continue; }
+            if (t.startsWith("yo:")) { estilo.addMessage(t.substring(3).trim(), cuando, (android.app.Person) null); continue; }
+            estilo.addMessage(t, cuando, new android.app.Person.Builder().setName(quien).build());
         }
         int mutable = android.os.Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0;
         android.app.PendingIntent responder = android.app.PendingIntent.getBroadcast(app, 100 + id,

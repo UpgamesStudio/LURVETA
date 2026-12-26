@@ -525,6 +525,7 @@ final class AutomaticasNexa {
             long ahora = System.currentTimeMillis(), t = Long.MAX_VALUE; String id = "";
             for (Automaticas.A x : Automaticas.cargadas) if (viva(x)) { long p = Automaticas.proxima(x.cuando, ahora + 1000, java.util.TimeZone.getDefault()); if (p > 0 && p < t) { t = p; id = x.id; } }
             PendingIntent pi = PendingIntent.getBroadcast(c, 7450, new Intent(c, RecordatorioAviso.class).setAction(SUENA).putExtra("ids", id).putExtra("cuando", t), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmasNexa.anota(c, "rutinas", id.isEmpty() ? 0 : t);
             if (id.isEmpty()) { am.cancel(pi); return; }
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
             else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);

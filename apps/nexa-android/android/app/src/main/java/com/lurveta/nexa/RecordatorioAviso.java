@@ -20,9 +20,10 @@ public class RecordatorioAviso extends BroadcastReceiver {
         else if (AutomaticasNexa.SUENA.equals(a)) AutomaticasNexa.alSonar(c, i.getLongExtra("cuando", 0));
         else if (LuegoNexa.SUENA.equals(a)) LuegoNexa.alSonar(c);
         else if (TratoNexa.SUENA.equals(a)) TratoNexa.alSonar(c);
+        else if (ContestoNexa.RONDA.equals(a)) { final PendingResult p = goAsync(); ContestoNexa.ronda(c, () -> { if (p != null) p.finish(); }); }
         else if (a.startsWith(CreadorNexa.SUENA)) CreadorNexa.alSonar(c, a.substring(CreadorNexa.SUENA.length() + 1), i.getLongExtra("cuando", 0));
         // Al encender: unos segundos de margen, para que las manos de Nexa ya estén arriba y lo pueda decir en voz alta
-        else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { RecordatoriosNexa.programar(c, System.currentTimeMillis() + 25000); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c); TratoNexa.programar(c); }
-        else if (Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) { RecordatoriosNexa.programar(c); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c); TratoNexa.programar(c); }
+        else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { RecordatoriosNexa.programar(c, System.currentTimeMillis() + 25000); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c); TratoNexa.programar(c); ContestoNexa.volver(c); }
+        else if (Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) { RecordatoriosNexa.programar(c); AutomaticasNexa.leer(c); AutomaticasNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c); TratoNexa.programar(c); ContestoNexa.volver(c); }
     }
 }

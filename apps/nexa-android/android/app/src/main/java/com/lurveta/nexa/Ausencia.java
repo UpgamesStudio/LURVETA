@@ -43,7 +43,59 @@ final class Ausencia {
         final List<String[]> turnos = new ArrayList<>();
         /** Cuándo llegó lo último de ellos que ya se tomó (para no tomar dos veces el mismo mensaje). */
         long visto;
+        /** 0.7: cuándo salió lo último que le mandó Nexa. Se guarda antes de mandarlo, para reconocerlo aunque Android cierre la app ahí mismo. */
+        long enviada;
+        /** Y cuántas letras tenía (el texto no se guarda). */
+        int enviadaLargo;
+        /** 0.7: cuándo se le avisó al dueño, la última vez, que esta persona pedía ayuda. Se guarda, para no repetirlo si Android cierra la app. */
+        long ayudaAvisada;
+        /** Hasta dónde se había atendido cuando llegó lo que está en espera; -1 si no hay nada en espera. Es lo que se guarda: si Android cierra la app antes de atenderlo, al volver se toma otra vez. */
+        long vistoAntes = -1;
+        /** Lo que acaba de llegar pide ayuda. Solo en memoria, hasta atenderlo. */
+        boolean ayuda;
     }
+
+    // ── 0.7: pedir ayuda ──
+    /** Qué frase pide ayuda. */
+    interface Regla { boolean es(String texto); }
+    /** El único enchufe para la lista de frases, que va en su propia clase: `Ausencia.pideAyuda = ESA_CLASE::es`. Sin ella, solo vale lo que diga el servidor. */
+    static volatile Regla pideAyuda = t -> false;
+    static boolean ayudaEn(List<String> textos) { for (String t : textos) if (t != null && pideAyuda.es(t)) return true; return false; }
+
+    static final String TERMINO = "ese chat ya terminó", TOPE_P = "tope por persona", TOPE_H = "tope por hora";
+    /** Ahí Nexa ya no le escribe a esa persona, pero si pide ayuda el dueño sí se entera. En los demás casos (apagado, grupo, otra app) no se mira nada. */
+    static boolean soloAviso(String no) { return TERMINO.equals(no) || TOPE_P.equals(no) || TOPE_H.equals(no); }
+
+    static final long AYUDA_CADA = 600_000L;
+    /** ¿Toca avisar otra vez? Una vez cada diez minutos por persona, venga del servidor o del teléfono. Si el reloj se movió hacia atrás, también. */
+    static boolean tocaAyuda(long ultima, long ahora) { return ultima <= 0 || ahora < ultima || ahora - ultima >= AYUDA_CADA; }
+
+    /** Lo que dice el aviso de lo urgente según lo que pasó de verdad: solo dice que Nexa contesta cuando va a contestar. */
+    static final String CONTESTA = "Por WhatsApp Business. Nexa le está contestando por ti.", CALLA = "Por WhatsApp Business. No le contesté: escríbele tú.",
+        SIN_RED = "Por WhatsApp Business. Estoy sin conexión y no le contesté.", SIN_CUPO = "Por WhatsApp Business. Me quedé sin inteligencia artificial y no le contesté.",
+        FALLO = "Por WhatsApp Business. Lurveta no me respondió y no le contesté.";
+
+    static final long RONDA = 600_000L;
+    /** Cuándo despertar el celular: cada diez minutos si hay que mirar Lurveta; si no, solo para cerrar al final. 0: apagado, no se despierta. */
+    long proximaRonda(long ahora) {
+        if (!encendida) return 0;
+        long fin = Math.max(hasta + 1000, ahora + 1000);
+        return lurveta ? Math.min(ahora + RONDA, fin) : fin;
+    }
+
+    /**
+     * Lo que mandó Nexa vuelve en la notificación como si fuera del dueño. Si Android cerró la app, la conversación ya no está y se conoce por la
+     * hora y el largo: justo cuando salió lo último de Nexa en ese chat. Ante la duda es del dueño, y Nexa se calla.
+     */
+    static boolean fueDeNexa(Persona p, long cuando, int largo) {
+        if (p == null || p.enviada <= 0) return false;
+        for (String[] t : p.turnos) if ("nexa".equals(t[0])) return false;      // con la conversación a la mano se compara el texto
+        return largo == p.enviadaLargo && cuando >= p.enviada - 1000 && cuando <= p.enviada + 8000;
+    }
+
+    static final long HUECO = 540_000L;
+    /** La hora de la ronda, corrida hasta la próxima alarma de Nexa si esa viene antes de nueve minutos después. */
+    static long juntoA(long t, List<Long> otras) { long r = Long.MAX_VALUE; for (long u : otras) if (u > t && u - t < HUECO) r = Math.min(r, u); return r == Long.MAX_VALUE ? t : r; }
 
     // ── ¿Se le contesta a esta notificación? ──
     /**
@@ -61,9 +113,9 @@ final class Ausencia {
         if (codigo(texto)) return "es un código";
         if (automatico(texto)) return "parece otra respuesta automática";
         Persona p = personas.get(titulo == null ? "" : titulo);
-        if (p != null && p.callada) return "ese chat ya terminó";
-        if (p != null && p.deNexa >= TOPE_PERSONA) return "tope por persona";
-        if (enLaHora(ahora) >= TOPE_HORA) return "tope por hora";
+        if (p != null && p.callada) return TERMINO;
+        if (p != null && p.deNexa >= TOPE_PERSONA) return TOPE_P;
+        if (enLaHora(ahora) >= TOPE_HORA) return TOPE_H;
         return null;
     }
 
@@ -138,9 +190,13 @@ final class Ausencia {
         return respuesta + " " + carino;
     }
 
+    /** Lo urgente que llegó donde Nexa no contestó. */
+    static String sinContestar(boolean avisado) { return avisado ? "A eso no le contesté, pero te avisé." : "A eso no le contesté."; }
+
     /** Lo que Nexa le dijo, para el resumen: nunca promete por él. */
     static String lediji(Persona p) {
         boolean fam = "familia".equals(p.voz);
+        if (p.urgente && p.deNexa == 0 && "business".equals(p.canal)) return sinContestar(p.avisado);
         if (p.urgente) return p.avisado ? "Le dije que ya te había avisado." : "Le dije que te estaba avisando.";
         if (p.hablar) return "Le dije que te avisaba que quiere hablar contigo.";
         if (p.callada && p.deNexa <= 1 && p.turnos.size() > 0 && p.quiso.startsWith("Pidió que")) return "No le volví a escribir.";
@@ -325,8 +381,8 @@ final class Ausencia {
         for (Long t : enviados) b.append("m\t").append(t).append('\n');
         for (Persona p : personas.values())
             b.append("p\t").append(limpio(p.clave)).append('\t').append(limpio(p.nombre)).append('\t').append(p.canal).append('\t').append(p.voz).append('\t').append(p.deNexa).append('\t')
-             .append(p.callada ? 1 : 0).append('\t').append(p.urgente ? 1 : 0).append('\t').append(p.hablar ? 1 : 0).append('\t').append(p.avisado ? 1 : 0).append('\t').append(p.visto).append('\t')
-             .append(limpio(p.quiso)).append('\t').append(limpio(p.lediji)).append('\n');
+             .append(p.callada ? 1 : 0).append('\t').append(p.urgente ? 1 : 0).append('\t').append(p.hablar ? 1 : 0).append('\t').append(p.avisado ? 1 : 0).append('\t').append(p.vistoAntes >= 0 ? p.vistoAntes : p.visto).append('\t')
+             .append(limpio(p.quiso)).append('\t').append(limpio(p.lediji)).append('\t').append(p.enviada).append('\t').append(p.enviadaLargo).append('\t').append(p.ayudaAvisada).append('\n');
         return b.toString();
     }
 
@@ -345,6 +401,8 @@ final class Ausencia {
                     p.clave = f[1]; p.nombre = f[2]; p.canal = f[3]; p.voz = f[4]; p.deNexa = Integer.parseInt(f[5]);
                     p.callada = f[6].equals("1"); p.urgente = f[7].equals("1"); p.hablar = f[8].equals("1"); p.avisado = f[9].equals("1"); p.visto = Long.parseLong(f[10]);
                     p.quiso = f[11]; p.lediji = f[12];
+                    if (f.length > 14 && f[13].matches("\\d{1,18}") && f[14].matches("\\d{1,6}")) { p.enviada = Long.parseLong(f[13]); p.enviadaLargo = Integer.parseInt(f[14]); }      // 0.7: lo guardado por una versión anterior no los trae
+                    if (f.length > 15 && f[15].matches("\\d{1,18}")) p.ayudaAvisada = Long.parseLong(f[15]);
                     a.personas.put(p.clave, p);
                 }
             } catch (Exception ignorada) { /* una línea rota no tumba el resto */ }

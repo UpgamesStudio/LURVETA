@@ -141,6 +141,44 @@ public class AusenciaPrueba {
         ok("vuelve la persona con su tope", g2.personas.get("Carlos Ruiz") != null && g2.personas.get("Carlos Ruiz").deNexa == 3 && "Quiere el reloj".equals(g2.personas.get("Carlos Ruiz").quiso));
         ok("la conversación no se guardó", !gu.contains("texto privado") && g2.personas.get("Carlos Ruiz").turnos.isEmpty());
         ok("vuelve el cariño y el tope por hora", "Te manda un abrazo.".equals(g2.carino) && g2.enviados.size() == 1);
+        // 0.7: Android cerró la app y lo que mandó Nexa vuelve en la notificación como si fuera del dueño
+        Ausencia n1 = new Ausencia(); n1.encendida = true; Ausencia.Persona np = new Ausencia.Persona(); np.clave = np.nombre = "Nati"; np.deNexa = 1; np.enviada = 1_000_000L; np.enviadaLargo = 20; np.visto = 900_000L; n1.personas.put("Nati", np);
+        Ausencia.Persona nv = Ausencia.leer(n1.guardar()).personas.get("Nati");
+        ok("se guarda cuándo salió lo último de Nexa", nv.enviada == 1_000_000L && nv.enviadaLargo == 20);
+        ok("al volver reconoce lo que mandó ella", Ausencia.fueDeNexa(nv, 1_002_000L, 20) && Ausencia.fueDeNexa(nv, 999_500L, 20));
+        ok("ante la duda es del dueño: otra hora, otro largo, o nunca mandó nada", !Ausencia.fueDeNexa(nv, 1_009_000L, 20) && !Ausencia.fueDeNexa(nv, 998_000L, 20) && !Ausencia.fueDeNexa(nv, 1_002_000L, 21) && !Ausencia.fueDeNexa(new Ausencia.Persona(), 5, 0) && !Ausencia.fueDeNexa(null, 5, 0));
+        nv.turnos.add(new String[] { "nexa", "Listo" }); ok("con la conversación a la mano se compara el texto, no la hora", !Ausencia.fueDeNexa(nv, 1_002_000L, 20));
+        Ausencia vieja = Ausencia.leer("e\t1\t5\t9\t1\t0\t0\t\np\tAna\tAna\tbusiness\tclientes\t2\t0\t1\t0\t1\t77\tquiere algo\tLe dije\n");
+        ok("lo guardado por la versión anterior se lee igual", vieja.encendida && vieja.personas.get("Ana").deNexa == 2 && vieja.personas.get("Ana").visto == 77 && vieja.personas.get("Ana").enviada == 0 && vieja.personas.get("Ana").lediji.equals("Le dije"));
+        // 0.7: pedir ayuda. La lista de verdad va en su clase; aquí, dos frases de esta prueba
+        List<String> pide = java.util.Arrays.asList("hola", "ven rápido, me caí"), nada = java.util.Arrays.asList("hola", "cuánto vale el reloj");
+        ok("sin la lista enchufada ninguna frase del teléfono avisa", !Ausencia.ayudaEn(pide));
+        Ausencia.pideAyuda = t -> t.contains("me caí") || t.contains("ayúdame por favor");
+        ok("con ella, basta un mensaje de los que llegaron", Ausencia.ayudaEn(pide) && !Ausencia.ayudaEn(nada) && !Ausencia.ayudaEn(new java.util.ArrayList<>()) && !Ausencia.ayudaEn(java.util.Arrays.asList((String) null)));
+        Ausencia y = new Ausencia(); y.encendida = true; y.hasta = 9_000_000L; Ausencia.Persona yp = new Ausencia.Persona(); yp.clave = yp.nombre = "Nati"; y.personas.put("Nati", yp);
+        ok("chat normal: contesta", y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000) == null);
+        yp.callada = true; ok("chat terminado: ahí solo se avisa", Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000)));
+        yp.callada = false; yp.deNexa = 5; ok("tope por persona: solo se avisa", Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000)));
+        yp.deNexa = 0; for (int i = 0; i < 30; i++) y.enviados.add(4000L); ok("tope por hora: solo se avisa", Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000)));
+        ok("apagado, vencido, grupo, otra app, un código o un banco: nada, ni con ayuda", !Ausencia.soloAviso(y.porQueNo("com.whatsapp", false, "Nati", "hola", false, 5000)) && !Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, true, "Nati", "hola", false, 5000)) && !Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 9_000_001L))
+            && !Ausencia.soloAviso(y.porQueNo(Ausencia.BUSINESS, false, "Bancolombia", "hola", false, 5000)) && !Ausencia.soloAviso(new Ausencia().porQueNo(Ausencia.BUSINESS, false, "Nati", "hola", false, 5000)) && !Ausencia.soloAviso(null));
+        ok("una vez cada diez minutos por persona", Ausencia.tocaAyuda(0, 5) && !Ausencia.tocaAyuda(1000, 1000) && !Ausencia.tocaAyuda(1000, 600_999) && Ausencia.tocaAyuda(1000, 601_000));
+        ok("si el reloj se movió hacia atrás no se queda mudo", Ausencia.tocaAyuda(5_000_000, 1000));
+        yp.ayudaAvisada = 4321; yp.enviada = 77; yp.enviadaLargo = 3; yp.visto = 900; Ausencia.Persona yl = Ausencia.leer(y.guardar()).personas.get("Nati");
+        ok("el límite se guarda, para que no se repita al reiniciar", yl.ayudaAvisada == 4321 && yl.enviada == 77 && yl.visto == 900 && yl.vistoAntes == -1);
+        yp.vistoAntes = 100; ok("lo que llegó y no se alcanzó a atender se toma otra vez al volver", Ausencia.leer(y.guardar()).personas.get("Nati").visto == 100);
+        ok("la frase que pide ayuda no se guarda en el celular", !y.guardar().contains("caí"));
+        for (String t : new String[] { Ausencia.CALLA, Ausencia.SIN_RED, Ausencia.SIN_CUPO, Ausencia.FALLO }) ok("no dice que contesta cuando no contesta: " + t, t.contains("no le contesté") || t.contains("No le contesté")); ok("y cuando contesta, lo dice", Ausencia.CONTESTA.contains("contestando por ti") && !Ausencia.CONTESTA.contains("No le"));
+        yp.urgente = true; yp.deNexa = 0; yp.avisado = true; ok("en el resumen no dice que le escribió", Ausencia.lediji(yp).equals("A eso no le contesté, pero te avisé.")); yp.avisado = false; ok("ni que avisó si no pudo", Ausencia.lediji(yp).equals("A eso no le contesté."));
+        // La ronda con el celular dormido
+        Ausencia z = new Ausencia(); ok("apagado no despierta al celular", z.proximaRonda(1000) == 0);
+        z.encendida = true; z.hasta = 7_200_000L; ok("con Lurveta, cada diez minutos", z.proximaRonda(0) == 600_000L && z.proximaRonda(600_000L) == 1_200_000L);
+        ok("la última es para cerrar al final", z.proximaRonda(7_000_000L) == 7_201_000L); z.lurveta = false; ok("solo Business: una sola, al final", z.proximaRonda(0) == 7_201_000L);
+        ok("si el final pasó con el celular apagado, cierra enseguida", z.proximaRonda(8_000_000L) == 8_001_000L);
+        z.lurveta = true; int veces = 0; for (long t = 0; (t = z.proximaRonda(t)) <= 3_600_000L; ) veces++; ok("seis despertadas por hora, ni una más", veces == 6);
+        ok("otra alarma de Nexa enseguida: suenan juntas y no se atrasa", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 400_000L, 300_000L)) == 300_000L);
+        ok("si está lejos, ya pasó o no hay, la ronda va a su hora", Ausencia.juntoA(1000, java.util.Arrays.asList(900L, 1000L, 541_000L)) == 1000 && Ausencia.juntoA(1000, new java.util.ArrayList<>()) == 1000);
+        Ausencia.pideAyuda = t -> false;
         ok("algo roto no tumba nada", Ausencia.leer("basura\n\tmás").personas.isEmpty());
 
         System.out.println("AUSENCIA: " + bien + " bien, " + mal + " mal");

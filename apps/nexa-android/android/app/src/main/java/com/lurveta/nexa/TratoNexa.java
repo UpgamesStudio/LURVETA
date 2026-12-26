@@ -47,6 +47,7 @@ final class TratoNexa {
     static void programar(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(SUENA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Trato.H h = horario(c); long ahora = System.currentTimeMillis(), t = 0; if (h != null && h.on) { long a = h.hasta(ahora, tz()), b = h.proxima(ahora, tz()); t = a > 0 && toca(c, h, ahora) ? ahora + 3000 : b; Ausencia x = ContestoNexa.estado(c); if (x.encendida && x.hasta > ahora && (t == 0 || x.hasta < t)) t = x.hasta + 1000; }
+        AlarmasNexa.anota(c, "horario", t);
         try { if (t == 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudo programar el horario", e); }
     }
     private static boolean toca(Context c, Trato.H h, long ahora) { long f = h.hasta(ahora, tz()); return h.on && f > 0 && !ContestoNexa.encendida(c) && p(c).getLong("salto", 0) < f; }

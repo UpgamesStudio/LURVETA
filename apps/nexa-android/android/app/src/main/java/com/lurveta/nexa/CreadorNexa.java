@@ -49,6 +49,7 @@ public class CreadorNexa extends JobService {
             // Se pasó con el celular apagado: se dice ahora, con unos segundos para que las manos de Nexa ya estén arriba
             long toca = min < 0 ? 0 : p(c).getLong(cual + "_toca", 0), cuando = Creador.alcanza(toca, ahora, java.util.TimeZone.getDefault()) ? toca : t; if (cuando != t) t = ahora + 25000; else p(c).edit().putLong(cual + "_toca", t).apply();
             PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA + (cual.equals("dia") ? 0 : 1), new Intent(c, RecordatorioAviso.class).setAction(SUENA + "_" + cual).putExtra("cuando", cuando), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmasNexa.anota(c, "creador_" + cual, t);
             try { if (t < 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); }
             catch (Exception e) { Registro.w(TAG, "creador: no se pudo programar", e); }
         }
