@@ -204,7 +204,7 @@ final class PaseNexa {
     private static List<String[]> faltan(ManosNexa m) {
         List<String[]> l = new ArrayList<>(); Set<String> ya = new LinkedHashSet<>(); if (!unido(m)) return l;
         for (Pase.R r : mias(m)) { if (r.borrada) continue; String s = Pase.sitio(r); if (!s.isEmpty() && ya.add("s" + s)) { Lugares.L x = Lugares.buscar(UbicacionNexa.leer(m), s); if (x == null || !x.punto) l.add(new String[] { "Dónde queda «" + (s.matches("casa|oficina|universidad|finca|tienda|iglesia") ? "la " : s.matches("trabajo|gimnasio|gym|colegio|taller") ? "el " : "") + s + "»", "Para la rutina de " + (r.cuando.startsWith("sale") ? "salir" : "llegar"), "dónde queda " + s, s }); }
-            for (String g : Pase.gente(r)) if (ya.add("g" + g)) { String[] c = m.contacto(g); if (c == null || c[0] == null) l.add(new String[] { "Quién es «" + g + "»", "Para el mensaje " + momento(r.cuando), "quién es " + g, g }); } }
+            for (String g : Pase.gente(r)) if (ya.add("g" + g)) { String[] c = m.contacto(g); if (c == null || c[0] == null) l.add(new String[] { "Quién es «" + Dia.mayus(g) + "»", "Para el mensaje " + momento(r.cuando), "quién es " + g, g }); } }
         return l;
     }
     private static String momento(String cuando) { if (cuando.startsWith("hora:")) try { String[] x = cuando.split(":"); return "de " + Creador.horaDicha(Integer.parseInt(x[1]) * 60 + Integer.parseInt(x[2])).replaceAll(" (?:de la|del) .*", ""); } catch (Exception e) { return "de esa hora"; } String d = Automaticas.dicho(cuando, false); return d.isEmpty() ? "de esa rutina" : d.substring(0, 1).toLowerCase() + d.substring(1); }
