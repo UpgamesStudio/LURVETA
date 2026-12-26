@@ -387,6 +387,8 @@ final class PanelNexa {
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
+            // Lo que avisaba que iba a hacer (enviar, apagar) también se entera: antes, con «nexa, cancela» dicho encima, la cuenta seguía
+            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena ? "cancela" : ""); } else if (tocarHoja != null && frena) tocarHoja.dicho("cancela");
             s.soltarEspera(); s.frenar(dicho); GuiaNexa.fin(s);
             cerrarCallada();
         });
@@ -428,7 +430,7 @@ final class PanelNexa {
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
-                if (dictando ? Callar.cancela(t) : (Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) && !musicaYPausa)) {
+                if (dictando ? Callar.cancela(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
                     if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
                     else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
                     callar(t);
@@ -1997,7 +1999,7 @@ final class PanelNexa {
             if ((alCallar != null || s.ocupado()) && !oyeBloqueada && !llamadaApagada) seApago = SystemClock.uptimeMillis();     // si está hablando, al terminar no abre el micrófono a oscuras
             // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin. Siguen lo que se empezó ya bloqueado (se oye con
             // tonos), una llamada (la pantalla se apaga al acercarla a la cara), una emergencia, y la burbuja que la persona está sosteniendo
-            String e = hz == null ? "" : hz.estado();
+            String e = hz == null ? "" : hz.estado(); if (SystemClock.uptimeMillis() - cerradoEn < 1500) return;      // Android lo avisa por dos lados: el fin suena una vez
             if (("oyendo".equals(e) || "preguntando".equals(e)) && !oyeBloqueada && !sostenido && !EmergenciaNexa.enCurso && !enLlamada()) {
                 Registro.i(TAG, "panel: se apagó la pantalla, deja de oír"); tono(false, true); s.soltarEspera(); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(""); } cerrarLaPersona();
             }

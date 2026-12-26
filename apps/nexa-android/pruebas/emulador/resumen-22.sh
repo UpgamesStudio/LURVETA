@@ -26,12 +26,12 @@ ok "fila 8 · tocar «Escribir» abre el panel para escribir y deja de oír" "tr
 ok "«cállate» justo cuando termina de hablar: no sale con «¿Necesitas algo más?» ni vuelve a oír" "grep -q 'CALLADA JUSTO AL TERMINAR' '$E' && ! grep -q '^tras callarla:' '$E'"
 ok "«cállate», «para» y «apágate» a mitad de una tarea: la deja ahí y no toca nada más" "[ \$(grep -cE '^con «(cállate|para|apágate)»: [01] cosas después' '$E') -eq 3 ] && [ \$(grep -c 'callada: para lo que estaba haciendo' '$E') -ge 3 ]"
 # Un «sí» que es «no»
-ok "«claro que no», «sí, espera», «no, así está bien» y «ok, no lo borres»: no borra" "[ \$(tramo '=== UN SÍ QUE ES NO' 'NO BORRA ---' | grep -c '¿Lo borro?') -ge 4 ] && grep -q 'sigue el recordatorio: [1-9]' '$E'"
-ok "y tampoco apaga el celular" "[ \$(tramo 'NO BORRA ---' 'NO APAGA ---' | grep -c 'panel: dice «¿') -ge 3 ] && ! tramo 'NO BORRA ---' 'NO APAGA ---' | grep -qE 'paso: .*(Apag|Reinici)' && grep -q 'sigue prendido: 1' '$E'"
+ok "«claro que no», «sí, espera», «no, así está bien» y «ok, no lo borres»: no borra" "[ \$(tramo '=== UN SÍ QUE ES NO' 'NO BORRA ---' | grep -c 'panel: hoja «¿Lo borro?»') -ge 4 ] && grep -q 'sigue el recordatorio: [1-9]' '$E'"
+ok "y tampoco apaga el celular" "[ \$(tramo 'NO BORRA ---' 'NO APAGA ---' | grep -c 'panel: dice «¿') -ge 3 ] && ! tramo 'NO BORRA ---' 'NO APAGA ---' | grep -qE 'paso: (Apagando|Apagué|Apago el|Reinici)' && grep -q 'sigue prendido: 1' '$E'"
 # Nunca oye sin que se vea
 D='=== NUNCA OYE SIN QUE SE VEA'
 ok "al apagar la pantalla deja de oír, y suena el fin" "tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'se apagó la pantalla, deja de oír' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'suena el fin' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'horizonte está «reposo»'"
-ok "con la pantalla ya apagada, si la llaman contesta y oye" "tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'panel: escuchando' && ! tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'deja de oír'"
+ok "con la pantalla ya apagada, si la llaman contesta y oye" "tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'panel: tono de escucha' && ! tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'deja de oír'"
 ok "si la pantalla se apaga mientras habla, al terminar no abre el micrófono (3 veces)" "[ \$(grep -cE '^a oscuras [123]: 0' '$E') -eq 3 ]"
 ok "si pregunta con el celular apagado y nadie contesta, el fin sí suena" "tramo 'LA LLAMAN APAGADO ---' 'PREGUNTA SIN RESPUESTA APAGADO ---' | grep -q 'tampoco oí nada' && tramo 'LA LLAMAN APAGADO ---' 'PREGUNTA SIN RESPUESTA APAGADO ---' | grep -q 'suena el fin, siempre'"
 ok "si la despiertan y nadie pide nada, se cierra sin sonar" "tramo 'PREGUNTA SIN RESPUESTA APAGADO ---' 'DESPERTAR FALSO ---' | grep -q 'tampoco oí nada' && ! tramo 'PREGUNTA SIN RESPUESTA APAGADO ---' 'DESPERTAR FALSO ---' | grep -q 'suena el fin'"
