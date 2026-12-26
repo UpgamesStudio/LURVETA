@@ -41,7 +41,7 @@ $ADB shell "locksettings clear --old 1234; svc power stayon true" > /dev/null 2>
 # Entra otra cuenta con un aviso de la primera esperando: no se le dice, y los avisos en voz no quedan prendidos para ella
 $ADB shell cmd audio set-ringer-mode SILENT > /dev/null 2>&1; llega hugo; for i in $(seq 1 190); do $ADB logcat -d -s ManosNexa | grep -q 'aviso(s) para decir' && break; sleep 1; done
 cuenta() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token $1 --es usuario $2" > /dev/null 2>&1; sleep 2; }
-cuenta prueba2 otra_persona; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; M0=$(grep -c 'lurveta/avisos desde' "$SV"); sleep 150; llega ines; sleep 150
+cuenta prueba otra_persona; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; M0=$(grep -c 'lurveta/avisos desde' "$SV"); sleep 150; llega ines; sleep 150
 echo "otra cuenta: oyó lo de la primera $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@hugo'), dijo avisos sin haberlos prendido $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@ines'), miradas al servidor $(( $(grep -c 'lurveta/avisos desde' "$SV") - M0 ))"; foto e76-08-otra-cuenta; marca 'OTRA CUENTA' "$P|cuido:" 30
 cuenta prueba prueba; listo76; decir 'nexa avisame si me comentan en lurveta' 1; espera_n 'panel: dice «Listo, te digo en voz alta' 1 25; oye_ya 20; gancho "--es oido 'gracias'" 3
 decir 'nexa ya no me avises de lurveta' 1; espera_n 'panel: dice «Listo, ya no te digo los avisos' 1 25; oye_ya 20; gancho "--es oido 'gracias'" 3; marca 'LOS APAGA' "$P" 20
