@@ -225,9 +225,9 @@ jobs:
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: 3
+      max-parallel: 15
       matrix:
-        tramo: ['391', '391p', '04', '392', '392p', '05', '399', '399p', '390', '390p', '15', '81', '84', '43', '44', '85', '84p', '06', '47', '06p', '393', '393p', '394', '394p', '396', '396p', '397', '397p', '395', '395p', '398', '398p', '46', '23', '26', '27', '56', '57', '178', '170', '80', '172', '49', '50', '91', '19', '19p', '52', '53', '65', '66', '51', '74g', '42', '54', '55', '18', '18p', '60', '69', '76p', '58', '59', '98p', '16', '16p', '67', '68', '20', '22', '22p', '23p', '21p', '75p', '24p', '25p', '26p', '83p', '72p', '28p', '17p', '37', '45', '34', '36', '14', '10']
+        tramo: ['391', '391p', '392', '392p', '399', '399p', '390', '390p', '04', '05', '15', '81', '84', '43', '44', '85', '84p', '06', '47', '06p', '393', '393p', '394', '394p', '396', '396p', '397', '397p', '395', '395p', '398', '398p', '46', '23', '26', '27', '56', '57', '178', '170', '80', '172', '49', '50', '91', '19', '19p', '52', '53', '65', '66', '51', '74g', '42', '54', '55', '18', '18p', '60', '69', '76p', '58', '59', '98p', '16', '16p', '67', '68', '20', '22', '22p', '23p', '21p', '75p', '24p', '25p', '26p', '83p', '72p', '28p', '17p', '37', '45', '34', '36', '14', '10']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -271,7 +271,7 @@ jobs:
           T: ${{ matrix.tramo }}
         run: |
           B=capturas-nexa-pruebas-u2; U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; D="$T-$GITHUB_RUN_ID"
-          for k in 1 2 3 4 5 6; do
+          for k in $(seq 1 25); do
             cd "$RUNNER_TEMP"; rm -rf "$RUNNER_TEMP/pub"
             git clone -q --depth 1 --branch "$B" "$U" "$RUNNER_TEMP/pub" 2>/dev/null || { git init -q "$RUNNER_TEMP/pub"; git -C "$RUNNER_TEMP/pub" checkout -q -b "$B"; git -C "$RUNNER_TEMP/pub" remote add origin "$U"; }
             mkdir -p "$RUNNER_TEMP/pub/$D"
@@ -279,7 +279,7 @@ jobs:
             cd "$RUNNER_TEMP/pub"; git add -A
             git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Pruebas: tramo $T, ${GITHUB_SHA::7}"
             git push -q origin "$B" && break
-            sleep $((RANDOM % 8 + 2))
+            sleep $((RANDOM % 15 + 2))
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
