@@ -1,0 +1,16 @@
+✓ sin la casa encendida no promete: ofrece buscarlo en el momento
+✓ sin Avanzado lo dice una vez y lo busca ya
+✓ «gracias» la calla sin gastar una pregunta
+✓ con Avanzado lo repite, se corrige hablando y empieza con el «sí»
+✓ un «no» no deja ninguno: hay uno solo en el servidor
+✓ mientras hay uno andando, pregunta sola si terminó
+✓ «¿cómo vas?» dice el paso y cuánto lleva del tope
+✓ se pausa y sigue hablando
+✓ termina con el celular bloqueado: avisa sin decirlo en voz alta
+✓ bloqueado no lee lo que trajo
+✓ si la persona pone el PIN ella misma, sigue con lo que pidió y no insiste
+✓ al desbloquear lo cuenta
+✓ muestra la tabla y la lee, sin dejarla en el registro
+✓ borrar pregunta: con «no» queda, con «sí» se va
+✓ comprar en un encargo, no: lo haces tú
+TRAMO 21p: 15 bien · 0 mal
