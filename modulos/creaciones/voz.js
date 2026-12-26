@@ -4,11 +4,11 @@
  */
 'use strict';
 const cant = n => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(n), llano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const PLATA = { COP: 'pesos', USD: 'dólares', EUR: 'euros', PEN: 'soles' }, y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1), s = (n, uno, dos) => `${n === 1 ? (uno.endsWith('a') || /^(lámina|fecha|pregunta|fila|hoja)/.test(uno) ? 'una' : 'un') : cant(n)} ${n === 1 ? uno : dos}`;
+const PLATA = { COP: 'pesos', USD: 'dólares', EUR: 'euros', PEN: 'soles' }, y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(llano(l.at(-1)).replace(/^[^a-z]+/, '')) ? ' e ' : ' y ') + l.at(-1), s = (n, uno, dos) => `${n === 1 ? (uno.endsWith('a') || /^(lámina|fecha|pregunta|fila|hoja)/.test(uno) ? 'una' : 'un') : cant(n)} ${n === 1 ? uno : dos}`;
 const limpio = t => String(t || '').replace(/\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 /** Una pregunta que de verdad necesita respuesta: «¿eran 650 mil?». */
 const pregunta = v => (String(v || '').match(/¿[^?]{4,120}\?/g) || []).filter(q => !/quieres|te gustar|algo m[aá]s|necesitas|te parece/i.test(q))[0] || '';
-const faltan = l => { const u = [...new Set((l || []).map(limpio).filter(Boolean))]; return u.length ? `Falta que me digas ${y(u.slice(0, 4).map(x => x[0].toLowerCase() + x.slice(1)))}${u.length > 4 ? ' y otros datos marcados' : ''}.` : ''; };
+const faltan = l => { const u = [...new Set((l || []).map(limpio).filter(x => x && !/^confirma:/i.test(x)))]; return u.length ? `Falta que me digas ${y(u.slice(0, 4).map(x => x[0].toLowerCase() + x.slice(1)))}${u.length > 4 ? ' y otros datos marcados' : ''}.` : ''; };
 const COLOR = [['negro', c => c.v < .22], ['blanco', c => c.v > .88 && c.s < .12], ['gris', c => c.s < .14], ['café', c => c.h >= 12 && c.h < 42 && c.v < .72], ['naranja', c => c.h >= 16 && c.h < 41], ['amarillo', c => c.h >= 41 && c.h < 68], ['verde', c => c.h >= 68 && c.h < 170], ['azul', c => c.h >= 170 && c.h < 252], ['morado', c => c.h >= 252 && c.h < 312], ['rosado', c => c.h >= 312 && c.h < 344 || c.s < .5], ['rojo', () => true]];
 function nombreColor(hex) { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b), c = { v: M, s: M ? d / M : 0, h: !d ? 0 : ((M === r ? (g - b) / d : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + 360) % 360 }; return COLOR.find(x => x[1](c))[0]; }
 
@@ -31,6 +31,6 @@ function decir(clase, { x, json, pagina, limpio: L, anterior = null, ajuste = nu
             if (pint.length) c.push(`lleva ${y(pint.slice(0, 3))}`); const q = base.piezas.filter(p => !json.piezas.some(z => z.id === p.id)), n = json.piezas.filter(p => !B.has(p.id)); if (q.length) c.push(`sin ${nombres(q)}`); if (n.length) c.push(`le agregué ${nombres(n)}`); }
         r.push(`Mide ${x.mide}${c.length ? `; ${c.join(', ')}` : ''}. Tiene ${s(x.total, 'pieza', 'piezas')} que puedes separar y oír una por una.`.replace(/pieza que puedes separar y oír una por una/, 'pieza'));
     }
-    r.push(faltan(x.faltan), pregunta(json.voz)); return r.filter(Boolean).join(' ');
+    r.push(faltan(x.faltan), !anterior && /por confirmar/i.test(x.leer || '') ? 'Revisa lo que dejé por confirmar: eso no me lo dijiste.' : '', pregunta(json.voz)); return r.filter(Boolean).join(' ');
 }
 module.exports = { decir, pregunta, nombreColor, faltan };

@@ -38,14 +38,23 @@ function fechaDeCarta(clase, j, pedido, H = hoy()) {
 }
 
 /** Lo que no hace falta pedirle a la IA dos veces: el día del evento que se dijo, el IVA que se pidió, los nombres de mentira y el total dicho en voz. */
-function arreglar(clase, j, pedido, H = hoy()) {
+const COLUMNA = [[/altur|altitud|msnm|cuanto mide|elevacion/, ['altitud', 'altura']], [/diametro/, ['diámetro']], [/radio/, ['radio']], [/superficie|area|extension/, ['superficie']], [/poblacion|habitantes/, ['población']], [/longitud|largo/, ['longitud']], [/nacimiento|nacio/, ['nacimiento']], [/muerte|murio/, ['muerte']], [/fecha|cuando/, ['fecha', 'comienzo']], [/fundacion|fundad/, ['fundación']]];
+/** Un cuadro vacío que la ficha del artículo de esa fila sí tiene lo llena el código: la altura de cada volcán, la fecha de cada batalla. */
+function llenar(b, arts) {
+    for (const [i, c] of b.columnas.entries()) { const K = i && COLUMNA.find(([re]) => re.test(llano(c)))?.[1]; if (!K) continue; for (const f of b.filas) { if (!Array.isArray(f) || String(f[i] ?? '').trim() && !/^\[\[/.test(f[i])) continue; const de = t => llano(t).split(/[^a-zñ]+/).filter(w => w.length > 3), N = de(f[0]), a = N.length && arts.find(x => x.ficha && N.every(w => de(x.titulo).includes(w))); const v = a && K.map(k => new RegExp(`(?:^|; )${k}: ([^;]+)`).exec(a.ficha)?.[1]).find(Boolean); if (v) f[i] = v; } }
+}
+function arreglar(clase, j, pedido, H = hoy(), arts = []) {
     if (!j || ['modelo', 'excel'].includes(clase)) return j; const p = llano(pedido), dias = resueltas(pedido, H).slice(1), iva = /\biva\b/.test(p) && !/\bsin (?:el )?iva\b|iva incluido|con iva ya/.test(p);
     const unDia = dias.length === 1 ? new RegExp(`(\\d+) de (${MES.join('|')}) de (\\d{4})`).exec(dias[0]) : null, iso = unDia && `${unDia[3]}-${String(MES.indexOf(unDia[2]) + 1).padStart(2, '0')}-${unDia[1].padStart(2, '0')}`;
-    const nada = /^(?:null|undefined|n\/?a|sin datos?|desconocid[oa]|—|-)$/i, falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? nada.test(v.trim()) ? '' : (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
-    const r = limpia(j), tapa = !pideSuyo(clase, pedido) && !/llenar|en blanco|formato|planilla|plantilla/.test(p);
+    const tapa = !pideSuyo(clase, pedido) && !/llenar|en blanco|formato|planilla|plantilla/.test(p);
+    const nada = /^(?:null|undefined|n\/?a|sin datos?|desconocid[oa]|—|-)$/i, falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, ajeno = /^(?:los )?(?:datos|informaci[oó]n|contenido) (?:basad|tomad|extra[ií]d|obtenid|sacad)[oa]s? (?:en|de)\b|^fuentes? ?(?:consultadas?)?:/i, ingles = /\s*\([a-z]+[-‑][a-z]+\)/g, limpia = v => typeof v === 'string' ? nada.test(v.trim()) || tapa && ajeno.test(v.trim()) ? '' : tapa && ingles.test(v) ? v.replace(ingles, '') : (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
+    const r = limpia(j);
+    if (tapa) for (const b of [...(r.bloques || []), ...(r.laminas || []).map(l => l?.lamina || l)]) if (Array.isArray(b?.columnas) && Array.isArray(b.filas)) llenar(b, arts);
+    // Lo que se consulta no se le pregunta a la persona: solo lo suyo, como su nombre o su colegio
+    if (tapa && Array.isArray(r.faltan)) r.faltan = r.faltan.filter(x => /nombre|colegio|curso|grado|profe|instituci|materia/.test(llano(x)));
     // Una columna sin datos en casi ninguna fila no enseña nada: se va, y con ella las filas que queden vacías
     if (tapa) for (const b of [...(r.bloques || []), ...(r.laminas || [])]) if (Array.isArray(b?.columnas) && Array.isArray(b.filas) && b.filas.length) { const hay = (f, i) => Array.isArray(f) && String(f[i] ?? '').trim() && !/^\[\[/.test(f[i]), van = b.columnas.map((_, i) => i).filter(i => !i || b.filas.filter(f => hay(f, i)).length >= b.filas.length / 2); if (van.length > 1 && van.length < b.columnas.length) { b.columnas = van.map(i => b.columnas[i]); b.filas = b.filas.map(f => van.map(i => (Array.isArray(f) ? f[i] : '') ?? '')); } }
-    if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
+    if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b).filter(b => !(b?.tipo === 'nota' && !String(b.texto || '').trim())); return r;
 }
 /** El total que se dice en voz es el que sacó el código. */
 const totalDicho = (voz, totales) => totales.length !== 1 ? voz : String(voz || '').replace(/(\btotal\b[^.\d]{0,24}?)(\d{1,3}(?:[.,]\d{3})+|\d{4,})/i, (_, a) => a + corta(totales[0]));
@@ -120,6 +129,14 @@ function ponFecha(j, q, leer) {
     const busca = new RegExp(`(?<!\\d)${a[1]}(?:º|°|ro)? de ${a[2]} (?:de|del) ${a[3]}`, 'gi'); if ((llano(leer).match(busca) || []).length !== 1) return null; let n = 0;
     const ve = v => typeof v === 'string' ? v.replace(busca, () => { n++; return `${b[1]} de ${b[2]} de ${b[3]}`; }) : Array.isArray(v) ? v.map(ve) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ve(x)])) : v; const r = ve(j); return n === 1 ? r : null;
 }
+/** Dos artículos no se ponen de acuerdo en el día de un mismo hecho: queda solo el año, que es lo cierto. */
+function enDuda(j, leer, arts) {
+    const re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')}) (?:de|del) (1\\d{3})`, 'g'), malas = [];
+    for (const l of renglones(leer)) { const m = [...llano(l).matchAll(re)]; if (m.length !== 1) continue; const [todo, , , an] = m[0], que = llano(l).replace(todo, '').replace(/^[\s:.,-]+|[\s.]+$/g, ''); if (que.split(' ').length > 7 || claves(que).size < 2) continue;
+        for (const a of arts) { const t = llano(a.texto); if (!t.includes(que) || t.includes(todo.replace(/ (?:de|del) \d{4}$/, ''))) continue; const cerca = frasesDe(a.texto).filter(x => llano(x).includes(que)).map(llano).join(' '), otras = [...cerca.matchAll(re)].filter(q => q[3] === an).length || new RegExp(`(?:${MES.join('|')}) (?:de|del) ${an}`).test(cerca); if (otras) { malas.push([todo, an]); break; } } }
+    if (!malas.length) return null; let n = 0; const iso = ([d]) => { const [, x, mm, a] = new RegExp(re.source).exec(d); return `${a}-${String(MES.indexOf(mm) + 1).padStart(2, '0')}-${x.padStart(2, '0')}`; };
+    const ve = v => { if (typeof v === 'string') { let s = v; for (const q of malas) { if (s.trim() === iso(q)) { n++; s = q[1]; } else if (llano(s).includes(q[0])) { n++; s = s.replace(new RegExp(q[0].replace(/ (?:de|del) (\d{4})$/, ' (?:de|del) $1'), 'gi'), q[1]); } } return s; } return Array.isArray(v) ? v.map(ve) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ve(x)])) : v; }; const r = ve(j); return n ? r : null;
+}
 /** De qué trataba lo que se quitó, para decirlo sin repetir el dato malo: «la fecha de Discurso de Angostura». */
 function deQue(q) {
     const s = adorno(q.frase).replace(/\[\[|\]\]/g, ''), fecha = /\d{1,2} de |^1\d{3}$|^\d{4}$/.test(q.cifra || ''), resto = s.replace(/^\s*(?:\d{1,2} de \p{L}+(?: (?:de|del) \d{4})?|\d{3,4})\s*[:.–-]\s*/iu, ''); const pal = (resto.split(/[:.;]/)[0] || resto).trim().split(/\s+/).slice(0, 7).join(' ').replace(/[\s,]+(?:de|del|la|el|los|las|en|y|a|con|un|una|por|que|su|se)?$/i, '');
@@ -158,10 +175,10 @@ function promesas(texto, pedido) { const p = llano(pedido), r = []; for (const l
 
 /** En una hoja de vida, lo que la persona no dijo que hacía o sabía queda para confirmar, nunca como cierto. */
 function confirma(j, pedido) {
-    if (j?.clase !== 'hoja_de_vida' || !Array.isArray(j.bloques)) return j; const P = claves(pedido), OK = claves('bachiller mesero vendedor restaurante tienda experiencia laboral trabajo cargo empresa busco deseo aplicar años meses formacion academica estudios idioma'); let hubo = false;
-    const ve = t => { const s = String(t || ''); if (s.length < 5 || /\[\[/.test(s)) return s; const c = [...claves(s)], nuevas = c.filter(w => !P.has(w) && !OK.has(w)); if (!c.length || nuevas.length < Math.max(1, c.length * .4)) return s; hubo = true; return `[[confirma: ${s.replace(/[.\s]+$/, '')}]]`; };
+    if (j?.clase !== 'hoja_de_vida' && !(j && !j.clase && /hoja de vida|curricul/.test(llano(pedido))) || !Array.isArray(j.bloques)) return j; const P4 = new Set([...claves(pedido)].map(w => w.slice(0, 4))), OK = claves('bachiller mesero vendedor restaurante tienda experiencia laboral trabajo cargo empresa busco deseo aplicar años meses formacion academica estudios idioma aprovechando clientes servicio pedidos ventas cobro'); let hubo = false;
+    const ve = t => { const s = String(t || ''); if (s.length < 5 || /\[\[|\(por confirmar\)/.test(s)) return s; const c = [...claves(s)], nuevas = c.filter(w => !P4.has(w.slice(0, 4)) && !OK.has(w)); if (!c.length || nuevas.length < Math.max(1, c.length * .4)) return s; hubo = true; const q = s.replace(/[.\s]+$/, ''); return j.clase ? `[[confirma: ${q}]]` : `${q} (por confirmar).`; };
     const bloques = j.bloques.map(b => b?.tipo === 'texto' && !/formaci|estudi|educa/.test(llano(b.titulo)) ? { ...b, parrafos: (b.parrafos || []).filter(x => String(x).trim()).map(ve) } : b?.tipo === 'lista' || Array.isArray(b?.puntos) ? { ...b, puntos: (b.puntos || []).map(x => typeof x === 'string' ? ve(x) : x) } : b);
-    return { ...j, lugar_y_fecha: null, bloques, faltan: hubo ? [...new Set([...(j.faltan || []).filter(x => !/^foto/i.test(x)).slice(0, 5), 'si es cierto lo que dejé marcado para confirmar'])] : j.faltan };
+    return { ...j, ...('lugar_y_fecha' in j ? { lugar_y_fecha: null } : {}), bloques, faltan: hubo ? [...new Set([...(j.faltan || []).filter(x => !/^foto/i.test(x)).slice(0, 5)])] : j.faltan };
 }
 
 // ── Quitar lo que quedó sin sustento ──
@@ -182,4 +199,4 @@ function podar(j, frases) {
     if (r.bloques) r = { ...r, bloques: r.bloques.filter(b => !vacio(b)) }; if (r.laminas) r = { ...r, laminas: r.laminas.filter(l => l && !vacio(l.lamina)) };
     return { json: r, quite };
 }
-module.exports = { sinRespaldo, ponFecha, deQue, pideSuyo, confirma, choques, arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
+module.exports = { enDuda, llenar, sinRespaldo, ponFecha, deQue, pideSuyo, confirma, choques, arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
