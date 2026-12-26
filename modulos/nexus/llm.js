@@ -170,7 +170,7 @@ async function leerStream(r, alTexto) {
     return { choices: [{ message: msg }], usage: usage || {} };
 }
 
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low' }) {
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
@@ -179,7 +179,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     // Una imagen cuesta un número fijo de tokens (~1.500), no lo que ocupa su base64: contarla por caracteres hacía
     // que un fotograma de un live «no cupiera» nunca y se descartara sin llegar a enviarse.
     let imagenes = 0; const sinImagenes = JSON.stringify(mensajes, (k, v) => k === 'image_url' ? (imagenes++, undefined) : v);
-    const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
+    const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0) + (esquema ? JSON.stringify(esquema.forma).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
     if (!(await turno(fin - Date.now()))) { fallo('cola', cadena[0], 0, ''); return null; }
     try {
     const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {
@@ -188,9 +188,10 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
         if (espera < 1500) return null;   // no queda tiempo útil: mejor el respaldo que una respuesta que ya nadie espera
         const body = { model, temperature: temperatura, max_tokens: maxTokens, messages: mensajes };
         if (json) body.response_format = { type: 'json_object' };
+        if (esquema) body.response_format = { type: 'json_schema', json_schema: { name: esquema.nombre, strict: true, schema: esquema.forma } };   // la respuesta sale con esa forma exacta
         if (herramientas?.length) { body.tools = herramientas; body.tool_choice = 'auto'; }
         if (/gpt-oss/.test(model)) body.reasoning_effort = ['low', 'medium', 'high'].includes(esfuerzo) ? esfuerzo : 'low';
-        const enVivo = typeof alTexto === 'function' && !json;
+        const enVivo = typeof alTexto === 'function' && !json && !esquema;
         if (enVivo) body.stream = true;
         const t0 = Date.now(), c = cupo(model);
         const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), espera);
