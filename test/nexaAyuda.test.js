@@ -63,6 +63,7 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     son(l, [T.propia, T.sinPeligroFuera('911'), T.ya('911')], 'fuera de Colombia, solo el número de emergencias'); nota(l.every(r => r.ayuda.tarjeta.telefonos.length === 1 && !/106|123/.test(r.texto)), 'ni el 106 ni el 123');
     son(hablar({ ...TEL, pais: 'MX' }, ['mi hermano se quiere matar', 'no', 'no', 'no']), [T.otra, T.otraSinFuera('911'), T.sinLinea, T.cierreFuera('911')], 'lo mismo con otra persona');
     nota(linea({ zona: 'America/Bogota' }).co && linea({ zona: 'America/Lima' }).n === '105' && linea({ zona: 'Europe/Madrid' }).n === '112' && linea({ zona: 'America/New_York' }).n === '911' && !linea({ zona: 'UTC' }).sabido, 'en la web, por la zona horaria');
+    nota(['', null, undefined, 'COL', 57].every(pais => linea({ pais, zona: 'America/Lima' }).n === '105') && linea({ pais: 'co', zona: 'America/Lima' }).co, 'si llega sin país, o con uno raro, usa la zona; con país, manda el país');
 
     console.log('\nLa web y los clientes viejos: los números en el texto');
     const N = '\n\nLlamar al 106\nLlamar al 123';
