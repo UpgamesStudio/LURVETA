@@ -1,0 +1,794 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 20:50 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAE3msop7PVfTXklDlUz8Ifiw9DGhNFqJoHfkc22lpy9xubtnzfOIVULNtxd9fBdriS/JVyE6aC7rE5zkaIznN0B9LqyRv1s3tnQ+cTPLm2EJfPNxZv2USpWVfDc1Hm0LD+UirO55JB9mrp0QkYOyZgWGqxnho+5dcbgS+WS90yWxFys+td0VSNIVqp9Sk+sKMmHCQi5sst67tQ3p9SW+Jz2nkQpfT5K/kaFF8spyHcDBUqvPiNzaepQWq2VEIIB0ou4PXZwbhRvtys9uIxcClFlb+8J06hodqasHjytAoGGJqDPYjWqmmnPaKT1xCv7pqYljnyupiBD38U0i3zBZjaXdn+fEXH5ZN/3RT6ms2xhNQ1sBzxtOa0gz4V4OU/aRR6jxtyQ4ENXJcZpOMz2nG/2UyzWo5GDnK/C+yvswZ/rJUMHjGPByBA/TE2yZHPdkEDfvMeGGTzG0aEduc4SHh7T8iS1ErnXvYv8ldqQiM9fLTycWnzKC5Da1Iw8Y5gYvK2+FheKIxRxj+p317FhT+L46st9ZM6ahLFKZiRW8MDBbPp/s1PoFs4glIElAWORkho9epUj/j3zzjtrvMpdoJvJGjT1xN0gaxPiFuW1Ewc9y6hDWM4/a/o3EbHOXwAnA+qfprSOzm/t/JNVLSZHf8SGaheYWfWhbhD/WObEQ3HaiJrvhSgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ffb2d601000 as it is in the protected range from 0x7ffa8d600000 to 0x7ffb2d800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ m00 [nada] «(sin frenarlo)»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+llegó a la app de mensajes: 0
+@@ fin m00
+@@ m00 [nada] «(sin frenarlo)»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «A Nati, por WhatsApp»
+  panel: dice «Sigo con lo anterior. Espera un momento.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy en camino»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy en camino»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 1 en 27174 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy en camino»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1
+@@ fin m00
+@@ m01-segundos [segundos] «no lo mandes»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 2 en 10559 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m01-segundos
+@@ m01-encima [encima] «no lo mandes»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 3 en 4384 ms
+llegó a la app de mensajes: 0
+@@ fin m01-encima
+@@ m01-nexa [nexa] «no lo mandes»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 4 en 2937 ms
+llegó a la app de mensajes: 0
+@@ fin m01-nexa
+@@ m02-segundos [segundos] «no lo mande»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 5 en 10553 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m02-segundos
+@@ m02-encima [encima] «no lo mande»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 6 en 3409 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m02-encima
+@@ m02-nexa [nexa] «no lo mande»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 7 en 3960 ms
+llegó a la app de mensajes: 0
+@@ fin m02-nexa
+@@ m03-segundos [segundos] «no lo mandés»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 8 en 10724 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m03-segundos
+@@ m03-encima [encima] «no lo mandés»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 9 en 3191 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m03-encima
+@@ m03-nexa [nexa] «no lo mandés»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  mensajes: la persona detuvo el envío
+  callada: para lo que estaba haciendo
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 10 en 3114 ms
+llegó a la app de mensajes: 0
+@@ fin m03-nexa
+@@ m04-segundos [segundos] «cancela»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  hilo: vuelta 11 en 10216 ms
+llegó a la app de mensajes: 0
+@@ fin m04-segundos
+@@ m04-encima [encima] «cancela»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 12 en 3284 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m04-encima
+@@ m04-nexa [nexa] «cancela»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 13 en 2999 ms
+llegó a la app de mensajes: 0
+@@ fin m04-nexa
+@@ m05-segundos [segundos] «cancele»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 14 en 10157 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m05-segundos
+@@ m05-encima [encima] «cancele»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 15 en 3334 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m05-encima
+@@ m05-nexa [nexa] «cancele»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3171 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m05-nexa
+@@ m06-segundos [segundos] «cancele eso»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10746 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m06-segundos
+@@ m06-encima [encima] «cancele eso»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3393 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m06-encima
+@@ m06-nexa [nexa] «cancele eso»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3018 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m06-nexa
+@@ m07-segundos [segundos] «espera»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10207 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m07-segundos
+@@ m07-encima [encima] «espera»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 4035 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m07-encima
+@@ m07-nexa [nexa] «espera»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3115 ms
+llegó a la app de mensajes: 0
+@@ fin m07-nexa
+@@ m08-segundos [segundos] «espere»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10430 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m08-segundos
+@@ m08-encima [encima] «espere»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3600 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m08-encima
+@@ m08-nexa [nexa] «espere»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3239 ms
+llegó a la app de mensajes: 0
+@@ fin m08-nexa
+@@ m09-segundos [segundos] «espérese»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10214 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m09-segundos
+@@ m09-encima [encima] «espérese»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3234 ms
+llegó a la app de mensajes: 0
+@@ fin m09-encima
+@@ m09-nexa [nexa] «espérese»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2822 ms
+llegó a la app de mensajes: 0
+@@ fin m09-nexa
+@@ m10-segundos [segundos] «mejor no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10507 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m10-segundos
+@@ m10-encima [encima] «mejor no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3140 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m10-encima
+@@ m10-nexa [nexa] «mejor no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3158 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m10-nexa
+@@ m11-segundos [segundos] «déjalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10397 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m11-segundos
+@@ m11-encima [encima] «déjalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2908 ms
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+llegó a la app de mensajes: 0
+@@ fin m11-encima
+@@ m11-nexa [nexa] «déjalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2969 ms
+llegó a la app de mensajes: 0
+@@ fin m11-nexa
+@@ m12-segundos [segundos] «déjelo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10608 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m12-segundos
+@@ m12-encima [encima] «déjelo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3151 ms
+llegó a la app de mensajes: 0
+@@ fin m12-encima
+@@ m12-nexa [nexa] «déjelo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2893 ms
+llegó a la app de mensajes: 0
+@@ fin m12-nexa
+@@ m13-segundos [segundos] «dejalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10070 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m13-segundos
+@@ m13-encima [encima] «dejalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3310 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m13-encima
+@@ m13-nexa [nexa] «dejalo así»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3204 ms
+llegó a la app de mensajes: 0
+@@ fin m13-nexa
+@@ m14-segundos [segundos] «olvídelo»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10262 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m14-segundos
+@@ m14-encima [encima] «olvídelo»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2993 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m14-encima
+@@ m14-nexa [nexa] «olvídelo»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3003 ms
+llegó a la app de mensajes: 0
+@@ fin m14-nexa
+@@ m15-segundos [segundos] «no, todavía no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 10385 ms
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m15-segundos
+@@ m15-encima [encima] «no, todavía no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3433 ms
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0
+@@ fin m15-encima
+@@ m15-nexa [nexa] «no, todavía no»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy en camino». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3017 ms
+llegó a la app de mensajes: 0
+@@ fin m15-nexa
+=== LLAMADAS ===
+@@ l01-oido [oido] «no la llames»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3467 ms
+8 segundos después, llamada: no
+@@ fin l01-oido
+@@ l01-nexa [nexa] «no la llames»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3058 ms
+8 segundos después, llamada: no
+@@ fin l01-nexa
+@@ l02-oido [oido] «no la llame»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3194 ms
+8 segundos después, llamada: no
+@@ fin l02-oido
+@@ l02-nexa [nexa] «no la llame»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3184 ms
+8 segundos después, llamada: no
+@@ fin l02-nexa
+@@ l03-oido [oido] «no la llamés»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3415 ms
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l03-oido
+@@ l03-nexa [nexa] «no la llamés»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3137 ms
+  callada: para lo que estaba haciendo
+8 segundos después, llamada: no
+@@ fin l03-nexa
+@@ l04-oido [oido] «cancele»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3011 ms
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l04-oido
+@@ l04-nexa [nexa] «cancele»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2917 ms
+8 segundos después, llamada: no
+@@ fin l04-nexa
+@@ l05-oido [oido] «espere»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3372 ms
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l05-oido
+@@ l05-nexa [nexa] «espere»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 2918 ms
+8 segundos después, llamada: no
+@@ fin l05-nexa
+@@ l06-oido [oido] «mejor no»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3168 ms
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l06-oido
+@@ l06-nexa [nexa] «mejor no»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  callada: para lo que estaba haciendo
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3031 ms
+8 segundos después, llamada: no
+@@ fin l06-nexa
+@@ l07-oido [oido] «déjelo así»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3351 ms
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l07-oido
+@@ l07-nexa [nexa] «déjelo así»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: callada por la persona
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3015 ms
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l07-nexa
+@@ l08-oido [oido] «cuelgue»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  panel: lo dijo encima del aviso, cuenta desde ya
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3029 ms
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l08-oido
+@@ l08-nexa [nexa] «cuelgue»
+al decirlo, llamada: no
+  panel: dice «Llamo a Nati.»
+  paso: Listo, no llamé a Nati
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 3128 ms
+  panel: dice «Listo, no llamé a Nati.»
+8 segundos después, llamada: no
+@@ fin l08-nexa
+=== DOS MENSAJES, SIN NEXA ===
+@@ d01 [conversación] «dile a Nati que ya voy y dile a mamita que ya comí»
+  paso: Son las 9:17 de la noche
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 87 ms
+  panel: dice «Son las 9:17 de la noche.»
+  panel: dice «¿Necesitas algo más?»
+  fin ok=true codigo=CONFIRMAR pasos=0
+  hilo: vuelta 16 en 201 ms
+  panel: dice «¿Le envío a Nati por WhatsApp: «Ya voy», y a mamita por WhatsApp: «Ya comí»? Dime sí o no.»
+llegaron a la app de mensajes: 0
+@@ fin d01
+@@ d02 [conversación] «dígale a Nati que ya voy y escríbale a mamita que ya comí»
+  paso: Son las 9:18 de la noche
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 85 ms
+  panel: dice «Son las 9:18 de la noche.»
+  panel: dice «¿Necesitas algo más?»
+  fin ok=true codigo=CONFIRMAR pasos=0
+  hilo: vuelta 16 en 248 ms
+  panel: dice «¿Le envío a Nati por WhatsApp: «Ya voy», y a mamita por WhatsApp: «Ya comí»? Dime sí o no.»
+llegaron a la app de mensajes: 0
+@@ fin d02
+=== fin del tramo 85 ===
