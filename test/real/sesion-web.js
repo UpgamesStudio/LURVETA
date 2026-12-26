@@ -36,8 +36,8 @@ async function servidor(uri, extra = {}) {
   for (const u of ['ines', 'otto']) await U.insertOne({ usuario: u, email: `${u}@ejemplo.test`, password: pass, sesionVer: 0, emailVerificado: true, aceptoTerminos: true, saldo: 0, fecha: new Date(), createdAt: new Date() });
   const b = await navegador();
   const errores = [];
-  const entrar = async (S, usuario) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const entrar = async (S, usuario, como = {}) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', ...como });
     const p = await ctx.newPage();
     const fallidas = [];   // diagnóstico: un «Failed to fetch» sin más no dice qué petición se cortó
     p.on('requestfailed', r => fallidas.push(`${r.method()} ${r.url().replace(S.url, '')} (${r.failure()?.errorText}) en ${p.url().replace(S.url, '')}`));
@@ -97,7 +97,9 @@ async function servidor(uri, extra = {}) {
 
     C.seccion('Bandera apagada: igual que antes');
     S = await servidor(uri, { SHIELD_SESION_WEB: 'bearer' });
-    const o = await entrar(S, 'otto');
+    // Los Términos no se piden a los robots («Headless» en el navegador): aquí entra como el Chrome de un celular, sin la intro animada
+    const PERSONA = { userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', reducedMotion: 'reduce' };
+    const o = await entrar(S, 'otto', PERSONA);
     const tok = await o.p.evaluate(() => localStorage.getItem('token'));
     C.prueba('el login guarda el token Bearer de siempre', /^eyJ/.test(tok || ''));
     C.prueba('sin cookie de sesión', !(await o.ctx.cookies()).some(c => c.name === 'lurveta_web'));
@@ -112,7 +114,7 @@ async function servidor(uri, extra = {}) {
     await o.p.locator('#ug-legal').waitFor({ state: 'detached', timeout: 15000 });
     C.prueba('al aceptar queda guardado en la cuenta y en la sesión', await segun(o.p) === 'true,true', await segun(o.p));
     await o.ctx.close(); await espera(1100);
-    const otra = await entrar(S, 'otto');
+    const otra = await entrar(S, 'otto', PERSONA);
     C.prueba('en otro inicio de sesión la web lo vuelve a pedir', await pide(otra.p));
     C.prueba('y la cuenta sigue aceptada, que es lo que mira la app', await segun(otra.p) === 'true,false', await segun(otra.p));
     await otra.ctx.close();
