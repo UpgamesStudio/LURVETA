@@ -1,0 +1,49 @@
+✓ «¿cómo va mi última publicación?» dice los números
+✓ «¿y frente a la anterior?» compara la misma, solo con cifras
+✓ si no la encuentra pregunta cuál y sigue con la respuesta
+✓ lee los comentarios de a tres, y uno que da una orden solo se lee
+✓ responde al segundo comentario con lo dictado, después de leerlo
+✓ con «espera» no sale, y a quien no comentó no le inventa
+✓ lee los mensajes de Lurveta y responde al que leyó
+pedida a las 21:43:39.417
+AL DECIRLO, primera: [panel: dice «Le pedí al navegador abrir «I'M Alive» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.»] a las 21:43:58.176; textos=0 título=no pintado=16 delante=FirstRunActivity; la página dice «»
+cargando, primera: 0 veces, la primera a los - s; Abrí: 0 veces, a los - s
+pedida a las 21:44:28.152
+AL DECIRLO, cortada: [panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»] a las 21:44:38.940; textos=0 título=no pintado=0 delante=ChromeTabbedActivity; la página dice «»
+cargando, cortada: 1 veces, la primera a los 10.8 s; Abrí: 0 veces, a los - s
+paquetes que no salieron (cortada): 201
+pedida a las 21:45:21.305
+paquetes que no salieron (lenta): 76
+AL DECIRLO, lenta: [panel: dice «Abrí «I'M Alive» en Lurveta.»] a las 21:45:53.108; textos=25 título=si pintado=64 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, lenta: 1 veces, la primera a los 9.5 s; Abrí: 1 veces, a los 31.8 s
+después de decirlo, lenta: se vio a los 7.8 s, textos=26 título=si pintado=59
+la publicación cargó en este Android: si (a las 21:46:03.836, textos=26)
+la otra pestaña, 1: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 21:46:23.280
+AL DECIRLO, cargada1: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 21:46:54.413; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada1: 1 veces, la primera a los 9.7 s; Abrí: 0 veces, a los - s
+la otra pestaña, 2: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 21:47:37.949
+AL DECIRLO, cargada2: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 21:48:11.522; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada2: 1 veces, la primera a los 11.4 s; Abrí: 0 veces, a los - s
+dirección que abrió: lurveta.com/?id=699768c930ddf46b1304e6fc en ChromeTabbedActivity
+pedida a las 21:48:49.655
+AL DECIRLO, inexistente: [panel: dice «Lurveta ya cargó, pero no veo «Motor 3D» en la página.»] a las 21:49:24.211; textos=13 título=no pintado=62 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, inexistente: 1 veces, la primera a los 12.8 s; Abrí: 0 veces, a los - s
+✓ «Abrí» la primera vez, con los avisos de Chrome: solo si la publicación se ve
+✓ con la página en blanco nunca dice «Abrí»
+✗ sin cargar, dice «Todavía está cargando» a los seis segundos y medio, una sola vez
+✓ con la página lenta no dice «Abrí» antes de que se vea, y lo de cargando no lo repite
+✗ con la publicación a la vista sí dice «Abrí»
+✓ una publicación que no existe: dice que no la ve, y nunca «Abrí»
+✓ @ana_99 se lee completo en la pantalla, con su raya baja
+✓ la página que abrió es la que pidió
+✓ busca en el catálogo y «ábreme la segunda» abre esa
+✓ el resumen del día y lo nuevo
+✓ los avisos llegan juntos, sin los ya vistos, una sola vez
+✓ «ya no me avises de Lurveta» los apaga
+✓ publicar hablando: una pregunta a la vez, y nada sale antes del «sí»
+✓ con el «sí» publica lo que se leyó
+✓ lo que escriben otros no queda en el registro del teléfono
+✓ la portada es la última foto, lo dice antes, y va reducida y sin datos de la cámara
+TRAMO 18: 21 bien · 2 mal
