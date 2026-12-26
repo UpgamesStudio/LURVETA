@@ -8,7 +8,7 @@
 'use strict';
 const mongoose = require('mongoose');
 
-const POR_USUARIO = ['casa_encargos', 'casa_archivos', 'casa_equipos', 'nexa_creaciones'];
+const POR_USUARIO = ['casa_encargos', 'casa_archivos', 'casa_equipos', 'nexa_creaciones', 'nexa_reportes'];
 const POR_ID = ['nexa_rutinas', 'casa_interruptor', 'casa_turnos'];
 const col = n => mongoose.connection.collection(n);
 

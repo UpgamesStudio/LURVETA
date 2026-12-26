@@ -1404,6 +1404,7 @@ require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, 
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
 require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
 require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
+require('./rutas/nexaReportes').registrar(app, { verificarToken, verificarAdmin, Usuario, logger });   // Nexa 0.7, beta: «reporta un fallo»; en el panel, solo el dueño
 require('./rutas/casa').registrar(app, { verificarToken, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
 require('./rutas/creaciones').registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl: API_URL_SELF });   // Nexa 0.7: páginas, modelos 3D y documentos; apagado mientras NEXA_CREACIONES no sea 1
 // ================================================================================================

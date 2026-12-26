@@ -100,11 +100,15 @@ cambia: todo sigue siendo solo del dueño.
   `/nexus/chat` y quedaba 30 días en el historial).
 - **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
   guardar el historial.
-- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos y creaciones
-  de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos, creaciones
+  y reportes de fallos de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
   nueva que guarde algo se suma ahí.**
 - **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
   publicar. `GET /nexus/publica` da la página de descarga sin sesión.
+- **Beta:** `GET /nexus/publica`, `/nexus/app/version` y `/nexus/app/plan` traen `beta: true`. `NEXA_BETA=0` quita la marca.
+- **Reportar un fallo** (`rutas/nexaReportes.js`): `POST /nexus/reportes` acepta solo los datos de su lista y rechaza cualquier otro;
+  tapa claves y tarjetas, no guarda la IP y no usa la IA. Cinco al día por cuenta, uno por minuto y 300 al día en total. Cada quien ve
+  y borra los suyos; en el panel (`/admin/nexa/reportes`), solo el dueño. Se borran solos a los 90 días, o a los 30 de resueltos.
 - **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
   candado.
 
@@ -119,6 +123,8 @@ cambia: todo sigue siendo solo del dueño.
 | Variable (todas opcionales) | Efecto |
 |---|---|
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `NEXA_BETA=0` | Quita la marca «Beta» de las respuestas |
+| `NEXA_REPORTES=0` | Cierra los reportes de fallos nuevos; los que hay se pueden seguir viendo y borrando |
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
