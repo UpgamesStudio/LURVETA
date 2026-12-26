@@ -47,6 +47,17 @@ const activas = new Map();             // dueño → hasta (ms); se llena desde 
 let cargadas = null;
 const resumenes = new Map();           // dueño → Map(persona → { canal, quien, quiso, lediji, urgente })
 const timers = new Map(), ocupados = new Map();
+// Si el aviso urgente al dueño no se pudo crear, se intenta otra vez, aunque la persona no escriba más. Un solo intento en marcha por persona
+const REINTENTOS = { ms: [5e3, 30e3, 2 * 60e3, 10 * 60e3, 30 * 60e3] }, pendientesAviso = new Map();
+function reintentar(k, avisar, yaSalio, i = 0) {
+    if (i === 0 && pendientesAviso.has(k)) return;
+    if (i >= REINTENTOS.ms.length) { pendientesAviso.delete(k); deps.logger?.error?.('[nexa ausencia] un aviso urgente no se pudo crear'); return; }
+    const t = setTimeout(async () => {
+        if (yaSalio()) { pendientesAviso.delete(k); return; }
+        try { await avisar(); pendientesAviso.delete(k); } catch (_) { reintentar(k, avisar, yaSalio, i + 1); }
+    }, REINTENTOS.ms[i]);
+    t.unref?.(); pendientesAviso.set(k, t);
+}
 // Las frases de ayuda avisan siempre, como mucho una vez cada 10 minutos por persona. Solo en memoria: nada de esto va a la base
 const avisosAyuda = new Map(), CADA_AYUDA = { ms: 10 * 60e3 };   // «dueño|persona» → cuándo se avisó
 
@@ -176,16 +187,20 @@ async function responder(dueno, persona) {
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
     if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !a.avisados.includes(persona)) {
         const urgente = !!r.urgente;
-        const creada = await Notificacion.create({ destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
-            itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' }).then(() => true).catch(() => false);
-        if (creada) {
+        const avisar = async () => {
+            await Notificacion.create({ destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
+                itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' });
             if (r.ayuda) { if (avisosAyuda.size > 5000) avisosAyuda.clear(); avisosAyuda.set(k, Date.now()); }
-            await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } });
+            await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } }).catch(() => {});
+        };
+        const creada = await avisar().then(() => true).catch(() => false);
+        if (!creada && urgente) reintentar(k, avisar, () => (avisosAyuda.get(k) || 0) > avisada);
+        if (creada) {
             // «Ya le avisé» solo cuando el aviso quedó creado
             if (urgente && respuesta) respuesta = yaAvisado;
         }
     }
-    if (r.motivo === 'pidió que no le escriban') await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { callados: persona } });
+    if (r.calla || r.motivo === 'pidió que no le escriban') await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { callados: persona } });
     if (respuesta) {
         if (!(await Limites.permitir(`nexa-ausencia:${dueno}`, [[Limites.HORA, POR_HORA]]))) { anotar(dueno, persona, { quiso: r.motivo || r.resumen, urgente: r.urgente }); return; }
         await enviarComoNexa(dueno, persona, respuesta);
@@ -193,4 +208,4 @@ async function responder(dueno, persona) {
     anotar(dueno, persona, { quiso: r.motivo || r.resumen, lediji: respuesta || '', urgente: r.urgente });
 }
 
-module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };
+module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, REINTENTOS, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };

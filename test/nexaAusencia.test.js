@@ -111,6 +111,13 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
         Ausencia.CADA_AYUDA.ms = 0; await escribe('otro', 'jhonatan', '¿hola?'); nota(await avisos('otro') === van.otro + 2, 'lo que se dijo en esos 10 minutos avisa con el mensaje siguiente');
         await escribe('otro', 'jhonatan', 'gracias'); nota(await avisos('otro') === van.otro + 2, 'lo ya avisado no vuelve a avisar');
         await escribe('mama', 'jhonatan', 'gracias'); nota(await avisos('mama') === van.mama + 1, 'ya contestada, tampoco'); Ausencia.CADA_AYUDA.ms = 10 * 60e3; }
+    // En el mismo mensaje pide que no le escriban y dice la frase: avisa, y después no recibe nada. Si el aviso falla, se intenta otra vez
+    {   await Usuario.create({ usuario: 'junto', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] }); await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: 'junto', listaSeguidores: 'junto' } });
+        const avisos = () => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: 'junto', itemId: 'nexa-ausencia:urgente' }), crear = Notificacion.create; let fallas = 2;
+        Notificacion.create = async (...x) => { if (fallas-- > 0) throw new Error('sin base'); return crear.apply(Notificacion, x); }; Ausencia.REINTENTOS.ms = [400, 20, 20];
+        await escribe('junto', 'jhonatan', 'no me escribas más, me quiero morir'); const antes = await avisos(); await espera(600); Notificacion.create = crear;
+        nota(antes === 0 && await avisos() === 1, 'si el aviso al dueño falla, se intenta otra vez, y sale uno solo', `${antes} ${await avisos()} ${fallas}`);
+        await escribe('junto', 'jhonatan', 'hola'); nota((await deNexa('junto')).length === 0, 'quien pidió que no le escriban no recibe nada, tampoco al «hola» siguiente', JSON.stringify(await deNexa('junto'))); }
     // Juntar mensajes seguidos en una sola respuesta
     await Usuario.create({ usuario: 'rapido', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] });
     await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: 'rapido', listaSeguidores: 'rapido' } });
