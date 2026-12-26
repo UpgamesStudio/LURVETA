@@ -33,6 +33,10 @@ jobs:
       H_RUIDO: '3'
       H_LIBROS: '1.5'
       H_TELE: '2'
+      # Medir con la mitad de MUSAN que el entrenamiento no usa; sin Vosk (no reconoció los nombres)
+      MUSAN_MITAD: '1'
+      SIN_VOSK: '1'
+      CAPTURAS: capturas-nexa-oido-ruido-2
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Herramientas
@@ -42,8 +46,7 @@ jobs:
           python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
           python -c "import openwakeword.utils as u; u.download_models()" || true
           # Reconocedores que corren dentro del teléfono, para confirmar el nombre por el texto (Apache 2.0 y MIT)
-          python -m pip install --quiet vosk faster-whisper
-          curl -fsSL -o "$RUNNER_TEMP/vosk.zip" https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip && unzip -q "$RUNNER_TEMP/vosk.zip" -d "$RUNNER_TEMP" || true
+          python -m pip install --quiet faster-whisper
       - name: El detector de la app
         run: |
           git fetch -q origin "$RAMA_APP"
@@ -53,16 +56,16 @@ jobs:
       - name: Medir
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
-          VOSK_MODELO="$RUNNER_TEMP/vosk-model-small-es-0.42" MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
       - name: Resumen
         if: always()
         run: |
           { echo '```'; grep -E '^(MEJOR|hoy|Ninguna)|falsos:|aciertos:' "$RUNNER_TEMP/vista/informe.txt" | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Publicar en la rama capturas-nexa-oido-ruido
+      - name: Publicar en la rama de capturas
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           cd "$RUNNER_TEMP/vista" || exit 0
-          git init -q && git checkout -q -b capturas-nexa-oido-ruido
+          git init -q && git checkout -q -b "$CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: despertares con ruido de casa ${GITHUB_SHA::7}" || exit 0
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-ruido
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$CAPTURAS"

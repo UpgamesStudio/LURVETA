@@ -348,6 +348,7 @@ def musan(sub, horas, voz=None):
 
 
 import re
+import zlib
 
 
 def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
@@ -378,6 +379,8 @@ def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
                     open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(t.extractfile(m).read()); continue
                 if not partes[3].endswith(".wav"):
                     continue
+                if os.environ.get("MUSAN_MITAD") and zlib.crc32(partes[3].encode()) % 2 != int(os.environ["MUSAN_MITAD"]):
+                    continue                            # la otra mitad es la del entrenamiento
                 tope = (h_musica if partes[1] == "music" else h_ruido) * 3600 * SR * 2
                 if usado.get(sub, 0) >= tope:
                     continue
@@ -419,6 +422,8 @@ habla = NEG.get("charla en español de Colombia", NEG.get("habla espontánea en 
 if len(musica) > 60 * SR and len(habla) > 60 * SR:
     n = min(len(habla), len(musica), int(H("H_TELE", 2) * 3600 * SR))
     NEG["tele (habla con música debajo)"] = (habla[:n] + musica[-n:] * 0.5).astype(np.float32)
+if len(musica) > 60 * SR:
+    NEG["música del propio celular (restada)"] = (musica * 0.1).astype(np.float32)   # unos 20 dB menos tras restar el eco
 
 # ───────────────────────── Llamadas de verdad ─────────────────────────
 p("2. Llamadas de verdad, solas y con música, tele o ruido de fondo")
@@ -476,7 +481,8 @@ def fondo_de(tira, n):
 
 FONDOS = [("en silencio", None, None)]
 if len(musica):
-    FONDOS += [("con música a 10 dB", musica, 10), ("con música fuerte (5 dB)", musica, 5)]
+    FONDOS += [("con música a 10 dB", musica, 10), ("con música fuerte (5 dB)", musica, 5),
+               ("con música del propio celular (restada)", musica, 25)]
 if "tele (habla con música debajo)" in NEG:
     FONDOS.append(("con la tele a 10 dB", NEG["tele (habla con música debajo)"], 10))
 if "golpes y ruidos de la casa" in NEG:
@@ -591,6 +597,8 @@ def ventana(audio, j):
 
 TXT = {}
 try:
+    if os.environ.get("SIN_VOSK"):
+        raise RuntimeError("no se pidió")
     from vosk import Model as VModel, KaldiRecognizer, SetLogLevel
     SetLogLevel(-1)
     _vm = VModel(os.environ.get("VOSK_MODELO", ""))
@@ -615,14 +623,19 @@ except Exception as e:
     p("  sin whisper: %s" % e)
 
 p("3b. Confirmar por el texto con: %s" % ", ".join(TXT) if TXT else "3b. sin reconocedores")
-CONF = {"neg": [], "pos": [], "ext": []}
+CONF = {"neg": [], "pos": [], "ext": [], "segundos": {}}
 T1 = time.time()
+
+
+def mide(nom, f, w):
+    t0 = time.time(); t = f(w); CONF["segundos"].setdefault(nom, []).append(round(time.time() - t0, 3)); return t
+
 if TXT:
     for k, ((sd, sv), horas, E) in NEGP.items():
         for j in eventos(sd, sv):
             w = ventana(NEG[k], j); r = {"cual": k, "j": j}
             for nom, f in TXT.items():
-                t = f(w); r[nom] = llama(t); r[nom + " palabras"] = " ".join(llano(t)[:4])
+                t = mide(nom, f, w); r[nom] = llama(t); r[nom + " texto"] = " ".join(llano(t))
             CONF["neg"].append(r)
     for n, (tipo, fnom, clip, lead, vz) in enumerate(POS):
         sd, sv = POSP[n][2], POSP[n][3]
@@ -631,19 +644,21 @@ if TXT:
                 continue
             w = ventana(clip, j); r = {"cual": n, "j": j}
             for nom, f in TXT.items():
-                r[nom] = llama(f(w))
+                t = mide(nom, f, w); r[nom] = llama(t); r[nom + " texto"] = " ".join(llano(t))
             CONF["pos"].append(r)
     for n, (g, clip, vz) in enumerate(EXTRA):
         for j in eventos(EXTRAP[n][1], EXTRAP[n][2]):
             w = ventana(clip, j); r = {"cual": n, "j": j}
             for nom, f in TXT.items():
-                t = f(w); r[nom] = llama(t); r[nom + " palabras"] = " ".join(llano(t)[:4])
+                t = mide(nom, f, w); r[nom] = llama(t); r[nom + " texto"] = " ".join(llano(t))
             CONF["ext"].append(r)
     json.dump(CONF, open(os.path.join(SALIDA, "confirmar-texto.json"), "w"), ensure_ascii=False)
     for nom in TXT:
         p("  %s: neg %d de %d eventos dicen un nombre · llamadas %d de %d · extra %d de %d" % (
             nom, sum(r[nom] for r in CONF["neg"]), len(CONF["neg"]), sum(r[nom] for r in CONF["pos"]), len(CONF["pos"]),
             sum(r[nom] for r in CONF["ext"]), len(CONF["ext"])))
+    for nom, v in CONF["segundos"].items():
+        v = sorted(v); p("  %s: %.2f s de media por trozo de 3 s (p90 %.2f) en la máquina de pruebas" % (nom, sum(v) / len(v), v[int(.9 * (len(v) - 1))]))
     p("  en %.0f s" % (time.time() - T1))
 
 res = []
