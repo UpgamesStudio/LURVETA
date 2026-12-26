@@ -698,11 +698,12 @@ final class Ordenes {
         if (texto == null) return null;
         int hondo = HONDO.get() == null ? 0 : HONDO.get(); HONDO.set(hondo + 1);
         try {
-            texto = Varias.despertador(texto);
-            String p = Negacion.entender(texto, hondo > 0);
-            if (p == null) p = Varias.ajustes(texto);
-            if (p == null) p = Varias.mensajes(texto);
-            return p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p;
+            String ya = hondo == 0 && texto != null ? Varias.linea(texto) : null; if (ya != null) return ya;
+            texto = Varias.comun(Varias.despertador(texto));
+            String p = Varias.silencio(texto);
+            if (p == null) p = Negacion.entender(texto, hondo > 0);
+            if (p == null) p = Varias.entender(texto);
+            return Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p);
         } finally { if (hondo == 0) HONDO.remove(); else HONDO.set(hondo); }
     }
     /** Lo mismo sin mirar si la frase lo niega o se arrepiente: solo para Negacion y Varias. */
