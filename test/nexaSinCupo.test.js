@@ -145,7 +145,7 @@ const groq = http.createServer((req, res) => {
     console.log('\nLímite del minuto y corte por gasto');
     modo = 'minuto';
     r = await charla('prem');
-    nota(r.b.sinCupo === 'minuto' && /^Hay mucha gente hablando conmigo ahora mismo\. Prueba otra vez en un minuto\.$/.test(r.b.texto) && llamadas <= 3, 'el del minuto pide esperar un minuto', `${llamadas} ${r.b.texto}`);
+    nota(r.b.sinCupo === 'minuto' && /^Hay mucha gente hablando conmigo ahora mismo\. Prueba otra vez en un minuto\. Si es una emergencia en Colombia, llama al 123\.$/.test(r.b.texto) && llamadas <= 3, 'el del minuto pide esperar un minuto', `${llamadas} ${r.b.texto}`);
     r = await pedir('post /nexus/asistir', 'gratis', { modo: 'describir', texto: 'Una pantalla' });
     nota(claro(r, 'minuto') && llamadas === 0, 'la asistencia también, y sin llamar otra vez', JSON.stringify(r.b));
     modo = 'bien'; pasa(61e3); r = await charla('prem');

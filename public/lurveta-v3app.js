@@ -376,7 +376,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
       // Falló de verdad: el punto se cae del aro. Lo que pide la cuenta o el cupo no es un fallo y va con la firma de siempre
       if (!E) actual = `${nxYo(N.q)}${nxConAro('falla', 'No pude responder.', esc(N.error), `<button data-a="nexa-reintentar" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 29px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px;white-space:nowrap">Intentar otra vez</button>`)}`;
       else actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
-<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</p>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button></div>`;
     } else {
       const acc = (N.acciones || []).length ? `<div class="${nxaFase === 'escribe' ? 'nx-entra' : ''}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
@@ -462,7 +462,7 @@ ${NX ? NX.hueco('piensa', 36, 9.6) : ''}
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
-<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</span>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button>
 </div>`;
     } else {

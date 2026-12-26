@@ -287,14 +287,14 @@ function registrar(app, deps) {
             // Una clave, un PIN o una tarjeta que la persona dictó sin querer no queda en su historial
             // …y un «no tengo cupo» tampoco: no es conversación
             if (!r.soloAviso) memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(r.sinCupo ? { sinCupo: r.sinCupo } : {}), ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
+            const fin = { ok: true, texto: r.sinRespuesta ? Ayuda.conNumero(r.texto, req.body) : r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(r.sinCupo ? { sinCupo: r.sinCupo } : {}), ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
             if (enVivo) { clearTimeout(temporizador); evento('fin', fin); return res.end(); }
             res.json(fin);
         } catch (e) {
             try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/reembolso] @${usuario} ${reserva.via}: ${error.message}`); }
             logger.error(`[nexus/chat] ${e.message}`);
             const err = { ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' };
-            if (enVivo) { clearTimeout(temporizador); evento('error', err); return res.end(); }
+            if (enVivo) { clearTimeout(temporizador); evento('error', { ...err, error: Ayuda.conNumero(err.error, req.body) }); return res.end(); }
             res.status(500).json(err);
         }
     });

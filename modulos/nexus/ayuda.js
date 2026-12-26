@@ -245,15 +245,24 @@ function socorro(body) {
     a.ayuda.tarjeta.telefonos = a.ayuda.tarjeta.telefonos.filter(t => t.numero === n);
     return a;
 }
+/** Un aviso que deja sin respuesta termina con el número de emergencias de su país. Una sola vez. */
+function conNumero(aviso, body) {
+    const t = String(aviso || '').trim(), l = linea(objeto(objeto(body)?.ayuda) || {}), n = l.nT;
+    if (!t || t.includes('Si es una emergencia')) return aviso;
+    return `${t}${/[.!?]$/.test(t) ? '' : '.'} ${!n ? 'Si es una emergencia, llama al número de emergencias de tu país.' : l.sabido ? `Si es una emergencia, llama al ${n}.` : `Si es una emergencia en Colombia, llama al ${n}.`}`;
+}
 const cuidadas = new WeakSet();
 /**
  * Si lo escrito es una emergencia, ningún «se acabó», «espera», «entra a tu cuenta», «actualiza» ni falla de la IA la deja sin
  * respuesta: en vez de eso sale el número. Si el chat contesta, sale lo del chat, como siempre. Vale para /nexus/chat y el tutor.
+ * Y si no se reconoció como emergencia, el aviso mismo termina con el número.
  */
 function cuidar(req, res, usuario) {
-    const body = req.body, dicho = objeto(body) && (body.mensaje ?? body.pregunta);
+    const body = req.body, dicho = objeto(body) && (body.mensaje ?? body.pregunta ?? '');
     if (typeof dicho !== 'string' || cuidadas.has(res)) return;
     cuidadas.add(res);
+    const manda = res.json.bind(res), sinResponder = b => b && (b.ok === false || b.success === false) && res.statusCode !== 404 && !(res.statusCode === 400 && !dicho.trim());
+    res.json = b => manda(sinResponder(b) && b.error ? { ...b, error: conNumero(b.error, body) } : b);
     const g = cuenta(req.ip);
     if (g.ms > TOPE.ms || (req.limitado && g.veces > TOPE.veces)) return;   // pasado ese tope contesta la tarjeta fija, que ya trae los números
     const t0 = performance.now(), frase = Frases.sinContexto(dicho.slice(0, 4000)), es = Emergencia.reconocer(frase);
@@ -284,4 +293,4 @@ const toca = (req, usuario) => {
 /** El tutor de Academy manda lo mismo con otro nombre. */
 const deAcademy = b => ({ mensaje: b?.pregunta, ayuda: b?.ayuda });
 
-module.exports = { cuidar, respuesta, contestar, abrir, toca, soloTarjeta, deAcademy, sigue, linea, T, TOPE };
+module.exports = { cuidar, conNumero, respuesta, contestar, abrir, toca, soloTarjeta, deAcademy, sigue, linea, T, TOPE };

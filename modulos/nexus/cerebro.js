@@ -283,7 +283,7 @@ async function responder(p, deps) {
     }
     medir(Date.now() - t0, intento.intencion, limitada ? motivo : null);
     // Si Nexa falló y respondió en modo básico, no se cobra (Términos: «si Nexa falla, la respuesta no se cobra»)
-    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, sinCupo: agotada, soloAviso: !!aviso && texto === aviso, uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
+    return { texto, items: [...salida.items.values()], acciones: salida.acciones, fuente, herramientas: usadas, intencion: intento.intencion, limitada, sinCupo: agotada, soloAviso: !!aviso && texto === aviso, sinRespuesta: limitada && ((!!aviso && texto === aviso) || /limitada,? (?:y|así que) no puedo/.test(texto)), uso: limitada ? { entrada: 0, salida: 0 } : uso, ms: Date.now() - t0 };
 }
 
 /**

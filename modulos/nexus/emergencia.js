@@ -126,10 +126,16 @@ const frase = t => SOS(t) || linea(t) || peligro(t);
 // Al escribir hay signos y varias oraciones: «¡Mi papá no despierta! ¿Qué hago?». El teléfono oye una frase sola y sin signos
 const QUE_HAGO = /[ ,]*(?<![\p{L}])(?:y |ahora )?(?:qu[eé]|c[oó]mo) (?:hago|hacemos|puedo hacer|podemos hacer|debo hacer|hay que hacer)(?: yo| ahora| ya| por favor)*$/iu;
 const LLAMES = /(?<![\p{L}])(?:(?:me |nos )?(?:ayudas|ayudar[ií]as) a llamar|(?:quiero|necesito) que llames)(?![\p{L}])/iu;
+const JUEGO = /\b(?:gta|roblox|minecraft|free fire|mods?|videojuegos?|roleplay|juego de rol)\b/i;
+/** «Mi hijo estaba jugando minecraft y ahora no respira»: cuenta lo que viene después del juego. Que le disparen o lo maten es del juego. */
+function trasJugar(todo) {
+    const m = /^.*\bjug(?:ando|aba|ábamos|aban|ó|o|ar)\b(?: (?!y |e |pero |cuando |que )[\p{L}\d]+){0,3}? (?:gta|roblox|minecraft|free fire|videojuegos?)\b(?: (?:\d+|v|san andreas|online))?/iu.exec(todo), sigue = m && todo.slice(m[0].length).replace(/^[\s,.;:!]+/, '');
+    return !!sigue && !JUEGO.test(sigue) && !/dispar|\bmat(?:a|ar|an|ó|aron|ando)|\batac|persig|persegu|siguiendo|robando|golpeando|apuñal|polic|ladr[oó]n/i.test(sigue) && reconocer(sigue);
+}
 function reconocer(texto) {
     const todo = String(texto ?? '').slice(0, 1500).replace(/\s+/g, ' ').trim();
     if (todo.length < 3) return false;
-    if (/\b(?:gta|roblox|minecraft|free fire|mods?|videojuegos?|roleplay|juego de rol)\b/i.test(todo)) return false;   // aquí se habla de juegos: «cómo llamar a la policía en gta»
+    if (JUEGO.test(todo)) return trasJugar(todo);   // aquí se habla de juegos: «cómo llamar a la policía en gta»
     const pide = t => linea(t) || (LLAMES.test(t) && linea(t.replace(LLAMES, 'llame')));
     const partes = [], uno = t => t.length > 2 && (frase(t) || pide(t));
     for (const [, dicho, signo] of todo.matchAll(/([^.!?¿¡;]+)([.!?;]*)/g)) {
