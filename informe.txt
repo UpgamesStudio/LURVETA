@@ -1,0 +1,313 @@
+Detector de la app: /home/runner/work/_temp/app/nexa.bin · verificador: sí
+1. Audio de una casa (Hugging Face; solo se mide, no se guarda)
+  MUSAN: bajando de https://www.openslr.org/resources/17/musan.tar.gz (solo unas horas por carpeta)
+  MUSAN: se cortó (<HTTPError 503: 'Service Unavailable'>); sigo con lo bajado
+  MUSAN: bajando de https://openslr.elda.org/resources/17/musan.tar.gz (solo unas horas por carpeta)
+  MUSAN: music/fma 1.5 h, music/fma-western-art 1.5 h, music/hd-classical 1.5 h, music/jamendo 1.5 h, music/rfm 1.5 h
+  MUSAN/music con voz: 1.58 h (saltados por licencia NC: 0)
+  música con voz: 1.58 h juntadas
+  música sin voz: 3.01 h juntadas
+  MUSAN/noise: no está
+  golpes y ruidos de la casa: 0.00 h juntadas
+  ylacombe/google-colombian-spanish: 6 parquet, 0 comprimidos, 0 sueltos (de 8 archivos)
+  charla en español de Colombia ← ylacombe/google-colombian-spanish: 3.00 h juntadas
+  facebook/voxpopuli: 22 parquet, 0 comprimidos, 0 sueltos (de 245 archivos)
+  habla espontánea en español (parlamento) ← facebook/voxpopuli: 2.00 h juntadas
+  facebook/multilingual_librispeech: 1 parquet, 27 comprimidos, 0 sueltos (de 3556 archivos)
+  libros leídos (la medida de antes) ← facebook/multilingual_librispeech: 1.50 h juntadas
+2. Llamadas de verdad, solas y con música, tele o ruido de fondo
+  9 voces, 1170 llamadas en total
+3. Puntajes
+  música con voz: 1.58 h
+  música sin voz: 3.01 h
+  charla en español de Colombia: 3.16 h
+  habla espontánea en español (parlamento): 2.06 h
+  libros leídos (la medida de antes): 1.53 h
+  tele (habla con música debajo): 1.58 h
+  música del propio celular (restada): 1.58 h
+  sin vosk: no se pidió
+3b. Confirmar por el texto con: whisper tiny, whisper base
+  whisper tiny: neg 25 de 1140 eventos dicen un nombre · llamadas 847 de 1105 · extra 41 de 123
+  whisper base: neg 3 de 1140 eventos dicen un nombre · llamadas 861 de 1105 · extra 45 de 123
+  whisper tiny: 1.20 s de media por trozo de 3 s (p90 2.21) en la máquina de pruebas
+  whisper base: 2.05 s de media por trozo de 3 s (p90 7.46) en la máquina de pruebas
+  en 7700 s
+
+4. Resultados (falsos por hora en cada audio; aciertos por tipo de llamada y fondo)
+
+hoy (0.6.10) · demora extra 0 ms
+  falsos: 491 en 14.5 h (33.83 por hora) · música con voz 82 (51.86/h) · música sin voz 224 (74.31/h) · charla en español de Colombia 3 (0.95/h) · habla espontánea en español (parlamento) 12 (5.82/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 83 (52.50/h) · música del propio celular (restada) 86 (54.39/h)
+  aciertos: 1058/1170 en total · en silencio 229/234
+  nombrada en una charla: responde 53 de 108
+  nombres parecidos: responde 44 de 81
+    «nexa» sola · con la tele a 10 dB: 50/54
+    «nexa» sola · con música a 10 dB: 48/54
+    «nexa» sola · con música del propio celular (restada): 52/54
+    «nexa» sola · con música fuerte (5 dB): 50/54
+    «nexa» sola · en silencio: 52/54
+    «nexa» y una orden · con la tele a 10 dB: 90/108
+    «nexa» y una orden · con música a 10 dB: 95/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 90/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 59/72
+    «oye/hey/hola nexa» · con música a 10 dB: 66/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 68/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 56/72
+    «oye/hey/hola nexa» · en silencio: 71/72
+
+muda K=4 n=2 u=0.85 v=0.50 m=0.90 · demora extra 84 ms
+  falsos: 214 en 14.5 h (14.74 por hora) · música con voz 36 (22.77/h) · música sin voz 91 (30.19/h) · charla en español de Colombia 2 (0.63/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 38 (24.03/h) · música del propio celular (restada) 44 (27.83/h)
+  aciertos: 1008/1170 en total · en silencio 225/234
+  nombrada en una charla: responde 39 de 108
+  nombres parecidos: responde 35 de 81
+    «nexa» sola · con la tele a 10 dB: 44/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 50/54
+    «nexa» sola · con música fuerte (5 dB): 45/54
+    «nexa» sola · en silencio: 50/54
+    «nexa» y una orden · con la tele a 10 dB: 85/108
+    «nexa» y una orden · con música a 10 dB: 89/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 78/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 64/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 53/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=6 n=2 u=0.85 v=0.50 m=0.90 · demora extra 86 ms
+  falsos: 222 en 14.5 h (15.29 por hora) · música con voz 38 (24.03/h) · música sin voz 95 (31.52/h) · charla en español de Colombia 3 (0.95/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 39 (24.67/h) · música del propio celular (restada) 44 (27.83/h)
+  aciertos: 1012/1170 en total · en silencio 225/234
+  nombrada en una charla: responde 39 de 108
+  nombres parecidos: responde 35 de 81
+    «nexa» sola · con la tele a 10 dB: 44/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 50/54
+    «nexa» sola · con música fuerte (5 dB): 45/54
+    «nexa» sola · en silencio: 50/54
+    «nexa» y una orden · con la tele a 10 dB: 87/108
+    «nexa» y una orden · con música a 10 dB: 89/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 79/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 64/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 53/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=8 n=2 u=0.85 v=0.50 m=0.90 · demora extra 88 ms
+  falsos: 223 en 14.5 h (15.36 por hora) · música con voz 38 (24.03/h) · música sin voz 95 (31.52/h) · charla en español de Colombia 3 (0.95/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 39 (24.67/h) · música del propio celular (restada) 45 (28.46/h)
+  aciertos: 1017/1170 en total · en silencio 225/234
+  nombrada en una charla: responde 40 de 108
+  nombres parecidos: responde 36 de 81
+    «nexa» sola · con la tele a 10 dB: 44/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 50/54
+    «nexa» sola · con música fuerte (5 dB): 45/54
+    «nexa» sola · en silencio: 50/54
+    «nexa» y una orden · con la tele a 10 dB: 87/108
+    «nexa» y una orden · con música a 10 dB: 91/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 81/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 64/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 54/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=4 n=2 u=0.85 v=0.70 m=0.90 · demora extra 86 ms
+  falsos: 181 en 14.5 h (12.47 por hora) · música con voz 29 (18.34/h) · música sin voz 77 (25.55/h) · charla en español de Colombia 2 (0.63/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 33 (20.87/h) · música del propio celular (restada) 37 (23.40/h)
+  aciertos: 988/1170 en total · en silencio 224/234
+  nombrada en una charla: responde 36 de 108
+  nombres parecidos: responde 32 de 81
+    «nexa» sola · con la tele a 10 dB: 43/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 43/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 82/108
+    «nexa» y una orden · con música a 10 dB: 85/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 74/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 62/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 51/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=6 n=2 u=0.85 v=0.70 m=0.90 · demora extra 88 ms
+  falsos: 189 en 14.5 h (13.02 por hora) · música con voz 30 (18.97/h) · música sin voz 81 (26.87/h) · charla en español de Colombia 3 (0.95/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 34 (21.50/h) · música del propio celular (restada) 38 (24.03/h)
+  aciertos: 996/1170 en total · en silencio 224/234
+  nombrada en una charla: responde 38 de 108
+  nombres parecidos: responde 32 de 81
+    «nexa» sola · con la tele a 10 dB: 44/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 43/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 84/108
+    «nexa» y una orden · con música a 10 dB: 86/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 75/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 64/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 51/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=8 n=2 u=0.85 v=0.70 m=0.90 · demora extra 90 ms
+  falsos: 189 en 14.5 h (13.02 por hora) · música con voz 30 (18.97/h) · música sin voz 81 (26.87/h) · charla en español de Colombia 3 (0.95/h) · habla espontánea en español (parlamento) 2 (0.97/h) · libros leídos (la medida de antes) 1 (0.65/h) · tele (habla con música debajo) 34 (21.50/h) · música del propio celular (restada) 38 (24.03/h)
+  aciertos: 1001/1170 en total · en silencio 224/234
+  nombrada en una charla: responde 39 de 108
+  nombres parecidos: responde 33 de 81
+    «nexa» sola · con la tele a 10 dB: 44/54
+    «nexa» sola · con música a 10 dB: 47/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 43/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 85/108
+    «nexa» y una orden · con música a 10 dB: 87/108
+    «nexa» y una orden · con música del propio celular (restada): 105/108
+    «nexa» y una orden · con música fuerte (5 dB): 76/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música a 10 dB: 64/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 53/72
+    «oye/hey/hola nexa» · en silencio: 69/72
+
+muda K=4 n=3 u=0.85 v=0.50 m=0.90 · demora extra 163 ms
+  falsos: 102 en 14.5 h (7.03 por hora) · música con voz 16 (10.12/h) · música sin voz 47 (15.59/h) · charla en español de Colombia 2 (0.63/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 15 (9.49/h) · música del propio celular (restada) 22 (13.91/h)
+  aciertos: 942/1170 en total · en silencio 223/234
+  nombrada en una charla: responde 23 de 108
+  nombres parecidos: responde 29 de 81
+    «nexa» sola · con la tele a 10 dB: 40/54
+    «nexa» sola · con música a 10 dB: 45/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 39/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 75/108
+    «nexa» y una orden · con música a 10 dB: 84/108
+    «nexa» y una orden · con música del propio celular (restada): 99/108
+    «nexa» y una orden · con música fuerte (5 dB): 64/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 48/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+muda K=6 n=3 u=0.85 v=0.50 m=0.90 · demora extra 166 ms
+  falsos: 110 en 14.5 h (7.58 por hora) · música con voz 17 (10.75/h) · música sin voz 50 (16.59/h) · charla en español de Colombia 2 (0.63/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 17 (10.75/h) · música del propio celular (restada) 24 (15.18/h)
+  aciertos: 959/1170 en total · en silencio 223/234
+  nombrada en una charla: responde 28 de 108
+  nombres parecidos: responde 30 de 81
+    «nexa» sola · con la tele a 10 dB: 43/54
+    «nexa» sola · con música a 10 dB: 46/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 39/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 78/108
+    «nexa» y una orden · con música a 10 dB: 85/108
+    «nexa» y una orden · con música del propio celular (restada): 100/108
+    «nexa» y una orden · con música fuerte (5 dB): 69/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 61/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 48/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+muda K=8 n=3 u=0.85 v=0.50 m=0.90 · demora extra 170 ms
+  falsos: 111 en 14.5 h (7.65 por hora) · música con voz 17 (10.75/h) · música sin voz 51 (16.92/h) · charla en español de Colombia 2 (0.63/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 17 (10.75/h) · música del propio celular (restada) 24 (15.18/h)
+  aciertos: 969/1170 en total · en silencio 223/234
+  nombrada en una charla: responde 29 de 108
+  nombres parecidos: responde 31 de 81
+    «nexa» sola · con la tele a 10 dB: 43/54
+    «nexa» sola · con música a 10 dB: 46/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 39/54
+    «nexa» sola · en silencio: 49/54
+    «nexa» y una orden · con la tele a 10 dB: 81/108
+    «nexa» y una orden · con música a 10 dB: 87/108
+    «nexa» y una orden · con música del propio celular (restada): 100/108
+    «nexa» y una orden · con música fuerte (5 dB): 71/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 61/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 50/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+muda K=4 n=3 u=0.85 v=0.70 m=0.90 · demora extra 165 ms
+  falsos: 87 en 14.5 h (5.99 por hora) · música con voz 13 (8.22/h) · música sin voz 40 (13.27/h) · charla en español de Colombia 1 (0.32/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 12 (7.59/h) · música del propio celular (restada) 21 (13.28/h)
+  aciertos: 923/1170 en total · en silencio 222/234
+  nombrada en una charla: responde 23 de 108
+  nombres parecidos: responde 27 de 81
+    «nexa» sola · con la tele a 10 dB: 40/54
+    «nexa» sola · con música a 10 dB: 43/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 37/54
+    «nexa» sola · en silencio: 48/54
+    «nexa» y una orden · con la tele a 10 dB: 72/108
+    «nexa» y una orden · con música a 10 dB: 81/108
+    «nexa» y una orden · con música del propio celular (restada): 98/108
+    «nexa» y una orden · con música fuerte (5 dB): 59/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 58/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 46/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+muda K=6 n=3 u=0.85 v=0.70 m=0.90 · demora extra 169 ms
+  falsos: 95 en 14.5 h (6.54 por hora) · música con voz 14 (8.85/h) · música sin voz 43 (14.27/h) · charla en español de Colombia 1 (0.32/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 15 (9.49/h) · música del propio celular (restada) 22 (13.91/h)
+  aciertos: 944/1170 en total · en silencio 222/234
+  nombrada en una charla: responde 27 de 108
+  nombres parecidos: responde 28 de 81
+    «nexa» sola · con la tele a 10 dB: 42/54
+    «nexa» sola · con música a 10 dB: 45/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 37/54
+    «nexa» sola · en silencio: 48/54
+    «nexa» y una orden · con la tele a 10 dB: 78/108
+    «nexa» y una orden · con música a 10 dB: 84/108
+    «nexa» y una orden · con música del propio celular (restada): 99/108
+    «nexa» y una orden · con música fuerte (5 dB): 64/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 59/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 65/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 47/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+muda K=8 n=3 u=0.85 v=0.70 m=0.90 · demora extra 172 ms
+  falsos: 96 en 14.5 h (6.61 por hora) · música con voz 14 (8.85/h) · música sin voz 44 (14.60/h) · charla en español de Colombia 1 (0.32/h) · habla espontánea en español (parlamento) 0 (0.00/h) · libros leídos (la medida de antes) 0 (0.00/h) · tele (habla con música debajo) 15 (9.49/h) · música del propio celular (restada) 22 (13.91/h)
+  aciertos: 952/1170 en total · en silencio 222/234
+  nombrada en una charla: responde 27 de 108
+  nombres parecidos: responde 29 de 81
+    «nexa» sola · con la tele a 10 dB: 42/54
+    «nexa» sola · con música a 10 dB: 45/54
+    «nexa» sola · con música del propio celular (restada): 49/54
+    «nexa» sola · con música fuerte (5 dB): 37/54
+    «nexa» sola · en silencio: 48/54
+    «nexa» y una orden · con la tele a 10 dB: 80/108
+    «nexa» y una orden · con música a 10 dB: 85/108
+    «nexa» y una orden · con música del propio celular (restada): 99/108
+    «nexa» y una orden · con música fuerte (5 dB): 67/108
+    «nexa» y una orden · en silencio: 106/108
+    «oye/hey/hola nexa» · con la tele a 10 dB: 53/72
+    «oye/hey/hola nexa» · con música a 10 dB: 59/72
+    «oye/hey/hola nexa» · con música del propio celular (restada): 66/72
+    «oye/hey/hola nexa» · con música fuerte (5 dB): 48/72
+    «oye/hey/hola nexa» · en silencio: 68/72
+
+Ninguna regla muda conserva todas las llamadas en silencio de hoy.
+MEJOR CON MÚSICA (pierde como mucho 10% de llamadas con música): hoy + pausa<0.60 · falsos con música/tele 140 (hoy 475) · aciertos con música 749/936 (hoy 829/936) · en silencio 213/234 · demora 0 ms
+listo en 12092 s
