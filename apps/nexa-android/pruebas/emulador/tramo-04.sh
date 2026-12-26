@@ -228,10 +228,10 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.4 DESCRIBIR, LEER Y TRADUCIR LA PANTALLA ==="
 $ADB logcat -c || true
 $ADB shell am start -a android.settings.SETTINGS; sleep 5
-$ADB shell "$B --es pedir 'Nexa, describe lo que hay en mi pantalla'"; sleep 10
+$ADB shell "$B --es pedir 'Nexa, describe lo que hay en mi pantalla'"; sleep 4; espera_n 'fin ok' 1 40; sleep 3
 $ADB exec-out screencap -p > "$S/emulador-25-describe.png"
-$ADB shell "$B --es pedir 'lee la pantalla'"; sleep 9
-$ADB shell "$B --es pedir 'traduce lo que dice mi pantalla al ingles'"; sleep 10
+$ADB shell "$B --es pedir 'lee la pantalla'"; sleep 4; espera_n 'fin ok' 2 30; sleep 3
+$ADB shell "$B --es pedir 'traduce lo que dice mi pantalla al ingles'"; sleep 4; espera_n 'fin ok' 3 40
 $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 8
 $ADB shell input keyevent 3; sleep 9
 echo "=== 0.4 MOVER LA BURBUJA Y ESCRIBIR CON EL TECLADO ABIERTO ==="

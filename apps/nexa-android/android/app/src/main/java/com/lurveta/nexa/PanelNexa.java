@@ -538,7 +538,7 @@ final class PanelNexa {
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
-            boolean suToque = sostenido || hojaPorToque || !pidieron;
+            boolean suToque = sostenido || hojaPorToque || panel != null && !pidieron;      // con el panel ya cerrado, lo que llega tarde no es de un toque suyo
             if (sostenido) quitarSosten();                    // ya oyó: la burbuja vuelve a su tamaño aunque aún la sostengan
             if (!t.isEmpty()) hojaPorToque = false;           // lo que siga (otra pregunta, la conversación abierta) va sin la hoja
             aroLibre();
