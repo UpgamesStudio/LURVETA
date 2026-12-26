@@ -70,6 +70,8 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** «No veo bien», dicho en la app sin el servicio de accesibilidad: es de la propia app y se hace igual. */
     @JavascriptInterface
     public String pideLectura(String clara, String letra, String segun) { return LecturaNexa.pide(actividad, clara, letra, segun); }
+    /** Cerró la ventana de pago y Nexa está delante otra vez: la página le pregunta al servidor cómo quedó. */
+    void volvioSinEnlace() { Registro.i("ManosNexa", "compra: la ventana de pago ya no está; se le pregunta al servidor"); avisar("pendiente", null); }
     void lecturaCambio() { avisar("lectura", null); }
 
     // ── Sesión (para la parte nativa) ───────────────────────────────────────────

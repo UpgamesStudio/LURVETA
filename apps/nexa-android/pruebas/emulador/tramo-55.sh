@@ -51,6 +51,9 @@ marca 'RECHAZADA' "$P" 60
 # 6. Cierra la ventana a mitad: lo dice solo después de preguntarle al servidor
 a_la_pregunta cerrada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; a_nexa; espera_web 'Saliste sin pagar'; pagos; webfoto e55-04-cerrada
 marca 'CERRADA A MITAD' "$P" 60
+# Otra vez, dejando que la ventana tape del todo a Nexa antes de cerrarla
+a_la_pregunta cerrada; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; sleep 6; a_nexa; espera_web 'Saliste sin pagar'; pagos
+marca 'CERRADA DESPUES' "$P" 60
 # 7. Se queda sin internet después de pagar: ni comprado ni fallido
 a_la_pregunta corte; gancho "--es web 'toca:comprarlo otra vez'" 1; espera_n 'compra: ventana de pago abierta' 1 15; por_enlace; sleep 35; gancho "--es web todo" 1; pagos; webfoto e55-05-sin-internet
 marca 'SIN INTERNET AL VOLVER' "$P" 60

@@ -379,6 +379,15 @@ const RESPUESTAS = {
     await otra({ medio: 'mercadopago', estados: ['abierta'] }, async () => {
       await llega(p, 'pago-espera'); compra.sinRed = true; await aviso(p, 'compra-vuelta', { id: ID, no: true }); await p.waitForTimeout(1500);
       c.prueba('cerró la ventana sin internet: sigue «Confirmando», ni pagado ni fallido', await cual(p) === 'pago-espera' && pagos(desde).length === 1, await cual(p));
+      compra.sinRed = false; await llega(p, 'pago-fuera').catch(() => llega(p, 'pago-fuera'));
+      c.prueba('al volver el internet le pregunta sola al servidor y termina de confirmar', /Saliste sin pagar/.test(await texto(p)) && pagos(desde).length === 1, await cual(p));
+    });
+    // La cierra apenas abre: Android no alcanza a esconder la página, así que solo llega el aviso del teléfono, antes de que se vea «Confirmando»
+    desde = pedidos.length;
+    await otra({ medio: 'mercadopago', estados: ['abierta'] }, async () => {
+      for (let i = 0; i < 250 && !await ventanas(); i++) await p.waitForTimeout(20);
+      await aviso(p, 'pendiente'); await llega(p, 'pago-fuera').catch(() => llega(p, 'pago-fuera'));
+      c.prueba('cerró la ventana apenas abrió: le pregunta al servidor y lo dice', /Saliste sin pagar/.test(await texto(p)) && pagos(desde).length === 1 && pedidos.slice(desde).some(x => x.ruta.endsWith('/cancelar')), await cual(p));
     });
     const DUDA = 'Estamos confirmando tu pago anterior y no te cobramos otra vez. Puedes cerrar esta página: si pasó, te llega solo. Si no pasó, podrás usar otro medio en 8 minutos.';
     for (const [code, estado, mas] of [['PAGO_POR_CONFIRMAR', 409, { compra: { ...COMPRA(), estado: 'abierta' } }], ['PAGO_POR_CONFIRMAR', 503, {}], ['PAGO_PENDIENTE', 409, {}]]) {

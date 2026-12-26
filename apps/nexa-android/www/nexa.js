@@ -1459,15 +1459,15 @@
     return dice(t);
   }
   function verConfirmando() { const p = P.pagoEspera({ medio: pago.medio }, { volver: verCasa, seguir: () => { callar(); verInicio(); } }); ir(p); return p; }
-  /** Al volver de la ventana. por: vino por el enlace de vuelta (terminó algo ahí); no: el proveedor dijo que salió sin pagar. */
-  async function volvioDePagar(id, no, sinEnlace) {
+  /** Al volver de la ventana. no: el proveedor dijo que salió sin pagar; sinEnlace: solo cerró la ventana; sigue: ya se estaba confirmando y se vuelve a mirar. */
+  async function volvioDePagar(id, no, sinEnlace, sigue) {
     if (!PUB || !S.token || !/^[a-f\d]{24}$/.test(id)) return;
     if (!pago || pago.id !== id) pago = { id, medio: 'mercadopago', turno: 0 };
     pago.fuera = false;
     const yo = ++pago.turno, mia = pago, vigente = () => pago === mia && mia.turno === yo;
     const p = en('pago-espera') ? escena.actual : verConfirmando();
-    if (!no && !sinEnlace) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
-    const veces = no ? 1 : sinEnlace ? 4 : 12;
+    if (!no && !sinEnlace && !sigue) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
+    const veces = no || sigue ? 1 : sinEnlace ? 4 : 12;
     let c = null;
     for (let i = 0; i < veces; i++) {
       if (i) await new Promise(ok => setTimeout(ok, 2500));
@@ -1479,7 +1479,11 @@
     }
     // Cerró la ventana sin pagar: se le pregunta al servidor antes de decirlo (si el pago entró, gana el pago). Si volvió por el enlace, puede estar en camino: se sigue esperando.
     if ((!c || c.estado === 'abierta') && (no || sinEnlace)) { const r = await api(`/tienda/ventana/${id}/cancelar`, { metodo: 'POST', cuerpo: {} }); if (!vigente()) return; if (r.ok && r.d.compra) c = r.d.compra; }
-    if (!c || c.estado === 'abierta') return;            // sigue «Confirmando»; el teléfono pregunta solo y avisa
+    // Sin internet o todavía en camino: mientras «Confirmando» siga en la pantalla no deja de preguntarle al servidor (el teléfono, además, avisa)
+    if (!c || c.estado === 'abierta') {
+      do { await new Promise(ok => setTimeout(ok, 12000)); if (!vigente() || escena.actual !== p) return; } while (document.hidden);
+      return volvioDePagar(id, no, sinEnlace, true);
+    }
     if (escena.actual === p) pintaCompra(c); else if (c.estado === 'aprobada') tostada(`Ya tienes ${/avanzado/i.test(c.nombre) ? 'Avanzado' : 'Premium'}.`);
   }
   async function pintaCompra(c) {
