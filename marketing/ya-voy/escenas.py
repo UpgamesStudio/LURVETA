@@ -253,7 +253,7 @@ def puerta(V):    # 10 · la puerta se abre: «¡Abuela! ¡Viniste!»
     h = vacio(None, (-.41, 1.13, 0)); caja(mat('3a9d94', 'madera'), (.41, 0, .81), (.80, .05, 1.60), h, bisel=.012); [caja(mat('2f857d', 'barro'), (.41 + l * .17, s_ * .03, z), (.26, .02, .50), h, bisel=.012) for l in (-1, 1) for z in (.45, 1.12) for s_ in (-1, 1)]; bola(mat('f4c542', 'metal', .3), (.72, -.05, .80), .028, h)
     a = abuela(); n = nina(); c = vacio(); caja_pastel(c)
     def anima(t):
-        ab = salta(.35, .95, t); h.rotation_euler = (0, 0, RAD(-102 * ab)); ent = S(1.5, 2.4, t); y = 1.62 - .42 * ent; br = .02 * abs(math.sin(t * 7)) * (0 < ent < 1); al = salta(.75, 1.1, t)
+        ab = salta(.35, .95, t); h.rotation_euler = (0, 0, RAD(-102 * ab)); ent = S(1.5, 2.4, t); y = 1.82 - .62 * ent; br = .02 * abs(math.sin(t * 7)) * (0 < ent < 1); al = salta(.75, 1.1, t)
         c.location = (.0, y - .37, .74 + br); a.pose((0, y, br), giro=0, inclina=-2, cab=(7, 0, 4 * math.sin(t * 2.4)), ojos=parpadeo(t, 2.4, .6), mira=(0, -12), boca=(.42 * al, .24, .11) if t > .7 else (0, .23, .10), cejas=(.4 + .5 * al, -.25), manos=[((-.165, y - .40, .81 + br), (30, 80, -10)), ((.165, y - .40, .81 + br), (30, -80, 10))])
         s_ = abs(math.sin(max(0, t - .8) * 7.4)) * .13 * (.8 < t < 2.2); co = S(2.05, 2.6, t); ny = L(-.05, .42, co); k = salta(.75, 1.05, t)
         n.pose((L(-.12, -.05, co), ny, s_), giro=180 - 14 + 8 * co, inclina=-3, cab=(-14, 0, 5 * math.sin(t * 6)), ojos=1, boca=boca('puerta', 'l', t, .1, .25), cejas=(.8, 0), manos=[((L(.10, .16, k) - .02, ny + .05, L(.40, .98, k) + s_), (100, 0, 170)), ((L(-.34, -.42, k) + .07 * co, ny + .05, L(.40, .98, k) + s_), (100, 0, 190))])
