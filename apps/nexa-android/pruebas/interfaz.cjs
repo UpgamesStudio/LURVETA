@@ -309,10 +309,7 @@ const RESPUESTAS = {
     const P1 = { success: false, code: 'OTRA_VEZ', error: 'Ya lo compraste hace 5 minutos. No se te cobró otra vez. Si quieres comprarlo de nuevo, recarga la página.', pregunta: { texto: 'Ya lo compraste hace 5 minutos. ¿Quieres comprarlo otra vez?', boton: 'Sí, comprarlo otra vez', si: 'a1'.repeat(16) } };
     const P2 = { success: false, code: 'OTRO_PLAN', error: 'No se te cobró nada ahora.', pregunta: { texto: 'Tu pago de Avanzado 30 días sigue en revisión. Si se aprueba, tendrás los dos planes. ¿Quieres comprar también Premium 30 días?', boton: 'Sí, comprar también Premium 30 días', si: 'b2'.repeat(16) } };
     const una = si => (si.includes(P1.pregunta.si) ? null : P1), dos = si => una(si) || (si.includes(P2.pregunta.si) ? null : P2), PASA = 1100;   // los botones no responden apenas sale la pregunta
-<<<<<<< HEAD
-=======
     const llano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
->>>>>>> claude/nexa-07-compra-pregunta
     const oido = async t => { await p.waitForTimeout(300); await terminaVoz(p); await p.waitForTimeout(300); await aviso(p, 'oido-final', { texto: t }); await p.waitForTimeout(300); };
     let desde = pedidos.length;
     await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
@@ -321,11 +318,7 @@ const RESPUESTAS = {
       c.prueba('la pregunta del servidor, con su texto y su botón', t.includes(P1.pregunta.texto) && t.includes(P1.pregunta.boton) && /No, no comprar/.test(t) && !/recarga la página/.test(t), t);
       const f = await p.evaluate(() => { const a = document.activeElement, b = [...document.querySelectorAll('.ob-pie button')]; return { tag: a.tagName, txt: a.textContent, iguales: b.length === 2 && b[0].className === b[1].className, marcado: b.some(x => x.matches('[aria-checked=true],[aria-pressed=true],[autofocus]') || x === a) }; });
       c.prueba('el lector de pantalla va al texto, y ningún botón viene marcado', f.tag === 'P' && f.txt === P1.pregunta.texto && f.iguales && !f.marcado, JSON.stringify(f));
-<<<<<<< HEAD
-      c.prueba('la lee en voz alta', (await dichos(p)).some(x => x.startsWith(P1.pregunta.texto) && x.includes('di completo: ' + P1.pregunta.boton)));
-=======
       c.prueba('la lee en voz alta', (await dichos(p)).some(x => x.startsWith(P1.pregunta.texto) && x.includes('di «sí» y enseguida «comprarlo otra vez»')));
->>>>>>> claude/nexa-07-compra-pregunta
       await foto(p, 'pub-15-pregunta');
       for (const d of ['sí', 'dale', 'Nexa, sí', 'cómpralo', 'sí, pero espera']) await oido(d);
       c.prueba('un «sí» suelto no compra', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta', pagos(desde).length + ' ' + await cual(p));
@@ -343,8 +336,6 @@ const RESPUESTAS = {
       await boton(p, 'No, no comprar').click(); await llega(p, 'inicio');
       c.prueba('con el no, no se compra', pagos(desde).length === 1 && await ventanas() === 0 && (await dichos(p)).some(x => /No compré nada y no se te cobró/.test(x)));
     });
-<<<<<<< HEAD
-=======
     // Su propia voz: nunca dice la frase entera, y ningún pedazo de lo que dijo, por donde lo corte el micrófono, compra
     desde = pedidos.length;
     await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: una }, async () => {
@@ -363,7 +354,6 @@ const RESPUESTAS = {
       c.prueba('con el lector de pantalla encendido, que lee el botón entero, por voz no se compra', pagos(desde).length === 1 && await cual(p) === 'pago-pregunta' && (await dichos(p)).some(x => /toca el botón: por voz no vale/.test(x)));
       await p.waitForTimeout(PASA); await boton(p, P1.pregunta.boton).click(); await llega(p, 'pago-espera'); c.prueba('y con el botón sí', pagos(desde).length === 2);
     });
->>>>>>> claude/nexa-07-compra-pregunta
     desde = pedidos.length;
     await otra({ medio: 'mercadopago', estados: ['abierta'], pregunta: dos }, async () => {
       await llega(p, 'pago-pregunta'); await oido('sí, comprarlo otra vez'); await hasta(p, t => document.body.innerText.includes(t), P2.pregunta.boton); await llega(p, 'pago-pregunta');
