@@ -25,6 +25,7 @@ const Derechos = require('../modulos/derechos');
 const Dueno = require('../modulos/dueno');
 const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
+const Agotada = require('../modulos/nexus/iaAgotada');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
 const Hilo = require('../modulos/nexus/hilo');
@@ -114,8 +115,9 @@ function registrar(app, deps) {
     }
     // Reserva y cobro en una sola escritura. Una caída deja la reserva recuperable.
     async function reembolsar(usuario, reserva) {
-        if (!reserva) return;
-        if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM);
+        if (!reserva || reserva.devuelta) return;
+        reserva.devuelta = true;   // una sola vez
+        if (reserva.via === 'premium') return Limites.devolver(clavePremium(usuario), REGLAS_PREMIUM, reserva.en);   // a las ventanas que lo gastaron
         if (reserva.via === 'lurs') return soltarLurs(usuario);   // con Lurs no se cobra nada antes de la respuesta
         const filtro = { usuario, 'iaReservas.id': reserva.id };
         const cambio = {
@@ -135,7 +137,8 @@ function registrar(app, deps) {
         const c = await cuota(usuario), dia = hoy(), id = randomUUID(), fecha = new Date();
         await Usuario.updateOne({ usuario, 'iaUso.dia': { $ne: dia } }, { $set: { 'iaUso.dia': dia, 'iaUso.usados': 0 } });
         // Premium con cupo: cuenta en las dos ventanas. Sin cupo, sigue con los créditos comprados (si hay).
-        if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium' }; }
+        const en = Date.now();
+        if (c.premium && await Limites.permitir(clavePremium(usuario), REGLAS_PREMIUM, en)) { await Usuario.updateOne({ usuario }, { $inc: { 'iaUso.premium': 1 } }); return { via: 'premium', en }; }
         // Premium sin cupo: créditos comprados y, si no hay, «Seguir con Lurs» (antes Premium nunca llegaba a usar Lurs)
         if (c.premium) { const credito = { id, dia, fecha, via: 'credito' }; return (await Usuario.findOneAndUpdate({ usuario, iaCreditos: { $gte: 1 } }, { $inc: { iaCreditos: -1 }, $push: { iaReservas: credito } }).select('_id').lean()) ? credito : conLursSiAlcanza(usuario, c); }
         const gratis = { id, dia, fecha, via: 'gratis' };
@@ -159,6 +162,7 @@ function registrar(app, deps) {
     const soltarLurs = usuario => Usuario.updateOne({ usuario }, { $set: { iaLursHasta: null } }, { strict: false }).catch(() => {});
     /** Cierra la reserva. Con Lurs cobra los tokens de la respuesta (`uso`): → { costo, cobrados, pendiente } o undefined. */
     async function confirmar(usuario, reserva, uso) {
+        if (reserva.devuelta) return { costo: 0, cobrados: 0, pendiente: 0 };
         if (reserva.via === 'premium') return;
         if (reserva.via === 'lurs') return Tarifa.cobrarUso({ Usuario, LiveTx: LiveTx(), usuario, uso, logger }).catch(e => { logger.error(`[nexus/lurs] cobro de @${usuario}: ${e.message}`); return null; }).finally(() => soltarLurs(usuario));
         const r = await Usuario.updateOne({ usuario, 'iaReservas.id': reserva.id }, { $pull: { iaReservas: { id: reserva.id } } });
@@ -234,10 +238,13 @@ function registrar(app, deps) {
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
             const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium', alTexto }, deps);
+            // Contestó el respaldo y no la IA (sin cupo del proveedor, caído, lento): no se gasta nada (Términos, 6.2)
+            if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);
             // Una clave, un PIN o una tarjeta que la persona dictó sin querer no queda en su historial
-            memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
-            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
+            // …y un «no tengo cupo» tampoco: no es conversación
+            if (!r.soloAviso) memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
+            const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(r.sinCupo ? { sinCupo: r.sinCupo } : {}), ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
             if (enVivo) { clearTimeout(temporizador); evento('fin', fin); return res.end(); }
             res.json(fin);
         } catch (e) {
@@ -282,6 +289,8 @@ function registrar(app, deps) {
             const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
                 await devolverAsistencia(usuario, true);
+                const agotada = llm.sinCupo({ vision: true });
+                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono'));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
             }
             res.json({ ok: true, modo, origen, texto: r.texto });
@@ -302,7 +311,12 @@ function registrar(app, deps) {
         if (await topeAsistencia(usuario, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);
-            if (!r) { await devolverAsistencia(usuario, false); return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' }); }
+            if (!r) {
+                await devolverAsistencia(usuario, false);
+                const agotada = llm.sinCupo({ rapido: true });
+                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono'));
+                return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' });
+            }
             res.json({ ok: true, modo: v.modo, texto: r.texto });
         } catch (e) {
             await devolverAsistencia(usuario, false).catch(() => {});

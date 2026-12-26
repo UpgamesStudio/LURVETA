@@ -70,6 +70,18 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 - **`NEXA_GITHUB_TOKEN`** solo se usa para la cuenta del dueño, aunque `NEXA_MANOS_TODOS=1`; su caché va aparte.
 - **`POST /auth/logout`** cierra en el servidor la sesión Bearer con la que se pide (las apps instaladas). Los registros tapan las claves que van en la dirección.
 
+## Cuando la IA se queda sin cupo
+
+Es el límite de la cuenta de Groq de Lurveta, no el de la persona (`llm.sinCupo()`, textos en `modulos/nexus/iaAgotada.js`).
+
+- **Del minuto:** el modelo descansa lo que diga Groq, hasta 60 segundos. **Del día o corte por gasto:** 10 minutos, y se prueba
+  otra vez. No se insiste en cadena, y al pasar la cuenta a un plan de pago vuelve sola, sin reiniciar ni cambiar nada.
+- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa` a
+  `limitada: true`, no gasta el mensaje y el aviso no queda en la conversación.
+- `/nexus/plan`, `/manos`, `/asistir` y `/pantalla` responden 429 `{ code: 'IA_SIN_CUPO', limite, error }` y devuelven los topes
+  del día. `/nexus/redactar` y «Contesto por ti» siguen con lo que ya sabían hacer sin IA.
+- Si la IA falla por otra cosa, el mensaje tampoco se gasta, pero no se dice que se acabó el cupo.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
@@ -88,11 +100,15 @@ cambia: todo sigue siendo solo del dueño.
   `/nexus/chat` y quedaba 30 días en el historial).
 - **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
   guardar el historial.
-- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos y creaciones
-  de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos, creaciones
+  y reportes de fallos de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
   nueva que guarde algo se suma ahí.**
 - **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
   publicar. `GET /nexus/publica` da la página de descarga sin sesión.
+- **Beta:** `GET /nexus/publica`, `/nexus/app/version` y `/nexus/app/plan` traen `beta: true`. `NEXA_BETA=0` quita la marca.
+- **Reportar un fallo** (`rutas/nexaReportes.js`): `POST /nexus/reportes` acepta solo los datos de su lista y rechaza cualquier otro;
+  tapa claves y tarjetas, no guarda la IP y no usa la IA. Cinco al día por cuenta, uno por minuto y 300 al día en total. Cada quien ve
+  y borra los suyos; en el panel (`/admin/nexa/reportes`), solo el dueño. Se borran solos a los 90 días, o a los 30 de resueltos.
 - **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
   candado.
 
@@ -116,6 +132,8 @@ cambia: todo sigue siendo solo del dueño.
 | Variable (todas opcionales) | Efecto |
 |---|---|
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `NEXA_BETA=0` | Quita la marca «Beta» de las respuestas |
+| `NEXA_REPORTES=0` | Cierra los reportes de fallos nuevos; los que hay se pueden seguir viendo y borrando |
 | `TIENDA_PSE=1` | Ofrece PSE, saldo y tarjeta en la página de Mercado Pago, en la web y en la app. Sin ella, la app cobra solo con PayPal |
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
