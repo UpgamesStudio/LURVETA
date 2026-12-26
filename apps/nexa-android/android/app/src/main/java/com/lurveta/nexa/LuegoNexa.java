@@ -98,7 +98,7 @@ final class LuegoNexa {
         long ahora = System.currentTimeMillis(); if (cuando < ahora + 30000) return no("Esa hora ya pasó. ¿A qué hora la dejo?");
         String id = pub.optString("luego"); List<Luego.P> l = leer(m); Luego.P q = null; for (Luego.P x : l) if (!id.isEmpty() && x.id.equals(id)) q = x;
         if (q == null) {
-            String falta = sinPlan(m); if (falta != null) { m.publicarGuardada(pub); m.proxima = PanelNexa.Tarjeta.hoja("Eso viene con Avanzado", "", "", "", "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis.", "Lo digo una vez y no insisto.", new String[] { "Ver Avanzado", "Ahora no" }, new String[] { "ver avanzado", "no" }, 54); return si(falta); }
+            ManosNexa.Hecho falta = OfertaNexa.falta(m, "luego", "publicar_luego", true, "No pude mirar tu plan ahora. Si quieres, la publico de una vez."); if (falta != null) { m.publicarGuardada(pub); return falta; }
             if (l.size() >= Luego.MAX) return no("Ya tienes " + Luego.MAX + " para más tarde. Publica o quita una y dejo esta.");
             q = new Luego.P(); q.id = Long.toString(ahora, 36); JSONObject limpio; try { limpio = new JSONObject(pub.toString()); limpio.remove("luego"); } catch (Exception e) { return no("No pude guardarla."); } q.pub = limpio.toString(); q.titulo = titulo(limpio); l.add(q);
         }
@@ -117,13 +117,5 @@ final class LuegoNexa {
             if (que.equals("ya")) { m.publicarGuardada(marca(q)); m.proxima = hoja(q, "La dejaste lista"); return si("¿Publico «" + q.titulo + "» ahora?"); }
         } catch (Exception e) { Registro.w(TAG, "luego", e); }
         return no("No pude hacer eso ahora.");
-    }
-    /** null si el plan lo trae; si no, lo que se dice. En la versión de prueba no hay planes. */
-    private static String sinPlan(ManosNexa m) { return sinPlan(m, "publicar_luego", "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis: di «publícala».", "No pude mirar tu plan ahora. Si quieres, la publico de una vez."); }
-    static String sinPlan(ManosNexa m, String funcion, String falta, String fallo) {
-        if (!BuildConfig.PUBLICA) return null;
-        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000); if (r.status != 200) return fallo;
-        JSONArray f = r.json.optJSONArray("funciones"); for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && funcion.equals(x.optString("id")) && x.optBoolean("incluida")) return null; }
-        return falta;
     }
 }

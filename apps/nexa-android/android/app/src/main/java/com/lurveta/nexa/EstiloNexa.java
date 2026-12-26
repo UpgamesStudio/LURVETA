@@ -24,14 +24,13 @@ final class EstiloNexa {
     static void borrar(Context c) { parar(); c.getApplicationContext().getSharedPreferences("nexa_estilo", Context.MODE_PRIVATE).edit().clear().apply(); pinta(c); }
 
     private static ManosNexa.Hecho si(String t) { return new ManosNexa.Hecho("estilo", true, t); }
-    private static String sinPlan(ManosNexa m) { return LuegoNexa.sinPlan(m, "estilos", "Los otros estilos y temas vienen con Premium. La burbuja de siempre, la letra grande y la lectura clara son gratis.", "No pude mirar tu plan ahora. Intenta en un rato."); }
 
     static ManosNexa.Hecho hacer(final ManosNexa m, JSONObject a) {
         String que = a.optString("que"), dicho = a.optString("dicho"); int e = Estilo.de(a.optString("cual"));
         if (que.equals("quedarse")) { if (probando < 0) return si("Así sigo."); e = probando; que = "poner"; }
         if (que.equals("poner") && e >= 0) {
             if (e == guardado(m) && probando < 0) return si(e == Estilo.ORBITA ? "Así estoy, la de siempre." : "Ya estoy en " + Estilo.NOMBRE[e] + ".");
-            if (e != Estilo.ORBITA) { String falta = sinPlan(m); if (falta != null) { parar(); pinta(m); return new ManosNexa.Hecho("estilo", false, falta); } }
+            if (e != Estilo.ORBITA) { ManosNexa.Hecho falta = OfertaNexa.falta(m, "estilo", "estilos"); if (falta != null) { parar(); pinta(m); return falta; } }
             deja(m, e); return si(e == Estilo.ORBITA ? "Listo, como siempre." : e == Estilo.HILO ? "Listo, casi no me ves. Tócame donde siempre." : "Listo, así me quedo.");
         }
         if (que.equals("probar") && e >= 0) {
@@ -65,7 +64,7 @@ final class EstiloNexa {
         if (que.isEmpty()) return new ManosNexa.Hecho("mensajedia", true, MensajeDiaNexa.repetir(m));
         if (que.equals("apagar")) { MensajeDiaNexa.apagado(m, true); return dia("Listo, ya no te doy el mensaje del día. Si lo extrañas, di «prende el mensaje del día»."); }
         if (que.equals("prender")) { MensajeDiaNexa.apagado(m, false); return dia("Listo, el mensaje del día vuelve cada mañana."); }
-        if (que.matches("una|mas|solo") && !tema.isEmpty() && !java.util.Arrays.asList(MensajeDia.SIEMPRE.split(",")).containsAll(java.util.Arrays.asList(tema.split(",")))) { String falta = sinPlan(m); if (falta != null) return new ManosNexa.Hecho("mensajedia", false, falta); }
+        if (que.matches("una|mas|solo") && !tema.isEmpty() && !java.util.Arrays.asList(MensajeDia.SIEMPRE.split(",")).containsAll(java.util.Arrays.asList(tema.split(",")))) { ManosNexa.Hecho falta = OfertaNexa.falta(m, "mensajedia", "estilos"); if (falta != null) return falta; }
         if (que.equals("una")) return new ManosNexa.Hecho("mensajedia", true, MensajeDiaNexa.otra(m, tema));
         java.util.LinkedHashSet<String> t = new java.util.LinkedHashSet<>(java.util.Arrays.asList(tiene.split(","))); java.util.List<String> d = java.util.Arrays.asList(tema.split(","));
         if (que.equals("mas") || que.equals("solo")) {
