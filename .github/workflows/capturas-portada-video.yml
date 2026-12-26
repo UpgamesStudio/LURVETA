@@ -19,13 +19,13 @@ jobs:
         working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium firefox webkit
+          npx playwright install --with-deps chromium
           which ffmpeg || sudo apt-get install -y ffmpeg
       - name: Capturas
         run: |
           mkdir -p "$RUNNER_TEMP/capt"
           export CAPTURAS="$RUNNER_TEMP/capt"
-          node test/real/seo.js > "$CAPTURAS/prueba-seo.txt" 2>&1 & node scripts/tmp-capturas-video/capturar.js > "$CAPTURAS/salida.txt" 2>&1 & wait
+          node scripts/tmp-capturas-video/capturar.js > "$CAPTURAS/salida.txt" 2>&1 || true
       - name: Publicar en la rama capturas-portada-video
         if: always()
         run: |

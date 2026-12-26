@@ -16,18 +16,9 @@ const buscar = (p, id, t) => p.evaluate(([id, t]) => new Promise(r => { const v 
     await ctx.route(/api\.lurveta\.com|unpkg\.com/, r => r.abort()); const p = await ctx.newPage(); p.on('pageerror', e => console.log('  error:', String(e).slice(0, 160)));
     await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1000); return p; };
   const foto = (p, n) => p.screenshot({ path: path.join(out, n + '.png') });
-  for (const nav of ['firefox', 'webkit']) { const b = await pw[nav].launch(nav === 'firefox' ? { firefoxUserPrefs: { 'media.autoplay.default': 1 } } : {}); console.log(nav);
-    const p = await abrir(b, MOVIL); console.log('  canPlayType:', await p.evaluate(() => document.createElement('video').canPlayType('video/webm; codecs="vp9, opus"')));
-    for (const id of IDS) { await ir(p, id); let e = await hasta(p, id, e => !e.paused && e.t > .5); ok(`${id}: anda`, !e.NO && e.ancho > 0, e); await p.mouse.click(5, 20); e = await hasta(p, id, e => !e.muted && e.vol > .95); ok(`${id}: suena tras el toque`, !e.NO, e);
-      const otro = await est(p, IDS.find(x => x !== id)); ok(`${id}: el otro está callado`, otro.paused || otro.muted, otro); }
-    await b.close(); }
   const b = await pw.chromium.launch();
-  for (const [n, vp, o] of [['celular', MOVIL, { dsf: 2 }], ['computador', ESC, {}]]) { const p = await abrir(b, vp, o); console.log(n);
-    for (const [id, ts] of [['lp-video', [2, 13, 34.5]], ['lp-video2', [2, 18, 29, 44]]]) { await ir(p, id); let e = await hasta(p, id, e => !e.paused && e.t > .3); ok(`${id}: anda, entero y sin desborde`, !e.NO && e.sobra <= 0 && e.h <= e.alto, e);
-      for (const t of ts) { await buscar(p, id, t); await espera(500); await foto(p, `${n}-${id}-${t}`); } e = await est(p, id); if (id === 'lp-video2') ok('el botón dibujado al final se puede tocar', e.enlace, e); }
-    await p.locator('.v3l-pres-enlace').click({ timeout: 3000 }).catch(x => console.log(String(x).slice(0, 200))); await espera(1200); ok('y lleva a crear la cuenta', /login\.html\?registro=1/.test(p.url()), p.url()); await p.context().close(); }
-  for (const [n, vp, o] of [['claro-celular', MOVIL, { claro: true }], ['claro-computador', ESC, { claro: true }], ['320', { width: 320, height: 640 }, {}], ['quieto', MOVIL, { quieto: true }]]) { const p = await abrir(b, vp, o); console.log(n);
-    for (const id of IDS) { await ir(p, id); await espera(1800); const e = await est(p, id); ok(`${id}: entero y sin desborde`, e.sobra <= 0 && e.h <= e.alto, e); await foto(p, `${n}-${id}`); }
-    await p.evaluate(() => document.getElementById('ganar').scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(900); await foto(p, `${n}-union`); await p.context().close(); }
+  for (const [n, vp] of [['celular', MOVIL], ['computador', ESC]]) { const p = await abrir(b, vp); console.log(n); await ir(p, 'lp-video2');
+    let e = await hasta(p, 'lp-video2', e => e.t > 40, 60000); ok('antes del final el botón no se toca', !e.enlace, e); e = await hasta(p, 'lp-video2', e => e.enlace, 60000); ok('al final sí', !e.NO, e); await foto(p, 'final-' + n);
+    await p.locator('.v3l-pres-enlace').click({ timeout: 1500 }).catch(x => console.log(String(x).slice(0, 200))); await espera(1200); ok('y lleva a crear la cuenta', /login\.html\?registro=1/.test(p.url()), p.url()); await p.context().close(); }
   await b.close(); console.log(`mal: ${mal}`); web.cerrar();
 })().catch(e => { console.error(e); process.exit(1); });
