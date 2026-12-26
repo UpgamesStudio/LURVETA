@@ -1,0 +1,18 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/pantalla → 404 (como un servidor sin esta pieza)
+POST /nexus/asistir modo=describir letras=373 pregunta=""
+GET /nexus/lurveta/numeros
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/plan
+interruptor: plan=avanzado
+interruptor: foto=no
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+interruptor: plan=gratis
+interruptor: foto=no
+GET /nexus/app/plan
+GET /nexus/app/plan
