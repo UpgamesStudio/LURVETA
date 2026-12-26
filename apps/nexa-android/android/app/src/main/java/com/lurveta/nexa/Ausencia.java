@@ -38,7 +38,7 @@ final class Ausencia {
     static final class Persona {
         String clave = "", nombre = "", canal = "business", voz = "clientes", quiso = "", lediji = "";
         int deNexa;
-        boolean callada, urgente, hablar, avisado;
+        boolean callada, urgente, hablar, avisado, sinCupo;
         /** Los turnos de la conversación: {quien ("ellos"|"nexa"), texto}. Solo en memoria: nunca se guardan ni se registran. */
         final List<String[]> turnos = new ArrayList<>();
         /** Cuándo llegó lo último de ellos que ya se tomó (para no tomar dos veces el mismo mensaje). */

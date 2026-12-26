@@ -13,6 +13,9 @@ const hex = n => Math.floor(n).toString(16).padStart(8, '0') + '0'.repeat(16);
 const subidas = {};
 let FOTO = 'no';   // /nexus/pantalla: «no» = servidor sin esa pieza (404); «si», «grande» (413 una vez) o «rapido» (429 una vez)
 const PARTE = 1048576;
+// 0.7: «minuto» y «dia» = la IA de Lurveta sin cupo (429 IA_SIN_CUPO); «403» = beta cerrada o cuenta suspendida; «426» = versión vieja
+let FALLA = '';
+const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto.', dia: 'Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando.' };
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
@@ -192,6 +195,11 @@ http.createServer((req, res) => {
       console.log('GET /nexus/ausencia/resumen →', personas.length, 'de Lurveta');
       return json(200, { ok: true, personas });
     }
+    if (FALLA && /^\/nexus\/(?:plan|manos|pantalla|asistir|atender|chat)$/.test(ruta) && req.method === 'POST') {
+      console.log(`POST ${ruta} → falla=${FALLA}`);
+      if (SIN_CUPO[FALLA]) return ruta === '/nexus/chat' ? json(200, { ok: true, texto: SIN_CUPO[FALLA], limitada: true, sinCupo: FALLA }) : json(429, { ok: false, code: 'IA_SIN_CUPO', limite: FALLA, error: SIN_CUPO[FALLA] });
+      return FALLA === '426' ? json(426, { ok: false, code: 'ACTUALIZACION_REQUERIDA', error: 'Actualiza Nexa para seguir.' }) : json(403, { ok: false, code: 'NEXA_CERRADA', error: 'Nexa para todos todavía no está abierta.' });
+    }
     if (ruta === '/nexus/atender' && req.method === 'POST') {
       const conv = Array.isArray(d.conversacion) ? d.conversacion : [], ult = conv.length ? conv[conv.length - 1] : null;
       const fam = d.voz === 'familia', n = String(d.nombre || '').split(' ')[0], deNexa = +d.deNexa || 0;
@@ -246,6 +254,7 @@ http.createServer((req, res) => {
         if (c && que === 'termina') { const cambia = c.version > 0; if (cambia && c.cual === 'gastos') { c.cual = 'gastos2'; c.cambio = DATOS_CREA.gastos2.cambio; } else if (cambia) c.cambio = 'Agregué: Un ejemplo con el río Bogotá.'; c.version++; c.estado = 'lista'; } console.log('interruptor: creacion=' + que + (c ? ' (' + c.clase + ')' : ' (ninguna andando)') + ', hay ' + CREACIONES.length); }
       if (q.get('version')) { VERSION = q.get('version'); console.log('interruptor: version=' + VERSION); }
       if (q.get('foto')) FOTO = q.get('foto');
+      if (q.get('falla')) { FALLA = q.get('falla') === 'no' ? '' : q.get('falla'); console.log('interruptor: falla=' + (FALLA || 'no')); }
       if (q.get('urgente_lurveta')) { URGENTE_LURVETA = q.get('urgente_lurveta') === 'si'; console.log('interruptor: urgente de Lurveta=' + URGENTE_LURVETA); }
       if (q.get('resumen_lurveta')) RESUMEN_LURVETA = q.get('resumen_lurveta') === 'si';
       console.log('interruptor: foto=' + FOTO);

@@ -1606,6 +1606,11 @@ public class ManosNexa extends AccessibilityService {
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (parar) { terminar(false, "PARADA", "Lo paraste.", new JSONArray()); return; }
                     if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
+                    // 0.7: sin cupo de IA, lo que el teléfono sabe solo; si no alcanza, se dice una vez y ya: ni charla ni tocar la pantalla, que también piden IA
+                    if (r.sinCupo()) {
+                        String local = Ordenes.entender(frase); if (local != null) { ejecutar(new JSONArray(local)); return; }
+                        terminar(false, Cupo.CODIGO, r.txt("error"), new JSONArray()); return;
+                    }
                     if (r.status == 404 || r.status == 405 || r.status == 501 || r.status == 403) sinPlanHasta = SystemClock.uptimeMillis() + 600000;
                     else if (r.status >= 200 && r.status < 300 && r.json.optBoolean("ok")) {
                         String pregunta = r.txt("pregunta");
@@ -3356,7 +3361,7 @@ public class ManosNexa extends AccessibilityService {
             if (r.status == 401) return new Hecho("pantalla", false, "Tu sesión terminó. Abre Nexa y entra otra vez");
             if (r.status == 0) return new Hecho("pantalla", false, "Sin conexión con Lurveta. Puedo leerte la pantalla tal cual: di «lee la pantalla»");
             String t = r.txt("texto");
-            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.txt("error", "Nexa no pudo responder ahora") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
+            if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) return new Hecho("pantalla", false, r.txt("error", "Nexa no pudo responder ahora").replaceAll("[.\\s]+$", "") + ". Puedo leerte la pantalla tal cual: di «lee la pantalla»");
             return new Hecho("pantalla", true, t);
         } catch (Exception e) {
             return new Hecho("pantalla", false, "No pude " + (traducir ? "traducir" : "describir") + " la pantalla ahora");
@@ -3403,6 +3408,7 @@ public class ManosNexa extends AccessibilityService {
                 String t = r.txt("texto");
                 if (r.status >= 400 || !r.json.optBoolean("ok") || t.isEmpty()) {
                     String e = r.txt("error").replaceAll("[.\\s]+$", "");
+                    if (r.sinCupo()) e += ". Puedo leerte la pantalla tal cual: di «lee la pantalla»";      // eso no pide IA
                     return new Hecho("pantalla", false, e.isEmpty() ? "No pude mirar la pantalla ahora" : e);
                 }
                 // Mirando la pantalla tampoco se dice de cuánto es un billete o una moneda (su reporte del 23 dic: «50 centavos»)

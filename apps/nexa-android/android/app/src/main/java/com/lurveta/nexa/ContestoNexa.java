@@ -364,8 +364,10 @@ final class ContestoNexa {
             } catch (Exception e) { return; }
         }
         Red.Respuesta r;
+        if (Cupo.descansa(android.os.SystemClock.elapsedRealtime())) { Registro.w(TAG, "contesto: sin cupo de IA hace poco; no contesté"); sinCupo(c, titulo, p); return; }
         try { r = Red.pedir(c, "POST", "/nexus/atender", b, 25000); }
         catch (Exception e) { Registro.w(TAG, "contesto: sin conexión con Lurveta; no contesté"); return; }
+        if (r.sinCupo()) { Registro.w(TAG, "contesto: sin cupo de IA; no contesté"); sinCupo(c, titulo, p); return; }
         if (r.status == 409) { Registro.w(TAG, "contesto: Lurveta dice que está apagado para Business; no contesté"); return; }
         if (r.status != 200 || r.json == null || !r.json.optBoolean("ok")) { Registro.w(TAG, "contesto: Lurveta no dio respuesta (" + r.status + "); no contesté"); return; }
         JSONObject o = r.json;
@@ -413,6 +415,12 @@ final class ContestoNexa {
         Registro.i(TAG, "contesto: contesté por Business con la voz de " + p.voz + " (" + p.deNexa + " de " + Ausencia.TOPE_PERSONA + ")" + (p.callada ? "; ese chat terminó" : ""));
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.cursoDeContesto();
+    }
+
+    /** Sin cupo de IA no se le contesta nada a la otra persona. A ti sí se te dice, una vez por chat, para que no quede esperando sin que lo sepas. */
+    private static void sinCupo(Context c, String titulo, Ausencia.Persona p) {
+        synchronized (ContestoNexa.class) { if (p.avisado || p.sinCupo) return; p.sinCupo = true; }
+        notificar(c, 41500 + (titulo.hashCode() & 0xff), titulo + " te escribió y no le contesté", "Por ahora me quedé sin inteligencia artificial. Contéstale tú cuando puedas.", false); Registro.i(TAG, "contesto: te avisé que no le contesté");
     }
 
     // ── Solo pruebas ──

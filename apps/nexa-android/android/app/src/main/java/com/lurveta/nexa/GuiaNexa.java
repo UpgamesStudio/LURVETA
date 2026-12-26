@@ -110,6 +110,7 @@ final class GuiaNexa {
             JSONObject a = r.json == null ? null : r.json.optJSONObject("accion");
             if (r.status == 0) { fin(m); return no("Sin internet no puedo pensar los pasos. Cuando vuelva, seguimos."); }
             if (r.status == 401) { fin(m); return no("Para llevarte paso a paso abre Nexa y entra con tu cuenta de Lurveta."); }
+            if (r.sinCupo()) { fin(m); return no(r.txt("error")); }
             if (r.status >= 400 || a == null) { fin(m); return no("No pude pensar el siguiente paso ahora. Pídemelo otra vez en un momento."); }
             return mostrar(m, x, l, a, antes);
         } catch (Exception e) { Registro.w(TAG, "guía", e); fin(m); return no("No pude mirar bien esta pantalla. Pídemelo otra vez."); }
