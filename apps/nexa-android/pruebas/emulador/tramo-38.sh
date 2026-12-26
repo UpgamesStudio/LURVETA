@@ -11,7 +11,7 @@ vuelta() {   # vuelta N momento lugar
   local cual; if [ "$3" = otra ]; then $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; else $ADB shell input keyevent 3; fi; sleep 1
   $ADB logcat -c || true; decir 'nexa apágalo' 0
   case "$2" in ya) ;; medio) sleep 0.7 ;; dice) espera_n 'panel: dice «' 1 20 ;; oye) espera_n 'panel: escuchando' 1 25 ;; oyetarde) espera_n 'panel: escuchando' 1 25; sleep 4 ;; esac
-  $ADB shell input keyevent 223; sleep 9
+  $ADB shell input keyevent 223; sleep 2; echo "a los 2 segundos $1: $(oye_ahora)"; sleep 6
   echo "vuelta $1 ($3, $2, ${4:-sin llamada}): $(apagada_ya) $(oye_ahora) · motivo: $($ADB logcat -d -s ManosNexa | grep -oE 'oye con la pantalla apagada: .*' | tail -1 | tr -d '\r')"
   prende
 }
@@ -28,6 +28,9 @@ for m in medio dice oye; do for l in otra inicio; do n=$((n+1)); vuelta $n $m $l
 $ADB emu gsm call 3005550101 || true; sleep 4; $ADB shell input keyevent KEYCODE_CALL || true; sleep 4; $ADB emu gsm cancel 3005550101 || true; sleep 3; prende
 for m in medio dice oye; do for l in otra inicio; do n=$((n+1)); vuelta $n $m $l "tras llamada contestada"; done; done
 echo "vueltas: $n"; echo "--- LAS VUELTAS ---"
+# Lo que se alcance a decir ya a oscuras se bota: ni se hace ni se envía (con la pregunta abierta, y con un mensaje por salir)
+$ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; $ADB shell input keyevent 223; gancho "--es oido 'la música'" 6
+marca 'DICHO A OSCURAS' "$F|paso:|fin ok|se descarta" 30; prende
 # La llaman con la pantalla ya apagada: ahí sí oye. Si después se enciende y se vuelve a apagar, se acaba
 $ADB shell input keyevent 223; sleep 3; $ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; sleep 4
 echo "la llaman apagada: $(apagada_ya) $(oye_ahora)"

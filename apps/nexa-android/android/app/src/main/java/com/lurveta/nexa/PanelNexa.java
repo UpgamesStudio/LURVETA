@@ -285,14 +285,17 @@ final class PanelNexa {
 
     // ── Oír a oscuras: un solo candado ──────────────────────────────────────────
     // Con la pantalla apagada nadie ve que oye, así que solo puede con un motivo de esta lista, y cada motivo vence solo. Todo lo que
-    // abre el micrófono pasa por escuchar(), que pregunta aquí; y mientras oye, el vigía vuelve a preguntar cada segundo y medio:
-    // si el motivo se acabó (colgaron, venció, quedó mal puesto), lo cierra.
+    // abre el micrófono pasa por escuchar(), que pregunta aquí; y mientras oye, el vigía mira la pantalla y vuelve a preguntar cada
+    // medio segundo, sin esperar el aviso de Android (a veces llega dos segundos tarde): si no hay motivo, o se acabó (colgaron,
+    // venció, quedó mal puesto), lo cierra. Lo que se alcanzó a oír ya a oscuras se descarta: ni se hace ni se envía.
     private long oscuraHasta;          // la llamaron (o preguntó ella) con la pantalla ya apagada o el celular bloqueado: vence
     private String oscuraPor = "";
     private boolean claro;             // la conversación empezó con la pantalla a la vista: si se apaga, deja de oír
     private long claroUltimo;          // lo último que pasó en esa conversación
     private boolean vioLuz;            // desde que la llamaron, la pantalla estuvo encendida
     private long sostDesde, apagoEn;
+    private long luzEn, parcialEn;     // la última vez que se vio la pantalla encendida, y la última palabra que se oyó
+    private static final long VIGIA_MS = 500;
     private static final long OSCURA_LLAMADA = 180000, OSCURA_BLOQUEO = 45000, OSCURA_PREGUNTA = 60000;
 
     /** La llamaron (por su nombre o tocándola): desde aquí se cuenta si empezó a la vista o a oscuras. */
@@ -327,11 +330,20 @@ final class PanelNexa {
     private void vigilaOscuro() {
         ui.removeCallbacks(vigia);
         boolean ap = apagada(), oye = oyendoYa();
-        if (!ap) { vioLuz = true; apagoEn = 0; }
+        if (!ap) { vioLuz = true; apagoEn = 0; luzEn = SystemClock.uptimeMillis(); } else pasoAOscuras();
         if (claro && s.ocupado()) claroUltimo = SystemClock.uptimeMillis();
         if (ap && oye && motivoAOscuras() == null) { cierraAOscuras("panel: a oscuras y sin un motivo vigente, cierro el micrófono"); return; }
-        if (oye || alCallar != null || s.ocupado()) ui.postDelayed(vigia, 1500);
+        if (oye || alCallar != null || s.ocupado()) ui.postDelayed(vigia, oye ? VIGIA_MS : 1500);
     }
+    /** La pantalla pasó de encendida a apagada (lo dice Android o lo ve el vigía, lo que llegue primero). */
+    private void pasoAOscuras() {
+        if (!vioLuz) return;
+        long ahora = SystemClock.uptimeMillis(); vioLuz = false; apagoEn = ahora; if (claro) claroUltimo = ahora;
+        // La veía y la apagó: lo que valía por haberla llamado a oscuras se acaba. Bloqueado pero a la vista, vale un momento más
+        if (oscuraHasta > 0) oscuraHasta = oscuraPor.endsWith("bloqueado") ? Math.min(oscuraHasta, ahora + OSCURA_BLOQUEO) : 0;
+    }
+    /** ¿Lo oído se dijo ya a oscuras, sin motivo para oír? Si la última palabra llegó con la pantalla todavía encendida, sí vale. */
+    private boolean oidoAOscuras() { return apagada() && motivoAOscuras() == null && !(parcialEn > 0 && parcialEn <= luzEn); }
     private void cierraAOscuras(String porque) {
         Registro.i(TAG, porque);
         finCallado = false; tono(false, true); s.soltarEspera(); if (s.emergencia != null) s.emergencia.lineaLista();
@@ -473,6 +485,7 @@ final class PanelNexa {
             if (escribiendo) return;
             ui.removeCallbacks(pronto);
             parcial = "";
+            if (!t.isEmpty() && oidoAOscuras()) { cierraAOscuras("panel: lo oído llegó con la pantalla apagada y sin motivo, se descarta"); return; }
             // Se oyó a sí misma: no es un pedido. Sigue escuchando sin decir nada más.
             if (esEco(t, true)) {
                 Registro.i(TAG, "panel: eco de su propia voz, no se toma como pedido");
@@ -2053,12 +2066,10 @@ final class PanelNexa {
     /** Al apagar la pantalla, la hoja con un código o con un mensaje se quita: si no, quedaría a la vista sobre el bloqueo. La voz sigue. */
     void alApagarPantalla() {
         ui.post(() -> {
-            long ahora = SystemClock.uptimeMillis(); apagoEn = ahora; if (claro) claroUltimo = ahora;
-            // La veía y la apagó: lo que valía por haberla llamado a oscuras se acaba. Bloqueado pero a la vista, vale un momento más
-            if (vioLuz && oscuraHasta > 0) oscuraHasta = oscuraPor.endsWith("bloqueado") ? Math.min(oscuraHasta, ahora + OSCURA_BLOQUEO) : 0;
-            vioLuz = false; ui.removeCallbacks(vigia); ui.postDelayed(vigia, 1600);
+            long ahora = SystemClock.uptimeMillis(); boolean sigue = apagada();      // el aviso puede llegar cuando ya la volvió a encender
+            if (sigue) { pasoAOscuras(); ui.removeCallbacks(vigia); ui.postDelayed(vigia, VIGIA_MS); }
             // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin (una vez: Android lo avisa por dos lados)
-            if (ahora - cerradoEn >= 1500 && oyendoYa() && motivoAOscuras() == null) cierraAOscuras("panel: se apagó la pantalla, deja de oír");
+            if (sigue && ahora - cerradoEn >= 1500 && oyendoYa() && motivoAOscuras() == null) cierraAOscuras("panel: se apagó la pantalla, deja de oír");
             if (panel == null || tarjeta == null || !tarjeta.cuido) return;
             quitar(panel); panel = null; estado = null; campo = null; tarjeta = null;
             Registro.i(TAG, "panel: quito la hoja al apagar la pantalla");
@@ -2663,7 +2674,7 @@ final class PanelNexa {
         String motivo = apagada() ? motivoAOscuras() : "";
         if (motivo == null) { cierraAOscuras("panel: se apagó la pantalla mientras hablaba, no abre el micrófono"); return; }
         if (!motivo.isEmpty()) Registro.i(TAG, "panel: oye con la pantalla apagada: " + motivo);
-        claroUltimo = SystemClock.uptimeMillis(); ui.removeCallbacks(vigia); ui.postDelayed(vigia, 1500);
+        claroUltimo = SystemClock.uptimeMillis(); if (motivo.isEmpty()) luzEn = claroUltimo; parcialEn = 0; ui.removeCallbacks(vigia); ui.postDelayed(vigia, VIGIA_MS);
         oyeBloqueada = bloqueada() || apagada(); finCallado = false;
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
@@ -2701,7 +2712,7 @@ final class PanelNexa {
                         ui.removeCallbacks(finAbierta);
                         decir(t);
                         if (hz != null) hz.palabras(t);
-                        if (!t.equals(parcial)) { parcial = t; ui.removeCallbacks(pronto); if (!sostenido) ui.postDelayed(pronto, 900); }
+                        if (!t.equals(parcial)) { parcial = t; parcialEn = SystemClock.uptimeMillis(); ui.removeCallbacks(pronto); if (!sostenido) ui.postDelayed(pronto, 900); }
                     }
                     @Override public void onResults(Bundle b) { oyo(primero(b)); }
                     @Override public void onError(int e) {
