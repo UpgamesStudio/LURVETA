@@ -25,7 +25,7 @@ import java.util.Map;
  */
 public class PuenteInicio extends Service {
     static final int ORDEN = 1, HOLA = 2, ADIOS = 3, A_NEXA = 10; private static volatile Messenger nexa; private Messenger m;
-    @Override public void onCreate() { super.onCreate(); m = new Messenger(new Oye(getApplicationContext())); }
+    @Override public void onCreate() { super.onCreate(); Arranque.cuida(this); m = new Messenger(new Oye(getApplicationContext())); }
     @Override public IBinder onBind(Intent i) { return m.getBinder(); }
     @Override public boolean onUnbind(Intent i) { suelta(); return false; }
     private static void suelta() { nexa = null; InicioActivity.despierta = false; InicioActivity.refresca(false); Log.i(InicioActivity.TAG, "puente: Nexa se fue"); }

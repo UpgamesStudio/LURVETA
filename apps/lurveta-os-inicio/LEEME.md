@@ -53,13 +53,16 @@ Los mensajes viven en memoria y nunca salen con el celular bloqueado, porque el 
 | `elige` `n`, `texto` | Contestó una pregunta |
 | `leer` `texto` | Pidió oír «Hoy» |
 
+Mientras el inicio está al frente, el servicio `Ancla` mantiene vivo el proceso de Nexa. Sin él, Android la congela a los pocos segundos y el
+toque al micrófono le llega tarde. Si ese proceso había muerto, `Ancla` lo vuelve a crear: Nexa debe conectarse al puente también en ese caso.
+
 Si Nexa no está, el micrófono abre su app y «Hoy» lo lee la voz del celular.
 
 ## Cómo salir
 
 - «Tu inicio» → «Volver a mi inicio de siempre». Se llega dejando el dedo quieto en el fondo.
 - «Nexa, vuelve a mi inicio».
-- Si se cae dos veces en cinco minutos, se abre un inicio sencillo: llamar, emergencia, todas las apps y volver al de siempre.
+- Si se cae una vez, vuelve solo. Si se cae dos veces en cinco minutos, se abre un inicio sencillo: llamar, emergencia, todas las apps y volver al de siempre.
 - Android: Ajustes → Apps → Apps predeterminadas → App de inicio.
 - Desinstalar Nexa: Android vuelve solo al de siempre.
 

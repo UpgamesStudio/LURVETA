@@ -25,9 +25,10 @@ final class InicioVista extends View {
     void pinta() { i.sucio(); invalidate(); }
     double escala() { return k; } double corrida() { return ox; }
     /** Bordes de Android (barra de arriba y de abajo), en píxeles. */
-    void bordes(int arriba, int abajo) { i.bordeAlto = arriba / k; i.bordeBajo = abajo / k; pinta(); }
+    void bordes(int arriba, int abajo) { arr = arriba; aba = abajo; if (getWidth() == 0) return; i.bordeAlto = arr / k; i.bordeBajo = aba / k; pinta(); }
+    private int arr = -1, aba;
     @Override protected void onSizeChanged(int w, int h, int a, int b) { k = Math.min(w / Inicio.W, Math.max(h, getRootView().getHeight()) / 640.);       // el teclado achica el alto, no la letra
-         ox = (w - Inicio.W * k) / 2; i.H = h / k; pinta(); }
+         ox = (w - Inicio.W * k) / 2; i.H = h / k; if (arr >= 0) bordes(arr, aba); pinta(); }
     @Override protected void onDraw(Canvas c) {
         long a = SystemClock.uptimeMillis(); i.tick(Math.min(.05, antes == 0 ? .016 : (a - antes) / 1000.)); c.drawColor(Inicio.FONDO); c.save(); c.translate((float) ox, 0); c.scale((float) k, (float) k); lz.en(c); i.dibuja(lz); c.restore();
         if (i.vivo()) { antes = a; postInvalidateOnAnimation(); } else antes = 0; cuenta();

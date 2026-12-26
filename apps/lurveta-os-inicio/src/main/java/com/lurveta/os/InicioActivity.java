@@ -73,9 +73,11 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
         IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK); t.addAction(Intent.ACTION_TIME_CHANGED); t.addAction(Intent.ACTION_TIMEZONE_CHANGED); t.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED); registerReceiver(reloj, t); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.registerCallback(cambios, h); listar();
     }
     @Override protected void onResume() {
-        super.onResume(); if (i == null) return; frente = true; abierta = this; i.quieto = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0; i.esInicio = soyInicio(this); poner(); aNexa("inicio", true); h.postDelayed(sano, Arranque.SANO);
+        super.onResume(); if (i == null) return; frente = true; abierta = this; i.quieto = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0; i.esInicio = soyInicio(this); poner(); ancla.pon(this); aNexa("inicio", true); h.postDelayed(sano, Arranque.SANO);
     }
-    @Override protected void onPause() { super.onPause(); if (i == null) return; frente = false; h.removeCallbacks(sano); if (!isFinishing()) Arranque.bien(this); aNexa("inicio", false); reposo(); }
+    // Salir por las buenas (irse, volver al inicio de siempre) no es una caída
+    @Override protected void onPause() { super.onPause(); if (i == null) return; frente = false; h.removeCallbacks(sano); Arranque.bien(this); aNexa("inicio", false); ancla.quita(this); reposo(); }
+    private final Ancla.Cabo ancla = new Ancla.Cabo();
     @Override protected void onStop() { super.onStop(); if (i == null) return; if (abierta == this) abierta = null; i.ir("inicio"); buscando(false); }
     @Override protected void onDestroy() { super.onDestroy(); if (i == null) return; if (voz != null) { voz.shutdown(); voz = null; } try { unregisterReceiver(reloj); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.unregisterCallback(cambios); } catch (IllegalArgumentException ignorada) { /* no estaba */ } h.removeCallbacksAndMessages(null); }
     /** Solo en la versión de prueba: el inicio se cae a propósito, para ver que hay salida. */
