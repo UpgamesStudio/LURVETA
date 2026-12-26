@@ -133,6 +133,27 @@
     const aro = O.aro({ r: R, w: W, a: -90, h: 0, pr: PUNTO });
     return cobro('pago-listo', aro, dibujo('M-31 2L-9 24L33 -22', 9), `Ya tienes ${nombre}`, 1, `Hasta el ${dia(hasta)}, aquí y en Lurveta.com.${regalo ? ` Te sumé ${regalo} Lurs de regalo.` : ''}`, [dato(570, 'Pagaste', plata(monto, moneda)), dato(632, 'Con', MEDIO[medio])], [boton(744, 68, 'Empezar', ac.empezar, { tono: 'claro' })], ac);
   };
+  /** En estas dos lo que importa es el texto del servidor: ahí va el lector de pantalla, no al botón. */
+  const alTexto = p => {
+    p.nodo.querySelectorAll('[data-titulo]').forEach(t => t.removeAttribute('data-titulo'));
+    const t = p.nodo.querySelector('main p.ob-t.ob-c-gris'); t.tabIndex = -1; t.setAttribute('data-titulo', ''); return p;
+  };
+  const oculto = el => { el.setAttribute('aria-hidden', 'true'); return el; };
+  /**
+   * El servidor pregunta antes de cobrar («Ya lo compraste hace 5 minutos…»). Ningún botón viene marcado, y el de comprar queda
+   * arriba: donde estaba «Pagar» está el que no compra, para que un doble toque no responda por la persona.
+   */
+  P.pagoPregunta = function ({ texto, boton: si }, ac = {}) {
+    let pide = false; const nacio = Date.now(), toca = fn => () => { if (!pide && Date.now() - nacio > 900) (fn || nada)(); };
+    const compra = boton(656, 68, si, toca(ac.si), { tono: 'oscuro' }), no = boton(736, 68, 'No, no comprar', toca(ac.no), { tono: 'oscuro' });
+    const p = alTexto(cobro('pago-pregunta', cuenta(0), oculto(linea(64, '?', { p: 500, centro: true, lh: 62 })), 'Antes de pagar', 1, texto, [], [compra, no], ac));
+    p.espera = v => { pide = !!v; compra.el.disabled = no.el.disabled = pide; compra.el.lastChild.textContent = pide ? 'Un momento' : si; };
+    return p;
+  };
+  /** Un pago de antes sigue sin resolver: se dice y no se ofrece pagar otra vez. */
+  P.pagoDuda = function ({ texto }, ac = {}) {
+    return alTexto(cobro('pago-duda', cuenta(0), dibujo('M0 -40L0 0L27 14', 8), 'Pago por confirmar', 1, texto, [], [boton(744, 68, 'Entendido', ac.listo)], ac));
+  };
   /** 9-5 */
   P.pagoRevision = function ({ nombre }, ac = {}) {
     return cobro('pago-revision', cuenta(0), dibujo('M0 -40L0 0L27 14', 8), 'Tu banco está revisando el pago', 2, `Suele tardar minutos y con PSE puede tardar más. No pagues otra vez: apenas lo aprueben enciendo ${nombre} y te aviso.`, [], [boton(744, 68, 'Entendido', ac.listo)], ac);
