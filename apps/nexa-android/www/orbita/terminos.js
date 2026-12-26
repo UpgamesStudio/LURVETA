@@ -114,11 +114,11 @@
   P.terminosNo = function (_, ac = {}) {
     const caja = (y, t, n) => N(y, 128, h('div', { class: 'ob-pu-caja ob-tm-caja' }, span(18, t, { p: 500 }), span(16, n, { c: 'gris', lh: 22 })));
     const chico = (txt, al, alto = 48, z = 15.5) => { const b = h('button', { type: 'button', class: 'ob-boton ob-tarjeta', onclick: al || nada }, h('span', {}, txt)); b.style.minHeight = alto + 'px'; letra(b, z); return b; };
-    const enlace = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-enlace ob-tm-enlace', onclick: al || nada }, txt); letra(b, 15); return b; };
+    const enlace = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-enlace ob-tm-enlace', onclick: al || nada }, txt); letra(b, 14.5); return b; };
     return { nodo: pantalla('terminos-no', { cab: cab('Sin aceptar'), cuerpo: [T(124, 28, 'Esto sigue funcionando', { p: 500, tag: 'h2' }), ...marcas(168, ['Pedir ayuda, con tus contactos', 'Llamar y abrir tus apps', 'Recordatorios y alarmas'], 36, 17),
       caja(276, 'Esperan a que aceptes', 'Conversar, y todo lo que usa internet o tu cuenta desde Nexa.'), caja(416, 'No cambia nada de lo tuyo', 'Tu cuenta, tus Lurs, tu saldo y tu plan. Para pedir tus datos, tu saldo o el cierre, escríbenos.'),
       N(556, 48, h('div', { class: 'ob-dos' }, chico('Escribir a Lurveta', ac.escribir), chico('Ver los Términos', ac.ver)))],
-    pie: [ayuda(616, 84, 26, ac.ayuda), N(708, 40, h('div', { class: 'ob-dos ob-tm-enlaces' }, enlace('Usar solo lo del teléfono', ac.solo || ac.seguir), enlace('Cerrar sesión', ac.salir))), boton(760, 68, 'Seguir así', ac.seguir, { tono: 'oscuro' })] }) };
+    pie: [ayuda(614, 76, 25, ac.ayuda), N(692, 44, h('div', { class: 'ob-tm-enlaces' }, enlace('Usar solo lo del teléfono', ac.solo || ac.seguir), enlace('Cerrar sesión', ac.salir))), boton(744, 68, 'Seguir así', ac.seguir, { tono: 'oscuro' })] }) };
   };
 
   /** 9-7. Sin internet: no se guarda ni se da por aceptado. */
