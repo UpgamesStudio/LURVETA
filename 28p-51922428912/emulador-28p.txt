@@ -1,0 +1,142 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 08:48 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAO9ojR7xOa2ZOYgWtrhFzPXiGq4Ag9k1OgBBj7g7HsQ7EbYkARRNGXFLRaPAggNoF+cX16WwSUKmYLjHlMPWlgwbxtPyTmMCiidkWICEICD4DSyfjvSgWL8p0LvC7K3C8g4xrGbgSPu9EgaEwG11DHZLiw09q6SDp9Xn/VA3uQunEz7WjEceiHcsvzGeY83wkiMMDvNzT+Y531o+63Ip/GeYD60jmcQ/aREq6IMQ8wipptOP7sH8L3NiWFWAkb6gcjics+1DxdKEBdTfdLWLayH+QiAUyM5PWjd8QDFDw0TtAbFYFp/S5yjrRYLzRaP0NYUVwE0kfhpL5mrLwQWpkjLMCvjU0H0MBXfcbQ8yhwdhiOAdXGHAcNovPdbBfHor94BvpIkB9s0qgut5Do3E4N51tdKldrzAz+2Hga7D0d5fBQV2QuotcPqqot+Stymbg5Loti2E9kWpg4cUgK6jAr24Kj4ntG5qD4GOiRlsIvP5pushLyY31vERj0QMi8/Qwn1GXSRE5rIOP73Yy0pV9Jd6ZgzbmScv7l2fe23fZWH7Pl2Z0OQpwfaq+fUzYVRRVlpT1XXuA/QNQwCMFBSpmbIW23uMHTPOeuhY3ziou0Z+U8HdvOeUymfXaFWhbMccDTtopnxTsLz3c7Wnk5rCHLXZHi0pYR2br+5fWq8wBIAyQd+kPgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f77fc601000 as it is in the protected range from 0x7f775c600000 to 0x7f77fc800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32934 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 A TU GUSTO ===
+12-26 08:50:33.198  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:50:33.399  3860  3860 I ManosNexa: panel: página «a tu gusto»
+12-26 08:50:33.409  3860  3860 I ManosNexa: panel: dice «Puedo ser Órbita, la de siempre; Papel, clara y con borde; Brasa, con el aro en ámbar; o Hilo, que casi no se ve. ¿Cuál quieres?»
+12-26 08:50:38.394  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:50:41.321  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+--- LOS CUATRO ---
+12-26 08:50:49.656  3860  3860 I ManosNexa: prueba: estilo guardado papel, se ve papel, temas filosofia,animo
+12-26 08:51:01.767  3860  3860 I ManosNexa: prueba: estilo guardado brasa, se ve brasa, temas filosofia,animo
+12-26 08:51:15.178  3860  3860 I ManosNexa: prueba: estilo guardado hilo, se ve hilo, temas filosofia,animo
+con Hilo, al tocar oye: 1
+12-26 08:51:33.968  3860  4112 I ManosNexa: estilo: queda orbita
+12-26 08:51:33.969  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:51:34.304  3860  3860 I ManosNexa: panel: dice «Listo, como siempre.»
+12-26 08:51:37.389  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 08:51:38.514  3860  3860 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 08:51:39.417  3860  3860 I ManosNexa: panel: callada por la persona
+--- AL MOMENTO ---
+12-26 08:51:42.181  3860  4112 I ManosNexa: estilo: probando brasa
+12-26 08:51:42.182  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:51:42.521  3860  3860 I ManosNexa: panel: dice «Así me veo en Brasa. Si te gusta, di «quédate así». Si no, vuelvo en un momento.»
+12-26 08:51:45.949  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve brasa, temas filosofia,animo
+12-26 08:51:48.118  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:52:12.189  3860  3860 I ManosNexa: estilo: se acabó la prueba, vuelve orbita
+12-26 08:52:12.416  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 08:52:13.462  3860  4112 I ManosNexa: estilo: probando papel
+12-26 08:52:13.463  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:13.662  3860  3860 I ManosNexa: panel: dice «Así me veo en Papel. Si te gusta, di «quédate así». Si no, vuelvo en un momento.»
+12-26 08:52:18.500  3860  4112 I ManosNexa: estilo: queda papel
+12-26 08:52:18.505  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:19.116  3860  3860 I ManosNexa: panel: dice «Listo, así me quedo.»
+12-26 08:52:19.117  3860  3860 I ManosNexa: prueba: estilo guardado papel, se ve papel, temas filosofia,animo
+12-26 08:52:21.166  3860  3860 I ManosNexa: panel: callada por la persona
+--- PROBAR ---
+12-26 08:52:30.397  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:30.539  3860  3860 I ManosNexa: panel: página «tu mensaje del día»
+12-26 08:52:30.540  3860  3860 I ManosNexa: panel: dice «Te hablo de filosofía y ánimo. Puedo de filosofía, ánimo, naturaleza y ciencia.»
+12-26 08:52:35.690  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:52:39.506  3860  4112 I ManosNexa: mensaje del día: una de ciencia
+12-26 08:52:39.508  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:40.113  3860  3860 I ManosNexa: mensaje del día: bajo el título: Ciencia, tarjeta oscura
+12-26 08:52:40.126  3860  3860 I ManosNexa: mensaje del día: banner arriba (oscuro)
+12-26 08:52:40.172  3860  3860 I ManosNexa: panel: dice «Tu mensaje de hoy, de Lucrecio: Nada ha nacido jamás de la nada.»
+12-26 08:52:43.801  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas filosofia,animo
+12-26 08:52:44.875  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:52:45.902  3860  3860 I ManosNexa: mensaje del día: cerrado
+12-26 08:52:48.476  3860  4112 I ManosNexa: mensaje del día: temas filosofia,animo,naturaleza
+12-26 08:52:48.478  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:48.986  3860  3860 I ManosNexa: panel: página «tu mensaje del día»
+12-26 08:52:48.987  3860  3860 I ManosNexa: panel: dice «Listo, también te hablo de naturaleza en el mensaje del día.»
+12-26 08:52:51.848  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:52:53.853  3860  4112 I ManosNexa: mensaje del día: temas filosofia,naturaleza
+12-26 08:52:53.854  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:52:54.338  3860  3860 I ManosNexa: panel: página «tu mensaje del día»
+12-26 08:52:54.339  3860  3860 I ManosNexa: panel: dice «Listo, ya no más de ánimo. Sigo con filosofía y naturaleza.»
+12-26 08:52:57.930  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:53:00.898  3860  4112 I ManosNexa: mensaje del día: temas naturaleza
+12-26 08:53:00.905  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:53:01.446  3860  3860 I ManosNexa: panel: página «tu mensaje del día»
+12-26 08:53:01.448  3860  3860 I ManosNexa: panel: dice «Listo, solo te hablo de naturaleza en el mensaje del día.»
+12-26 08:53:04.430  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:53:06.327  3860  3860 I ManosNexa: prueba: estilo guardado orbita, se ve orbita, temas naturaleza
+--- DE QUE TE HABLO ---
+salieron: 1
+12-26 08:53:08.556  3860  4112 I ManosNexa: estilo: queda papel
+12-26 08:53:08.557  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:53:09.307  3860  3860 I ManosNexa: panel: dice «Listo, así me quedo.»
+12-26 08:53:12.060  3860  3860 I ManosNexa: panel: callada por la persona
+12-26 08:53:24.739  3860  3860 I ManosNexa: mensaje del día: sale la 124 de 158 (de autor)
+12-26 08:53:24.744  3860  3860 I ManosNexa: mensaje del día: bajo el título: Naturaleza, tarjeta clara
+12-26 08:53:24.751  3860  3860 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 08:53:24.786  3860  3860 I ManosNexa: panel: dice «Tu mensaje de hoy, de Thoreau: El tiempo no es más que el río donde voy a pescar.»
+12-26 08:53:30.711  3860  3860 I ManosNexa: mensaje del día: cerrado
+12-26 08:53:32.902  3860  4112 I ManosNexa: mensaje del día: apagado
+12-26 08:53:32.903  3860  4112 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:53:32.958  3860  3860 I ManosNexa: panel: dice «Listo, ya no te doy el mensaje del día. Si lo extrañas, di «prende el mensaje del día».»
+12-26 08:53:36.861  3860  3860 I ManosNexa: panel: callada por la persona
+--- ASI SALE ---
