@@ -45,4 +45,8 @@ decir 'nexa cada vez que salga de la casa escribele a Nati que ya voy' 1; espera
 gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1; oye_tras 'Saliste de la casa. ¿Le escribo a Nati'; sleep 1; foto e47-3-escribir
 gancho "--es oido ''" 6; echo "envíos sin respuesta: $(veces 'paso: whatsapp\|enviado y comprobado')"; gancho "--es boton 'hoy no'" 4; echo "envíos con hoy no: $(veces 'paso: whatsapp\|enviado y comprobado')"; calla
 marca 'ESCRIBIR' "$P" 40
+# 7. Con un «no» a secas no sale; con un «sí» a secas, sin decir «nexa», sale (la misma señal vuelve a contar pasado un minuto)
+sale_otra_vez() { sleep 62; gancho "--es ubica_prueba '4.598200,-74.076100,12'" 1; gancho "--es auto_lugar 1" 2; gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1; oye_tras 'Saliste de la casa. ¿Le escribo a Nati'; }
+$ADB logcat -c || true; sale_otra_vez; gancho "--es oido 'no'" 6; echo "envíos con un no: $(veces 'paso: whatsapp\|enviado y comprobado')"; calla; marca 'UN NO A SECAS' "$P" 40
+sale_otra_vez; gancho "--es oido 'sí'" 1; espera_n 'paso: whatsapp\|enviado y comprobado' 1 40; echo "envíos con un sí: $(veces 'paso: whatsapp')"; marca 'UN SI A SECAS' "$P" 40; $ADB shell input keyevent 3; sleep 2; calla
 gancho "--es ubica_prueba ''" 1; gancho "--es auto_borrar 1" 1

@@ -12,3 +12,5 @@ ok "con la pantalla apagada no abre el micrófono ni dice de qué se trata" "$T5
 ok "al desbloquear pregunta y oye" "$T5 | grep -q '^oye tras preguntar: 1\$' && $T5 | grep -q 'Listo, no es el carro'"
 ok "en silencio no habla ni abre el micrófono: queda en la notificación" "$T6 | grep -qE '^en silencio: micrófono 0, voz 0, notificación [1-9]'"
 ok "una rutina que escribe pregunta, oye sola, y sin un «sí» no sale nada" "$T7 | grep -q '^oye tras preguntar: 1\$' && $T7 | grep -q '^envíos sin respuesta: 0\$' && $T7 | grep -q '^envíos con hoy no: 0\$'"
+ok "a esa pregunta, un «no» a secas no envía nada" "tramo '--- ESCRIBIR ---' '--- UN NO A SECAS ---' | grep -q '^oye tras preguntar: 1\$' && tramo '--- ESCRIBIR ---' '--- UN NO A SECAS ---' | grep -q '^envíos con un no: 0\$'"
+ok "y un «sí» a secas, sin decir «nexa», lo hace una vez" "tramo '--- UN NO A SECAS ---' '--- UN SI A SECAS ---' | grep -q '^oye tras preguntar: 1\$' && tramo '--- UN NO A SECAS ---' '--- UN SI A SECAS ---' | grep -q '^envíos con un sí: 1\$'"
