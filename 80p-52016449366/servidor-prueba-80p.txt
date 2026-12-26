@@ -1,0 +1,12 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/plan frase="no puedo respirar de la risa" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 20 caracteres: "se me quemó el arroz"
+POST /nexus/plan frase="me muero de hambre" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/plan frase="me robaron el celular la semana pasada" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 19 caracteres: "se cayó el internet"
+POST /nexus/plan frase="me mataron en el Free Fire" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
