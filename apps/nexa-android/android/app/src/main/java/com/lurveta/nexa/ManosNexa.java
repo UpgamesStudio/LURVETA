@@ -213,8 +213,10 @@ public class ManosNexa extends AccessibilityService {
         String que = NoResponde.que(dicho);
         if (que.isEmpty() && dicho != null && !dicho.trim().isEmpty()) { ui.post(() -> panel.enviar(dicho, false)); return; }       // pidió otra cosa
         if (que.isEmpty()) { cerrarPanelDeVoz(); return; }                                                                  // sin respuesta no se toca nada
+        // Con el panel encima, Android no da por visible lo que tapa, y el aviso «no está»: primero se quita el panel
+        cerrarPanelDeVoz();
         // Al cerrarse el panel, Android tarda un momento en volver a mostrar sus ventanas: se mira varias veces antes de creer que ya no está
-        Nodo b = null; for (int i = 0; i < 6 && b == null; i++) { if (i > 0) dormir(500); b = botonDelAviso("esperar".equals(que) ? NoResponde.ESPERAR : NoResponde.CERRAR); }
+        Nodo b = null; for (int i = 0; i < 8 && b == null; i++) { dormir(i == 0 ? 300 : 500); b = botonDelAviso("esperar".equals(que) ? NoResponde.ESPERAR : NoResponde.CERRAR); }
         if (b == null) { decirEnVoz("Ese aviso ya se quitó solo."); return; }
         boolean ok = tocar(b);
         Registro.i(TAG, "no responde: " + que + (ok ? "" : ", no pude tocarlo"));

@@ -151,7 +151,7 @@ $ADB shell 'kill -STOP $(pidof com.android.settings)'; sleep 1
 $ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
 espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 1; foto e19-05-no-responde
 echo "aviso de Android a la vista: $($ADB shell dumpsys window windows | grep -c 'Application Not Responding')"
-gancho "--es oido 'ciérrala'" 6
+gancho "--es oido 'ciérrala'" 9; foto e19-06-cerrada
 marca 'NO RESPONDE' "$P|no responde:" 30
 $ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true
 $ADB shell settings put global hide_error_dialogs 1 || true
