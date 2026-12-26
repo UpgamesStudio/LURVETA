@@ -86,6 +86,15 @@ public class AyudaCasoPrueba {
             if (s.startsWith("#") || s.isEmpty()) continue; String[] x = s.split("\\|", 3); n++; String q = que(va(desde.get(x[0]), x[2], CO));
             if (!q.equals(x[1])) { no++; System.out.println("  ✗ " + x[0] + " «" + x[2] + "» → " + q + ", se esperaba " + x[1]); }
         }
+        // Un recado u otra orden con un nombre adentro no es pedir que llame a esa persona, ni un sí ni un no
+        for (String d : ("dile a Camila que ya voy|escríbele a mamá que llego tarde|mándale un mensaje a Camila que ya voy|mándale un audio a mi mamá|mándale a Luis que sí|avísale a mi mamá que llego tarde|cuéntale a Camila que ya llegué|respóndele a Camila que no|a Camila dile que ya voy|a mi mamá escríbele que llego tarde"
+            + "|dígale a mi mamá que ya voy|escríbale a doña Carmen que mañana voy|puedes decirle a Camila que ya voy|dile a mi mamá que me llame|dile a mi mamá que no|pregúntale a mi mamá si ya comió|recuérdale a Camila que venga|no la llames, dile a Camila que ya voy|dile a mi mamá que me quiero morir|no, mejor dile a mi mamá que venga"
+            + "|ponle volumen a Spotify|abre a WhatsApp|abre WhatsApp|pon a Shakira|pon a Karol G en Spotify|busca a Shakira en YouTube|súbele a la música|bájale a la pantalla|ve a la galería|entra a Instagram|recuérdame llamar a Camila mañana|léeme el mensaje de Camila|prende la linterna|qué hora es").split("\\|"))
+            for (String paso : desde.keySet()) if (!paso.equals("peligro")) { AyudaCaso.Paso x = AyudaCaso.sigue(desde.get(paso), d, "", CO); nota(x == null || x.llamarA == null && x.marcar == null && x.sigue != null, paso + ": «" + d + "» no llama, no pone el número ni cierra: " + que(x)); }
+        for (String[] d : new String[][] { { "llama a Camila", "Camila" }, { "a Camila", "Camila" }, { "Camila", "Camila" }, { "llama a mi mamá y dile que venga", "mi mamá" }, { "busca a mi mamá", "mi mamá" }, { "ponme a mi mamá", "mi mamá" }, { "comunícame con Camila", "Camila" }, { "a Luz Marina", "Luz Marina" } })
+            for (String paso : desde.keySet()) if (!paso.equals("peligro")) { AyudaCaso.Paso x = AyudaCaso.sigue(desde.get(paso), d[0], "", CO); nota(x != null && d[1].equals(x.llamarA), paso + ": «" + d[0] + "» llama a " + d[1] + ": " + que(x)); }
+        for (String paso : new String[] { "quien", "confianza" }) nota("mi mamá".equals(AyudaCaso.sigue(desde.get(paso), "avísale a mi mamá", "", CO).llamarA), paso + ": «avísale a mi mamá» contesta a quién");
+        nota("123".equals(AyudaCaso.sigue(desde.get("pone"), "avísale a la policía que venga", "", CO).marcar), "«avísale a la policía» es el número de emergencias");
         nota(n >= 200 && no == 0, "cada respuesta se entiende como en el servidor (" + (n - no) + " de " + n + ")");
         System.out.println("Ayuda, caso por caso: " + bien + " bien · " + mal + " mal (" + n + " respuestas)"); if (mal > 0) System.exit(1);
     }

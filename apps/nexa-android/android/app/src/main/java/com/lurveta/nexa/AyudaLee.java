@@ -134,6 +134,26 @@ final class AyudaLee {
     }
     private static String guarda(String sale, String q) { return q != null && (!q.isEmpty() || sale == null) ? q : sale; }
 
+    // ── Un recado u otra orden: «dile a Camila que ya voy» nombra a Camila y no pide llamarla ──
+    private static final String LE = "(?:dil|dig[ae]l|decil|escrib[ae]l|escribil|mand[ae]l|envi[ae]l|reenvi[ae]l|avis[ae]l|cuent[ae]l|contal|coment[ae]l|respond[ae]l|contest[ae]l|pregunt[ae]l|recuerd[ae]l|dej[ae]l)es?";
+    private static final Pattern DILE = p("\\b" + LE + "\\b|\\b(?:mand[ae]|envi[ae]|escrib[ae]|dej[ae]|mandar|enviar|escribir|dejar)(?:me|les?)? (?:(?:un|una|el|la|este|esta|otro|otra) )?(?:mensaj(?:e|ito)|recad(?:o|ito)|razon|audio|nota|whatsapp|texto|correo)\\b|\\bescrib[ae] a\\b"
+            + "|\\b(?:pued[eo]s?|podrias?|quiero|quisiera|necesito)(?: (?:que|me|hacer|el|favor|de))* (?:decir|escribir|mandar|enviar|avisar|contar|responder|contestar|preguntar)les?\\b.* (?:que|si)\\b"),
+        LLAMA = p("(?<!\\bno )(?<!\\bno (?:la|lo|le|me) )\\b(?:llam|marc|marqu|timbr|comuniq|comunic)[a-z]*\\b"), DILE_A_ALGUIEN = p("\\b(?:a|al) (?:alguien|cualquiera|una persona|quien sea)\\b"),
+        SIN_RECADO = p("^(?:dil|dig[ae]l|avis[ae]l)e (?:a|al) (?!.*\\b(?:que|si|dile|digale)\\b)"), LLAMAR = p("\"tipo\":\"(?:llamar|emergencia|decir)\""), PONE_O_BUSCA = p("\"tipo\":\"(?:musica|buscar)\"");
+    /** «Escríbele a mamá que llego tarde», «a Camila dile que ya voy»: es un mensaje. «Llama a mi mamá y dile que venga» es llamarla, y «avísale a mi mamá» contesta a «¿a quién llamo?». */
+    static boolean recado(String dicho, String paso) {
+        String m = pelar(norma(dicho)); Matcher x = DILE.matcher(m); if (!x.find()) return false;
+        if (es(LLAMA, m.substring(0, x.start())) || es(DILE_A_ALGUIEN, m) || es(URGENCIAS, m) || es(LINEA, m)) return false;
+        return !((paso.equals("quien") || paso.equals("confianza")) && es(SIN_RECADO, m.substring(x.start())));
+    }
+    /** «Pon a Shakira», «busca a Shakira en YouTube», «recuérdame llamar a Camila mañana»: se entiende como otra orden, no como a quién llamar. «Busca a mi mamá» sí es a quién. */
+    private static boolean otraOrden(String dicho, String quien) {
+        String o = Ordenes.entender(dicho); if (o == null || es(LLAMAR, o)) return false;
+        if (!es(PONE_O_BUSCA, o)) return true;
+        for (String x : norma(quien).split(" ")) if (es(FAMILIA, x)) return false;
+        return true;
+    }
+
     /** El número que pidió, si es uno de los que se ofrecen aquí. */
     private static String numero(String m, AyudaCaso.Linea l) {
         Matcher x = p("\\d[\\d ]*").matcher(m); List<String> d = new ArrayList<>(); while (x.find()) d.add(x.group().replace(" ", ""));
@@ -150,7 +170,7 @@ final class AyudaLee {
     /** `paso`: qué se le había preguntado. En «¿Estás en peligro?» un «no» vale aunque diga algo más, pero tiene que ser claro. */
     static R leer(String dicho, AyudaCaso.Linea l, String paso) {
         String ll = pelar(llano(dicho)), m = podar(ll);
-        if (m.isEmpty()) return r("duda");
+        if (m.isEmpty() || recado(dicho, paso)) return r("duda");
         // Entera primero; si no se entiende, frase por frase: «no, peligro no, es que estoy aburrido»
         List<String> crudos = trozos(dicho), partes = new ArrayList<>(); for (String x : crudos) { String y = pelar(llano(x)); if (!y.isEmpty()) partes.add(y); }
         boolean si = es(SI, m) || !partes.isEmpty() && es(SI, partes.get(0)) || ll.endsWith(" si") && m.split(" ").length < 5;
@@ -171,7 +191,7 @@ final class AyudaLee {
         }
         if (es(NO_LLAMES, m)) { boolean otro = false; for (int i = 1; i < partes.size(); i++) { String q = persona(partes.get(i), false); otro |= q != null && !q.isEmpty(); } if (!otro) return r("no"); }
         String quien = persona(dicho, paso.equals("quien")), n = numero(m, l);
-        if (quien != null && !quien.isEmpty()) return new R("persona", quien, null);
+        if (quien != null && !quien.isEmpty()) return otraOrden(dicho, quien) ? r("duda") : new R("persona", quien, null);
         if (paso.equals("puesto") && es(NO_ENTRA, m)) return r("falla");
         if (n != null && !es(NO, m)) return new R("linea", null, n);
         if (quien != null) { for (String x : partes) if (pideLinea(podar(x), dicho)) return r("linea"); return new R("persona", "", null); }
