@@ -19,7 +19,7 @@ espera_hora() { local i; for i in $(seq 1 200); do [ "$($ADB shell date +%m%d%H%
 
 # 1. Enciende el 28 de febrero antes de las 9. Dice los que se pasaron, él dice «en dos horas», y los de las 9 suenan a las 9
 apagado_hasta 022808562027.20
-espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 80; echo "dijo los pasados: $(fecha)"; foto e61-1-pasados
+espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 80; echo "dijo los pasados: $(fecha)"; sleep 4; foto e61-1-pasados
 espera_n 'panel: escuchando' 1 30; gancho "--es oido 'en dos horas'" 1; espera_n 'recordatorios: pospuesto 120' 1 15
 marca 'ENCIENDE EL 28' "$P" 40; listo61
 espera_hora 0228085955; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-2-a-su-hora
