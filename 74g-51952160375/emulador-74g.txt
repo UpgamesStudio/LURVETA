@@ -1,0 +1,81 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 13:10 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADv06hYNO9j6XBl+HharDIoqWwxx8lK7gWP/60tlZxdoD7++3GsU81Ea0PA/WxTNUMtSnTivzOUArZL2LXNDn3bPvJ/G+JfMLDCyf81+M97K9yTWABd0pP9X47geh7baLNUN3n7GY6fkSgHOxOfs1ecuAdMATmVpnuRuX2BBQXXpUIfQGzZYaH9N0Lk+0qwM7uspge/s+JhOsOs+5OEMz3dQgCoBohQjmTA8wFIzkZtbcmlAuKYRJ8VX/kZ/Mj2rBBX+LE+vBnC6Rkb63tfR5E3SQd0i6rMZuMiG7RYf8rfIjT3307CxqmbwETBOxD6JNLQCxq2BF0Mf3Lx+636DbxOgAdv5Pa8AkP9KlnhFj9V2sboWrntQ3g6zeTstBdQTxrBUiO/mpFvCJ1IN52sL/U4eqNdFtAjHMGhwwDVlkAEuYJSwGPU72U8kR4edfy/mzfjboxJOVXsKhWykcQGmNSmzD77Te20VbwNpsLjm89XnRmHtj/4wl5NhPUpwZ/PFE7MPNpFtq8kBX9jW5Q/K4ubFMgew5AFgQHkiLEi4rcfux8LPhlbnRWPJmmGgD8+ia06/hTS3EsavLG8QUpFZeSdLM6WhLxL/IQJUxPs9Fg6cySEezjtCq1Jw624CiJX2uBNHePTiPfPxmgACt7qETa5lEYi2Wts8IdCWme0cJMrI4GzzNQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7e66801000 as it is in the protected range from 0x7f7dc6800000 to 0x7f7e66a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38926 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.as][com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== VER LOS PLANES ===
+dicho, delante: mCurrentFocus=Window{a9f16e9 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 13:13:45.273  3773  3773 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 13:13:45.275  3773  3773 I ManosNexa: panel: dice «Eso viene con Premium, el mismo plan de Lurveta. Los números de cada publicación te los digo siempre.»
+12-26 13:13:48.642  3773  3773 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 13:13:52.839  3773  3773 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 13:14:00.931  3773  3773 I ManosNexa: prueba: web dio "PremiumQue se haga solo«Contesto por ti» en WhatsApp Business y en Lurveta50 mensajes cada 3 horas, con el modelo más po | clase  | ancho 412"
+12-26 13:14:03.240  3773  3773 I ManosNexa: prueba: web, foto lista
+--- DICHO ---
+tocado, delante: mCurrentFocus=Window{a9f16e9 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 13:14:13.270  3773  3773 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 13:14:13.275  3773  3773 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 13:14:19.785  3773  3773 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 13:14:20.311  3773  3773 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 13:14:24.254  3773  3773 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 13:14:32.389  3773  3773 I ManosNexa: prueba: web dio "AvanzadoTodo lo de Premium, y a tu medidaTodo lo de Premium20 GB para tus archivos en Lurveta30 díasUS$18,991 añoUS$139, | clase  | ancho 412"
+12-26 13:14:34.724  3773  3773 I ManosNexa: prueba: web, foto lista
+--- TOCADO ---

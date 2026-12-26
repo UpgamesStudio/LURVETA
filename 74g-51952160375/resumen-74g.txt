@@ -1,0 +1,3 @@
+✓ «ver Premium», dicho: la página de planes se dibuja
+✓ «Ver Avanzado», tocado: la página se dibuja
+TRAMO 74g: 2 bien · 0 mal
