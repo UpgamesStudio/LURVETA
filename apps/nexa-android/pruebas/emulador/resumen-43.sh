@@ -10,4 +10,6 @@ ok "con la llamada andando, «no», «espérame un momento» o «nexa, espere» 
 ok "sin «nexa», «no la llames», «cuelgue» y «espérese» también frenan la llamada antes de marcar" "[ \$(grep -cE '^llamada sin «nexa», .*: mCallState=0' '$E') -eq 3 ]"
 ok "si ya estaba marcando, «no la llame» cuelga" "grep -qE '^colgó al decir que no: mCallState=0' '$E'"
 ok "las 6 formas frenan la llamada antes de marcar" "[ \$(grep -cE '^llamada, .*: mCallState=0' '$E') -eq 6 ]"
-ok "dos mensajes sin «nexa»: pregunta por los dos, y con «no» no sale ninguno" "tramo '--- LLAMADAS ---' '--- LOS DOS ---' | grep -q 'panel: dice «¿Le envío a Nati.*ya voy.*Mamita.*Dime sí o no' && grep -qE '^los dos, con «no»: salió 0' '$E'"
+ok "dos mensajes sin «nexa»: pregunta por los dos, y con «no» no sale ninguno" "tramo '--- LLAMADAS ---' '--- LOS DOS ---' | grep -q 'panel: dice «¿Le envío a Nati.*[Yy]a voy.*[Mm]amita.*Dime sí o no' && grep -qE '^los dos, con «no»: salió 0' '$E'"
+ok "«no canceles nada», del propio mensaje, no lo frena; y su eco no deja esperando la llamada" "grep -q '^su propio «no canceles nada»: salió [1-9]' '$E' && grep -q '^la llamada con su propio eco: mCallState=2' '$E'"
+ok "«cuelgue» sin «nexa», hablando con alguien, no cuelga" "grep -q '^«cuelgue» sin nexa, en la llamada: mCallState=2' '$E'"

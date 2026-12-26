@@ -27,6 +27,8 @@ echo "--- CUENTA ATRAS ---"
 for x in 'sí, no hay problema' 'dale, no importa' 'cómo no'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'mensajes: enviado y comprobado' 1 40; echo "es un sí, «$x»: salió $(salio)"; limpia
 done
+decir 'nexa dile a mamita que no cancele nada' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido_eco 'que no canceles nada'" 0; espera_n 'mensajes: enviado y comprobado' 1 40; echo "su propio «no canceles nada»: salió $(salio)"; limpia
+decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; gancho "--es oido_eco 'llamo a nati'" 0; for i in 1 2 3 4 5 6 7; do [ "$(estado_llamada)" = "mCallState=2" ] && break; sleep 1; done; echo "la llamada con su propio eco: $(estado_llamada)"; colgar_si_hay; limpia
 decir 'nexa dile a mamita que no me espere' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 30; gancho "--es oido_eco 'no me esperes'" 0; espera_n 'mensajes: enviado y comprobado' 1 40; echo "su propia voz: salió $(salio)"; marca 'SU VOZ' "$P|panel: es su" 20; limpia
 # 2. Con «nexa», encima de lo que ella está diciendo
 for x in 'no lo mande' 'no se lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'bórrelo' 'no era para ella' 'todavía no' 'así no' 'quieto ahí' 'nada nada'; do
@@ -41,6 +43,7 @@ echo "--- ENCIMA ---"
 decir 'nexa llama a Nati' 0; espera_n 'panel: dice «Llamo a Nati' 1 30; espera_n 'fin ok' 1 20; for i in 1 2 3 4 5 6 7 8; do [ "$(estado_llamada)" = "mCallState=2" ] && break; sleep 1; done; echo "llamada sin frenar: $(estado_llamada)"
 # …ya marcando, una palabra suelta puede ser para quien contestó: no cuelga, ni con «nexa» delante
 gancho "--es oido 'no'" 2; gancho "--es oido 'espérame un momento'" 2; decir 'nexa espere' 3; echo "palabras sueltas en la llamada: $(estado_llamada)"
+gancho "--es oido 'cuelgue'" 3; echo "«cuelgue» sin nexa, en la llamada: $(estado_llamada)"
 # …y «nexa, no la llame» sí cuelga
 decir 'nexa no la llame' 4; echo "colgó al decir que no: $(estado_llamada)"; marca 'YA MARCANDO' "$P" 30; colgar_si_hay; sleep 2; limpia
 for x in 'no la llame' 'no la llames' 'no la llamés' 'cancele' 'mejor no' 'espere'; do

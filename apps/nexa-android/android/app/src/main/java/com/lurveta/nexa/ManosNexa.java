@@ -1054,7 +1054,7 @@ public class ManosNexa extends AccessibilityService {
             parar = true;                      // lo que estuviera haciendo se corta: la ayuda no hace fila
             new Thread(() -> {
                 pausarParaElSi();
-                String oido = preguntaYEspera("Oí que pides ayuda y voy a llamar. Di «no» si no fuiste tú.", null, 5000);
+                confirmaAyuda = true; String oido = preguntaYEspera("Oí que pides ayuda y voy a llamar. Di «no» si no fuiste tú.", null, 5000); confirmaAyuda = false;
                 if (oido != null && Limites.frenaEmergencia(oido)) { Registro.i(TAG, "emergencia: frenada por voz"); decirEnVoz("Listo, no llamé a nadie."); ui.postDelayed(() -> { if (espera == null) reanudarTrasElSi(null); }, 3500); return; }
                 ui.post(() -> panel.enviar(orden, false));
             }, "nexa-emergencia").start();
@@ -1137,6 +1137,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
+    volatile boolean confirmaAyuda;      // la pública está preguntando si de verdad pidió ayuda
     /** 0.7.0: el pedido vino justo tras despertarla por voz; si no resulta una orden clara, ella se cierra callada. */
     volatile boolean callaSiNoEntiende;
 
@@ -2631,6 +2632,7 @@ public class ManosNexa extends AccessibilityService {
     /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
     int tresSegundos(String aviso) {
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso)), lo = oido == null ? "" : norma(oido);
+        if (oido != null && Callar.soloCortesia(lo)) return -2;
         if (oido != null && Callar.para(lo, aviso)) return -1;
         return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO) && !Callar.afirma(lo)) ? -2 : 1;
     }

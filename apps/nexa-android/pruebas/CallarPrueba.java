@@ -74,6 +74,9 @@ public class CallarPrueba {
         for (String d : new String[] { "no suba el volumen", "dile a Nati que no lo mande", "espera a mi mamá en la puerta", "llama a mamita", "no llegues tarde le digo siempre" }) ok(!Callar.frena(d), "«" + d + "» no es cancelar");
         for (String d : new String[] { "no la llame", "espéreme", "aguante", "después" }) ok(!Callar.cancelaDictado(d), "dictando, «" + d + "» es el mensaje");
         for (String d : new String[] { "cancele", "no lo mande" }) ok(Callar.cancelaDictado(d), "dictando, «" + d + "» cancela");
+        for (String f : new String[] { "no canceles nada", "no lo canceles", "no pares" }) ok(!Callar.para(f), "«" + f + "» no frena");
+        for (String f : new String[] { "no cancele", "cancele", "no, cancela", "no lo mandes" }) ok(Callar.para(f), "«" + f + "» sí frena");
+        ok(Callar.esSuVoz("que no canceles nada", "A Nati, por WhatsApp: «No canceles nada». Lo envío en 3 segundos."), "eco con «que»"); ok(Callar.soloCortesia("no importa") && !Callar.soloCortesia("dale, no importa") && !Callar.soloCortesia("no"), "«no importa» se pregunta");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

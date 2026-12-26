@@ -13,6 +13,10 @@ public class SocorroPrueba {
         for (String s : new String[] { "llama a Nati", "falsa alarma", "prueba de emergencia", "no llame a la policía", "cuáles son mis contactos de emergencia", "ayúdame a buscar un restaurante", "sí", "" }) ok("«" + s + "» no pide la línea: " + Socorro.cual(s), Socorro.cual(s) == 0 && !Socorro.urgente(s));
         ok("ayuda a gritos", Socorro.grita("ayuda policía") && Socorro.grita("llama a la policía, auxilio") && Socorro.grita("nexa, ayúdame, llama a la policía"));
         ok("pedir un favor no es gritar", !Socorro.grita("me ayudas a llamar a la policía") && !Socorro.grita("ayúdame a llamar a la policía") && !Socorro.grita("llama a la policía"));
+String[][] donde = { { "co", "us", "America/New_York", "123" }, { "us", "co", "America/Bogota", "911" }, { "", "co", "America/New_York", "123" }, { "", "", "America/Bogota", "123" }, { null, null, "America/Lima", "105" }, { "", "", "Europe/Madrid", "112" }, { "", "", "UTC", "112" }, { "", "", null, "112" }, { "CO", "", "UTC", "123" }, { "fr", "co", "America/Bogota", "112" }, { "", "mx", "America/Bogota", "911" }, { "", "", "America/Argentina/Ushuaia", "911" }, { "", "", "Pacific/Galapagos", "911" } };
+        for (String[] d : donde) ok("red " + d[0] + ", SIM " + d[1] + ", zona " + d[2] + " → " + Socorro.numero(Socorro.pais(d[0], d[1], d[2]), null), Socorro.numero(Socorro.pais(d[0], d[1], d[2]), null).equals(d[3]));
+        java.util.List<String[]> bo = java.util.Arrays.asList(new String[] { "119", "" }, new String[] { "118", "a" }, new String[] { "110", "p" }), fr = java.util.Arrays.asList(new String[] { "18", "" }, new String[] { "112", "pa" }), co = java.util.Arrays.asList(new String[] { "112", "pa" }, new String[] { "911", "pa" });
+        ok("la de Android confirma o escoge", Socorro.numero("bo", bo).equals("110") && Socorro.numero("fr", fr).equals("112") && Socorro.numero("co", co).equals("123") && Socorro.numero("us", co).equals("911"));
         System.out.println("SOCORRO: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

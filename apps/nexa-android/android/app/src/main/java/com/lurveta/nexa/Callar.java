@@ -106,8 +106,10 @@ final class Callar {
     private static final String INOFENSIVO = "(?:no hay (?:ningun )?(?:problema|lio|rollo|bronca|inconveniente|drama|de que preocuparse)|no hay (?:ningun )?afan|no importa|no pasa nada|no (?:te|se) preocup\\w+|no le veo problema|no tengo problema|no tiene problema|no me molesta|sin problemas?|sin lio|sin miedo|como no|por que no|como que no|no faltaba mas|no es nada malo|no esta mal)";
     private static final String AFIRMA = "(?:si|sip|sisas|claro|claro que si|por supuesto|obvio|dale|vale|listo|ok|okay|okey|bueno|bien|perfecto|correcto|exacto|eso|eso es|asi es|asi|de una|de acuerdo|adelante|hagale|hazle|hazlo|hagalo|ya|ya mismo|mandalo|mandala|mandele|mandelo|mandela|envialo|enviala|envielo|enviela|manda|envia|enviar|enviar ya|llamala|llamalo|llamela|llamelo|llama|llame|marca|marque|esta bien|todo bien|tranquila|gracias|senora|senor)";
     private static final Pattern P_INOFENSIVO = Pattern.compile("\\b" + INOFENSIVO + "\\b"), P_AFIRMA = Pattern.compile("(?:(?:" + RELLENO + "|" + AFIRMA + ") )*" + AFIRMA + "(?: (?:" + RELLENO + "|" + AFIRMA + "))*"),
-        P_COMO_NO = Pattern.compile("(?:" + RELLENO + " )*(?:como no|por que no|no hay (?:ningun )?(?:problema|lio|rollo|inconveniente)|sin problemas?|no faltaba mas)(?: " + RELLENO + ")*");
+        P_COMO_NO = Pattern.compile("(?:" + RELLENO + " )*(?:como no|por que no|no hay (?:ningun )?(?:problema|lio|rollo|inconveniente)|sin problemas?|no faltaba mas|no (?:l[oa] )?(?:canceles|pares|detengas|frenes)(?: nada)?)(?: " + RELLENO + ")*");
 
+    /** «No importa» a secas: puede ser «no importa, mándalo» o «déjalo, no importa». Ni sale ni se olvida: se pregunta. */
+    static boolean soloCortesia(String dicho) { return Parecido.llano(dicho).matches("(?:" + RELLENO + " )*(?:no importa|no pasa nada|tranquil[oa]|no (?:te|se) preocup\\w+)(?: " + RELLENO + ")*"); }
     /** ¿Es un sí, aunque traiga un «no» de cortesía? Un solo freno de verdad («sí, no, espera») y ya no lo es. */
     static boolean afirma(String dicho) {
         String l = Parecido.llano(dicho); if (l.isEmpty()) return false;
@@ -118,7 +120,7 @@ final class Callar {
 
     /** ¿Lo oído (dos palabras o más) es un pedazo de lo que Nexa estaba diciendo? */
     static boolean esSuVoz(String oido, String aviso) {
-        String a = Parecido.llano(oido), b = " " + Parecido.llano(aviso) + " ";
+        String a = Parecido.llano(oido).replaceFirst("^que (?=[a-z]+ )", ""), b = " " + Parecido.llano(aviso) + " ";
         return a.indexOf(' ') > 0 && b.contains(" " + a + " ");
     }
 

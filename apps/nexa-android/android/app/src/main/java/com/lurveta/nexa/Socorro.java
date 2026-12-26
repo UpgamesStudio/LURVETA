@@ -28,4 +28,32 @@ final class Socorro {
     static int cual(String texto) { return NOMBRA.matcher(llano(texto)).find() ? cual(texto, Ordenes.entender(texto)) : 0; }      // casi ninguna frase lo nombra: no se entiende dos veces
     /** Lo que no espera: pedir ayuda o pedir la línea de emergencias. */
     static boolean urgente(String texto) { return Ordenes.esEmergencia(texto) || cual(texto) > 0; }
+
+    // ── Qué número es ──────────────────────────────────────────────────────────────────────────────────────────
+    private static final String[][] ZONAS = {
+        { "co", "Bogota" }, { "mx", "Mexico_City|Cancun|Merida|Monterrey|Chihuahua|Ciudad_Juarez|Ojinaga|Matamoros|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana|Ensenada" }, { "pe", "Lima" }, { "cl", "Santiago|Punta_Arenas|Coyhaique|Easter" },
+        { "ar", "Buenos_Aires|Argentina/.*|Cordoba|Mendoza" }, { "ve", "Caracas" }, { "ec", "Guayaquil|Galapagos" }, { "bo", "La_Paz" }, { "py", "Asuncion" }, { "uy", "Montevideo" }, { "pa", "Panama" }, { "cr", "Costa_Rica" }, { "do", "Santo_Domingo" },
+        { "sv", "El_Salvador" }, { "hn", "Tegucigalpa" }, { "gt", "Guatemala" }, { "ni", "Managua" }, { "pr", "Puerto_Rico" }, { "br", "Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe" },
+        { "es", "Madrid|Canary|Ceuta" }, { "us", "New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Honolulu|Detroit|Boise" } };
+    private static String iso(String p) { return p == null || !p.trim().matches("[A-Za-z]{2}") ? "" : p.trim().toLowerCase(java.util.Locale.ROOT); }
+    /** Dónde está el celular: la red a la que está pegado; sin red, la SIM; sin ninguna, la zona horaria. El idioma no dice dónde está. "" si no se sabe. */
+    static String pais(String red, String sim, String zona) {
+        if (!iso(red).isEmpty()) return iso(red); if (!iso(sim).isEmpty()) return iso(sim);
+        for (String[] z : ZONAS) if (zona != null && zona.matches("(?:America|Europe|Pacific|Atlantic|Africa)/(?:" + z[1] + ")")) return z[0];
+        return "";
+    }
+    private static String deTabla(String pais) {
+        switch (pais) {
+            case "co": return "123"; case "es": return "112"; case "pe": return "105"; case "cl": return "133"; case "br": return "190";
+            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "bo": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
+            default: return "";
+        }
+    }
+    /** `android`: lo que trae Android para ese país, { número, "p" si es la policía y "a" si es la ambulancia }. Confirma el de la tabla o, si no lo trae, escoge el de la policía o la ambulancia. */
+    static String numero(String pais, java.util.List<String[]> android) {
+        String t = deTabla(iso(pais)); if ("co".equals(iso(pais)) || android == null || android.isEmpty()) return t.isEmpty() ? "112" : t;
+        for (String[] n : android) if (n[0].equals(t)) return t;
+        for (String quiere : new String[] { "pa", "p", "a" }) for (String[] n : android) if (n[0].matches("\\d{2,6}") && (quiere.length() == 2 ? n[1].contains("p") && n[1].contains("a") : n[1].contains(quiere))) return n[0];
+        return t.isEmpty() ? "112" : t;
+    }
 }

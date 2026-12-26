@@ -389,6 +389,7 @@ final class EmergenciaNexa {
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
             String l = Limites.deVerdad(Parecido.llano(dicho));      // «claro que no» es que no pudo hablar: se llama al siguiente
             if (!activa) return;
+            if (Socorro.cual(dicho) > 0) { activa = false; enCurso = false; cola.clear(); ofrecerLinea(""); return; }      // «no, llame a la policía»
             if (l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo)\\b.*")) fin("Listo. Si necesitas más ayuda, di: nexa, ayuda.");
             else siguiente(l.isEmpty() ? "No te escuché." : "");
         }, tj);
@@ -476,26 +477,24 @@ final class EmergenciaNexa {
         return true;
     }
 
+    boolean preguntoLaLinea() { return SystemClock.uptimeMillis() < lineaHasta; }
     /** Ya contestó (sí o no): deja de contar como emergencia. */
     void lineaLista() { lineaHasta = 0; faltaLlamar = false; ui.removeCallbacks(rescate); }
 
-    // La línea de emergencias del país de la SIM
+    /** Solo en pruebas (lo fija PruebaOrden): { red, SIM, zona }, para ver qué número sale en cada país. */
+    static volatile String[] pruebaPais;
+    // La línea de emergencias de donde está el celular, no de donde es la SIM
     private String numeroDeLinea() {
-        String pais = "";
-        try {
-            TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
-            if (tm != null) pais = tm.getSimCountryIso() == null || tm.getSimCountryIso().isEmpty() ? String.valueOf(tm.getNetworkCountryIso()) : tm.getSimCountryIso();
-        } catch (Exception ignorada) { /* sin SIM */ }
-        if (pais == null || pais.isEmpty() || "null".equals(pais)) pais = Locale.getDefault().getCountry();
-        switch (pais.toLowerCase(Locale.ROOT)) {
-            case "co": return "123";
-            case "es": return "112";
-            case "pe": return "105";
-            case "cl": return "133";
-            case "br": return "190";
-            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "bo": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
-            default: return "112";
-        }
+        String red = "", sim = "", zona = java.util.TimeZone.getDefault().getID(), pais; List<String[]> trae = new ArrayList<>();
+        TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
+        try { if (tm != null) { red = tm.getNetworkCountryIso(); sim = tm.getSimCountryIso(); } } catch (Exception ignorada) { /* sin teléfono */ }
+        String[] p = pruebaPais; if (p != null) { red = p[0]; sim = p[1]; zona = p[2]; }
+        pais = Socorro.pais(red, sim, zona);
+        if (Build.VERSION.SDK_INT >= 29 && tm != null && tiene(Manifest.permission.READ_PHONE_STATE)) try {
+            for (List<android.telephony.emergency.EmergencyNumber> l : tm.getEmergencyNumberList().values()) for (android.telephony.emergency.EmergencyNumber n : l)
+                if (pais.equalsIgnoreCase(n.getCountryIso())) trae.add(new String[] { n.getNumber(), (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_POLICE) ? "p" : "") + (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_AMBULANCE) ? "a" : "") });
+        } catch (Exception ignorada) { /* la tabla basta */ }
+        String n = Socorro.numero(pais, trae); Registro.i(TAG, "emergencia: la línea es el " + n + " (red «" + red + "», SIM «" + sim + "», zona «" + zona + "», " + trae.size() + " de Android)"); return n;
     }
 
     private void fin(String dicho) {

@@ -16,7 +16,7 @@ gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 
 echo "=== LA LINEA VA PRIMERO ==="
 
 # 1. Con «ayuda»: la línea de una vez, el mensaje a Mamita al mismo tiempo, y ni Mamita ni «Carlos Policia» reciben una llamada
-decir 'nexa ayuda llame a la policia' 1; espera_n 'panel: escuchando' 1 25; sleep 1; foto e49-01-la-linea-primero; echo "con ayuda, llamada: $(llamada)"
+decir 'nexa ayuda llame a la policia' 1; espera_n 'panel: dice «Le escribo' 1 25; sleep 3; foto e49-01-la-linea-primero; espera_n 'panel: escuchando' 1 25; echo "con ayuda, llamada: $(llamada)"
 gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; sleep 3; foto e49-02-en-el-marcador; marca 'CON AYUDA' "$P" 30; falsa
 # 2. Dice que no: no pone nada, y sabe que ya les escribió; «falsa alarma» les avisa
 decir 'nexa auxilio llama a los bomberos' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no'" 1; espera_n 'Ya les escribí a tus contactos' 1 20; sleep 5; decir 'nexa falsa alarma' 5; marca 'DIJO QUE NO' "$P" 30; limpia
@@ -36,7 +36,15 @@ decir 'nexa apaga el celular' 1; espera_n 'panel: escuchando' 1 25; gancho "--es
 decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa llame a la policia' 1; espera_n '¿Pongo el' 1 25; sleep 1; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'OCUPADA' "$P" 40; limpia
 
 decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 2; marca 'AYUDA OCUPADA' "$P" 40; falsa
+# En la cuenta atrás de otra cosa, sin «nexa»: eso no se hace y la policía no se olvida
+decir 'nexa apaga el wifi' 0; espera_n 'panel: dice «Apago el wifi' 1 25; sleep 1; gancho "--es oido 'no, llame a la policía'" 1; espera_n '¿Pongo el' 1 25; sleep 4; echo "wifi tras pedir la policía: $($ADB shell settings get global wifi_on | tr -d '\r')"; marca 'EN LA CUENTA' "$P" 40; limpia
+decir 'nexa ayuda me estan robando llame a la policia' 1; espera_n '¿Pongo el' 1 25; sleep 2; marca 'ME ESTAN ROBANDO' "$P" 40; falsa
 # 8. Con la pantalla apagada, sin internet y sin contactos: se ofrece igual
 apaga; decir 'nexa ayuda llame a la policia' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'APAGADA' "$P" 40; falsa
 red disable; decir 'nexa ayuda llame a la policia' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'SIN INTERNET' "$P" 40; falsa
 gancho "--es sos_contactos ''" 1; $ADB logcat -c || true; decir 'nexa ayuda llama a los bomberos' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'SIN CONTACTOS' "$P" 40; red enable; limpia
+# 9. El número es el de donde está el celular: la red; sin red, la SIM; sin ninguna, la zona. El idioma no cuenta
+for x in 'co;us;America/New_York' 'us;co;America/Bogota' ';co;America/New_York' ';;America/Bogota' ';;America/Lima' ';;UTC'; do
+  gancho "--es sos_pais '$x'" 1; decir 'nexa llame a la ambulancia' 1; espera_n '¿Pongo el' 1 25; echo "número con «$x»: $($ADB logcat -d -s ManosNexa | grep -oE '¿Pongo el [0-9]+' | tail -1 | grep -oE '[0-9]+')"; limpia
+done
+gancho "--es sos_pais ''" 1; decir 'nexa llame a la ambulancia' 1; espera_n '¿Pongo el' 1 25; marca 'QUE NUMERO' "$P|la línea es" 30; limpia
