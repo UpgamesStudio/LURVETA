@@ -39,6 +39,9 @@ const FUNCIONES = Object.freeze([
     { id: 'resumen_dia',    plan: 'premium', existe: false, nombre: 'Tu día en Lurveta, resumido sin pedirlo' },
     { id: 'comparar',       plan: 'premium', existe: false, nombre: 'Tus publicaciones comparadas' },
     { id: 'estilos',        plan: 'premium', existe: false, nombre: 'Estilos de burbuja y temas para el mensaje del día' },
+    { id: 'paginas',        plan: 'premium', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
+    { id: 'modelos_3d',     plan: 'premium', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
+    { id: 'documentos',     plan: 'premium', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     // ── Avanzado: a tu medida ──
     { id: 'rutinas_libres', plan: 'avanzado', existe: false, nombre: 'Rutinas sin tope, inventadas por ti' },
     { id: 'encargos',       plan: 'avanzado', existe: false, nombre: 'Encargos largos: busca, compara y te cuenta' },
@@ -48,16 +51,9 @@ const FUNCIONES = Object.freeze([
     { id: 'alertas',        plan: 'avanzado', existe: false, nombre: 'Alertas a tu medida' },
     { id: 'informe',        plan: 'avanzado', existe: false, nombre: 'Informe semanal para creadores' },
     { id: 'varios_equipos', plan: 'avanzado', existe: false, nombre: 'Tus rutinas en varios celulares' },
-    { id: 'paginas',        plan: 'avanzado', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
-    { id: 'modelos_3d',     plan: 'avanzado', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
-    { id: 'documentos',     plan: 'avanzado', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
 ].map(Object.freeze));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
-
-// Con «Tu uso de Nexa» (NEXA_BOLSA=1), páginas, modelos y documentos pasan a Premium: gastan de la bolsa, al mismo precio que en Avanzado
-const GASTAN = new Set(['paginas', 'modelos_3d', 'documentos']);
-const planPara = f => (GASTAN.has(f.id) && require('./bolsa').activa() ? 'premium' : f.plan);
 
 /** El plan vigente de la cuenta. Avanzado incluye todo lo de Premium. */
 function planDe(u, en) {
@@ -70,16 +66,15 @@ const venceDe = (u, en) => { const p = planDe(u, en); return p === 'avanzado' ? 
 function puede(u, id, en) {
     const f = PORID.get(id);
     if (!f || !f.existe) return { ok: false, status: 404, code: 'NO_EXISTE', error: 'Eso todavía no lo sé hacer.' };
-    const pide = planPara(f);
-    if (rango(planDe(u, en)) >= rango(pide)) return { ok: true, funcion: f };
-    const nombre = pide === 'avanzado' ? 'Avanzado' : 'Premium';
-    return { ok: false, status: 402, code: 'PLAN', plan: pide, funcion: f.id, error: `${f.nombre} viene con ${nombre}. Es el mismo plan de Lurveta.` };
+    if (rango(planDe(u, en)) >= rango(f.plan)) return { ok: true, funcion: f };
+    const nombre = f.plan === 'avanzado' ? 'Avanzado' : 'Premium';
+    return { ok: false, status: 402, code: 'PLAN', plan: f.plan, funcion: f.id, error: `${f.nombre} viene con ${nombre}. Es el mismo plan de Lurveta.` };
 }
 
 /** Lo que ve la app: el plan, hasta cuándo y solo las funciones que existen. */
 function publico(u, en) {
     const plan = planDe(u, en);
-    return { plan, hasta: venceDe(u, en), funciones: FUNCIONES.filter(f => f.existe).map(f => ({ id: f.id, nombre: f.nombre, plan: planPara(f), incluida: rango(plan) >= rango(planPara(f)) })) };
+    return { plan, hasta: venceDe(u, en), funciones: FUNCIONES.filter(f => f.existe).map(f => ({ id: f.id, nombre: f.nombre, plan: f.plan, incluida: rango(plan) >= rango(f.plan) })) };
 }
 
 // ── El canal y la llave general ──

@@ -130,8 +130,8 @@ sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la vari
 - **Topes.** Cada 3 horas y por semana, en las mismas ventanas de `Derechos.NEXA_PREMIUM`. Después siguen los créditos comprados y los Lurs.
 - **Asistencia.** Gasta la mitad y como mucho media bolsa; lo que no cabe se cuenta en dinero, hasta `NEXA_BOLSA_ASISTENCIA_USD` al día. Si la
   base falla, la ayuda sigue sin contarse. La versión de prueba del dueño conserva los topes de antes.
-- **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Con la bolsa, páginas,
-  modelos y documentos pasan a Premium (siguen con `existe: false`). Un encargo empezado no se corta si la bolsa se acaba.
+- **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Páginas, modelos
+  y documentos vienen con Premium y Avanzado (siguen con `existe: false`); los encargos, solo con Avanzado. Un encargo empezado no se corta si la bolsa se acaba.
 - **Mano y cámara.** `POST /nexus/uso/mano { id, minutos, asistencia? }` al empezar cada tramo → `{ puede, quedan? }`.
 - **Devolución.** Cada reserva guarda su ventana y su semana, y vuelve ahí una sola vez. Las que nadie cerró se devuelven solas.
 - **Quien ya había pagado** conserva los topes por mensaje de antes si le convienen más, hasta donde ya tenía pagado.

@@ -2,7 +2,7 @@
  * creaciones.js — Nexa 0.7: páginas temporales, modelos 3D y documentos (Word, PDF, Excel y presentaciones), pedidos hablando.
  *
  * APAGADA mientras NEXA_CREACIONES no sea «1»: sin eso ninguna ruta existe. Quién puede lo dice planApp (paginas, modelos_3d y
- * documentos van con Avanzado, o con Premium si «Tu uso de Nexa» está encendido, y gastan de ahí; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
+ * documentos van con Premium y Avanzado; con «Tu uso de Nexa» encendido gastan de ahí, y siempre valen los topes de MES; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
  *
  * Todo el trabajo corre aquí, no en el celular: la persona pide y puede apagarlo. Lo pedido queda en la base como una fila; si el
  * servidor se reinicia, otro turno lo retoma, y si la IA está sin cupo se intenta más tarde, hasta INTENTOS veces.
@@ -22,7 +22,7 @@ const crypto = require('node:crypto'), zlib = require('node:zlib');
 const PlanApp = require('../modulos/nexus/planApp'), Limites = require('../modulos/limites'), Bolsa = require('../modulos/nexus/bolsa');
 const encendida = (env = process.env) => env.NEXA_CREACIONES === '1';
 const FUNCION = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
-const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, con Avanzado; ajustable cuando se mida el costo
+const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, con Premium o Avanzado; ajustable cuando se mida el costo
 const DIA = 864e5, AL_DIA = 60, CAMBIOS = 20, PRESTADA = 4 * 60e3, ESPERAS = [30e3, 60e3, 2 * 60e3, 5 * 60e3, 10 * 60e3, 20 * 60e3, 40 * 60e3, 60 * 60e3, 60 * 60e3], INTENTOS = ESPERAS.length + 1, A_LA_VEZ = 2, OCULTAR_CON = 3, MAX_PEDIDO = 1200;
 const grupo = clase => (clase === 'pagina' || clase === 'modelo' ? clase : 'documento');
 const esId = v => typeof v === 'string' && /^[a-f\d]{24}$/.test(v), esPedido = v => typeof v === 'string' && /^[\w-]{8,64}$/.test(v), esToken = v => typeof v === 'string' && /^[\w-]{22}$/.test(v);
