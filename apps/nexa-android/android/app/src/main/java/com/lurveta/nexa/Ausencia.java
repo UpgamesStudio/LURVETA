@@ -201,6 +201,12 @@ final class Ausencia {
         return nombre + " dice que es urgente: " + minuscula(m) + punto(m);
     }
 
+    /** Lo que se dice en voz alta de lo urgente: quién escribió, nunca qué. */
+    static String avisoUrgente(String nombre) { return nombre + " te escribió y parece urgente. ¿Te lo leo?"; }
+    static boolean quiereOirlo(String l) {
+        return l != null && l.matches("^(?:(?:nexa|por favor|a ver|bueno) )*(?:si|sip|claro|dale|ok|okay|listo|de una|hagale|lee|leelo|lea|lealo|leeme|leemelo|dime|digame|que (?:dice|dijo|escribio|paso|quiere)|a ver|cuentame)\\b(?!.*\\b(?:llam|marc|dile|contest|respond|escribel)).*");
+    }
+
     static String minuscula(String s) {
         if (s == null || s.isEmpty()) return "";
         if (s.length() > 1 && Character.isUpperCase(s.charAt(1))) return s;          // una sigla («SOS»)

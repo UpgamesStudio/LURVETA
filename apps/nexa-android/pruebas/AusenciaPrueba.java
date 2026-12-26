@@ -124,6 +124,9 @@ public class AusenciaPrueba {
         ok("un resumen no se pone entre comillas", Ausencia.quiso(pc, "avisa que lleva el pedido el martes").equals("Avisa que lleva el pedido el martes"));
         ok("nunca promete por él", !r.matches(".*\\b(?:te responde hoy|te llama|a las \\d).*"));
         ok("sin nadie", "Mientras no estabas no me escribió nadie.".equals(Ausencia.resumenDicho(new java.util.ArrayList<>(), 1000)));
+        ok("en voz alta, quién y nada más", "Ana te escribió y parece urgente. ¿Te lo leo?".equals(Ausencia.avisoUrgente("Ana")));
+        for (String x : new String[] { "si", "si leelo", "dale", "leemelo", "que dice", "por favor si" }) ok("«" + x + "» lo quiere oír", Ausencia.quiereOirlo(x));
+        for (String x : new String[] { "", "no", "despues", "si llamala", "dile que ya voy", "llamar", "yo le escribo" }) ok("«" + x + "» no pide leerlo", !Ausencia.quiereOirlo(x));
         ok("la frase de lo urgente", "Nati dice que es urgente: se le quedaron las llaves adentro y necesita que la llames.".equals(Ausencia.frasUrgente("Nati", "Se le quedaron las llaves adentro y necesita que la llames")));
         ok("«1 h 12 min»", "1 h 12 min".equals(Ausencia.corto(72 * 60_000L)));
         ok("«2 horas»", "2 horas".equals(Ausencia.tiempo(7200_000L)));

@@ -200,8 +200,9 @@ const RESPUESTAS = {
       }
       // La versión pública: planes de Lurveta y la compra, con un proveedor de mentira
       if (u.pathname === '/nexus/app/plan') return json(200, { ok: true, ...plan });
-      if (u.pathname === '/tienda/catalogo') return json(200, CATALOGO);
+      if (u.pathname === '/tienda/catalogo') return json(200, compra && compra.hoy && compra.cambio ? { ...CATALOGO, planes: CATALOGO.planes.map(x => (x.id === 'pase30' ? { ...x, usd: compra.hoy } : x)), local: { ...CATALOGO.local, 'plan:pase30': 60000 } } : CATALOGO);
       if (compra.sinRed && u.pathname.startsWith('/tienda/ventana')) return route.abort('internetdisconnected');
+      if (u.pathname === '/tienda/ventana' && req.method() === 'POST' && compra.hoy && cuerpo.visto !== compra.hoy) return json(409, { success: false, code: 'PRECIO_CAMBIO', error: 'El precio de este plan cambió y no se te cobró nada ahora. Vuelve a abrir los planes para verlo.' });
       if (u.pathname === '/tienda/ventana' && req.method() === 'POST' && compra.pregunta && compra.pregunta(cuerpo.si || [])) return json(409, compra.pregunta(cuerpo.si || []));
       if (u.pathname === '/tienda/ventana' && req.method() === 'POST') return compra.niega ? json(compra.niega[0], compra.niega[1]) : json(200, { success: true, url: cuerpo.medio === 'paypal' ? 'https://www.sandbox.paypal.com/checkoutnow?token=1' : 'https://sandbox.mercadopago.com.co/checkout?pref_id=1', compra: { ...COMPRA(cuerpo.medio), estado: 'abierta' } });
       if (/^\/tienda\/ventana\/[a-f\d]{24}\/cancelar$/.test(u.pathname)) return json(200, { success: true, compra: { ...COMPRA(compra.medio), estado: compra.alCancelar || 'cancelada' } });
@@ -454,7 +455,7 @@ const RESPUESTAS = {
     await boton(p, 'Pagar $56.000').click(); await llega(p, 'pago-espera');
     const v = (await tel(p)).filter(x => x[0] === 'abrirPago'), q = pedidos.filter(x => x.ruta === '/tienda/ventana').pop();
     c.prueba('abre la ventana del proveedor, encima de Nexa', v.length === 1 && /^https:\/\/sandbox\.mercadopago\.com\.co\//.test(v[0][1]) && v[0][2] === ID && !(await voz(p)).some(x => x[0] === 'abrir'), JSON.stringify(v));
-    c.prueba('al servidor solo le dice el plan y el medio', JSON.stringify(q.cuerpo) === '{"producto":"plan:pase30","medio":"mercadopago"}', JSON.stringify(q.cuerpo));
+    c.prueba('al servidor solo le dice el plan, el medio y el precio que mostró', JSON.stringify(q.cuerpo) === '{"producto":"plan:pase30","medio":"mercadopago","visto":13.99}', JSON.stringify(q.cuerpo));
     await foto(p, 'pub-07-espera'); plan = { plan: 'premium', hasta: EN(30), funciones: FUNCIONES };
     await aviso(p, 'compra-vuelta', { id: ID, no: false }); await llega(p, 'pago-listo');
     c.prueba('se enciende cuando lo confirma el servidor', /Ya tienes Premium/.test(await texto(p)) && /\$56\.000/.test(await texto(p)) && /140 Lurs/.test(await texto(p)), await texto(p));
@@ -485,6 +486,14 @@ const RESPUESTAS = {
       compra.estados = ['aprobada']; plan = { plan: 'premium', hasta: EN(30), funciones: FUNCIONES }; await llega(p, 'pago-listo'); c.prueba('si el pago entra tarde, lo corrige solo', /Ya tienes Premium/.test(await texto(p))); plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }; });
     await otra({ medio: 'paypal', estados: ['abierta'], alCancelar: 'aprobada' }, async () => { await llega(p, 'pago-espera'); await aviso(p, 'compra-vuelta', { id: ID, no: true }); await llega(p, 'pago-listo'); c.prueba('salió, pero el pago sí había entrado: gana el pago', true); });
     await otra({ medio: 'mercadopago', estados: ['pendiente'], niega: [409, { success: false, code: 'PAGO_PENDIENTE', error: 'Tienes un pago en revisión.', compra: { ...COMPRA(), estado: 'pendiente' } }] }, async () => { await llega(p, 'pago-revision'); c.prueba('con un pago en revisión no abre otra ventana', !(await tel(p)).some(x => x[0] === 'abrirPago')); });
+
+    // El precio cambió con la pantalla abierta: lo dice, muestra el de hoy y no paga nada hasta que la persona vuelve a tocar
+    { const de = pedidos.length, abiertas = async () => (await tel(p)).filter(x => x[0] === 'abrirPago').length, van = () => pedidos.slice(de).filter(x => x.m === 'POST' && x.ruta === '/tienda/ventana');
+      compra = { medio: 'mercadopago', estados: ['abierta'], hoy: 14.29 }; [ctx, p] = await abre(); await p.evaluate(() => { try { localStorage.setItem('nexa_micro', 'toque'); } catch (_) {} }); await p.reload(); await llega(p, 'inicio'); await alPago();
+      compra.cambio = true; await boton(p, 'Pagar $56.000').click(); await boton(p, 'Pagar $60.000').waitFor({ timeout: 8000 });
+      c.prueba('si el precio cambió, no cobra: muestra el de hoy', await abiertas() === 0 && van().length === 1 && van()[0].cuerpo.visto === 13.99, JSON.stringify(van().map(x => x.cuerpo)));
+      c.prueba('y lo dice', (await dichos(p)).some(x => /El precio de este plan cambió y no se te cobró nada/.test(x)), JSON.stringify(await dichos(p))); await foto(p, 'pub-14-precio-cambio');
+      await boton(p, 'Pagar $60.000').click(); await llega(p, 'pago-espera'); c.prueba('con el precio de hoy a la vista, sigue como siempre', await abiertas() === 1 && van().length === 2 && van()[1].cuerpo.visto === 14.29); await ctx.close(); }
 
     // La pregunta del servidor antes de cobrar: contesta solo la persona, y cada petición de pago se cuenta
     const pagos = desde => pedidos.slice(desde).filter(x => x.m === 'POST' && x.ruta === '/tienda/ventana'), ventanas = async () => (await tel(p)).filter(x => x[0] === 'abrirPago').length;

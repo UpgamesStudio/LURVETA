@@ -473,15 +473,21 @@ final class EmergenciaNexa {
     String marcador() {
         lineaLista(); if (activa) { activa = false; enCurso = false; cola.clear(); }      // pidió la línea mientras se llamaba a sus contactos: no se sigue con el siguiente encima
         final String linea = numeroDeLinea();
-        if (simulada) Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
-        else {
-            try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            catch (Exception e) { return "No pude abrir el marcador. Marca el " + linea + " tú."; }
-        }
+        if (!pon(linea)) return "No pude abrir el marcador. Marca el " + linea + " tú.";
         // Encima del marcador, como en el diseño: falta un toque, y es de la persona
         s.proxima = new PanelNexa.Tarjeta("Falta un toque", "Ya puse el " + linea, "Toca el botón de llamar, abajo en el centro.", "Android no me deja marcarlo sola.", null, null, true, true);
         return "Ya está el " + linea + " en el marcador. Toca el botón verde de llamar.";
     }
+
+    /** Deja un número en el marcador; quien toca llamar es la persona. */
+    boolean pon(String linea) {
+        if (simulada) { Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)"); return true; }
+        try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
+        catch (Exception e) { return false; }
+    }
+    /** { la línea de emergencias, el país de la red o de la SIM }. Sin red ni SIM el país queda vacío: ahí solo entra el número de emergencias. */
+    static String[] lineaYPais(Context c) { String n = numeroDeLinea(c); return new String[] { n, paisDeLinea }; }
+    private static volatile String paisDeLinea = "";
 
     // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
     void ofrecerLinea(String antes) { ofrecerLinea(antes, false); }
@@ -519,13 +525,14 @@ final class EmergenciaNexa {
     /** Solo en pruebas (lo fija PruebaOrden): { red, SIM, zona }, para ver qué número sale en cada país. */
     static volatile String[] pruebaPais;
     // La línea de emergencias de donde está el celular, no de donde es la SIM
-    private String numeroDeLinea() {
+    private String numeroDeLinea() { return numeroDeLinea(s); }
+    private static String numeroDeLinea(Context s) {
         String red = "", sim = "", zona = java.util.TimeZone.getDefault().getID(), pais; List<String[]> trae = new ArrayList<>();
         TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
         try { if (tm != null) { red = tm.getNetworkCountryIso(); sim = tm.getSimCountryIso(); } } catch (Exception ignorada) { /* sin teléfono */ }
         String[] p = pruebaPais; if (p != null) { red = p[0]; sim = p[1]; zona = p[2]; }
-        pais = Socorro.pais(red, sim, zona);
-        if (Build.VERSION.SDK_INT >= 29 && tm != null && tiene(Manifest.permission.READ_PHONE_STATE)) try {
+        pais = Socorro.pais(red, sim, zona); paisDeLinea = Socorro.pais(red, sim, "");
+        if (Build.VERSION.SDK_INT >= 29 && tm != null && s.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) try {
             for (List<android.telephony.emergency.EmergencyNumber> l : tm.getEmergencyNumberList().values()) for (android.telephony.emergency.EmergencyNumber n : l)
                 if (pais.equalsIgnoreCase(n.getCountryIso())) trae.add(new String[] { n.getNumber(), (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_POLICE) ? "p" : "") + (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_AMBULANCE) ? "a" : "") });
         } catch (Exception ignorada) { /* la tabla basta */ }

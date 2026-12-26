@@ -553,6 +553,7 @@
     callar(); dejaDeOir();
     S.ultima = texto;
     pon('tu', texto);
+    if (deAyuda(texto, porVoz)) return;
     if (!T) return charla(texto, porVoz);
     // La respuesta a una pregunta del teléfono («¿a cuál?», «¿apago?») vuelve al teléfono tal cual
     if (S.espera && conManos()) { S.espera = null; return enTelefono(texto, porVoz, null, { respuesta: true }); }
@@ -573,6 +574,26 @@
     }
     if (e.pregunta || !conManos()) return charla(texto, porVoz);
     return enTelefono(texto, porVoz, null);          // hay que pensarlo: el teléfono le pide el plan al servidor
+  }
+
+  /** Respuesta de ayuda: la contesta el teléfono, sin internet, sin IA y sin cupo. Del caso solo se guarda en qué pregunta va, en memoria. */
+  function deAyuda(texto, porVoz) {
+    if (!T || typeof T.ayuda !== 'function') return false;
+    const r = json(T.ayuda(texto, S.ayuda ? JSON.stringify(S.ayuda) : ''), null);
+    S.ayuda = (r && r.estado) || null;
+    if (!r || !r.texto) return false;
+    S.espera = null; S.ultima = '';
+    if (r.llamarA && conManos()) {
+      const quien = String(r.llamarA).replace(/^(?:(?:no|s[ií]|mejor|por favor|pues)[, ]+)*(?:(?:ll[aá]ma(?:r|la|lo)?|llame|m[aá]rca(?:le)?|quiero llamar)[, ]+)?(?:(?:al?)[, ]+)?/i, '').trim() || r.llamarA;
+      pon('nexa', r.texto);
+      const pasos = [{ tipo: 'llamar', contacto: quien, peligro: 'si' }];
+      enTelefono('', porVoz, pasos, { directo: pasos });
+      return true;
+    }
+    const t = r.llamarA ? 'Busca a alguien que te acompañe ahora. ' + r.texto : r.texto;
+    pon('nexa', t);
+    verConversacion({ texto: t, porVoz });
+    return true;
   }
 
   /** Una pregunta para Nexa: va al servidor y la respuesta se ve en la conversación (y se dice, si se preguntó por voz). */
@@ -769,7 +790,7 @@
     const actua = !o.respuesta && (o.directo || !plan || plan.some(p => !DICE.test(p.tipo)));
     let pant = null, pasos = [];
     if (actua) {
-      pasos = o.directo ? ENVIO(o) : plan ? plan.map(etiqueta) : PENSAR();
+      pasos = o.directo && o.quien ? ENVIO(o) : plan ? plan.map(etiqueta) : PENSAR();
       pant = P.orden({ pasos, p: .5, alHecho: 'Listo' }, Object.assign(base(), { parar: () => { if (T) T.parar(); }, abrir: () => { dejaDeOir(); callar(); verCasa(); } }));
       ir(pant);
       O.senal('trabaja', { sonido: false });
@@ -1599,7 +1620,7 @@
   let pago = null;           // { id, medio, nombre, dias, plan, fuera, turno }
   const nombreDe = x => (x.avanzado ? 'Avanzado' : 'Premium');
   const hastaCon = (x, d) => new Date(Math.max(Date.now(), d.mio !== 'gratis' && (!x.avanzado || d.mio === 'avanzado') ? +new Date(d.hasta) : 0) + x.dias * 864e5);
-  function verPagar(x, d, medio) {
+  function verPagar(x, d, medio, antes = '') {
     callar(); dejaDeOir();
     const l = [], pesos = d.local['plan:' + x.id];
     if (d.metodos.ventana && pesos) l.push({ id: 'mercadopago', monto: pesos, moneda: (d.metodos.mercadopago && d.metodos.mercadopago.moneda) || 'COP' });
@@ -1608,7 +1629,7 @@
     const datos = { nombre: nombreDe(x), dias: x.dias, hasta: hastaCon(x, d), medios: l, sel: Math.max(0, l.findIndex(m => m.id === medio)), regalo: x.monedasRegalo || 0 };
     const p = P.pagarCon(datos, { volver: () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d), pagar: m => abrirPago(p, x, d, m) });
     ir(p);
-    preguntaVoz(p, O.publica.di.pagar(datos), [[/^(?:no|ahora no|volver|cancela)/, () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d)], ...l.map(m => [m.id === 'paypal' ? /pay ?pal|dolar/ : /mercado|pse|tarjeta|peso|saldo/, () => abrirPago(p, x, d, m)])]);
+    preguntaVoz(p, (antes ? antes + ' ' : '') + O.publica.di.pagar(datos), [[/^(?:no|ahora no|volver|cancela)/, () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d)], ...l.map(m => [m.id === 'paypal' ? /pay ?pal|dolar/ : /mercado|pse|tarjeta|peso|saldo/, () => abrirPago(p, x, d, m)])]);
   }
   let pagando = false;       // una sola petición de pago a la vez, venga de un toque, de la voz o de la pregunta
   /** si: las preguntas del servidor que la persona ya aceptó en esta compra. Sin ninguna, la petición es la de siempre. */
@@ -1617,9 +1638,18 @@
     if (pagando) return tostada('Un momento.');
     pagando = true; callar(); dejaDeOir(); p.espera(true);
     let r;
-    try { r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: Object.assign({ producto: 'plan:' + x.id, medio: m.id }, si.length ? { si } : {}), ms: 30000 }); } finally { pagando = false; }
+    try { r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: Object.assign({ producto: 'plan:' + x.id, medio: m.id, visto: x.usd }, si.length ? { si } : {}), ms: 30000 }); } finally { pagando = false; }
     if (escena.actual !== p) return p.espera(false);
     if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    // El precio cambió con esta pantalla abierta: no se cobró nada. Se trae el de hoy y se vuelve a preguntar; quien decide es la persona
+    if (r.d.code === 'PRECIO_CAMBIO') {
+      p.espera(false);
+      return conTienda(d2 => {
+        const x2 = [...d2.premium, ...d2.avanzado].find(y => y.id === x.id), t = 'El precio de este plan cambió y no se te cobró nada.';
+        tostada(t); if (!x2) { dice(t); return verPlanes(); }
+        verPagar(x2, d2, m.id, t);
+      });
+    }
     const base0 = { medio: m.id, x, d, turno: 0 }, q = !r.ok && r.d.pregunta;
     // Antes de cobrar, el servidor pregunta algo: solo la persona contesta. Si vuelve a preguntar lo ya aceptado, no se insiste
     if (q && q.texto && q.boton && q.si && !si.includes(String(q.si))) return preguntaPago({ texto: String(q.texto), boton: String(q.boton), que: `${nombreDe(x)} por ${O.publica.tiempo(x.dias)}`, monto: m.monto, moneda: m.moneda }, pp => abrirPago(pp, x, d, m, [...si, String(q.si)]));

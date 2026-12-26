@@ -123,6 +123,30 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** Abre el marcador con el primer contacto de emergencia o la línea de emergencias. Devuelve lo que se dice. */
     @JavascriptInterface
     public String pedirAyuda() { final String[] r = { "" }; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); actividad.runOnUiThread(() -> { r[0] = TerminosNexa.pedirAyuda(actividad); l.countDown(); }); try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* sigue */ } return r[0]; }
+    /**
+     * Respuesta de ayuda dentro de la app: la misma de la voz, aquí mismo y sin servidor. `estado`: el que devolvió la vez
+     * anterior, o "". Devuelve { texto, estado, marcar?, llamarA? } o "" si no es de ayuda. No anota ni registra la frase.
+     */
+    @JavascriptInterface
+    public String ayuda(String texto, String estado) {
+        try {
+            AyudaCaso.Estado e = null; JSONObject j = estado == null || estado.isEmpty() ? null : new JSONObject(estado);
+            if (j != null) e = new AyudaCaso.Estado(j.optString("paso"), j.optString("n"), j.optBoolean("otra"), j.optBoolean("peligro"), j.optBoolean("vez"));
+            String caso = Ayuda.caso(texto); if (e == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return "";
+            String[] l = EmergenciaNexa.lineaYPais(actividad);
+            AyudaCaso.Paso p = AyudaCaso.sigue(e, texto, caso, l[0], "co".equals(l[1])); if (p == null) return "";
+            JSONObject o = new JSONObject().put("texto", p.texto);
+            if (p.sigue != null) o.put("estado", new JSONObject().put("paso", p.sigue.paso).put("n", p.sigue.n == null ? "" : p.sigue.n).put("otra", p.sigue.otra).put("peligro", p.sigue.peligro).put("vez", p.sigue.vez));
+            if (p.llamarA != null) o.put("llamarA", p.llamarA);
+            if (p.marcar != null) {
+                o.put("marcar", p.marcar);
+                if (EmergenciaNexa.simulada) Registro.i("ManosNexa", "emergencia: marcador con el " + p.marcar + " (simulado)");
+                else try { actividad.startActivity(new android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", p.marcar, null))); }
+                catch (Exception x) { o.put("texto", "No pude abrir el marcador. Marca el " + p.marcar + " tú."); }
+            }
+            return o.toString();
+        } catch (Exception x) { return ""; }
+    }
     /** «Escribir a Lurveta»: abre el correo con la dirección que dio el servidor. La persona escribe y envía. */
     @JavascriptInterface
     public boolean terminosCorreo(String correo) {

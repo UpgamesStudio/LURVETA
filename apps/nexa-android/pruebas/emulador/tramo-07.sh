@@ -248,7 +248,8 @@ gancho "--es wa_aviso 'id=45;app=business;chat=Nati;textos=Es urgente, se me que
 espera_n 'panel: página «es urgente»' 1 25
 sleep 2; foto e07-41-urgente
 espera_n 'WAFALSO RESPUESTA a Nati' 1 25
-sleep 8
+espera_n 'parece urgente. ¿Te lo leo?' 1 20; sleep 6
+gancho "--es oido 'sí, léelo'" 1; espera_n 'panel: dice «Nati dice que es urgente' 1 15; sleep 8
 gancho "--es oido 'después'" 1
 sleep 4
 marca 'CONTESTO URGENTE' "$FC3" 30

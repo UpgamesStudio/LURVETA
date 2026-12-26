@@ -1149,7 +1149,7 @@ public class ManosNexa extends AccessibilityService {
     boolean claraSinNexa(String texto) {
         if (texto == null || texto.trim().isEmpty()) return false;
         if (espera != null && SystemClock.uptimeMillis() < esperaHasta) return true;
-        if (Ordenes.esEmergencia(texto)) return true;
+        if (Ordenes.esEmergencia(texto) || ayudaViva() != null || !Ayuda.caso(texto).isEmpty()) return true;
         String pasos = Ordenes.entender(texto);
         if (pasos != null) return !pasos.contains("\"modo\":\"cual\"");
         if (Ordenes.esPregunta(texto)) return true;
@@ -1186,6 +1186,54 @@ public class ManosNexa extends AccessibilityService {
     /** 0.7.0: el pedido vino justo tras despertarla por voz; si no resulta una orden clara, ella se cierra callada. */
     volatile boolean callaSiNoEntiende;
 
+    // ── Respuesta de ayuda ──────────────────────────────────────────────
+    // Va antes que todo, sin internet, sin IA y sin cupo. La frase no se anota en el hilo ni en el registro, y del caso solo queda en qué pregunta va
+    private volatile AyudaCaso.Estado ayuda;
+    private volatile AyudaCaso.Paso ayudaPaso;
+    private volatile long ayudaHasta;
+    private AyudaCaso.Estado ayudaViva() { if (ayuda != null && SystemClock.uptimeMillis() >= ayudaHasta) ayuda = null; return ayuda; }
+
+    /** Si es de ayuda, o sigue un caso abierto, contesta aquí mismo. false: es un pedido cualquiera. */
+    private boolean acompana(String texto) {
+        if (emergencia == null || EmergenciaNexa.enCurso) return false;
+        AyudaCaso.Estado va = ayudaViva();
+        String caso = Ayuda.caso(texto);
+        // «¿Qué le digo a mamá?»: lo que sigue es el mensaje para ella, no algo para Nexa
+        if (va == null && espera != null && SystemClock.uptimeMillis() < esperaHasta && "texto".equals(espera.optString("falta"))) return false;
+        if (va == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return false;
+        String[] l = EmergenciaNexa.lineaYPais(this); boolean co = "co".equals(l[1]);
+        AyudaCaso.Paso p = AyudaCaso.sigue(va, texto, caso, l[0], co);
+        // «Llame a la ambulancia» en medio del caso: es el número de emergencias, y ya
+        if (va != null && caso.isEmpty() && Socorro.cual(texto) > 0 && (p == null || p.marcar == null)) p = AyudaCaso.sigue(va, "pon el " + l[0], "", l[0], co);
+        ayuda = null;
+        if (p == null) return false;
+        ayudar(p); return true;
+    }
+    private void ayudar(AyudaCaso.Paso p) {
+        espera = null; sinClave = false; callaSiNoEntiende = false; ayuda = p.sigue; ayudaHasta = SystemClock.uptimeMillis() + 15 * 60000L; ayudaPaso = p;
+        if (!ocupado && mirandoDelante.get() == 0) { ordenar("[{\"tipo\":\"ayuda\"}]"); return; }
+        parar = true; decirAlTerminar = false; paraPanel = false;      // lo que estuviera haciendo se corta, callado
+        new Thread(() -> { for (int i = 0; i < 60 && ocupado; i++) SystemClock.sleep(100); ordenar("[{\"tipo\":\"ayuda\"}]"); }, "nexa-ayuda").start();
+    }
+    private Hecho pasoDeAyuda() {
+        AyudaCaso.Paso p = ayudaPaso; ayudaPaso = null;
+        if (p == null) return new Hecho("ayuda", true, AyudaCaso.SIGO);
+        if (p.sigue != null) esperar("ayuda", "sigue", null, null, null);
+        if (p.marcar != null && !emergencia.pon(p.marcar)) return new Hecho("ayuda", true, "No pude abrir el marcador. Marca el " + p.marcar + " tú.").reservado();
+        if (p.llamarA != null) {
+            // Con el «sí» a llamar a alguien: la busca y sigue la pregunta de siempre. Si no la encuentra o no contesta, ofrece la línea
+            Hecho h = llamar(p.llamarA.replaceFirst("(?iu)^(?:(?:no|si|sí|mejor|por favor|pues)[, ]+)*(?:(?:llama(?:r|la|lo)?|llame|llámala|llámalo|marca(?:le)?|m[aá]rcale|quiero llamar)[, ]+)?(?:(?:a|al)[, ]+)?", "").replaceFirst("(?iu)^el ", ""), "", false, true);
+            return (h.ok || espera != null ? h : lineaPorSalud(h.texto.replaceAll("[.\\s]+$", "") + ".")).reservado();
+        }
+        return new Hecho("ayuda", true, p.texto).reservado();
+    }
+    /** Preguntó y no contestó nadie: una vez más, y si sigue el silencio en «¿estás en peligro?», ofrece el número. true si dijo algo. */
+    boolean ayudaSinRespuesta() {
+        AyudaCaso.Estado e = ayudaViva(); if (e == null || emergencia == null || espera == null || !"ayuda".equals(espera.optString("tipo"))) return false;
+        AyudaCaso.Paso p = AyudaCaso.silencio(e, EmergenciaNexa.lineaYPais(this)[0]); if (p == null) return false;
+        ayudar(p); return true;
+    }
+
     boolean pedir(String texto) { return pedir(texto, false); }
 
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
@@ -1195,6 +1243,7 @@ public class ManosNexa extends AccessibilityService {
         if (emergencia != null && emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(texto)).matches()) texto = "falsa alarma";
         // «Cállate» con la ayuda en marcha calla la voz y nada más: la ayuda sigue, y no se le pregunta a nadie qué quiso decir
         if (EmergenciaNexa.enCurso && panel != null && Callar.cierra(texto, false) && !Callar.cancela(texto)) { panel.callar(texto); return true; }
+        if (acompana(texto)) return true;
         // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
         if ((ocupado || mirandoDelante.get() > 0) && emergencia != null && Ordenes.esEmergencia(texto)) {
             parar = true; decirAlTerminar = false; paraPanel = false;      // lo cortado termina callado: su «Lo paraste» no le habla encima a la ayuda
@@ -2526,6 +2575,7 @@ public class ManosNexa extends AccessibilityService {
                 return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"), "temporizador", "Puse un temporizador de " + Ordenes.duracionDicha(seg) + ". Suena cuando se cumpla");
             }
             case "decir": return new Hecho(tipo, true, texto);
+            case "ayuda": return pasoDeAyuda();
             case "llamar": {
                 boolean peligro = "si".equals(a.optString("peligro")) && emergencia != null && !EmergenciaNexa.enCurso;      // «llama a mi mamá, me caí»: si no se logra, se ofrece la línea
                 Hecho h = llamar(a.optString("contacto"), a.optString("app"), a.optBoolean("programada"), peligro);
@@ -4609,6 +4659,14 @@ public class ManosNexa extends AccessibilityService {
         return false;
     }
 
+    /** ¿Solo lo oye quien lleva el celular? El Bluetooth de música no cuenta: puede ser un parlante o el carro. */
+    private boolean conAudifonos() {
+        try {
+            for (android.media.AudioDeviceInfo d : ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS))
+                switch (d.getType()) { case android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET: case android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES: case 22 /* USB_HEADSET */: case 23 /* HEARING_AID */: case 26 /* BLE_HEADSET */: return true; default: break; }
+        } catch (Exception ignorada) { /* en la duda, no se lee sin preguntar */ }
+        return false;
+    }
     private Hecho urgenteAusencia(JSONObject a) {
         final String tipo = "ausencia";
         final String quien = a.optString("quien"), por = a.optString("por"), frase = Ausencia.frasUrgente(quien, a.optString("motivo"));
@@ -4626,8 +4684,12 @@ public class ManosNexa extends AccessibilityService {
             return g;
         });
         Registro.i(TAG, "contesto: muestro lo urgente");
-        String r = preguntaYEspera("Es urgente. " + frase + (lurveta ? " ¿Abro Lurveta, o lo dejas para después?" : " ¿Llamo a " + quien + ", le contesto algo, o lo dejas para después?"), t, 30000);
+        // En voz alta solo quién escribió: lo que dice lo puede oír otra persona. Se lee si dice que sí, o de una vez si lleva audífonos
+        final String que = lurveta ? " ¿Abro Lurveta, o lo dejas para después?" : " ¿Llamo a " + quien + ", le contesto algo, o lo dejas para después?";
+        boolean callado = !a.optString("motivo").trim().isEmpty() && !conAudifonos();
+        String r = preguntaYEspera(callado ? Ausencia.avisoUrgente(quien) : "Es urgente. " + frase + que, t, 30000);
         String l = r == null ? "" : norma(r);
+        if (callado && Ausencia.quiereOirlo(l)) { r = preguntaYEspera(frase + que, t, 30000); l = r == null ? "" : norma(r); }
         if (l.matches("^(?:llamar|llamala|llamalo|llama|llamale|marcale|marca|si llamala|si llamalo)\\b.*") && !lurveta) {
             // El nombre lo puso quien escribe: va como dato, nunca como una frase que se vuelva a entender
             trabajo.postDelayed(() -> { try { ordenar(new JSONArray().put(new JSONObject().put("tipo", "llamar").put("contacto", quien)).toString()); } catch (Exception ignorada) { /* claves fijas */ } }, 600);

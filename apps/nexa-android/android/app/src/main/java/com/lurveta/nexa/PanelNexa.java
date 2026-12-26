@@ -2786,7 +2786,7 @@ final class PanelNexa {
         cortado = null; trasCortado = null; cortadoPorToque = false;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
         if (s.emergencia != null && s.emergencia.insiste(false)) { s.soltarEspera(); return; }      // la línea de emergencias sí se pregunta otra vez
-        if (s.saludSinRespuesta()) return;
+        if (s.saludSinRespuesta() || s.ayudaSinRespuesta()) return;
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
         if (quedaHoja > 0 && panel != null) { int q = quedaHoja; quedaHoja = 0; oyePregunta = false; Registro.i(TAG, "panel: no contestó, la hoja se queda un rato y no oigo más"); EscuchaNexa.pausa(false); ui.removeCallbacks(autoCierre); ui.postDelayed(autoCierre, q); return; }
