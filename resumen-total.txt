@@ -1,0 +1,5 @@
+✗ el tramo 98 no dejó resumen
+✗ el tramo 98p no dejó resumen
+✗ el tramo 99 no dejó resumen
+✗ el tramo 99p no dejó resumen
+ÓRDENES BÁSICAS: 0 bien · 4 mal
