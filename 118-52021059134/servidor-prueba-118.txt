@@ -1,0 +1,15 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/comentarios con filtros
+GET /nexus/app/version versión="20" (nada)
+interruptor: buscar=real
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-1 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-2 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+interruptor: buscar=de mentira
+GET /nexus/lurveta/buscar con filtros

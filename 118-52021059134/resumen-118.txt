@@ -1,0 +1,36 @@
+marca de invitado: fetch failed
+marca de invitado: T9.4-P4.9 /
+marca de invitado: T9.4-P4.9 /
+pedida a las 23:05:16.370
+AL DECIRLO, primera: [panel: dice «Le pedí al navegador abrir «I'M Alive» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.»] a las 23:05:27.021; textos=0 título=no pintado=16 delante=FirstRunActivity; la página dice «»
+cargando, primera: 0 veces, la primera a los - s; Abrí: 0 veces, a los - s
+pedida a las 23:06:29.632
+AL DECIRLO, cortada: [panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»] a las 23:06:41.207; textos=0 título=no pintado=0 delante=ChromeTabbedActivity; la página dice «»
+cargando, cortada: 1 veces, la primera a los 11.6 s; Abrí: 0 veces, a los - s
+paquetes que no salieron (cortada): 328
+pedida a las 23:07:52.404
+paquetes que no salieron (lenta): 13
+AL DECIRLO, lenta: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 23:08:23.769; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, lenta: 1 veces, la primera a los 10.8 s; Abrí: 0 veces, a los - s
+la publicación cargó en este Android: no (a las 23:10:09.066, textos=13)
+la otra pestaña, 1: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 23:10:29.080
+AL DECIRLO, cargada1: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 23:11:01.363; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada1: 1 veces, la primera a los 9.0 s; Abrí: 0 veces, a los - s
+la otra pestaña, 2: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 23:11:46.279
+AL DECIRLO, cargada2: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 23:12:15.660; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada2: 1 veces, la primera a los 8.9 s; Abrí: 0 veces, a los - s
+dirección que abrió: lurveta.com/?id=699768c930ddf46b1304e6fc en ChromeTabbedActivity
+pedida a las 23:12:59.360
+AL DECIRLO, inexistente: [panel: dice «Lurveta ya cargó, pero no veo «Motor 3D» en la página.»] a las 23:13:31.415; textos=13 título=no pintado=61 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, inexistente: 1 veces, la primera a los 9.2 s; Abrí: 0 veces, a los - s
+✓ «Abrí» la primera vez, con los avisos de Chrome: solo si la publicación se ve
+✓ con la página en blanco nunca dice «Abrí»
+✗ sin cargar, dice «Todavía está cargando» a los seis segundos y medio, una sola vez
+✓ con la página lenta no dice «Abrí» antes de que se vea, y lo de cargando no lo repite
+SIN MEDIR: «Abrí» con la publicación a la vista; en este Android no terminó de cargar
+✓ una publicación que no existe: dice que no la ve, y nunca «Abrí»
+✗ @ana_99 se lee completo en la pantalla, con su raya baja
+✓ la página que abrió es la que pidió
+TRAMO 118: 5 bien · 2 mal
