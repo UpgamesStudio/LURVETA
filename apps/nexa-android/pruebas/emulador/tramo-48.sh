@@ -96,6 +96,14 @@ pedir 'cuéntame un chiste' 8
 echo "plan en el servidor ya aceptado: $(grep -c 'nexus/plan' "$S/servidor-prueba${SUFIJO}.txt")"
 marca 'ACEPTA CON LA TECLA' "$F" 30
 
+# 9b. Quien ya aceptó no la vuelve a ver: la app se cierra del todo, se actualiza encima y se abre de nuevo
+$ADB shell am force-stop $QUIEN; sleep 2
+$ADB install -r "$S/$CUAL" > /dev/null 2>&1 || true; sleep 3
+abre 10
+gancho "--es terminos_ver 1" 1
+echo "pantalla de Términos tras actualizar: $(timeout 10 $ADB logcat -d | grep -c 'términos: la pantalla está al frente')"
+marca 'ACTUALIZA Y ABRE' "$F" 20
+
 # 10. Otra sesión vuelve a preguntar: la aceptación va con la sesión
 gancho "--es api http://10.0.2.2:8787 --es token otra --es usuario otra --es sin_terminos 1" 2
 gancho "--es terminos_ver 1" 1

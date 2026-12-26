@@ -52,7 +52,8 @@ final class Ajustes {
             String t = token == null ? "" : token;
             // La aceptación de los Términos va con la sesión: otra sesión (o ninguna) la vuelve a consultar. La página vuelve a
             // pasar la misma sesión al abrir; esa no borra nada
-            boolean otra = t.isEmpty() || !t.equals(token(c)) || !(usuario == null ? "" : usuario).equals(usuario(c));
+            String antes = token(c);   // si la llave del teléfono aún no abre (recién encendido), no cuenta como otra sesión
+            boolean otra = t.isEmpty() || !(usuario == null ? "" : usuario).equals(usuario(c)) || !antes.isEmpty() && !t.equals(antes);
             SharedPreferences.Editor e = p(c).edit().remove("token");
             if (otra) e.remove("terminos");
             e.putString("token_c", Caja.cerrar(t)).putString("usuario", usuario == null ? "" : usuario).commit();

@@ -253,7 +253,7 @@ final class EmergenciaNexa {
             if (cuelga) Registro.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
             ventana = false; activa = false; enCurso = false;
             cola.clear(); avisados.clear();
-            if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora() + ".");
+            if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora().replaceAll("\\.$", "") + ".");
         });
         Registro.i(TAG, "emergencia: falsa alarma, avisa a " + a.size());
         return a.isEmpty() ? "Listo, detuve la emergencia." : "Listo. Les avisé que fue una falsa alarma.";
@@ -266,7 +266,7 @@ final class EmergenciaNexa {
     // ── Avisar por SMS, con la ubicación ───────────────────────────────────────────────────────────────────────
     private void avisar(final List<String[]> a) {
         if (a.isEmpty()) return;
-        String base = "Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las " + hora() + ".";
+        String base = "Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las " + hora().replaceAll("\\.$", "") + ".";
         Location l = reciente();
         if (l != null) { sms(a, base + " Estoy aquí: " + mapa(l)); avisados.addAll(a); return; }
         boolean puede = tiene(Manifest.permission.ACCESS_FINE_LOCATION) || tiene(Manifest.permission.ACCESS_COARSE_LOCATION);
