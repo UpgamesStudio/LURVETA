@@ -52,7 +52,7 @@ const nada = { info() {}, warn() {}, error() {} };
     const app = express(); app.use(express.json());
     const verificarToken = (req, res, next) => { req.usuario = String(req.headers['x-usuario'] || ''); req.usuario ? next() : res.status(401).end(); };
     const tienda = require('../rutas/tienda').registrar(app, { verificarToken, Usuario, LiveTx, Notificacion: null, paypal, acceso: {}, logger: nada, apiUrlSelf: 'https://api.prueba', Juego, mp });
-    require('../rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, urlApi: () => 'https://api.prueba', notificacionMP: tienda.notificacionMP, logger: nada, sinReloj: true });
+    const C = require('../rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, urlApi: () => 'https://api.prueba', notificacionMP: tienda.notificacionMP, logger: nada, sinReloj: true });
     await Compras.repoMongo(mongoose).listo();
     const srv = await new Promise(r => { const s = app.listen(0, '127.0.0.1', () => r(s)); }), base = `http://127.0.0.1:${srv.address().port}`;
     const ir = async (met, ruta, quien, cuerpo, extra = {}) => { const r = await fetch(base + ruta, { method: met, redirect: 'manual', headers: { 'Content-Type': 'application/json', ...(quien ? { 'x-usuario': quien } : {}), ...extra }, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); const t = await r.text(); let b; try { b = JSON.parse(t); } catch { b = t; } return { c: r.status, b, h: r.headers }; };
@@ -278,6 +278,37 @@ const nada = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await tarjeta('tito')).b.code, 'SIN_RESOLVER'); assert.strictEqual((await tarjeta('tito', { si: true })).c, 200); assert.strictEqual(await cuantos('tito'), 1);
             modo.buscar = true; await ver(); assert.strictEqual((await enPanel()).length, 0, 'ya se supo que nadie la pagó');
         });
+
+        // ── Desde la app, con cada medio de Mercado Pago: el plan llega una vez y se cobra una vez ──
+        for (const [medio, tipo] of [['tarjeta', 'credit_card'], ['saldo', 'account_money'], ['pse', 'bank_transfer']]) {
+            const abre = async (q, status) => {
+                const r = await ir('POST', '/tienda/ventana', q, { ...P30, medio: 'mercadopago' }, APP); assert.strictEqual(r.c, 200, JSON.stringify(r.b));
+                const id = status ? pagar(r.b.compra, status) : ''; if (id) pagos.get(id).payment_type_id = tipo;
+                return { id, compra: r.b.compra, url: r.b.url, ver: async () => (await ir('GET', `/tienda/ventana/${r.b.compra.id}`, q, null, APP)).b.compra };
+            };
+            await test(`${medio}: aprobado al momento, con el aviso antes de volver, repetido y a la vez`, async () => {
+                const q = `${medio}uno`; await persona(q); const x = await abre(q, 'approved');
+                assert.strictEqual((await aviso(x.id)).c, 200); assert.strictEqual(await dias(q), 30, 'antes de volver a la app ya tiene el plan');
+                await Promise.all([aviso(x.id), aviso(x.id), x.ver(), x.ver(), C.revisar()]); assert.strictEqual((await x.ver()).estado, 'aprobada');
+                assert.deepStrictEqual([await cuantos(q), await dias(q)], [1, 30]);
+            });
+            await test(`${medio}: pendiente y aprobado horas después, con la app cerrada y sin aviso`, async () => {
+                const q = `${medio}dos`; await persona(q); const x = await abre(q, 'pending'); assert.strictEqual((await x.ver()).estado, 'pendiente'); assert.strictEqual(await cuantos(q), 0);
+                assert.strictEqual((await ir('POST', '/tienda/ventana', q, { ...P30, medio: 'mercadopago' }, APP)).b.code, 'PAGO_PENDIENTE', 'mientras tanto no se cobra otra vez');
+                pagos.get(x.id).status = 'approved'; await mongoose.models.CompraVentana.updateOne({ _id: x.compra.id }, { $set: { creada: new Date(Date.now() - 9 * 3600e3), revisarEn: new Date(0) } }); await C.revisar();
+                assert.deepStrictEqual([await cuantos(q), await dias(q)], [1, 30]); await aviso(x.id); assert.strictEqual(await cuantos(q), 1, 'el aviso tardío no suma');
+            });
+            await test(`${medio}: rechazado no da nada y deja intentar otra vez; al pasar, llega una vez`, async () => {
+                const q = `${medio}tres`; await persona(q); const x = await abre(q, 'rejected'); const c = await x.ver(); assert.strictEqual(c.estado, 'rechazada'); assert.ok(c.motivo); assert.strictEqual(await cuantos(q), 0);
+                const y = await abre(q, 'approved'); await y.ver(); await aviso(y.id); assert.deepStrictEqual([await cuantos(q), await dias(q)], [1, 30]);
+            });
+            await test(`${medio}: abandonado se cancela sin cobrar; dos toques abren la misma ventana`, async () => {
+                const q = `${medio}cuatro`; await persona(q); const antes = prefs.size;
+                const [a, b] = await Promise.all([abre(q), abre(q)]); assert.strictEqual(a.compra.id, b.compra.id); assert.strictEqual(a.url, b.url); assert.strictEqual(prefs.size, antes + 1);
+                assert.strictEqual((await ir('POST', `/tienda/ventana/${a.compra.id}/cancelar`, q, {}, APP)).b.compra.estado, 'cancelada'); assert.strictEqual(await cuantos(q), 0);
+                assert.ok(vencidas.has([...prefs].find(([, p]) => p.external_reference.endsWith(a.compra.id))[0]), 'la ventana se cierra también en Mercado Pago');
+            });
+        }
 
         // ── El interruptor de PSE y saldo de Mercado Pago ──
         await test('sin TIENDA_PSE: no se ofrece ni se abre; lo ya empezado termina y se entrega; el dueño puede probar', async () => {
