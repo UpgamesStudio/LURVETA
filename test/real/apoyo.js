@@ -143,10 +143,13 @@ async function limpio(o) {
     C.prueba('copia el mensaje', await p.evaluate(() => navigator.clipboard.readText()) === '¿Puedes hablar conmigo ahora? Necesito compañía.' && await p.textContent('#lva .lva-conf .lva-c') === 'Mensaje copiado' && await p.textContent('#lva-voz') === 'Mensaje copiado');
     await decir(p, 'sí');
     C.prueba('con el texto 2, el 123 en crema', await texto(p) === T.peligro('123') && await crema(p) === 'Copiar 123', await crema(p));
-    await foto(p, 'texto-2-computador');
     await p.keyboard.press('Escape'); await espera(500);
     C.prueba('Escape cierra', !(await p.$('#lva')));
     await limpio(o);
+    o = await abrir(b, web); p = o.p;
+    await decir(p, 'sí'); await foto(p, 'texto-2-computador');
+    C.prueba('el texto 2 cabe entero en computador', await texto(p) === T.peligro('123') && await p.evaluate(() => { const t = document.querySelector('#lva .lva-texto'); return t.scrollHeight <= t.clientHeight + 1; }));
+    await p.keyboard.press('Escape'); await espera(400); await limpio(o);
     o = await abrir(b, web, { sinPortapapeles: true }); p = o.p;
     await p.click('#lva [data-n="106"]'); await espera(300);
     C.prueba('si no se pudo copiar, lo dice y deja el número marcado', await p.textContent('#lva .lva-falla') === 'No se pudo copiar. El número es 106.' && await p.evaluate(() => String(getSelection()).trim()) === '106' && await crema(p) === '');
@@ -155,12 +158,13 @@ async function limpio(o) {
 
     C.seccion('Letra al doble y pantalla baja: baja solo el texto');
     for (const [nombre, op] of [['letra-doble-celular', { celular: true, letra: 2 }], ['letra-doble-computador', { letra: 2 }], ['celular-bajo', { celular: true, vp: { width: 360, height: 520 }, dsf: 3 }], ['computador-bajo', { vp: { width: 1024, height: 480 }, dsf: 1.5 }]]) {
-      o = await abrir(b, web, op); p = o.p;
-      await foto(p, nombre);
-      C.prueba(`${nombre}: los tres botones, el campo y Cerrar a la vista`, await visibles(p), (await mide(p, '#lva .lva-acc [data-lva], #lva .lva-campo, #lva .lva-cerrar')).join('|'));
-      await decir(p, 'no'); await foto(p, `${nombre}-texto-3`);
-      C.prueba(`${nombre}: con el texto más largo también, y se puede leer entero bajando`, await visibles(p) && await p.evaluate(() => { const t = document.querySelector('#lva .lva-texto'); t.scrollTop = 1e5; return t.scrollHeight - t.clientHeight - t.scrollTop < 2 && t.clientHeight >= 40; }));
-      await p.keyboard.press('Escape'); await espera(400); await limpio(o);
+      for (const [dice, n] of [['sí', 2], ['no', 3]]) {
+        o = await abrir(b, web, op); p = o.p;
+        if (n === 2) { await foto(p, nombre); C.prueba(`${nombre}: los tres botones, el campo y Cerrar a la vista`, await visibles(p), (await mide(p, '#lva .lva-acc [data-lva], #lva .lva-campo, #lva .lva-cerrar')).join('|')); }
+        await decir(p, dice); await foto(p, `${nombre}-texto-${n}`);
+        C.prueba(`${nombre}: con el texto ${n} también, y se puede leer entero bajando`, await visibles(p) && await texto(p) === (n === 2 ? T.peligro('123') : T.sinPeligro) && await p.evaluate(() => { const t = document.querySelector('#lva .lva-texto'); t.scrollTop = 1e5; return t.scrollHeight - t.clientHeight - t.scrollTop < 2 && t.clientHeight >= 40; }));
+        await p.keyboard.press('Escape'); await espera(400); await limpio(o);
+      }
     }
 
     C.seccion('En otro país, y desde el panel de siempre');
