@@ -1,0 +1,71 @@
+# Mide el detector de «nexa» de la app con audio de una casa (música, tele, charla, golpes) y compara reglas de
+# segunda comprobación. Solo mide: no compila ni cambia la app. Resultados en la rama capturas-nexa-oido-ruido.
+name: Nexa · despertares con ruido de casa
+
+on:
+  pull_request:
+    paths:
+      - '.github/nexa-oido/medir-ruido.py'
+      - '.github/workflows/nexa-oido-ruido.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-oido-ruido-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  medir:
+    name: Despertares con música, tele, charla y ruido
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      # La APK de la que se toma el detector (nexa.bin y verificador.bin)
+      RAMA_APP: claude/nexa-oido-5-prueba
+      H_MUSICA: '3'
+      # MUSAN (Creative Commons) de OpenSLR; se salta lo que su licencia marque «no comercial»
+      MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz https://us.openslr.org/resources/17/musan.tar.gz
+      H_COLOMBIA: '3'
+      H_ESPONTANEA: '2'
+      H_RUIDO: '3'
+      H_LIBROS: '1.5'
+      H_TELE: '2'
+      # Medir con la mitad de MUSAN que el entrenamiento no usa; sin Vosk (no reconoció los nombres)
+      MUSAN_MITAD: '1'
+      SIN_VOSK: '1'
+      CAPTURAS: capturas-nexa-oido-ruido-5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 ffmpeg > /dev/null
+          python -m pip install --quiet --no-deps "openwakeword==0.6.0"
+          python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
+          python -c "import openwakeword.utils as u; u.download_models()" || true
+          # Reconocedores que corren dentro del teléfono, para confirmar el nombre por el texto (Apache 2.0 y MIT)
+          python -m pip install --quiet faster-whisper
+      - name: El detector de la app
+        run: |
+          git fetch -q origin "$RAMA_APP"
+          mkdir -p "$RUNNER_TEMP/app"
+          for f in nexa.bin verificador.bin; do git show "FETCH_HEAD:apps/nexa-android/android/app/src/main/assets/oido-nexa/$f" > "$RUNNER_TEMP/app/$f"; done
+          sha256sum "$RUNNER_TEMP"/app/*
+      - name: Medir
+        run: |
+          BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '```'; grep -E '^(MEJOR|hoy|Ninguna)|falsos:|aciertos:' "$RUNNER_TEMP/vista/informe.txt" | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publicar en la rama de capturas
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          cd "$RUNNER_TEMP/vista" || exit 0
+          git init -q && git checkout -q -b "$CAPTURAS"
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: despertares con ruido de casa ${GITHUB_SHA::7}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$CAPTURAS"
