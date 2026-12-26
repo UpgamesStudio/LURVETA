@@ -1,0 +1,63 @@
+108 llamadas en 9 voces, 40 trozos de tele sola
+
+hoy: base, 2 s antes y 1 s después
+  espera: 2.05 s de media, 6.29 s el 10 % más lento, 13.54 s la peor (llamadas 2.10, tele sola 2.01)
+  llamadas con el nombre en el texto: 86 de 108 · tele sola que dice un nombre: 1 de 120
+    «nexa» sola · silencio: 8/9
+    «nexa» sola · tele a 10 dB: 3/9
+    «nexa» y una orden · silencio: 24/27
+    «nexa» y una orden · tele a 10 dB: 18/27
+    «oye/hola nexa» · silencio: 18/18
+    «oye/hola nexa» · tele a 10 dB: 15/18
+
+base, 1,4 s antes y 0,4 después
+  espera: 1.54 s de media, 4.17 s el 10 % más lento, 12.69 s la peor (llamadas 1.21, tele sola 1.84)
+  llamadas con el nombre en el texto: 86 de 108 · tele sola que dice un nombre: 1 de 120
+    «nexa» sola · silencio: 8/9
+    «nexa» sola · tele a 10 dB: 6/9
+    «nexa» y una orden · silencio: 22/27
+    «nexa» y una orden · tele a 10 dB: 17/27
+    «oye/hola nexa» · silencio: 17/18
+    «oye/hola nexa» · tele a 10 dB: 16/18
+
+base, 1,4 + 0,4 s, tope de 8 piezas
+  espera: 0.86 s de media, 1.73 s el 10 % más lento, 2.07 s la peor (llamadas 0.77, tele sola 0.93)
+  llamadas con el nombre en el texto: 91 de 108 · tele sola que dice un nombre: 0 de 120
+    «nexa» sola · silencio: 8/9
+    «nexa» sola · tele a 10 dB: 7/9
+    «nexa» y una orden · silencio: 22/27
+    «nexa» y una orden · tele a 10 dB: 19/27
+    «oye/hola nexa» · silencio: 18/18
+    «oye/hola nexa» · tele a 10 dB: 17/18
+
+base, 1,4 + 0,4 s, tope de 8, 2 hilos
+  espera: 0.92 s de media, 1.77 s el 10 % más lento, 2.04 s la peor (llamadas 0.83, tele sola 0.99)
+  llamadas con el nombre en el texto: 90 de 108 · tele sola que dice un nombre: 0 de 120
+    «nexa» sola · silencio: 8/9
+    «nexa» sola · tele a 10 dB: 7/9
+    «nexa» y una orden · silencio: 22/27
+    «nexa» y una orden · tele a 10 dB: 18/27
+    «oye/hola nexa» · silencio: 18/18
+    «oye/hola nexa» · tele a 10 dB: 17/18
+
+tiny, 1,4 + 0,4 s, tope de 8
+  espera: 0.56 s de media, 0.96 s el 10 % más lento, 1.23 s la peor (llamadas 0.45, tele sola 0.67)
+  llamadas con el nombre en el texto: 72 de 108 · tele sola que dice un nombre: 0 de 120
+    «nexa» sola · silencio: 9/9
+    «nexa» sola · tele a 10 dB: 5/9
+    «nexa» y una orden · silencio: 15/27
+    «nexa» y una orden · tele a 10 dB: 10/27
+    «oye/hola nexa» · silencio: 18/18
+    «oye/hola nexa» · tele a 10 dB: 15/18
+
+tiny, 2 + 1 s
+  espera: 1.45 s de media, 2.99 s el 10 % más lento, 7.78 s la peor (llamadas 1.71, tele sola 1.21)
+  llamadas con el nombre en el texto: 59 de 108 · tele sola que dice un nombre: 2 de 120
+    «nexa» sola · silencio: 8/9
+    «nexa» sola · tele a 10 dB: 2/9
+    «nexa» y una orden · silencio: 15/27
+    «nexa» y una orden · tele a 10 dB: 10/27
+    «oye/hola nexa» · silencio: 17/18
+    «oye/hola nexa» · tele a 10 dB: 7/18
+
+núcleos de la máquina: 4

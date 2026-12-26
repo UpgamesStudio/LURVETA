@@ -1,0 +1,248 @@
+{
+ "hoy: base, 2 s antes y 1 s después": {
+  "media": 2.052018073567173,
+  "p90": 6.2885942459106445,
+  "max": 13.539949655532837,
+  "aciertos": [
+   86,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    8,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    3,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    18,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    15,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    24,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    18,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   1,
+   120
+  ],
+  "media_llamadas": 2.1005220766420716,
+  "media_tele": 2.008364470799764
+ },
+ "base, 1,4 s antes y 0,4 después": {
+  "media": 1.5408555530665213,
+  "p90": 4.168876647949219,
+  "max": 12.689553022384644,
+  "aciertos": [
+   86,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    8,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    6,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    17,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    16,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    22,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    17,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   1,
+   120
+  ],
+  "media_llamadas": 1.2068075272772048,
+  "media_tele": 1.8414987762769064
+ },
+ "base, 1,4 + 0,4 s, tope de 8 piezas": {
+  "media": 0.8551989940174839,
+  "p90": 1.7336297035217285,
+  "max": 2.073740005493164,
+  "aciertos": [
+   91,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    8,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    7,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    18,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    17,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    22,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    19,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   0,
+   120
+  ],
+  "media_llamadas": 0.7715890804926554,
+  "media_tele": 0.9304479161898295
+ },
+ "base, 1,4 + 0,4 s, tope de 8, 2 hilos": {
+  "media": 0.9152161395340636,
+  "p90": 1.7673730850219727,
+  "max": 2.041900873184204,
+  "aciertos": [
+   90,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    8,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    7,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    18,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    17,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    22,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    18,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   0,
+   120
+  ],
+  "media_llamadas": 0.8322195366576866,
+  "media_tele": 0.9899130821228027
+ },
+ "tiny, 1,4 + 0,4 s, tope de 8": {
+  "media": 0.5647021657542178,
+  "p90": 0.9626920223236084,
+  "max": 1.2259705066680908,
+  "aciertos": [
+   72,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    9,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    5,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    18,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    15,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    15,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    10,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   0,
+   120
+  ],
+  "media_llamadas": 0.445254815949334,
+  "media_tele": 0.6722047805786133
+ },
+ "tiny, 2 + 1 s": {
+  "media": 1.4454058544677602,
+  "p90": 2.9944100379943848,
+  "max": 7.779914140701294,
+  "aciertos": [
+   59,
+   108
+  ],
+  "por": {
+   "«nexa» sola · silencio": [
+    8,
+    9
+   ],
+   "«nexa» sola · tele a 10 dB": [
+    2,
+    9
+   ],
+   "«oye/hola nexa» · silencio": [
+    17,
+    18
+   ],
+   "«oye/hola nexa» · tele a 10 dB": [
+    7,
+    18
+   ],
+   "«nexa» y una orden · silencio": [
+    15,
+    27
+   ],
+   "«nexa» y una orden · tele a 10 dB": [
+    10,
+    27
+   ]
+  },
+  "tele_sola_con_nombre": [
+   2,
+   120
+  ],
+  "media_llamadas": 1.7120466320602983,
+  "media_tele": 1.2054291546344758
+ }
+}
