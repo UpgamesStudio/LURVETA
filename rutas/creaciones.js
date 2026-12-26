@@ -2,7 +2,7 @@
  * creaciones.js — Nexa 0.7: páginas temporales, modelos 3D y documentos (Word, PDF, Excel y presentaciones), pedidos hablando.
  *
  * APAGADA mientras NEXA_CREACIONES no sea «1»: sin eso ninguna ruta existe. Quién puede lo dice planApp (paginas, modelos_3d y
- * documentos van con Premium y Avanzado; con «Tu uso de Nexa» encendido gastan de ahí, y siempre valen los topes de MES; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
+ * documentos van con Premium y Avanzado; con «Tu uso de Nexa» encendido solo cuenta ese cupo, y sin él valen los topes de MES y AL_DIA; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
  *
  * Todo el trabajo corre aquí, no en el celular: la persona pide y puede apagarlo. Lo pedido queda en la base como una fila; si el
  * servidor se reinicia, otro turno lo retoma, y si la IA está sin cupo se intenta más tarde, hasta INTENTOS veces.
@@ -22,7 +22,7 @@ const crypto = require('node:crypto'), zlib = require('node:zlib');
 const PlanApp = require('../modulos/nexus/planApp'), Limites = require('../modulos/limites'), Bolsa = require('../modulos/nexus/bolsa');
 const encendida = (env = process.env) => env.NEXA_CREACIONES === '1';
 const FUNCION = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
-const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, con Premium o Avanzado; ajustable cuando se mida el costo
+const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, solo con «Tu uso de Nexa» apagado: sin él nada más las cuenta
 const DIA = 864e5, AL_DIA = 60, CAMBIOS = 20, PRESTADA = 4 * 60e3, ESPERAS = [30e3, 60e3, 2 * 60e3, 5 * 60e3, 10 * 60e3, 20 * 60e3, 40 * 60e3, 60 * 60e3, 60 * 60e3], INTENTOS = ESPERAS.length + 1, A_LA_VEZ = 2, OCULTAR_CON = 3, MAX_PEDIDO = 1200;
 const grupo = clase => (clase === 'pagina' || clase === 'modelo' ? clase : 'documento');
 const esId = v => typeof v === 'string' && /^[a-f\d]{24}$/.test(v), esPedido = v => typeof v === 'string' && /^[\w-]{8,64}$/.test(v), esToken = v => typeof v === 'string' && /^[\w-]{22}$/.test(v);
@@ -50,7 +50,7 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
     };
     const mia = async req => { const c = esId(req.params.id) ? await R.una(req.usuario, req.params.id) : null; if (!c) throw new Fallo(404, 'NO_ESTA', 'Esa ya no está. Se borran solas a los 7 días.'); return c; };
     const lista = c => { if (!c.json) throw new Fallo(409, 'NO_LISTA', 'Todavía no está lista.'); return c; };
-    const gasto = async (req) => { if (!(await Limites.permitir(`creaciones-rapido:${req.usuario}`, [[60e3, 6]]))) throw new Fallo(429, 'RAPIDO', 'Vas muy rápido. Espera un momento y pídemelo otra vez.'); if (!(await Limites.permitir(`creaciones:${req.usuario}`, [[DIA, AL_DIA]]))) throw new Fallo(429, 'MUCHAS_HOY', 'Por hoy ya van muchas. Mañana seguimos.'); };
+    const gasto = async (req) => { if (!(await Limites.permitir(`creaciones-rapido:${req.usuario}`, [[60e3, 6]]))) throw new Fallo(429, 'RAPIDO', 'Vas muy rápido. Espera un momento y pídemelo otra vez.'); if (!Bolsa.activa() && !(await Limites.permitir(`creaciones:${req.usuario}`, [[DIA, AL_DIA]]))) throw new Fallo(429, 'MUCHAS_HOY', 'Por hoy ya van muchas. Mañana seguimos.'); };
     // «Tu uso de Nexa»: se aparta al pedirla, al terminar se cobra lo que gastó y, si no salió, vuelve. El dueño en su versión de prueba no gasta
     const aparta = async (req, clase, cambio) => { if (!Bolsa.activa() || req.nexa.sinLimites) return null; const id = await Bolsa.crear(req.usuario, await cuentaDe(req.usuario), grupo(clase), cambio); if (!id) throw new Fallo(402, 'IA_LIMITE', `No te alcanza tu uso de Nexa para esto. ${await cuandoAlcanza(req.usuario)}`, { uso: Bolsa.publico(await Bolsa.estado(req.usuario, await cuentaDe(req.usuario))) }); return id; };
     const cuandoAlcanza = async u => { const d = await Bolsa.vuelve(u, await cuentaDe(u)); return d ? `Se renueva el ${new Date(d).toLocaleString('es-CO', { timeZone: 'America/Bogota', weekday: 'long', hour: 'numeric', minute: '2-digit' })} (hora de Colombia).` : 'Espera a que se renueve.'; };
@@ -92,7 +92,7 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
 
     app.get('/creaciones', verificarToken, h(async req => {
         const [p, m, d] = await Promise.all(['pagina', 'modelo', 'word'].map(k => no(req, k)));
-        return { creaciones: (await R.lista(req.usuario)).map(c => publica(c)), puede: { pagina: !p, modelo: !m, documento: !d }, llevas: await R.cuenta(req.usuario), topes: req.nexa?.sinLimites ? null : MES };
+        return { creaciones: (await R.lista(req.usuario)).map(c => publica(c)), puede: { pagina: !p, modelo: !m, documento: !d }, llevas: await R.cuenta(req.usuario), topes: req.nexa?.sinLimites || Bolsa.activa() ? null : MES };
     }));
     app.post('/creaciones', verificarToken, h(async (req, res) => {
         const { clase, id } = req.body || {}, pedido = typeof req.body?.pedido === 'string' ? req.body.pedido.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
@@ -100,7 +100,7 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
         if (pedido.length < 3) throw new Fallo(400, 'SIN_PEDIDO', '¿De qué la hago?'); if (pedido.length > MAX_PEDIDO) throw new Fallo(400, 'LARGO', 'Eso es muy largo. Dímelo más corto.');
         const x = await no(req, clase); if (x) { const { status, ...cuerpo } = x; return void res.status(status).json(cuerpo); }
         const veto = H.noVa(clase, pedido); if (veto) throw new Fallo(422, 'NO_VA', veto.decir);
-        const g = grupo(clase), llevas = await R.cuenta(req.usuario); if (!req.nexa.sinLimites && (llevas[g] || 0) >= MES[g]) throw new Fallo(429, 'TOPE_MES', `Ya usaste ${g === 'modelo' ? 'tus 30 modelos' : g === 'pagina' ? 'tus 100 páginas' : 'tus 100 documentos'} de este mes.`);
+        const g = grupo(clase), llevas = await R.cuenta(req.usuario); if (!req.nexa.sinLimites && !Bolsa.activa() && (llevas[g] || 0) >= MES[g]) throw new Fallo(429, 'TOPE_MES', `Ya usaste ${g === 'modelo' ? 'tus 30 modelos' : g === 'pagina' ? 'tus 100 páginas' : 'tus 100 documentos'} de este mes.`);
         const ahora = new Date(), { nueva, c } = await R.nueva({ _id: G.id(), usuario: req.usuario, pedidoId: id, clase, pedido, estado: 'creando', trabajo: { que: 'crear' }, hasta: Bolsa.activa() ? new Date(+ahora + 20e3) : ahora, intentos: 0, creado: ahora, cambiado: ahora, vence: G.dentro(G.DIAS) });
         if (nueva) { try { await gasto(req); const b = await aparta(req, clase); if (Bolsa.activa()) await R.pon(req.usuario, c._id, { bolsa: b, hasta: new Date() }); } catch (e) { await R.borra(req.usuario, c._id); throw e; } await R.suma(req.usuario, g, 1); mover(); }
         return { creacion: publica(c, true) };

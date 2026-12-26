@@ -124,7 +124,7 @@ const groq = http.createServer((q, s) => { let c = ''; q.on('data', x => { c += 
     await Usuario.create([{ usuario: 'usó-hoy', iaCreditos: 0, iaUso: { dia: new Date(Date.now() - 5 * HORA).toISOString().slice(0, 10), usados: 10 } }, { usuario: 'pagó', ...PLAN.premium, planHasta: new Date(Date.now() + 9 * DIA), iaCreditos: 0 }]); salto += 11 * 60e3;
     r = await pide('usó-hoy', 'post /nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && r.b.cuota.uso.limites[0].queda >= 96 && r.b.cuota.uso.limites[1].queda >= 98 && r.b.cuota.restantesHoy === 54, 'quien había gastado sus 10 de hoy puede seguir con los nuevos', r.b.cuota);
     r = await pide('pagó', 'get /nexus/cuota'); nota(r.b.uso.conserva?.hasta && !('quedan' in r.b.uso.conserva) && (await B.estado('pagó', PLAN.premium)).conserva.quedan === 50 && r.b.premiumLimites[0].max === 110, 'quien ya había pagado tiene los nuevos y conserva los 50 de antes hasta que venza', r.b.uso);
-    r = await pide('premium', 'get /creaciones'); nota(r.b.puede.pagina && r.b.puede.modelo && r.b.puede.documento && r.b.topes.pagina === 100, 'la app ve que puede crear, y los topes del mes', r.b.puede);
+    r = await pide('premium', 'get /creaciones'); nota(r.b.puede.pagina && r.b.puede.modelo && r.b.puede.documento && r.b.topes === null, 'la app ve que puede crear, y ningún tope del mes', r.b.puede);
     nota(!errores.some(e => /TypeError|ReferenceError|bolsa:/.test(e)), 'sin errores en el registro', errores.slice(0, 5));
     console.log(`\nCupos y creaciones juntos: ${bien} bien, ${mal} mal`); groq.close(); await mongoose.disconnect(); await m.stop(); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
