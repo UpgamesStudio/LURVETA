@@ -1586,6 +1586,8 @@ public class ManosNexa extends AccessibilityService {
         empezar();
         trabajo.post(() -> {
             String frase = texto.trim();
+            // «Quita lavar el carro», con el día ya aceptado: está en el celular, no hay nada que pensar
+            if (anterior == null) { Hecho d = DiaNexa.sacarSiEsta(this, frase); if (d != null) { terminar(true, "", d.texto, new JSONArray().put(d.json())); return; } }
             // 0.7.0: «no apagues el wifi» no se manda a pensar: ahí no hay nada que hacer. Si pide que deje algo que ya hace («no contestes más por mí»), eso sí
             if (anterior == null && PlanNo.pura(frase)) {
                 String quita = PlanNo.deja(frase), local = quita == null ? null : Ordenes.entender(quita);

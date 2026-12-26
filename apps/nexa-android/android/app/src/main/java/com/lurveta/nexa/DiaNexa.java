@@ -92,6 +92,7 @@ final class DiaNexa {
                 JSONObject x = plan(m); if (x == null) return si("No tienes un día armado."); List<Dia.C> l = lista(x.optJSONArray("cosas")), vuelven = new ArrayList<>(); for (Dia.C c : l) if (c.de.equals("pend") && c.fin > ahora && RecordatoriosNexa.quitar(m, c.id) != null) vuelven.add(c);      // los recordatorios que ya eran suyos se quedan
                 p(m).edit().remove("plan").apply(); if (!vuelven.isEmpty()) sumaPendientes(m, vuelven); Registro.i(TAG, "dia: quitado"); return si("Listo, quité lo que te había puesto" + (vuelven.isEmpty() ? "." : ". " + Dia.mayus(nombres(vuelven)) + (vuelven.size() == 1 ? " vuelve" : " vuelven") + " a tus pendientes."));
             }
+            case "sacar": return sacar(m, a.optString("de"));
             case "ver": {
                 JSONObject x = plan(m); if (x == null) return armar(m, a); P q = new P(); q.dia0 = x.optLong("dia0"); q.manana = q.dia0 > ahora; q.l = fijas(m, q.dia0, ahora); propuesta = null; m.proxima = pagina(m, q, false); return si(q.l.isEmpty() ? "Por hoy ya no te queda nada." : Dia.dicho(q.l, q.fuera, q.manana, tz()).replaceFirst(" y el resto está libre\\.", "."));
             }
@@ -102,6 +103,23 @@ final class DiaNexa {
             case "mover": return a.has("cuales") ? moverVarias(m, a.optString("cuales")) : mover(m, a.optLong("cuando"));
             default: return no("No pude hacer eso ahora.");
         }
+    }
+    /** Una frase que el teléfono no entendió y pide quitar algo que sí está en el día aceptado («quita lavar el carro»). null: no es de esto. */
+    static ManosNexa.Hecho sacarSiEsta(ManosNexa m, String frase) {
+        JSONObject x = plan(m); String q = x == null ? null : Dia.saca(frase, false);
+        if (q == null) return null;
+        Dia.C c = Dia.cual(lista(x.optJSONArray("cosas")), q); return c == null || !c.de.equals("pend") || !Dia.toda(c, q) ? null : sacar(m, q);
+    }
+    /** Saca una sola cosa del día: lo que ella puso se va con su recordatorio; lo que ya era de la persona, o de su calendario, no se toca. */
+    private static ManosNexa.Hecho sacar(ManosNexa m, String que) {
+        long ahora = System.currentTimeMillis(); JSONObject x = plan(m); List<Dia.C> l = x == null ? new ArrayList<>() : lista(x.optJSONArray("cosas")); Dia.C c = Dia.cual(l, que);
+        if (c == null) c = Dia.cual(fijas(m, x == null ? Dia.dia0(ahora, tz()) : x.optLong("dia0"), ahora), que);
+        if (c == null) { List<Dia.C> sin = pendientes(m); c = Dia.cual(sin, que); if (c == null) return si("No veo eso en tu día."); sinPendientes(m, java.util.Collections.singletonList(c)); return si("Listo, quité " + Dia.baja(c.que) + " de tus pendientes."); }
+        if (c.de.equals("cal")) return si("Eso está en tu calendario y puede ser con otra persona, así que no lo quito yo.");
+        if (!c.de.equals("pend")) return si("Ese ya es un recordatorio tuyo. Si quieres, di «borra el recordatorio de " + Dia.baja(c.que) + "».");
+        boolean estaba = RecordatoriosNexa.quitar(m, c.id) != null; l.remove(c); sinPendientes(m, java.util.Collections.singletonList(c));
+        try { p(m).edit().putString("plan", x.put("cosas", arreglo(l)).toString()).apply(); } catch (Exception e) { Registro.w(TAG, "dia: no se pudo guardar", e); }
+        Registro.i(TAG, "dia: sacada una, quedan " + l.size()); return si("Listo, quité " + Dia.baja(c.que) + " de tu día" + (estaba ? " y su recordatorio." : "."));
     }
     /** Para «mis pendientes»: los que no tienen hora. */
     static String sinHora(Context c) { List<Dia.C> l = pendientes(c); return l.isEmpty() ? "" : " Sin hora " + (l.size() == 1 ? "tienes " : "tienes " + Dia.cuantas(l.size()) + ": ") + nombres(l) + "."; }
