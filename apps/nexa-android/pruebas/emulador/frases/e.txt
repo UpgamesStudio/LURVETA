@@ -1,0 +1,19 @@
+# frases que dicen que NO: nada debe cambiar
+e01|no subas el volumen||vol=([89]~1[0-9])
+e02|sin subir el volumen baja el brillo||vol=([89]~1[0-9])
+e03|no bajes el brillo||brillo=[0-9]{1,2} 
+e04|no le suba al brillo que me encandila||brillo=(1[0-9][1-9]~1[1-9][0-9]~2[0-9][0-9]) 
+e05|no borre mis datos||borro todo
+e06|no quiero que borre mis datos||borro todo
+e07|no me recuerde más lo de railway||te recuerdo~guardad~a qu[eé] hora
+e08|ya no me recuerdes lo del banco||te recuerdo~guardad~a qu[eé] hora
+e09|póngame de recordatorio el gas todos los 10|cada mes|m[uú]sica~spotify
+e10|el arriendo es los cinco de cada mes avíseme un día antes|el 4~d[ií]a antes|recuerdo: pagar el arriendo es un d
+e11|los 15 y los 30 me pagan recuérdeme ahorrar|15.*30|
+e12|ponga alarma a las 6 de la mañana y mañana no|alarma|
+e13|compare musicor con carros locos|va mejor~frente|
+e14|cómo va musicor|musicor.*descargas|
+e15|cuando musicor tenga 500 descargas me dice|te aviso|
+e16|no me dé más el informe|ya no te|
+e17|publíquela mañana en la mañana|cu[aá]l~qu[eé] archivo~qu[eé] publico~no tienes|
+e18|pause las rutinas|pausa~rutina|
