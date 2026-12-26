@@ -9,22 +9,23 @@ muro() {   # El navegador sale a internet y a nada más: ni a este servidor, ni 
   cat > /etc/systemd/system/nexa-muro.service <<U
 [Unit]
 Description=El navegador de Nexa solo ve internet
-After=docker.service
+# Antes que Docker: al prender el servidor, el navegador nunca corre sin muro. Si el muro falla, Docker no arranca
+Before=docker.service
 PartOf=docker.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/local/sbin/nexa-muro
 [Install]
-WantedBy=docker.service
+RequiredBy=docker.service
 U
   cat > /usr/local/sbin/nexa-muro <<'M'
 #!/usr/bin/env bash
-set -eu; R=172.30.77.0/24; c() { iptables -w -C "$@" 2> /dev/null || iptables -w -I "$@"; }
+set -eu; R=172.30.77.0/24; iptables -w -N DOCKER-USER 2> /dev/null || true; c() { iptables -w -C "$@" 2> /dev/null || iptables -w -I "$@"; }
 for red in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10 127.0.0.0/8 224.0.0.0/3; do c DOCKER-USER -s $R -d $red -j DROP; done
 for a in $R 172.30.78.0/24; do c INPUT -s $a -j DROP; done   # ni este servidor, por ninguna de sus dos redes
 M
-  chmod 755 /usr/local/sbin/nexa-muro; if [ -d /run/systemd/system ]; then systemctl daemon-reload; systemctl enable nexa-muro > /dev/null 2>&1; systemctl restart nexa-muro; else /usr/local/sbin/nexa-muro; fi
+  chmod 755 /usr/local/sbin/nexa-muro; if [ -d /run/systemd/system ]; then systemctl daemon-reload; systemctl enable nexa-muro > /dev/null 2>&1; /usr/local/sbin/nexa-muro; systemctl start nexa-muro; else /usr/local/sbin/nexa-muro; fi
 }
 imagenes() { [ -n "${NAVEGADOR_IMAGEN:-}" ] || docker build -q --pull --no-cache -t nexa-navegador encargos/navegador > /dev/null; docker image inspect $NODO > /dev/null 2>&1 && [ -z "${1:-}" ] || docker pull -q $NODO > /dev/null; }
 arranca() {
@@ -41,12 +42,12 @@ arranca() {
   docker network connect nexa-adentro nexa-encargos; docker start nexa-encargos > /dev/null
 }
 case "${1:-estado}" in
-instalar) u="${2:?Falta la dirección de Lurveta}"; mkdir -p $D/carpeta $D/programa; chmod 711 $D; chown 10002:10002 $D/carpeta; chmod 700 $D/carpeta; echo "$u" > $D/lurveta; install -m 644 encargos/*.js $D/programa/; lee_clave; imagenes; arranca; echo "La casa ya pregunta por encargos";;
+instalar) u="${2:?Falta la dirección de Lurveta}"; command -v docker > /dev/null || { apt-get update -q > /dev/null; apt-get install -yq docker.io iptables > /dev/null; }; mkdir -p $D/carpeta $D/programa; chmod 711 $D; chown 10002:10002 $D/carpeta; chmod 700 $D/carpeta; echo "$u" > $D/lurveta; install -m 644 encargos/*.js $D/programa/; lee_clave; imagenes; arranca; echo "La casa ya pregunta por encargos";;
 estado) docker ps -a --filter name=nexa- --format '{{.Names}}: {{.Status}}'; docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' nexa-encargos nexa-navegador; docker logs --tail 5 nexa-encargos; du -sh $D/carpeta | awk '{print "carpeta " $1}';;
 apagar) docker stop -t 20 nexa-encargos nexa-navegador > /dev/null; echo "Apagada. Lo que iba haciendo quedó en la fila";;
 prender) docker start nexa-navegador nexa-encargos > /dev/null; echo "Prendida";;
 actualizar) install -m 644 encargos/*.js $D/programa/; imagenes si; arranca; echo "Al día";;
 clave) lee_clave; docker restart -t 20 nexa-encargos > /dev/null; echo "Clave cambiada";;
-borrar) docker rm -f nexa-encargos nexa-navegador > /dev/null 2>&1 || true; systemctl disable --now nexa-muro > /dev/null 2>&1 || true; rm -rf /srv/nexa-encargos; echo "Quitada. Anula también su clave en el celular";;
+borrar) docker rm -f nexa-encargos nexa-navegador > /dev/null 2>&1 || true; systemctl disable nexa-muro > /dev/null 2>&1 || true; rm -f /etc/systemd/system/nexa-muro.service; rm -rf /srv/nexa-encargos; echo "Quitada. Anula también su clave en el celular";;
 *) echo "encargos.sh instalar <lurveta> | estado | apagar | prender | actualizar | clave | borrar"; exit 1;;
 esac
