@@ -1,4 +1,4 @@
-# Tramo 61 (0.7, fila 1): cada recordatorio a su hora, aunque se haya pasado otro. Pedidos hablando, con el celular reiniciado de verdad y
+# Tramo 61 (0.7, fila 1): cada recordatorio a su hora, aunque se haya pasado otro. Pedidos hablando, con el Android entero apagado y
 # el reloj de verdad: se apaga en diciembre y enciende el 28 de febrero, minutos antes de las 9. Insistir en el que se pasó, o decir «en
 # dos horas», no corre ni tapa el de hoy; uno ya pagado no revive; y lo de todos los días dice el último que se pasó, no el primero.
 preparar
@@ -15,16 +15,6 @@ pide61 'recuerdame pagar la luz el ultimo dia de cada mes' 'PIDE LA LUZ'
 pide61 'recuerdame pagar el arriendo el ultimo dia de cada mes' 'PIDE EL ARRIENDO'
 gancho "--es rec_proximos 1" 1; marca 'LO GUARDADO' "$P" 20
 
-# apagado_hasta MMDDhhmmAAAA.ss: el reloj del aparato (no el de Android) queda en esa fecha y se reinicia: enciende con ella, como tras meses apagado
-apagado_hasta() {
-  touch "$RUNNER_TEMP/apagando"
-  $ADB shell "D=\$(date +%s); date $1 > /dev/null; hwclock -w; date @\$D > /dev/null; reboot" > /dev/null 2>&1 || true; sleep 25
-  timeout 200 $ADB wait-for-device; timeout 300 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 2; done' "$ADB"
-  rm -f "$RUNNER_TEMP/apagando"; $ADB shell input keyevent 82
-  local i; for i in $(seq 1 40); do gancho "--es oido_prueba 1" 1; $ADB logcat -d -s ManosNexa | grep -q 'llega por adb=true' && break; done
-  $ADB root > /dev/null 2>&1; sleep 3; timeout 60 $ADB wait-for-device
-  echo "encendió: $(fecha), accesibilidad: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
-}
 espera_hora() { local i; for i in $(seq 1 200); do [ "$($ADB shell date +%m%d%H%M%S | tr -d '\r')" -ge "$1" ] 2>/dev/null && return 0; sleep 1; done; echo "no llegó la hora $1"; }
 
 # 1. Enciende el 28 de febrero antes de las 9. Dice los que se pasaron, él dice «en dos horas», y los de las 9 suenan a las 9
@@ -46,4 +36,6 @@ espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 60; echo "dijo lo
 espera_hora 0430085958; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-4-abril
 gancho "--es oido ''" 1; espera_n 'recordatorios: suena' 4 340; echo "insistió: $(fecha)"; gancho "--es oido 'ya lo pagué'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
 gancho "--es rec_proximos 1" 1; marca 'ABRIL SIN CONTESTAR' "$P" 60
+# 4. El aparato se reinicia de verdad (vuelve con la fecha de la máquina): los tres siguen guardados
+reinicia; listo61; gancho "--es rec_proximos 1" 1; marca 'TRAS REINICIAR' "$P" 20
 echo "=== fin del tramo 61 ==="

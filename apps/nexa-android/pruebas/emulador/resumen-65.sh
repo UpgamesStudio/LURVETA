@@ -16,3 +16,6 @@ else
 fi
 ok "la rutina sigue guardada" "tramo 'SIN SERVIDOR ---' 'VENCIDO ---' | grep -q 'prueba: automáticas=1'"
 ok "al renovar vuelve sola" "apagado 'MIS RUTINAS' 'RENOVADO'"
+ok "con el servidor lento, la que le lee algo sale enseguida y una sola vez" "grep -q '^la de asistencia, a los tres segundos: 1\$' '$E' && grep -q '^la de asistencia, en total: 1\$' '$E'"
+[ $PUB = 1 ] && ok "la otra sí espera a que conteste el servidor" "grep -q '^la otra, a los tres segundos: 0\$' '$E'"
+ok "y se hace una sola vez" "grep -q '^la otra, en total: 1, brillo' '$E' && [ \$(grep -m1 '^la otra, en total' '$E' | grep -oE '[0-9]+\$') -lt 200 ]"
