@@ -49,9 +49,12 @@ const PLANES = [
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 // Los GB para el espacio profesional solo se anuncian mientras el alojamiento de archivos funciona (no se vende lo que no funciona)
 function beneficios() {
-    const A = require('../modulos/archivos'), gb = A.premiumGb();
-    return A.disponibilidad().subidas && Number.isInteger(gb) && gb > 0 ? [...BENEFICIOS_PASE, `Tu espacio de Lurveta Business sube a ${gb} GB de alojamiento de archivos`] : BENEFICIOS_PASE;
+    const A = require('../modulos/archivos'), gb = A.premiumGb(), crea = PlanApp.crea();
+    return [BENEFICIOS_PASE[0], ...(crea ? [`Nexa te hace ${crea} en su app para Android. Gastan de tu uso de Nexa`] : []), ...BENEFICIOS_PASE.slice(1),
+        ...(A.disponibilidad().subidas && Number.isInteger(gb) && gb > 0 ? [`Tu espacio de Lurveta Business sube a ${gb} GB de alojamiento de archivos`] : [])];
 }
+const PlanApp = require('../modulos/nexus/planApp');
+const nexaPublico = () => ({ ...Derechos.nexaPremiumPublico(), ...(PlanApp.crea() ? { crea: PlanApp.crea() } : {}) });
 const BENEFICIOS_PASE = [
     `${Derechos.nexaPremiumTexto()} con el modelo más potente`,
     'Más visibilidad para tus publicaciones en el inicio',
@@ -420,7 +423,7 @@ function registrar(app, deps) {
         const m = metodos();
         ok(res, {
             ahora: Date.now(),   // la web calcula con esto a qué hora abrió cada pantalla de pago, sin el reloj del celular
-            planes: planesVenta(), beneficios: beneficios(), nexaPremium: Derechos.nexaPremiumPublico(), nexaTarifa: require('../modulos/nexus/tarifa').publico(), bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE), total: { paypal: Recargo.total(p.usd, 'paypal'), tarjeta_mp: Recargo.total(p.usd, 'tarjeta_mp') } })), recargo: Recargo.publico(), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
+            planes: planesVenta(), beneficios: beneficios(), nexaPremium: nexaPublico(), nexaTarifa: require('../modulos/nexus/tarifa').publico(), bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE), total: { paypal: Recargo.total(p.usd, 'paypal'), tarjeta_mp: Recargo.total(p.usd, 'tarjeta_mp') } })), recargo: Recargo.publico(), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
             metodos: m,
             pagos: m.tarjeta ? 'ok' : (paypal.estado().motivo === 'credenciales_invalidas' || mp.estado().motivo === 'credenciales_invalidas' ? 'credenciales_invalidas' : 'sin_configurar'),
             // Precios en moneda local para la tarjeta (Mercado Pago)
@@ -466,7 +469,7 @@ function registrar(app, deps) {
                 recordatorio: u.planRecordatorio !== false,
                 saldo: u.saldo || 0, saldoBloqueado: !!u.solicitudPagoPendiente, monedas: u.monedas || 0, upcoins: UC.saldoUC(u), iaCreditos: u.iaCreditos || 0,
                 accesosComprados: accesos, descargasConPase30d: conPase,
-                historial, planes: planesVenta(), beneficios: beneficios(), nexaPremium: Derechos.nexaPremiumPublico(), metodos: metodos(),
+                historial, planes: planesVenta(), beneficios: beneficios(), nexaPremium: nexaPublico(), metodos: metodos(),
             });
         } catch (e) { logger.error(`[tienda] mi-plan: ${e.message}`); err(res, 500, 'Error al cargar tu plan'); }
     });

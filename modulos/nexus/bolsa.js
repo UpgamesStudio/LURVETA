@@ -141,6 +141,12 @@ async function crear(usuario, u, que, cambio = false) {
     const plan = PlanApp.planDe(u), a = ajustes(), l = a.planes[plan];
     return cambiar(usuario, e => (queda(e, l) >= Math.min(a.crear, l.ventana) ? nueva(e, cambio ? 'cambio' : 'crear', plan, Math.max(a.crear, APARTA[que] || 0)) : null));
 }
+/** Cuándo alcanzará para una creación si ahora no alcanza: al renovarse lo que está lleno. → fecha o null */
+async function vuelve(usuario, u) {
+    const a = ajustes(), l = a.planes[PlanApp.planDe(u)], e = alDia(await R().lee(usuario), ahora()), hace = Math.min(a.crear, l.ventana);
+    const llenas = [[V3, e.v, l.ventana], [SEM, e.s, l.semana]].filter(([, x, max]) => max - x.p < hace).map(([w, x]) => +finDe(w, x.k));
+    return llenas.length ? new Date(Math.max(...llenas)) : null;
+}
 /** Un encargo largo gasta mientras trabaja: se suma lo de cada paso, sin cortarlo a la mitad. */
 async function gastar(usuario, u, micro) {
     if (!(micro > 0)) return;
@@ -226,4 +232,4 @@ async function cerrar(req, logger) {
 /** Cómo se cuenta en los textos (planes, avisos y lo que Nexa sabe de sí misma). */
 function texto(plan = 'premium') { const l = ajustes().planes[plan]; return `unos ${l.ventana / 100} mensajes de Nexa cada 3 horas (hasta ${(l.semana / 100).toLocaleString('es-CO')} por semana)`; }
 
-module.exports = { activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };
+module.exports = { vuelve, activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };

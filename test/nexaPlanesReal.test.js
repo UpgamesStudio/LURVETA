@@ -96,7 +96,7 @@ async function servidor(uri, extra) {
     const lista = async (u, op) => { const r = await pide(u, 'GET', '/nexus/app/plan', null, op); return { ...r.b, c: r.c, tiene: Object.fromEntries((r.b?.funciones || []).map(f => [f.id, f.incluida])) }; };
     const SIEMPRE = ['estafas', 'conversar_mas', 'contesto', 'resumen_dia', 'comparar', 'estilos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe'];
     const CREAN = ['paginas', 'modelos_3d', 'documentos'], CERRADAS = ['lurveta_voz', 'rutinas_solas', 'rutinas_libres', 'varios_equipos', 'primero'];
-    const PLANDE = { estafas: 0, conversar_mas: 1, contesto: 1, resumen_dia: 1, comparar: 1, estilos: 1, paginas: 1, modelos_3d: 1, documentos: 1, dia_armado: 2, contesto_fino: 2, publicar_luego: 2, alertas: 2, informe: 2, encargos: 2 };
+    const PLANDE = { estafas: 0, conversar_mas: 1, contesto: 1, resumen_dia: 1, comparar: 1, estilos: 1, paginas: 1, modelos_3d: 1, documentos: 1, dia_armado: 2, contesto_fino: 2, publicar_luego: 2, alertas: 2, informe: 2, encargos: 2, uso_premium: 1, uso_avanzado: 2 };
     async function anuncia(titulo, abiertas, cerradas) {
         for (const u of GENTE) { const l = await lista(u);
             nota(l.c === 200 && l.plan === ['gratis', 'premium', 'avanzado'][NIVEL[u]] && abiertas.every(id => l.tiene[id] === (NIVEL[u] >= PLANDE[id])) && cerradas.every(id => !(id in l.tiene)), `${titulo}: ${u} ve ${l.plan}, con lo suyo incluido y sin nada de lo apagado`, l); }
@@ -156,8 +156,9 @@ async function servidor(uri, extra) {
 
         // ═════ 2. Con páginas, modelos 3D, documentos y encargos abiertos ═════
         console.log('\nCon páginas, modelos 3D, documentos y encargos abiertos a los planes');
-        S = await servidor(uri, { NEXA_PUBLICA: '1', NEXA_CREACIONES: '1', NEXA_CREACIONES_PLANES: '1', NEXA_CASA: '1', NEXA_CASA_PLANES: '1' });
-        await anuncia('lista', [...SIEMPRE, ...CREAN, 'encargos'], CERRADAS);
+        S = await servidor(uri, { NEXA_PUBLICA: '1', NEXA_CREACIONES: '1', NEXA_CREACIONES_PLANES: '1', NEXA_CASA: '1', NEXA_CASA_PLANES: '1', NEXA_BOLSA: '1' });   // y con los cupos nuevos, como sale la 0.7.0
+        await anuncia('lista', [...SIEMPRE.filter(x => x !== 'conversar_mas'), 'uso_premium', 'uso_avanzado', ...CREAN, 'encargos'], [...CERRADAS, 'conversar_mas']);
+        { const c = {}; for (const u of ['gratis', 'premium', 'avanzada']) c[u] = (await pide(u, 'GET', '/nexus/cuota')).b?.uso?.limites?.map(x => x.deMensajes).join(); nota(c.gratis === '55,350' && c.premium === '110,700' && c.avanzada === '330,1200', 'cupos cada 3 horas y por semana: 55 y 350, 110 y 700, 330 y 1.200', c); }
         for (const [clase, id, pedido] of COSAS) {
             const sin = llamadas.length, hay = await guardado(), no = {}; for (const u of ['gratis', 'vencida', 'duena']) no[u] = await crea(u, clase, pedido);
             nota(Object.values(no).every(x => x.c === 402 && x.b?.funcion === id && x.b.plan === 'premium'), `${id}: 402 para gratis, vencida y la dueña en la app pública`, no);
@@ -182,7 +183,7 @@ async function servidor(uri, extra) {
         for (let i = 0; i < 3 && t; i++) { const x = await casa(`/${t.id}/pensar`, { ficha: t.ficha }); nota(x.c === 200, `encargos: paso ${i + 1}`, x.b); }
         encargo = t && (await pide('avanzada', 'GET', '/casa/encargos/' + t.id)).b.encargo; nota(encargo?.estado === 'listo' && /más barato/.test(JSON.stringify(encargo.resultado ?? encargo)) && encargo.archivos?.length === 1, 'encargos: lo entrega con su archivo', encargo);
         const f = encargo?.archivos?.[0] && await pide('avanzada', 'GET', '/casa/archivos/' + encargo.archivos[0].id); nota(f && f.t.startsWith('modelo,precio'), 'encargos: y el archivo se descarga', f?.c);
-        r = await pide('avanzada', 'GET', '/casa'); nota(r.b.puede === true && r.b.llevas === 1, 'encargos: cuenta uno en el mes', r.b);
+        r = await pide('avanzada', 'GET', '/casa'); nota(r.b.puede === true && r.b.llevas === 0 && !('mes' in r.b.limites), 'encargos: con los cupos nuevos salen de su uso de Nexa, sin otro tope al mes', r.b);
         await pide('avanzada', 'POST', '/casa/encargos', { orden: 'busca vuelos a Cartagena', pedido: 'pedido-largo-2' });
         await db.collection('usuarios').updateOne({ usuario: 'avanzada' }, { $set: { avanzadoHasta: pasado } });
         nota((await casa('/tomar')).b?.encargo === null, 'encargos: si el plan se vence mientras espera, no se hace ni se gasta'); await db.collection('usuarios').updateOne({ usuario: 'avanzada' }, { $set: { avanzadoHasta: lejos } });

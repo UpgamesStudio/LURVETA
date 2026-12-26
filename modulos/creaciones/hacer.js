@@ -62,16 +62,18 @@ async function hacer(o) {
     return { ...m, voz: [Voz.decir(o.clase, { x: r, json: r.json, pagina: vista, limpio: vista, anterior: o.anterior, ajuste, base }), avisa].filter(Boolean).join(' ') };
 }
 const dormir = ms => new Promise(q => setTimeout(q, ms));
-async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: proveedor = require('../nexus/llm'), buscar = Fuentes.buscar, buscarHechos = Fuentes.hechos, articulos = Fuentes.articulos, alVivir = async () => {}, topes = REVISION }) {
-    // Con el celular apagado hay tiempo: si el proveedor pide esperar por el cupo del minuto, se espera en vez de rendirse
-    let cortada = false; const caidas0 = Fuentes.estado.caidas; const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r) return r; cortada = true; if (k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || Date.now() - t0 + ms > topes.ms) return r; cortada = false; await alVivir(uso.vueltas + 1); await dormir(Math.min(ms, 65e3) + 1500); } } };
-    const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0 }, tope = topes.usd[esDoc ? 'documento' : clase];
+async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: proveedor = require('../nexus/llm'), buscar = Fuentes.buscar, buscarHechos = Fuentes.hechos, articulos = Fuentes.articulos, alVivir = async () => {}, topes = REVISION, seguir = null }) {
+    // Con el celular apagado hay tiempo: si el proveedor pide esperar por el cupo del minuto, se espera en vez de rendirse. Si falta más
+    // de un minuto (el cupo del día), no se queda esperando aquí: vuelve a la fila, que la retoma más tarde
+    let cortada = false; const caidas0 = Fuentes.estado.caidas; const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r) return r; cortada = true; if (k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || ms > 65e3 || Date.now() - t0 + ms > topes.ms) return r; cortada = false; await alVivir(uso.vueltas + 1); await dormir(Math.min(ms, 65e3) + 1500); } } };
+    const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0, ...seguir?.uso }, tope = topes.usd[esDoc ? 'documento' : clase];
     const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, dijo = Datos.resueltas([pedido, cambio].filter(Boolean).join('. ')),
         quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido + (clase === 'modelo' ? '' : `\n\nFechas ya resueltas por el sistema, úsalas tal cual: ${dijo.join('; ')}.`);
     anterior = sinNota(anterior);
     const pedir = async o => { await alVivir(uso.vueltas + 1); const r = await llm.completar(o); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; } return r; };
     // Lo de cultura general se consulta antes de escribir
-    let consultado = null, debe = []; if (!anterior && clase !== 'modelo' && !Datos.pideSuyo(clase, pedido)) { const p = Saber.parse(await pedir(Saber.plan(pedido))); if (p) { debe = p.no_puede_faltar || []; if (Array.isArray(p.articulos)) { const l = await articulos(p.articulos, { tema: p.tema || Fuentes.tema(pedido) }).catch(() => []); consultado = l.length || !p.articulos.length ? l : null; } } }
+    // `seguir`: lo que alcanzó a hacer antes de que se acabara la IA. Se sigue desde ahí: empezar de cero gastaría otra vez lo poco que queda para todos
+    let plan = seguir?.plan || null, consultado = null, debe = []; if (!anterior && clase !== 'modelo' && !Datos.pideSuyo(clase, pedido)) { const p = plan ||= Saber.parse(await pedir(Saber.plan(pedido))); if (p) { debe = p.no_puede_faltar || []; if (Array.isArray(p.articulos)) { const l = await articulos(p.articulos, { tema: p.tema || Fuentes.tema(pedido) }).catch(() => []); consultado = l.length || !p.articulos.length ? l : null; } } }
     const conFuente = consultado?.length ? `\n\nEsto dice la Wikipedia. Toda fecha, cifra, nombre o hecho que escribas sale de aquí; si algo no está aquí, cuéntalo sin cifra. Lo que no encuentres no se le pregunta a la persona ni se deja un cuadro vacío: no pongas esa columna o esa fila. No lo copies, explícalo:\n${Saber.contexto(consultado, pedido, esDoc ? 4600 : 5200)}${debe.length ? `\n\nNo puede faltar: ${debe.slice(0, 5).join('; ')}. Haz una parte para cada cosa, en ese orden, y nada más: una página corta y cierta vale más que una larga. Si aquí no hay con qué contar una, no la pongas.` : ''}` : '';
     let pide = anterior ? `Esto es lo que ya hay:\n${JSON.stringify(anterior)}\n\nLa persona pide este cambio: ${cambio}\n\nDevuelve todo completo con SOLO ese cambio. Lo demás queda idéntico, palabra por palabra, menos una frase que con el cambio ya sería falsa.` : quiere + conFuente;
     // Groq rechaza un pedido si lo que se manda más lo que se le deja escribir pasa del cupo por minuto de la cuenta (8.000 en el plan
@@ -149,18 +151,22 @@ async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: prove
         if (!anterior && !k) { const r = await llm.completar({ mensajes: [{ role: 'user', content: `Una persona pidió este modelo 3D: «${pedido}». ¿Cuál de estos modelos es la misma cosa con otro nombre, o una muy parecida que quede bien cambiándole colores, medidas y pocas partes? Si ninguno, null. No fuerces: es mejor null que algo que no es.\n${Moldes.CLAVES.join(', ')}` }], esquema: { nombre: 'molde', forma: Moldes.ELEGIR }, maxTokens: 700, temperatura: 0, esfuerzo: 'low', timeout: 30_000 }); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; const m = require('../nexus/llm').parsearJSON(r.mensaje?.content)?.molde; if (Moldes.CLAVES.includes(m)) k = m; } }
         const base = anterior || (k && Moldes.uno(k)), r = base && await conMolde(base, k); if (r) return r; decero = !anterior;
     }
-    for (let v = 1; uso.vueltas < topes.vueltas; v++) {
+    const corrige = () => `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.`;
+    if (seguir?.json) { const { x, j, fallas } = await medir(seguir.json); if (x?.ok && fallas) { mejor = { ...x, json: j, uso, fallas }; pide = corrige(); } }
+    for (let v = 1; uso.vueltas < topes.vueltas && !(v === 1 && mejor && !mejor.fallas.length); v++) {
         await alVivir(v);
         const r = await pedirle(pide, clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low');
-        if (!r) { if (mejor) break; return { ok: false, motivo: 'SIN_IA', uso }; }
+        if (!r) { if (mejor) break; return { ok: false, motivo: 'SIN_IA', uso, sigue: { plan, uso } }; }
         const { x, j, fallas } = await mirar(r);
         if (x?.veto && mejor) break; if (x?.veto) return { ok: false, veto: x.veto, motivo: 'NO_VA', uso };
         if (x?.ok && fallas && (!mejor || peso(fallas) < peso(mejor.fallas))) { mejor = { ...x, json: j, uso, fallas }; sinMejora = 0; } else sinMejora++;
         if (mejor && !mejor.fallas.length || sinMejora >= topes.sinMejora || Date.now() - t0 > topes.ms || usd(uso) >= tope) break;
-        pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
+        pide = mejor ? corrige() : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
+    const crudo = mejor?.json;
     if (mejor && !['modelo', 'excel'].includes(clase)) mejor = await verificar(mejor);
-    if (mejor && (cortada && peso(mejor.fallas) >= 3 || !mejor.comprobada && Fuentes.estado.caidas > caidas0 && !['modelo', 'excel'].includes(clase))) mejor.cortada = true;   // quedó a medias porque la IA se quedó sin cupo: la fila la retoma más tarde
+    const sinCupo = mejor && cortada && peso(mejor.fallas) >= 3;
+    if (mejor && (sinCupo || !mejor.comprobada && Fuentes.estado.caidas > caidas0 && !['modelo', 'excel'].includes(clase))) Object.assign(mejor, { cortada: true, porFuente: !sinCupo, sigue: { plan, json: crudo, uso } });   // quedó a medias porque la IA se quedó sin cupo: la fila la retoma más tarde
     if (mejor && decero) mejor.avisa = 'No tenía un molde, así que lo armé desde cero: puede no ser exacto.';
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }

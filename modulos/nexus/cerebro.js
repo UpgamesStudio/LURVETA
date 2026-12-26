@@ -28,7 +28,8 @@ const marcada = t => { const m = new RegExp(`${MARCA}\\W{0,2}([12])?`, 'i').exec
 const quizaMarca = t => { const x = String(t || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/^\W+/, ''); return x.includes(MARCA) || MARCA.startsWith(x.slice(0, MARCA.length)); };
 
 const MAX_RONDAS = 3;
-const PLAZO_MS = 24000;        // tiempo total para responder; el cliente espera 40 s
+const PLAZO_MS = 34000;        // tiempo total para responder, con lo que toque esperar el cupo del minuto; el cliente espera 40 s
+const AGUANTA_MS = 24000;      // de ese tiempo, lo que puede esperar una llamada a que se reponga el cupo
 const PLAZO_LLAMADA_MS = 12000;
 // Memoria de la conversación: cuántos mensajes anteriores ve Nexa y cuánto de cada uno
 const TURNOS = 12, LARGO_USUARIO = 1000, LARGO_NEXA = 1000, LARGO_CODIGO = 2400;
@@ -218,7 +219,7 @@ async function responder(p, deps) {
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
-            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, esfuerzo,
+            const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, aguanta: AGUANTA_MS, esfuerzo,
                 alTexto: typeof p.alTexto === 'function' ? acc => { const t = quizaMarca(acc) ? '' : parcial(acc); if (t) p.alTexto(t); } : undefined });
             if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }

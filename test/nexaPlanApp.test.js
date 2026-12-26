@@ -136,7 +136,7 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
                 const usado = (await B.estado('cortesia', HOY)).limites[1].mensajes; nota(bolsa ? usado < 700 : usado === 700, bolsa ? 'con la bolsa, cada una gasta de «tu uso de Nexa»' : 'sin la bolsa no se cuenta por lo que gasta', String(usado));
                 const lleva = await repo.cuenta('cortesia'); nota(lleva.pagina === 1 && lleva.modelo === 1 && lleva.documento === 4, `${con}: también cuentan para el tope del mes`, JSON.stringify(lleva));
                 await repo.suma('cortesia', 'modelo', Rutas.MES.modelo - 1); const b = hechas, tope = await crear('cortesia', 'modelo'); nota(tope.c === 429 && tope.b.code === 'TOPE_MES' && hechas === b, `${con}: con el mes lleno, no hace más`);
-                Limites.permitir = async () => false; const dia = await crear('avanzado', 'pagina'); nota(dia.c === 429 && dia.b.code === 'MUCHAS_HOY' && hechas === b, `${con}: y hay un tope por día`);
+                Limites.permitir = async k => !k.startsWith('creaciones:'); const dia = await crear('avanzado', 'pagina'); nota(dia.c === 429 && dia.b.code === 'MUCHAS_HOY' && hechas === b, `${con}: y hay un tope por día`);
             }
         } finally { ABREN.forEach(k => { if (de[k] === undefined) delete process.env[k]; else process.env[k] = de[k]; }); delete require.cache[ruta]; Limites.permitir = permitir; if (antes === undefined) delete process.env.NEXA_BOLSA; else process.env.NEXA_BOLSA = antes; }
     }

@@ -23,6 +23,7 @@ const rango = p => PLANES.indexOf(p);
 // `con`: además necesita todo esto encendido, o es como si no existiera: ni se anuncia ni se puede usar.
 //   - Una variable de Railway en '1'. La primera enciende el trabajo en el servidor, para la versión de prueba del dueño; la que termina
 //     en _PLANES lo abre a quien tenga el plan, y también acepta solo algunas («paginas,documentos»). La segunda sola no hace nada.
+//   - Con «!» delante, al revés: solo mientras esa variable no esté en '1'.
 //   - Otra función de esta lista: las rutinas en varios celulares son las que arrancan solas; sin esas no hay nada que compartir.
 const FUNCIONES = Object.freeze([
     // ── Asistencia: gratis siempre ──
@@ -37,7 +38,9 @@ const FUNCIONES = Object.freeze([
     { id: 'estafas',        plan: 'gratis', existe: true,  nombre: 'Avisos de estafa y códigos leídos en voz alta' },
     { id: 'lurveta_voz',    plan: 'gratis', existe: false, nombre: 'Tu Lurveta por voz' },
     // ── Premium: que se haga solo ──
-    { id: 'conversar_mas',  plan: 'premium', existe: true,  nombre: 'Más conversación, con el modelo más potente' },
+    { id: 'conversar_mas',  plan: 'premium', existe: true,  nombre: 'Más conversación, con el modelo más potente', con: ['!NEXA_BOLSA'] },
+    // Con «Tu uso de Nexa», cada plan dice su número. Va con otro nombre porque la app 0.7.0 trae escrito «50 mensajes cada 3 horas» para `conversar_mas`
+    { id: 'uso_premium',    plan: 'premium', existe: true,  nombre: () => `Unos ${mensajes('premium')} mensajes cada 3 horas, con el modelo más potente`, con: ['NEXA_BOLSA'] },
     { id: 'contesto',       plan: 'premium', existe: true,  nombre: '«Contesto por ti» en WhatsApp Business y en Lurveta' },
     { id: 'rutinas_solas',  plan: 'premium', existe: false, nombre: 'Hasta 10 rutinas que arrancan solas', tope: 10 },
     { id: 'resumen_dia',    plan: 'premium', existe: true,  nombre: 'Tu día en Lurveta, resumido sin pedirlo' },
@@ -49,6 +52,7 @@ const FUNCIONES = Object.freeze([
     // ── Avanzado: a tu medida ──
     { id: 'rutinas_libres', plan: 'avanzado', existe: false, nombre: 'Rutinas sin tope, inventadas por ti' },
     { id: 'encargos',       plan: 'avanzado', existe: true,  nombre: 'Encargos largos: busca, compara y te cuenta', con: ['NEXA_CASA', 'NEXA_CASA_PLANES'] },
+    { id: 'uso_avanzado',   plan: 'avanzado', existe: true,  nombre: () => `Unos ${mensajes('avanzado')} mensajes cada 3 horas`, con: ['NEXA_BOLSA'] },
     { id: 'dia_armado',     plan: 'avanzado', existe: true,  nombre: 'Tu día armado, con un orden propuesto' },
     { id: 'contesto_fino',  plan: 'avanzado', existe: true,  nombre: '«Contesto por ti» con horario y trato por persona' },
     { id: 'publicar_luego', plan: 'avanzado', existe: true,  nombre: 'Publicaciones programadas en Lurveta' },
@@ -56,10 +60,12 @@ const FUNCIONES = Object.freeze([
     { id: 'informe',        plan: 'avanzado', existe: true,  nombre: 'Informe semanal para creadores' },
     { id: 'varios_equipos', plan: 'avanzado', existe: true,  nombre: 'Tus rutinas en varios celulares', con: ['rutinas_solas'] },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
-].map(({ existe, con = [], ...f }) => Object.freeze({ ...f, con: Object.freeze(con), get existe() { return existe && con.every(x => encendido(x, f.id)); } })));
+].map(({ existe, nombre, con = [], ...f }) => Object.freeze({ ...f, get nombre() { return typeof nombre === 'function' ? nombre() : nombre; }, con: Object.freeze(con), get existe() { return existe && con.every(x => encendido(x, f.id)); } })));
+const mensajes = plan => require('./bolsa').ajustes().planes[plan].ventana / 100;
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
 function encendido(x, id) {
     if (PORID.has(x)) return PORID.get(x).existe;
+    if (x[0] === '!') return String(process.env[x.slice(1)] || '').trim() !== '1';
     const v = String(process.env[x] || '').trim();
     return v === '1' || (x.endsWith('_PLANES') && v.split(',').some(y => y.trim() === id));
 }
@@ -153,6 +159,11 @@ function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('enca
     return puede;
 }
 
+/** «páginas, modelos 3D y documentos»: lo que hoy se puede crear con un plan desde la app, para los textos. '' si no hay nada abierto. */
+function crea(env = process.env) {
+    const l = abierta(env) ? [['paginas', 'páginas'], ['modelos_3d', 'modelos 3D'], ['documentos', 'documentos']].filter(([id]) => existe(id)).map(x => x[1]) : [];
+    return l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0] || '';
+}
 /** ¿Está hecha y encendida? Lo que no, no se anuncia en ninguna parte. */
 const existe = id => !!PORID.get(id)?.existe;
-module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, existe, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, beta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };
+module.exports = { crea, ENCARGOS, encargos, PLANES, FUNCIONES, existe, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, beta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };

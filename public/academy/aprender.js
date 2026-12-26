@@ -920,7 +920,7 @@
     host.innerHTML = `<div class="ac-nexus"><div class="ac-nexus-msgs" aria-live="polite"><div class="m nx">Hola, soy Nexa. Conozco esta sesión, tu ejercicio y tu código. Te doy pistas y explicaciones; las soluciones completas las construyes tú. 🙂<small>Tutor de Lurveta Academy</small></div></div>
       <div class="ac-nexus-acc">${[['explicar', 'Explica esta sesión'], ['pista', 'Dame una pista'], ['error', 'Analiza mi error'], ['codigo', 'Explica mi código'], ['ejercicio', 'Más ejercicios'], ['repaso', '¿Qué repaso?']].map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}</div>
       <form class="ac-nexus-form"><label class="ac-sr" for="ac-nx-q">Pregunta a Nexa</label><textarea id="ac-nx-q" rows="1" placeholder="${sesion ? 'Pregunta lo que no entiendas…' : 'Entra para hablar con Nexa'}"${sesion ? '' : ' disabled'}></textarea><button type="submit" aria-label="Enviar"${sesion ? '' : ' disabled'}>${ic('enviar')}</button></form>
-      <p class="ac-nexus-pie" id="ac-nx-cuota">Gasta de tu uso de Nexa. Con Premium y Avanzado es mayor.</p></div>`;
+      <p class="ac-nexus-pie" id="ac-nx-cuota">Usa el mismo cupo de Nexa que el chat.</p></div>`;
     const msgs = host.querySelector('.ac-nexus-msgs'), q = host.querySelector('textarea');
     const poner = (html, quien, pie) => { const d = document.createElement('div'); d.className = `m ${quien}`; d.innerHTML = html + (pie ? `<small>${esc(pie)}</small>` : ''); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
     const nivel = {}; let ayuda = null, conAyuda = [];   // ayuda: por dónde va la respuesta de ayuda, sin lo que se escribió

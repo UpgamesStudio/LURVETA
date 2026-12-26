@@ -74,8 +74,8 @@
   const conAcademy = () => !!E.c?.planes?.some(p => p.academy);
   // Nexa con Premium: dos límites (sale del servidor: /tienda/catalogo → nexaPremium)
   const nx3h = () => Number(E.c?.nexaPremium?.cada3h) || 50, nxSem = () => Number(E.c?.nexaPremium?.semana) || 700;
-  const nxGratis = (antes, cada) => (E.c?.nexaPremium?.bolsa ? E.c.nexaPremium.gratis.cada3h + cada : antes);   // Gratis, como lo cuenta el servidor hoy
   const nxTexto = () => (E.c?.nexaPremium?.bolsa && E.c.nexaPremium.texto) || `${nx3h()} mensajes de Nexa cada 3 horas (hasta ${nxSem()} por semana)`;
+  const nxGratis = () => (E.c?.nexaPremium?.bolsa ? `unos ${E.c.nexaPremium.gratis.cada3h} mensajes cada 3 horas` : '10 mensajes al día');
   const corto = p => { const n = { 7: 'Semanal', 30: 'Mensual', 365: 'Anual' }[p.dias] || p.nombre.replace(/^Premium\s*/, '') || p.nombre; return p.avanzado ? `Avanzado ${n.toLowerCase()}` : n; };
   const mejorValorDe = planes => mejorValor(planes.filter(p => !p.avanzado));
   const yLista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || '');
@@ -210,8 +210,8 @@
           <span class="lve-ben-ic">${ic(g.ic)}</span>
           <h3>${esc(g.t)}</h3>
           <ul>${g.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          ${g.id === 'ia' ? `<div class="lve-meter" aria-label="Sin Premium: ${nxGratis('10 mensajes al día', ' mensajes cada 3 horas')}. Con Premium: ${nxTexto()}.">
-            <div><span>Gratis</span><span class="lve-pips">${'<i></i>'.repeat(10)}</span><b>${nxGratis('10 al día', ' cada 3 h')}</b></div>
+          ${g.id === 'ia' ? `<div class="lve-meter" aria-label="Sin Premium: ${nxGratis()}. Con Premium: ${nxTexto()}.">
+            <div><span>Gratis</span><span class="lve-pips">${'<i></i>'.repeat(10)}</span><b>${E.c?.nexaPremium?.bolsa ? `${E.c.nexaPremium.gratis.cada3h} cada 3 h` : '10 al día'}</b></div>
             <div><span>Premium</span><span class="lve-inf">${ic('flash')}</span><b>${nx3h()} cada 3 h</b></div></div>` : ''}
           ${g.id === 'uc' ? `<img class="lve-ben-art" src="/public/icons/upcoin-pila.svg" alt="" aria-hidden="true">` : ''}
           ${g.id === 'cr' ? `<div class="lve-chatmock" aria-hidden="true"><span class="av">${esc((yo() || 'tú')[0].toUpperCase())}</span><span><b>@${esc(yo() || 'tu_usuario')}</b><em><img src="/public/icons/premium-crest.svg" alt="">Premium</em><small>¡Qué buen directo!</small></span></div>` : ''}
