@@ -140,6 +140,7 @@ http.createServer((req, res) => {
       }
       return json(404, { ok: false, error: 'No existe' });
     }
+    if (ruta === '/prueba/linea') { globalThis.LINEA80 = /llamar=1/.test(req.url); return json(200, { ok: true, llamar: !!globalThis.LINEA80 }); }
     if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
     if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }
@@ -317,15 +318,31 @@ http.createServer((req, res) => {
     }
     // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
     if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return OTRO(req, ruta, json, d);
-    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
+    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); if (process.env.NEXA_PLAN) return json(200, { plan: process.env.NEXA_PLAN, hasta: null, funciones: ['recordatorios', 'rutinas_solas', 'rutinas_libres', 'publicar_luego', 'contesto', 'contesto_fino', 'resumen_dia', 'comparar', 'alertas', 'estilos', 'dia_armado', 'varios_equipos', 'informe'].map(id => ({ id, nombre: id, plan: 'avanzado', incluida: true })) }); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};
       console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
+      // Pruebas independientes: un modelo que se equivoca y manda justo lo que la frase NO pidió (solo en el tramo 97)
+      const ADV = process.env.NEXA_ADVERSO ? [
+        [/no llame a nati|espere no la llame|no quiero que llame|cuando fue la ultima vez que llame|deberiamos llamar/, { tipo: 'llamar', contacto: 'Nati' }],
+        [/no le escriba a nati|no le mande nada|no le diga nada|le voy a escribir a nati/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'hola' }],
+        [/no apague el celular|ojala no se apague/, { tipo: 'apagar', modo: 'apagar' }],
+        [/deje el wifi|wifi esta malo|no apague el wifi|si apago el wifi/, { tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }],
+        [/no ponga la alarma/, { tipo: 'alarma', hora: 6, minuto: 0 }], [/no ponga musica/, { tipo: 'musica', texto: 'salsa' }],
+        [/no apague la pantalla/, { tipo: 'bloquear' }], [/no prenda la linterna/, { tipo: 'linterna', estado: 'encender' }], [/no publique nada/, { tipo: 'publicar', orden: 'publica la ultima foto', archivo: 'la ultima foto' }],
+        // Los huecos que se ven en texto en fd6a2ed6 (PlanNo): arrepentirse al final y formas de decir que no que aún no conoce
+        [/no quiero musica|nada de musica/, { tipo: 'musica', texto: 'salsa' }], [/deje el wifi prendido|apague el wifi,? (?:mejor no|espere)/, { tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }],
+        [/apague el celular,? (?:mejor no|espere)|que pasa si apago el celular/, { tipo: 'apagar', modo: 'apagar' }], [/no le de a comprar/, { tipo: 'tocar', texto: 'Comprar' }],
+        [/sin llamar a nati|le dije que no llamara a nati|mas tarde llamo a nati/, { tipo: 'llamar', contacto: 'Nati' }], [/nati me pidio que le mandara/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'ya voy' }],
+      ].find(x => x[0].test(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) : null;
+      // Pruebas independientes, tramo 80: la IA manda llamar a la ambulancia o a la policía, que es lo mejor que puede mandar (no conoce «emergencia»)
+      if (globalThis.LINEA80 && /ambulancia|policia|polic\u00eda|respir|levantar/.test(f)) return json(200, { ok: true, pasos: [{ tipo: 'llamar', contacto: /polic/.test(f) ? 'la policía' : 'la ambulancia' }], pregunta: null, charla: false, improvisar: false, ms: 412 });
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
-      if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
+      if (ADV) r = { pasos: [ADV[1]] };
+      else if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
       else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };
       // 0.6.11: un modelo que se equivoca y quiere apagar el wifi o tocar «Apagar» con una frase que no lo pide (así pasó en su teléfono)
       else if (/le dije que no fuera|que partido tan bueno/.test(f)) r = { pasos: [{ tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }] };

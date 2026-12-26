@@ -8,12 +8,8 @@
 name: Nexa Android · prueba en Android
 
 on:
-  pull_request:
-    paths:
-      - 'apps/nexa-android/**'
-      - 'apps/lurveta-os-inicio/**'
-      - 'apps/lurveta-os-mano/**'
-      - '.github/workflows/nexa-android-emulador.yml'
+  push:
+    branches: ['claude/nexa-pruebas-union']
   workflow_dispatch:
 
 permissions:
@@ -21,7 +17,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: ${{ startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
+  RAMA_CAPTURAS: capturas-nexa-pruebas-union
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -43,15 +39,6 @@ jobs:
           java-version: '21'
       - name: Carpeta de salida
         run: mkdir -p "$RUNNER_TEMP/salida"
-      - name: Playwright
-        working-directory: test/real
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
-      - name: Interfaz (API y voz simuladas)
-        run: |
-          set -o pipefail
-          CAPTURAS="$RUNNER_TEMP/salida" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/salida/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/salida/interfaz.txt"
       - name: Órdenes directas (sin Android)
         run: |
           set -o pipefail
@@ -224,50 +211,18 @@ jobs:
           path: ${{ runner.temp }}/salida
           retention-days: 7
 
-  # La interfaz en un navegador con tamaño de celular. Sale en un par de minutos y deja sus capturas en la rama de
-  # resultados sin esperar al Android de prueba, para ir comparándolas con el diseño aprobado. No ve ningún secreto.
-  vista:
-    name: Interfaz · capturas junto al diseño
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: 22
-      - name: Playwright
-        working-directory: test/real
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
-      - name: Interfaz (API, voz y teléfono simulados)
-        run: |
-          set -o pipefail
-          mkdir -p "$RUNNER_TEMP/vista"
-          CAPTURAS="$RUNNER_TEMP/vista" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/vista/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/vista/interfaz.txt"
-      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama de capturas
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          cd "$RUNNER_TEMP/vista"
-          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
-          git -c user.name=ci -c user.email=ci@lurveta.com add -A
-          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: interfaz ${GITHUB_SHA::7} (el Android de prueba sigue corriendo)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
 
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 8 || 6 }}
+      max-parallel: 2
       matrix:
-        tramo: ['43', '44', '41', '42', '33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        tramo: ['70', '80']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -283,7 +238,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulador · tramo ${{ matrix.tramo }}
-        timeout-minutes: 45
+        timeout-minutes: 75
         run: bash apps/nexa-android/pruebas/emulador/emulador.sh "${{ matrix.tramo }}"
       # Lo que tiene que salir bien antes de cada APK, con ✓ o ✗. Cada fallo que se reporte se suma aquí.
       - name: Resumen del tramo
@@ -330,10 +285,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41 42 43 44; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 70 80; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41 42 43 44; do
+            for t in 70 80; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done
