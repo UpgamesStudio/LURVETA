@@ -1,6 +1,8 @@
 # Tramo 25 (0.7, lámina 13-5): «Contesto por ti» con tu horario y un trato para cada quien. Se pone hablando, pregunta una vez, empieza
 # y para solo, y a cada quien le habla como se le dijo. Con un WhatsApp Business de mentira y el servidor de prueba.
 preparar
+# El horario que se pone aquí es de lunes a sábado de 8 a 6: si la prueba corre a esa hora, empezaría sola antes de tiempo. Se pone el reloj a las 5 de la mañana
+$ADB shell settings put global auto_time 0; $ADB shell "date $(date -u +%m%d)0500$(date -u +%Y).00" > /dev/null; echo "reloj: $($ADB shell date +%H:%M)"
 OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
 P='contesto:|panel: dice|panel: página|WAFALSO RESPUESTA|fin ok|prueba: horario'
 $ADB shell cmd notification allow_listener $OYENTE; espera_n 'mensajes: acceso a notificaciones activo' 1 20

@@ -567,8 +567,9 @@ public class ManosNexa extends AccessibilityService {
             despierto = false;
             // Con la conversación abierta nadie dijo «nexa»: pudo hablar otra persona o la tele. Ahí nada se envía sin un «sí».
             if (sinClave) {
-                String q = null;
-                for (int i = 0; i < pasos.length() && q == null; i++) {
+                java.util.List<String> todas = new ArrayList<>();      // una por cada cosa que saldría: el «sí» vale solo por lo que se dijo
+                for (int i = 0; i < pasos.length(); i++) {
+                    String q = null;
                     JSONObject a = pasos.optJSONObject(i);
                     if (a == null) continue;
                     if ("responder".equals(a.optString("tipo")) && !a.optString("texto").trim().isEmpty() && !a.optBoolean("confirmado")) {
@@ -588,7 +589,9 @@ public class ManosNexa extends AccessibilityService {
                     // …ni desbloquea, apaga, publica, borra o cambia lo que protege el celular (punto 22)
                     if (q == null && (a.optString("tipo").matches(CON_SONIDO_PIDE_SI) || "lurveta".equals(a.optString("tipo")) && a.optString("que").matches("responder|escribir|enviar|guia")) && !("privado".equals(a.optString("tipo")) && "apagar".equals(a.optString("estado"))) && Sonido.suenaOtraApp(this))
                         q = "Hay algo sonando en el celular y no sé si fuiste tú quien habló. ¿Lo hago? Dime sí o no.";
+                    if (q != null) todas.add(q);
                 }
+                String q = Cuidado.preguntaPorTodas(todas);
                 if (q != null) {
                     pausarParaElSi();
                     esperar("confirmar", "si", null, null, pasos.toString());
@@ -1066,7 +1069,7 @@ public class ManosNexa extends AccessibilityService {
             if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
         }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
-        if (!Ordenes.esEmergencia(orden) && (Callar.cierra(orden, false) || ocupado && Callar.frena(orden)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
+        if (!Ordenes.esEmergencia(orden) && (Callar.cierra(orden, false) || (ocupado || marcando()) && Callar.frena(orden)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
@@ -1083,6 +1086,7 @@ public class ManosNexa extends AccessibilityService {
     void frenar(String dicho) {
         if (EmergenciaNexa.enCurso || !Callar.frena(dicho)) return;
         if (SystemClock.uptimeMillis() < programadaAvisoHasta) { programadaFrenada = true; Registro.i(TAG, "callada: frena la programada"); }
+        if (marcando()) { marcoHasta = 0; Hecho c = colgar(); Registro.i(TAG, "callada: cuelga la llamada que acababa de marcar, " + c.ok); if (!c.ok) ui.post(() -> decirEnVoz(c.texto)); }
         if (ocupado) { parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "callada: para lo que estaba haciendo"); }
     }
     void soltarEspera() {
@@ -2329,7 +2333,7 @@ public class ManosNexa extends AccessibilityService {
                 return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"), "temporizador", "Puse un temporizador de " + Ordenes.duracionDicha(seg) + ". Suena cuando se cumpla");
             }
             case "decir": return new Hecho(tipo, true, texto);
-            case "llamar": return llamar(a.optString("contacto"), a.optString("app"));
+            case "llamar": return llamar(a.optString("contacto"), a.optString("app"), a.optBoolean("programada"));
             case "emergencia": {
                 if (emergencia == null) return new Hecho(tipo, false, "No pude empezar la emergencia");
                 String modo = a.optString("modo");
@@ -2609,7 +2613,7 @@ public class ManosNexa extends AccessibilityService {
     /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
     int tresSegundos(String aviso) {
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso)), lo = oido == null ? "" : norma(oido);
-        if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) return -1;
+        if (oido != null && Callar.para(lo)) return -1;
         return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO)) ? -2 : 1;
     }
     Hecho pideArchivos() { return publicar("", "", 0); }
@@ -3684,7 +3688,7 @@ public class ManosNexa extends AccessibilityService {
         if (a.optBoolean("confirmado") || a.optBoolean("programada") || panel == null) return null;
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
         String lo = oido == null ? "" : norma(oido);
-        if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto|asi no)\\b.*")) {
+        if (oido != null && Callar.para(lo)) {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
             return new Hecho("whatsapp", true, "Listo, no lo envié.");
         }
@@ -4556,7 +4560,18 @@ public class ManosNexa extends AccessibilityService {
      * «Llama a mamá»: busca el contacto como esté guardado y marca. Con el permiso de llamadas marca sola; sin él
      * deja el número en el marcador. «…por WhatsApp» hace la llamada de voz de WhatsApp.
      */
-    private Hecho llamar(String contacto, String app) {
+    private volatile long marcoHasta;
+    /** ¿Acaba de marcar? Un «no la llame» o un «cancele» de ese momento cuelga. */
+    boolean marcando() { return SystemClock.uptimeMillis() < marcoHasta; }
+    private static String aQuien(String nombre) { return nombre.startsWith("el ") ? "al " + nombre.substring(3) : "a " + nombre; }
+    /** Dice a quién va a llamar y marca al terminar de decirlo, sin sumar una espera: si en ese momento oye cualquier freno, no marca. */
+    private boolean avisaAntes(boolean yaDicha) { return !yaDicha && panel != null && (paraPanel || decirAlTerminar); }
+    private boolean frenoLlamada(String nombre, boolean yaDicha) {
+        if (!avisaAntes(yaDicha)) return parar;
+        String oido = decirYEsperar("Llamo " + aQuien(nombre) + ".", -1);
+        boolean no = parar || oido != null && Callar.para(oido); if (no) Registro.i(TAG, "llamar: la persona la frenó antes de marcar"); return no;
+    }
+    private Hecho llamar(String contacto, String app, boolean yaDicha) {
         String quien = contacto == null ? "" : contacto.trim();
         if (quien.isEmpty() || norma(quien).matches("(?:con )?(?:alguien|cualquiera|quien sea|una persona|otra persona|una amiga|un amigo|un contacto)")) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "¿A quién llamo?"); }
         String numero = null, nombre = null;
@@ -4582,9 +4597,10 @@ public class ManosNexa extends AccessibilityService {
             } catch (Exception ignorada) { /* sin esas filas */ }
             if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
             if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, nombre + ", " + otros)); }
+            if (frenoLlamada(nombre, yaDicha)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return new Hecho("llamar", true, "Estoy llamando a " + nombre + " por WhatsApp");
+                marcoHasta = SystemClock.uptimeMillis() + 20000; startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Hecho h = new Hecho("llamar", true, "Estoy llamando " + aQuien(nombre) + " por WhatsApp"); return avisaAntes(yaDicha) ? h.mudo() : h;
             } catch (Exception e) {
                 return new Hecho("llamar", false, "WhatsApp no aceptó la llamada a " + nombre);
             }
@@ -4596,12 +4612,15 @@ public class ManosNexa extends AccessibilityService {
             nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
         boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        if (sola && frenoLlamada(nombre, yaDicha)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
         try {
+            if (sola) marcoHasta = SystemClock.uptimeMillis() + 20000;
             startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", numero, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
             return new Hecho("llamar", false, "No pude abrir la llamada a " + nombre);
         }
-        return sola ? new Hecho("llamar", true, "Estoy llamando a " + nombre)
+        if (sola && avisaAntes(yaDicha)) return new Hecho("llamar", true, "Estoy llamando " + aQuien(nombre)).mudo();      // ya lo dijo antes de marcar: no se le habla encima al timbre
+        return sola ? new Hecho("llamar", true, "Estoy llamando " + aQuien(nombre))
             : new Hecho("llamar", true, "Dejé el número de " + nombre + " en el marcador. Para que marque sola, abre Nexa y vuelve a encender «Contactos y llamadas»");
     }
 
@@ -5572,7 +5591,7 @@ public class ManosNexa extends AccessibilityService {
             }
             String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
             String lo = oido == null ? "" : norma(oido);
-            if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) {
+            if (oido != null && Callar.para(lo)) {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
                 return new Hecho(tipo, true, "Listo, no lo envié.");
             }
@@ -6350,7 +6369,7 @@ public class ManosNexa extends AccessibilityService {
     private volatile long programadaAvisoHasta;
 
     private static boolean esFrenar(String dicho) {
-        return Parecido.llano(dicho == null ? "" : dicho).matches("^(?:nexa )?(?:espera|esperate|espere|para|frena|frenala|frenalo|detente|alto|cancela|cancelala|cancelalo|no|no la hagas|no lo hagas|todavia no|aun no|mejor no|no espera)\\b.{0,20}$");
+        return Callar.para(dicho == null ? "" : dicho);
     }
 
     private void frenarProgramada(String texto) {
@@ -6985,7 +7004,7 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.11: antes de apagar algo lo dice y deja 3 segundos para «espera» (sin preguntar nada)
         if (!encender && !(wifi && wifiReal() == 0)) {
             String oido = decirYEsperar("Apago " + nombre + ".", 3000);
-            if (oido != null && Callar.cancela(oido)) { Registro.i(TAG, "ajuste: frenado con la voz antes de apagar " + cual); return new Hecho("ajuste", true, "Listo, no apagué " + nombre + "."); }
+            if (oido != null && Callar.para(oido)) { Registro.i(TAG, "ajuste: frenado con la voz antes de apagar " + cual); return new Hecho("ajuste", true, "Listo, no apagué " + nombre + "."); }
             // el panel que dejó oír se quita, para que no tape el interruptor
             final PanelNexa p = panel;
             if (p != null) { p.antesDeTocarOtraApp(); p.cerrar(); SystemClock.sleep(600); }

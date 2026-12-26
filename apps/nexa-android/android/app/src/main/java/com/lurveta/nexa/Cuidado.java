@@ -119,6 +119,17 @@ final class Cuidado {
         return null;
     }
 
+    /** Varios envíos en una sola pregunta, con cada uno dicho entero: «¿Le envío a Nati por WhatsApp: «ya voy», y a mamita por WhatsApp: «espérame»? Dime sí o no.» null si no hay nada que preguntar. */
+    static String preguntaPorTodas(java.util.List<String> todas) {
+        java.util.List<String> l = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(todas)); if (l.isEmpty()) return null; if (l.size() == 1) return l.get(0);
+        String fin = "? Dime sí o no.", antes = "", verbo = ""; boolean demas = false; StringBuilder b = new StringBuilder(); int n = 0;
+        java.util.List<String> cosas = new java.util.ArrayList<>(); for (String q : l) if (q.startsWith("¿") && q.endsWith(fin)) cosas.add(q.substring(1, q.length() - fin.length())); else { antes = q.substring(0, Math.max(0, q.indexOf('¿'))); demas = true; }
+        if (cosas.isEmpty()) return l.get(0);
+        for (String c : cosas) { boolean ultima = n == cosas.size() - 1 && !demas; String v = c.startsWith("Le envío ") ? "Le envío " : c.startsWith("Le respondo ") ? "Le respondo " : c.startsWith("Llamo ") ? "Llamo " : "";
+            String x = n == 0 ? c : !v.isEmpty() && v.equals(verbo) ? c.substring(v.length()) : Character.toLowerCase(c.charAt(0)) + c.substring(1); verbo = v; b.append(n == 0 ? "" : ultima ? ", y " : ", ").append(x); n++; }
+        return antes + "¿" + b + (demas ? ", y hago lo demás" : "") + fin;
+    }
+
     // Nexa nunca le pide a la persona que le explique cómo se hace algo en el teléfono: eso es quedarse sin camino
     private static final Pattern RUTA = Pattern.compile(".*(?:no se como|no encuentro|no veo como|no logro encontrar|no pude encontrar|no se donde"
         + "|donde (?:esta|estan|puedo|encuentro|queda|quedan|se encuentra|lo encuentro|la encuentro|se (?:activa|enciende|prende|cambia|hace))"

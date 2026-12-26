@@ -216,19 +216,20 @@ final class PanelNexa {
             final boolean[] ya = { false };
             final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
             // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
-            tocarHoja = tj != null || ms > 0 ? una : null;
+            tocarHoja = tj != null || ms != 0 ? una : null;      // con ms negativo no espera después de hablar, pero mientras lo dice sí se puede frenar
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
             avisar(texto, () -> {
                 if (ms <= 0) { una.dicho(""); return; }
-                alOir = una;
+                alOir = una; parcial = "";
                 callado = true; sinTonoFin = true;
                 if (cuentaHoja != null) cuentaHoja.empezar();
                 escuchar();
                 ui.postDelayed(() -> {
+                    String amedias = alOir == una && parcial != null ? parcial.trim() : ""; if (!amedias.isEmpty() && esEco(amedias, false)) amedias = ""; final String dicho = amedias;      // se acabó la cuenta y estaba diciendo algo: lo que alcanzó a oír cuenta, no es silencio
                     if (alOir == una) { alOir = null; sinTonoFin = false; if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } } EscuchaNexa.pausa(false); }
-                    una.dicho("");
+                    una.dicho(dicho);
                 }, ms);
             });
         });
@@ -480,7 +481,7 @@ final class PanelNexa {
             cerradoEn = SystemClock.uptimeMillis();
             // Lo que avisaba que iba a hacer (enviar, apagar) también se entera: antes, con «nexa, cancela» dicho encima, la cuenta seguía
             if (s.emergencia != null) s.emergencia.lineaLista();
-            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena ? "cancela" : ""); } else if (tocarHoja != null && frena) tocarHoja.dicho("cancela");
+            boolean frena = Callar.frena(dicho); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(frena || Callar.para(dicho) && !Callar.agradece(dicho) ? "cancela" : ""); } else if (tocarHoja != null && frena) tocarHoja.dicho("cancela");
             s.soltarEspera(); s.frenar(dicho); GuiaNexa.fin(s);
             cerrarCallada();
         });
@@ -536,16 +537,16 @@ final class PanelNexa {
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
-                if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
+                if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || (s.ocupado() || s.marcando()) && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
                     if (s.emergencia != null) s.emergencia.lineaLista();
-                    if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
-                    else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
+                    if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.para(t) && !Callar.agradece(t) || Callar.cancela(t) ? "cancela" : ""); }
+                    else if (tocarHoja != null && (Callar.cancela(t) || Callar.frena(t))) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
                     callar(t);
                     return;
                 }
             }
             // 0.7: «espera» (o «mándalo ya») dicho encima, mientras todavía avisa que lo va a enviar, vale como el botón de su hoja
-            if (alOir == null && tocarHoja != null && ManosNexa.norma(t).matches("(?:nexa )?(?:no|(?:no )*(?:espera|esperate|espere|esperame|cancela|cancelalo|cancelar|para|parale|detente|detenlo|alto|quieto|todavia no|aun no|no lo (?:envies|mandes|hagas)|cambialo|cambia)|(?:mandalo|envialo|hazlo)(?: ya)?|enviar ya|ya)(?: .{0,20})?")) {
+            if (alOir == null && tocarHoja != null && (Callar.para(t) && t.split("\\s+").length <= 8 || ManosNexa.norma(t).matches("(?:nexa )?(?:no|(?:no )*(?:espera|esperate|espere|esperame|cancela|cancelalo|cancelar|para|parale|detente|detenlo|alto|quieto|todavia no|aun no|no lo (?:envies|mandes|hagas)|cambialo|cambia)|(?:mandalo|envialo|hazlo)(?: ya)?|enviar ya|ya)(?: .{0,20})?"))) {
                 Registro.i(TAG, "panel: lo dijo encima del aviso, cuenta desde ya"); cortado = null; trasCortado = null; tocado(t); return;
             }
             // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
