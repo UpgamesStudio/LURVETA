@@ -1,0 +1,47 @@
+# Cuánto tarda en confirmar «nexa» por el texto (Whisper dentro del teléfono), con trozos más cortos y modelos más chicos.
+# Solo mide con voces sintéticas: no compila ni cambia la app. Resultados en la rama capturas-nexa-oido-espera.
+name: Nexa · espera de la confirmación por el texto
+
+on:
+  push:
+    branches: [claude/nexa-oido-espera]
+    paths:
+      - '.github/nexa-oido/medir-espera.py'
+      - '.github/workflows/nexa-oido-espera.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-oido-espera
+  cancel-in-progress: true
+
+jobs:
+  espera:
+    name: Espera de la confirmación
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      CAPTURAS: capturas-nexa-oido-espera
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 > /dev/null
+          python -m pip install --quiet numpy huggingface_hub piper-tts faster-whisper
+      - name: Medir
+        run: python .github/nexa-oido/medir-espera.py "$RUNNER_TEMP/vista"
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/vista/espera.txt" | head -120; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publicar en la rama de capturas
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/vista" || exit 0
+          git init -q && git checkout -q -b "$CAPTURAS"
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: espera de la confirmación ${GITHUB_SHA::7}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$CAPTURAS"
