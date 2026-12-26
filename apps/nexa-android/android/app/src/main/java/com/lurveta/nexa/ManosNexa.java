@@ -120,6 +120,7 @@ public class ManosNexa extends AccessibilityService {
         hilo.start();
         trabajo = new Handler(hilo.getLooper());
         hiloCandado = new HandlerThread("nexa-candado"); hiloCandado.start(); candado = new Handler(hiloCandado.getLooper());
+        long v = getSharedPreferences("nexa_delante", MODE_PRIVATE).getLong("vetada", 0), ya = SystemClock.elapsedRealtime(); avisoVetada = v > 0 && ya >= v && ya - v < 1800000;      // media hora, y nunca de antes de un reinicio del celular
         viva = this;
         panel = new PanelNexa(this);
         // 0.6.7: los avisos de batería; Android lo llama solo cuando cambia el nivel, y al registrarlo da el de ahora
@@ -169,14 +170,14 @@ public class ManosNexa extends AccessibilityService {
             int t = e == null ? 0 : e.getEventType();
             // La última app que la persona tenía delante (sin contar a Nexa ni la barra del sistema): para volver a ella después
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                String pk = s(e.getPackageName());
+                String pk = s(e.getPackageName()); aviso(pk, s(e.getClassName()));
                 if (pk.equals(PuenteGafas.APP)) { AccessibilityNodeInfo enCelular = raizDeApp(); pk = enCelular == null ? "" : pkDe(enCelular); }
                 if (!BuildConfig.PUBLICA) {      // el inicio de Lurveta OS solo va en la versión de prueba: en la pública no queda ni su nombre
                     if (!pk.isEmpty() && !pk.equals("com.android.systemui") && !pk.contains("inputmethod") && (!pk.equals(getPackageName()) || s(e.getClassName()).matches("com\\.lurveta\\..*Activity"))) InicioNexa.camaraDelante(s(e.getClassName()).equals("com.lurveta.os.CamaraManoActivity"));
                     // El inicio de Lurveta OS va en esta misma app: estar ahí es estar en el inicio, no en lo que había abierto antes
                     if (pk.equals(getPackageName()) && s(e.getClassName()).startsWith("com.lurveta.os.")) { ultimaAppDelante = pk; if (panel != null) panel.escena(escenaDelante(pk)); }
                 }
-                if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
+                if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod") && !pk.equals(teclado)) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
                     if (panel != null) panel.escena(escenaDelante(pk));
@@ -284,6 +285,15 @@ public class ManosNexa extends AccessibilityService {
         return false;
     }
     private volatile String ultimaAppDelante = "";
+    /** ¿La última ventana que Android anunció es de una app vetada? Se guarda por si Nexa se reinicia con esa app todavía abierta, y se suelta con la primera ventana de otra. */
+    private volatile boolean avisoVetada; private String teclado = "";
+    private void aviso(String pk, String clase) {
+        boolean suya = pk.equals(getPackageName()); if (pk.isEmpty() || pk.equals("com.android.systemui") || pk.contains(".inputmethod") || pk.equals(teclado) || suya && !clase.matches("com\\.lurveta\\..*Activity")) return;
+        if (!suya && !Vetadas.paquete(pk) && !avisoVetada) return;
+        if (!suya && !pk.equals(ultimaAppDelante)) { String t = s(Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD)); teclado = t.contains("/") ? t.substring(0, t.indexOf('/')) : ""; if (pk.equals(teclado)) return; }      // el teclado encima del banco no es salir de él
+        boolean v = !suya && Vetadas.paquete(pk); if (v == avisoVetada) return; avisoVetada = v;
+        getSharedPreferences("nexa_delante", MODE_PRIVATE).edit().putLong("vetada", v ? SystemClock.elapsedRealtime() : 0).apply();
+    }
 
     /** La app que la persona tiene delante; si lo de delante es la propia Nexa (su panel, su app), la última que tenía. */
     private String appDeLaPersona() {
@@ -1894,10 +1904,10 @@ public class ManosNexa extends AccessibilityService {
         AccessibilityNodeInfo r = raizDeApp(calla);
         int f = calla[0] ? NO_CONTESTA : r == null ? LIBRE : mira(r);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && Vetadas.paquete(ultimaAppDelante)) return VETADA;      // el nombre ya lo había dicho Android
+        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && (avisoVetada || Vetadas.paquete(ultimaAppDelante))) return VETADA;      // el nombre ya lo había dicho Android
         if (f != LIBRE || !todas) return f;
         // Hay ventanas que Android no pone en la lista: ahí cuenta la última app que avisó que abría una
-        if (r != null && Vetadas.paquete(ultimaAppDelante)) return VETADA;
+        if (r != null && avisoVetada) return VETADA;
         try {
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
