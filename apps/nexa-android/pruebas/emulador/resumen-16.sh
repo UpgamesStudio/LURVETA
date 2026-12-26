@@ -1,6 +1,6 @@
 # Las comprobaciones del tramo 16 (0.7: los recordatorios que se repiten). Lo carga resumen.sh.
 R0='=== 0.7 LO QUE SE REPITE'
-ok "«el 24 me toca lo de Railway, acuérdame siempre» queda para cada mes y dice la hora que puso" "tramo '$R0' 'CADA MES ---' | grep -qi 'panel: dice «Listo. Cada mes, el 24, a las 9:00 de la mañana te recuerdo: railway. No me dijiste la hora' && tramo '$R0' 'CADA MES ---' | grep -q 'repite=mes:24 próxima=20..-..-24 09:00'"
+ok "«el 24 me toca lo de Railway, acuérdame siempre» queda para cada mes y dice la hora que puso" "tramo '$R0' 'CADA MES ---' | grep -qi 'panel: dice «Listo. Cada mes, el 24, a las 9:00 de la mañana te recuerdo: pagar railway. No me dijiste la hora' && tramo '$R0' 'CADA MES ---' | grep -q 'repite=mes:24 próxima=20..-..-24 09:00'"
 ok "«mejor a las 8» le cambia la hora a ese mismo, sin hacer otro" "tramo '$R0' 'CADA MES ---' | grep 'prueba: repite' | tail -n 1 | grep -q 'mes:24 próxima=20..-..-24 08:00'"
 ok "si falta el día del mes lo pregunta y entiende «el último»" "tramo 'CADA MES ---' 'FALTA EL DIA ---' | grep -q 'panel: dice «¿Qué día del mes?»' && tramo 'CADA MES ---' 'FALTA EL DIA ---' | grep -q 'repite=mes:31 próxima=20..-..-\(28\|29\|30\|31\) 09:00'"
 ok "pedir dos veces lo mismo no deja dos" "tramo 'CADA MES ---' 'FALTA EL DIA ---' | grep -q 'panel: dice «Ese ya lo tenías' && tramo 'CADA MES ---' 'FALTA EL DIA ---' | grep -q 'recordatorios guardados=2'"

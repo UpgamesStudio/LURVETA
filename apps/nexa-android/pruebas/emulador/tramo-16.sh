@@ -186,7 +186,12 @@ $ADB logcat -c || true
 gancho "--es otra_aviso 'id=67;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 905527'" 1
 espera_n 'panel: dice «Te llegó un código. Desbloquea' 1 25
 sleep 1; foto e16-13-codigo-bloqueado
-sleep 5
+# El aviso que pone el propio Android: ¿lo deja ver su ajuste?, y ¿puede Nexa guardarlo un rato? (solo se mide)
+echo "aviso en la pantalla bloqueada: lock_screen_allow_private_notifications=$($ADB shell settings get secure lock_screen_allow_private_notifications)"
+$ADB shell settings put secure lock_screen_allow_private_notifications 0; sleep 2; foto e16-24-aviso-ajuste-oculto
+$ADB shell settings put secure lock_screen_allow_private_notifications 1; sleep 2
+gancho "--es pospone 67" 2; foto e16-25-aviso-pospuesto
+sleep 3
 marca 'CODIGO BLOQUEADO' "$C" 30
 $ADB logcat -c || true
 $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2

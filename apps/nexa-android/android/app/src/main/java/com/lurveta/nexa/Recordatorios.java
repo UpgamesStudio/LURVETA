@@ -253,6 +253,9 @@ final class Recordatorios {
         p.pago = l.matches(".*\\b(?:pag(?:o|os|ar|arle|arles|arlo|arla|ue|a)|cobran?|cobro|vence|cuota|factura|recibo|arriendo|mensualidad|suscripcion)\\b.*");
         // «este pago», «pagar eso»: así no se sabe qué es cuando suene; se pregunta
         if (!p.repite.isEmpty() && Parecido.llano(p.texto).matches(VAGO)) p.texto = "";
+        // «El 24 me toca lo de Railway, acuérdame siempre»: una cuenta de cada mes se paga, aunque no digan «pagar» (lámina 10).
+        // Solo con lo que de verdad es una cuenta: «lo de la abuela» se queda como lo dijeron
+        if (p.repite.matches("(?:mes|anio).*") && CUENTA.matcher(Parecido.llano(p.texto)).matches()) { p.pago = true; p.texto = "pagar " + (l.contains(" del " + Parecido.llano(p.texto)) ? "el " : "") + p.texto; }
         // «recuérdame en una hora», sin nada que recordar: eso es el aviso por tiempo de siempre
         if (p.texto.isEmpty() && p.enSegundos > 0) return null;
         if (p.texto.isEmpty() && !pide && p.repite.isEmpty()) return null;
@@ -260,6 +263,10 @@ final class Recordatorios {
         return p;
     }
 
+    private static final Pattern CUENTA = Pattern.compile("(?:(?:el|la|los|las|mi|mis) )?(?:railway|netflix|spotify|youtube premium|disney(?: plus)?|hbo(?: max)?|prime video|amazon prime|paramount(?: plus)?|crunchyroll|icloud|google one|canva|chat ?gpt|vercel|hosting|dominio|servidor"
+        + "|internet|wifi|luz|energia|agua|acueducto|gas|cable|parabolica|direc ?tv|directv|movistar|tigo|wom|etb|epm|enel|codensa|vanti|plan (?:del celular|de datos|del telefono)"
+        + "|arriendo|alquiler|renta|hipoteca|administracion|tarjeta(?: de credito)?|credito|prestamo|cuota|seguro|soat|icetex|mensualidad|matricula|gimnasio|gym|predial|recibos?|servicios|facturas?|suscripcion)"
+        + "(?: (?:de|del) .{1,40})?");
     private static final String VAGO = "(?:(?:pagar|pago|hacer|tomar|lo de|hacer el) )?(?:(?:este|ese|esta|esa|el|la|un|una|mi|estos|esos) )?(?:pago|pagos|cuenta|eso|esto|cosa|pagar|vaina|tarea esta)";
 
     /** 0.6.7: el tiempo dicho en la frase y, en resto[0], la frase sin él (para programar una acción a esa hora). */

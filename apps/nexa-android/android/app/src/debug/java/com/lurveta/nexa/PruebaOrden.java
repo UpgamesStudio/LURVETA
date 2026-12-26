@@ -398,6 +398,16 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("olvida_persona")) { ManosNexa v = ManosNexa.viva; if (v != null) v.olvidarPersona(); Log.i("ManosNexa", "prueba: Nexa olvida de quién se habló"); return; }
             if (i.hasExtra("sonando")) { Log.i("ManosNexa", "prueba: suena un audio de chat=" + ManosNexa.sonandoAudioDeChat()); return; }
             if (i.hasExtra("camara_prueba")) { String v = i.getStringExtra("camara_prueba"); ManosNexa.pruebaCamara = "no".equals(v) || v == null || v.isEmpty() ? null : v; Log.i("ManosNexa", "prueba: cámara de mentira=" + ManosNexa.pruebaCamara); return; }
+            // ¿Puede Nexa guardar un rato el aviso de otra app? Solo mide: la app todavía no lo hace
+            if (i.hasExtra("pospone")) {
+                int id = Integer.parseInt(i.getStringExtra("pospone")), quedan = 0; boolean esta = false;
+                MensajesNexa v = MensajesNexa.viva;
+                if (v != null && android.os.Build.VERSION.SDK_INT >= 26) for (android.service.notification.StatusBarNotification s : v.getActiveNotifications()) {
+                    if (s.getId() == id && "wafalso".equals(s.getTag())) { esta = true; v.snoozeNotification(s.getKey(), 120000); } else quedan++;
+                }
+                Log.i("ManosNexa", "prueba: pospuesto=" + esta + " otros=" + quedan);
+                return;
+            }
             if (i.hasExtra("otra_aviso")) { otroAviso(app, i.getStringExtra("otra_aviso")); return; }
             // 0.6, punto 42: una llamada de WhatsApp de mentira. Su notificación trae «Contestar» y «Rechazar», como la de verdad
             if (i.hasExtra("wa_llamada")) { llamadaFalsa(app, i.getStringExtra("wa_llamada"), false); return; }
