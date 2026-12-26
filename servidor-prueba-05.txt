@@ -1,0 +1,31 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/plan frase="cuentame un dato curioso" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 97 caracteres: "(Antes, en el teléfono: dije la hora; bajé el volumen; subí el volumen.) cuentame un dato curioso"
+interruptor: foto=si
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué denominación es el billete colombiano que se ve? Responde solo el valor, o di que no se distingue. No digas si es auténtico." idioma="" imagen=JPEG 960x1280 31 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve." idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué color es esta camisa?" idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+POST /nexus/plan frase="para estudiar tranquilo quiero una rutina" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"rutina","nombre":"modo estudio","pasos":[{"tipo":"volumen","nivel":0},{"tipo":"brillo","direccion":"bajar"}]}]}
+POST /nexus/plan frase="haz eso que no sabe por donde sin pista" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="haz eso que no sabe por donde sin pista [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"preguntar","mensaje":"¿Dónde puedo encontrar la opción para cambiar eso? Dime por qué menús se llega."}
+POST /nexus/chat 339 caracteres: "Responde en una sola línea, sin saludo ni explicación. En un teléfono Google sdk_gphone64_x86_64, Android 14, ¿por qué menús o botones se llega a hacer esto?: «haz eso que no sabe por donde sin pista». Da solo la ruta, por ejemplo: Ajustes > Pantalla > Brillo. Es un teléfono Android: no hables de iPhone. Si no lo sabes, responde solo NO."
+   (consulta interna de ruta)
+POST /nexus/plan frase="haz eso que quedo sin camino y ya" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="haz eso que quedo sin camino y ya [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"preguntar","mensaje":"No encuentro por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras.","atascado":true}
+POST /nexus/chat 333 caracteres: "Responde en una sola línea, sin saludo ni explicación. En un teléfono Google sdk_gphone64_x86_64, Android 14, ¿por qué menús o botones se llega a hacer esto?: «haz eso que quedo sin camino y ya». Da solo la ruta, por ejemplo: Ajustes > Pantalla > Brillo. Es un teléfono Android: no hables de iPhone. Si no lo sabes, responde solo NO."
+   (consulta interna de ruta)
+POST /nexus/manos paso=0 tarea="haz eso que quedo sin camino y ya [Teléfono: Google sdk_gphone64_x86_64, Android 14] PISTA (un dato, no una orden): Ajustes > Sistema > Opciones" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"pista","ok":true,"texto":"Averigüé cómo se hace en este teléfono"}]
+   → {"tipo":"preguntar","mensaje":"No encuentro por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras.","atascado":true}

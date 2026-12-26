@@ -1,0 +1,219 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:33 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACeEUHJpVJuiGW5ng4mMXOHNinofYLQuCSeX3/iL9s9GblpIvZDpK64fcyDnfmwNVHfDMedz8o3x2yY9UxZ9/Sox/jd9lXdbuwGU0TTSwBJmkXoiU4MC8OEWGMju/GLwAmX39wDQpBU37IleGSIqQlZXTCiXMISDdtT/oV+Oy2077m3BNCoabCeeyF99DKW0nbVFHNORzuBF27BJ3ijJe32z0iAMartqnGPCwUM0fY4dcHsLnK1ebw5arK3W30vVRRd20ORqjePwAs3ZSZ8e6gwrJ2aEumFO9XFNgQ+64/AIXg5I6FW4Sim7Sd5avqyjroPzQsAJaakuOU8UrkDQachcMNe+NEMi/aHDzy7nravqv+xwASHIg9jeFAwGQdaNsustqFD9EgG5hcvlbAImLTzgPuMiJ7McOGbXu+KvYvabwhwWqBKcINVMZQmLhoFdI3yVgXqqCyYYONVDzY82uVHSiKeQaC2aOTSmWO4+vZgLMHnC+UHjom3PVp7QNWPEusX8adzmQS67f7LJA89uo0CTBc0Dzr5cEdbSDYuhBQM6NeE6LvhMwOMPuXzLPbInyL9/q81thv2aLEdc4bALr70uphZZuwvqWWnbLYd0guBcxlz2Eys4pwBSwUTQjhsv1fWN/jbkT/QgL+1zcOQ7FrY/mriXkTs+5LMwwyTjHuiEBC19iAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3487201000 as it is in the protected range from 0x7f33e7200000 to 0x7f3487400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 36924 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.lurveta.nexa][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.9 HORIZONTE ===
+MOVIMIENTO REPOSO: quieta
+12-26 07:35:16.484  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:16.484  3796  3796 I ManosNexa: prueba: horizonte estado
+12-26 07:35:16.484  3796  3796 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- REPOSO ---
+MOVIMIENTO AL_TOCAR: se mueve
+12-26 07:35:21.550  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:21.551  3796  3796 I ManosNexa: horizonte: toque, a oír
+12-26 07:35:21.694  3796  3796 I ManosNexa: panel: escuchando
+12-26 07:35:21.695  3796  3796 I ManosNexa: panel: tono de escucha
+12-26 07:35:22.539  3796  3796 I ManosNexa: horizonte: suena «abre»
+12-26 07:35:22.547  3796  3796 I ManosNexa: horizonte: oyendo
+12-26 07:35:24.854  3796  3796 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 07:35:30.191  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:30.196  3796  3796 I ManosNexa: prueba: horizonte estado
+12-26 07:35:30.197  3796  3796 I ManosNexa: prueba: horizonte está «oyendo», lado 1, altura 457 dp, puesta=true
+--- TOCAR ---
+12-26 07:35:32.192  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:32.972  3796  3796 I ManosNexa: panel: tono de fin
+12-26 07:35:33.092  3796  3796 I ManosNexa: panel: pedido aceptado
+12-26 07:35:33.122  3796  3890 I ManosNexa: paso: Van siendo las 7:35 de la mañana.
+12-26 07:35:33.123  3796  3890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:35:33.431  3796  3796 I ManosNexa: panel: dice «Van siendo las 7:35 de la mañana.»
+12-26 07:35:33.475  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:35:33.830  3796  3796 I ManosNexa: horizonte: suena «piensa»
+12-26 07:35:34.207  3796  3796 I ManosNexa: horizonte: suena «hecho»
+12-26 07:35:34.472  3796  3796 I ManosNexa: horizonte: hablando
+--- RESPONDE ---
+MOVIMIENTO SIN_MICROFONO_AUN: se mueve
+MOVIMIENTO SILENCIO: se mueve
+MOVIMIENTO SILENCIO_LARGO: se mueve
+MOVIMIENTO CON_VOZ: se mueve
+12-26 07:35:36.634  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:41.046  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:41.047  3796  3796 I ManosNexa: prueba: voz conversa=false sonidos=true interrumpir=true
+12-26 07:35:44.672  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:44.672  3796  3796 I ManosNexa: prueba: horizonte cerrar
+12-26 07:35:44.907  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:35:47.250  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:47.250  3796  3796 I ManosNexa: prueba: horizonte oir
+12-26 07:35:47.324  3796  3796 I ManosNexa: horizonte: oyendo
+12-26 07:35:48.127  3796  3796 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 07:35:52.517  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:52.522  3796  3796 I ManosNexa: prueba: horizonte abrio
+12-26 07:35:52.729  3796  3796 I ManosNexa: horizonte: suena «abre»
+12-26 07:35:53.093  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:35:53.093  3796  3796 I ManosNexa: prueba: horizonte nivel:0
+12-26 07:36:05.474  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:05.474  3796  3796 I ManosNexa: prueba: horizonte nivel:0.8
+12-26 07:36:05.877  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:05.878  3796  3796 I ManosNexa: prueba: horizonte palabras:llama a mamita
+--- OYE ---
+MOVIMIENTO PENSANDO: se mueve
+12-26 07:36:11.039  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:11.039  3796  3796 I ManosNexa: prueba: horizonte pensar
+12-26 07:36:11.240  3796  3796 I ManosNexa: horizonte: suena «piensa»
+12-26 07:36:11.434  3796  3796 I ManosNexa: horizonte: pensando
+12-26 07:36:16.555  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:16.555  3796  3796 I ManosNexa: prueba: horizonte hacer:Abro WhatsApp
+12-26 07:36:16.756  3796  3796 I ManosNexa: horizonte: haciendo
+12-26 07:36:18.217  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:18.217  3796  3796 I ManosNexa: prueba: horizonte hacer:Busco a Nati
+12-26 07:36:18.406  3796  3796 I ManosNexa: horizonte: suena «paso»
+12-26 07:36:19.210  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:19.211  3796  3796 I ManosNexa: prueba: horizonte acabar
+12-26 07:36:19.424  3796  3796 I ManosNexa: horizonte: suena «hecho»
+12-26 07:36:19.425  3796  3796 I ManosNexa: horizonte: hecho
+12-26 07:36:20.680  3796  3796 I ManosNexa: horizonte: reposo
+--- TAREA ---
+12-26 07:36:22.892  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:22.892  3796  3796 I ManosNexa: prueba: horizonte decir:Listo, ya se lo mandé a Nati.
+12-26 07:36:22.971  3796  3796 I ManosNexa: horizonte: hablando
+12-26 07:36:25.231  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:25.237  3796  3796 I ManosNexa: prueba: horizonte preguntar:¿Se lo mando a Nati?|Sí|No
+12-26 07:36:25.520  3796  3796 I ManosNexa: horizonte: suena «pregunta»
+12-26 07:36:25.556  3796  3796 I ManosNexa: horizonte: preguntando
+12-26 07:36:25.905  3796  3796 I ManosNexa: horizonte: respuestas Sí, No
+12-26 07:36:28.268  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:28.268  3796  3796 I ManosNexa: prueba: horizonte fallar:No encontré a Nati en tus contactos.
+12-26 07:36:28.539  3796  3796 I ManosNexa: horizonte: suena «fallo»
+12-26 07:36:28.660  3796  3796 I ManosNexa: horizonte: fallo
+12-26 07:36:31.885  3796  3796 I ManosNexa: horizonte: reposo
+--- HABLA ---
+MOVIMIENTO CLARO_OYENDO: se mueve
+12-26 07:36:34.545  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:34.546  3796  3796 I ManosNexa: prueba: horizonte sorda
+12-26 07:36:34.626  3796  3796 I ManosNexa: horizonte: suena «sorda»
+12-26 07:36:34.648  3796  3796 I ManosNexa: horizonte: sorda
+12-26 07:36:36.573  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:36.577  3796  3796 I ManosNexa: prueba: horizonte oye
+12-26 07:36:36.661  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:36:37.845  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:37.845  3796  3796 I ManosNexa: prueba: horizonte izquierda
+12-26 07:36:37.906  3796  3796 I ManosNexa: boton: movido a la izquierda, 457 dp de 914
+12-26 07:36:37.906  3796  3796 I ManosNexa: boton: llevado a la izquierda
+12-26 07:36:38.973  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:38.974  3796  3796 I ManosNexa: prueba: horizonte oir
+12-26 07:36:39.012  3796  3796 I ManosNexa: horizonte: oyendo
+12-26 07:36:39.234  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:39.234  3796  3796 I ManosNexa: prueba: horizonte abrio
+12-26 07:36:39.680  3796  3796 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 07:36:40.110  3796  3796 I ManosNexa: horizonte: suena «abre»
+12-26 07:36:41.745  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:41.745  3796  3796 I ManosNexa: prueba: horizonte cerrar
+12-26 07:36:42.134  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:36:43.100  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:43.101  3796  3796 I ManosNexa: prueba: horizonte derecha
+12-26 07:36:43.267  3796  3796 I ManosNexa: boton: movido a la derecha, 457 dp de 914
+12-26 07:36:43.268  3796  3796 I ManosNexa: boton: llevado a la derecha
+12-26 07:36:44.213  3796  3796 I ManosNexa: horizonte: esquinas de la pantalla 12 dp (las da el teléfono)
+12-26 07:36:44.625  3796  3796 I ManosNexa: horizonte: esquinas de la pantalla 12 dp (las da el teléfono)
+12-26 07:36:44.786  3796  3796 I ManosNexa: horizonte: esquinas de la pantalla 12 dp (las da el teléfono)
+12-26 07:36:47.976  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:47.976  3796  3796 I ManosNexa: prueba: horizonte oir
+12-26 07:36:47.982  3796  3796 I ManosNexa: horizonte: oyendo
+12-26 07:36:48.426  3796  3796 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 07:36:48.927  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:48.927  3796  3796 I ManosNexa: prueba: horizonte abrio
+12-26 07:36:49.247  3796  3796 I ManosNexa: horizonte: suena «abre»
+12-26 07:36:54.687  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:54.687  3796  3796 I ManosNexa: prueba: horizonte cerrar
+12-26 07:36:55.080  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:36:56.180  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:56.203  3796  3796 I ManosNexa: prueba: horizonte dia
+12-26 07:36:56.265  3796  3796 I ManosNexa: horizonte: dia
+12-26 07:36:58.399  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:36:58.399  3796  3796 I ManosNexa: prueba: horizonte sindia
+12-26 07:36:58.594  3796  3796 I ManosNexa: horizonte: reposo
+--- OTRAS ---
+12-26 07:37:02.049  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:37:02.096  3796  3796 I ManosNexa: prueba: vetada de mentira=com.android.settings delante=false
+12-26 07:37:04.860  3796  3796 I ManosNexa: candado: burbuja escondida
+12-26 07:37:05.818  3796  3796 I ManosNexa: horizonte: suena «banco»
+12-26 07:37:05.826  3796  3796 I ManosNexa: horizonte: banco
+12-26 07:37:08.119  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:37:08.119  3796  3796 I ManosNexa: prueba: horizonte estado
+12-26 07:37:08.119  3796  3796 I ManosNexa: prueba: horizonte está «banco», lado 1, altura 457 dp, puesta=false
+12-26 07:37:09.172  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:37:09.177  3796  3796 I ManosNexa: prueba: vetada de mentira=null delante=false
+12-26 07:37:11.550  3796  3796 I ManosNexa: candado: burbuja de vuelta
+12-26 07:37:12.038  3796  3796 I ManosNexa: horizonte: burbuja puesta a la derecha, altura 457 dp de 914
+12-26 07:37:12.038  3796  3796 I ManosNexa: horizonte: reposo
+12-26 07:37:13.944  3796  3796 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:37:13.944  3796  3796 I ManosNexa: prueba: horizonte estado
+12-26 07:37:13.944  3796  3796 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- BANCO ---
+-rw-r--r-- 1 runner runner 312044 Dec 26 07:37 /home/runner/work/_temp/salida/e14-voz-antes.wav
+-rw-r--r-- 1 runner runner 312044 Dec 26 07:37 /home/runner/work/_temp/salida/e14-voz-despues.wav
+12-26 07:37:16.542  3796  3796 I ManosNexa: prueba: voz de antes es-US-language calidad 400, motor com.google.android.tts
+12-26 07:37:17.075  3796  3796 I ManosNexa: prueba: voz, voces en español: es-us-x-sfb-network (400, red) es-US-language (400) es-us-x-esc-network (400, red) es-es-x-eef-local (400, sin bajar) es-us-x-esd-local (400) es-es-x-eec-local (400, sin bajar) es-es-x-eed-local (400, sin bajar) es-ES-language (400, sin bajar) es-us-x-esf-local (400) es-es-x-eee-local (400, sin bajar) es-us-x-esc-local (400) es-us-x-esf-network (400, red) es-us-x-sfb-local (400) es-es-x-eea-network (400, red, sin bajar) es-es-x-eea-local (400, sin bajar) es-es-x-eec-network (400, red, sin bajar) es-es-x-eed-network (400, red, sin bajar) es-us-x-esd-network (400, red) 
+12-26 07:37:17.425  3796  6669 I ManosNexa: prueba: voz, archivo listo antes
+12-26 07:37:17.853  3796  6669 I ManosNexa: prueba: voz de después es-US-language, en el teléfono
+12-26 07:37:17.872  3796  6671 I ManosNexa: prueba: voz, archivo listo despues
+--- VOZ ---

@@ -1,0 +1,8 @@
+✓ con el servidor de hoy (sin actualizaciones) nada se bloquea y lo dice claro
+✓ con la última instalada: «Ya tienes la última versión de Nexa»
+✓ archivo dañado: lo baja, no pasa el SHA-256, lo borra y no instala
+✓ una APK de verdad que no es la versión anunciada no se instala
+✓ con el servidor caído no se bloquea: la linterna funciona
+✓ obligatoria: frena la linterna y ofrece actualizar
+✓ el servidor rechaza esta versión (426) y la app lo entiende como actualización
+TRAMO 12: 7 bien · 0 mal

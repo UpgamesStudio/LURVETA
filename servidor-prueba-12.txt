@@ -1,0 +1,29 @@
+servidor de prueba en :8787
+interruptor: version=nada
+interruptor: foto=no
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)
+interruptor: version=igual
+interruptor: foto=no
+GET /nexus/app/version versión="16" (igual)
+interruptor: version=danada
+interruptor: foto=no
+GET /nexus/app/version versión="16" (danada)
+GET /nexus/app/apk/17
+GET /descarga/nexa.apk desde=0 de 307200
+interruptor: version=otra
+interruptor: foto=no
+GET /nexus/app/version versión="16" (otra)
+GET /nexus/app/apk/17
+GET /descarga/nexa.apk desde=0 de 47140364
+interruptor: version=caido
+interruptor: foto=no
+GET /nexus/app/version versión="16" (caido)
+interruptor: version=obligatoria
+interruptor: foto=no
+POST /nexus/plan versión="16" → 426 (actualización requerida)
+POST /nexus/chat 123 caracteres: "(Antes, en el teléfono: hice actualizar; intenté: prendí la linterna; intenté: apagué la linterna.) cuéntame qué es lurveta"
+interruptor: version=nada
+interruptor: foto=no
+GET /nexus/app/version versión="16" (nada)

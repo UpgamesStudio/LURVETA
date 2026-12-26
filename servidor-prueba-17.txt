@@ -1,0 +1,6 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)
+GET /nexus/app/version versión="16" (nada)

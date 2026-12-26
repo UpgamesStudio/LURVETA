@@ -1,0 +1,40 @@
+887 bien · 0 mal
+Parecido: 90 bien · 0 mal
+Cuidado: 113 bien · 0 mal
+69 bien · 0 mal
+136 bien · 0 mal
+Mensajes: 101 bien · 0 mal
+Billetes: 84 bien · 0 mal
+Recordatorios: 97 bien · 0 mal
+Lugares: 136 bien · 0 mal
+Rutinas: 108 bien · 0 mal
+Vetadas: 86 bien, 0 mal
+Recados: 219 bien · 0 mal
+51 bien · 0 mal
+72 bien · 0 mal
+LeerPantalla: 44 bien · 0 mal
+Hilo: 45 bien · 0 mal · la vuelta más lenta tardó 63783 µs
+Programadas: 58 bien · 0 mal
+Version: 29 bien · 0 mal
+MensajeDia: 30 bien · 0 mal
+RUIDO: 82 bien · 0 mal
+CALLAR: 201 bien · 0 mal
+CONFIRMAR: 14 bien · 0 mal
+Lectura clara: 215 bien, 0 mal
+AlmaPrueba: 1018 bien · 0 mal
+CostumbresPrueba: 29 bien · 0 mal
+AUSENCIA: 63 bien, 0 mal
+Tono: 141 bien · 0 mal
+Horizonte: 139 bien · 0 mal
+Registros: 4 bien · 0 mal
+habla.txt: 101 de 101
+  ✗ oye ponme reggaeton en spotify y subele bastante  → pasos (esperaba musica,volumen)
+  ✗ esa pantalla esta muy clara bajale  → pasos (esperaba brillo)
+  ✗ dejame el celular en silencio que estoy en misa  → pasos (esperaba volumen)
+  ✗ apagame el telefono que me voy a dormir  → pasos (esperaba apagar)
+habla-nuevas.txt: 36 de 40
+  ✗ nexa hagame el favor y me abre el guasap  → pasos (esperaba abrir_app)
+  ✗ parce subale a eso que no se oye  → pasos (esperaba volumen)
+  ✗ ya paramela esa cancion  → pasos (esperaba media)
+habla-tercera.txt: 27 de 30
+✓ firma fija: la frase de ejemplo da la huella de siempre

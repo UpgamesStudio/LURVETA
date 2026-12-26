@@ -1,0 +1,160 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:34 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIlg/Y9H6lXhv9McXMqhehPz3VIHHwhGHeACLeRV/WGpuUenzWUDNy/Ca0YBBF/ljVU4gbcR+U38u4gfCL6jwgr4z3X+mIf03IxECIr1pgRhjB1/BgzhGsv1XYRpUnb0BXBnQDRw+ARAB9dERYCSpwUF+rer847C9M9B4qT9+NR/dsXWHzJa5bCQepRV4x4H76zOcinSodtCDWNoqpQcsqUqqHpVIeBOqu2OYD97aUCTBoSlz46o8lCT84okyRKvI7xaoqBYQzWzrMtuhJR9UMaBRsiXwcMYFLiCOge935fkmQu/kmTxYPzNr+e1zwMaQhtZcFZlxSybSKRjHcIx/94hDKXaV2UMlo+7Lq0icHiA3iO+xWtLnPD8cU82HSsJQqsQCX1geb8+DuneRr9+qimCwPAXoaaoc2QPPLqBXAQSHC9M+9sKLFwgKjXgyKQQj0heG8ZU8O3tX2RWdb8agYTqswIDPrYC2Nab9Otv5t8oypvcSDdh2NpacKJsRcXbRYi01UKQiiw6w4u9nq945IYvfxYubaAF0tEo1ZWjEkLEqsEwKp7xE7gAgsSCbbvGdF4EvxMV+4Q7PsrXVlFrU3oDO0mBPRKQ1eGQMaOa73UugOGMD0JrU4FLCD6BSbuPLE2S5jPD7F2eDE0U/5W8GWUNzf0GY0xhXGUt+JRTP+nF0TAZAgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fd29da01000 as it is in the protected range from 0x7fd1fda00000 to 0x7fd29dc00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38729 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.android.systemui][com.lurveta.nexa]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.5 LEER LA PANTALLA ===
+12-26 07:37:08.271  4026  4245 I ManosNexa: pantalla: leo por partes (sin parte), 9 textos y 2 botones
+12-26 07:37:08.271  4026  4245 I ManosNexa: paso: En Nexa dice: (no se registra)
+12-26 07:37:08.273  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:09.087  4026  4026 I ManosNexa: panel: dice «En Nexa dice: Tienda La Esquina. Hay además 9 textos, 3 precios y 2 botones. ¿Te leo lo de arriba, lo de abajo, los precios o todo?»
+12-26 07:37:16.220  4026  4026 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 07:37:19.857  4026  4245 I ManosNexa: pantalla: leo por partes (precio), 9 textos y 2 botones
+12-26 07:37:19.866  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:37:19.866  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:37:19.867  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:20.503  4026  4026 I ManosNexa: panel: dice «Arroz Diana 500 g: $ 3.200. Aceite Premier 1 litro: $ 12.900. Panela de la casa 1 kilo: $ 4.500.»
+--- MUCHO TEXTO ---
+12-26 07:37:26.481  4026  4245 I ManosNexa: pantalla: leo por partes (sin parte), 9 textos y 2 botones
+12-26 07:37:26.484  4026  4245 I ManosNexa: paso: En Nexa dice: (no se registra)
+12-26 07:37:26.503  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:26.775  4026  4026 I ManosNexa: panel: dice «En Nexa dice: Tienda La Esquina. Hay además 9 textos, 3 precios y 2 botones. ¿Te leo lo de arriba, lo de abajo, los precios o todo?»
+12-26 07:37:32.825  4026  4245 I ManosNexa: pantalla: leo por partes (abajo), 9 textos y 2 botones
+12-26 07:37:32.828  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:37:32.828  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:37:32.830  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:33.270  4026  4026 I ManosNexa: panel: dice «Panela de la casa 1 kilo. $ 4.500. Llegan mañana entre las 8 y las 12 si pides antes de las 6 de la tarde. Los precios pueden cambiar sin aviso. Revisa tu pedido antes de pagar.»
+12-26 07:37:39.369  4026  4245 I ManosNexa: pantalla: leo por partes (titulo), 9 textos y 2 botones
+12-26 07:37:39.379  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:37:39.379  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:37:39.380  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:39.659  4026  4026 I ManosNexa: panel: dice «Tienda La Esquina.»
+--- CON ERRORES ---
+12-26 07:37:51.525  4026  4245 I ManosNexa: pantalla: leo por partes (sin parte), 2 textos y 2 botones, con un aviso encima
+12-26 07:37:51.565  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:37:51.565  4026  4245 I ManosNexa: paso: El aviso dice: (no se registra)
+12-26 07:37:51.598  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:37:51.877  4026  4026 I ManosNexa: panel: dice «El aviso dice: ¿Eliminar del carrito? Se quitará el aceite de tu pedido. Hay 2 botones: Cancelar, Eliminar.»
+--- AVISO ENCIMA ---
+12-26 07:38:06.126  4026  4245 I ManosNexa: pantalla: leo por partes (letra), 2 textos y 0 botones
+12-26 07:38:06.127  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:38:06.127  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:38:06.128  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:38:06.356  4026  4026 I ManosNexa: panel: dice «Es la letra cu mayúscula.»
+--- ESA LETRA ---
+12-26 07:38:11.149  4026  4026 I ManosNexa: prueba: TEXTOFALSO pantalla seleccion
+12-26 07:38:12.256  4026  4026 I ManosNexa: prueba: TEXTOFALSO texto seleccionado
+12-26 07:38:16.368  4026  4245 I ManosNexa: pantalla: leo por partes (sin parte), 5 textos y 0 botones, con texto seleccionado
+12-26 07:38:16.384  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:38:16.384  4026  4245 I ManosNexa: paso: Lo seleccionado dice: (no se registra)
+12-26 07:38:16.387  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:38:16.668  4026  4026 I ManosNexa: panel: dice «Lo seleccionado dice: Mezcla dos tazas de harina con agua tibia y sal.»
+--- SELECCIONADO ---
+lector de imagen pedido: 1
+12-26 07:38:30.899  4026  4245 I ManosNexa: pantalla: leo por partes (sin parte), 0 textos y 0 botones
+12-26 07:38:31.625  4026  4245 I ManosNexa: paso: Mirando tu pantalla…
+12-26 07:38:32.124  4026  4245 I ManosNexa: mirar: preguntar, respuesta 200
+12-26 07:38:32.161  4026  4245 I ManosNexa: paso: Mirando la imagen: Lee el texto que se ve en la pantalla, también el de las fotos, tal cual. Si una parte no se alcanza a leer, dilo; no lo inventes. No hay mensajes a la vista.
+12-26 07:38:32.173  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:38:32.548  4026  4026 I ManosNexa: panel: dice «Mirando la imagen: Lee el texto que se ve en la pantalla, también el de las fotos, tal cual. Si una parte no se alcanza a leer, dilo; no lo inventes. No hay mensajes a la vista.»
+--- FOTO CON LETRAS ---
+12-26 07:38:36.909  4026  4026 I ManosNexa: prueba: TEXTOFALSO pantalla web
+12-26 07:38:42.266  4026  4026 I ManosNexa: prueba: TEXTOFALSO web lista (accesibilidad lista)
+12-26 07:38:45.253  4026  4245 I ManosNexa: pantalla: leo por partes (parrafo), 4 textos y 0 botones
+12-26 07:38:45.254  4026  4245 I ManosNexa: pantalla: trozo 1 de 1
+12-26 07:38:45.255  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:38:45.256  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:38:45.478  4026  4026 I ManosNexa: panel: dice «La biblioteca abre un curso gratis de computación para adultos mayores.»
+--- PAGINA WEB ---
+12-26 07:38:54.787  4026  4245 I ManosNexa: pantalla: leo por partes (todo), 1 textos y 0 botones
+12-26 07:38:54.813  4026  4245 I ManosNexa: pantalla: trozo 1 de 2
+12-26 07:38:54.814  4026  4245 I ManosNexa: paso: (pantalla: no se registra)
+12-26 07:38:54.821  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:38:55.030  4026  4026 I ManosNexa: panel: dice «Instrucciones. Lee todo antes de empezar. Conecta el aparato a la corriente y espera a que la luz se ponga verde. Llena el tanque con agua limpia hasta la línea marcada. Pon el filtro en su lugar y ciérralo hasta que suene. Oprime el botón grande una sola vez para encenderlo. Espera cinco minutos mientras se calienta; no lo muevas. Si suena tres veces, revisa que el tanque tenga agua. Di «sigue» p…»
+12-26 07:39:01.314  4026  4245 I ManosNexa: paso: Listo
+12-26 07:39:01.314  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:01.553  4026  4026 I ManosNexa: panel: dice «Listo.»
+--- LEE TODO ---
+12-26 07:39:04.593  4026  4245 I ManosNexa: paso: Listo, hablo más despacio.
+12-26 07:39:04.593  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:04.744  4026  4026 I ManosNexa: panel: dice «Listo, hablo más despacio.»
+12-26 07:39:09.042  4026  4026 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:39:09.884  4026  4245 I ManosNexa: paso: Listo, hablo a la velocidad normal.
+12-26 07:39:09.885  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:10.076  4026  4026 I ManosNexa: panel: dice «Listo, hablo a la velocidad normal.»
+--- RITMO ---
+12-26 07:39:15.107  4026  4026 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:39:21.984  4026  4245 I ManosNexa: mensajes: en el chat leí 3 mensajes (0 pantallas hacia arriba) y elegí 3
+12-26 07:39:21.985  4026  4245 I ManosNexa: mensajes: no vuelvo a otra app (es com.lurveta.nexa)
+12-26 07:39:21.985  4026  4245 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:39:21.990  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:22.214  4026  4026 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+12-26 07:39:28.808  4026  4026 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:39:32.052  4026  4245 I ManosNexa: mensajes: en el chat leí 2 mensajes (0 pantallas hacia arriba) y elegí 2
+12-26 07:39:32.056  4026  4245 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:39:32.061  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:32.269  4026  4026 I ManosNexa: panel: dice «Cliente Rosa escribió: «¿Tienen la talla M?». Un audio de 4 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+12-26 07:39:36.687  4026  4245 I ManosNexa: paso: Listo
+12-26 07:39:36.687  4026  4245 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:39:37.171  4026  4026 I ManosNexa: panel: dice «Listo.»
+--- EN WHATSAPP Y BUSINESS ---
+=== fin del tramo 09 ===

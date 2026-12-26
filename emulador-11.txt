@@ -1,0 +1,157 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:39 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAO9wEILxQbfJuypCWOF2uT8naMrdDWLrdEVDv903frvAl07k/mhSSGPBmp07nh7zTun/xEDbf9gUw/TFfKNV4WBtJ/P28mAP+TWXJ7og+bm31K5clWM6SveFfRDFF/H76wn8DXWPO60eM7ZBBFZ9ADDVxXFFzzIVB4iAoWdte0UGAP8FLU14B4yUiEHI4NjqcTcYwv2YPkxhneyARlcO884LU5QFqR3RI6VVSSL1XLtDji7AhDixU0bOUlI8J+6HgdWVkK4P2yaf9MhQCqAPvuHZblhwovaFipKmhUUon6cOpysK2FNQE6hmBbAZxa29umeBxTPjdVHBva3En/iSeOHSmDbTJawXZ9dD+uoK9kbfS99zWw/9HvmGd6PS/r0ljU6g3anWGJdym+xQ0ZWocCrW78fL7NLasKcU37yKKw9nQZWEzVVV1GN7cYcpsyAhVlOL+XW7XzsReLS4jBFvYQosNG3W206JQfBFXfT17y3B3QL/HKUFLp1E7SAnyZLxwVBi05r5dBJhzcbAoAYhz+j2hRbQizo5ErmSIY52FnxyNdyEJAim5tlidUfehmSi41lOxv318inanvdJBRtHCJAWRXQvFlGZ0q0Y5W5r/E1ELyo2Vxjdzi7l05w2hH3OCxnFsoQBsIHUYUCzWs0U4F6C23ppp/TFTU+g2/wbfMhJMbB1GAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7b69a01000 as it is in the protected range from 0x7f7ac9a00000 to 0x7f7b69c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26059 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.as][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.7 ACCIONES PROGRAMADAS ===
+alarma exacta de Nexa: 8
+12-26 07:41:04.335  4683  4713 I ManosNexa: programada: guardada una, suena en 59 s
+12-26 07:41:04.878  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:41:04.882  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:41:06.038  4683  4683 I ManosNexa: panel: dice «En un minuto, le escribo a mamita por WhatsApp: «¿Ya llegaste?».»
+12-26 07:41:09.944  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:41:09.945  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:41:10.271  4683  4683 I ManosNexa: panel: dice «Tengo una: hoy a las 7:42 de la mañana, escribirle a mamita por WhatsApp: «¿Ya llegaste?».»
+--- PROGRAMAR ---
+12-26 07:41:16.842  4683  4683 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:41:20.649  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 07:42:04.337  4683  4683 I ManosNexa: programada: llegó la hora
+12-26 07:42:04.350  4683  4683 I ManosNexa: programada: aviso antes de hacerla
+12-26 07:42:04.411  4683  4683 I ManosNexa: panel: dice «Son las 7:42 de la mañana: voy a escribirle a mamita por WhatsApp: «¿Ya llegaste?». Di «espera» para frenarlo.»
+12-26 07:42:10.913  4683  4683 I ManosNexa: panel: escuchando (una respuesta)
+12-26 07:42:15.981  4683  4683 I ManosNexa: programada: la hago ahora
+12-26 07:42:16.231  4683  4713 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 07:42:16.234  4683  4713 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 07:42:19.769  4683  4683 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «¿Ya llegaste?»
+12-26 07:42:20.539  4683  4713 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 07:42:20.564  4683  4713 I ManosNexa: mensajes: vuelvo al inicio
+12-26 07:42:20.607  4683  4713 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «¿Ya llegaste?»
+12-26 07:42:20.612  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:42:20.749  4683  4683 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «¿Ya llegaste?»»
+--- A SU HORA ---
+12-26 07:42:27.998  4683  4713 I ManosNexa: programada: guardada una, suena en 59 s
+12-26 07:42:28.016  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:42:28.051  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:42:28.261  4683  4683 I ManosNexa: panel: dice «En un minuto, llamo a mamita.»
+12-26 07:42:32.752  4683  4683 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:42:36.482  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 07:43:28.002  4683  4683 I ManosNexa: programada: llegó la hora
+12-26 07:43:28.003  4683  4683 I ManosNexa: programada: aviso antes de hacerla
+12-26 07:43:28.029  4683  4683 I ManosNexa: panel: dice «Son las 7:43 de la mañana: voy a llamar a mamita. Di «espera» para frenarlo.»
+12-26 07:43:31.894  4683  4683 I ManosNexa: programada: frenada por voz
+12-26 07:43:31.955  4683  4683 I ManosNexa: panel: dice «Listo, no la hago.»
+--- ESPERA LA FRENA ---
+12-26 07:43:44.840  4683  4713 I ManosNexa: programada: guardada una, suena en 14775 s
+12-26 07:43:44.854  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:43:44.855  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:43:45.261  4683  4683 I ManosNexa: panel: dice «Hoy a las 11:50 de la mañana, llamo a mamita.»
+12-26 07:43:50.083  4683  4713 I ManosNexa: programada: guardada una, suena en 18969 s
+12-26 07:43:50.100  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:43:50.101  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:43:50.238  4683  4683 I ManosNexa: panel: dice «Listo, lo cambié. Hoy a la 1:00 de la tarde, llamo a mamita.»
+12-26 07:43:55.352  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:43:55.353  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:43:55.468  4683  4683 I ManosNexa: panel: dice «Tengo una: hoy a la 1:00 de la tarde, llamar a mamita.»
+12-26 07:44:00.574  4683  4713 I ManosNexa: paso: Listo, cancelé: llamar a mamita, hoy a la 1:00 de la tarde.
+12-26 07:44:00.574  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:00.729  4683  4683 I ManosNexa: panel: dice «Listo, cancelé: llamar a mamita, hoy a la 1:00 de la tarde.»
+12-26 07:44:05.840  4683  4713 I ManosNexa: programada: guardada una, suena en 101754 s
+12-26 07:44:05.844  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:44:05.844  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:05.960  4683  4683 I ManosNexa: panel: dice «Mañana a las 12:00 del mediodía, le escribo a nati por WhatsApp: «¿Ya llegaste?».»
+12-26 07:44:12.084  4683  4713 I ManosNexa: paso: Listo, cancelé: escribirle a nati por WhatsApp: «¿Ya llegaste?», mañana a las 12:00 del mediodía.
+12-26 07:44:12.095  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:12.289  4683  4683 I ManosNexa: panel: dice «Listo, cancelé: escribirle a nati por WhatsApp: «¿Ya llegaste?», mañana a las 12:00 del mediodía.»
+--- CAMBIAR Y CANCELAR ---
+12-26 07:44:17.528  4683  4713 I ManosNexa: paso: Eso no lo dejo programado: apagar el celular, publicar, borrar, pagar o lo de los bancos lo haces tú en el momento.
+12-26 07:44:17.529  4683  4713 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 07:44:17.603  4683  4683 I ManosNexa: panel: dice «Eso no lo dejo programado: apagar el celular, publicar, borrar, pagar o lo de los bancos lo haces tú en el momento.»
+--- NO SE PROGRAMA ---
+12-26 07:44:26.097  4683  4713 I ManosNexa: bateria: aviso guardado (baja a 30 %, 1 en total)
+12-26 07:44:26.119  4683  4713 I ManosNexa: paso: Te aviso cuando baje a 30 %; vas en 64.
+12-26 07:44:26.119  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:26.249  4683  4683 I ManosNexa: panel: dice «Te aviso cuando baje a 30 %; vas en 64.»
+12-26 07:44:30.295  4683  4713 I ManosNexa: bateria: aviso guardado (baja a 20 %, 2 en total)
+12-26 07:44:30.295  4683  4713 I ManosNexa: paso: Te aviso cuando baje a 20 %; vas en 64.
+12-26 07:44:30.296  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:30.433  4683  4683 I ManosNexa: panel: dice «Te aviso cuando baje a 20 %; vas en 64.»
+12-26 07:44:34.564  4683  4713 I ManosNexa: paso: (programar: no se registra)
+12-26 07:44:34.564  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:34.707  4683  4683 I ManosNexa: panel: dice «Tengo 2: avisarte cuando la batería baje a 30 % y avisarte cuando la batería baje a 20 %.»
+--- BATERIA PEDIDA ---
+12-26 07:44:41.270  4683  4683 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:44:46.401  4683  4683 I ManosNexa: bateria: llegó al nivel del aviso (baja a 30, va en 29)
+12-26 07:44:46.538  4683  4683 I ManosNexa: panel: dice «Tu batería bajó a 29 %.»
+--- BATERIA 29 ---
+12-26 07:44:54.461  4683  4683 I ManosNexa: bateria: llegó al nivel del aviso (baja a 20, va en 19)
+12-26 07:44:54.475  4683  4683 I ManosNexa: panel: dice «Tu batería bajó a 19 %.»
+--- BATERIA 19 ---
+12-26 07:45:02.105  4683  4713 I ManosNexa: bateria: aviso guardado (baja a 15 %, 1 en total)
+12-26 07:45:02.105  4683  4713 I ManosNexa: paso: Te aviso cuando baje a 15 %; vas en 19.
+12-26 07:45:02.106  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:45:02.118  4683  4683 I ManosNexa: panel: dice «Te aviso cuando baje a 15 %; vas en 19.»
+12-26 07:45:06.339  4683  4713 I ManosNexa: paso: Listo, cancelé el aviso: avisarte cuando la batería baje a 15 %.
+12-26 07:45:06.341  4683  4713 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:45:06.455  4683  4683 I ManosNexa: panel: dice «Listo, cancelé el aviso: avisarte cuando la batería baje a 15 %.»
+12-26 07:45:13.124  4683  4683 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BATERIA CANCELADA ---
+=== fin del tramo 11 ===

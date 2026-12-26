@@ -1,0 +1,146 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:24 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAFOqdgAl1qhyVYrqlLM8ETqbRq4Ggr6Ss7XEiXDRiku5pPYz/oTK6JMoqG1yNnZSxCF47YUL3OjsCLOOEVo+ek1nMM5+GiuXzmmAwpK1Joh7xCvoh/vmVk8Iutxws6KANcLr7n/Jb5xhIbgcF0BL7n/D8PzLPhyVy39PbXKdn3nFbn9Mclz1kHbIhKxtDt1yVFphZjLCTedq7GKxfCH6vvuB5AtChrcp9fOhpmY+UBREyKq2VvprKVI5/cq6nTUPyJjuxnBE7Wdnvg+qRDCgaH/0ZVHuNFaYjFHHP9wkAseM8AVMewliYHVJBh76q3AKqzj/XC1AMX/lk0S9PbBk4BCSmNTCQOrRzkG8uZ9IxpHmM2zztc1iZJSdKsrC09FaTuALdKnCegDFW2KhXr6i+tVbovMWLmgeQlbYfMNovQYlLlwQ+AxKaFJrk1lNsVCRqhVNweBq3+4mi8IKoC5cX+gpS/p5kq0iD2cZ9ir1SZ0N3oGdWV/8VcKVknijwQvXwz7MMGEgeKRjMGj2KUMq3BifalbT3G4qpf8bUr42X0LFCigW6SQtEBVPS4Eg8AmQdBZ2FiB+mcrmIcrw1fCwWSHjmk8Nw9Jbjjsi1dT0iClSQ/tz+XgdRSpzN0YcOhMXjqgf+lk9ztdO+OgaPw0vq5FvmFmoLbBf3s34lcd21zVMkUJlSQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f10f2e01000 as it is in the protected range from 0x7f1052e00000 to 0x7f10f3000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33562 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.8 MENSAJE DEL DIA ===
+12-26 07:26:44.124  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:44.134  4191  4191 I ManosNexa: prueba: mensaje del día olvidado
+12-26 07:26:45.270  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:45.270  4191  4191 I ManosNexa: prueba: hora fingida 7
+12-26 07:26:46.348  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:46.348  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:26:47.889  4191  4191 I ManosNexa: mensaje del día: sale la 7 de 119 (de autor)
+12-26 07:26:48.178  4191  4191 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 07:26:48.360  4191  4191 I ManosNexa: panel: dice «Tu mensaje de hoy, de Heráclito: Me busqué a mí mismo.»
+12-26 07:26:51.993  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:51.994  4191  4191 I ManosNexa: prueba: mensaje del día visible=true dia=2026-12-26 usadas=1
+--- AL DESBLOQUEAR ---
+12-26 07:26:53.985  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:54.151  4191  4191 I ManosNexa: mensaje del día: cerrado
+12-26 07:26:54.352  4191  4191 I ManosNexa: panel: se calla
+12-26 07:26:56.402  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:56.402  4191  4191 I ManosNexa: prueba: mensaje del día visible=false dia=2026-12-26 usadas=1
+--- CERRADO ---
+12-26 07:26:59.981  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:26:59.982  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:04.022  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:04.022  4191  4191 I ManosNexa: prueba: mensaje del día visible=false dia=2026-12-26 usadas=1
+--- MISMO DIA ---
+12-26 07:27:05.087  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:05.087  4191  4191 I ManosNexa: prueba: mensaje del día olvidado
+12-26 07:27:06.122  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:06.122  4191  4191 I ManosNexa: prueba: hora fingida 15
+12-26 07:27:07.150  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:07.150  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:11.203  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:11.203  4191  4191 I ManosNexa: prueba: hora fingida 3
+12-26 07:27:12.253  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:12.253  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:16.324  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:16.325  4191  4191 I ManosNexa: prueba: mensaje del día visible=false dia= usadas=1
+--- FUERA DE LA MANANA ---
+12-26 07:27:20.657  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:20.657  4191  4191 I ManosNexa: prueba: mensaje del día olvidado
+12-26 07:27:21.689  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:21.689  4191  4191 I ManosNexa: prueba: hora fingida 8
+12-26 07:27:22.729  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:22.730  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:24.237  4191  4191 I ManosNexa: mensaje del día: sale la 97 de 119 (de Nexa)
+12-26 07:27:24.252  4191  4191 I ManosNexa: mensaje del día: banner arriba (claro, el teléfono en oscuro), en silencio: solo se ve
+12-26 07:27:28.070  4191  4191 I ManosNexa: mensaje del día: deslizado
+12-26 07:27:28.262  4191  4191 I ManosNexa: mensaje del día: cerrado
+12-26 07:27:30.258  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:30.258  4191  4191 I ManosNexa: prueba: mensaje del día visible=false dia=2026-12-26 usadas=1
+--- NO MOLESTAR Y DESLIZAR ---
+delante, antes del desbloqueo:     topResumedActivity=ActivityRecord{ceb4e07 u0 com.android.settings/.homepage.SettingsHomepageActivity t8}
+12-26 07:27:34.850  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:34.852  4191  4191 I ManosNexa: prueba: vetada de mentira=com.android.settings delante=true
+12-26 07:27:35.982  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:35.984  4191  4191 I ManosNexa: prueba: mensaje del día olvidado
+12-26 07:27:37.043  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:37.043  4191  4191 I ManosNexa: prueba: hora fingida 9
+12-26 07:27:38.073  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:38.073  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:39.580  4191  4191 I ManosNexa: mensaje del día: ahora no (encima de un banco); en el próximo desbloqueo
+12-26 07:27:42.103  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:42.104  4191  4191 I ManosNexa: prueba: vetada de mentira=null delante=false
+12-26 07:27:45.252  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:45.252  4191  4191 I ManosNexa: prueba: desbloqueo
+12-26 07:27:46.758  4191  4191 I ManosNexa: mensaje del día: sale la 87 de 119 (de Nexa)
+12-26 07:27:46.769  4191  4191 I ManosNexa: mensaje del día: banner arriba (oscuro), lo digo en voz alta
+12-26 07:27:46.885  4191  4191 I ManosNexa: panel: dice «Tu mensaje de hoy: No compitas con nadie más que con quien eras ayer.»
+12-26 07:27:47.811  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:48.066  4191  4191 I ManosNexa: mensaje del día: cerrado
+--- BANCO ---
+12-26 07:27:50.182  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:50.193  4191  4191 I ManosNexa: prueba: voz → orden «cuál es el mensaje de hoy»
+12-26 07:27:50.257  4191  4243 I ManosNexa: mensaje del día: lo repito (la 87)
+12-26 07:27:50.258  4191  4243 I ManosNexa: paso: Tu mensaje de hoy: No compitas con nadie más que con quien eras ayer.
+12-26 07:27:50.259  4191  4243 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:27:50.405  4191  4191 I ManosNexa: mensaje del día: banner arriba (oscuro)
+12-26 07:27:50.572  4191  4191 I ManosNexa: panel: dice «Tu mensaje de hoy: No compitas con nadie más que con quien eras ayer.»
+12-26 07:27:52.891  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:52.891  4191  4191 I ManosNexa: prueba: mensaje del día visible=true dia=2026-12-26 usadas=1
+12-26 07:27:54.096  4191  4191 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 07:27:54.191  4191  4191 I ManosNexa: mensaje del día: cerrado
+--- CUAL ES EL MENSAJE ---

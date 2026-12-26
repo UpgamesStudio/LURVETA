@@ -1,0 +1,10 @@
+✓ al primer desbloqueo de la mañana sale el banner arriba y lo dice en voz alta
+✓ …sin abrir «Te escucho» ni ponerse a escuchar
+✓ con un toque se cierra y se calla
+✓ una vez al día: otro desbloqueo el mismo día no lo repite
+✓ por la tarde y de madrugada no sale
+✓ en «no molestar» solo se ve (no lo dice), y con el teléfono en oscuro la tarjeta es clara
+✓ deslizándolo hacia un lado se cierra
+✓ encima de un banco no sale, y sale en el siguiente desbloqueo
+✓ «Nexa, ¿cuál es el mensaje de hoy?» lo muestra otra vez y lo dice
+TRAMO 13: 9 bien · 0 mal

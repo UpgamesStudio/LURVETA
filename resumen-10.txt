@@ -1,0 +1,13 @@
+✓ en «Te escucho», «y ahora el otro» pone otro audio de Mamita (lo entiende con lo anterior), nunca música ni YouTube
+✓ «y ella k dijo» (con el dictado mal) lee los mensajes de Mamita
+✓ «y de nati» lee los de Nati, y «repítelo» lo repite
+✓ «no a mamita» corrige la persona
+✓ toda esa conversación fue sin repetir «nexa»
+✓ cerrar el panel y volver poco después sigue el hilo («y ahora el otro» es otro audio)
+✓ «más», «bájale», «un poco más» siguen con el volumen y el brillo
+✓ la charla ya no lleva la instrucción de la voz en el mensaje, y sabe lo hecho en el teléfono
+✓ «repite» repite la respuesta de la charla y «mándale eso a Nati» se la envía
+✓ «habla más despacio» y luego «más»: más despacio todavía
+✓ «¿y mañana?», «¿y el sábado?» siguen con la agenda; «ese no» pasa la canción; tras «olvida eso», «el otro» ya no sigue nada
+✓ no se vuelve más lenta: lo que se entiende con lo anterior tarda como una orden de las reglas
+TRAMO 10: 12 bien · 0 mal

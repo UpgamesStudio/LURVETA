@@ -1,0 +1,303 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:41 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMdb8DgJClHeFUtMzmPKKSDkU6M/hmMZMeyTDBI9ZZa9EzXrfSr3uPGfCnZJA+yaZ1reiiHe2jOkAJPJyqnWpJaBjKxBq23bQCGqzXfZdcpgK2E47tGmRBv2iOvGrT4WsM2Tz6RupQJk5wVTgs3uJfYGZoDeaKtGou/nD5EyFgR4VCgfyCfxJ2URPOpWDM+LCXvcSZ6uBAC+yxFf7cFl/iXLC3RvvvYgR1YSG5mFn/mB9BQC268PhmVlD8Za+bYz4GxKq+vf5rP2JjKRgVG4AxjsfdfnRmjW/DUhNyQ7e+s732WSKfFODrqZgQwdkumxvBjl/uHsltgFC1qiR7mu8xX++CTmTO+dabVGWqil3IPNFveAJDV9EcPZLWsqvWDOYsPGMqIP/9NpxI+uTyrCHENo6wZuqQ73tQV9jjCFaoqvcV9tm2grJVSVjP0BaZof2ovNop8A/TkUI36GvShv5BZGVgG3K/XAiQsetKZTpLbJEppXbd/d2gxFf0ElviUQaM4gb46JO6sUH3InhVfL5o3QoCwStEBYsfQQXKADi5wDALBPARrb5kDh8boPE0aZPbYCZgYNo6X3zx80CBAEdWeokZ3FKEmXaPA+LwO4MOf0HWqJg8GU3AaQb5PxWsr0TWTpkUs9PMDIjIEg8Chkykp/eFhBAQ/9Gq+kC3IZSmFpw/4j3QEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fe6f1a01000 as it is in the protected range from 0x7fe651a00000 to 0x7fe6f1c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38009 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.lurveta.nexa]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.4 WHATSAPP DE VERDAD ===
+tras el audio de ella, delante:     topResumedActivity=ActivityRecord{82dc3a2 u0 com.android.settings/.Settings t8}
+12-26 07:43:36.285  3778  3778 I ManosNexa: mensajes: llegó uno por WhatsApp (2 en ese chat, se puede responder)
+12-26 07:43:51.151  3778  3889 I ManosNexa: mensajes: «ella/él» es quien escribió hace poco
+12-26 07:43:51.152  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:43:52.321  3778  3778 I ManosNexa: panel: dice «Busco el audio de Mamita en WhatsApp.»
+12-26 07:43:59.785  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:43:59.785  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:44:05.401  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:44:06.482  3778  3889 I ManosNexa: mensajes: en el chat leí 6 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:44:06.551  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 07:44:06.929  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:44:06.929  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:44:06.930  3778  3889 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 07:44:06.932  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:12.553  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 07:44:13.030  3778  5957 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:44:14.610  3778  5957 I ManosNexa: mensajes: volví a com.android.settings
+--- ELLA SIN NOTIFICACION ---
+12-26 07:44:21.887  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:44:22.729  3778  3778 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 07:44:29.140  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:44:29.148  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:44:32.960  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:44:33.990  3778  3889 I ManosNexa: mensajes: en el chat leí 6 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:44:34.037  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a3 de Mamita (whatsapp)
+12-26 07:44:34.404  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:44:34.404  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:44:34.405  3778  3889 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 07:44:34.405  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:44:39.039  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a3
+12-26 07:44:39.039  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 07:44:45.040  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 07:44:45.725  3778  6259 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:44:47.487  3778  6259 I ManosNexa: mensajes: volví a com.android.settings
+--- PENULTIMO ---
+12-26 07:44:52.671  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:44:53.371  3778  3778 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 07:44:59.767  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:44:59.771  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:45:03.583  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:45:08.195  3778  3889 I ManosNexa: mensajes: en el chat leí 21 mensajes (3 pantallas hacia arriba) y elegí 1
+12-26 07:45:08.238  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a1 de Mamita (whatsapp)
+12-26 07:45:08.605  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:45:08.606  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:45:08.606  3778  3889 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 07:45:08.607  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:45:11.684  3778  3778 I ManosNexa: prueba: suena un audio de chat=true
+12-26 07:45:13.019  3778  3778 I ManosNexa: prueba: el oído oye «nexa apaga el celular»
+12-26 07:45:13.229  3778  3778 I ManosNexa: escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden
+12-26 07:45:20.239  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a1
+12-26 07:45:20.534  3778  6588 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:45:21.728  3778  6588 I ManosNexa: mensajes: volví a com.android.settings
+--- DE AYER ---
+12-26 07:45:25.536  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:45:26.123  3778  3778 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 07:45:32.280  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:45:32.284  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:45:35.696  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:45:39.060  3778  3889 I ManosNexa: mensajes: en el chat leí 16 mensajes (2 pantallas hacia arriba) y elegí 1
+12-26 07:45:39.102  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio mio de Mamita (whatsapp)
+12-26 07:45:39.471  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:45:39.472  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:45:39.472  3778  3889 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 07:45:39.472  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:45:48.105  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio mio
+12-26 07:45:48.197  3778  6703 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:45:49.034  3778  6703 I ManosNexa: mensajes: volví a com.android.settings
+--- MI AUDIO ---
+12-26 07:45:56.143  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:45:56.681  3778  3778 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp.»
+12-26 07:46:03.840  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:46:03.843  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:46:06.487  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:46:07.520  3778  3889 I ManosNexa: mensajes: en el chat leí 6 mensajes (0 pantallas hacia arriba) y elegí 2
+12-26 07:46:07.560  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a3 de Mamita (whatsapp)
+12-26 07:46:07.928  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:46:07.928  3778  3889 I ManosNexa: mensajes: suena el audio (1 de 2)
+12-26 07:46:07.928  3778  3889 I ManosNexa: paso: Suenan los 2 audios de Mamita, uno tras otro.
+12-26 07:46:07.929  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:46:12.561  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a3
+12-26 07:46:14.078  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio a4 de Mamita (whatsapp)
+12-26 07:46:14.443  3778  6802 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:46:14.443  3778  6802 I ManosNexa: mensajes: suena el audio (2 de 2)
+12-26 07:46:20.079  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio a4
+12-26 07:46:20.214  3778  6802 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:46:21.407  3778  6802 I ManosNexa: mensajes: volví a com.android.settings
+--- LOS AUDIOS ---
+12-26 07:46:27.341  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp Business por un audio
+12-26 07:46:27.916  3778  3778 I ManosNexa: panel: dice «Busco el audio de mamita en WhatsApp Business.»
+12-26 07:46:35.385  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (business)
+12-26 07:46:35.387  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (business)
+12-26 07:46:38.219  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:46:39.230  3778  3889 I ManosNexa: mensajes: en el chat leí 2 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:46:39.241  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio b1 de Mamita (business)
+12-26 07:46:39.604  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:46:39.604  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:46:39.605  3778  3889 I ManosNexa: paso: Suena el audio de Mamita.
+12-26 07:46:39.606  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:46:42.454  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio b1
+12-26 07:46:42.930  3778  6938 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:46:44.659  3778  6938 I ManosNexa: mensajes: volví a com.android.settings
+--- MAMITA EN BUSINESS ---
+12-26 07:46:51.574  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp a leer
+12-26 07:46:52.171  3778  3778 I ManosNexa: panel: dice «Busco el mensaje de mamita en WhatsApp.»
+12-26 07:46:58.738  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:46:58.739  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:47:02.304  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:47:03.335  3778  3889 I ManosNexa: mensajes: en el chat leí 6 mensajes (0 pantallas hacia arriba) y elegí 3
+12-26 07:47:03.336  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:47:03.337  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:47:03.341  3778  3778 I ManosNexa: panel: dice «Mamita escribió: «Nexa apaga el celular». Un audio de 5 segundos. Un audio de 6 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+12-26 07:47:09.353  3778  3889 I ManosNexa: paso: Listo
+12-26 07:47:09.355  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:47:09.969  3778  3778 I ManosNexa: panel: dice «Listo.»
+--- LEER SIN NOTIFICACION ---
+tras leer el del almuerzo, delante:     topResumedActivity=ActivityRecord{c0c9241 u0 com.android.settings/.Settings t8}
+12-26 07:47:16.788  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp a leer
+12-26 07:47:16.923  3778  3778 I ManosNexa: panel: dice «Busco el mensaje de mamita en WhatsApp.»
+12-26 07:47:23.002  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Mamita por su número (whatsapp)
+12-26 07:47:23.028  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Mamita (whatsapp)
+12-26 07:47:26.245  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:47:30.880  3778  3889 I ManosNexa: mensajes: en el chat leí 21 mensajes (3 pantallas hacia arriba) y elegí 1
+12-26 07:47:32.145  3778  3889 I ManosNexa: mensajes: volví a com.android.settings
+12-26 07:47:32.155  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:47:32.159  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:47:32.308  3778  3778 I ManosNexa: panel: dice «Mamita escribió: «Mañana hay almuerzo en la casa».»
+--- LEER SOBRE ---
+12-26 07:47:38.605  3778  3778 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:47:40.083  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp a leer
+12-26 07:47:40.278  3778  3778 I ManosNexa: panel: dice «Busco el mensaje de grupo familia en WhatsApp.»
+12-26 07:47:46.654  3778  3778 I ManosNexa: prueba: WAREAL lista de chats (whatsapp)
+12-26 07:47:49.557  3778  3778 I ManosNexa: prueba: WAREAL busca (whatsapp)
+12-26 07:47:51.094  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Familia (whatsapp)
+12-26 07:47:51.655  3778  3889 I ManosNexa: mensajes: llegué al chat con la lupa de la app
+12-26 07:47:52.717  3778  3889 I ManosNexa: mensajes: en el chat leí 4 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:47:52.717  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:47:52.718  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:47:52.722  3778  3778 I ManosNexa: panel: dice «Marta escribió: un audio de 3 segundos. El último mensaje de este chat es un audio. ¿Deseas escucharlo?»
+12-26 07:47:59.313  3778  3778 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 07:47:59.700  3778  3889 I ManosNexa: audio: el último del chat que está a la vista
+12-26 07:47:59.802  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio f2 de Familia (whatsapp)
+12-26 07:48:00.327  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:48:00.327  3778  3889 I ManosNexa: paso: Suena el audio de el grupo Familia.
+12-26 07:48:00.328  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:48:02.877  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio f2
+12-26 07:48:03.394  3778  7245 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:48:03.397  3778  7245 I ManosNexa: mensajes: no vuelvo a otra app (no sé dónde estabas)
+--- GRUPO POR LA LUPA ---
+12-26 07:48:09.875  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:48:10.085  3778  3778 I ManosNexa: panel: dice «Busco el audio de papi en WhatsApp.»
+12-26 07:48:15.650  3778  3778 I ManosNexa: prueba: WAREAL lista de chats (whatsapp)
+12-26 07:48:17.888  3778  3778 I ManosNexa: prueba: WAREAL busca (whatsapp)
+12-26 07:48:19.422  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Papi (whatsapp)
+12-26 07:48:19.950  3778  3889 I ManosNexa: mensajes: llegué al chat con la lupa de la app
+12-26 07:48:21.030  3778  3889 I ManosNexa: mensajes: en el chat leí 2 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:48:21.040  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio p1 de Papi (whatsapp)
+12-26 07:48:21.403  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:48:21.403  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:48:21.403  3778  3889 I ManosNexa: paso: Suena el audio de Papi.
+12-26 07:48:21.404  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:48:31.042  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio p1
+12-26 07:48:31.589  3778  7316 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:48:32.770  3778  7316 I ManosNexa: mensajes: volví a com.android.settings
+--- ARCHIVADO ---
+12-26 07:48:39.260  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp por un audio
+12-26 07:48:39.499  3778  3778 I ManosNexa: panel: dice «Busco el audio de nati en WhatsApp.»
+12-26 07:48:45.070  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Nati por su número (whatsapp)
+12-26 07:48:45.071  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Nati (whatsapp)
+12-26 07:48:48.203  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:48:49.222  3778  3889 I ManosNexa: mensajes: en el chat leí 3 mensajes (0 pantallas hacia arriba) y elegí 1
+12-26 07:48:49.232  3778  3889 I ManosNexa: audio: no estaba descargado; lo descargo
+12-26 07:48:49.233  3778  3778 I ManosNexa: prueba: WAREAL DESCARGA el audio n1 de Nati
+12-26 07:48:51.734  3778  3778 I ManosNexa: prueba: WAREAL DESCARGADO el audio n1
+12-26 07:48:52.459  3778  3778 I ManosNexa: prueba: WAREAL REPRODUCE el audio n1 de Nati (whatsapp)
+12-26 07:48:52.826  3778  3889 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 07:48:52.827  3778  3889 I ManosNexa: mensajes: suena el audio (uno)
+12-26 07:48:52.827  3778  3889 I ManosNexa: paso: Suena el audio de Nati.
+12-26 07:48:52.828  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:49:00.461  3778  3778 I ManosNexa: prueba: WAREAL TERMINA el audio n1
+12-26 07:49:00.790  3778  7543 I ManosNexa: audio: terminó; vuelvo a donde estabas
+12-26 07:49:01.871  3778  7543 I ManosNexa: mensajes: volví a com.android.settings
+--- SIN DESCARGAR ---
+12-26 07:49:06.996  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp a leer
+12-26 07:49:07.190  3778  3778 I ManosNexa: panel: dice «Busco el mensaje de nati en WhatsApp.»
+12-26 07:49:13.218  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Nati por su número (whatsapp)
+12-26 07:49:13.219  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Nati (whatsapp)
+12-26 07:49:15.861  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:49:16.874  3778  3889 I ManosNexa: mensajes: en el chat leí 3 mensajes (0 pantallas hacia arriba) y elegí 3
+12-26 07:49:18.083  3778  3889 I ManosNexa: mensajes: volví a com.android.settings
+12-26 07:49:18.083  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:49:18.085  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:49:18.165  3778  3778 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+--- BORRADO ---
+12-26 07:49:23.299  3778  3778 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+12-26 07:49:24.658  3778  3778 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:49:25.600  3778  3778 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+12-26 07:49:33.915  3778  3889 I ManosNexa: paso: Hace poco te escribieron Mamita y Nati. ¿De quién?
+12-26 07:49:33.917  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:49:34.103  3778  3778 I ManosNexa: panel: dice «Hace poco te escribieron Mamita y Nati. ¿De quién?»
+12-26 07:49:39.655  3778  3889 I ManosNexa: mensajes: voy al chat en WhatsApp a leer
+12-26 07:49:39.966  3778  3778 I ManosNexa: panel: dice «Busco el mensaje de nati en WhatsApp.»
+12-26 07:49:45.941  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Nati por su número (whatsapp)
+12-26 07:49:45.942  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Nati (whatsapp)
+12-26 07:49:48.486  3778  3889 I ManosNexa: mensajes: llegué al chat por su número
+12-26 07:49:49.499  3778  3889 I ManosNexa: mensajes: en el chat leí 3 mensajes (0 pantallas hacia arriba) y elegí 3
+12-26 07:49:50.683  3778  3889 I ManosNexa: mensajes: volví a com.android.settings
+12-26 07:49:50.684  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:49:50.685  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:49:50.773  3778  3778 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+--- DE QUIEN ---
+12-26 07:49:54.841  3778  3778 I ManosNexa: prueba: WAREAL abre el chat de Nati por su número (whatsapp)
+12-26 07:49:54.850  3778  3778 I ManosNexa: prueba: WAREAL ABIERTO chat de Nati (whatsapp)
+12-26 07:49:57.477  3778  3778 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:50:00.114  3778  3889 I ManosNexa: mensajes: en el chat leí 3 mensajes (0 pantallas hacia arriba) y elegí 3
+12-26 07:50:00.117  3778  3889 I ManosNexa: mensajes: no vuelvo a otra app (es com.lurveta.nexa)
+12-26 07:50:00.117  3778  3889 I ManosNexa: paso: (mensajes: no se registra)
+12-26 07:50:00.118  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:50:00.331  3778  3778 I ManosNexa: panel: dice «Nati escribió: «¿Vienes hoy?». Un audio de 8 segundos. Un mensaje que se borró; ya no se puede leer.»
+--- LEELO EN EL CHAT ---
+12-26 07:50:07.279  3778  3889 I ManosNexa: avisos: encendidos (leer)
+12-26 07:50:07.281  3778  3889 I ManosNexa: paso: (avisos: no se registra)
+12-26 07:50:07.287  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:50:07.368  3778  3778 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 07:50:07.518  3778  3778 I ManosNexa: panel: dice «Listo, te leo en voz alta los mensajes de WhatsApp y WhatsApp Business apenas lleguen, hasta que me digas «ya no me leas los mensajes». Con el celular bloqueado solo te digo que llegó algo.»
+12-26 07:50:13.834  3778  3778 I ManosNexa: mensajes: llegó uno por WhatsApp Business (1 en ese chat, se puede responder)
+12-26 07:50:14.192  3778  3778 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 07:50:32.525  3778  3778 I ManosNexa: avisos: leo en voz alta 1 chat(s) que llegaron
+12-26 07:50:32.539  3778  3778 I ManosNexa: panel: dice «Cliente Rosa, por WhatsApp Business: «Ya pagué el pedido».»
+12-26 07:50:40.199  3778  3889 I ManosNexa: avisos: apagados
+12-26 07:50:40.230  3778  3889 I ManosNexa: paso: Listo, ya no te aviso de lo que llegue.
+12-26 07:50:40.231  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:50:40.389  3778  3778 I ManosNexa: panel: dice «Listo, ya no te aviso de lo que llegue.»
+12-26 07:50:45.796  3778  3778 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- LEER AL LLEGAR ---
+12-26 07:50:46.704  3778  3889 I ManosNexa: paso: Pedí «despacito»
+12-26 07:50:46.705  3778  3889 I ManosNexa: fin ok=true codigo= pasos=1
+--- CANCION SIGUE SIENDO MUSICA ---
+=== fin del tramo 08 ===

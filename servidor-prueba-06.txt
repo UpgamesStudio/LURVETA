@@ -1,0 +1,10 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="16" (nada)
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si almorzo" otros=ninguno
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si salio" otros=ninguno
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si llego" otros=ninguno
+   → 404 (como un servidor sin esta pieza)
+POST /nexus/plan frase="sera que le preguntas a mamita como sigue" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"whatsapp","contacto":"Mamita","texto":"como sigue","modo":"pregunta"}]}
+GET /nexus/app/version versión="16" (nada)
+POST /auth/logout → sesión cerrada en el servidor
