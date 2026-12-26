@@ -1,0 +1,30 @@
+servidor de prueba en :8787
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"word","pedido":"hazme una carta para mi jefe pidiendo permiso el viernes","id":"4b4be31e-9154-4686-bf26-d9368d2c6a07"}
+GET /nexus/app/version versión="20" (nada)
+interruptor: creacion=termina (word), hay 1
+interruptor: foto=no
+GET /creaciones/24f950174302be24b91b6bd0/vista 
+GET /creaciones/24f950174302be24b91b6bd0/archivo 
+GET /nexus/app/version versión="20" (nada)
+POST /creaciones {"clase":"excel","pedido":"mis gastos del mes en excel y que me sume","id":"0ffc57fd-28b4-4b6d-ace0-30805ccfe267"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/29658ba537f268ca3f159799/vista 
+GET /creaciones/29658ba537f268ca3f159799/archivo 
+POST /creaciones/29658ba537f268ca3f159799/cambiar {"cambio":"agregale una fila que me falto, el celular, 45 mil"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/29658ba537f268ca3f159799/vista 
+GET /creaciones/29658ba537f268ca3f159799/archivo 
+POST /creaciones {"clase":"presentacion","pedido":"hazme una presentacion del sistema solar","id":"236f5761-b273-4a1f-962e-c9a74125d47c"}
+interruptor: creacion=termina (presentacion), hay 3
+interruptor: foto=no
+GET /creaciones/effc4c77556262c1720933ca/vista 
+GET /creaciones/effc4c77556262c1720933ca/archivo 
+POST /creaciones {"clase":"pagina","pedido":"una pagina del ciclo del agua"}
+interruptor: creacion=termina (pagina), hay 4
+interruptor: foto=no
+GET /creaciones/393a9ce6ade0ba27bd71031f/vista 
+DELETE /creaciones/393a9ce6ade0ba27bd71031f 
