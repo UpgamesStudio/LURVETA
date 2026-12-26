@@ -47,7 +47,9 @@ jobs:
           for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" :muestra:assembleDebug :muestra:assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
           cp muestra/build/outputs/apk/debug/muestra-debug.apk "$S/muestra.apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/muestra.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk" | tee "$S/apk.txt"
-          if grep -q "uses-permission" "$S/apk.txt"; then echo "El inicio no puede pedir permisos"; exit 1; fi
+          # El permiso de alarma es de la Nexa de mentira y solo va en la de pruebas. En la otra, que lleva el mismo inicio, ninguno
+          { grep "uses-permission" "$S/apk.txt" | grep -v USE_EXACT_ALARM; "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$(ls muestra/build/outputs/apk/release/*.apk)" | grep "uses-permission"; } > "$S/permisos.txt" || true
+          if [ -s "$S/permisos.txt" ]; then cat "$S/permisos.txt"; echo "El inicio no puede pedir permisos"; exit 1; fi
           stat -c '%n %s bytes' muestra/build/outputs/apk/*/*.apk | sed 's#.*/##' | tee -a "$S/apk.txt"
           # El revisor de la pública tiene que encontrarlo aquí, que sí está
           if bash ../pruebas/no-en-la-publica.sh "$S/muestra.apk"; then echo "El revisor no lo ve"; exit 1; fi
