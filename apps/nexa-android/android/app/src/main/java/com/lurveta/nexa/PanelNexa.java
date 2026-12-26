@@ -1994,7 +1994,7 @@ final class PanelNexa {
     /** Al apagar la pantalla, la hoja con un código o con un mensaje se quita: si no, quedaría a la vista sobre el bloqueo. La voz sigue. */
     void alApagarPantalla() {
         ui.post(() -> {
-            if (!oyeBloqueada && !llamadaApagada) seApago = SystemClock.uptimeMillis();     // si está hablando, al terminar no abre el micrófono a oscuras
+            if ((alCallar != null || s.ocupado()) && !oyeBloqueada && !llamadaApagada) seApago = SystemClock.uptimeMillis();     // si está hablando, al terminar no abre el micrófono a oscuras
             // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin. Siguen lo que se empezó ya bloqueado (se oye con
             // tonos), una llamada (la pantalla se apaga al acercarla a la cara), una emergencia, y la burbuja que la persona está sosteniendo
             String e = hz == null ? "" : hz.estado();
