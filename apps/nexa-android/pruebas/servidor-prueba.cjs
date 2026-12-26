@@ -19,7 +19,7 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
-let AVISOS_LURVETA = [];
+let AVISOS_LURVETA = [], DESDE_LURVETA = 0;      // como en Lurveta: siguen ahí, y se entregan los de después del cursor que manda la app
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
 let PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
 const DE_PLAN = { recordatorios: 'gratis', rutinas_solas: 'premium', resumen_dia: 'premium', comparar: 'premium', estilos: 'premium', contesto: 'premium', rutinas_libres: 'avanzado', encargos: 'avanzado', dia_armado: 'avanzado', contesto_fino: 'avanzado', publicar_luego: 'avanzado', alertas: 'avanzado', informe: 'avanzado', varios_equipos: 'avanzado' };
@@ -120,7 +120,10 @@ http.createServer((req, res) => {
       }
       if (que === 'comentarios') { const l = q('id') && q('id') !== P(1) ? [] : com.filter(c => !(q('sinResponder') && c.respondido)); return json(200, { ok: true, comentarios: l, texto: 'x' }); }
       if (que === 'mensajes') return json(200, { ok: true, total: 2, personas: [{ quien: 'mama', sinLeer: 2, ultimo: { texto: 'Mijo, ¿ya comió?', deNexa: false } }], texto: 'Tienes 2 mensajes sin leer. @mama: Mijo, ¿ya comió?' });
-      if (que === 'avisos') { const l = AVISOS_LURVETA; AVISOS_LURVETA = []; return json(200, { ok: true, avisos: l, cursor: Date.now() }); }
+      if (que === 'avisos') {
+        const d = +q('desde') || 0, l = AVISOS_LURVETA.filter(a => a.f > d); DESDE_LURVETA = Math.max(DESDE_LURVETA, d);
+        return json(200, { ok: true, avisos: l.map(({ f, ...a }) => ({ ...a, fecha: new Date(f).toISOString() })), cursor: l.length ? l[l.length - 1].f : d || Date.now() });
+      }
       if (que === 'resumen') return json(200, { ok: true, texto: 'Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.' });
       if (que === 'novedades') return json(200, { ok: true, deQuienesSigues: [{ id: P(3), titulo: 'Ceniza Roja', autor: 'marea' }], loMasNuevo: [{ id: P(4), titulo: 'Notas', autor: 'ana' }], texto: 'De quienes sigues: @marea publicó «Ceniza Roja». Lo más nuevo en Lurveta: «Notas».' });
       // Láminas 13 y 15: los mismos números del diseño, para poder compararlas
@@ -151,7 +154,14 @@ http.createServer((req, res) => {
       return json(404, { ok: false, error: 'No existe' });
     }
     if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
-    if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
+    // Sin nada: los tres del tramo 18. ?llega=quien: un comentario más de esa persona. ?leidos=1: los abrió en la app
+    if (ruta === '/prueba/avisos-lurveta') {
+      const v = new URL(req.url, 'http://x').searchParams, quien = v.get('llega'), f = Math.max(Date.now(), DESDE_LURVETA + 1, ...AVISOS_LURVETA.map(a => a.f + 1));
+      if (v.get('leidos')) AVISOS_LURVETA.forEach(a => { a.leida = true; });
+      else if (quien) AVISOS_LURVETA.push({ tipo: 'comentario', titulo: 'Musicor', quien, itemId: '111111111111111111111111', decir: `@${quien} comentó en «Musicor».`, f });
+      else AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', quien: 'beto', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', quien: 'carla', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', quien: 'ana_99', decir: '@ana_99 comentó en «Musicor».', leida: true }].map((a, i) => ({ ...a, f: f + 60000 + i }));
+      return json(200, { ok: true });
+    }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }
     if (req.method === 'POST' && ruta === '/chat/enviar') { console.log('POST /chat/enviar', JSON.stringify(d)); return d.para === 'nadie' ? json(404, { success: false, error: 'Ese usuario no existe' }) : json(200, { success: true }); }
     if (req.method === 'POST' && ruta === '/nexus/publicar/preparar') {
