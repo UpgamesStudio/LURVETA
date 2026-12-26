@@ -49,7 +49,7 @@
     // Los botones se vuelven a dibujar en su mismo sitio y el foco se queda en el que estaba
     const b = d.activeElement && caja.contains(d.activeElement) ? d.activeElement.closest('.lva-acc [data-lva]') : null;
     const t = caja.querySelector('.lva-texto');
-    if (t.textContent !== caso.texto) { t.textContent = caso.texto; t.scrollTop = 0; }
+    if (t.textContent !== caso.texto) { t.firstChild.textContent = caso.texto; t.scrollTop = 0; }
     caja.classList.toggle('lva-con', caso.confianza);
     caja.querySelector('.lva-acc').innerHTML = numeros() + confianza();
     if (b) (caja.querySelector(`.lva-acc [data-lva="${b.dataset.lva}"]${b.dataset.n ? `[data-n="${CSS.escape(b.dataset.n)}"]` : ''}`) || caja.querySelector('.lva-acc [data-lva="mensaje"]'))?.focus({ preventScroll: true });
@@ -130,9 +130,9 @@
     // En el orden del teclado: texto, 106, 123, confianza, campo y Cerrar. La cabecera se ve arriba con `order`
     caja.innerHTML = `<div class="lva-lado" aria-hidden="true">${logo(163.4)}<span>Nexa</span></div>
 <div class="lva-col"><div class="lva-brillo" aria-hidden="true"></div>
-<p class="lva-texto" tabindex="0" aria-live="polite"></p>
+<p class="lva-texto" tabindex="0" aria-live="polite"><span></span></p>
 <div class="lva-acc"></div><p class="lva-falla" role="status"></p>
-<form class="lva-campo" autocomplete="off"><input type="text" name="lva-dicho" aria-label="Escribe tu respuesta" placeholder="Escribe tu respuesta" maxlength="1500" autocomplete="off" enterkeyhint="send"><button type="submit" class="lva-enviar" tabindex="-1" aria-label="Enviar">${ic(P.subir, 20, 1.8)}</button></form>
+<form class="lva-campo" autocomplete="off"><input type="text" name="lva-dicho" aria-label="Escribe tu respuesta" placeholder="Escribe tu respuesta" maxlength="1500" autocomplete="off" enterkeyhint="send"><button type="submit" class="lva-enviar" tabindex="-1" aria-label="Enviar">${ic(P.subir, 18, 2.2)}</button></form>
 <div class="lva-cab"><button type="button" class="lva-atras" data-lva="cerrar" tabindex="-1" aria-hidden="true">${ic(P.atras, 20)}</button><span class="lva-marca" aria-hidden="true">${logo(19.6)}Nexa</span><button type="button" class="lva-cerrar" data-lva="cerrar">Cerrar</button></div>
 <p class="lva-oculto" id="lva-pista">Abre el marcador. No llama sola.</p><p class="lva-oculto" id="lva-voz" role="status"></p></div>`;
     quietos = [...d.body.children].filter(x => !x.inert && !/^(?:SCRIPT|STYLE|LINK)$/.test(x.tagName));

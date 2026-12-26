@@ -25,6 +25,11 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     nota(Object.values(frases).flat().length >= 414 && mias.every(f => Object.values(frases).some(l => l.includes(f))), 'la lista está completa');
     const t0 = Date.now(); for (const x of ['mi '.repeat(1300), 'me quiero '.repeat(400), 'mi hermano dice que '.repeat(190), 'el la mi un '.repeat(330), 'no quiero '.repeat(390), 'camila se '.repeat(390), 'dile que '.repeat(440)]) F.reconocer(x);
     nota(Date.now() - t0 < 300, 'un texto largo y repetido no traba el servidor', `${Date.now() - t0} ms`);
+    // Textos preparados de 4.000 letras con palabras de la propia lista: el peor de 400 y la respuesta completa, no solo la regla
+    const voces = [...new Set(Object.values(frases).flat().join(' ').split(' '))]; let sem = 11, tiempos = []; const azar = n => (sem = (sem * 1103515245 + 12345) & 0x7fffffff) % n;
+    for (let q = 0; q < 400; q++) { let t = ''; const sep = [' ', '. ', ' y ', ', '][azar(4)]; while (t.length < 4000) t += voces[azar(voces.length)] + (azar(6) ? ' ' : sep); const a = performance.now(); respuesta({ mensaje: t.slice(0, 4000), ayuda: { estado: { paso: 'pone', n: '106' } } }, null); tiempos.push(performance.now() - a); }
+    tiempos.sort((a, b) => a - b); nota(tiempos[200] < 12 && tiempos[395] < 40, 'ni un texto preparado para tardar', `la mitad en menos de ${tiempos[200].toFixed(1)} ms; el peor, ${tiempos[399].toFixed(1)}`);
+    nota(F.tapar('mi hermano se quiere matar y la app no abre') === '[frase no guardada] y la app no abre' && F.tapar('la app se muere sola') === 'la app se muere sola', 'en un reporte de fallo no se guarda la frase, y lo de la app sí', F.tapar('mi hermano se quiere matar y la app no abre'));
 
     // ── El caso, como lo lleva el teléfono (marcador y tarjeta) y como lo lleva la web ──
     const hablar = (ayuda, pasos) => { let estado = null; return pasos.map(m => { const r = respuesta({ mensaje: m, ayuda: { ...ayuda, estado } }, 'ana'); estado = r ? r.ayuda.estado : null; return r; }); };

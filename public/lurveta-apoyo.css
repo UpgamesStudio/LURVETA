@@ -1,6 +1,6 @@
 /* Tarjeta de apoyo en la web (lámina 10 de «diseño», pantallas 10-10 a 10-13; aprobada el 26 dic 2026).
    Las medidas son las de la lámina. Sin animación, sin sonido y sin rojos. */
-#lva { position: fixed; inset: 0; z-index: 2147483000; background: #050505; color: #F4F1EC; font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-align: left; }
+#lva { position: fixed; inset: 0; z-index: 2147483000; background: #050505; color: #F4F1EC; font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-rendering: geometricPrecision; text-align: left; }
 #lva, #lva * { box-sizing: border-box; animation: none !important; transition: none !important; }
 #lva p, #lva button, #lva a, #lva input, #lva form { margin: 0; font-family: inherit; letter-spacing: 0; text-transform: none; }
 #lva button, #lva a { -webkit-appearance: none; appearance: none; border: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -8,14 +8,15 @@
 #lva .lva-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #lva .lva-col { position: absolute; top: 0; left: 50%; width: min(520px, 100%); height: 100%; transform: translateX(-50%); display: flex; flex-direction: column; overflow: hidden auto; padding: 0 20px calc(24px + env(safe-area-inset-bottom)); background: #07070A; }
 #lva .lva-brillo { position: absolute; left: -60px; right: -60px; top: -220px; height: 520px; background: radial-gradient(closest-side, rgba(242,140,70,.13), rgba(242,140,70,0)); pointer-events: none; }
-#lva .lva-cab { order: -1; position: relative; flex: none; display: flex; align-items: center; height: 60px; padding-top: 16px; }
+#lva .lva-cab { order: -1; position: relative; z-index: 1; flex: none; display: flex; align-items: center; height: 60px; padding-top: 16px; }
 #lva .lva-atras { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #151318; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); color: #F4F1EC; }
-#lva .lva-marca { display: flex; align-items: center; gap: 5px; margin-left: 12px; font: 400 1.375rem/1 'Instrument Serif', Georgia, serif; }
+#lva .lva-marca { display: flex; align-items: center; gap: 6px; margin-left: 12px; padding-top: 1.5px; font: 400 1.375rem/1 'Instrument Serif', Georgia, serif; }
 #lva .lva-cerrar { position: relative; margin-left: auto; padding: 12px 4px; background: none; color: #F4F1EC; font-size: 1rem; font-weight: 500; line-height: 20px; }
 
-#lva .lva-texto { position: relative; flex: 1 1 auto; min-height: 4.5rem; padding-top: 50px; overflow-y: auto; overscroll-behavior: contain; font-size: 1.5625rem; font-weight: 500; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; outline: 0; scrollbar-width: thin; scrollbar-color: #6B6660 transparent; }
+#lva .lva-texto > span { display: block; }
+#lva .lva-texto { position: relative; flex: 1 1 auto; min-height: 4.5rem; margin: 0 -8px !important; padding: 50.5px 8px 0; overflow-y: auto; overscroll-behavior: contain; font-size: 1.5625rem; font-weight: 500; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; outline: 0; scrollbar-width: thin; scrollbar-color: #6B6660 transparent; }
 #lva .lva-acc { position: relative; flex: none; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-#lva .lva-b { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 20px; border-radius: 32px; background: #151418; box-shadow: inset 0 0 0 1.6px #8F8980; color: #F4F1EC; font-size: 1.125rem; font-weight: 500; line-height: 1.2; }
+#lva .lva-b { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 20px; border-radius: 32px; background: #151318; box-shadow: inset 0 0 0 1.6px #8F8980; color: #F4F1EC; font-size: 1.125rem; font-weight: 500; line-height: 1.2; }
 #lva .lva-b.lva-crema { background: #F4F1EC; box-shadow: none; color: #09090B; }
 #lva .lva-campo { position: relative; flex: none; display: flex; align-items: center; min-height: 54px; margin-top: 20px; border-radius: 27px; background: #110F15; box-shadow: inset 0 0 0 1.6px #6B6660; }
 #lva .lva-campo input { flex: 1; min-width: 0; height: 100%; min-height: 54px; padding: 0 10px 0 22px; border: 0; border-radius: 27px; outline: 0; background: none; box-shadow: none; color: #F4F1EC; font-size: 1rem; font-weight: 400; }
@@ -25,37 +26,36 @@
 #lva .lva-falla:empty { display: none; }
 
 /* El mensaje para la persona de confianza (10-13): ocupa el sitio de su botón */
-#lva .lva-conf { padding: 20px; border-radius: 24px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+#lva .lva-conf { padding: 20px 21px 18.7px; border-radius: 24px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 #lva .lva-conf-t { font-size: 1.1875rem; font-weight: 500; line-height: 1.3; }
-#lva .lva-conf-s { margin-top: 4px !important; font-size: 1rem; line-height: 1.4; color: #C8C1B8; }
-#lva .lva-conf-m { margin-top: 12px !important; font-size: 1.125rem; line-height: 1.4; user-select: text; -webkit-user-select: text; }
+#lva .lva-conf-s { margin-top: 1.3px !important; font-size: 1rem; line-height: 1.4; color: #C8C1B8; }
+#lva .lva-conf-m { margin-top: 14px !important; font-size: 1.125rem; line-height: 1.4; user-select: text; -webkit-user-select: text; }
 #lva .lva-c { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 24px; background: none; box-shadow: inset 0 0 0 1.6px #8F8980; color: #F4F1EC; font-size: 1rem; font-weight: 500; line-height: 1.2; }
 #lva .lva-c.lva-crema { background: #F4F1EC; box-shadow: none; color: #09090B; }
-#lva .lva-conf .lva-c { margin-top: 16px; }
+#lva .lva-conf .lva-c { margin-top: 14px; }
 
 /* Teclado: borde ámbar de 3, separado 3 */
-#lva.lva-tecla :is(.lva-texto, .lva-b, .lva-c, .lva-cerrar, .lva-campo:has(input)):focus::after, #lva.lva-tecla .lva-campo:focus-within::after { content: ''; position: absolute; inset: -6px; border: 3px solid #F2A65A; pointer-events: none; }
-#lva.lva-tecla .lva-texto:focus::after { display: none; }
-#lva.lva-tecla .lva-texto:focus { outline: 3px solid #F2A65A; outline-offset: 3px; }
-#lva :is(button, a, input):focus, #lva :is(button, a, input):focus-visible { outline: 0; }
+#lva.lva-tecla :is(.lva-b, .lva-c, .lva-cerrar):focus::after, #lva.lva-tecla .lva-campo:focus-within::after { content: ''; position: absolute; inset: -6px; border: 3px solid #F2A65A; pointer-events: none; }
+#lva.lva-tecla .lva-texto:focus > span { outline: 3px solid #F2A65A; outline-offset: 3px; }
+#lva :is(button, a, input, p):focus, #lva :is(button, a, input, p):focus-visible { outline: 0 !important; }
 
 /* Computador: los números grandes, para leer o copiar */
 #lva .lva-lado { display: none; }
 #lva.lva-pc .lva-col { padding-bottom: 28px; }
-#lva.lva-pc .lva-texto { flex: 0 1 auto; padding-top: 42.4px; font-size: 1.4375rem; }
-#lva.lva-pc .lva-acc { margin-top: 30px; }
+#lva.lva-pc .lva-texto { flex: 0 1 auto; padding-top: 43px; font-size: 1.4375rem; }
+#lva.lva-pc .lva-acc { margin-top: 29.4px; }
 #lva.lva-pc .lva-campo { margin-top: auto; }
 #lva .lva-nums { display: flex; gap: 14px; }
 #lva .lva-num { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 20px 21px; border-radius: 24px; background: #0F0E13; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 #lva .lva-num-r { font-size: 1.0625rem; line-height: 1.3; color: #C8C1B8; }
-#lva .lva-num-n { max-width: 100%; margin: 14px 0 26.6px !important; font-size: 84px; font-weight: 600; line-height: 74px; letter-spacing: -.015em !important; text-align: center; user-select: all; -webkit-user-select: all; cursor: text; }
+#lva .lva-num-n { max-width: 100%; margin: 10px 0 19.6px !important; font-size: 84px; font-weight: 600; font-kerning: none; line-height: 74px; letter-spacing: -.015em !important; text-align: center; user-select: all; -webkit-user-select: all; cursor: text; }
 #lva .lva-num-n[data-largo="1"] { font-size: 44px; }
 #lva .lva-num-n[data-largo="2"] { font-size: 28px; }
 #lva.lva-pc.lva-con .lva-texto { padding-top: 26.4px; }
 #lva.lva-pc.lva-con .lva-acc { gap: 14.3px; margin-top: 20px; }
 @media (min-width: 1200px) and (min-height: 600px) {
   #lva.lva-pc .lva-lado { position: absolute; left: 0; top: calc(46.7% - 125px); width: calc((100% - 520px) / 2); display: flex; flex-direction: column; align-items: center; font: 400 34px/1 'Instrument Serif', Georgia, serif; }
-  #lva.lva-pc .lva-lado span { margin-top: 43px; }
+  #lva.lva-pc .lva-lado span { margin-top: 46px; }
 }
 
 /* Letra grande o pantalla baja: baja solo el texto; los botones y el campo quedan fijos y a la vista */
