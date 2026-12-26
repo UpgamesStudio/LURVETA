@@ -1,6 +1,7 @@
 /**
  * encargos.js — La parte de la casa que trabaja: pregunta a Lurveta por el siguiente encargo, hace una acción, cuenta qué vio
- * y vuelve a preguntar. No decide permisos, no guarda la clave del modelo y no abre ningún puerto.
+ * y vuelve a preguntar. Hace un encargo a la vez, en un carril con su propio navegador y su propia carpeta: lo de una persona nunca
+ * está donde se trabaja lo de otra, y al terminar no queda nada (los archivos ya están guardados en Lurveta). No decide permisos, no guarda la clave del modelo y no abre ningún puerto.
  *
  *   LURVETA=https://…   CLAVE=/run/clave   NAVEGADOR=http://navegador:9222   CARPETA=/encargos
  */
@@ -9,7 +10,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { Navegador } = require('./navegador');
 const { LURVETA = '', CLAVE = '/run/clave', NAVEGADOR = 'http://navegador:9222', CARPETA = '/encargos' } = process.env;
 const base = new URL(LURVETA); if (base.protocol !== 'https:' && base.hostname.includes('.')) throw new Error('Lurveta va por https');
-const clave = fs.readFileSync(CLAVE, 'utf8').trim(), DIAS = 30;
+const clave = fs.readFileSync(CLAVE, 'utf8').trim();
 let parar = false, dormir = null;
 const di = (...x) => console.log(new Date().toISOString().slice(0, 19), ...x);   // nunca la clave, la orden ni lo que dice una página
 const espera = ms => new Promise(r => { const t = setTimeout(r, ms); dormir = () => { clearTimeout(t); r(); }; });
@@ -47,15 +48,15 @@ async function trabaja(e) {
         }
     } catch (x) { if (!(x instanceof Lurveta)) throw x; di('paro', e.id, x.code); }   // pausa, cancelación, tope o casa apagada
     finally { clearInterval(senal); }
-    fs.rmSync(diario, { force: true }); await nav.estrenar();   // no quedan páginas ni cookies para el siguiente
+    limpia(); await nav.estrenar();   // no quedan archivos, páginas ni cookies para el siguiente
 }
-function barre() { for (const d of fs.readdirSync(CARPETA)) { const p = path.join(CARPETA, d); if (Date.now() - fs.statSync(p).mtimeMs > DIAS * 864e5) fs.rmSync(p, { recursive: true, force: true }); } }
+/** Borra todo lo de encargos, menos el que se diga: el que se retoma después de un corte. */
+function limpia(menos) { for (const d of fs.readdirSync(CARPETA)) if (d !== '.viva' && d !== menos) fs.rmSync(path.join(CARPETA, d), { recursive: true, force: true }); }
 
 (async () => {
-    di('casa lista'); let limpia = 0;
+    di('casa lista');
     while (!parar) {
-        if (Date.now() - limpia > 6 * 3600_000) { limpia = Date.now(); try { barre(); } catch (e) { di('no pude barrer:', e.code); } }
-        try { const { encargo, espera: s = 15 } = await pide('/tomar', {}, 20_000); fs.writeFileSync(path.join(CARPETA, '.viva'), ''); if (encargo) await trabaja(encargo); else await espera(s * 1000); }
+        try { const { encargo, espera: s = 15 } = await pide('/tomar', {}, 20_000); fs.writeFileSync(path.join(CARPETA, '.viva'), ''); limpia(encargo && path.basename(encargo.id)); if (encargo) await trabaja(encargo); else await espera(s * 1000); }
         catch (e) { if (parar) break; di(e.status === 401 ? 'Lurveta ya no acepta la clave de esta casa' : 'espero:', e.code || e.message); await espera(e.status === 401 ? 300_000 : 20_000); }
     }
     di('casa apagada'); process.exit(0);

@@ -27,6 +27,10 @@ Va al lado de Android y puede ir sola, sin él: gasta mucha menos memoria. Neces
 1. En Lurveta, con tu sesión, crea una casa (`POST /casa/equipos`). Su clave se ve una sola vez.
 2. En el servidor: `sudo bash servidor/encargos.sh instalar https://lurveta.com`. Pide la clave sin mostrarla.
 
+**Varias personas a la vez.** `instalar https://lurveta.com 4` deja cuatro carriles. Cada carril hace un encargo a la vez, con su navegador, su carpeta y su red; no ve a los demás. Al terminar queda vacío: los archivos ya están en Lurveta. Cambiar cuántos son: `sudo bash servidor/encargos.sh carriles 6`. La clave tiene que ser la de una casa común con al menos esos carriles.
+
+`pruebas/encargos-medida.js` mide cuánta memoria y procesador gasta cada uno con webs de verdad.
+
 Después: `sudo bash servidor/encargos.sh estado`, `apagar`, `prender`, `actualizar` (trae los arreglos de seguridad del navegador), `clave` o `borrar`.
 
 - **Dos contenedores sin permisos de más,** sin puertos abiertos y sin escribir en el disco del servidor. El que trabaja tiene la clave y la carpeta; el navegador no ve ninguna de las dos.
