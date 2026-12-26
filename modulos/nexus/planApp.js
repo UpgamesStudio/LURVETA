@@ -19,7 +19,11 @@ const Derechos = require('../derechos');
 const PLANES = ['gratis', 'premium', 'avanzado'];
 const rango = p => PLANES.indexOf(p);
 
-// `existe`: programada y probada de punta a punta. Se pone en true en el mismo PR que la entrega, nunca antes.
+// `existe`: programada y probada de punta a punta (test/nexaPlanesReal.test.js). Se pone en true en el mismo PR que la entrega, nunca antes.
+// `con`: además necesita todo esto encendido, o es como si no existiera: ni se anuncia ni se puede usar.
+//   - Una variable de Railway en '1'. La primera enciende el trabajo en el servidor, para la versión de prueba del dueño; la que termina
+//     en _PLANES lo abre a quien tenga el plan, y también acepta solo algunas («paginas,documentos»). La segunda sola no hace nada.
+//   - Otra función de esta lista: las rutinas en varios celulares son las que arrancan solas; sin esas no hay nada que compartir.
 const FUNCIONES = Object.freeze([
     // ── Asistencia: gratis siempre ──
     { id: 'voz',            plan: 'gratis', existe: true,  nombre: 'Todo por voz, diciendo «nexa» o tocando la burbuja' },
@@ -30,30 +34,35 @@ const FUNCIONES = Object.freeze([
     { id: 'recordatorios',  plan: 'gratis', existe: true,  nombre: 'Recordatorios y alarmas' },
     { id: 'telefono',       plan: 'gratis', existe: true,  nombre: 'Manejar el teléfono: apps, música, brillo, volumen y linterna' },
     { id: 'mensaje_dia',    plan: 'gratis', existe: true,  nombre: 'El mensaje del día' },
-    { id: 'estafas',        plan: 'gratis', existe: false, nombre: 'Avisos de estafa y códigos leídos en voz alta' },
+    { id: 'estafas',        plan: 'gratis', existe: true,  nombre: 'Avisos de estafa y códigos leídos en voz alta' },
     { id: 'lurveta_voz',    plan: 'gratis', existe: false, nombre: 'Tu Lurveta por voz' },
     // ── Premium: que se haga solo ──
     { id: 'conversar_mas',  plan: 'premium', existe: true,  nombre: 'Más conversación, con el modelo más potente' },
     { id: 'contesto',       plan: 'premium', existe: true,  nombre: '«Contesto por ti» en WhatsApp Business y en Lurveta' },
     { id: 'rutinas_solas',  plan: 'premium', existe: false, nombre: 'Hasta 10 rutinas que arrancan solas', tope: 10 },
-    { id: 'resumen_dia',    plan: 'premium', existe: false, nombre: 'Tu día en Lurveta, resumido sin pedirlo' },
-    { id: 'comparar',       plan: 'premium', existe: false, nombre: 'Tus publicaciones comparadas' },
-    { id: 'estilos',        plan: 'premium', existe: false, nombre: 'Estilos de burbuja y temas para el mensaje del día' },
-    { id: 'paginas',        plan: 'premium', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
-    { id: 'modelos_3d',     plan: 'premium', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
-    { id: 'documentos',     plan: 'premium', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
+    { id: 'resumen_dia',    plan: 'premium', existe: true,  nombre: 'Tu día en Lurveta, resumido sin pedirlo' },
+    { id: 'comparar',       plan: 'premium', existe: true,  nombre: 'Tus publicaciones comparadas' },
+    { id: 'estilos',        plan: 'premium', existe: true,  nombre: 'Estilos de burbuja y temas para el mensaje del día' },
+    { id: 'paginas',        plan: 'premium', existe: true,  nombre: 'Páginas temporales, pedidas hablando', con: ['NEXA_CREACIONES', 'NEXA_CREACIONES_PLANES'] },
+    { id: 'modelos_3d',     plan: 'premium', existe: true,  nombre: 'Modelos 3D que se giran y se abren por piezas', con: ['NEXA_CREACIONES', 'NEXA_CREACIONES_PLANES'] },
+    { id: 'documentos',     plan: 'premium', existe: true,  nombre: 'Documentos, hojas de cálculo y presentaciones', con: ['NEXA_CREACIONES', 'NEXA_CREACIONES_PLANES'] },
     // ── Avanzado: a tu medida ──
     { id: 'rutinas_libres', plan: 'avanzado', existe: false, nombre: 'Rutinas sin tope, inventadas por ti' },
-    { id: 'encargos',       plan: 'avanzado', existe: false, nombre: 'Encargos largos: busca, compara y te cuenta' },
-    { id: 'dia_armado',     plan: 'avanzado', existe: false, nombre: 'Tu día armado, con un orden propuesto' },
-    { id: 'contesto_fino',  plan: 'avanzado', existe: false, nombre: '«Contesto por ti» con horario y trato por persona' },
-    { id: 'publicar_luego', plan: 'avanzado', existe: false, nombre: 'Publicaciones programadas en Lurveta' },
-    { id: 'alertas',        plan: 'avanzado', existe: false, nombre: 'Alertas a tu medida' },
-    { id: 'informe',        plan: 'avanzado', existe: false, nombre: 'Informe semanal para creadores' },
-    { id: 'varios_equipos', plan: 'avanzado', existe: false, nombre: 'Tus rutinas en varios celulares' },
+    { id: 'encargos',       plan: 'avanzado', existe: true,  nombre: 'Encargos largos: busca, compara y te cuenta', con: ['NEXA_CASA', 'NEXA_CASA_PLANES'] },
+    { id: 'dia_armado',     plan: 'avanzado', existe: true,  nombre: 'Tu día armado, con un orden propuesto' },
+    { id: 'contesto_fino',  plan: 'avanzado', existe: true,  nombre: '«Contesto por ti» con horario y trato por persona' },
+    { id: 'publicar_luego', plan: 'avanzado', existe: true,  nombre: 'Publicaciones programadas en Lurveta' },
+    { id: 'alertas',        plan: 'avanzado', existe: true,  nombre: 'Alertas a tu medida' },
+    { id: 'informe',        plan: 'avanzado', existe: true,  nombre: 'Informe semanal para creadores' },
+    { id: 'varios_equipos', plan: 'avanzado', existe: true,  nombre: 'Tus rutinas en varios celulares', con: ['rutinas_solas'] },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
-].map(Object.freeze));
+].map(({ existe, con = [], ...f }) => Object.freeze({ ...f, con: Object.freeze(con), get existe() { return existe && con.every(x => encendido(x, f.id)); } })));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
+function encendido(x, id) {
+    if (PORID.has(x)) return PORID.get(x).existe;
+    const v = String(process.env[x] || '').trim();
+    return v === '1' || (x.endsWith('_PLANES') && v.split(',').some(y => y.trim() === id));
+}
 
 /** El plan vigente de la cuenta. Avanzado incluye todo lo de Premium. */
 function planDe(u, en) {
@@ -132,7 +141,7 @@ function permisos({ esDueno, cuenta, env = process.env, logger }) {
  */
 const ENCARGOS = Object.freeze({ mes: 30, espera: 3, minutos: 30, consultas: 40, centavos: 10 });
 function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('encargos').existe }) {
-    return async (usuario, req) => {
+    const puede = async (usuario, req) => {
         const publica = !!req && canalDe(req) === 'publica', suyo = await esDueno(usuario);
         if (suyo && !publica) return {};
         if (!existe || (!suyo && (!abierta(env) || (req && !publica)))) return null;
@@ -140,6 +149,10 @@ function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('enca
         const { mes, ...limites } = ENCARGOS;
         return require('./bolsa').activa(env) ? limites : { mes, ...limites };
     };
+    puede.existe = existe;   // apagada para todos: la ruta dice que no existe, en vez de «no está en tu plan»
+    return puede;
 }
 
-module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, beta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };
+/** ¿Está hecha y encendida? Lo que no, no se anuncia en ninguna parte. */
+const existe = id => !!PORID.get(id)?.existe;
+module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, existe, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, beta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };

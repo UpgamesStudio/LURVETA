@@ -81,7 +81,7 @@ const nota = (ok, t, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
     for (const [c, u, e] of [['dia', 'ana', 404], ['comparar', 'ana', 404], ['alerta', 'premi', 404], ['semana', 'premi', 404]]) {
         const { FUNCIONES } = require('../modulos/nexus/planApp'), f = FUNCIONES.find(x => x.id === { dia: 'resumen_dia', comparar: 'comparar', alerta: 'alertas', semana: 'informe' }[c]);
         const x = await pide(c, u, {}, 'publica'); nota(x._c === (f.existe ? 402 : e), `${c}: sin su plan no responde (${f.existe ? 'pide el plan' : 'todavía no se ofrece'})`, x);
-        if (f.existe) { const y = await pide(c, 'avan', {}, 'publica'); nota(y._c === 200 && y.ninguna !== undefined, `${c}: con Avanzado sí`, y); }
+        if (f.existe) { const y = await pide(c, 'avan', {}, 'publica'); nota(y._c === 200 && (y.ninguna ?? y.una) === true, `${c}: con Avanzado sí`, y); }
     }
     nota((await pide('dia', 'ana'))._c === 403, 'en la versión de prueba, solo el dueño');
     nota(!registros.length, 'sin errores escondidos', registros);
