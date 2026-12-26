@@ -129,7 +129,7 @@ def lee(V):       # 1 · cocina: acerca y aleja el teléfono, no alcanza a leer
         gaf = S(.7, 1.1, t) * (1 - S(3.3, 3.8, t)); d2 = L((.30, -.10, .66), (.262, -.235, 1.155), gaf)
         a.pose((0, .05, 0), giro=6 - 2 * k, inclina=6 * (1 - k) - 1, cab=(9 - 12 * k + 4 * lejos, -9 + 3 * math.sin(t * 2.1), 5 * math.sin(t * 1.3)), ojos=L(.55, .95, S(3.8, 4.1, t)) * parpadeo(t, 1.9), mira=(-7, -8 + 14 * lejos), boca=boca('lee', 'e', t, -.05 - .03 * lejos, .17), cejas=(.35 + .4 * lejos, -.9), manos=[((m[0] - .052, m[1] + .03, m[2] - .085), q), (d2, (70, 20, 24))], dedos=(1, 0), respira=math.sin(t * 4))
         tel.location = m; tel.rotation_euler = (RAD(-12 + 5 * k), RAD(3), math.pi - RAD(14))
-        z = S(0, 5, t); camara(L((.30, -3.5, 1.30), (.22, -3.05, 1.27), z) if V else L((.45, -3.3, 1.30), (.36, -2.95, 1.27), z), (-.02, 0, 1.12 if V else 1.13), 62 if V else 58, foco=(0, -.2, 1.13), f=.9, vertical=V)
+        z = S(0, 5, t); camara(L((.30, -3.5, 1.30), (.22, -3.05, 1.27), z) if V else L((.45, -3.3, 1.30), (.36, -2.95, 1.27), z), (-.02, 0, 1.12 if V else 1.13), 62 if V else 52, foco=(0, -.2, 1.13), f=.9, vertical=V)
     return anima
 def borroso(V):   # 2 · lo que ella ve: la pantalla desenfocada
     cocina(); tel, p = telefono(); P = Pantalla(p, 1.6); a = abuela()
@@ -139,15 +139,15 @@ def borroso(V):   # 2 · lo que ella ve: la pantalla desenfocada
         for o in a.raiz.children_recursive: o.hide_render = True
         a.brazos[1].hide_render = True
         for o in a.manos[1][0].children_recursive: o.hide_render = True
-        f = L(.50, .74, .5 - .5 * math.cos(t * 3.4)); camara((0, -1.35, 1.03), (0, 0, .99 if V else 1.0), 62 if V else 52, foco=(0, -1.35 + f, 1.0), f=.30, vertical=V)
+        f = L(.50, .74, .5 - .5 * math.cos(t * 3.4)); camara((0, -1.35, 1.03), (0, 0, .99 if V else 1.0), 62 if V else 40, foco=(0, -1.35 + f, 1.0), f=.30, vertical=V)
     return anima
 def pide(V):      # 3 · deja el teléfono en la mesa y le habla
     cocina(); mesa(-.18, -.42); a = abuela(); tel, p = telefono(); P = Pantalla(p, 1.5); frasco((-.42, -.36, .62), 'f08fa6', .15, .055); taza((.0, -.62, .62), '4a7fc1')
     def anima(t):
         baja = S(0, .75, t); suelta = S(.85, 1.25, t); P.pon('abuela', max(0, min(63, (t - 1.35) * 32))); fin = Vector((-.36, -.44, .747)); m = Vector((-.05, -.38, 1.0)).lerp(fin, baja); tel.location = m; tel.rotation_euler = (RAD(L(-20, -16, baja)), 0, RAD(L(110, 48, baja)))
         mano = m + Vector((.075, .01, -.02)); fuera = Vector((.06, -.20, .80)); h = mano.lerp(fuera, suelta)
-        a.pose((.17, .02, 0), giro=L(-6, -24, baja), inclina=L(4, 11, S(.9, 1.4, t)), cab=(4 + 4 * S(1, 1.4, t), L(-6, -8, baja), -7 * S(1.2, 1.6, t)), ojos=parpadeo(t, 2.6, 1.9), mira=(-10, -14), boca=boca('pide', 'e', t, .10, .20), cejas=(.45, -.4), manos=[(h, L((68, 40, -50), (64, 0, -50), suelta)), ((.28, -.22, .76), (50, 20, 5))], dedos=(1 if suelta < .4 else 0, 0), respira=math.sin(t * 4))
-        z = S(0, 4, t); camara(L((-.55, -3.6, 1.30), (-.50, -3.2, 1.24), z) if V else L((-.60, -3.3, 1.28), (-.55, -3.0, 1.22), z), (-.02 if V else -.05, 0, .98 if V else 1.02), 52 if V else 50, foco=(0, -.2, 1.0), f=1.1, vertical=V)
+        a.pose((.17, .02, 0), giro=L(-6, -24, baja), inclina=L(4, 11, S(.9, 1.4, t)), cab=(4 + 4 * S(1, 1.4, t), L(-6, -8, baja), -7 * S(1.2, 1.6, t)), ojos=parpadeo(t, 2.6, 1.9), mira=(-10, -14), boca=boca('pide', 'e', t, .10, .20), cejas=(.45, -.4), manos=[(h, L((68, 40, -50), (64, 0, -50), suelta)), ((.28, -.22, .76), (50, 20, 5))], dedos=(1 if suelta < .4 else 0, 0), codo=(None, (.35, .3, -1)), respira=math.sin(t * 4))
+        z = S(0, 4, t); camara(L((-.55, -3.6, 1.30), (-.50, -3.2, 1.24), z) if V else L((-.60, -3.3, 1.28), (-.55, -3.0, 1.22), z), (-.02 if V else -.05, 0, .98 if V else 1.02), 52 if V else 41, foco=(0, -.2, 1.0), f=1.1, vertical=V)
     return anima
 def oye(V):       # 4 · la pantalla real: Nexa lee el mensaje de Lucía
     cocina(); mesa(-.18, -.42); a = abuela(); tel, p = telefono(); P = Pantalla(p, 1.7); frasco((-.22, -.24, .62), 'f08fa6', .15, .055); taza((.02, -.50, .62), '4a7fc1'); tel.location = (-.18, -.40, .747); tel.rotation_euler = (RAD(-14), 0, RAD(6))
@@ -160,7 +160,7 @@ def claro(V):     # 5 · se le ilumina la cara
     def anima(t):
         j = S(.05, .4, t); e = salta(.1, .5, t); br = abs(math.sin(max(0, t - .3) * 5.2)) * .02 * (t < 3); w = S(2.6, 3.0, t); jun = .03 * math.sin(t * 9) * (t > 2.7)
         a.pose((0, .05, br), giro=4 + 3 * math.sin(t * 2.2), inclina=-3 * e, lado=3 * math.sin(t * 2.6), cab=(-4 * e, -6 + 6 * math.sin(t * 2), 7 * math.sin(t * 2.4)), ojos=min(1.08, .7 + .4 * e) * parpadeo(t, 2.5, 1.2), mira=(-3, -2), boca=boca('claro', 'e', t, .11, .235), cejas=(.4 + .6 * e, -.25), manos=[((-.13 - .02 * j + jun, -.26, L(.66, .775, j)), (74, 12, -34)), ((.13 + .02 * j - jun, -.26, L(.66, .775, j)), (74, -12, 34))], respira=math.sin(t * 5))
-        z = S(0, 4, t); camara(L((.25, -3.3, 1.26), (.12, -2.75, 1.22), z) if V else L((.35, -3.1, 1.25), (.2, -2.7, 1.22), z), (0, 0, 1.12), 62 if V else 58, foco=(0, -.2, 1.13), f=.9, vertical=V)
+        z = S(0, 4, t); camara(L((.25, -3.3, 1.26), (.12, -2.75, 1.22), z) if V else L((.35, -3.1, 1.25), (.2, -2.7, 1.22), z), (0, 0, 1.12), 62 if V else 52, foco=(0, -.2, 1.13), f=.9, vertical=V)
     return anima
 
 # ── calle ──
@@ -211,7 +211,7 @@ def paga(V):      # 7 · ¿de cuánto es este billete?
         P.pon('mirar', 5); v = S(.1, .6, t); m = Vector((-.05, -.36, .845)); tel.location = m; tel.rotation_euler = (RAD(-24), 0, RAD(-52 + 180)); b = Vector((.10, -.36, .60)).lerp(Vector((.155, -.225, .84)), v); bi.location = b; bi.rotation_euler = (RAD(-6), RAD(4), RAD(-60)); c.location = (.36, .02, .706)
         a.pose((-.33, -.06, 0), giro=52, inclina=5, cab=(11, -20, 5), ojos=(.8, .8) if parpadeo(t) > .9 else parpadeo(t), mira=(4, -14), boca=boca('paga', 'e', t, .03, .18), cejas=(.35, -.6), manos=[((m.x - .02, m.y - .055, m.z - .09), (72, 60, 40)), ((b.x - .02, b.y + .035, b.z - .055), (60, -30, 40))], dedos=(1, 1), respira=math.sin(t * 4))
         q.pose((.80, .12, 0), giro=-46, inclina=5, cab=(6, 16, -4), ojos=parpadeo(t, 2.1, 1), mira=(6, -8), boca=(0, .22, .09), cejas=(.5, -.2), manos=[((.47, -.10, .80), (30, 0, 60)), ((.52, .16, .80), (30, 0, 60))], respira=math.sin(t * 3))
-        z = S(0, 3, t); camara(L((-.35, -3.9, 1.30), (-.28, -3.5, 1.24), z) if V else L((-.35, -3.4, 1.30), (-.28, -3.15, 1.26), z), (.17 if V else .15, 0, 1.0 if V else 1.03), 50 if V else 50, foco=(-.1, -.1, 1.05), f=1.3, vertical=V)
+        z = S(0, 3, t); camara(L((-.35, -3.9, 1.30), (-.28, -3.5, 1.24), z) if V else L((-.35, -3.4, 1.30), (-.28, -3.15, 1.26), z), (.17 if V else .15, 0, 1.0), 50 if V else 41, foco=(-.1, -.1, 1.05), f=1.3, vertical=V)
     return anima
 def cincuenta(V): # 8 · la app responde
     tienda(); tel, p = telefono(); P = Pantalla(p, 1.7); a = abuela(); bi = vacio(); billete(bi)
@@ -229,7 +229,7 @@ def lleva(V):     # 9 · paga tranquila y se lleva el pastel
         ma = Vector((-.14, -.33, .80)).lerp(Vector((c.location.x - .10, c.location.y - .15, c.location.z + .06)), S(1.2, 1.6, t)); mb = Vector((b.x - .05, b.y + .01, b.z - .02)).lerp(Vector((c.location.x + .08, c.location.y + .17, c.location.z + .06)), S(.9, 1.5, t)); mb = b - Vector((.06, 0, .02)) if t < .7 else mb
         a.pose((-.36, -.06, .012 * abs(math.sin(t * 6)) * up), giro=52, inclina=6 * d - 4 * up, cab=(-3, -20 * up - 6, 5 * math.sin(t * 2.5)), ojos=parpadeo(t, 1.9, .3), mira=(4, 2), boca=boca('lleva', 'e', t, .11, .24), cejas=(.7, -.2), manos=[(ma, (20, 40, 60)), (mb, (30, -20, 60))], dedos=(0, 1 if t < .8 else 0))
         g = L((.60, -.12, .84), (.70, .0, .84), r); q.pose((.80, .12, 0), giro=-46, inclina=7, cab=(4 + 6 * abs(math.sin(t * 3)) * (t > 1.5), 14, 5), ojos=parpadeo(t, 2.1, 1), mira=(6, -4), boca=boca('lleva', 't', t, .10, .22), cejas=(.7, -.2), manos=[(g, (20, 0, 66)), ((.54, .20, .80), (30, 0, 60))], dedos=(1 if .55 < t < 1.6 else 0, 0))
-        camara((-.28, -3.5, 1.24) if V else (-.28, -3.15, 1.26), (.17 if V else .15, 0, 1.0 if V else 1.03), 50, foco=(.0, -.1, 1.05), f=1.3, vertical=V)
+        camara((-.28, -3.5, 1.24) if V else (-.28, -3.15, 1.26), (.17 if V else .15, 0, 1.0 if V else 1.0), 50 if V else 41, foco=(.0, -.1, 1.05), f=1.3, vertical=V)
     return anima
 
 # ── casa de Lucía ──
@@ -257,7 +257,7 @@ def puerta(V):    # 10 · la puerta se abre: «¡Abuela! ¡Viniste!»
         c.location = (.0, y - .37, .74 + br); a.pose((0, y, br), giro=0, inclina=-2, cab=(7, 0, 4 * math.sin(t * 2.4)), ojos=parpadeo(t, 2.4, .6), mira=(0, -12), boca=(.42 * al, .24, .11) if t > .7 else (0, .23, .10), cejas=(.4 + .5 * al, -.25), manos=[((-.165, y - .40, .81 + br), (30, 80, -10)), ((.165, y - .40, .81 + br), (30, -80, 10))])
         s_ = abs(math.sin(max(0, t - .8) * 7.4)) * .13 * (.8 < t < 2.2); co = S(2.05, 2.6, t); ny = L(-.05, .42, co); k = salta(.75, 1.05, t)
         n.pose((L(-.12, -.05, co), ny, s_), giro=180 - 14 + 8 * co, inclina=-3, cab=(-14, 0, 5 * math.sin(t * 6)), ojos=1, boca=boca('puerta', 'l', t, .1, .25), cejas=(.8, 0), manos=[((L(.10, .16, k) - .02, ny + .05, L(.40, .98, k) + s_), (100, 0, 170)), ((L(-.34, -.42, k) + .07 * co, ny + .05, L(.40, .98, k) + s_), (100, 0, 190))])
-        z = S(0, 3.4, t); camara(L((.95, -3.0, 1.18), (1.0, -2.45, 1.20), z) if V else L((1.15, -2.7, 1.15), (1.1, -2.35, 1.18), z), (-.02, .8, .95 if V else .98), 50 if V else 46, foco=(0, 1.0, 1.0), f=1.5, vertical=V)
+        z = S(0, 3.4, t); camara(L((.95, -3.0, 1.18), (1.0, -2.45, 1.20), z) if V else L((1.15, -2.7, 1.15), (1.1, -2.35, 1.18), z), (-.02, .8, .95 if V else .98), 50 if V else 39, foco=(0, 1.0, 1.0), f=1.5, vertical=V)
     return anima
 def abrazo(V):    # 11 · el abrazo
     sala(); cielo('fbd9b8', .5); area((-1.8, -2.0, 2.2), (0, 0, .9), 1.2, 105, 'ffe0b8'); area((1.9, -1.4, 1.6), (0, 0, .9), 1.3, 45, 'ffd0c0'); area((.6, .4, 2.6), (0, 0, .9), .9, 30, 'fff0dc'); a = abuela(); n = nina()
@@ -265,7 +265,7 @@ def abrazo(V):    # 11 · el abrazo
         ap = salta(.0, .5, t); me = 2.2 * math.sin(t * 2.4)
         a.pose((-.245, .06, .0), giro=46, inclina=7 + me * .3, lado=me * .5, cab=(-2, -20, -7 + me), ojos=.02 if t > .35 else .5, mira=(8, -10), boca=boca('abrazo', 'e', t, .12, .24), cejas=(.6, -.5), manos=[((.235, -.235, L(.62, .54, ap)), (50, 40, 62)), ((.25, .10, L(.70, .64, ap)), (50, -30, 62))], codo=((-.2, -1, -.4), (.9, .2, -.4)), respira=math.sin(t * 4))
         n.pose((.17, -.09, -.02), giro=-50, inclina=9, lado=me * .5, cab=(-6, 26, 10 + me), ojos=.02 if t > .15 else .5, boca=(.0, .23, .13), cejas=(.6, -.4), manos=[((-.20, -.26, .60), (60, -40, -62)), ((-.12, .16, .64), (60, 30, -62))], codo=((.2, -1, -.4), (-.9, .2, -.4)))
-        z = S(0, 3.6, t); camara(L((.10, -3.3, 1.12), (.04, -2.75, 1.08), z) if V else L((.12, -3.0, 1.12), (.04, -2.6, 1.08), z), (.0, 0, .93 if V else .92), 58 if V else 54, foco=(0, -.12, .98), f=1.0, vertical=V)
+        z = S(0, 3.6, t); camara(L((.10, -3.3, 1.12), (.04, -2.75, 1.08), z) if V else L((.12, -3.0, 1.06), (.04, -2.6, 1.02), z), (.0, 0, .93 if V else .86), 58 if V else 41, foco=(0, -.12, .98), f=1.0, vertical=V)
     return anima
 def fiesta(V):    # 12 · la mesa, las velas y el cierre
     sala(texto=not V); cielo('5a4a6a', .34); area((-1.6, -2.4, 2.4), (0, 0, .9), 1.4, 34, 'ffcf9a'); area((1.7, .2, 2.2), (0, 0, .9), 1.1, 26, 'a9b8ff'); mesa(0, -.40, .52, .56); a = abuela(); n = nina(); q = vacio(None, (0, -.42, .56)); ll = pastel(q, 7); d = bpy.data.lights.new('v', 'POINT'); d.color = lin('ffb45a'); d.shadow_soft_size = .06; v = bpy.data.objects.new('v', d); bpy.context.collection.objects.link(v); v.location = (0, -.46, .95)
