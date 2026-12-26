@@ -1,0 +1,109 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 12:41 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAALMA8tWFUT/5GEZzwJbJhuSw/FFYB5lUqXDT5J2EpNhmqIkahALI0xsfIOWinq5OiDTJYkZUDpBAArJQnpEui+oYblmTwFVWdyruqALwnjxWkYhj3nsQPBz/+F6TS2vI9hwxcYi0sDHpZHatLmL1nvWNMpIvyIJ//nZ3cN3Nj7Db8TBFRojnzesMrRdexfc36eeJG7Ul710SPSC59XBo4U2ScwRg+f0q9+4aH5ZGuJK5ynOnJI5GpD0lXEoEuiRMVwqlUmfzAHCHNa6sUOtKWTydRosB+ASlOpYF+TUIc0jtAL6RpWc/QwS+BkPo01g8Uhhzzjk2HHOzDJU2+lquwqdwghy9Q/Prct30eSSnvoLtpvfLCStnlJHd28e26MCTWbB4UATWrKilAucjxt7DZUDxM4e0yPZb4LZ+SMO8qfdlPMmMOawLOy7EhpBOuhqfPjwB17tU/lvkjtcuCkR9YxSoSEUPlzxtHL54o1q/hgPYZPuEwgW9e0UpgpiNS6p1/6d/uEl8988hwpYHtrImW2U+dksHEQitZRnW2NEQugtxXjykg7XWCymt0Yr6WiVAaLNLwIjxSOyZAITXyswoeou4WfeGhY2ioIc7CXngt+3ULmNNs+NToOU6YNBykTAkligU0SCnOz79Arn22Zbpru04AdsXwFnUBl+EMMbu9Zq9iHMctAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f5d09a01000 as it is in the protected range from 0x7f5c69a00000 to 0x7f5d09c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38893 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.youtube][com.android.systemui][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+puesta a las 12:43:26, miradas del servidor: 2
+ JOB #u0a192/7331: 837ea2b com.lurveta.nexa/.CreadorNexa
+ PERIODIC: interval=+30m0s0ms flex=+30m0s0ms
+ Required constraints: TIMING_DELAY DEADLINE CONNECTIVITY [0xd0000000]
+ Unsatisfied constraints: TIMING_DELAY DEADLINE [0xc0000000]
+ Run time: earliest=+29m52s45ms, latest=+59m52s45ms, original latest=+59m52s45ms
+ 0-ComponentInfo{com.google.android.dialer/com.android.dialer.shortcuts.PeriodicJobService}: com.google.android.dialer
+12-26 12:43:18.649  4201  4430 I ManosNexa: creador: alerta puesta, van 1
+12-26 12:43:18.650  4201  4430 I ManosNexa: paso: Listo. Te aviso una sola vez, cuando «Focus Timer» llegue a 100 descargas. «Focus Timer» va en 62.
+12-26 12:43:18.652  4201  4430 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 12:43:20.753  4201  4201 I ManosNexa: panel: página «avísame cuando»
+12-26 12:43:20.788  4201  4201 I ManosNexa: panel: dice «Listo. Te aviso una sola vez, cuando «Focus Timer» llegue a 100 descargas. «Focus Timer» va en 62.»
+12-26 12:43:25.517  4201  4201 I ManosNexa: prueba: día a las -1, informe a las -1 el día 0, alertas 1
+--- PUESTA ---
+reinició: 12:44:25, miradas: 3
+ JOB #u0a192/7331: 42bf228 com.lurveta.nexa/.CreadorNexa
+ PERIODIC: interval=+30m0s0ms flex=+30m0s0ms
+ Required constraints: TIMING_DELAY DEADLINE CONNECTIVITY [0xd0000000]
+ Unsatisfied constraints: TIMING_DELAY DEADLINE [0xc0000000]
+ Run time: earliest=+28m52s644ms, latest=+58m52s644ms, original latest=+58m52s644ms
+ 0-ComponentInfo{com.google.android.dialer/com.android.dialer.shortcuts.PeriodicJobService}: com.google.android.dialer
+12-26 12:44:24.281  1492  1492 I ManosNexa: prueba: día a las -1, informe a las -1 el día 0, alertas 1
+--- TRAS REINICIAR ---
+llega a 203 a las 12:44:27, miradas: 3
+sigue esperando: 12:49:35, miradas: 3
+sigue esperando: 12:54:41, miradas: 3
+sigue esperando: 12:59:47, miradas: 3
+sigue esperando: 13:04:53, miradas: 3
+sigue esperando: 13:09:58, miradas: 3
+sigue esperando: 13:15:04, miradas: 3
+avisó o se acabó la espera: 13:19:29, miradas: 3
+notificaciones: 
+--- AVISA SOLA ---
+ JOB #u0a192/7331: 42bf228 com.lurveta.nexa/.CreadorNexa
+ PERIODIC: interval=+30m0s0ms flex=+30m0s0ms
+ Required constraints: TIMING_DELAY DEADLINE CONNECTIVITY [0xd0000000]
+ Unsatisfied constraints: TIMING_DELAY DEADLINE [0xc0000000]
+ Run time: earliest=-6m14s682ms, latest=+23m45s318ms, original latest=+23m45s318ms
+ 0-ComponentInfo{com.google.android.dialer/com.android.dialer.shortcuts.PeriodicJobService}: com.google.android.dialer
+avisos en los 7 minutos siguientes y al volver a mirar: 1
+12-26 13:20:07.570  1492  6360 I ManosNexa: creador: llegó una alerta, quedan 0
+12-26 13:20:07.595  1492  1492 I ManosNexa: panel: página «avísame cuando»
+12-26 13:20:07.596  1492  1492 I ManosNexa: panel: dice «¡«Focus Timer» ya tiene 203 descargas! Querías que te avisara a las 100.»
+--- UNA SOLA VEZ ---
+=== fin del tramo 89 ===

@@ -1,0 +1,27 @@
+✓ a1 «llama a Nati» y mientras lo dice: «» (-): sale (7 s)
+✓ a1 en 10 segundos o menos
+✓ b1 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (11 s)
+✗ b1 en 10 segundos o menos
+✓ c1 «llama a Nati» y mientras lo dice: «nati» (eco): sale (13 s)
+✗ c1 en 10 segundos o menos
+✓ d1 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (13 s)
+✗ d1 en 10 segundos o menos
+✓ a2 «llama a Nati» y mientras lo dice: «» (-): sale (5 s)
+✓ a2 en 10 segundos o menos
+✓ b2 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (11 s)
+✗ b2 en 10 segundos o menos
+✓ c2 «llama a Nati» y mientras lo dice: «nati» (eco): sale (12 s)
+✗ c2 en 10 segundos o menos
+✓ d2 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (9 s)
+✓ d2 en 10 segundos o menos
+✓ a3 «llama a Nati» y mientras lo dice: «» (-): sale (6 s)
+✓ a3 en 10 segundos o menos
+✓ b3 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (12 s)
+✗ b3 en 10 segundos o menos
+✓ c3 «llama a Nati» y mientras lo dice: «nati» (eco): sale (12 s)
+✗ c3 en 10 segundos o menos
+✓ d3 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (5 s)
+✓ d3 en 10 segundos o menos
+✓ e1 «llama a Nati» y mientras lo dice: «no» (real): no llama
+✓ e2 «llama a Nati» y mientras lo dice: «espere» (real): no llama
+TRAMO 71: 19 bien · 7 mal

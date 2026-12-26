@@ -1,0 +1,5 @@
+✓ queda puesta y sigue puesta tras reiniciar
+✗ la mira sola, sin gancho, y avisa que llegó
+✗ deja también la notificación
+✗ avisa una sola vez
+TRAMO 89: 1 bien · 3 mal
