@@ -150,17 +150,18 @@ function costosDelMes(lista, mes) {
     return (lista || []).filter(c => c.mes === mes || (c.recurrente && c.mes <= mes && (!c.hastaMes || c.hastaMes >= mes)));
 }
 
+/** Comisión de un grupo de ventas: la tarifa de su pasarela (modulos/recargo.js) o, si no tiene, la de los parámetros. */
+function comisionVenta(f, cfg) {
+    const t = Recargo.tarifa(f.metodo === 'tarjeta_paypal' ? 'paypal' : f.metodo);
+    return t ? (f.usd || 0) * t.pct + (f.n || 0) * t.fijo : (f.usd || 0) * (cfg.comisionPct || 0) / 100 + (f.n || 0) * (cfg.comisionFijaUsd || 0);
+}
+
 /**
  * Estado de resultados de un mes a partir de los datos crudos.
  *   ventas: filas agrupadas { producto, dinero, n, usd, creador }
  *   anuncios: { vistos, creadoresUsd }   blogs: { vistos, creadoresUsd }
  *   costos: costos manuales que cuentan en el mes
  */
-/** Comisión de un grupo de ventas: la tarifa de su pasarela (modulos/recargo.js) o, si no tiene, la de los parámetros. */
-function comisionVenta(f, cfg) {
-    const t = Recargo.tarifa(f.metodo === 'tarjeta_paypal' ? 'paypal' : f.metodo);
-    return t ? (f.usd || 0) * t.pct + (f.n || 0) * t.fijo : (f.usd || 0) * (cfg.comisionPct || 0) / 100 + (f.n || 0) * (cfg.comisionFijaUsd || 0);
-}
 function calcularPyG({ ventas = [], anuncios = {}, blogs = {}, costos = [], cfg = CONFIG_DEF }) {
     const ing = { ventasUsd: 0, ventasN: 0, porProducto: {}, publicidadUsd: 0, anunciosVistos: 0, total: 0 };
     let creadoresVentas = 0;
@@ -697,4 +698,4 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
     return { tablero, diagnosticar };
 }
 
-module.exports = { registrar, comisionVenta, mismoMovimiento, numeroES, estadoChequeo, CATEGORIAS_INGRESO, calcularPyG, costosDelMes, validarCosto, validarConfig, configCompleta, indicadores, progresoMetas, mesesDeCaja, proyectarFinMes, generarAlertas, aCSV, CATEGORIAS, METAS };
+module.exports = { registrar, numeroES, estadoChequeo, CATEGORIAS_INGRESO, calcularPyG, costosDelMes, validarCosto, validarConfig, configCompleta, indicadores, progresoMetas, mesesDeCaja, proyectarFinMes, generarAlertas, aCSV, CATEGORIAS, METAS };
