@@ -1,0 +1,28 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+interruptor: casa=si
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos 
+GET /nexus/app/version versión="20" (nada)
+GET /casa 
+POST /casa/encargos {"orden":"Buscar tres portatiles de menos de tres millones","pedido":"ed765dcc-85ec-413f-8102-c34cd844ef30"}
+GET /casa/encargos 
+interruptor: encargo=avanza, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+interruptor: encargo=termina, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos/e7 
+GET /casa/archivos/a1 
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /nexus/app/version versión="20" (nada)
+GET /casa/encargos 

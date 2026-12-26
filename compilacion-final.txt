@@ -1,0 +1,120 @@
+> Task :app:compilePruebaReleaseShaders NO-SOURCE
+> Task :app:generatePruebaReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseShaders
+> Task :capacitor-android:compileReleaseShaders NO-SOURCE
+> Task :capacitor-android:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseAssets
+> Task :capacitor-cordova-android-plugins:mergeReleaseShaders
+> Task :capacitor-cordova-android-plugins:compileReleaseShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseAssets
+> Task :inicio:mergeReleaseShaders
+> Task :inicio:compileReleaseShaders NO-SOURCE
+> Task :inicio:generateReleaseAssets UP-TO-DATE
+> Task :inicio:mergeReleaseAssets
+> Task :mano:mergeReleaseShaders
+> Task :mano:compileReleaseShaders NO-SOURCE
+> Task :mano:generateReleaseAssets UP-TO-DATE
+> Task :mano:mergeReleaseAssets
+> Task :app:processPruebaReleaseResources
+> Task :app:mergePruebaReleaseAssets
+> Task :app:mergePruebaReleaseJavaResource
+
+> Task :app:compilePruebaReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergePruebaReleaseGeneratedProguardFiles
+> Task :app:extractPruebaReleaseVersionControlInfo
+> Task :capacitor-android:createFullJarRelease
+> Task :capacitor-android:extractProguardFiles
+> Task :app:expandPruebaReleaseArtProfileWildcards
+> Task :app:compressPruebaReleaseAssets
+> Task :capacitor-android:generateReleaseLintModel
+> Task :capacitor-android:prepareLintJarForPublish
+> Task :capacitor-cordova-android-plugins:createFullJarRelease
+> Task :capacitor-cordova-android-plugins:extractProguardFiles
+> Task :capacitor-cordova-android-plugins:generateReleaseLintModel
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
+> Task :inicio:createFullJarRelease
+> Task :inicio:extractProguardFiles
+> Task :inicio:generateReleaseLintModel
+> Task :inicio:prepareLintJarForPublish
+> Task :mano:createFullJarRelease
+> Task :mano:extractProguardFiles
+> Task :mano:generateReleaseLintModel
+> Task :mano:prepareLintJarForPublish
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :app:generatePruebaReleaseLintVitalReportModel
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseLocalLintAar
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource
+> Task :mano:checkReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars
+> Task :capacitor-cordova-android-plugins:bundleReleaseLocalLintAar
+> Task :mano:stripReleaseDebugSymbols NO-SOURCE
+> Task :mano:copyReleaseJniLibsProjectAndLocalJars
+> Task :mano:extractDeepLinksForAarRelease
+> Task :mano:extractReleaseAnnotations
+> Task :mano:mergeReleaseConsumerProguardFiles
+> Task :inicio:stripReleaseDebugSymbols NO-SOURCE
+> Task :mano:mergeReleaseJavaResource
+> Task :inicio:checkReleaseAarMetadata
+> Task :inicio:copyReleaseJniLibsProjectAndLocalJars
+> Task :mano:syncReleaseLibJars
+> Task :mano:bundleReleaseLocalLintAar
+> Task :inicio:extractDeepLinksForAarRelease
+> Task :inicio:extractReleaseAnnotations
+> Task :inicio:mergeReleaseConsumerProguardFiles
+> Task :inicio:mergeReleaseJavaResource
+> Task :inicio:syncReleaseLibJars
+> Task :inicio:bundleReleaseLocalLintAar
+> Task :capacitor-android:writeReleaseLintModelMetadata
+> Task :capacitor-cordova-android-plugins:writeReleaseLintModelMetadata
+> Task :inicio:writeReleaseLintModelMetadata
+> Task :mano:writeReleaseLintModelMetadata
+> Task :capacitor-android:generateReleaseLintVitalModel
+> Task :capacitor-cordova-android-plugins:generateReleaseLintVitalModel
+> Task :inicio:generateReleaseLintVitalModel
+> Task :mano:generateReleaseLintVitalModel
+> Task :app:optimizePruebaReleaseResources
+> Task :app:collectPruebaReleaseDependencies
+> Task :app:sdkPruebaReleaseDependencyData
+> Task :app:validateSigningPruebaRelease
+> Task :app:writePruebaReleaseAppMetadata
+> Task :app:writePruebaReleaseSigningConfigVersions
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
+> Task :inicio:lintVitalAnalyzeRelease
+> Task :mano:lintVitalAnalyzeRelease
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :app:minifyPruebaReleaseWithR8
+> Task :app:lintVitalAnalyzePruebaRelease
+> Task :app:lintVitalReportPruebaRelease
+> Task :app:lintVitalPruebaRelease
+> Task :app:compilePruebaReleaseArtProfile
+> Task :app:packagePruebaRelease
+> Task :app:createPruebaReleaseApkListingFileRedirect
+> Task :app:assemblePruebaRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/LURVETA/LURVETA/apps/nexa-android/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 12s
+190 actionable tasks: 189 executed, 1 up-to-date

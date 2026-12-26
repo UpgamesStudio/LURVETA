@@ -1,0 +1,13 @@
+✓ MIDE: el celular se apagó de verdad las tres veces y volvió
+✓ MIDE: al apagarse el encargo seguía andando
+✓ MIDE: terminó con el celular todavía apagado
+✓ sin encargo, al encender no avisa ni dice nada
+✓ se pide hablando y empieza con el «sí»
+✓ al encender sale el aviso, uno
+✓ al encender lo dice, una vez
+✓ sin abrir la app: delante no está la pantalla de Nexa
+✗ abrir la app no vuelve a avisar
+✓ aparece con su resultado: la tabla y la lectura
+✓ encenderlo otra vez no vuelve a avisar
+✓ y el encargo sigue ahí con lo que trajo
+TRAMO 75: 11 bien · 1 mal
