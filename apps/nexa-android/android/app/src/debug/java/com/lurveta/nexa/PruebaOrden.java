@@ -108,6 +108,22 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("costumbre_revisar")) { final ManosNexa mm = ManosNexa.viva; if (mm != null) new Thread(() -> mm.revisarCostumbres(true)).start(); return; }
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
+            // 0.7, lámina 9: la sesión de prueba entra con los Términos ya aceptados, salvo que el tramo pida probarlos («sin_terminos 1»)
+            if (i.hasExtra("token") && BuildConfig.PUBLICA && !"1".equals(i.getStringExtra("sin_terminos"))) TerminosNexa.guardar(app, "T9.3-P4.8");
+            // Mantener la tecla de volumen un tiempo exacto («subir 3600»): el emulador no siempre deja mantenerla con «input»
+            if (i.hasExtra("tecla_terminos")) {
+                String[] t = i.getStringExtra("tecla_terminos").split(" ");
+                final int k = "subir".equals(t[0]) ? android.view.KeyEvent.KEYCODE_VOLUME_UP : android.view.KeyEvent.KEYCODE_VOLUME_DOWN;
+                final long ms = t.length > 1 ? Long.parseLong(t[1]) : 3600;
+                final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                final long d = android.os.SystemClock.uptimeMillis();
+                Log.i("ManosNexa", "prueba: mantengo «" + t[0] + "» " + ms + " ms");
+                h.post(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, d, android.view.KeyEvent.ACTION_DOWN, k, 0)));
+                h.postDelayed(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, android.os.SystemClock.uptimeMillis(), android.view.KeyEvent.ACTION_UP, k, 0)), ms);
+                return;
+            }
+            if (i.hasExtra("terminos_ver")) { Log.i("ManosNexa", "prueba: términos guardados=«" + TerminosNexa.guardada(app) + "»"); return; }
+            if (i.hasExtra("terminos")) { TerminosNexa.guardar(app, i.getStringExtra("terminos")); Log.i("ManosNexa", "prueba: términos=" + TerminosNexa.guardada(app)); return; }
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
             if (ManosNexa.viva != null) ManosNexa.viva.revisarLlamadas();      // por si los permisos de teléfono llegaron después de encender el servicio
             if ("1".equals(i.getStringExtra("avisos"))) {
@@ -177,7 +193,7 @@ public class PruebaOrden extends BroadcastReceiver {
                     for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
                     if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
                     if ("suave".equals(i.getStringExtra("web"))) { w.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); Log.i("ManosNexa", "prueba: web, pintada sin la tarjeta gráfica"); return; }      // la del emulador se cae pintando esta página
-                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : "todo".equals(q) ? WEB_PANTALLA.replace("120", "900") : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
+                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : "tienda".equals(q) ? WEB_TIENDA : q.startsWith("terminos:") ? WEB_TERMINOS.replace("%M", org.json.JSONObject.quote(q.substring(9))).replace("%L", "true") : q.startsWith("terminos-modo:") ? WEB_TERMINOS.replace("%M", org.json.JSONObject.quote(q.substring(14))).replace("%L", "false") : q.startsWith("toca:") ? WEB_TOCA.replace("%T", org.json.JSONObject.quote(q.substring(5).toLowerCase(java.util.Locale.ROOT))) : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
                     try {
                         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w.getWidth(), w.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
                         w.draw(new android.graphics.Canvas(b));
@@ -704,6 +720,18 @@ public class PruebaOrden extends BroadcastReceiver {
     }
 
     private static final String V = "document.querySelector('.ob-pantalla:not([inert])')",
+        WEB_TERMINOS = "(function(){var M=%M,L=%L,o=window.__fetchOriginal||window.fetch;window.__fetchOriginal=o;window.__terminosModo=M;"
+            + "function r(s,d){return Promise.resolve(new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json'}}))}"
+            + "window.fetch=function(u,x){u=String(u&&u.url||u);var post=!!(x&&x.method==='POST'),m=window.__terminosModo,V='T9.4-P4.9',D=[{id:'terminos',titulo:'T\u00e9rminos y Condiciones',version:'9.4'},{id:'privacidad',titulo:'Pol\u00edtica de Privacidad',version:'4.9'}],"
+            + "R=['Nexa para Android es una beta, una versi\u00f3n de prueba: puede fallar.','Debes tener 18 a\u00f1os o m\u00e1s.'],C='contacto@ejemplo.com';"
+            + "if(!/api\\.lurveta\\.com/.test(u))return o.apply(this,arguments);var ruta=u.replace(/^https:\\/\\/api\\.lurveta\\.com/,'').split('?')[0];"
+            + "if(ruta!=='/legal/aceptacion'){console.log('prueba: terminos otra '+(x&&x.method||'GET')+' '+ruta);return r(200,{success:true});}"
+            + "console.log('prueba: terminos '+(post?'POST '+(x.body||''):'GET')+' modo='+m);"
+            + "if(m==='sin-red')return Promise.reject(new TypeError('sin red'));"
+            + "if(post){if(m==='409')return r(409,{success:false,code:'VERSION_DESACTUALIZADA',version:V});if(m==='503')return r(500,{success:false,error:'No se pudo'});window.__terminosModo='aceptada';return r(200,{success:true,version:JSON.parse(x.body).version,fecha:new Date().toISOString()});}"
+            + "if(m==='aceptada')return r(200,{success:true,version:V,aceptada:true,anterior:null,documentos:D,resumen:R,contacto:C});"
+            + "return r(200,{success:true,version:V,aceptada:false,anterior:m==='cambio'?'T9.3-P4.8':null,documentos:D,resumen:R,contacto:C})};"
+            + "if(L&&window.nexaTerminos)window.nexaTerminos();return 'terminos '+M})()",
         WEB_INTERRUPTOR = "(function(){var p=" + V + ";if(!p)return 'sin pantalla';var b=[].slice.call(p.querySelectorAll('[role=switch]')).filter(function(x){return /Lectura clara/.test(x.textContent+(x.getAttribute('aria-label')||''))})[0];if(!b)return 'sin interruptor';b.click();return 'tocado: '+b.getAttribute('aria-checked')})()",
         // 0.7: «web escribe:una frase» abre «Escribir» si hace falta, la pone y la envía, como con el teclado
         WEB_ESCRIBE = "(function(){function p(){return " + V + "}function va(){var f=p()&&p().querySelector('form.ob-escribe');if(!f)return false;f.querySelector('input').value=%T;f.requestSubmit();return true}if(va())return 'enviada';var b=p()&&p().querySelector('.ob-campo-t');if(!b)return 'sin botón de escribir';b.click();setTimeout(va,1200);return 'abrí escribir'})()",

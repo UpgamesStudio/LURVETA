@@ -98,6 +98,40 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public void cerrarSesion() { salir(actividad); }
 
+    // ── 0.7, lámina 9: los Términos ──────────────────────────────────────────────────────────────────────
+    /** La versión aceptada en esta sesión ("" si falta). */
+    @JavascriptInterface
+    public String terminos() { return TerminosNexa.guardada(actividad); }
+    /** Solo después de que el servidor respondió bien al POST, o de que el GET dijo que la cuenta ya aceptó. "" la olvida. */
+    @JavascriptInterface
+    public void terminosGuardar(String version) { TerminosNexa.guardar(actividad, version); }
+    /** Arma o desarma la tecla de volumen de la pantalla de los Términos. */
+    @JavascriptInterface
+    public void terminosTecla(boolean si) { TerminosNexa.armar(actividad, si, this::avisar); }
+    /** La pantalla de los Términos se abrió o se fue: mientras está, Nexa no acepta por la persona. */
+    @JavascriptInterface
+    public void terminosPantalla(boolean si) { TerminosNexa.pantalla(si); }
+    /** { lector, volumenCero } */
+    @JavascriptInterface
+    public String terminosEstado() {
+        try { return new JSONObject().put("lector", TerminosNexa.lector(actividad)).put("volumenCero", TerminosNexa.volumenCero(actividad)).toString(); } catch (Exception e) { return "{}"; }
+    }
+    @JavascriptInterface
+    public void terminosVibra() { TerminosNexa.vibraDos(actividad); }
+    /** Abre el marcador con el primer contacto de emergencia o la línea de emergencias. Devuelve lo que se dice. */
+    @JavascriptInterface
+    public String pedirAyuda() { final String[] r = { "" }; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); actividad.runOnUiThread(() -> { r[0] = TerminosNexa.pedirAyuda(actividad); l.countDown(); }); try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* sigue */ } return r[0]; }
+    /** «Escribir a Lurveta»: abre el correo con la dirección que dio el servidor. La persona escribe y envía. */
+    @JavascriptInterface
+    public boolean terminosCorreo(String correo) {
+        if (correo == null || !correo.matches("^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,120}\\.[A-Za-z]{2,12}$")) return false;
+        try { actividad.startActivity(new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + correo)).putExtra(android.content.Intent.EXTRA_SUBJECT, "Mis datos en Lurveta")); return true; }
+        catch (Exception e) { return false; }
+    }
+    /** El documento en párrafos; responde por el evento «terminos-documento». */
+    @JavascriptInterface
+    public void terminosDocumento(String id) { TerminosNexa.armar(actividad, false, this::avisar); TerminosNexa.documento(actividad, id); }
+
     /**
      * ¿La interfaz y la parte nativa hablan con el mismo servidor? En la versión final, siempre. En la de prueba, la parte
      * nativa puede apuntar al servidor de mentira mientras la interfaz sigue en api.lurveta.com: entonces un «tu sesión
