@@ -41,11 +41,51 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         assert.ok(tpl.includes('href="/public/terminos_condiciones.html"') && tpl.includes('href="/public/politica-privacidad.html"'));
         assert.ok(tpl.includes('>Aceptar y continuar<') && tpl.includes('>No acepto<'));
         assert.equal((tpl.match(/<li><h3>/g) || []).length, 6, 'seis secciones del resumen');
+        assert.ok(/Si tienes cuenta y no aceptas, tu cuenta, tus Lurs y tu saldo ganado quedan iguales\..*mailto:/.test(tpl), 'dice qué pasa si no acepta y cómo pedir sus datos y su saldo');
         assert.ok(html.includes('lurveta-legal.css'));
         const js = leer('public/js/11-bienvenida.js');
         assert.ok(!/ugBienvAnim|UG_AB|\/ab\/evento/.test(js), 'sin la animación ni la prueba A/B');
         for (const x of [js, leer('public/script.js')]) assert.ok(/r\.ok && d\.enSesion && d\.version === TERMINOS_VERSION/.test(x) && !/d\.aceptada/.test(x), 'la biblioteca mira la sesión, no la cuenta');
         assert.ok(!/UG_INVITADO\s*\|\|/.test(js), 'los invitados no quedan excluidos');
+    });
+
+    // El guion del navegador (public/js/11-bienvenida.js) con una página de mentira: cuándo sale el banner y qué hace cada botón
+    async function navegador({ marcas = {}, sesion = true, servidor }) {
+        const tienda = { ...marcas }, pedidos = [], eventos = {}, r = { abierto: false, cerroSesion: false, ruta: '' };
+        const nodo = nombre => { const oyentes = {}; return { nombre, oyentes, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute() {}, removeAttribute() {}, addEventListener: (e, f) => { oyentes[e] = f; }, focus() {}, scrollBy() {},
+            scrollHeight: 100, clientHeight: 100, scrollTop: 0, hijos: {}, querySelector(q) { return this.hijos[q] ||= nodo(q); }, querySelectorAll: () => [], remove() { r.abierto = false; } }; };
+        const raizB = nodo('ug-legal'), html = nodo('html');
+        const document = { documentElement: html, activeElement: null, contains: () => false, addEventListener() {}, removeEventListener() {},
+            getElementById: id => id === 'ug-legal-tpl' ? { content: { cloneNode: () => ({}) } } : id === 'ug-legal' && r.abierto ? raizB : null, body: { children: [], appendChild() { r.abierto = true; } } };
+        const LS = { get: k => tienda[k] ?? null, set: (k, v) => { tienda[k] = v; }, getJSON: k => tienda[k] ?? null, setJSON: (k, v) => { tienda[k] = v; } };
+        if (sesion) { LS.set('token', 'x'.repeat(40)); LS.set('user_admin', 'ana'); }
+        const ventana = { crypto: globalThis.crypto, TextEncoder, navigator: { userAgent: 'Mozilla/5.0' }, matchMedia: () => ({ matches: true }), CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o.detail; } }, API_URL: '', LS, document, setTimeout, Date, console,
+            location: { reload() { r.ruta = 'recarga'; }, replace: x => { r.ruta = x; } }, requestAnimationFrame: f => f(), addEventListener: (e, f) => { eventos[e] = f; }, removeEventListener() {}, dispatchEvent: e => { r.aceptado = e.detail; }, ugCerrarSesionLocal: () => { r.cerroSesion = true; },
+            fetch: async (u, o = {}) => { pedidos.push(o.method || 'GET'); const d = servidor(o); return { ok: d.success, json: async () => d }; } };
+        ventana.window = ventana;
+        require('vm').runInNewContext(leer('public/js/11-bienvenida.js'), ventana);
+        await new Promise(f => setTimeout(f, 400));
+        const tocar = async q => { raizB.querySelector(q).oyentes.click(); await new Promise(f => setTimeout(f, 60)); };
+        return { r, tienda, pedidos, tocar };
+    }
+    const vieja = { ug_legal_ses: { v: 'T9.2-P4.7', u: 'ana', s: 'x', f: '' }, ug_legal_inv: { v: 'T9.2-P4.7' } };
+    await test('al salir una versión nueva, a quien ya tenía la sesión abierta le sale el banner y su «sí» queda en el servidor', async () => {
+        const n = await navegador({ marcas: vieja, servidor: o => o.method === 'POST' ? (JSON.parse(o.body).acepto === true && JSON.parse(o.body).version === Version.VERSION ? { success: true, fecha: 'hoy' } : { success: false }) : { success: true, aceptada: false, version: Version.VERSION } });
+        assert.equal(n.r.abierto, true, 'sale');
+        await n.tocar('.ugl-si');
+        assert.deepEqual([n.pedidos.join(), n.r.abierto, n.tienda.ug_legal_ses.v, n.r.cerroSesion], ['GET,POST', false, Version.VERSION, false]);
+    });
+    await test('quien no acepta sale de su sesión y va a la portada, sin que se registre nada', async () => {
+        const n = await navegador({ marcas: vieja, servidor: () => ({ success: true, aceptada: false, version: Version.VERSION }) });
+        await n.tocar('.ugl-no');
+        assert.deepEqual([n.pedidos.join(), n.r.cerroSesion, n.r.ruta, n.tienda.ug_legal_ses.v], ['GET', true, '/', 'T9.2-P4.7']);
+    });
+    await test('a quien ya aceptó esta versión en esta sesión no se le repite; sin cuenta, solo se recuerda en el navegador', async () => {
+        assert.equal((await navegador({ servidor: () => ({ success: true, aceptada: true, enSesion: true, version: Version.VERSION }) })).r.abierto, false);
+        assert.equal((await navegador({ servidor: () => ({ success: true, aceptada: true, enSesion: false, version: Version.VERSION }) })).r.abierto, true, 'la cuenta aceptó en otra sesión: la biblioteca lo pide otra vez');
+        const inv = await navegador({ marcas: vieja, sesion: false, servidor: () => ({ success: false }) });
+        assert.equal(inv.r.abierto, true); await inv.tocar('.ugl-si');
+        assert.deepEqual([inv.pedidos.length, inv.tienda.ug_legal_inv.v], [0, Version.VERSION]);
     });
 
     const mongo = await MongoMemoryServer.create();
@@ -162,12 +202,13 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             assert.equal(cs[0].fecha.getTime(), l.fecha.getTime());
             await Aceptacion.guardarRegistro(Modelo, 'vieja', undefined);
             assert.equal(await Modelo.countDocuments({ usuario: 'vieja' }), 0);
-            assert.equal((await pedir(sesion('nueva'))).d.aceptada, false, 'la biblioteca igual se lo pide al entrar');
+            const d = (await pedir(sesion('nueva'))).d; assert.deepEqual([d.aceptada, d.enSesion], [true, false], 'la app ya no se lo pide; la biblioteca sí, al entrar');
         });
         await test('con una versión nueva, a quien ya había aceptado se le pide otra vez y queda la anterior', async () => {
             const t = sesion('mudanza'); await Modelo.create({ usuario: 'mudanza', version: 'T9.2-P4.7', terminos: '9.2', privacidad: '4.7', sesion: Aceptacion.huella(t), fecha: new Date(0) });
             assert.equal((await pedir(t)).d.aceptada, false);
-            await pedir(t, 'POST', { version: Version.VERSION, acepto: true });
+            assert.equal((await pedir(t, 'POST', { version: Version.VERSION, acepto: true })).status, 200);
+            assert.equal((await pedir(t)).d.aceptada, true);
             assert.deepEqual((await Modelo.find({ usuario: 'mudanza' }).sort({ fecha: 1 }).lean()).map(c => c.version), ['T9.2-P4.7', Version.VERSION]);
         });
     } finally {
