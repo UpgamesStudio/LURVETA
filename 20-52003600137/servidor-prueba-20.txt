@@ -1,0 +1,7 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+interruptor: foto=si
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve." idioma="" imagen=JPEG 720x1280 66 KB otros=origen paquete=""

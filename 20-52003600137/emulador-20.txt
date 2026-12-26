@@ -1,0 +1,159 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:45 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACUo97ZTTDeWNj6akybUItJnrgwZv8qfxiH5Tn/w3yMn6Asz6q6sAecxhrq3e7k4fEil3mio8E5Hhu5Yqeah/NVa3+5z7jRgwm1ZOQt8zmGHzH7A8hvSO0J3HzR4sG2S8fLCgEZ/A55qveaYNA2QOaxagZFMy3KhWFgILfSYKLkRxaan/eHgyfxC/46arX/I232S5qzv3sck7OzwDzXY86xNuFUqn1JFT/Kf+Aud88id+M0HLEfIhEpY+DM9gnLbscAA5skEU4BwF6KKp2D1qFpv/HQldOYLi9gW1yQqiLl1L5UKRZN/XJFtKjKkoTPs51tPtaHfirt52L8OqiSWmoK3I6PjU3gUjL13C+Zir0ibKLHT100fJzXaXDZK968U4c2+u7hBskcs6L2T+qFvUqrMK7b3ramWpKGBKttakg4AcBZPLSYvExIgs9HmSGO1tLgL8MV8wby6HYk26wcvbbN/eMGqFiwFzkm30WDJs2VConDRpq82DH4qonreqAxcMhXbjlMhSKej0WQ98XISqIPnIJVXBICO/USNpAK8ARpZ4WhFQ/Y56Wj1tixlrH+k1DZukENaNK5Q0w5fMp12+6NPSXiBTv4XlgMnEfQM9CIC8Sr6dbUjhA3Q1CtZPw5th/sSY1GNw3woXsgn4xJ+e4ZpQ7MMMv5vLZyl4RbUPyKgHDoHLgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f6babe01000 as it is in the protected range from 0x7f6b0be00000 to 0x7f6bac000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+WARNING      | getEnvironmentConfig: No environment config is provided
+INFO         | getEnvironmentConfig: Using default virtual scene mode for the environment.
+INFO         | getEnvironmentConfig: Using default configuration for mode mesh3d for the environment.
+INFO         | Initializing a scene with mode: mesh3d, argument: Toren1BD.obj
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39505 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.youtube.music][com.lurveta.nexa][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.as][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+el inicio de siempre: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+=== 0.7 LURVETA OS DE INICIO ===
+en frío: inicio 0
+al frente: com.lurveta.nexa/com.lurveta.os.InicioActivity
+tu inicio: sí
+sin ponerlo: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-26 21:47:15.649  3756  3756 I ManosNexa: panel: dice «Te llegó un código de Tienda, por mensaje de texto: 9, 0, 5, 5, 2, 7. No se lo dictes a nadie, ni al banco.»
+12-26 21:47:26.907  4916  4945 I ManosNexa: paso: Este es Lurveta OS. Toca «Usar como mi inicio» y Android te pregunta. Puedes volver al tuyo cuando quieras
+12-26 21:47:26.938  4916  4945 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:47:28.068  4916  4916 I ManosNexa: panel: dice «Este es Lurveta OS. Toca «Usar como mi inicio» y Android te pregunta. Puedes volver al tuyo cuando quieras.»
+12-26 21:47:30.177  4916  4916 I ManosNexa: inicio: conectado
+12-26 21:47:33.264  4916  4916 I ManosNexa: inicio: al frente
+12-26 21:47:33.887  4916  4916 I ManosNexa: horizonte: guardada, el inicio dibuja
+12-26 21:47:34.758  4916  4916 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:47:38.309  4916  4916 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:47:53.354  4916  4916 I ManosNexa: inicio: detrás
+12-26 21:47:53.435  4916  4916 I ManosNexa: horizonte: de vuelta en la burbuja
+--- SE ABRE ---
+botón de inicio: com.lurveta.nexa/com.lurveta.os.Casa
+ofrece nexa: no
+mensaje en hoy: sí
+recordatorio en hoy: sí
+código en hoy: 0
+12-26 21:48:03.151  5611  5611 I ManosNexa: inicio: conectado
+12-26 21:48:03.696  5611  5611 I ManosNexa: inicio: detrás
+12-26 21:48:07.810  5611  5641 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 21:48:07.827  5611  5641 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:48:09.737  5611  5611 I ManosNexa: panel: dice «Listo. Hoy a las 11:50 de la noche te recuerdo: llamar al taller.»
+12-26 21:48:17.788  5611  5611 I ManosNexa: inicio: al frente
+12-26 21:48:17.964  5611  5611 I ManosNexa: horizonte: guardada, el inicio dibuja
+12-26 21:48:36.987  5611  5641 I ManosNexa: paso: Esto es lo de hoy
+12-26 21:48:36.987  5611  5641 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:48:36.994  5611  5611 I ManosNexa: inicio: detrás
+12-26 21:48:36.995  5611  5611 I ManosNexa: inicio: al frente
+12-26 21:48:37.616  5611  5611 I ManosNexa: panel: dice «Esto es lo de hoy.»
+12-26 21:48:37.871  5611  5611 I ManosNexa: horizonte: de vuelta en la burbuja
+12-26 21:48:37.871  5611  5611 I ManosNexa: horizonte: guardada, el inicio dibuja
+12-26 21:48:41.013  5611  5611 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:48:46.822  5611  5611 I ManosNexa: inicio: detrás
+12-26 21:48:46.870  5611  5611 I ManosNexa: inicio: al frente
+12-26 21:48:46.917  5611  5611 I ManosNexa: horizonte: de vuelta en la burbuja
+12-26 21:48:47.319  5611  5611 I ManosNexa: horizonte: guardada, el inicio dibuja
+--- PUESTO ---
+oyendo: sí
+abrió: com.android.settings/.Settings
+12-26 21:48:50.683  5611  5611 I ManosNexa: inicio: tocó el micrófono
+12-26 21:48:50.789  5611  5611 I ManosNexa: panel: escuchando
+12-26 21:48:57.613  5611  5611 I ManosNexa: inicio: cancelar
+12-26 21:48:57.613  5611  5611 I ManosNexa: panel: escucha cancelada por la persona
+12-26 21:49:01.945  5611  5641 I ManosNexa: paso: ¿Cuándo te lo recuerdo?
+12-26 21:49:01.951  5611  5641 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:49:02.060  5611  5611 I ManosNexa: panel: dice «¿Cuándo te lo recuerdo?»
+12-26 21:49:11.903  5611  5611 I ManosNexa: inicio: detrás
+12-26 21:49:11.905  5611  5611 I ManosNexa: horizonte: de vuelta en la burbuja
+12-26 21:49:16.680  5611  5641 I ManosNexa: paso: Abrí Settings
+12-26 21:49:16.695  5611  5641 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:49:17.504  5611  5611 I ManosNexa: panel: dice «Abrí Settings.»
+--- NEXA ADENTRO ---
+inicio tras la caída: igual · com.lurveta.nexa/com.lurveta.os.Casa
+12-26 21:49:21.298  5611  5611 I ManosNexa: inicio: al frente
+12-26 21:49:21.786  5611  5611 I ManosNexa: horizonte: guardada, el inicio dibuja
+12-26 21:49:25.820  6750  6750 I ManosNexa: inicio: conectado
+12-26 21:49:26.259  6750  6750 I ManosNexa: inicio: al frente
+12-26 21:49:26.484  6750  6750 I ManosNexa: horizonte: guardada, el inicio dibuja
+--- SE CAE ---
+salida: sí
+12-26 21:49:27.898  6750  6750 I ManosNexa: inicio: detrás
+12-26 21:49:27.904  6750  6750 I ManosNexa: horizonte: de vuelta en la burbuja
+12-26 21:49:31.498  6750  6772 I ManosNexa: paso: Volviste a tu inicio de siempre. Si quieres regresar, di «pon Lurveta OS»
+12-26 21:49:31.500  6750  6772 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:49:31.570  6750  6750 I ManosNexa: panel: dice «Volviste a tu inicio de siempre. Si quieres regresar, di «pon Lurveta OS»»
+12-26 21:49:38.962  6750  6750 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- SALIDA ---
+{"ok":true,"foto":"si"}
+cámara: com.lurveta.nexa/com.lurveta.os.CamaraManoActivity
+enciende: 1
+cámara 1280 × 720, 30 cuadros
+contesta: sí
+ra: pide mirar 74138
+ra: cerrada al salir
+12-26 21:49:45.178  6750  6772 I ManosNexa: paso: Aquí está la cámara con la mano. Toca «Empezar» y junta el pulgar y el índice para elegir
+12-26 21:49:45.186  6750  6772 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:49:45.812  6750  6750 I ManosNexa: panel: dice «Aquí está la cámara con la mano. Toca «Empezar» y junta el pulgar y el índice para elegir.»
+12-26 21:49:47.643  6750  6750 I ManosNexa: inicio: la cámara con la mano delante, dibuja ella
+12-26 21:49:48.953  6750  6750 I ManosNexa: horizonte: guardada, el inicio dibuja
+12-26 21:50:06.645  6750  6750 I ManosNexa: inicio: pidió mirar al frente
+12-26 21:50:07.787  6750  6750 I ManosNexa: panel: dice «Tienes al frente una mesa con una taza azul y un cuaderno cerrado.»
+12-26 21:50:07.792  6750  7080 I ManosNexa: inicio: contestó a la cámara, decir
+12-26 21:50:16.104  6750  6750 I ManosNexa: inicio: la cámara con la mano se fue
+12-26 21:50:16.118  6750  6750 I ManosNexa: horizonte: de vuelta en la burbuja
+--- CÁMARA CON LA MANO ---
+✓ la pública no trae el inicio ni la cámara con la mano
+peso: de prueba 86431122 · pública 47854351
+memoria del inicio:  TOTAL PSS: 64969 TOTAL RSS: 168652 TOTAL SWAP PSS: 178
+--- PÚBLICA SIN INICIO ---
