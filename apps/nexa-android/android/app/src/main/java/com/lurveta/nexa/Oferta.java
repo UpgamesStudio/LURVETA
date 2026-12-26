@@ -14,7 +14,7 @@ final class Oferta {
 
     // id, plan, con qué viene (% es el plan), qué hace, qué sigue gratis, y lo mismo si ya tiene la función de la que esta es la mejora
     private static final String[][] F = {
-        { "comparar", "premium", "Comparar tus publicaciones viene con %.", "Pongo dos frente a frente y te digo cuál va mejor.", NUMEROS },
+        { "comparar", "premium", "Comparar tus publicaciones viene con %.", "Pongo dos frente a frente y te digo cuál gana.", NUMEROS },
         { "resumen_dia", "premium", "Decirte tu día en Lurveta sin que lo pidas viene con %.", "Cada noche te cuento cuánto te descargaron, qué vieron más y qué falta por responder.", "Si me preguntas cómo vas hoy, te lo digo siempre." },
         { "alertas", "avanzado", "Avisarte cuando llegues a un número viene con %.", "Me dices, por ejemplo, cien descargas, y apenas llegues te lo digo.", NUMEROS },
         { "informe", "avanzado", "El informe de la semana viene con %.", "Te cuento tu mejor día, qué descargaron más y qué te falta responder.", NUMEROS },

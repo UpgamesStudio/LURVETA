@@ -36,7 +36,7 @@ server sinplan=si; audifonos; echo "avisos sin internet: $(veces 'Tu plan termin
 # 5. El servidor dice que venció: no se hace, no se borra, se dice una vez
 server 'plan=gratis&sinplan=no'; audifonos e65-3-vencido; echo "avisos la primera vez: $(veces 'panel: dice «Tu plan terminó')"; calla; gancho "--es auto_estado 1" 1; marca 'VENCIDO' "$P" 30
 audifonos; echo "avisos la segunda vez: $(veces 'panel: dice «Tu plan terminó')"; marca 'VENCIDO OTRA VEZ' "$P" 30
-decir 'nexa que rutinas tengo' 1; espera_n 'fin ok' 1 25; sleep 2; foto e65-4-mis-rutinas; calla; marca 'MIS RUTINAS' "$P" 20
+decir 'nexa que rutinas automaticas tengo' 1; espera_n 'fin ok' 1 25; sleep 2; foto e65-4-mis-rutinas; calla; marca 'MIS RUTINAS' "$P" 20
 # 6. Renueva: vuelve sola, sin tocar nada
 server plan=premium; audifonos; marca 'RENOVADO' "$P" 30
 # 7. El servidor tarda siete segundos: la que le lee algo sale enseguida, la otra espera el plan, y cada una sale una sola vez

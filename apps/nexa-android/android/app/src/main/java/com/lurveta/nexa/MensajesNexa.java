@@ -309,8 +309,11 @@ public class MensajesNexa extends NotificationListenerService {
     }
 
     /** Nexa ya dijo este chat en voz alta: no lo repite hasta que llegue algo nuevo. */
+    /** Cuándo empezó a leerle el último chat, en el reloj que no se mueve. */
+    static volatile long leidoEn = -1;
     static void dicho(Mensajes.Chat c) {
         if (c == null || c.mensajes.isEmpty()) return;
+        leidoEn = android.os.SystemClock.uptimeMillis();
         c.dichoHasta = c.mensajes.get(c.mensajes.size() - 1).cuando;
         synchronized (chats) { dichos.put(c.clave, c.dichoHasta); }
     }
