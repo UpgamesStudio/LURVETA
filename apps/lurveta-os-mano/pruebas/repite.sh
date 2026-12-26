@@ -6,7 +6,7 @@ APK="$1"; S="$2"; N="${3:-36}"; mkdir -p "$S"; R="$S/resumen-repite.txt"; : > "$
 . "$(dirname "$0")/../../lurveta-os-inicio/pruebas/android.sh"
 adb root > /dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell input keyevent 3; adb install -r -g "$APK" | tail -1
 dedos() { adb logcat -c; adb shell am broadcast -n $P/com.lurveta.os.ManoReceiver --es que dedos --ef x "$1" --ef y "$2" --ef x2 "${3:-$1}" --ef y2 "${4:-$2}" > /dev/null; }
-empieza() { adb shell am force-stop $P; adb shell am start -n $P/.NexaActivity > /dev/null; sleep 1; banco nexa; adb logcat -c; adb shell am start -n $P/$A > /dev/null; sleep 5; adb shell input tap 540 2020; espera LurvetaOS 'ra: [1-9]' 40 > /dev/null; orden hoy --esa que Turno --esa detalle Calendario --efa horas 23.9; }
+empieza() { adb shell am force-stop $P; adb shell am start -n $P/.NexaActivity > /dev/null; sleep 1; banco nexa; adb logcat -c; adb shell am start -n $P/$A > /dev/null; toca '^Empezar$'; [ "$(espera LurvetaOS 'ra: [1-9]' 60)" = 1 ] || echo "   la cámara no encendió"; orden hoy --esa que Turno --esa detalle Calendario --efa horas 23.9; }
 F=0; : > "$S/tiempos.txt"
 for i in $(seq 1 "$N"); do
   if [ $(( (i - 1) % 6 )) = 0 ]; then empieza; dedos .3 .2 .5 .7; sleep 4; dedos .85 .75; sleep 4; else sleep $(( (i * 7) % 24 )); fi

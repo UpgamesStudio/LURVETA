@@ -160,7 +160,9 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     }
 
     // Fuera de la vista no hay cámara: ni con otra app encima ni con la pantalla apagada
-    @Override protected void onStop() { boolean a = andando; parar(); if (a) { Log.i(TAG, "ra: cerrada al salir de la pantalla"); q.pantalla = "entrada"; } super.onStop(); }
+    /** Con la cámara a la vista, Android no congela a Nexa: sin esto, a veces no se enteraba de que le pidieron mirar. */
+    private final Ancla.Cabo ancla = new Ancla.Cabo(); @Override protected void onStart() { super.onStart(); ancla.pon(this); }
+    @Override protected void onStop() { ancla.quita(this); boolean a = andando; parar(); if (a) { Log.i(TAG, "ra: cerrada al salir de la pantalla"); q.pantalla = "entrada"; } super.onStop(); }
     @Override protected void onDestroy() { if (viva == this) viva = null; if (andando) parar(); if (enlazado) unbindService(enlace); super.onDestroy(); }
     @Override public void onSurfaceTextureAvailable(SurfaceTexture t, int w, int a) { camara(t); }
     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture t, int w, int a) { }
