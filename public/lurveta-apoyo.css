@@ -21,6 +21,7 @@
 #lva .lva-campo { position: relative; flex: none; display: flex; align-items: center; min-height: 54px; margin-top: 20px; border-radius: 27px; background: #110F15; box-shadow: inset 0 0 0 1.6px #6B6660; }
 #lva .lva-campo input { flex: 1; min-width: 0; height: 100%; min-height: 54px; padding: 0 10px 0 22px; border: 0; border-radius: 27px; outline: 0; background: none; box-shadow: none; color: #F4F1EC; font-size: 1rem !important; font-weight: 400; }
 #lva .lva-campo input::placeholder { color: #A39C93; opacity: 1; }
+#lva .lva-campo input::placeholder { font-size: min(1em, 28px); }
 #lva .lva-enviar { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; margin-right: 7px; padding: 0; border-radius: 50%; background: #F2A65A; color: #0A0A0C; }
 #lva .lva-falla { font-size: 1rem; line-height: 1.4; color: #F4F1EC; text-align: center; }
 #lva .lva-falla:empty { display: none; }

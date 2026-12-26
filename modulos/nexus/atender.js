@@ -100,10 +100,10 @@ const SOLO_SALUDO = /^[\s¡!¿?.,]*((hola|buenas|buenos|buen|dias|dia|tardes|noc
 const TUTEA = /\b(tu|tus|te|ti|contigo|cuentame|quieres|necesitas|puedes|prefieres|tienes|dime|escribeme|dejame|eres)\b/;
 const emergenciaTxt = neutro => neutro ? 'Si es una emergencia, llama también al número de emergencias.' : 'Si es una emergencia, llama también al 123.';
 /** A una frase de ayuda clara se le contesta esto; null si es dudosa. La app y el chat cambian «Le estoy avisando…» por «Ya le avisé…» cuando el aviso salió. */
-function textoAyuda(frase, dueno, { neutro, usted }) {
+function textoAyuda(frase, dueno, { usted }) {
     const caso = (Frases.reconocer(frase) || Frases.reconocer(String(frase).replace(RECADO, '')))?.caso, otra = caso === 'otra';
     if (caso === 'dudosa') return null;   // puede ser un decir: queda el texto de urgencia de siempre
-    const n = neutro ? 'número de emergencias' : '123', aviso = `Le estoy avisando a ${dueno} ahora mismo.`;
+    const n = 'número de emergencias', aviso = `Le estoy avisando a ${dueno} ahora mismo.`;
     if (usted) return `${otra ? 'Qué duro. Hizo bien en decirlo.' : 'Siento mucho que esté pasando por esto. Gracias por decírmelo.'} ${aviso} Si está en peligro, llame también al ${n}.`;
     return `${otra ? 'Qué duro. Hiciste bien en decirlo.' : 'Siento mucho que estés pasando por esto. Gracias por decírmelo.'} ${aviso} Si ${otra ? 'está' : 'estás'} en peligro, llama también al ${n}.`;
 }
@@ -181,7 +181,7 @@ async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = fals
 
     if (AUTOMATICO.test(ultimo)) return fuera(null, { fin: true, motivo: 'respuesta automática', resumen: '' });   // nunca un bucle entre contestadores
     // Eso avisa siempre, también pasado el tope de mensajes o si pidió que Nexa no le escriba: entonces avisa y no le escribe nada
-    if (ayuda) return fuera(deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) ? null : textoAyuda(ayuda, dueno, { neutro, usted: trato?.usted }) || T.urgente(dueno, n), { ayuda: true, ...(nuncaEscribir(suyos) ? { calla: true } : {}), urgente: true, aviso: true, motivo: linea(ayuda, 140), resumen: linea(suyos.join(' · '), 200), fin: deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) });
+    if (ayuda) return fuera(deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) ? null : textoAyuda(ayuda, dueno, { usted: trato?.usted }) || T.urgente(dueno, n), { ayuda: true, ...(nuncaEscribir(suyos) ? { calla: true } : {}), urgente: true, aviso: true, motivo: linea(ayuda, 140), resumen: linea(suyos.join(' · '), 200), fin: deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) });
     if (deNexa >= TOPE_PERSONA) return fuera(null, { fin: true, resumen: linea(suyos.join(' · '), 200) });
     if (PARAR.test(ultimo)) return fuera(T.parar(dueno, n), { fin: true, motivo: 'pidió que no le escriban', resumen: 'Pidió que Nexa no le escriba más.' });
     if (deNexa >= TOPE_PERSONA - 1) return fuera(T.tope(dueno, n), { fin: true, resumen: linea(suyos.join(' · '), 200), urgente: URGENTE.test(todo), aviso: URGENTE.test(todo) });
