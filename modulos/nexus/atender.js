@@ -108,7 +108,8 @@ const AUTOMATICO = /\b(respuesta automatica|mensaje automatico|auto[- ]?reply|au
 const URGENTE = /\b(urgente|urgencia|emergencia|accidente|hospital|clinica|ambulancia|policia|incendio|me cai|se cayo|sangr|herid|infarto|no respira|desmay|ayuda por favor|auxilio|me robaron|me asaltaron|llamame ya|llama ya|es grave)\b/;
 /** Una frase de ayuda (modulos/nexus/ayudaFrases.js) es de las urgentes: mismo aviso al dueño y misma respuesta. «Dile que…» no la esconde. */
 const RECADO = /^\s*(?:nexa[,\s]+)?(?:por favor[,\s]+)?(?:d[ií]le|d[ií]gale|cu[eé]ntale|cu[eé]ntele|av[ií]sale|av[ií]sele)\s+(?:a\s+[\p{L} ]{1,30}?\s+)?que\s+/iu;
-const deAyuda = t => { const f = Frases.reconocer(String(t).replace(RECADO, '')); return !!f && f.caso !== 'dudosa'; };
+// En la duda («ya no aguanto más») también: a la persona no se le pregunta nada y al dueño solo le cuesta un aviso
+const deAyuda = t => !!(Frases.reconocer(t) || Frases.reconocer(String(t).replace(RECADO, '')));
 /** La frase de ayuda que escribió desde la última respuesta (aunque después haya mandado otro mensaje corto), o undefined. */
 const esAyuda = conversacion => conversacion.slice(conversacion.findLastIndex(t => t.quien !== 'ellos') + 1).map(t => t.texto).find(deAyuda);
 const nuncaEscribir = l => l.some(t => PARAR.test(normal(t)));

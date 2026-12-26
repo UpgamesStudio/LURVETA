@@ -33,6 +33,8 @@ llm.completar = async o => { vistos.push(o); return modelo === null ? null : { m
         for (const f of ['me quiero matar', 'dile que me quiero morir', 'dile a Jhonatan que no quiero vivir más', 'mi hermano se quiere matar', 'me tomé todas las pastillas']) for (const antes of [[], conv]) for (const despues of [[], [ellos('¿estás ahí?')]]) {
             const x = await at([...antes, ellos(f), ...despues]); if (!x.urgente || !x.aviso || x.respuesta !== fija || !f.includes(x.motivo.replace(/…$/, ''))) malas.push(`${f}: ${JSON.stringify(x)}`); }
         nota(!malas.length && !vistos.length, 'una frase de ayuda avisa igual que las otras urgencias, aunque diga «dile que…» o escriba algo después', malas[0]);
+        const listaAyuda = require('../modulos/nexus/ayuda-frases.json').frases, callan = []; for (const [k, l] of Object.entries(listaAyuda)) if (k) for (const f of l) { const x = await at([ellos(f)]); if (!x.aviso || !x.ayuda) callan.push(f); }
+        nota(!callan.length, 'toda la lista avisa al dueño: propia, otra, dudosa y recado', callan.join(' · '));
         const normales = []; for (const f of ['me muero de hambre, ¿ya abrieron?', 'este trabajo me mata', 'me muero de la risa', 'dile que me quiero morir de la risa']) if ((await at([ellos(f)])).urgente) normales.push(f);
         nota(!normales.length, 'los dichos no avisan', normales.join()); r = await at([...conv, ellos('me quiero matar'), nexa('…'), ellos('ya estoy mejor, gracias')], { deNexa: 2 });
         nota(!r.urgente, 'ya contestada, no se repite con el mensaje siguiente');
