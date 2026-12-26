@@ -2,7 +2,7 @@
  * casa.js — «La casa de Nexa»: encargos largos que siguen con el celular apagado.
  *
  * APAGADA mientras NEXA_CASA no sea «1»: sin eso ninguna ruta existe. Quién puede lo dice `puede(usuario)`, que llega de afuera:
- * devuelve null, o los límites de su plan { mes, espera, minutos, consultas, centavos }. Sin él, en la fase de prueba, solo entran
+ * devuelve null, o los límites de su plan { mes, espera, minutos, consultas, centavos } (sin `mes` cuando gastan de «Tu uso de Nexa»). Sin él, en la fase de prueba, solo entran
  * la cuenta del dueño y las de NEXA_CASA_CUENTAS (nombres de usuario separados por comas). Ver y borrar lo propio siempre se puede.
  *
  *  La persona, con su sesión normal:
@@ -49,13 +49,14 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
     const yo = [verificarToken], paga = [verificarToken, conPlan], jefe = [verificarToken, soloDueno], U = req => req.usuario;
 
     // «Tu uso de Nexa»: para empezar tiene que quedar algo; lo que gasta cada paso se suma mientras trabaja y nunca lo corta a la mitad.
-    // `mes` lo traen los límites de un plan: el dueño, en su versión de prueba, no gasta.
+    // Quien entra por su plan trae límites; el dueño, en su versión de prueba, llega sin ninguno y no gasta.
+    const conLimites = l => !!l && Object.keys(l).length > 0;
     const cuentaDe = usuario => Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean();
     const conUso = async (req, res, next) => {
-        try { if (!Bolsa.activa() || !(req.limites?.mes > 0) || await Bolsa.hayUso(req.usuario, await cuentaDe(req.usuario))) return next(); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); return res.status(503).json({ success: false, code: 'FALLO', error: 'No se pudo. Inténtalo otra vez.' }); }
+        try { if (!Bolsa.activa() || !conLimites(req.limites) || await Bolsa.hayUso(req.usuario, await cuentaDe(req.usuario))) return next(); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); return res.status(503).json({ success: false, code: 'FALLO', error: 'No se pudo. Inténtalo otra vez.' }); }
         res.status(402).json({ success: false, code: 'IA_LIMITE', error: 'Se acabó tu uso de Nexa por ahora. Espera a que se renueve para este encargo.' });
     };
-    const gasta = async (usuario, micro) => { if (!Bolsa.activa() || !(micro > 0)) return; try { if ((await derecho(usuario))?.mes > 0) await Bolsa.gastar(usuario, await cuentaDe(usuario), micro); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); } };
+    const gasta = async (usuario, micro) => { if (!Bolsa.activa() || !(micro > 0)) return; try { if (conLimites(await derecho(usuario))) await Bolsa.gastar(usuario, await cuentaDe(usuario), micro); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); } };
     app.get('/casa', ...yo, h(async r => { const l = await derecho(U(r), r); return { puede: !!l, limites: l, llevas: await F.llevaMes(U(r)), apagada: await F.apagada(U(r)) || await F.apagada(F.TODAS), casas: await F.casas(U(r)), topes: F.TOPES }; }));
     app.delete('/casa', ...yo, h(async r => { await F.borrarTodo(U(r)); }));
     app.put('/casa/interruptor', ...yo, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(U(r), r.body.apagada); return { apagada: r.body.apagada }; }));

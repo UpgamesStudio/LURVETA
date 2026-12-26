@@ -9,7 +9,8 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const llm = require('../modulos/nexus/llm'), R = require('../rutas/casa'), limpio = !Object.keys(mongoose.models).some(m => m.startsWith('Casa')), F = require('../modulos/casa/fila'), C = require('../modulos/casa/cerebro');
 let bien = 0, mal = 0; const nota = (ok, n, det) => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' : '✗'} ${n}${ok || det === undefined ? '' : `\n      ${JSON.stringify(det)}`}`); };
 const logger = { info() {}, warn() {}, error(x) { console.log('    log:', x); } };
-const Usuario = { findOne: f => ({ select: () => ({ lean: async () => ({ email: f.usuario === 'jefe' ? 'Dueno@lurveta.test' : 'x@x.test' }) }) }) };
+const PLAN_DE = {};
+const Usuario = { findOne: f => ({ select: () => ({ lean: async () => ({ email: f.usuario === 'jefe' ? 'Dueno@lurveta.test' : 'x@x.test', ...PLAN_DE[f.usuario] }) }) }) };
 
 (async () => {
     const m = await MongoMemoryServer.create(); await mongoose.connect(m.getUri('casa'));
@@ -125,6 +126,32 @@ const Usuario = { findOne: f => ({ select: () => ({ lean: async () => ({ email: 
     const v = (await de('jefe', 'GET', '/casa/comunes')).b; nota(v.hoy.centavos > 0 && v.encargos.fila > 0 && !/luis|rosa|marta|casa_/.test(JSON.stringify(v)), 'el dueño ve cuánto va, sin nombres, encargos ni claves', v);
     const t6 = (await por(kc.clave, '/tomar')).b.encargo; await de('jefe', 'DELETE', '/casa/comunes/' + kc.id); nota((await por(kc.clave, `/${t6.id}/senal`, { ficha: t6.ficha })).c === 401 && ['fila'].includes((await F.Encargo.findById(t6.id).lean()).estado), 'si una clave se filtra, se anula y lo que tenía vuelve a la fila');
     await de('rosa', 'DELETE', '/casa'); nota((await de('rosa', 'GET', '/casa')).b.llevas === 3, 'borrar los encargos no devuelve los del mes'); await F.olvidar('rosa'); nota(await F.llevaMes('rosa') === 0, 'cerrar la cuenta borra también ese número'); s2.close();
+
+    console.log('\nEl tope del mes y «Tu uso de Nexa»');
+    {
+        const P = require('../modulos/nexus/planApp'), Bolsa = require('../modulos/nexus/bolsa'), antes = process.env.NEXA_BOLSA, luego = new Date(Date.now() + 9 * 864e5); Bolsa.usar({ repo: Bolsa.repoMemoria() });
+        PLAN_DE.zoe = PLAN_DE.nora = { planHasta: luego, avanzadoHasta: luego }; PLAN_DE.pia = { planHasta: luego };
+        const s3 = await new Promise(ok => { const x = nueva('1', P.encargos({ esDueno: async u => u === 'jefe', cuenta: async u => PLAN_DE[u], env: { NEXA_PUBLICA: '1', get NEXA_BOLSA() { return process.env.NEXA_BOLSA; } }, existe: true })).app.listen(0, '127.0.0.1', () => ok(x)); }), B3 = `http://127.0.0.1:${s3.address().port}`;
+        const en = async (cab, met, ruta, b) => { const x = await fetch(B3 + ruta, { method: met, headers: { 'Content-Type': 'application/json', ...cab }, body: b && JSON.stringify(b) }); return { c: x.status, b: await x.json() }; }, z = (u, met, ruta, b) => en({ 'x-yo': u, 'x-nexa-canal': 'publica' }, met, ruta, b);
+        const pon = u => z(u, 'POST', '/casa/encargos', { orden: 'compárame tres licuadoras', pedido: `mes-${++n}-xyz` }), lleva = async u => (await z(u, 'GET', '/casa')).b, listo = id => F.Encargo.updateOne({ _id: id }, { $set: { estado: 'listo' } }), puntos = async u => (await Bolsa.estado(u, PLAN_DE[u])).limites[1].mensajes;
+        const lleno = u => F.Cuenta.updateOne({ _id: `m:${new Date().toISOString().slice(0, 7)}:${u}` }, { $set: { n: 29 } }, { upsert: true });
+        try {
+            process.env.NEXA_BOLSA = ''; await lleno('zoe'); let g = await lleva('zoe'); nota(g.puede && g.limites.mes === 30 && g.llevas === 29, 'bolsa apagada: manda el tope de 30 al mes', g);
+            let r = await pon('zoe'); nota(r.c === 200 && (await lleva('zoe')).llevas === 30, 'el 30 corre', r.b); const treinta = r.b.encargo.id;
+            r = await pon('zoe'); nota(r.c === 429 && r.b.code === 'MES_LLENO' && /tus 30 encargos de este mes.*El otro mes/.test(r.b.error) && (await z('zoe', 'GET', '/casa/encargos')).b.encargos.length === 1, 'el 31 no corre, dice por qué y no queda en la fila', r.b);
+            nota((await Promise.all(Array.from({ length: 5 }, () => pon('zoe')))).every(x => x.b.code === 'MES_LLENO') && (await lleva('zoe')).llevas === 30, 'ni pidiendo varios a la vez');
+            nota((await pon('pia')).b.code === 'SIN_PLAN', 'Premium no trae encargos');
+
+            process.env.NEXA_BOLSA = '1'; g = await lleva('zoe'); nota(g.puede && !('mes' in g.limites) && g.limites.espera === 3, 'se enciende la bolsa a mitad de mes: ya no manda ese tope, y los demás siguen', g.limites);
+            const kz = (await z('zoe', 'POST', '/casa/equipos', {})).b.casa; await listo(treinta); r = await pon('zoe'); nota(r.c === 200 && (await lleva('zoe')).llevas === 30, 'con los 30 ya usados, el siguiente corre y no se cuenta en el mes', r.b);
+            const t = (await en({ Authorization: `Casa ${kz.clave}` }, 'POST', '/casa/trabajo/tomar', {})).b.encargo, an = await puntos('zoe'); guion = [{ accion: 'anotar', texto: 'x' }]; await en({ Authorization: `Casa ${kz.clave}` }, 'POST', `/casa/trabajo/${t.id}/pensar`, { ficha: t.ficha }); nota(t.id === r.b.encargo.id && await puntos('zoe') < an, 'y gasta de la bolsa', [an, await puntos('zoe')]);
+            r = await pon('zoe'); await z('zoe', 'POST', `/casa/encargos/${r.b.encargo.id}/cancelar`); nota((await lleva('zoe')).llevas === 30, 'cancelar uno de la bolsa no regala uno del mes');
+            await Bolsa.gastar('nora', PLAN_DE.nora, 1e8); r = await pon('nora'); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && (await z('nora', 'GET', '/casa/encargos')).b.encargos.length === 0, 'sin uso en la bolsa no corre, aunque no lleve ninguno en el mes', r.b);
+
+            process.env.NEXA_BOLSA = ''; await F.Encargo.updateMany({ usuario: 'zoe' }, { $set: { estado: 'listo' } }); nota((await lleva('zoe')).limites.mes === 30 && (await pon('zoe')).b.code === 'MES_LLENO', 'si se vuelve a apagar, el tope del mes está como quedó');
+            r = await pon('nora'); await z('nora', 'POST', `/casa/encargos/${r.b.encargo.id}/cancelar`); nota(r.c === 200 && (await lleva('nora')).llevas === 0, 'y cancelar uno que sí contaba lo devuelve');
+        } finally { if (antes === undefined) delete process.env.NEXA_BOLSA; else process.env.NEXA_BOLSA = antes; s3.close(); }
+    }
 
     console.log('\nDirecciones');
     for (const u of ['http://localhost/', 'http://169.254.169.254/latest', 'http://192.168.1.1', 'http://2130706433/', 'http://[::1]/', 'file:///etc/passwd', 'https://a:b@x.com', 'https://x.com:8080', 'https://www.nequi.com.co', 'https://checkout.wompi.co/p', 'https://casa.internal/']) nota(C.direccion(u) === null, `no abre ${u}`);

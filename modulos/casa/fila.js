@@ -44,7 +44,7 @@ const encargo = new Schema({
     notas: { type: String, default: '' }, vistas: { type: [String], select: false, default: [] },
     topes: { minutos: Number, consultas: Number, centavos: Number }, maximos: { minutos: Number, consultas: Number, centavos: Number }, usado: { ms: { type: Number, default: 0 }, consultas: { type: Number, default: 0 }, microUsd: { type: Number, default: 0 } },
     resultado: { texto: String }, permiso: { type: Schema.Types.Mixed, default: null }, permisos: { type: [Schema.Types.Mixed], default: [] },
-    casa: Schema.Types.ObjectId, prestamo: { ficha: String, hasta: Date, senal: Date }, intentos: { type: Number, default: 0 },
+    casa: Schema.Types.ObjectId, contado: Boolean, prestamo: { ficha: String, hasta: Date, senal: Date }, intentos: { type: Number, default: 0 },
     creado: { type: Date, default: hoy }, cambiado: { type: Date, default: hoy }, terminado: Date, expira: { type: Date, default: () => new Date(Date.now() + OLVIDO_DIAS * 864e5) },   // uno olvidado en pausa tampoco se queda para siempre
 }, { collection: 'casa_encargos', versionKey: false });
 encargo.index({ usuario: 1 }, { unique: true, partialFilterExpression: { estado: 'trabajando' }, name: 'uno_a_la_vez' });
@@ -106,7 +106,7 @@ const topeDia = (env = process.env) => { const n = Number(env.NEXA_CASA_TOPE_DIA
 const gastoHoy = async () => (await Cuenta.findById(diaDe()).lean())?.microUsd || 0;
 async function contarMes(usuario, mes) {
     try { await Cuenta.updateOne({ _id: mesDe(usuario), n: { $lt: mes } }, { $inc: { n: 1 }, $setOnInsert: { expira: new Date(Date.now() + 70 * 864e5) } }, { upsert: true }); }
-    catch (e) { if (e.code === 11000) throw new Fallo(429, 'MES_LLENO', 'Ya usaste todos tus encargos de este mes.'); throw e; }
+    catch (e) { if (e.code === 11000) throw new Fallo(429, 'MES_LLENO', `Ya usaste tus ${mes} encargos de este mes. El otro mes vuelves a tener ${mes}.`); throw e; }
 }
 const devolverMes = (usuario, creado) => Cuenta.updateOne({ _id: mesDe(usuario, creado), n: { $gt: 0 } }, { $inc: { n: -1 } });
 const llevaMes = async usuario => (await Cuenta.findById(mesDe(usuario)).lean())?.n || 0;
@@ -129,7 +129,7 @@ async function encargar(usuario, { orden, pedido, topes } = {}, limites = {}) {
     if (await Encargo.countDocuments({ usuario, estado: { $in: VIVOS } }) >= (limites.espera > 0 ? limites.espera + 1 : MAX.activos)) throw new Fallo(409, 'FILA_LLENA', 'La fila está llena. Espera a que termine uno o quita alguno.');
     if (limites.mes > 0) await contarMes(usuario, limites.mes);
     const cada = f => Object.fromEntries(Object.keys(TOPES).map(k => [k, f(k)]));
-    try { return publico(await Encargo.create({ usuario, pedido, orden: o, topes: cada(k => tope(topes[k], TOPES[k], limites[k])), maximos: cada(k => Math.min(TOPES[k].max, limites[k] > 0 ? limites[k] : TOPES[k].max)) })); }
+    try { return publico(await Encargo.create({ usuario, pedido, orden: o, contado: limites.mes > 0, topes: cada(k => tope(topes[k], TOPES[k], limites[k])), maximos: cada(k => Math.min(TOPES[k].max, limites[k] > 0 ? limites[k] : TOPES[k].max)) })); }
     catch (e) { if (limites.mes > 0) await devolverMes(usuario); if (e.code === 11000) return publico(await Encargo.findOne({ usuario, pedido: { $eq: pedido } }).lean()); throw e; }
 }
 async function lista(usuario, desde) {
@@ -153,7 +153,7 @@ async function mover(usuario, id, que) {
     } else throw new Fallo(400, 'NO_SE_QUE', 'No conozco esa acción.');
     const r = await Encargo.findOneAndUpdate({ _id: id, usuario, estado: { $in: de } }, { $set: { ...a, cambiado: hoy() } }, { returnDocument: 'after' }).lean();
     if (!r) throw new Fallo(409, 'YA_CAMBIO', 'Ese encargo ya cambió.');
-    if (que === 'cancelar' && !r.casa) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta
+    if (que === 'cancelar' && !r.casa && r.contado) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta (si gastaba de la bolsa, tampoco se había contado)
     return publico(r);
 }
 async function borrar(usuario, id) { const r = await Encargo.deleteOne({ _id: id, usuario }); if (!r.deletedCount) throw new Fallo(404, 'NO_ESTA', 'Ese encargo no está.'); await Archivo.deleteMany({ encargo: id, usuario }); }
