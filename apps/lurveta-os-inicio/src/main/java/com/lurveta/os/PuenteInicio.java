@@ -28,7 +28,7 @@ public class PuenteInicio extends Service {
     @Override public void onCreate() { super.onCreate(); Arranque.cuida(this); m = new Messenger(new Oye(getApplicationContext())); }
     @Override public IBinder onBind(Intent i) { return m.getBinder(); }
     @Override public boolean onUnbind(Intent i) { suelta(); return false; }
-    private static void suelta() { nexa = null; InicioActivity.despierta = false; InicioActivity.refresca(false); Log.i(InicioActivity.TAG, "puente: Nexa se fue"); }
+    private static void suelta() { nexa = null; oye = false; InicioActivity.despierta = false; InicioActivity.refresca(false); Log.i(InicioActivity.TAG, "puente: Nexa se fue"); }
 
     private static final class Oye extends Handler {
         private final Context c; Oye(Context c) { super(Looper.getMainLooper()); this.c = c; }
@@ -37,7 +37,7 @@ public class PuenteInicio extends Service {
             if (x.what == ADIOS) suelta();
             else if (x.what == HOLA) { nexa = x.replyTo; Log.i(InicioActivity.TAG, "puente: Nexa conectada"); if (nexa != null) try { final Messenger esta = nexa; esta.getBinder().linkToDeath(() -> post(() -> { if (nexa == esta) suelta(); }), 0); } catch (RemoteException e) { suelta(); } Bundle b = new Bundle(); b.putBoolean("si", InicioActivity.abierta != null); aNexa("inicio", b); }
             // «Cámara con la mano» es otro módulo y otro proceso: lo suyo pasa por aquí, para que Nexa tenga un solo puente
-            else if (x.what == CAMARA) { camara = x.replyTo; sigueHoy(); }
+            else if (x.what == CAMARA) { camara = x.replyTo; sigueHoy(); if (oye) { Bundle b = new Bundle(); b.putString("op", "oir"); aCamara(b); } }
             else if (x.what == A_NEXA) { Bundle b = x.getData(); boolean si = aNexa(b.getString("op", ""), b); Log.i(InicioActivity.TAG, "puente: la cámara le dice a Nexa " + b.getString("op") + (si ? "" : ", que no está")); if (!si) { Bundle no = new Bundle(); no.putString("op", "sinnexa"); aCamara(no); } }
             else if (x.what == ORDEN) try { orden(c, x.getData()); } catch (RuntimeException e) { Log.w(InicioActivity.TAG, "puente: orden mala: " + e); }
         }
@@ -45,8 +45,11 @@ public class PuenteInicio extends Service {
     /** Lo próximo de hoy, para la ventana de la hora de la cámara. */
     private static void sigueHoy() { if (camara == null) return; Bundle b = new Bundle(); b.putString("op", "hoy"); double h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) + java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE) / 60.; for (Inicio.Cosa q : InicioActivity.hoy) if (q.hora >= h) { b.putString("que", q.que); b.putDouble("hora", q.hora); break; } aCamara(b); }
     private static void aCamara(Bundle b) { Messenger c = camara; if (c == null) return; try { Message m = Message.obtain(null, ORDEN); m.setData(new Bundle(b)); c.send(m); } catch (RemoteException e) { camara = null; } }
+    /** Nexa está oyendo: la cámara puede abrirse cuando ya empezó, y tiene que mostrarlo. */
+    private static boolean oye; private static final List<String> OYENDO = Arrays.asList("abrio", "palabras", "nivel", "estado", "vetadas", "hoy", "mensajes");
     /** Lo que se guarda aunque el inicio no esté a la vista; lo demás es para dibujar ya. */
     private static void orden(Context c, Bundle b) {
+        String op = b.getString("op", ""); if (op.equals("oir")) oye = true; else if (!OYENDO.contains(op)) oye = false;
         switch (b.getString("op", "")) {
             case "estado": InicioActivity.despierta = b.getBoolean("si"); InicioActivity.refresca(false); break;
             case "vetadas": { String[] p = b.getStringArray("paquetes"); if (p == null || p.length > 500) return; Apps.prefs(c).edit().putStringSet("vetadas", new HashSet<>(Arrays.asList(p))).apply(); InicioActivity.refresca(true); break; }

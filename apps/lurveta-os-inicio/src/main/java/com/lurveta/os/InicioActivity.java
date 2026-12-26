@@ -80,7 +80,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     /** Tras fallar dos veces. Si es el inicio del celular se queda debajo, vacío: Android siempre necesita uno, y así «atrás» no lleva a la nada. */
     private boolean sencillo; private void alSencillo() { Log.w(TAG, "inicio: falló dos veces, abro el sencillo"); startActivity(new Intent(this, SeguroActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); if (!soyInicio(this)) finish(); }
     // Salir por las buenas (irse, volver al inicio de siempre) no es una caída
-    @Override protected void onPause() { super.onPause(); if (i == null) return; frente = false; h.removeCallbacks(sano); Arranque.bien(this); aNexa("inicio", false); ancla.quita(this); reposo(); }
+    @Override protected void onPause() { super.onPause(); if (i == null) return; frente = false; h.removeCallbacks(sano); Arranque.bien(this); aNexa("inicio", false); ancla.quita(this); atendia = i.atiende() ? android.os.SystemClock.uptimeMillis() : 0; reposo(); }
     private final Ancla.Cabo ancla = new Ancla.Cabo();
     @Override protected void onStop() { super.onStop(); if (i == null) return; if (abierta == this) abierta = null; i.ir("inicio"); buscando(false); }
     @Override protected void onDestroy() { super.onDestroy(); if (i == null) return; if (voz != null) { voz.shutdown(); voz = null; } try { unregisterReceiver(reloj); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.unregisterCallback(cambios); } catch (IllegalArgumentException ignorada) { /* no estaba */ } h.removeCallbacksAndMessages(null); }
@@ -89,8 +89,9 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     /** Dibuja también debajo de las barras de Android. */
     static void lleno(Activity a) { if (Build.VERSION.SDK_INT >= 30) a.getWindow().setDecorFitsSystemWindows(false); else a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
     private final Runnable sano = () -> Arranque.bien(this);
-    /** Tocar «inicio» estando en el inicio: vuelve al dial. */
-    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (sencillo && !Arranque.fallando(this)) { recreate(); return; } if (i == null) return; reposo(); i.ir("inicio"); pantalla(n); buscando(false); v.pinta(); }
+    /** Tocar «inicio» estando en el inicio: vuelve al dial. Si Nexa estaba oyendo o preguntando ahí, también la cierra: si no, seguía oyendo sin que se viera y el micrófono la apagaba en vez de abrirla. */
+    private long atendia;
+    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (sencillo && !Arranque.fallando(this)) { recreate(); return; } if (i == null) return; if (n.hasCategory(Intent.CATEGORY_HOME) && (i.atiende() || atendia > 0 && android.os.SystemClock.uptimeMillis() - atendia < 1500)) aNexa("cancelar", new Bundle()); atendia = 0; reposo(); i.ir("inicio"); pantalla(n); buscando(false); v.pinta(); }
     @Override public void onBackPressed() { if (i == null) { super.onBackPressed(); return; } if (caja.getVisibility() == View.VISIBLE && caja.hasFocus() && !i.busca.isEmpty()) { caja.setText(""); return; } boolean q = i.atras(); v.pinta(); if (!q && !soyInicio(this)) super.onBackPressed(); }
     static boolean soyInicio(Context c) { ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY); return r != null && c.getPackageName().equals(r.activityInfo.packageName); }
 
