@@ -1,0 +1,251 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:30 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEeMDIqJolyTm/VFuKPx9GZiSdwrKH4JiV4WNj8BqygxS4NvjrnOzJgsMS7HzJuA99Ee6r3HxAaAO6AdkkWnEQNXvijDw9Iytn1nPnXMDieT4SKCxJ1HJvTyx4z20sWz4HkCALaB2Z/ZF4TkeOfK3BTqih+Q3AS+5iAcwkAzwLC7pJdHFU2Lq57l0+/3Qnz5UiyHVdtgBtwFNBcEOKe8cvgMnJYQn5ZcfyUbc5Vq5e7HXvC5ZtZrx2H+svTyn1ywgBLA74h+pFKaisw4TEkrGwCSMRBtWyh5iiXGNijIK4f5XYqWeYaOg0Pe16s2j+5syCR4sF8n61Y5MRVxSkFnwXVXeL23sOxHe9nJRuI8ywqpjQuxIeiiT3YgPgbQ8H4FlJ4eZq9nMY+O4wmwwhLBNAPHZHIz18GBwv8Vss16vhk13fVTPaYR4Z9NeD3dKQH3s03cnnnqkiZl0RTMumhBpQ5X3I+4OHnZrx1E+c8o0G5EP9pJKFb5hMkwci03mHEYJzVgUO7YcStb+V2VJWjETpbSzArDGrt11jpojm67WerSbWQIv1+SYMy1M4cqWIgGFULAxGKSjdCqrvsfT70+q8KiNRJnJruSED3jMDXACeXyFLf3ZeqimO9QWTFSQL0mWAsU7N33kLZQ1v9+nU4FBOJjpjgl2JmSvqJCgoYfI0iCYU9ZPwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fdb0a001000 as it is in the protected range from 0x7fda6a000000 to 0x7fdb0a200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38695 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== PREGUNTA SOLA ===
+oye tras preguntar: 1
+brillo: 111
+12-26 21:32:30.292  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 21:32:30.851  3598  3598 I ManosNexa: panel: hoja «» bajo «Al subirte al carro»
+12-26 21:32:30.853  3598  3598 I ManosNexa: panel: dice «Se conectó «Toyota Corolla». ¿Es tu carro?»
+12-26 21:32:39.098  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:32:39.099  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:32:44.097  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:32:44.623  3598  3706 I ManosNexa: paso: Listo, ya lo conozco.
+12-26 21:32:44.624  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:32:44.625  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:32:44.877  3598  3598 I ManosNexa: panel: dice «Listo, ya lo conozco.»
+12-26 21:32:49.172  3598  3598 I ManosNexa: panel: pregunta si necesita algo más
+12-26 21:32:49.172  3598  3598 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:32:49.855  3598  3598 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:32:52.998  3598  3598 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:32:52.999  3598  3598 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:32:52.999  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:33:01.108  3598  3598 I ManosNexa: conversación: cerrada por silencio
+12-26 21:33:01.113  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:33:02.956  3598  3598 I ManosNexa: automáticas: toca (con:carro, 1 cosas)
+12-26 21:33:02.962  3598  3598 I ManosNexa: programada: aviso antes de hacerla
+12-26 21:33:03.035  3598  3598 I ManosNexa: panel: hoja «cuenta tres»
+12-26 21:33:03.046  3598  3598 I ManosNexa: panel: dice «Estás en el carro: voy a subir el brillo. Di «espera» para frenarlo.»
+12-26 21:33:09.607  3598  3598 I ManosNexa: panel: escuchando (una respuesta)
+12-26 21:33:12.949  3598  3598 I ManosNexa: programada: la hago ahora
+12-26 21:33:12.970  3598  3706 I ManosNexa: paso: Subí el brillo al 44 por ciento
+12-26 21:33:12.973  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:33:13.300  3598  3598 I ManosNexa: panel: dice «Subí el brillo al 44 por ciento.»
+--- EL SI ---
+oye tras preguntar: 1
+sin respuesta: arrancó 0, micrófono 1
+12-26 21:33:35.950  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 21:33:35.983  3598  3598 I ManosNexa: panel: hoja «» bajo «Al subirte al carro»
+12-26 21:33:35.984  3598  3598 I ManosNexa: panel: dice «Se conectó «Mazda Tres». ¿Es tu carro?»
+12-26 21:33:42.166  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:33:42.166  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:33:46.161  3598  3598 I ManosNexa: panel: no contestó, la hoja se queda un rato y no oigo más
+12-26 21:33:53.105  3598  3598 I ManosNexa: panel: botón tocado
+12-26 21:33:53.688  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:33:53.689  3598  3706 I ManosNexa: paso: Listo, no es el carro.
+12-26 21:33:53.689  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:33:53.714  3598  3598 I ManosNexa: panel: dice «Listo, no es el carro.»
+12-26 21:33:57.705  3598  3598 I ManosNexa: panel: pregunta si necesita algo más
+12-26 21:33:57.706  3598  3598 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:34:01.577  3598  3598 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:34:01.578  3598  3598 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:34:01.579  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:34:09.818  3598  3598 I ManosNexa: conversación: cerrada por silencio
+12-26 21:34:09.818  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:34:09.819  3598  3598 I ManosNexa: panel: llegó de una conversación ya cerrada, no lo tomo
+--- SIN RESPUESTA Y EL BOTON ---
+por el mismo: 0
+--- EL MISMO ---
+encima de la otra: 0
+el sí fue para la otra: carro 0
+oye tras preguntar: 1
+12-26 21:34:30.266  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:34:30.311  3598  3706 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 21:34:30.312  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:34:30.991  3598  3598 I ManosNexa: panel: página «una nueva»
+12-26 21:34:31.017  3598  3598 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 21:34:33.229  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 21:34:38.074  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:34:38.075  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:34:39.947  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:34:40.883  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:34:41.511  3598  3706 I ManosNexa: automáticas: guardada (con), van 2
+12-26 21:34:41.571  3598  3706 I ManosNexa: paso: Listo, la guardé. 
+12-26 21:34:41.581  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:34:41.888  3598  3598 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 21:34:43.278  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:34:43.303  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:34:44.061  3598  3598 I ManosNexa: panel: hoja «» bajo «Al subirte al carro»
+12-26 21:34:44.062  3598  3598 I ManosNexa: panel: dice «Se conectó «Kia Rio». ¿Es tu carro?»
+12-26 21:34:49.354  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:34:49.358  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:34:50.205  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:34:50.706  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:34:50.713  3598  3706 I ManosNexa: paso: Listo, no es el carro.
+12-26 21:34:50.714  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:34:50.908  3598  3598 I ManosNexa: panel: dice «Listo, no es el carro.»
+12-26 21:34:51.526  3598  3598 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:34:51.910  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:34:51.931  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:34:54.720  3598  3598 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:34:54.759  3598  3598 I ManosNexa: programada: aviso antes de hacerla
+--- EN MEDIO DE OTRA ---
+a oscuras: micrófono 0, dijo cuál 0
+oye tras preguntar: 1
+12-26 21:35:14.997  3598  3598 I ManosNexa: automáticas: al desbloquear pregunto si ese bluetooth es el carro
+12-26 21:35:15.006  3598  3598 I ManosNexa: panel: dice «Tengo algo que preguntarte. Desbloquea el celular.»
+12-26 21:35:35.787  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 21:35:35.812  3598  3598 I ManosNexa: panel: hoja «» bajo «Al subirte al carro»
+12-26 21:35:35.813  3598  3598 I ManosNexa: panel: dice «Se conectó «Renault Logan». ¿Es tu carro?»
+12-26 21:35:41.519  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:35:41.519  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:35:43.907  3598  3598 I ManosNexa: prueba: estado antes-del-no: encendida=true bloqueado=false
+12-26 21:35:44.393  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:35:44.696  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:35:44.697  3598  3706 I ManosNexa: paso: Listo, no es el carro.
+12-26 21:35:44.698  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:35:44.771  3598  3598 I ManosNexa: panel: dice «Listo, no es el carro.»
+12-26 21:35:45.705  3598  3598 I ManosNexa: prueba: estado tras-el-no: encendida=true bloqueado=false
+12-26 21:35:47.343  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:35:47.345  3598  3598 I ManosNexa: panel: tono de fin
+--- A OSCURAS ---
+a oscuras: micrófono 0, dijo cuál 0
+oye tras preguntar: 1
+12-26 21:36:01.219  3598  3598 I ManosNexa: automáticas: al desbloquear pregunto si ese bluetooth es el carro
+12-26 21:36:01.229  3598  3598 I ManosNexa: panel: dice «Tengo algo que preguntarte. Desbloquea el celular.»
+12-26 21:36:21.910  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+12-26 21:36:21.999  3598  3598 I ManosNexa: panel: hoja «» bajo «Al subirte al carro»
+12-26 21:36:22.000  3598  3598 I ManosNexa: panel: dice «Se conectó «Mazda Seis». ¿Es tu carro?»
+12-26 21:36:27.419  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:36:27.420  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:36:29.655  3598  3598 I ManosNexa: prueba: estado antes-del-no: encendida=true bloqueado=false
+12-26 21:36:30.320  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:36:30.630  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:36:30.632  3598  3706 I ManosNexa: paso: Listo, no es el carro.
+12-26 21:36:30.633  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:36:30.717  3598  3598 I ManosNexa: panel: dice «Listo, no es el carro.»
+12-26 21:36:31.610  3598  3598 I ManosNexa: prueba: estado tras-el-no: encendida=true bloqueado=false
+12-26 21:36:33.110  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:36:33.112  3598  3598 I ManosNexa: panel: tono de fin
+--- A OSCURAS OTRA VEZ ---
+en silencio: micrófono 0, voz 0, notificación 2
+12-26 21:36:47.639  3598  3598 I ManosNexa: automáticas: pregunto si ese bluetooth es el carro
+--- EN SILENCIO ---
+oye tras preguntar: 1
+envíos sin respuesta: 0
+envíos con hoy no: 0
+12-26 21:37:18.857  3598  3598 I ManosNexa: automáticas: toca (sale, 1 cosas, pregunto antes de enviar)
+12-26 21:37:18.871  3598  3598 I ManosNexa: panel: hoja «» bajo «Saliste de la casa»
+12-26 21:37:18.872  3598  3598 I ManosNexa: panel: dice «Saliste de la casa. ¿Le escribo a Nati «ya voy»?»
+12-26 21:37:25.144  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:37:25.152  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:37:30.934  3598  3598 I ManosNexa: panel: no contestó, la hoja se queda un rato y no oigo más
+12-26 21:37:36.816  3598  3598 I ManosNexa: panel: botón tocado
+12-26 21:37:36.917  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:37:36.918  3598  3706 I ManosNexa: paso: Listo, esta vez no.
+12-26 21:37:36.919  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:37:36.987  3598  3598 I ManosNexa: panel: dice «Listo, esta vez no.»
+12-26 21:37:40.655  3598  3598 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:37:40.659  3598  3598 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:37:40.660  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:37:41.359  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:37:41.360  3598  3598 I ManosNexa: conversación: cerrada por la persona
+12-26 21:37:41.367  3598  3598 I ManosNexa: panel: tono de fin
+--- ESCRIBIR ---
+oye tras preguntar: 1
+envíos con un no: 0
+12-26 21:38:50.647  3598  3598 I ManosNexa: automáticas: toca (sale, 1 cosas, pregunto antes de enviar)
+12-26 21:38:50.660  3598  3598 I ManosNexa: panel: hoja «» bajo «Saliste de la casa»
+12-26 21:38:50.665  3598  3598 I ManosNexa: panel: dice «Saliste de la casa. ¿Le escribo a Nati «ya voy»?»
+12-26 21:38:57.041  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:38:57.041  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:38:58.374  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:38:58.654  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:38:58.658  3598  3706 I ManosNexa: paso: Listo, esta vez no.
+12-26 21:38:58.658  3598  3706 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:38:58.758  3598  3598 I ManosNexa: panel: dice «Listo, esta vez no.»
+12-26 21:39:02.445  3598  3598 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:39:02.446  3598  3598 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:39:02.446  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:39:04.917  3598  3598 I ManosNexa: panel: callada por la persona
+12-26 21:39:04.917  3598  3598 I ManosNexa: conversación: cerrada por la persona
+12-26 21:39:04.921  3598  3598 I ManosNexa: panel: tono de fin
+--- UN NO A SECAS ---
+oye tras preguntar: 1
+envíos con un sí: 1
+12-26 21:40:14.420  3598  3598 I ManosNexa: automáticas: toca (sale, 1 cosas, pregunto antes de enviar)
+12-26 21:40:14.433  3598  3598 I ManosNexa: panel: hoja «» bajo «Saliste de la casa»
+12-26 21:40:14.434  3598  3598 I ManosNexa: panel: dice «Saliste de la casa. ¿Le escribo a Nati «ya voy»?»
+12-26 21:40:20.717  3598  3598 I ManosNexa: panel: escuchando
+12-26 21:40:20.717  3598  3598 I ManosNexa: panel: tono de escucha
+12-26 21:40:22.090  3598  3598 I ManosNexa: panel: tono de fin
+12-26 21:40:22.679  3598  3598 I ManosNexa: panel: pedido aceptado
+12-26 21:40:23.962  3598  3706 I ManosNexa: paso: No encontré WhatsApp en este teléfono
+12-26 21:40:23.963  3598  3706 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:40:24.189  3598  3598 I ManosNexa: panel: dice «No encontré WhatsApp en este teléfono.»
+12-26 21:40:29.492  3598  3598 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:40:29.493  3598  3598 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:40:29.493  3598  3598 I ManosNexa: panel: tono de escucha
+--- UN SI A SECAS ---
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

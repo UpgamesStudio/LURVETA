@@ -1,0 +1,2 @@
+--------- beginning of crash
+12-26 21:31:44.396 F/libc    ( 1693): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x78937052b573 in tid 2161 (BG Thread #3), pid 1693 (earchbox:search)
