@@ -2,7 +2,7 @@
 # Los colores se miden en la captura, con la burbuja quieta en su orilla.
 preparar
 P='panel: callada|panel: dice|panel: página|estilo: |mensaje del día: |prueba: estilo|fin ok'
-quieta() { $ADB shell input keyevent 3; for i in $(seq 1 12); do $ADB logcat -c || true; $ADB shell "$B --es horizonte estado" > /dev/null 2>&1; espera_n 'prueba: horizonte está' 1 5; $ADB logcat -d -s ManosNexa | grep -q 'horizonte está «reposo»' && break; sleep 2; done; sleep 2; }
+quieta() { $ADB shell input keyevent 3; for i in $(seq 1 12); do $ADB logcat -c || true; $ADB shell "$B --es horizonte estado" > /dev/null 2>&1; espera_n 'prueba: horizonte está' 1 5; $ADB logcat -d -s ManosNexa | grep -q 'horizonte está «reposo»' && break; sleep 2; done; [ "$i" -gt 4 ] && echo "LA BURBUJA TARDÓ EN RECOGERSE: $i vueltas"; sleep 2; }
 di() { decir "$1" 1; espera_n "$2" 1 30; sleep 2; }
 gancho "--es estilo_borrar 1" 1; gancho "--es mensaje_dia reiniciar" 1; gancho "--es oido_prueba 1" 1; quieta; $ADB logcat -c || true
 echo "=== 0.7 A TU GUSTO ==="

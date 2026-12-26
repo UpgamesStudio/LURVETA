@@ -2375,6 +2375,8 @@ final class PanelNexa {
             alCallar = null;
             alOir = null;
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+            // Callada a mitad de frase: la burbuja también se recoge (antes se quedaba con las letras puestas)
+            if (hz != null) { String e = hz.estado(); if ("hablando".equals(e)) hz.dijo(); else if ("preguntando".equals(e)) hz.cerrar(); }
             quitar(panel);
             panel = null; estado = null; campo = null; tarjeta = null;
             escribiendo = false; teclado = false;

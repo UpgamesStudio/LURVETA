@@ -4,6 +4,7 @@ burbuja() { [ -f "$1" ] && java -Djava.awt.headless=true "$DIR/Burbuja.java" "$1
 for x in 02-orbita 03-papel 03-brasa 03-hilo; do echo "color de la burbuja, e28-$x: $(burbuja "e28-$x.png")"; done
 ok "«cambia de color» muestra los cuatro y pregunta cuál" "tramo '$R8' '--- LOS CUATRO ---' | grep -q 'panel: página «a tu gusto»' && tramo '$R8' '--- LOS CUATRO ---' | grep -q '¿Cuál quieres?'"
 ok "«ponte blanca», «en ámbar» y «finita» cambian al momento y quedan" "( for x in papel brasa hilo; do tramo '--- LOS CUATRO ---' '--- AL MOMENTO ---' | grep -q \"estilo guardado \$x, se ve \$x\" || exit 1; done )"
+ok "después de «gracias» la burbuja se recoge enseguida" "! grep -q '^LA BURBUJA TARDÓ' '$E'"
 ok "y en la pantalla se ven de verdad: Órbita, Papel, Brasa e Hilo" "burbuja e28-02-orbita.png | grep -q '^orbita' && burbuja e28-03-papel.png | grep -q '^papel' && burbuja e28-03-brasa.png | grep -q '^brasa' && burbuja e28-03-hilo.png | grep -q '^hilo'"
 ok "con «Hilo» se toca donde siempre" "tramo '--- LOS CUATRO ---' '--- AL MOMENTO ---' | grep -q 'con Hilo, al tocar oye: 1'"
 ok "«como siempre» la devuelve" "tramo '--- LOS CUATRO ---' '--- AL MOMENTO ---' | grep -q 'estilo guardado orbita, se ve orbita'"

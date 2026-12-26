@@ -37,16 +37,22 @@ gancho "--es oido 'sí, así'" 1; espera_n 'dia: aceptado' 1 25; sleep 2; gancho
 echo "calendario sin tocar: $([ "$(eventos)" = "$A" ] && echo sí || echo no)"
 marca 'CON EL SI' "$P" 60
 
-# 4. La reunión se corre: avisa una vez, pregunta y con el «sí» pasa lo suyo (lámina 15-2)
+# 4a. Así quedó: la reunión a las 9 y la portada a las 2 y media
+decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 25; sleep 3; foto e26-02-aceptado; gancho "--es oido 'listo'" 3; marca 'ACEPTADO' "$P" 40
+# 4b. La reunión se corre pero no choca con nada (de 11 a 12): no dice nada
+$ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 11) --bind dtend:l:$(ms 12)"; sleep 15
+echo "avisos sin choque: $($ADB logcat -d -s ManosNexa | grep -cE 'algo se corrió|se corrió\.')"; marca 'SIN CHOQUE' "$P" 40
+
+# 4c. La reunión se corre: avisa una vez, pregunta y con el «sí» pasa lo suyo (lámina 15-2). Ahora va de 10 a 3 de la tarde: choca de verdad con la portada de las 2 y media
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 10) --bind dtend:l:$(ms 15)"
-espera_n 'dia: algo se corrió' 1 40; espera_n 'panel: dice «La reunión se corrió' 1 30; sleep 3; foto e26-02-se-corrio
+espera_n 'dia: algo se corrió' 1 40; espera_n 'panel: dice «La reunión se corrió' 1 30; sleep 3; foto e26-03-se-corrio
 gancho "--es oido 'sí, pásala'" 1; espera_n 'dia: movido' 1 20; gancho "--es oido 'gracias'" 3
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind description:s:nota"; sleep 8
 echo "veces que avisó: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «La reunión se corrió')"
 marca 'SE CORRIO' "$P" 40
 
 # 5. Verlo, quitarlo, y lo que no es de esto
-decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 25; sleep 3; foto e26-03-mi-dia; gancho "--es oido 'listo'" 3
+decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 25; sleep 3; foto e26-04-mi-dia; gancho "--es oido 'listo'" 3
 decir 'nexa borra el plan de hoy' 1; espera_n 'dia: quitado' 1 20; gancho "--es dia_estado 1" 1; gancho "--es oido 'gracias'" 3
 decir 'nexa mis pendientes' 1; espera_n 'fin ok' 1 20; sleep 2; gancho "--es oido 'gracias'" 3
 decir 'nexa donde me cabe ir al banco' 1; espera_n 'te propongo' 1 25; sleep 1; gancho "--es oido 'dale'" 1; espera_n 'dia: aceptado' 1 20; gancho "--es oido 'gracias'" 3

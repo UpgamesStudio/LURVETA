@@ -205,11 +205,13 @@ final class Dia {
         String a = f == 0 ? d + " no tienes nada fijo" : d + " tienes " + cuantas(f) + (f == 1 ? " cosa" : " cosas"), b = n == 0 ? f == 0 ? "y el día está libre." : "y el resto está libre." : "y te " + (n == 1 ? "cabe " : "caben ") + cuantas(n) + (f == 0 ? n == 1 ? " cosa." : " cosas." : " más.");
         return new String[] { a, b };
     }
-    static String sub(C c) { return c.de.equals("cal") ? "En tu calendario" : c.de.equals("rec") ? "Recordatorio de hoy" : c.propuesta ? "Pendiente. Aquí te cabe" : "Pendiente, a la hora que dijiste"; }
+    /** Lo que dura dos horas o más dice hasta cuándo: si no, un choque con lo de la tarde no se entiende. */
+    static boolean larga(C c) { return c.de.equals("cal") && c.ini >= 0 && c.fin - c.ini >= 2 * 3600000L && c.fin - c.ini < 24 * 3600000L; }
+    static String sub(C c, TimeZone tz) { return c.de.equals("cal") ? "En tu calendario" + (larga(c) ? ", hasta las " + reloj(c.fin, tz) : "").replace("las 1:", "la 1:") : c.de.equals("rec") ? "Recordatorio de hoy" : c.propuesta ? "Pendiente. Aquí te cabe" : "Pendiente, a la hora que dijiste"; }
     /** Todo dicho, en orden, para quien no ve la pantalla. */
     static String dicho(List<C> l, List<C> fuera, boolean manana, TimeZone tz) {
         String[] t = titulo(l, manana); StringBuilder b = new StringBuilder(t[0] + " " + t[1]);
-        for (C c : l) { String h = hora(c.ini, tz); b.append(" A ").append(h).append(c.propuesta ? " te propongo " : ", ").append(baja(c.que)).append("."); }
+        for (C c : l) { String h = hora(c.ini, tz); b.append(" A ").append(h).append(c.propuesta ? " te propongo " : ", ").append(baja(c.que)).append(larga(c) ? ", hasta " + hora(c.fin, tz).replaceFirst("^a ", "") : "").append("."); }
         if (!fuera.isEmpty()) { b.append(" No me cupo "); for (int i = 0; i < fuera.size(); i++) b.append(i == 0 ? "" : i == fuera.size() - 1 ? " ni " : ", ").append(baja(fuera.get(i).que)); b.append(": queda de pendiente."); }
         return b.toString();
     }
