@@ -79,7 +79,7 @@ public class CuidoPrueba {
         // ── Lo que dice: señales y qué hacer, sin asegurar nada ──
         Estafas.Aviso a = Estafas.mirar("Hola ma, cambié de número, guarda este. Me prestas 300 mil urgente", false);
         String d = Estafas.dicho(a, "+57 300 555 0199", "WhatsApp");
-        ok("al llegar: quién, por qué y qué hacer", d.equals("Ojo con el mensaje de un número que no tienes guardado, por WhatsApp. Dice ser alguien de tu familia, pero ese número no lo tienes guardado. Dice que cambió de número. Pide plata. Puede ser verdad: llama al número de siempre antes de responder."), d);
+        ok("al llegar: quién, por qué y qué hacer", d.equals("Ojo con el mensaje de un número que no tienes guardado, por WhatsApp. Dice ser alguien de tu familia, pero ese número no lo tienes guardado. Dice que cambió de número. Pide plata y con afán. Puede ser verdad: llama al número de siempre antes de responder."), d);
         // La hoja de la lámina 11
         Estafas.Aviso h = Estafas.mirar("Hola ma, cambié de número. Me prestas 300 mil? es urgente, mira https://pagos-ya.top/x", false);
         java.util.function.Predicate<String> soloHijo = x -> x.equals("hijo"), ambos = x -> true, nadie = x -> false;
@@ -89,6 +89,9 @@ public class CuidoPrueba {
         ok("la frase de la hoja", Estafas.frase(h, "hijo", "+57 300").equals("Dice ser tu hijo, pero ese número no lo tienes guardado.") && Estafas.frase(h, "", "").startsWith("Dice ser alguien de tu familia") && Estafas.frase(h, "papa", "").contains("tu papá"));
         ok("las señales de la hoja, como en la lámina", Estafas.lista(h).equals(java.util.Arrays.asList("Dice que cambió de número", "Pide plata y con afán", "Trae un enlace que no conozco")), Estafas.lista(h));
         ok("la nota de la hoja", Estafas.nota(h).equals("No abrí nada. Puede ser verdad: llámalo al número de siempre antes de responder."), Estafas.nota(h));
+        String voz = Estafas.dicho(h, "", "WhatsApp", "hijo");
+        ok("la voz dice todo lo de la hoja: el enlace y el afán también", voz.contains("Pide plata y con afán. ") && voz.contains("Trae un enlace que no conozco. "), voz);
+        for (String x : Estafas.lista(h)) ok("la voz no se come «" + x + "»", voz.contains(x), voz);
         ok("dicho en voz alta con quién dice ser", Estafas.dicho(h, "", "WhatsApp", "hijo").contains("Dice ser tu hijo, pero ese número no lo tienes guardado. Dice que cambió"), Estafas.dicho(h, "", "WhatsApp", "hijo"));
         Estafas.Aviso premio = Estafas.mirar("Felicitaciones, ganaste un iPhone, reclama tu premio en https://premios.top/a y paga el envío ya mismo", false);
         ok("sin pariente dice de quién viene", Estafas.frase(premio, "", "890011").equals("Es de un número que no tienes guardado.") && Estafas.frase(premio, "", "Tienda Luz").equals("El mensaje de Tienda Luz trae señales raras.") && Estafas.lista(premio).size() <= 3 && !Estafas.nota(premio).isEmpty(), Estafas.lista(premio) + " " + Estafas.nota(premio));

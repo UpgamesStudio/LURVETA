@@ -376,7 +376,7 @@ final class ContestoNexa {
         String motivo = Limites.tapar(o.optString("motivo")), resumen = Limites.tapar(o.optString("resumen"));
         boolean avisado = false;
         synchronized (ContestoNexa.class) {
-            if (!motivo.isEmpty()) p.quiso = motivo.substring(0, 1).toUpperCase() + motivo.substring(1);
+            if (!motivo.isEmpty()) p.quiso = Ausencia.quiso(p, motivo);
             else if (p.quiso.isEmpty() && !resumen.isEmpty()) p.quiso = "Escribió: «" + resumen + "»";
             if (urgente) p.urgente = true;
             if (aviso && !urgente) p.hablar = true;

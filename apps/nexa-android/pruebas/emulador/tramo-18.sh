@@ -55,9 +55,17 @@ grep "POST /chat/enviar" "$SV" | tail -n 2
 decir 'nexa busca juegos de carros en lurveta' 1
 espera_n 'panel: dice «Encontré 2' 1 25
 gancho "--es oido 'ábreme la segunda'" 1
-espera_n 'fin ok' 2 25; sleep 3
+espera_n 'fin ok' 2 30; sleep 2
+foto e18-02-bienvenida
+echo "primera vez: $($ADB logcat -d -s ManosNexa | grep -c 'Abrí «Motor 3D»') dijo que la abrió, $($ADB logcat -d -s ManosNexa | grep -c 'todavía no veo la página') dijo que no la ve; a la vista: $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z.]*Activity' | tail -n 1)"
+# La primera vez Chrome recibe con su bienvenida y la página no se ve: ahí no puede decir «Abrí». Sin la bienvenida, la misma orden abre la página
+$ADB shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome; am force-stop com.android.chrome" || true
+$ADB shell input keyevent 3; sleep 2
+gancho "--es oido 'ábreme la segunda'" 1
+espera_n 'fin ok' 3 30; sleep 2
 foto e18-02-abrir
-echo "delante: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9]*')"
+$ADB shell uiautomator dump /sdcard/e18.xml > /dev/null 2>&1 || true
+echo "dirección a la vista: $($ADB shell cat /sdcard/e18.xml 2> /dev/null | grep -o 'lurveta\.com[^" ]*' | head -n 1)"
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
 espera_n 'panel: dice «Hoy llevas 38' 1 25

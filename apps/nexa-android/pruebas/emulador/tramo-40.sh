@@ -12,9 +12,8 @@ echo "--- BORRAR ---"
 $ADB shell settings put global private_dns_mode hostname; $ADB shell settings put global private_dns_specifier sin-nombres.invalid; sleep 3
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
-# Tres veces el Android de prueba se cayó (falla de memoria del dibujo por programa del emulador, no de Nexa) al pintar la página: aquí la página
-# se dibuja sin la aceleración gráfica del emulador
-$ADB shell "echo '_ --disable-gpu --disable-gpu-compositing' > /data/local/tmp/webview-command-line" || true
+# Tres veces el Android de prueba se cayó (falla de memoria del dibujo del emulador, no de Nexa) al volver atrás dentro de la página: cada parte
+# empieza con la app recién abierta, sin ese paso
 abre_app() {
   $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
   $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15

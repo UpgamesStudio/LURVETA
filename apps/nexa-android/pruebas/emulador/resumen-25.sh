@@ -12,6 +12,7 @@ ok "al proveedor solo le recibe el recado" "tramo '--- TRATO ---' '--- A SU HORA
 ok "en WhatsApp normal no contesta nada" "! tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'RESPUESTA a Pedro'"
 ok "al servidor va el trato, y solo mientras contesta" "tramo '--- A SU HORA ---' '--- LO QUE VIAJA ---' | grep -q 'otros=fino,tratos' && tramo '--- A SU HORA ---' '--- LO QUE VIAJA ---' | grep -q 'trato: .*\"usted\":true.*20 mil'"
 ok "«ya volví» cuenta lo que pasó y hoy no vuelve a empezar" "tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'panel: página «mientras no estabas»' && ! tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'contesto: empieza su horario' && tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'encendida false'"
+ok "lo que escribió cada quien va como suyo, y aparte lo que contestó Nexa" "tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'Proveedor Carnes, por Business, escribió: «Le llevo el pedido el martes»\. Le dije' && ! tramo '--- LO QUE VIAJA ---' '--- YA VOLVI ---' | grep -q 'Carnes, por Business: le llevo'"
 ok "«ya no los sábados» deja de lunes a viernes" "tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -q 'prueba: horario 31,480,1080,0,1'"
 ok "con «no» no cambia nada" "[ \"\$(tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -c 'prueba: horario 31,480,1080,0,1')\" -ge 2 ]"
 ok "«quita el horario» lo quita" "tramo '--- YA VOLVI ---' '--- QUITAR ---' | grep -q 'prueba: horario ninguno'"

@@ -2119,12 +2119,12 @@ public class ManosNexa extends AccessibilityService {
             }
             case "abrir_app": {
                 String app = a.optString("paquete").isEmpty() ? a.optString("app", texto) : a.optString("paquete");
-                String nombre = abrirApp(app);
+                String estaba = paqueteActivo(), nombre = abrirApp(app);
                 if (vetoAlAbrir) return veto(tipo);
-                if (nombre != null) return new Hecho(tipo, true, "Abrí " + nombre);
+                if (nombre != null) return new Hecho(tipo, true, quedoDelante(estaba) ? "Abrí " + nombre : "Le di a abrir " + nombre + ", pero todavía no la veo en la pantalla");
                 // Sin app con ese nombre: si es un sitio conocido («Lurveta», «lurveta punto com», «Wikipedia»), se abre en el navegador
                 String url = Ordenes.sitio(app);
-                if (url != null && abrirUrl(url)) return new Hecho(tipo, true, "Abrí " + url.replaceFirst("^https?://(?:www\\.)?", "") + " en el navegador");
+                if (url != null && abrirUrl(url)) return new Hecho(tipo, true, paginaDicha(url, url.replaceFirst("^https?://(?:www\\.)?", ""), "en el navegador"));
                 return new Hecho(tipo, false, "No encontré una app ni un sitio que se llame «" + app + "»");
             }
             case "tocar": {
@@ -2865,6 +2865,31 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static final String NO_ES_APP = "(?:|com\\.android\\.systemui|com\\.lurveta\\.nexa(?:\\.app)?|.*launcher.*)";
+    private volatile String abierta = "";          // el paquete que se acaba de pedir abrir (abrirApp)
+    /** ¿La app que se pidió quedó delante de verdad? Hasta cinco segundos: en un celular lento tarda en pintar. */
+    private boolean quedoDelante(String estaba) {
+        for (int k = 0; k < 25 && !parar; k++) { String p = paqueteActivo(); if (p.equals(abierta) || !p.equals(estaba) && !p.matches(NO_ES_APP)) return true; dormir(200); }
+        Registro.i(TAG, "abrir: no quedó delante (" + abierta + "; está " + paqueteActivo() + ")"); return false;
+    }
+    private static final java.util.regex.Pattern NO_CARGO = java.util.regex.Pattern.compile("(?i)err_[a-z_]{4,}|(?:no hay|sin|no) (?:conexi[oó]n a )?internet|can.t be reached|no se puede acceder a este sitio|webpage not available|p[aá]gina web no disponible");
+    /** Una página pedida al navegador: 2, su dirección está a la vista y cargó; 1, el navegador está delante pero no se ve la página (bienvenida, sin internet); 0, ni eso. */
+    int pagina(String url) {
+        String casa = Uri.parse(url).getHost(); if (casa == null) return 0; casa = casa.replaceFirst("^www\\.", ""); String nav = "";
+        try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin navegador */ }
+        boolean delante = false; for (int k = 0; k < 24 && !parar; k++) {
+            String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; boolean dir = false, mal = false;
+                for (Nodo n : leer()) { String t = n.texto + " " + n.desc; if ((n.id.matches(".*(?:url|location|address|omnibox|toolbar).*") || t.length() < 200) && t.toLowerCase(java.util.Locale.ROOT).contains(casa)) dir = true; if (NO_CARGO.matcher(t).find()) mal = true; }
+                if (dir && !mal && k > 1) return 2; }
+            dormir(400);
+        }
+        Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
+    }
+    /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. */
+    String paginaDicha(String url, String que, String donde) {
+        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
     }
 
     // ── Los límites de la versión pública (Limites.java, aprobados el 25 de diciembre de 2026) ─────────────────────
@@ -7058,7 +7083,7 @@ public class ManosNexa extends AccessibilityService {
         Intent i = getPackageManager().getLaunchIntentForPackage(app[0]);
         if (i == null) return null;
         try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            abierta = app[0]; startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return app[1];
         } catch (Exception e) {
             return null;

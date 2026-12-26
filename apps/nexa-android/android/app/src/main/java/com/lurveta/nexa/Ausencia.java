@@ -175,13 +175,20 @@ final class Ausencia {
 
     static String porDonde(Persona p) { return "lurveta".equals(p.canal) ? "Lurveta" : "Business"; }
 
+    /** Si el motivo son sus mismas palabras («Le llevo el pedido el martes»), van como suyas: «Escribió: «…»». Si es un resumen («pregunta el precio»), tal cual. */
+    static String quiso(Persona p, String motivo) {
+        String m = motivo == null ? "" : motivo.trim().replaceFirst("\\.$", ""); if (m.isEmpty()) return ""; String l = Parecido.llano(m).replaceAll("[^a-z0-9ñ ]", "").trim();
+        for (String[] t : p.turnos) if (t.length > 1 && !"nexa".equals(t[0]) && t[1] != null && !l.isEmpty() && Parecido.llano(t[1]).replaceAll("[^a-z0-9ñ ]", "").contains(l)) return "Escribió: «" + m + "»";
+        return m.substring(0, 1).toUpperCase() + m.substring(1);
+    }
     /** Lo que se dice en voz alta al volver. */
     static String resumenDicho(List<Persona> l, long duro) {
         if (l.isEmpty()) return "Mientras no estabas no me escribió nadie.";
         StringBuilder b = new StringBuilder("Mientras no estabas, hablé con " + cuantas(l.size()) + ".");
         for (Persona p : ordenadas(l)) {
-            b.append(' ').append(p.nombre).append(", por ").append(porDonde(p)).append(p.urgente ? ", era urgente" : "").append(": ");
-            b.append(p.quiso.isEmpty() ? "no alcanzó a decir qué quería" : minuscula(p.quiso)).append(punto(p.quiso.isEmpty() ? "x" : p.quiso)).append(' ');
+            b.append(' ').append(p.nombre).append(", por ").append(porDonde(p)).append(p.urgente ? ", era urgente" : "");
+            if (p.quiso.startsWith("Escribió: ")) { b.append(", escribió: ").append(p.quiso.substring(10)).append(punto(p.quiso)).append(' ').append(p.lediji.isEmpty() ? lediji(p) : p.lediji); continue; }      // sus palabras, entre comillas: no son de Nexa
+            b.append(": ").append(p.quiso.isEmpty() ? "no alcanzó a decir qué quería" : minuscula(p.quiso)).append(punto(p.quiso.isEmpty() ? "x" : p.quiso)).append(' ');
             b.append(p.lediji.isEmpty() ? lediji(p) : p.lediji);
         }
         return b.toString();

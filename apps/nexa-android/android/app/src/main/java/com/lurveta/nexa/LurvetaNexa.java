@@ -173,8 +173,8 @@ final class LurvetaNexa {
             if (r == null) id = idDe(1); else if (p != null) { id = p.optString("id"); nombre = p.optString("titulo"); }
         }
         if (!id.matches("[0-9a-fA-F]{24}")) return no("No encontré esa publicación para abrirla.");
-        m.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://lurveta.com/?id=" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        return di("Abrí " + (nombre.isEmpty() ? "la publicación" : "«" + nombre + "»") + " en Lurveta.");
+        String url = "https://lurveta.com/?id=" + id; m.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        return di(m.paginaDicha(url, nombre.isEmpty() ? "la publicación" : "«" + nombre + "»", "en Lurveta") + ".");
     }
 
     // ── Responder y escribir ────────────────────────────────────────────────────

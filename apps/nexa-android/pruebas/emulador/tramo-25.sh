@@ -33,7 +33,8 @@ marca 'A SU HORA' "$P" 60
 grep -E "POST /nexus/ausencia|   trato:" "$S/servidor-prueba${SUFIJO}.txt" | tail -n 8; echo "--- LO QUE VIAJA ---"
 
 # 4. «Ya volví»: cuenta qué pasó, y ese día no vuelve a empezar sola
-decir 'nexa ya volvi' 1; espera_n 'panel: página «mientras no estabas»' 1 25; sleep 2; foto e25-03-resumen; gancho "--es oido 'listo'" 3
+decir 'nexa ya volvi' 1; espera_n 'panel: página «mientras no estabas»' 1 25; sleep 2; foto e25-03-resumen; $ADB shell uiautomator dump /sdcard/e25.xml > /dev/null 2>&1 || true
+echo "resumen a la vista: $($ADB shell cat /sdcard/e25.xml 2> /dev/null | grep -o 'Escribió: «[^»]*»' | tr '\n' ' ')"; gancho "--es oido 'listo'" 3
 gancho "--es contesto_hora suena" 5; gancho "--es contesto_hora mira" 1
 marca 'YA VOLVI' "$P" 40
 
