@@ -60,7 +60,7 @@ const bienEscrito = l => l.replace(/[a-zñ]{2,}/g, (p, i) => {
 const NO_NOMBRE = () => listas.NO_ES_NOMBRE ||= new RegExp(`^(?:todavia|aun|hoy|ayer|manana|anoche|siempre|nunca|nadie|eso|esto|esa|ese|esta|este|ellos|ellas|usted|nada|todo|todos|casi|tampoco|tambien|ahora|aqui|ahi|asi|bien|quien|cual|como|cuando|donde|pero|porque|entonces|gente|${D.NO_NOMBRE})$`);
 /** La frase con la persona adelante, si venía detrás del verbo o era un nombre propio. */
 function personaAdelante(t, l) {
-    const n = [D.NOMBRES, ...[...t.matchAll(/(?<=[ ,])\p{Lu}\p{Ll}{2,}/gu)].slice(0, 20).map(x => llano(x[0])).filter(x => /^[a-zñ]+$/.test(x) && !es('NO_NOMBRE', x))].join('|');
+    const n = [D.NOMBRES, ...[...t.matchAll(/(?<=[ ,])\p{Lu}\p{Ll}{2,}/gu)].slice(0, 20).map(x => llano(x[0])).filter(x => /^[a-zñ]+$/.test(x) && !es('NO_NOMBRE', x)).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))].join('|');
     const l0 = l, r = new Set(); l = l.replace(new RegExp(`(?<=^|[ ,])(${D.SOLA}) (?:${n})(?=$|[ ,])`, 'g'), '$1');   // «mi abuela Rosa»
     if (l !== l0) r.add(l);
     const N = `(?:${n})(?: (?:${n}|[a-zñ]+ez))*`, nombre = new RegExp(N, 'y'), solo = new RegExp(`^(?:${N})$`);
