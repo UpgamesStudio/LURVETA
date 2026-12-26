@@ -661,13 +661,14 @@ function registrar(app, deps) {
             if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Usa una plantilla y escribe tú.' });
             const cu = await cupoNexus(req.usuario, 'escribir');
             if (!cu.ok) return sinCupo(res, cu);
+            gastarSiSale(res, req.usuario, cu);
             const j = await Juego.findOne({ _id: id, status: 'aprobado' }).select('title description category tags image extraData').lean();
             if (!j) return res.status(404).json({ success: false, error: 'No encontramos esa publicación.' });
             const tipo = Escritor.TIPOS[req.body?.tipo] ? req.body.tipo : 'resena';
             const o = await llm.json(Escritor.SISTEMA, Escritor.pedido(j, tipo, req.body?.nota), { temperatura: 0.6, maxTokens: 2200, timeout: 40000 });
             const borrador = Escritor.armar(o, j, tipo);
             if (!borrador) return res.status(502).json({ success: false, error: 'Nexa no pudo armar el borrador esta vez. Inténtalo de nuevo o usa una plantilla.' });
-            res.json({ success: true, ...borrador, fuente: o._fuente || 'Nexa', cupo: { premium: cu.premium, quedan: cu.quedan } });
+            res.json({ success: true, ...borrador, fuente: o._fuente || 'Nexa' });
         } catch (e) { fallo(res, e, 'nexus escribir'); }
     });
 
@@ -681,10 +682,22 @@ function registrar(app, deps) {
     const premiumQuedan = async u => Math.min(...(await Limites.consultar(clavePremium(u), PREMIUM)).map(e => e.quedan));
     async function cupoNexus(usuario, accion) {
         const c = CUPO_NEXUS[accion], premium = await esPremium(usuario), clave = premium ? clavePremium(usuario) : `blog-nexus-${accion}:${usuario}`;
-        const reglas = premium ? PREMIUM : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]];
-        if (!(await Limites.permitir(clave, reglas))) return { ok: false, premium, error: premium ? `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}. Mira en el editor cuándo se reinicia.` : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium tienes ${Derechos.nexaPremiumTexto()}.` };
-        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { if (premium) await Limites.devolver(clave, reglas); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
-        return { ok: true, premium, quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
+        const reglas = premium ? PREMIUM : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]], en = Date.now();
+        const devolver = () => Limites.devolver(clave, reglas, en);   // a las ventanas que lo gastaron
+        if (!(await Limites.permitir(clave, reglas, en))) return { ok: false, premium, error: premium ? `Llegaste a tu límite de Nexa Premium: ${Derechos.nexaPremiumTexto()}. Mira en el editor cuándo se reinicia.` : `Llegaste al límite de Nexa del plan gratis (${c.dia} al día, ${c.hora} por hora). Con Premium tienes ${Derechos.nexaPremiumTexto()}.` };
+        if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { await devolver(); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
+        return { ok: true, premium, devolver, quedan: premium ? await premiumQuedan(usuario) : Math.max(0, c.dia - await Limites.leer(clave, Limites.DIA)) };
+    }
+    // El uso solo se gasta si Nexa entrega algo. Un dato que falta (4xx) lo devuelve siempre, porque no llegó a la IA; un fallo
+    // de la IA también, hasta 30 al día por cuenta, para que nadie la haga fallar a propósito sin límite.
+    function gastarSiSale(res, usuario, cu) {
+        const json = res.json.bind(res);
+        res.json = async o => {
+            if (o?.success) return json({ ...o, cupo: { premium: cu.premium, quedan: cu.quedan } });
+            try { if (res.statusCode < 500 || await Limites.permitir(`blog-nexus-devueltos:${usuario}`, [[Limites.DIA, 30]])) await cu.devolver(); }
+            catch (e) { logger.warn(`[blogs] nexus devolver: ${e.message}`); }
+            return json(o);
+        };
     }
     const sinCupo = (res, cu) => res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
@@ -704,8 +717,7 @@ function registrar(app, deps) {
             if (!llm.disponible()) return res.status(503).json({ success: false, error: 'Nexa no está disponible ahora. Inténtalo más tarde.' });
             const cu = await cupoNexus(req.usuario, accion);
             if (!cu.ok) return sinCupo(res, cu);
-            res.locals.cupo = { premium: cu.premium, quedan: cu.quedan };
-            const json = res.json.bind(res); res.json = o => json(o && o.success ? { ...o, cupo: res.locals.cupo } : o);
+            gastarSiSale(res, req.usuario, cu);
             const fallaNexus = () => res.status(502).json({ success: false, error: 'Nexa no pudo hacerlo esta vez. Inténtalo de nuevo.' });
 
             let contextoEditorial = '';
