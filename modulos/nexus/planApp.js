@@ -48,6 +48,9 @@ const FUNCIONES = Object.freeze([
     { id: 'alertas',        plan: 'avanzado', existe: false, nombre: 'Alertas a tu medida' },
     { id: 'informe',        plan: 'avanzado', existe: false, nombre: 'Informe semanal para creadores' },
     { id: 'varios_equipos', plan: 'avanzado', existe: false, nombre: 'Tus rutinas en varios celulares' },
+    { id: 'paginas',        plan: 'avanzado', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
+    { id: 'modelos_3d',     plan: 'avanzado', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
+    { id: 'documentos',     plan: 'avanzado', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
 ].map(Object.freeze));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
@@ -118,4 +121,20 @@ function permisos({ esDueno, cuenta, env = process.env, logger }) {
     return { app, con };
 }
 
-module.exports = { PLANES, FUNCIONES, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };
+/**
+ * Los encargos largos (rutas/casa.js): qué límites tiene cada quien. La casa pregunta dos veces: cuando la persona encarga (`req`) y
+ * cuando a su turno le toca trabajar (sin `req`), para que un plan vencido no siga gastando. null = no puede.
+ *  - El dueño, en su versión de prueba: sin los límites del plan (quedan los de la casa). Con el canal público sigue su plan.
+ *  - Los demás: solo por la app pública abierta y con Avanzado vigente. 30 al mes es ajustable cuando se mida el costo.
+ */
+const ENCARGOS = Object.freeze({ mes: 30, espera: 3, minutos: 30, consultas: 40, centavos: 10 });
+function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('encargos').existe }) {
+    return async (usuario, req) => {
+        const publica = !!req && canalDe(req) === 'publica', suyo = await esDueno(usuario);
+        if (suyo && !publica) return {};
+        if (!existe || (!suyo && (!abierta(env) || (req && !publica)))) return null;
+        return planDe(await cuenta(usuario)) === PORID.get('encargos').plan ? { ...ENCARGOS } : null;
+    };
+}
+
+module.exports = { ENCARGOS, encargos, PLANES, FUNCIONES, CANALES, planDe, venceDe, puede, publico, canalDe, abierta, permisos, CAMPOS: 'planHasta academyHasta avanzadoHasta' };

@@ -1,0 +1,115 @@
+/**
+ * casa.js — «La casa de Nexa»: encargos largos que siguen con el celular apagado.
+ *
+ * APAGADA mientras NEXA_CASA no sea «1»: sin eso ninguna ruta existe. Quién puede lo dice `puede(usuario)`, que llega de afuera:
+ * devuelve null, o los límites de su plan { mes, espera, minutos, consultas, centavos }. Sin él, en la fase de prueba, solo entran
+ * la cuenta del dueño y las de NEXA_CASA_CUENTAS (nombres de usuario separados por comas). Ver y borrar lo propio siempre se puede.
+ *
+ *  La persona, con su sesión normal:
+ *    GET    /casa                               { puede, limites, llevas, apagada, casas, topes }
+ *    DELETE /casa                               borra encargos, archivos y casas de la cuenta
+ *    PUT    /casa/interruptor { apagada }       apaga la casa al momento, o la prende
+ *    POST   /casa/equipos { nombre }            crea una casa; su clave se ve solo aquí · DELETE /casa/equipos/:id la anula
+ *    POST   /casa/encargos { orden, pedido, topes? } · GET /casa/encargos?desde= · GET|DELETE /casa/encargos/:id
+ *    POST   /casa/encargos/:id/pausar|seguir|cancelar
+ *    POST   /casa/encargos/:id/permiso { permiso, huella, respuesta: si|no }
+ *    GET    /casa/archivos/:id                  descarga
+ *  El dueño, para la casa común (la que trabaja para muchas personas):
+ *    GET    /casa/comunes                       { casas, apagada, encargos (cuántos), hoy: { centavos, tope } }, sin nombres ni contenidos
+ *    POST   /casa/comunes { nombre, ip?, carriles } · DELETE /casa/comunes/:id · PUT /casa/comunes/interruptor { apagada }
+ *  La casa, con «Authorization: Casa <clave>» (esa clave no sirve en ninguna ruta de arriba):
+ *    POST   /casa/trabajo/tomar                 → { encargo | null, espera }
+ *    POST   /casa/trabajo/direccion { url }     → { puede }: antes de seguir un desvío a otra web
+ *    POST   /casa/trabajo/:id/senal|pensar { ficha, vista? }
+ *    POST   /casa/trabajo/:id/dejar { ficha }   se apaga con orden: el encargo vuelve a la fila
+ */
+'use strict';
+const rateLimit = require('express-rate-limit');
+const Buscador = require('../modulos/nexus/buscador');
+const Limites = require('../modulos/limites');
+const dueno = require('../modulos/dueno');
+
+const encendida = (env = process.env) => env.NEXA_CASA === '1';
+const cuentas = (env = process.env) => String(env.NEXA_CASA_CUENTAS || '').split(',').map(x => x.trim()).filter(Boolean);
+const DIA = 864e5, NUEVOS_DIA = 30;
+
+function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar = Buscador.buscarEnWeb }) {
+    if (!encendida()) return false;
+    const F = require('../modulos/casa/fila'), C = require('../modulos/casa/cerebro');   // aquí y no arriba: apagada, ni sus colecciones se crean
+    F.indices().catch(e => logger.error(`[casa] índices: ${e.message}`));
+    const esDueno = async usuario => { const u = await Usuario.findOne({ usuario }).select('email').lean(); return !!u?.email && dueno.correos().includes(String(u.email).toLowerCase()); };
+    /** Los límites de esa cuenta, o null. Si no se puede averiguar, es no. */
+    const derecho = async (usuario, req) => { try { return puede ? await puede(usuario, req) || null : cuentas().includes(usuario) || await esDueno(usuario) ? {} : null; } catch (e) { logger.error(`[casa] puede: ${e.message}`); return null; } };
+    const conPlan = async (req, res, next) => { req.limites = await derecho(req.usuario, req); if (req.limites) return next(); res.status(403).json({ success: false, ...(puede ? { code: 'SIN_PLAN', error: 'Los encargos largos no están en tu plan.' } : { code: 'EN_PRUEBA', error: 'La casa de Nexa todavía está en prueba.' }) }); };
+    const soloDueno = async (req, res, next) => { try { if (await esDueno(req.usuario)) return next(); } catch (e) { logger.error(`[casa] ${e.message}`); } res.status(404).json({ success: false, code: 'NO_ESTA', error: 'Esa ruta no existe.' }); };
+    const h = f => async (req, res) => { try { const r = await f(req, res); if (!res.headersSent) res.json({ success: true, ...r }); } catch (e) {
+        if (e instanceof F.Fallo) return res.status(e.status).json({ success: false, code: e.code, error: e.message });
+        logger.error(`[casa] ${req.method} ${req.route?.path}: ${e.message}`); res.status(500).json({ success: false, code: 'FALLO', error: 'No se pudo. Inténtalo otra vez.' }); } };
+    const yo = [verificarToken], paga = [verificarToken, conPlan], jefe = [verificarToken, soloDueno], U = req => req.usuario;
+
+    app.get('/casa', ...yo, h(async r => { const l = await derecho(U(r), r); return { puede: !!l, limites: l, llevas: await F.llevaMes(U(r)), apagada: await F.apagada(U(r)) || await F.apagada(F.TODAS), casas: await F.casas(U(r)), topes: F.TOPES }; }));
+    app.delete('/casa', ...yo, h(async r => { await F.borrarTodo(U(r)); }));
+    app.put('/casa/interruptor', ...yo, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(U(r), r.body.apagada); return { apagada: r.body.apagada }; }));
+    app.post('/casa/equipos', ...paga, h(async r => ({ casa: await F.crearCasa(U(r), r.body?.nombre) })));
+    app.delete('/casa/equipos/:id', ...yo, h(async r => { await F.anularCasa(U(r), r.params.id); }));
+    app.post('/casa/encargos', ...paga, h(async r => {
+        if (!(await Limites.permitir(`casa:nuevos:${U(r)}`, [[DIA, NUEVOS_DIA]]))) throw new F.Fallo(429, 'MUCHOS_HOY', 'Por hoy ya van muchos encargos. Mañana seguimos.');
+        return { encargo: await F.encargar(U(r), r.body || {}, r.limites) };
+    }));
+    app.get('/casa/encargos', ...yo, h(async r => ({ ahora: new Date(), encargos: await F.lista(U(r), typeof r.query.desde === 'string' ? r.query.desde : null) })));
+    app.get('/casa/encargos/:id', ...yo, h(async r => ({ encargo: await F.ver(U(r), r.params.id) })));
+    app.delete('/casa/encargos/:id', ...yo, h(async r => { await F.borrar(U(r), r.params.id); }));
+    for (const que of ['pausar', 'seguir', 'cancelar']) app.post(`/casa/encargos/:id/${que}`, ...(que === 'seguir' ? paga : yo), h(async r => ({ encargo: await F.mover(U(r), r.params.id, que) })));
+    app.post('/casa/encargos/:id/permiso', ...paga, h(async r => ({ encargo: await F.responder(U(r), r.params.id, r.body || {}) })));
+    app.get('/casa/archivos/:id', ...yo, h(async (r, res) => {
+        const a = await F.archivoDe(U(r), r.params.id);
+        // Siempre como descarga: un archivo hecho con lo que dice una página ajena no corre dentro de Lurveta
+        res.set({ 'Content-Type': `${a.tipo}; charset=utf-8`, 'Content-Disposition': `attachment; filename="${a.nombre}"`, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cache-Control': 'private, no-store' }).send(a.datos.buffer ? Buffer.from(a.datos.buffer) : a.datos);
+    }));
+
+    // ── El dueño: la casa común ──
+    app.get('/casa/comunes', ...jefe, h(async () => ({ casas: await F.casas(null), ...await F.comoVa() })));
+    app.post('/casa/comunes', ...jefe, h(async r => ({ casa: await F.crearComun(r.body || {}) })));
+    app.put('/casa/comunes/interruptor', ...jefe, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(F.TODAS, r.body.apagada); return { apagada: r.body.apagada }; }));
+    app.delete('/casa/comunes/:id', ...jefe, h(async r => { await F.anularCasa(null, r.params.id); }));
+
+    // ── La casa ──
+    const tope = rateLimit({ windowMs: 60_000, max: 1500, standardHeaders: true, legacyHeaders: false, message: { success: false, code: 'DESPACIO', error: 'Demasiadas llamadas.' } });
+    const casa = async (req, res, next) => {
+        try { const c = await F.entrar(/^Casa (\S+)$/.exec(req.get('authorization') || '')?.[1], req.ip); if (!c) return res.status(401).json({ success: false, code: 'CLAVE', error: 'Esa clave no sirve.' }); req.casa = c; next(); }
+        catch (e) { logger.error(`[casa] entrar: ${e.message}`); res.status(500).json({ success: false, code: 'FALLO', error: 'No se pudo.' }); }
+    };
+    const deCasa = e => ({ id: String(e._id), ficha: e.prestamo?.ficha, orden: e.orden, pasos: e.pasos.map(p => ({ n: p.n, texto: p.texto, estado: p.estado })) });
+    app.post('/casa/trabajo/tomar', tope, casa, h(async r => { const e = await F.tomar(r.casa, derecho); return { encargo: e ? deCasa(e) : null, espera: 15 }; }));
+    app.post('/casa/trabajo/direccion', tope, casa, h(async r => ({ puede: !!C.direccion(r.body?.url) })));
+    app.post('/casa/trabajo/:id/senal', tope, casa, h(async r => { await F.seguir(r.casa, r.params.id, r.body?.ficha); }));
+    app.post('/casa/trabajo/:id/dejar', tope, casa, h(async r => { await F.soltar(await F.seguir(r.casa, r.params.id, r.body?.ficha), 'CASA_APAGADA'); }));
+    app.post('/casa/trabajo/:id/pensar', tope, casa, h(async r => {
+        let e = await F.seguir(r.casa, r.params.id, r.body?.ficha); const v = C.limpiarVista(r.body?.vista);
+        if (v) e = await F.vio(e, [v.url, ...v.enlaces.map(x => x.u)].filter(Boolean));
+        const archivos = await F.Archivo.find({ encargo: e._id }).select('nombre').lean(), { accion: a, uso } = await C.pensar(e, v, archivos);
+        e = await F.seguir(r.casa, r.params.id, r.body.ficha, uso, { entrega: ['fin', 'no_puedo'].includes(a?.accion) });   // lo gastado se cuenta aunque la acción no sirva
+        if (!a) return { sigue: true, espera: 20 };
+        switch (a.accion) {
+            case 'plan': await F.planear(e, a.pasos); return { sigue: true };
+            case 'paso': await F.paso(e, a.texto); return { sigue: true };
+            case 'anotar': await F.anotar(e, a.texto); return { sigue: true };
+            case 'guardar': await F.guardar(e, { nombre: a.nombre, tipo: a.tipo, datos: Buffer.from(a.contenido, 'utf8') }); await F.detalle(e, `Guardé ${a.nombre}`); return { sigue: true, archivo: { nombre: a.nombre, contenido: a.contenido } };
+            case 'buscar': {
+                await F.detalle(e, `Busco «${a.consulta}»`); let l = [], error = null;
+                try { l = (await buscar(a.consulta)).slice(0, 12); } catch (x) { error = 'el buscador no respondió'; logger.warn(`[casa] buscar: ${x.message}`); }
+                const vista = C.limpiarVista({ titulo: `Resultados de «${a.consulta}»`, texto: l.map((x, i) => `${i + 1}. ${x.titulo}: ${x.descripcion || ''}`).join('\n') || 'Sin resultados.', error, enlaces: l.map(x => ({ t: x.titulo, u: x.url })) });
+                await F.vio(e, vista.enlaces.map(x => x.u)); return { sigue: true, vista };
+            }
+            case 'abrir': await F.detalle(e, `Leo ${new URL(a.url).hostname.replace(/^www\./, '')}`); return { sigue: true, abrir: a.url };
+            case 'leer_mas': return { sigue: true, leerMas: true };
+            case 'pedir': await F.pedir(e, a); return { sigue: false, estado: 'espera_si' };
+            case 'fin': case 'no_puedo': await F.terminar(e, { ok: a.accion === 'fin', texto: a.texto }); return { sigue: false, estado: a.accion === 'fin' ? 'listo' : 'fallo' };
+            default: return { sigue: true };   // el modelo no dio con una acción válida: se intenta otra vez, contando en sus consultas
+        }
+    }));
+    app.use('/casa', (req, res) => res.status(404).json({ success: false, code: 'NO_ESTA', error: 'Esa ruta no existe.' }));
+    logger.info('[casa] la casa de Nexa está encendida');
+    return true;
+}
+module.exports = { registrar, encendida };
