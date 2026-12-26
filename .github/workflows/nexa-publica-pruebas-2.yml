@@ -10,8 +10,115 @@ permissions:
   contents: read
 
 jobs:
+  apk:
+    name: APK y pruebas sin Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Carpeta de salida
+        run: mkdir -p "$RUNNER_TEMP/salida"
+
+
+      - name: Órdenes directas (sin Android)
+        run: |
+          set -o pipefail
+          J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
+          O="$RUNNER_TEMP/salida/ordenes.txt"
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba 2>&1 | tee -a "$O" || echo "CAPACIDADES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba 2>&1 | tee -a "$O" || echo "PLAN: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanNoPrueba 2>&1 | tee -a "$O" || echo "PLANNO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CupoPrueba 2>&1 | tee -a "$O" || echo "CUPO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajesPrueba 2>&1 | tee -a "$O" || echo "MENSAJES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.BilletesPrueba 2>&1 | tee -a "$O" || echo "BILLETES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecordatoriosPrueba 2>&1 | tee -a "$O" || echo "RECORDATORIOS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RepitePrueba 2>&1 | tee -a "$O" || echo "LO QUE SE REPITE: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidoPrueba 2>&1 | tee -a "$O" || echo "CÓDIGOS Y ESTAFAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NoRespondePrueba 2>&1 | tee -a "$O" || echo "NO RESPONDE: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EnLurvetaPrueba 2>&1 | tee -a "$O" || echo "EN LURVETA: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LugaresPrueba 2>&1 | tee -a "$O" || echo "LUGARES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RutinasPrueba 2>&1 | tee -a "$O" || echo "RUTINAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VetadasPrueba 2>&1 | tee -a "$O" || echo "VETADAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GafasPrueba 2>&1 | tee -a "$O" || echo "GAFAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.InicioOrdenPrueba 2>&1 | tee -a "$O" || echo "INICIO DE LURVETA OS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EncargosPrueba 2>&1 | tee -a "$O" || echo "ENCARGOS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreacionesPrueba 2>&1 | tee -a "$O" || echo "CREACIONES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreadorPrueba 2>&1 | tee -a "$O" || echo "CREADOR: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LuegoPrueba 2>&1 | tee -a "$O" || echo "PUBLICAR LUEGO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DiaPrueba 2>&1 | tee -a "$O" || echo "DIA ARMADO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PasePrueba 2>&1 | tee -a "$O" || echo "PASE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EstiloPrueba 2>&1 | tee -a "$O" || echo "ESTILO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GuiaPrueba 2>&1 | tee -a "$O" || echo "GUÍA: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TratoPrueba 2>&1 | tee -a "$O" || echo "TRATO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DeUstedPrueba 2>&1 | tee -a "$O" || echo "DE USTED: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecadosPrueba 2>&1 | tee -a "$O" || echo "RECADOS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ClavePrueba 2>&1 | tee -a "$O" || echo "CLAVE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AvisosPrueba 2>&1 | tee -a "$O" || echo "AVISOS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LeerPantallaPrueba 2>&1 | tee -a "$O" || echo "LEER PANTALLA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HiloPrueba 2>&1 | tee -a "$O" || echo "HILO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ProgramadasPrueba 2>&1 | tee -a "$O" || echo "PROGRAMADAS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VersionPrueba 2>&1 | tee -a "$O" || echo "VERSION: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajeDiaPrueba 2>&1 | tee -a "$O" || echo "MENSAJE DEL DÍA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RuidoPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CallarPrueba 2>&1 | tee -a "$O" || echo "CALLAR: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ConfirmarPrueba 2>&1 | tee -a "$O" || echo "CONFIRMAR: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LecturaPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AlmaPrueba 2>&1 | tee -a "$O" || echo "ALMA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CostumbresPrueba 2>&1 | tee -a "$O" || echo "COSTUMBRES: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba 2>&1 | tee -a "$O" || echo "AUSENCIA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TonoPrueba 2>&1 | tee -a "$O" || echo "TONO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HorizontePrueba 2>&1 | tee -a "$O" || echo "HORIZONTE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LimitesPrueba 2>&1 | tee -a "$O" || echo "LÍMITES: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CompraPrueba 2>&1 | tee -a "$O" || echo "COMPRA: FALLÓ" >> "$O"
+          bash apps/nexa-android/pruebas/registros.sh 2>&1 | tee -a "$O" || echo "REGISTROS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 40 apps/nexa-android/pruebas/habla-tercera.txt 30 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
+          python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      # Todo lo que se descarga de npm se instala ANTES de que exista la llave: así ningún paquete de terceros corre
+      # con la frase, la llave o su clave a la vista. Vale para esta versión y para la anterior (la de main).
+      - name: Dependencias (esta versión y la anterior), sin la llave
+        run: |
+          set -o pipefail
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          {
+            ( cd apps/nexa-android && npm ci --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
+          } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
+
+
+
+
+      - name: APK (sin la firma fija, solo para estas pruebas)
+        working-directory: apps/nexa-android/android
+        run: |
+          S="$RUNNER_TEMP/salida"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon > "$RUNNER_TEMP/c.txt" 2>&1 && break; tail -n 40 "$RUNNER_TEMP/c.txt"; sleep 30; done
+          tail -n 60 "$RUNNER_TEMP/c.txt" > "$S/compilacion.txt"
+          cp app/build/outputs/apk/prueba/debug/app-prueba-debug.apk "$S/Nexa-prueba.apk"
+          cp app/build/outputs/apk/publica/debug/app-publica-debug.apk "$S/Nexa-publica.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-publica.apk" | grep -E "^package" | tee "$S/apk-publica.txt"
+          sha256sum "$S/Nexa-publica.apk" | tee -a "$S/apk-publica.txt"; grep -c FALL "$S/ordenes.txt" || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nexa-salida
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
+    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 65
     permissions:
@@ -20,9 +127,9 @@ jobs:
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: 2
+      max-parallel: 3
       matrix:
-        tramo: ['18p', '74g']
+        tramo: ['18p', '70g', '71g', '98p', '76p', '74g', '19p', '27p', '73p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -31,8 +138,6 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: nexa-salida
-          run-id: 51922428912
-          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/salida
       - run: touch "$RUNNER_TEMP/marca-inicio"
       - name: KVM para el emulador

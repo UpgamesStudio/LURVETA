@@ -104,9 +104,9 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("navegador")) {
                 final ManosNexa mm = ManosNexa.viva; if (mm == null) return; final String n = i.getStringExtra("navegador");
                 new Thread(() -> {
-                    int[] c = new int[2]; StringBuilder b = new StringBuilder();
-                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, c, b); }
-                    Log.i("NexaVe", "navegador " + n + ": páginas=" + c[0] + " textos=" + c[1] + " «" + b + "»");
+                    int[] va = new int[2]; StringBuilder b = new StringBuilder();
+                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, va, b); }
+                    Log.i("NexaVe", "navegador " + n + ": páginas=" + va[0] + " textos=" + va[1] + " «" + b + "»");
                 }).start(); return;
             }
             // «precios 1», después de «web tienda»: el catálogo sale del servidor de prueba, no de los datos fijos. «web_texto 1»: todo lo que dice la pantalla de la app
