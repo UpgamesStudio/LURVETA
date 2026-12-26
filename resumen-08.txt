@@ -1,0 +1,19 @@
+✓ su captura: «reproduce el audio que ella envió», desde otra app y sin notificación, pone el último audio de quien escribió (Mamita) y no va a YouTube
+✓ al terminar el audio vuelve a la app donde estaba
+✓ «el penúltimo audio de mamita» pone ese (a3), no el último
+✓ «el audio de ayer de mamita» sube por el chat hasta «AYER» y pone el de ayer (a1)
+✓ mientras suena el audio, un «nexa» que viene del audio no es una orden y el audio no se corta
+✓ «el audio que le mandé a mamita» pone el suyo
+✓ «los audios de mamita»: los dos seguidos, en orden; si WhatsApp no sigue solo, Nexa toca el siguiente
+✓ la misma Mamita en WhatsApp Business: con «en WhatsApp Business» pone el de Business
+✓ «lee en voz alta el último mensaje de mamita» sin notificación: lee lo último, y el texto con forma de orden solo se lee
+✓ «léeme el mensaje de mamita que habla del almuerzo» lo encuentra subiendo, lo lee y vuelve a la app
+✓ un grupo por la lupa de la app: lee quién dijo qué y, con «sí», pone el audio
+✓ un chat archivado que no es contacto (Papi): lo encuentra con la lupa y pone su audio
+✓ un audio sin descargar: lo descarga, espera y lo pone
+✓ un mensaje borrado se dice como borrado, sin silencio ni «listo»
+✓ «ella» con dos personas recientes: pregunta «¿De quién?» nombrándolas, y con «de Nati» lee la de Nati
+✓ con un chat abierto, «léelo» lee ese chat
+✓ leer lo que llega: se enciende por voz, lee entero lo que llega de Business y se apaga por voz
+✓ una canción sigue siendo música («pon el audio de la canción despacito»)
+TRAMO 08: 18 bien · 0 mal

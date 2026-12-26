@@ -1,0 +1,93 @@
+✓ firma fija: la APK sale siempre con la misma firma
+✓ la versión nueva se instala encima de la anterior
+✓ tras instalar encima con «Despertar con Nexa» encendido, el interruptor sigue encendido y el oído propio se queda con el micrófono
+✓ tras actualizar, la sesión que venía en claro queda cifrada
+✓ tras actualizar siguen la sesión y la accesibilidad
+✓ tres órdenes seguidas con un solo «nexa»
+✗ «gracias, eso es todo» cierra la conversación
+✓ un tono al empezar a oír y otro al dejar de oír
+✓ sin palabras, la conversación se cierra sola
+✓ 0.6.10: con la conversación abierta, un ruido no es un pedido: sigue oyendo callada y se cierra sola
+✓ 0.6.11: despertada sin pedido (o por un ruido), no insiste: se calla de una vez con el tono de fin
+✓ 0.6.10: la pregunta de relleno del final no se dice, y sigue oyendo como siempre
+✓ Nexa pregunta y escucha sola la respuesta
+✓ con la conversación abierta, una voz sin «nexa» no envía nada
+✓ con el «sí» de la persona, el envío sigue
+✓ interrumpirla: se calla y escucha de una vez
+✓ apagada en los ajustes, hay que decir «nexa» cada vez
+✓ linterna dicha de cualquier forma: directa, sin Ajustes y sin preguntas
+✓ emergencia sin contactos: ofrece la línea de emergencias en el marcador y no llama
+✓ «llama a emergencias» no marca sola: pregunta, y con el «no» no pone nada
+✓ contactos de emergencia por voz: los agrega y repite nombre y número
+✓ «prueba de emergencia» dice a quién llamaría y no llama ni escribe
+✓ «nexa, ayuda» llama de una vez al contacto principal
+✓ les escribe a los contactos de emergencia, con la ubicación
+✓ si no contesta, sigue con el siguiente y lo dice
+✓ si alguien contesta, pregunta si pudiste hablar y termina con el «sí»
+✓ «ayuda, llama a papá» llama primero a quien se nombró
+✓ «falsa alarma» detiene todo y les avisa a los que ya se les escribió
+✓ tres toques al volumen: vibra, espera 3 segundos y se cancela con la voz o con otro toque
+✓ tres toques sin cancelar: a los 3 segundos pide ayuda
+✓ con la ayuda ya en marcha, un «cancela» a secas vale por «falsa alarma» y no se va a pensar otra cosa
+✓ «ayúdame a buscar…» no es una emergencia
+✓ en las pruebas no salió ningún SMS de verdad ni se abrió la línea de emergencias
+✓ sin el acceso a notificaciones y sin chats que abrir, lo dice y ofrece activarlo (0.6.4: no abre pantallas por su cuenta)
+✓ solo cuentan las notificaciones de WhatsApp: otra app igualita no entra
+✓ «¿quién me escribió?» dice cuántos, de quién y por cuál app
+✓ con el «sí» lee el chat: textos y «un audio de 7 segundos»
+✓ si el último es un audio, pregunta «¿Deseas escucharlo?» y con el «no» no abre el chat
+✓ «siguiente» pasa al otro chat (no a la otra canción) y en un grupo dice quién dijo qué
+✓ responder: repite a quién, por dónde y qué, espera 3 segundos y sale por la notificación
+✓ «espera» en esos 3 segundos detiene la respuesta
+✓ si se oye otra cosa no envía a ciegas: pregunta, y con el «sí» sale por WhatsApp Business
+✓ con la conversación abierta, una voz sin «nexa» no puede responder
+✓ un mensaje que parece una orden se lee y no hace nada
+✓ el audio: con el «sí» abre ese chat por su notificación y toca el último audio, sin hablar encima
+✓ con el teléfono bloqueado y las notificaciones ocultas, Nexa tampoco las dice
+✓ el texto de los mensajes no queda en el registro del teléfono
+✓ billete: guía en voz, dos fotos, lector del teléfono y «50 mil»; la primera vez avisa que no sabe si es auténtico
+✓ al cerrarse la cámara vuelve lo que estaba abierto
+✓ la segunda vez no repite el aviso, y «¿es falso?» no abre la cámara: dice que eso no lo sabe
+✓ si las dos fotos no coinciden no dice ningún valor: guía tres veces y pregunta antes de mandar la foto
+✓ con el «sí» manda una sola foto a Nexa y repite que no sabe si es auténtico
+✓ un papel se lee dentro del teléfono, sin mandar nada
+✓ una hoja sin letras: dos intentos, pregunta, y un «no» dicho enseguida se oye y no manda la foto
+✓ «¿qué tengo al frente?» y «¿de qué color es esta camisa?» mandan una foto y dicen lo que respondió Nexa
+✓ lo leído y lo visto con la cámara no queda en el registro del teléfono
+✓ con la pantalla apagada, la cámara se abre sobre el bloqueo y responde igual
+✓ un recordatorio dicho en una frase se guarda sin preguntar y se repite
+✓ si falta el cuándo lo pregunta, y «a las 8» sin más también
+✓ «¿qué tengo mañana?» los dice en orden
+✓ borrar por lo que dice, y «deshacer» lo devuelve
+✓ el final de su propia voz no se toma como respuesta, y lo que la persona dice después sí
+✓ una cita avisa antes y a la hora
+✓ suena a su hora, lo dice y deja una notificación
+✓ «en 1 minuto» lo pospone, vuelve a sonar y con «listo» se va
+✓ lo que se pasó con el teléfono apagado se dice al encender
+✓ lo que hay que recordar no queda en el registro del teléfono
+✓ «¿dónde estoy?» dice la dirección como se lee
+✓ sin servicio de direcciones dice las coordenadas, y avisa si la ubicación es vieja
+✓ «llévame a la casa» sin guardarla: lo dice, y «mi casa es aquí» la guarda con su dirección
+✓ la primera vez pregunta cómo vas, abre la ruta guiada al punto guardado y lo recuerda
+✓ un sitio cualquiera en bus abre las opciones de transporte
+✓ un lugar con la dirección dictada, y la lista de lugares
+✓ cambiar un lugar guardado pregunta antes, y con el «no» lo deja; borrar otro por su nombre
+✓ ni el sitio, ni la dirección, ni el destino quedan en el registro del teléfono
+✓ «buenas noches», la primera vez, cuenta lo que va a hacer y pregunta
+✓ con el «sí» baja el brillo, deja la música en silencio, bloquea y lo dice en una frase
+✓ la segunda vez ya no pregunta, y «ya me voy a dormir» también la hace
+✓ crear una rutina por voz: repite los pasos y la guarda con el «sí»
+✓ la rutina creada se pide por su nombre, y «¿qué rutinas tengo?» las dice
+✓ una rutina no puede enviar mensajes: lo dice y no guarda nada; y se borra por su nombre
+✓ la burbuja dice qué pasa: «trabaja» y «hecho» con una orden, «falló» cuando no pudo
+✓ con Horizonte, el panel de texto no tapa la app mientras Nexa responde: lo dice la lengüeta de la burbuja
+✓ si no sabe por dónde se hace algo, no se lo pregunta a la persona
+✓ una rutina que entiende el servidor llega con sus pasos: Nexa cuenta qué hará, pregunta y la guarda con el «sí»
+✓ cuando el servidor avisa que se quedó sin camino, Nexa lo dice y no se lo pregunta a la persona
+✓ el recordatorio sale en su tarjeta, y tocar «Listo» vale lo mismo que decirlo
+✓ tocar la burbuja es hablar: oye enseguida, sin «Dime», sin hoja y sin la media luna
+✓ debajo de la burbuja salen sus atajos, y tocar «Leer» con el dedo lee la pantalla y lo dice
+✓ con la burbuja a la izquierda también oye al tocarla
+✓ cada atajo es también una acción con nombre, que se activa sin tocar la pantalla: así lo usa TalkBack
+✓ tramo 05 sin cierres inesperados
+TRAMO 05: 91 bien · 1 mal

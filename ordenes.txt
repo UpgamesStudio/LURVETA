@@ -1,0 +1,50 @@
+908 bien · 0 mal
+Parecido: 90 bien · 0 mal
+Cuidado: 113 bien · 0 mal
+86 bien · 0 mal
+136 bien · 0 mal
+Mensajes: 101 bien · 0 mal
+Billetes: 84 bien · 0 mal
+Recordatorios: 101 bien · 0 mal
+Lo que se repite: 223 bien · 0 mal
+Códigos y estafas: 148 bien · 0 mal
+No responde: 83 bien · 0 mal
+En Lurveta: 191 bien · 0 mal
+Lugares: 136 bien · 0 mal
+Rutinas: 108 bien · 0 mal
+Vetadas: 86 bien, 0 mal
+Gafas: 109 bien, 0 mal
+INICIO DE LURVETA OS: 351 bien · 0 mal
+ENCARGOS: 202 bien · 0 mal
+CREACIONES: 384 bien, 0 mal
+Creador: 148 bien · 0 mal
+Luego: 95 bien · 0 mal
+161 bien · 0 mal
+231 bien · 0 mal
+A tu gusto: 348 bien · 0 mal
+Guía: 131 bien · 0 mal
+Trato: 92 bien · 0 mal
+De usted: 255 bien · 0 mal
+Recados: 219 bien · 0 mal
+51 bien · 0 mal
+72 bien · 0 mal
+LeerPantalla: 44 bien · 0 mal
+Hilo: 55 bien · 0 mal · la vuelta más lenta tardó 137897 µs
+Programadas: 58 bien · 0 mal
+Version: 29 bien · 0 mal
+MensajeDia: 30 bien · 0 mal
+RUIDO: 82 bien · 0 mal
+CALLAR: 249 bien · 0 mal
+Lectura clara: 215 bien, 0 mal
+AlmaPrueba: 1018 bien · 0 mal
+CostumbresPrueba: 29 bien · 0 mal
+AUSENCIA: 63 bien, 0 mal
+Tono: 141 bien · 0 mal
+Horizonte: 139 bien · 0 mal
+Límites de la versión pública: 748 bien · 0 mal
+CompraPrueba: 125 bien, 0 mal
+Registros: 4 bien · 0 mal
+habla.txt: 101 de 101
+habla-nuevas.txt: 40 de 40
+habla-tercera.txt: 30 de 30
+✓ firma fija: la frase de ejemplo da la huella de siempre

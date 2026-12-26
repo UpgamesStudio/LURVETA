@@ -1,0 +1,57 @@
+servidor de prueba en :8787
+interruptor: casa=no
+interruptor: foto=no
+GET /casa → 404
+POST /nexus/chat 113 caracteres: "Busca en internet y dime una sola opción, la mejor, con su precio y de dónde sale: Buscar tres portatiles baratos"
+GET /nexus/app/version versión="20" (nada)
+interruptor: casa=gratis
+interruptor: foto=no
+GET /casa 
+POST /nexus/chat 113 caracteres: "Busca en internet y dime una sola opción, la mejor, con su precio y de dónde sale: Buscar tres portatiles baratos"
+interruptor: casa=si
+interruptor: foto=no
+GET /casa 
+GET /casa 
+GET /casa 
+POST /casa/encargos {"orden":"Buscar tres portatiles de menos de tres millones. De menos de dos millones y medio","pedido":"d8ed19ab-00dd-463a-b3c6-3edda3acdd28"}
+GET /casa/encargos 
+GET /casa/encargos 
+interruptor: encargo=avanza, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos 
+POST /casa/encargos/e7/pausar {}
+GET /casa/encargos 
+GET /casa/encargos 
+POST /casa/encargos/e7/seguir {}
+GET /casa/encargos 
+GET /casa/encargos 
+interruptor: encargo=avanza, quedan 1
+interruptor: foto=no
+interruptor: encargo=termina, quedan 1
+interruptor: foto=no
+interruptor: encargo=otros, quedan 3
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos/e7 
+GET /casa/archivos/a1 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /casa/encargos 
+DELETE /casa/encargos/e7 
+GET /casa/encargos 
+GET /casa/encargos/e9 
+GET /casa/encargos 
+GET /casa/encargos 
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+interruptor: encargo=avanza, quedan 2
+interruptor: foto=no
+interruptor: encargo=termina, quedan 2
+interruptor: foto=no

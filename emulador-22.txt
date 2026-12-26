@@ -1,0 +1,381 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 06:40 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANWo+miDrwr+Nb2ine7iYCikXighnePyp9wfcuYbdLm8q4GNA3I5evKR9QU8ZuGCp5UqlmVCfskTQ6BhrGT0DI+Hi/GhyDnKi4yOK6z7PbH9Kw6CfHGDIn/pqb01lVUFnpBw5DAFFc/BkShIaAW25ksRrXPG7vk6dqCsCf878tr2ysdqqj5YqBm1ta6fIfBlXywwWEOiZyvXWkTNnsXZ712Aoi4mfVQgcsrjad/FPNdZfz2lbtFNmP4hctVSIqDB/y08eFaW82zSg59fJUlIFWk2FFT07uClp3wHOjyRwe9xncvxYY+oUbKxB8afYzwCffyu12iMJ4ARg+lqJ01fwGJdG1qhOfPkGqAZ9xBT/yTfh1I/wkKPziQTyqiLzxFcKVAwmDy6FsLZeCscR5bMr0nV+I2bzXkM7fSYIqRwhZ+zFdtqrV40es27BaYObSoV/L3ndx0nQ8HXCNBH7zh5QqGQycLzOsli8u/1bzwlE7JGzXN6MV0+h0CCUqBJSPRVB+vdzdFchduPYcZKGfWSYVnRSozpNOYLTXK33wYuEANrF0BpawadmP2KRk3AsCAPbncJz6L2uJi0rJPBvBTht9kYCiLStiAyLL0zsHxTZJ3P/QgDfOidZFiS3HgReeNegT7KsfagsOaJfa+DMOFMBqlExIcsEqwX2T2lj9N9gLwrjr9CMAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f9ec3401000 as it is in the protected range from 0x7f9e23400000 to 0x7f9ec3600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37848 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.contacts]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.11 FILA 6: NO HACE NADA SIN UNA ORDEN CLARA ===
+wifi al empezar: 1
+wifi tras la charla: 1
+12-26 06:43:17.133  4094  4233 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 06:43:17.138  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:43:18.393  4094  4094 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 06:43:28.897  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:43:33.590  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:43:33.666  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:43:36.395  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:43:37.372  4094  4094 I ManosNexa: conversación: lo oído sin «nexa» no es una orden clara, no hago nada
+12-26 06:43:37.397  4094  4094 I ManosNexa: panel: tono de fin
+--- CHARLA SIN NEXA ---
+wifi tras el plan equivocado: 1
+12-26 06:43:48.659  4094  4233 I ManosNexa: plan: respuesta 200 en 1804 ms
+12-26 06:43:48.891  4094  4233 I ManosNexa: plan: descartado, el plan quería cambiar el wifi y la frase no lo nombra
+12-26 06:43:48.892  4094  4233 I ManosNexa: fin ok=false codigo=NO_NOMBRADO pasos=0
+12-26 06:43:50.344  4094  4094 I ManosNexa: panel: dice «No hice nada: no me quedó claro qué querías.»
+12-26 06:44:02.899  4094  4094 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 06:44:03.670  4094  4233 I ManosNexa: plan: respuesta 200 en 828 ms
+12-26 06:44:03.681  4094  4233 I ManosNexa: plan: descartado, el plan quería tocar «Apagar» y la frase no lo nombra
+12-26 06:44:03.682  4094  4233 I ManosNexa: fin ok=false codigo=NO_NOMBRADO pasos=0
+12-26 06:44:06.512  4094  4094 I ManosNexa: panel: dice «No hice nada: no me quedó claro qué querías.»
+--- PLAN QUE NO LO NOMBRA ---
+wifi tras callarla: 1
+12-26 06:44:13.325  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:13.356  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:17.533  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:17.544  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:21.537  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:21.629  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:24.786  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:24.827  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:27.900  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:27.902  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:45.750  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:45.751  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:44:49.256  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:44:49.258  4094  4094 I ManosNexa: panel: tono de fin
+--- CALLAR CON NEXA ---
+12-26 06:45:06.003  4094  4233 I ManosNexa: plan: respuesta 200 en 5248 ms
+12-26 06:45:06.003  4094  4233 I ManosNexa: plan: a improvisar
+12-26 06:45:08.742  4094  4233 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 06:45:10.517  4094  4094 I ManosNexa: panel: dice «El pulpo tiene tres corazones.»
+12-26 06:45:14.465  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:45:14.495  4094  4094 I ManosNexa: panel: tono de fin
+--- CALLAR MIENTRAS HABLA ---
+wifi tras «espera»: 1
+12-26 06:45:27.101  4094  4094 I ManosNexa: panel: dice «Apago el wifi.»
+12-26 06:45:33.738  4094  4233 I ManosNexa: ajuste: frenado con la voz antes de apagar wifi
+12-26 06:45:33.738  4094  4233 I ManosNexa: paso: Listo, no apagué el wifi.
+12-26 06:45:33.782  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:45:34.871  4094  4094 I ManosNexa: panel: dice «Listo, no apagué el wifi.»
+--- APAGAR CON ESPERA ---
+wifi tras apagar: 1
+wifi tras deshacer: 1
+12-26 06:45:40.963  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:45:42.571  4094  4094 I ManosNexa: panel: dice «Apago el wifi.»
+12-26 06:46:13.031  4094  4233 I ManosNexa: paso: Toqué el interruptor, pero el wifi sigue encendido. Ese toque queda en ti
+12-26 06:46:13.055  4094  4233 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 06:46:15.940  4094  4094 I ManosNexa: panel: dice «Toqué el interruptor, pero el wifi sigue encendido. Ese toque queda en ti.»
+12-26 06:46:24.655  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:46:24.733  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:46:27.768  4094  4233 I ManosNexa: paso: No apagué nada hace poco.
+12-26 06:46:27.769  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:46:29.086  4094  4094 I ManosNexa: panel: dice «No apagué nada hace poco.»
+--- APAGAR Y DESHACER ---
+frases de charla de fondo: 18
+wifi tras la charla de fondo: 1
+12-26 06:46:35.701  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:46:41.044  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:46:41.050  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:46:49.885  4094  4094 I ManosNexa: conversación: cerrada por silencio
+12-26 06:46:49.885  4094  4094 I ManosNexa: panel: tono de fin
+--- CHARLA DE FONDO ---
+wifi tras la charla abierta: 1
+12-26 06:47:28.647  4094  4233 I ManosNexa: paso: Subí el volumen al 60 por ciento
+12-26 06:47:28.649  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:47:30.964  4094  4094 I ManosNexa: panel: dice «Subí el volumen al 60 por ciento.»
+12-26 06:47:38.315  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:47:43.074  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:47:43.313  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:47:45.847  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:47:46.093  4094  4094 I ManosNexa: conversación: lo oído sin «nexa» no es una orden clara, no hago nada
+12-26 06:47:46.120  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:47:49.491  4094  4233 I ManosNexa: paso: Subí el volumen al 73 por ciento
+12-26 06:47:49.493  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:47:50.892  4094  4094 I ManosNexa: panel: dice «Subí el volumen al 73 por ciento.»
+12-26 06:47:57.172  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:48:02.420  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:48:02.424  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:48:05.737  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:06.408  4094  4094 I ManosNexa: conversación: lo oído sin «nexa» no es una orden clara, no hago nada
+12-26 06:48:06.429  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:09.692  4094  4233 I ManosNexa: paso: Subí el volumen al 86 por ciento
+12-26 06:48:09.698  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:48:10.439  4094  4094 I ManosNexa: panel: dice «Subí el volumen al 86 por ciento.»
+12-26 06:48:16.162  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:48:20.571  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:48:20.582  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:48:23.418  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:24.262  4094  4094 I ManosNexa: conversación: lo oído sin «nexa» no es una orden clara, no hago nada
+12-26 06:48:24.267  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:27.748  4094  4233 I ManosNexa: paso: El volumen ya está al máximo
+12-26 06:48:27.749  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:48:28.373  4094  4094 I ManosNexa: panel: dice «El volumen ya está al máximo.»
+12-26 06:48:34.408  4094  4094 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 06:48:39.407  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:48:39.431  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:48:42.029  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:42.417  4094  4094 I ManosNexa: conversación: lo oído sin «nexa» no es una orden clara, no hago nada
+12-26 06:48:42.418  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:45.499  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:48:47.739  4094  4233 I ManosNexa: paso: No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».
+12-26 06:48:47.755  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:48:48.107  4094  4094 I ManosNexa: panel: dice «No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».»
+--- CHARLA CON LA CONVERSACION ABIERTA ---
+=== 0.6.11 FILA 7: UNA SOLA PREGUNTA, DEJA CONTESTAR Y SE CALLA ===
+12-26 06:49:11.037  4094  4233 I ManosNexa: plan: respuesta 200 en 702 ms
+12-26 06:49:11.037  4094  4233 I ManosNexa: plan: pregunta
+12-26 06:49:11.038  4094  4233 I ManosNexa: fin ok=true codigo=PREGUNTA pasos=0
+12-26 06:49:11.474  4094  4094 I ManosNexa: panel: dice «¿Para cuándo?»
+12-26 06:49:14.677  4094  4094 I ManosNexa: panel: escuchando
+12-26 06:49:14.682  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:49:16.141  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:49:16.435  4094  4233 I ManosNexa: plan: respuesta 200 en 32 ms
+12-26 06:49:16.435  4094  4233 I ManosNexa: plan: ya pregunté una vez, no pregunto otra
+12-26 06:49:16.436  4094  4233 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-26 06:49:16.638  4094  4094 I ManosNexa: panel: dice «No te entendí bien, así que lo dejo así.»
+12-26 06:49:22.135  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:49:22.135  4094  4094 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 06:49:22.140  4094  4094 I ManosNexa: panel: tono de escucha
+--- NO ENCADENA PREGUNTAS ---
+12-26 06:49:24.698  4094  4233 I ManosNexa: plan: respuesta 200 en 523 ms
+12-26 06:49:24.699  4094  4233 I ManosNexa: plan: pregunta
+12-26 06:49:24.700  4094  4233 I ManosNexa: fin ok=true codigo=PREGUNTA pasos=0
+12-26 06:49:25.008  4094  4094 I ManosNexa: panel: dice «¿Para cuándo?»
+12-26 06:49:28.305  4094  4094 I ManosNexa: panel: escuchando
+12-26 06:49:28.317  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:49:28.914  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:49:28.914  4094  4094 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 06:49:28.914  4094  4094 I ManosNexa: panel: tono de fin
+--- SIN RESPUESTA SE CALLA ---
+wifi tras la pregunta olvidada: 1
+12-26 06:49:42.046  4094  4233 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 06:49:42.047  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:49:42.064  4094  4094 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 06:49:43.538  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:49:43.539  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:49:44.078  4094  4094 I ManosNexa: panel: se cierra con algo pendiente (por tiempo, iba a seguir tras hablar)
+12-26 06:49:48.313  4094  4233 I ManosNexa: plan: respuesta 200 en 554 ms
+12-26 06:49:48.314  4094  4233 I ManosNexa: plan: solo nombró algo, pregunto qué hago
+12-26 06:49:48.315  4094  4233 I ManosNexa: fin ok=true codigo=PREGUNTA pasos=0
+12-26 06:49:48.724  4094  4094 I ManosNexa: panel: dice «¿Qué hago con la tele?»
+12-26 06:49:52.867  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:49:53.340  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:49:53.340  4094  4094 I ManosNexa: panel: tono de fin
+--- PREGUNTA OLVIDADA ---
+12-26 06:49:57.274  4094  4233 I ManosNexa: plan: respuesta 200 en 534 ms
+12-26 06:49:57.281  4094  4233 I ManosNexa: plan: a improvisar
+12-26 06:49:57.463  4094  4233 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 06:49:57.705  4094  4094 I ManosNexa: panel: dice «El pulpo tiene tres corazones.»
+12-26 06:49:59.180  4094  4094 I ManosNexa: panel: interrumpida, escucha
+12-26 06:49:59.605  4094  4094 I ManosNexa: panel: escuchando
+12-26 06:49:59.641  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:50:00.940  4094  4094 I ManosNexa: panel: lo de encima no era para mí, sigo donde iba
+12-26 06:50:00.942  4094  4094 I ManosNexa: panel: dice «El pulpo tiene tres corazones.»
+12-26 06:50:03.082  4094  4094 I ManosNexa: panel: interrumpida, escucha
+12-26 06:50:03.515  4094  4094 I ManosNexa: panel: escuchando
+12-26 06:50:03.520  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:50:04.627  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:50:04.633  4094  4094 I ManosNexa: panel: tono de fin
+--- LE HABLAN ENCIMA ---
+=== 0.6.11 FILA 8: «ESCRIBIR» FIJO AL TOCAR LA BURBUJA ===
+atajo «Escribir» tras oír palabras: 845,1200
+12-26 06:50:17.206  4094  4094 I ManosNexa: horizonte: toque, a oír
+12-26 06:50:17.232  4094  4094 I ManosNexa: panel: escuchando
+12-26 06:50:18.070  4094  4094 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 06:50:26.733  4094  4094 I ManosNexa: horizonte: atajo «Repetir» en 466,1200
+12-26 06:50:26.733  4094  4094 I ManosNexa: horizonte: atajo «Leer» en 655,1200
+12-26 06:50:26.733  4094  4094 I ManosNexa: horizonte: atajo «Escribir» en 845,1200
+12-26 06:50:28.033  4094  4094 I ManosNexa: horizonte: atajo «Escribir»
+12-26 06:50:28.123  4094  4094 I ManosNexa: panel: escribiendo, la escucha se pausa
+12-26 06:50:28.183  4094  4094 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 06:50:31.747  4094  4094 I ManosNexa: prueba: oído=apagada desde=nadie ajuste=false pausa=true (1) nota=«»
+--- ESCRIBIR FIJO ---
+=== CALLADA JUSTO AL TERMINAR ===
+=== CALLADA A MITAD DE UNA TAREA ===
+12-26 06:51:50.865  4094  4233 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:51:53.439  4094  4233 I ManosNexa: paso: Deslicé hacia abajo
+12-26 06:51:53.818  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:51:53.819  4094  4094 I ManosNexa: callada: para lo que estaba haciendo
+12-26 06:51:54.210  4094  4233 I ManosNexa: fin ok=false codigo= pasos=2
+con «cállate»: 0 cosas después de callarla
+12-26 06:52:07.790  4094  4233 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:52:10.956  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:52:10.966  4094  4094 I ManosNexa: callada: para lo que estaba haciendo
+12-26 06:52:12.096  4094  4233 I ManosNexa: fin ok=false codigo= pasos=1
+con «para»: 0 cosas después de callarla
+12-26 06:52:24.796  4094  4233 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:52:27.196  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:52:27.238  4094  4094 I ManosNexa: callada: para lo que estaba haciendo
+12-26 06:52:28.596  4094  4233 I ManosNexa: fin ok=false codigo= pasos=1
+con «apágate»: 0 cosas después de callarla
+=== UN SÍ QUE ES NO ===
+12-26 06:52:40.747  4094  4233 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 06:52:40.762  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:52:41.176  4094  4094 I ManosNexa: panel: dice «Listo. Mañana a las 3:00 de la tarde te recuerdo: entregar la tarea de calculo.»
+12-26 06:52:41.902  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:52:41.904  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:52:45.157  4094  4233 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 06:52:45.158  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:52:45.255  4094  4094 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 06:52:45.263  4094  4094 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 06:52:47.818  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:52:47.965  4094  4233 I ManosNexa: paso: Listo, no lo borro.
+12-26 06:52:47.967  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:52:48.087  4094  4094 I ManosNexa: panel: dice «Listo, no lo borro.»
+12-26 06:52:51.839  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:52:51.865  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:52:52.123  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:52:52.124  4094  4094 I ManosNexa: conversación: cerrada por la persona
+12-26 06:52:52.126  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:52:54.413  4094  4233 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 06:52:54.413  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:52:54.464  4094  4094 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 06:52:54.466  4094  4094 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 06:52:57.057  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:52:57.151  4094  4233 I ManosNexa: paso: Listo, no lo borro.
+12-26 06:52:57.152  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:52:57.250  4094  4094 I ManosNexa: panel: dice «Listo, no lo borro.»
+12-26 06:53:01.005  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:53:01.012  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:53:01.256  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:53:01.257  4094  4094 I ManosNexa: conversación: cerrada por la persona
+12-26 06:53:01.262  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:53:03.502  4094  4233 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 06:53:03.504  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:03.555  4094  4094 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 06:53:03.570  4094  4094 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 06:53:06.098  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:53:06.446  4094  4233 I ManosNexa: paso: Listo, no lo borro.
+12-26 06:53:06.447  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:06.519  4094  4094 I ManosNexa: panel: dice «Listo, no lo borro.»
+12-26 06:53:10.270  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:53:10.276  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:53:10.566  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:53:10.568  4094  4094 I ManosNexa: conversación: cerrada por la persona
+12-26 06:53:10.573  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:53:12.900  4094  4233 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 06:53:12.901  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:13.131  4094  4094 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 06:53:13.132  4094  4094 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 06:53:15.512  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:53:15.625  4094  4233 I ManosNexa: paso: Listo, no lo borro.
+12-26 06:53:15.626  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:15.819  4094  4094 I ManosNexa: panel: dice «Listo, no lo borro.»
+12-26 06:53:19.531  4094  4094 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 06:53:19.565  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:53:19.843  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:53:19.856  4094  4094 I ManosNexa: conversación: cerrada por la persona
+12-26 06:53:19.869  4094  4094 I ManosNexa: panel: tono de fin
+--- NO BORRA ---
+sigue el recordatorio: 1
+12-26 06:53:27.474  4094  4233 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 06:53:27.537  4094  4094 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».»
+12-26 06:53:30.398  4094  4233 I ManosNexa: paso: Listo, no apago nada
+12-26 06:53:30.727  4094  4094 I ManosNexa: panel: dice «Listo, no apago nada.»
+12-26 06:53:37.935  4094  4233 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 06:53:38.110  4094  4094 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».»
+12-26 06:53:40.705  4094  4233 I ManosNexa: paso: Listo, no apago nada
+12-26 06:53:41.036  4094  4094 I ManosNexa: panel: dice «Listo, no apago nada.»
+12-26 06:53:48.238  4094  4233 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 06:53:48.373  4094  4094 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».»
+12-26 06:53:51.326  4094  4233 I ManosNexa: paso: Listo, no apago nada
+12-26 06:53:51.670  4094  4094 I ManosNexa: panel: dice «Listo, no apago nada.»
+sigue prendido: 1
+--- NO APAGA ---
+=== NUNCA OYE SIN QUE SE VEA ===
+12-26 06:53:59.227  4094  4233 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 06:53:59.227  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:59.251  4094  4094 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 06:54:05.893  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:54:10.762  4094  4094 I ManosNexa: panel: se apagó la pantalla, deja de oír
+12-26 06:54:10.762  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:54:10.763  4094  4094 I ManosNexa: horizonte: suena el fin
+12-26 06:54:10.763  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:54:13.801  4094  4094 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- SE APAGA LA PANTALLA ---
+12-26 06:54:14.971  4094  4233 I ManosNexa: paso: ¿Cuándo te lo recuerdo?
+12-26 06:54:14.971  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:54:14.996  4094  4094 I ManosNexa: panel: dice «¿Cuándo te lo recuerdo?»
+12-26 06:54:18.804  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:54:21.043  4094  4094 I ManosNexa: panel: callada por la persona
+12-26 06:54:21.044  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:54:21.046  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:54:21.048  4094  4094 I ManosNexa: horizonte: suena el fin, siempre
+--- LA LLAMAN APAGADO ---
+a oscuras 1: 0
+a oscuras 2: 0
+a oscuras 3: 0
+12-26 06:55:05.290  4094  4233 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 06:55:05.291  4094  4233 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:55:05.987  4094  4094 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 06:55:12.570  4094  4094 I ManosNexa: panel: tono de escucha
+12-26 06:55:13.993  4094  4094 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-26 06:55:13.993  4094  4094 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 06:55:13.993  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:55:14.038  4094  4094 I ManosNexa: horizonte: suena el fin
+--- PREGUNTA SIN RESPUESTA APAGADO ---
+12-26 06:55:18.802  4094  4094 I ManosNexa: panel: dice «Dime»
+12-26 06:55:20.175  4094  4094 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 06:55:20.175  4094  4094 I ManosNexa: panel: tono de fin
+12-26 06:55:20.672  4094  4094 I ManosNexa: panel: se cierra con algo pendiente (por tiempo, iba a seguir tras hablar)
+--- DESPERTAR FALSO ---
+--- FIN DEL TRAMO 22 ---
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

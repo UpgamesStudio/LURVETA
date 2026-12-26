@@ -1,0 +1,12 @@
+✓ con mucho texto, «qué dice ahí» no lee todo: dice qué partes hay y pregunta cuál
+✓ con «los precios», lee cada precio con su producto
+✓ con errores del dictado («q dise ahi», «leme el titulo») entiende igual, y «lo de abajo» lee lo de abajo
+✓ un aviso encima se lee de una, con sus botones
+✓ «cuál es esa letra» la deletrea
+✓ con texto seleccionado, «léeme esto» lee lo seleccionado
+✓ una foto con letras y sin texto: se lo pide al lector de imagen, que dice si no alcanza a leer
+✓ en una página web, «lee el segundo párrafo» lee ese
+✓ «lee todo» va por trozos y pregunta «¿Sigo?»; con «para» se calla
+✓ «habla más despacio» y «velocidad normal» cambian el ritmo de su voz
+✓ en WhatsApp y en Business, «qué dice ahí» y «léeme esto» leen el chat abierto
+TRAMO 09: 11 bien · 0 mal

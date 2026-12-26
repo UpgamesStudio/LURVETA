@@ -1,0 +1,185 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 06:44 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADcw8MV5evkTbr4BB8KsuMF4GtYokaIB3XkhVZhceAIkT7BQQfh/KZS+9q7hDj3BeziH5c9AVnA6yZWtHww4uV3HLphk9RpC1m21ovxxFwNmhNU8Shs8Kn3ZMJxD+5jsbcAfzY8PiZg/1WYYoYFlxj2uaCSnkMFC+1sd/sCc4nwpeXVM+fWO0D4wiLoaVlAJeZP65stHsK8w7EuU9prTss2deC4MAUiaZNk2e4iYnm9+aixQQkP01ay9WLPvBrsc/TP61RH8WkEwP5iIjc7dO4Nwsu4NTZtjP9jmH1R9+riBiU9k51xhXTStLAgjg0YqvDHxN/6fRcoQJY+57xJzXlrekvympq7JstH2HwkPk5R1yIHX5dB57WBUeuqBOSBRGPlFLVHEO/NfSjD79XnZJjOZ8KrgqghW0n7uSmKez1PRyxIZkvVWqPAdw6fDXImwBcMJEs7bpgqyLAJd7OmGdgs5aLS38U8Cocxw/v252dFMoRP5PAiwhjkR4/Nceqz1eeqLmEhLMeyabDROsG6m5wn3KFaQqrdbwxdUIkUZWeALJNwTk9iBX68+l75n1TLdfA7BaaAcG7NvhTcBPU3bTow9Y8k16kdRE8bBrnrcoabf2/bU+6LqJ19KrbTBnWtwVCoE4p/JMnRnJ5z56BA7n1i1ipivMJQN8igLMY5lyROb/TbvZAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f2c79201000 as it is in the protected range from 0x7f2bd9200000 to 0x7f2c79400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38112 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 DOCUMENTOS ===
+12-26 06:46:57.789  3907  4040 I ManosNexa: creaciones: empezó word
+12-26 06:46:57.790  3907  4040 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 06:46:57.791  3907  4040 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:47:00.646  3907  3907 I ManosNexa: creaciones: pantalla haciendo
+12-26 06:47:00.733  3907  3907 I ManosNexa: panel: página «haciendo»
+12-26 06:47:00.736  3907  3907 I ManosNexa: panel: dice «Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.»
+--- SE PIDE LA CARTA ---
+celular apagado: si
+celular encendido otra vez
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Te hice la carta»
+12-26 06:47:49.320  1480  2445 I ManosNexa: creaciones: word lista, se avisa
+--- CARTA LISTA AL ENCENDER ---
+NO LLEGÓ A TIEMPO: 1 × «creaciones: se ve»
+NO LLEGÓ A TIEMPO: 1 × «La envío así»
+enviados tras el no: 0
+NO LLEGÓ A TIEMPO: 2 × «La envío así»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, le envié a Laura»
+12-26 06:50:29.510  3256  3469 I ManosNexa: paso: No encontré resultados en la pantalla para abrir el primero
+12-26 06:50:29.512  3256  3469 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 06:50:43.487  3256  3256 I ManosNexa: conversación: cerrada por silencio
+12-26 06:51:02.908  3256  3469 I ManosNexa: paso: ¿Qué le escribo a Laura?
+12-26 06:51:02.909  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:51:38.787  3256  3469 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:51:40.688  3256  3469 I ManosNexa: paso: Deslicé hacia abajo
+12-26 06:51:46.103  3256  3469 I ManosNexa: paso: Volví atrás
+12-26 06:51:47.654  3256  3469 I ManosNexa: paso: Fui al inicio
+12-26 06:51:48.309  3256  3469 I ManosNexa: fin ok=true codigo= pasos=4
+12-26 06:52:09.313  3256  3256 I ManosNexa: conversación: cerrada por silencio
+12-26 06:52:19.867  3256  3469 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:52:22.034  3256  3469 I ManosNexa: paso: Deslicé hacia abajo
+12-26 06:52:25.866  3256  3469 I ManosNexa: paso: Volví atrás
+12-26 06:52:27.805  3256  3469 I ManosNexa: paso: Fui al inicio
+12-26 06:52:28.937  3256  3469 I ManosNexa: fin ok=true codigo= pasos=4
+12-26 06:52:45.078  3256  3256 I ManosNexa: conversación: cerrada por silencio
+--- LA CARTA ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] estoy haciendo»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] cambio»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] cambié»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] guardé en Descargas»
+XLSX: fórmulas 1 · 1460000 True
+12-26 06:53:10.309  3256  3469 I ManosNexa: creaciones: empezó excel
+12-26 06:53:10.309  3256  3469 I ManosNexa: paso: Ya lo estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 06:53:10.310  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:10.620  3256  3256 I ManosNexa: creaciones: pantalla haciendo
+12-26 06:53:11.439  3256  3256 I ManosNexa: panel: página «haciendo»
+12-26 06:53:38.065  3256  6675 I ManosNexa: creaciones: excel lista, delante
+12-26 06:53:38.068  3256  3256 I ManosNexa: creaciones: pantalla lista
+12-26 06:53:38.149  3256  3256 I ManosNexa: panel: página «creación»
+12-26 06:53:40.985  3256  3256 I ManosNexa: creaciones: se ve
+12-26 06:53:47.647  3256  3469 I ManosNexa: paso: Ya lo cambio.
+12-26 06:53:47.648  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:53:47.734  3256  3256 I ManosNexa: creaciones: pantalla haciendo
+12-26 06:53:47.787  3256  3256 I ManosNexa: panel: página «haciendo»
+12-26 06:54:16.454  3256  6936 I ManosNexa: creaciones: excel lista, delante
+12-26 06:54:16.460  3256  3256 I ManosNexa: creaciones: pantalla cambio
+12-26 06:54:16.511  3256  3256 I ManosNexa: panel: página «creación»
+12-26 06:54:42.269  3256  3469 I ManosNexa: paso: Listo, así queda.
+12-26 06:54:42.269  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:54:42.272  3256  3256 I ManosNexa: creaciones: pantalla lista
+12-26 06:54:43.305  3256  3256 I ManosNexa: creaciones: se ve
+12-26 06:54:46.415  3256  3469 I ManosNexa: paso: Listo, lo guardé en Descargas como «Gastos del mes.xlsx». Si quieres que lo mande, dime a quién.
+12-26 06:54:46.418  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:54:46.653  3256  3256 I ManosNexa: panel: página «guardar»
+12-26 06:54:50.816  3256  3256 I ManosNexa: panel: se cierra con algo pendiente (por tiempo, iba a seguir tras hablar)
+--- EL EXCEL ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] estoy haciendo»
+12-26 06:55:20.920  3256  3469 I ManosNexa: creaciones: empezó presentacion
+12-26 06:55:20.931  3256  3469 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 06:55:20.936  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:55:21.346  3256  3256 I ManosNexa: creaciones: pantalla haciendo
+12-26 06:55:21.719  3256  3256 I ManosNexa: panel: página «haciendo»
+12-26 06:55:49.851  3256  7403 I ManosNexa: creaciones: presentacion lista, delante
+12-26 06:55:49.854  3256  3256 I ManosNexa: creaciones: pantalla lista
+12-26 06:55:49.871  3256  3256 I ManosNexa: panel: página «creación»
+12-26 06:55:51.516  3256  3256 I ManosNexa: creaciones: se ve
+12-26 06:55:57.505  3256  3469 I ManosNexa: paso: ensayo
+12-26 06:55:57.508  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:55:57.615  3256  3256 I ManosNexa: panel: página «ensayo»
+12-26 06:56:03.919  3256  3469 I ManosNexa: paso: ensayo
+12-26 06:56:03.921  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:56:03.987  3256  3256 I ManosNexa: panel: página «ensayo»
+--- LA PRESENTACION ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Tienes cuatro»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Aquí está: gastos del mes»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Aquí está: el ciclo del agua»
+NO LLEGÓ A TIEMPO: 2 × «panel: dice «Aquí está: el ciclo del agua»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «¿Borro la página»
+después del no: 4
+NO LLEGÓ A TIEMPO: 2 × «panel: dice «¿Borro la página»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] borré»
+después del sí: 4
+12-26 06:56:13.690  3256  3469 I ManosNexa: paso: Tienes cuatro: la página «El ciclo del agua», la presentación «El sistema solar», el Excel «Gastos del mes», el Word «Solicitud de permiso laboral». Dime cuál abro.
+12-26 06:56:13.696  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:56:13.862  3256  3256 I ManosNexa: creaciones: pantalla mias
+12-26 06:56:13.888  3256  3256 I ManosNexa: panel: página «mias»
+12-26 06:56:48.348  3256  3469 I ManosNexa: paso: Abriendo Ajustes
+12-26 06:56:53.267  3256  3469 I ManosNexa: paso: Entrando a Network & internet
+12-26 06:56:57.064  3256  3469 I ManosNexa: paso: Volví atrás
+12-26 06:57:00.326  3256  3469 I ManosNexa: paso: Fui al inicio
+12-26 06:57:02.314  3256  3469 I ManosNexa: fin ok=true codigo= pasos=4
+12-26 06:57:13.664  3256  3469 I ManosNexa: paso: Aquí está: el ciclo del agua.
+12-26 06:57:13.665  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:57:14.132  3256  3256 I ManosNexa: panel: página «lista»
+12-26 06:57:14.181  3256  3256 I ManosNexa: creaciones: pantalla lista
+12-26 06:57:15.791  3256  3256 I ManosNexa: creaciones: se ve
+12-26 06:58:03.383  3256  3469 I ManosNexa: paso: Aquí está: el ciclo del agua.
+12-26 06:58:03.384  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:58:03.753  3256  3256 I ManosNexa: creaciones: pantalla lista
+12-26 06:58:04.134  3256  3256 I ManosNexa: panel: página «lista»
+12-26 06:58:49.751  3256  8300 I ManosNexa: prueba: creación lista: "El ciclo del agua"
+12-26 06:58:58.880  3256  3469 I ManosNexa: paso: ¿Borro la página del ciclo del agua?
+12-26 06:58:58.883  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 06:59:29.838  3256  3469 I ManosNexa: paso: ¿Borro la página del ciclo del agua?
+12-26 06:59:29.839  3256  3469 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 07:00:04.661  3256  3469 I ManosNexa: paso: Abriendo Ajustes
+12-26 07:00:09.521  3256  3469 I ManosNexa: paso: Entrando a Network & internet
+12-26 07:00:11.780  3256  3469 I ManosNexa: paso: Volví atrás
+12-26 07:00:15.554  3256  3469 I ManosNexa: paso: Fui al inicio
+12-26 07:00:17.326  3256  3469 I ManosNexa: fin ok=true codigo= pasos=4
+--- LO GUARDADO ---

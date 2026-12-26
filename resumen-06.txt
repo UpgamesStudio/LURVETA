@@ -1,0 +1,109 @@
+✓ candado: «abre Nequi» y «abre mi banco» no abren nada y dicen por qué
+✓ candado: una app vetada tampoco se abre por otro nombre
+✓ candado: con la app vetada delante la burbuja se esconde
+✓ candado: ahí no lee, no captura, no toca y no escribe, lo pida la voz, el plan o los pasos pensados
+✓ candado: nada de esa pantalla sale del teléfono
+✓ candado: lo que no toca esa app sigue sirviendo, y al salir vuelve la burbuja
+✓ seguir oyendo: con los tonos encendidos, tres órdenes con un solo «nexa»
+✓ seguir oyendo: los tonos y la voz de Nexa no cuentan como música
+✓ seguir oyendo: un sonido de verdad de otra app sí se nota, y al acabarse deja de notarse
+✓ con sonido de fondo también queda oyendo, bajando lo que suena
+✓ con sonido de fondo, lo que dice el video no se toma por orden y una orden corta sí
+✓ con sonido de fondo, un «nexa» oído no envía sin un sí
+✓ un «nexa» que llega con otra app sonando tampoco envía sin un sí
+✓ cuando deja de sonar, la conversación abierta vuelve a ser la de siempre
+✓ el «sí» se pide con el sonido en pausa, y lo que protege el celular no se cambia por una voz que pudo salir del teléfono
+✓ …y tras responder, lo que sonaba sigue
+✓ «pregúntale a mamita cómo está»: sin preguntar de tú o de usted (de tú por defecto), dice el texto antes de enviarlo
+✓ …le llega a Mamita «¿Cómo estás?», una sola vez, comprobado, y vuelve a la app donde estaba
+✓ «espera» en esos 3 segundos detiene el mensaje
+✓ si se abre el chat de otra persona, no envía nada, borra lo escrito y lo dice
+✓ si el botón de enviar no responde, no dice «le envié»: dice que quedó escrito y no salió
+✓ «envíale a mamita dos teamo» son dos mensajes que dicen «Te amo»
+✓ «escribe los amo y envía el mensaje» en el grupo: escribe «Los amo», lo envía y lo dice
+✓ por partes: «escribe los amo» avisa que no lo ha enviado, y «envía el mensaje» lo envía
+✓ «claro que no», «sí, espera» y «no, así está bien»: no envía
+✓ un texto que no escribió Nexa se lee y se pregunta antes de enviarlo
+✓ «pregúntale cómo está» sin decir a quién va al chat que está a la vista
+✓ «reproduzca el audio en el chat»: toca el último audio del chat abierto y solo dice que suena después de comprobarlo
+✓ un audio que no arranca: lo intenta una vez más y dice que no suena, no que lo reprodujo
+✓ un mensaje dudoso se le pide pulir al servidor, se dice ya pulido y así llega («¿Almorzaste ya?»)
+✓ si el servidor devuelve algo que no se dijo (un enlace, una cifra), no se usa: sale el texto del teléfono
+✓ con un servidor que aún no tiene esa pieza, el mensaje sale igual que hoy
+✓ al servidor solo viaja lo dictado, con el trato y el tipo, y la app manda su versión para recibir lo nuevo
+✓ una pregunta que llega por el plan del servidor sale bien escrita («¿Cómo sigues?»)
+✓ «pregúntale a…» a un asistente: envía la pregunta, espera su respuesta y lee solo lo nuevo (ni la conversación vieja ni los botones)
+✓ …lo que respondió no queda en el registro del teléfono, y Nexa vuelve a la app donde estaba
+✓ «pon el audio que envió nati en whatsapp», sin chat a la vista: abre su chat, toca su último audio y comprueba que suena
+✓ mantener presionada la burbuja: avisa, escucha mientras la sostienes y al soltarla hace lo que dijiste (punto 43)
+✓ deslizar a la izquierda mientras la sostienes cancela y no hace nada
+✓ con el dedo de verdad, presionar sin mover la sostiene y soltar la suelta
+✓ al terminar una tarea dice «¿Necesitas algo más?» una vez, sigue oyendo y «no gracias» la cierra (punto 5)
+✓ tras «¿necesitas algo más?», otra orden sin «nexa» se hace
+✓ al pausar la música no pregunta «¿necesitas algo más?»
+✓ «toma una foto» (su frase): abre la cámara, avisa «tres, dos, uno», dispara y comprueba la foto nueva; no toma una captura
+✓ «tómame una selfie», con la cámara abierta: cambia a la de adelante y dispara
+✓ si la foto no queda guardada, no dice «listo»: dice que no pudo comprobarlo
+✓ una llamada de WhatsApp Business se anuncia con quién llama y por dónde
+✓ …con «sí» pulsa «Contestar» de la propia notificación, una sola vez
+✓ …durante la llamada «di nexa» espera, y al colgar vuelve a oír
+✓ una videollamada de WhatsApp avisa que es con cámara, y con «no» pulsa «Rechazar»
+✓ si quien llama cuelga antes, un «sí» tardío no pulsa nada
+✓ una llamada que timbra no se cuenta como mensaje, y si no se entiende la respuesta se deja sonando sin pulsar nada
+✓ «avísame si llega alguna notificación» (su frase): lo enciende y confirma qué avisa y hasta cuándo; lo que llegó antes no se dice
+✓ llega algo de una app cualquiera: dice de qué app y su título
+✓ escribe Mamita: dice quién y por dónde y pregunta si lo lee; con «sí», lo lee
+✓ una ráfaga y un grupo se dicen juntos, una sola vez, y con «no» no se lee nada
+✓ un código de verificación y un aviso de banco nunca se dicen en voz alta
+✓ «¿cuál fue mi última notificación?» (era la del banco: solo dice de qué app) y «¿cuántas tengo?»
+✓ «ya no me avises» lo apaga, y lo que llega después no se dice
+✓ con el celular bloqueado con PIN, la hora se sigue diciendo sin desbloquear
+✓ el permiso de lo privado no se enciende con el celular bloqueado
+✓ «¿quién me escribió?» con el celular bloqueado pide desbloquear, y con el PIN dicho entra y lo dice
+✓ …y antes del PIN no dijo nada de los mensajes
+✓ la agenda sin el PIN correcto no se dice
+✓ …y apenas la persona desbloquea, Nexa sigue con lo pedido
+✓ con el celular desbloqueado el permiso sí se enciende, y entonces dice quién escribió sin desbloquear
+✓ «nexa, pide desbloquear» lo quita también con el celular bloqueado, y vuelve a pedir el desbloqueo
+✓ con el celular bloqueado, de lo que llega solo dice la app y pide desbloquear para el resto
+✓ micrófono en uso pero mudo (su captura): Nexa lo nota y pasa a escuchar desde accesibilidad
+✓ …si tampoco ahí llega sonido lo dice en voz alta una sola vez, y avisa cuando vuelve
+✓ un cuarto en silencio de verdad no se confunde con un micrófono mudo
+✓ si el reconocimiento dentro del teléfono no tiene español, pasa al reconocedor del sistema y sigue oyendo
+✓ si ningún reconocedor puede, no se queda callada: lo dice una vez con la causa, y avisa cuando vuelve
+✓ el reconocedor entrega varias versiones y «nexa» está en la tercera: la orden se cumple
+✓ una palabra que suena casi igual, al empezar la frase, también despierta («next qué día es hoy»)
+✓ …pero con cuidado: un envío oído así pide «sí», y con «no» no sale nada
+✓ esa palabra en medio de una frase no despierta a Nexa
+✓ hay sonido y el reconocedor no nota ninguna voz: cambia de oído y, si tampoco, lo dice una vez
+✓ …y en cuanto nota una voz, vuelve a oír y avisa; los ajustes dicen cuántas escuchas hubo y cuántas con voz
+✓ la sesión se guarda cifrada: el pase no está en claro en los ajustes del teléfono
+✓ al salir se borra del teléfono y el servidor recibe el cierre
+✓ si el teléfono cierra el servicio de escucha, Nexa lo revive sola sin abrir la app
+✓ si Android no deja arrancar ese servicio con la app cerrada, escucha desde accesibilidad y la orden se cumple
+✓ …y al pasar a ese otro oído comprueba que desde ahí el micrófono sí entrega sonido
+✓ si el oído se queda trabado, el vigilante lo rehace
+✓ una pausa que nadie soltó se reanuda sola
+✓ si no puede oír de ninguna forma, lo dice en voz alta una sola vez y no apaga el ajuste
+✓ cuando el micrófono vuelve, lo dice y queda oyendo
+✓ con el proceso de Nexa muerto por el teléfono, revive, vuelve a oír sola y cumple la orden
+✓ la versión que se reparte se compila y lleva la misma firma que la de prueba
+✓ la versión que se reparte no es depurable ni trae las piezas de prueba
+✓ la versión que se reparte no acepta tráfico sin cifrar
+✓ la de prueba sí trae sus piezas: la comprobación de arriba mira de verdad
+✓ la versión que se reparte entra encima de la de prueba, arranca con sus manos y no es depurable
+✓ la versión que se reparte no deja ningún detalle en el registro del teléfono
+✓ tramo 06 sin cierres inesperados
+✓ sin oído, queda la burbuja tachada y la tarjeta «No te estoy oyendo» de la pantalla 1-2
+✓ tocarla oye sin hoja encima, y su atajo «Escribir» deja de oír para escribir (0.6.9, Horizonte)
+✓ tocarla otra vez mientras oye deja de oír sin hacer nada
+✓ con una app de banco delante sale «Aquí no entro» una vez (pantalla 3-2)
+✓ antes de borrar un recordatorio pregunta «¿Lo borro?» en su hoja, y con el «no» no borra (pantalla 3-1)
+✓ …y con el botón «Sí, bórralo» lo borra
+✓ lo que llega sale en su hoja «¿Te lo leo?» con «Sí, léemelo» y «Después» (pantalla 2-2)
+✓ con el celular bloqueado, la tarjeta sobre el bloqueo dice solo la app (pantalla 2-3)
+✓ con el celular bloqueado, lo privado muestra «Primero desbloquea» sobre el bloqueo (pantalla 3-3)
+✓ antes de enviar sale su hoja con el mensaje, la cuenta atrás y «Enviar ya» / «Espera» (pantalla 2-1)
+✓ antes de la foto, arriba y sobre la cámara, sale «Tres, dos, uno.» y se quita antes de disparar (pantalla 3-5)
+✓ la llamada que entra sale a pantalla completa con el aro grande, quién y por dónde, y «Contestar» / «Rechazar» (pantalla 2-4)
+TRAMO 06: 108 bien · 0 mal

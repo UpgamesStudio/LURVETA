@@ -1,0 +1,2 @@
+--------- beginning of crash
+12-26 06:45:36.280 F/libc    ( 1678): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7a88e68a6573 in tid 2171 (BG Thread #3), pid 1678 (earchbox:search)

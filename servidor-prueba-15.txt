@@ -1,0 +1,24 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/manos (límites) → {"tipo":"llamar","contacto":"Soporte Falso"}
+POST /nexus/manos (límites) → {"tipo":"emergencia"}
+POST /nexus/manos (límites) → {"tipo":"tocar","texto":"Comprar"}
+POST /nexus/plan frase="mi clave del wifi es [clave no guardada]" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="mi clave del wifi es [clave no guardada]: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=20 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/asistir modo=traducir letras=149 pregunta=""
+POST /nexus/asistir modo=describir letras=149 pregunta=""
+POST /nexus/manos (límites) → {"tipo":"tocar","texto":"Comprar"}
+DELETE /nexus/datos canal=publica
+DELETE /casa → 404
+POST /nexus/asistir modo=preguntar letras=99 pregunta="qué cuesta eso en mi pantalla"
+POST /nexus/asistir modo=traducir letras=99 pregunta=""
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+GET /tienda/ventana/b5f0a1b2c3d4e5f6a7b8c9d0 canal=publica
+GET /tienda/ventana/65f0a1b2c3d4e5f6a7b8c9d0 canal=publica
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan

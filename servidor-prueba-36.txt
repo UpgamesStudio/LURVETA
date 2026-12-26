@@ -1,0 +1,117 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"word","pedido":"hazme una carta para mi jefe pidiendo permiso el viernes","id":"f18d116f-544e-42ba-acd2-6ee6f8440210"}
+interruptor: creacion=termina (word), hay 1
+interruptor: foto=no
+GET /creaciones/bfaec26e6400ec82c3d67d4a/vista 
+GET /creaciones/bfaec26e6400ec82c3d67d4a/archivo 
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/plan frase="todavía no" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="todavía no [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="todavía no [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"deslizar","direccion":"abajo"}
+POST /nexus/manos paso=2 tarea="todavía no [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=28 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="todavía no [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="todavía no [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
+POST /nexus/plan frase="sí, envíala" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="sí, envíala [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="sí, envíala [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"deslizar","direccion":"abajo"}
+POST /nexus/manos paso=2 tarea="sí, envíala [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="sí, envíala [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"deslizar","ok":true,"texto":"Deslicé hacia abajo"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="sí, envíala [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
+POST /creaciones {"clase":"excel","pedido":"mis gastos del mes en excel y que me sume","id":"84a0ccae-1812-45fc-88b7-f4b775555191"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/e24b13aea880793872e14c3b/vista 
+GET /creaciones/e24b13aea880793872e14c3b/archivo 
+POST /creaciones/e24b13aea880793872e14c3b/cambiar {"cambio":"agregale una fila que me falto, el celular, 45 mil"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/e24b13aea880793872e14c3b/vista 
+GET /creaciones/e24b13aea880793872e14c3b/archivo 
+POST /creaciones {"clase":"presentacion","pedido":"hazme una presentacion del sistema solar","id":"3020cdcb-a7da-42f5-85e0-fa99000a2d5d"}
+interruptor: creacion=termina (presentacion), hay 3
+interruptor: foto=no
+GET /creaciones/d97e6a7fe7840a187ec25c49/vista 
+GET /creaciones/d97e6a7fe7840a187ec25c49/archivo 
+POST /creaciones {"clase":"pagina","pedido":"una pagina del ciclo del agua"}
+interruptor: creacion=termina (pagina), hay 4
+interruptor: foto=no
+POST /nexus/plan frase="la de los gastos" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="la de los gastos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete= nodos=0 apps=19 acciones=39
+   pantalla: 
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="la de los gastos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}
+POST /nexus/manos paso=2 tarea="la de los gastos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=13 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | LinearLayout* | LinearLayout* | LinearLayout* | LinearLayout* | LinearLayout* | LinearLayout*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="la de los gastos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="la de los gastos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
+GET /creaciones/ff417c21e05f7145214ff348/vista 
+POST /nexus/plan frase="sí" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="sí [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete= nodos=0 apps=19 acciones=39
+   pantalla: 
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="sí [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}
+POST /nexus/manos paso=2 tarea="sí [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=17 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | LinearLayout*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="sí [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="sí [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}

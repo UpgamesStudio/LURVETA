@@ -1,0 +1,53 @@
+--------- beginning of crash
+12-26 06:52:33.399 F/libc    ( 1663): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7ba9c08c8573 in tid 2300 (BG Thread #2), pid 1663 (earchbox:search)
+12-26 06:52:40.808 F/DEBUG   ( 3175): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 06:52:40.810 F/DEBUG   ( 3175): Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-26 06:52:40.810 F/DEBUG   ( 3175): Revision: '0'
+12-26 06:52:40.811 F/DEBUG   ( 3175): ABI: 'x86_64'
+12-26 06:52:40.812 F/DEBUG   ( 3175): Timestamp: 2026-12-26 06:52:35.143259010+0000
+12-26 06:52:40.812 F/DEBUG   ( 3175): Process uptime: 12s
+12-26 06:52:40.815 F/DEBUG   ( 3175): Cmdline: com.google.android.googlequicksearchbox:search
+12-26 06:52:40.822 F/DEBUG   ( 3175): pid: 1663, tid: 2300, name: BG Thread #2  >>> com.google.android.googlequicksearchbox:search <<<
+12-26 06:52:40.823 F/DEBUG   ( 3175): uid: 10132
+12-26 06:52:40.823 F/DEBUG   ( 3175): signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x00007ba9c08c8573
+12-26 06:52:40.823 F/DEBUG   ( 3175):     rax 0000000000000000  rbx 0000000000000003  rcx d4c7251d702c6c81  rdx 0000000000000000
+12-26 06:52:40.824 F/DEBUG   ( 3175):     r8  ffffffffffffffff  r9  00007fff5a79e0a0  r10 00000000000049c4  r11 0000000000000217
+12-26 06:52:40.824 F/DEBUG   ( 3175):     r12 00007ba9af3424aa  r13 00007ba9b4f79344  r14 00007bab4b20e910  r15 0000000000000000
+12-26 06:52:40.824 F/DEBUG   ( 3175):     rdi 00007ba9c5359f20  rsi 0000000000000000
+12-26 06:52:40.825 F/DEBUG   ( 3175):     rbp 00007ba9b4f79230  rsp 00007ba9b4f79080  rip 00007ba9c08c8573
+12-26 06:52:40.825 F/DEBUG   ( 3175): 34 total frames
+12-26 06:52:40.825 F/DEBUG   ( 3175): backtrace:
+12-26 06:52:40.826 F/DEBUG   ( 3175):       #00 pc 00000000028a2573  /data/app/~~im7v1ACf-UeZmfmjLFGe3w==/com.google.android.trichromelibrary_567263637-lOYPEeQPYYZjjXTecFiccw==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-26 06:52:40.826 F/DEBUG   ( 3175):       #01 pc 00000000028a0377  /data/app/~~im7v1ACf-UeZmfmjLFGe3w==/com.google.android.trichromelibrary_567263637-lOYPEeQPYYZjjXTecFiccw==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M81WqFvs+87) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-26 06:52:40.826 F/DEBUG   ( 3175):       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.826 F/DEBUG   ( 3175):       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.827 F/DEBUG   ( 3175):       #04 pc 00000000001824aa  /data/app/~~Jj9n2rgJFRQSHSIfvzemYw==/com.google.android.webview-jRC29tRfZEDgK5RWziNrrg==/WebViewGoogle.apk (gP.d+210)
+12-26 06:52:40.827 F/DEBUG   ( 3175):       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.827 F/DEBUG   ( 3175):       #06 pc 000000000018239e  /data/app/~~Jj9n2rgJFRQSHSIfvzemYw==/com.google.android.webview-jRC29tRfZEDgK5RWziNrrg==/WebViewGoogle.apk (gP.b+38)
+12-26 06:52:40.827 F/DEBUG   ( 3175):       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.827 F/DEBUG   ( 3175):       #08 pc 00000000000f05ee  /data/app/~~Jj9n2rgJFRQSHSIfvzemYw==/com.google.android.webview-jRC29tRfZEDgK5RWziNrrg==/WebViewGoogle.apk (ta.<init>+18)
+12-26 06:52:40.828 F/DEBUG   ( 3175):       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.828 F/DEBUG   ( 3175):       #10 pc 000000000026df8a  /data/app/~~Jj9n2rgJFRQSHSIfvzemYw==/com.google.android.webview-jRC29tRfZEDgK5RWziNrrg==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-26 06:52:40.828 F/DEBUG   ( 3175):       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-26 06:52:40.828 F/DEBUG   ( 3175):       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.829 F/DEBUG   ( 3175):       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-26 06:52:40.829 F/DEBUG   ( 3175):       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.829 F/DEBUG   ( 3175):       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-26 06:52:40.829 F/DEBUG   ( 3175):       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.830 F/DEBUG   ( 3175):       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-26 06:52:40.830 F/DEBUG   ( 3175):       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.830 F/DEBUG   ( 3175):       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-26 06:52:40.831 F/DEBUG   ( 3175):       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.834 F/DEBUG   ( 3175):       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.835 F/DEBUG   ( 3175):       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-26 06:52:40.836 F/DEBUG   ( 3175):       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-26 06:52:40.836 F/DEBUG   ( 3175):       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.837 F/DEBUG   ( 3175):       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.839 F/DEBUG   ( 3175):       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-26 06:52:40.839 F/DEBUG   ( 3175):       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-26 06:52:40.839 F/DEBUG   ( 3175):       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)

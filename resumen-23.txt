@@ -1,0 +1,19 @@
+✓ «¿cómo me fue hoy en Lurveta?» dice el día y lo muestra
+✓ «todos los días a las 8» queda guardado a las 8 de la noche
+✓ a su hora lo dice sola
+✓ un día quieto no molesta
+✓ «ya no me digas mi día» lo quita
+✓ compara dos por su nombre y muestra las barras
+✓ si una no existe pregunta cuál, una vez, y sigue
+✓ «avísame cuando llegue a cien» la pone, y «mejor 200» la cambia
+✓ no avisa antes, avisa una sola vez y se va
+✓ el informe de la semana, con su mejor día
+✓ «los domingos a las 6» queda para el domingo a las 6 de la tarde
+✓ sin el plan el resumen del día sigue gratis
+✓ sin el plan no pone la alerta y dice con qué viene
+✓ «publícala en dos horas»: queda guardada y no sube nada
+✓ a su hora muestra la hoja y pregunta
+✓ «más tarde» pide la hora y la mueve, y con «no» no sale
+✓ con el «sí» sale una sola vez y se quita de la lista
+✓ una conversación parecida no toca nada
+TRAMO 23: 18 bien · 0 mal

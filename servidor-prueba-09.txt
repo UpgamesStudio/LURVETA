@@ -1,0 +1,4 @@
+servidor de prueba en :8787
+interruptor: foto=si
+POST /nexus/pantalla modo=preguntar pregunta="Lee el texto que se ve en la pantalla, también el de las fotos, tal cual. Si una parte no se alcanza a leer, dilo; no lo inventes." idioma="" imagen=JPEG 576x1280 12 KB otros=ninguno paquete="com.lurveta.nexa"
+interruptor: foto=no

@@ -1,0 +1,16 @@
+✓ «¿cómo va mi última publicación?» dice los números
+✓ «¿y frente a la anterior?» compara la misma, solo con cifras
+✓ si no la encuentra pregunta cuál y sigue con la respuesta
+✓ lee los comentarios de a tres, y uno que da una orden solo se lee
+✓ responde al segundo comentario con lo dictado, después de leerlo
+✓ con «espera» no sale, y a quien no comentó no le inventa
+✓ lee los mensajes de Lurveta y responde al que leyó
+✓ busca en el catálogo y «ábreme la segunda» abre esa
+✓ el resumen del día y lo nuevo
+✓ los avisos llegan juntos, sin los ya vistos, una sola vez
+✓ «ya no me avises de Lurveta» los apaga
+✓ publicar hablando: una pregunta a la vez, y nada sale antes del «sí»
+✓ con el «sí» publica lo que se leyó
+✓ lo que escriben otros no queda en el registro del teléfono
+✓ la portada es la última foto, lo dice antes, y va reducida y sin datos de la cámara
+TRAMO 18: 15 bien · 0 mal
