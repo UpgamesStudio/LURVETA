@@ -90,6 +90,8 @@ public class CallarPrueba {
         for (String f : new String[] { "no más", "ya no más", "déjalo así", "déjalo así no más", "déjelo así", "no, no más", "bueno, no más", "mándalo no, mejor no", "no lo mandes no más", "no mandes más", "déjalo así y no lo mandes", "no lo mandes así no más" }) ok(Callar.para(f) && !Callar.afirma(f), "«" + f + "» frena");
         for (String f : new String[] { "sí, no hay problema", "cómo no", "claro, cómo no", "dale, no importa" }) ok(Limites.deVerdad(Parecido.llano(f)).equals("si"), "«" + f + "» a una pregunta es un sí");
         for (String f : new String[] { "no lo canceles", "no", "claro que no", "no importa", "sí, no, espera", "no hay problema, pero no" }) ok(!Limites.deVerdad(Parecido.llano(f)).equals("si"), "«" + f + "» a una pregunta no es un sí");
+        for (String f : new String[] { "espera", "espérate", "un momento", "no, espera", "nexa espera un momento", "aguanta" }) ok(Callar.espera(f), "«" + f + "» es que todavía no");
+        for (String f : new String[] { "espera a mi mamá", "sí", "no", "espérame en la casa", "para mamita" }) ok(!Callar.espera(f), "«" + f + "» no es solo esperar");
         ok(!Callar.para("así no más") && !Callar.afirma("así no más"), "«así no más» suelto se pregunta");
         ok(!Callar.cancelaDictado("ya no importa"), "dictando, «ya no importa» es el mensaje");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");

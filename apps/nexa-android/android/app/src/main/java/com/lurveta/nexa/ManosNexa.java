@@ -1244,6 +1244,12 @@ public class ManosNexa extends AccessibilityService {
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
             String t = texto.trim(), l = norma(t); if (e.optString("falta").matches("si|confirmar|declarar|tarde|abrir|leer|audio|permiso|suena|guardar|ahora|borrar|empezar|pasarlas|mover|sigue|mirar|repite|hacer|salud")) l = Limites.deVerdad(l);      // «claro que no» y «sí, espera» no son un sí
             try {
+                // «Espera» a «¿Lo envío?»: no se hace, y se dice. Antes lo tomaba como la orden de esperar un momento
+                if (Callar.espera(t) && e.optString("falta").matches("si|confirmar|declarar") && !"linea".equals(e.optString("tipo"))) {
+                    boolean manda = (e.optString("tipo") + " " + e.optString("texto")).matches("(?s).*(?:recado|whatsapp|enviar|\"lurveta\").*"); if (!manda) publicacion = null;
+                    Registro.i(TAG, "a su pregunta le dijeron que espere: no lo hago");
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", manda ? "Listo, no lo envié" : "Listo, no lo hago")).toString());
+                }
                 if ("salud".equals(e.optString("falta"))) { String p = cualDeSalud(e, t, l); if (p == null) throw new IllegalStateException("pedido nuevo"); return ordenar(p); }
                 // 0.6.7: «hay una versión nueva, ¿la instalo?»
                 if ("actualizar".equals(e.optString("tipo"))) {
@@ -1533,6 +1539,7 @@ public class ManosNexa extends AccessibilityService {
                     publicacion = null;          // dijo otra cosa: es un pedido nuevo
                 } else {
                 boolean eraTexto = "texto".equals(e.optString("falta"));
+                if ("llamar".equals(e.optString("tipo")) && l.matches("(?:no|nada|ningun[oa]?|a ningun[oa]?|a nadie|cancela|cancelalo|olvidalo|dejalo|ya no|mejor no)(?: (?:gracias|nada|nadie|ya|mejor|asi|importa))*")) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Listo, no llamé a nadie\"}]");
                 if (!eraTexto || Ordenes.entender(t) == null) {
                     JSONObject p = new JSONObject().put("tipo", e.optString("tipo", "whatsapp")).put("app", e.optString("app"))
                         .put("contacto", eraTexto ? e.optString("contacto") : t.replaceAll("(?i)^(?:a|al|es|el de|la de|con)\\s+", ""))
@@ -2512,7 +2519,12 @@ public class ManosNexa extends AccessibilityService {
                 return reloj(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "Nexa"), "temporizador", "Puse un temporizador de " + Ordenes.duracionDicha(seg) + ". Suena cuando se cumpla");
             }
             case "decir": return new Hecho(tipo, true, texto);
-            case "llamar": return llamar(a.optString("contacto"), a.optString("app"), a.optBoolean("programada"));
+            case "llamar": {
+                boolean peligro = "si".equals(a.optString("peligro")) && emergencia != null && !EmergenciaNexa.enCurso;      // «llama a mi mamá, me caí»: si no se logra, se ofrece la línea
+                Hecho h = llamar(a.optString("contacto"), a.optString("app"), a.optBoolean("programada"), peligro);
+                if (!peligro || h.ok || espera != null) return h;
+                return lineaPorSalud(h.texto.replaceAll("[.\\s]+$", "") + ".");
+            }
             case "emergencia": {
                 if (emergencia == null) return new Hecho(tipo, false, "No pude empezar la emergencia");
                 String modo = a.optString("modo");
@@ -3081,17 +3093,38 @@ public class ManosNexa extends AccessibilityService {
     int pagina(String url) {
         String casa = Uri.parse(url).getHost(); if (casa == null) return 0; casa = casa.replaceFirst("^www\\.", ""); String nav = "";
         try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin navegador */ }
-        boolean delante = false; for (int k = 0; k < 24 && !parar; k++) {
+        boolean delante = false, vista = false; for (int k = 0; k < 24 && !parar; k++) {
             String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; boolean dir = false, mal = false;
                 for (Nodo n : leer()) { String t = n.texto + " " + n.desc; if ((n.id.matches(".*(?:url|location|address|omnibox|toolbar).*") || t.length() < 200) && t.toLowerCase(java.util.Locale.ROOT).contains(casa)) dir = true; if (NO_CARGO.matcher(t).find()) mal = true; }
-                if (dir && !mal && k > 1) return 2; }
+                if (dir && !mal && k > 1) { vista = true; if (cargada(nav)) return 2; } }
             dormir(400);
         }
+        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return 3; }
         Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
+    }
+    /** ¿La página ya trae algo adentro? Mientras carga, Chrome muestra la dirección encima de una página vacía o su barra de avance. Los que no son de esa familia no lo dejan ver: vale la dirección. */
+    private boolean cargada(String nav) {
+        if (nav.matches(".*(?:mozilla|firefox|focus|duckduckgo).*")) return true;
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); AccessibilityNodeInfo r = raizDeApp(); if (r != null) cola.add(r);
+        boolean web = false; int adentro = 0;
+        ArrayDeque<AccessibilityNodeInfo> pag = new ArrayDeque<>();
+        for (int n = 0; !cola.isEmpty() && n < 400; n++) {
+            AccessibilityNodeInfo x = cola.poll();
+            if (s(x.getViewIdResourceName()).endsWith("progress") && x.isVisibleToUser()) return false;
+            if (s(x.getClassName()).endsWith("WebView")) { web = true; pag.add(x); continue; }
+            for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) cola.add(h); }
+        }
+        if (!web) return false;
+        for (int n = 0; !pag.isEmpty() && n < 200; n++) {
+            AccessibilityNodeInfo x = pag.poll();
+            if (n > 0 && (!s(x.getText()).isEmpty() || !s(x.getContentDescription()).isEmpty() || s(x.getClassName()).endsWith("Button") || s(x.getClassName()).endsWith("Image")) && ++adentro >= 2) return true;
+            for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) pag.add(h); }
+        }
+        return false;
     }
     /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. */
     String paginaDicha(String url, String que, String donde) {
-        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
+        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 3 ? "Estoy abriendo " + que + " " + donde + ". Todavía está cargando" : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
     }
 
     // ── Los límites de la versión pública (Limites.java, aprobados el 25 de diciembre de 2026) ─────────────────────
@@ -4798,6 +4831,12 @@ public class ManosNexa extends AccessibilityService {
         boolean no = parar || oido != null && Callar.para(oido); if (no) Registro.i(TAG, "llamar: la persona la frenó antes de marcar"); return no;
     }
     private Hecho lineaPorSalud(String antes) { esperar("linea", "confirmar", null, null, null); return new Hecho("emergencia", true, emergencia.preguntaDeLinea(antes)); }
+    /** La pregunta que va antes de llamar cuando hay prisa: si contesta que no, o no contesta, se ofrece la línea de emergencias. */
+    private Hecho cualLlamo(String nombres, String app, String pedido, boolean peligro) {
+        esperar("llamar", "salud", nombres, app, pedido);
+        try { if (peligro && espera != null) espera.put("peligro", "si"); } catch (Exception ignorada) { /* clave fija */ }
+        return new Hecho("llamar", false, nombres.contains(", ") ? "Tengo guardados a " + nombres + ". ¿A cuál llamo?" : "Tengo guardado a «" + nombres + "». ¿Llamo a ese contacto?");
+    }
     /** Pidió un hospital o un médico y se le preguntó si era ese contacto: sin respuesta, se ofrece la línea de emergencias. */
     boolean saludSinRespuesta() {
         JSONObject e = espera;
@@ -4807,14 +4846,15 @@ public class ManosNexa extends AccessibilityService {
     private String cualDeSalud(JSONObject e, String t, String l) throws Exception {
         String[] hay = e.optString("contacto").split(", ");
         String quien = null; int nota = 0;
-        for (String h : hay) { int p = Math.max(Parecido.notaPersona(h, Parecido.llano(t).replaceAll("^(?:(?:no|si|a|al|la|el|llama|llame|llamo|mejor) )+", "")), 0); if (p >= Parecido.MINIMO && p > nota) { nota = p; quien = h; } }
+        for (String h : hay) { int p = Math.max(Parecido.notaPersona(h, Parecido.llano(t).replaceAll("^(?:(?:no|si|a|al|la|el|de|del|llama|llame|llamo|mejor) )+", "")), 0); if (p >= Parecido.MINIMO && p > nota) { nota = p; quien = h; } }
+        if (quien == null && l.matches("(?:(?:a|la|el|al) )*(?:primer[oa]?|segund[oa]|tercer[oa]?)")) { int i = l.contains("prim") ? 0 : l.contains("seg") ? 1 : 2; if (i < hay.length) quien = hay[i]; }
         if (quien == null && hay.length == 1 && l.matches("^(?:si|claro|dale|hazlo|hagale|ok|okay|listo|de una|por favor|adelante|llam[ae](?:l[oa])?|ese|esa|a ese|a esa|correcto|exacto|obvio)\\b.{0,30}$")) quien = hay[0];
-        if (quien != null && !l.matches(".* no$") && !Callar.yaNo(l)) return new JSONArray().put(new JSONObject().put("tipo", "llamar").put("contacto", quien)).toString();
+        if (quien != null && !l.matches(".* no$") && !Callar.yaNo(l)) return new JSONArray().put(new JSONObject().put("tipo", "llamar").put("contacto", quien).put("app", e.optString("app")).put("peligro", e.optString("peligro"))).toString();
         boolean no = l.matches("^(?:no|nop|ningun[oa]?|a ningun[oa]?|otr[oa]|a otr[oa])\\b.*") || Callar.yaNo(l);
         if (!no && Ordenes.entender(t) != null) return null;
         return new JSONArray().put(new JSONObject().put("tipo", "emergencia").put("modo", "linea").put("antes", no ? "Está bien." : "No te entendí.")).toString();
     }
-    private Hecho llamar(String contacto, String app, boolean yaDicha) {
+    private Hecho llamar(String contacto, String app, boolean yaDicha, boolean peligro) {
         String quien = contacto == null ? "" : contacto.trim();
         if (quien.isEmpty() || norma(quien).matches("(?:con )?(?:alguien|cualquiera|quien sea|una persona|otra persona|una amiga|un amigo|un contacto)")) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "¿A quién llamo?"); }
         String numero = null, nombre = null;
@@ -4822,7 +4862,7 @@ public class ManosNexa extends AccessibilityService {
         boolean porWa = !norma(app).isEmpty();
         if (digitos.matches("\\+?\\d{3,15}")) { numero = digitos; nombre = "el " + digitos; }
         else if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
-            return !porWa && !yaDicha && Socorro.salud(quien) && emergencia != null ? lineaPorSalud("No puedo ver tus contactos.") : new Hecho("llamar", false, "Para llamar a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
+            return !porWa && !yaDicha && (peligro || Socorro.salud(quien)) && emergencia != null ? lineaPorSalud("No puedo ver tus contactos.") : new Hecho("llamar", false, "Para llamar a tus contactos necesito el permiso de Contactos. Abre Nexa, entra a Opciones y toca «Que Nexa use mi teléfono» para dármelo");
         if (porWa) {
             boolean negocio = norma(app).contains("business");
             String pk = instalada("com.whatsapp.w4b") && (negocio || !instalada("com.whatsapp")) ? "com.whatsapp.w4b" : "com.whatsapp";
@@ -4839,10 +4879,12 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception ignorada) { /* sin esas filas */ }
             if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
+            if (empates > 0 && peligro) return cualLlamo(nombre + ", " + otros, app, quien, true);
             if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, nombre + ", " + otros)); }
             if (frenoLlamada(nombre, yaDicha)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
             try {
                 marcoHasta = SystemClock.uptimeMillis() + 20000; startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                if (peligro) emergencia.cuida(nombre, "", true);
                 Hecho h = new Hecho("llamar", true, "Estoy llamando " + aQuien(nombre) + " por WhatsApp"); return avisaAntes(yaDicha) ? h.mudo() : h;
             } catch (Exception e) {
                 return new Hecho("llamar", false, "WhatsApp no aceptó la llamada a " + nombre);
@@ -4855,11 +4897,11 @@ public class ManosNexa extends AccessibilityService {
                 String que = Socorro.sinArticulo(quien);
                 if (c == null) return lineaPorSalud("No tengo guardado a «" + que + "».");
                 if (c[0] == null || !Parecido.compacto(c[0]).equals(Parecido.compacto(que)) && PaseNexa.apodo(this, Parecido.llano(que)).isEmpty()) {
-                    esperar("llamar", "salud", c[0] == null ? c[1] : c[0], null, que);
-                    return new Hecho("llamar", false, c[0] == null ? "Tengo guardados a " + c[1] + ". ¿A cuál llamo?" : "Tengo guardado a «" + c[0] + "». ¿Llamo a ese contacto?");
+                    return cualLlamo(c[0] == null ? c[1] : c[0], null, que, peligro);
                 }
             }
             if (c == null) return new Hecho("llamar", false, "No encontré a «" + quien + "» en tus contactos");
+            if (c[0] == null && peligro) return cualLlamo(c[1], app, quien, true);
             if (c[0] == null) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + c[1] + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, c[1])); }
             nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
@@ -4868,6 +4910,7 @@ public class ManosNexa extends AccessibilityService {
         try {
             if (sola) marcoHasta = SystemClock.uptimeMillis() + 20000;
             startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", numero, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            if (peligro) emergencia.cuida(nombre, numero, false);
         } catch (Exception e) {
             return new Hecho("llamar", false, "No pude abrir la llamada a " + nombre);
         }
