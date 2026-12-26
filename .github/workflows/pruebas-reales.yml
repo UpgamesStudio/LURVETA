@@ -87,6 +87,9 @@ jobs:
       - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
         if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: node test/real/nexa-v3.js
+      - name: Nexa para Android en el catálogo (Inicio, Explorar y búsqueda) y en la portada (API simulada)
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
+        run: node test/real/nexa-catalogo.js
       - name: Tarjeta de apoyo en la web (celular, computador, teclado, letra al doble y pantalla baja; sin red)
         if: ${{ !cancelled() && matrix.grupo == 'nexa' }}
         run: mkdir -p capturas-apoyo && node test/real/apoyo.js
