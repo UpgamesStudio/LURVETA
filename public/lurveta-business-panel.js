@@ -149,7 +149,10 @@
     // Sin sesión no queda nada de la cuenta anterior: ni el nombre del espacio ni el botón de su cuenta
     sinNav(); sel.hidden = true; sel.replaceChildren();
     document.getElementById('lvp-ws-nombre').textContent = ''; document.getElementById('lvp-cambiar').hidden = true;
-    pintar(tarjeta('Inicia sesión para usar Lurveta Business', h('p', null, 'Business usa tu misma cuenta de Lurveta.'), h('a', { class: 'lvp-btn lvp-pri', href: '/login.html' }, 'Iniciar sesión')));
+    // Al entrar se vuelve a esta misma vista. El login solo acepta páginas de Lurveta y no recibe el #hash: la vista va en ?vista=
+    const vista = (location.hash.match(/^#([\w-]{1,40})$/) || [])[1];
+    const volver = './public/business.html' + (vista ? '?vista=' + vista : '');
+    pintar(tarjeta('Inicia sesión para usar Lurveta Business', h('p', null, 'Business usa tu misma cuenta de Lurveta.'), h('a', { class: 'lvp-btn lvp-pri', href: '/login.html?volver=' + encodeURIComponent(volver) }, 'Iniciar sesión')));
   }
   function noDisponible() {
     sinNav(); sel.hidden = true;
@@ -1083,13 +1086,20 @@
   });
 
   async function iniciar() {
+    // De vuelta del login: ?vista=equipo → #equipo (solo nombres simples; una vista que no existe abre Inicio)
+    const vista = new URLSearchParams(location.search).get('vista');
+    if (vista !== null) try { history.replaceState(null, '', location.pathname + (/^[\w-]{1,40}$/.test(vista) ? '#' + vista : location.hash)); } catch (_) {}
     const s = (location.hash || '').slice(1);
     if (existe(s)) seccion = s;
     let token = null; try { token = localStorage.getItem('token'); } catch (_) {}
     if (!token) return sinSesion();
     const r = await api('/business/me');
     if (r.status === 404 && r.d.code === 'NO_DISPONIBLE') return noDisponible();
-    if (r.status === 401) return sinSesion();
+    if (r.status === 401) {
+      // Sesión caducada: se quita, como hace la biblioteca. Con ella guardada, el login creería que ya entraste y te devolvería aquí
+      if (['SESSION_REVOKED', 'TOKEN_EXPIRED', 'TOKEN_INVALID'].includes(r.d.code)) try { if (localStorage.getItem('token') === token) { localStorage.removeItem('token'); localStorage.removeItem('user_admin'); } } catch (_) {}
+      return sinSesion();
+    }
     if (!r.ok || !('modo' in r.d)) return pintar(tarjeta('No pudimos cargar tu panel', aviso(LB().mensaje(r), 'error'), reintentar(iniciar)));
     // null: se cerró la sesión o cambió la cuenta en otra pestaña → nada del espacio anterior queda en pantalla
     LB().alCambiar(e => { if (e) return alEstado(e); invalidar(); ctx = null; wsId = null; firma = ''; let t = null; try { t = localStorage.getItem('token'); } catch (_) {} if (t) location.reload(); else sinSesion(); });

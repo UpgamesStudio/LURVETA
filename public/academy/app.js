@@ -30,6 +30,9 @@
   };
   const ico = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
+  /** Cantidad con su palabra: 1 módulo, 2 módulos (se cuenta como singular solo el 1) */
+  const cuantos = (n, uno, varios) => `${n} ${Number(n) === 1 ? uno : varios}`;
+
   // ── API ──────────────────────────────────────────────────────────────
   async function api(ruta, { method = 'GET', body } = {}) {
     const h = { Accept: 'application/json' };
@@ -62,7 +65,7 @@
 
   // ── Estado y navegación ──────────────────────────────────────────────
   const S = { catalogo: null, inicio: null, filtros: { q: '', lenguaje: '', tecnologia: '', dificultad: '' }, profundidad: 0 };
-  window.AcademyApp = { api, toast, dialogo, ico, esc, fmtUC, fecha, clave, loginURL, ir, S, API, comprar, refrescarSaldo };
+  window.AcademyApp = { cuantos, api, toast, dialogo, ico, esc, fmtUC, fecha, clave, loginURL, ir, S, API, comprar, refrescarSaldo };
   function ir(url, { reemplazar = false } = {}) {
     const u = new URL(url, location.href);
     if (u.origin !== location.origin || u.pathname !== location.pathname) { location.href = u.href; return; }
@@ -129,8 +132,8 @@
   }
   function tarjetaCurso(c) {
     const pct = c.progreso?.pct || 0;
-    const sub = c.acceso ? `${c.modulos} módulos · ${pct ? `${pct} % completado` : 'Listo para empezar'}`
-      : `${c.modulos} módulos · ${c.gratis ? `${c.gratis} sesiones gratis · ` : ''}${fmtUC(c.precioUC)} Lurs`;
+    const sub = c.acceso ? `${cuantos(c.modulos, 'módulo', 'módulos')} · ${pct ? `${pct} % completado` : 'Listo para empezar'}`
+      : `${cuantos(c.modulos, 'módulo', 'módulos')} · ${c.gratis ? `${cuantos(c.gratis, 'sesión', 'sesiones')} gratis · ` : ''}${fmtUC(c.precioUC)} Lurs`;
     const badge = c.prueba ? 'PRUEBA' : c.acceso === 'adquirido' ? 'ADQUIRIDO' : c.acceso === 'premium' ? 'EN PREMIUM' : c.acceso === 'business' ? 'BUSINESS' : '';
     return fila3({ href: `?c=${encodeURIComponent(c.slug)}`, clase: 'ac-curso', path: D3.cap, titulo: c.titulo, sub, badge, badgeClase: c.prueba ? 'ac-chip prueba' : '', h3: true });
   }
@@ -194,7 +197,7 @@
       const lista = cat.cursos.filter(c => (!f.lenguaje || c.lenguaje === f.lenguaje) && (!f.tecnologia || (c.tecnologias || []).includes(f.tecnologia)) && (!f.dificultad || c.dificultad === f.dificultad)
         && (!q || [c.titulo, c.subtitulo, c.descripcion, c.lenguajeNombre, ...(c.tecnologias || []), ...(c.temas || [])].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
       $('#ac-cursos').innerHTML = (lista.length ? lista.map(tarjetaCurso).join('') : `<div class="ac-vacio">Ningún curso coincide${f.q ? ` con «${esc(f.q)}»` : ''}. Prueba con otro filtro.</div>`)
-        + sigue.map(x => fila3({ href: `?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}`, path: D3.play, titulo: `Continuar: ${x.sesion.titulo}`, sub: x.progreso ? `${x.progreso.completadas} de ${x.progreso.total} sesiones · ${x.titulo || ''}` : (x.titulo || '') })).join('');
+        + sigue.map(x => fila3({ href: `?c=${encodeURIComponent(x.slug)}&s=${encodeURIComponent(x.sesion.clave)}`, path: D3.play, titulo: `Continuar: ${x.sesion.titulo}`, sub: x.progreso ? `${x.progreso.completadas} de ${cuantos(x.progreso.total, 'sesión', 'sesiones')} · ${x.titulo || ''}` : (x.titulo || '') })).join('');
     };
     $('#ac-filtros').onclick = e => { const b = e.target.closest('[data-fk]'); if (!b) return; f[b.dataset.fk] = f[b.dataset.fk] === b.dataset.fv ? '' : b.dataset.fv; pintarFiltros(); filtrar(); };
     let deb; $('#ac-q').oninput = () => { clearTimeout(deb); deb = setTimeout(filtrar, 120); };
@@ -237,7 +240,7 @@
       // Fila del diseño: ícono (hecho, reproducir o candado), título y detalle; se despliega para ver las sesiones
       const bloq = mod.sesiones.length && mod.sesiones.every(x => x.bloqueada), gratisMod = !ac.tipo && mod.sesiones.some(x => x.gratis);
       return `<details class="ac-mod">
-        <summary><span class="num${todo ? ' ok' : ''}" aria-hidden="true">${todo ? ico('ok') : bloq ? ico('candado') : ico('play')}</span><div><b>Módulo ${n} · ${esc(mod.titulo)}</b><small>${mod.sesiones.length} sesiones${mod.evaluacion ? ' · evaluación' : ''}${mod.proyecto ? ' · proyecto' : ''}${hechas ? ` · ${hechas}/${mod.sesiones.length}` : ''}</small></div>${gratisMod ? '<em class="ac3-badge">GRATIS</em>' : '<span></span>'}<span class="chev"></span></summary>
+        <summary><span class="num${todo ? ' ok' : ''}" aria-hidden="true">${todo ? ico('ok') : bloq ? ico('candado') : ico('play')}</span><div><b>Módulo ${n} · ${esc(mod.titulo)}</b><small>${cuantos(mod.sesiones.length, 'sesión', 'sesiones')}${mod.evaluacion ? ' · evaluación' : ''}${mod.proyecto ? ' · proyecto' : ''}${hechas ? ` · ${hechas}/${mod.sesiones.length}` : ''}</small></div>${gratisMod ? '<em class="ac3-badge">GRATIS</em>' : '<span></span>'}<span class="chev"></span></summary>
         <ul class="ac-ses">${mod.sesiones.map(s => `<li><a href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent(s.clave)}" data-nav>
           ${s.completada ? ico('okc', 'ic ok') : s.bloqueada ? ico('candado', 'ic') : s.gratis && !ac.tipo ? ico('gratis', 'ic ok') : ico('circulo', 'ic')}
           <span>${esc(s.titulo)}</span><span class="lado">${s.gratis && !ac.tipo ? '<span class="ac-chip ok">Gratis</span>' : ''}${s.duracionMin ? `${s.duracionMin} min` : ''}</span></a></li>`).join('')}</ul>
@@ -255,13 +258,13 @@
     let panel;
     if (ac.tipo) {
       panel = `<div class="estado">${ico(ac.tipo === 'adquirido' ? 'okc' : 'estrella')}<div><b>${ac.tipo === 'adquirido' ? 'Curso adquirido' : ac.tipo === 'business' ? 'Incluido en tu plan Business' : 'Incluido en tu Premium'}</b><div class="nota">${ac.tipo === 'adquirido' ? 'Acceso permanente con todas las actualizaciones' : ac.hasta ? `Hasta el ${fecha(ac.hasta)}. Tu progreso se conserva aunque venza.` : 'Mientras tu espacio mantenga el plan. Tu progreso se conserva.'}</div></div></div>
-        ${pr ? `<div><div class="ac-barra" style="--c:${esc(c.identidad.color)}"><i style="--p:${pr.pct}%"></i></div><div class="nota" style="margin-top:6px">${pr.completadas} de ${pr.total} sesiones · ${pr.pct} %</div></div>` : ''}
+        ${pr ? `<div><div class="ac-barra" style="--c:${esc(c.identidad.color)}"><i style="--p:${pr.pct}%"></i></div><div class="nota" style="margin-top:6px">${pr.completadas} de ${cuantos(pr.total, 'sesión', 'sesiones')} · ${pr.pct} %</div></div>` : ''}
         ${sig ? `<a class="ac-btn pri" href="${urlSig}" data-nav>${ico('play')} ${pr?.completadas ? 'Continuar' : 'Empezar'}: ${esc(sig.titulo.slice(0, 34))}</a>` : '<span class="ac-chip ok">¡Completaste todas las sesiones!</span>'}
         ${ac.tipo === 'premium' || ac.tipo === 'business' ? `<hr><div class="nota">¿Lo quieres para siempre? Cómpralo por <b>${fmtUC(ac.precioUC)} Lurs</b> y no dependerá de ningún plan.</div><button class="ac-btn sm" type="button" data-comprar>Comprar para siempre</button>` : ''}`;
     } else {
       panel = `<div class="precio">${fmtUC(ac.precioUC)} Lurs<small>acceso permanente</small></div>
         ${ac.estadoAdquisicion === 'suspendida' ? `<div class="ac-fb mal">Tu acceso a este curso está en revisión. Escríbenos desde «Reportar un problema».</div>` : ''}
-        ${gratisPrimera ? `<a class="ac-btn${ac.sesion ? '' : ' pri'}" href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent((pr && sig && !sig.bloqueada ? sig : gratisPrimera).clave)}" data-nav>${ico('play')} ${pr?.completadas ? 'Seguir con lo gratis' : `Probar gratis (${c.gratis} sesiones)`}</a>` : ''}
+        ${gratisPrimera ? `<a class="ac-btn${ac.sesion ? '' : ' pri'}" href="?c=${encodeURIComponent(c.slug)}&s=${encodeURIComponent((pr && sig && !sig.bloqueada ? sig : gratisPrimera).clave)}" data-nav>${ico('play')} ${pr?.completadas ? 'Seguir con lo gratis' : `Probar gratis (${cuantos(c.gratis, 'sesión', 'sesiones')})`}</a>` : ''}
         ${ac.sesion ? `<button class="ac-btn pri" type="button" data-comprar>Desbloquear el curso</button>` : `<a class="ac-btn pri" href="${loginURL()}">Entrar para desbloquear</a>`}
         ${ac.planes?.length ? `<hr><div class="nota"><b>O con Premium mensual o anual</b>: todos los cursos de Academy mientras dure.</div>
         <a class="ac-btn sm" href="./biblioteca.html?plan=1">Ver Premium</a>` : ''}`;
@@ -272,8 +275,8 @@
       <div>
         <header class="ac-ficha-h">
           ${(() => { const p = String(c.titulo).split(':')[0].trim().split(/\s+/), ult = p.length > 1 ? p.pop() : p[0]; return h1v3(p.length && p[0] !== ult ? p.join(' ') : '', ult.replace(/[.!?]+$/, '') + '.'); })()}
-          ${lead3(`${c.modulos} módulos · ${c.sesiones} sesiones${c.version ? ` · versión ${esc(c.version)}` : ''}${c.prueba ? ' · contenido de prueba' : ''}`)}
-          ${pr ? `<div class="ac3-prog ac3-b"><div class="ac3-barra"><i style="width:${Math.max(2, pr.pct)}%"></i></div><small>${pr.completadas} de ${pr.total} sesiones</small></div>` : ''}
+          ${lead3(`${cuantos(c.modulos, 'módulo', 'módulos')} · ${cuantos(c.sesiones, 'sesión', 'sesiones')}${c.version ? ` · versión ${esc(c.version)}` : ''}${c.prueba ? ' · contenido de prueba' : ''}`)}
+          ${pr ? `<div class="ac3-prog ac3-b"><div class="ac3-barra"><i style="width:${Math.max(2, pr.pct)}%"></i></div><small>${pr.completadas} de ${cuantos(pr.total, 'sesión', 'sesiones')}</small></div>` : ''}
           <p class="sub ac3-sr">${esc(c.titulo)}. ${esc(c.subtitulo)}</p>
         </header>
         <section class="ac-bloque ac3-temario"><h2 class="ac3-sr">Temario</h2>${temario}</section>
@@ -367,8 +370,8 @@
     const mios = [...new Map([...cat.cursos, ...(ini.retirados || [])].map(c => [c.slug, c])).values()].filter(c => c.acceso || c.progreso);
     const tot = mios.reduce((a, c) => a + (c.progreso?.completadas || 0), 0);
     const nl = n => Number(n || 0).toLocaleString('es-CO');
-    const kp = g ? [['XP', nl(g.xp), `nivel ${g.nivel}`, 1], ['Racha', `${g.racha?.dias || 0} día${g.racha?.dias === 1 ? '' : 's'}`, `objetivo diario: ${g.hoy?.objetivo || 2} sesi${(g.hoy?.objetivo || 2) === 1 ? 'ón' : 'ones'}`], ['Sesiones', nl(g.totales?.sesiones ?? tot), 'completadas'], ['Logros', `${(g.logros || []).filter(x => x.obtenido).length} de ${(g.logros || []).length}`, '']]
-      : [['Sesiones', nl(tot), 'completadas', 1], ['Cursos', nl(ini.adquiridos.length), 'adquiridos'], ['Certificados', nl(ini.certificados.length), ''], ['Premium', ini.premium?.academy ? 'Sí' : 'No', ini.premium?.academy ? `hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium']];
+    const kp = g ? [['XP', nl(g.xp), `nivel ${g.nivel}`, 1], ['Racha', `${g.racha?.dias || 0} día${g.racha?.dias === 1 ? '' : 's'}`, `objetivo diario: ${g.hoy?.objetivo || 2} sesi${(g.hoy?.objetivo || 2) === 1 ? 'ón' : 'ones'}`], ['Sesiones', nl(g.totales?.sesiones ?? tot), (g.totales?.sesiones ?? tot) === 1 ? 'completada' : 'completadas'], ['Logros', `${(g.logros || []).filter(x => x.obtenido).length} de ${(g.logros || []).length}`, '']]
+      : [['Sesiones', nl(tot), tot === 1 ? 'completada' : 'completadas', 1], ['Cursos', nl(ini.adquiridos.length), ini.adquiridos.length === 1 ? 'adquirido' : 'adquiridos'], ['Certificados', nl(ini.certificados.length), ''], ['Premium', ini.premium?.academy ? 'Sí' : 'No', ini.premium?.academy ? `hasta ${fecha(ini.premium.academyHasta)}` : 'Academy en Premium']];
     const sigue = ini.continuar.filter(x => x.sesion);
     m.innerHTML = `${h1v3('Tu', 'progreso.')}${pestanas3('mio')}
       <div class="ac3-kpis ac3-b">${kp.map(([k, v, dsc, ac]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small${ac ? ' class="ac"' : ''}>${esc(dsc)}</small></div>`).join('')}</div>
@@ -425,8 +428,8 @@
     const puede = st.restantes > 0 && !st.esperaHasta;
     m.innerHTML = `<div class="ac-eval"><div class="ac-bloqueo" style="margin-top:2vh">
       <div class="candado">${ico('eval')}</div><h2>${esc(ev.titulo)}</h2>
-      <p>${ev.preguntas} preguntas · ${ev.minutos} minutos · apruebas con ${ev.notaAprobar} %. Tienes ${ev.intentosMax} intentos; las preguntas se corrigen en el servidor.</p>
-      <div class="ac-stats" style="width:100%"><div class="ac-stat"><b>${st.mejor ? st.mejor + ' %' : '—'}</b><span>mejor nota</span></div><div class="ac-stat"><b>${st.restantes}</b><span>intentos restantes</span></div><div class="ac-stat"><b>${st.aprobado ? 'Sí' : 'No'}</b><span>aprobada</span></div></div>
+      <p>${cuantos(ev.preguntas, 'pregunta', 'preguntas')} · ${cuantos(ev.minutos, 'minuto', 'minutos')} · apruebas con ${ev.notaAprobar} %. Tienes ${cuantos(ev.intentosMax, 'intento', 'intentos')}; las preguntas se corrigen en el servidor.</p>
+      <div class="ac-stats" style="width:100%"><div class="ac-stat"><b>${st.mejor ? st.mejor + ' %' : '—'}</b><span>mejor nota</span></div><div class="ac-stat"><b>${st.restantes}</b><span>${Number(st.restantes) === 1 ? 'intento restante' : 'intentos restantes'}</span></div><div class="ac-stat"><b>${st.aprobado ? 'Sí' : 'No'}</b><span>aprobada</span></div></div>
       ${st.esperaHasta ? `<div class="ac-fb mal">Podrás reintentar el ${new Date(st.esperaHasta).toLocaleString('es-CO')}. Mientras, repasa con Nexa.</div>` : ''}
       <p class="ac-muted" style="font-size:12.5px">Durante la evaluación Nexa está en pausa. Tus respuestas se guardan solas.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="ac-btn" href="?c=${encodeURIComponent(slug)}" data-nav>Volver al curso</a>${st.abierto ? `<button class="ac-btn pri" type="button" data-empezar>Continuar intento</button>` : puede ? `<button class="ac-btn pri" type="button" data-empezar>${st.aprobado ? 'Intentar mejorar la nota' : 'Empezar evaluación'}</button>` : ''}</div>

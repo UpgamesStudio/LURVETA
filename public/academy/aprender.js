@@ -190,7 +190,7 @@
         return `<span class="ac-ojo">${esc(d.modulo.titulo)}${d.gratis && !d.acceso ? ' · sesión gratuita' : ''}</span>
           <h1>${esc(s.titulo)}</h1>
           ${s.resumen ? `<p class="resumen">${esc(s.resumen)}</p>` : ''}
-          <div class="ac-t-chips">${s.duracionMin ? `<span class="ac-chip">${I('reloj')} ${s.duracionMin} min</span>` : ''}<span class="ac-chip">${E.turnos.length} turnos</span>${nEj ? `<span class="ac-chip">${nEj} práctica${nEj > 1 ? 's' : ''}</span>` : ''}${nP ? `<span class="ac-chip">${nP} pregunta${nP > 1 ? 's' : ''}</span>` : ''}${d.progreso?.completada ? `<span class="ac-chip ok">${I('ok')} Completada</span>` : ''}</div>
+          <div class="ac-t-chips">${s.duracionMin ? `<span class="ac-chip">${I('reloj')} ${s.duracionMin} min</span>` : ''}<span class="ac-chip">${App().cuantos(E.turnos.length, 'turno', 'turnos')}</span>${nEj ? `<span class="ac-chip">${nEj} práctica${nEj > 1 ? 's' : ''}</span>` : ''}${nP ? `<span class="ac-chip">${nP} pregunta${nP > 1 ? 's' : ''}</span>` : ''}${d.progreso?.completada ? `<span class="ac-chip ok">${I('ok')} Completada</span>` : ''}</div>
           ${s.objetivos?.length ? `<div class="ac-t-obj"><b>Al terminar podrás</b><ul>${s.objetivos.map(o => `<li>${I('ok')}<span>${esc(o)}</span></li>`).join('')}</ul></div>` : ''}
           ${E.turno > 0 ? `<p class="ac-t-retoma">${I('play')} Retomas en el turno ${E.turno + 1}: <b>${esc(E.turnos[E.turno].titulo)}</b></p>` : ''}`;
       }
@@ -393,7 +393,7 @@
     box.innerHTML = `<div class="niv"><div class="anillo" style="--p:${g.progresoNivel.pct}"><b>${g.nivel}</b><small>nivel</small></div>
         <div><b>${g.xp.toLocaleString('es-CO')} XP</b><small>${(g.progresoNivel.hasta - g.xp).toLocaleString('es-CO')} XP para el nivel ${g.nivel + 1}</small><div class="ac-barra"><i style="--p:${g.progresoNivel.pct}%"></i></div></div></div>
       <div class="dato">${ic('llama')}<div><b>${g.racha.dias} ${g.racha.dias === 1 ? 'día' : 'días'}</b><small>${g.racha.enRiesgo ? 'Aprende hoy para mantener tu racha' : g.racha.dias ? 'de racha' : 'Empieza tu racha hoy'}</small></div></div>
-      <div class="dato">${I(g.hoy.cumplido ? 'okc' : 'circulo')}<div><b>Objetivo diario</b><small>${g.hoy.sesiones}/${g.hoy.objetivo} sesión completada hoy</small></div></div>
+      <div class="dato">${I(g.hoy.cumplido ? 'okc' : 'circulo')}<div><b>Objetivo diario</b><small>${g.hoy.sesiones}/${g.hoy.objetivo} ${Number(g.hoy.objetivo) === 1 ? 'sesión completada' : 'sesiones completadas'} hoy</small></div></div>
       <details class="logros"><summary>Logros · ${hechos} de ${g.logros.length}</summary><ul>${g.logros.map(l => `<li class="${l.obtenido ? 'ok' : ''}">${I(l.obtenido ? 'okc' : 'circulo')}<span><b>${esc(l.titulo)}</b><small>${esc(l.desc)}</small></span></li>`).join('')}</ul></details>
       ${g.repaso?.length ? `<div class="repaso"><b>Para repasar</b>${g.repaso.slice(0, 3).map(r => `<a href="?c=${encodeURIComponent(r.curso)}&s=${encodeURIComponent(r.clave)}" data-nav>${esc(r.titulo)} <small>${r.pendientes} pendiente${r.pendientes > 1 ? 's' : ''}</small></a>`).join('')}</div>` : ''}
       <p class="nota">Los XP miden tu aprendizaje: no son Lurs ni tienen valor económico.</p>`;
@@ -582,7 +582,7 @@
       if (li) { li.className = pasa ? 'bien' : 'mal'; li.querySelector('svg').outerHTML = pasa ? I('okc') : I('alerta'); const sp = li.querySelector('.ac-caso-contenido'); if (sp) { sp.querySelector('[data-resultado-prueba]')?.remove(); if (detalle) sp.insertAdjacentHTML('beforeend', `<div data-resultado-prueba>${detalle}</div>`); } }
     }
     const todo = bien === b.pruebas.length;
-    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${b.pruebas.length} pruebas superadas. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a Nexa que analice el error' : ''}.`}</div>`;
+    fb.innerHTML = `<div class="ac-fb ${todo ? 'bien' : 'mal'}">${todo ? '¡Superado! Todas las pruebas locales pasan (práctica no certificable).' : `${bien} de ${App().cuantos(b.pruebas.length, 'prueba superada', 'pruebas superadas')}. Revisa el detalle de cada prueba${E.ultimoError ? ' o pide a Nexa que analice el error' : ''}.`}</div>`;
     if (E.d.sesionIniciada) {
       try { await App().api(`/academy/cursos/${encodeURIComponent(E.slug)}/sesiones/${encodeURIComponent(E.clave)}/ejercicios/${encodeURIComponent(b.id)}`, { method: 'POST', body: { aprobado: todo } }); }
       catch (_) { if (E === yo) fb.textContent = 'La comprobación terminó, pero no se pudo guardar. Reintenta para registrar tu progreso.'; return; }
@@ -593,7 +593,7 @@
       if (E.d.progreso) E.d.progreso.ejercicios = { ...(E.d.progreso.ejercicios || {}), [b.id]: true };
       marcarResuelto(el, 'ejercicio', primera);
       if ($('#ac-banco.hoja')) App().toast(`¡${b.titulo || 'Ejercicio'} superado!${primera && E.d.sesionIniciada ? ` +${XP.ejercicio} XP` : ''}`);
-    } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${b.pruebas.length} pruebas superadas`, true);
+    } else if ($('#ac-banco.hoja')) App().toast(`${bien} de ${App().cuantos(b.pruebas.length, 'prueba superada', 'pruebas superadas')}`, true);
     if (todo && !el.querySelector('.ac-ej-h .ac-chip')) el.querySelector('.ac-ej-h').insertAdjacentHTML('beforeend', `<span class="ac-chip ok">${I('ok')} Superado</span>`);
     } catch (err) { if (E === yo) fb.textContent = 'No se pudo comprobar: ' + err.message; }
     finally { yo.comprobando = false; if (campo) campo.readOnly = false; if (avanzado) avanzado.readOnly = false; if (btn) btn.disabled = false; if (run) run.disabled = false; }
@@ -935,7 +935,7 @@
       try {
         const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno() } });
         esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
-        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
+        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `${Number(r.cuota.restantesHoy) === 1 ? 'Te queda' : 'Te quedan'} ${App().cuantos(r.cuota.restantesHoy, 'mensaje', 'mensajes')} gratis hoy${r.cuota.creditos ? ` y ${App().cuantos(r.cuota.creditos, 'crédito', 'créditos')}` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
     }

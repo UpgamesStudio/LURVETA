@@ -112,13 +112,12 @@
             <div class="av3-f">
               <label class="lg-etq" for="pass">Contraseña</label>
               <div class="lg-campo"><input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" minlength="6"></div>
-              <span class="av3-hint" id="forgot-link-wrap"><a href="#" id="forgot-link">¿Olvidaste tu contraseña?</a></span>
             </div>
           </div>
           <div class="av3-b av3-btns">
             <button id="btnAction" class="lg-pri av3-pri" type="button">Entrar</button>
             <a href="#" id="toggle-mode" class="lg-sec av3-sec hidden" role="button">Ya tengo cuenta</a>
-            <a href="#" id="forgot-sec" class="av3-sec" role="button">¿Olvidaste tu contraseña?</a>
+            <a href="#" id="forgot-link" class="av3-sec" role="button">¿Olvidaste tu contraseña?</a>
           </div>
           <nav class="av3-b av3-filas" id="av3-filas" aria-label="Otras opciones">
             <a href="#" id="av3-crear" class="av3-fila"><span class="av3-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11.5a3.8 3.8 0 100-7.6 3.8 3.8 0 000 7.6zM4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"></path></svg></span><span class="av3-tx"><b>Crear cuenta</b><small>Gratis y en un minuto</small></span><span class="av3-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
@@ -308,13 +307,12 @@
         const _mainForm       = document.getElementById('form-content');
         const _forgotPanel    = document.getElementById('forgot-panel');
         const _resetPanel     = document.getElementById('reset-panel');
-        const _forgotLinkWrap = document.getElementById('forgot-link-wrap');
 
         // ── INIT inmediato — script está al final del body, DOM ya existe ──
         (function initLogin() {
             // 1. Redirigir si hay sesión activa (solo si NO es reset/verif)
             if (!_resetToken && !_verifStatus) {
-                if (localStorage.getItem("user_admin")) {
+                if (localStorage.getItem("user_admin") && localStorage.getItem("token")) {   // sin token la sesión ya caducó: hay que poder entrar
                     window.location.replace(REDIRECT_URL);
                     return;
                 }
@@ -341,18 +339,15 @@
             if (forgotLink) forgotLink.onclick = (e) => {
                 e.preventDefault();
                 _mainForm.style.display = 'none';
-                _forgotLinkWrap.style.display = 'none';
                 _forgotPanel.style.display = 'block';
                 document.getElementById('forgot-email-step').style.display = 'block';
                 document.getElementById('forgot-code-step').style.display = 'none';
                 pantalla('recuperar');
                 els.msg.innerText = '';
             };
-            document.getElementById('forgot-sec').onclick = e => forgotLink.onclick(e);
             if (backToLogin) backToLogin.onclick = (e) => {
                 e.preventDefault();
                 _mainForm.style.display = 'block';
-                _forgotLinkWrap.style.display = '';
                 _forgotPanel.style.display = 'none';
                 pantalla(isLoginMode ? 'login' : 'registro');
                 els.msg.innerText = '';
@@ -413,7 +408,6 @@
                         setTimeout(() => {
                             _resetPanel.style.display = 'none';
                             _mainForm.style.display = 'block';
-                            _forgotLinkWrap.style.display = '';
                             pantalla(isLoginMode ? 'login' : 'registro');
                             showMsg('', '');
                         }, 2500);
@@ -440,7 +434,7 @@
                 els.userLabel.textContent = "Usuario o email";
                 els.emailGroup.classList.add("hidden");
                 els.legal.classList.add("hidden");
-                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+                ['forgot-link', 'av3-filas', 'lg-legal-login'].forEach(id => document.getElementById(id).classList.remove('hidden'));
                 els.toggle.classList.add('hidden');
                 els.user.placeholder = "tu_usuario";
                 els.pass.placeholder = "••••••••";
@@ -452,7 +446,7 @@
                 els.userLabel.textContent = "Nombre de usuario";
                 els.emailGroup.classList.remove("hidden");
                 els.legal.classList.remove("hidden");
-                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                ['forgot-link', 'av3-filas', 'lg-legal-login'].forEach(id => document.getElementById(id).classList.add('hidden'));
                 els.toggle.classList.remove('hidden');
                 els.user.placeholder = "tu_usuario";
                 els.pass.placeholder = "Mínimo 6 caracteres";
@@ -695,7 +689,6 @@
         function _showResetPanel() {
             _mainForm.style.display = 'none';
             _forgotPanel.style.display = 'none';
-            _forgotLinkWrap.style.display = 'none';
             _resetPanel.style.display = 'block';
             pantalla('nueva');
         }
@@ -958,7 +951,7 @@
             e.preventDefault();
             if (pantallaActual === 'registro') els.toggle.onclick(e);
             else if (pantallaActual === 'tfa') document.getElementById('tfa-cancel').click();
-            else if (pantallaActual === 'nueva') { _resetPanel.style.display = 'none'; _mainForm.style.display = 'block'; _forgotLinkWrap.style.display = ''; pantalla(isLoginMode ? 'login' : 'registro'); }
+            else if (pantallaActual === 'nueva') { _resetPanel.style.display = 'none'; _mainForm.style.display = 'block'; pantalla(isLoginMode ? 'login' : 'registro'); }
             else document.getElementById('back-to-login').click();
         };
     </script>
