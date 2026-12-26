@@ -2547,7 +2547,7 @@ final class PanelNexa {
             if (t.isEmpty()) return;
             // 0.7.0: «nexa, bórrelo» dicho encima de «Lo envío en 3 segundos»: es para lo que está por hacer. Antes contestaba «Sigo con lo anterior», y con
             // eso cortaba su propio aviso y se quedaba esperando sin atender la siguiente orden
-            if ((alOir != null || tocarHoja != null) && s.ocupado() && !EmergenciaNexa.enCurso && !Ordenes.esEmergencia(t)) {
+            if ((alOir != null || tocarHoja != null) && s.ocupado() && !EmergenciaNexa.enCurso && !Socorro.urgente(t)) {
                 Registro.i(TAG, "panel: con «nexa», encima de lo que iba a hacer"); cortado = null; trasCortado = null; tocado(t); return;
             }
             // (si la pantalla se apagó justo al terminar de hablarle, sigue siendo la misma conversación a la vista: no cuenta como llamarla a oscuras)

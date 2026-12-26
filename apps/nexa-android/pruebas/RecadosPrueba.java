@@ -140,7 +140,7 @@ public class RecadosPrueba {
         dicta("dile a Nati que ya voy y que me espere", "Ya voy y espérame");
         // Lo dictado se queda entero: el final no es una muletilla de la orden
         dicta("dígale a Nati que espere un momento", "Espera un momento"); dicta("dile a Nati que me espere un momento", "Espérame un momento"); dicta("dile a Nati que llego en un momento", "Llego en un momento");
-        dicta("dile a Nati que muchas gracias", "Muchas gracias"); dicta("dile a Nati que venga ya", "Ven ya"); dicta("dile a Nati que venga ahora mismo", "Ven ahora mismo"); dicta("dile a Nati que no salga ahora", "No salgas ahora");
+        dicta("dile a Nati que muchas gracias", "Muchas gracias"); { String r = Ordenes.entender("dile que muchas gracias"); if (r == null || !r.contains("\"texto\":\"muchas gracias\"")) System.out.println("✗ dile que muchas gracias → " + r); } dicta("dile a Nati que venga ya", "Ven ya"); dicta("dile a Nati que venga ahora mismo", "Ven ahora mismo"); dicta("dile a Nati que no salga ahora", "No salgas ahora");
         dicta("dile a Nati que sí", "Sí"); dicta("escríbele a Nati que ya voy, un segundo", "Ya voy, un segundo"); dicta("mándale a Nati que me espere un ratico", "Espérame un ratico");
         es("dile a Nati que ya voy y prende la linterna ya", "[{\"tipo\":\"whatsapp\",\"contacto\":\"Nati\",\"texto\":\"ya voy\"},{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
         dicta("dile a mamita que ya llegué y que si necesita algo", "Ya llegué. ¿Necesitas algo?");

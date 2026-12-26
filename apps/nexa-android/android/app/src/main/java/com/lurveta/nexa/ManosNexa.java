@@ -1049,7 +1049,7 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.4: mientras suena un audio de un chat que Nexa puso, un «nexa» que se oiga sale de ese audio: no es una orden y
         // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
         // En la pública, una emergencia pedida mientras algo suena en el celular tiene cuenta atrás: pudo decirla un video. Sin un «no», llama
-        if (BuildConfig.PUBLICA && orden != null && Ordenes.esEmergencia(orden) && Sonido.suenaOtraApp(this)) {
+        if (BuildConfig.PUBLICA && orden != null && (Ordenes.esEmergencia(orden) || Socorro.cual(orden) == 2) && Sonido.suenaOtraApp(this)) {
             Registro.i(TAG, "emergencia: con otra app sonando; unos segundos para frenarla");
             parar = true;                      // lo que estuviera haciendo se corta: la ayuda no hace fila
             new Thread(() -> {
@@ -1060,7 +1060,7 @@ public class ManosNexa extends AccessibilityService {
             }, "nexa-emergencia").start();
             return;
         }
-        if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
+        if (sonandoAudioDeChat() && (orden == null || !Socorro.urgente(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
         panel.empieza();
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
         // Con una emergencia andando, «nexa, cancela» la frena: antes solo la callaba y la ayuda seguía llamando
@@ -1069,11 +1069,11 @@ public class ManosNexa extends AccessibilityService {
             if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
         }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
-        if (!Ordenes.esEmergencia(orden) && (Callar.cierra(orden, false) || ocupado && Callar.frena(orden) || marcando() && (Callar.cuelga(orden) || Callar.para(orden) && Ordenes.entender(orden) == null)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden, true); return; }
-        if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
+        if (!Socorro.urgente(orden) && (Callar.cierra(orden, false) || ocupado && Callar.frena(orden) || marcando() && (Callar.cuelga(orden) || Callar.para(orden) && Ordenes.entender(orden) == null)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden, true); return; }
+        if (parecida && !Socorro.urgente(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
-        boolean dudosa = Sonido.suenaOtraApp(this) && !Ordenes.esEmergencia(orden);
+        boolean dudosa = Sonido.suenaOtraApp(this) && !Socorro.urgente(orden);
         if (dudosa) Registro.i(TAG, "escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí");
         panel.enviar(orden, dudosa);
     }
@@ -1151,11 +1151,25 @@ public class ManosNexa extends AccessibilityService {
         if (EmergenciaNexa.enCurso && panel != null && Callar.cierra(texto, false) && !Callar.cancela(texto)) { panel.callar(texto); return true; }
         // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
         if (ocupado && emergencia != null && Ordenes.esEmergencia(texto)) {
-            parar = true;
+            parar = true; decirAlTerminar = false; paraPanel = false;      // lo cortado termina callado: su «Lo paraste» no le habla encima a la ayuda
             Registro.i(TAG, "emergencia: se pidió con Nexa ocupada, corta lo anterior");
             final String t = texto;
             new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Registro.w(TAG, "emergencia: fallo", e); } }).start();
             return true;
+        }
+        // 0.7.0: la policía, la ambulancia, los bomberos o el 123 van antes que todo: que lo que esté haciendo, que lo que haya preguntado y que sus contactos
+        int soc = emergencia == null ? 0 : Socorro.cual(texto);
+        JSONObject pre = espera != null && SystemClock.uptimeMillis() < esperaHasta ? espera : null;
+        // «¿Qué le digo a mamá?» «Llame a la ambulancia»: eso es el mensaje. Con «no…» o «ayuda…» adelante, no
+        if (soc > 0 && !(soc == 1 && pre != null && "texto".equals(pre.optString("falta")) && !norma(texto).startsWith("no "))) {
+            espera = null; sinClave = false; hiloDesde = SystemClock.uptimeMillis();
+            if (pre != null && "linea".equals(pre.optString("tipo"))) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");      // ya había preguntado «¿pongo el 123?»: esto es que sí
+            if (ocupado) {
+                parar = true; decirAlTerminar = false; paraPanel = false;      // lo cortado termina callado: su «Lo paraste» no le habla encima a la ayuda
+                Registro.i(TAG, "emergencia: se pidió la línea con Nexa ocupada, corta lo anterior");
+                new Thread(() -> emergencia.ofrecerLinea(soc == 2 ? emergencia.avisaYa() : "")).start(); return true;
+            }
+            return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"linea\"" + (soc == 2 ? ",\"ayuda\":\"si\"" : "") + "}]");
         }
         // 0.6.7: «espera» mientras avisa una programada (aunque Nexa todavía esté hablando) la frena
         if (SystemClock.uptimeMillis() < programadaAvisoHasta && esFrenar(texto)) {
@@ -1434,10 +1448,10 @@ public class ManosNexa extends AccessibilityService {
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
                 if (linea && EmergenciaNexa.siMarca(l)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
-                    if (linea && emergencia != null) emergencia.lineaLista();
+                    if (linea && emergencia != null) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", emergencia.sinLinea(t))).toString());
                     boolean guardada = publica && publicacion != null && publicacion.has("luego");
                     if (publica) publicacion = null;
-                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", guardada ? "Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras." : publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", guardada ? "Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras." : publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
                 }
                 // Ni sí ni no: una orden clara es un pedido nuevo; una frase suelta no se pierde, se pregunta otra vez
                 if (linea && emergencia != null) { if (Ordenes.entender(t) == null && !Ordenes.esPregunta(t) && emergencia.insiste(true)) return true; emergencia.lineaLista(); }
@@ -2344,7 +2358,7 @@ public class ManosNexa extends AccessibilityService {
                 if ("prueba".equals(modo)) return new Hecho(tipo, true, emergencia.prueba());
                 if ("falsa".equals(modo)) return new Hecho(tipo, true, emergencia.falsa());
                 if ("marcador".equals(modo)) return new Hecho(tipo, true, emergencia.marcador());
-                if ("linea".equals(modo)) { esperar("linea", "confirmar", null, null, null); return new Hecho(tipo, true, emergencia.preguntaDeLinea("Android no me deja marcar sola a la línea de emergencias.")); }
+                if ("linea".equals(modo)) { esperar("linea", "confirmar", null, null, null); return new Hecho(tipo, true, emergencia.preguntaDeLinea(a.optString("ayuda").isEmpty() ? "Android no me deja marcar sola a la línea de emergencias." : emergencia.avisaYa())); }
                 String dicho = pedirAyuda(a.optString("contacto"));
                 if (dicho != null) return new Hecho(tipo, true, dicho);
                 // Sin contactos de emergencia: se ofrece la línea de emergencias y se espera el «sí»

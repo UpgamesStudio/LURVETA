@@ -1,0 +1,42 @@
+# Tramo 49 (0.7.0): la policía, la ambulancia, los bomberos y el 123 van antes que todo. «Ayuda, llame a la policía» ofrece la línea de una vez y les
+# escribe a los contactos al mismo tiempo; nunca la cambia por un contacto con nombre parecido. Todo es simulado: ni SMS ni la línea salen de verdad, y
+# en el Android de prueba no hay a quién llamar. El tramo 50 lo repite en la versión pública.
+PERMISOS="SEND_SMS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION"
+P='paso:|fin ok|panel: dice|panel: escuchando|emergencia:|plan: |espera'
+red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 5; }
+llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'; }
+limpia() { gancho "--es oido 'cállate'" 2; $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard > /dev/null 2>&1; $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; }
+falsa() { decir 'nexa falsa alarma' 4; [ "$(llamada)" = mCallState=0 ] || $ADB shell input keyevent KEYCODE_ENDCALL || true; sleep 2; limpia; }
+preparar
+n=0; for c in 'Mamita:3005550101' 'Carlos Policia:3005550103'; do n=$((n+1))
+  $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true; done
+gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 1" 1; gancho "--es sos_contactos 'Mamita=3005550101'" 1; gancho "--es sos_duracion 6" 1; limpia
+echo "=== LA LINEA VA PRIMERO ==="
+
+# 1. Con «ayuda»: la línea de una vez, el mensaje a Mamita al mismo tiempo, y ni Mamita ni «Carlos Policia» reciben una llamada
+decir 'nexa ayuda llame a la policia' 1; espera_n 'panel: escuchando' 1 25; sleep 1; foto e49-01-la-linea-primero; echo "con ayuda, llamada: $(llamada)"
+gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; sleep 3; foto e49-02-en-el-marcador; marca 'CON AYUDA' "$P" 30; falsa
+# 2. Dice que no: no pone nada, y sabe que ya les escribió; «falsa alarma» les avisa
+decir 'nexa auxilio llama a los bomberos' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no'" 1; espera_n 'Ya les escribí a tus contactos' 1 20; sleep 5; decir 'nexa falsa alarma' 5; marca 'DIJO QUE NO' "$P" 30; limpia
+# 3. Nadie contesta: pregunta otra vez y después llama a Mamita, diciendo quién es
+decir 'nexa ayuda llame a la policia' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido ''" 0; espera_n 'panel: dice «No te oí' 1 25; espera_n 'panel: escuchando' 2 25; gancho "--es oido ''" 0; espera_n 'emergencia: llamando a Mamita' 1 40; sleep 3; echo "nadie contestó, llamada: $(llamada)"; marca 'NADIE CONTESTA' "$P" 40; falsa
+# 4. «Ayuda» a secas sigue igual: los contactos primero, y dice en voz alta a quién llama
+decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 2; echo "ayuda a secas, llamada: $(llamada)"; marca 'AYUDA A SECAS' "$P" 30; falsa
+# 5. Sin «ayuda»: solo la línea, sin escribirle a nadie
+decir 'nexa llame a la ambulancia' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no'" 4; marca 'SIN AYUDA' "$P" 20; limpia
+
+# 6. Con una pregunta de Nexa abierta, «no, llame a la ambulancia» no es un «no»: ofrece la línea. Y a la pregunta de la línea, es que sí
+decir 'nexa apaga el celular' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no, llame a la ambulancia'" 1; espera_n '¿Pongo el' 1 25; sleep 2; foto e49-03-no-llame-a-la-ambulancia; marca 'CON OTRA PREGUNTA' "$P" 30
+espera_n 'panel: escuchando' 1 20; gancho "--es oido 'no, llame a la ambulancia'" 1; espera_n 'emergencia: marcador con el' 1 20; sleep 2; marca 'ES QUE SI' "$P" 40; limpia
+decir 'nexa apaga el celular' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no, no llame a la ambulancia'" 5; marca 'NO LA LLAME' "$P" 30; limpia
+
+# 7. Ocupada pensando otra cosa: la corta y ofrece la línea
+decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa llame a la policia' 1; espera_n '¿Pongo el' 1 25; sleep 1; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'OCUPADA' "$P" 40; limpia
+
+decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 2; marca 'AYUDA OCUPADA' "$P" 40; falsa
+# 8. Con la pantalla apagada, sin internet y sin contactos: se ofrece igual
+apaga; decir 'nexa ayuda llame a la policia' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'APAGADA' "$P" 40; falsa
+red disable; decir 'nexa ayuda llame a la policia' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'SIN INTERNET' "$P" 40; falsa
+gancho "--es sos_contactos ''" 1; $ADB logcat -c || true; decir 'nexa ayuda llama a los bomberos' 1; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'SIN CONTACTOS' "$P" 40; red enable; limpia

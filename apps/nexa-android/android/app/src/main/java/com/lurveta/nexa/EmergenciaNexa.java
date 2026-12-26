@@ -196,7 +196,32 @@ final class EmergenciaNexa {
             avisar(guardados);
             llamar();
         });
-        return "Emergencia. Llamando a " + orden.get(0)[0] + ".";
+        boolean suyo = false; for (String[] k : guardados) suyo |= mismo(k[1], orden.get(0)[1]);
+        return "Emergencia. Llamo a " + orden.get(0)[0] + (suyo ? ", tu contacto de emergencia." : ".");
+    }
+
+    // ── «Ayuda, llame a la policía»: la línea va primero, y sus contactos se enteran al mismo tiempo ──────────────
+    private volatile boolean faltaLlamar;      // les escribió a sus contactos y ofreció la línea: si nadie contesta, los llama
+    private final Runnable rescate = this::llamaSiNadieContesta;
+    /** Les escribe a sus contactos, sin llamarlos: la llamada taparía la línea de emergencias. Devuelve lo que se dice antes de ofrecerla. */
+    String avisaYa() {
+        final List<String[]> l = contactos(s); if (activa || faltaLlamar || l.isEmpty()) return "";
+        boolean escribe = simulada || tiene(Manifest.permission.SEND_SMS); faltaLlamar = true;
+        Registro.i(TAG, "emergencia: la línea va primero; " + l.size() + " por avisar");
+        ui.post(() -> { avisados.clear(); avisar(l); ui.removeCallbacks(rescate); ui.postDelayed(rescate, 45000); });
+        return !escribe ? "" : l.size() == 1 ? "Le escribo a " + l.get(0)[0] + ", tu contacto de emergencia." : "Les escribo a tus contactos de emergencia.";
+    }
+    private void llamaSiNadieContesta() { if (faltaLlamar) sigueConContactos("No me contestaste."); }
+    /** Pidió ayuda y no dijo ni sí ni no a la línea: no se queda sin nadie, se llama a sus contactos. */
+    private void sigueConContactos(String antes) {
+        lineaLista(); final List<String[]> l = contactos(s); if (activa || l.isEmpty()) return;
+        String t = antes + " Llamo a " + l.get(0)[0] + ", tu contacto de emergencia."; Registro.i(TAG, "emergencia: nadie contestó lo de la línea, llama a sus contactos");
+        ui.post(() -> { activa = true; enCurso = true; sigueViva(); cola.clear(); cola.addAll(l); turno = 0; s.decirEnVoz(t); ui.postDelayed(this::llamar, 1500 + t.length() * 70L); });
+    }
+    /** Dijo que no ponga la línea. */
+    String sinLinea(String dicho) {
+        boolean escribi = faltaLlamar; lineaLista(); if (!escribi) return "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.";
+        return Parecido.llano(dicho).matches(".*\\b(?:falsa alarma|estoy bien|ya paso)\\b.*") ? falsa() : "Listo, no marco. Ya les escribí a tus contactos. Si estás bien, di: falsa alarma.";
     }
 
     /** «Prueba de emergencia»: dice a quién llamaría y a quién le escribiría. No llama ni escribe. */
@@ -410,7 +435,7 @@ final class EmergenciaNexa {
 
     /** Deja la línea de emergencias en el marcador (nunca la marca sola). Devuelve lo que Nexa dice. */
     String marcador() {
-        lineaLista();
+        lineaLista(); if (activa) { activa = false; enCurso = false; cola.clear(); }      // pidió la línea mientras se llamaba a sus contactos: no se sigue con el siguiente encima
         final String linea = numeroDeLinea();
         if (simulada) Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
         else {
@@ -432,12 +457,14 @@ final class EmergenciaNexa {
         s.preguntarEnVoz(pregunta, dicho -> {
             if (lineaHasta == 0) { Registro.i(TAG, "emergencia: la callaron, no pone la línea"); return; }      // «cállate» o «cancela» no es silencio: no insiste
             String l = Limites.deVerdad(Parecido.llano(dicho)).trim();
-            if (siMarca(l)) { s.decirEnVoz(marcador()); return; }
+            if (siMarca(l) || Socorro.cual(dicho) > 0) { s.decirEnVoz(marcador()); return; }      // «no, llame a la ambulancia» también es que sí
             boolean no = l.matches(NO_MARCA), nada = l.isEmpty();
             if (!no && !nada && Ordenes.entender(dicho) != null) { lineaLista(); s.pedirDeVoz(dicho); return; }      // «llama a mi mamá»: eso es lo que quiere
             if (!no && !otraVez) { Registro.i(TAG, "emergencia: " + (nada ? "nadie contestó" : "no fue ni sí ni no") + ", pregunta otra vez"); ofrecerLinea(nada ? "No te oí." : "No te entendí.", true); return; }
+            if (no) { s.decirEnVoz(sinLinea(dicho)); return; }
+            if (faltaLlamar) { sigueConContactos(nada ? "No te oí." : "No te entendí."); return; }
             lineaLista();
-            s.decirEnVoz((nada ? "No te oí, no marqué." : no ? "Listo, no marco." : "No te entendí, no marqué.") + " Si necesitas ayuda, di: nexa, ayuda.");
+            s.decirEnVoz((nada ? "No te oí, no marqué." : "No te entendí, no marqué.") + " Si necesitas ayuda, di: nexa, ayuda.");
         });
     }
 
@@ -450,7 +477,7 @@ final class EmergenciaNexa {
     }
 
     /** Ya contestó (sí o no): deja de contar como emergencia. */
-    void lineaLista() { lineaHasta = 0; }
+    void lineaLista() { lineaHasta = 0; faltaLlamar = false; ui.removeCallbacks(rescate); }
 
     // La línea de emergencias del país de la SIM
     private String numeroDeLinea() {
@@ -541,6 +568,6 @@ final class EmergenciaNexa {
 
     void apagar() {
         ui.removeCallbacksAndMessages(null);
-        activa = false; enCurso = false; ventana = false; lineaHasta = 0;
+        activa = false; enCurso = false; ventana = false; lineaHasta = 0; faltaLlamar = false;
     }
 }

@@ -1,0 +1,18 @@
+package com.lurveta.nexa;
+
+/** 0.7.0: nombrar la policía, la ambulancia o los bomberos va antes que los contactos. */
+public class SocorroPrueba {
+    static int bien, mal;
+    static void ok(String q, boolean b) { if (b) bien++; else { mal++; System.out.println("  ✗ " + q); } }
+    public static void main(String[] a) {
+        for (String s : new String[] { "la policía", "los bomberos", "una ambulancia", "123", "el 123", "la línea de emergencias", "emergencias", "ya a la policia", "la policia por favor", "la policía nacional", "la policia que me están robando", "la policía y a mi mamá", "mi mamá y a la policía", "la anbulancia", "bomberos rápido", "la policia ya mismo" }) ok("servicio «" + s + "»", Socorro.servicio(s));
+        for (String s : new String[] { "Carlos Policía", "papá", "Nati", "mi hermano el policía", "Policía Carlos", "Andrea Bomberos", "", null, "Emergencia Vet", "mamita", "el doctor" }) ok("«" + s + "» es una persona", !Socorro.servicio(s));
+        for (String s : new String[] { "ayuda, llame a la policía", "ayuda llama a los bomberos", "auxilio llama al 123", "socorro llama ya a la policía", "ayuda, llama una ambulancia", "ayuda llama a la policía y a mi mamá", "emergencia, llama a la policía" }) ok("«" + s + "» → línea y contactos: " + Socorro.cual(s), Socorro.cual(s) == 2);
+        for (String s : new String[] { "llama a la policía", "llame a la ambulancia", "llama al 123", "llama a emergencias" }) ok("«" + s + "» → línea: " + Socorro.cual(s), Socorro.cual(s) == 1 && Socorro.urgente(s));
+        for (String s : new String[] { "ayuda", "ayuda, llama a papá", "auxilio", "ayuda llama a Carlos Policía" }) ok("«" + s + "» → contactos primero: " + Socorro.cual(s), Socorro.cual(s) == 0 && Socorro.urgente(s));
+        for (String s : new String[] { "llama a Nati", "falsa alarma", "prueba de emergencia", "no llame a la policía", "cuáles son mis contactos de emergencia", "ayúdame a buscar un restaurante", "sí", "" }) ok("«" + s + "» no pide la línea: " + Socorro.cual(s), Socorro.cual(s) == 0 && !Socorro.urgente(s));
+        ok("ayuda a gritos", Socorro.grita("ayuda policía") && Socorro.grita("llama a la policía, auxilio") && Socorro.grita("nexa, ayúdame, llama a la policía"));
+        ok("pedir un favor no es gritar", !Socorro.grita("me ayudas a llamar a la policía") && !Socorro.grita("ayúdame a llamar a la policía") && !Socorro.grita("llama a la policía"));
+        System.out.println("SOCORRO: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
+    }
+}
