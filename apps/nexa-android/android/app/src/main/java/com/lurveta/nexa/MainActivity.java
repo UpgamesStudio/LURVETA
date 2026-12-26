@@ -56,8 +56,16 @@ public class MainActivity extends BridgeActivity {
         ActualizarNexa.consultar(this, false);      // y pregunta de nuevo: si hay algo, vuelve a llamar a alAbrir
     }
 
+    /** 0.7, lámina 9: con la pantalla de los Términos al frente, mantener la tecla de volumen 3 s acepta o dice que no. */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (TerminosNexa.tecla(this, e)) return true;
+        return super.dispatchKeyEvent(e);
+    }
+
     @Override
     public void onPause() {
+        TerminosNexa.pausa();
         ActualizarNexa.alAbrir = () -> {};
         LecturaNexa.alCambiar = () -> {};
         super.onPause();

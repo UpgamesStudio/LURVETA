@@ -1,0 +1,12 @@
+# Las comprobaciones del tramo 41 (lámina 9, los Términos en la versión pública). Lo carga resumen.sh.
+A='=== LOS TÉRMINOS (LÁMINA 9)'
+ok "términos · sin aceptar, lo nativo no llama al servidor" "tramo '$A' 'SIN ACEPTAR NO SALE ---' | grep -q 'términos: sin aceptar no llamo a /nexus/plan' && grep -q 'plan en el servidor sin aceptar: 0' '$E'"
+ok "términos · Nexa lo lee y solo después la tecla de volumen vale" "tramo 'SIN ACEPTAR NO SALE ---' 'LEE Y ARMA LA TECLA ---' | grep -q 'términos: la tecla de volumen acepta' && [ -s e41-01-primera-vez.png ]"
+ok "términos · un toque corto solo cambia el volumen; 2 s y soltar no acepta" "tramo 'LEE Y ARMA LA TECLA ---' 'TOQUE Y DOS SEGUNDOS ---' | grep -q 'toque corto, solo cambia el volumen' && tramo 'LEE Y ARMA LA TECLA ---' 'TOQUE Y DOS SEGUNDOS ---' | grep -q 'soltó antes de 3 s' && grep -q 'envíos tras soltar a los 2 s: 0' '$E'"
+ok "términos · tres toques siguen siendo la emergencia y no aceptan nada" "grep -q 'envíos tras los tres toques: 0' '$E' && ! tramo 'TOQUE Y DOS SEGUNDOS ---' 'TRES TOQUES ---' | grep -q 'mantuvo'"
+ok "términos · «nexa, acepta por mí» y «toca acepto» no aceptan" "grep -q 'envíos tras pedirle que acepte: 0' '$E'"
+ok "términos · mantener bajar 3 s es «Ahora no», y «Pedir ayuda» abre el marcador sin llamar" "tramo 'ACEPTA POR MI ---' 'AHORA NO Y PEDIR AYUDA ---' | grep -q 'mantuvo «bajar volumen» 3 s' && tramo 'ACEPTA POR MI ---' 'AHORA NO Y PEDIR AYUDA ---' | grep -q 'pedir ayuda abre el marcador' && grep -q 'llamadas en curso: mCallState=0' '$E' && [ -s e41-02-sin-aceptar.png ]"
+ok "términos · el documento se abre dentro de la app" "grep -q 'documento pedido: [1-9]' '$E' && [ -s e41-04-documento.png ]"
+ok "términos · sin internet y con error al guardar no queda aceptado" "tramo 'DOCUMENTO ---' 'SIN RED Y ERROR ---' | grep -q 'prueba: términos guardados=«»' && [ -s e41-05-sin-internet.png ] && [ -s e41-06-no-se-guardo.png ]"
+ok "términos · mantener subir 3 s acepta, se guarda con la respuesta del servidor y lo nativo ya llama" "tramo 'SIN RED Y ERROR ---' 'ACEPTA CON LA TECLA ---' | grep -q 'mantuvo «subir volumen» 3 s' && tramo 'SIN RED Y ERROR ---' 'ACEPTA CON LA TECLA ---' | grep -q 'prueba: términos guardados=«T9.4-P4.9»' && ! grep -q 'plan en el servidor ya aceptado: 0' '$E'"
+ok "términos · otra sesión vuelve a preguntar" "tramo 'ACEPTA CON LA TECLA ---' 'OTRA SESION ---' | grep -q 'prueba: términos guardados=«»'"

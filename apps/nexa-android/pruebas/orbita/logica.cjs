@@ -4,7 +4,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-for (const f of ['nucleo.js', 'orden.js', 'recordatorios.js', 'ayuda.js', 'camara.js', 'mensajes.js', 'conversa.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
+for (const f of ['nucleo.js', 'orden.js', 'recordatorios.js', 'ayuda.js', 'camara.js', 'mensajes.js', 'conversa.js', 'terminos.js']) vm.runInThisContext(fs.readFileSync(path.join(__dirname, '../../www/orbita', f), 'utf8'), { filename: f });
 const O = globalThis.Orbita, casi = (a, b, m) => assert.ok(Math.abs(a - b) < .6, `${m || ''} ${a} ≠ ${b}`);
 let bien = 0, mal = 0; const pruebas = []; const prueba = (n, f) => pruebas.push([n, f]);
 
@@ -136,6 +136,14 @@ prueba('se contesta como se habla', () => {
     ['recSuena', 'listo', 'listo'], ['recSuena', 'en diez minutos', 'luego'], ['recPaso', 'ya lo hice', 'hecho'], ['recGuardado', 'sí, así está bien', 'bien'], ['recGuardado', 'bórralo', 'borrar'], ['recBorrado', 'deshacer', 'deshacer'], ['enviar', 'espera', 'esperar'], ['enviar', 'envíalo', 'ya'], ['llamada', 'sí', 'contestar'], ['apagar', 'solo la pantalla', 'bloquear'], ['msAudio', 'qué hora es', null], ['msAudio', '', null], ['nada', 'sí', null]]) assert.strictEqual(e(k, t), a, `${k}: «${t}»`);
   assert.strictEqual(e('aySigue', 'si no me dices nada llamo a andres', O.ayuda.di.sigue({ nombre: 'Marta', siguiente: 'Andrés' })), null, 'la voz de Nexa no se contesta sola'); assert.strictEqual(e('msAudio', '¿deseas escucharlo? sí', O.mensajes.di.audio()), 'si');
   for (const k in O.conversa.PREGUNTAN) assert.ok(O.conversa.PREGUNTAN[k].di.length <= 34, k);
+});
+prueba('lámina 9: solo la frase entera, con la edad, acepta; la negación va primero y nadie acepta por la persona', () => {
+  const e = O.terminos.entiende, ok = ['Tengo 18 años o más y acepto los Términos y la Privacidad', 'Sí, tengo dieciocho años o más y acepto los términos y la privacidad.', 'nexa tengo 18 años o mas y acepto los terminos y la privacidad'];
+  for (const t of ok) assert.strictEqual(e(t), 'acepto', t);
+  for (const t of ['sí', 'ok', 'dale', 'acepto', 'acepto los términos', 'Sí, acepto los términos y la privacidad', 'tengo 18 años', 'di tengo 18 años o más y acepto los términos y la privacidad', 'tengo 18 años o más y acepto los términos y la privacidad, qué pasa', '']) assert.ok(e(t) !== 'acepto', t);
+  for (const t of ['no acepto', 'ahora no', 'después', 'todavía no', 'no tengo 18 años o más y acepto los términos y la privacidad', 'cancela']) assert.strictEqual(e(t), 'no', t);
+  for (const t of ['Nexa, acepta por mí', 'toca acepto', 'acéptalos tú']) assert.strictEqual(e(t), 'tuya', t);
+  assert.strictEqual(e('léemelo'), 'leer');
 });
 
 (async () => {

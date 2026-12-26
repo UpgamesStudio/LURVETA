@@ -71,6 +71,10 @@ const TELEFONO = () => {
     return { pregunta: true };
   };
   const base = {
+    // 0.7, lámina 9: lo nativo de los Términos (la versión aceptada vive con la sesión)
+    terminos: () => t.terminos || '', terminosGuardar: v => { anota('terminosGuardar', v); t.terminos = v || ''; }, terminosTecla: si => anota('terminosTecla', si),
+    terminosEstado: () => JSON.stringify(t.terminosEstado || {}), terminosVibra: () => anota('terminosVibra'), terminosDocumento: id => anota('terminosDocumento', id),
+    terminosCorreo: c => { anota('terminosCorreo', c); return true; }, pedirAyuda: () => { anota('pedirAyuda'); return 'Te abrí el teléfono con el 123. Toca llamar.'; },
     publica: () => !!window.__publica, abrirPago: (u, id) => { anota('abrirPago', u, id); return t.sinNavegador !== true; }, compraPendiente: () => t.compra || '',
     version: () => 13,   // 0.6.7: la versión instalada, que la interfaz manda al servidor
     // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
@@ -138,6 +142,10 @@ const RESPUESTAS = {
   let noLeidas = 2, agente = null;
   const ID = '65f0a1b2c3d4e5f6a7b8c9d0', EN = d => new Date(Date.now() + d * 864e5).toISOString();
   const FUNCIONES = [{ id: 'leer', plan: 'gratis', nombre: 'Leer' }, { id: 'conversar_mas', plan: 'premium', nombre: 'Más conversación' }, { id: 'contesto', plan: 'premium', nombre: '«Contesto por ti»' }];
+  // Los Términos del servidor (lámina 9): por omisión la cuenta ya aceptó, para que lo demás de la pública siga igual
+  const LEGAL_DOCS = [{ id: 'terminos', titulo: 'Términos y Condiciones', version: '9.4', url: 'https://lurveta.com/public/terminos_condiciones.html' }, { id: 'privacidad', titulo: 'Política de Privacidad', version: '4.9', url: 'https://lurveta.com/public/politica-privacidad.html' }];
+  const LEGAL_RESUMEN = ['Nexa para Android es una beta, una versión de prueba: puede fallar o equivocarse.', 'Debes tener 18 años o más.', 'Si no aceptas, tu cuenta, tus Lurs y tu saldo ganado quedan iguales.'];
+  let legal = { aceptada: true, anterior: null, post: 200, get: 200 };
   let plan = { plan: 'gratis', hasta: null, funciones: FUNCIONES }, compra = { medio: 'mercadopago', estados: ['aprobada'] };
   const CATALOGO = { success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: { 'plan:pase7': 24000, 'plan:pase30': 56000, 'plan:pase365': 400000, 'plan:avanzado30': 76000, 'plan:avanzado365': 560000 },
     planes: [{ id: 'pase7', nombre: 'Premium 7 días', dias: 7, usd: 5.99, monedasRegalo: 75 }, { id: 'pase30', nombre: 'Premium 30 días', dias: 30, usd: 13.99, monedasRegalo: 140 }, { id: 'pase365', nombre: 'Premium 1 año', dias: 365, usd: 99.99, monedasRegalo: 2085 }, { id: 'avanzado30', nombre: 'Avanzado 30 días', dias: 30, usd: 18.99, monedasRegalo: 190, avanzado: true, resumen: 'Todo Premium + 20 GB' }, { id: 'avanzado365', nombre: 'Avanzado 1 año', dias: 365, usd: 139.99, monedasRegalo: 2915, avanzado: true }] };
@@ -162,6 +170,19 @@ const RESPUESTAS = {
         if (cuerpo.password === 'mala') return json(401, { success: false, error: 'Usuario o contraseña incorrectos' });
         if (cuerpo.usuario === 'con2fa' && !cuerpo.token2fa) return json(401, { success: false, error: 'Se requiere código 2FA', require2FA: true, code: '2FA_REQUERIDO' });
         return json(200, { success: true, ok: true, token: 'tok.de.prueba', usuario: cuerpo.usuario });
+      }
+      if (u.pathname === '/legal/aceptacion') {
+        const V = 'T9.4-P4.9';
+        if (req.method() === 'POST') {
+          if (legal.post === 0) return route.abort('internetdisconnected');
+          if (legal.post === 409) return json(409, { success: false, code: 'VERSION_DESACTUALIZADA', version: V, error: 'Los documentos legales cambiaron.' });
+          if (legal.post !== 200) return json(legal.post, { success: false, error: 'No se pudo registrar tu aceptación. Reintenta.' });
+          if (!cuerpo || cuerpo.acepto !== true) return json(400, { success: false, code: 'ACEPTACION_EXPLICITA' });
+          legal.aceptada = true; return json(200, { success: true, version: cuerpo.version, fecha: new Date().toISOString() });
+        }
+        if (legal.get === 0) return route.abort('internetdisconnected');
+        if (legal.get !== 200) return json(legal.get, { success: false, code: legal.get === 401 ? 'TOKEN_EXPIRED' : undefined, error: 'No se pudo comprobar la aceptación.' });
+        return json(200, { success: true, version: V, aceptada: legal.aceptada, anterior: legal.aceptada ? null : legal.anterior, enSesion: legal.aceptada, documentos: LEGAL_DOCS, resumen: LEGAL_RESUMEN, contacto: 'contacto@ejemplo.com' });
       }
       if (u.pathname === '/nexus/historial') return req.method() === 'DELETE' ? json(200, { ok: true }) : json(200, { ok: true, historial });
       if (u.pathname === '/nexus/cuota') return json(200, cuota);
@@ -230,6 +251,146 @@ const RESPUESTAS = {
   const fin = (p, d) => aviso(p, 'manos-fin', Object.assign({ ok: true, codigo: '', mensaje: '', pasos: [], espera: false }, d));
 
   let ctx = null, p = null;
+
+  /** 0.7, lámina 9: aceptar los Términos. Antes de cualquier permiso; Nexa nunca acepta por la persona; solo cuenta con el sí del servidor. */
+  async function terminos() {
+    c.seccion('Los Términos (lámina 9)');
+    const errores = [];
+    const LIBRES = /^\/(?:auth\/|legal\/aceptacion$|nexus\/app\/version$|nexus\/app\/apk\/)/;
+    const abre = async (estado = {}) => { const x = await contexto({ conTelefono: true, publica: true, token: 'tok.de.prueba' }); if (Object.keys(estado).length) await x.addInitScript(e => { Object.assign(window.__tel, e); }, estado); const q = await x.newPage(); q.on('pageerror', e => errores.push(e.message)); await q.goto(srv.url + '/'); return [x, q]; };
+    const fuera = () => pedidos.filter(x => !LIBRES.test(x.ruta.split('?')[0]));
+    const posts = () => pedidos.filter(x => x.m === 'POST' && x.ruta.startsWith('/legal/aceptacion'));
+    const oir = async (p2, t) => { await p2.waitForTimeout(150); await terminaVoz(p2); await p2.waitForTimeout(900); await aviso(p2, 'oido-final', { texto: t }); await p2.waitForTimeout(250); };
+
+    // La primera vez: va antes del micrófono y de cualquier permiso, y no sale nada más al servidor
+    legal = { aceptada: false, anterior: null, post: 200, get: 200 }; pedidos.length = 0;
+    [ctx, p] = await abre();
+    await llega(p, 'terminos');
+    c.prueba('9-1 la primera vez: dice para mayores de 18 y pregunta las dos cosas', /Antes de empezar/.test(await texto(p)) && /Es para mayores de 18 años/.test(await texto(p)) && /¿Tienes 18 años o más y aceptas los Términos y la Privacidad\?/.test(await texto(p)) && /Términos 9\.4/.test(await texto(p)) && /Privacidad 4\.9/.test(await texto(p)), await texto(p));
+    c.prueba('antes de aceptar no pide ningún permiso', !(await tel(p)).some(x => /^(?:escucha|pedir[A-Z]|ajustes|emergenciaPermisos)/.test(x[0])), JSON.stringify(await tel(p)));
+    c.prueba('antes de aceptar no llama a nada fuera de la lista', !fuera().length, JSON.stringify(fuera().map(x => x.ruta)));
+    const [ba, bn] = [await boton(p, 'Acepto').boundingBox(), await boton(p, 'Ahora no').boundingBox()];
+    c.prueba('«Acepto» y «Ahora no» pesan lo mismo y ninguno viene enfocado', Math.abs(ba.width - bn.width) < 1 && Math.abs(ba.height - bn.height) < 1 && await p.evaluate(() => !/Acepto|Ahora no/.test(document.activeElement ? document.activeElement.textContent : '')), JSON.stringify([ba, bn]));
+    c.prueba('Nexa lo lee sola al abrir, con la edad y la pregunta', (await dichos(p)).some(x => /Es para mayores de 18 años/.test(x) && /¿Tienes 18 años o más/.test(x) && /subir volumen por 3 segundos/.test(x)), JSON.stringify(await dichos(p)));
+    c.prueba('la tecla de volumen no vale mientras lee', !(await tel(p)).some(x => x[0] === 'terminosTecla' && x[1] === true));
+    await foto(p, 'tm-9-1-primera-vez');
+    await terminaVoz(p); await p.waitForTimeout(200);
+    c.prueba('la tecla vale después de leer la pregunta entera', (await tel(p)).filter(x => x[0] === 'terminosTecla').pop()?.[1] === true);
+    c.prueba('con el volumen en cero no vibra si no hace falta', !(await tel(p)).some(x => x[0] === 'terminosVibra'));
+
+    // 9-3: mantener la tecla. Soltar antes no acepta nada
+    await aviso(p, 'terminos-tecla', { que: 'empieza', tecla: 'subir', segundos: 0 }); await llega(p, 'terminos-oprime');
+    await aviso(p, 'terminos-tecla', { que: 'segundo', tecla: 'subir', segundos: 1 }); await p.waitForTimeout(200);
+    c.prueba('9-3 al mantener: cuenta y dice qué va a aceptar', /Sigue oprimiendo para aceptar/.test(await texto(p)) && /18 años o más/.test(await texto(p)) && /Términos 9\.4 y la Privacidad 4\.9/.test(await texto(p)) && (await dichos(p)).some(x => /Vas a decir que tienes 18 años o más/.test(x)), await texto(p));
+    await foto(p, 'tm-9-3-vas-a-aceptar');
+    await aviso(p, 'terminos-tecla', { que: 'suelta', tecla: 'subir', segundos: 1 }); await llega(p, 'terminos');
+    c.prueba('soltar antes de 3 s no acepta nada', !posts().length);
+
+    // 9-2: «Léemelo» lee el resumen que manda el servidor
+    await boton(p, 'Léemelo').click(); await llega(p, 'terminos-lee');
+    c.prueba('9-2 «Léemelo» lee el resumen del servidor y la pregunta', (await dichos(p)).some(x => /Debes tener 18 años o más/.test(x) && /¿Tienes 18 años o más/.test(x)), JSON.stringify((await dichos(p)).slice(-1)));
+    await foto(p, 'tm-9-2-te-lo-leo'); await terminaVoz(p);
+
+    // Los documentos se abren dentro de la app y se vuelve a la misma pantalla
+    await boton(p, 'Acepto').evaluate(() => {});   // la 9-2 también tiene los dos botones
+    await aviso(p, 'terminos-tecla', { que: 'empieza', tecla: 'bajar', segundos: 0 }); await llega(p, 'terminos-oprime'); await aviso(p, 'terminos-tecla', { que: 'suelta', tecla: 'bajar', segundos: 1 }); await llega(p, 'terminos-lee');
+    c.prueba('bajar y soltar antes tampoco hace nada', !posts().length && (await cual(p)) === 'terminos-lee');
+    await ctx.close();
+
+    pedidos.length = 0; [ctx, p] = await abre(); await llega(p, 'terminos'); await terminaVoz(p);
+    await p.locator('.ob-pantalla:not([inert]) .ob-tm-doc').first().click(); await llega(p, 'terminos-doc');
+    c.prueba('los Términos se abren dentro de la app', (await tel(p)).some(x => x[0] === 'terminosDocumento' && x[1] === 'terminos'));
+    await aviso(p, 'terminos-documento', { id: 'terminos', parrafos: ['# 1. Quién puede usar Nexa', 'Debes tener 18 años o más.', '• Nexa puede fallar.'] }); await p.waitForTimeout(200);
+    c.prueba('el documento se lee como texto', /Quién puede usar Nexa/.test(await texto(p)) && /18 años o más/.test(await texto(p)), await texto(p));
+    await foto(p, 'tm-doc-terminos');
+    await boton(p, 'Volver').click(); await llega(p, 'terminos');
+
+    // 9-5: la voz. Solo la frase entera, con la edad. Lo demás no acepta
+    await boton(p, 'Decirlo').click(); await llega(p, 'terminos-voz'); await foto(p, 'tm-9-5-por-voz');
+    for (const t of ['Sí', 'ok']) await oir(p, t);
+    c.prueba('«sí» y «ok» no aceptan, y tras dos veces deja los botones', !posts().length && (await dichos(p)).some(x => /No te entendí\. No has aceptado nada/.test(x)), JSON.stringify((await dichos(p)).slice(-2)));
+    for (const t of ['acepto', 'acepto los términos', 'Sí, acepto los términos y la privacidad']) { await boton(p, 'Decirlo').click().catch(() => {}); await llega(p, 'terminos-voz').catch(() => {}); await oir(p, t); }
+    c.prueba('«acepto», «acepto los términos» o sin la edad no aceptan', !posts().length);
+    await oir(p, 'Nexa, acepta por mí');
+    c.prueba('«Nexa, acepta por mí»: eso lo aceptas tú', !posts().length && (await dichos(p)).some(x => /^Esto lo aceptas tú/.test(x)));
+    await oir(p, 'no acepto'); await llega(p, 'terminos-no');
+    c.prueba('«no acepto» es «Ahora no»', !posts().length);
+    c.prueba('9-6 sin aceptar: dice qué sigue, qué espera y que no cambia nada suyo', /Esto sigue funcionando/.test(await texto(p)) && /Esperan a que aceptes/.test(await texto(p)) && /Tu cuenta, tus Lurs, tu saldo y tu plan/.test(await texto(p)), await texto(p));
+    await foto(p, 'tm-9-6-sin-aceptar');
+    await boton(p, 'Pedir ayuda').click();
+    c.prueba('«Pedir ayuda» funciona sin aceptar: abre el marcador', (await tel(p)).some(x => x[0] === 'pedirAyuda'));
+    await boton(p, 'Escribir a Lurveta').click();
+    c.prueba('«Escribir a Lurveta» abre el correo del servidor', (await tel(p)).some(x => x[0] === 'terminosCorreo' && x[1] === 'contacto@ejemplo.com'));
+    await boton(p, 'Ver los Términos').click(); await llega(p, 'terminos');
+    await boton(p, 'Decirlo').click(); await llega(p, 'terminos-voz');
+    await oir(p, 'Sí, tengo 18 años o más y acepto los términos y la privacidad'); await llega(p, 'micro');
+    const pp = posts().pop();
+    c.prueba('la frase entera acepta: manda la versión recibida y acepto: true', posts().length === 1 && JSON.stringify(pp.cuerpo) === '{"version":"T9.4-P4.9","acepto":true}', JSON.stringify(pp && pp.cuerpo));
+    c.prueba('guarda la versión solo después de la respuesta del servidor, y sigue al micrófono', (await tel(p)).filter(x => x[0] === 'terminosGuardar').pop()?.[1] === 'T9.4-P4.9');
+    c.prueba('dice que aceptó y dónde los encuentra', (await dichos(p)).some(x => /Listo, aceptaste los Términos y la Privacidad/.test(x)));
+    await ctx.close();
+
+    // Lo que puede salir mal al guardar: nunca se acepta solo
+    legal = { aceptada: false, anterior: null, post: 500, get: 200 }; pedidos.length = 0;
+    [ctx, p] = await abre(); await llega(p, 'terminos'); await terminaVoz(p);
+    await boton(p, 'Acepto').click(); await p.waitForTimeout(500);
+    c.prueba('500: «No pude guardarlo. No has aceptado todavía.» y no guarda nada', (await cual(p)) === 'terminos' && /No pude guardarlo\. No has aceptado todavía/.test(await texto(p)) && !(await tel(p)).some(x => x[0] === 'terminosGuardar' && x[1]) && await p.evaluate(() => !!document.querySelector('[role=alert]') && document.querySelector('[role=alert]').textContent.length > 0), await texto(p));
+    c.prueba('el foco vuelve al botón que falló', await p.evaluate(() => /Acepto/.test(document.activeElement ? document.activeElement.textContent : '')));
+    await foto(p, 'tm-error-503');
+    const n500 = posts().length; await p.waitForTimeout(1500);
+    c.prueba('no lo vuelve a enviar solo', posts().length === n500);
+    legal.post = 409; await boton(p, 'Acepto').click(); await p.waitForTimeout(300); await terminaVoz(p); await llega(p, 'terminos');
+    c.prueba('409: avisa que cambiaron y los muestra otra vez, sin aceptar', (await dichos(p)).some(x => /Los documentos acaban de cambiar/.test(x)) && !(await tel(p)).some(x => x[0] === 'terminosGuardar' && x[1]));
+    await ctx.close();
+
+    // Sin internet (9-7): no se guarda ni se da por aceptado; lo del teléfono sigue
+    legal = { aceptada: false, anterior: null, post: 200, get: 0 }; pedidos.length = 0;
+    [ctx, p] = await abre(); await llega(p, 'terminos-sin-red');
+    c.prueba('9-7 sin internet: «Todavía no has aceptado»', /Todavía no has aceptado/.test(await texto(p)) && /no acepto por ti/.test(await texto(p)), await texto(p));
+    await foto(p, 'tm-9-7-sin-internet');
+    await boton(p, 'Pedir ayuda').click(); c.prueba('«Pedir ayuda» sin internet', (await tel(p)).some(x => x[0] === 'pedirAyuda'));
+    await boton(p, 'Seguir así').click(); await llega(p, 'micro');
+    await p.locator('.ob-pantalla:not([inert]) button[role=radio]', { hasText: 'Solo si toco la burbuja' }).click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio');
+    await escribe(p, 'cuéntame algo'); await p.waitForTimeout(800);
+    c.prueba('sin aceptar, conversar no sale al servidor y dice que falta aceptar', !pedidos.some(x => x.ruta.startsWith('/nexus/chat')) && /falta que aceptes los Términos/.test(await p.evaluate(() => document.body.innerText)), await p.evaluate(() => document.body.innerText.slice(0, 400)));
+    c.prueba('ninguna llamada fuera de la lista sin aceptar', !fuera().length, JSON.stringify(fuera().map(x => x.ruta)));
+    await ctx.close();
+
+    // Sin internet pero ya se sabe que aceptó: entra normal
+    legal = { aceptada: true, anterior: null, post: 200, get: 0 };
+    [ctx, p] = await abre({ terminos: 'T9.4-P4.9' }); await llega(p, 'micro');
+    c.prueba('sin internet y con la aceptación guardada, entra normal', true);
+    await ctx.close();
+
+    // Quien ya tiene cuenta (9-4)
+    legal = { aceptada: false, anterior: 'T9.3-P4.8', post: 200, get: 200 };
+    [ctx, p] = await abre(); await llega(p, 'terminos');
+    c.prueba('9-4 quien ya aceptó otra versión: qué cambió, en tres puntos', /Cambiaron los Términos y la Privacidad/.test(await texto(p)) && /Lo procesa Groq, ya no Anthropic/.test(await texto(p)) && /¿Tienes 18 años o más/.test(await texto(p)), await texto(p));
+    c.prueba('y lo dice en voz alta', (await dichos(p)).some(x => /^Cambiaron los Términos y la Privacidad\. Uno/.test(x)));
+    await foto(p, 'tm-9-4-cambiaron');
+    await aviso(p, 'terminos-tecla', { que: 'empieza', tecla: 'subir', segundos: 0 }); await llega(p, 'terminos-oprime');
+    await aviso(p, 'terminos-tecla', { que: 'listo', tecla: 'subir', segundos: 3 }); await llega(p, 'micro');
+    c.prueba('mantener subir volumen 3 s acepta, con la misma versión', posts().length && posts().pop().cuerpo.version === 'T9.4-P4.9');
+    await ctx.close();
+
+    // La misma cuenta, ya aceptada: no la repite. Con TalkBack, Nexa no habla encima ni usa la tecla
+    legal = { aceptada: true, anterior: null, post: 200, get: 200 };
+    [ctx, p] = await abre(); await llega(p, 'micro');
+    c.prueba('la misma cuenta, ya aceptada, no la vuelve a ver', !(await dichos(p)).some(x => /Términos/.test(x)));
+    await ctx.close();
+    legal = { aceptada: false, anterior: null, post: 200, get: 200 };
+    [ctx, p] = await abre({ terminosEstado: { lector: true, volumenCero: true } }); await llega(p, 'terminos'); await p.waitForTimeout(400);
+    c.prueba('con TalkBack: no lee sola ni arma la tecla', !(await dichos(p)).length && !(await tel(p)).some(x => x[0] === 'terminosTecla' && x[1] === true), JSON.stringify(await dichos(p)));
+    c.prueba('con el volumen en cero: vibra y lo dice en la pantalla', (await tel(p)).some(x => x[0] === 'terminosVibra') && /Sube el volumen para oírme/.test(await texto(p)));
+    c.prueba('el título recibe el foco al abrir', await p.evaluate(() => !!document.activeElement && document.activeElement.matches('h1[data-titulo]')));
+    await ctx.close();
+    // Letra muy grande (9-8): se baja para llegar a los botones, uno debajo del otro
+    [ctx, p] = await abre({ lectura: { si: true, tam: 3 } }); await llega(p, 'terminos');
+    await foto(p, 'tm-9-8-letra-grande');
+    await ctx.close();
+    legal = { aceptada: true, anterior: null, post: 200, get: 200 };
+    c.prueba('los Términos sin errores en la página', !errores.length, errores.join(' · '));
+  }
   /** La versión pública (0.7): micrófono, permisos, datos, planes y la compra sin salir de Nexa. */
   async function publica() {
     c.seccion('La Nexa pública');
@@ -309,6 +470,7 @@ const RESPUESTAS = {
   }
   try {
     if (CAPTURAS) fs.mkdirSync(CAPTURAS, { recursive: true });
+    if (process.env.SOLO === 'terminos') { await terminos(); return; }
     if (process.env.SOLO === 'publica') { await publica(); return; }      // para trabajar en esta parte; GitHub corre todo
 
     // ── 1 · Entrar ──────────────────────────────────────────────────────────
@@ -877,6 +1039,7 @@ const RESPUESTAS = {
     c.prueba('los ajustes caben y se pueden recorrer', !(await p.evaluate(fuera)).length && await p.evaluate(() => { const pa = document.querySelector('.ob-pantalla'); return pa.scrollHeight > pa.clientHeight; }), (await p.evaluate(fuera)).join(' · '));
     await foto(p, '32-ajustes-pequeno');
     await ctx.close();
+    await terminos();
     await publica();
   } catch (e) {
     // Dónde quedó: la pantalla y lo último que se le pidió al teléfono

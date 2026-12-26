@@ -21,7 +21,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: ${{ startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
+  RAMA_CAPTURAS: ${{ contains(github.head_ref, 'nexa-terminos') && 'capturas-nexa-terminos' || startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -266,7 +266,8 @@ jobs:
       # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
       max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 14 || 16 }}
       matrix:
-        tramo: ['33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        # La rama de los Términos (lámina 9) solo toca la versión pública: corre su tramo y los de la pública, para no llenar las máquinas
+        tramo: ${{ fromJSON(contains(github.head_ref, 'nexa-terminos') && '["41","15","20","32","37","39"]' || '["41","33","37","38","39","40","34","35","36","27","28","16","18","24","25","26","20","22","32","23","21","19","15","17","04","05","06","07","08","09","10","11","12","13","14"]') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -329,10 +330,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40; do
+            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

@@ -61,6 +61,13 @@ http.createServer((req, res) => {
       return json(200, { secure_url: 'https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg' });
     }
     if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
+    // 0.7, lámina 9: los documentos que la app abre por dentro (en producción vienen de lurveta.com)
+    if (req.method === 'GET' && (ruta === '/public/terminos_condiciones.html' || ruta === '/public/politica-privacidad.html')) {
+      console.log('GET', ruta);
+      const t = ruta.includes('terminos') ? 'Términos y Condiciones' : 'Política de Privacidad';
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(`<!doctype html><html><head><style>p{color:red}</style><script>alert(1)</script></head><body><nav><a href="/">Inicio</a></nav><h1>${t} (prueba)</h1><p>Versión de prueba del documento.</p><h2>1. Quién eres</h2><p>Debes tener <b>18 años</b> o más.</p><ul><li>Puede fallar.</li><li>Se puede cerrar.</li></ul></body></html>`);
+    }
     if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
     if ((ruta === '/casa' || ruta.startsWith('/casa/')) && CASA !== 'no') {
       let m; console.log(req.method, ruta, crudo.length ? cuerpo.slice(0, 300) : '');
