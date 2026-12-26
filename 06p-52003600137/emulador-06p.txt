@@ -1,0 +1,1035 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 20:57 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGtTzw29vpLR/4q8CCAIcWSodQRQPUIbIIKiTuvXxCrvO199t3CRFUcXWCohjmPMhATTU1zUAjy43wjg2qZC+RpcslQyyOXztDx+crjfKTgAD0K88ux6RUA+pjIVuFjg2OppZXr1yTCK8VJXzVzYxB6nyjVlYcXFD3cOPVknALfySD0G1r4XvEIO/f5Kb3DP/VE7ECvK3Pz7O5yrLtfSyPReANmZ1Ue5y0g9ImFXBPJUm3AorsXAmP4fGQ4Cxxg6JoUK5D1wB5lYtxwfiCOFoombDmYA0pm51ZDHX4lUyeMClEcA6Ui4Q87iloYHLm2Gg/wilJBUSnJ4WV4w34xWdF5GxLe3NeN3MaSeR0PbbCBmv3W8sTewbl2LZIFPcSIucPlnuAbh38GyElIRDQjE70qp+yr9Vuz6KGfamaqtsM9IKjbugZfrKKrPp0xRa86k/12Dz0Tv16VytWJnDxj9qvuzwdd+MWDdBdhWO+pf85zSDCHEdl23TtCOmkZZTLx9XL9UOxmu26WCmJFSLICL4ABBbr88EaHn03J2Q/aaY9bP76oLP8botsixAzjgNYKcJGkumaebLF/sVM3ngtynDk3M+tFG9G+MDYLnKeBA6tZAMXammb1IVrBSxEdoTiIjJ7DMt9yxk7C4QcSiqFC1ljuEdP90kryvl1Sqgls0f/OEfx4UNgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f0cd7001000 as it is in the protected range from 0x7f0c37000000 to 0x7f0cd7200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38996 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.lurveta.nexa.app][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.as][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6 CANDADO DE BANCOS: Nexa no entra a apps de banco, de dinero ni de claves ===
+tras pedir un banco, delante:       topResumedActivity=ActivityRecord{e41ce6d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-26 20:59:23.134  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «abrir_app»
+12-26 20:59:23.134  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:23.135  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:26.321  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «abrir_app»
+12-26 20:59:26.321  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:26.324  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+--- BANCO POR NOMBRE ---
+tras pedir la vetada, delante:       topResumedActivity=ActivityRecord{e41ce6d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-26 20:59:28.502  4095  4095 I ManosNexa: prueba: vetada de mentira=com.android.settings delante=false
+12-26 20:59:31.441  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «abrir_app»
+12-26 20:59:31.441  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:31.443  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+--- BANCO POR PAQUETE ---
+tarjeta del banco: 1
+al servidor con la vetada delante: manos=0 pantalla=0
+con la vetada delante, sigue delante:     topResumedActivity=ActivityRecord{55602e u0 com.android.settings/.homepage.SettingsHomepageActivity t8}
+12-26 20:59:35.075  4095  4095 I ManosNexa: candado: burbuja escondida
+12-26 20:59:39.092  4095  4095 I ManosNexa: prueba: vetada de mentira=com.android.settings delante=true
+12-26 20:59:40.476  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «pantalla»
+12-26 20:59:40.477  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:40.478  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:41.768  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «captura»
+12-26 20:59:41.768  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:41.771  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:46.699  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «tocar»
+12-26 20:59:46.699  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:46.701  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:48.121  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «escribir»
+12-26 20:59:48.121  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:48.127  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:49.229  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «tocar»
+12-26 20:59:49.230  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 20:59:49.236  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:50.479  4095  4252 I ManosNexa: candado: app vetada delante, no se piensan pasos sobre ella
+12-26 20:59:50.481  4095  4252 I ManosNexa: fin ok=false codigo=VETADA pasos=0
+--- BANCO DELANTE ---
+12-26 20:59:54.185  4095  4252 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:59:54.188  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:55.789  4095  4252 I ManosNexa: paso: Fui al inicio
+12-26 20:59:55.799  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:57.457  4095  4095 I ManosNexa: candado: burbuja de vuelta
+12-26 20:59:59.574  4095  4252 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:59:59.575  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+--- BANCO Y LO DEMAS ---
+12-26 21:00:06.483  4095  4095 I ManosNexa: prueba: candado en 19 apps: ninguna · 426 ms · mil veces más 244 ms
+12-26 21:00:08.564  4095  4095 I ManosNexa: prueba: vetada de mentira=null delante=false
+12-26 21:00:11.342  4095  4095 I ManosNexa: candado: burbuja escondida
+12-26 21:00:15.213  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «pantalla»
+12-26 21:00:15.214  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 21:00:15.220  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:00:18.721  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «captura»
+12-26 21:00:18.722  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 21:00:18.728  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:00:20.171  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «tocar»
+12-26 21:00:20.171  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 21:00:20.173  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:00:21.474  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «escribir»
+12-26 21:00:21.477  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 21:00:21.481  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:00:22.813  4095  4252 I ManosNexa: candado: app de banco, de dinero o de claves; no se hace «deslizar»
+12-26 21:00:22.814  4095  4252 I ManosNexa: paso: Con las apps de banco, de dinero o de claves no me meto. Es por tu seguridad: ahí solo tú.
+12-26 21:00:22.816  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+--- BANCO POR SU NOMBRE VISIBLE ---
+=== 0.6 SEGUIR OYENDO: los tonos y la voz de Nexa no cuentan como música ===
+12-26 21:00:30.037  4095  4252 I ManosNexa: paso: Hoy es sábado 26 de diciembre de 2026
+12-26 21:00:30.047  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:39.151  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:00:39.164  4095  4095 I ManosNexa: panel: tono de escucha
+12-26 21:00:39.907  4095  4095 I ManosNexa: prueba: suena otra app=false música activa=false (tras-el-tono)
+12-26 21:00:41.486  4095  4095 I ManosNexa: panel: tono de fin
+12-26 21:00:41.804  4095  4252 I ManosNexa: paso: La batería está al 100 por ciento y se está cargando
+12-26 21:00:41.805  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:51.989  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:00:51.997  4095  4095 I ManosNexa: panel: tono de escucha
+12-26 21:00:53.244  4095  4095 I ManosNexa: panel: tono de fin
+12-26 21:00:53.492  4095  4252 I ManosNexa: paso: Son las 9:00 de la noche
+12-26 21:00:53.493  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:01.281  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:01:01.285  4095  4095 I ManosNexa: panel: tono de escucha
+12-26 21:01:02.289  4095  4095 I ManosNexa: conversación: cerrada por la persona
+12-26 21:01:02.353  4095  4095 I ManosNexa: panel: tono de fin
+--- TONOS Y SEGUIR ---
+12-26 21:01:07.511  4095  6740 I ManosNexa: prueba: SUENA de verdad 240 s
+12-26 21:01:10.537  4095  4095 I ManosNexa: prueba: suena otra app=true música activa=true (con-sonido)
+12-26 21:01:11.732  4095  4095 I ManosNexa: escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí
+12-26 21:01:11.952  4095  4252 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 21:01:11.953  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:01:11.972  4095  4095 I ManosNexa: panel: dice «Este teléfono no tiene linterna.»
+12-26 21:01:18.054  4095  4095 I ManosNexa: sonido: baja un momento lo que suena, para oír
+12-26 21:01:18.054  4095  4095 I ManosNexa: conversación: abierta con sonido de fondo, solo órdenes cortas
+12-26 21:01:19.714  4095  4095 I ManosNexa: conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar
+12-26 21:01:22.079  4095  4095 I ManosNexa: sonido: lo que sonaba vuelve a su volumen
+12-26 21:01:22.397  4095  4252 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 21:01:22.398  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:22.628  4095  4095 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 21:01:28.487  4095  4095 I ManosNexa: sonido: baja un momento lo que suena, para oír
+12-26 21:01:28.487  4095  4095 I ManosNexa: conversación: abierta con sonido de fondo, solo órdenes cortas
+12-26 21:01:30.172  4095  4095 I ManosNexa: sonido: lo que sonaba vuelve a su volumen
+12-26 21:01:32.465  4095  4252 I ManosNexa: conversación: lo que suena no se dejó pausar; pregunto igual
+12-26 21:01:32.466  4095  4252 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 21:01:32.467  4095  4252 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 21:01:32.821  4095  4095 I ManosNexa: sonido: pausa un momento lo que suena, para oír la respuesta
+12-26 21:01:32.822  4095  4095 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-26 21:01:35.676  4095  4095 I ManosNexa: sonido: lo que sonaba vuelve a su volumen
+12-26 21:01:36.298  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:01:36.298  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:36.442  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+--- CON SONIDO ---
+12-26 21:01:40.199  4095  4095 I ManosNexa: escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí
+12-26 21:01:40.502  4095  4095 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:01:41.777  4095  4252 I ManosNexa: conversación: lo que suena no se dejó pausar; pregunto igual
+12-26 21:01:41.778  4095  4252 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 21:01:41.783  4095  4252 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 21:01:41.954  4095  4095 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya llega»? Dime sí o no.»
+12-26 21:01:45.443  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:01:45.444  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:45.655  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+--- NEXA CON SONIDO ---
+12-26 21:01:49.281  4095  6740 I ManosNexa: prueba: SUENA terminó
+12-26 21:01:50.347  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:01:51.068  4095  6998 I ManosNexa: prueba: SUENA de verdad 120 s
+12-26 21:01:54.645  4095  4095 I ManosNexa: escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí
+12-26 21:01:55.023  4095  4095 I ManosNexa: prueba: SUENA en pausa (tecla)
+12-26 21:01:55.298  4095  4252 I ManosNexa: conversación: pausé lo que sonaba para oír el sí
+12-26 21:01:55.299  4095  4252 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 21:01:55.304  4095  4252 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 21:01:55.466  4095  4095 I ManosNexa: panel: dice «Hay algo sonando en el celular y no sé si fuiste tú quien habló. ¿Lo hago? Dime sí o no.»
+12-26 21:01:58.082  4095  4095 I ManosNexa: prueba: suena otra app=false música activa=false (en-la-pregunta)
+12-26 21:02:00.285  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:02:00.289  4095  4252 I ManosNexa: conversación: reanudé lo que sonaba
+12-26 21:02:00.290  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:02:00.331  4095  4095 I ManosNexa: prueba: SUENA sigue (tecla)
+12-26 21:02:00.430  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-26 21:02:04.502  4095  4095 I ManosNexa: prueba: suena otra app=true música activa=true (tras-el-no)
+12-26 21:02:05.353  4095  4095 I ManosNexa: conversación: abierta con sonido de fondo, solo órdenes cortas
+--- SI CON PAUSA ---
+12-26 21:02:06.837  4095  6998 I ManosNexa: prueba: SUENA terminó
+12-26 21:02:11.416  4095  4095 I ManosNexa: prueba: suena otra app=false música activa=false (sin-sonido)
+12-26 21:02:13.234  4095  4252 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 21:02:13.234  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:02:18.206  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:02:19.543  4095  4095 I ManosNexa: conversación: cerrada por la persona
+--- SIN SONIDO OTRA VEZ ---
+=== 0.6 MENSAJES: a la persona correcta, bien escritos y enviados (puntos 35, 36, 14, 8, 10, 23 y 37) ===
+tras enviarle a Mamita, delante:     topResumedActivity=ActivityRecord{cc6744b u0 com.android.settings/.Settings t8}
+12-26 21:02:38.581  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:02:38.802  4095  4095 I ManosNexa: panel: hoja «antes de enviar»
+12-26 21:02:38.803  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «¿Cómo estás?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:02:48.542  4095  4252 I ManosNexa: mensajes: la persona estaba en com.android.settings
+12-26 21:02:53.704  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «¿Cómo estás?»
+12-26 21:02:55.431  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:02:58.310  4095  4252 I ManosNexa: mensajes: volví a com.android.settings
+12-26 21:02:58.310  4095  4252 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «¿Cómo estás?». Te dejé otra vez en Settings
+12-26 21:02:58.314  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:02:58.887  4095  4095 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «¿Cómo estás?». Te dejé otra vez en Settings.»
+--- PREGUNTALE ---
+12-26 21:03:01.621  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:03:01.800  4095  4095 I ManosNexa: panel: dice «A Nati, por WhatsApp: «¿Cómo amaneciste?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:03:10.092  4095  4252 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:03:10.092  4095  4252 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:03:10.093  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:03:10.182  4095  4095 I ManosNexa: panel: dice «Listo, no lo envié.»
+12-26 21:03:13.846  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ESPERA EL MENSAJE ---
+12-26 21:03:18.699  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:03:18.979  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Te quiero». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:03:28.698  4095  4252 I ManosNexa: mensajes: la persona estaba en com.android.settings
+12-26 21:03:31.849  4095  4252 I ManosNexa: mensajes: el chat abierto no es el del contacto; no se envía
+12-26 21:03:32.022  4095  4252 I ManosNexa: paso: Se abrió el chat de «Marta» y no el de Mamita. Borré lo escrito y no envié nada
+12-26 21:03:32.023  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:03:32.311  4095  4095 I ManosNexa: panel: dice «Se abrió el chat de «Marta» y no el de Mamita. Borré lo escrito y no envié nada.»
+--- CHAT EQUIVOCADO ---
+12-26 21:03:37.186  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:03:37.674  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:03:47.592  4095  4252 I ManosNexa: mensajes: la persona estaba en com.android.settings
+12-26 21:03:50.873  4095  4095 I ManosNexa: prueba: WAFALSO el botón no envió
+12-26 21:03:55.151  4095  4252 I ManosNexa: mensajes: toqué enviar y el texto sigue en el campo
+12-26 21:03:55.154  4095  4252 I ManosNexa: paso: Lo dejé escrito a Mamita, pero no salió: toqué enviar y el mensaje sigue en el campo
+12-26 21:03:55.155  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:03:55.333  4095  4095 I ManosNexa: panel: dice «Lo dejé escrito a Mamita, pero no salió: toqué enviar y el mensaje sigue en el campo.»
+--- NO SALIO ---
+12-26 21:04:00.968  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:04:01.168  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Te amo», 2 veces. Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:04:11.006  4095  4252 I ManosNexa: mensajes: la persona estaba en com.android.settings
+12-26 21:04:14.454  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Te amo»
+12-26 21:04:15.631  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 2)
+12-26 21:04:17.430  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Te amo»
+12-26 21:04:19.161  4095  4252 I ManosNexa: mensajes: enviado y comprobado (2 de 2)
+12-26 21:04:21.044  4095  4252 I ManosNexa: mensajes: volví a com.android.settings
+12-26 21:04:21.044  4095  4252 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Te amo», 2 veces. Te dejé otra vez en Settings
+12-26 21:04:21.046  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:04:22.063  4095  4095 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «Te amo», 2 veces. Te dejé otra vez en Settings.»
+--- DOS TE AMO ---
+12-26 21:04:28.586  4095  4095 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:04:28.655  4095  4252 I ManosNexa: paso: Escribí «Los amo» en el chat del grupo LOS AMO. No lo he enviado. ¿Lo envío?
+12-26 21:04:29.683  4095  4095 I ManosNexa: panel: dice «Al grupo LOS AMO: «Los amo». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:04:41.229  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a LOS AMO: «Los amo»
+12-26 21:04:42.335  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:04:42.336  4095  4252 I ManosNexa: paso: Envié al grupo LOS AMO: «Los amo»
+12-26 21:04:42.336  4095  4252 I ManosNexa: fin ok=true codigo= pasos=2
+12-26 21:04:42.605  4095  4095 I ManosNexa: panel: dice «Envié al grupo LOS AMO: «Los amo»»
+--- LOS AMO ---
+12-26 21:04:50.847  4095  4252 I ManosNexa: paso: Escribí «Los amo» en el chat del grupo LOS AMO. No lo he enviado. ¿Lo envío?
+12-26 21:04:50.848  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:04:51.103  4095  4095 I ManosNexa: panel: dice «Escribí «Los amo» en el chat del grupo LOS AMO. No lo he enviado. ¿Lo envío?»
+12-26 21:04:57.778  4095  4095 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:04:58.908  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a LOS AMO: «Los amo»
+12-26 21:05:01.041  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:05:01.044  4095  4252 I ManosNexa: paso: Envié al grupo LOS AMO: «Los amo»
+12-26 21:05:01.045  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:05:01.265  4095  4095 I ManosNexa: panel: dice «Envié al grupo LOS AMO: «Los amo»»
+--- POR PARTES ---
+12-26 21:05:05.797  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:11.800  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:05:12.087  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:05:13.611  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:13.614  4095  4095 I ManosNexa: callada: para lo que estaba haciendo
+12-26 21:05:13.622  4095  4252 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:05:13.622  4095  4252 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:05:13.623  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:05:22.637  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:25.135  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:05:25.583  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:05:30.559  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:30.560  4095  4095 I ManosNexa: callada: para lo que estaba haciendo
+12-26 21:05:30.563  4095  4252 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:05:30.563  4095  4252 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:05:30.564  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:05:39.585  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:42.657  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:05:42.921  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:05:44.536  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:44.540  4095  4252 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:05:44.540  4095  4252 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:05:44.541  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:05:44.681  4095  4095 I ManosNexa: panel: dice «Listo, no lo envié.»
+12-26 21:05:48.392  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:05:54.019  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:05:56.895  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:05:57.259  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:06:00.223  4095  4095 I ManosNexa: panel: callada por la persona
+12-26 21:06:00.224  4095  4095 I ManosNexa: callada: para lo que estaba haciendo
+12-26 21:06:00.232  4095  4252 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:06:00.232  4095  4252 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:06:00.233  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:09.250  4095  4095 I ManosNexa: panel: callada por la persona
+--- CANCELA ENCIMA ---
+12-26 21:06:19.607  4095  4252 I ManosNexa: paso: (enviar: no se registra)
+12-26 21:06:19.616  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:19.819  4095  4095 I ManosNexa: panel: dice «En el campo dice: «hola». ¿Lo envío al grupo LOS AMO? Dime sí o no.»
+12-26 21:06:25.404  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:06:25.404  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:25.616  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-26 21:06:32.954  4095  4252 I ManosNexa: paso: (enviar: no se registra)
+12-26 21:06:33.018  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:33.369  4095  4095 I ManosNexa: panel: dice «En el campo dice: «hola». ¿Lo envío al grupo LOS AMO? Dime sí o no.»
+12-26 21:06:39.668  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:06:39.669  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:39.818  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-26 21:06:47.357  4095  4252 I ManosNexa: paso: (enviar: no se registra)
+12-26 21:06:47.358  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:47.670  4095  4095 I ManosNexa: panel: dice «En el campo dice: «hola». ¿Lo envío al grupo LOS AMO? Dime sí o no.»
+12-26 21:06:53.463  4095  4252 I ManosNexa: paso: Listo, no envío nada
+12-26 21:06:53.464  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:06:53.625  4095  4095 I ManosNexa: panel: dice «Listo, no envío nada.»
+--- UN SÍ QUE ES NO ---
+12-26 21:07:01.055  4095  4252 I ManosNexa: paso: (enviar: no se registra)
+12-26 21:07:01.075  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:07:01.316  4095  4095 I ManosNexa: panel: dice «En el campo dice: «hola». ¿Lo envío al grupo LOS AMO? Dime sí o no.»
+12-26 21:07:08.116  4095  4095 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:07:09.453  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a LOS AMO: «hola»
+12-26 21:07:09.891  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:07:09.894  4095  4252 I ManosNexa: paso: Envié al grupo LOS AMO: «hola»
+12-26 21:07:09.895  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:07:10.084  4095  4095 I ManosNexa: panel: dice «Envié al grupo LOS AMO: «hola»»
+--- TEXTO AJENO ---
+12-26 21:07:22.708  4095  4095 I ManosNexa: panel: dice «A Nati: «¿Cómo estás?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:07:34.104  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Nati: «¿Cómo estás?»
+12-26 21:07:35.637  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:07:35.637  4095  4252 I ManosNexa: paso: Le envié a Nati: «¿Cómo estás?»
+12-26 21:07:35.641  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:07:35.871  4095  4095 I ManosNexa: panel: dice «Le envié a Nati: «¿Cómo estás?»»
+--- AL CHAT A LA VISTA ---
+12-26 21:07:40.638  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:07:49.697  4095  4252 I ManosNexa: audio: el último del chat que está a la vista
+12-26 21:07:49.816  4095  4095 I ManosNexa: prueba: WAFALSO REPRODUCE el audio nuevo de Nati
+12-26 21:07:50.273  4095  4252 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 21:07:50.273  4095  4252 I ManosNexa: paso: Suena el audio de Nati.
+12-26 21:07:50.274  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:07:50.513  4095  4095 I ManosNexa: panel: muestra sin decir
+12-26 21:07:51.911  4095  8467 I ManosNexa: audio: dejo de vigilar (otra orden o salió de WhatsApp)
+--- AUDIO DEL CHAT ---
+12-26 21:08:07.500  4095  4252 I ManosNexa: audio: el último del chat que está a la vista
+12-26 21:08:07.647  4095  4095 I ManosNexa: prueba: WAFALSO el audio nuevo de Nati no arrancó
+12-26 21:08:10.806  4095  4252 I ManosNexa: audio: lo toqué y no suena; lo intento una vez más
+12-26 21:08:11.036  4095  4095 I ManosNexa: prueba: WAFALSO el audio nuevo de Nati no arrancó
+12-26 21:08:14.343  4095  4252 I ManosNexa: audio: lo toqué y no suena
+12-26 21:08:14.521  4095  4252 I ManosNexa: paso: Toqué el último audio de Nati, pero no suena. Tócalo tú para oírlo
+12-26 21:08:14.525  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:08:14.721  4095  4095 I ManosNexa: panel: dice «Toqué el último audio de Nati, pero no suena. Tócalo tú para oírlo.»
+--- AUDIO QUE NO ARRANCA ---
+12-26 21:08:25.774  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:08:26.382  4095  4252 I ManosNexa: mensajes: el servidor pulió el texto
+12-26 21:08:26.751  4095  4095 I ManosNexa: panel: dice «A Nati, por WhatsApp: «¿Almorzaste ya?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:08:36.645  4095  4252 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 21:08:40.573  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Nati: «¿Almorzaste ya?»
+12-26 21:08:42.211  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:08:42.226  4095  4252 I ManosNexa: mensajes: vuelvo al inicio
+12-26 21:08:42.226  4095  4252 I ManosNexa: paso: Le envié a Nati por WhatsApp: «¿Almorzaste ya?»
+12-26 21:08:42.227  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:08:42.789  4095  4095 I ManosNexa: panel: dice «Le envié a Nati por WhatsApp: «¿Almorzaste ya?»»
+--- PULIDO ---
+12-26 21:08:51.811  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:08:52.429  4095  4252 I ManosNexa: mensajes: el servidor no pulió el texto (lo que devolvió no sirve); sigue el del teléfono
+12-26 21:08:52.669  4095  4095 I ManosNexa: panel: dice «A Nati, por WhatsApp: «¿Saliste?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:09:02.446  4095  4252 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 21:09:06.936  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Nati: «¿Saliste?»
+12-26 21:09:07.550  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:09:07.562  4095  4252 I ManosNexa: mensajes: vuelvo al inicio
+12-26 21:09:07.563  4095  4252 I ManosNexa: paso: Le envié a Nati por WhatsApp: «¿Saliste?»
+12-26 21:09:07.568  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:09:08.030  4095  4095 I ManosNexa: panel: dice «Le envié a Nati por WhatsApp: «¿Saliste?»»
+--- PULIDO CON TRAMPA ---
+12-26 21:09:16.311  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:09:17.141  4095  4252 I ManosNexa: mensajes: el servidor no pulió el texto (respondió 404); sigue el del teléfono
+12-26 21:09:17.429  4095  4095 I ManosNexa: panel: dice «A Nati, por WhatsApp: «¿Llegaste?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:09:27.297  4095  4252 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 21:09:31.899  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Nati: «¿Llegaste?»
+12-26 21:09:33.569  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:09:33.646  4095  4252 I ManosNexa: mensajes: vuelvo al inicio
+12-26 21:09:33.646  4095  4252 I ManosNexa: paso: Le envié a Nati por WhatsApp: «¿Llegaste?»
+12-26 21:09:33.647  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:09:34.154  4095  4095 I ManosNexa: panel: dice «Le envié a Nati por WhatsApp: «¿Llegaste?»»
+--- SERVIDOR SIN PULIDO ---
+plan del servidor con la versión de la app: 1
+pulidos pedidos al servidor: 3 con otros campos: 3
+12-26 21:09:43.045  4095  4252 I ManosNexa: plan: respuesta 200 en 588 ms
+12-26 21:09:43.065  4095  4252 I ManosNexa: plan: 1 pasos [{"tipo":"whatsapp","contacto":"Mamita","texto":"como sigue","modo":"pregunta"}]
+12-26 21:09:43.435  4095  4252 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:09:43.770  4095  4095 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «¿Cómo sigues?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:09:53.536  4095  4252 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 21:09:58.482  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «¿Cómo sigues?»
+12-26 21:09:59.105  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:09:59.120  4095  4252 I ManosNexa: mensajes: vuelvo al inicio
+12-26 21:09:59.120  4095  4252 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «¿Cómo sigues?»
+12-26 21:09:59.121  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:09:59.576  4095  4095 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «¿Cómo sigues?»»
+--- PLAN CON MODO ---
+tras leer la respuesta del asistente, delante:     topResumedActivity=ActivityRecord{5647dc6 u0 com.android.settings/.Settings t8}
+12-26 21:10:14.669  4095  4095 I ManosNexa: panel: dice «En Lumen: «¿Cuánto es dos mas dos?». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:10:29.168  4095  4095 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Lumen: «¿Cuánto es dos mas dos?»
+12-26 21:10:30.074  4095  4252 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 21:10:32.452  4095  4095 I ManosNexa: prueba: WAFALSO el asistente terminó de responder
+12-26 21:10:39.307  4095  4252 I ManosNexa: mensajes: volví a com.android.settings
+12-26 21:10:39.307  4095  4252 I ManosNexa: mensajes: leo la respuesta de la app (23 letras)
+12-26 21:10:39.310  4095  4252 I ManosNexa: paso: (whatsapp: no se registra)
+12-26 21:10:39.311  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:10:39.775  4095  4095 I ManosNexa: panel: dice «Lumen respondió: Dos más dos son cuatro. Te dejé otra vez en Settings.»
+--- PREGUNTA A UN ASISTENTE ---
+12-26 21:10:46.320  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:10:53.428  4095  4252 I ManosNexa: audio: no estaba entre las notificaciones; lo busco en el chat de esa persona
+12-26 21:10:57.875  4095  4252 I ManosNexa: audio: el último del chat que está a la vista
+12-26 21:10:58.056  4095  4095 I ManosNexa: prueba: WAFALSO REPRODUCE el audio nuevo de Nati
+12-26 21:10:58.560  4095  4252 I ManosNexa: audio: comprobado, el botón pasó a pausa
+12-26 21:10:58.566  4095  4252 I ManosNexa: paso: Suena el audio de Nati.
+12-26 21:10:58.569  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:11:00.453  4095  9107 I ManosNexa: audio: dejo de vigilar (otra orden o salió de WhatsApp)
+--- AUDIO DE ALGUIEN ---
+=== 0.6 MANTENER LA BURBUJA: escucha mientras la sostienes, como un audio (punto 43) ===
+NO LLEGÓ A TIEMPO: 1 × «conversación: abierta»
+12-26 21:11:14.594  4095  4095 I ManosNexa: burbuja: sostenida, escucho mientras la sostienes
+12-26 21:11:14.594  4095  4095 I ManosNexa: panel: escuchando
+12-26 21:11:14.594  4095  4095 I ManosNexa: panel: tono de escucha
+12-26 21:11:21.166  4095  4095 I ManosNexa: panel: tono de fin
+12-26 21:11:21.362  4095  4252 I ManosNexa: paso: Son las 9:11 de la noche
+12-26 21:11:21.362  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:11:21.413  4095  4095 I ManosNexa: panel: dice «Son las 9:11 de la noche.»
+12-26 21:11:22.099  4095  4095 I ManosNexa: burbuja: soltada, envío lo que oí
+12-26 21:11:25.193  4095  4095 I ManosNexa: burbuja: la soltó y no llegó nada, cierro el micrófono
+12-26 21:11:25.194  4095  4095 I ManosNexa: panel: tono de fin
+12-26 21:11:49.110  4095  4095 I ManosNexa: panel: tono de fin
+--- SOSTENER Y SOLTAR ---
+12-26 21:11:52.162  4095  4095 I ManosNexa: burbuja: sostenida, escucho mientras la sostienes
+12-26 21:11:52.163  4095  4095 I ManosNexa: panel: escuchando
+12-26 21:11:52.164  4095  4095 I ManosNexa: panel: tono de escucha
+12-26 21:11:54.526  4095  4095 I ManosNexa: burbuja: cancelado al deslizar, no envío nada
+12-26 21:11:54.527  4095  4095 I ManosNexa: panel: dice «Cancelado.»
+--- SOSTENER Y CANCELAR ---
+burbuja en: 1022,1200
+12-26 21:12:03.615  4095  4095 I ManosNexa: burbuja: centro 1022,1200 visible=true
+12-26 21:12:05.152  4095  4095 I ManosNexa: burbuja: sostenida, escucho mientras la sostienes
+12-26 21:12:05.159  4095  4095 I ManosNexa: panel: escuchando
+12-26 21:12:06.234  4095  4095 I ManosNexa: burbuja: soltada, envío lo que oí
+--- SOSTENER CON EL DEDO ---
+=== 0.6 TE ESCUCHO: la hoja mientras oye, con «Escribir» y «Cancelar» (pantalla 1-3, su elección del 23 dic) ===
+12-26 21:12:17.731  4095  4095 I ManosNexa: horizonte: toque, a oír
+12-26 21:12:17.747  4095  4095 I ManosNexa: panel: escuchando
+12-26 21:12:18.665  4095  4095 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 21:12:24.880  4095  4095 I ManosNexa: horizonte: atajo «Escribir»
+12-26 21:12:24.988  4095  4095 I ManosNexa: panel: «Escribir» en la hoja de escucha
+12-26 21:12:24.989  4095  4095 I ManosNexa: panel: escribiendo, la escucha se pausa
+12-26 21:12:25.112  4095  4095 I ManosNexa: horizonte: atajos repetir, leer, escribir
+--- HOJA Y ESCRIBIR ---
+12-26 21:12:32.454  4095  4095 I ManosNexa: horizonte: toque, a oír
+12-26 21:12:32.470  4095  4095 I ManosNexa: panel: escuchando
+12-26 21:12:33.276  4095  4095 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 21:12:35.785  4095  4095 I ManosNexa: horizonte: toque, cierra
+12-26 21:12:35.792  4095  4095 I ManosNexa: panel: escucha cancelada por la persona
+--- HOJA Y CANCELAR ---
+=== 0.6 LO BORRO: antes de borrar un recordatorio pregunta, con su hoja (pantalla 3-1) ===
+12-26 21:12:43.341  4095  4252 I ManosNexa: recordatorios: guardado uno, suena en 64036 s
+12-26 21:12:43.360  4095  4252 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 21:12:43.463  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:12:43.912  4095  4095 I ManosNexa: panel: dice «Listo. Mañana a las 3:00 de la tarde te recuerdo: entregar la tarea de calculo.»
+12-26 21:12:48.025  4095  4252 I ManosNexa: recordatorios: pregunto antes de borrar uno
+12-26 21:12:48.025  4095  4252 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 21:12:48.025  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:12:48.123  4095  4095 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 21:12:48.124  4095  4095 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 21:12:56.191  4095  4095 I ManosNexa: recordatorios: con el «no» no borro nada
+12-26 21:12:56.193  4095  4252 I ManosNexa: paso: Listo, no lo borro.
+12-26 21:12:56.194  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:12:56.280  4095  4095 I ManosNexa: panel: dice «Listo, no lo borro.»
+--- LO BORRO Y NO ---
+12-26 21:13:00.738  4095  4252 I ManosNexa: recordatorios: pregunto antes de borrar uno
+12-26 21:13:00.739  4095  4252 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 21:13:00.740  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:00.871  4095  4095 I ManosNexa: panel: hoja «¿Lo borro?»
+12-26 21:13:00.872  4095  4095 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar la tarea de calculo». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 21:13:02.282  4095  4095 I ManosNexa: recordatorios: con el «sí» borro el que pregunté
+12-26 21:13:02.306  4095  4252 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 21:13:02.307  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:02.481  4095  4095 I ManosNexa: panel: dice «Borré el de mañana a las 3:00 de la tarde: entregar la tarea de calculo. Di «deshacer» si no era ese.»
+--- LO BORRO Y SI ---
+=== 0.6 ALGO MAS: al terminar una tarea, «¿Necesitas algo más?» y sigue oyendo (punto 5) ===
+12-26 21:13:11.898  4095  4252 I ManosNexa: paso: Subí el volumen al 60 por ciento
+12-26 21:13:11.898  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:12.475  4095  4095 I ManosNexa: panel: dice «Subí el volumen al 60 por ciento.»
+12-26 21:13:17.294  4095  4095 I ManosNexa: panel: pregunta si necesita algo más
+12-26 21:13:17.295  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:13:21.148  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:13:21.149  4095  4095 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:13:22.460  4095  4095 I ManosNexa: conversación: cerrada por la persona
+--- ALGO MAS Y NO ---
+12-26 21:13:26.429  4095  4252 I ManosNexa: paso: Bajé el volumen al 46 por ciento
+12-26 21:13:26.445  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:26.981  4095  4095 I ManosNexa: panel: dice «Bajé el volumen al 46 por ciento.»
+12-26 21:13:31.863  4095  4095 I ManosNexa: panel: pregunta si necesita algo más
+12-26 21:13:31.864  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:13:35.660  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:13:35.661  4095  4095 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:13:37.262  4095  4252 I ManosNexa: paso: Son las 9:13 de la noche
+12-26 21:13:37.263  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:37.338  4095  4095 I ManosNexa: panel: dice «Son las 9:13 de la noche.»
+12-26 21:13:41.528  4095  4095 I ManosNexa: panel: pregunta si necesita algo más
+12-26 21:13:41.529  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:13:45.263  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:13:45.265  4095  4095 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:13:45.965  4095  4095 I ManosNexa: conversación: cerrada por la persona
+--- ALGO MAS Y OTRA ---
+12-26 21:13:49.987  4095  4252 I ManosNexa: paso: Pausé la música
+12-26 21:13:49.987  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:13:50.011  4095  4095 I ManosNexa: panel: dice «Pausé la música.»
+12-26 21:13:53.432  4095  4095 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:13:53.432  4095  4095 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 21:13:55.429  4095  4095 I ManosNexa: conversación: cerrada por la persona
+--- SIN ALGO MAS ---
+=== 0.6 CAMARA: «toma una foto» es la cámara, no una captura de pantalla (punto 40) ===
+12-26 21:14:03.674  4095  4252 I ManosNexa: foto: abro la cámara
+12-26 21:14:04.208  4095  4095 I ManosNexa: prueba: CAMARA FALSA abierta
+12-26 21:14:05.782  4095  4095 I ManosNexa: panel: muestra «Tres, dos, uno.» sobre la cámara
+12-26 21:14:05.786  4095  4095 I ManosNexa: panel: dice «Tres, dos, uno.»
+12-26 21:14:10.913  4095  4095 I ManosNexa: prueba: CAMARA FALSA tomó la foto con la de atrás
+12-26 21:14:11.188  4095  4252 I ManosNexa: foto: tomada, y apareció una foto nueva en el teléfono
+12-26 21:14:11.190  4095  4252 I ManosNexa: paso: Listo, tomé la foto.
+12-26 21:14:11.190  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:14:11.432  4095  4095 I ManosNexa: panel: dice «Listo, tomé la foto.»
+12-26 21:14:15.146  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- TOMA UNA FOTO ---
+12-26 21:14:16.787  4095  4095 I ManosNexa: prueba: CAMARA FALSA ahora usa la de adelante
+12-26 21:14:17.955  4095  4252 I ManosNexa: foto: cambio de cámara
+12-26 21:14:18.148  4095  4095 I ManosNexa: panel: muestra «Tres, dos, uno.» sobre la cámara
+12-26 21:14:18.149  4095  4095 I ManosNexa: panel: dice «Tres, dos, uno.»
+12-26 21:14:22.076  4095  4095 I ManosNexa: prueba: CAMARA FALSA tomó la foto con la de adelante
+12-26 21:14:22.327  4095  4252 I ManosNexa: foto: tomada, y apareció una foto nueva en el teléfono
+12-26 21:14:22.332  4095  4252 I ManosNexa: paso: Listo, tomé la foto con la cámara de adelante.
+12-26 21:14:22.333  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:14:22.544  4095  4095 I ManosNexa: panel: dice «Listo, tomé la foto con la cámara de adelante.»
+--- SELFIE ---
+12-26 21:14:29.049  4095  4095 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:14:31.014  4095  4252 I ManosNexa: foto: abro la cámara
+12-26 21:14:31.495  4095  4095 I ManosNexa: prueba: CAMARA FALSA abierta (no guarda)
+12-26 21:14:32.957  4095  4095 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 21:14:33.379  4095  4095 I ManosNexa: panel: muestra «Tres, dos, uno.» sobre la cámara
+12-26 21:14:33.380  4095  4095 I ManosNexa: panel: dice «Tres, dos, uno.»
+12-26 21:14:37.356  4095  4095 I ManosNexa: prueba: CAMARA FALSA disparó y no guardó nada
+12-26 21:14:43.438  4095  4252 I ManosNexa: foto: toqué el botón y no vi aparecer una foto nueva
+12-26 21:14:43.438  4095  4252 I ManosNexa: paso: Toqué el botón de la cámara, pero no pude comprobar que la foto quedó guardada. Mírala en la galería
+12-26 21:14:43.440  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:14:43.514  4095  4095 I ManosNexa: panel: dice «Toqué el botón de la cámara, pero no pude comprobar que la foto quedó guardada. Mírala en la galería.»
+--- FOTO SIN GUARDAR ---
+=== 0.6 LLAMADAS DE WHATSAPP: decir quién llama y contestar o rechazar por voz (punto 42) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 21:15:02.430  4095  4095 I ManosNexa: prueba: oído=apagada desde=nadie ajuste=false pausa=false (antes-de-llamada) nota=«»
+12-26 21:15:03.460  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA timbrando de Mamita
+12-26 21:15:04.371  4095  4095 I ManosNexa: llamadas: entra una de Mamita por WhatsApp Business
+12-26 21:15:04.400  4095  4095 I ManosNexa: panel: pantalla de llamada de «Mamita» por «WhatsApp Business»
+12-26 21:15:04.401  4095  4095 I ManosNexa: panel: dice «Te llama Mamita por WhatsApp Business. ¿Contestas?»
+12-26 21:15:06.249  4095  4095 I ManosNexa: llamadas: respuesta «si contesta»
+12-26 21:15:06.310  4095  4095 I ManosNexa: llamadas: contestar por WhatsApp Business=true
+12-26 21:15:06.367  4095  4095 I ManosNexa: panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+12-26 21:15:06.493  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA contestada
+12-26 21:15:06.496  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA en curso de Mamita
+12-26 21:15:08.738  4095  4095 I ManosNexa: llamadas: altavoz=false intento 1
+12-26 21:15:10.049  4095  4095 I ManosNexa: llamadas: altavoz=false intento 2
+12-26 21:15:10.409  4095  4095 I ManosNexa: prueba: oído=apagada desde=nadie ajuste=false pausa=true (en-llamada) nota=«»
+12-26 21:15:11.359  4095  4095 I ManosNexa: llamadas: altavoz=false intento 3
+12-26 21:15:12.432  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA colgada
+12-26 21:15:12.438  4095  4095 I ManosNexa: llamadas: terminó la de WhatsApp Business
+12-26 21:15:16.465  4095  4095 I ManosNexa: prueba: oído=apagada desde=nadie ajuste=false pausa=false (tras-colgar) nota=«»
+--- WA CONTESTA ---
+12-26 21:15:18.521  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA timbrando de Nati
+12-26 21:15:19.427  4095  4095 I ManosNexa: llamadas: entra una de Nati por WhatsApp
+12-26 21:15:19.447  4095  4095 I ManosNexa: panel: dice «Te llama Nati en videollamada, con cámara, por WhatsApp. ¿Contestas?»
+12-26 21:15:20.348  4095  4095 I ManosNexa: llamadas: respuesta «no»
+12-26 21:15:20.412  4095  4095 I ManosNexa: llamadas: rechazar por WhatsApp=true
+12-26 21:15:20.525  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA rechazada
+12-26 21:15:21.006  4095  4095 I ManosNexa: panel: dice «Listo, no contesté.»
+12-26 21:15:21.626  4095  4095 I ManosNexa: llamadas: terminó la de WhatsApp
+--- WA RECHAZA ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 21:15:24.948  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA timbrando de Marta
+12-26 21:15:26.746  4095  4095 I ManosNexa: llamadas: entra una de Marta por WhatsApp
+12-26 21:15:26.935  4095  4095 I ManosNexa: panel: dice «Te llama Marta por WhatsApp. ¿Contestas?»
+12-26 21:15:28.420  4095  4095 I ManosNexa: llamadas: dejó de timbrar la de WhatsApp
+12-26 21:15:28.608  4095  4095 I ManosNexa: panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+--- WA SE FUE ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 21:15:33.806  4095  4095 I ManosNexa: prueba: WAFALSO LLAMADA timbrando de Mamita
+12-26 21:15:34.714  4095  4095 I ManosNexa: llamadas: entra una de Mamita por WhatsApp
+12-26 21:15:34.728  4095  4095 I ManosNexa: panel: dice «Te llama Mamita por WhatsApp. ¿Contestas?»
+12-26 21:15:35.822  4095  4095 I ManosNexa: llamadas: respuesta «mmm»
+12-26 21:15:35.822  4095  4095 I ManosNexa: llamadas: entra una de Mamita por WhatsApp
+12-26 21:15:36.041  4095  4095 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+12-26 21:15:40.095  4095  4095 I ManosNexa: llamadas: respuesta «mmm»
+12-26 21:15:40.362  4095  4095 I ManosNexa: panel: dice «La dejo sonando.»
+12-26 21:15:44.943  4095  4095 I ManosNexa: llamadas: dejó de timbrar la de WhatsApp
+--- WA NO ES MENSAJE ---
+=== 0.6 AVISOS: «avísame si llega alguna notificación» lo dice en voz alta al llegar (punto 2) ===
+12-26 21:15:47.687  4095  4095 I ManosNexa: prueba: notificación de mentira 30 puesta (1 mensajes)
+12-26 21:15:47.895  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+12-26 21:15:53.821  4095  4252 I ManosNexa: avisos: encendidos (todo)
+12-26 21:15:53.822  4095  4252 I ManosNexa: paso: (avisos: no se registra)
+12-26 21:15:53.824  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:15:54.003  4095  4095 I ManosNexa: panel: dice «Listo, te aviso de cada notificación que llegue, hasta que me digas «ya no me avises».»
+--- AVISOS ENCENDIDOS ---
+12-26 21:16:02.694  4095  4095 I ManosNexa: prueba: notificación de otra app 31 puesta (Instagram)
+12-26 21:16:06.405  4095  4095 I ManosNexa: avisos: digo 1
+12-26 21:16:06.421  4095  4095 I ManosNexa: panel: dice «Te llegó una notificación de Instagram: A alguien le gusto tu foto.»
+--- AVISO DE UNA APP ---
+12-26 21:16:13.521  4095  4095 I ManosNexa: prueba: notificación de mentira 32 puesta (1 mensajes)
+12-26 21:16:14.114  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp Business (1 en ese chat, se puede responder)
+12-26 21:16:17.711  4095  4095 I ManosNexa: avisos: digo 1
+12-26 21:16:17.726  4095  4095 I ManosNexa: panel: hoja «¿Te lo leo?» bajo «Mamita te escribió por WhatsApp Business»
+12-26 21:16:17.727  4095  4095 I ManosNexa: panel: dice «Mamita te escribió por WhatsApp Business. ¿Te lo leo?»
+12-26 21:16:29.410  4095  4252 I ManosNexa: mensajes: leer, 1 chats y 1 sin decir
+12-26 21:16:29.428  4095  4252 I ManosNexa: paso: (mensajes: no se registra)
+12-26 21:16:29.429  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:16:29.645  4095  4095 I ManosNexa: panel: dice «Mamita, por WhatsApp Business: «Hola mijo». Sigue Marta. Di «siguiente» o «respóndele».»
+--- AVISO DE MAMITA ---
+12-26 21:16:38.455  4095  4095 I ManosNexa: prueba: notificación de mentira 33 puesta (1 mensajes)
+12-26 21:16:38.486  4095  4095 I ManosNexa: prueba: notificación de mentira 33 puesta (2 mensajes)
+12-26 21:16:38.518  4095  4095 I ManosNexa: prueba: notificación de mentira 34 puesta (2 mensajes)
+12-26 21:16:38.663  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+12-26 21:16:38.718  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (2 en ese chat, se puede responder)
+12-26 21:16:38.728  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (2 en ese chat, se puede responder)
+12-26 21:16:42.232  4095  4095 I ManosNexa: avisos: digo 3
+12-26 21:16:42.245  4095  4095 I ManosNexa: panel: hoja «¿Te los leo?» bajo «Te escribieron Nati y el grupo Familia»
+12-26 21:16:42.246  4095  4095 I ManosNexa: panel: dice «Te escribieron Nati y el grupo Familia. ¿Te los leo?»
+--- AVISO EN RAFAGA ---
+12-26 21:16:54.253  4095  4095 I ManosNexa: prueba: notificación de otra app 35 puesta (Mensajes)
+12-26 21:16:54.469  4095  4095 I ManosNexa: avisos: llegó una que no se dice en voz alta (un código, o de una app de banco)
+12-26 21:16:55.281  4095  4095 I ManosNexa: prueba: notificación de otra app 36 puesta (Bancolombia)
+12-26 21:16:55.495  4095  4095 I ManosNexa: avisos: llegó una que no se dice en voz alta (un código, o de una app de banco)
+--- AVISO SECRETO ---
+12-26 21:17:04.454  4095  4252 I ManosNexa: paso: (avisos: no se registra)
+12-26 21:17:04.455  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:17:04.683  4095  4095 I ManosNexa: panel: dice «Lo último que llegó es de Bancolombia, y eso no lo digo en voz alta.»
+12-26 21:17:09.689  4095  4252 I ManosNexa: paso: (avisos: no se registra)
+12-26 21:17:09.692  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:17:09.996  4095  4095 I ManosNexa: panel: dice «Tienes 7 notificaciones: 1 de Bancolombia, 1 de Mensajes, 3 de WhatsApp, 1 de WhatsApp Business y 1 de Instagram.»
+--- ULTIMA NOTIFICACION ---
+12-26 21:17:17.602  4095  4252 I ManosNexa: avisos: apagados
+12-26 21:17:17.602  4095  4252 I ManosNexa: paso: Listo, ya no te aviso de lo que llegue.
+12-26 21:17:17.604  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:17:17.641  4095  4095 I ManosNexa: panel: dice «Listo, ya no te aviso de lo que llegue.»
+12-26 21:17:26.078  4095  4095 I ManosNexa: prueba: notificación de mentira 37 puesta (1 mensajes)
+12-26 21:17:26.289  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+--- AVISOS APAGADOS ---
+=== 0.6 LO PRIVADO PIDE DESBLOQUEAR: mensajes, agenda, cámara y ubicación con el celular bloqueado (punto 24) ===
+Lock screen disabled set to false
+Pin set to '1234'
+12-26 21:17:55.377  4095  4095 I ManosNexa: prueba: estado bloqueado-con-pin: encendida=false bloqueado=true
+12-26 21:17:56.556  4095  4252 I ManosNexa: paso: Son las 9:17 de la noche
+12-26 21:17:56.557  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:18:02.714  4095  4252 I ManosNexa: paso: Con el celular bloqueado, lo privado siempre te lo pido desbloqueado, para que nadie más lo oiga. La emergencia, la linterna, la hora y las alarmas sí funcionan.
+12-26 21:18:02.716  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:18:08.636  4095  4095 I ManosNexa: prueba: estado tras-pedir-interruptor: encendida=false bloqueado=true
+--- LIBRE Y SIN INTERRUPTOR ---
+tarjeta primero desbloquea: 1
+12-26 21:18:09.969  4095  4252 I ManosNexa: privado: con el celular bloqueado, primero desbloquear
+12-26 21:18:11.073  4095  4252 I ManosNexa: desbloqueo: pantalla encendida
+12-26 21:18:15.039  4095  4252 I ManosNexa: desbloqueo: el PIN lo pone la persona
+12-26 21:18:15.040  4095  4252 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+12-26 21:18:19.870  4095  4095 I ManosNexa: prueba: estado pide-pin: encendida=true bloqueado=true
+12-26 21:18:31.033  4095  4095 I ManosNexa: prueba: estado tras-pin: encendida=true bloqueado=true
+--- PIDE DESBLOQUEAR ---
+12-26 21:18:40.323  4095  4252 I ManosNexa: privado: con el celular bloqueado, primero desbloquear
+12-26 21:18:41.333  4095  4252 I ManosNexa: desbloqueo: pantalla encendida
+12-26 21:18:46.015  4095  4252 I ManosNexa: desbloqueo: el PIN lo pone la persona
+12-26 21:18:46.020  4095  4252 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+--- AGENDA SIN PIN ---
+12-26 21:19:11.063  4095  4095 I ManosNexa: desbloqueo: sigo con lo pendiente
+12-26 21:19:12.029  4095  4252 I ManosNexa: paso: (agenda: no se registra)
+12-26 21:19:12.029  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:19:17.918  4095  4095 I ManosNexa: prueba: estado desbloqueo-a-mano: encendida=true bloqueado=false
+--- AGENDA AL DESBLOQUEAR ---
+12-26 21:19:24.868  4095  4252 I ManosNexa: paso: Con el celular bloqueado, lo privado siempre te lo pido desbloqueado, para que nadie más lo oiga. La emergencia, la linterna, la hora y las alarmas sí funcionan.
+12-26 21:19:24.869  4095  4252 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:19:31.178  4095  4095 I ManosNexa: mensajes: llegó uno por WhatsApp (1 en ese chat, se puede responder)
+12-26 21:19:38.565  4095  4252 I ManosNexa: privado: con el celular bloqueado, primero desbloquear
+12-26 21:19:39.576  4095  4252 I ManosNexa: desbloqueo: pantalla encendida
+12-26 21:19:43.409  4095  4252 I ManosNexa: desbloqueo: el PIN lo pone la persona
+12-26 21:19:43.414  4095  4252 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+12-26 21:19:46.577  4095  4095 I ManosNexa: prueba: estado con-interruptor: encendida=true bloqueado=true
+--- CON INTERRUPTOR ---
+12-26 21:19:51.152  4095  4252 I ManosNexa: privado: con el celular bloqueado pide desbloquear
+12-26 21:19:51.152  4095  4252 I ManosNexa: paso: Listo. Con el celular bloqueado, para mensajes, agenda, cámara y ubicación te pido desbloquear
+12-26 21:19:51.153  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:19:57.773  4095  4252 I ManosNexa: privado: con el celular bloqueado, primero desbloquear
+12-26 21:19:59.233  4095  4252 I ManosNexa: desbloqueo: el PIN lo pone la persona
+12-26 21:19:59.235  4095  4252 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+12-26 21:20:16.643  4095  4095 I ManosNexa: prueba: estado otra-vez-pide: encendida=true bloqueado=true
+--- VUELVE A PEDIR ---
+tarjeta sobre el bloqueo: 1
+12-26 21:20:20.881  4095  4252 I ManosNexa: avisos: encendidos (todo)
+12-26 21:20:20.881  4095  4252 I ManosNexa: paso: (avisos: no se registra)
+12-26 21:20:20.882  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:20:20.904  4095  4095 I ManosNexa: panel: dice «Listo, te aviso de cada notificación que llegue, hasta que me digas «ya no me avises».»
+12-26 21:20:34.179  4095  4095 I ManosNexa: prueba: estado aviso-bloqueado: encendida=false bloqueado=true
+12-26 21:20:38.930  4095  4095 I ManosNexa: avisos: digo 1 (celular bloqueado: solo la app)
+12-26 21:20:38.936  4095  4095 I ManosNexa: panel: dice «Te llegó algo de WhatsApp. Desbloquea y te lo leo.»
+12-26 21:20:45.719  4095  4252 I ManosNexa: avisos: apagados
+12-26 21:20:45.719  4095  4252 I ManosNexa: paso: Listo, ya no te aviso de lo que llegue.
+12-26 21:20:45.720  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:20:45.728  4095  4095 I ManosNexa: panel: dice «Listo, ya no te aviso de lo que llegue.»
+--- AVISO BLOQUEADO ---
+Lock credential cleared
+Lock screen disabled set to true
+=== 0.6 OIDO SIEMPRE: «nexa» con la app cerrada (punto 19) ===
+12-26 21:21:10.360  4095  4095 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:21:11.655  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:21:12.228  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:21:12.228  4095  4095 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-MX
+12-26 21:21:13.275  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:21:13.278  4095  4095 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-419
+12-26 21:21:14.130  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:21:14.130  4095  4095 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-ES
+12-26 21:21:14.952  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:21:14.952  4095  4095 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-CO
+12-26 21:21:16.573  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:21:16.579  4095  4095 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es
+12-26 21:21:19.561  4095  4095 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:21:19.562  4095  4095 W ManosNexa: escucha: el reconocimiento dentro del teléfono no sirve aquí (le falta el español); paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 21:21:19.997  4095  4095 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:21:44.398  4095  4095 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (reconocedor-real) nota=«Te oigo por el reconocedor del sistema, desde el servicio de escucha. Última falla, hace un momento: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha)»
+--- OIDO REAL ---
+12-26 21:21:45.452  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:45.452  4095  4095 I ManosNexa: prueba: el reconocedor oye bien=true
+12-26 21:21:46.478  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:46.478  4095  4095 I ManosNexa: prueba: la sonda del micrófono contesta ruido
+12-26 21:21:47.505  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:49.540  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:49.545  4095  4095 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:21:49.965  4095  4095 I ManosNexa: escucha: desde el servicio de escucha el micrófono sí entrega sonido
+12-26 21:21:50.218  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:21:53.572  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:53.572  4095  4095 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (encendida) nota=«Te oigo por el reconocedor del teléfono, desde el servicio de escucha. Última falla, hace un momento: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha). En 1 min: 1 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:21:54.597  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:21:54.597  4095  4095 I ManosNexa: prueba: el servicio de escucha se cae
+12-26 21:21:57.238  4095  4095 I ManosNexa: escucha: nadie esperaba «nexa»; revivo el servicio de escucha
+12-26 21:21:57.242  4095  4095 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:21:57.646  4095  4095 I ManosNexa: escucha: desde el servicio de escucha el micrófono sí entrega sonido
+12-26 21:21:57.902  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:22:09.891  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:09.891  4095  4095 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (revivida) nota=«Te oigo por el reconocedor del teléfono, desde el servicio de escucha. Última falla, hace un momento: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha). En 1 min: 3 escuchas, 0 con voz y 0 con «nexa»»
+--- SE CAE Y REVIVE ---
+12-26 21:22:10.943  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:10.943  4095  4095 I ManosNexa: prueba: el servicio de escucha no arranca=true
+12-26 21:22:11.968  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:11.969  4095  4095 I ManosNexa: prueba: el servicio de escucha se cae
+12-26 21:22:13.244  4095  4095 I ManosNexa: escucha: nadie esperaba «nexa»; revivo el servicio de escucha
+12-26 21:22:17.248  4095  4095 I ManosNexa: escucha: el servicio de escucha no arrancó; escucho desde accesibilidad
+12-26 21:22:17.248  4095  4095 I ManosNexa: escucha: oído de «nexa» desde accesibilidad
+12-26 21:22:17.651  4095  4095 I ManosNexa: escucha: desde accesibilidad el micrófono sí entrega sonido
+12-26 21:22:17.901  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:22:30.139  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:30.140  4095  4095 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (accesibilidad) nota=«Te oigo por el reconocedor del teléfono, desde accesibilidad. Última falla, hace 1 min: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha). En 1 min: 3 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:22:31.165  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:31.165  4095  4095 I ManosNexa: prueba: voz → orden «que hora es»
+12-26 21:22:31.319  4095  4252 I ManosNexa: paso: Son las 9:22 de la noche
+12-26 21:22:31.319  4095  4252 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:22:31.348  4095  4095 I ManosNexa: panel: dice «Son las 9:22 de la noche.»
+--- DESDE ACCESIBILIDAD ---
+12-26 21:22:32.828  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:22:32.829  4095  4095 I ManosNexa: prueba: el oído se traba=true
+12-26 21:22:48.784  4095  4095 I ManosNexa: prueba: el oído se queda trabado
+12-26 21:23:29.890  4095  4095 W ManosNexa: escucha: el oído llevaba 41 s sin dar señal; lo rehago
+12-26 21:23:30.191  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:23:30.191  4095  4095 I ManosNexa: prueba: el oído se queda trabado
+12-26 21:23:30.484  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:23:30.485  4095  4095 I ManosNexa: prueba: el oído se traba=false
+--- TRABADO ---
+12-26 21:23:31.538  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:23:31.538  4095  4095 I ManosNexa: prueba: una pausa que nadie suelta
+12-26 21:24:17.936  4095  4095 W ManosNexa: escucha: llevaba 46 s en pausa sin que nadie la usara; la reanudo
+12-26 21:24:17.936  4095  4095 W ManosNexa: escucha: el oído llevaba 46 s sin dar señal; lo rehago
+12-26 21:24:18.237  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:18.472  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:24:18.473  4095  4095 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (tras-la-pausa) nota=«Te oigo por el reconocedor del teléfono, desde accesibilidad. Última falla, hace 2 min: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha). En 2 min: 4 escuchas, 0 con voz y 0 con «nexa»»
+--- PAUSA OLVIDADA ---
+12-26 21:24:19.532  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:24:19.532  4095  4095 I ManosNexa: prueba: lo oído llega por adb=true
+12-26 21:24:20.558  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:24:20.558  4095  4095 I ManosNexa: prueba: el micrófono no se deja usar=true
+12-26 21:24:21.791  4095  4095 W ManosNexa: escucha: el micrófono no se dejó usar desde accesibilidad (1)
+12-26 21:24:24.294  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:24.596  4095  4095 W ManosNexa: escucha: el micrófono no se dejó usar desde accesibilidad (2)
+12-26 21:24:27.098  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:27.400  4095  4095 W ManosNexa: escucha: el micrófono no se dejó usar desde accesibilidad (3)
+12-26 21:24:29.941  4095  4095 W ManosNexa: escucha: no se oye «nexa» (ni desde accesibilidad se deja usar el micrófono); se le dice a la persona
+12-26 21:24:29.941  4095  4095 I ManosNexa: burbuja: sin oído
+12-26 21:24:29.962  4095  4095 I ManosNexa: panel: dice «No te estoy oyendo. Abre Nexa para que vuelva a escuchar.»
+12-26 21:24:31.425  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:24:31.428  4095  4095 I ManosNexa: prueba: oído=sorda desde=accesibilidad ajuste=true pausa=true (sorda) nota=«No te oigo: Android no me deja el micrófono. Última falla, hace un momento: Android no dejó usar el micrófono (código 9, reconocedor dentro del teléfono, desde accesibilidad). En 2 min: 5 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:24:37.081  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:39.326  4095  4095 I ManosNexa: panel: muestra «No te estoy oyendo»
+12-26 21:24:39.717  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:43.020  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:24:43.145  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:24:43.145  4095  4095 I ManosNexa: prueba: el micrófono no se deja usar=false
+12-26 21:25:03.323  4095  4095 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:25:10.289  4095  4095 I ManosNexa: escucha: vuelve a oír «nexa»
+12-26 21:25:10.289  4095  4095 I ManosNexa: burbuja: con oído
+12-26 21:25:10.304  4095  4095 I ManosNexa: panel: dice «Ya te oigo otra vez.»
+12-26 21:25:16.060  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:16.061  4095  4095 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (de-vuelta) nota=«Te oigo por el reconocedor del teléfono, desde accesibilidad. Última falla, hace un momento: Android no dejó usar el micrófono (código 9, reconocedor dentro del teléfono, desde accesibilidad). En 2 min: 7 escuchas, 0 con voz y 0 con «nexa»»
+--- SIN MICROFONO ---
+12-26 21:25:17.133  4095  4095 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:17.133  4095  4095 I ManosNexa: prueba: el teléfono mata el proceso de Nexa
+12-26 21:25:18.447 12506 12506 I ManosNexa: encendidas
+12-26 21:25:21.396 12506 12506 I ManosNexa: escucha: nadie esperaba «nexa»; revivo el servicio de escucha
+12-26 21:25:21.408 12506 12506 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:25:22.073 12506 12506 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:25:22.110 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:25:22.111 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-MX
+12-26 21:25:22.620 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:25:22.620 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-419
+12-26 21:25:23.047 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:25:23.047 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-ES
+12-26 21:25:23.748 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:25:23.748 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-CO
+12-26 21:25:25.248 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:25:25.248 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es
+12-26 21:25:28.250 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 21:25:28.250 12506 12506 W ManosNexa: escucha: el reconocimiento dentro del teléfono no sirve aquí (le falta el español); paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 21:25:28.651 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:25:33.557 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:33.558 12506 12506 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (tras-morir) nota=«Te oigo por el reconocedor del sistema, desde el servicio de escucha. Última falla, hace un momento: no tiene el español (código 12, reconocedor dentro del teléfono, desde el servicio de escucha)»
+12-26 21:25:34.584 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:34.591 12506 12506 I ManosNexa: prueba: voz → orden «que hora es»
+12-26 21:25:34.954 12506 12526 I ManosNexa: paso: Son las 9:25 de la noche
+12-26 21:25:34.955 12506 12526 I ManosNexa: fin ok=true codigo= pasos=1
+--- PROCESO MUERTO ---
+12-26 21:25:37.436 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:37.437 12506 12506 I ManosNexa: prueba: el vigilante mira cada 4000 ms
+12-26 21:25:38.823 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:38.824 12506 12506 I ManosNexa: prueba: lo oído llega por adb=true
+12-26 21:25:39.455 12506 12506 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:25:40.236 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:40.236 12506 12506 I ManosNexa: prueba: el reconocedor oye bien=true
+12-26 21:25:41.586 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:41.586 12506 12506 I ManosNexa: prueba: la sonda del micrófono contesta ceros
+12-26 21:25:43.018 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:25:43.018 12506 12506 I ManosNexa: prueba: el micrófono se oye plano=true
+12-26 21:25:53.284 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:25:57.151 12506 12506 W ManosNexa: escucha: el micrófono aparece en uso, pero desde el servicio de escucha solo llega silencio
+12-26 21:25:58.130 12506 12506 I ManosNexa: escucha: al servicio de escucha solo le llega silencio; escucho desde accesibilidad
+12-26 21:25:58.131 12506 12506 I ManosNexa: escucha: oído de «nexa» desde accesibilidad
+12-26 21:25:58.783 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:25:59.487 12506 12506 W ManosNexa: escucha: el micrófono aparece en uso, pero desde accesibilidad solo llega silencio
+12-26 21:26:02.136 12506 12506 W ManosNexa: escucha: no se oye «nexa» (el micrófono aparece en uso, pero ni desde accesibilidad llega sonido); se le dice a la persona
+12-26 21:26:02.136 12506 12506 I ManosNexa: burbuja: sin oído
+12-26 21:26:02.150 12506 12506 I ManosNexa: panel: dice «No te estoy oyendo. Abre Nexa para que vuelva a escuchar.»
+12-26 21:26:03.164 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:03.233 12506 12506 I ManosNexa: prueba: oído=muda desde=accesibilidad ajuste=true pausa=true (sin-sonido) nota=«No te oigo: el micrófono solo me entrega silencio. Última falla, hace un momento: el micrófono solo entregó silencio (código -1, reconocedor el del sistema, desde accesibilidad). En 1 min: 3 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:26:04.615 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:04.615 12506 12506 I ManosNexa: prueba: la sonda del micrófono contesta ruido
+12-26 21:26:10.242 12506 12506 I ManosNexa: escucha: desde accesibilidad el micrófono sí entrega sonido
+12-26 21:26:10.242 12506 12506 I ManosNexa: escucha: desde accesibilidad vuelve a llegar sonido
+12-26 21:26:10.242 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:26:10.346 12506 12506 I ManosNexa: escucha: vuelve a oír «nexa»
+12-26 21:26:10.431 12506 12506 I ManosNexa: burbuja: con oído
+12-26 21:26:10.434 12506 12506 I ManosNexa: panel: dice «Ya te oigo otra vez.»
+12-26 21:26:15.664 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:26:16.648 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:16.648 12506 12506 I ManosNexa: prueba: el micrófono se oye plano=false
+12-26 21:26:17.683 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:17.684 12506 12506 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (con-sonido) nota=«Te oigo por el reconocedor del sistema, desde accesibilidad. Última falla, hace un momento: el micrófono solo entregó silencio (código -1, reconocedor el del sistema, desde accesibilidad). En 1 min: 6 escuchas, 0 con voz y 0 con «nexa»»
+--- MICROFONO MUDO ---
+12-26 21:26:19.746 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:19.746 12506 12506 I ManosNexa: prueba: la sonda del micrófono contesta ruido
+12-26 21:26:20.339 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:26:20.776 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:20.776 12506 12506 I ManosNexa: prueba: el micrófono se oye plano=true
+12-26 21:26:24.547 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:26:29.314 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:26:29.823 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:29.823 12506 12506 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (cuarto-en-silencio) nota=«Te oigo por el reconocedor del sistema, desde accesibilidad. Última falla, hace un momento: el micrófono solo entregó silencio (código -1, reconocedor el del sistema, desde accesibilidad). En 1 min: 14 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:26:30.848 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:30.848 12506 12506 I ManosNexa: prueba: el micrófono se oye plano=false
+--- SILENCIO DE VERDAD ---
+12-26 21:26:31.900 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:33.936 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:33.937 12506 12506 I ManosNexa: prueba: el reconocimiento dentro del teléfono contesta error 13
+12-26 21:26:34.962 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:34.962 12506 12506 I ManosNexa: prueba: el reconocedor oye bien=true
+12-26 21:26:35.987 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:35.993 12506 12506 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:26:36.403 12506 12506 I ManosNexa: escucha: desde el servicio de escucha el micrófono sí entrega sonido
+12-26 21:26:36.654 12506 12506 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:26:36.957 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:36.957 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-MX
+12-26 21:26:37.660 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:37.660 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-419
+12-26 21:26:38.363 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:38.363 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-ES
+12-26 21:26:39.065 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:39.066 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-CO
+12-26 21:26:39.768 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:39.769 12506 12506 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es
+12-26 21:26:40.471 12506 12506 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 21:26:40.472 12506 12506 W ManosNexa: escucha: el reconocimiento dentro del teléfono no sirve aquí (le falta el español); paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 21:26:40.872 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:26:49.060 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:49.060 12506 12506 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (sin-espanol-en-el-telefono) nota=«Te oigo por el reconocedor del sistema, desde el servicio de escucha. Última falla, hace un momento: le falta descargar el español (código 13, reconocedor dentro del teléfono, desde el servicio de escucha). En 1 min: 2 escuchas, 0 con voz y 0 con «nexa»»
+--- SIN ESPANOL ---
+12-26 21:26:50.114 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:26:50.114 12506 12506 I ManosNexa: prueba: el reconocedor del sistema contesta error 2
+12-26 21:26:50.935 12506 12506 W ManosNexa: escucha: el reconocedor (el del sistema) contestó el error 2 desde el servicio de escucha
+12-26 21:27:38.532 12506 12506 I ManosNexa: escucha: en el servicio de escucha el reconocedor solo da error 2; escucho desde accesibilidad
+12-26 21:27:38.533 12506 12506 I ManosNexa: escucha: oído de «nexa» desde accesibilidad
+12-26 21:27:38.935 12506 12506 I ManosNexa: escucha: desde accesibilidad el micrófono sí entrega sonido
+12-26 21:27:39.185 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:27:39.488 12506 12506 W ManosNexa: escucha: el reconocedor (el del sistema) contestó el error 2 desde accesibilidad
+12-26 21:28:26.554 12506 12506 W ManosNexa: escucha: no se oye «nexa» (el reconocedor de voz (el del sistema) solo da error 2); se le dice a la persona
+12-26 21:28:26.554 12506 12506 I ManosNexa: burbuja: sin oído
+12-26 21:28:26.570 12506 12506 I ManosNexa: panel: dice «No te estoy oyendo: el reconocimiento de voz del celular se quedó sin internet. Abre Nexa para que vuelva a escuchar.»
+12-26 21:28:27.996 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:27.997 12506 12506 I ManosNexa: prueba: oído=fallando desde=accesibilidad ajuste=true pausa=true (sin-reconocedor) nota=«No te oigo: sin internet. Última falla, hace un momento: sin internet (código 2, reconocedor el del sistema, desde accesibilidad)»
+12-26 21:28:29.288 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:29.289 12506 12506 I ManosNexa: prueba: el reconocedor del sistema contesta error 0
+12-26 21:28:36.598 12506 12506 I ManosNexa: escucha: el reconocedor volvió a escuchar bien
+12-26 21:28:38.820 12506 12506 I ManosNexa: escucha: vuelve a oír «nexa»
+12-26 21:28:38.820 12506 12506 I ManosNexa: burbuja: con oído
+12-26 21:28:38.837 12506 12506 I ManosNexa: panel: dice «Ya te oigo otra vez.»
+12-26 21:28:44.654 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:44.654 12506 12506 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (reconocedor-de-vuelta) nota=«Te oigo por el reconocedor del sistema, desde accesibilidad. Última falla, hace 1 min: sin internet (código 2, reconocedor el del sistema, desde accesibilidad). En 1 min: 1 escuchas, 0 con voz y 0 con «nexa»»
+--- SIN RECONOCEDOR ---
+12-26 21:28:45.823 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:45.823 12506 12506 I ManosNexa: prueba: el reconocimiento dentro del teléfono contesta error 0
+12-26 21:28:46.849 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:48.880 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:48.884 12506 12506 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 21:28:49.295 12506 12506 I ManosNexa: escucha: desde el servicio de escucha el micrófono sí entrega sonido
+12-26 21:28:49.545 12506 12506 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 21:28:53.910 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:53.910 12506 12506 I ManosNexa: prueba: el oído de «nexa» recibe 3 versiones
+12-26 21:28:53.914 12506 12506 I ManosNexa: escucha: oí «nexa» con una orden
+12-26 21:28:54.147 12506 12526 I ManosNexa: paso: Son las 9:28 de la noche
+12-26 21:28:54.148 12506 12526 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:28:54.166 12506 12506 I ManosNexa: panel: dice «Son las 9:28 de la noche.»
+--- VARIAS VERSIONES ---
+12-26 21:28:55.389 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:55.428 12506 12506 I ManosNexa: prueba: dicho
+12-26 21:28:58.728 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:28:58.728 12506 12506 I ManosNexa: prueba: el oído de «nexa» recibe 2 versiones
+12-26 21:28:58.818 12506 12506 I ManosNexa: escucha: oí algo parecido a «nexa» al empezar la frase; lo que envíe o llame pide un sí
+12-26 21:28:59.582 12506 12526 I ManosNexa: paso: Hoy es sábado 26 de diciembre de 2026
+12-26 21:28:59.583 12506 12526 I ManosNexa: fin ok=true codigo= pasos=1
+--- PARECIDA ---
+12-26 21:29:00.604 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:00.605 12506 12506 I ManosNexa: prueba: dicho
+12-26 21:29:03.845 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:03.845 12506 12506 I ManosNexa: prueba: el oído de «nexa» recibe 1 versiones
+12-26 21:29:03.933 12506 12506 I ManosNexa: escucha: oí algo parecido a «nexa» al empezar la frase; lo que envíe o llame pide un sí
+12-26 21:29:04.926 12506 12526 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 21:29:04.953 12506 12506 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-26 21:29:15.725 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:15.725 12506 12506 I ManosNexa: prueba: dicho
+12-26 21:29:16.259 12506 12526 I ManosNexa: paso: Listo, no envío nada
+12-26 21:29:16.260 12506 12526 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:29:16.404 12506 12506 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-26 21:29:21.185 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:21.193 12506 12506 I ManosNexa: prueba: dicho
+--- PARECIDA NO ENVIA ---
+12-26 21:29:25.322 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:25.322 12506 12506 I ManosNexa: prueba: el oído de «nexa» recibe 2 versiones
+12-26 21:29:28.964 12506 12506 I ManosNexa: escucha: no se oye ninguna voz, pero el micrófono sí entrega sonido: hay silencio alrededor
+12-26 21:29:31.349 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:31.349 12506 12506 I ManosNexa: prueba: oído=oyendo desde=el servicio de escucha ajuste=true pausa=false (tras-parecidas) nota=«Te oigo por el reconocedor del teléfono, desde el servicio de escucha. Última falla, hace 1 min: sin internet (código 2, reconocedor el del sistema, desde accesibilidad). En 1 min: 8 escuchas, 4 con voz y 3 con «nexa»»
+--- PARECIDA EN MEDIO ---
+12-26 21:29:32.400 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:29:32.401 12506 12506 I ManosNexa: prueba: la sonda del micrófono contesta voz
+12-26 21:29:41.599 12506 12506 W ManosNexa: escucha: hay sonido y el reconocimiento dentro del teléfono no nota ninguna voz; paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 21:29:42.000 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:30:04.530 12506 12506 W ManosNexa: escucha: hay sonido y el reconocedor de voz del sistema no nota ninguna voz desde el servicio de escucha
+12-26 21:30:08.216 12506 12506 I ManosNexa: escucha: en el servicio de escucha hay sonido y el reconocedor no nota ninguna voz; escucho desde accesibilidad
+12-26 21:30:08.216 12506 12506 I ManosNexa: escucha: oído de «nexa» desde accesibilidad
+12-26 21:30:08.618 12506 12506 I ManosNexa: escucha: desde accesibilidad el micrófono sí entrega sonido
+12-26 21:30:08.869 12506 12506 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 21:30:31.403 12506 12506 W ManosNexa: escucha: hay sonido y el reconocedor de voz del sistema no nota ninguna voz desde accesibilidad
+12-26 21:30:32.226 12506 12506 W ManosNexa: escucha: no se oye «nexa» (hay sonido y el reconocedor de voz no nota ninguna voz, tampoco desde accesibilidad); se le dice a la persona
+12-26 21:30:32.226 12506 12506 I ManosNexa: burbuja: sin oído
+12-26 21:30:32.242 12506 12506 I ManosNexa: panel: dice «No te estoy oyendo. Abre Nexa para que vuelva a escuchar.»
+12-26 21:30:33.257 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:30:33.258 12506 12506 I ManosNexa: prueba: oído=fallando desde=accesibilidad ajuste=true pausa=true (sonido-sin-voz) nota=«No te oigo: había sonido y el reconocedor no notó ninguna voz. Última falla, hace un momento: había sonido y el reconocedor no notó ninguna voz (código -2, reconocedor el del sistema, desde accesibilidad). En 1 min: 7 escuchas, 0 con voz y 0 con «nexa»»
+12-26 21:30:34.751 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:30:34.751 12506 12506 I ManosNexa: prueba: la sonda del micrófono contesta ruido
+12-26 21:30:36.008 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:30:36.009 12506 12506 I ManosNexa: prueba: el oído de «nexa» recibe 1 versiones
+12-26 21:30:36.078 12506 12506 I ManosNexa: escucha: el reconocedor volvió a notar una voz
+12-26 21:30:40.484 12506 12506 I ManosNexa: escucha: vuelve a oír «nexa»
+12-26 21:30:40.586 12506 12506 I ManosNexa: burbuja: con oído
+12-26 21:30:40.600 12506 12506 I ManosNexa: panel: dice «Ya te oigo otra vez.»
+12-26 21:30:46.916 12506 12506 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 21:30:46.917 12506 12506 I ManosNexa: prueba: oído=oyendo desde=accesibilidad ajuste=true pausa=false (voz-de-vuelta) nota=«Te oigo por el reconocedor del sistema, desde accesibilidad. Última falla, hace un momento: había sonido y el reconocedor no notó ninguna voz (código -2, reconocedor el del sistema, desde accesibilidad). En 1 min: 8 escuchas, 1 con voz y 0 con «nexa»»
+--- SONIDO SIN VOZ ---
+=== 0.6 SESION: guardada cifrada y cerrada de verdad (punto 25) ===
+sesión: veces que el pase está en claro en los ajustes guardados=0
+sesión: guardada cifrada=1
+sesión: cierres que recibió el servidor=1
+12-26 21:30:58.180 12506 12506 I ManosNexa: prueba: datos sesion=sí usuario=prueba manos=encendidas en_claro=no cifrada=sí
+12-26 21:31:00.241 12506 12506 I ManosNexa: prueba: sesión cerrada desde la app
+12-26 21:31:00.746 12506 13704 I ManosNexa: sesión: cerrada en el teléfono; el servidor respondió 200
+12-26 21:31:06.272 12506 12506 I ManosNexa: prueba: datos sesion=no usuario= manos=encendidas en_claro=no cifrada=no
+--- SESION ---
+=== 0.6 VERSION FINAL: la que se reparte, instalada encima de la de prueba (puntos 21 y 26) ===
+final: instalar encima=Success
+final: proceso vivo=si
+final: manos enlazadas=1
+final: líneas de detalle en el registro=9
+final: cierres=0
+final: depurable según el teléfono=2
+--- VERSION FINAL ---
+--- FIN DEL TRAMO 06 ---
