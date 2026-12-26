@@ -48,7 +48,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
-        CompraNexa.volvio();                        // Nexa está otra vez delante: ya no hay ventana de pago encima
+        // Nexa está otra vez delante: ya no hay ventana de pago encima. La página se entera aquí: si la persona cierra la ventana apenas abre,
+        // Android no alcanza a esconder la página, y ella sola no sabría que volvió. Si volvió por el enlace, ya se lo dijo TelefonoNexa
+        if (CompraNexa.volvio()) alVolverDePagar();
         LecturaNexa.alCambiar = () -> runOnUiThread(this::lecturaCambio);
         lecturaCambio();
         ActualizarNexa.alAbrir = () -> runOnUiThread(this::ventanaDeActualizar);
@@ -61,6 +63,11 @@ public class MainActivity extends BridgeActivity {
     public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         if (TerminosNexa.tecla(this, e)) return true;
         return super.dispatchKeyEvent(e);
+    }
+
+    private void alVolverDePagar() {
+        PluginHandle h = getBridge() == null ? null : getBridge().getPlugin("NexaVoz");
+        if (h != null && h.getInstance() instanceof NexaVozPlugin && ((NexaVozPlugin) h.getInstance()).telefono != null) ((NexaVozPlugin) h.getInstance()).telefono.volvioSinEnlace();
     }
 
     @Override

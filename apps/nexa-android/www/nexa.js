@@ -1610,12 +1610,21 @@
     ir(p);
     preguntaVoz(p, O.publica.di.pagar(datos), [[/^(?:no|ahora no|volver|cancela)/, () => pintaPlan(x.avanzado ? 'avanzado' : 'premium', d)], ...l.map(m => [m.id === 'paypal' ? /pay ?pal|dolar/ : /mercado|pse|tarjeta|peso|saldo/, () => abrirPago(p, x, d, m)])]);
   }
-  async function abrirPago(p, x, d, m) {
-    callar(); dejaDeOir(); p.espera(true);
-    const r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: { producto: 'plan:' + x.id, medio: m.id }, ms: 30000 });
+  let pagando = false;       // una sola petición de pago a la vez, venga de un toque, de la voz o de la pregunta
+  /** si: las preguntas del servidor que la persona ya aceptó en esta compra. Sin ninguna, la petición es la de siempre. */
+  async function abrirPago(p, x, d, m, si = []) {
+    if (escena.actual !== p) return;
+    if (pagando) return tostada('Un momento.');
+    pagando = true; callar(); dejaDeOir(); p.espera(true);
+    let r;
+    try { r = await api('/tienda/ventana', { metodo: 'POST', cuerpo: Object.assign({ producto: 'plan:' + x.id, medio: m.id }, si.length ? { si } : {}), ms: 30000 }); } finally { pagando = false; }
     if (escena.actual !== p) return p.espera(false);
     if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
-    const base0 = { medio: m.id, x, d, turno: 0 };
+    const base0 = { medio: m.id, x, d, turno: 0 }, q = !r.ok && r.d.pregunta;
+    // Antes de cobrar, el servidor pregunta algo: solo la persona contesta. Si vuelve a preguntar lo ya aceptado, no se insiste
+    if (q && q.texto && q.boton && q.si && !si.includes(String(q.si))) return preguntaPago({ texto: String(q.texto), boton: String(q.boton), que: `${nombreDe(x)} por ${O.publica.tiempo(x.dias)}`, monto: m.monto, moneda: m.moneda }, pp => abrirPago(pp, x, d, m, [...si, String(q.si)]));
+    // Un pago de antes sin resolver: se dice y no se vuelve a pedir. Aunque la compra siga «abierta», no es que haya salido sin pagar
+    if (r.d.code === 'PAGO_POR_CONFIRMAR' || (r.d.code === 'PAGO_PENDIENTE' && !r.d.compra)) return pagoEnDuda(r.d.error);
     if (!r.ok && r.d.compra) { pago = Object.assign(base0, { id: r.d.compra.id, medio: r.d.compra.medio }); return pintaCompra(r.d.compra); }      // ya pagada o en revisión: no se cobra otra vez
     if (!r.ok || !r.d.url) { p.espera(false); const t = r.d.error || 'No se pudo abrir la ventana de pago. Inténtalo en un momento.'; tostada(t); return dice(t); }
     pago = Object.assign(base0, { id: String(r.d.compra.id), medio: m.id, fuera: true });
@@ -1623,16 +1632,47 @@
     // Detrás de la ventana queda «Confirmando»: es lo que se ve al volver
     setTimeout(() => { if (pago && escena.actual === p) verConfirmando(); }, 400);
   }
+  /** La pregunta del servidor antes de cobrar. Sigue solo con el botón o con su frase completa dicha en voz alta; un «sí» suelto no compra. */
+  function preguntaPago(q, sigue) {
+    callar(); dejaDeOir();
+    const no = () => { if (escena.actual !== p) return; callar(); dejaDeOir(); verInicio(); const t = 'No compré nada y no se te cobró.'; tostada(t); dice(t); };
+    const si = () => sigue(p);             // abrirPago no deja salir dos peticiones ni seguir si ya se cambió de pantalla
+    const p = P.pagoPregunta(q, { volver: no, si, no });
+    ir(p);
+    // Lo que Nexa dice en voz alta nunca lleva la frase entera: si el micrófono recoge su eco, no puede comprar. Con un lector de
+    // pantalla encendido, que sí lee el botón entero, por voz solo se puede decir que no
+    const frase = llano(q.boton), resto = (/^\s*s[ií][\s,]+(.+)$/i.exec(q.boton) || [])[1] || '', porVoz = frase.split(' ').length > 2 && !!resto && !telefono().lector;
+    const como = `Si no quieres, di «no». Para seguir, toca el botón${porVoz ? `, o di «sí» y enseguida «${resto}»` : ': por voz no vale'}.`;
+    let dicho = ' ', ecos = 4;
+    const oir = (texto, veces) => {
+      if (texto) dicho += llano(texto) + ' ';
+      preguntaVoz(p, texto, [
+        [/^(?:nexa )?(?:que )?(?:no|nada|mejor no|ahora no|cancel\w*|dej[ae]\w*|olvid\w*|volver|atras)\b/, no],
+        [{ test: l => l.includes(' ') && dicho.includes(' ' + l + ' ') }, () => { if (ecos-- > 0) oir('', veces); }],      // es su propia voz: ni compra ni es una orden
+        [{ test: l => porVoz && l.replace(/^nexa /, '').replace(/(?: (?:por favor|porfa|nexa))+$/, '') === frase }, si],
+        // «sí», «dale» o «cómpralo» sueltos pueden ser para otra persona o venir de un televisor: no compran
+        [/^(?:nexa )?(?:si|sip|sisas|claro|dale|hagale|hazlo|listo|ok|okay|vale|bueno|ya|de una|obvio|por supuesto|confirm\w*|acept\w*|adelante|correcto|compr\w*|pag\w*|quiero)\b/, () => { if (veces) oir('Con eso no compro. ' + como, veces - 1); }]]);
+    };
+    // El texto del servidor no siempre dice qué es ni cuánto vale: se dice y se ve en la hoja, antes del botón
+    oir(`${q.texto} Es ${q.que}, ${q.moneda === 'USD' ? O.publica.plata(q.monto, 'USD').replace('US$', '') + ' dólares' : Math.round(q.monto).toLocaleString('es-CO') + ' pesos'}. ${como}`, 2);
+  }
+  /** Un pago anterior sigue sin resolver: el texto del servidor y nada que cobre. */
+  function pagoEnDuda(texto) {
+    callar(); dejaDeOir(); O.senal('fallo', { sonido: false });
+    const t = String(texto || 'Estamos confirmando tu pago anterior y no te cobramos otra vez.');
+    ir(P.pagoDuda({ texto: t }, { volver: verInicio, listo: () => { callar(); verInicio(); } }));
+    return dice(t);
+  }
   function verConfirmando() { const p = P.pagoEspera({ medio: pago.medio }, { volver: verCasa, seguir: () => { callar(); verInicio(); } }); ir(p); return p; }
-  /** Al volver de la ventana. por: vino por el enlace de vuelta (terminó algo ahí); no: el proveedor dijo que salió sin pagar. */
-  async function volvioDePagar(id, no, sinEnlace) {
+  /** Al volver de la ventana. no: el proveedor dijo que salió sin pagar; sinEnlace: solo cerró la ventana; sigue: ya se estaba confirmando y se vuelve a mirar. */
+  async function volvioDePagar(id, no, sinEnlace, sigue) {
     if (!PUB || !S.token || !/^[a-f\d]{24}$/.test(id)) return;
     if (!pago || pago.id !== id) pago = { id, medio: 'mercadopago', turno: 0 };
     pago.fuera = false;
     const yo = ++pago.turno, mia = pago, vigente = () => pago === mia && mia.turno === yo;
     const p = en('pago-espera') ? escena.actual : verConfirmando();
-    if (!no && !sinEnlace) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
-    const veces = no ? 1 : sinEnlace ? 4 : 12;
+    if (!no && !sinEnlace && !sigue) dice(`Confirmando con ${O.publica.MEDIO[pago.medio]}. Un momento.`);
+    const veces = no || sigue ? 1 : sinEnlace ? 4 : 12;
     let c = null;
     for (let i = 0; i < veces; i++) {
       if (i) await new Promise(ok => setTimeout(ok, 2500));
@@ -1644,7 +1684,11 @@
     }
     // Cerró la ventana sin pagar: se le pregunta al servidor antes de decirlo (si el pago entró, gana el pago). Si volvió por el enlace, puede estar en camino: se sigue esperando.
     if ((!c || c.estado === 'abierta') && (no || sinEnlace)) { const r = await api(`/tienda/ventana/${id}/cancelar`, { metodo: 'POST', cuerpo: {} }); if (!vigente()) return; if (r.ok && r.d.compra) c = r.d.compra; }
-    if (!c || c.estado === 'abierta') return;            // sigue «Confirmando»; el teléfono pregunta solo y avisa
+    // Sin internet o todavía en camino: mientras «Confirmando» siga en la pantalla no deja de preguntarle al servidor (el teléfono, además, avisa)
+    if (!c || c.estado === 'abierta') {
+      do { await new Promise(ok => setTimeout(ok, 12000)); if (!vigente() || escena.actual !== p) return; } while (document.hidden);
+      return volvioDePagar(id, no, sinEnlace, true);
+    }
     if (escena.actual === p) pintaCompra(c); else if (c.estado === 'aprobada') tostada(`Ya tienes ${/avanzado/i.test(c.nombre) ? 'Avanzado' : 'Premium'}.`);
   }
   async function pintaCompra(c) {
