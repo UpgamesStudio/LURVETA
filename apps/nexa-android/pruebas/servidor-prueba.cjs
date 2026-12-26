@@ -103,7 +103,7 @@ http.createServer((req, res) => {
         if (k < 0) return json(404, { ok: false, code: 'NO_ENCONTRADA', error: 'No encuentro esa publicación entre las tuyas.', publicaciones: pub });
         const b = pub[k + 1];
         return json(200, { ok: true, publicacion: pub[k], numeros: num[k], comparacion: b ? { publicacion: b, numeros: num[k + 1], diferencia: {} } : null,
-          texto: `«${pub[k].titulo}» lleva ${num[k].descargas} descargas, ${num[k].favoritos} favoritos y ${num[k].comentarios} comentarios.` + (b ? ` La anterior, «${b.titulo}», lleva ${num[k + 1].descargas} descargas: esta tiene 18 menos.` : '') });
+          texto: `«${pub[k].titulo}» lleva ${num[k].descargas} descargas, ${num[k].favoritos} favorito${num[k].favoritos === 1 ? "" : "s"} y ${num[k].comentarios} comentarios.` + (b ? ` La anterior, «${b.titulo}», lleva ${num[k + 1].descargas} descargas: esta tiene 18 menos.` : '') });
       }
       if (que === 'comentarios') { const l = q('id') && q('id') !== P(1) ? [] : com.filter(c => !(q('sinResponder') && c.respondido)); return json(200, { ok: true, comentarios: l, texto: 'x' }); }
       if (que === 'mensajes') return json(200, { ok: true, total: 2, personas: [{ quien: 'mama', sinLeer: 2, ultimo: { texto: 'Mijo, ¿ya comió?', deNexa: false } }], texto: 'Tienes 2 mensajes sin leer. @mama: Mijo, ¿ya comió?' });

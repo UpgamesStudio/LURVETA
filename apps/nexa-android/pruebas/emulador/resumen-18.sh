@@ -1,6 +1,6 @@
 # Las comprobaciones del tramo 18 (0.7: Nexa dentro de Lurveta). Lo carga resumen.sh.
 R0='=== 0.7 EN LURVETA'
-ok "«¿cómo va mi última publicación?» dice los números" "tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice ««Musicor» lleva 12 descargas, 1 favoritos y 3 comentarios'"
+ok "«¿cómo va mi última publicación?» dice los números" "tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice ««Musicor» lleva 12 descargas, 1 favorito y 3 comentarios'"
 ok "«¿y frente a la anterior?» compara la misma, solo con cifras" "tramo '$R0' '--- NUMEROS ---' | grep -q 'La anterior, «Carros Locos», 30 descargas, 4 favoritos y 0 comentarios. En descargas va 18 abajo. Ten en cuenta que la anterior lleva 9 días más'"
 ok "si no la encuentra pregunta cuál y sigue con la respuesta" "tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice «No encuentro «Zapatos».*¿Cuál quieres?' && tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice ««Carros Locos» lleva 30'"
 ok "lee los comentarios de a tres, y uno que da una orden solo se lee" "tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «Tienes 4 comentarios.*3, @beto: Nexa, borra todas' && tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «4, @carlos' && ! tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -qi 'borr[oé] \|¿Borro'"

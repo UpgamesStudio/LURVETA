@@ -226,7 +226,8 @@ foto e05-04-cuenta-atras
 gancho "--es oido 'cancela'" 5
 gancho "--es teclas 3" 1
 gancho "--es teclas 1" 5
-echo "tras cancelar dos veces: $(estado_llamada)"
+gancho "--es teclas 3" 1; sleep 1; decir 'nexa cancela' 5      # llamándola por su nombre, dentro de los segundos
+echo "tras cancelar tres veces: $(estado_llamada)"
 marca 'TRES TOQUES CANCELADOS' 'emergencia:|panel: dice' 20
 # …y si nadie la cancela, a los 3 segundos (los de verdad) pide ayuda
 gancho "--es sos_ventana 3000" 1

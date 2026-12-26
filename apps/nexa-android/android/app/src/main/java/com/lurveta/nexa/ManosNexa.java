@@ -1055,6 +1055,11 @@ public class ManosNexa extends AccessibilityService {
         }
         if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
+        // Con una emergencia andando, «nexa, cancela» la frena: antes solo la callaba y la ayuda seguía llamando
+        if (EmergenciaNexa.enCurso && emergencia != null) {
+            if (emergencia.frena(orden)) return;
+            if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
+        }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
         if (!Ordenes.esEmergencia(orden) && Callar.cierra(orden, false) && !(Callar.esPausa(orden) && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
@@ -1121,7 +1126,9 @@ public class ManosNexa extends AccessibilityService {
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
         // Con la ayuda ya en marcha, un «cancela» a secas (dicho un instante tarde) es la falsa alarma: no es algo para que Nexa lo piense
-        if (emergencia != null && emergencia.activa() && Parecido.llano(texto).matches("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)$")) texto = "falsa alarma";
+        if (emergencia != null && emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(texto)).matches()) texto = "falsa alarma";
+        // «Cállate» con la ayuda en marcha calla la voz y nada más: la ayuda sigue, y no se le pregunta a nadie qué quiso decir
+        if (EmergenciaNexa.enCurso && panel != null && Callar.cierra(texto, false) && !Callar.cancela(texto)) { panel.callar(texto); return true; }
         // Una emergencia no espera a que Nexa termine otra cosa: la corta y pide ayuda de una vez
         if (ocupado && emergencia != null && Ordenes.esEmergencia(texto)) {
             parar = true;
@@ -1453,7 +1460,7 @@ public class ManosNexa extends AccessibilityService {
                 }
             } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
             // 0.7: si preguntó y le contestan solo «déjalo así» o «listo», se queda como estaba: no es un pedido nuevo
-            if (panel != null && Callar.cierra(texto, false)) { panel.callar(texto); return true; }
+            if (panel != null && !EmergenciaNexa.enCurso && Callar.cierra(texto, false)) { panel.callar(texto); return true; }
         }
         // Con una página, un modelo o un documento a la vista: «léemela», «gíralo», «¿qué es el rotor?»
         if ((e == null || SystemClock.uptimeMillis() >= esperaHasta) && !CreacionActivity.abierta().isEmpty()) { String cr = CreacionesNexa.respuesta(this, null, texto); if (cr != null) return ordenar(cr); }

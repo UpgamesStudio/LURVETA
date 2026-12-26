@@ -477,6 +477,13 @@ final class EmergenciaNexa {
         if (dicho == null) ofrecerLinea("No tienes contactos de emergencia guardados."); else s.decirEnVoz(dicho);
     }
 
+    /** «Cancela» a secas, con la ayuda por salir o ya en marcha: frena la emergencia, no es callar a Nexa. */
+    boolean frena(String dicho) {
+        if (!ventana && !activa || dicho == null || !Parecido.llano(dicho).matches("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)|^(?:nexa )?(?:para|alto|detente|falsa alarma)$")) return false;
+        if (ventana) { cancelar("la voz"); return true; } return false;
+    }
+    static final java.util.regex.Pattern DETIENE = java.util.regex.Pattern.compile("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)$");
+
     private void cancelar(String como) {
         ventana = false; enCurso = activa;
         toques = 0;
