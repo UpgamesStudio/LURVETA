@@ -1,0 +1,99 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 23:24 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | queryConfigs: Host EGL config 0xf was not added
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Verified boot params were not found.
+INFO         | Userspace boot properties:
+INFO         |   android.bootanim=0
+INFO         |   android.qemud=1
+INFO         |   androidboot.android_dt_dir=/sys/bus/platform/devices/ANDR0001:00/properties/android/
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   qemu=1
+INFO         |   qemu.avd_name=nexa
+INFO         |   qemu.camera_hq_edge_processing=0
+INFO         |   qemu.dalvik.vm.heapsize=512m
+INFO         |   qemu.encrypt=1
+INFO         |   qemu.gles=1
+INFO         |   qemu.gltransport=pipe
+INFO         |   qemu.gltransport.drawFlushInterval=800
+INFO         |   qemu.opengles.version=196608
+INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   qemu.skin=1080x2400
+INFO         |   qemu.uirenderer=skiagl
+INFO         |   qemu.vsync=60
+INFO         |   qemu.wifi=1
+INFO         | Monitoring duration of emulator setup.
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 18283 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+@ Android 8.0.0, memoria MemTotal: 2046988 kB, página   Current WebView package (name, version): (com.android.chrome, 69.0.3497.100)
+@ otra app (contactos): SE FUE a los 5 s (proceso , ahora «»), libre MemAvailable: 1339244 kB
+@   registro: 12-26 23:26:05.597  2572  2744 W ErrorProcessor: onFatalError, processing error from engine(4)
+@   registro: 12-26 23:26:10.316  1587  1611 I ActivityManager: Killing 3599:com.google.android.packageinstaller/u0a17 (adj 906): empty #17
+@   registro: 12-26 23:26:10.316  1587  1611 I am_kill : [0,3599,com.google.android.packageinstaller,906,empty #17]
+@   registro: 12-26 23:26:10.316  1587  1611 I ActivityManager: Killing 3580:com.google.android.onetimeinitializer/u0a14 (adj 906): empty #18
+@   registro: 12-26 23:26:10.316  1587  1611 I am_kill : [0,3580,com.google.android.onetimeinitializer,906,empty #18]
+@   registro: 12-26 23:26:10.345  1587  2894 I am_proc_died: [0,3580,com.google.android.onetimeinitializer,906,17]
+@   registro: 12-26 23:26:10.346  1587  2609 I am_proc_died: [0,3599,com.google.android.packageinstaller,906,17]
+@   registro: 12-26 23:26:10.607  2572  2794 W ErrorProcessor: onFatalError, processing error from engine(4)
+@   alrededor: 12-26 23:26:10.316  1587  1611 I am_kill : [0,3599,com.google.android.packageinstaller,906,empty #17]
+@   alrededor: 12-26 23:26:10.316  1587  1611 I am_kill : [0,3580,com.google.android.onetimeinitializer,906,empty #18]
+@ publicada 1, instala: Success
+@ publicada 1: Status: ok TotalTime: 974 
+@ publicada 1: sigue a los 120 s, delante=1, libre MemAvailable: 1291556 kB, usa  TOTAL 64440 18080 38140 0 34133 27410 6
+@ publicada 1, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ publicada 2, instala: Success
+@ publicada 2: Status: ok TotalTime: 654 
+@ publicada 2: sigue a los 120 s, delante=1, libre MemAvailable: 1253164 kB, usa  TOTAL 62405 15852 38488 0 34135 27768 6
+@ publicada 2, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ publicada 3, instala: Success
+@ publicada 3: Status: ok TotalTime: 807 
+@ publicada 3: sigue a los 120 s, delante=1, libre MemAvailable: 1279488 kB, usa  TOTAL 63297 16516 38484 0 34135 27720 6
+@ publicada 3, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ probada 1, instala: Success
+@ probada 1: Status: ok TotalTime: 685 
+@ probada 1: sigue a los 120 s, delante=1, libre MemAvailable: 1276756 kB, usa  TOTAL 63174 16644 38280 0 34133 27564 6
+@ probada 1, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ probada 2, instala: Success
+@ probada 2: Status: ok TotalTime: 890 
+@ probada 2: sigue a los 120 s, delante=1, libre MemAvailable: 1275632 kB, usa  TOTAL 62661 16012 38228 0 34130 27660 6
+@ probada 2, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ tocar, instala: Success
+@ tocar: Status: ok TotalTime: 674 
+@ tocar: Entrar en «532 1817»
+@ tocar, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ tras tocar Entrar: sigue a los 30 s, delante=1, libre MemAvailable: 1251652 kB, usa  TOTAL 67182 19460 38908 0 34254 28650 5
+@ tras atrás: delante=1
+@ vuelve a abrir: Status: ok TotalTime: 0 
+@ detrás: sigue a los 90 s, delante=0, libre MemAvailable: 1217300 kB, usa  TOTAL 63630 16376 38816 0 33054 27763 5
+@ vuelve de atrás: Status: ok TotalTime: 110 
+@ de nuevo delante: sigue a los 30 s, delante=1, libre MemAvailable: 1230888 kB, usa  TOTAL 63799 16316 38816 0 34221 27582 6
+@ al final, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ caídas: 0
