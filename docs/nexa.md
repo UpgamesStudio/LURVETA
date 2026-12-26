@@ -74,3 +74,29 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
 - `node test/nexa-inteligencia.test.js`: intención, las 10 preguntas de referencia en modo respaldo, fallos simulados del proveedor y conocimiento. Con `NEXA_EVAL_REAL=1` (y clave del proveedor) repite las 10 preguntas contra el modelo real, gratis y Premium; `NEXA_EVAL_PAUSA_MS` espacia las llamadas si la clave tiene poco cupo.
+
+## La Nexa pública (0.7)
+
+La app sale del mismo código en dos versiones: la de **prueba** (solo la cuenta del dueño, sin límites) y la **pública**. La
+pública se presenta con el canal `publica` (cabecera `X-Nexa-Canal` o `?nexa_c=`). Mientras `NEXA_PUBLICA` no sea `1`, nada
+cambia: todo sigue siendo solo del dueño.
+
+- **Planes** (`modulos/nexus/planApp.js`): los de Lurveta. La lista `FUNCIONES` dice qué plan trae cada función y si ya
+  `existe`; lo que no existe no se muestra ni se puede usar. Toda la asistencia es `gratis`. `GET /nexus/app/plan`.
+- **Asistencia** (`POST /nexus/pantalla` y `POST /nexus/asistir`): no gasta los mensajes de conversar. Tope aparte contra
+  abusos por cuenta y día de Colombia. `asistir` recibe el texto de la pantalla y no lo guarda (antes iba por
+  `/nexus/chat` y quedaba 30 días en el historial).
+- **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
+  guardar el historial.
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos y «Contesto por ti» de la cuenta.
+- **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
+  publicar. `GET /nexus/publica` da la página de descarga sin sesión.
+- **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
+  candado.
+
+| Variable (todas opcionales) | Efecto |
+|---|---|
+| `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
+| `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
+| `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |

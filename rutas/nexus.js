@@ -9,6 +9,9 @@
  *                              el historial lo manda su navegador.
  *  GET    /nexus/historial     conversación guardada        (sesión)
  *  DELETE /nexus/historial     empezar de cero              (sesión)
+ *  POST   /nexus/pantalla      mirar una captura o una foto (sesión; asistencia, no gasta mensajes)
+ *  POST   /nexus/asistir       lo mismo con el texto de la pantalla (sesión; asistencia, no gasta mensajes)
+ *  DELETE /nexus/datos         borrar todo lo que Nexa sabe de la cuenta (sesión)
  *  POST   /nexus/evento        señal de gusto (view, category…) (sesión)
  *  GET    /nexus/perfil        gustos aprendidos            (sesión)
  *  GET    /nexus/mentor/:id    consejos de una publicación propia (sesión)
@@ -19,6 +22,7 @@
 'use strict';
 
 const Derechos = require('../modulos/derechos');
+const Dueno = require('../modulos/dueno');
 const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const cerebro = require('../modulos/nexus/cerebro');
@@ -30,6 +34,10 @@ const compat = require('../modulos/nexus/compatibilidad');
 const Tarifa = require('../modulos/nexus/tarifa');
 const Pantalla = require('../modulos/nexus/pantalla');
 const Vetadas = require('../modulos/nexus/vetadas');
+const Ausencia = require('../modulos/nexus/ausencia');
+const PlanApp = require('../modulos/nexus/planApp');
+const Asistir = require('../modulos/nexus/asistir');
+const Secretos = require('../modulos/nexus/secretos');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
@@ -43,6 +51,11 @@ const IA_GRATIS = Math.max(0, parseInt(process.env.IA_GRATIS_DIA, 10) || 10);
 const Limites = require('../modulos/limites');
 const REGLAS_PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]);
 const clavePremium = usuario => `nexa-premium:${usuario}`;
+// Asistencia de la app (gratis): tope contra abusos por cuenta y día de Colombia. Lo que resuelve el teléfono y la
+// emergencia no pasan por aquí. Ajustables en Railway: NEXA_ASISTENCIA_DIA y NEXA_MIRADAS_DIA.
+const topeDia = (v, d) => Math.max(20, parseInt(v, 10) || d);
+const REGLAS_ASISTENCIA = [[Limites.DIA, topeDia(process.env.NEXA_ASISTENCIA_DIA, 600), 5 * 3600e3]];
+const REGLAS_MIRAR = [[Limites.DIA, topeDia(process.env.NEXA_MIRADAS_DIA, 200), 5 * 3600e3]];
 const fechaCo = d => new Date(d).toLocaleString('es-CO', { timeZone: 'America/Bogota', weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const hoy = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);          // día en hora de Colombia
 
@@ -221,7 +234,8 @@ function registrar(app, deps) {
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
             const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium', alTexto }, deps);
             const cobro = await confirmar(usuario, reserva, r.uso);
-            memoria.guardarTurno(usuario, mensaje, r).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
+            // Una clave, un PIN o una tarjeta que la persona dictó sin querer no queda en su historial
+            memoria.guardarTurno(usuario, Secretos.tapar(mensaje), { ...r, texto: Secretos.tapar(r.texto) }).catch(e => logger.warn(`[nexus] memoria: ${e.message}`));
             const fin = { ok: true, texto: r.texto, items: r.items, acciones: r.acciones, fuente: r.fuente, limitada: !!r.limitada, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) };
             if (enVivo) { clearTimeout(temporizador); evento('fin', fin); return res.end(); }
             res.json(fin);
@@ -234,35 +248,65 @@ function registrar(app, deps) {
         }
     });
 
-    // ── Nexa mira tu pantalla (app Android): describe una captura, traduce su texto o responde una pregunta sobre ella.
-    // Gasta del cupo de Nexa como un mensaje. La imagen no se guarda ni se escribe en los registros, ni entra en el historial.
-    app.post('/nexus/pantalla', verificarToken, async (req, res) => {
+    // ── Asistencia de la app: gratis siempre y sin gastar los mensajes de conversar (decisión del dueño, 25 dic 2026).
+    // Un tope aparte y alto protege del abuso, contado por cuenta y por día de Colombia. Nada de lo que llega se guarda.
+    const topeAsistencia = async (usuario, mirada) => {
+        if (mirada && !(await Limites.permitir(`nexa-mirar:${usuario}`, REGLAS_MIRAR))) return 'mirar';
+        if (!(await Limites.permitir(`nexa-asistencia:${usuario}`, REGLAS_ASISTENCIA))) {
+            if (mirada) await Limites.devolver(`nexa-mirar:${usuario}`, REGLAS_MIRAR);
+            return 'asistencia';
+        }
+        return null;
+    };
+    const devolverAsistencia = async (usuario, mirada) => {
+        await Limites.devolver(`nexa-asistencia:${usuario}`, REGLAS_ASISTENCIA);
+        if (mirada) await Limites.devolver(`nexa-mirar:${usuario}`, REGLAS_MIRAR);
+    };
+    const sinAsistencia = res => res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelve. Llamar, los recordatorios y la emergencia siguen funcionando.' });
+
+    // Nexa mira tu pantalla o lo que ve la cámara: describe, traduce su texto o responde una pregunta sobre la imagen.
+    // La imagen no se guarda ni se escribe en los registros, ni entra en el historial.
+    const soloApp = PlanApp.permisos({ esDueno: u => Dueno.es(Usuario, u), logger }).app();
+    app.post('/nexus/pantalla', verificarToken, soloApp, async (req, res) => {
         const usuario = req.usuario;
         const v = Pantalla.validarImagen(req.body?.imagen);
         if (!v.ok) return res.status(v.status).json({ ok: false, code: v.code, error: v.error });
-        // La app dice qué app se ve en la captura: si es un banco, una billetera o un gestor de claves, no se mira ni se cobra
+        // La app dice qué app se ve en la captura: si es un banco, una billetera o un gestor de claves, no se mira ni se cuenta
         if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        const lim = limUsuario(usuario);
-        if (lim) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: lim });
-        let reserva;
-        try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/pantalla] cuota: ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
-        if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
-        if (!reserva) return res.status(402).json(await sinCupo(usuario));
+        if (await topeAsistencia(usuario, true)) return sinAsistencia(res);
         try {
             const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
             const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
-                await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/pantalla] reembolso @${usuario}: ${e.message}`));
+                await devolverAsistencia(usuario, true);
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
             }
-            const cobro = await confirmar(usuario, reserva, r.uso);
-            res.json({ ok: true, modo, origen, texto: r.texto, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) });
+            res.json({ ok: true, modo, origen, texto: r.texto });
         } catch (e) {
-            try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/pantalla] reembolso @${usuario}: ${error.message}`); }
+            await devolverAsistencia(usuario, true).catch(() => {});
             logger.error(`[nexus/pantalla] ${e.message}`);   // nunca la imagen ni lo que dice
             res.status(500).json({ ok: false, error: 'Nexa tuvo un problema mirando tu pantalla. Inténtalo de nuevo.' });
+        }
+    });
+
+    // Lo mismo con el TEXTO de la pantalla (cuando no se puede mirar con imagen) o la ruta de menús de un ajuste.
+    app.post('/nexus/asistir', verificarToken, soloApp, async (req, res) => {
+        const usuario = req.usuario;
+        if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
+        const v = Asistir.validar(req.body || {});
+        if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que hay que leer o la pregunta.' });
+        if (!(await Limites.permitir(`asistir:${usuario}`, [[Limites.MIN, 20]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
+        if (await topeAsistencia(usuario, false)) return sinAsistencia(res);
+        try {
+            const r = await Asistir.asistir(v);
+            if (!r) { await devolverAsistencia(usuario, false); return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'Ahora no pude. Inténtalo de nuevo en un momento.' }); }
+            res.json({ ok: true, modo: v.modo, texto: r.texto });
+        } catch (e) {
+            await devolverAsistencia(usuario, false).catch(() => {});
+            logger.error(`[nexus/asistir] ${e.message}`);   // nunca el texto de la pantalla
+            res.status(500).json({ ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' });
         }
     });
 
@@ -282,6 +326,17 @@ function registrar(app, deps) {
     app.delete('/nexus/historial', verificarToken, async (req, res) => {
         await memoria.borrarHistorial(req.usuario).catch(() => {});
         res.json({ ok: true });
+    });
+
+    // «Borra todo lo que sabes de mí» (app): conversaciones, gustos y «Contesto por ti». No toca el plan, las compras ni las
+    // publicaciones. Si algo no se pudo borrar, lo dice: nunca responde que sí sin haberlo hecho.
+    app.delete('/nexus/datos', verificarToken, async (req, res) => {
+        try {
+            await Promise.all([memoria.olvidar(req.usuario), Ausencia.apagar(req.usuario)]);
+            Ausencia.entregarResumen(req.usuario);
+            logger.info(`[nexus/datos] @${req.usuario} borró lo que Nexa sabía de su cuenta`);
+            res.json({ ok: true });
+        } catch (e) { logger.error(`[nexus/datos] ${e.message}`); res.status(503).json({ ok: false, error: 'No pude borrarlo todo ahora. Inténtalo en un momento.' }); }
     });
 
     app.post('/nexus/evento', verificarToken, async (req, res) => {
