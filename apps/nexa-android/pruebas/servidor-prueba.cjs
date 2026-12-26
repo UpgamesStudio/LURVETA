@@ -66,14 +66,14 @@ http.createServer((req, res) => {
       console.log(`POST portada ${crudo.length} bytes` + (req.headers.authorization ? ' ¡CON sesión! (mal)' : ' sin sesión (bien)') + (crudo.includes('Exif') ? ' con datos de la cámara (mal)' : ' sin datos de la cámara (bien)'));
       return json(200, { secure_url: 'https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg' });
     }
-    if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
-    // 0.7, lámina 9: los documentos que la app abre por dentro (en producción vienen de lurveta.com)
+    // 0.7, lámina 9: los documentos que la app abre por dentro (en producción vienen de lurveta.com). Son públicos: van sin sesión
     if (req.method === 'GET' && (ruta === '/public/terminos_condiciones.html' || ruta === '/public/politica-privacidad.html')) {
       console.log('GET', ruta);
       const t = ruta.includes('terminos') ? 'Términos y Condiciones' : 'Política de Privacidad';
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`<!doctype html><html><head><style>p{color:red}</style><script>alert(1)</script></head><body><nav><a href="/">Inicio</a></nav><h1>${t} (prueba)</h1><p>Versión de prueba del documento.</p><h2>1. Quién eres</h2><p>Debes tener <b>18 años</b> o más.</p><ul><li>Puede fallar.</li><li>Se puede cerrar.</li></ul></body></html>`);
     }
+    if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
     if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
     if ((ruta === '/casa' || ruta.startsWith('/casa/')) && CASA !== 'no') {
       let m; console.log(req.method, ruta, crudo.length ? cuerpo.slice(0, 300) : '');
@@ -140,7 +140,8 @@ http.createServer((req, res) => {
         return json(200, { ok: true, dias, desde: '2026-12-14', hasta: '2026-12-20', mejor: dias[3], total: 210, antes: 160, gusto: { ...mias[0], cuantas: 134 }, sinResponder: 3,
           texto: 'Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.' });
       }
-      if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: P(9), titulo: 'Motor 3D' }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D».' });
+      // La segunda es una publicación pública de verdad: Nexa solo dice «Abrí» cuando ve su título en la página
+      if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: '699768c930ddf46b1304e6fc', titulo: "I'M Alive" }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «I\'M Alive».' });
       if (que === 'responder') { const c = com.find(x => x.id === d.comentarioId); return c ? json(200, { ok: true, borrador: {}, leer: 'x', confirmar: { metodo: 'POST', ruta: '/comentarios', cuerpo: { itemId: c.itemId, texto: `@${c.quien} ${d.dicho[0].toUpperCase()}${d.dicho.slice(1)}` } } }) : json(404, { ok: false, error: 'Ese comentario no está en una publicación tuya.' }); }
       if (que === 'publicar/guia') {
         const cat = /juego/i.test(d.categoria || '') ? 'Juego' : /app/i.test(d.categoria || '') ? 'Apps' : null, falta = !d.archivo ? 'archivo' : !d.titulo ? 'titulo' : !cat ? 'categoria' : !d.descripcion ? 'descripcion' : d.portada === undefined ? 'portada' : null;

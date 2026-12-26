@@ -229,6 +229,7 @@ final class TerminosNexa {
                     for (String t : parrafos(new String(out.toByteArray(), StandardCharsets.UTF_8))) parrafos.put(t);
                 }
             } catch (Exception ignorada) { /* sin internet */ } finally { if (con != null) con.disconnect(); }
+            Registro.i("ManosNexa", "términos: documento «" + id + "», " + parrafos.length() + " párrafos");
             Aviso a = aviso;
             if (a != null) try { a.a("terminos-documento", new JSONObject().put("id", id).put("parrafos", parrafos)); } catch (Exception ignorada) { /* nada */ }
         }, "nexa-terminos").start();
