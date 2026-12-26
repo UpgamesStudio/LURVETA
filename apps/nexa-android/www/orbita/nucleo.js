@@ -6,7 +6,7 @@
  */
 (function (raiz) {
   'use strict';
-  const COLOR = { fondo: '#09090B', crema: '#F4F1EC', gris: '#9A948C', ambar: '#F2A65A', carril: '#232227', tarjeta: '#151418', boton: '#26252A', apagado: '#55514C' };
+  const COLOR = {}; for (const k of ['fondo', 'crema', 'gris', 'ambar', 'carril', 'tarjeta', 'boton', 'apagado']) COLOR[k] = `var(--${k})`;
   /** El diseño se dibujó en un marco de 390 × 844. Todas las «y» de las pantallas son de ese marco. */
   const MARCO = { ancho: 390, alto: 844 };
 
@@ -56,8 +56,8 @@
 
   /** Lugar de cada palabra del dial. `d` = distancia a la elegida (0 = elegida, 1 = la de abajo). */
   const DIAL = {
-    normal: { cx: 14, cy: 434, r: 272, w: 24, hueco: 6.9, punto: 19, letras: 226, x: 4, paso: 15.5, abajo: 7, arriba: 5, z1: 48, z0: 23, ve: 2.6, o1: .62, o2: .42 },
-    nombres: { cx: 14, cy: 434, r: 272, w: 24, hueco: 6.9, punto: 19, letras: 226, x: 2, paso: 15.5, abajo: 5, arriba: 5, z1: 33, z0: 21, ve: 2.4, o1: .62, o2: .42 },
+    normal: { cx: 14, cy: 434, r: 272, w: 24, hueco: 6.9, punto: 19, letras: 226, x: 4, paso: 15.5, abajo: 7, arriba: 5, z1: 48, z0: 23, ve: 2.6, o1: .7, o2: .55 },
+    nombres: { cx: 14, cy: 434, r: 272, w: 24, hueco: 6.9, punto: 19, letras: 226, x: 2, paso: 15.5, abajo: 5, arriba: 5, z1: 33, z0: 21, ve: 2.4, o1: .7, o2: .55 },
     grande: { cx: 40, cy: 398, r: 276, w: 28, hueco: 8, punto: 23, letras: 234, x: -10, xs: 10, paso: 23.5, abajo: .7, arriba: -.9, z1: 50, z0: 36, ve: 1.4, o1: .7, o2: .7 }
   };
   /** → {x, y} desde el borde derecho y el centro del dial, tamaño de letra y opacidad; null si queda fuera. */
@@ -112,6 +112,29 @@
     for (const k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
     n.append(...hijos);
     return n;
+  };
+  /**
+   * Con la letra agrandada, lo que va escrito dentro de un aro se encoge lo justo para no cruzar el trazo ni cortarse
+   * (--cabe, de 1 a .4). Con la letra normal todo cabe como en el diseño y no cambia nada. `radio`: parte del aro que está libre.
+   */
+  O.cabe = function (caja, dentro, radio = .9) {
+    if (typeof ResizeObserver !== 'function') return;
+    const cabe = () => {
+      const c = caja.getBoundingClientRect(), R = c.width / 2 * radio, g = document.createRange(), w = document.createTreeWalker(dentro, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) {
+        if (!n.data.trim()) continue;
+        g.selectNodeContents(n);
+        for (const q of g.getClientRects()) if (Math.hypot(Math.max(Math.abs(q.left - c.left - c.width / 2), Math.abs(q.right - c.left - c.width / 2)), Math.abs((q.top + q.bottom) / 2 - c.top - c.height / 2) + q.height * .35) > R) return false;
+      }
+      for (const x of dentro.querySelectorAll('.ob-pieza')) { const q = x.getBoundingClientRect(); if (Math.hypot(q.width / 2 - q.height * .25, Math.abs((q.top + q.bottom) / 2 - c.top - c.height / 2) + q.height * .25) > R) return false; }
+      return ![...dentro.querySelectorAll('.ob-rec-que')].some(x => x.scrollHeight > x.clientHeight + 2);
+    };
+    const v = new ResizeObserver(() => {
+      if (!caja.offsetWidth) return;
+      let z = 1; dentro.style.setProperty('--cabe', 1);
+      while (z > .42 && !cabe()) dentro.style.setProperty('--cabe', O.r2(z -= .04));
+    });
+    v.observe(caja); v.observe(dentro); for (const x of dentro.children) v.observe(x);
   };
   O.icono = (nombre, z = 24, trazo = 1.8) => O.s('svg', { viewBox: '0 0 24 24', width: z, height: z, class: 'ob-ico', 'aria-hidden': 'true' },
     O.s('path', { d: ICONOS[nombre], fill: 'none', stroke: 'currentColor', 'stroke-width': trazo, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));

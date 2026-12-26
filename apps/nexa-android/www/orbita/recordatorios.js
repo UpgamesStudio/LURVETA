@@ -109,7 +109,7 @@
   // ── Las pantallas ─────────────────────────────────────────────────────────────────────────────
   /** Un renglón de piezas: textos sueltos y { p, al, falta }. */
   function renglon(y, z, alto, ...x) {
-    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 500; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
+    const f = h('div', { class: 'ob-orden-f ob-rec-f' }, x.filter(Boolean).map(q => { if (typeof q === 'string') { const t = h('span', { class: 'ob-suelta' }, q); t.style.fontWeight = 'calc(500 + var(--peso, 0))'; return t; } const p = O.pieza(q.p, { estado: q.falta ? 'falta' : '', alTocar: q.al }); p.style.minHeight = alto + 'px'; p.style.borderRadius = alto / 2 + 'px'; p.style.padding = `4px ${r2(alto * .36)}px`; return p; }));
     return N(y - alto / 2, alto, letra(f, z));
   }
   /** El hilo de la izquierda: un trozo de una órbita enorme con un aro por fila, que sigue al desplazamiento. nudos: [{ fila, g }] */
@@ -149,7 +149,7 @@
   /** Cambiar la hora: el punto se arrastra por el aro. Con teclado o lector de pantalla es un control deslizante. ac: { guardar(hora, minuto), cancelar } */
   P.recHora = function ({ hora, minuto = 0, texto, dia }, ac = {}) {
     const R = 150, W = 24; let min = (hora % 12) * 60 + minuto, tarde = hora >= 12;
-    const aro = O.aroReloj({ r: R, w: W, hora, minuto, hueco: 10, pr: 21 }), halo = s('circle', { r: 31, fill: 'none', stroke: COLOR.ambar, 'stroke-width': 2, opacity: .5 }); aro.nodo.append(halo);
+    const aro = O.aroReloj({ r: R, w: W, hora, minuto, hueco: 10, pr: 21 }), halo = s('circle', { r: 31, fill: 'none', stroke: COLOR.ambar, 'stroke-width': 2, opacity: .5 }); aro.nodo.append(halo); aro.libre = .62;   // el centro libre, sin los números 12, 3, 6 y 9
     for (const k of [12, 3, 6, 9]) { const p = polar(R, R, 114, angulo(k)), x = s('text', { x: r2(p[0]), y: r2(p[1] + 7), 'text-anchor': 'middle', class: 'ob-rec-num' }); x.textContent = k; aro.nodo.append(x); }
     const num = linea(58, '', { p: 500, centro: true, lh: 58 }), rango = h('input', { type: 'range', min: 0, max: 715, step: 5, class: 'ob-rec-rango', 'aria-label': 'Hora' });
     const h24 = () => Math.floor(min / 60) + (tarde ? 12 : 0), caja = centrado(334, R, aro, num);
@@ -182,7 +182,7 @@
   };
   /** Sonó con el teléfono apagado. hace: minutos. ac: { hecho, luego, cambiar } */
   P.recPaso = function ({ hora, minuto = 0, texto, hace, motivo = 'con el teléfono apagado. Te lo digo ahora que encendió.' }, ac = {}) {
-    return { nodo: pantalla('rec-paso', { cab: cabecera('Se te pasó uno', ac), cuerpo: [centrado(250, 96, aroPasado(96, 16, hora, minuto), linea(18, 'Hace', { c: 'gris', centro: true }), linea(28, rato(hace), { p: 500, centro: true })), T(424, 32, texto, { p: 500, lh: 38, tag: 'h2' }), T(462, 19, `Era a ${doce(hora) === 1 ? 'la' : 'las'} ${corta(hora, minuto)}, ${motivo}`, { c: 'gris', lh: 27, n: 2, holgado: true })], pie: [boton(584, 68, 'Ya lo hice', ac.hecho, { tono: 'claro' }), boton(664, 68, 'Recordármelo en una hora', ac.luego, { tono: 'oscuro' }), boton(744, 68, 'Ponerle otra hora', al(ac, 'hora'), { tono: 'oscuro' })] }) };
+    return { nodo: pantalla('rec-paso', { cab: cabecera('Se te pasó uno', ac), cuerpo: [centrado(250, 96, aroPasado(96, 16, hora, minuto), linea(18, 'Hace', { c: 'gris', centro: true }), linea(28, rato(hace), { p: 500, centro: true })), T(424, 32, texto, { p: 500, lh: 38, tag: 'h2' }), T(462, 19, `Era a ${doce(hora) === 1 ? 'la' : 'las'} ${corta(hora, minuto)}, ${motivo}`, { c: 'gris', lh: 27, n: 2 })], pie: [boton(584, 68, 'Ya lo hice', ac.hecho, { tono: 'claro' }), boton(664, 68, 'Recordármelo en una hora', ac.luego, { tono: 'oscuro' }), boton(744, 68, 'Ponerle otra hora', al(ac, 'hora'), { tono: 'oscuro' })] }) };
   };
   /** Lo que viene. dias: [{ dia: 'Hoy', items: [{ id, texto, hora, minuto, antes? }] }]. ac: { abrir(item), borrar(item), leer, nuevo } */
   P.recLista = function ({ dias = [] }, ac = {}) {

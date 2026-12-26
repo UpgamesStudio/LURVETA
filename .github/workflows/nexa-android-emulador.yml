@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+# Cada rama de trabajo deja sus resultados aparte, para no pisar los de otra
+env:
+  RAMA_CAPTURAS: ${{ contains(github.head_ref || github.ref_name, 'lectura') && 'capturas-nexa-lectura' || 'capturas-nexa-android' }}
+
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
   cancel-in-progress: true
@@ -51,7 +55,7 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/Parecido.java $J/Ruido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
@@ -71,6 +75,8 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ProgramadasPrueba 2>&1 | tee -a "$O" || echo "PROGRAMADAS: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VersionPrueba 2>&1 | tee -a "$O" || echo "VERSION: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajeDiaPrueba 2>&1 | tee -a "$O" || echo "MENSAJE DEL DÍA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RuidoPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LecturaPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AlmaPrueba 2>&1 | tee -a "$O" || echo "ALMA: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CostumbresPrueba 2>&1 | tee -a "$O" || echo "COSTUMBRES: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba 2>&1 | tee -a "$O" || echo "AUSENCIA: FALLÓ" >> "$O"
@@ -216,14 +222,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vista"
           CAPTURAS="$RUNNER_TEMP/vista" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/vista/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/vista/interfaz.txt"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/vista"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: interfaz ${GITHUB_SHA::7} (el Android de prueba sigue corriendo)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
 
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
@@ -233,7 +239,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tramo: ['04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        tramo: ['04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '17']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -288,10 +294,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08 09 10 11 12 13 14; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09 10 11 12 13 14 17; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08 09 10 11 12 13 14; do
+            for t in 04 05 06 07 08 09 10 11 12 13 14 17; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done
@@ -303,14 +309,14 @@ jobs:
           { echo '```'; grep -E '^✗|^TRAMO|^ÓRDENES|SE CAYO' resumen-total.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "mal=$mal" >> "$GITHUB_OUTPUT"; echo "bien=$bien" >> "$GITHUB_OUTPUT"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/salida"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: prueba ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
       - name: Veredicto
         run: |
           if [ "${{ steps.juntar.outputs.mal }}" != "0" ] || [ "${{ steps.juntar.outputs.bien }}" = "0" ]; then echo "Hay comprobaciones en rojo"; exit 1; fi

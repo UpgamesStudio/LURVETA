@@ -137,6 +137,12 @@ final class Ajustes {
     }
     static String avisosQuien(Context c) { return p(c).getString("avisos_quien", ""); }
 
+    // 0.6.10: «Lectura clara» ("si", "no" o "" = la persona no ha elegido y sigue al teléfono) y el tamaño de letra (0 a 3; -1 = sin elegir)
+    static String lecturaClara(Context c) { return p(c).getString("lectura_clara", ""); }
+    static void lecturaClara(Context c, String v) { p(c).edit().putString("lectura_clara", v == null ? "" : v).apply(); }
+    static int tamanoLetra(Context c) { return Math.max(-1, Math.min(3, p(c).getInt("letra_tamano", -1))); }
+    static void tamanoLetra(Context c, int i) { p(c).edit().putInt("letra_tamano", i).apply(); }
+
     static boolean escucha(Context c) { return p(c).getBoolean("escucha", false); }
     /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */
     static float ritmo(Context c) { return Math.max(0.6f, Math.min(1.6f, p(c).getFloat("ritmo", 1f))); }

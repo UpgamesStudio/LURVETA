@@ -1,5 +1,7 @@
 package com.lurveta.nexa;
 
+import static com.lurveta.nexa.Tema.*;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -16,7 +18,6 @@ import android.widget.TextView;
  * y el texto debajo, con las medidas del dibujo (aro de 16 y trazo 5, título de 20, texto de 16 con renglón de 22).
  */
 final class TarjetaAro {
-    static final int BG = 0xFF09090B, CR = 0xFFF4F1EC, GR = 0xFF9A948C, AM = 0xFFF2A65A, OS = 0xFF55514C;
 
     private TarjetaAro() { }
 
@@ -31,6 +32,7 @@ final class TarjetaAro {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fondo);
         g.setCornerRadius(28 * dp);
+        if (contorno(fondo) != 0) g.setStroke(Math.round(1.5f * dp), contorno(fondo));
         caja.setBackground(g);
         caja.setPadding(Math.round(8 * dp), Math.round(22 * dp), Math.round(24 * dp), Math.round(35 * dp));
         LinearLayout fila = new LinearLayout(c);
@@ -40,13 +42,13 @@ final class TarjetaAro {
         fila.addView(aro, li);
         TextView a = new TextView(c);
         a.setText(titulo); a.setTextColor(CR); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20); Letra.media(a); a.setIncludeFontPadding(false);
-        LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams la = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         la.leftMargin = Math.round(12 * dp);
         fila.addView(a, la);
         caja.addView(fila);
         if (texto != null && !texto.isEmpty()) {
             TextView b = new TextView(c);
-            b.setText(texto); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); Letra.normal(b); b.setIncludeFontPadding(false);
+            b.setText(texto); b.setTextColor(GR); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(16)); Letra.normal(b); b.setIncludeFontPadding(false);
             b.setLineSpacing(2 * dp, 1f);
             LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lb.topMargin = Math.round(11 * dp); lb.leftMargin = Math.round(16 * dp);   // el texto a 24 del borde; el aro, centrado a 28
@@ -54,7 +56,7 @@ final class TarjetaAro {
         }
         if (nota != null && !nota.isEmpty()) {
             TextView n = new TextView(c);
-            n.setText(nota); n.setTextColor(0xFF77726B); n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); Letra.normal(n); n.setIncludeFontPadding(false);
+            n.setText(nota); n.setTextColor(NOTA); n.setTextSize(TypedValue.COMPLEX_UNIT_SP, z(14)); Letra.normal(n); n.setIncludeFontPadding(false);
             LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             ln.topMargin = Math.round(22 * dp); ln.leftMargin = Math.round(16 * dp);
             caja.addView(n, ln);

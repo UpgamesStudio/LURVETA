@@ -142,13 +142,18 @@ $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 8
 $ADB shell input keyevent 3
 sleep 2
 echo "wifi antes: $($ADB shell settings get global wifi_on)"
+# Nexa se da hasta 9 s para abrir el panel y 8 s por toque: se espera el cambio (hasta 45 s) en vez de leerlo a los 9
+wifi_ya() { local v i; for i in $(seq 1 40); do v=$($ADB shell settings get global wifi_on | tr -d '\r'); [ "$v" = "$1" ] && break; sleep 1; done; echo "$v"; }
 $ADB shell "$B --es pedir 'apaga el wifi'"
 sleep 9
 $ADB exec-out screencap -p > "$S/emulador-13-wifi.png"
-echo "wifi tras apagar: $($ADB shell settings get global wifi_on)"
+echo "wifi tras apagar: $(wifi_ya 0)"
+espera_n 'fin ok' 1 20; $ADB logcat -c || true
 $ADB shell "$B --es pedir 'activa el wifi'"
 sleep 9
-echo "wifi tras encender: $($ADB shell settings get global wifi_on)"
+echo "wifi tras encender: $(wifi_ya 1)"
+espera_n 'fin ok' 1 20
+$ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok" | tail -n 4
 $ADB shell input keyevent 3
 sleep 2
 $ADB shell "$B --es panel 1"
@@ -232,7 +237,7 @@ $ADB shell settings put secure show_ime_with_hard_keyboard 1 || true
 # y el panel de texto se abre con su atajo «Escribir», como en el diseño aprobado
 $ADB shell "$B --es oido 'gracias'" > /dev/null 2>&1 || true; sleep 8   # cierra la conversación y deja que termine de hablar
 $ADB logcat -c || true
-$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; espera_n 'burbuja: centro' 1 15
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
 echo "burbuja en: ${BXY:-no se supo}"
 # Arrastrarla al otro lado y más arriba
@@ -241,9 +246,16 @@ $ADB exec-out screencap -p > "$S/emulador-26-burbuja-movida.png"
 $ADB shell run-as com.lurveta.nexa cat shared_prefs/nexa.xml | grep flotante || echo "sin sitio guardado"
 $ADB logcat -d -s ManosNexa | grep -E 'boton: movido|burbuja: centro' | tail -n 4
 # Tocarla es hablar: oye enseguida, sin abrir el panel
+# Se toca cuando ya está en reposo: si aún oía de la conversación anterior, tocarla la cierra, que también es lo diseñado
+for i in $(seq 1 20); do
+  $ADB logcat -c || true; $ADB shell "$B --es horizonte estado" > /dev/null 2>&1 || true; espera_n 'prueba: horizonte está' 1 5
+  $ADB logcat -d -s ManosNexa | grep -q 'horizonte está «reposo»' && break; sleep 2
+done
+$ADB logcat -d -s ManosNexa | grep 'horizonte está' | tail -n 1
 $ADB logcat -c || true
-$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; sleep 1
+$ADB shell "$B --es dial donde" > /dev/null 2>&1 || true; espera_n 'burbuja: centro' 1 15
 BXY=$($ADB logcat -d -s ManosNexa | grep -oE 'burbuja: centro [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+echo "la toco en: ${BXY:-no se supo}"
 if [ -n "$BXY" ]; then $ADB shell input tap ${BXY%,*} ${BXY#*,}; fi
 espera_n 'horizonte: atajos' 1 15
 sleep 1
@@ -339,9 +351,12 @@ echo "=== 0.4 LA MISMA ORDEN DICHA DE OTRA FORMA ==="
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 P() { $ADB shell "$B --es pedir '$1'"; sleep "${2:-5}"; }
-P 'brillo a la mitad'; echo "brillo tras «a la mitad»: $($ADB shell settings get system screen_brightness)"
-P 'no veo nada'; echo "brillo tras «no veo nada»: $($ADB shell settings get system screen_brightness)"
-P 'oye bajale un poquito al briyo porfa'; echo "brillo tras «bajale un poquito»: $($ADB shell settings get system screen_brightness)"
+# El brillo se lee cuando ya cambió (hasta 15 s más): con el Android de prueba lento se leía el de la orden anterior
+brillo_ya() { local v i; for i in $(seq 1 15); do v=$($ADB shell settings get system screen_brightness | tr -d '\r'); [ "$v" != "$1" ] && break; sleep 1; done; echo "$v"; }
+b0=$($ADB shell settings get system screen_brightness | tr -d '\r')
+P 'brillo a la mitad'; b1=$(brillo_ya "$b0"); echo "brillo tras «a la mitad»: $b1"
+P 'no veo nada'; b2=$(brillo_ya "$b1"); echo "brillo tras «no veo nada»: $b2"
+P 'oye bajale un poquito al briyo porfa'; echo "brillo tras «bajale un poquito»: $(brillo_ya "$b2")"
 P 'mas duro'; P 'silencio'; P 'subele'
 P 'apaga la pantalla del celular nada mas' 6
 echo "pantalla tras «apaga la pantalla del celular nada mas»: $($ADB shell dumpsys power | grep -m1 -E 'mWakefulness=' || true) · sigue encendido: $($ADB get-state 2>&1)"
@@ -407,7 +422,8 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ==="
 $ADB logcat -c || true
 P() { $ADB shell "$B --es pedir '$1'" > /dev/null; sleep "${2:-9}"; }
-$ADB shell am start -a android.settings.SETTINGS; sleep 4
+# Ajustes desde su primera página: una prueba de antes deja abierto su buscador, que casi no tiene texto
+$ADB shell am start -f 0x10008000 -a android.settings.SETTINGS; sleep 4
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si"; echo
 $ADB shell "$B --es olvida 1" > /dev/null
 P 'que estoy viendo'
@@ -493,7 +509,9 @@ if [ "$(timeout 10 $ADB get-state 2>/dev/null | tr -d '\r')" != "device" ]; then
 fi
 guarda
 echo "--- FIN DEL BLOQUEO ---"
-echo "veces que el PIN quedo escrito por la app: $(grep -cE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' "$CRUDO" || true)"
+# Los tiempos de dibujo que mide Android («Davey! duration=…», solo números de reloj) no son texto de la app: una de esas
+# cifras puede dar 1234 por casualidad
+echo "veces que el PIN quedo escrito por la app: $(grep -avE 'Davey! duration=[0-9]+ms; Flags=' "$CRUDO" | grep -acE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' || true)"
 echo "lineas revisadas: $(wc -l < "$CRUDO")"
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell "$B --es pin_prueba 0" > /dev/null

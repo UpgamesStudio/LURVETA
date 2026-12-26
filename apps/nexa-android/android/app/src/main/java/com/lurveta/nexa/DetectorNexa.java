@@ -43,8 +43,19 @@ final class DetectorNexa implements OidoPropio.Detector {
         // El modelo ya viene con esta entrada (1760 muestras): Android lo prepara al abrirlo y con 1 muestra fallaba
         mel.resizeInput(0, new int[] { 1, TROZO + PREVIO });
         mel.allocateTensors();
+        reiniciar();
+    }
+
+    /** 0.6.10: vacía la memoria del último segundo y medio (audio, melespectrograma y rasgos). */
+    @Override
+    public void reiniciar() {
+        java.util.Arrays.fill(crudo, (short) 0);
         for (float[] f : mels) java.util.Arrays.fill(f, 1f);
         nMels = VENTANA;
+        for (float[] f : feats) java.util.Arrays.fill(f, 0f);
+        nFeats = 0;
+        llenos = 0;
+        seguidos = 0;
     }
 
     /** null si la APK no trae el detector. */
@@ -97,7 +108,8 @@ final class DetectorNexa implements OidoPropio.Detector {
         boolean pasa = pd >= OidoPropio.UMBRAL && (verificador == null || verificador.puntaje(feats) >= UMBRAL_VERIFICADOR);
         seguidos = pasa ? seguidos + 1 : 0;
         if (seguidos < SEGUIDOS) return 0;
-        seguidos = 0;
+        // 0.6.10: el mismo «nexa» sigue pasando el umbral unos 8 trozos más: se olvida aquí, para que no vuelva a despertarla
+        reiniciar();
         return 1f;
     }
 
