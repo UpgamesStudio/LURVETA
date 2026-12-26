@@ -1,0 +1,139 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 08:46 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGXHha6T7d6O9M/kDqoRiX5zKFNumI/mEEIyn6moq/4Pjqamt0cpVxZ1GoEb8wjtanLefKiH9X2GoWvwwI70txRWd5udz8gZAcGWGE1CgIV0V6s7UNb8ovDxRQ1D3nJl91xlh8Sm+r0wvTop6wtfhNvU0yFXTYCv1AYr2rRnl/JMyC0ojFJtENH37lhTa5LNmICTpV6aFOqFwOUsa+tSFeZxOUtLsyAATLGNEP/trlKPrmprq9qtJVIssTNpLHvAOMgN4Fu00ZwGbEIKJCJKthoUmT0F3I6hat2xnXVl+al8UMybMMZIfVlwObn9cHywcphFx6Ky1RMgp+u7IyjjFV8kAE3yMjvFDGthXTxvRM0DyDYy2tyfotS4f8+NzdR+l8IKM0icDMdSRNMcyuFFo9lGsM9xokYnI8EzfsS/NnFAnjwFDWBeERv84jDS6ETSjzrjGuQT6aa2wk/wwbVSJZC4vCjQw2JHXOqUjIB16X50karrNqQkgeeq69znBaFvI+SLwavF5OYYZtaxmJbpZ3BQu+LVwjOHnjxcaFc4+LALDPqEX1I4sEd4ZsiY7HuaisEgu7dVNoCxovAga2tYj1CuFvLcKGOSXVoCCYw5YOc6tDiZnF4NEQdK85V93NNW2yve0OBJdg2tLPdD3nchRkWthWQyEVcKNofnTsKCXcE+y+SbvwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f8a49401000 as it is in the protected range from 0x7f89a9400000 to 0x7f8a49600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 30682 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as][com.android.systemui][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 RUTINAS EN VARIOS CELULARES ===
+{"ok":true}
+los dos muestran el mismo: 1
+antes de «pasarlas»: {"rutinas":-1,"aparatos":[],"suena":"","privado":false}
+en el otro: {"rutinas":2,"aparatos":["sdk_gphone64_x86_64","Celular del trabajo"],"suena":"app","privado":false}
+12-26 08:49:07.663  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:08.833  4310  4310 I ManosNexa: panel: dice «Todavía no tienes rutinas para pasar. Prueba con «cuando conecte los audífonos, pon mi música».»
+12-26 08:49:15.775  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:16.381  4310  4310 I ManosNexa: panel: página «una nueva»
+12-26 08:49:16.382  4310  4310 I ManosNexa: panel: dice «Al llegar a la casa voy a encender el wifi. ¿La guardo?»
+12-26 08:49:18.234  4310  4475 I ManosNexa: automáticas: guardada (llega), van 1
+12-26 08:49:18.237  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:18.780  4310  4310 I ManosNexa: panel: dice «Listo, la guardé. Todavía no sé dónde queda. Cuando estés allá, dime «mi casa es aquí».»
+12-26 08:49:24.363  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:25.524  4310  4310 I ManosNexa: panel: página «una nueva»
+12-26 08:49:25.541  4310  4310 I ManosNexa: panel: dice «Todos los días, a las 6:00 de la tarde, voy a escribirle a nati «ya voy». Te pregunto cada vez antes de escribir. ¿La guardo?»
+12-26 08:49:27.478  4310  4475 I ManosNexa: automáticas: guardada (hora), van 2
+12-26 08:49:27.483  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:27.863  4310  4310 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 08:49:32.737  4310  4475 I ManosNexa: pase: al día, 2 en 1 celulares
+12-26 08:49:32.876  4310  4475 I ManosNexa: pase: espero al otro celular
+12-26 08:49:32.879  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:33.477  4310  4310 I ManosNexa: panel: hoja «Ahora, en tu otro celular» bajo «Tus rutinas en otro celular»
+12-26 08:49:33.478  4310  4310 I ManosNexa: panel: dice «Ahora, en tu otro celular, abre Nexa con tu misma cuenta y di «trae mis rutinas». Aquí te muestro un número para saber que es el tuyo.»
+12-26 08:49:41.386  4310  5515 I ManosNexa: pase: el otro celular llegó, muestro el número
+12-26 08:49:42.175  4310  4310 I ManosNexa: panel: hoja «» bajo «Este es el número»
+12-26 08:49:42.175  4310  4310 I ManosNexa: panel: dice «Este es el número: 5, 3, 6, 1, 9, 3. Dilo en tu otro celular. Cuando allá te diga que coincide, di «pasarlas».»
+12-26 08:49:47.751  4310  4475 I ManosNexa: pase: la clave va para el otro, cerrada
+12-26 08:49:47.753  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:49:48.386  4310  4310 I ManosNexa: panel: dice «Van en camino. Allá quedan en pausa y aquí siguen sonando, para que nada se haga dos veces.»
+12-26 08:49:55.432  4310  4310 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 08:50:11.044  4310  4310 I ManosNexa: panel: página «también en tu otro celular»
+12-26 08:50:11.046  4310  4310 I ManosNexa: panel: dice «Listo, tus rutinas ya están en «Celular del trabajo», en pausa. Siguen sonando aquí.»
+12-26 08:50:18.071  4310  4310 I ManosNexa: prueba: pase unido, rutinas 2, celulares 2, versión 2, suenan aquí
+--- LAS PASA ---
+{"ok":true}
+NO LLEGÓ A TIEMPO: 2 × «panel: página «también en tu otro celular»»
+apagadas desde el otro: 1
+quién suena: {"rutinas":2,"aparatos":["sdk_gphone64_x86_64","Celular del trabajo"],"suena":"otro","privado":false}
+12-26 08:50:20.188  4310  4475 I ManosNexa: pase: llegaron cambios, van 2
+12-26 08:50:20.445  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:50:20.963  4310  4310 I ManosNexa: panel: página «también en tu otro celular»
+12-26 08:50:20.967  4310  4310 I ManosNexa: panel: dice «Tienes 2 rutinas en 2 celulares. Suenan aquí. Falta decirme dónde queda «la casa» y quién es «Nati».»
+12-26 08:50:27.575  4310  4310 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 08:50:52.514  4310  4475 I ManosNexa: pase: al día, 2 en 2 celulares
+12-26 08:50:52.538  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:50:52.759  4310  4310 I ManosNexa: panel: página «también en tu otro celular»
+12-26 08:50:52.760  4310  4310 I ManosNexa: panel: dice «Listo, ahora suenan en «Celular del trabajo». Aquí quedan en pausa.»
+12-26 08:50:58.653  4310  4310 I ManosNexa: prueba: pase unido, rutinas 2, celulares 2, versión 4, en pausa
+12-26 08:50:59.252  4310  4310 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 08:51:00.709  4310  4475 I ManosNexa: pase: soltado
+12-26 08:51:00.712  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:51:00.933  4310  4310 I ManosNexa: panel: dice «Listo, las borré de Lurveta. Cada celular se queda con las suyas y ya no se pasan. Aquí siguen en pausa: di «que suenen aquí» si las quieres en este.»
+12-26 08:51:03.798  4310  4310 I ManosNexa: prueba: pase solo, rutinas 2, celulares 0, versión 0, en pausa
+--- AL DIA ---
+NO LLEGÓ A TIEMPO: 2 × «¿Qué número te muestra»
+NO LLEGÓ A TIEMPO: 1 × «pase: el número coincide»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo. Tienes 2 rutinas»
+12-26 08:51:07.568  4310  4310 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 08:51:07.982  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:51:08.181  4310  4310 I ManosNexa: panel: dice «Primero, en el celular que las tiene, di «pasa mis rutinas a mi otro celular». Después dime aquí otra vez «trae mis rutinas».»
+12-26 08:51:13.708  4310  4475 W ManosNexa: pase: lo que mostró no es lo que había prometido, no sigo
+12-26 08:51:13.709  4310  4475 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 08:51:13.918  4310  4310 I ManosNexa: panel: dice «Algo no cuadra entre los dos celulares. No pasé nada. Empieza otra vez.»
+12-26 08:51:19.906  4310  4475 I ManosNexa: pase: pregunto el número
+12-26 08:51:19.908  4310  4475 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:51:20.097  4310  4310 I ManosNexa: panel: dice «¿Qué número te muestra tu otro celular?»
+12-26 08:51:27.086  4310  4310 I ManosNexa: prueba: pase solo, rutinas 0, celulares 0, versión 0, suenan aquí
+12-26 08:51:31.577  4310  4475 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 08:51:31.793  4310  4310 I ManosNexa: panel: dice «No pude conectarme con tu otro celular. Inténtalo otra vez.»
+12-26 08:53:40.935  4310  4310 I ManosNexa: prueba: pase solo, rutinas 0, celulares 0, versión 0, suenan aquí
+--- LAS TRAE ---
+lo que el servidor alcanzó a leer: 0 de 2
+en el registro: 0
+--- LO QUE VE EL SERVIDOR ---
