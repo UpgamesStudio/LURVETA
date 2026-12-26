@@ -118,6 +118,7 @@ jobs:
           python3 apps/nexa-android/herramientas/firma.py --autoprueba
           # Frases dichas como habla la gente: las del primer archivo tienen que salir todas; las del segundo, no bajar de su marca
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 40 apps/nexa-android/pruebas/habla-tercera.txt 30
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/apoyo" $J/Apoyo.java apps/nexa-android/pruebas/apoyo/ApoyoPrueba.java && java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/apoyo" com.lurveta.nexa.ApoyoPrueba
       - name: Cada versión, solo por su canal
         run: node test/nexaPublicarCanal.test.js
       - name: Prueba de la interfaz
