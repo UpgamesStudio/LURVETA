@@ -90,10 +90,16 @@ async function servidor(uri, extra = {}) {
         c = await u('creadora'); cerca(c.saldoRetenido, 2.52, 'pagado con ganados: retirable'); cerca(c.monedas, 54, 'sin Lurs no retirables');
         // Simultáneas con la misma clave (doble clic): un solo cobro y un solo abono
         const res = await Promise.all(Array.from({ length: 6 }, () => apoyo(S, tm, 'apoyo-doble-001')));
-        assert.ok(res.every(x => x.s === 200));
-        assert.equal((await u('masiva')).monedas, 900, 'un solo cobro');
-        c = await u('creadora'); cerca(c.monedas, 144, 'un solo abono no retirable'); cerca(c.saldoRetenido, 2.52, 'nada retirable de comprados');
-        assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1);
+        // Al menos una responde bien. La que llega justo mientras otra cobra puede recibir «se está procesando» (409)
+        assert.ok(res.some(x => x.s === 200) && res.every(x => x.s === 200 || (x.s === 409 && /se está procesando/.test(x.d.error))), JSON.stringify(res));
+        const unaVez = async cuando => {
+            assert.equal((await u('masiva')).monedas, 900, `un solo cobro ${cuando}`);
+            c = await u('creadora'); cerca(c.monedas, 144, `un solo abono no retirable ${cuando}`); cerca(c.saldoRetenido, 2.52, `nada retirable de comprados ${cuando}`);
+            assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1, `un solo registro ${cuando}`);
+        };
+        await unaVez('entre las seis');
+        r = await apoyo(S, tm, 'apoyo-doble-001'); assert.equal(r.s, 200, JSON.stringify(r.d));
+        await unaVez('al repetirla después');
         // F3: la ruta heredada del pase Premium ya no existe (sin fondo Premium desde los Términos v8.6)
         r = await S.post(tp, `/acceso-directo/${juego}/pase`);
         assert.equal(r.s, 404, 'ruta del pase retirada');
