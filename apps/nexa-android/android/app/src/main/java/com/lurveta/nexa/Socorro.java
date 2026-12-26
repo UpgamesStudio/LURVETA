@@ -52,8 +52,8 @@ final class Socorro {
     }
     private static String deTabla(String pais) {
         switch (pais) {
-            case "co": return "123"; case "es": return "112"; case "pe": return "105"; case "cl": return "133"; case "br": return "190";
-            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "bo": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
+            case "co": return "123"; case "es": return "112"; case "pe": return "105"; case "cl": return "133"; case "br": return "190"; case "bo": return "110";
+            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
             default: return "";
         }
     }

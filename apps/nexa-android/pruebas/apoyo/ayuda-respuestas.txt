@@ -334,3 +334,13 @@ quien|linea:106|ay no más bien póngame la línea de ahorita la ciento seis
 quien|linea:106|a los de la línea esa mejor
 quien|ofrece|pues es que yo no tengo a nadie mijo
 quien|ofrece|no sé déjeme pensar es que todos están lejos
+peligro|peligro|estoy en el puente
+peligro|peligro|no quiero hablar
+peligro|peligro|no mucho
+peligro|sin_peligro|no, estoy en mi casa
+pone|linea:106|Simón
+pone|linea:106|clarín
+pone|persona:Simón|a Simón
+pone|persona:mi primo Simón|mi primo Simón
+quien|persona:Simón|Simón
+confianza|a_quien|Simón

@@ -264,6 +264,11 @@ final class Ausencia {
         return nombre + " dice que es urgente: " + minuscula(m) + punto(m);
     }
 
+    /** Lurveta no sabe quién escribió: el aviso quedó pendiente y salió más tarde. */
+    static final String ALGUIEN = "Alguien";
+    /** El título del aviso. Si no se sabe quién escribió, no se inventa: «Alguien dice que es urgente». */
+    static String tituloUrgente(String nombre) { return ALGUIEN.equals(nombre) ? "Alguien dice que es urgente" : nombre + " te escribió algo urgente"; }
+
     /** Lo que se dice en voz alta de lo urgente: quién escribió, nunca qué. */
     static String avisoUrgente(String nombre) { return nombre + " te escribió y parece urgente. ¿Te lo leo?"; }
     static boolean quiereOirlo(String l) {

@@ -316,12 +316,12 @@ final class ContestoNexa {
             String id = n.optString("_id"), item = n.optString("itemId");
             if (!item.startsWith("nexa-ausencia:") || !nuevo(c, id)) continue;
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("@([A-Za-z0-9_.]{2,30})").matcher(n.optString("itemTitle"));
-            String quien = m.find() ? "@" + m.group(1) : "Alguien";
+            String quien = m.find() ? "@" + m.group(1) : Ausencia.ALGUIEN;
             boolean urgente = item.endsWith(":urgente");
             Registro.i(TAG, "contesto: aviso de Lurveta (" + (urgente ? "urgente" : "quiere hablar") + ")");
             ManosNexa mm = ManosNexa.viva;
             if (urgente) {
-                boolean salio = notificar(c, 41100 + (quien.hashCode() & 0xff), quien + " te escribió algo urgente por Lurveta", "Nexa le está contestando por ti.", true);
+                boolean salio = notificar(c, 41100 + (quien.hashCode() & 0xff), quien.equals(Ausencia.ALGUIEN) ? Ausencia.tituloUrgente(quien) : quien + " te escribió algo urgente por Lurveta", quien.equals(Ausencia.ALGUIEN) ? "Te escribió por Lurveta mientras estabas ocupado." : "Nexa le está contestando por ti.", true);
                 if (mm != null) mm.urgenteDeContesto(quien, "Lurveta", "", null);
                 else if (!salio) { Registro.w(TAG, "contesto: el aviso urgente de Lurveta no se pudo mostrar"); synchronized (ContestoNexa.class) { avisosVistos.remove(id); vistos(c); } }
             } else notificar(c, 41200 + (quien.hashCode() & 0xff), quien + " quiere hablar contigo", "Te escribió por Lurveta mientras estabas ocupado.", false);
@@ -493,7 +493,7 @@ final class ContestoNexa {
             return;
         }
         String sale = respuesta.trim();
-        if (leAvise) sale = Ausencia.avisado(sale);
+        if (leAvise && !ayuda) sale = Ausencia.avisado(sale);      // el texto de ayuda va letra por letra, como se aprobó
         sale = x.conCarino(sale, p);
         // Lo que ya se le dijo no se repite: si el chat cambió mientras tanto, se vuelve a mirar en el siguiente mensaje
         synchronized (ContestoNexa.class) { String k2 = claves.get(titulo); if (k2 != null) clave = k2; }
@@ -510,7 +510,7 @@ final class ContestoNexa {
         if (!MensajesNexa.responder(c, clave, sale)) {
             synchronized (ContestoNexa.class) { p.turnos.remove(turno); p.deNexa--; p.enviada = antes; p.enviadaLargo = antesLargo; x.enviados.remove(Long.valueOf(salio)); p.callada = callaba; p.lediji = dije; }
             Registro.w(TAG, "contesto: la notificación no dejó contestar");
-            if (toca && urgente && avisado) notificar(c, idUrgente(titulo), titulo + " te escribió algo urgente", Ausencia.CALLA, true, true);      // la que ya salió decía que Nexa contestaba
+            if (toca && urgente && avisado) notificar(c, idUrgente(titulo), Ausencia.tituloUrgente(titulo), Ausencia.CALLA, true, true);      // la que ya salió decía que Nexa contestaba
             guardar(c); return;
         }
         guardar(c);
@@ -525,7 +525,7 @@ final class ContestoNexa {
      * lo urgente suena como alarma, con Ausencia.DUDA no.
      */
     private static boolean avisaUrgente(Context c, String titulo, String motivo, String clave, String texto, int nivel) {
-        boolean notif = notificar(c, idUrgente(titulo), titulo + " te escribió algo urgente", texto, true);
+        boolean notif = notificar(c, idUrgente(titulo), Ausencia.tituloUrgente(titulo), texto, true);
         ManosNexa m = ManosNexa.viva;
         boolean pantalla = m != null && m.urgenteDeContesto(titulo, "Business", motivo, clave);
         return notif || pantalla;

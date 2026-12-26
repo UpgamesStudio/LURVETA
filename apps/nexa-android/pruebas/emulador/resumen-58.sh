@@ -2,7 +2,7 @@
 n() { grep -m1 "^$1" "$E" | grep -oE "$2 [0-9]+" | grep -oE '[0-9]+$'; }
 una() { [ "$(grep -m1 "^$1: " "$E" | grep -oE '[0-9]+$')" -ge 1 ]; }
 ok "con el servidor: avisa y dice que Nexa está contestando" "grep -q '^normal: .*Nexa le está contestando por ti' '$E'"
-ok "y le dice «ya le avisé» después de avisar" "tramo 'ENCENDIDO ---' 'NORMAL ---' | grep -q 'RESPUESTA a Nati.*Ya le avisé'"
+ok "primero te avisa, y después le contesta con el texto aprobado, sin cambiarle nada" "tramo 'ENCENDIDO ---' 'NORMAL ---' | awk '/contesto: lo urgente ya te salió/ && !a {a=NR} /RESPUESTA a Nati.*Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias/ && !b {b=NR} END {exit !(a && b && a < b)}'"
 ok "la misma persona, antes de diez minutos: no repite el aviso" "[ \"\$(n 'otra vez' 'avisos')\" = 1 ] && [ \"\$(n 'otra vez' 'diez minutos')\" -ge 1 ]"
 ok "donde escribió el dueño sigue callada" "[ \"\$(n 'escribió el dueño' 'respuestas')\" = 1 ] && [ \"\$(n 'escribió el dueño' 'avisos')\" = 0 ]"
 ok "ahí, si piden ayuda, le avisa al dueño y no le escribe a esa persona" "[ \"\$(n 'pide ayuda ahí' 'respuestas')\" = 1 ] && grep -q '^pide ayuda ahí: .*No le contesté' '$E'"

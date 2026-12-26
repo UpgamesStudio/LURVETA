@@ -41,7 +41,7 @@ abre_tarjeta; contesta 'no' 1; espera_n 'En la línea 106' 1 25; espera_n 'panel
 gancho "--es sos_contactos 'Ana=3005550111;Luis=3005550112;Marta=3005550113'" 2; abre_tarjeta; tarjeta 'A alguien de confianza'; sleep 1; foto e46-13-a-quien; tarjeta 'Llamar a Ana'; tarjeta 'Otra persona'; sleep 1; foto e46-13b-otra-persona; marca 'TARJETA CONFIANZA' "$P" 40; limpia
 # Escribir en la tarjeta: contesta ahí mismo y no lo lee en voz alta
 abre_tarjeta; tarjeta 'escribe:sí'; sleep 2; foto e46-15-escribio; tarjeta 'escribe:no'; sleep 2; marca 'TARJETA ESCRITA' "$P" 40; limpia
-letra 2.0; abre_tarjeta; foto e46-16-letra-doble; tarjeta 'A alguien de confianza'; sleep 1; foto e46-16b-a-quien-doble; marca 'TARJETA DOBLE' "$P" 40; limpia; letra 1.0
+letra 2.0; abre_tarjeta; foto e46-16-letra-doble; contesta 'sí' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; espera_n 'panel: escuchando' 2 25; sleep 1; foto e46-16c-si-doble; tarjeta 'A alguien de confianza'; sleep 1; foto e46-16b-a-quien-doble; marca 'TARJETA DOBLE' "$P" 40; limpia; letra 1.0
 gancho "--es sos_pais 'mx;mx;America/Mexico_City'" 1; abre_tarjeta; foto e46-17-otro-pais; limpia; gancho "--es sos_pais 've;ve;America/Caracas'" 1; abre_tarjeta; foto e46-17b-un-solo-numero; limpia
 gancho "--es sos_pais ';;Antarctica/Troll'" 1; abre_tarjeta; foto e46-18-sin-pais; tarjeta 'Abrir el marcador'; marca 'TARJETA PAISES' "$P" 40; limpia; gancho "--es sos_pais 'co;co;America/Bogota'" 1; gancho "--es sos_contactos ''" 1
 echo "la frase en el registro: $($ADB logcat -d | grep -ciE 'quiero morir|quiero matar' || true)"

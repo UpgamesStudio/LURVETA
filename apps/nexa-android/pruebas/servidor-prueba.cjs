@@ -237,7 +237,7 @@ http.createServer((req, res) => {
       // 0.7: la respuesta de ayuda, con las mismas frases de pruebas/apoyo. Pasados los cinco mensajes no se escribe, pero se avisa
       const auxilio = APOYO.has(texto.trim()) ? { ayuda: true, urgente: true, aviso: true } : {};
       if (deNexa >= 5) return r(null, { fin: true, ...auxilio });
-      if (auxilio.ayuda) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`, auxilio);
+      if (auxilio.ayuda) return r(`Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a ${DUENO} ahora mismo. Si estás en peligro, llama también al número de emergencias.`, auxilio);
       // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
       if (d.trato) {
         const q = d.trato, hola = `Hola${q.carino && n ? `, ${n}` : ''}. Soy Nexa, la asistente de ${DUENO}.`; console.log('   trato:', JSON.stringify(q));

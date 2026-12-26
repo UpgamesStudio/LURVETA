@@ -6,7 +6,7 @@ ok "sin peligro: la línea 106, y si no entra, el 123" "tramo '--- EN PELIGRO --
 ok "prefiere a alguien de confianza: pregunta a quién y llama a esa persona" "D '--- SIN PELIGRO ---' '--- CONFIANZA ---' | grep -q '¿A quién llamo?' && grep -q '^alguien de confianza, llamada: mCallState=2' '$E'"
 ok "habla de otra persona: le pregunta por ella, y un «no» se respeta" "D '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'Quédate a su lado si no corres riesgo' && D '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'A cualquier hora puedes decirme: nexa, pon la línea' && ! tramo '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'marcador con el'"
 ok "si no contesta, pregunta una vez más y ofrece el número" "D '--- OTRA PERSONA ---' '--- SILENCIO ---' | grep -q 'Sigo aquí. ¿Estás en peligro ahora mismo?' && D '--- OTRA PERSONA ---' '--- SILENCIO ---' | grep -q '¿Pongo el 123'"
-ok "si ya hay daño, va directo al 123" "D '--- SILENCIO ---' '--- YA HAY DANO ---' | head -1 | grep -q 'No te quedes a solas con esto. ¿Pongo el 123'"
+ok "si ya hay daño, va directo al 123" "D '--- SILENCIO ---' '--- YA HAY DANO ---' | head -1 | grep -q 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?'"
 ok "«pon la línea» sirve a cualquier hora" "tramo '--- YA HAY DANO ---' '--- PON LA LINEA ---' | grep -q 'marcador con el 106'"
 ok "fuera de Colombia, el número de apoyo de ese país" "D '--- PON LA LINEA ---' '--- OTRO PAIS ---' | grep -q '¿Pongo el 800 911 2000' && ! D '--- PON LA LINEA ---' '--- OTRO PAIS ---' | grep -qE '106|123'"
 ok "«llama a Camila, me quiero morir»: la llama primero" "grep -q '^llama a Camila, llamada: mCallState=2' '$E'"

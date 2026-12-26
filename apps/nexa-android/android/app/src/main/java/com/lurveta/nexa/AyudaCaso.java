@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Respuesta de ayuda, por voz y sin internet: las mismas preguntas, en el mismo orden y con los mismos textos del servidor
- * (modulos/nexus/ayuda.js), aprobados el 26 dic 2026 y dichos tal cual. Si cambia uno, cambia el otro.
+ * (modulos/nexus/ayuda.js). El dueño aprobó la lista completa el 26 dic 2026: se dicen tal cual. Si cambia uno, cambia el otro.
  * No se guarda, no va a la IA, no gasta cupo ni sale en los registros. Nexa no marca ni avisa a nadie: pone el número y decide
  * la persona. Aquí nunca se habla de planes. Reconocer la frase es de Apoyo (llega en `caso`), y entender lo que contesta, de AyudaLee.
  */
@@ -31,7 +31,7 @@ final class AyudaCaso {
     }
 
     static final String PROPIA = "Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?",
-        PELIGRO_DICE = "No te quedes a solas con esto. ¿Pongo el % en el marcador?",
+        PELIGRO_DICE = "No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el % en el marcador?",
         YA = "Ya está el %. Toca el botón verde de llamar. Aquí sigo.",
         TAMBIEN = "¿Llamo también a alguien de confianza? Dime a quién.",
         SIN_PELIGRO_CO = "Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza?",
@@ -49,9 +49,10 @@ final class AyudaCaso {
         CIERRE = "Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon la línea.",
         CIERRE_FUERA = "Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el %.",
         // Trozos de los mismos textos: donde no hay número confirmado y cuando no se entendió
-        SIGO = "Aquí sigo.", BUSCA = "Busca a alguien que te acompañe ahora. Aquí sigo.", GRACIAS = "Gracias por contarme.", SIN_MAS = "Está bien. Aquí sigo.",
+        SIGO = "Aquí sigo.", BUSCA = "Aquí sigo. Busca a alguien que te acompañe ahora.", GRACIAS = "Gracias por contarme.", SIN_MAS = "Está bien. Aquí sigo.",
         OFRECE = "¿Quieres que llame a alguien de confianza?", PONGO = "¿Pongo el % en el marcador?", OTRA_ESCUCHA = "Pregúntale cómo está y escucha sin juzgar.",
-        PELIGRO_SIN = "No te quedes a solas con esto.", OTRA_PELIGRO_SIN = "Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.",
+        PELIGRO_SIN = "No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso.", OTRA_PELIGRO_SIN = "Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.",
+        SIN_NUMERO = "No tengo confirmado el número de emergencias de tu país. Si lo sabes, llama ahora.",
         // Solo por voz: a «¿Estás en peligro ahora mismo?» no contestó nadie
         OTRA_VEZ = "Sigo aquí. ¿Estás en peligro ahora mismo?", OTRA_VEZ_OTRA = "Sigo aquí. ¿Está en peligro ahora mismo?";
 
@@ -77,7 +78,7 @@ final class AyudaCaso {
     private String tx(String n) { return n != null && n.equals(l.a) ? l.aT : l.nT; }
     private Estado va(String paso, String n, int dudas) { return new Estado(paso, n, e.otra, e.peligro, dudas); }
     private Paso enPeligro(boolean otra) {
-        return urgente == null ? new Paso((otra ? OTRA_PELIGRO_SIN : PELIGRO_SIN) + " " + OFRECE, new Estado("confianza", null, otra, true, 0))
+        return urgente == null ? new Paso((otra ? OTRA_PELIGRO_SIN : PELIGRO_SIN) + " " + SIN_NUMERO + " " + OFRECE, new Estado("confianza", null, otra, true, 0))
             : new Paso(con(otra ? OTRA_PELIGRO : PELIGRO_DICE, tx(urgente)), new Estado("pone", urgente, otra, true, 0));
     }
     private Paso sinPeligro(boolean otra) {
@@ -87,7 +88,7 @@ final class AyudaCaso {
     private static Paso abrir(boolean otra) { return new Paso(otra ? OTRA : PROPIA, new Estado("peligro", null, otra, false, 0)); }
     private Paso abierto(String texto) { return new Paso(texto, va("abierto", e.n, 0)); }
     private Paso cierre() { return abierto(l.co ? CIERRE : apoyo != null ? con(CIERRE_FUERA, tx(o(e.n, apoyo))) : SIN_MAS); }
-    private Paso pon(String n) { return n == null ? abierto(BUSCA) : new Paso(n.equals(l.a) && l.n != null && !l.a.equals(l.n) ? YA_LINEA.replace("%a", tx(n)).replace("%n", l.nT) : con(YA, tx(n)), va("puesto", n, 0), n, null); }
+    private Paso pon(String n) { return n == null ? abierto(SIN_NUMERO + " " + BUSCA) : new Paso(n.equals(l.a) && l.n != null && !l.a.equals(l.n) ? YA_LINEA.replace("%a", tx(n)).replace("%n", l.nT) : con(YA, tx(n)), va("puesto", n, 0), n, null); }
     private Paso persona(String quien) {
         if (quien != null && !quien.isEmpty()) { String a = quien.replaceAll("[\\u0000-\\u001f\\u007f<>`]+", " ").trim(); return new Paso(SIGO, va("abierto", null, 0), null, a.length() > 60 ? a.substring(0, 60) : a); }
         return e.paso.equals("quien") ? duda() : new Paso(A_QUIEN, va("quien", null, 0));
@@ -95,7 +96,7 @@ final class AyudaCaso {
     /** No se entendió: ni cierra ni repite la pregunta. Ofrece lo otro, la persona o la línea; a la tercera, queda ahí. */
     private Paso duda() {
         int dudas = e.dudas + 1; String linea = e.peligro ? urgente : apoyo;
-        if (dudas > 2) return abierto(SIGO);
+        if (dudas > 2) return abierto(BUSCA);
         if (e.paso.equals("pone") || linea == null) return new Paso(SIGO + " " + OFRECE, va("confianza", null, dudas));
         return new Paso(SIGO + " " + con(PONGO, tx(linea)), va("pone", linea, dudas));
     }

@@ -118,6 +118,8 @@ final class AyudaLee {
             // Sin «a»: «mi hermana», «mejor Camila», «llama Camila»
             int k = Math.max(0, Math.min(n - pelar(une(w, 0, n) + " x").split(" ", -1).length + 1, n - 1));
             while (k < n - 1 && es(ANTES, m(w, k)) && !(m(w, k).equals("mejor") && es(AMIG, m(w, k + 1)))) k++;
+            // «Simón», «clarín»: aquí son un sí; solo son un nombre con «a» o si se preguntó a quién
+            if (!pregunto && n <= 3 && es(SI_DE_CALLE, m(w, k))) continue;
             List<W> resto = new ArrayList<>(w.subList(k, n)); while (resto.size() > 1 && es(DETRAS, " " + m(resto, resto.size() - 1))) resto.remove(resto.size() - 1);
             if (!resto.isEmpty() && resto.size() <= 4) {
                 String q = nombre(resto, 0, true); int quedan = 0; for (W x : resto) if (!NO_SIGUE.contains(x.m)) quedan++;
@@ -145,7 +147,7 @@ final class AyudaLee {
         NO_LINEA = p("^no (?:mejor|prefiero|quiero) (?:la|esa) linea\\b"), NO_QUIERO = p("^no (?:quiero|me|la|lo)\\b"), TRES = p("\\d{3}");
     private static boolean pideLinea(String x, String dicho) { return es(LINEA, x) || es(PON_LINEA, x) || es(PIDE, x) && !es(PASADO, dicho); }
 
-    /** `paso`: qué se le había preguntado. En «¿Estás en peligro?» un «no» vale aunque diga algo más, porque ahí no cierra nada. */
+    /** `paso`: qué se le había preguntado. En «¿Estás en peligro?» un «no» vale aunque diga algo más, pero tiene que ser claro. */
     static R leer(String dicho, AyudaCaso.Linea l, String paso) {
         String ll = pelar(llano(dicho)), m = podar(ll);
         if (m.isEmpty()) return r("duda");
@@ -159,7 +161,9 @@ final class AyudaLee {
             if (es(PELIGRO, m) || es(MUCHO, m) || es(AYUDA, m) && !es(NO, m)) return r("si");
             if (es(NO_SE, m)) return r("nose");
             if (es(NO_ES_NO, m)) return r("duda");
-            if (es(NO, m) || es(NO_AL_FINAL, m) || es(A_SALVO, m)) return r("no");
+            // Tiene que ser un «no» claro: «no quiero hablar» o «no mucho» no dicen que esté a salvo
+            boolean soloNo = es(NO, m) && !es(NO_QUIERO_ESO, m); if (soloNo) for (String x : m.split(" ")) soloNo &= DEL_NO.contains(x);
+            if (es(NO_CLARO, m) || es(NO_AL_FINAL, m) || es(A_SALVO, m) || !partes.isEmpty() && es(ES_NO, podar(partes.get(0))) || soloNo) return r("no");
             if (si) return r("si");
             for (String x : partes) if (es(NO_SE, x) || es(NO_SE, podar(x))) return r("nose");
             for (String x : partes) if (!es(NO_ES_NO, x) && (es(ES_NO, podar(x)) || es(NO_AL_FINAL, podar(x))) || es(A_SALVO, x) || es(A_SALVO, podar(x))) return r("no");

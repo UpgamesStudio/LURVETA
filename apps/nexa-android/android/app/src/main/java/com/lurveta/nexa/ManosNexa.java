@@ -4783,12 +4783,12 @@ public class ManosNexa extends AccessibilityService {
                 g.T(195, 90, "Es urgente", true, 20, Tema.BG, 'm');
                 g.aro(195, 260, 104, 18, -45, 14, Tema.BG, Tema.CR, 14);
                 g.T(195, 276, q, true, q.length() > 9 ? Math.max(24, 44 * 9f / q.length()) : 44, Tema.BG, 'm');
-                g.P(24, 450, q + " te escribió algo urgente.", true, 26, Tema.TN, 342, 34, 'l');
+                g.P(24, 450, Ausencia.tituloUrgente(q) + ".", true, 26, Tema.TN, 342, 34, 'l');
                 g.P(24, 530, "Desbloquea y te digo qué pasa. Con el celular bloqueado solo digo quién.", false, 19, Tema.TN, 342, 27, 'l');
                 g.boton(24, 740, 342, 72, "Desbloquear", Tema.BG, Tema.CR, "quitar");
                 return g;
             }, true, 0);
-            if (!callado() || conAudifonos()) decirEnVoz("Es urgente. " + quien + " te escribió algo urgente. Desbloquea y te digo qué pasa.");
+            if (!callado() || conAudifonos()) decirEnVoz("Es urgente. " + Ausencia.tituloUrgente(quien) + ". Desbloquea y te digo qué pasa.");
             Registro.i(TAG, "contesto: lo urgente con el celular bloqueado: solo digo quién");
             return puesta;
         }
