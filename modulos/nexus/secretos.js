@@ -32,7 +32,12 @@ const CERCA = new RegExp(String.raw`(?<![\p{L}\d])(?:${NOMBRE}|${CODIGO}|verific
 const SUELTO = /(?<![\w$.,/*#+:-])(?<!\d )(?:[A-Z]{1,3}-)?(?:\d{3}[ -]\d{3}|\d{4,8})(?![\w/%]|[.,:]\d|-\d| \d{2}| ?(?:minutos|horas|d[ií]as|puntos|pesos|mil|megas|d[oó]lares|cop|usd))/g;
 const NO_ES = /(?:terminad[ao] en|termina en|pedido|orden|gu[ií]a|factura|referencia|radicado|caso|ticket|llama(?:r|nos)? al?|l[ií]nea|nit|cc|a[nñ]o|de(?:l)?|\$)\s*(?:n[uú]mero |no\.? |#)?$/iu;
 
-/** Los números que parecen un código o un PIN en ese texto. Nunca se escriben en el registro. */
+// «Tu código es A7K2P9»: letras y números, pegado a la palabra
+const MEZCLA = /(?<![\w-])(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,8}(?![\w-])/g;
+// «La contraseña Firulais2020», «clave del wifi casa1234»: sin «es», pero con letras y números juntos
+const SIN_ES = /((?<![\p{L}\d])(?:contrase(?:ñ|n)a|clave|password)(?:\s+(?:de|del|la|el|mi|wi-?fi|internet|casa|red))*\s+)((?=[^\s]*\d)(?=[^\s]*\p{L})[^\s,;]{5,64})/giu;
+
+/** Los números (o letras y números) que parecen un código o un PIN en ese texto. Nunca se escriben en el registro. */
 function codigos(texto) {
     const t = String(texto ?? ''), r = new Set();
     const p = [...t.matchAll(CERCA)].map(m => [m.index, m.index + m[0].length]);
@@ -42,9 +47,21 @@ function codigos(texto) {
         if (NO_ES.test(t.slice(Math.max(0, a - 40), a))) continue;
         if (p.some(x => (a >= x[1] ? a - x[1] : x[0] - z) <= 90)) r.add(m[0]);
     }
+    for (const m of t.matchAll(MEZCLA)) if (p.some(x => (m.index >= x[1] ? m.index - x[1] : x[0] - m.index - m[0].length) <= 40)) r.add(m[0]);
     return r;
 }
 const bastante = c => c.trim().split(/[\s,-]+/).reduce((n, x) => n + (/^\d+$/.test(x) ? x.length : /^y$/i.test(x) ? 0 : 1), 0) >= 3;
+
+/** Tapa cada aparición de `c` que no sea parte de un número más largo. Sin armar una expresión con lo que llega de fuera. */
+function quitar(t, c) {
+    if (!c) return t;
+    let r = '', i = 0, k;
+    while ((k = t.indexOf(c, i)) >= 0) {
+        const z = k + c.length, suelto = !/\d/.test(t[k - 1] || '') && !/\d/.test(t[z] || '');
+        r += t.slice(i, k) + (suelto ? TAPADO : c); i = z;
+    }
+    return r + t.slice(i);
+}
 
 /** Con `vistos` (los códigos hallados en toda la pantalla) tapa también el número que va solo en su propia pieza. */
 function tapar(texto, vistos) {
@@ -52,8 +69,9 @@ function tapar(texto, vistos) {
     t = t.replace(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, m => esTarjeta(m.replace(/\D/g, '')) ? TARJETA : m);
     for (const p of [DICHA_CIFRAS, NUMERO]) t = t.replace(p, (m, antes, c) => bastante(c) ? antes + TAPADO : m);
     t = t.replace(DICHA, (m, antes, valor) => COMUN.test(valor) || valor.startsWith('[clave') ? m : antes + TAPADO);
+    t = t.replace(SIN_ES, (m, antes) => antes + TAPADO);
     for (const c of codigos(t)) t = t.split(c).join(TAPADO);
-    if (vistos instanceof Set) for (const c of vistos) t = t.replace(new RegExp(`(?<!\\d)${c}(?!\\d)`, 'g'), TAPADO);
+    if (vistos instanceof Set) for (const c of vistos) t = quitar(t, c);
     return t;
 }
 const lleva = texto => tapar(texto) !== String(texto ?? '');
