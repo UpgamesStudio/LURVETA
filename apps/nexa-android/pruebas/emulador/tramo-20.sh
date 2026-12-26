@@ -4,12 +4,13 @@ preparar
 P='paso:|fin ok|panel: dice|inicio:|horizonte: guardada|horizonte: de vuelta|panel: escucha'
 N=com.lurveta.nexa; IN="$N/com.lurveta.os.InicioActivity"
 al_frente() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
-pantalla() { local i; for i in 1 2 3 4; do $ADB shell rm -f /sdcard/v.xml; $ADB shell uiautomator dump --windows /sdcard/v.xml > /dev/null 2>&1; $ADB shell cat /sdcard/v.xml > "$S/v20.xml" 2>/dev/null; [ -s "$S/v20.xml" ] || { $ADB shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; $ADB shell cat /sdcard/v.xml > "$S/v20.xml" 2>/dev/null; }; [ -s "$S/v20.xml" ] && break; sleep 2; done; }
+# «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa: la pantalla la mira ella misma
+VE=0; pantalla() { local i; for i in 1 2 3 4; do VE=$((VE + 1)); gancho "--es que_se_ve $RANDOM$VE" 1; $ADB logcat -d -v raw -s NexaVe | tac | awk '/^vuelta /{exit} {print}' | tac > "$S/v20.xml"; grep -q '^fin ' "$S/v20.xml" && grep -q '<node' "$S/v20.xml" && return 0; sleep 1; done; return 0; }
 se_ve() { local i; for i in 1 2 3 4; do pantalla; grep -qE "$1" "$S/v20.xml" && { echo sí; return; }; sleep 2; done; echo no; }
 toca() { pantalla; local b; b="$(python3 - "$S/v20.xml" "$1" <<'PY'
 import re,sys
 for n in re.findall(r'<node [^>]*>', open(sys.argv[1], encoding='utf-8', errors='replace').read()):
-    if re.search(sys.argv[2], ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', n))):
+    if re.search(sys.argv[2], ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', n)).strip()):
         a,b,c,d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); print((a+c)//2, (b+d)//2); break
 PY
 )"; [ -n "$b" ] || { echo "no encontré «$1»"; return 0; }; $ADB shell input tap $b; sleep "${2:-1}"; }

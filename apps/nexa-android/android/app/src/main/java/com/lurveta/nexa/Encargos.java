@@ -109,8 +109,15 @@ final class Encargos {
         E e = new E(); e.orden = ""; e.cab = compara ? m.group("cotiza") != null ? "Cotizo" : "Comparo" : lista ? "Hago" : verbo && m.group("averigua") != null ? "Averiguo" : "Te traigo";
         if (lista) { String cual = l.substring(0, m.end()).replaceAll(".*?((?:una? |el |la )(?:lista|listado|tabla|cuadro|comparacion|comparativo|investigacion|resumen|informe|busqueda|cotizacion)\\b.*)", "$1").trim(); int d = l.indexOf(cual); o = t.substring(d < 0 ? m.end() : d); ol = igual(o); }
         // Al servidor va limpio y siempre igual («Buscar…»), con las palabras de la persona en lo que importa
+        if (verbo && m.group("averigua") != null && !lista) o = pregunta(o);
         String que = limpia(o); e.orden = !verbo ? mayus(que) : (compara ? m.group("cotiza") != null ? "Cotizar " : "Comparar " : lista ? "Hacer " : m.group("averigua") != null ? "Averiguar " : "Buscar ") + minus(que);
         partir(e, o, ol); return e;
+    }
+    /** «Averigua que papeles piden»: escrito sin tilde también es pregunta, y así lo lee bien la voz. */
+    private static String pregunta(String s) {
+        Matcher m = Pattern.compile("^((?:(?:a|de|en|por|para|con|desde|hasta) )?)(que|cual|cuales|cuanto|cuanta|cuantos|cuantas|como|donde|cuando|quien|quienes)(?= )", Pattern.CASE_INSENSITIVE).matcher(s); if (!m.find()) return s;
+        String p = m.group(2), v = p.toLowerCase(Locale.ROOT); int i = v.startsWith("quien") ? 3 : v.matches("que|cua.*") ? 2 : 1; if (v.startsWith("cual")) i = 2; char c = p.charAt(i), t = "aeiou".indexOf(c) < 0 ? c : "áéíóú".charAt("aeiou".indexOf(c));
+        return s.substring(0, m.start(2)) + p.substring(0, i) + t + p.substring(i + 1) + s.substring(m.end(2));
     }
     private static String limpia(String s) { return s.replaceAll("[ ,.;:]+$", "").replaceAll("^[ ,.;:]+", "").replaceAll("\\s+", " "); }
 

@@ -118,6 +118,9 @@ public class EncargosNexa extends JobService {
         return (Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL) : new Notification.Builder(c)).setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto));
     }
 
+    /** Ya se lo está contando: no hace falta anunciarlo después. */
+    private static void dicha(Context c, JSONObject e) { if (e.optString("id").equals(p(c).getString("por_decir", "-"))) p(c).edit().remove("por_decir").apply(); }
+
     /** Al desbloquear (o al encender): si hay uno vivo se pregunta ya, y si terminó mientras tanto se dice. */
     static void alVolver(final ManosNexa m) {
         final String id = p(m).getString("por_decir", ""); final boolean hay = primero(lista(m), ANDANDO) != null;
@@ -238,11 +241,11 @@ public class EncargosNexa extends JobService {
         return si(d + cola).dato(vista(m));
     }
     private static ManosNexa.Hecho listo(ManosNexa m, JSONArray l, JSONObject e, String antes) throws org.json.JSONException {
-        m.proxima = paginaListo(vista(m)); m.esperarDe("encargo", "leer", ""); String t = Encargos.minus(Encargos.titulo(e.optString("orden"))); int vivos = 0; for (int i = 0; i < l.length(); i++) if (es(l.optJSONObject(i), VIVOS)) vivos++;
+        dicha(m, e); m.proxima = paginaListo(vista(m)); m.esperarDe("encargo", "leer", ""); String t = Encargos.minus(Encargos.titulo(e.optString("orden"))); int vivos = 0; for (int i = 0; i < l.length(); i++) if (es(l.optJSONObject(i), VIVOS)) vivos++;
         return si(antes + (es(e, "listo") ? "Ya está el de " + t + ". Di «léemelo» y te lo cuento." : "No pude con el de " + t + ".") + (vivos == 0 ? "" : vivos == 1 ? " Tengo otro andando." : " Tengo otros " + vivos + " andando.")).dato(vista(m));
     }
     private static ManosNexa.Hecho leer(ManosNexa m, JSONArray l, JSONObject e) throws org.json.JSONException {
-        JSONObject r = e.optJSONObject("resultado"); String t = r == null ? "" : r.optString("texto"), filas = Encargos.leida(tabla(m, e), 6); m.proxima = paginaListo(vista(m));
+        dicha(m, e); JSONObject r = e.optJSONObject("resultado"); String t = r == null ? "" : r.optString("texto"), filas = Encargos.leida(tabla(m, e), 6); m.proxima = paginaListo(vista(m));
         String d = (es(e, "listo") ? "" : "No lo logré del todo. ") + t + (t.isEmpty() || filas.isEmpty() ? "" : t.matches("(?s).*[.!?]$") ? " " : ". ") + filas;
         return si(d.trim().isEmpty() ? "Ese no trajo nada para leer." : d.trim()).reservado("encargo leído").dato(vista(m));
     }

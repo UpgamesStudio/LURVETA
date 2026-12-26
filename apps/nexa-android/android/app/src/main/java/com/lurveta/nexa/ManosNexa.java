@@ -2405,6 +2405,7 @@ public class ManosNexa extends AccessibilityService {
     private volatile long pendientesHasta;
     static volatile boolean pruebaSecreto;          // solo la versión de prueba: el PIN llega por adb en vez de por el micrófono
     private volatile PanelNexa.Oido secreto;
+    private volatile boolean abriendo; private volatile java.util.concurrent.CountDownLatch oyendoSecreto;
     // Lo que se puede hacer sin desbloquear: nada que muestre mensajes, contactos ni apps
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
@@ -2516,6 +2517,9 @@ public class ManosNexa extends AccessibilityService {
 
     /** Al desbloquear la persona: lo que había quedado pendiente se hace ahora. */
     void alDesbloquear() {
+        // Nexa estaba pidiendo el PIN y la persona lo puso ella misma, con la huella o en el teclado: se sigue con lo que pidió, sin
+        // insistir en el PIN, y lo demás que había para contar espera a que acabe
+        if (abriendo) { Registro.i(TAG, "desbloqueo: lo abrió la persona"); java.util.concurrent.CountDownLatch l = oyendoSecreto; if (l != null) l.countDown(); ui.postDelayed(() -> { if (pantallaLista()) alDesbloquear(); }, 15000); return; }
         solas.desbloqueo();
         EncargosNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
@@ -2559,7 +2563,7 @@ public class ManosNexa extends AccessibilityService {
     private String oirEnSecreto(String pregunta) {
         final String[] out = { "" };
         final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
-        PanelNexa.Oido o = t -> { out[0] = t; listo.countDown(); };
+        oyendoSecreto = listo; PanelNexa.Oido o = t -> { out[0] = t; listo.countDown(); };
         // con el teclado del PIN a la vista: fuera la tarjeta de abajo (taparía las teclas) y el aviso «en ello…» de arriba,
         // que se montaba sobre la pregunta
         if (panel != null) panel.sinTarjetaBloqueo();
@@ -2573,7 +2577,7 @@ public class ManosNexa extends AccessibilityService {
         else if (panel == null) return null;
         else panel.preguntarEnSecreto(pregunta, o);
         try { listo.await(16, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* se sigue sin respuesta */ }
-        secreto = null;
+        secreto = null; oyendoSecreto = null;
         return out[0];
     }
 
@@ -2596,7 +2600,8 @@ public class ManosNexa extends AccessibilityService {
      * repite, no se registra y no sale del teléfono. Tras un PIN que no entra, un solo intento más y se detiene.
      * Patrón, huella o contraseña: los pone la persona. No se busca ninguna otra forma de pasar el bloqueo.
      */
-    private String despertarYDesbloquear(String motivo) {
+    private String despertarYDesbloquear(String motivo) { abriendo = true; try { return despertarYAbrir(motivo); } finally { abriendo = false; } }
+    private String despertarYAbrir(String motivo) {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         if (pm == null || km == null) return "No pude encender la pantalla.";
@@ -2631,6 +2636,7 @@ public class ManosNexa extends AccessibilityService {
         if (!pruebaSecreto && (panel == null || !panel.oyeEnSecreto())) { Registro.i(TAG, "desbloqueo: sin reconocimiento de voz dentro del teléfono"); return "Encendí la pantalla. Este celular no reconoce la voz sin internet, así que el PIN lo marcas tú."; }
         for (int intento = 0; intento < 2 && !parar; intento++) {
             String dicho = oirEnSecreto(intento == 0 ? (motivo == null ? "" : motivo + " ") + "Dime tu PIN." : "Ese PIN no entró. Dímelo una vez más.");
+            if (!km.isKeyguardLocked()) { for (int k = 0; k < 30 && km.isDeviceLocked(); k++) dormir(100); return null; }
             if (dicho == null) return "Encendí la pantalla. Aquí no puedo oír el PIN sin que salga del teléfono, así que lo marcas tú.";
             String pin = Ordenes.digitos(dicho);
             if (pin.isEmpty()) { Registro.i(TAG, "desbloqueo: no oí un PIN"); if (intento == 0) continue; return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }

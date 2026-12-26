@@ -54,9 +54,13 @@ $ADB shell dumpsys notification --noredact > "$RUNNER_TEMP/notas.txt" 2>/dev/nul
 echo "avisos del encargo: $(grep -c 'Terminé un encargo' "$RUNNER_TEMP/notas.txt")"
 echo "versión para la pantalla bloqueada: $(grep -c 'Desbloquea para verlo\|publicNotification' "$RUNNER_TEMP/notas.txt")"
 echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Terminé un encargo')"
-decir 'nexa leeme el encargo' 5
-$ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
-espera_n 'panel: dice «Terminé un encargo' 1 30; sleep 2
+abre_pin() { $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3; }
+abre_pin; espera_n 'panel: dice «Terminé un encargo' 1 30; sleep 2; gancho "--es oido 'gracias'" 3
+# Con el celular bloqueado se lo pide: no lo lee, pide el PIN, y si la persona lo pone ella misma, sigue y no insiste
+$ADB shell input keyevent 223; sleep 3; decir 'nexa leeme el encargo' 1; espera_n 'Dime tu PIN' 1 25; sleep 2
+echo "leído con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'encargo leído\|Modelo C es el más')"
+$ADB shell input text 1234; $ADB shell input keyevent 66; espera_n 'encargo leído' 1 30; sleep 4; gancho "--es oido 'gracias'" 3
+echo "insistió en el PIN: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Ese PIN no entró')"
 $ADB shell locksettings clear --old 1234 > /dev/null 2>&1; sleep 1; $ADB shell input keyevent 3; sleep 1
 marca 'TERMINA BLOQUEADO' "$P" 40; $ADB logcat -c || true
 
@@ -75,12 +79,16 @@ echo "después del sí: $(curl -s -H 'Authorization: Bearer prueba' http://local
 decir 'nexa buscame un portatil y lo compras y me avisas' 1; espera_n 'mover plata lo haces tú' 1 25; gancho "--es oido 'gracias'" 3
 marca 'BORRAR' "$P" 60; $ADB logcat -c || true
 
-# 8. Dentro de la app
+# 8. Dentro de la app. La página habla con Lurveta de verdad y esta sesión es de mentira: sin nombres de internet no la alcanza, y el
+# servidor de la prueba, que va por número, sí
+$ADB shell settings put global private_dns_mode hostname; $ADB shell settings put global private_dns_specifier sin-nombres.invalid; sleep 3
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
+$ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
 $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15
 en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
 casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo
 gancho "--es web 'toca:Abrir'" 4; gancho "--es web pantalla" 1; webfoto e21-14-app-abierto
+$ADB shell settings put global private_dns_mode off
 marca 'EN LA APP' "$P|web" 60

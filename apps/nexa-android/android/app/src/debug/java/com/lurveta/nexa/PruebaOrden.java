@@ -93,6 +93,11 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
+            // Lo que hay en la pantalla, visto por Nexa. «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa
+            if (i.hasExtra("que_se_ve")) {
+                final ManosNexa mm = ManosNexa.viva; if (mm == null) return;
+                final String n = i.getStringExtra("que_se_ve"); new Thread(() -> { Log.i("NexaVe", "vuelta " + n); for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) nodos(w.getRoot(), 0); Log.i("NexaVe", "fin " + n); }).start(); return;
+            }
             if (i.hasExtra("costumbre_revisar")) { final ManosNexa mm = ManosNexa.viva; if (mm != null) new Thread(() -> mm.revisarCostumbres(true)).start(); return; }
             if (i.hasExtra("api")) Ajustes.apiPrueba(app, i.getStringExtra("api"));
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
@@ -696,5 +701,10 @@ public class PruebaOrden extends BroadcastReceiver {
             if (corta) mal.append('«').append(((android.widget.TextView) v).getText()).append("» ");
         }
         return n;
+    }
+    private static void nodos(android.view.accessibility.AccessibilityNodeInfo n, int hondo) {
+        if (n == null || hondo > 40) return; android.graphics.Rect r = new android.graphics.Rect(); n.getBoundsInScreen(r); String t = n.getText() == null ? "" : n.getText().toString(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString();
+        if (n.isVisibleToUser() && t.length() + d.length() > 0) Log.i("NexaVe", "<node text=\"" + t.replaceAll("[\"\\s]+", " ") + "\" content-desc=\"" + d.replaceAll("[\"\\s]+", " ") + "\" bounds=\"[" + r.left + "," + r.top + "][" + r.right + "," + r.bottom + "]\">");
+        for (int i = 0; i < n.getChildCount(); i++) nodos(n.getChild(i), hondo + 1);
     }
 }
