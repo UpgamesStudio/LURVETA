@@ -1,0 +1,492 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:09 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKdco6HpdKPyCGd5c78xHSirL+UNjdkNt3J6h4ku/JHSi806H6DPTXUXdD+dBxHpvBgpW5AH/47E9DsjmA31BdIKUkxux3KorGXnDiyv2F66vV2AJw1gQhCOVlctgnGn16kaLttbfxuE03VqjMfobI/SE6Gn8Wuo1CEBNhIeN20EdfqyI8621GJzZoyrlr0/qnqNCU28Pphwd4/C90jN7+1cw8TLhhZ12J9DAHu0piTLPYf0oNU4rhFxE1Mcjm5qePbFKp+9nbHIyt6HG3GsvfPdjsxS1Bryzvv2Cs7GVYZrI1dlszvIEqipYiIR1WIuoK2FZBjbyz6tOW1qnVkOZj+QITi4+m7/ZWETtUTr7p0qiGw0PQBS6QIRGsYenCVIj3f9Zz6Wc8qSGk7TvyKS1mVaWxT/wXwm+6fCjKmdhJxZxmudJkvaN9FaGzy0mxMjkawODZmFSWpz3vTceSCas6rm+gocPBB+d3qRKRH9GxC8CVewOEBlr+vLMfLggVb6Vc795c/c3Cqqcudd8yyIMIVCzIUde8jW0wXU7Bm0YsAIL7AnNDIB4Kp8D1FWWsPd0jSrWgsD7YRZo5N8GycysRBZLv5RvRvu46GolKpzEaG75vibX3fCLb3csmTeOZ0+Q5IlwFylHnvB7GF5zFWKTnMlCp3YOPRRk5igHBzffgS+JF0XqwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fd0d4801000 as it is in the protected range from 0x7fd034800000 to 0x7fd0d4a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39328 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== ASISTENCIA GRATIS ===
+asistencia LA HORA: terminó 1, ofertas 0
+12-26 17:11:39.403  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:11:39.429  3989  3989 I ManosNexa: prueba: voz → orden «que hora es»
+12-26 17:11:40.120  3989  4253 I ManosNexa: paso: Son las 5:11 de la tarde
+12-26 17:11:40.121  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:11:40.216  3989  3989 I ManosNexa: panel: dice «Son las 5:11 de la tarde.»
+12-26 17:11:44.753  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:11:45.078  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- LA HORA ---
+asistencia SUBE EL VOLUMEN: terminó 1, ofertas 0
+12-26 17:11:47.282  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:11:47.288  3989  3989 I ManosNexa: prueba: voz → orden «sube el volumen»
+12-26 17:11:48.430  3989  4253 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 17:11:48.432  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:11:49.072  3989  3989 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 17:11:53.277  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- SUBE EL VOLUMEN ---
+asistencia SUBE EL BRILLO: terminó 1, ofertas 0
+12-26 17:11:56.189  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:11:56.192  3989  3989 I ManosNexa: prueba: voz → orden «sube el brillo»
+12-26 17:11:57.552  3989  4253 I ManosNexa: paso: Subí el brillo al 59 por ciento
+12-26 17:11:57.554  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:11:58.437  3989  3989 I ManosNexa: panel: dice «Subí el brillo al 59 por ciento.»
+12-26 17:12:01.367  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- SUBE EL BRILLO ---
+brillo: 151
+asistencia LEE LA PANTALLA: terminó 1, ofertas 0
+12-26 17:12:11.744  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:12:11.747  3989  3989 I ManosNexa: prueba: voz → orden «lee la pantalla»
+12-26 17:12:13.545  3989  4253 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 17:12:13.547  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:12:14.009  3989  3989 I ManosNexa: panel: dice «En Settings hay 15 textos. ¿Te leo lo de arriba, lo de abajo o todo?»
+12-26 17:12:17.711  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- LEE LA PANTALLA ---
+asistencia DESCRIBE LA PANTALLA: terminó 1, ofertas 0
+12-26 17:12:20.442  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:12:20.447  3989  3989 I ManosNexa: prueba: voz → orden «describe mi pantalla»
+12-26 17:12:23.175  3989  4253 I ManosNexa: paso: Mirando tu pantalla…
+12-26 17:12:41.303  3989  4253 I ManosNexa: paso: Es una tienda con Musicor Pro a 12.900 pesos.
+12-26 17:12:41.304  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:12:41.554  3989  3989 I ManosNexa: panel: dice «Es una tienda con Musicor Pro a 12.900 pesos.»
+12-26 17:12:47.496  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- DESCRIBE LA PANTALLA ---
+asistencia LEE MIS MENSAJES: terminó 1, ofertas 0
+12-26 17:12:53.055  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:12:53.056  3989  3989 I ManosNexa: prueba: voz → orden «lee mis mensajes»
+12-26 17:12:54.251  3989  4253 I ManosNexa: mensajes: leer, 1 chats y 1 sin decir
+12-26 17:12:54.531  3989  4253 I ManosNexa: paso: (mensajes: no se registra)
+12-26 17:12:54.532  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:12:54.781  3989  3989 I ManosNexa: panel: dice «Nati, por WhatsApp: «Ya casi llego a la casa». Si quieres contestar, di «respóndele que…».»
+12-26 17:13:01.403  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:13:16.770  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- LEE MIS MENSAJES ---
+asistencia RECORDATORIO: terminó 1, ofertas 0
+12-26 17:13:18.988  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:13:18.990  3989  3989 I ManosNexa: prueba: voz → orden «recuerdame tomar la pastilla todos los dias a las 8 de la noche»
+12-26 17:13:20.191  3989  4253 I ManosNexa: recordatorios: guardado uno que se repite, suena en 9999 s
+12-26 17:13:20.200  3989  4253 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 17:13:20.207  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:13:20.636  3989  3989 I ManosNexa: panel: dice «Listo. Todos los días a las 8:00 de la noche te recuerdo: tomar la pastilla. Empiezo hoy.»
+12-26 17:13:23.783  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- RECORDATORIO ---
+12-26 17:13:26.289  3989  3989 I ManosNexa: prueba: repite=dia próxima=2026-12-26 20:00 pendiente=false hecho=false
+asistencia QUE TENGO HOY: terminó 1, ofertas 0
+12-26 17:13:27.960  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:13:28.051  3989  3989 I ManosNexa: prueba: voz → orden «que tengo hoy»
+12-26 17:13:28.791  3989  4253 I ManosNexa: paso: (agenda: no se registra)
+12-26 17:13:28.792  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:13:28.818  3989  3989 I ManosNexa: panel: dice «Hoy tienes una cosa: a las 8:00 de la noche, tomar la pastilla.»
+12-26 17:13:33.048  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- QUE TENGO HOY ---
+asistencia QUE HAGO AQUI: terminó 1, ofertas 0
+12-26 17:13:39.853  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:13:39.855  3989  3989 I ManosNexa: prueba: voz → orden «y ahora que hago aqui»
+12-26 17:13:40.555  3989  4253 I ManosNexa: guía: dónde está, 3 cosas para tocar
+12-26 17:13:40.556  3989  4253 I ManosNexa: paso: Estás en «Tu perfil», de Nexa. Aquí puedes tocar «Editar», «Tu foto» o «Nombre». ¿Qué quieres hacer?
+12-26 17:13:40.557  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:13:40.793  3989  3989 I ManosNexa: panel: dice «Estás en «Tu perfil», de Nexa. Aquí puedes tocar «Editar», «Tu foto» o «Nombre». ¿Qué quieres hacer?»
+12-26 17:13:45.919  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- QUE HAGO AQUI ---
+asistencia LETRA GRANDE: terminó 1, ofertas 0
+12-26 17:13:50.064  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:13:50.067  3989  3989 I ManosNexa: prueba: voz → orden «ponte la letra mas grande»
+12-26 17:13:51.364  3989  4253 I ManosNexa: paso: Listo, mi letra quedó grande.
+12-26 17:13:51.365  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:13:51.861  3989  3989 I ManosNexa: panel: dice «Listo, mi letra quedó grande.»
+12-26 17:13:56.378  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:13:58.996  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- LETRA GRANDE ---
+asistencia MIS NUMEROS: terminó 1, ofertas 0
+12-26 17:14:01.641  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:01.643  3989  3989 I ManosNexa: prueba: voz → orden «como va mi ultima publicacion»
+12-26 17:14:02.488  3989  4253 I ManosNexa: paso: «Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.
+12-26 17:14:02.489  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:14:02.858  3989  3989 I ManosNexa: panel: dice ««Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.»
+12-26 17:14:06.647  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- MIS NUMEROS ---
+con la oferta abierta: brillo 111, la oferta volvió 0
+12-26 17:14:14.974  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:14.976  3989  3989 I ManosNexa: prueba: voz → orden «sube el brillo»
+12-26 17:14:15.319  3989  4253 I ManosNexa: paso: Subí el brillo al 44 por ciento
+12-26 17:14:15.319  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:14:15.413  3989  3989 I ManosNexa: panel: dice «Subí el brillo al 44 por ciento.»
+12-26 17:14:20.195  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ASISTENCIA SOBRE LA OFERTA ---
+ayuda en Gratis: 1 llamada, 2 mensaje, mCallState=2, ofertas después 0
+12-26 17:14:28.188  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:28.189  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-26 17:14:28.336  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:14:28.337  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 17:14:28.338  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:14:28.353  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:14 p. m.. Te envío mi ubicación apenas la tenga.
+12-26 17:14:28.356  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:14:28.777  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 17:14:32.800  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:14:34.646  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:36.832  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 17:14:39.110  3989  3989 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 4
+12-26 17:14:39.113  3989  3989 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+12-26 17:14:39.765  3989  3989 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+--- EMERGENCIA EN GRATIS ---
+ayuda encima de la oferta: 1 llamada, 1 mensaje, mCallState=2, ofertas después 0
+12-26 17:14:45.638  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:45.642  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-26 17:14:46.400  3989  4253 I ManosNexa: paso: Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.
+12-26 17:14:46.406  3989  4253 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:14:46.635  3989  3989 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:14:46.636  3989  3989 I ManosNexa: panel: dice «Los otros estilos y temas vienen con Premium. Cambian cómo me veo y de qué te hablo en el mensaje del día. La burbuja de siempre, la letra grande y la lectura clara son gratis.»
+12-26 17:14:47.190  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:47.218  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-26 17:14:47.564  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:14:47.564  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 17:14:47.565  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:14:47.578  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:14 p. m.. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:14:47.588  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:14:47.908  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 17:14:53.844  3989  3989 I ManosNexa: emergencia: altavoz=true
+12-26 17:14:54.528  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 17:14:55.134  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:14:55.724  3989  3989 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+12-26 17:15:00.900  3989  3989 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 6
+12-26 17:15:00.909  3989  3989 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+--- EMERGENCIA ENCIMA DE LA OFERTA ---
+ayuda con la oferta abierta: 1 llamada, 1 mensaje, mCallState=2, ofertas después 0
+12-26 17:15:05.639  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:05.643  3989  3989 I ManosNexa: prueba: voz → orden «cual va mejor focus timer o mapa de notas»
+12-26 17:15:06.670  3989  4253 I ManosNexa: paso: Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.
+12-26 17:15:06.675  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:06.941  3989  3989 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 17:15:06.942  3989  3989 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 17:15:13.556  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 17:15:18.785  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:18.787  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-26 17:15:19.135  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:15:19.136  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 17:15:19.136  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:19.146  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:15 p. m.. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:15:19.146  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:15:20.053  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 17:15:25.366  3989  3989 I ManosNexa: emergencia: altavoz=true
+12-26 17:15:25.616  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:26.232  3989  3989 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+12-26 17:15:30.982  3989  3989 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 3
+12-26 17:15:30.982  3989  3989 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+--- EMERGENCIA CON LA OFERTA ABIERTA ---
+ayuda antes de pedir algo de plan: 1 llamada, 1 mensaje, mCallState=2, ofertas después 0
+en plena emergencia: canceladas 0, mCallState=2
+12-26 17:15:35.346  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:35.350  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-26 17:15:35.690  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:15:35.690  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 17:15:35.691  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:15:35.703  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:15 p. m.. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:15:35.706  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:15:36.136  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 17:15:40.922  3989  3989 I ManosNexa: emergencia: altavoz=true
+12-26 17:15:42.324  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:42.326  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-26 17:15:42.883  3989  3989 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 17:15:43.205  3989  4253 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-26 17:15:43.212  3989  4253 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:15:43.730  3989  3989 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-26 17:15:48.665  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 17:15:49.937  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:15:49.957  3989  3989 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+--- OFERTA EN PLENA EMERGENCIA ---
+12-26 17:16:00.265  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:00.267  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-26 17:16:00.986  3989  4253 I ManosNexa: estilo: queda papel
+12-26 17:16:00.986  3989  4253 I ManosNexa: paso: Listo, así me quedo.
+12-26 17:16:00.998  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:01.432  3989  3989 I ManosNexa: panel: dice «Listo, así me quedo.»
+12-26 17:16:01.806  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:02.045  3989  3989 I ManosNexa: emergencia: la callaron, no pone la línea
+12-26 17:16:04.318  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:04.320  3989  3989 I ManosNexa: prueba: voz → orden «cuando conecte los audifonos baja el brillo»
+12-26 17:16:04.822  3989  4253 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 17:16:04.823  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:04.854  3989  3989 I ManosNexa: panel: página «una nueva»
+12-26 17:16:04.855  3989  3989 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 17:16:05.943  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:06.634  3989  4253 I ManosNexa: automáticas: guardada (con), van 1
+12-26 17:16:06.636  3989  4253 I ManosNexa: paso: Listo, la guardé. 
+12-26 17:16:06.637  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:06.903  3989  3989 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 17:16:07.471  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:09.820  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:09.822  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:16:09.822  3989  3989 I ManosNexa: prueba: automáticas=1
+--- CON AVANZADO ---
+plan ahora: "plan":"gratis","hasta"
+asistencia VENCIDO, SUBE EL BRILLO: terminó 1, ofertas 0
+12-26 17:16:11.429  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:11.431  3989  3989 I ManosNexa: prueba: voz → orden «sube el brillo»
+12-26 17:16:11.670  3989  4253 I ManosNexa: paso: Subí el brillo al 44 por ciento
+12-26 17:16:11.670  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:11.692  3989  3989 I ManosNexa: panel: dice «Subí el brillo al 44 por ciento.»
+12-26 17:16:16.387  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:16.535  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- VENCIDO, SUBE EL BRILLO ---
+brillo vencido: 111
+asistencia VENCIDO, RECORDATORIO: terminó 1, ofertas 0
+12-26 17:16:19.086  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:19.104  3989  3989 I ManosNexa: prueba: voz → orden «recuerdame llamar a la odontologa mañana a las 9 de la mañana»
+12-26 17:16:19.582  3989  4253 I ManosNexa: recordatorios: guardado uno, suena en 56620 s
+12-26 17:16:19.618  3989  4253 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 17:16:19.628  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:20.117  3989  3989 I ManosNexa: panel: dice «Listo. Mañana a las 9:00 de la mañana te recuerdo: llamar a la odontologa.»
+12-26 17:16:24.043  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- VENCIDO, RECORDATORIO ---
+12-26 17:16:29.592  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:29.593  3989  3989 I ManosNexa: prueba: voz → orden «como me organizo hoy»
+12-26 17:16:30.326  3989  4253 I ManosNexa: paso: Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».
+12-26 17:16:30.329  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:30.621  3989  3989 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 17:16:30.624  3989  3989 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 17:16:31.018  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- VENCIDO, LO DEL PLAN SE EXPLICA ---
+ayuda con el plan vencido: 1 llamada, 2 mensaje, mCallState=2, ofertas después 0
+12-26 17:16:36.654  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:36.655  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-26 17:16:36.800  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:16:36.801  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 17:16:36.801  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:16:36.806  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:16 p. m.. Te envío mi ubicación apenas la tenga.
+12-26 17:16:36.808  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:16:36.882  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 17:16:40.928  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:16:42.698  3989  3989 I ManosNexa: emergencia: altavoz=true
+12-26 17:16:43.165  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:16:43.447  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 17:16:48.730  3989  3989 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 5
+12-26 17:16:48.730  3989  3989 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+--- EMERGENCIA CON EL PLAN VENCIDO ---
+rutina, el servidor ya dijo que venció: brillo 200, arrancó 0, dijo que terminó 0
+rutina, el servidor ya dijo que venció, guardadas: 1
+12-26 17:17:57.609  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:00.038  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:00.696  3989  8262 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+12-26 17:18:19.342  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:18:19.343  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:18:19.353  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA el servidor ya dijo que venció ---
+rutina, vencido, la segunda vez: brillo 200, arrancó 0, dijo que terminó 0
+rutina, vencido, la segunda vez, guardadas: 1
+12-26 17:19:27.215  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:29.246  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:29.756  3989  8352 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+12-26 17:19:43.323  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:19:43.323  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:19:43.324  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA vencido, la segunda vez ---
+rutina, volvió el plan: brillo 149, arrancó 1, dijo que terminó 0
+rutina, volvió el plan, guardadas: 1
+12-26 17:20:48.442  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:50.470  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:20:50.979  3989  8429 I ManosNexa: automáticas: el plan volvió, siguen como estaban
+12-26 17:20:50.985  3989  3989 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 17:20:51.001  3989  3989 I ManosNexa: panel: hoja «cuenta tres»
+12-26 17:20:51.001  3989  3989 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 17:21:00.945  3989  4253 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 17:21:00.946  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:21:01.232  3989  3989 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+12-26 17:21:04.928  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:21:04.929  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:21:04.939  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA volvió el plan ---
+rutina, venció y hay internet: brillo 200, arrancó 0, dijo que terminó 1
+rutina, venció y hay internet, guardadas: 1
+12-26 17:22:10.325  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:22:12.352  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:22:12.860  3989  8537 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+12-26 17:22:12.884  3989  3989 I ManosNexa: panel: dice «Tu plan terminó, así que dejé en pausa tus rutinas. No borré ninguna: si lo renuevas, vuelven como estaban. Las que te leen o te avisan algo siguen igual.»
+12-26 17:22:26.424  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:22:26.424  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:22:26.425  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA venció y hay internet ---
+rutina, volvió otra vez: brillo 149, arrancó 1, dijo que terminó 0
+rutina, volvió otra vez, guardadas: 1
+12-26 17:23:31.542  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:23:33.568  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:23:34.076  3989  8623 I ManosNexa: automáticas: el plan volvió, siguen como estaban
+12-26 17:23:34.081  3989  3989 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 17:23:34.093  3989  3989 I ManosNexa: panel: hoja «cuenta tres»
+12-26 17:23:34.094  3989  3989 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 17:23:44.129  3989  4253 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 17:23:44.131  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:23:44.376  3989  3989 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+12-26 17:23:47.931  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:23:47.933  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:23:47.935  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA volvió otra vez ---
+rutina, sin internet, el mismo día: brillo 149, arrancó 1, dijo que terminó 0
+rutina, sin internet, el mismo día, guardadas: 1
+12-26 17:24:58.617  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:25:00.643  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:25:00.655  3989  3989 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 17:25:00.669  3989  3989 I ManosNexa: panel: hoja «cuenta tres»
+12-26 17:25:00.670  3989  3989 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 17:25:10.588  3989  4253 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 17:25:10.589  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:25:10.905  3989  3989 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+12-26 17:25:15.148  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 17:25:15.150  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 17:25:15.150  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA sin internet, el mismo día ---
+reloj, cuatro días después: 30
+rutina, sin internet, al cuarto día: brillo 200, arrancó 0, dijo que terminó 0
+rutina, sin internet, al cuarto día, guardadas: 1
+12-30 17:26:20.782  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:26:23.106  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:26:23.234  3989  9138 I ManosNexa: automáticas: hace días que no puedo confirmar el plan, en pausa
+12-30 17:26:37.695  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:26:37.701  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-30 17:26:37.702  3989  3989 I ManosNexa: prueba: automáticas=1
+--- RUTINA sin internet, al cuarto día ---
+rutina, volvió el plan al final: brillo 200, arrancó 0, dijo que terminó 0
+rutina, volvió el plan al final, guardadas: 1
+12-30 17:27:50.069  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:27:52.374  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:27:52.750  3989  3989 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo)
+12-30 17:28:07.171  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:28:07.173  3989  3989 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-30 17:28:07.173  3989  3989 I ManosNexa: prueba: automáticas=1
+12-30 17:28:07.902  3989  3989 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo)
+--- RUTINA volvió el plan al final ---
+NO LLEGÓ A TIEMPO: 1 × «la guardé»
+la que le dice la hora, vencido: salió 0, habló 0
+12-30 17:29:34.825  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+--- VENCIDO, LA HORA ---
+12-30 17:29:48.912  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:29:48.915  3989  3989 I ManosNexa: prueba: estilo guardado papel, se ve papel, temas filosofia,animo
+--- VENCIDO, LA BURBUJA ---
+encima de una emergencia: ofertas 0
+la emergencia sigue: mCallState=2
+12-30 17:29:53.043  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:29:53.044  3989  3989 I ManosNexa: prueba: voz → orden «ayuda»
+12-30 17:29:53.189  3989  4253 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-30 17:29:53.189  3989  4253 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-30 17:29:53.190  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:29:53.195  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:29 p. m.. Te envío mi ubicación apenas la tenga.
+12-30 17:29:53.197  3989  3989 I ManosNexa: emergencia: llamando a Mamita
+12-30 17:29:53.259  3989  3989 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-30 17:29:57.194  3989  3989 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-30 17:29:58.934  3989  3989 I ManosNexa: emergencia: altavoz=true
+12-30 17:29:58.935  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:29:58.938  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-30 17:29:59.349  3989  4253 I ManosNexa: paso: Ya estoy en Papel.
+12-30 17:29:59.350  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:29:59.636  3989  3989 I ManosNexa: panel: dice «Ya estoy en Papel.»
+12-30 17:30:03.287  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-30 17:30:03.464  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:03.478  3989  3989 I ManosNexa: prueba: voz → orden «como me organizo hoy»
+12-30 17:30:04.603  3989  4253 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-30 17:30:04.603  3989  4253 I ManosNexa: fin ok=false codigo= pasos=1
+12-30 17:30:05.072  3989  3989 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-30 17:30:09.606  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-30 17:30:10.095  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:14.242  3989  3989 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 15
+12-30 17:30:14.243  3989  3989 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+12-30 17:30:14.390  3989  3989 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+--- ENCIMA DE UNA EMERGENCIA ---
+llamada normal: mCallState=2
+encima de una llamada normal: ofertas 0
+12-30 17:30:26.498  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:26.530  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-30 17:30:26.846  3989  4253 I ManosNexa: paso: Ya estoy en Papel.
+12-30 17:30:26.847  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:30:26.965  3989  3989 I ManosNexa: panel: dice «Ya estoy en Papel.»
+12-30 17:30:30.674  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-30 17:30:31.143  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:31.145  3989  3989 I ManosNexa: prueba: voz → orden «como me organizo hoy»
+12-30 17:30:32.440  3989  4253 I ManosNexa: paso: Ahora no puedo cambiar eso.
+12-30 17:30:32.441  3989  4253 I ManosNexa: fin ok=false codigo= pasos=1
+12-30 17:30:32.766  3989  3989 I ManosNexa: panel: dice «Ahora no puedo cambiar eso.»
+12-30 17:30:37.224  3989  3989 I ManosNexa: conversación: no queda abierta, hay una llamada
+--- ENCIMA DE UNA LLAMADA ---
+encima de una orden de asistencia: ofertas 0
+12-30 17:30:50.172  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:50.173  3989  3989 I ManosNexa: prueba: voz → orden «describe mi pantalla»
+12-30 17:30:50.368  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:50.369  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-30 17:30:50.426  3989  3989 I ManosNexa: panel: dice «Sigo con lo anterior. Espera un momento.»
+12-30 17:30:51.271  3989  4253 I ManosNexa: paso: Mirando tu pantalla…
+--- ENCIMA DE UNA ORDEN ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «.*¿Te leo»
+encima de una lectura: ofertas 2
+12-30 17:30:59.186  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:30:59.187  3989  3989 I ManosNexa: prueba: voz → orden «lee la pantalla»
+12-30 17:30:59.705  3989  3989 I ManosNexa: panel: dice «Sigo con lo anterior. Espera un momento.»
+12-30 17:31:08.525  3989  4253 I ManosNexa: paso: Es una tienda con Musicor Pro a 12.900 pesos.
+12-30 17:31:08.526  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:31:08.529  3989  3989 I ManosNexa: panel: dice «Es una tienda con Musicor Pro a 12.900 pesos.»
+12-30 17:31:22.829  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:31:25.937  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:31:25.938  3989  3989 I ManosNexa: prueba: voz → orden «ponte blanca»
+12-30 17:31:25.978  3989  4253 I ManosNexa: paso: Ya estoy en Papel.
+12-30 17:31:25.980  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:31:26.013  3989  3989 I ManosNexa: panel: dice «Ya estoy en Papel.»
+12-30 17:31:29.558  3989  3989 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-30 17:31:30.143  3989  3989 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-30 17:31:30.161  3989  3989 I ManosNexa: prueba: voz → orden «como me organizo hoy»
+12-30 17:31:30.907  3989  4253 I ManosNexa: paso: Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».
+12-30 17:31:30.913  3989  4253 I ManosNexa: fin ok=true codigo= pasos=1
+12-30 17:31:31.076  3989  3989 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-30 17:31:31.077  3989  3989 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+--- ENCIMA DE UNA LECTURA ---

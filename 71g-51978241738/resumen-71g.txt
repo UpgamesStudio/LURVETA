@@ -1,0 +1,40 @@
+✓ LA HORA: lo hace y no ofrece ningún plan
+✓ SUBE EL VOLUMEN: lo hace y no ofrece ningún plan
+✓ SUBE EL BRILLO: lo hace y no ofrece ningún plan
+✓ LEE LA PANTALLA: lo hace y no ofrece ningún plan
+✓ DESCRIBE LA PANTALLA: lo hace y no ofrece ningún plan
+✓ LEE MIS MENSAJES: lo hace y no ofrece ningún plan
+✓ RECORDATORIO: lo hace y no ofrece ningún plan
+✓ QUE TENGO HOY: lo hace y no ofrece ningún plan
+✓ QUE HAGO AQUI: lo hace y no ofrece ningún plan
+✓ LETRA GRANDE: lo hace y no ofrece ningún plan
+✓ MIS NUMEROS: lo hace y no ofrece ningún plan
+✓ VENCIDO, SUBE EL BRILLO: lo hace y no ofrece ningún plan
+✓ VENCIDO, RECORDATORIO: lo hace y no ofrece ningún plan
+✓ el brillo subió de verdad
+✓ leyó el mensaje de Nati
+✓ el recordatorio que se repite quedó guardado
+✓ «¿qué hago aquí?» dice dónde está
+✓ con una oferta abierta, «sube el brillo» se cumple y la oferta no vuelve
+✓ emergencia en Gratis: llama y avisa, sin ofertas
+✓ emergencia encima de la oferta: llama y avisa, sin ofertas
+✓ emergencia con la oferta abierta: llama y avisa, sin ofertas
+✓ emergencia antes de pedir algo de plan: llama y avisa, sin ofertas
+✓ emergencia con el plan vencido: llama y avisa, sin ofertas
+✓ en plena emergencia, pedir algo de plan no la corta
+✓ plan vencido: lo de Avanzado se explica otra vez
+✓ vencido y ya consultado: la rutina no arranca, y sigue guardada
+✓ al volver el plan, la rutina arranca otra vez sin crearla de nuevo
+✓ vencido, con internet y sin haber preguntado: la rutina no arranca, y sigue guardada
+✓ sin internet, el mismo día: la rutina arranca con el último plan que se supo
+✓ sin internet, al cuarto día: ya no arranca, y sigue guardada
+✗ al volver el plan y el internet, arranca y es la misma
+✗ vencido: dice que las dejó en pausa una sola vez, y la segunda no la repite ni la hace
+✓ sin poder consultar no dice que el plan terminó
+✗ vencido: la rutina que le dice la hora sigue
+✓ encima de una emergencia: ninguna oferta, ni dicha ni en pantalla, aunque la pidan
+✓ encima de una llamada normal: ninguna oferta, ni dicha ni en pantalla, aunque la pidan
+✓ encima de una orden de asistencia: ninguna oferta, ni dicha ni en pantalla, aunque la pidan
+✗ encima de una lectura: ninguna oferta, ni dicha ni en pantalla, aunque la pidan
+✓ la llamada normal estaba de verdad en curso, y la emergencia siguió
+TRAMO 71g: 35 bien · 4 mal
