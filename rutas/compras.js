@@ -26,18 +26,25 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
         mercadoPagoAbierto: async usuario => process.env.TIENDA_PSE === '1' || dueno.es(Usuario, usuario),
         notificacionMP,
         puedePagar: async usuario => { const u = await Usuario.findOne({ usuario }).select('email listaNegraAdmin').lean(); return !u || u.listaNegraAdmin ? null : u.email || ''; },
+        alTope: c => {
+            require('../modulos/shield/auditoria').evento('pago: sin confirmar por la pasarela', c.usuario, '', `${c.producto} · ventana ${c._id} · revisar en la pasarela`, 409);
+            logger.error(`[compras] ${c._id}: la pasarela no confirmó a tiempo; queda en el panel`);
+        },
         alDoble: (c, ids) => {
             require('../modulos/shield/auditoria').evento('pago: dos pagos por la misma compra', c.usuario, '', `${c.producto} · MP ${ids.join(', ')} · revisar devolución`, 409);
             logger.error(`[compras] ${c._id}: ${ids.length} pagos aprobados en la misma ventana; revisar devolución`);
         },
     });
     // Tarjeta, PayPal y Lurs de la web miran antes si hay un pago en revisión; y al pagar un plan se cierra la ventana que quedara abierta
-    tienda.vincular({ antesDePagar: C.antesDePagar, alPagarPlan: C.alPagarPlan, inicioCompra: async id => (await C.repo.leer(id))?.creada || null });
+    tienda.vincular({ antesDePagar: C.antesDePagar, alPagarPlan: C.alPagarPlan, dudasVentana: C.dudas, inicioCompra: async id => (await C.repo.leer(id))?.creada || null });
     const ok = (res, d) => res.json({ success: true, ...d });
     const envolver = fn => async (req, res) => {
         try { await fn(req, res); }
         catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[compras] ${e.detalle}`); return res.status(e.status).json({ success: false, error: e.message, ...(e.code ? { code: e.code } : {}), ...(e.extra || {}) }); }
+            if (e.status) { if (e.detalle) logger.warn(`[compras] ${e.detalle}`); 
+                // La app muestra la pregunta con sus botones; una versión que no la conozca lee solo el error, y ahí no hay página que recargar
+                const enApp = canalDe(req) === 'publica' || req.body?.canal === 'prueba';
+                return res.status(e.status).json({ success: false, error: enApp && e.pregunta ? e.pregunta.texto.replace(/ ¿.*$/, ' No se te cobró nada.') : e.message, ...(e.code ? { code: e.code } : {}), ...(e.pregunta ? { pregunta: e.pregunta } : {}), ...(e.extra || {}) }); }
             logger.error(`[compras] ${e.message}`);
             res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo en un momento.' });
         }
@@ -47,7 +54,8 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
 
     app.post('/tienda/ventana', verificarToken, calma(6), envolver(async (req, res) => {
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
-        await tienda.noRepetir(req.usuario, tienda.parsear(req.body?.producto), tienda.inicioDe(req.body?.hace));
+        const p = tienda.parsear(req.body?.producto);
+        if (p) { await tienda.libre(req.usuario, p.id); await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
         const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });
