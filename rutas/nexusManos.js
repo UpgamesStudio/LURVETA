@@ -265,7 +265,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             // El trato por persona viene con Avanzado; sin él, «Contesto por ti» sigue igual que siempre
-            const pide = Array.isArray(req.body?.tratos) && req.body.tratos.length > 0;
+            const pide = req.body?.fino === true || (Array.isArray(req.body?.tratos) && req.body.tratos.length > 0);
             const fino = pide && (req.nexa.sinLimites || PlanApp.puede(await cuenta(req.usuario), 'contesto_fino').ok);
             const r = await Ausencia.poner(req.usuario, req.body || {}, { dueno: req.nexa.sinLimites, fino });
             if (r.ok === false) return res.status(r.status || 400).json(r);
