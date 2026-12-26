@@ -129,7 +129,14 @@ public class CreadorNexa extends JobService {
         } catch (Exception x) { Registro.w(TAG, "creador: no se pudo notificar", x); }
         ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
         if (m == null || m.cerrado()) { synchronized (pendientes) { pendientes.add(new Object[] { t, texto, System.currentTimeMillis() + 3 * 3600000L }); if (pendientes.size() > 5) pendientes.remove(0); } return; }
-        m.decirCuandoPueda(texto, t);
+        decir(m, texto, t);
+    }
+    // Dos noticias en el mismo instante (al desbloquear o al encender): la segunda pregunta un poco después, cuando la primera ya está sonando, y
+    // espera a que acabe. Si salieran juntas, la segunda le cortaría la voz y le quitaría la hoja a la primera
+    private static long turno;
+    private static synchronized void decir(ManosNexa m, String texto, PanelNexa.Tarjeta t) {
+        long ahora = android.os.SystemClock.uptimeMillis(), va = Math.max(ahora, turno); turno = va + 1500;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> m.decirCuandoPueda(texto, t), va - ahora);
     }
     private static Notification.Builder nota(Context c, String titulo, String texto) { return (Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL) : new Notification.Builder(c)).setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto)); }
     /** Lo que llegó con el celular bloqueado, o antes de que Nexa terminara de encender: página, lo dicho y hasta cuándo sirve. */
@@ -138,7 +145,7 @@ public class CreadorNexa extends JobService {
     static void alVolver(final ManosNexa m) {
         if (m.cerrado()) return;
         List<Object[]> hay; synchronized (pendientes) { hay = new ArrayList<>(pendientes); pendientes.clear(); }
-        if (!m.callado()) for (Object[] x : hay) if (System.currentTimeMillis() < (Long) x[2]) m.decirCuandoPueda((String) x[1], (PanelNexa.Tarjeta) x[0]);
+        if (!m.callado()) for (Object[] x : hay) if (System.currentTimeMillis() < (Long) x[2]) decir(m, (String) x[1], (PanelNexa.Tarjeta) x[0]);
         long ultima = p(m).getLong("mirada", 0); if (alertas(m).isEmpty() || Math.abs(System.currentTimeMillis() - ultima) < 5 * 60000L) return;
         p(m).edit().putLong("mirada", System.currentTimeMillis()).apply(); new Thread(() -> mirar(m), "nexa-creador").start();
     }
