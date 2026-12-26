@@ -32,13 +32,17 @@ listo98; $ADB shell input keyevent 3
 salta() {
   $ADB logcat -c || true; $ADB shell "input keyevent 224; input keyevent 82; date $2" > /dev/null 2>&1; echo "reloj en: $(fecha)"
   espera_n "$3" 1 130; echo "pasó o se acabó la espera: $(fecha)"; sleep 3; foto "e98-$4"; echo "brillo: $($ADB shell settings get system screen_brightness | tr -d '\r')"
-  marca "$1" "$P" 40; gancho "--es oido 'no'" 2; gancho "--es oido 'gracias'" 3; $ADB shell settings put system screen_brightness 200
+  marca "$1" "$P" 40; gancho "--es oido '${5:-no}'" 2; gancho "--es oido 'gracias'" 3; $ADB shell settings put system screen_brightness 200
 }
 salta 'PUBLICAR A SU HORA' "@$((T0 + 7060))" '¿Publico «Musicor»' 1-publicar
 salta 'TU DIA A SU HORA' "$($ADB shell date +%m%d | tr -d '\r')19592026.30" 'panel: dice «Hoy llevas' 2-dia
 salta 'INFORME DEL DOMINGO' "122717592026.30" 'panel: dice «Tu mejor día' 3-informe
-salta 'RUTINA A LAS 6' "122805592026.30" 'programada: la hago ahora' 4-rutina
-salta 'ULTIMO DIA DE DICIEMBRE' "123108592026.30" 'panel: dice «Recordatorio.*luz' 5-luz
-salta 'EL 24 DE ENERO' "012408592027.30" 'panel: dice «Recordatorio.*railway' 6-railway
-salta 'ULTIMO DIA DE FEBRERO' "022808592027.30" 'panel: dice «Recordatorio.*luz' 7-febrero
+salta 'RUTINA A LAS 6' "122805592026.30" 'paso: Bajé el brillo' 4-rutina
+salta 'ULTIMO DIA DE DICIEMBRE' "123108592026.30" 'panel: dice «Recordatorio.*luz' 5-luz 'ya lo pagué'
+salta 'EL 24 DE ENERO' "012408592027.30" 'panel: dice «Recordatorio.*railway' 6-railway 'ya lo pagué'
+# sin saltarse ninguno: un celular prendido pasa por el 31 de enero y el 24 de febrero antes del 28
+gancho "--es oido 'listo'" 3
+salta 'EL 31 DE ENERO' "013108592027.30" 'panel: dice «Recordatorio.*luz' 7-enero 'ya lo pagué'
+salta 'EL 24 DE FEBRERO' "022408592027.30" 'panel: dice «Recordatorio.*railway' 7-railway 'ya lo pagué'
+salta 'ULTIMO DIA DE FEBRERO' "022808592027.30" 'panel: dice «Recordatorio.*luz' 8-febrero
 echo "=== fin del tramo 98 ==="
