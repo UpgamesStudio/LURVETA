@@ -174,6 +174,8 @@ const limpiar = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').tr
  * Una llamada al modelo. Devuelve { mensaje, modelo } o null si ningún modelo respondió.
  * @param {object} o { mensajes, herramientas, maxTokens, temperatura, json, rapido, timeout, limite }
  *   limite: instante (ms) en que quien llama deja de esperar; ninguna petición se alarga más allá.
+ *   aguanta: cuánto puede esperar en total a que se reponga el cupo del minuto (8 s). Con el plan gratis de Groq, a dos o tres personas a la
+ *   vez les toca esperar más que eso; quien tenga a la app esperando 40 s puede pedir más, y así contesta tarde en vez de no contestar.
  */
 /**
  * Lee una respuesta en streaming (SSE del proveedor, formato OpenAI) y la devuelve con la misma forma que la normal.
@@ -206,17 +208,20 @@ async function leerStream(r, alTexto) {
     return { choices: [{ message: msg }], usage: usage || {} };
 }
 
-async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema }) {
+async function completar({ mensajes, herramientas, maxTokens = 900, temperatura = 0.4, json = false, rapido = false, timeout = 25000, modelos, vision = false, limite, alTexto, esfuerzo = 'low', esquema, aguanta = 8000 }) {
     const key = clave();
     if (!key || claveRechazadaHasta > Date.now() || pausa.hasta > Date.now()) return null;
     const cadena = vision ? MODELOS_VISION : modelos?.length ? modelos : rapido ? MODELOS_RAPIDOS : MODELOS;   // modelos: cadena propia
-    const fin = limite || Date.now() + timeout + 8000;   // sin plazo de quien llama: el de la petición más una espera corta
+    const fin = limite || Date.now() + timeout + aguanta;   // sin plazo de quien llama: el de la petición más una espera corta
     // Estimación de tokens de la petición (≈ 1 token por 3,5 caracteres) + la respuesta: para repartir entre modelos
     // Una imagen cuesta un número fijo de tokens (~1.500), no lo que ocupa su base64: contarla por caracteres hacía
     // que un fotograma de un live «no cupiera» nunca y se descartara sin llegar a enviarse.
     let imagenes = 0; const sinImagenes = JSON.stringify(mensajes, (k, v) => k === 'image_url' ? (imagenes++, undefined) : v);
     const estimado = Math.ceil((sinImagenes.length + (herramientas?.length ? JSON.stringify(herramientas).length : 0) + (esquema ? JSON.stringify(esquema.forma).length : 0)) / 3.5) + imagenes * 1500 + Math.ceil(maxTokens / 2);
     if (!(await turno(fin - Date.now()))) { apreton = Date.now() + 5000; fallo('cola', cadena[0], 0, ''); return null; }
+    // Una espera larga no ocupa el turno: mientras tanto pasa otra petición, que quizá va a otro modelo
+    let conTurno = true;
+    const descansar = async ms => { if (ms < 2000) { await dormir(ms); return true; } soltar(); conTurno = false; await dormir(ms); return conTurno = await turno(fin - Date.now()); };
     try {
     const intentar = async cadena => { for (const model of repartir(cadena, estimado)) {
         if ((enfriando.get(model) || 0) > Date.now()) continue;
@@ -280,14 +285,14 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     // Si ya se sabe que ningún modelo tiene cupo ahora mismo, se espera lo que tarda en reponerse (se reserva el turno:
     // quien llega después espera más) en lugar de enviar para recibir un 429. Solo si cabe en el plazo; si no, respaldo ya.
     let esperado = 0;
-    const cabe = ms => ms > 0 && esperado + ms <= 8000 && fin - Date.now() - ms >= 4000;
+    const cabe = ms => ms > 0 && esperado + ms <= aguanta && fin - Date.now() - ms >= 4000;
     const vivos = cadena.filter(m => (enfriando.get(m) || 0) <= Date.now());
     if (vivos.length && vivos.every(m => cupo(m).visto && faltaMs(m, estimado) > 0)) {
         const m = vivos.reduce((a, b) => faltaMs(a, estimado) <= faltaMs(b, estimado) ? a : b), ms = faltaMs(m, estimado);
         if (!cabe(ms)) { apreton = Date.now() + 5000; fallo('cupo', m, 0, ''); return null; }
         const c = cupo(m); reservar(c, estimado);
-        salud.esperas++; esperado += ms; await dormir(ms);
-        liberar(c, estimado, true);   // la reserva pasa a ser el envío (sin ningún await entre medias)
+        salud.esperas++; esperado += ms; const sigue = await descansar(ms);
+        liberar(c, estimado, true); if (!sigue) return null;   // la reserva pasa a ser el envío (sin ningún await entre medias)
     }
     let r = await intentar(cadena);
     if (r) { if (esperado) salud.recuperadas++; return r; }
@@ -295,21 +300,21 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
     // Todos los modelos configurados fueron retirados por el proveedor: se usan los que él anuncia
     if ((vision || !modelos?.length) && cadena.every(m => (enfriando.get(m) || 0) > Date.now() + 60e3 && !(agotado.get(m)?.hasta > Date.now()))) return (await intentar((await descubrir(key, vision)).filter(m => !cadena.includes(m)))) || null;
     // Aun así llegó un 429 (el cupo real era menor que el estimado): se espera al primer modelo que se libere y se
-    // reintenta. Acotado: como mucho DOS esperas y 8 s en total entre todas; si no cabe en el plazo, respaldo inmediato.
+    // reintenta. Acotado: como mucho dos esperas (cuatro si puede aguantar más de 8 s) y `aguanta` en total; si no cabe en el plazo, respaldo inmediato.
     // (solo por límite de cupo: un proveedor caído no se arregla esperando unos segundos)
-    for (let vez = 0; vez < 2; vez++) {
+    for (let vez = 0; vez < (aguanta > 8000 ? 4 : 2); vez++) {
         const sat = cadena.filter(m => saturados.has(m) && (enfriando.get(m) || 0) > Date.now());
         if (!sat.length) break;
         // un pequeño desfase aleatorio: que no despierten a la vez todas las peticiones que esperaban al mismo modelo
         const aguarda = Math.min(...sat.map(m => enfriando.get(m))) - Date.now() + 50 + Math.floor(Math.random() * 400);
         if (!cabe(aguarda)) break;
-        salud.esperas++; esperado += aguarda; await dormir(aguarda);
+        salud.esperas++; esperado += aguarda; if (!(await descansar(aguarda))) return null;
         r = await intentar(cadena);
         if (r) { salud.recuperadas++; return r; }
         if (r === null) return null;
     }
     return null;
-    } finally { soltar(); }
+    } finally { if (conTurno) soltar(); }
 }
 
 /** Texto simple. mensajes: [{role:'user'|'assistant', content}] */
