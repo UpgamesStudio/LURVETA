@@ -1,0 +1,404 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 22:21 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAL/0w5TBhG5cw+UUFsWEz9VGAkUTCsHyKch/sgzrV0QR8LwVBbyif3T+WS+yGG+4oI7bhVDQVoNaoU9qv32U6I3xstz3W0Cm68dPFTePkxRWmSnYufbuJYcQmE8JkD1doJrmzneFlsOqFKLxduPVE/21gveZ3tUXCJLB78+8tTTFumbWFNk7Ts5Gzv15fVAuHhOhB1CpIrZFxqH82ErU0fOTMFt91HshWAgbXJOuDvdxQUar/M95igh0HurfhrwV0VYYL3vJH7A3PdSpUt47vBSN/pcgKXKZe9nMvoP19Fqk1+yD0jvyqeIzcAtuOWwlVYcaAxlUdw5i282XbaAHBhLUE8O9LwmYgekiQlqwgFrIyB4q79w/6xcjGx5dApgDS7IZtPZMjT7vhmkiAXSiLh8Qcng7KZJOFDkhoJsoWNVTz9jHQS1UrjJ8r5fkJ8ohLue1Fgtx5BWdnHJiBeNayWSkxySVgoEy052uQDrG7rBwnqHObs1t9ZgNFq/WoFlumWVZVgVpPcCEk6mL5Y9Vmb+49O9hBXTSK/it9UPoENmtOjxlKzU5scIgI9anDdPUR0K1it88yrwv9E2fY5P4gmqVtDdvAg+O0zY1BItYQFLvspjJLcvf1HbAINQIX9KPa7QO98n9uMoL/p4yaJMawh4iz9TIEMyMFTA4fFE92+LqusARngEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcedbe01000 as it is in the protected range from 0x7fce3be00000 to 0x7fcedc000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31927 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.youtube][com.google.android.as][com.android.systemui][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== UN CASO JUSTO DESPUES DE UNA LLAMADA ===
+la llamada antes: mCallState=2
+@@ terminada-nose
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin terminada-nose
+@@ terminada-no
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Pregúntale cómo está y escucha sin juzgar. También puedes llamar al 106 y contar lo que pasa. ¿Lo pongo en el marcador?»
+  panel: escuchando
+@@ fin terminada-no
+@@ terminada-si
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin terminada-si
+@@ terminada-nada
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Sigo aquí. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin terminada-nada
+@@ nocontesta-nose
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  emergencia: la llamada a Camila terminó, duración 0 s
+  emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+  panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin nocontesta-nose
+@@ nocontesta-no
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  emergencia: la llamada a Camila terminó, duración 0 s
+  emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+  panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Pregúntale cómo está y escucha sin juzgar. También puedes llamar al 106 y contar lo que pasa. ¿Lo pongo en el marcador?»
+  panel: escuchando
+@@ fin nocontesta-no
+@@ nocontesta-si
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  emergencia: la llamada a Camila terminó, duración 0 s
+  emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+  panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin nocontesta-si
+@@ nocontesta-nada
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  emergencia: la llamada a Camila terminó, duración 0 s
+  emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+  panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Sigo aquí. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin nocontesta-nada
+@@ sonando-nose
+la llamada antes: mCallState=2
+la llamada después: mCallState=2
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin sonando-nose
+@@ sonando-no
+la llamada antes: mCallState=2
+la llamada después: mCallState=2
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Pregúntale cómo está y escucha sin juzgar. También puedes llamar al 106 y contar lo que pasa. ¿Lo pongo en el marcador?»
+  panel: escuchando
+@@ fin sonando-no
+@@ sonando-si
+la llamada antes: mCallState=2
+la llamada después: mCallState=2
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin sonando-si
+@@ sonando-nada
+la llamada antes: mCallState=2
+la llamada después: mCallState=2
+  ayuda: la tarjeta está en la pantalla
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: Estoy llamando a Camila
+  fin ok=true codigo= pasos=1
+  ayuda: caso abierto
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Sigo aquí. ¿Está en peligro ahora mismo?»
+  panel: escuchando
+  paso: (ayuda: no se registra)
+  fin ok=true codigo= pasos=1
+  panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+  panel: escuchando
+@@ fin sonando-nada
+=== FRENAR UNA LLAMADA DE VERDAD ===
+@@ frena-cuelga
+la llamada antes: mCallState=2
+la llamada después: mCallState=0
+@@ fin frena-cuelga
+@@ frena-antes
+la llamada después: mCallState=0
+  panel: escuchando (una respuesta)
+  panel: dice «Llamo a Camila.»
+  paso: Listo, no llamé a Camila
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  panel: dice «Listo, no llamé a Camila.»
+  panel: escuchando (conversación abierta)
+@@ fin frena-antes
+=== ORDENES CON EL CASO ABIERTO ===
+@@ recado-nati «dile a Nati que ya voy»
+llamada: mCallState=0
+  paso: No encontré WhatsApp en este teléfono
+  fin ok=false codigo= pasos=1
+  panel: dice «No encontré WhatsApp en este teléfono.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin recado-nati
+@@ recado-nati-oido «dile a Nati que ya voy»
+llamada: mCallState=0
+  paso: No encontré WhatsApp en este teléfono
+  fin ok=false codigo= pasos=1
+  panel: dice «No encontré WhatsApp en este teléfono.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin recado-nati-oido
+@@ recado-mama «escríbele a mamá que llego tarde»
+llamada: mCallState=0
+  paso: No encontré WhatsApp en este teléfono
+  fin ok=false codigo= pasos=1
+  panel: dice «No encontré WhatsApp en este teléfono.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin recado-mama
+@@ recado-manda «mándale a Nati que estoy ocupado»
+llamada: mCallState=0
+  paso: No encontré WhatsApp en este teléfono
+  fin ok=false codigo= pasos=1
+  panel: dice «No encontré WhatsApp en este teléfono.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin recado-manda
+@@ recado-gripa «dile a Nati que no puedo respirar de la gripa»
+llamada: mCallState=0
+  paso: No encontré WhatsApp en este teléfono
+  fin ok=false codigo= pasos=1
+  panel: dice «No encontré WhatsApp en este teléfono.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin recado-gripa
+@@ llama-nati «llama a Nati»
+llamada: mCallState=2
+  panel: dice «Llamo a Nati.»
+  emergencia: miro cómo termina la llamada a Nati
+  paso: (llamar: no se registra)
+  fin ok=true codigo= pasos=1
+después: 0 casos nuevos, marcador con el 106
+@@ fin llama-nati
+@@ nati-sola «Nati»
+llamada: mCallState=2
+  panel: dice «Llamo a Nati.»
+  emergencia: miro cómo termina la llamada a Nati
+  paso: (llamar: no se registra)
+  fin ok=true codigo= pasos=1
+después: 0 casos nuevos, marcador con el 106
+@@ fin nati-sola
+@@ a-nati «a Nati»
+llamada: mCallState=2
+  panel: dice «Llamo a Nati.»
+  emergencia: miro cómo termina la llamada a Nati
+  paso: (llamar: no se registra)
+  fin ok=true codigo= pasos=1
+después: 0 casos nuevos, marcador con el 106
+@@ fin a-nati
+@@ musica «pon música»
+llamada: mCallState=0
+  paso: Le di a reproducir
+  fin ok=true codigo= pasos=1
+  panel: dice «Le di a reproducir.»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin musica
+@@ hora «qué hora es»
+llamada: mCallState=0
+  paso: Son las 10:38 de la noche
+  fin ok=true codigo= pasos=1
+  panel: dice «Son las 10:38 de la noche.»
+  panel: dice «¿Necesitas algo más?»
+  panel: escuchando (conversación abierta)
+después: 0 casos nuevos, marcador con el 106
+@@ fin hora
+--- FIN DEL 146 ---
