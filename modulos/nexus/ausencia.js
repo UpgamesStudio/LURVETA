@@ -202,7 +202,7 @@ async function responder(dueno, persona) {
     if (callado && !ayuda) return;
     const r = await Atender.atender({ ...v, ayuda });
     let respuesta = callado ? null : r.respuesta;
-    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
+    const yaAvisado = r.ayuda && String(r.respuesta || '').includes(' ahora mismo. Si est') ? String(r.respuesta || '').replace(`Le estoy avisando a ${v.dueno} ahora mismo.`, `Ya le avisé a ${v.dueno}.`) : `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
     if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !a.avisados.includes(persona)) {
         const urgente = !!r.urgente, _id = new mongoose.Types.ObjectId();
