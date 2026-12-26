@@ -1,0 +1,192 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 23:00 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAABcvFIZZBx7XKMEJgt8D0DNF1JtfxwueKLabJRpFPfHA/MTDImlnP3f1BG+HGgHb6xg1zhNSw3tkZuBbUE0UeJo//a15VdkwuZDC6u5E5tzF7zoI42yw0hjDtTbg5/62UBsw0YuBBpOGxYi3QqY3BT47u5gyXcvDDLYEeLQOTPoc2lOsdCtHXs8sv4HlTM1C5y/LAmCc70Mu+5oECqhnsJvk4T6Z63kMhTkbAjdmiCHbNVFzoUoIcTPExUwmpJpE0XjId+4io+mCE20iam08b/WdjhlaBBL6+ktdrSrTehgBf3Cf4LJDFYWeVlZmNBg/sWEQMG5qZm4O/TlJOgN+ZfMmYhPI9CeyA5nMX0O6X0/f085xWNffqzY+HLlh5guNwWdV3dpVUEO5jGcx4KTR+VNSess2nq9dZup7LMFUIaUU5A2pvO0ItEMRJAVGoc7Z0DkpZyTTQ533n/SMB20iarvfI9pLETWA9bXTwdLrjMhAhczYYh+ACi/lwQwjbxwRq6wuOsKXGoF3NhmbNUFbf+MJPSibQR4efprgPwwQGeiYBWY4Y/qIdaLFQeD92zd2eAiScm9cx5suvhLBAooI4mBAFMrueTM3+8xS2UPDSo/nKxTpeyqoKi800u8j8gUaZxY4Vsl8MC8FBdUNEVBQQAj/Whwy9OoTEP14WDJ7s2V24uX8PQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3795c01000 as it is in the protected range from 0x7f36f5c00000 to 0x7f3795e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 34627 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+=== INSTALA, ACTUALIZA Y ABRE ===
+instala la de antes: Success versionName=0.6.1
+actualiza encima: Success versionName=0.7.0
+Performing Streamed Install
+Success
+adbd is already running as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+abre, la nueva: proceso=si delante=1 cierres=0
+=== SIN RESPUESTA, DICHO ===
+@@ uso-pregunta «qué es una galaxia espiral»
+dijo: «Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 2
+@@ fin uso-pregunta
+12-26 23:03:33.595  4683  4890 I ManosNexa: plan: respuesta 402 en 80 ms
+12-26 23:03:34.542  4683  4890 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-26 23:03:35.688  4683  4683 I ManosNexa: panel: dice «Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-26 23:03:42.390  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:03:47.200  4683  4890 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-26 23:03:47.200  4683  4890 I ManosNexa: paso: (ayuda: no se registra)
+12-26 23:03:47.202  4683  4890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:03:48.001  4683  4683 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-26 23:03:51.728  4683  4890 I ManosNexa: paso: (ayuda: no se registra)
+12-26 23:03:51.729  4683  4890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:03:51.932  4683  4683 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-26 23:03:51.981  4683  4683 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE uso-pregunta ---
+@@ uso-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 2
+@@ fin uso-tarea
+12-26 23:04:03.018  4683  4890 I ManosNexa: paso: (ayuda: no se registra)
+12-26 23:04:03.019  4683  4890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:04:03.289  4683  4683 I ManosNexa: panel: dice «Aquí sigo.»
+12-26 23:04:06.625  4683  4683 I ManosNexa: panel: escuchando
+12-26 23:04:12.548  4683  4890 I ManosNexa: paso: (ayuda: no se registra)
+12-26 23:04:12.549  4683  4890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:04:12.686  4683  4683 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-26 23:04:12.812  4683  4683 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-26 23:04:17.693  4683  4890 I ManosNexa: paso: (ayuda: no se registra)
+12-26 23:04:17.695  4683  4890 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:04:17.841  4683  4683 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-26 23:04:17.876  4683  4683 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE uso-tarea ---
+@@ dia-pregunta «qué es una galaxia espiral»
+dijo: «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin dia-pregunta
+12-26 23:04:29.628  4683  4890 I ManosNexa: ia: sin cupo en /nexus/plan (dia)
+12-26 23:04:29.628  4683  4890 I ManosNexa: plan: respuesta 429 en 846 ms
+12-26 23:04:30.221  4683  4890 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 23:04:30.734  4683  4683 I ManosNexa: panel: dice «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+12-26 23:04:37.364  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:04:41.170  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:04:41.170  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE dia-pregunta ---
+@@ dia-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin dia-tarea
+12-26 23:04:56.289  4683  4890 I ManosNexa: ia: sin cupo en /nexus/plan (dia)
+12-26 23:04:56.289  4683  4890 I ManosNexa: plan: respuesta 429 en 533 ms
+12-26 23:04:56.477  4683  4890 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 23:04:56.723  4683  4683 I ManosNexa: panel: dice «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+12-26 23:05:03.108  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:05:06.812  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:05:06.813  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE dia-tarea ---
+@@ minuto-pregunta «qué es una galaxia espiral»
+dijo: «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin minuto-pregunta
+12-26 23:05:21.973  4683  4890 I ManosNexa: ia: sin cupo en /nexus/plan (minuto)
+12-26 23:05:21.973  4683  4890 I ManosNexa: plan: respuesta 429 en 589 ms
+12-26 23:05:22.302  4683  4890 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 23:05:22.547  4683  4683 I ManosNexa: panel: dice «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+12-26 23:05:28.904  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:05:34.936  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:05:34.937  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE minuto-pregunta ---
+@@ minuto-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin minuto-tarea
+12-26 23:05:50.100  4683  4890 I ManosNexa: ia: sin cupo en /nexus/plan (minuto)
+12-26 23:05:50.100  4683  4890 I ManosNexa: plan: respuesta 429 en 664 ms
+12-26 23:05:50.225  4683  4890 I ManosNexa: fin ok=false codigo=IA_SIN_CUPO pasos=0
+12-26 23:05:50.466  4683  4683 I ManosNexa: panel: dice «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+12-26 23:05:56.823  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:06:02.085  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:06:02.092  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE minuto-tarea ---
+@@ sesion-pregunta «qué es una galaxia espiral»
+dijo: «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin sesion-pregunta
+12-26 23:06:17.400  4683  4890 I ManosNexa: plan: respuesta 401 en 685 ms
+12-26 23:06:17.410  4683  4890 I ManosNexa: fin ok=false codigo=SESION pasos=0
+12-26 23:06:17.672  4683  4683 I ManosNexa: panel: dice «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+12-26 23:06:24.089  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:06:28.500  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:06:28.555  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE sesion-pregunta ---
+@@ sesion-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin sesion-tarea
+12-26 23:06:43.781  4683  4890 I ManosNexa: plan: respuesta 401 en 592 ms
+12-26 23:06:43.785  4683  4890 I ManosNexa: fin ok=false codigo=SESION pasos=0
+12-26 23:06:44.173  4683  4683 I ManosNexa: panel: dice «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+12-26 23:06:50.526  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:06:54.840  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:06:54.841  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE sesion-tarea ---
+@@ sinred-pregunta «qué es una galaxia espiral»
+dijo: «Sin conexión con Lurveta. Si es una emergencia, llama al 123.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 0
+@@ fin sinred-pregunta
+12-26 23:07:14.798  4683  4890 I ManosNexa: plan: la conexión se cortó al abrirla; lo intento otra vez
+12-26 23:07:15.336  4683  4890 I ManosNexa: plan: respuesta 0 en 121 ms
+12-26 23:07:15.455  4683  4890 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-26 23:07:15.645  4683  4683 I ManosNexa: panel: dice «Sin conexión con Lurveta. Si es una emergencia, llama al 123.»
+12-26 23:07:22.014  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:07:26.032  4683  4683 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 23:07:26.033  4683  4683 I ManosNexa: panel: escuchando (conversación abierta)
+--- DETALLE sinred-pregunta ---
+sin cupo, lo del teléfono: 1 y número 0
+=== LA QUE SE REPARTE ===
+la que se reparte, sha256: 5100152d39264cb73a5a8a0140b44b7fc426f50afa9bab737805bcd8ae77169d
+final encima: Success
+final sola: Success
+abre, la final: proceso=si delante=1 cierres=0
+--- FIN DEL 149 ---

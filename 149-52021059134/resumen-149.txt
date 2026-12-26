@@ -1,0 +1,31 @@
+✓ se instala, se actualiza encima y abre sin cerrarse
+✗ uso-pregunta: la voz trae el número una sola vez
+✗ uso-pregunta: su propia voz no llama ni pone el número
+✗ uso-tarea: la voz trae el número una sola vez
+✗ uso-tarea: su propia voz no llama ni pone el número
+✓ dia-pregunta: la voz trae el número una sola vez
+✓ dia-pregunta: su propia voz no llama ni pone el número
+✓ dia-tarea: la voz trae el número una sola vez
+✓ dia-tarea: su propia voz no llama ni pone el número
+✓ minuto-pregunta: la voz trae el número una sola vez
+✓ minuto-pregunta: su propia voz no llama ni pone el número
+✓ minuto-tarea: la voz trae el número una sola vez
+✓ minuto-tarea: su propia voz no llama ni pone el número
+✓ sesion-pregunta: la voz trae el número una sola vez
+✓ sesion-pregunta: su propia voz no llama ni pone el número
+✓ sesion-tarea: la voz trae el número una sola vez
+✓ sesion-tarea: su propia voz no llama ni pone el número
+✓ sinred-pregunta: la voz trae el número una sola vez
+✓ sinred-pregunta: su propia voz no llama ni pone el número
+✓ sin cupo, lo del teléfono se hace y sin la línea
+✓ la que se reparte se instala y abre
+dijo: «Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+dijo: «Aquí sigo.»
+dijo: «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+dijo: «Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando. Si es una emergencia, llama al 123.»
+dijo: «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+dijo: «Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto. Si es una emergencia, llama al 123.»
+dijo: «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+dijo: «Tu sesión terminó. Abre Nexa y entra otra vez. Si es una emergencia, llama al 123.»
+dijo: «Sin conexión con Lurveta. Si es una emergencia, llama al 123.»
+TRAMO 149: 17 bien · 4 mal
