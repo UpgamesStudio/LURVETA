@@ -10,6 +10,7 @@ decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 
 touch "$RUNNER_TEMP/apagando"; $ADB shell reboot > /dev/null 2>&1 || true; sleep 25
 timeout 200 $ADB wait-for-device; timeout 300 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 4; done' "$ADB"
 rm -f "$RUNNER_TEMP/apagando"; $ADB root > /dev/null 2>&1; sleep 6; timeout 60 $ADB wait-for-device; $ADB shell input keyevent 82; sleep 15
+$ADB shell cmd alarm set-timezone "$Z" > /dev/null 2>&1; $ADB shell setprop persist.sys.timezone "$Z" > /dev/null 2>&1; sleep 2      # al reiniciar, el Android de prueba vuelve a la hora UTC
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell "settings put global auto_time 0; locksettings set-disabled true" > /dev/null 2>&1; $ADB shell input keyevent 3
 echo "tras reiniciar: $($ADB shell date '+%H:%M %Z' | tr -d '\r')"; gancho "--es dia_estado 1" 1
 decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 30; sleep 3; foto e72-03-tras-reiniciar; gancho "--es oido 'listo'" 3; marca 'TRAS REINICIAR 72' "$P" 40
