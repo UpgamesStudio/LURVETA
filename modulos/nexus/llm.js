@@ -329,4 +329,6 @@ const estado = () => ({ configurado: disponible(), variable: process.env.GROQ_AP
     cupos: Object.fromEntries([...cupos].map(([m, c]) => [m, { tokensPorMinuto: c.visto ? Math.round(c.rate * 60e3) : null, tokensRestantes: Math.round(alDia(c).tok), enVuelo: c.pend, enReposoS: Math.max(0, Math.round(((enfriando.get(m) || 0) - Date.now()) / 1000)) }])) });
 function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.length ? { muestras: o.length, p50ms: o[Math.floor(o.length * 0.5)], p95ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.95))], p99ms: o[Math.min(o.length - 1, Math.floor(o.length * 0.99))] } : { muestras: 0 }; }
 
-module.exports = { completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+/** Tokens por minuto que da la cuenta, según lo último que contestó el proveedor; null si aún no se sabe. */
+const cupoMinuto = () => salud.cupo?.tokensMin || null;
+module.exports = { cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };

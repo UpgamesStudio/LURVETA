@@ -12,7 +12,7 @@ const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOC
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
 const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') };
 const ESQ = { pagina: ESQUEMA, modelo: ESQUEMA3D, word: ESQUEMA_DOC, pdf: ESQUEMA_DOC, excel: ESQUEMA_HOJA, presentacion: ESQUEMA_PRES };
-const TOPE = { pagina: 3000, modelo: 6000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
+const TOPE = { pagina: 3000, modelo: 8000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
 // Se cargan al usarlos: con la función apagada no ocupan memoria
 let rev; const revisor = () => (rev = rev || require('./armado/revisor3d.cjs'));
 let doc; const documentos = () => (doc = doc || require('./nucleo/documentos'));
@@ -55,10 +55,13 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
     const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0 }, tope = topes.usd[esDoc ? 'documento' : clase];
     const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido;
     let pide = anterior ? `Esto es lo que ya hay:\n${JSON.stringify(anterior)}\n\nLa persona pide este cambio: ${cambio}\n\nDevuelve todo completo con SOLO ese cambio. Lo demás queda idéntico, palabra por palabra, menos una frase que con el cambio ya sería falsa.` : quiere;
+    // Groq rechaza un pedido si lo que se manda más lo que se le deja escribir pasa del cupo por minuto de la cuenta (8.000 en el plan
+    // gratis, probado el 26 dic 2026): se le deja escribir lo que quepa. Con pago por uso el cupo es mucho mayor y manda TOPE.
+    const cabe = pide => Math.max(2000, Math.min(TOPE[clase], (llm.cupoMinuto?.() || 8000) - Math.ceil((sistema.content.length + pide.length + JSON.stringify(ESQ[clase]).length) / 3.2) - 50));
     let mejor = null, sinMejora = 0; const peso = l => l.reduce((a, x) => a + x.peso, 0);
     for (let v = 1; v <= topes.vueltas; v++) {
         await alVivir(v);
-        const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: clase, forma: ESQ[clase] }, maxTokens: TOPE[clase], temperatura: 0.3, esfuerzo: clase === 'modelo' ? 'medium' : 'low', timeout: 75_000 });
+        const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: clase, forma: ESQ[clase] }, maxTokens: cabe(pide), temperatura: 0.3, esfuerzo: clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low', timeout: 75_000 });
         if (!r) return mejor || { ok: false, motivo: 'SIN_IA', uso };
         uso.vueltas = v; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0;
         const j = require('../nexus/llm').parsearJSON(r.mensaje?.content); let x = null, fallas = null;
