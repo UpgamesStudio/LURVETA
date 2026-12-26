@@ -34,6 +34,42 @@ final class Automaticas {
     static List<A> aparta(List<A> tocan, boolean asistencia) { List<A> r = new ArrayList<>(); for (A x : tocan) if (deAsistencia(x.pasos) == asistencia) r.add(x); return r; }
     /** Las que siguen por hacer: si mientras esperaba el plan o el turno ya se hizo, o la borró, no sale otra vez. */
     static List<A> porHacer(List<A> tocan, List<A> guardadas) { List<A> r = new ArrayList<>(); for (A x : tocan) for (A y : guardadas) if (y.id.equals(x.id) && y.ultima <= x.ultima) r.add(x); return r; }
+
+    // ── La fila: lo que tocó y todavía no se pudo, porque Nexa hablaba, había una llamada, una emergencia o un banco delante ──
+    static final class P {
+        String id = "", cuando = "";
+        long t;                                                  // cuándo pasó lo que la arranca
+        boolean dicho, yaNo, plan, bloqueada, avisada, cerrada;  // dicho: su recordatorio ya salió · yaNo: se deshizo (se quitó los audífonos) · plan: falta lo que diga el servidor · cerrada: Android cerró la app mientras esperaba
+    }
+    static final long TARDE = 60_000L, HACER = 10 * 60_000L, AL_ABRIR = 30 * 60_000L, DECIR = 2 * 3600_000L;
+    static boolean conDecir(A a) { if (!a.pide) for (Map<String, String> p : Rutinas.leer(a.pasos)) if ("decir".equals(p.get("tipo"))) return true; return false; }
+    /** Lo que recuerda, junto. */
+    static String recuerda(String pasos) { StringBuilder b = new StringBuilder(); for (Map<String, String> p : Rutinas.leer(pasos)) if ("decir".equals(p.get("tipo"))) b.append(b.length() > 0 ? " " : "").append(p.getOrDefault("texto", "").replaceAll("[.]*$", ".")); return b.toString(); }
+    /** Lo que hace, sin lo que recuerda. */
+    static String sinDecir(String pasos) { StringBuilder b = new StringBuilder(); Matcher o = Pattern.compile("\\{[^{}]*\\}").matcher(pasos); while (o.find()) if (!o.group().contains("\"tipo\":\"decir\"")) b.append(b.length() > 0 ? "," : "").append(o.group()); return "[" + b + "]"; }
+    /**
+     * Qué le toca a una de la fila. `a`: la rutina guardada, o null si la borró, la apagó o suena en otro celular · `libre`: nadie habla ni hay algo más importante · `puede`: lo que hace no necesita desbloquear.
+     * Lo que recuerda se dice aunque sea tarde, con su hora, hasta dos horas; después queda el aviso. Lo que hace se hace si todavía tiene sentido: hasta
+     * diez minutos después (media hora si espera a que desbloquee) y si no se deshizo lo que la arrancó. Si no, queda un aviso y no se hace.
+     */
+    static String turno(P p, A a, long ahora, boolean libre, boolean puede) {
+        if (a == null) return "fuera";
+        long va = Math.max(0, ahora - p.t);
+        if (conDecir(a) && !p.dicho) return va > DECIR ? "aviso" : libre ? "decir" : "espera";
+        if (!a.pide && Rutinas.leer(sinDecir(a.pasos)).isEmpty()) return "fin";
+        if (va > (p.bloqueada ? AL_ABRIR : HACER) || p.yaNo && libre || p.cerrada && !a.cuando.matches("hora:.*|despertar|dormir")) return "tarde";
+        return !libre ? "espera" : puede ? "hacer" : "bloqueada";
+    }
+    /** La señal que deshace a esta: quitarse los audífonos deshace conectarlos. */
+    static String opuesta(String s) { return s.startsWith("con:") ? "sin:" + s.substring(4) : s.startsWith("sin:") ? "con:" + s.substring(4) : s.startsWith("llega:") ? "sale:" + s.substring(6) : s.startsWith("sale:") ? "llega:" + s.substring(5) : ""; }
+    /** Lo que pasó, dicho a tiempo o tarde: «Son las 8:00 de la noche», «Era para las 8:00 de la noche», «Hace un rato conectaste los audífonos». */
+    static String paso(String cuando, long va) { String p = paso(cuando); return va < TARDE || cuando.matches("despertar|dormir") ? p : cuando.startsWith("hora:") ? p.replaceFirst("^(?:Son|Es) ", "Era para ") : "Hace un rato " + minus(p); }
+    /** El aviso de una que no se hizo. Si iba a escribir o a llamar, no dice a quién: se ve con el celular bloqueado. */
+    static String noAlcance(A a, P p) {
+        String que = a.pide ? "preguntarte si lo hacía" : queHace(sinDecir(a.pasos)), h = paso(a.cuando, a.cuando.startsWith("hora:") ? TARDE : 0);
+        return h + (p.yaNo ? ", pero cuando pude ya no era así" : p.bloqueada ? ", pero el celular siguió bloqueado" : ", pero en ese momento no pude") + ". No alcancé a " + que + ".";
+    }
+
     /** De las que tocan ahora, las que se hacen con ese plan. "" es que no se sabe: el servidor no contesta hace más de tres días. */
     static List<A> van(List<A> tocan, String plan) { List<A> r = new ArrayList<>(); for (A x : tocan) if (!Limites.sinRutinas(plan) || deAsistencia(x.pasos)) r.add(x); return r; }
     /** ¿Hay que decirle que quedaron en pausa? Una vez, solo si el servidor lo dijo, y nunca en algo que no se interrumpe. */
