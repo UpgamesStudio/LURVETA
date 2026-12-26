@@ -136,6 +136,7 @@ espera_n 'tampoco oí nada' 1 20
 sleep 3
 decir 'nexa la tele' 1
 espera_n 'panel: dice «¿Qué hago con la tele' 1 25; sleep 3
+gancho "--es oido ''" 1; espera_n 'tampoco oí nada' 2 20; sleep 2      # sin respuesta se cierra: lo que sigue es un pedido nuevo
 echo "wifi tras la pregunta olvidada: $(wifi)"
 marca 'PREGUNTA OLVIDADA' "$F|callada:" 30
 # Le hablan encima mientras dice algo y no era para ella (un ruido): retoma donde iba. Si es «cállate», se calla
