@@ -1230,6 +1230,7 @@ public class ManosNexa extends AccessibilityService {
     }
     private void ayudar(AyudaCaso.Paso p) {
         espera = null; sinClave = false; callaSiNoEntiende = false; ApoyoNexa.queda(p.sigue); ayudaPaso = p;
+        emergencia.yaNoCuida();                // «¿Pudiste hablar con Camila?», de una llamada de antes, no se atraviesa en esta conversación
         yaMismo("[{\"tipo\":\"ayuda\"}]");
     }
     /** El recado se manda igual que siempre; cuando ya no hay nada andando ni preguntado, sale la tarjeta, sin decir nada. */
@@ -1239,8 +1240,9 @@ public class ManosNexa extends AccessibilityService {
     /** No hace fila: lo que Nexa estuviera haciendo se corta, callado. */
     private void yaMismo(String pasos) {
         if (!ocupado && mirandoDelante.get() == 0) { ordenar(pasos); return; }
+        final boolean seDice = paraPanel;      // lo que corta no se cuenta; lo de ayuda sí
         parar = true; decirAlTerminar = false; paraPanel = false;
-        new Thread(() -> { for (int i = 0; i < 60 && ocupado; i++) SystemClock.sleep(100); ordenar(pasos); }, "nexa-ayuda").start();
+        new Thread(() -> { for (int i = 0; i < 60 && ocupado; i++) SystemClock.sleep(100); paraPanel = seDice; ordenar(pasos); }, "nexa-ayuda").start();
     }
     private Hecho pasoDeAyuda() {
         AyudaCaso.Paso p = ayudaPaso; ayudaPaso = null;
@@ -1261,7 +1263,7 @@ public class ManosNexa extends AccessibilityService {
     boolean ayudaSinRespuesta() {
         AyudaCaso.Estado e = ApoyoNexa.viva(); if (e == null || emergencia == null || espera == null || !"ayuda".equals(espera.optString("tipo"))) return false;
         AyudaCaso.Paso p = AyudaCaso.silencio(e, ApoyoNexa.linea(this)); if (p == null) return false;
-        ayudar(p); return true;
+        paraPanel = true; ayudar(p); return true;
     }
     /** Lo contestó el servidor, que reconoció una frase que el teléfono no: sigue igual, y esa vuelta no queda en el hilo. */
     private Hecho ayudaDelServidor(JSONObject r) {

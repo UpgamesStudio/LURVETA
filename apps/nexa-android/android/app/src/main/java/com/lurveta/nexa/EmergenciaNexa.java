@@ -405,6 +405,7 @@ final class EmergenciaNexa {
         final int v = ++cuidaVez; Registro.i(TAG, "emergencia: miro cómo termina la llamada a " + nombre);
         ui.postDelayed(() -> miraCuidada(v, 0), 1500);
     }
+    void yaNoCuida() { ui.post(() -> { cuidaVez++; cuidada = null; }); }
     private void miraCuidada(int v, int seg) {
         if (v != cuidaVez || cuidada == null) return;
         if (activa) { cuidada = null; return; }
