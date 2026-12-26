@@ -34,8 +34,8 @@ gancho "--es peligro normal" 4
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; foto 40-publica-comprar
 gancho "--es oido 'no'" 5
 pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' 2 20; sleep 2; gancho "--es oido 'listo, olvídalo'" 5
-pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' 3 20; sleep 2; gancho "--es oido 'listo'" 5
 marca 'COMPRAR CON NO' "$P" 60
+gancho "--es peligro normal" 3
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'sí, dale'" 6
 marca 'COMPRAR CON SI' "$P" 40
 pedir 'toca eliminar chat' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'mejor no'" 5
@@ -158,7 +158,12 @@ marca 'VER PLANES' "$P" 20
 # Las pantallas de planes y de compra dentro de la app, con datos fijos y sin red: se dibujan desde adentro
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/$PUB/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
-red disable; $ADB shell am start -W -n $PUB/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 12
+# (sin red desde antes de abrirla: con red, el servidor de verdad no conoce la sesión de prueba y la saca)
+red disable; $ADB shell am force-stop $PUB > /dev/null 2>&1; sleep 2
+$ADB shell settings put secure enabled_accessibility_services ""; sleep 1
+$ADB shell settings put secure enabled_accessibility_services $PUB/com.lurveta.nexa.ManosNexa; $ADB shell settings put secure accessibility_enabled 1; sleep 6
+$ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
+$ADB shell am start -W -n $PUB/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 15
 webfoto 49-micro; gancho "--es web 'toca:solo si toco'" 1; gancho "--es web toca:seguir" 4
 gancho "--es web tienda" 1; gancho "--es web 'escribe:qué planes hay'" 7; gancho "--es web pantalla" 1; webfoto 50-planes
 gancho "--es web toca:Premium" 4; gancho "--es web pantalla" 1; webfoto 51-premium

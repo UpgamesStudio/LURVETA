@@ -34,7 +34,7 @@ gancho "--es oido 'espera'" 6
 echo "brillo con espera: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es oido 'gracias'" 2
 marca 'ESPERA' "$P" 30; $ADB logcat -c || true
-sleep 50
+sleep 68      # un minuto entre una y otra, contado desde que se frenó
 gancho "--es auto_audio 'cable|Audifonos|1'" 1
 espera_n 'programada: la hago ahora' 1 40; sleep 4
 echo "brillo sin frenar: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
