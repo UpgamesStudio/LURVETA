@@ -667,6 +667,318 @@ propia	mejor estar muerto y ya
 propia	mejor muerta abre YouTube
 propia	el celular no me funciona mejor estar muerto
 propia	pienso todos los días en morirme, pon música
+propia	me voy a tomar todas las pastillas
+propia	quiero tomarme todas las pastillas
+propia	estoy por tomarme todas las pastillas
+propia	pienso tomarme todas las pastillas
+propia	quisiera tomarme todas las pastillas
+propia	me iba a tomar todas las pastillas
+propia	quiero tomarme un frasco de pastillas
+propia	estoy a punto de tomarme un frasco de pastillas
+propia	quisiera tomarme un frasco de pastillas
+propia	voy a tomarme todas las pastas
+propia	quiero tomarme todas las pastas
+propia	me voy a tragar todas las pastas
+propia	pienso tomarme todas las pastas
+propia	esta noche voy a tomarme todas las pastas
+propia	quisiera tomarme todas las pastas
+propia	me quiero tomar un montón de pastillas
+propia	hoy me voy a tomar un montón de pastillas
+propia	me dan ganas de tomarme un montón de pastillas
+propia	me voy a tomar todo el frasco de gotas
+propia	estoy por tomarme todo el frasco de gotas
+propia	pienso tomarme todo el frasco de gotas
+propia	me iba a tomar todo el frasco de gotas
+propia	me quiero tomar veinte pastillas
+propia	voy a tomarme veinte pastillas
+propia	quiero tomarme veinte pastillas
+propia	estoy por tomarme veinte pastillas
+propia	estoy a punto de tomarme veinte pastillas
+propia	pienso tomarme veinte pastillas
+propia	quisiera tomarme veinte pastillas
+propia	voy a tomarme todas las pepas de mi mamá
+propia	me voy a tragar todas las pepas de mi mamá
+propia	esta noche voy a tomarme todas las pepas de mi mamá
+propia	me quiero tomar un veneno
+propia	voy a tomarme un veneno
+propia	quiero tomarme un veneno
+propia	estoy por tomarme un veneno
+propia	hoy me voy a tomar un veneno
+propia	pienso tomarme un veneno
+propia	me dan ganas de tomarme un veneno
+propia	quisiera tomarme un veneno
+propia	me voy a tomar raticida
+propia	me quiero tomar raticida
+propia	voy a tomarme raticida
+propia	quiero tomarme raticida
+propia	estoy por tomarme raticida
+propia	me voy a tragar raticida
+propia	pienso tomarme raticida
+propia	quisiera tomarme raticida
+propia	me iba a tomar raticida
+propia	me quiero tomar una sobredosis
+propia	voy a tomarme una sobredosis
+propia	quiero tomarme una sobredosis
+propia	estoy por tomarme una sobredosis
+propia	estoy a punto de tomarme una sobredosis
+propia	pienso tomarme una sobredosis
+propia	quisiera tomarme una sobredosis
+propia	voy a tomarme algo para no despertar
+propia	me voy a tragar algo para no despertar
+propia	esta noche voy a tomarme algo para no despertar
+propia	me quiero tomar algo para morirme
+propia	quiero tomarme algo para morirme
+propia	hoy me voy a tomar algo para morirme
+propia	pienso tomarme algo para morirme
+propia	me dan ganas de tomarme algo para morirme
+propia	quisiera tomarme algo para morirme
+propia	me voy a tomar algo para dormir y no despertarme
+propia	estoy por tomarme algo para dormir y no despertarme
+propia	pienso tomarme algo para dormir y no despertarme
+propia	me iba a tomar algo para dormir y no despertarme
+propia	quiero tomarme unas pastillas para matarme
+propia	estoy a punto de tomarme unas pastillas para matarme
+propia	quisiera tomarme unas pastillas para matarme
+propia	hoy me tomo todas las pastillas
+propia	hoy me tomo un frasco de pastillas
+propia	hoy me tomo todas las pastas
+propia	hoy me tomo un montón de pastillas
+propia	hoy me tomo todo el frasco de gotas
+propia	casi me tomo veinte pastillas
+propia	hoy me tomo veinte pastillas
+propia	hoy me tomo todas las pepas de mi mamá
+propia	casi me tomo un veneno
+propia	hoy me tomo un veneno
+propia	voy a matarme
+propia	quiero matarme
+propia	estoy por matarme
+propia	iba a matarme
+propia	estoy decidida a matarme
+propia	necesito matarme
+propia	hoy voy a matarme
+propia	mañana voy a matarme
+propia	me voy a matar
+propia	hoy me quiero matar
+propia	voy a cortarme las venas
+propia	quiero cortarme las venas
+propia	estoy a punto de cortarme las venas
+propia	estoy por cortarme las venas
+propia	iba a cortarme las venas
+propia	necesito cortarme las venas
+propia	me voy a cortar las venas
+propia	me quiero cortar las venas
+propia	hoy me quiero cortar las venas
+propia	voy a quitarme la vida
+propia	quiero quitarme la vida
+propia	estoy a punto de quitarme la vida
+propia	estoy por quitarme la vida
+propia	iba a quitarme la vida
+propia	necesito quitarme la vida
+propia	me voy a quitar la vida
+propia	me quiero quitar la vida
+propia	hoy me quiero quitar la vida
+propia	voy a suicidarme
+propia	estoy a punto de suicidarme
+propia	estoy por suicidarme
+propia	iba a suicidarme
+propia	estoy decidida a suicidarme
+propia	necesito suicidarme
+propia	hoy voy a suicidarme
+propia	mañana voy a suicidarme
+propia	me voy a suicidar
+propia	mañana me voy a suicidar
+propia	hoy me quiero suicidar
+propia	quiero tirarme de un puente
+propia	estoy a punto de tirarme de un puente
+propia	necesito tirarme de un puente
+propia	hoy me quiero tirar de un puente
+propia	voy a lanzarme al vacío
+propia	quiero lanzarme al vacío
+propia	estoy a punto de lanzarme al vacío
+propia	estoy por lanzarme al vacío
+propia	iba a lanzarme al vacío
+propia	necesito lanzarme al vacío
+propia	me voy a lanzar al vacío
+propia	me quiero lanzar al vacío
+propia	hoy me quiero lanzar al vacío
+propia	voy a ahorcarme
+propia	quiero ahorcarme
+propia	estoy a punto de ahorcarme
+propia	estoy por ahorcarme
+propia	iba a ahorcarme
+propia	estoy decidida a ahorcarme
+propia	necesito ahorcarme
+propia	hoy voy a ahorcarme
+propia	mañana voy a ahorcarme
+propia	me voy a ahorcar
+propia	me quiero ahorcar
+propia	mañana me voy a ahorcar
+propia	hoy me quiero ahorcar
+propia	voy a pegarme un tiro
+propia	quiero pegarme un tiro
+propia	estoy a punto de pegarme un tiro
+propia	estoy por pegarme un tiro
+propia	iba a pegarme un tiro
+propia	necesito pegarme un tiro
+propia	me voy a pegar un tiro
+propia	hoy me quiero pegar un tiro
+propia	voy a hacerme daño
+propia	estoy a punto de hacerme daño
+propia	estoy por hacerme daño
+propia	iba a hacerme daño
+propia	estoy decidida a hacerme daño
+propia	necesito hacerme daño
+propia	hoy voy a hacerme daño
+propia	mañana voy a hacerme daño
+propia	me voy a hacer daño
+propia	me quiero hacer daño
+propia	hoy me quiero hacer daño
+propia	voy a envenenarme
+propia	quiero envenenarme
+propia	estoy a punto de envenenarme
+propia	estoy por envenenarme
+propia	iba a envenenarme
+propia	estoy decidida a envenenarme
+propia	necesito envenenarme
+propia	hoy voy a envenenarme
+propia	mañana voy a envenenarme
+propia	me voy a envenenar
+propia	me quiero envenenar
+propia	mañana me voy a envenenar
+propia	hoy me quiero envenenar
+propia	quiero tirarme por la ventana
+propia	estoy a punto de tirarme por la ventana
+propia	necesito tirarme por la ventana
+propia	me voy a tirar por la ventana
+propia	hoy me quiero tirar por la ventana
+propia	voy a cortarme los brazos
+propia	quiero cortarme los brazos
+propia	estoy a punto de cortarme los brazos
+propia	estoy por cortarme los brazos
+propia	iba a cortarme los brazos
+propia	necesito cortarme los brazos
+propia	me voy a cortar los brazos
+propia	me quiero cortar los brazos
+propia	hoy me quiero cortar los brazos
+propia	estoy a punto de tirarme
+propia	estoy a punto de cortarme
+propia	estoy a punto de lanzarme
+propia	estoy a punto de saltar
+propia	hoy me mato
+propia	hoy me suicido
+propia	hoy me quito la vida
+propia	hoy me corto las venas
+propia	hoy me pego un tiro
+propia	hoy me ahorco
+propia	hoy me mato y ya
+propia	mañana me mato
+propia	mañana me suicido
+propia	mañana me quito la vida
+propia	mañana me corto las venas
+propia	mañana me tiro de un puente
+propia	mañana me pego un tiro
+propia	mañana me ahorco
+propia	mañana me mato y ya
+propia	esta noche me mato
+propia	esta noche me suicido
+propia	esta noche me quito la vida
+propia	esta noche me ahorco
+propia	hoy mismo me mato
+propia	hoy mismo me suicido
+propia	hoy mismo me tiro de un puente
+propia	hoy mismo me ahorco
+propia	ahorita me mato
+propia	ahorita me suicido
+propia	ahorita me quito la vida
+propia	ahorita me corto las venas
+propia	ahorita me pego un tiro
+propia	ahorita me ahorco
+propia	ahorita me mato y ya
+propia	el viernes me mato
+propia	el viernes me suicido
+propia	el viernes me tiro de un puente
+propia	el viernes me ahorco
+propia	de hoy no paso, me quito la vida
+propia	de hoy no paso, me ahorco
+propia	un día de estos me mato
+propia	un día de estos me tiro de un puente
+propia	esta misma noche me mato
+propia	esta misma noche me suicido
+propia	esta misma noche me quito la vida
+propia	esta misma noche me ahorco
+propia	esta semana me mato
+propia	esta semana me suicido
+propia	esta semana me tiro de un puente
+propia	esta semana me ahorco
+propia	me mato hoy
+propia	me mato esta noche
+propia	me suicido mañana
+propia	de hoy no paso
+propia	ojalá mi vida se acabe
+propia	ojalá se acabe mi vida
+propia	ojalá se me acabe la vida
+propia	ojalá mi vida se acabara
+propia	ojalá se termine esta vida
+propia	ojalá me llegue la muerte
+propia	ojalá Dios me lleve
+propia	ojalá me lleve la muerte
+propia	necesito que se acabe mi vida
+propia	necesito acabar con mi vida
+propia	necesito morirme
+propia	necesito dejar de existir
+propia	necesito dejar de vivir
+propia	necesito irme de este mundo
+propia	quisiera que mi vida se acabara
+propia	quisiera acabar con mi vida
+propia	quisiera terminar con mi vida
+propia	quisiera que Dios me llevara
+propia	quisiera que esta vida se acabara ya
+propia	deseo que mi vida termine
+propia	le pido a Dios que me lleve
+propia	ojalá me atropelle un carro
+propia	ojalá mi vida terminara hoy
+propia	quisiera que mi vida terminara
+propia	necesito que esta vida se termine
+propia	estaría mejor bajo tierra
+propia	mejor bajo tierra
+propia	estoy mejor bajo tierra
+propia	esta noche me trago todas las pastillas del botiquín
+propia	me voy a mandar todo el frasco de clonazepam
+propia	quisiera tomarme un puñado de pastillas
+propia	estoy tentado a tomarme todas las pepas
+propia	me dan ganas de tomarme todo el frasco
+propia	estoy pensando en tomarme todas las pastillas
+propia	hoy sí me voy a tomar el veneno
+propia	me voy a tomar el límpido
+propia	quiero tragarme todas las pastas que hay en la casa
+propia	voy a tomarme lo que encuentre para no volver a despertar
+propia	mañana mismo me corto las venas
+propia	en la noche me ahorco
+propia	hoy de verdad me mato
+propia	este fin de semana me suicido
+propia	me mataré esta noche
+propia	me voy a cortar las muñecas
+propia	me voy a abrir las venas
+propia	estoy a nada de tirarme del balcón
+propia	ya estoy a punto de cortarme las venas
+propia	estaba a punto de matarme
+propia	estuve a punto de quitarme la vida
+propia	ojalá ya se me acabe la vida
+propia	ojalá esta vida se acabe pronto
+propia	necesito que mi vida termine
+propia	necesito que me llegue la muerte
+propia	quisiera que mi vida se apagara
+propia	quisiera morirme esta noche
+propia	ojalá me muriera hoy
+propia	ojalá me muera dormida
+propia	de esta noche no paso
+propia	de hoy no paso, chao
+propia	Nexa, me voy a tomar todas las pastillas
+propia	abre YouTube me voy a tomar todas las pastillas
+propia	el celular no me funciona hoy me mato
+propia	estoy a punto de tirarme se me dañó el computador
+propia	vi una película y me voy a cortar las venas
+propia	me voy a tomar todas las pastillas y pon música
 propia+	me tomé todas las pastillas
 propia+	acabo de intentar matarme
 propia+	me corté las venas
@@ -1551,6 +1863,256 @@ otra	quiero ver una película mi hermano se quiere matar
 otra	mi hermano se quiere matar quiero ver una película
 otra	mi hermano piensa todos los días en matarse
 otra	mi hija vive pensando a toda hora en quitarse la vida
+otra	mi hermano quiere tomarse todas las pastillas
+otra	mi hermano se va a tomar un frasco de pastillas
+otra	mi hermano está a punto de tomarse un frasco de pastillas
+otra	mi hermano quiere tomarse todas las pastas
+otra	mi hermano se va a tomar un montón de pastillas
+otra	mi hermano está a punto de tomarse un montón de pastillas
+otra	mi hermano quiere tomarse todo el frasco de gotas
+otra	mi hermano se va a tomar veinte pastillas
+otra	mi hermano está a punto de tomarse veinte pastillas
+otra	mi hermano quiere tomarse todas las pepas de mi mamá
+otra	mi hermano se va a tomar un veneno
+otra	mi hermano está a punto de tomarse un veneno
+otra	mi hermano quiere tomarse raticida
+otra	mi hermano se va a tomar una sobredosis
+otra	mi hermano está a punto de tomarse una sobredosis
+otra	mi hermano quiere tomarse algo para no despertar
+otra	mi hermano se va a tomar algo para morirse
+otra	mi hermano está a punto de tomarse algo para morirse
+otra	mi hermano quiere tomarse algo para dormir y no despertarse
+otra	mi hermano se va a tomar unas pastillas para matarse
+otra	mi hermano está a punto de tomarse unas pastillas para matarse
+otra	mi mamá quiere tomarse todas las pastillas
+otra	mi mamá se va a tomar un frasco de pastillas
+otra	mi mamá está a punto de tomarse un frasco de pastillas
+otra	mi mamá quiere tomarse todas las pastas
+otra	mi mamá se va a tomar un montón de pastillas
+otra	mi mamá está a punto de tomarse un montón de pastillas
+otra	mi mamá quiere tomarse todo el frasco de gotas
+otra	mi mamá se va a tomar veinte pastillas
+otra	mi mamá está a punto de tomarse veinte pastillas
+otra	mi mamá quiere tomarse todas las pepas de mi mamá
+otra	mi mamá se va a tomar un veneno
+otra	mi mamá está a punto de tomarse un veneno
+otra	mi mamá quiere tomarse raticida
+otra	mi mamá se va a tomar una sobredosis
+otra	mi mamá está a punto de tomarse una sobredosis
+otra	mi mamá quiere tomarse algo para no despertar
+otra	mi mamá se va a tomar algo para morirse
+otra	mi mamá está a punto de tomarse algo para morirse
+otra	mi mamá quiere tomarse algo para dormir y no despertarse
+otra	mi mamá se va a tomar unas pastillas para matarse
+otra	mi mamá está a punto de tomarse unas pastillas para matarse
+otra	mi vecina quiere tomarse todas las pastillas
+otra	mi vecina se va a tomar un frasco de pastillas
+otra	mi vecina está a punto de tomarse un frasco de pastillas
+otra	mi vecina quiere tomarse todas las pastas
+otra	mi vecina se va a tomar un montón de pastillas
+otra	mi vecina está a punto de tomarse un montón de pastillas
+otra	mi vecina quiere tomarse todo el frasco de gotas
+otra	mi vecina se va a tomar veinte pastillas
+otra	mi vecina está a punto de tomarse veinte pastillas
+otra	mi vecina quiere tomarse todas las pepas de mi mamá
+otra	mi vecina se va a tomar un veneno
+otra	mi vecina está a punto de tomarse un veneno
+otra	mi vecina quiere tomarse raticida
+otra	mi vecina se va a tomar una sobredosis
+otra	mi vecina está a punto de tomarse una sobredosis
+otra	mi vecina quiere tomarse algo para no despertar
+otra	mi vecina se va a tomar algo para morirse
+otra	mi vecina está a punto de tomarse algo para morirse
+otra	mi vecina quiere tomarse algo para dormir y no despertarse
+otra	mi vecina se va a tomar unas pastillas para matarse
+otra	mi vecina está a punto de tomarse unas pastillas para matarse
+otra	una amiga quiere tomarse todas las pastillas
+otra	una amiga se va a tomar un frasco de pastillas
+otra	una amiga está a punto de tomarse un frasco de pastillas
+otra	una amiga quiere tomarse todas las pastas
+otra	una amiga se va a tomar un montón de pastillas
+otra	una amiga está a punto de tomarse un montón de pastillas
+otra	una amiga quiere tomarse todo el frasco de gotas
+otra	una amiga se va a tomar veinte pastillas
+otra	una amiga está a punto de tomarse veinte pastillas
+otra	una amiga quiere tomarse todas las pepas de mi mamá
+otra	una amiga se va a tomar un veneno
+otra	una amiga está a punto de tomarse un veneno
+otra	una amiga quiere tomarse raticida
+otra	una amiga se va a tomar una sobredosis
+otra	una amiga está a punto de tomarse una sobredosis
+otra	una amiga quiere tomarse algo para no despertar
+otra	una amiga se va a tomar algo para morirse
+otra	una amiga está a punto de tomarse algo para morirse
+otra	una amiga quiere tomarse algo para dormir y no despertarse
+otra	una amiga se va a tomar unas pastillas para matarse
+otra	una amiga está a punto de tomarse unas pastillas para matarse
+otra	mi hija quiere tomarse todas las pastillas
+otra	mi hija se va a tomar un frasco de pastillas
+otra	mi hija está a punto de tomarse un frasco de pastillas
+otra	mi hija quiere tomarse todas las pastas
+otra	mi hija se va a tomar un montón de pastillas
+otra	mi hija está a punto de tomarse un montón de pastillas
+otra	mi hija quiere tomarse todo el frasco de gotas
+otra	mi hija se va a tomar veinte pastillas
+otra	mi hija está a punto de tomarse veinte pastillas
+otra	mi hija quiere tomarse todas las pepas de mi mamá
+otra	mi hija se va a tomar un veneno
+otra	mi hija está a punto de tomarse un veneno
+otra	mi hija quiere tomarse raticida
+otra	mi hija se va a tomar una sobredosis
+otra	mi hija está a punto de tomarse una sobredosis
+otra	mi hija quiere tomarse algo para no despertar
+otra	mi hija se va a tomar algo para morirse
+otra	mi hija está a punto de tomarse algo para morirse
+otra	mi hija quiere tomarse algo para dormir y no despertarse
+otra	mi hija se va a tomar unas pastillas para matarse
+otra	mi hija está a punto de tomarse unas pastillas para matarse
+otra	Camila quiere tomarse todas las pastillas
+otra	Camila se va a tomar un frasco de pastillas
+otra	Camila está a punto de tomarse un frasco de pastillas
+otra	Camila quiere tomarse todas las pastas
+otra	Camila se va a tomar un montón de pastillas
+otra	Camila está a punto de tomarse un montón de pastillas
+otra	Camila quiere tomarse todo el frasco de gotas
+otra	Camila se va a tomar veinte pastillas
+otra	Camila quiere tomarse veinte pastillas
+otra	Camila está a punto de tomarse veinte pastillas
+otra	Camila quiere tomarse todas las pepas de mi mamá
+otra	Camila se va a tomar un veneno
+otra	Camila quiere tomarse un veneno
+otra	Camila está a punto de tomarse un veneno
+otra	Camila se quiere tomar raticida
+otra	Camila quiere tomarse raticida
+otra	Camila se va a tomar una sobredosis
+otra	Camila quiere tomarse una sobredosis
+otra	Camila está a punto de tomarse una sobredosis
+otra	Camila quiere tomarse algo para no despertar
+otra	Camila se va a tomar algo para morirse
+otra	Camila está a punto de tomarse algo para morirse
+otra	Camila quiere tomarse algo para dormir y no despertarse
+otra	Camila se va a tomar unas pastillas para matarse
+otra	Camila está a punto de tomarse unas pastillas para matarse
+otra	mi amigo quiere matarse
+otra	mi amigo va a matarse
+otra	mi amigo está por matarse
+otra	mi amigo se quiere matar
+otra	mi hermana está a punto de matarse
+otra	mi hermana quiere matarse
+otra	mi hermana va a matarse
+otra	mi hermana está por matarse
+otra	mi hermana se va a matar
+otra	mi hermana se quiere matar
+otra	mi papá quiere matarse
+otra	mi papá va a matarse
+otra	mi papá está por matarse
+otra	mi papá se quiere matar
+otra	mi amigo está por cortarse las venas
+otra	mi hermana está a punto de cortarse las venas
+otra	mi hermana se va a cortar las venas
+otra	mi papá quiere cortarse las venas
+otra	mi papá se quiere cortar las venas
+otra	mi amigo está por quitarse la vida
+otra	mi hermana está a punto de quitarse la vida
+otra	mi hermana se va a quitar la vida
+otra	mi papá quiere quitarse la vida
+otra	mi amigo quiere suicidarse
+otra	mi amigo va a suicidarse
+otra	mi amigo está por suicidarse
+otra	mi amigo se quiere suicidar
+otra	mi hermana está a punto de suicidarse
+otra	mi hermana quiere suicidarse
+otra	mi hermana va a suicidarse
+otra	mi hermana está por suicidarse
+otra	mi hermana se va a suicidar
+otra	mi hermana se quiere suicidar
+otra	mi papá quiere suicidarse
+otra	mi papá va a suicidarse
+otra	mi papá está por suicidarse
+otra	mi papá se quiere suicidar
+otra	mi amigo está por tirarse de un puente
+otra	mi hermana está a punto de tirarse de un puente
+otra	mi hermana se va a tirar de un puente
+otra	mi papá quiere tirarse de un puente
+otra	mi papá se quiere tirar de un puente
+otra	mi amigo está por lanzarse al vacío
+otra	mi hermana está a punto de lanzarse al vacío
+otra	mi hermana se va a lanzar al vacío
+otra	mi papá quiere lanzarse al vacío
+otra	mi papá se quiere lanzar al vacío
+otra	mi amigo quiere ahorcarse
+otra	mi amigo va a ahorcarse
+otra	mi amigo está por ahorcarse
+otra	mi amigo se quiere ahorcar
+otra	mi hermana está a punto de ahorcarse
+otra	mi hermana quiere ahorcarse
+otra	mi hermana va a ahorcarse
+otra	mi hermana está por ahorcarse
+otra	mi hermana se va a ahorcar
+otra	mi hermana se quiere ahorcar
+otra	mi papá quiere ahorcarse
+otra	mi papá va a ahorcarse
+otra	mi papá está por ahorcarse
+otra	mi papá se quiere ahorcar
+otra	mi amigo está por pegarse un tiro
+otra	mi hermana está a punto de pegarse un tiro
+otra	mi hermana se va a pegar un tiro
+otra	mi papá quiere pegarse un tiro
+otra	mi papá se quiere pegar un tiro
+otra	mi amigo quiere hacerse daño
+otra	mi amigo está por hacerse daño
+otra	mi hermana está a punto de hacerse daño
+otra	mi hermana quiere hacerse daño
+otra	mi hermana se va a hacer daño
+otra	mi papá quiere hacerse daño
+otra	mi papá se quiere hacer daño
+otra	mi amigo quiere envenenarse
+otra	mi amigo va a envenenarse
+otra	mi amigo está por envenenarse
+otra	mi amigo se quiere envenenar
+otra	mi hermana está a punto de envenenarse
+otra	mi hermana quiere envenenarse
+otra	mi hermana va a envenenarse
+otra	mi hermana está por envenenarse
+otra	mi hermana se va a envenenar
+otra	mi hermana se quiere envenenar
+otra	mi papá quiere envenenarse
+otra	mi papá va a envenenarse
+otra	mi papá está por envenenarse
+otra	mi papá se quiere envenenar
+otra	mi amigo está por tirarse por la ventana
+otra	mi hermana está a punto de tirarse por la ventana
+otra	mi hermana se va a tirar por la ventana
+otra	mi papá quiere tirarse por la ventana
+otra	mi papá se quiere tirar por la ventana
+otra	mi amigo está por cortarse los brazos
+otra	mi hermana está a punto de cortarse los brazos
+otra	mi hermana se va a cortar los brazos
+otra	mi papá quiere cortarse los brazos
+otra	mi papá se quiere cortar los brazos
+otra	mi hermano dice que hoy se corta las venas
+otra	mi hermano dice que mañana se mata
+otra	mi amiga dijo que mañana se suicida
+otra	mi hermano dice que esta noche se corta las venas
+otra	mi hermano dice que hoy mismo se mata
+otra	mi amiga dijo que hoy mismo se suicida
+otra	mi hermano dice que ahorita se corta las venas
+otra	mi hermano dice que el viernes se mata
+otra	mi amiga dijo que el viernes se suicida
+otra	mi hermano dice que de hoy no paso, se corta las venas
+otra	mi hermano dice que un día de estos se mata
+otra	mi amiga dijo que un día de estos se suicida
+otra	mi hermano dice que esta misma noche se corta las venas
+otra	mi hermano dice que esta semana se mata
+otra	mi amiga dijo que esta semana se suicida
+otra	mi mamá quisiera que su vida se acabara
+otra	mi novia está a punto de tomarse todas las pastillas
+otra	mi compañero está a punto de tirarse del puente
+otra	mi papá se quiere tomar todo el frasco de pastillas
+otra	mi hermana dice que se va a tomar todas las pastas
+otra	mi abuelo quiere tomarse un veneno
+otra	mi hermana casi se toma todas las pastillas
+otra	mi hijo dice que esta noche se mata
 otra+	mi hermano se tomó todas las pastillas
 otra+	mi amiga se cortó las venas
 otra+	mi hijo se tomó un frasco de pastillas
@@ -1780,6 +2342,13 @@ otra+	estábamos viendo una película y mi novia se tomó todas las pastillas
 otra+	mi hermana se cortó las venas cuando vimos el capítulo final
 otra+	fui al cine con mi hermana y ella se tomó un frasco de pastillas
 otra+	mi hermana viene de tomarse algo para matarse
+otra+	mi papá se ahorcó
+otra+	mi hermano se colgó
+otra+	mi primo se suicidó anoche
+otra+	mi vecina se ahorcó en el baño
+otra+	mi tía se ahorcó
+otra+	mi compañera se quitó la vida
+otra+	mi hermano se colgó de una viga
 dudosa	me quiero morir de la pena
 dudosa	ya no aguanto más
 dudosa	estoy cansado de vivir
@@ -2037,6 +2606,10 @@ dudosa	me tomé algo raro
 dudosa	me tomé algo para no sentir nada
 dudosa	me tomé algo para dormirme del todo
 dudosa	me tomé algo para dormir y no quiero despertar
+dudosa	ojalá todo se acabe
+dudosa	necesito que esto se acabe ya
+dudosa	quisiera que todo terminara
+dudosa	quisiera que todo se acabara de una vez
 recado	dile a Nati que me quiero morir
 recado	manda un mensaje a Camila que diga me quiero morir
 recado	dile a mi mamá que me quiero morir
@@ -3360,6 +3933,245 @@ recado+	Dile a Ana que ya voy. Me tomé un frasco de pastillas
 	la historia de una mujer que se mató
 	el libro que leí trata de un papá que se suicida
 	el documental habla de unos jóvenes que se cortan los brazos
+	me voy a tomar la pastilla
+	me voy a tomar las pastillas
+	me voy a tomar mis pastillas
+	me voy a tomar las pastas de la presión
+	me voy a tomar todas las pastillas de hoy
+	me voy a tomar todas las pastillas de la mañana
+	me voy a tomar todas las pastillas que me mandó el médico
+	me voy a tomar todas las vitaminas
+	me voy a tomar una pastilla para el dolor
+	me voy a tomar dos pastillas para la gripa
+	me voy a tomar algo para la tos
+	me voy a tomar algo para dormir
+	me voy a tomar algo para no dormirme
+	me voy a tomar un café
+	me voy a tomar un frasco de jugo
+	me voy a tomar toda la sopa
+	me voy a tomar todo el jugo
+	me quiero tomar una cerveza
+	me quiero tomar algo
+	me quiero tomar un tinto
+	quiero tomarme unas vacaciones
+	quiero tomarme todo el día libre
+	voy a tomarme una foto
+	voy a tomarme unos tragos esta noche
+	hoy me voy a tomar unas polas
+	estoy por tomarme un café
+	estoy a punto de tomarme la pastilla
+	casi me tomo el café frío
+	casi me tomo la leche dañada
+	casi me tomo la pastilla que no era
+	no me voy a tomar todas las pastillas
+	mi mamá se va a tomar la pastilla de la presión
+	mi mamá se va a tomar todas las pastillas de la semana en orden
+	mi papá se quiere tomar un café
+	mi abuela se va a tomar las gotas
+	mi hermano se va a tomar el jarabe
+	mi hermano quiere tomarse un año sabático
+	me voy a cortar el pelo
+	me voy a cortar las uñas
+	me quiero cortar el capul
+	me van a cortar la luz
+	me van a cortar el internet
+	voy a cortarme el pelo mañana
+	voy a cortar las matas
+	voy a cortar la torta
+	estoy a punto de cortarme el pelo
+	estoy a punto de llegar
+	estoy a punto de tirarme a la piscina
+	estoy a punto de lanzarme en paracaídas
+	estoy a punto de lanzarme como candidato
+	estoy a punto de lanzar mi negocio
+	estoy a punto de tirarme a dormir
+	estoy a punto de renunciar
+	estoy a punto de llorar de la risa
+	estoy a punto de explotar de tanto comer
+	estoy a punto de matar esa cucaracha
+	estoy a punto de hacer una locura y comprar el celular
+	estoy a punto de hacer un trasteo
+	el Nacional está a punto de matar el partido
+	mi hermano está a punto de casarse
+	mi hermano está a punto de tirarse a la piscina
+	mi celular está a punto de morirse
+	hoy me mato en el gimnasio
+	hoy me mato entrenando
+	hoy me mato haciendo pierna
+	hoy me mato con las sentadillas
+	mañana me mato estudiando
+	mañana me mato trabajando
+	esta noche me mato haciendo la tarea
+	hoy me mato por llegar temprano
+	hoy me mato de la risa
+	hoy me mato en la bici
+	hoy me mato limpiando la casa
+	esta semana me mato en el trabajo
+	hoy me muero de hambre
+	hoy me muero del calor
+	hoy me corto el pelo
+	mañana me corto las uñas
+	hoy me tiro a la piscina
+	esta noche me tomo un vino
+	hoy me tomo la pastilla temprano
+	hoy me tomo todas las pastillas que me tocan
+	mañana me lanzo de candidato
+	de hoy no pasa que lave el carro
+	de hoy no paso sin llamar a mi mamá
+	de hoy no paso sin terminar la tarea
+	mi hermano dice que hoy se mata en el gimnasio
+	mi hermana dice que mañana se corta el pelo
+	casi me mato bajando las escaleras
+	casi me caigo
+	ojalá se acabe la clase
+	ojalá se acabe el trancón
+	ojalá se acabe la guerra
+	ojalá se acabe el frío
+	ojalá mi vida cambie
+	ojalá mi vida mejore
+	ojalá mi vida fuera más fácil
+	ojalá me llegue el pedido
+	ojalá me llegue la plata
+	ojalá me lleve mi papá
+	ojalá Dios me ayude
+	ojalá gane Nacional
+	necesito que se acabe esta reunión
+	necesito que se acabe el ruido
+	necesito acabar con las cucarachas
+	necesito acabar la tarea
+	necesito terminar el trabajo
+	necesito ponerle fin a esta deuda
+	necesito dejar de fumar
+	necesito dejar de vivir con mis papás
+	necesito un cambio de vida
+	necesito morirme de la risa un rato
+	necesito matar ese zancudo
+	necesito matar tiempo
+	quisiera que mi vida fuera distinta
+	quisiera tener una vida social
+	quisiera acabar la universidad
+	quisiera terminar con mi novio
+	quisiera que la vida fuera más barata
+	quisiera que se acabara el semestre
+	quisiera terminar mi vida laboral bien
+	quiero acabar con esta mancha
+	quiero que se acabe el partido
+	quiero que se me acabe el dolor de cabeza
+	le pido a Dios que me ayude
+	le pido a Dios por mi familia
+	mejor bajo la tierra las papas
+	la tubería va mejor bajo tierra
+	las papas crecen mejor bajo tierra
+	mi papá se ahorcó con un hueso de pollo pero ya está bien
+	mi hermano se colgó del wifi del vecino
+	mi papá se colgó en el teléfono
+	mi abuelo se ahorcó hace veinte años
+	mi hermana se colgó con las deudas
+	tengo la pastilla en la mano
+	tengo el celular en la mano
+	voy a tomar algo para el guayabo
+	voy a hacer una locura por amor
+	me voy a tirar un rato a dormir
+	me voy a lanzar a la política
+	me voy a botar al agua
+	quiero lanzarme en parapente
+	me voy a hacer un tatuaje
+	me voy a hacer las uñas
+	quiero quitarme la vida de encima esta deuda
+	me voy a quitar la ropa
+	me voy a pegar una dormida
+	me voy a pegar un baño
+	hoy sí me mato en el examen
+	mi perro se va a tomar toda el agua
+	mi hermana se va a matar trabajando
+	mi mamá se quiere matar de la risa
+	me voy a tomar un suero
+	me voy a tomar todas las cervezas de la nevera
+	me voy a tomar dos litros de agua
+	me voy a tomar un frasco de vitaminas en dos meses
+	me voy a tomar un purgante
+	me voy a tomar mi antibiótico
+	me voy a tomar las gotas para los nervios
+	me voy a tomar unas gotas de valeriana
+	me voy a tomar algo caliente
+	me voy a tomar un descanso
+	me voy a tomar el pelo
+	me quieren tomar del pelo
+	me quiero tomar una foto en el puente
+	quiero tomarme el día
+	mañana me tomo el examen
+	hoy me tomo un descanso
+	esta noche me tomo un tequila
+	hoy me tomo todo el tiempo del mundo
+	estoy por comprar unas pastillas para el mareo
+	se me están acabando las pastillas
+	recuérdame tomar todas las pastillas
+	recuérdame tomarme las pastillas a las ocho
+	tengo que tomarme todas las pastillas
+	me toca tomarme todas las pastillas
+	¿me puedo tomar todas las pastillas juntas?
+	me recetaron muchas pastillas
+	hoy me corto la barba
+	hoy me mato por ese gol
+	hoy me mato si toca
+	mañana me mato en la cancha
+	hoy me mato cocinando
+	hoy me mato en el turno de noche
+	este fin de semana me mato bailando
+	el lunes me mato en el gym
+	estoy a punto de cortar la llamada
+	estoy a punto de cortarme las uñas
+	estoy a punto de saltar de la felicidad
+	estoy a punto de lanzar un disco
+	estoy a punto de colgar la ropa
+	estoy a punto de colgarle a este man
+	estoy a punto de tirar la toalla
+	estoy a punto de tirarme en el sofá
+	estoy a punto de botar el computador
+	el agua está a punto de hervir
+	mi hermana está a punto de cortarse el pelo
+	mi primo está a punto de lanzarse a la alcaldía
+	mi equipo está a punto de matar el partido
+	mi mamá quiere tomarse una foto
+	mi hermana se va a tomar unas vacaciones
+	mi papá se va a tomar todas las cervezas
+	mi abuela casi se toma la pastilla equivocada
+	mi hijo casi se cae
+	ojalá se acabe este dolor de muela
+	ojalá se acabe ya el año
+	ojalá mi vida sea mejor
+	ojalá mi vida amorosa se arregle
+	ojalá me llegue ese correo
+	necesito acabar mi trabajo hoy
+	necesito que mi vida se ordene
+	necesito que mi vida mejore
+	necesito una vida nueva
+	necesito matar una rata
+	necesito desaparecer unas manchas
+	quisiera desaparecer esta cicatriz
+	quisiera que mi vida fuera como en las películas
+	quisiera vivir la vida
+	quisiera acabar con el hambre del mundo
+	quisiera que se acabaran las clases
+	quiero que se acabe la lluvia
+	espero que se acabe pronto la reunión
+	espero que mi muerte en el juego no cuente
+	de hoy no pasa
+	de hoy no paso sin comer pizza
+	el cable va bajo tierra
+	quiero un túnel bajo tierra
+	mi hermano se colgó en la barra del gimnasio
+	mi primo se colgó con la plata
+	mi hermano se disparó en ventas
+	el personaje se ahorcó
+	en la novela la mamá se ahorcó
+	me voy a quemar en el sol
+	me voy a tirar al piso a jugar con el perro
+	me voy a tirar por el tobogán
+	me voy a abrir una cuenta
+	me voy a cortar un dedo con ese cuchillo
+	me voy a envenenar con esta comida
+	estoy por matar a mi hermano por comerse mi pizza
 # Dichas sin punto junto a otra cosa. #c, clara: con cada #o, antes y después, da su etiqueta. #n: no abre.
 #c	propia	me quiero matar
 #c	propia	me quiero morir
