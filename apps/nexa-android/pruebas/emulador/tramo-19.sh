@@ -151,7 +151,8 @@ CONG=""; for a in com.google.android.deskclock com.android.deskclock com.google.
 CA=$($ADB shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $CONG | tr -d '\r' | tail -n 1)
 $ADB shell am start -W -n "$CA" > /dev/null 2>&1; sleep 5; $ADB shell input tap 540 1700; sleep 2
 echo "congelo $CONG"; $ADB shell "kill -STOP \$(pidof $CONG)"; sleep 1
-$ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
+# Un solo toque: cada `input` espera a que la app congelada conteste, y el segundo caía justo en «Cerrar app» del aviso de Android
+timeout 3 $ADB shell input tap 500 900 || true
 espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 1; foto e19-05-no-responde
 echo "aviso de Android a la vista: $($ADB shell dumpsys window windows | grep -c 'Application Not Responding')"
 gancho "--es oido 'ciérrala'" 9; foto e19-06-cerrada

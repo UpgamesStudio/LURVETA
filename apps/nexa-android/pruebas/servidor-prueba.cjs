@@ -202,6 +202,13 @@ http.createServer((req, res) => {
       if (!ult || ult.quien !== 'ellos') return json(400, { ok: false });
       const r = (respuesta, extra = {}) => json(200, { ok: true, respuesta, urgente: false, motivo: '', resumen: texto.slice(0, 200), fin: false, aviso: false, ...extra });
       if (deNexa >= 5) return r(null, { fin: true });
+      // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
+      if (d.trato) {
+        const q = d.trato, hola = `Hola${q.carino && n ? `, ${n}` : ''}. Soy Nexa, la asistente de ${DUENO}.`; console.log('   trato:', JSON.stringify(q));
+        if (q.dato && /cu[aá]nto|precio/i.test(texto)) return r(`${ya ? '' : `${hola} `}Sobre eso ${ya ? `${DUENO} ` : ''}me dejó dicho: ${q.dato}.`, { motivo: 'pregunta el precio' });
+        if (q.recado) return r(`${hola} ${q.usted ? 'Recibí su mensaje' : 'Recibí tu mensaje'} y se lo paso.`, { fin: true, motivo: texto });
+        if (!ya) return r(q.usted ? `${hola} ¿Qué necesita? Se lo paso.` : `Hola, ${n}. Soy Nexa, la asistente de ${DUENO}. Ahorita está ocupado, pero me dejó pendiente de ti. ¿Le digo algo, o es urgente?`);
+      }
       if (/respuesta automatica|gracias por escribirnos/i.test(texto)) return r(null, { fin: true, motivo: 'respuesta automática' });
       if (deNexa >= 4) return r(fam ? `Ya le dejé todo dicho, ${n}. Él te escribe apenas pueda.` : `Ya le dejé todo a ${DUENO}. Él te escribe apenas pueda.`, { fin: true });
       if (/urgente|llaves/i.test(texto)) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`,
@@ -376,6 +383,13 @@ http.createServer((req, res) => {
         } else { const m = nodos.find(x => x.t === 'Mamita' && x.k); accion = m ? { tipo: 'tocar', i: m.i, nota: 'Entrando a Mamita' } : { tipo: 'fin', mensaje: 'No encontré a Mamita.' }; }
         console.log('   →', JSON.stringify(accion));
         return json(200, { ok: true, accion });
+      }
+      // 0.7, lámina 16: la guía en la pantalla de perfil de mentira. Editar, la foto, la clave, un botón sin nombre y ya
+      if (d.guia && nodos.some(n => /perfil/i.test(n.t || ''))) {
+        const h = d.historial || [], de = re => nodos.find(x => re.test(x.t || '') || re.test(x.d || '')), hecho = re => h.some(x => re.test(x.texto || ''));
+        const clave = nodos.find(n => n.p), mudo = nodos.find(n => n.k && !n.t && !n.d && !n.e), editar = de(/^Editar$/);
+        accion = editar ? { tipo: 'tocar', i: editar.i } : !hecho(/Tu foto/) && de(/Tu foto/) ? { tipo: 'tocar', i: de(/Tu foto/).i } : !hecho(/clave/) && clave ? { tipo: 'tocar', i: clave.i } : !hecho(/no tenía nombre/) && mudo ? { tipo: 'tocar', i: mudo.i } : { tipo: 'fin', mensaje: 'Tu foto quedó cambiada.' };
+        console.log('   (guía) →', JSON.stringify(accion)); return json(200, { ok: true, accion });
       }
       // Con la lista de acciones directas, el cerebro pide «volumen» en vez de tocar la pantalla
       if (/como para dormir/.test(d.tarea || '')) {

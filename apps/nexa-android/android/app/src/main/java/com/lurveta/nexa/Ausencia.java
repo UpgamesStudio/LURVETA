@@ -127,8 +127,8 @@ final class Ausencia {
         Matcher m = Pattern.compile("Le estoy avisando a ([^.,]+?) ahora mismo(?:, ([^.]+))?\\.").matcher(r);
         if (m.find()) return r.substring(0, m.start()) + (m.group(2) != null ? "Ya le avisé, " + m.group(2) + "." : "Ya le avisé a " + m.group(1) + ".") + r.substring(m.end());
         // clientes, quiere hablar: «Le estoy avisando al dueño que quieres hablar con él. ¿Prefieres…?» → «Ya le avisé que quieres hablar con él. ¿Prefieres…?»
-        m = Pattern.compile("Le estoy avisando a [^.,]+? que quieres").matcher(r);
-        if (m.find()) return r.substring(0, m.start()) + "Ya le avisé que quieres" + r.substring(m.end());
+        m = Pattern.compile("Le estoy avisando a [^.,]+? que quiere(s?)").matcher(r);
+        if (m.find()) return r.substring(0, m.start()) + "Ya le avisé que quiere" + m.group(1) + r.substring(m.end());
         return r;
     }
 

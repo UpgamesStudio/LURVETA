@@ -81,7 +81,11 @@ final class InicioNexa {
             inicio = null; frente(false); if (enlazado) try { c.getApplicationContext().unbindService(hilo); } catch (Exception ignorada) { /* ya suelto */ } enlazado = false;
         }
     }
-    private static void frente(boolean si) { if (alFrente == si) return; alFrente = si; Quien q = quien; if (q != null) q.frente(si); }
+    private static void frente(boolean si) { if (alFrente == si) return; alFrente = si; Quien q = quien; if (q != null) q.frente(si || conMano); }
+    /** «Cámara con la mano» está delante: la burbuja se guarda y lo que Nexa dice sale solo en su ventana de allá, sin taparla. */
+    private static volatile boolean conMano;
+    static void camaraDelante(boolean si) { if (BuildConfig.PUBLICA || conMano == si) return; conMano = si; Registro.i(TAG, "inicio: la cámara con la mano " + (si ? "delante, dibuja ella" : "se fue")); Quien q = quien; if (q != null) q.frente(si || alFrente); }
+    static boolean dibujaAlla() { return !BuildConfig.PUBLICA && (alFrente || conMano); }
 
     private static final Messenger OYE = new Messenger(new Handler(Looper.getMainLooper(), x -> {
         if (x.what != DEL_INICIO || x.sendingUid != android.os.Process.myUid()) return true;
@@ -114,10 +118,10 @@ final class InicioNexa {
     // ── Lo que se dibuja allá ──
     private static Bundle b(String op) { Bundle b = new Bundle(); b.putString("op", op); return b; }
     private static boolean envia(Bundle b) { Messenger g = inicio; if (g == null) return false; try { Message m = Message.obtain(null, ORDEN); m.setData(b); g.send(m); return true; } catch (Exception e) { inicio = null; return false; } }
-    static void di(String op) { if (alFrente()) envia(b(op)); }
-    static void di(String op, String texto, double segundos) { if (!alFrente()) return; Bundle x = b(op); x.putString("texto", texto); x.putDouble("segundos", segundos); envia(x); }
-    static void nivel(double n) { if (!alFrente()) return; Bundle x = b("nivel"); x.putDouble("n", n); envia(x); }
-    static void preguntar(String q, String[] ops) { if (!alFrente()) return; Bundle x = b("preguntar"); x.putString("titulo", "Nexa"); x.putString("texto", q); x.putStringArray("opciones", ops == null ? new String[0] : ops); envia(x); }
+    static void di(String op) { if (dibujaAlla()) envia(b(op)); }
+    static void di(String op, String texto, double segundos) { if (!dibujaAlla()) return; Bundle x = b(op); x.putString("texto", texto); x.putDouble("segundos", segundos); envia(x); }
+    static void nivel(double n) { if (!dibujaAlla()) return; Bundle x = b("nivel"); x.putDouble("n", n); envia(x); }
+    static void preguntar(String q, String[] ops) { if (!dibujaAlla()) return; Bundle x = b("preguntar"); x.putString("titulo", "Nexa"); x.putString("texto", q); x.putStringArray("opciones", ops == null ? new String[0] : ops); envia(x); }
     /** ¿Está oyendo su nombre? Sin eso, el inicio no ofrece «Di «nexa»». */
     static void estado() { if (!BuildConfig.PUBLICA) { Quien q = quien; if (inicio == null || q == null) return; Bundle x = b("estado"); x.putBoolean("si", q.oye()); envia(x); } }
 
@@ -167,10 +171,12 @@ final class InicioNexa {
 
     // ── Las órdenes ──
     /** Abre Lurveta OS. Abrirlo no lo pone de inicio: eso lo decide la persona allá, con la ventana de Android. */
-    static boolean abrir(Context c) {
+    static boolean abrir(Context c) { return abrir(c, "inicio"); }
+    /** `pantalla`: inicio, todas, hoy o ajustes. Va en el Intent: por el puente se perdía si el inicio todavía estaba arrancando. */
+    private static boolean abrir(Context c, String pantalla) {
         if (!BuildConfig.PUBLICA) {
             mirar(c); if (!OrdenInicio.hay) return false; enlazar(c);
-            try { c.startActivity(new Intent().setClassName(c, "com.lurveta.os.InicioActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { Registro.w(TAG, "inicio: no abrió", e); }
+            try { c.startActivity(new Intent().setClassName(c, "com.lurveta.os.InicioActivity").putExtra("pantalla", pantalla).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { Registro.w(TAG, "inicio: no abrió", e); }
         }
         return false;
     }
@@ -192,8 +198,7 @@ final class InicioNexa {
                 espera(); enlazar(c); try { c.startActivity(MANO(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { Registro.w(TAG, "inicio: no abrió la cámara", e); return new ManosNexa.Hecho(t, false, "No pude abrir la cámara con la mano"); }
                 return new ManosNexa.Hecho(t, true, "Aquí está la cámara con la mano. Toca «Empezar» y junta el pulgar y el índice para elegir");
             }
-            boolean ya = OrdenInicio.puesto; if (!abrir(c)) return new ManosNexa.Hecho(t, false, "No pude abrir Lurveta OS");
-            final String pantalla = que.equals("poner") ? "ajustes" : que; UI.postDelayed(() -> { Bundle x = b("inicio"); x.putString("texto", pantalla); envia(x); }, inicio == null ? 1800 : 500);
+            boolean ya = OrdenInicio.puesto; if (!abrir(c, que.equals("poner") ? "ajustes" : que)) return new ManosNexa.Hecho(t, false, "No pude abrir Lurveta OS");
             switch (que) {
                 case "poner": return new ManosNexa.Hecho(t, true, ya ? "Lurveta OS ya es tu inicio" : "Este es Lurveta OS. Toca «Usar como mi inicio» y Android te pregunta. Puedes volver al tuyo cuando quieras");
                 case "todas": return new ManosNexa.Hecho(t, true, "Aquí están tus apps");

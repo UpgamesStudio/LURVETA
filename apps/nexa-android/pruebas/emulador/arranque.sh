@@ -12,7 +12,7 @@ done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
 "$SDK/emulator/emulator" -list-avds
 ls "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2>/dev/null || true
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back "$([ "$T" = 20 ] && echo virtualscene || echo none)" -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
 sleep 45
 echo "--- registro del emulador (45 s) ---"; tail -n 40 "$RUNNER_TEMP/emulador.log"
 # Vigia: el emulador a veces se cae solo (fallo de segmento al pintar paginas web). Si pasa, se deja escrito y se

@@ -267,7 +267,7 @@ public class EncargosNexa extends JobService {
             .put("motivo", Encargos.motivo(e.optString("estado"), motivo(e))).put("texto", r == null ? "" : r.optString("texto"));
         // Con «es» cada uno en la lista de los demás
         v.put("resumen", es(e, "trabajando") ? va == 0 ? "Empezando" : "Voy en el paso " + va + (pasos.length() > va ? " de " + pasos.length() : "") : es(e, "fila") ? "En fila, sigue después" : es(e, "pausa") ? "En pausa" : es(e, "espera_si") ? "Te espera" : es(e, "cancelado") ? "Cancelado" : fin == 0 ? "" : (es(e, "fallo") ? "No se pudo, " : "Terminado ") + cuando(fin));
-        if (fin > 0) v.put("fin", "Terminé " + (dias(fin) == 0 ? "a " + hora(fin) : cuando(fin)) + (apagado ? ", con tu celular apagado." : "."));
+        if (fin > 0) { String m = dias(fin) == 0 ? "a " + hora(fin) : cuando(fin); v.put("fin", "Terminé " + m + (apagado ? ", con tu celular apagado." : m.endsWith(".") ? "" : ".")); }
         if (entera) { List<String[]> f = es(e, "listo") ? tabla(c, e) : new ArrayList<>(); if (f.size() > 1) { JSONArray filas = new JSONArray(); for (String[] x : f) filas.put(new JSONArray(java.util.Arrays.asList(x))); JSONArray cols = new JSONArray(); for (int k : Encargos.columnas(f)) cols.put(k); v.put("filas", filas).put("cols", cols); } }
         return v;
     }

@@ -36,15 +36,15 @@ public class SeguroActivity extends Activity {
         enApps = false; android.graphics.Point r = new android.graphics.Point(); getWindowManager().getDefaultDisplay().getRealSize(r); double baja = Math.max(-70, Math.min(60, r.y / k - 857)); f = new FrameLayout(this); f.setBackgroundColor(0xFF09090B); setContentView(f);
         f.addView(new Aro(this), caja(0, 0, 390, 857 + 60)); texto("Algo falló dos veces", 312, 30, 0xFFF4F1EC, true).setContentDescription("Algo falló dos veces"); texto("Este es un inicio sencillo.", 354, 17, 0xFF9A948C, false); texto("Tu celular funciona igual.", 379, 17, 0xFF9A948C, false);
         boton("Llamar", 448, 22, 0xFFF2A65A, 0xFF09090B, v -> ir(new Intent(Intent.ACTION_DIAL))); boton("Todas tus apps", 532, 20, 0xFF151418, 0xFFF4F1EC, v -> apps()); boton("Volver a mi inicio de siempre", 616, 20, 0xFFF4F1EC, 0xFF09090B, v -> devolver(this));
-        String n = emergencia(this); TextView e = texto(n.isEmpty() ? "Emergencia" : "Emergencia: " + n, 722 + baja * .5, 16, 0xFFF2A65A, true); toque(e, v -> ir(paraEmergencia(n))); TextView o = texto("Intentar otra vez con Lurveta OS", 756 + baja * .5, 15, 0xFFF4F1EC, false); toque(o, v -> { startActivity(new Intent(this, InicioActivity.class).putExtra(InicioActivity.LIMPIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); finish(); });
+        String n = emergencia(this); TextView e = texto(n.isEmpty() ? "Emergencia" : "Emergencia: " + n, 722 + baja * .5, 16, 0xFFF2A65A, true); toque(e, v -> emergencia(this, n)); TextView o = texto("Intentar otra vez con Lurveta OS", 756 + baja * .5, 15, 0xFFF4F1EC, false); toque(o, v -> { startActivity(new Intent(this, InicioActivity.class).putExtra(InicioActivity.LIMPIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); finish(); });
     }
-    /** El número de emergencia de donde está el celular, si Android confirma que ahí lo es; si no, uno que Android sí reconozca. "" si ninguno. */
+    /** El número de emergencia de donde está el celular, o "" si no se sabe con certeza. */
     static String emergencia(Context c) {
-        String p = ""; TelephonyManager m = null; try { m = (TelephonyManager) c.getSystemService(TELEPHONY_SERVICE); if (m != null) { p = m.getNetworkCountryIso(); if (p == null || p.isEmpty()) p = m.getSimCountryIso(); } } catch (RuntimeException ignorada) { /* sin línea */ }
-        if (p == null || p.isEmpty()) p = java.util.Locale.getDefault().getCountry(); String de = "112"; for (String[] x : NUMEROS) if ((" " + x[1] + " ").contains(" " + p.toUpperCase(java.util.Locale.ROOT) + " ")) de = x[0];
-        for (String n : new String[] { de, "112", "911" }) try { if (m != null && android.os.Build.VERSION.SDK_INT < 29) return de; else if (m != null && m.isEmergencyNumber(n)) return n; } catch (RuntimeException | LinkageError e) { return de; } return "";
+        try {
+            final TelephonyManager m = (TelephonyManager) c.getSystemService(TELEPHONY_SERVICE); if (m == null) return "";
+            return Emergencia.numero(m.getNetworkCountryIso(), m.getSimState() == TelephonyManager.SIM_STATE_READY, n -> { try { return android.os.Build.VERSION.SDK_INT >= 29 ? m.isEmergencyNumber(n) : android.telephony.PhoneNumberUtils.isEmergencyNumber(n); } catch (RuntimeException | LinkageError e) { return false; } });
+        } catch (RuntimeException e) { return ""; }
     }
-    private static final String[][] NUMEROS = { { "123", "CO" }, { "911", "MX AR EC PE VE PY UY CR PA HN SV DO PR US CA GT" }, { "133", "CL" }, { "190", "BR" }, { "110", "BO" }, { "118", "NI" }, { "106", "CU" } };
     /** Con número, queda marcado; sin él, el teclado de emergencia de Android. */
     static Intent paraEmergencia(String n) { return n.isEmpty() ? new Intent("com.android.phone.EmergencyDialer.DIAL") : new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n)); }
     static final String CASA = "com.lurveta.os.Casa";
@@ -58,6 +58,8 @@ public class SeguroActivity extends Activity {
     private TextView texto(String s, double y, double z, int c, boolean fuerte) { TextView t = new TextView(this); t.setText(s); t.setTextColor(c); t.setTextSize(0, (float) (z * k)); t.setTypeface(fuerte ? t5 : t4); t.setGravity(Gravity.CENTER); t.setIncludeFontPadding(false); f.addView(t, caja(0, y - 6, 390, z * 1.2 + 12)); return t; }
     private void toque(TextView t, View.OnClickListener o) { t.setOnClickListener(o); t.setFocusable(true); }
     private void boton(String s, double y, double z, int fondo, int c, View.OnClickListener o) { android.widget.Button b = new android.widget.Button(this); b.setText(s); b.setAllCaps(false); b.setTextColor(c); b.setTextSize(0, (float) (z * k)); b.setTypeface(t5); b.setStateListAnimator(null); GradientDrawable g = new GradientDrawable(); g.setColor(fondo); g.setCornerRadius((float) (36 * k)); b.setBackground(g); b.setOnClickListener(o); f.addView(b, caja(24, y, 342, 72)); }
+    /** Si el celular no deja abrir su teclado de emergencia, el de llamar con el 112, que cualquier celular reconoce. */
+    static void emergencia(Activity a, String n) { try { a.startActivity(paraEmergencia(n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { a.startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } }
     private void ir(Intent i) { try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { android.widget.Toast.makeText(this, "No pude abrirla", android.widget.Toast.LENGTH_LONG).show(); } }
     private void apps() {
         enApps = true; PackageManager m = getPackageManager(); List<ResolveInfo> l = m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0); l.sort(new ResolveInfo.DisplayNameComparator(m)); String[] n = new String[l.size()]; for (int i = 0; i < n.length; i++) n[i] = l.get(i).loadLabel(m).toString();

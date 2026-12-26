@@ -133,6 +133,7 @@ final class ContestoNexa {
         JSONArray fam = new JSONArray();
         if (lurveta) for (Map.Entry<String, String> e : enLurveta(c).entrySet()) fam.put(new JSONObject().put("usuario", e.getValue()).put("nombre", nombre(e.getKey())));
         b.put("familia", fam);
+        JSONArray tratos = TratoNexa.enLurveta(c); if (!TratoNexa.tratos(c).isEmpty()) b.put("fino", true).put("tratos", tratos);
         return b;
     }
 
@@ -219,7 +220,8 @@ final class ContestoNexa {
     // ── El reloj de la ausencia y los avisos de Lurveta ──
     private static final Runnable[] vigia = { null };
 
-    static void vigilar(final Context c) {
+    static void vigilar(final Context c) { vigilar(c, false); }
+    static void vigilar(final Context c, boolean ya) {
         final Context app = c.getApplicationContext();
         synchronized (vigia) {
             if (vigia[0] != null) hilo().removeCallbacks(vigia[0]);
@@ -230,7 +232,7 @@ final class ContestoNexa {
                 if (x.lurveta) try { avisosDeLurveta(app, x); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudieron mirar los avisos de Lurveta"); }
                 hilo().postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
             } };
-            hilo().postDelayed(vigia[0], pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
+            hilo().postDelayed(vigia[0], ya ? 0 : pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
         }
     }
 
@@ -358,6 +360,7 @@ final class ContestoNexa {
                 java.util.Set<String> codigos = Limites.codigos(junto.toString());
                 for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", Limites.tapar(p.turnos.get(i)[1], codigos)));
                 b = new JSONObject().put("canal", "business").put("voz", p.voz).put("nombre", p.nombre).put("conversacion", conv).put("deNexa", p.deNexa);
+                JSONObject trato = TratoNexa.para(c, titulo, "familia".equals(p.voz)); if (trato != null) b.put("trato", trato);
             } catch (Exception e) { return; }
         }
         Red.Respuesta r;

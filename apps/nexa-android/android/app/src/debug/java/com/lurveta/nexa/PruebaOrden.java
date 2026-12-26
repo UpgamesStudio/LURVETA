@@ -76,6 +76,13 @@ public class PruebaOrden extends BroadcastReceiver {
             // Punto 41, «Contesto por ti»: contestar al segundo, mirar la hora y Lurveta seguido, y empezar de cero
             if (i.hasExtra("contesto_ritmo")) { ContestoNexa.pruebaRitmoMs = Long.parseLong(i.getStringExtra("contesto_ritmo")); Log.i("ManosNexa", "prueba: contesto a los " + ContestoNexa.pruebaRitmoMs + " ms"); return; }
             if (i.hasExtra("contesto_vigia")) { ContestoNexa.pruebaVigiaMs = Long.parseLong(i.getStringExtra("contesto_vigia")); Log.i("ManosNexa", "prueba: contesto mira cada " + ContestoNexa.pruebaVigiaMs + " ms"); return; }
+            // 0.7: el horario de «Contesto por ti», como si fuera su hora: empieza en este minuto y dura dos horas; o solo lo que hay guardado
+            if (i.hasExtra("contesto_hora")) {
+                android.content.SharedPreferences ph = app.getSharedPreferences("nexa_ausencia", 0);
+                if ("ya".equals(i.getStringExtra("contesto_hora"))) { java.util.Calendar q = java.util.Calendar.getInstance(); int m0 = q.get(java.util.Calendar.HOUR_OF_DAY) * 60 + q.get(java.util.Calendar.MINUTE); ph.edit().putString("horario", "127," + m0 + "," + (m0 + 120) % 1440 + ",0,1").commit(); }
+                if (!"mira".equals(i.getStringExtra("contesto_hora"))) TratoNexa.alSonar(app);
+                Log.i("ManosNexa", "prueba: horario " + ph.getString("horario", "ninguno") + ", encendida " + ContestoNexa.encendida(app) + ", tratos " + TratoNexa.tratos(app).size()); return;
+            }
             if (i.hasExtra("contesto_borrar")) { ContestoNexa.borrarParaPrueba(app, "todo".equals(i.getStringExtra("contesto_borrar"))); Log.i("ManosNexa", "prueba: contesto por ti, de cero"); return; }
             if (i.hasExtra("libre")) { ManosNexa mm = ManosNexa.viva; String no = mm == null ? "sin manos" : mm.libreParaPrueba(); Log.i("ManosNexa", "prueba: libre=" + (no == null ? "si" : "no (" + no + ")")); return; }
             if (i.hasExtra("calla")) { ManosNexa mm = ManosNexa.viva; Log.i("ManosNexa", "prueba: hablar primero: " + (mm == null ? "sin manos" : mm.porQueCallaParaPrueba())); return; }
@@ -301,6 +308,11 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("auto_audio")) { String[] x = i.getStringExtra("auto_audio").split("\\|"); new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (ManosNexa.viva != null) ManosNexa.viva.solas.conectado(x[0], x[1], x[2].equals("1")); }); return; }
             // 0.7: «Tu día» y el informe a su hora, y una pasada por las alertas, sin esperar
             if (i.hasExtra("creador_suena")) { CreadorNexa.alSonar(app, i.getStringExtra("creador_suena"), System.currentTimeMillis()); return; }
+            // La hora de la primera que quedó para más tarde, ya
+            if (i.hasExtra("dia_borrar")) { DiaNexa.borrar(app); return; }
+            if (i.hasExtra("dia_estado")) { Log.i("ManosNexa", "prueba: día " + DiaNexa.estado(app)); return; }
+            if (i.hasExtra("luego_suena")) { LuegoNexa.pruebaYa(app); return; }
+            if (i.hasExtra("luego_estado")) { Log.i("ManosNexa", "prueba: para más tarde " + LuegoNexa.leer(app).size()); return; }
             if (i.hasExtra("creador_mira")) { new Thread(() -> CreadorNexa.mirar(app)).start(); return; }
             if (i.hasExtra("creador_horas")) { android.content.SharedPreferences pc = app.getSharedPreferences(CreadorNexa.ARCHIVO, 0); Log.i("ManosNexa", "prueba: día a las " + pc.getInt("dia", -1) + ", informe a las " + pc.getInt("semana", -1) + " el día " + pc.getInt("semana_dia", 0) + ", alertas " + Creador.leer(pc.getString("alertas", "")).size()); return; }
             if (i.hasExtra("auto_hora")) { AutomaticasNexa.pruebaHora = Integer.parseInt(i.getStringExtra("auto_hora")); return; }

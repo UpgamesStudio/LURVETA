@@ -534,6 +534,11 @@ final class Ordenes {
     }
 
     /** ¿Es una pregunta o charla (va a /nexus/chat) y no algo que hacer en el teléfono? */
+    static String norma0(String t) { return Parecido.llano(t == null ? "" : t); }
+    /** «Apaga eso que no deja dormir», «prende esa vaina»: pide apagar o prender algo que no nombra. */
+    static boolean sinDecirQue(String texto) {
+        return norma0(texto).matches("(?:(?:nexa|oye|hey|por favor|porfa|ya|pues|bueno) )*(?:apaga|apague|apagame|apagues|desactiva|desactivame|prende|prenda|prendeme|enciende|enciendeme|activa|activame) (?:eso|esto|aquello|esa (?:cosa|vaina|joda|mierda)|ese (?:coso|aparato|chismoso))(?: (?:que|ya|porfa|por favor|de una|ahi|alla|un rato|pues)\\b.*)?");
+    }
     static boolean esPregunta(String texto) {
         String l = llano(texto).trim();
         return l.startsWith("¿") || l.endsWith("?") || l.matches("^(?:que|como|cual|cuales|cuanto|cuantos|cuanta|cuantas|quien|quienes|donde|cuando|por que|para que|dime|explicame|cuentame|recomiendame|sabes|puedes decirme|hola|gracias|buenos dias|buenas)\\b.*") || l.contains("lurveta");
@@ -715,6 +720,15 @@ final class Ordenes {
         // 0.7, láminas 13 y 15: su día, una publicación frente a otra, alertas y el informe de la semana. Antes que los números sueltos
         String creador = Creador.entender(original);
         if (creador != null) return "[" + creador + "]";
+        // 0.7, lámina 16: «¿qué hago aquí?», «enséñame a cambiar la foto»
+        String guia = Guia.entender(original);
+        if (guia != null) return guia;
+        // 0.7, lámina 13-4: «publica musicor.apk a las 6» y las que quedaron para más tarde. Antes de lo que se programa a una hora
+        String luego = Luego.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
+        if (luego != null) return luego;
+        // 0.7, lámina 15: «¿cómo me organizo hoy?», «anota de pendiente entregar la portada»
+        String dia = Dia.entender(original);
+        if (dia != null) return dia;
         // 0.7, lámina 14: «búscame tres portátiles baratos y me avisas»: un encargo largo, que sigue con el celular apagado
         String encargo = Encargos.entender(original);
         if (encargo != null) return "[" + encargo + "]";
@@ -771,6 +785,9 @@ final class Ordenes {
         Matcher sos = SOS.matcher(todo);
         if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
         // 0.6, punto 41: «responde mis mensajes mientras estoy en el gym», «ya volví», «Nati es mi hermana». La frase va entera
+        // 0.7, lámina 13-5: el horario y el trato para cada quien
+        String trato = Trato.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
+        if (trato != null) return "[" + trato + "]";
         String ausencia = Ausencia.entender(todo, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
         if (ausencia != null) return "[" + ausencia + "]";
         // Recordatorios y citas: la frase va entera, porque trae comas e «y» que no son órdenes aparte («…, recuérdamelo»)

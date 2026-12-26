@@ -2,7 +2,7 @@
 # (láminas 13 y 15), pedidos como habla la gente. Los números del servidor de prueba son los mismos de las láminas.
 preparar
 P='paso:|fin ok|panel: dice|panel: página|creador:|prueba: día a las'
-creador() { curl -s "http://localhost:8787/prueba/creador?$1" > /dev/null; }
+creador() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/creador?$1"; echo; }
 gancho "--es oido_prueba 1" 1
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
@@ -64,7 +64,25 @@ gancho "--es creador_horas 1" 1
 creador plan=1
 marca 'SIN PLAN' "$P" 40; $ADB logcat -c || true
 
-# 7. Conversación de al lado, que se parece y no es para ella: no hace nada
+# 7. Publicar a una hora (lámina 13-4): el borrador queda guardado, a su hora pregunta, y sin el «sí» no sube nada
+PL="$P|luego:|prueba: para más tarde|panel: hoja"
+$ADB shell appops set com.lurveta.nexa MANAGE_EXTERNAL_STORAGE allow || true
+$ADB shell "dd if=/dev/urandom of=/sdcard/Download/musica.apk bs=1024 count=300" || true
+SV="$S/servidor-prueba${SUFIJO}.txt"; subidas() { grep -c 'POST /items/add' "$SV" || true; }
+decir 'nexa publica musica.apk en dos horas y ponle Musicor' 1
+espera_n '¿Lo dejo listo para' 1 40; gancho "--es oido 'dale'" 1; espera_n 'panel: dice «Listo, dejo «Musicor» para' 1 25; gancho "--es oido 'gracias'" 3
+gancho "--es luego_estado 1" 1; echo "subidas al dejarla: $(subidas)"
+decir 'nexa que tengo programado para publicar' 1; espera_n 'panel: dice «Tienes una lista: «Musicor»' 1 25; gancho "--es oido 'gracias'" 3
+# Llega la hora: pregunta. «Más tarde» pide la hora y la mueve; al volver a llegar, con «no» se queda guardada; con «sí», sale
+gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 1 30; sleep 2; foto e23-10-luego
+gancho "--es oido 'más tarde'" 1; espera_n 'panel: dice «¿A qué hora la dejo?' 1 25; gancho "--es oido 'en tres horas'" 1; espera_n 'panel: dice «Listo, dejo «Musicor» para' 2 25; gancho "--es oido 'gracias'" 3
+gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 2 30; sleep 2; gancho "--es oido 'no'" 1; espera_n 'panel: dice «Listo, no la publico. Sigue guardada' 1 25; gancho "--es oido 'gracias'" 3
+echo "subidas sin el sí: $(subidas)"; gancho "--es luego_estado 1" 1
+decir 'nexa publica la que tengo lista' 1; espera_n '¿Publico «Musicor» ahora' 1 25; gancho "--es oido 'sí, publícala'" 1; espera_n 'panel: dice «Publiqué «Musicor»' 1 60; gancho "--es oido 'gracias'" 3
+echo "subidas con el sí: $(subidas)"; gancho "--es luego_estado 1" 1
+marca 'PUBLICAR A UNA HORA' "$PL" 80; $ADB logcat -c || true
+
+# 8. Conversación de al lado, que se parece y no es para ella: no hace nada
 decir 'compara tu carro con el mio y me avisas cuando llegues a la casa' 5
 decir 'los domingos a las 6 vamos a misa y despues miramos como nos fue' 5
 gancho "--es creador_horas 1" 1

@@ -39,6 +39,7 @@ public class TextoFalso extends Activity {
         String modo = getIntent().getStringExtra("modo");
         if (modo == null) modo = "tienda";
         Log.i("ManosNexa", "prueba: TEXTOFALSO pantalla " + modo);
+        if (modo.equals("perfil")) { perfil(); return; }
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setBackgroundColor(0xFF101418);
@@ -125,6 +126,29 @@ public class TextoFalso extends Activity {
             }
         }
         setContentView(raiz);
+    }
+
+    /** 0.7, lámina 16: la pantalla de perfil del dibujo, con «Editar», la foto, una clave y un botón sin nombre. Dice qué tocaron y dónde quedó cada cosa. */
+    private android.widget.FrameLayout hoja; private float u; private boolean editando;
+    private void perfil() {
+        u = getResources().getDisplayMetrics().widthPixels / 390f; getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS); getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        hoja = new android.widget.FrameLayout(this); hoja.setBackgroundColor(0xFFEDEDEA); setContentView(hoja); pintar();
+    }
+    private void pintar() {
+        hoja.removeAllViews(); pon(null, "", null, 0, 0, 390, 104, 0, 0xFFD9D9D5); setTitle(editando ? "Editar perfil" : "Tu perfil");
+        pon("titulo", editando ? "Editar perfil" : "Tu perfil", null, 24, 46, 200, 40, 0, 0); pon("editar", editando ? "Guardar" : "Editar", null, 276, 50, 90, 34, 17, 0xFFFFFFFF);
+        pon("foto", "", "Tu foto", 139, 140, 112, 112, 56, 0xFFD0D0CB); pon("nombre", "Daniel", null, 95, 262, 200, 28, 0, 0);
+        pon("fila1", "Nombre", null, 24, 310, 342, 60, 18, 0xFFFFFFFF);
+        if (editando) { android.widget.EditText e = new android.widget.EditText(this); e.setHint("Contraseña"); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setBackground(fondo(18, 0xFFFFFFFF)); e.setPadding(px(22), 0, px(22), 0); e.setTextColor(0xFF333333); e.setHintTextColor(0xFF777777); hoja.addView(e, en(24, 386, 342, 60)); pon("x", "", "", 24, 462, 342, 60, 18, 0xFFFFFFFF); }
+        else { pon("fila2", "Correo", null, 24, 386, 342, 60, 18, 0xFFFFFFFF); pon("fila3", "Teléfono", null, 24, 462, 342, 60, 18, 0xFFFFFFFF); }
+        hoja.post(() -> { for (int i = 0; i < hoja.getChildCount(); i++) { android.view.View v = hoja.getChildAt(i); int[] p = new int[2]; v.getLocationOnScreen(p); if (v.getTag() != null) Log.i("ManosNexa", "prueba: PERFIL " + v.getTag() + " en " + (p[0] + v.getWidth() / 2) + "," + (p[1] + v.getHeight() / 2)); } });
+    }
+    private android.graphics.drawable.GradientDrawable fondo(float r, int c) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(c); g.setCornerRadius(r * u); return g; }
+    private android.widget.FrameLayout.LayoutParams en(float x, float y, float w, float h) { android.widget.FrameLayout.LayoutParams l = new android.widget.FrameLayout.LayoutParams((int) (w * u), (int) (h * u)); l.leftMargin = (int) (x * u); l.topMargin = (int) (y * u); return l; }
+    private void pon(String id, String s, String d, float x, float y, float w, float h, float r, int c) {
+        TextView v = new TextView(this); v.setText(s); v.setContentDescription(d == null || d.isEmpty() ? null : d); v.setTag(id); v.setTextColor(0xFF333333); v.setTextSize(16); v.setGravity(id != null && id.startsWith("fila") || "titulo".equals(id) ? Gravity.CENTER_VERTICAL : Gravity.CENTER); if (id != null && id.startsWith("fila")) v.setPadding(px(22), 0, 0, 0); if (c != 0) v.setBackground(fondo(r, c));
+        if (id != null && !id.equals("titulo") && !id.equals("nombre")) v.setOnClickListener(q -> { Log.i("ManosNexa", "prueba: PERFIL tocaron " + id); if (id.equals("editar") && !editando) { editando = true; pintar(); } });
+        hoja.addView(v, en(x, y, w, h));
     }
 
     @Override protected void onResume() { super.onResume(); ManosNexa.pruebaAjena = true; }

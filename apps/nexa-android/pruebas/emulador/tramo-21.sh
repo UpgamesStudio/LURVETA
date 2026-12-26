@@ -1,6 +1,6 @@
 # Tramo 21 (0.7, lámina 14): los encargos largos que siguen con el celular apagado. La casa es simulada (servidor-prueba.cjs).
 preparar
-P='paso:|fin ok|panel: dice|panel: página|panel: hoja|conversación: cerrada|encargos:|privado:'
+P='paso:|fin ok|panel: dice|panel: página|panel: hoja|panel: callada|conversación: cerrada|encargos:|privado:|desbloqueo:'
 casa() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?$1" > /dev/null; }
 mira() { $ADB shell cmd jobscheduler run -f com.lurveta.nexa 7321 > /dev/null 2>&1 || true; sleep "${1:-3}"; }
 gancho "--es oido_prueba 1" 1
@@ -54,7 +54,12 @@ $ADB shell dumpsys notification --noredact > "$RUNNER_TEMP/notas.txt" 2>/dev/nul
 echo "avisos del encargo: $(grep -c 'Terminé un encargo' "$RUNNER_TEMP/notas.txt")"
 echo "versión para la pantalla bloqueada: $(grep -c 'Desbloquea para verlo\|publicNotification' "$RUNNER_TEMP/notas.txt")"
 echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Terminé un encargo')"
-abre_pin() { $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3; }
+abre_pin() {      # escribe el PIN en el teclado de Android hasta que el celular quede abierto de verdad
+  for i in 1 2 3; do
+    $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
+    $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || { echo "abierto al intento $i"; return; }
+  done; echo "no abrió"
+}
 abre_pin; espera_n 'panel: dice «Terminé un encargo' 1 30; sleep 2; gancho "--es oido 'gracias'" 3
 # Con el celular bloqueado se lo pide: no lo lee, pide el PIN, y si la persona lo pone ella misma, sigue y no insiste
 $ADB shell input keyevent 223; sleep 3; decir 'nexa leeme el encargo' 1; espera_n 'Dime tu PIN' 1 25; sleep 2
@@ -90,7 +95,11 @@ $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep
 en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
 gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
 marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
-$ADB shell input keyevent 4; sleep 3          # la lista de rutinas no tiene «Escribir»: se vuelve al inicio
+# La lista de rutinas no tiene «Escribir»: se vuelve al inicio. El primer «atrás» puede irse en cerrar el teclado
+for i in 1 2 3; do
+  $ADB shell input keyevent 4; sleep 2; $ADB logcat -c || true; gancho "--es web pantalla" 2
+  $ADB logcat -d -s ManosNexa | grep 'web dio' | grep -q 'Lo que hago sola' || break
+done
 en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
 casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo

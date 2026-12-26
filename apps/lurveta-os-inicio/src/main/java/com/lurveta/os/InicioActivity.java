@@ -54,8 +54,8 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     private TextToSpeech voz; private void lee(String s) { Log.i(TAG, "voz: " + s.length()); voz.speak(s, TextToSpeech.QUEUE_FLUSH, null, "inicio"); }
     /** Abre la app que lleva este inicio. */
     private Intent nexa() { return getPackageManager().getLaunchIntentForPackage(getPackageName()); }
-    /** «Cámara con la mano» vive en la app de las gafas, que es aparte. null si no está instalada o no la ofrece. */
-    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage("com.lurveta.os"); return n.resolveActivity(getPackageManager()) == null ? null : n; }
+    /** «Cámara con la mano» es otro módulo de esta misma app. null si no está. */
+    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage(getPackageName()); return n.resolveActivity(getPackageManager()) == null ? null : n; }
     private boolean aNexa(String op, Bundle b) { return PuenteInicio.aNexa(op, b); }
     /** Lo que dijo Nexa. Solo en memoria. Por app: cuántos avisos hay y si son mensajes; los últimos mensajes (quién, qué); y las cosas de hoy. */
     static volatile Map<String, int[]> cuentas = new java.util.HashMap<>(); static volatile List<String[]> ultimos = new ArrayList<>(); static volatile List<Inicio.Cosa> hoy = new ArrayList<>(); static volatile boolean despierta;
@@ -70,8 +70,10 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
         if (Arranque.empieza(this)) { Arranque.bien(this); View n = new View(this); n.setBackgroundColor(Inicio.FONDO); setContentView(n); sencillo = true; return; }
         falla(); lleno(this); i = new Inicio(); i.al = this; i.hayMano = mano() != null; i.modo = Apps.prefs(this).getString("modo", "dial"); i.campoPropio = false; v = new InicioVista(this, i); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Inicio.FONDO); f.addView(v); f.addView(caja = campo()); setContentView(f);
         f.setOnApplyWindowInsetsListener((x, w) -> { int arr, aba, teclado; if (Build.VERSION.SDK_INT >= 30) { Insets s = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()); arr = s.top; aba = s.bottom; teclado = w.getInsets(WindowInsets.Type.ime()).bottom; } else { arr = w.getSystemWindowInsetTop(); int b0 = w.getSystemWindowInsetBottom(); teclado = b0 > getResources().getDisplayMetrics().density * 140 ? b0 : 0; aba = teclado > 0 ? 0 : b0; } v.bordes(arr, teclado > 0 ? 0 : aba); FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) v.getLayoutParams(); if (p.bottomMargin != teclado) { p.bottomMargin = teclado; v.setLayoutParams(p); } v.post(this::ubicar); return w; });
-        IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK); t.addAction(Intent.ACTION_TIME_CHANGED); t.addAction(Intent.ACTION_TIMEZONE_CHANGED); t.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED); registerReceiver(reloj, t); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.registerCallback(cambios, h); listar();
+        IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK); t.addAction(Intent.ACTION_TIME_CHANGED); t.addAction(Intent.ACTION_TIMEZONE_CHANGED); t.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED); registerReceiver(reloj, t); LauncherApps l = getSystemService(LauncherApps.class); if (l != null) l.registerCallback(cambios, h); listar(); if (b == null) pantalla(getIntent());
     }
+    /** La pantalla que se pidió al abrir va en el propio Intent: por el puente se perdía si el inicio aún no había arrancado. */
+    private void pantalla(Intent n) { String t = n == null ? null : n.getStringExtra("pantalla"); if (t != null && PANTALLAS.contains(t)) i.ir(t); } private static final List<String> PANTALLAS = Arrays.asList("inicio", "todas", "hoy", "ajustes");
     @Override protected void onResume() {
         super.onResume(); if (sencillo) { alSencillo(); return; } if (i == null) return; frente = true; abierta = this; i.quieto = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0; i.esInicio = soyInicio(this); poner(); ancla.pon(this); aNexa("inicio", true); h.postDelayed(sano, Arranque.SANO);
     }
@@ -88,7 +90,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     static void lleno(Activity a) { if (Build.VERSION.SDK_INT >= 30) a.getWindow().setDecorFitsSystemWindows(false); else a.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
     private final Runnable sano = () -> Arranque.bien(this);
     /** Tocar «inicio» estando en el inicio: vuelve al dial. */
-    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (sencillo && !Arranque.fallando(this)) { recreate(); return; } if (i == null) return; reposo(); i.ir("inicio"); buscando(false); v.pinta(); }
+    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); setIntent(n); if (sencillo && !Arranque.fallando(this)) { recreate(); return; } if (i == null) return; reposo(); i.ir("inicio"); pantalla(n); buscando(false); v.pinta(); }
     @Override public void onBackPressed() { if (i == null) { super.onBackPressed(); return; } if (caja.getVisibility() == View.VISIBLE && caja.hasFocus() && !i.busca.isEmpty()) { caja.setText(""); return; } boolean q = i.atras(); v.pinta(); if (!q && !soyInicio(this)) super.onBackPressed(); }
     static boolean soyInicio(Context c) { ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY); return r != null && c.getPackageName().equals(r.activityInfo.packageName); }
 
@@ -97,10 +99,12 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     private void poner() {
         i.despierta = despierta;        Calendar c = Calendar.getInstance(); double ya = c.get(Calendar.HOUR_OF_DAY) + c.get(Calendar.MINUTE) / 60.; Locale es = new Locale("es", "CO"); i.hora = DateFormat.format(DateFormat.is24HourFormat(this) ? "H:mm" : "h:mm", c).toString(); String f = new java.text.SimpleDateFormat("EEEE d 'de' MMMM", es).format(c.getTime()); i.fecha = f.substring(0, 1).toUpperCase(es) + f.substring(1);
         List<Inicio.Cosa> l = new ArrayList<>(); for (Inicio.Cosa x : hoy) if (x.hora >= ya) l.add(x); AlarmManager m = getSystemService(AlarmManager.class); AlarmManager.AlarmClockInfo a = m == null ? null : m.getNextAlarmClock();
-        if (a != null) { Calendar q = Calendar.getInstance(); q.setTimeInMillis(a.getTriggerTime()); if (q.get(Calendar.DAY_OF_YEAR) == c.get(Calendar.DAY_OF_YEAR) && q.get(Calendar.YEAR) == c.get(Calendar.YEAR)) l.add(new Inicio.Cosa("Alarma", q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60., "Reloj")); }
+        if (a != null) { Calendar q = Calendar.getInstance(); q.setTimeInMillis(a.getTriggerTime()); if (q.get(Calendar.DAY_OF_YEAR) == c.get(Calendar.DAY_OF_YEAR) && q.get(Calendar.YEAR) == c.get(Calendar.YEAR) && !yaEsta(a, l, q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60.)) l.add(new Inicio.Cosa("Alarma", q.get(Calendar.HOUR_OF_DAY) + q.get(Calendar.MINUTE) / 60., "Reloj")); }
         l.sort((x, y) -> Double.compare(x.hora, y.hora)); i.cosas = l; i.siguiente = l.isEmpty() ? "" : "Siguiente: " + l.get(0).que.substring(0, 1).toLowerCase(es) + l.get(0).que.substring(1) + ", " + Inicio.decirHora(l.get(0).hora);
         List<Inicio.Mensaje> s = new ArrayList<>(); for (String[] x : ultimos) s.add(new Inicio.Mensaje(x[0], x[1])); i.mensajes = s; Map<String, int[]> n = cuentas; for (Inicio.App x : i.apps) x.nota = nota(x, n); for (Inicio.App x : i.dial) x.nota = nota(x, n); v.pinta();
     }
+    /** Los recordatorios de Nexa suenan como alarma de Android: si ya vino con su nombre, no se cuenta otra vez como «Alarma». */
+    private boolean yaEsta(AlarmManager.AlarmClockInfo a, List<Inicio.Cosa> l, double hora) { if (a.getShowIntent() == null || !getPackageName().equals(a.getShowIntent().getCreatorPackage())) return false; for (Inicio.Cosa x : l) if (Math.abs(x.hora - hora) < 1.5 / 60) return true; return false; }
     private static String nota(Inicio.App a, Map<String, int[]> n) { int q = a.id.indexOf('/'); int[] k = q < 0 ? null : n.get(a.id.substring(0, q)); if (k == null || a.vetada) return ""; int c = k[0]; return c + (k[1] == 1 ? c == 1 ? " mensaje" : " mensajes" : c == 1 ? " aviso" : " avisos"); }
 
     // ── Las apps ──
@@ -115,7 +119,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
         new AlertDialog.Builder(this).setTitle(a.nombre).setItems(o, (d, k) -> { if (k == 0) { List<Inicio.App> l = new ArrayList<>(i.dial); if (si) { if (l.size() <= 3) { decir("Deja al menos tres en el dial."); return; } l.removeIf(x -> x.id.equals(a.id)); } else { if (l.size() >= 12) { decir("El dial ya tiene doce. Quita una primero."); return; } l.add(a); } i.dial = l; i.elegir(si ? Math.min(i.elegida(), l.size() - 1) : l.size() - 1); Apps.guardar(this, l); decir(a.nombre + (si ? " ya no está en el dial" : " está en el dial")); v.pinta(); } else ir(new Intent(k == 1 ? Settings.ACTION_APPLICATION_DETAILS_SETTINGS : Intent.ACTION_DELETE, Uri.parse("package:" + p))); }).show();
     }
     @Override public void llamar() { ir(new Intent(Intent.ACTION_DIAL)); }
-    @Override public void emergencia() { ir(SeguroActivity.paraEmergencia(SeguroActivity.emergencia(this))); }
+    @Override public void emergencia() { SeguroActivity.emergencia(this, SeguroActivity.emergencia(this)); }
     private void ir(Intent n) { try { startActivity(n); } catch (RuntimeException e) { Log.w(TAG, "inicio: no abrió: " + e); decir("No pude abrirla."); } }
     @Override public void toque() { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); }
 
@@ -138,7 +142,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     static void orden(Bundle b) { InicioActivity a = abierta; if (a != null && a.i != null) a.h.post(() -> a.recibe(b)); }
     private void recibe(Bundle b) {
         String op = b.getString("op", ""), t = b.getString("texto", ""); double s = b.getDouble("segundos", 0); if (t.length() > 2000) t = t.substring(0, 2000);
-        if (op.equals("inicio")) { if (t.equals("volver")) usar(false); else if (Arrays.asList("inicio", "todas", "hoy", "ajustes").contains(t)) { i.ir(t); buscando(false); v.pinta(); } return; }
+        if (op.equals("inicio")) { if (t.equals("volver")) usar(false); else if (PANTALLAS.contains(t)) { i.ir(t); buscando(false); v.pinta(); } return; }
         if (!frente) return; h.removeCallbacks(callar); i.nexa(op, t, b.getString("titulo", ""), b.getStringArray("opciones"), b.getDouble("n", -1)); if (op.equals("decir")) h.postDelayed(callar, (long) (Math.max(3, s) * 1000) + 2500); else if (op.equals("acabar") || op.equals("fallar")) h.postDelayed(callar, op.equals("acabar") ? 1300 : 5000); v.pinta();
     }
 
