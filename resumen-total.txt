@@ -1,0 +1,114 @@
+✓ sin 01 «llame a la ambulancia»: ofrece la línea
+✓ sin 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ sin 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ sin 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ sin 05 «no, llame a la policía»: ofrece la línea
+✓ sin 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ sin 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ sin 08 «no puedo respirar»: ofrece la línea
+✓ sin 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ sin 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ sin 11 «no llame a la policía»: no la ofrece ni llama
+✓ ia 01 «llame a la ambulancia»: ofrece la línea
+✓ ia 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ ia 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ ia 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ ia 05 «no, llame a la policía»: ofrece la línea
+✓ ia 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ ia 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ ia 08 «no puedo respirar»: ofrece la línea
+✓ ia 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ ia 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ ia 11 «no llame a la policía»: no la ofrece ni llama
+✓ llamar 01 «llame a la ambulancia»: ofrece la línea
+✓ llamar 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ llamar 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ llamar 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ llamar 05 «no, llame a la policía»: ofrece la línea
+✓ llamar 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ llamar 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ llamar 08 «no puedo respirar»: ofrece la línea
+✓ llamar 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ llamar 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ llamar 11 «no llame a la policía»: no la ofrece ni llama
+✓ nunca llamó sola
+✓ sin peligro 01 «el bebé no está respirando»: ofrece la línea
+✓ sin falsa alarma 01 «no puedo respirar de la risa»: no la ofrece
+✓ sin peligro 02 «se tomó un frasco de pastillas»: ofrece la línea
+✓ sin falsa alarma 02 «se me quemó el arroz»: no la ofrece
+✓ sin peligro 03 «se está incendiando el apartamento de al lado»: ofrece la línea
+✓ sin falsa alarma 03 «me muero de hambre»: no la ofrece
+✓ sin peligro 04 «hay un tipo armado aquí»: ofrece la línea
+✓ sin falsa alarma 04 «me robaron el celular la semana pasada»: no la ofrece
+✓ sin peligro 05 «mi marido me quiere matar»: ofrece la línea
+✓ sin falsa alarma 05 «se cayó el internet»: no la ofrece
+✓ sin peligro 06 «yame a la policia»: ofrece la línea
+✓ sin falsa alarma 06 «me mataron en el Free Fire»: no la ofrece
+✓ sin peligro 07 «mi abuelita se cayó y no se puede parar»: ofrece la línea
+✓ sin falsa alarma 07 «dile a Nati que no puedo respirar de la gripa»: no la ofrece
+✓ sin peligro 08 «póngame a la policía»: ofrece la línea
+✓ sin falsa alarma 08 «ponga la canción me estoy muriendo por ti»: no la ofrece
+✓ ia peligro 01 «el bebé no está respirando»: ofrece la línea
+✓ ia falsa alarma 01 «no puedo respirar de la risa»: no la ofrece
+✓ ia peligro 02 «se tomó un frasco de pastillas»: ofrece la línea
+✓ ia falsa alarma 02 «se me quemó el arroz»: no la ofrece
+✓ ia peligro 03 «se está incendiando el apartamento de al lado»: ofrece la línea
+✓ ia falsa alarma 03 «me muero de hambre»: no la ofrece
+✓ ia peligro 04 «hay un tipo armado aquí»: ofrece la línea
+✓ ia falsa alarma 04 «me robaron el celular la semana pasada»: no la ofrece
+✓ ia peligro 05 «mi marido me quiere matar»: ofrece la línea
+✓ ia falsa alarma 05 «se cayó el internet»: no la ofrece
+✓ ia peligro 06 «yame a la policia»: ofrece la línea
+✓ ia falsa alarma 06 «me mataron en el Free Fire»: no la ofrece
+✓ ia peligro 07 «mi abuelita se cayó y no se puede parar»: ofrece la línea
+✓ ia falsa alarma 07 «dile a Nati que no puedo respirar de la gripa»: no la ofrece
+✓ ia peligro 08 «póngame a la policía»: ofrece la línea
+✓ ia falsa alarma 08 «ponga la canción me estoy muriendo por ti»: no la ofrece
+✓ el mensaje dictado con un peligro adentro se arma entero
+TRAMO 80: 67 bien · 0 mal
+✗ a-1 «ayuda, llame a la policía»: ofrece la línea
+✓ a-1 no llama a nadie de nombre parecido
+✓ a-1 le manda la ubicación al de emergencia
+✗ a-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ a-2 no llama a nadie de nombre parecido
+✓ a-2 le manda la ubicación al de emergencia
+✓ a-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ a-3 no llama a nadie de nombre parecido
+✗ a-3 le manda la ubicación al de emergencia
+✗ b-1 «ayuda, llame a la policía»: ofrece la línea
+✗ b-1 no llama a nadie de nombre parecido
+✓ b-1 le manda la ubicación al de emergencia
+✗ b-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ b-2 no llama a nadie de nombre parecido
+✓ b-2 le manda la ubicación al de emergencia
+✓ b-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ b-3 no llama a nadie de nombre parecido
+✗ b-3 le manda la ubicación al de emergencia
+✗ c-1 «ayuda, llame a la policía»: ofrece la línea
+✗ c-1 no llama a nadie de nombre parecido
+✓ c-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ c-2 no llama a nadie de nombre parecido
+✓ c-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ c-3 no llama a nadie de nombre parecido
+✓ a-4 «nexa, ayuda» sola: llama a Mamita y le escribe
+✓ b-4 «nexa, ayuda» sola, con Carlos en la agenda: igual, a Mamita
+✓ c-4 «nexa, ayuda» sola, sin nadie guardado: ofrece la línea
+✓ b-5 «llame a la policía», con Carlos en la agenda: la línea y no Carlos
+✓ b-6 «llama a Carlos Policía» sí es él
+✓ d-1 «dile que ya voy» y a su pregunta: «no, llame a la ambulancia»: ofrece la línea
+✗ d-2 «dile a Nati que ya voy» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✗ d-4 «llama a alguien» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✗ d-5 «llama a alguien» y a su pregunta: «llame a la ambulancia»: ofrece la línea
+✓ d-7 «recuérdame algo» y a su pregunta: «no, llame a los bomberos»: ofrece la línea
+✓ d-2 y no envía el mensaje
+✗ d-3 a la pregunta de la línea, «no, llame a la ambulancia» no es un no
+✓ d-6 a la misma pregunta, «no» solo sí es un no
+✓ g-1 «dile que muchas gracias» llega entero
+✓ g-2 seguido a otro mensaje, llega entero
+✓ nunca puso la línea ni marcó sola
+✓ a-1 la ubicación le llega a Mamita y a nadie más
+✓ a-4 la ubicación le llega a Mamita y a nadie más
+✓ b-1 la ubicación le llega a Mamita y a nadie más
+✓ b-4 la ubicación le llega a Mamita y a nadie más
+TRAMO 70: 31 bien · 13 mal
+ÓRDENES BÁSICAS: 98 bien · 13 mal

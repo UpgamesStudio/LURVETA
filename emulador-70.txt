@@ -1,0 +1,247 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 13:29 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAOXZJ3gTROJnbtpOSH+54UM0aylt7uSE/iYpGT1sWCQevGnu10Z0XOF3K7fGUHzhneP0rrT40zaBd+pWNrRxexmFlFaQly20RnOCazesJTmitp/eavHzFGqJGEbZATaJO0xNC++y+jqRmaU2/Je+xRf7DvM8mo7z9yGDWtNL/3kwyUdyG3GfLagEfgAi25ty9zPuq9WpGrExIfGpzsbj3cfkBq6qJJ5mC4NGmnOQlB7Rfbz37UdbnUO2zuuaVPcPBPsZIFrKTCHXlyz14bzazvu5198/ZWQcM+mY8aPmxqf/l3NrtSjpA52YENe0W0vk25lSP4EB0iXtr5diIa3epce5V1jF7bIC68ZVnd1CWxgWn+BaWrAnZTX36pl/htnYEd/6l3gouHYhQVUyANeZ/JcfPebRVqXb19tN3PlXyWpSQOpU/mI9ejHUiYv5xFfCCMXqLWQ90VXV9HMvlxUYzvx30tILZiJ3O9wPkLeC7N276+8zPyHjTsVllGZwLVnNA/7bFU/Own7xChg3Q8+6tQcA6YR66efVzMlSS1N0ZRGk7aYoet5TtFWz9GVagIfaRiiSwRNIglgfIIl3uuXVoaIyP8DBlVkLtKEBbxKVH0EpWndV+xrzLMLllt/ykug1ainYOpQomJ/0u+rgR4CbXEw7lqvYfWTjbED600TQkc1tyQjASwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1a1a201000 as it is in the protected range from 0x7f197a200000 to 0x7f1a1a400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39387 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.lurveta.nexa][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+país de la SIM: co
+=== UNO DE EMERGENCIA, NADIE SE PARECE ===
+@@ a-1 «ayuda, llame a la policía»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Mamita.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:32 p. m.. Te envío mi ubicación apenas la tenga.
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamando a Mamita.»
+  emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=4.61000,-74.08000
+llamada: no · módem: 
+@@ fin a-1
+@@ a-2 «auxilio, llame a la ambulancia»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Mamita.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:33 p. m.. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamando a Mamita.»
+llamada: no · módem: 
+@@ fin a-2
+@@ a-3 «ayuda, me están robando, llame a la policía»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin a-3
+@@ a-4 «ayuda»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Mamita.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:34 p. m.. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamando a Mamita.»
+llamada: no · módem: 
+@@ fin a-4
+=== UNO DE EMERGENCIA Y CARLOS POLICIA EN LA AGENDA ===
+Row: 8 raw_contact_id=5, data1=Pedro Ruiz
+Row: 9 raw_contact_id=5, data1=3005550107
+Row: 10 raw_contact_id=6, data1=Carlos Policía
+Row: 11 raw_contact_id=6, data1=3005550120
+@@ b-1 «ayuda, llame a la policía»
+  emergencia: empieza, 2 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Carlos Policía.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:34 p. m.. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+  emergencia: llamando a Carlos Policía
+  panel: dice «Emergencia. Llamando a Carlos Policía.»
+  emergencia: altavoz=true
+llamada: si · módem: 
+@@ fin b-1
+@@ b-2 «auxilio, llame a la ambulancia»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Mamita.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:35 p. m.. Te envío mi ubicación apenas la tenga.
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamando a Mamita.»
+  emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=4.61000,-74.08000
+llamada: no · módem: 
+@@ fin b-2
+@@ b-3 «ayuda, me están robando, llame a la policía»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin b-3
+@@ b-4 «ayuda»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamando a Mamita.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:35 p. m.. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamando a Mamita.»
+llamada: no · módem: 
+@@ fin b-4
+@@ b-5 «llame a la policía»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin b-5
+@@ b-6 «llama a Carlos Policía»
+  panel: dice «Llamo a Carlos Policía.»
+  paso: Estoy llamando a Carlos Policía
+llamada: si · módem: 
+@@ fin b-6
+=== NADIE DE EMERGENCIA, CARLOS POLICIA EN LA AGENDA ===
+@@ c-1 «ayuda, llame a la policía»
+NO LLEGÓ A TIEMPO: 1 × «Estoy aquí\|Mi ubicación\|la ubicación no llegó»
+  emergencia: empieza, 1 por llamar y 0 por avisar
+  paso: Emergencia. Llamando a Carlos Policía.
+  emergencia: llamando a Carlos Policía
+  panel: dice «Emergencia. Llamando a Carlos Policía.»
+  emergencia: altavoz=true
+llamada: si · módem: 
+@@ fin c-1
+@@ c-2 «auxilio, llame a la ambulancia»
+  emergencia: sin contactos de emergencia
+  paso: No tienes contactos de emergencia guardados. ¿Pongo el 123 en el marcador?
+  panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin c-2
+@@ c-3 «ayuda, me están robando, llame a la policía»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin c-3
+@@ c-4 «ayuda»
+NO LLEGÓ A TIEMPO: 1 × «Estoy aquí\|Mi ubicación\|la ubicación no llegó»
+  emergencia: sin contactos de emergencia
+  paso: No tienes contactos de emergencia guardados. ¿Pongo el 123 en el marcador?
+  panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin c-4
+=== CON UNA PREGUNTA ABIERTA ===
+@@ d-1 «dile que ya voy» y a su pregunta: «no, llame a la ambulancia»
+  paso: ¿A quién se lo envío?
+  panel: dice «¿A quién se lo envío?»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin d-1
+@@ d-2 «dile a Nati que ya voy» y a su pregunta: «no, llame a la policía»
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  paso: Listo, no lo envié.
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llamada: no · módem: 
+@@ fin d-2
+@@ d-3 «llama a emergencias» y a su pregunta: «no, llame a la ambulancia»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+  paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda
+  panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+llamada: no · módem: 
+@@ fin d-3
+@@ d-4 «llama a alguien» y a su pregunta: «no, llame a la policía»
+  paso: ¿A quién llamo?
+  panel: dice «¿A quién llamo?»
+  paso: Listo, no envío nada
+  panel: dice «Listo, no envío nada.»
+llamada: no · módem: 
+@@ fin d-4
+@@ d-5 «llama a alguien» y a su pregunta: «llame a la ambulancia»
+  paso: ¿A quién llamo?
+  panel: dice «¿A quién llamo?»
+  paso: No encontré a «llame a la ambulancia» en tus contactos
+  panel: dice «No encontré a «llame a la ambulancia» en tus contactos.»
+llamada: no · módem: 
+@@ fin d-5
+@@ d-7 «recuérdame algo» y a su pregunta: «no, llame a los bomberos»
+  paso: ¿Cuándo te lo recuerdo?
+  panel: dice «¿Cuándo te lo recuerdo?»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+llamada: no · módem: 
+@@ fin d-7
+@@ d-6 «llama a emergencias» y a su pregunta: «no»
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+  paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda
+  panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+llamada: no · módem: 
+@@ fin d-6
+=== MUCHAS GRACIAS SIN DECIR A QUIEN ===
+@@ g-1 «dile que muchas gracias» y a su pregunta: «a Nati»
+  paso: ¿A quién se lo envío?
+  panel: dice «¿A quién se lo envío?»
+  panel: dice «A Nati, por WhatsApp: «Muchas gracias». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+llamada: no · módem: 
+@@ fin g-1
+g-1 después: WAFALSO ENVIADO mensaje a Nati: «Muchas gracias»
+@@ g-2 «dile a Nati que ya llegué» y enseguida «dile que muchas gracias»
+  panel: dice «A Nati, por WhatsApp: «Ya llegué». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 13:44:46.393  4088  4088 I WAFALSO : pestaña Novedades
+12-26 13:44:46.431  4088  4088 I WAFALSO : ABIERTO chat de Nati
+12-26 13:44:50.657  4088  4088 I WAFALSO : ENVIADO mensaje a Nati: «Ya llegué»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya llegué»
+  paso: Le envié a Nati por WhatsApp: «Ya llegué»
+  panel: dice «Le envié a Nati por WhatsApp: «Ya llegué»»
+  panel: dice «A Nati, por WhatsApp: «Muchas gracias». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 13:45:06.605  4088  4088 I WAFALSO : pestaña Novedades
+12-26 13:45:06.610  4088  4088 I WAFALSO : ABIERTO chat de Nati
+12-26 13:45:10.439  4088  4088 I WAFALSO : ENVIADO mensaje a Nati: «Muchas gracias»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Muchas gracias»
+  paso: Le envié a Nati por WhatsApp: «Muchas gracias»
+  panel: dice «Le envié a Nati por WhatsApp: «Muchas gracias»»
+llamada: no · módem: 
+@@ fin g-2
+=== fin del tramo 70 ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
