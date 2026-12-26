@@ -21,5 +21,19 @@ Los dos APK van firmados con la misma llave: si no, se rechazan entre sí.
 - Corre con todos los permisos porque redroid lo pide. Por eso el servidor no guarda nada más.
 - Con una cuenta de prueba de Lurveta. Sin apps de bancos y sin tus sesiones personales.
 
+## La parte que trabaja: navegador y encargos
+Va al lado de Android y puede ir sola, sin él: gasta mucha menos memoria. Necesita la fila de encargos encendida en Lurveta (`NEXA_CASA=1`).
+
+1. En Lurveta, con tu sesión, crea una casa (`POST /casa/equipos`). Su clave se ve una sola vez.
+2. En el servidor: `sudo bash servidor/encargos.sh instalar https://lurveta.com`. Pide la clave sin mostrarla.
+
+Después: `sudo bash servidor/encargos.sh estado`, `apagar`, `prender`, `actualizar` (trae los arreglos de seguridad del navegador), `clave` o `borrar`.
+
+- **Dos contenedores sin permisos de más,** sin puertos abiertos y sin escribir en el disco del servidor. El que trabaja tiene la clave y la carpeta; el navegador no ve ninguna de las dos.
+- **El navegador solo lee** y solo ve internet: ni este servidor, ni Android, ni la red del proveedor. No llena formularios ni descarga.
+- **Cada encargo estrena navegador** y tiene su propia carpeta, que se borra a los 30 días.
+- Chromium va sin su encierro propio, porque dentro de un contenedor pediría permisos que no conviene dar. Lo encierran el contenedor y el muro de red.
+- La clave del modelo no está aquí. Se queda en Lurveta, que también cuenta los topes.
+
 ## Lo que no trae
 Google Play, cámaras, micrófono, línea telefónica ni voz de Google. Las órdenes le llegan escritas.

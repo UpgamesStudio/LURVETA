@@ -20,7 +20,7 @@ Para que Nexa siga trabajando con el celular apagado. Ella es quien vive ahí, a
 - **El navegador va en su propio contenedor, sin permisos de más,** y no ve la carpeta de Android ni las sesiones personales del celular.
 
 ## Cómo le llega un encargo y cómo vuelve
-Falta programarlo. Sus pantallas van primero a láminas.
+Programado y probado del lado del servidor: la fila en Lurveta y, aquí, `servidor/encargos.sh`. Faltan sus pantallas en el celular, que van primero a láminas.
 
 1. En el celular se le dice a Nexa: «compárame estos portátiles y me avisas».
 2. El celular lo deja en una fila de su cuenta, en el servidor de Lurveta. Cada equipo de la cuenta tiene su propia clave, que se puede anular.
@@ -33,5 +33,5 @@ En la 0.7 de prueba, la del dueño, la casa y el puente con Lurveta OS están en
 
 ## Orden para hacerla
 1. Android y Lurveta OS: hecho, en `servidor/`.
-2. Fila de encargos, navegador y carpeta, con topes y avisos.
+2. Fila de encargos, navegador y carpeta, con topes: hecho, apagado por defecto. Faltan las pantallas y los avisos en el celular.
 3. Páginas y modelos 3D.

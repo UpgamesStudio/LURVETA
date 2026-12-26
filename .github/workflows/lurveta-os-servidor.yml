@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'apps/lurveta-os-gafas/servidor/**'
+      - '!apps/lurveta-os-gafas/servidor/encargos.sh'
+      - '!apps/lurveta-os-gafas/servidor/encargos/**'
       - 'apps/lurveta-os-gafas/pruebas/servidor.sh'
       - '.github/workflows/lurveta-os-servidor.yml'
   workflow_dispatch:
