@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 26 (0.7: documentos). Lo carga resumen.sh.
+# Las comprobaciones del tramo 36 (0.7: documentos). Lo carga resumen.sh.
 A='=== 0.7 DOCUMENTOS'; t() { tramo "$1" "--- $2 ---"; }
 ok "20 · la carta se pide, se apaga el celular y al encenderlo está lista, diciendo qué falta" "t '$A' 'SE PIDE LA CARTA' | grep -q 'creaciones: empezó word' && t '--- SE PIDE LA CARTA ---' 'CARTA LISTA AL ENCENDER' | grep -q 'celular apagado: si' && t '--- SE PIDE LA CARTA ---' 'CARTA LISTA AL ENCENDER' | grep -q 'Falta tu nombre'"
 ok "20 · enviarla dice a quién y espera: con «todavía no» no sale" "t '--- CARTA LISTA AL ENCENDER ---' 'LA CARTA' | grep -q 'panel: página «enviar»' && t '--- CARTA LISTA AL ENCENDER ---' 'LA CARTA' | grep -q 'enviados tras el no: 0\$'"

@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 25 (0.7: modelos 3D). Lo carga resumen.sh.
+# Las comprobaciones del tramo 35 (0.7: modelos 3D). Lo carga resumen.sh.
 A='=== 0.7 MODELOS'; t() { tramo "$1" "--- $2 ---"; }
 ok "19 · «un reloj por dentro» empieza, se apaga el celular y al encenderlo está listo" "t '$A' 'SE PIDE EL MODELO' | grep -q 'creaciones: empezó modelo' && t '--- SE PIDE EL MODELO ---' 'MODELO LISTO AL ENCENDER' | grep -q 'celular apagado: si' && t '--- SE PIDE EL MODELO ---' 'MODELO LISTO AL ENCENDER' | grep -q 'panel: dice «Listo, un reloj'"
 ok "19 · el modelo se dibuja en el celular" "t '--- MODELO LISTO AL ENCENDER ---' 'EL MODELO' | grep -qE 'triángulos [1-9][0-9]{2,}'"

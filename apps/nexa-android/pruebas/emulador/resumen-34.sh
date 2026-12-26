@@ -1,4 +1,4 @@
-# Las comprobaciones del tramo 24 (0.7: páginas). Lo carga resumen.sh.
+# Las comprobaciones del tramo 34 (0.7: páginas). Lo carga resumen.sh.
 A='=== 0.7 PAGINAS'; t() { tramo "$1" "--- $2 ---"; }
 ok "sin eso en el servidor o sin Avanzado lo dice una vez y lo explica hablando" "t '$A' 'SIN PLAN' | grep -q 'Todavía no puedo crear' && t '$A' 'SIN PLAN' | grep -q 'viene con Avanzado' && t '$A' 'SIN PLAN' | grep -q 'panel: página «sin plan»' && t '$A' 'SIN PLAN' | grep -q 'panel: dice «Lurveta es una plataforma'"
 ok "18 · «hazme una página…» empieza sin preguntar nada más" "t '--- SIN PLAN ---' 'SE PIDE LA PAGINA' | grep -q 'creaciones: empezó pagina' && t '--- SIN PLAN ---' 'SE PIDE LA PAGINA' | grep -q 'creaciones: pantalla haciendo'"
