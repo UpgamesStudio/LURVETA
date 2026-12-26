@@ -39,5 +39,5 @@ marca 'LA PAGINA' "$P" 90; $ADB logcat -c || true
 
 # 4. Si no le sale, lo dice
 $ADB shell input keyevent 3; sleep 1
-crea 'crea=si'; decir 'nexa hazme una pagina de los volcanes' 1; espera_n 'panel: dice «Ya l[ao] estoy haciendo' 1 25; crea 'creacion=falla'; espera_n 'panel: dice «No me salió la página' 1 25; sleep 1; foto e24-08-no-salio; toca 'Cerrar'
+crea 'crea=si'; decir 'nexa hazme una pagina de los volcanes' 1; espera_n 'panel: dice «Ya l[ao] estoy haciendo' 1 25; crea 'creacion=falla'; espera_n 'panel: dice «No me salió la página' 1 25; sleep 1; foto e24-08-no-salio
 marca 'NO SALE' "$P" 90

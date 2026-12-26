@@ -111,12 +111,13 @@ final class CreacionesNexa {
 
     // ── Terminó ──
     private static String de(JSONObject x) { String t = x.optString("titulo"); return t.isEmpty() ? Creaciones.tema(x.optString("pedido")) : t; }
+    private static String laDe(JSONObject x) { return Creaciones.la(x.optString("clase"), x.optString("pedido")); }
     private static String tu(JSONObject x) { return "Tu " + Creaciones.nombre(x.optString("clase")); }
     /** Lo que se dice al terminar: lo que contestó el servidor, que ya revisó lo suyo y dice qué no logró. Nunca «perfecto». */
     private static String anuncio(JSONObject x, boolean delante) {
         if (es(x, "fallo")) return "No me salió " + (Creaciones.fem(x.optString("clase")) ? "la " : "el ") + Creaciones.nombre(x.optString("clase")) + ". " + x.optString("error");
-        String aviso = x.optString("aviso"), cambio = x.optString("cambio"); if (!aviso.isEmpty()) return aviso; if (!cambio.isEmpty()) return "Listo, " + Creaciones.la(x.optString("clase")) + " cambié. " + cambio;
-        String v = x.optString("voz"); return (v.isEmpty() ? tu(x) + " ya está: " + de(x) + "." : v) + (delante ? "" : " Di «" + (Creaciones.fem(x.optString("clase")) ? "ábrela" : "ábrelo") + "» y te " + Creaciones.la(x.optString("clase")) + " muestro.");
+        String aviso = x.optString("aviso"), cambio = x.optString("cambio"); if (!aviso.isEmpty()) return aviso; if (!cambio.isEmpty()) return "Listo, " + laDe(x) + " cambié. " + Creaciones.paraDecir(cambio);
+        String v = x.optString("voz"); return (v.isEmpty() ? tu(x) + " ya está: " + de(x) + "." : v) + (delante ? "" : " Di «ábre" + laDe(x) + "» y te " + laDe(x) + " muestro.");
     }
     private static void termino(Context c, JSONObject x) {
         final String id = x.optString("id"); boolean delante = CreacionActivity.mira(id); Registro.i(TAG, "creaciones: " + x.optString("clase") + " " + x.optString("estado") + (delante ? ", delante" : ", se avisa"));
@@ -179,14 +180,16 @@ final class CreacionesNexa {
         JSONObject x = null; if (!id.isEmpty()) x = enLista(c, id);
         else if (que.matches("como|cancelar")) { mirar(c); x = primera(c, "creando"); }
         else { int k = Creaciones.cual(a.optString("cual"), 1); x = k >= 0 ? listaEn(c, k) : null; if (x == null && !CreacionActivity.abierta().isEmpty()) x = enLista(c, CreacionActivity.abierta()); if (x == null) { mirar(c); titulos(c); k = Creaciones.cual(a.optString("cual"), 1); x = k >= 0 ? listaEn(c, k) : primera(c, "lista"); } }
+        // «Borra mi página» nunca toca la presentación: si nombró una clase, tiene que ser de esa, también si la está haciendo
+        String nombro = id.isEmpty() ? Creaciones.claseDe(a.optString("cual")) : ""; if (x != null && !nombro.isEmpty() && !nombro.equals(x.optString("clase"))) { x = null; JSONArray l = lista(c); for (int i = 0; i < l.length() && x == null; i++) if (nombro.equals(l.optJSONObject(i).optString("clase"))) x = l.optJSONObject(i); }
         if (x == null) return "como".equals(que) || "cancelar".equals(que) ? primera(c, "lista") != null && "como".equals(que) ? abrir(c, m, primera(c, "lista"), "Ya está. ") : no("No estoy haciendo ninguna ahora.") : no("No la encuentro. Las páginas y los modelos se borran solos a los 7 días. Di «mis creaciones» y te digo cuáles hay.");
-        id = x.optString("id"); clase = x.optString("clase"); String la = Creaciones.la(clase); boolean doc = Creaciones.documento(clase);
+        id = x.optString("id"); clase = x.optString("clase"); String la = laDe(x); boolean doc = Creaciones.documento(clase);
         if (es(x, "creando") && !que.matches("como|cancelar|borrar|abrir|volver")) { espera(m, "abierta", id); pantalla(c, m, "haciendo", id); return si("Todavía " + la + " estoy haciendo. Te aviso apenas esté."); }
         switch (que) {
             case "como": pantalla(c, m, "haciendo", id); return si((x.optInt("vuelta", 1) > 1 ? "Ya " + la + " hice y " + la + " estoy revisando" : "Sigo con " + (Creaciones.fem(clase) ? "la " : "el ") + Creaciones.nombre(clase)) + (x.optBoolean("demorada") ? ". Hay mucha gente pidiendo cosas, así que se demora un poco más." : ". Te aviso apenas esté."));
             case "abrir": case "volver": return es(x, "creando") ? si("Todavía " + la + " estoy haciendo. Te aviso.") : abrir(c, m, una(c, id), "");
             case "cancelar": case "borrar": {
-                if ("borrar".equals(que) && !a.optBoolean("confirmada")) { espera(m, "confirmar", paso("borrar").put("id", id).put("confirmada", true).toString()); return si("¿Borro " + (Creaciones.fem(clase) ? "la " : "el ") + Creaciones.nombre(clase) + " de " + Encargos.minus(de(x)) + "?" + (x.isNull("enlace") || x.optString("enlace").isEmpty() ? "" : " Su enlace deja de abrir.")); }
+                if ("borrar".equals(que) && !a.optBoolean("confirmada")) { espera(m, "confirmar", paso("borrar").put("id", id).put("confirmada", true).toString()); return si("¿Borro " + (Creaciones.fem(clase) ? "la " : "el ") + Creaciones.nombre(clase) + " " + Creaciones.del(de(x)) + "?" + (x.isNull("enlace") || x.optString("enlace").isEmpty() ? "" : " Su enlace deja de abrir.")); }
                 int s = Red.pedir(c, "DELETE", "/creaciones/" + id, null, 15000).status; if (s != 200 && s != 404 && !x.optBoolean("local")) return no("No pude borrar" + la + " ahora.");
                 olvidar(c, x); quitarNota(c, id); mirar(c); CreacionActivity.cerrar(id); return si("cancelar".equals(que) ? "Listo, " + la + " cancelé." : "Listo, " + la + " borré.");
             }
@@ -242,7 +245,7 @@ final class CreacionesNexa {
         Red.Respuesta r = Red.pedir(c, "POST", "/creaciones", b, 15000); if (r.status == 0) { SystemClock.sleep(1500); r = Red.pedir(c, "POST", "/creaciones", b, 15000); }
         JSONObject x = r.json.optJSONObject("creacion"); if (r.status != 200 || x == null) return falla(c, m, r, clase, pedido, "No tengo internet para hacerl" + (Creaciones.fem(clase) ? "a" : "o") + ". Pídemelo otra vez cuando vuelva.");
         poner(c, x); espera(m, "abierta", x.optString("id")); pantalla(c, m, "haciendo", x.optString("id")); seguir(c); Registro.i(TAG, "creaciones: empezó " + clase);
-        String la = Creaciones.la(clase); return si("Ya " + la + " estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.");
+        String la = Creaciones.la(clase, pedido); return si("Ya " + la + " estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.");
     }
     private static ManosNexa.Hecho falla(Context c, ManosNexa m, Red.Respuesta r, String clase, String pedido, String sinRed) throws JSONException {
         Registro.i(TAG, "creaciones: no empezó (" + r.status + " " + r.txt("code") + ")"); if (r.status == 0) return no(sinRed); if (r.status == 401) return no("Tu sesión terminó. Abre Nexa y entra otra vez.");
@@ -318,7 +321,7 @@ final class CreacionesNexa {
     private static ManosNexa.Hecho ensayar(Context c, ManosNexa m, JSONObject x, int n) {
         JSONObject y = completa(c, x.optString("id")); JSONArray l = y == null ? null : y.optJSONArray("ensayo"); if (l == null || l.length() == 0) return no("Esa no trae notas para ensayar.");
         if (n >= l.length()) { espera(m, "abierta", x.optString("id")); return si("Esa era la última. Di «ensayar» para empezar otra vez."); } n = Math.max(0, n); JSONObject q = l.optJSONObject(n); espera(m, "ensayo", x.optString("id") + "|" + n); if (CreacionActivity.mira(x.optString("id"))) { if (m != null) m.proxima = PanelNexa.Tarjeta.sobre("ensayo"); CreacionActivity.mover(x.optString("id"), "lamina:" + (n + 1)); }
-        return si((n == 0 ? "Yo te digo la nota de cada lámina y tú la practicas. " : "") + "Lámina " + (n + 2) + ", " + Encargos.minus(q.optString("titulo")) + ". " + q.optString("decir") + (n == 0 ? " Di «la que sigue» cuando quieras seguir." : "")).reservado("ensayo");
+        return si((n == 0 ? "Yo te digo la nota de cada lámina y tú la practicas. " : "") + "Lámina " + (n + 2) + ", " + Encargos.minus(q.optString("titulo")).replaceAll("[ .:]+$", "").replaceAll("([^?!])$", "$1.") + " " + q.optString("decir") + (n == 0 ? " Di «la que sigue» cuando quieras seguir." : "")).reservado("ensayo");
     }
 
     // ── Lo que se contesta, o se dice con una abierta ──
@@ -332,7 +335,7 @@ final class CreacionesNexa {
                 case "que": if (mm) return dice("Listo."); return orden != null ? orden : null;
                 case "explicar": if (l.matches("(?:ver |que trae |muestrame |abre )?(?:el )?(?:plan )?avanzado|ver (?:los )?planes")) return "[{\"tipo\":\"planes\",\"cual\":\"avanzado\"}]"; if (mm) return dice("Listo."); return Encargos.esSi(l) || l.matches("(?:si )?(?:explica|cuenta|di)(?:me)?l[oa](?: hablando| ahora| ya)*") ? "[" + paso("explicar").put("pedido", dato) + "]" : null;
                 case "confirmar": if (mm || l.matches("(?:todavia|aun|ahora|ahorita) no")) return dice("Listo, no hice nada."); if (Encargos.esSi(l) || l.matches("(?:si )?(?:crea|envia|manda|borra|comparte)(?:se)?(?:l[oa]s?)?(?: asi| ya| todas)?")) return "[" + dato + "]"; return null;
-                case "cambio": if (mm) return dice("Listo, no cambié nada."); { String[] q = Creaciones.sobre(t, clase(c, dato), piezas(c, dato)); if (q != null && !q[0].equals("corregir")) return de(c, dato, q, t); if (otra) return null; return "[" + paso("corregir").put("id", dato).put("cambio", t.trim()) + "]"; }
+                case "cambio": if (mm) return dice("Listo, no cambié nada."); { String[] q = Creaciones.sobre(t, clase(c, dato), piezas(c, dato)); if (q != null && !q[0].equals("corregir")) return de(c, dato, q, t); if (otra) return null; if (orden != null && !orden.contains("\"que\":\"corregir\"")) return orden; return "[" + paso("corregir").put("id", dato).put("cambio", t.trim()) + "]"; }
                 case "quien": if (mm || l.matches("(?:a )?nadie|yo lo mando|dejalo asi")) return dice("Listo."); if (otra) return null; return "[" + paso("enviar").put("id", dato).put("quien", t.trim().replaceFirst("(?i)^(?:m[aá]nda|env[ií]a|p[aá]sa)se?l[oa]s? ", "").replaceFirst("(?i)^(?:a|al) ", "")) + "]";
                 case "mias": { if (mm) return dice("Listo."); int k = Creaciones.cual(l, 1); if (orden != null && !(orden.contains("\"abrir\"") && k >= 0)) return orden.contains("\"tipo\":\"" + T + "\"") ? orden : null; if (k < 0) return null; JSONObject x = listaEn(c, k); return "[" + paso(l.matches(".*\\b(?:borr|elimin)\\w*\\b.*") ? "borrar" : l.matches(".*\\blee\\w*\\b.*") ? "leer" : "abrir").put("id", x.optString("id")) + "]"; }
                 case "abrir": if (mm) return dice("Listo."); if (Encargos.esSi(l) || l.matches("(?:si )?(?:(?:abre|muestra|ensena|abri|ver|quiero ver|a ver)(?:me)?l?[oa]?|dejame verl[oa])(?: (?:pues|ya|ahora))?")) return "[" + paso("abrir").put("id", dato) + "]"; break;
@@ -342,6 +345,9 @@ final class CreacionesNexa {
             if (dato.isEmpty()) return null; String clase = clase(c, dato); if (clase.isEmpty()) return null; String[] q = Creaciones.sobre(t, clase, piezas(c, dato)); if (q == null) return null;
             // Sin haberle preguntado nada, «listo», «ya» o «sigue» no son para la creación
             if (e == null && q[0].matches("cerrar|sigue|atras|repite|bien|volver") && !l.matches("(?:cierra|quita|cerrar).+")) return null; if (e == null && otra && !q[0].matches("corregir|pieza|abrir_piezas|cerrar_piezas|girar|leer|enviar")) return null;
+            String nombro = Creaciones.claseDe(l); if (!nombro.isEmpty() && !nombro.equals(clase)) { if (orden != null && !otra) return orden; if (q[0].equals("borrar")) return "[" + paso("borrar").put("cual", l) + "]"; }
+            // «Abre mi Excel» con otra abierta es una orden completa, no un cambio a esta
+            if (q[0].equals("corregir") && orden != null && !otra && !orden.contains("\"que\":\"corregir\"")) return orden;
             return de(c, dato, q, t);
         } catch (Exception x) { Registro.w(TAG, "creaciones: respuesta", x); return null; }
     }

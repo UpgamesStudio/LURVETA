@@ -194,7 +194,7 @@ public class CreacionActivity extends Activity {
     }
 
     /** Lo que se dice trae el nombre de cada columna; en la caja sobra: «Celular, $45.000» y «Total: $1.460.000». */
-    static String paraVer(String t) { return t.replaceAll("\\$[ \\u00a0]", "\\$").replaceAll("\\b(Agregué|Quité): [^,:.$\\d]{1,28}: (?=[^,.:]+, [^,:]+: )", "$1: ").replaceAll(", [^,:.$]{1,28}: (?=\\$?\\d)", ", ").replaceAll("\\bTotal de [^:]{1,28}:", "Total:").replaceAll("(\\d)\\.(?=\\s|$)", "$1"); }
+    static String paraVer(String t) { return Creaciones.paraVer(t); }
 
     // ── La creación, aislada ──
     @SuppressLint("SetJavaScriptEnabled")

@@ -20,7 +20,7 @@ gancho "--es oido 'todavía no'" 3; echo "enviados tras el no: $($ADB logcat -d 
 decir 'nexa mandasela a Laura por WhatsApp' 1; espera_n 'La envío así' 2 30; gancho "--es oido 'sí, envíala'" 1; espera_n 'panel: dice «Listo, le envié a Laura' 1 40; gancho "--es oido 'gracias'" 3
 marca 'LA CARTA' "$P" 70; $ADB logcat -c || true
 $ADB shell input keyevent 3; sleep 1
-decir 'nexa mis gastos del mes en excel y que me sume' 1; espera_n 'creaciones: empezó excel' 1 20 ; [ "$(cuantas)" -ge 2 ] || { decir 'nexa hazme un excel con mis gastos del mes y que me sume' 1; }
+decir 'nexa mis gastos del mes en excel y que me sume' 1; espera_n 'creaciones: empezó excel' 1 20
 espera_n 'panel: dice «Ya l[ao] estoy haciendo' 1 25; crea 'creacion=termina'; espera_n 'creaciones: se ve' 1 30; sleep 3; foto e26-22-excel
 decir 'nexa agregale una fila que me falto, el celular, 45 mil' 1; espera_n 'panel: dice «Ya l[ao] cambio' 1 25; crea 'creacion=termina'; espera_n 'panel: dice «Listo, l[ao] cambié' 1 25; sleep 1; foto e26-23-cambia
 gancho "--es oido 'así está bien'" 3

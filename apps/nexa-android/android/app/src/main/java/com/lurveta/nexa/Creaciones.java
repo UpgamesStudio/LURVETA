@@ -60,6 +60,8 @@ final class Creaciones {
         if (p.find() && q.find()) { clase = p.group("m") != null ? "modelo" : p.group("w3") != null ? "pagina" : p.group("s") != null ? "presentacion" : p.group("e") != null ? "excel" : p.group("p") != null ? "pdf" : "word"; fin = p.end(); }
         Matcher e = EN.matcher(l); boolean en = e.find() && (clase != null || VERBO.matcher(l).find() || l.matches("^(?:pasa|pase|pon|ponga|convierte|convierta|deja|deje|dame|deme|quiero|necesito)(?:me|le)?\\b.*"));
         if (en) { String k = e.group("p") != null ? "pdf" : e.group("w") != null ? "word" : e.group("e") != null ? "excel" : e.group("s") != null ? "presentacion" : e.group("m") != null ? "modelo" : "pagina"; if (clase == null || !"modelo".equals(clase) && !"pagina".equals(clase)) clase = k; }
+        // «Mis gastos del mes en Excel y que me sume»: sin verbo, pero dice qué y en qué lo quiere
+        if (clase == null && l.matches("(?:mis?|el|la|los|las|un|una|unos|unas) .*") && !l.matches(".*\\b(?:est[ae]n?|tengo|tiene|hay|lleg[oa]\\w*|mand\\w+|envi\\w+|era|es|son|vi|quedo|abri\\w*|sali\\w+|piden?|necesita|archivos?|fotos?|correos?|mensajes?|libros?|foto|video|canal|cancion|pelicula|cine|gafas|serie|abr[ea]|le[ea]|busca\\w*|que (?!me |se |le |sume|tenga|diga|lleve|quede))\\b.*")) { e.reset(); if (e.find() && e.start() > 5) clase = e.group("p") != null ? "pdf" : e.group("w") != null ? "word" : e.group("e") != null ? "excel" : e.group("s") != null ? "presentacion" : e.group("m") != null ? "modelo" : null; if (clase != null) return new String[] { clase, t }; }
         if (clase == null) { Matcher d = DENTRO.matcher(l); if (!d.find() || d.group("que").matches("(?:el|la|mi|los|las) (?:celular|telefono|casa|app|carpeta|galeria|whatsapp|archivos?)")) return null; return new String[] { "modelo", t }; }
         String resto = resto(t, l, fin); String rl = Encargos.igual(resto);
         if (rl.replaceAll("[ ,.:]+", " ").trim().matches("|esto|eso|algo|lo que (?:te )?(?:dije|digo)|ya|ahora|rapido|una|un|(?:para|pa) (?:mi|el|la)|nuev[ao]|bonit[ao]|temporal")) return new String[] { clase, "" };
@@ -93,7 +95,7 @@ final class Creaciones {
         if (l.matches("(?:cancela|ya no hagas|no hagas|deja de hacer|para) (?:el|la|mi|esa|ese) " + COSA + "|ya no quiero (?:el|la) " + COSA)) return Ordenes.paso(TIPO, "que", "cancelar", "cual", l);
         if (l.matches("(?:borra|elimina|bota|quita)(?:me)? (?:todas? |todos? )?(?:las |los |mis |tus )(?:creaciones|paginas(?: web)?|modelos 3 ?d)(?: guardadas)?|borra todo lo que (?:me )?has creado")) return Ordenes.paso(TIPO, "que", "borrar_todas");
         Matcher m = Pattern.compile("^(?<v>abre|abra|abreme|muestra|muestrame|muestreme|ver|quiero ver|vuelve a abrir|vuelve a|lee|leeme|leame|corrige|corregir|corrigele|cambia|cambiale|borra|borrame|elimina|bota|comparte|comparteme|compartir|envia|enviame|manda|guarda|guardame|descarga|cierra|deshaz) (?:a |en )?(?<a>el|la|los|las|mi|tu|lo) (?<r>.+)$").matcher(l);
-        if (!m.matches()) return null; String r = m.group("r"), v = m.group("v"), a = m.group("a"); boolean enlace = r.matches("(?:enlace|link)(?: del?.*)?");
+        if (!m.matches()) return null; String r = m.group("r"), v = m.group("v"), a = m.group("a"); boolean enlace = r.matches("enlace|link") || r.matches("(?:enlace|link) de(?:l| la| mi)? .*") && (r.matches(".* " + COSA + "\\b.*") || cual(r, 2) >= 0);
         boolean mia = a.matches("mi|tu") && r.matches(COSA + "(?: .*)?") && !r.matches("documento de identidad.*|archivos?\\b.*") || r.matches(COSA + HICISTE + "(?: .*)?") || r.matches("(?:ultim[oa] )" + COSA + ".*");
         // «Abre la página de Lurveta» es otra cosa: sin decir «mi» ni «que hiciste», tiene que parecerse al título de una guardada
         if (!mia && !enlace && cual(r, 2) < 0) return null; if (enlace && guardadas.length == 0) return null;
@@ -102,11 +104,13 @@ final class Creaciones {
         String cambio = ""; if (que.equals("corregir")) { Matcher k = Pattern.compile("(?:,|:| y )\\s*(.{3,})$").matcher(t); if (k.find()) cambio = k.group(1); }
         return Ordenes.paso(TIPO, "que", que, "cual", r, "cambio", cambio);
     }
+    /** De qué clase habla: «mi página» → pagina; vacío si no la nombra. Para borrar o enviar, nunca se toma una de otra clase. */
+    static String claseDe(String dicho) { String l = " " + Encargos.igual(dicho == null ? "" : dicho).replaceAll("[^a-z0-9 ]", " ") + " "; return l.matches(".*\\bpaginas?\\b.*") ? "pagina" : l.matches(".*\\b(?:modelo|3d)\\b.*") ? "modelo" : l.contains(" excel ") ? "excel" : l.contains(" pdf ") ? "pdf" : l.matches(".*\\b(?:carta|word)\\b.*") ? "word" : l.matches(".*\\b(?:presentacion|diapositivas)\\b.*") ? "presentacion" : ""; }
     /** Cuál de las guardadas se nombra (su puesto), o -1. `minimo`: puntos que hacen falta (2: una palabra del título). */
     static int cual(String dicho, int minimo) { return cual(dicho, minimo, guardadas); }
     static int cual(String dicho, int minimo, String[] g) {
         String l = " " + Encargos.igual(dicho == null ? "" : dicho).replaceAll("[^a-z0-9 ]", " ") + " "; int mejor = -1, pts = minimo - 1;
-        String clase = l.matches(".*\\bpaginas?\\b.*") ? "pagina" : l.matches(".*\\b(?:modelo|3d)\\b.*") ? "modelo" : l.contains(" excel ") ? "excel" : l.contains(" pdf ") ? "pdf" : l.matches(".*\\b(?:carta|word)\\b.*") ? "word" : l.matches(".*\\b(?:presentacion|diapositivas)\\b.*") ? "presentacion" : "";
+        String clase = claseDe(l);
         for (int i = 0; i < g.length; i++) {
             int k = g[i].indexOf('|'); String c = g[i].substring(0, Math.max(0, k)); int n = 0; if (!clase.isEmpty() && !clase.equals(c)) continue; if (!clase.isEmpty()) n = 1;
             for (String w : Encargos.igual(g[i].substring(k + 1)).split("[^a-z0-9]+")) if (w.length() > 3 && !w.matches("para|como|sobre|desde|entre|pagina|modelo|carta|documento") && l.contains(" " + (w.length() > 5 ? w.substring(0, w.length() - 1) : w))) n += 2;
@@ -147,11 +151,13 @@ final class Creaciones {
         if (s.matches("(?:guard|descarg|baj)(?:a|ar|e|alo|ala|arlo|arla|ame|amelo|amela|melo)(?: (?:en|al?) (?:el |mi )?(?:celular|telefono|cel|descargas))?|guardar o (?:compartir|enviar)|enviar(?:l[oa])?|mandar(?:l[oa])?|compartir")) return r(documento(clase) ? "archivo" : modelo ? "guardar" : s.startsWith("comp") || s.startsWith("envi") || s.startsWith("mand") ? "compartir" : "guardar", "");
         if (documento(clase) && s.matches("abr(?:e|ir|a)(?:me)?" + LA + "(?: (?:en|con) (?:word|excel|power ?point|otra app|el celular|google docs|drive))?")) return r("abrir_archivo", "");
         if (s.matches("volver(?: al modelo| a la pagina)?|vuelve(?: al modelo| a la pagina)?|atras")) return r("volver", "");
-        if (s.matches("(?:borra|borre|elimina|bota|bórra)(?:me)?" + LA + "(?: (?:la pagina|el modelo|el documento|la carta))?") && !s.matches("borra|elimina|bota")) return r("borrar", "");
+        if (s.matches("(?:borra|borre|elimina|bota|bórra)(?:me)?" + LA + "(?: (?:la|el|mi|tu|esta|este|esa|ese) (?:" + COSA + "|creacion)(?: complet[oa]| enter[oa])?)?") && !s.matches("borra|elimina|bota")) return r("borrar", "");
         if (s.matches("(?:cierra|quita|sal|salir|cerrar)" + LA + "(?: (?:la pagina|el modelo|el documento|de ahi))?|no mas|ya no mas|eso es todo|nada mas|ya|listo|no")) return r("cerrar", "");
         if (s.matches("(?:hazme|haceme|hagame|crea|quiero|dame) otr[oa]|otr[oa]")) return r("otra", "");
         if (s.matches("corregir" + LA + "|corrige" + LA + "|corrigel[oa]|(?:quiero )?(?:cambiar|corregir)(?:le)? (?:algo|una cosa)|cambia(?:le)? algo|cambiar(?:l[oa])?|cambial[oa]")) return r("corregir", "");
         String[] n = nueva(t); if (n != null && !s.startsWith("pon")) return r(n[1].isEmpty() ? "tema" : "nueva", n[0]);
+        // «Súbele el volumen», «pon música» o «prende la linterna» son del celular, aunque haya una abierta
+        if (s.matches("(?:(?:sub|baj|pon|quit|apag|prend|enciend|cambi|par|paus|silenci|activ|desactiv|aument|reduc|dale|dej)[a-z]*) (?:mas |menos |a |un poco )?(?:(?:el|la|los|las|mi|una|un|al) )?(?:volumen|brillo|musica|cancion(?:es)?|linterna|wi ?fi|bluetooth|alarma|temporizador|modo avion|datos(?: moviles)?|celular|telefono|radio|reguet\\w*|vallenato|spotify|youtube|pantalla del celular|sonido|vibracion|tele(?:visor|vision)?)\\b.*")) return null;
         return CAMBIA.matcher(s).find() || modelo && s.matches("(?:mas|un poco mas|menos|en|con|sin|de) .+") || s.matches("(?:mas|un poco mas|menos|con mas|con menos|sin|en vez de) .+") ? r("corregir", t) : null;
     }
     private static String[] r(String a, String b) { return new String[] { a, b }; }
@@ -174,6 +180,14 @@ final class Creaciones {
     static String cosa(String clase, String pedido) { return clase.equals("modelo") ? "modelo" : !clase.equals("word") ? nombre(clase) : Encargos.igual(pedido == null ? "" : pedido).matches(".*\\b(?:carta|cartica|cartita)\\b.*") ? "carta" : "documento"; }
     static boolean fem(String clase) { return clase.matches("pagina|presentacion"); }
     static String una(String clase) { return (fem(clase) ? "una " : "un ") + (clase.equals("word") ? "documento en Word" : clase.equals("pdf") || clase.equals("excel") ? nombre(clase) : nombre(clase)); }
+    /** «del sistema solar», «de gastos del mes». */
+    static String del(String titulo) { String t = Encargos.minus(titulo); return t.startsWith("el ") ? "del " + t.substring(3) : "de " + t; }
+    /** Una carta se nombra en femenino aunque sea un Word: «ya la estoy haciendo». */
+    static boolean fem(String clase, String pedido) { return fem(clase) || cosa(clase, pedido).equals("carta"); }
+    static String la(String clase, String pedido) { return fem(clase, pedido) ? "la" : "lo"; }
+    /** Lo que cambió, para la caja y para la voz, sin repetir el nombre de cada columna: «Celular, $45.000» y «Total: $1.460.000». */
+    static String paraVer(String t) { return t.replaceAll("\\$[ \\u00a0]", "\\$").replaceAll("\\b(Agregué|Quité): [^,:.$\\d]{1,28}: (?=[^,.:]+, [^,:]+: )", "$1: ").replaceAll(", [^,:.$]{1,28}: (?=\\$?\\d)", ", ").replaceAll("\\bTotal de [^:]{1,28}:", "Total:").replaceAll("(\\d)\\.(?=\\s|$)", "$1"); }
+    static String paraDecir(String t) { return paraVer(t).replaceAll("(\\d) (?=Y ahora|Agregué|Quité|Cambié|Ahora dice)", "$1. ").replaceAll("Y ahora: Total: (\\S+)", "El total ahora es $1").replaceAll("([^.!?])$", "$1."); }
     static String la(String clase) { return fem(clase) ? "la" : "lo"; }
     static String tipo(String clase) { switch (clase) { case "pagina": return "Página"; case "modelo": return "Modelo 3D"; case "presentacion": return "PowerPoint"; case "word": return "Word"; case "pdf": return "PDF"; default: return "Excel"; } }
     static String deQue(String clase) { return clase.equals("pagina") ? "¿De qué hago la página?" : clase.equals("modelo") ? "¿Qué quieres que arme en 3D?" : clase.equals("presentacion") ? "¿De qué hago la presentación?" : clase.equals("excel") ? "¿Qué pongo en el Excel?" : "¿Qué documento es y para qué lo quieres?"; }

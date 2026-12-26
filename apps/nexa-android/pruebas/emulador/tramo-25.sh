@@ -24,4 +24,3 @@ $ADB pull "$($ADB shell 'ls /sdcard/Download/*.stl | head -1' | tr -d '\r')" "$S
 node -e 'const b=require("fs").readFileSync(process.argv[1]),n=b.readUInt32LE(80);let m=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let v=1;v<4;v++)for(let k=0;k<3;k++){const x=b.readFloatLE(84+i*50+v*12+k*4);m[k]=Math.min(m[k],x);M[k]=Math.max(M[k],x)}console.log("STL: "+n+" triángulos, entero "+(b.length===84+n*50)+", mide "+M.map((x,k)=>Math.round(x-m[k])).join(" × ")+" mm")' "$S/e25-modelo.stl" || echo "STL: no se pudo leer"
 decir 'nexa hazme una pistola en 3d' 1; espera_n 'No hago armas' 1 25; gancho "--es oido 'gracias'" 3
 marca 'EL MODELO' "$P" 90; $ADB logcat -c || true
-
