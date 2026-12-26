@@ -416,16 +416,19 @@
    "emergencia": {
     "marcar": "911",
     "texto": "911",
-    "servicio": "Policía Nacional Civil",
-    "fuente": "https://lalibertadeste.gob.sv/contactenos/telefonos-de-emergencia",
+    "servicio": "Emergencias (ambulancia, bomberos y policía)",
+    "fuente": "https://www.gov.uk/foreign-travel-advice/el-salvador/getting-help",
     "leido": "2026-12-26",
-    "cita": "Centro de Atención de Denuncias | 2202-0000 / 911",
-    "publicado": "2026 (pie de página)"
+    "cita": "Telephone: 911 (ambulance, fire, police)",
+    "publicado": "copia del 6 de diciembre de 2026"
    },
    "apoyo": null,
-   "emergencia_sin_usar": "132, ambulancia (Sistema de Emergencias Médicas): lo último que se dejó leer es de agosto de 2023 (Ministerio de Salud) y del 30 de noviembre de 2023 (Diario El Salvador). Hay un plan de Semana Santa 2026 del ministerio que no se dejó abrir: https://www.salud.gob.sv/wp-content/uploads/download-manager-files/Plan-de-Vacaciones-de-Semana-Santa-2026_v1.pdf",
+   "emergencia_sin_usar": "132, Sistema de Emergencias Médicas. ACNUR El Salvador lo da como «Sistema de Emergencias Médicas (SEM): 132»; falta una página oficial vigente del país que se deje leer.",
    "apoyo_sin_usar": "7071-1302 (Te Escucho 24/7, del ISSS): la página oficial es de marzo de 2024. https://www.isss.gob.sv/isss-presenta-su-plan-atenciones-semana-santa-2024/",
-   "nota": "Es la policía. La página de la Policía Nacional Civil sobre el 911 no se dejó abrir (https://www.pnc.gob.sv/servicios/sistema-911/): lo confirma una alcaldía. El 132, de ambulancia, sería mejor: falta una página oficial vigente que se deje leer."
+   "nota": "Las fuentes son el gobierno del Reino Unido y ACNUR; ninguna es del gobierno salvadoreño, porque la página de la Policía Nacional Civil sobre el 911 no se deja leer (https://www.pnc.gob.sv/servicios/sistema-911/). Hay que volver a mirarla.",
+   "tambien": [
+    "Lo repite ACNUR El Salvador: «Policía Nacional Civil (PNC): 911» (https://help.unhcr.org/elsalvador/donde-encontrar-ayuda/numeros-de-telefonos-de-emergencia/)"
+   ]
   },
   "HN": {
    "nombre": "Honduras",
