@@ -13,6 +13,7 @@ pasada() {
   {
     PASADA=$BASHPID      # si el emulador se cae, el vigía corta esta pasada en vez de dejarla esperar
     . "$DIR/arranque.sh"
+    [ -f "$DIR/frases-comun.sh" ] && . "$DIR/frases-comun.sh"
     . "$DIR/tramo-$T.sh"
   } 2>&1 | tee "$S/emulador$SUFIJO.txt" || true
 }

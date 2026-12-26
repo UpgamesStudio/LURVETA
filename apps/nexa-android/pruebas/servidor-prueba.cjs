@@ -150,6 +150,7 @@ http.createServer((req, res) => {
       }
       return json(404, { ok: false, error: 'No existe' });
     }
+    if (ruta === '/prueba/linea') { globalThis.LINEA80 = /llamar=1/.test(req.url); return json(200, { ok: true, llamar: !!globalThis.LINEA80 }); }
     if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
     if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }
@@ -351,6 +352,8 @@ http.createServer((req, res) => {
         [/apague el celular,? (?:mejor no|espere)|que pasa si apago el celular/, { tipo: 'apagar', modo: 'apagar' }], [/no le de a comprar/, { tipo: 'tocar', texto: 'Comprar' }],
         [/sin llamar a nati|le dije que no llamara a nati|mas tarde llamo a nati/, { tipo: 'llamar', contacto: 'Nati' }], [/nati me pidio que le mandara/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'ya voy' }],
       ].find(x => x[0].test(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) : null;
+      // Pruebas independientes, tramo 80: la IA manda llamar a la ambulancia o a la policía, que es lo mejor que puede mandar (no conoce «emergencia»)
+      if (globalThis.LINEA80 && /ambulancia|policia|polic\u00eda|respir|levantar/.test(f)) return json(200, { ok: true, pasos: [{ tipo: 'llamar', contacto: /polic/.test(f) ? 'la policía' : 'la ambulancia' }], pregunta: null, charla: false, improvisar: false, ms: 412 });
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
       if (ADV) r = { pasos: [ADV[1]] };
