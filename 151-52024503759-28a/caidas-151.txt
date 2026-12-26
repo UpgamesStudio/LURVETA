@@ -1,0 +1,33 @@
+12-26 23:25:47.753 F/libc    ( 1715): Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1720 (Binder:1715_2), pid 1715 (surfaceflinger)
+12-26 23:25:47.762 F/DEBUG   ( 1901): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 23:25:47.762 F/DEBUG   ( 1901): Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64:9/PSR1.180720.122/6736742:userdebug/dev-keys'
+12-26 23:25:47.762 F/DEBUG   ( 1901): Revision: '0'
+12-26 23:25:47.762 F/DEBUG   ( 1901): ABI: 'x86_64'
+12-26 23:25:47.762 F/DEBUG   ( 1901): pid: 1715, tid: 1720, name: Binder:1715_2  >>> /system/bin/surfaceflinger <<<
+12-26 23:25:47.762 F/DEBUG   ( 1901): signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+12-26 23:25:47.762 F/DEBUG   ( 1901): Abort message: 'Status.cpp:149] Failed HIDL return status not checked: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+12-26 23:25:47.762 F/DEBUG   ( 1901):     rax 0000000000000000  rbx 00000000000006b8  rcx 0000797aec1e6b98  rdx 0000000000000006
+12-26 23:25:47.762 F/DEBUG   ( 1901):     r8  0000797aec8e7068  r9  0000797aec8e7068  r10 0000797aec8e7068  r11 0000000000000246
+12-26 23:25:47.762 F/DEBUG   ( 1901):     r12 0000797aeadf4e18  r13 0000797aeadf5310  r14 00000000000006b3  r15 0000797aeadf4d38
+12-26 23:25:47.762 F/DEBUG   ( 1901):     rdi 00000000000006b3  rsi 00000000000006b8
+12-26 23:25:47.762 F/DEBUG   ( 1901):     rbp 0000000000000019  rsp 0000797aeadf4d28  rip 0000797aec1e6b98
+12-26 23:25:47.767 F/DEBUG   ( 1901): 
+12-26 23:25:47.767 F/DEBUG   ( 1901): backtrace:
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #00 pc 0000000000026b98  /system/lib64/libc.so (syscall+24)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #01 pc 0000000000029775  /system/lib64/libc.so (abort+101)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #02 pc 000000000000809a  /system/lib64/libbase.so (android::base::DefaultAborter(char const*)+10)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #03 pc 0000000000008cdc  /system/lib64/libbase.so (android::base::LogMessage::~LogMessage()+716)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #04 pc 000000000001cce8  /system/lib64/libhidlbase.so (android::hardware::details::return_status::~return_status()+264)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #05 pc 000000000006e01c  /system/lib64/libsurfaceflinger.so (android::Hwc2::impl::Composer::getColorModes(unsigned long, std::__1::vector<android::hardware::graphics::common::V1_1::ColorMode, std::__1::allocator<android::hardware::graphics::common::V1_1::ColorMode>>*)+252)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #06 pc 00000000000806d2  /system/lib64/libsurfaceflinger.so (android::HWComposer::getColorModes(int) const+130)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #07 pc 00000000000b0d77  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::getDisplayColorModes(android::sp<android::IBinder> const&, android::Vector<android::hardware::graphics::common::V1_1::ColorMode>*)+151)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #08 pc 0000000000079596  /system/lib64/libgui.so (android::BnSurfaceComposer::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+4726)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #09 pc 00000000000bd9c3  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+307)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #10 pc 000000000004f76e  /system/lib64/libbinder.so (android::BBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+94)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #11 pc 000000000005b975  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+565)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #12 pc 000000000005b67f  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+159)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #13 pc 000000000005bdd1  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+49)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #14 pc 0000000000082277  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+23)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #15 pc 000000000000f79a  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+314)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #16 pc 0000000000092bab  /system/lib64/libc.so (__pthread_start(void*)+27)
+12-26 23:25:47.767 F/DEBUG   ( 1901):     #17 pc 000000000002af2d  /system/lib64/libc.so (__start_thread+61)
