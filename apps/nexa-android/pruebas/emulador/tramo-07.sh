@@ -200,7 +200,7 @@ $ADB shell input keyevent 3; sleep 2
 echo "=== 0.6 CONTESTO POR TI: contesta en Business por ti, nunca en WhatsApp normal ni en grupos, avisa lo urgente y te cuenta al volver (punto 41) ==="
 # Un WhatsApp de mentira pone las notificaciones (con su botón «Responder»); el servidor simulado hace de /nexus/atender
 OYENTE=com.lurveta.nexa/com.lurveta.nexa.MensajesNexa
-FC3='contesto:|panel: dice|panel: página|WAFALSO RESPUESTA|fin ok|prueba: contesto|POST /nexus'
+FC3='contesto:|panel: dice|panel: escuchando|panel: página|WAFALSO RESPUESTA|fin ok|prueba: contesto|POST /nexus'
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
 $ADB shell cmd notification allow_listener $OYENTE
@@ -253,6 +253,12 @@ gancho "--es oido 'sí, léelo'" 1; espera_n 'panel: dice «Nati dice que es urg
 gancho "--es oido 'después'" 1
 sleep 4
 marca 'CONTESTO URGENTE' "$FC3" 30
+# 5b. Con el celular en silencio: sale la pantalla, sin voz y sin abrir el micrófono
+$ADB shell cmd notification set_dnd priority > /dev/null 2>&1 || true; sleep 1
+gancho "--es wa_aviso 'id=48;app=business;chat=Nati;textos=Es urgente, necesito que me llames ya'" 1
+espera_n 'panel: página «es urgente»' 1 25; sleep 2; foto e07-41-urgente-en-silencio; sleep 32
+$ADB shell cmd notification set_dnd off > /dev/null 2>&1 || true
+marca 'CONTESTO SILENCIO' "$FC3" 30
 # 6. Lo urgente del chat de Lurveta: lo ve el servidor y llega como un aviso de Nexa, sin el texto
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?urgente_lurveta=si"; echo
 espera_n 'contesto: aviso de Lurveta (urgente)' 1 25

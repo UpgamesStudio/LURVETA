@@ -124,6 +124,22 @@ final class PanelNexa {
         });
     }
 
+    /** Con el celular en silencio: la página se pone sin voz y sin abrir el micrófono; solo valen sus botones. "" si nadie la tocó en `ms`. */
+    void mostrar(final Tarjeta t, final long ms, final Oido r) {
+        ui.post(() -> {
+            ui.removeCallbacks(autoCierre);
+            soltarOido(); alOir = null;
+            vestir(t);
+            if (panel == null && !armar()) { r.dicho(""); return; }
+            fallos = 0;
+            final boolean[] ya = { false };
+            final Oido una = d -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d == null ? "" : d); };
+            tocarHoja = una;
+            Registro.i(TAG, "panel: muestra sin decir");
+            ui.postDelayed(() -> una.dicho(""), ms);
+        });
+    }
+
     /** ¿Puede oír algo sin que salga del teléfono? Solo con reconocimiento de voz dentro del propio teléfono (Android 12 o más nuevo). */
     boolean oyeEnSecreto() {
         return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(s) && s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;

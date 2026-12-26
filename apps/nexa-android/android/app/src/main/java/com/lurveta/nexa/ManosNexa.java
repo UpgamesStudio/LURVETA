@@ -4441,6 +4441,15 @@ public class ManosNexa extends AccessibilityService {
         return oido[0];
     }
 
+    /** Lo mismo sin voz y sin micrófono, para cuando el celular está en silencio: espera a que toque un botón. */
+    private String muestraYEspera(PanelNexa.Tarjeta t, long ms) {
+        final PanelNexa p = panel; if (p == null) return null;
+        final String[] oido = { "" }; final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        proxima = null; p.mostrar(t, ms, d -> { oido[0] = d; listo.countDown(); });
+        try { listo.await(ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+        return oido[0];
+    }
+
     private static String hastaDicho(long hasta, boolean volver, long ahora) {
         if (volver) return "hasta que digas «ya volví», o 2 horas como mucho";
         java.util.Calendar c = java.util.Calendar.getInstance();
@@ -4643,7 +4652,7 @@ public class ManosNexa extends AccessibilityService {
                 g.boton(24, 740, 342, 72, "Desbloquear", Tema.BG, Tema.CR, "quitar");
                 return g;
             }, true, 0);
-            decirEnVoz("Es urgente. " + quien + " te escribió algo urgente. Desbloquea y te digo qué pasa.");
+            if (!callado() || conAudifonos()) decirEnVoz("Es urgente. " + quien + " te escribió algo urgente. Desbloquea y te digo qué pasa.");
             Registro.i(TAG, "contesto: lo urgente con el celular bloqueado: solo digo quién");
             return puesta;
         }
@@ -4686,10 +4695,12 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "contesto: muestro lo urgente");
         // En voz alta solo quién escribió: lo que dice lo puede oír otra persona. Se lee si dice que sí, o de una vez si lleva audífonos
         final String que = lurveta ? " ¿Abro Lurveta, o lo dejas para después?" : " ¿Llamo a " + quien + ", le contesto algo, o lo dejas para después?";
-        boolean callado = !a.optString("motivo").trim().isEmpty() && !conAudifonos();
-        String r = preguntaYEspera(callado ? Ausencia.avisoUrgente(quien) : "Es urgente. " + frase + que, t, 30000);
+        final boolean solo = conAudifonos(), silencio = callado() && !solo, pregunta = !a.optString("motivo").trim().isEmpty() && !solo;
+        // Con el celular en silencio no habla ni abre el micrófono: queda la pantalla con sus botones, y la notificación
+        String r = silencio ? muestraYEspera(t, 30000) : preguntaYEspera(pregunta ? Ausencia.avisoUrgente(quien) : "Es urgente. " + frase + que, t, 30000);
         String l = r == null ? "" : norma(r);
-        if (callado && Ausencia.quiereOirlo(l)) { r = preguntaYEspera(frase + que, t, 30000); l = r == null ? "" : norma(r); }
+        if (silencio && l.isEmpty()) return new Hecho(tipo, true, "").mudo();
+        if (pregunta && !silencio && Ausencia.quiereOirlo(l)) { r = preguntaYEspera(frase + que, t, 30000); l = r == null ? "" : norma(r); }
         if (l.matches("^(?:llamar|llamala|llamalo|llama|llamale|marcale|marca|si llamala|si llamalo)\\b.*") && !lurveta) {
             // El nombre lo puso quien escribe: va como dato, nunca como una frase que se vuelva a entender
             trabajo.postDelayed(() -> { try { ordenar(new JSONArray().put(new JSONObject().put("tipo", "llamar").put("contacto", quien)).toString()); } catch (Exception ignorada) { /* claves fijas */ } }, 600);
@@ -4708,7 +4719,7 @@ public class ManosNexa extends AccessibilityService {
             return new Hecho(tipo, true, "").mudo();
         }
         if (l.isEmpty() || l.matches("^(?:despues|luego|mas tarde|ahorita no|ahora no|yo le escribo|yo la llamo|yo lo llamo|no|nada|listo|ok|okay|gracias)\\b.*"))
-            return new Hecho(tipo, true, "Listo. Sigo contestando por ti.");
+            return silencio ? new Hecho(tipo, true, "").mudo() : new Hecho(tipo, true, "Listo. Sigo contestando por ti.");
         final String otra = r;
         trabajo.postDelayed(() -> pedir(otra), 600);
         return new Hecho(tipo, true, "").mudo();
