@@ -43,10 +43,10 @@ public class VetadasPrueba {
             ok("nombre vetado " + n, Vetadas.nombre(n));
         for (String n : new String[] { "WhatsApp", "TikTok", "YouTube", "Nexa", "Cámara", "Ajustes", "Winlator", "Banda sonora", "Numeros", "Claude", "Spotify", "Play Store", "Bancada", "Nunca" })
             ok("nombre libre " + n, !Vetadas.nombre(n));
-        for (String n : new String[] { "Caja Social", "dale!", "Dale!", "Yape", "Wise", "Bancoomeva", "Banco Caja Social", "Efecty", "SuperGiros", "Global66", "Western Union", "HSBC", "Tigo Money", "Naranja X" })
+        for (String n : new String[] { "Caja Social", "dale!", "Dale!", "Yape", "Wise", "Blood Bank Wallet", "Banco de sangre y ahorro", "Bancoomeva", "Banco Caja Social", "Efecty", "SuperGiros", "Global66", "Western Union", "HSBC", "Tigo Money", "Naranja X" })
             ok("nombre vetado " + n, Vetadas.nombre(n));
         for (String n : new String[] { "dale", "Dale", "tuya", "es tuya", "abre mis notas, dale", "dale play", "sí, dale", "confiar", "protección", "porvenir", "contactar", "next", "inter", "lemon",
-            "modo", "bold", "spin", "plata", "la caja social del barrio", "Tuya Smart", "Cívica", "caja" })
+            "modo", "Blood Bank", "bold", "spin", "plata", "la caja social del barrio", "Tuya Smart", "Cívica", "caja" })
             ok("nombre libre " + n, !Vetadas.nombre(n));
         // La web de un banco en el navegador
         ok("navegador chrome", Vetadas.navegador("com.android.chrome"));

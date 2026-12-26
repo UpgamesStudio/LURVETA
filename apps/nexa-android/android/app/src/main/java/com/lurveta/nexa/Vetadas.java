@@ -106,6 +106,7 @@ final class Vetadas {
     static boolean nombre(String nombre) {
         String n = normal(nombre).replaceAll("\\s+", " ");
         if (nombre != null && nombre.trim().equalsIgnoreCase("dale!")) return true;      // con su signo; «dale» a secas es otra cosa
+        if (n.equals("blood bank")) return false;      // banco de sangre
         return !n.isEmpty() && (NOMBRES.matcher(n).matches() || NOMBRES_ENTEROS.contains(n));
     }
 

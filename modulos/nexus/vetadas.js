@@ -88,6 +88,7 @@ function sitioVetado(dominio) {
 function nombreVetado(nombre) {
     const n = normal(nombre).replace(/\s+/g, ' ');
     if (n === 'dale!') return true;      // con su signo; «dale» a secas es otra cosa
+    if (n === 'blood bank') return false;      // banco de sangre
     return !!n && (NOMBRES.test(n) || NOMBRES_ENTEROS.has(n));
 }
 
