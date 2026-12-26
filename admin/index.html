@@ -1167,7 +1167,7 @@ body::before{opacity:.45}body::after{display:none}
       <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, Nexa y destacados (los regalos de lives están en el resumen de lives)</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
       <div class="grid2">
         <div class="card"><p class="ct">📦 Catálogo vigente</p><p class="cs">Precios que cobra el servidor</p><div id="ecCat"></div></div>
-        <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador (tope 30 %)</p><div id="ecRep"></div></div>
+        <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador del valor de los Lurs</p><div id="ecRep"></div></div>
         <div class="card"><p class="ct">🛡️ Antifraude de Lurs</p><p class="cs">Abonos pagados con Lurs comprados que esperan revisión</p><div id="ecAf"></div></div>
       </div>
     </section>
@@ -1432,8 +1432,7 @@ body::before{opacity:.45}body::after{display:none}
 <div id="tip"></div>
 <div id="cmd" onclick="if(event.target===this)cmdCerrar()"><div class="caja"><input id="cmdQ" placeholder="¿Qué quieres hacer? Escribe una sección o una acción…" autocomplete="off" oninput="cmdPintar()"><div id="cmdL"></div><div class="pie">↑ ↓ para moverte · Intro para abrir · Esc para cerrar</div></div></div>
 
-<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+<script src="iconos.js?v=20261226"></script>
 
 <script>
 'use strict';
@@ -2215,7 +2214,7 @@ async function loadCharts() {
 }
 function drawBars(id, pairs, cls, unidad) {
   const m = new Map(pairs), dias = [];
-  for (let k = 13; k >= 0; k--) { const f = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10); dias.push([f, m.get(f) || 0]); }
+  for (let k = 13; k >= 0; k--) { const f = new Date(Date.now() - 5 * 3600e3 - k * 864e5).toISOString().slice(0, 10); dias.push([f, m.get(f) || 0]); }
   const max = Math.max(1, ...dias.map(d => d[1])), tot = dias.reduce((a, d) => a + d[1], 0);
   $(id).innerHTML = `<div class="small muted" style="margin:-6px 0 8px">Total: <b style="color:var(--tx)">${num(tot)}</b></div><div class="bars">${dias.map(([f, v]) => `<div class="bar ${cls}" style="height:${Math.max(2, v / max * 100)}%" data-tip="${new Date(f + 'T12:00').toLocaleDateString('es', { day: 'numeric', month: 'short' })}: ${v} ${unidad}"></div>`).join('')}</div><div class="bars-x"><span>${new Date(dias[0][0] + 'T12:00').toLocaleDateString('es', { day: 'numeric', month: 'short' })}</span><span>Hoy</span></div>`;
 }
@@ -2750,25 +2749,25 @@ function rEcon() {
   $('ecTx').innerHTML = tbl(e.ultimas.filter(t => t.producto !== 'apertura_premium').map(t => `<tr><td class="muted small">${ago(t.fecha)}</td><td style="color:var(--g1)">@${esc(t.usuario)}</td><td>${prodNombre(t.producto)}${t.bono ? ` <span class="tag t-ok">+${num(t.bono)} Lurs</span>` : ''}${t.estado === 'revertida' ? ' <span class="tag t-bad">revertida</span>' : ''}</td><td class="small">${t.conDinero ? met(t.metodo) : '🪙 Lurs'}</td><td class="num">${t.conDinero ? money(t.usd) : ucFmt(t.uc)}</td></tr>`), '<th>Cuándo</th><th>Usuario</th><th>Qué</th><th>Pago</th><th class="num">Monto</th>');
   const ct = e.catalogo;
   $('ecCat').innerHTML = `<table class="tbl">
-    ${ct.paquetes.map(p => `<tr><td>🪙 ${num(p.monedas)} Lurs</td><td class="num">${money(p.usd)}</td><td class="num muted small">+${Math.round(ct.bonoPremium * 100)}% con Premium</td></tr>`).join('')}
+    ${ct.paquetes.map(p => `<tr><td>🪙 ${num(p.monedas)} Lurs</td><td class="num">${money(p.usd)}</td><td class="num muted small">${ct.bonoPremium > 0 ? `+${Math.round(ct.bonoPremium * 100)} % con Premium` : ''}</td></tr>`).join('')}
     ${ct.premium.map(p => `<tr><td>⭐ ${esc(p.nombre)}</td><td class="num">${money(p.usd)} · ${ucFmt(p.monedas)}</td><td class="num muted small">regalo ${ucFmt(p.monedasRegalo)} (solo con dinero)</td></tr>`).join('')}
     ${ct.nexus.map(p => `<tr><td>🧠 ${num(p.mensajes)} mensajes Nexa</td><td class="num">${ucFmt(p.monedas)}</td><td class="num muted small">${esc(p.extra || '')}</td></tr>`).join('')}
     <tr><td>🚀 Destacar ${num(ct.destacar.horas)} h</td><td class="num">${ucFmt(ct.destacar.monedas)}</td><td></td></tr>
-    <tr><td>⚡ Acceso directo</td><td class="num">${money(ct.accesoDirecto.usd)} · ${ucFmt(ct.accesoDirecto.uc)}</td><td></td></tr>
     <tr><td>🧠 Nexa gratis</td><td class="num">${num(nx.gratisDia)} mensajes/día</td><td class="num muted small">Premium: ${num(nx.premium?.cada3h || 50)} cada 3 h · ${num(nx.premium?.semana || 700)}/semana</td></tr></table>`;
   const pct = x => Math.round(x * 100) + ' %';
   pintarAf();
   $('ecRep').innerHTML = `<table class="tbl">
-    <tr><td>🎁 Regalos en lives</td><td class="num">${pct(e.reparto.regalos)}</td></tr>
-    <tr><td>⚡ Acceso directo</td><td class="num">${pct(e.reparto.accesoDirecto)}</td></tr>
-    <tr><td>📺 Visualizaciones de publicidad (CPM)</td><td class="num">${ucFmt(ucDe(ct.cpmUsd))} (${money(ct.cpmUsd)}) / 1.000</td></tr>
-    <tr><td><b>Tope del creador</b></td><td class="num"><b>${pct(e.reparto.tope)}</b></td></tr></table>
+    <tr><td>💛 Apoyos</td><td class="num"><b>${pct(e.reparto.regalos)}</b></td></tr>
+    <tr><td>🏢 Lurveta</td><td class="num">${pct(1 - e.reparto.regalos)}</td></tr>
+    <tr><td class="muted">⚡ Acceso directo (ya no se vende)</td><td class="num muted">${pct(e.reparto.accesoDirecto)}</td></tr></table>
     <p class="small muted" style="margin:10px 0 0">Premium ya no genera fondo para creadores (Términos v8.6). Los Lurs comprados nunca se retiran; los ganados sí (retiro mínimo y retención según términos).</p>
     ${Object.keys(e.retiros || {}).length ? `<p class="small muted" style="margin:6px 0 0">Retiros: ${Object.entries(e.retiros).map(([st, v]) => `${esc(st)} <b>${money(v.usd)}</b> (${num(v.n)})`).join(' · ')}</p>` : ''}`;
 }
 
 // ─────────── Empresa (solo el dueño · rutas/empresa.js) ───────────
 let empAt = 0, empTab = 'res', empCargando = false, empPend = false;
+let empGuardando = false, empClave = '';   // un guardado a la vez; la clave identifica el formulario para que un reintento no cree otro movimiento
+const empClaveNueva = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 let empTipo = 'costo', empEdit = null;   // formulario de movimientos: tipo elegido y el que se está editando
 // Monto escrito como lo escribe una persona: 12,50 · 1.234,56 · 1,234.56 (el servidor lo vuelve a validar)
 function empNum(v) {
@@ -2861,13 +2860,13 @@ function empFin() {
   const E = EMP, H = E.historia, B = E.balance;
   const filas = [
     ['Ventas con dinero', p => p.ingresos.ventasUsd, '', 'Premium, Lurs, Nexa, destacados… pagados con tarjeta o PayPal'],
-    ['Publicidad', p => p.ingresos.publicidadUsd, '', `Real si escribiste el pago de la red en el mes; si no, estimada: anuncios vistos × ${usd(E.cfg.cpmBrutoUsd)} por 1.000`],
+    ['Publicidad', p => p.ingresos.publicidadUsd, '', 'Lurveta ya no muestra anuncios: solo cuenta hasta el 18 de diciembre de 2026, o lo que escribas a mano'],
     ['Otros ingresos', p => p.ingresos.otrosUsd || 0, '', 'Patrocinios, servicios y otros que escribiste'],
     ['Ingresos', p => p.ingresos.total, 'tot'],
     ['Creadores · ventas y regalos', p => -p.costos.creadoresVentasUsd, '', 'Su parte de regalos, Super Chat, apoyos, accesos y fondo Premium'],
     ['Creadores · publicidad', p => -p.costos.creadoresPublicidadUsd, '', 'CPM que se les abona por los anuncios de sus publicaciones'],
     ['Creadores · blogs', p => -p.costos.creadoresBlogsUsd, '', 'Publicidad y descargas generadas desde Lurveta Blogs'],
-    ['Comisiones de pasarela (est.)', p => -p.costos.comisionesUsd, '', `${String(E.cfg.comisionPct).replace('.', ',')} % + ${usd(E.cfg.comisionFijaUsd)} por venta`],
+    ['Comisiones de pasarela (est.)', p => -p.costos.comisionesUsd, '', 'Según con qué pagaron: Mercado Pago o PayPal'],
     ['Margen de contribución', p => p.contribucion, 'tot', 'Lo que queda para pagar los costos fijos'],
     ...Object.entries(E.categorias).filter(([k]) => H.some(h => h.pyg.costos.manuales[k])).map(([k, n]) => [n, p => -(p.costos.manuales[k] || 0)]),
     ['Costos totales', p => -p.costos.total, 'tot'],
@@ -2884,7 +2883,7 @@ function empFin() {
       <div class="fg emp-full"><label class="lbl" for="ecCon">Concepto</label><input class="in" id="ecCon" maxlength="80" value="${esc(ed?.concepto || '')}" placeholder="${empTipo === 'ingreso' ? 'Ej.: Pago de AdSense de octubre' : 'Ej.: Railway plan Pro'}" autocomplete="off"></div>
       <div class="fg"><label class="lbl" for="ecUsd">Monto (USD)</label><input class="in" id="ecUsd" type="text" inputmode="decimal" value="${ed ? empNumIn(ed.usd) : ''}" placeholder="12,50" autocomplete="off" onkeydown="if(event.key==='Enter')empGuardarMov()"></div>
       <label class="row small muted" style="gap:6px;cursor:pointer;padding-bottom:10px"><input type="checkbox" id="ecRec" style="accent-color:#32D583"${ed?.recurrente ? ' checked' : ''}> Cada mes</label>
-      <div class="row emp-full" style="gap:6px"><button class="btn pri" style="margin-bottom:2px" onclick="empGuardarMov()"><ion-icon name="${ed ? 'save-outline' : 'add-outline'}"></ion-icon> ${ed ? 'Guardar cambios' : 'Agregar'}</button>${ed ? '<button class="btn ghost" style="margin-bottom:2px" onclick="empEditar(null)">Cancelar</button>' : ''}</div></div>
+      <div class="row emp-full" style="gap:6px"><button class="btn pri" id="ecBtn" style="margin-bottom:2px" onclick="empGuardarMov()"${empGuardando ? ' disabled' : ''}><ion-icon name="${ed ? 'save-outline' : 'add-outline'}"></ion-icon> ${ed ? 'Guardar cambios' : 'Agregar'}</button>${ed ? '<button class="btn ghost" style="margin-bottom:2px" onclick="empEditar(null)">Cancelar</button>' : ''}</div></div>
       ${ed ? `<p class="emp-hint" style="margin-top:6px">✏️ Editando «${esc(ed.concepto)}».${ed.recurrente && ed.desde < E.mes ? ` Como se repite desde ${esc(ed.desde)}, el cambio cuenta desde ${esc(E.nombre)}; los meses anteriores no cambian.` : ''}</p>` : ''}
       ${empTipo === 'ingreso' ? '<p class="emp-hint" style="margin-top:6px">💡 Si escribes un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM de este mes.</p>' : ''}`;
   const nomCat = c => (c.tipo === 'ingreso' ? E.categoriasIngreso : E.categorias)[c.categoria] || c.categoria;
@@ -3000,7 +2999,7 @@ function empCfg() {
   const campo = (id, l, v, h, extra = '') => `<div class="fg"><label class="lbl" for="${id}">${l}</label><input class="in" id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(empNumIn(v))}" ${extra}>${h ? `<div class="emp-hint">${h}</div>` : ''}</div>`;
   return empCard('⚙️ Parámetros', 'Con esto se calculan los ingresos por publicidad, las comisiones y los meses de caja', `<div class="emp-cfg">
       ${campo('ecfCpm', 'CPM de la red publicitaria (USD)', c.cpmBrutoUsd, 'Lo que la red te paga por 1.000 anuncios vistos (por ejemplo 2,50). Si escribes el pago real del mes en Finanzas, se usa ese.')}
-      ${campo('ecfPct', 'Comisión de la pasarela (%)', c.comisionPct, 'PayPal o Mercado Pago, por venta (por ejemplo 5,4)')}
+      ${campo('ecfPct', 'Comisión de la pasarela (%)', c.comisionPct, 'Solo para ventas sin tarifa propia. Mercado Pago y PayPal ya usan la suya')}
       ${campo('ecfFija', 'Comisión fija por venta (USD)', c.comisionFijaUsd, 'Por ejemplo 0,30')}
       ${campo('ecfCaja', 'Caja disponible hoy (USD)', c.cajaUsd, c.cajaFecha ? `Actualizada el ${fdate(c.cajaFecha)}. Déjala vacía si no quieres usarla.` : 'Suma de tus cuentas (PayPal, banco…). Déjala vacía si no quieres usarla.')}</div>`)
     + empCard('🎯 Metas mensuales', 'Se comparan con cada mes. Deja en 0 las que no quieras seguir', `<div class="emp-cfg">${Object.entries(M).map(([k, n]) => campo('ecfM-' + k, esc(n), c.metas[k] || 0, '')).join('')}</div>`)
@@ -3038,18 +3037,25 @@ function empSetTipo(t) {
 }
 function empEditar(id) { empEdit = id; if (!id) empTipo = 'costo'; rEmp(); if (id) setTimeout(() => { $('ecUsd')?.focus(); $('ecUsd')?.select(); $('ecCon')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 40); }
 async function empGuardarMov() {
+  if (empGuardando) return;
   const monto = empNum($('ecUsd').value);
   const body = { mes: EMP.mes, tipo: empTipo, categoria: $('ecCat2').value, concepto: $('ecCon').value.trim(), usd: monto, recurrente: $('ecRec').checked };
   if (!body.concepto) { toast('Escribe el concepto', 'err'); return $('ecCon').focus(); }
   if (!(monto > 0)) { toast('Escribe el monto en USD, por ejemplo 12,50', 'err'); return $('ecUsd').focus(); }
   const editando = empEdit;
+  if (!editando) body.clave = empClave ||= empClaveNueva();
+  empGuardando = true; if ($('ecBtn')) { $('ecBtn').disabled = true; $('ecBtn').textContent = 'Guardando…'; }
   try {
     const { ok, d } = await api(editando ? `/admin/empresa/costos/${encodeURIComponent(editando)}` : '/admin/empresa/costos', { method: editando ? 'PUT' : 'POST', body });
-    if (!ok || !d.success) throw new Error(d?.error || 'No se pudo guardar');
-    empEdit = null;
+    if (!ok || !d.success) { empClave = ''; throw new Error(d?.error || 'No se pudo guardar'); }   // sin respuesta se conserva la clave: el reintento no duplica
+    empEdit = null; empClave = '';
     toast(editando ? (d.accion === 'partido' ? '✓ Cambio guardado desde este mes' : '✓ Cambio guardado') : `✓ ${empTipo === 'ingreso' ? 'Ingreso' : 'Costo'} agregado${body.recurrente ? ' (se repetirá cada mes)' : ''}`);
     await loadEmp(true);
   } catch (e) { if (e.message !== '401') toast(e.message, 'err'); }
+  finally {
+    empGuardando = false; const b = $('ecBtn');
+    if (b && b.disabled) { b.disabled = false; b.innerHTML = `<ion-icon name="${empEdit ? 'save-outline' : 'add-outline'}"></ion-icon> ${empEdit ? 'Guardar cambios' : 'Agregar'}`; }
+  }
 }
 async function empDelCosto(id) {
   const c = EMP.costos.find(x => x.id === id); if (!c) return;

@@ -14,15 +14,60 @@
 'use strict';
 
 const Derechos = require('../modulos/derechos');
+const Reparto = require('../modulos/reparto');
 const mongoose = require('mongoose');
 const llm = require('../modulos/nexus/llm');
 const buscador = require('../modulos/nexus/buscador');
 const Limites = require('../modulos/limites');
 
 const H = 3600e3, D = 24 * H;
-const SECCIONES = 'Inicio, Revisión, Entradas, Videos, Reportes, Comentarios, Usuarios, Anuncios, Economía, Pagos, Tarjetas, API Test, Equipo y Auditoría';
+// Los mismos nombres del menú del panel (admin/index.html → NAV), con lo que se hace en cada una. test/adminNexus.test.js avisa si dejan de coincidir
+const SECCIONES = {
+    'Inicio': 'lo pendiente y las cifras del día', 'Métricas': 'visitas, búsquedas y retención', 'Empresa': 'ingresos, costos, caja y respaldo (solo el dueño)', 'Informes': 'el registro de cada mes',
+    'Pagos y retiros': 'retiros de los creadores', 'Economía y ventas': 'ventas, Lurs y planes', 'Tienda y misiones de Lurs': 'precios en Lurs y misiones', 'Tarjetas': 'tarjetas de cobro de los usuarios',
+    'Usuarios': 'cuentas, suspensiones y saldos', 'Reportes': 'lo que denuncia la comunidad', 'Comentarios': 'borrar comentarios', 'Moderación y seguridad': 'lo que se quitó solo e incidentes', 'Anuncios y correo': 'mensajes a la comunidad',
+    'Revisión': 'aprobar o rechazar publicaciones', 'Publicaciones': 'todo lo publicado', 'Videos': 'los videos publicados', 'Verificación': 'nombres de juegos comerciales', 'Blogs y NEW': 'blogs de los usuarios',
+    'Buscador Nexa': 'buscar en la web', 'Academy': 'cursos', 'Nexa · Agente': 'las decisiones que Nexa dejó y su reglamento', 'Business': 'espacios de empresas',
+    'Diagnóstico': 'estado de los servicios', 'Equipo y roles': 'ayudantes del panel (solo el dueño)', 'Auditoría': 'registro de acciones (solo el dueño)', 'Guía del panel': 'ayuda',
+};
+/** Reglas de la economía para Nexa, leídas de donde las usa el servidor: si cambian allí, cambian aquí. */
+function reglasEconomia() {
+    const pct = v => `${Math.round(v * 100)} %`, r = Reparto.publico();
+    const planes = {};
+    for (const p of require('./tienda').PLANES) (planes[p.avanzado ? 'Avanzado' : 'Premium'] ||= []).push(p.dias);
+    return `Economía: los usuarios compran Lurs con tarjeta (Mercado Pago) o PayPal y los gastan en apoyos a creadores, mensajes de Nexa y destacar publicaciones. En los apoyos el creador recibe el ${pct(r.regalos)} y Lurveta el ${pct(1 - r.regalos)}; la comisión de la pasarela la paga el cliente. `
+        + `Descargar es gratis y no paga a nadie: Lurveta no muestra publicidad. SOLO lo ganado por un creador se retira como dinero; los Lurs comprados o regalados, nunca. `
+        + `Planes de pago único, sin renovación automática: ${Object.entries(planes).map(([n, d]) => `${n} (${d.join(', ')} días)`).join(' y ')}. Premium da ${Derechos.nexaPremiumTexto()}, no es ilimitado. `
+        + 'Ya no existen los lives, el Super Chat ni la tienda de estilo del perfil: no los menciones.';
+}
 const UC_USD = require('../modulos/live').MONEDA_USD;
 const escRegex = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// ── Acciones priorizadas (reglas, sin IA) ────────────────────
+function acciones(d) {
+    const a = [], add = (prioridad, icono, texto, vista) => a.push({ prioridad, icono, texto, vista });
+    const r = d.revision, rp = d.reportes, p = d.pagos, u = d.usuarios, c = d.comentarios, e = d.equipo, s = d.sistema;
+    if (r?.vencenEnMenosDe12h) add('alta', '⏳', `${r.vencenEnMenosDe12h} publicación(es) en revisión vencen en menos de 12 h y se marcarán como caídas`, 'revn');
+    if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexa recomienda rechazar ${r.nexusRecomiendaRechazar} publicación(es) en revisión`, 'revn');
+    if (rp?.conReportesDeMalware) add('alta', '🛡️', `${rp.conReportesDeMalware} publicación(es) tienen reportes de malware`, 'reportes');
+    if (p?.deUsuariosEnListaNegra?.length) add('alta', '🚫', `Hay pagos pendientes de usuarios en lista negra: ${p.deUsuariosEnListaNegra.map(x => '@' + x).join(', ')}`, 'pays');
+    if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${p.pendientes} pago(s) pendiente(s) por $${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo hace ${p.masAntiguoHaceDias} días)` : ''}`, 'pays');
+    if (e?.intentosBloqueados24h?.length) add('alta', '🔐', `Intentos bloqueados del equipo en 24 h: ${e.intentosBloqueados24h.map(x => `@${x.admin} (${x.intentos})`).join(', ')}`, 'audit');
+    if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
+    if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
+    if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
+    // Cada publicación se cuenta una sola vez, aunque Nexa la haya mirado varias veces o haya dudado
+    const porDecidir = d.agente?.publicacionesPorDecidir, dudas = d.agente?.deEsasNoEstuvoSegura;
+    if (porDecidir) add(dudas ? 'alta' : 'media', '✦', `Nexa te dejó ${porDecidir} ${porDecidir === 1 ? 'publicación' : 'publicaciones'} para decidir${dudas ? dudas === porDecidir ? ': no estuvo segura' : ` (en ${dudas} no estuvo segura)` : ''}`, 'nxagente');
+    if (r?.enRevision) add('media', '📥', `${r.enRevision} ${r.enRevision === 1 ? 'publicación' : 'publicaciones'} en Revisión${r.sinAnalizar ? `, ${r.sinAnalizar === r.enRevision ? '' : r.sinAnalizar + ' '}sin el análisis de Nexa` : ''}`, 'revn');
+    if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
+    if (rp?.publicacionesReportadas) add('media', '🚩', `${rp.publicacionesReportadas} publicación(es) con reportes de usuarios`, 'reportes');
+    if (u?.ipsConVariasCuentasNuevas?.length) add('media', '🕵️', `${u.ipsConVariasCuentasNuevas.length} IP(s) crearon 3 o más cuentas esta semana (posibles multicuentas)`, 'usrs');
+    if (c?.conEnlaces24h) add('baja', '💬', `${c.conEnlaces24h} comentario(s) con enlaces en las últimas 24 h (posible spam)`, 'comt');
+    if (s && s.iaNexus !== 'en línea') add('media', '⚙️', `La IA de Nexa está ${s.iaNexus}: revisa GROQ_API_KEY en Railway`, 'api');
+    const orden = { alta: 0, media: 1, baja: 2 };
+    return a.sort((x, y) => orden[x.prioridad] - orden[y.prioridad]);
+}
 
 function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logger }) {
     const puede = (adm, p) => adm.rol === 'owner' || (adm.permisos || []).includes(p);
@@ -47,7 +92,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
             datos.reportes = { publicacionesReportadas: reportadas, conReportesDeMalware: malware, masReportadas: topRep.map(j => ({ titulo: j.title, autor: j.usuario, reportes: j.reportes })) };
         })());
         // Nexa como agente (etapa 1, observador): lo que decidió y nadie ha revisado todavía
-        if (algun(adm, ['revision', 'contenido'])) tareas.push(require('../modulos/nexus/agente').resumen(7).then(r => { datos.agente = { decisiones7d: r.total, sinRevisar: r.pendientes, escaladas: r.escaladas, aciertoPct: r.acierto, accionesHechas: r.ejecutadas, deshechas: r.deshechas }; }).catch(() => {}));
+        if (algun(adm, ['revision', 'contenido'])) tareas.push(require('../modulos/nexus/agente').resumen(7).then(r => { datos.agente = { decisiones7d: r.total, publicacionesPorDecidir: r.publicacionesPendientes, deEsasNoEstuvoSegura: r.publicacionesDudosas, aciertoPct: r.acierto, accionesHechas: r.ejecutadas, deshechas: r.deshechas }; }).catch(() => {}));
         if (puede(adm, 'comentarios')) tareas.push((async () => {
             const desde = new Date(ahora - D);
             const [hoy, conEnlace] = await Promise.all([
@@ -129,38 +174,13 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
         return datos;
     }
 
-    // ── Acciones priorizadas (reglas, sin IA) ────────────────────
-    function acciones(d) {
-        const a = [], add = (prioridad, icono, texto, vista) => a.push({ prioridad, icono, texto, vista });
-        const r = d.revision, rp = d.reportes, p = d.pagos, u = d.usuarios, c = d.comentarios, e = d.equipo, s = d.sistema;
-        if (r?.vencenEnMenosDe12h) add('alta', '⏳', `${r.vencenEnMenosDe12h} publicación(es) en revisión vencen en menos de 12 h y se marcarán como caídas`, 'revn');
-        if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexa recomienda rechazar ${r.nexusRecomiendaRechazar} publicación(es) en revisión`, 'revn');
-        if (rp?.conReportesDeMalware) add('alta', '🛡️', `${rp.conReportesDeMalware} publicación(es) tienen reportes de malware`, 'reportes');
-        if (p?.deUsuariosEnListaNegra?.length) add('alta', '🚫', `Hay pagos pendientes de usuarios en lista negra: ${p.deUsuariosEnListaNegra.map(x => '@' + x).join(', ')}`, 'pays');
-        if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${p.pendientes} pago(s) pendiente(s) por $${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo hace ${p.masAntiguoHaceDias} días)` : ''}`, 'pays');
-        if (e?.intentosBloqueados24h?.length) add('alta', '🔐', `Intentos bloqueados del equipo en 24 h: ${e.intentosBloqueados24h.map(x => `@${x.admin} (${x.intentos})`).join(', ')}`, 'audit');
-        if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
-        if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
-        if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
-        if (d.agente?.escaladas) add('alta', '✦', `Nexa no estuvo segura en ${d.agente.escaladas} caso(s) y te los dejó a ti`, 'nxagente');
-        if (d.agente?.sinRevisar) add('media', '✦', `Nexa dejó ${d.agente.sinRevisar} decisión(es) para revisar en su registro`, 'nxagente');
-        if (r?.sinAnalizar) add('media', '✦', `${r.sinAnalizar} publicación(es) en revisión sin analizar con Nexa`, 'revn');
-        if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
-        if (rp?.publicacionesReportadas) add('media', '🚩', `${rp.publicacionesReportadas} publicación(es) con reportes de usuarios`, 'reportes');
-        if (u?.ipsConVariasCuentasNuevas?.length) add('media', '🕵️', `${u.ipsConVariasCuentasNuevas.length} IP(s) crearon 3 o más cuentas esta semana (posibles multicuentas)`, 'usrs');
-        if (c?.conEnlaces24h) add('baja', '💬', `${c.conEnlaces24h} comentario(s) con enlaces en las últimas 24 h (posible spam)`, 'comt');
-        if (s && s.iaNexus !== 'en línea') add('media', '⚙️', `La IA de Nexa está ${s.iaNexus}: revisa GROQ_API_KEY en Railway`, 'api');
-        const orden = { alta: 0, media: 1, baja: 2 };
-        return a.sort((x, y) => orden[x.prioridad] - orden[y.prioridad]);
-    }
-
     const ROL_TXT = { owner: 'dueño de Lurveta' };
     const sistemaBase = adm => `Eres Nexa, el asistente de administración de Lurveta (plataforma de mods, juegos indie, apps, software y videos con una sola moneda: Lurs, 1 Lur = US$0,02).
-Economía: los usuarios compran Lurs con tarjeta (Mercado Pago) o PayPal y los gastan en regalos de lives, Premium, mensajes de Nexa, estilo del perfil y destacar publicaciones (Lurveta ya no muestra publicidad: la descarga es directa y gratis para todos, sin página puente). Los creadores ganan Lurs con el 25 % de regalos, Super Chat y apoyos, nunca por descargas ni por vistas; lo ganado por publicidad antes de retirarla se conserva y se concilia en Economía. SOLO lo ganado se retira como dinero; lo comprado nunca. Premium (7, 30 o 365 días) da Nexa ilimitado y más visibilidad. El creador recibe como máximo el 30 % de cada venta.
+${reglasEconomia()}
 Hablas con @${adm.usuario}, ${ROL_TXT[adm.rol] || `sub-administrador (${adm.rolNombre || adm.rol})`} con permisos: ${adm.rol === 'owner' ? 'todos' : (adm.permisos || []).join(', ')}.
 Responde SIEMPRE en español, como un analista profesional: directo, con cifras concretas y prioridades claras. Usa viñetas cortas cuando ayuden.
-Usa SOLO los datos que te doy (son reales y actuales). Si algo no está en los datos o no es de su área, dilo y sugiere dónde mirarlo. No inventes cifras ni nombres.
-Cuando recomiendes una acción, nombra la sección del panel donde se hace (${SECCIONES}).
+Usa SOLO los datos que te doy (son reales y actuales). Si algo no está en los datos o no es de su área, dilo y sugiere dónde mirarlo. No inventes cifras ni nombres, ni consecuencias que no estén en los datos (sanciones, penalizaciones, multas o plazos).
+Cuando recomiendes una acción, nombra la sección del panel donde se hace. Secciones: ${Object.entries(SECCIONES).map(([n, q]) => `${n} (${q})`).join('; ')}.
 Las decisiones finales son del administrador: recomienda, no ordenes.`;
 
     // ── Briefing ─────────────────────────────────────────────────
@@ -257,4 +277,4 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
     return { recopilar, acciones };
 }
 
-module.exports = { registrar };
+module.exports = { registrar, reglasEconomia, SECCIONES, acciones };

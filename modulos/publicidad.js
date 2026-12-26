@@ -24,6 +24,8 @@ const UC = require('./upcoins');
 const r6 = n => Math.round(n * 1e6) / 1e6;   // una visualización vale fracciones de centavo: 6 decimales
 const pendientes = () => mongoose.connection.collection('publicidad_pendiente');
 const informes = () => mongoose.connection.collection('publicidad_informes');
+// Último día en que un anuncio generó dinero. Después, las estadísticas siguen contando descargas y apoyos, que no son publicidad
+const ULTIMO_DIA = '2026-12-18';
 const activa = (env = process.env) => env.PUBLICIDAD_PENDIENTE !== '0';
 const hoy = () => new Date().toISOString().slice(0, 10);
 
@@ -92,4 +94,4 @@ async function reanudar(Usuario, logger) {
     }
 }
 
-module.exports = { activa, pendienteDe, resumen, conciliar, liberar, reanudar };
+module.exports = { ULTIMO_DIA, activa, pendienteDe, resumen, conciliar, liberar, reanudar };
