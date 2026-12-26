@@ -1,0 +1,14 @@
+✓ «¿es tu carro?»: después de preguntar oye sola
+✓ y sale con sus botones
+✓ con el «sí», sin decir «nexa», hace lo que se le pidió
+✓ sin respuesta no hace nada y no sigue oyendo
+✓ el botón «No es» vale después, y no insiste con ese
+✓ en medio de otra pregunta no se atraviesa, y el «sí» es para la otra
+✓ después la hace, y oye
+✓ con la pantalla apagada no abre el micrófono ni dice de qué se trata
+✓ al desbloquear pregunta y oye
+✓ en silencio no habla ni abre el micrófono: queda en la notificación
+✓ una rutina que escribe pregunta, oye sola, y sin un «sí» no sale nada
+✓ a esa pregunta, un «no» a secas no envía nada
+✗ y un «sí» a secas, sin decir «nexa», lo hace una vez
+TRAMO 48: 12 bien · 1 mal

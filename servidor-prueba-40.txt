@@ -1,0 +1,5 @@
+servidor de prueba en :8787
+interruptor: casa=si
+interruptor: foto=no
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)

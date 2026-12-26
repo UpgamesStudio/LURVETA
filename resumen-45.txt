@@ -1,0 +1,7 @@
+✗ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✓ en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo
+✗ en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla
+✓ la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice
+✓ las siete fotos de la página salieron pintadas
+✓ el Android de prueba llegó hasta el final
+TRAMO 45: 4 bien · 2 mal

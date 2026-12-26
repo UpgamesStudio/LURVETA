@@ -1,0 +1,43 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+PUT /nexus/rutinas versión 1, se lee algo: no
+POST /nexus/rutinas/pareja abre
+POST /nexus/rutinas/pareja muestra
+otro celular: número 954090
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja pasa
+otro celular: llegaron 2
+GET /nexus/app/plan
+GET /nexus/app/plan
+PUT /nexus/rutinas versión 4, se lee algo: no
+DELETE /nexus/rutinas
+GET /nexus/app/plan
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja llega
+otro celular: número 997698
+POST /nexus/rutinas/pareja cierra
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja llega
+otro celular: número 787050
+GET /nexus/app/plan
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja llega
+otro celular: número 875552
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja llega
+otro celular: número 640930
+GET /nexus/app/plan
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja cierra
+GET /nexus/app/plan
+POST /nexus/rutinas/pareja llega
+otro celular: número 819065
+GET /nexus/app/plan
+PUT /nexus/rutinas versión 2, se lee algo: no
+POST /nexus/rutinas/pareja cierra

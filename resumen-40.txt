@@ -1,0 +1,23 @@
+PRIMER INTENTO, NO CUENTA. 
+EL ANDROID DE PRUEBA SE CAYO: 14:09:37
+INFO         | Boot completed in 27322 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+SE REPITIÓ EL TRAMO ENTERO
+EL ANDROID DE PRUEBA SE CAYO: 14:12:29
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 27738 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+✗ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✗ en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo
+✗ en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla
+✗ la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice
+✗ las siete fotos de la página salieron pintadas
+✗ el Android de prueba llegó hasta el final
+TRAMO 40: 0 bien · 6 mal

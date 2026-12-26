@@ -1,0 +1,107 @@
+✓ «¿es tu carro?»: después de preguntar oye sola
+✓ y sale con sus botones
+✓ con el «sí», sin decir «nexa», hace lo que se le pidió
+✓ sin respuesta no hace nada y no sigue oyendo
+✓ el botón «No es» vale después, y no insiste con ese
+✓ en medio de otra pregunta no se atraviesa, y el «sí» es para la otra
+✓ después la hace, y oye
+✓ con la pantalla apagada no abre el micrófono ni dice de qué se trata
+✗ al desbloquear pregunta y oye
+✓ en silencio no habla ni abre el micrófono: queda en la notificación
+✓ una rutina que escribe pregunta, oye sola, y sin un «sí» no sale nada
+✓ a esa pregunta, un «no» a secas no envía nada
+✗ y un «sí» a secas, sin decir «nexa», lo hace una vez
+TRAMO 47: 11 bien · 2 mal
+✓ «¿es tu carro?»: después de preguntar oye sola
+✓ y sale con sus botones
+✓ con el «sí», sin decir «nexa», hace lo que se le pidió
+✓ sin respuesta no hace nada y no sigue oyendo
+✓ el botón «No es» vale después, y no insiste con ese
+✓ en medio de otra pregunta no se atraviesa, y el «sí» es para la otra
+✓ después la hace, y oye
+✓ con la pantalla apagada no abre el micrófono ni dice de qué se trata
+✓ al desbloquear pregunta y oye
+✓ en silencio no habla ni abre el micrófono: queda en la notificación
+✓ una rutina que escribe pregunta, oye sola, y sin un «sí» no sale nada
+✓ a esa pregunta, un «no» a secas no envía nada
+✗ y un «sí» a secas, sin decir «nexa», lo hace una vez
+TRAMO 48: 12 bien · 1 mal
+✓ sin rutinas lo dice, y no empieza nada
+✓ los dos celulares sacan el mismo número
+✓ antes de «pasarlas» el otro no puede leer nada
+✓ con «pasarlas» llegan, sin teléfonos ni direcciones
+✓ siguen sonando aquí
+✓ lo que cambia en el otro llega aquí
+✓ suenan en uno solo: allá sí, aquí en pausa
+✓ «deja de pasar mis rutinas» las borra de Lurveta y aquí quedan
+✓ si alguien cambia las llaves en medio, no sigue
+✓ si lo pide dos veces seguidas sin dar el número, lo vuelve a preguntar
+✓ si se quedó sin dar el número y empieza otra vez, lo vuelve a pedir
+✓ con otro número, a la segunda no trae nada
+✓ con el número bueno llegan, en pausa, y dice qué falta aquí
+✓ el servidor no pudo leer ninguno de los bloques, y nada queda en el registro
+TRAMO 27: 14 bien · 0 mal
+✓ sin rutinas lo dice, y no empieza nada
+✓ los dos celulares sacan el mismo número
+✓ antes de «pasarlas» el otro no puede leer nada
+✓ con «pasarlas» llegan, sin teléfonos ni direcciones
+✓ siguen sonando aquí
+✓ lo que cambia en el otro llega aquí
+✓ suenan en uno solo: allá sí, aquí en pausa
+✓ «deja de pasar mis rutinas» las borra de Lurveta y aquí quedan
+✓ si alguien cambia las llaves en medio, no sigue
+✓ si lo pide dos veces seguidas sin dar el número, lo vuelve a preguntar
+✓ si se quedó sin dar el número y empieza otra vez, lo vuelve a pedir
+✓ con otro número, a la segunda no trae nada
+✓ con el número bueno llegan, en pausa, y dice qué falta aquí
+✓ el servidor no pudo leer ninguno de los bloques, y nada queda en el registro
+TRAMO 46: 14 bien · 0 mal
+PRIMER INTENTO, NO CUENTA. 
+EL ANDROID DE PRUEBA SE CAYO: 14:09:37
+INFO         | Boot completed in 27322 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+SE REPITIÓ EL TRAMO ENTERO
+EL ANDROID DE PRUEBA SE CAYO: 14:12:29
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 27738 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+✗ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✗ en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo
+✗ en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla
+✗ la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice
+✗ las siete fotos de la página salieron pintadas
+✗ el Android de prueba llegó hasta el final
+TRAMO 40: 0 bien · 6 mal
+✗ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✓ en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo
+✗ en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla
+✓ la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice
+✓ las siete fotos de la página salieron pintadas
+✓ el Android de prueba llegó hasta el final
+TRAMO 45: 4 bien · 2 mal
+✓ se crea hablando, repite lo que entendió y guarda con el «sí»
+✓ con «no» no queda guardada
+✗ al conectar los audífonos lo dice antes, y con «espera» no lo hace
+✓ sin frenarla, la hace
+✓ llegar a casa: estando ya en casa no cuenta como llegar
+✓ llegar a casa: lo recuerda al llegar, y «la próxima vez» es una sola
+✓ escribir pregunta cada vez, y con «no» o sin respuesta no sale nada
+✓ el carro: pregunta si ese bluetooth es el suyo y arranca
+✓ al dormir: de día no, y de noche al ponerlo a cargar revisa la alarma y la carga
+✓ «cambiar algo» pregunta qué, y «mejor cuando…» le cambia el momento
+✓ las hojas y páginas de la lámina 12 salen
+✓ al dormir lo silencia, y al despertar quita ese silencio
+✓ a una hora, con la alarma de Android
+✓ las cuenta, y la que se borra ya no arranca
+✓ ni el lugar ni lo que recuerda quedan en el registro
+✓ una app congelada: dice cuál y pregunta si la cierra
+✓ con «ciérrala» la cierra
+TRAMO 19: 16 bien · 1 mal
+ÓRDENES BÁSICAS: 71 bien · 12 mal
