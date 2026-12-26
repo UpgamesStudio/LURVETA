@@ -33,6 +33,10 @@ jobs:
       SOLO_MEDIR: ''
       MEZCLAS: '80'
       TOPE_GENERAR_S: '9000'
+      # Quinta vuelta: música y ruido de casa de MUSAN (Creative Commons, sin lo «no comercial»), la mitad que no usa la medición
+      HORAS_MUSICA: '4'
+      TOPE_MUJER: '8000'
+      MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       # Kokoro pide Python menor que 3.13: se usa el 3.11 que ya trae la máquina de GitHub
@@ -56,7 +60,7 @@ jobs:
             for f in nexa.onnx verificador.onnx; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/vista/$f"; done
             git show FETCH_HEAD:informe.txt | sed -n '1,/^4\. Prueba/p' > "$RUNNER_TEMP/entreno-anterior.txt" || true
           fi
-          python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/entrenar.py "$RUNNER_TEMP/trabajo" .github/nexa-vosk/frases-de-nexa.txt "$RUNNER_TEMP/vista"
       - name: Para el teléfono (nexa.bin) y comparación con TensorFlow Lite
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
@@ -71,11 +75,11 @@ jobs:
         if: always()
         run: |
           { echo '```'; cat "$RUNNER_TEMP/vista/informe.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Publicar en la rama capturas-nexa-oido
+      - name: Publicar en la rama capturas-nexa-oido-5
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           cd "$RUNNER_TEMP/vista" || exit 0
-          git init -q && git checkout -q -b capturas-nexa-oido
+          git init -q && git checkout -q -b capturas-nexa-oido-5
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: detector propio ${GITHUB_SHA::7}" || exit 0
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-5

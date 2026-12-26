@@ -53,15 +53,17 @@ LLAMADA_SOLA = ["nexa", "nexa.", "¡nexa!", "nexa?"]
 LLAMADA_CON = ["oye nexa", "hey nexa", "hola nexa", "oye, nexa", "hey, nexa", "hola, nexa", "ey nexa", "hello nexa"]
 ORDENES = ["abre youtube", "qué hora es", "ponme música", "llama a mamá", "sube el volumen", "escríbele a nati",
            "busca en google", "prende la linterna", "baja el brillo", "abre whatsapp", "qué tengo hoy", "pon una alarma"]
-TRAMPAS = ["conexión", "anexo", "anexa", "nexo", "nexos", "next", "alexa", "necesita", "en esa", "nena", "la mesa",
+TRAMPAS = ["conexión", "anexo", "anexa", "nexo", "nexos", "next", "necesita", "en esa", "nena", "la mesa",
            "vanessa", "texas", "sexta", "flexible", "netflix", "conexa", "anexar", "next song", "la próxima",
            "nadie", "necesito", "a esa", "ella sa", "nexus", "neza", "mesa", "pesa", "extra", "excelente", "existe",
-           "anexo dos", "hay un nexo", "conexión perdida", "necesita ayuda", "en esa casa", "oye alexa", "hey alexa",
+           "anexo dos", "hay un nexo", "conexión perdida", "necesita ayuda", "en esa casa",
            "hola vanessa", "oye nena", "hey next", "la conexa", "nexo causal", "que se anexe", "next level"]
 FRASES_COMUNES = ["mañana hay reunión a las diez", "qué rico estuvo el almuerzo", "vamos a la casa de mi abuela",
                   "el bus pasa a las seis", "pásame la sal por favor", "no sé qué decirte", "estoy cansado hoy",
                   "dónde dejaste las llaves", "llámame cuando llegues", "ya casi termino la tarea",
                   "hoy juega la selección", "me gusta esa canción", "qué hubo parce", "nos vemos el sábado"]
+PARECIDOS = ["nitza", "netza", "neksa", "alexa"]
+NOMBRE_AL_EMPEZAR = ("nexa",) + tuple(PARECIDOS)
 alma = []
 for l in open(FRASES_NEXA, encoding="utf-8"):
     l = l.strip()
@@ -81,6 +83,12 @@ def positivas():
     for o in ORDENES:
         f.append(("orden", "nexa " + o))
         f.append(("orden", "oye nexa, " + o))
+    # Quinta vuelta: también responde a los nombres parecidos que él pidió («nexa, nitza, alexa, etc»)
+    for n in PARECIDOS:
+        f.append(("sola", n))
+        f.append(("con", "oye " + n))
+        for o in rng.sample(ORDENES, 4):
+            f.append(("orden", n + " " + o))
     return f
 
 
@@ -316,6 +324,86 @@ def a_int16(x):
     return (np.clip(x, -1, 1) * 32767).astype(np.int16)
 
 
+# ───────────────────────── Música y ruido de casa (MUSAN) ─────────────────────────
+def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
+    """Baja MUSAN de OpenSLR leyendo el tar sobre la marcha: guarda solo hasta h_* horas por carpeta y sus notas de licencia."""
+    import urllib.request, tarfile
+    urls = os.environ.get("MUSAN_URL", "").split()
+    if not urls or os.path.isdir(os.path.join(dest, "music")):
+        return
+    usado = {}
+    for url in urls:
+      if usado:
+        break
+      p("  MUSAN: bajando de %s (solo unas horas por carpeta)" % url)
+      try:
+        with urllib.request.urlopen(url, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
+            for m in t:
+                partes = m.name.split("/")
+                if len(partes) >= 2 and partes[1] == "speech" and usado:
+                    break                               # la música y el ruido van antes que el habla: ya está todo
+                partes = m.name.split("/")
+                if len(partes) < 4 or partes[1] not in ("music", "noise"):
+                    continue
+                sub = partes[1] + "/" + partes[2]
+                os.makedirs(os.path.join(dest, partes[1], partes[2]), exist_ok=True)
+                if not m.isfile():
+                    continue
+                if partes[3] in ("ANNOTATIONS", "LICENSE", "README"):
+                    open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(t.extractfile(m).read()); continue
+                if not partes[3].endswith(".wav"):
+                    continue
+                tope = (h_musica if partes[1] == "music" else h_ruido) * 3600 * SR * 2
+                if usado.get(sub, 0) >= tope:
+                    continue
+                datos = t.extractfile(m).read()
+                usado[sub] = usado.get(sub, 0) + len(datos)
+                open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(datos)
+      except Exception as e:
+        p("  MUSAN: se cortó (%s); sigo con lo bajado" % repr(e)[:120])
+    p("  MUSAN: " + ", ".join("%s %.1f h" % (k, v / SR / 2 / 3600) for k, v in sorted(usado.items())))
+
+
+def mitad_de(nombre):
+    import zlib
+    return zlib.crc32(nombre.encode()) % 2
+
+
+def musan_mitad(mitad, horas):
+    """Archivos de MUSAN ya bajados (música y ruido), solo los de una mitad (por el nombre), sin los «no comercial»."""
+    import soundfile as sf
+    if os.environ.get("MUSAN"):
+        bajar_musan(os.environ["MUSAN"], 2.0, 1.0)
+    raiz = os.environ.get("MUSAN", "")
+    if not raiz or not os.path.isdir(raiz):
+        p("  MUSAN no está"); return
+    nc, malos = set(), set()
+    for lic in glob.glob(os.path.join(raiz, "*", "*", "LICENSE")) + glob.glob(os.path.join(raiz, "*", "*", "README")):
+        if re.search(r"non.?commercial|by-nc|\bnc\b", open(lic, encoding="utf-8", errors="ignore").read(), re.I):
+            nc.add(os.path.dirname(lic))
+    for anot in glob.glob(os.path.join(raiz, "*", "*", "ANNOTATIONS")):
+        for l in open(anot, encoding="utf-8", errors="ignore"):
+            if l.split() and re.search(r"\bnc\b|non.?commercial|by-nc", l, re.I):
+                malos.add(l.split()[0])
+    archivos = sorted(glob.glob(os.path.join(raiz, "*", "*", "*.wav")))
+    rng.shuffle(archivos)
+    seg = 0.0
+    for f in archivos:
+        n = os.path.splitext(os.path.basename(f))[0]
+        if os.path.dirname(f) in nc or n in malos or mitad_de(n) != mitad:
+            continue
+        try:
+            a, sr = sf.read(f, dtype="float32")
+        except Exception:
+            continue
+        a = a16k(a if a.ndim == 1 else a.mean(1), sr)
+        for i in range(0, len(a) - SR * 4, SR * 30):          # trozos de hasta 30 s
+            yield a[i:i + SR * 30]
+        seg += len(a) / SR
+        if seg >= horas * 3600:
+            return
+
+
 # ───────────────────────── Rasgos de openWakeWord ─────────────────────────
 import openwakeword
 from openwakeword.utils import AudioFeatures
@@ -370,7 +458,7 @@ def generar(voces, frases, por_frase, repeticiones, positivo, habla, tope):
                 if positivo and tipo == "orden":
                     # «nexa abre youtube»: el detector debe saltar al terminar «nexa», no al final de la orden.
                     # Se corta el audio a ~0,55 s tras el comienzo (solo «oye nexa» o «nexa»), lo de después va de fondo.
-                    corte = int(SR * rng.uniform(0.55, 0.9)) if texto.startswith("nexa") else int(SR * rng.uniform(0.9, 1.3))
+                    corte = int(SR * rng.uniform(0.55, 0.9)) if texto.startswith(NOMBRE_AL_EMPEZAR) else int(SR * rng.uniform(0.9, 1.3))
                     x = al_final(a[:corte])
                 else:
                     x = al_final(a) if positivo else al_final(a, margen=int(SR * rng.uniform(0, 1.0)))
@@ -401,6 +489,14 @@ if not SOLO:
 
     p("\n1. Ejemplos para entrenar")
     pos_t, _ = generar(VT, POS * 3, 40, 3, True, habla_train, 15000)
+    # Quinta vuelta: más llamadas dichas por voces de mujer (espeak +f, Kokoro de mujer y sus mezclas, Piper con varias
+    # hablantes), porque a una mujer que no conoce la oía menos. daniela y claude siguen fuera: son la prueba.
+    VM = [v for v in VT if (v[0].startswith("espeak:") and "+f" in v[0]) or (v[0].startswith("kokoro:") and
+          all(len(x) > 1 and x[1] == "f" for x in v[0][7:].split("+"))) or "sharvard" in v[0] or "mls_9972" in v[0]]
+    p("  voces de mujer para reforzar: %d" % len(VM))
+    if VM:
+        pos_m, _ = generar(VM, POS * 2, 25, 3, True, habla_train, int(os.environ.get("TOPE_MUJER", "8000")))
+        pos_t += pos_m
     trampa_t, _ = generar(VT, TRAMPAS, 30, 2, False, habla_train, 7000)
     alma_t, _ = generar(VT, ALMA_TRAIN, 4, 1, False, habla_train, 1500)
     comun_t, _ = generar(VT, FRASES_COMUNES, 15, 1, False, habla_train, 600)
@@ -451,6 +547,13 @@ if not SOLO:
     del pos_t, trampa_t, alma_t, comun_t, libro_t
     for _ in range(800):
         neg.poner(secuencia(np.clip(ruido_color(CLIP * 2) * rng.uniform(0.001, 0.3), -1, 1)), 1.0)
+    # Quinta vuelta: música y ruido de casa (MUSAN, sin lo que diga «no comercial»), solo la mitad de los archivos: la
+    # otra mitad es la que usa la medición con ruido, así la prueba no oye lo mismo que el entrenamiento
+    h_mus = 0.0
+    for a in musan_mitad(0, float(os.environ.get("HORAS_MUSICA", "4"))):
+        neg.poner(secuencia(a), 2.0, paso=2)
+        h_mus += len(a) / SR / 3600
+    p("  música y ruido de casa de entrenamiento: %.2f h" % h_mus)
     horas_neg = 0.0
     for a, _ in mls("train", H_TRAIN, saltar_h=1.0):
         neg.poner(secuencia(a), 1.0, paso=2)
