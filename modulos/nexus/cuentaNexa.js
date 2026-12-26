@@ -19,7 +19,7 @@ function delMes(usuario, ahora = new Date()) {
 }
 
 /**
- * Borra lo de esas cuentas. Los números del mes se quedan, para que borrar no devuelva el cupo; al cerrar la cuenta (`cierre`)
+ * Borra lo de esas cuentas. Los números del mes y «Tu uso de Nexa» se quedan, para que borrar no devuelva el cupo; al cerrar la cuenta (`cierre`)
  * se van también, junto con las conversaciones, los gustos y «Contesto por ti».
  */
 async function borrar(usuarios, { cierre = false } = {}) {
@@ -28,7 +28,7 @@ async function borrar(usuarios, { cierre = false } = {}) {
     await Promise.all([
         ...POR_USUARIO.map(n => col(n).deleteMany({ usuario: { $in: l } })),
         ...[...POR_ID, 'nexa_parejas'].map(n => col(n).deleteMany({ _id: { $in: l } })),
-        ...(cierre ? [col('nexus_memoria').deleteMany({ _id: { $in: l } }), col('nexa_ausencias').deleteMany({ usuario: { $in: l } }),
+        ...(cierre ? [col('nexus_memoria').deleteMany({ _id: { $in: l } }), col('nexa_bolsa').deleteMany({ _id: { $in: l } }), col('nexa_ausencias').deleteMany({ usuario: { $in: l } }),
             ...['casa_cuentas', 'nexa_creaciones_mes'].map(n => col(n).deleteMany({ _id: { $in: l.flatMap(u => delMes(u)).filter(x => x[0] === n).map(x => x[1]) } }))] : []),
     ]);
 }
@@ -38,7 +38,7 @@ async function renombrar(viejo, nuevo, session) {
     const o = { session };
     for (const n of POR_USUARIO) await col(n).updateMany({ usuario: viejo }, { $set: { usuario: nuevo } }, o);
     // Aquí el nombre es el _id, que no se puede cambiar: se copia con el nuevo y se quita el viejo
-    const porId = [...['nexus_memoria', ...POR_ID].map(n => [n, viejo, nuevo]), ...delMes(viejo).map(([n, id], k) => [n, id, delMes(nuevo)[k][1]])];
+    const porId = [...['nexus_memoria', 'nexa_bolsa', ...POR_ID].map(n => [n, viejo, nuevo]), ...delMes(viejo).map(([n, id], k) => [n, id, delMes(nuevo)[k][1]])];
     for (const [n, de, a] of porId) {
         const d = await col(n).findOne({ _id: de }, o);
         if (!d) continue;

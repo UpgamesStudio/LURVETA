@@ -7,6 +7,12 @@ on:
       - 'modulos/creaciones/**'
       - 'rutas/creaciones.js'
       - 'test/creaciones*.test.js'
+      - 'modulos/nexus/bolsa.js'
+      - 'test/nexaBolsa.test.js'
+      - 'modulos/nexus/topeDia.js'
+      - 'test/nexaTopeDia.test.js'
+      - 'modulos/nexus/grupos.js'
+      - 'test/nexaGrupos.test.js'
       - '.github/workflows/creaciones-servidor.yml'
 permissions:
   contents: read
@@ -26,3 +32,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node test/creaciones.test.js
       - run: node test/creaciones.mongo.test.js
+      # «Tu uso de Nexa» encendida, y lo de siempre con ella apagada
+      - run: node test/nexaBolsa.test.js
+      - run: node test/nexaTopeDia.test.js
+      - run: node test/nexaGrupos.test.js
+      - run: node test/nexaPremium.test.js
+      - run: node test/nexaPantalla.test.js
+      - run: node test/nexaApp06.test.js
+      - run: node test/nexaCuenta.test.js
+      - run: node test/nexus.test.js
+      - run: node test/academy.test.js
+      - run: node test/blogs.test.js
+      - run: node test/casa.test.js

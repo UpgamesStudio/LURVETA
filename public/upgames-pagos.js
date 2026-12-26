@@ -194,6 +194,12 @@
       if (!vigente()) return;
       if (r?.compra?.estado === 'pendiente' && r.compra.producto === opts.producto) return enRevision(el, r.compra, vigente, opts);
     }
+    // Con «Tu uso de Nexa» encendido, lo gastado en la semana cuenta también en el plan mayor: se dice antes de pagar
+    let alSubir = null;
+    if (opts.producto.startsWith('plan:') && c.nexaPremium?.bolsa && token()) {
+      alSubir = (await api('/tienda/mi-plan').catch(() => null))?.alSubir?.[/^plan:avanzado/.test(opts.producto) ? 'avanzado' : 'premium'] || null;
+      if (!vigente()) return;
+    }
     const abierta = horaServidor();   // cuándo se abrió esta pantalla: el servidor pregunta antes de cobrar algo que ya se recibió después
     const m = c.metodos, producto = opts.producto, biz = producto.startsWith('business:');
     // Plan Business: el precio lo fija el servidor con el plan del panel admin; se paga solo con Mercado Pago
@@ -256,11 +262,13 @@
     // La comisión de la pasarela la paga quien compra (Términos v8.7): se muestra aparte, antes de pagar
     const neto = biz ? (cot.neto ?? cot.usd) : paq ? paq.usd : usd;
     const comision = (u, metodo) => u > neto + 0.004 ? `<small class="ugp-com">Incluye US$${(u - neto).toFixed(2)} de comisión de ${metodo}: la paga quien compra, no el creador</small>` : '';
+    const visto = plan ? usd : undefined;   // el precio que se leyó: si cambió con la tienda abierta, el servidor avisa en vez de cobrar otro
     const usdPP = paq ? usdDe(c, producto, 'paypal') : usd;
     const localP = biz ? cot.local : localDe(c, producto);
 
     el.innerHTML = `<div class="ugp">
       ${resumen}
+      ${alSubir ? `<p class="ugp-msg">${esc(alSubir)}</p>` : ''}
       <div data-ugp="aviso" aria-live="polite"></div>
       ${puedeUC ? `<button type="button" class="ugp-alt ugp-uc" data-ugp="upcoins" ${ucs.total < precioUC ? 'disabled' : ''}>
         <span class="e">🪙</span><span>Pagar con Lurs<small>${ucs.total < precioUC ? `Tienes ${fmt(Math.floor(ucs.total))} · te faltan ${fmt(Math.ceil(precioUC - ucs.total))}` : `Tienes ${fmt(Math.floor(ucs.total))}`}${ucs.bloqueadas ? ' · los ganados están reservados por un retiro pendiente' : ''}</small></span><span class="p">${fmt(precioUC)} Lurs</span></button>` : ''}
@@ -286,7 +294,7 @@
     let claveUC = uid();
     if (bUC) bUC.onclick = async () => {
       bUC.disabled = true;
-      try { exito(await cobrar('/tienda/pagar', () => ({ producto, metodo: 'upcoins', clave: claveUC }), () => { claveUC = uid(); })); claveUC = uid(); }
+      try { exito(await cobrar('/tienda/pagar', () => ({ producto, metodo: 'upcoins', clave: claveUC, visto: plan ? precioUC : undefined }), () => { claveUC = uid(); })); claveUC = uid(); }
       catch (e) { if (definitivo(e)) claveUC = uid(); aviso(e.message); bUC.disabled = false; }
     };
     const bRec = el.querySelector('[data-ugp="recargar"]');
@@ -298,7 +306,7 @@
     if (bV) bV.onclick = async () => {
       if (!token()) return aviso('Inicia sesión para pagar.');
       bV.disabled = true; bV.setAttribute('aria-busy', 'true');
-      try { const d = await cobrar('/tienda/ventana', () => ({ producto, medio: 'mercadopago', canal: 'web' }));
+      try { const d = await cobrar('/tienda/ventana', () => ({ producto, medio: 'mercadopago', canal: 'web', visto }));
         if (!/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//.test(d.url || '')) throw new Error('No se pudo abrir Mercado Pago. Inténtalo en un momento.');
         location.assign(d.url); setTimeout(() => { bV.disabled = false; bV.removeAttribute('aria-busy'); }, 6000); }
       catch (e) { bV.disabled = false; bV.removeAttribute('aria-busy');
@@ -355,7 +363,7 @@
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
-                return cobrar('/pagos/mp/pagar', () => ({ producto, formData, clave: claveMP }), () => { claveMP = uid(); })
+                return cobrar('/pagos/mp/pagar', () => ({ producto, formData, clave: claveMP, visto }), () => { claveMP = uid(); })
                   .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else { claveMP = uid(); exito(d); } })
                   .catch(e => { if (definitivo(e)) claveMP = uid(); aviso(e.message); throw e; });
               },
@@ -385,7 +393,7 @@
           onClick: async (_, actions) => {
             if (lista) { lista = false; return actions.resolve(); }   // ya dijo que sí y la orden está hecha
             let pregunto = false; aviso(''); si = [];
-            try { orden = (await cobrar('/tienda/paypal/orden', () => ({ producto }), () => { pregunto = true; }, si)).orderID; }
+            try { orden = (await cobrar('/tienda/paypal/orden', () => ({ producto, visto }), () => { pregunto = true; }, si)).orderID; }
             catch (e) { aviso(e.message); return actions.reject(); }
             if (!pregunto) return actions.resolve();
             lista = true; aviso('Listo. Toca otra vez el botón de PayPal para pagar.'); return actions.reject();

@@ -93,6 +93,49 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     nota(dichos.every(t => !/\b(él|ella|ocupad[oa]|él mismo)\b/i.test(t) && !/123|Jhonatan/.test(t)), 'no supone si es hombre o mujer, ni el país, ni usa otro nombre', dichos.filter(t => /\b(él|ella|ocupad)|123|Jhonatan/i.test(t)).join(' | '));
     nota(/123/.test((await Atender.atender({ ...base, conversacion: conv('es urgente'), neutro: false })).respuesta), 'en la de prueba siguen los textos que aprobó el dueño');
 
+    console.log('\nPáginas, modelos 3D y documentos: lo que se anuncia y lo que deja el servidor');
+    {
+        const fs = require('node:fs'), Module = require('node:module'), donde = require.resolve('../modulos/nexus/planApp'), TRES = ['paginas', 'modelos_3d', 'documentos'];
+        nota(TRES.every(id => { const f = A.FUNCIONES.find(x => x.id === id); return f.plan === 'premium' && f.existe === false; }) && A.FUNCIONES.find(f => f.id === 'encargos').plan === 'avanzado', 'vienen con Premium y Avanzado, los encargos solo con Avanzado, y siguen apagados');
+        // Una copia del mismo archivo con las tres encendidas: así se prueba la puerta de verdad sin ofrecerlas todavía
+        const m = new Module(donde, module); m.filename = donde; m.paths = Module._nodeModulePaths(require('node:path').dirname(donde));
+        m._compile(fs.readFileSync(donde, 'utf8').replace(/(id: '(?:paginas|modelos_3d|documentos)',.*?existe: )false/g, '$1true'), donde); const E = m.exports;
+        const Limites = require('../modulos/limites'), G = require('../modulos/creaciones/guardado'), permitir = Limites.permitir, normal = require.cache[donde], ruta = require.resolve('../rutas/creaciones'), antes = process.env.NEXA_BOLSA;
+        const HOY = { ...PREMIUM, planId: 'cortesia', academyHasta: en(3) }, CUENTAS = { gratis: {}, premium: PREMIUM, avanzado: AVANZADO, cortesia: HOY, vencido: VENCIDO, cortesia_vencida: { planId: 'cortesia', planHasta: en(-1), academyHasta: en(3) }, solo_vence_avanzado: { planHasta: en(3), avanzadoHasta: en(-1) } }, PUEDEN = ['premium', 'avanzado', 'cortesia', 'solo_vence_avanzado'];
+        const CLASES = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
+        let hechas = 0, n = 0;
+        try {
+            require.cache[donde] = m; delete require.cache[ruta]; const Rutas = require('../rutas/creaciones');
+            for (const bolsa of ['', '1']) {
+                process.env.NEXA_BOLSA = bolsa; const B = require('../modulos/nexus/bolsa'); B.usar({ repo: B.repoMemoria() }); Limites.permitir = async () => true; hechas = 0;
+                const repo = G.repoMemoria(), rs = {}, app = {}; for (const k of ['get', 'post', 'delete', 'use']) app[k] = (r, ...f) => { if (typeof r === 'string') rs[`${k} ${r}`] = f; };
+                Rutas.registrar(app, { verificarToken: (q, s, x) => x(), logger: { info() {}, warn() {}, error(x) { nota(false, 'sin errores', x); } }, repo, cuenta: async u => CUENTAS[u], esDueno: async () => false, env: { NEXA_CREACIONES: '1', NEXA_PUBLICA: '1' },
+                    hacer: { noVa: () => null, hacer: async () => { hechas++; return { ok: true, json: { a: 1 }, titulo: 't', leer: 'l' + hechas, uso: { entrada: 1500, salida: 300, vueltas: 1 } }; }, cambios: () => ({ quitadas: [1], puestas: [1], decir: 'Listo' }) } });
+                const ir = async (k, usuario, body = {}, id) => { const res = resp(), json = res.json; res.json = b => { res.headersSent = true; return json(b); }; const q = { headers: { 'x-nexa-canal': 'publica' }, query: {}, params: { id }, body, usuario }, f = rs[k]; await f[0](q, res, () => f[1](q, res)); await new Promise(x => setTimeout(x, 5)); return res; };
+                const crear = (u, clase) => ir('post /creaciones', u, { clase, pedido: 'los planetas', id: `pedido-${++n}-abc` }), con = bolsa ? 'con la bolsa' : 'sin la bolsa', mal = [], suyas = {};
+                for (const u of Object.keys(CUENTAS)) {
+                    const si = PUEDEN.includes(u), anuncia = E.publico(CUENTAS[u]).funciones, puede = (await ir('get /creaciones', u)).b.puede;
+                    if ([puede.pagina, puede.modelo, puede.documento].some(x => x !== si)) mal.push(`${u}: lista`);
+                    for (const [clase, id] of Object.entries(CLASES)) {
+                        const a = hechas, r = await crear(u, clase), f = anuncia.find(x => x.id === id);
+                        if (f.incluida !== si || f.plan !== 'premium' || (si ? r.c !== 200 || hechas !== a + 1 : r.c !== 402 || r.b.code !== 'PLAN' || r.b.plan !== 'premium' || hechas !== a)) mal.push(`${u} ${clase}: ${r.c} ${r.b.code || ''}`);
+                        if (si) suyas[u + clase] = r.b.creacion?.id;
+                    }
+                }
+                nota(!mal.length, `${con}: crear coincide con lo anunciado en las seis clases y los siete casos`, mal.join(' · '));
+                const cambia = (u, clase) => ir('post /creaciones/:id/cambiar', u, { cambio: 'más azul' }, suyas['premium' + clase]);
+                const bienC = []; for (const c of Object.keys(CLASES)) bienC.push((await cambia('premium', c)).c === 200);
+                CUENTAS.premium = VENCIDO; const a = hechas; for (const c of Object.keys(CLASES)) { const r = await cambia('premium', c); bienC.push(r.c === 402 && r.b.code === 'PLAN'); }
+                nota(bienC.every(Boolean) && hechas === a, `${con}: cambiar pide el mismo plan, y si se vence ya no gasta`);
+                nota((await ir('get /creaciones/:id', 'premium', {}, suyas.premiumpagina)).c === 200 && (await ir('delete /creaciones/:id', 'premium', {}, suyas.premiumpagina)).c === 200, `${con}: con el plan vencido todavía ve y borra las suyas`); CUENTAS.premium = PREMIUM;
+                const usado = (await B.estado('cortesia', HOY)).limites[1].mensajes; nota(bolsa ? usado < 700 : usado === 700, bolsa ? 'con la bolsa, cada una gasta de «tu uso de Nexa»' : 'sin la bolsa no se cuenta por lo que gasta', String(usado));
+                const lleva = await repo.cuenta('cortesia'); nota(lleva.pagina === 1 && lleva.modelo === 1 && lleva.documento === 4, `${con}: también cuentan para el tope del mes`, JSON.stringify(lleva));
+                await repo.suma('cortesia', 'modelo', Rutas.MES.modelo - 1); const b = hechas, tope = await crear('cortesia', 'modelo'); nota(tope.c === 429 && tope.b.code === 'TOPE_MES' && hechas === b, `${con}: con el mes lleno, no hace más`);
+                Limites.permitir = async () => false; const dia = await crear('avanzado', 'pagina'); nota(dia.c === 429 && dia.b.code === 'MUCHAS_HOY' && hechas === b, `${con}: y hay un tope por día`);
+            }
+        } finally { require.cache[donde] = normal; delete require.cache[ruta]; Limites.permitir = permitir; if (antes === undefined) delete process.env.NEXA_BOLSA; else process.env.NEXA_BOLSA = antes; }
+    }
+
     console.log('\nPaís y canal de descarga');
     nota(Pais.revisar({ query: { zona: 'America/Bogota' } }, {}).permitido && Pais.revisar({ query: { zona: 'America/Buenos_Aires' } }, {}).pais === 'AR' && !Pais.revisar({ query: { zona: 'Europe/Madrid' } }, {}).permitido && !Pais.revisar({ query: {} }, {}).permitido, 'entra Latinoamérica por la zona horaria');
     nota(Pais.revisar({ query: { zona: 'Europe/Madrid', declara: '1' } }, {}).por === 'declarado', 'quien dice que está en Latinoamérica, entra');

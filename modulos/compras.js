@@ -195,7 +195,7 @@ function crear(d) {
         return r;
     });
 
-    async function iniciar(usuario, { producto, medio, canal }) {
+    async function iniciar(usuario, { producto, medio, canal, visto }) {
         const metodo = Object.hasOwn(MEDIOS, medio) ? MEDIOS[medio] : null, p = d.parsear(producto);   // «constructor» no es un medio
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
         if (p?.tipo !== 'plan') throw fallo(400, 'PRODUCTO', 'Producto no válido');
@@ -208,6 +208,7 @@ function crear(d) {
             if (correo === null) throw fallo(403, 'CUENTA', 'Tu cuenta no puede hacer pagos');
             const problema = await d.validar(usuario, p, metodo);
             if (problema) throw fallo(409, 'NO_SE_PUEDE', problema);
+            const cambio = d.cambioPrecio?.(p, visto); if (cambio) throw cambio;   // junto al precio que se va a cobrar, sin esperas en medio
             const usd = d.precioUsd(p, metodo), monto = medio === 'paypal' ? usd : mp.montoLocal(usd), moneda = medio === 'paypal' ? 'USD' : mp.estado().moneda;
 
             for (let intento = 0; intento < 3; intento++) {

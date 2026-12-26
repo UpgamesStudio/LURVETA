@@ -144,7 +144,7 @@ async function esDueno(usuario, deps) {
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
- * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium }
+ * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium, tope: sin IA por el tope del día }
  * @param {object} deps dependencias para las herramientas
  * @returns {Promise<{texto, items, acciones, fuente, herramientas, intencion, limitada}>}
  */
@@ -169,13 +169,14 @@ async function responder(p, deps) {
     previos.forEach((h, i) => mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol !== 'assistant' ? LARGO_USUARIO : i === ultimaConCodigo && i >= previos.length - 4 ? LARGO_CODIGO : LARGO_NEXA).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') }));
     mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
 
-    let texto = '', fuente = null, motivo = llm.disponible() ? 'sin_respuesta' : 'sin_clave';
+    let texto = '', fuente = null, motivo = p.tope ? 'tope' : llm.disponible() ? 'sin_respuesta' : 'sin_clave';
+    const conIA = !p.tope && llm.disponible();
     // Lo que la intención deja claro se consulta AQUÍ, antes de llamar al modelo (son lecturas baratas y con caché):
     // el modelo recibe el dato oficial ya en la primera vuelta. Ahorra una ronda entera (tokens y segundos), evita que
     // decida no consultar y conteste de memoria, y con menos rondas cabe más gente en el cupo del proveedor.
     let cursos = null;
     const seguro = !intento.heredada && intento.confianza >= 4;
-    if (llm.disponible()) {
+    if (conIA) {
         const dato = async (nombre, args, intro) => {
             try { const r = await ejecutores[nombre](args); if (r && !r.error) { usadas.push(nombre); mensajes.push({ role: 'system', content: `${intro}: ${recorte(r.texto || r)}` }); return r; } } catch (_) {}
             return null;
@@ -201,7 +202,7 @@ async function responder(p, deps) {
     const esfuerzo = p.premium && ['tecnica', 'educativa'].includes(intento.intencion) ? 'medium' : 'low';
     // GitHub: solo para la cuenta del dueño (fase de prueba) y solo cuando el mensaje habla de un repositorio
     if (ctx.usuario && /github|repositorio|\brepo\b|pull request|\bPRs?\b/i.test(p.mensaje) && await esDueno(ctx.usuario, deps)) { ctx.dueno = true; herramientas = [...herramientas, H.GITHUB_DEF]; }
-    if (llm.disponible()) {
+    if (conIA) {
         for (let ronda = 0; ronda <= MAX_RONDAS; ronda++) {
             // Premium usa el modelo más potente (lo dicen los Términos) y respuestas más largas; gratis, el modelo rápido.
             // La última ronda va sin herramientas y con una instrucción expresa: obliga a redactar con lo ya consultado.
@@ -246,7 +247,7 @@ async function responder(p, deps) {
         }
     }
 
-    const limitada = !texto, agotada = limitada ? llm.sinCupo({ rapido: !p.premium }) : null;
+    const limitada = !texto, agotada = !limitada ? null : p.tope ? 'tope' : llm.sinCupo({ rapido: !p.premium });
     let aviso = null;
     if (limitada) {
         // Lo que el modelo alcanzó a proponer no se mezcla con el respaldo: empieza limpio

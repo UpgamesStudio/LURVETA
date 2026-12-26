@@ -37,9 +37,11 @@ const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
 const dueno = require('../modulos/dueno');
 const Limites = require('../modulos/limites');
+const Bolsa = require('../modulos/nexus/bolsa');
 const Vetadas = require('../modulos/nexus/vetadas');
 const PlanApp = require('../modulos/nexus/planApp');
 const Secretos = require('../modulos/nexus/secretos');
+const Grupos = require('../modulos/nexus/grupos');
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -207,18 +209,23 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
     const tope = async usuario => !(await Limites.permitir(`nexa-manos:${usuario}`, [[Limites.MIN, 30], [Limites.DIA, TOPE_DIA]]));
 
+    const TOPE_AYUDA = 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.';
     /** Plan, manos y redactar en la app pública: además, un tope del día aparte. Contesta y devuelve true si ya no quedan. */
     const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
         if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
         if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica') return false;
+        const freno = await Grupos.frena(req, { Usuario, frase: req.body?.frase || req.body?.tarea, logger });   // muchas cuentas nuevas de una misma persona
+        if (freno) return res.status(429).json(freno), true;
+        if (Bolsa.activa() && await Bolsa.abrir(req, await cuenta(req.usuario), { logger })) return false;   // «Tu uso de Nexa»: se cierra en el `finally` de cada ruta
+        if (Bolsa.activa()) return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
         if (await Limites.permitir(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]])) return false;
-        return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.' }), true;
+        return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
     };
 
     /** La IA de Lurveta se quedó sin cupo: se dice claro, y lo contado para los topes del día vuelve. */
     const iaAgotada = async (req, res, limite) => {
         await Limites.devolver(`nexa-manos:${req.usuario}`, [[Limites.DIA, TOPE_DIA]]);
-        if (!req.nexa?.sinLimites && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
+        if (!Bolsa.activa() && !req.nexa?.sinLimites && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
         return res.status(429).json(Agotada.cuerpo(limite, 'telefono'));
     };
 
@@ -232,6 +239,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
             if (!llm.disponible()) return res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });
             const r = await Plan.planear({ frase, contexto: b.contexto, acciones: b.acciones, version: b.version });
+            if (!r.charla) Bolsa.anotar(req, r.modelo, r.uso);   // si era para conversar, lo que cuenta es la conversación
             const agotada = r.improvisar && !r.modelo && llm.sinCupo({ rapido: true });
             if (agotada) return await iaAgotada(req, res, agotada);
             logger.info(`[nexa plan] @${req.usuario} ${r.charla ? 'charla' : r.improvisar ? 'improvisar' : r.pregunta ? 'pregunta' : r.pasos.map(p => p.tipo).join('+')} en ${r.ms} ms`);
@@ -239,7 +247,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         } catch (e) {
             logger.error(`[nexa plan] ${e.message}`);
             res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });   // la app sigue con su camino de siempre
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
@@ -251,12 +259,13 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             if (!llm.disponible()) return res.json({ ok: false, code: 'NO_REDACTADO' });
             const t0 = Date.now();
             const r = await Redactar.redactar(v);
+            if (r) Bolsa.anotar(req, r.modelo, r.uso);
             logger.info(`[nexa redactar] @${req.usuario} ${r ? 'listo' : 'sin texto'} en ${Date.now() - t0} ms`);   // nunca el recado
             res.json(r ? { ok: true, texto: r.texto } : { ok: false, code: 'NO_REDACTADO' });
         } catch (e) {
             logger.error(`[nexa redactar] ${e.message}`);
             res.json({ ok: false, code: 'NO_REDACTADO' });
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
     // ── El plan de la cuenta y lo que trae (la app solo muestra lo que ya funciona) ──
@@ -264,7 +273,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         try {
             const u = await cuenta(req.usuario);
             if (!u) return res.status(404).json({ ok: false, error: 'Cuenta no encontrada' });
-            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites, ...PlanApp.beta() });
+            const alSubir = await require('../modulos/nexus/bolsa').alSubir(req.usuario, u);
+            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites, ...PlanApp.beta(), ...(alSubir ? { alSubir } : {}) });
         } catch (e) { logger.error(`[nexa plan] ${e.message}`); res.status(503).json({ ok: false, code: 'PLAN_NO_DISPONIBLE', error: 'No pude leer tu plan ahora.' }); }
     });
 
@@ -330,6 +340,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
                 if (ultimo) msgs.push({ role: 'assistant', content: ultimo }, { role: 'user', content: 'Esa acción no es válida para esta pantalla (índice que no existe, tipo desconocido o falta un dato). Da otra.' });
                 const r = await llm.completar({ mensajes: msgs, json: true, maxTokens: 300, temperatura: 0.1, rapido: true, timeout: 15000 });
                 if (!r) { agotada = llm.sinCupo({ rapido: true }); break; }
+                Bolsa.anotar(req, r.modelo, r.uso);
                 ultimo = r.mensaje.content || '';
                 const o = llm.parsearJSON(ultimo);
                 accion = validarAccion(o?.accion || o, pantalla, apps, directas);
@@ -344,7 +355,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         } catch (e) {
             logger.error(`[nexa manos] ${e.message}`);
             res.status(500).json({ ok: false, error: 'Nexa no pudo decidir el siguiente paso' });
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
     // ── Leer GitHub y preparar una publicación desde una orden (solo el dueño en la fase de prueba) ──

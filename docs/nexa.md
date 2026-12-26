@@ -76,7 +76,7 @@ Es el límite de la cuenta de Groq de Lurveta, no el de la persona (`llm.sinCupo
 
 - **Del minuto:** el modelo descansa lo que diga Groq, hasta 60 segundos. **Del día o corte por gasto:** 10 minutos, y se prueba
   otra vez. No se insiste en cadena, y al pasar la cuenta a un plan de pago vuelve sola, sin reiniciar ni cambiar nada.
-- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa` a
+- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa | tope` a
   `limitada: true`, no gasta el mensaje y el aviso no queda en la conversación.
 - `/nexus/plan`, `/manos`, `/asistir` y `/pantalla` responden 429 `{ code: 'IA_SIN_CUPO', limite, error }` y devuelven los topes
   del día. `/nexus/redactar` y «Contesto por ti» siguen con lo que ya sabían hacer sin IA.
@@ -138,6 +138,56 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
+| `NEXA_TOPE_DIA_USD` | Tope de gasto en IA al día, en dólares, sumando todas las cuentas (apagado). Ver abajo |
+| `NEXA_GRUPOS=1` | Limita la ayuda con IA de muchas cuentas nuevas de una misma persona (apagado). Ver abajo |
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
 | `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
 | `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
+
+## Precios nuevos de los planes (PRECIOS_PLANES_DESDE)
+
+`modulos/preciosPlanes.js`. Solo vale con fecha, hora y zona: `2027-01-10T05:00:00Z`. Con otra cosa siguen los de hoy y el registro avisa al arrancar.
+
+- **`visto`:** el precio en dólares que mostró la pantalla. Si no es el de ahora, `409 PRECIO_CAMBIO` y no se cobra.
+- **Sin `visto`** (una app o una página de antes), hasta siete días después del cambio: `409 PRECIO_NUEVO` con el precio nuevo y el anterior.
+  Tocar pagar otra vez es confirmarlo. Se dice una vez al día por cuenta y plan. Lo que ya se estaba pagando no cambia.
+
+## Tope diario de gasto entre todas las cuentas (NEXA_TOPE_DIA_USD)
+
+`modulos/nexus/topeDia.js`. Vacía, nada cambia. Con un valor (`5`, `2,50`), suma en `limites` lo que cuesta cada respuesta del proveedor.
+
+- **Al llegar** se pausan el chat, el tutor, las ayudas de Blogs, «Que Nexa la escriba» y la IA de las búsquedas, para todos los planes
+  y también con Lurs: no se gasta cupo ni se cobra. El chat contesta lo que sabe sin IA y, si no, lo dice (`sinCupo: 'tope'`).
+- **Nunca se pausan** la asistencia (pantalla, cámara, órdenes, manos, recados), «Contesto por ti» ni la moderación. Suman, así que el
+  gasto real puede pasar del tope. Las creaciones y los encargos tampoco se pausan; los encargos tienen `NEXA_CASA_TOPE_DIA`.
+- **Avisa** al 80 %, una vez al día, al correo de `modulos/alertas.js` (`ALERTAS_EMAIL` o `OWNER_EMAIL`), y sale en las alertas del panel.
+- **Vuelve a cero** a las 12 de la noche, hora de Colombia. Los precios son `PRECIOS` de `bolsa.js`.
+
+## Muchas cuentas nuevas de una misma persona (NEXA_GRUPOS)
+
+`modulos/nexus/grupos.js`, con las reglas y los números arriba del archivo. Solo cuentas de menos de 7 días, sin plan y sin compras.
+
+- **Mismo celular:** la app manda `X-Nexa-Equipo` (64 letras y números en hexadecimal: el SHA-256 de un identificador que no pida permisos).
+- **Al limitar:** `429 { code: 'ASISTENCIA_TOPE', motivo: 'CUENTAS_NUEVAS', error }`. Quedan las miradas de `NEXA_GRUPOS_MIRADAS` y lo que hace el
+  teléfono. No pasan por aquí el chat, la respuesta de ayuda ni la versión de prueba del dueño.
+- **Qué se guarda** (`nexa_grupos`, dos días): códigos que cambian cada día y el gasto. Ni la dirección ni el celular.
+
+## «Tu uso de Nexa» (NEXA_BOLSA)
+
+Un solo cupo por persona, contado por lo que cuesta cada respuesta (`modulos/nexus/bolsa.js`). Apagado mientras `NEXA_BOLSA` no sea `1`:
+sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la variable; no hay datos que migrar.
+
+- **Puntos.** 100 = un mensaje típico (3.700 tokens de entrada y 350 de salida) con el modelo del plan. No son Lurs. Tipos de modelo y
+  precios: `PRECIOS` en el mismo archivo; hay que revisarlos si cambia la tarifa del proveedor.
+- **Topes.** Cada 3 horas y por semana, en las mismas ventanas de `Derechos.NEXA_PREMIUM`. Después siguen los créditos comprados y los Lurs.
+- **Al subir de plan** cuenta lo gastado en la semana. `GET /tienda/mi-plan` y `GET /nexus/app/plan` traen `alSubir: { premium, avanzado }`, la
+  frase que hay que decir antes de pagar; la web ya la muestra. Sin `alSubir` no hay nada que decir.
+- **Asistencia.** Gasta la mitad y como mucho media bolsa; lo que no cabe se cuenta en dinero, hasta `NEXA_BOLSA_ASISTENCIA_USD` al día. Si la
+  base falla, la ayuda sigue sin contarse. La versión de prueba del dueño conserva los topes de antes.
+- **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Páginas, modelos
+  y documentos vienen con Premium y Avanzado (siguen con `existe: false`); los encargos, solo con Avanzado:
+  30 al mes con la bolsa apagada; con ella encendida no hay ese tope (`GET /casa` ya no manda `limites.mes`) y gastan de la bolsa. Un encargo empezado no se corta si la bolsa se acaba.
+- **Mano y cámara.** `POST /nexus/uso/mano { id, minutos, asistencia? }` al empezar cada tramo → `{ puede, quedan? }`.
+- **Devolución.** Cada reserva guarda su ventana y su semana, y vuelve ahí una sola vez. Las que nadie cerró se devuelven solas.
+- **Quien ya había pagado** conserva los topes por mensaje de antes si le convienen más, hasta donde ya tenía pagado.
+- **Lo que ve la app.** `GET /nexus/cuota` trae `uso` (porcentajes y renovación) y mantiene los campos anteriores en mensajes típicos.

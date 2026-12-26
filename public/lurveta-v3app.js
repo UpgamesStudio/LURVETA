@@ -2155,7 +2155,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
       const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
       h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
-      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+      return h + kpisV3([c.uso ? ['Tu uso de Nexa', `${c.uso.queda} %`, `te queda · se renueva ${new Date(c.uso.limites[0].reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}`, 1] : ['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
         + botonesPub(pl.dias ? `Renovar (+${pl.dias} días)` : 'Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
     }
@@ -2168,7 +2168,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
       return h + pasos3(0, L3)
         + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
-        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', D2.nexa && D2.nexa.bolsa ? `${D2.nexa.gratis.cada3h} cada 3 h` : '10 al día', D2.nexa && D2.nexa.bolsa ? `${D2.nexa.cada3h} cada 3 h · Avanzado ${D2.nexa.avanzado.cada3h}` : D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
         + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
         + botonesPub('Continuar al pago', 'pl-pagar');
     }
@@ -2208,7 +2208,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
     if (pg.tipo === 'nexa-mensajes') {
       const L = D2.lurs || {};
-      return h + kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]])
+      return h + (D2.uso ? kpisV3(D2.uso.limites.map((l, i) => [i ? 'Esta semana' : 'Estas 3 horas', `${l.queda} %`, `te queda · se renueva ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`, !i])) : kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]]))
         + pSec('Por uso') + tablaV3(['', 'Entrada', 'Salida'], [['Por millón de tokens', `${lurs(L.lursMillonEntrada || 0)} Lurs`, `${lurs(L.lursMillonSalida || 0)} Lurs`]], 'minmax(0,1.6fr) repeat(2,minmax(0,1fr))')
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px">Seguir con Lurs al acabar el cupo</span><span style="font-size:12px;color:#A39C93">Tienes ${lurs(L.disponibles || 0)} Lurs disponibles</span></span>${cambiaSw(!!L.activo, 'nx-lurs')}</span></div>`)
         + pNota('Nexa guarda tu historial 30 días. Comparte el límite con Blogs y Academy.')

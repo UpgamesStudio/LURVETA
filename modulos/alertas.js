@@ -45,6 +45,15 @@ async function avisar(doc, motivo) {
     } catch (_) {}
 }
 
+/** Un aviso para el dueño que no es un error, al mismo correo. Quien llama cuida que no se repita. → true si salió. */
+async function avisarDueno({ asunto, parrafos }) {
+    try {
+        if (!enviarCorreo || !destino()) return false;
+        const e = s => String(s ?? '').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+        return (await enviarCorreo({ to: destino(), subject: `Lurveta: ${asunto}`, html: `<div style="font-family:system-ui,sans-serif;max-width:620px"><h2 style="margin:0 0 8px">${e(asunto)}</h2>${parrafos.map(p => `<p>${e(p)}</p>`).join('')}</div>` })) !== false;
+    } catch (_) { return false; }
+}
+
 // ── Sentry (opcional, por HTTP: sin dependencias) ──
 function sentry(origen, mensaje, stack, extra = {}) {
     const dsn = process.env.SENTRY_DSN; if (!dsn) return;
@@ -104,4 +113,4 @@ async function recientes(limite = 50) {
     return col().find({}).project({ recientes: 0 }).sort({ ultima: -1 }).limit(Math.min(200, limite)).toArray();
 }
 
-module.exports = { instalar, registrar, recientes, firma, RESUELTOS };
+module.exports = { instalar, registrar, avisarDueno, recientes, firma, RESUELTOS };

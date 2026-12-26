@@ -1,7 +1,9 @@
 /**
  * rutas/compras.js — Comprar un plan en la ventana de Mercado Pago o PayPal (app de Nexa y web). La lógica: modulos/compras.js.
  *
- *   POST /tienda/ventana               { producto: 'plan:pase30', medio: 'mercadopago'|'paypal', canal? } → { compra, url }
+ *   POST /tienda/ventana               { producto: 'plan:pase30', medio: 'mercadopago'|'paypal', canal?, visto? } → { compra, url }
+ *        `visto`: el precio en dólares que mostró la pantalla; si ya cambió responde 409 PRECIO_CAMBIO y no cobra.
+ *        Sin él, y si cambió hace poco, la primera vez responde 409 PRECIO_NUEVO con el precio; pagar otra vez es confirmarlo
  *   GET  /tienda/ventana               la compra viva de la cuenta, ya comprobada con el proveedor → { compra | null }
  *   GET  /tienda/ventana/:id           cómo va esa compra (pregunta al proveedor; si está pagada, entrega) → { compra }
  *   POST /tienda/ventana/:id/cancelar  la persona salió sin pagar → { compra }
@@ -20,7 +22,7 @@ const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 1
 function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, repo, urlApi, notificacionMP, logger, sinReloj = false }) {
     const C = Compras.crear({
         repo: repo || Compras.repoMongo(mongoose), mp: tienda.mp, paypal, logger,
-        parsear: tienda.parsear, precioUsd: tienda.precioUsd, descripcion: tienda.descripcion, validar: tienda.validarCompra, traducirRechazo: tienda.traducirRechazo,
+        parsear: tienda.parsear, precioUsd: tienda.precioUsd, cambioPrecio: tienda.cambioPrecio, descripcion: tienda.descripcion, validar: tienda.validarCompra, traducirRechazo: tienda.traducirRechazo,
         aplicarPagoMP: tienda.aplicarPagoMP, confirmarPayPal: tienda.confirmarPayPal, yaPagada: tienda.yaPagada, urlApi,
         // TIENDA_PSE=1 abre la ventana de Mercado Pago (tarjeta, PSE y saldo) para todos. Sin ella, solo para la cuenta del dueño, que la prueba
         mercadoPagoAbierto: async usuario => process.env.TIENDA_PSE === '1' || dueno.es(Usuario, usuario),
@@ -44,7 +46,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
             if (e.status) { if (e.detalle) logger.warn(`[compras] ${e.detalle}`);
                 // La app muestra la pregunta con sus botones; una versión que no la conozca lee solo el error, y ahí no hay página que recargar
                 const enApp = canalDe(req) === 'publica' || req.body?.canal === 'prueba';
-                return res.status(e.status).json({ success: false, error: enApp && e.pregunta ? e.pregunta.texto.replace(/ ¿.*$/, ' No se te cobró nada.') : e.message, ...(e.code ? { code: e.code } : {}), ...(e.pregunta ? { pregunta: e.pregunta } : {}), ...(e.extra || {}) }); }
+                return res.status(e.status).json({ success: false, error: enApp && e.code === 'PRECIO_CAMBIO' ? 'El precio de este plan cambió y no se te cobró nada ahora. Vuelve a abrir los planes para verlo.' : enApp && e.pregunta ? e.pregunta.texto.replace(/ ¿.*$/, ' No se te cobró nada.') : e.message, ...(e.code ? { code: e.code } : {}), ...(e.pregunta ? { pregunta: e.pregunta } : {}), ...(e.extra || {}) }); }
             logger.error(`[compras] ${e.message}`);
             res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo en un momento.' });
         }
@@ -55,8 +57,9 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
     app.post('/tienda/ventana', verificarToken, calma(6), envolver(async (req, res) => {
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
         const p = tienda.parsear(req.body?.producto);
-        if (p) { await tienda.libre(req.usuario, p.id); await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
-        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal });
+        // Primero otro pago sin resolver, después el precio y al final las preguntas: quien contesta ya vio el precio de hoy
+        if (p) { await tienda.libre(req.usuario, p.id); const cambio = tienda.cambioPrecio(p, req.body?.visto); if (cambio) throw cambio; await tienda.avisarPrecio(req.usuario, p, req.body?.visto, req.body?.medio); await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
+        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal, visto: req.body?.visto });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });
     }));

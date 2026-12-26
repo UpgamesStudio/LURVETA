@@ -39,6 +39,9 @@ const FUNCIONES = Object.freeze([
     { id: 'resumen_dia',    plan: 'premium', existe: false, nombre: 'Tu día en Lurveta, resumido sin pedirlo' },
     { id: 'comparar',       plan: 'premium', existe: false, nombre: 'Tus publicaciones comparadas' },
     { id: 'estilos',        plan: 'premium', existe: false, nombre: 'Estilos de burbuja y temas para el mensaje del día' },
+    { id: 'paginas',        plan: 'premium', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
+    { id: 'modelos_3d',     plan: 'premium', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
+    { id: 'documentos',     plan: 'premium', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     // ── Avanzado: a tu medida ──
     { id: 'rutinas_libres', plan: 'avanzado', existe: false, nombre: 'Rutinas sin tope, inventadas por ti' },
     { id: 'encargos',       plan: 'avanzado', existe: false, nombre: 'Encargos largos: busca, compara y te cuenta' },
@@ -48,9 +51,6 @@ const FUNCIONES = Object.freeze([
     { id: 'alertas',        plan: 'avanzado', existe: false, nombre: 'Alertas a tu medida' },
     { id: 'informe',        plan: 'avanzado', existe: false, nombre: 'Informe semanal para creadores' },
     { id: 'varios_equipos', plan: 'avanzado', existe: false, nombre: 'Tus rutinas en varios celulares' },
-    { id: 'paginas',        plan: 'avanzado', existe: false, nombre: 'Páginas temporales, pedidas hablando' },
-    { id: 'modelos_3d',     plan: 'avanzado', existe: false, nombre: 'Modelos 3D que se giran y se abren por piezas' },
-    { id: 'documentos',     plan: 'avanzado', existe: false, nombre: 'Documentos, hojas de cálculo y presentaciones' },
     { id: 'primero',        plan: 'avanzado', existe: false, nombre: 'Las comodidades nuevas, antes que nadie' },
 ].map(Object.freeze));
 const PORID = new Map(FUNCIONES.map(f => [f.id, f]));
@@ -128,6 +128,7 @@ function permisos({ esDueno, cuenta, env = process.env, logger }) {
  * cuando a su turno le toca trabajar (sin `req`), para que un plan vencido no siga gastando. null = no puede.
  *  - El dueño, en su versión de prueba: sin los límites del plan (quedan los de la casa). Con el canal público sigue su plan.
  *  - Los demás: solo por la app pública abierta y con Avanzado vigente. 30 al mes es ajustable cuando se mida el costo.
+ *  - Con «Tu uso de Nexa» encendido no hay `mes`: cada encargo gasta de ahí. Apagado, `mes` es el único tope por persona.
  */
 const ENCARGOS = Object.freeze({ mes: 30, espera: 3, minutos: 30, consultas: 40, centavos: 10 });
 function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('encargos').existe }) {
@@ -135,7 +136,9 @@ function encargos({ esDueno, cuenta, env = process.env, existe = PORID.get('enca
         const publica = !!req && canalDe(req) === 'publica', suyo = await esDueno(usuario);
         if (suyo && !publica) return {};
         if (!existe || (!suyo && (!abierta(env) || (req && !publica)))) return null;
-        return planDe(await cuenta(usuario)) === PORID.get('encargos').plan ? { ...ENCARGOS } : null;
+        if (planDe(await cuenta(usuario)) !== PORID.get('encargos').plan) return null;
+        const { mes, ...limites } = ENCARGOS;
+        return require('./bolsa').activa(env) ? limites : { mes, ...limites };
     };
 }
 

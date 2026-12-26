@@ -12,6 +12,7 @@
  */
 'use strict';
 const Agotada = require('../nexus/iaAgotada');
+const TopeDia = require('../nexus/topeDia');
 
 const MODOS = {
     explicar: 'Explica el concepto que pregunta el estudiante con un ejemplo breve y distinto al del ejercicio.',
@@ -60,6 +61,7 @@ function crear({ llm, cuota, M, logger = console }) {
         if (await M.Intento.exists({ usuario, cursoId: curso._id, estado: 'abierto', expira: { $gt: new Date() } }))
             throw falla(409, 'Tienes una evaluación abierta en este curso. Nexa vuelve a ayudarte cuando la envíes.', 'EVALUACION_ABIERTA');
         if (!llm.disponible()) throw falla(503, 'Nexa no está disponible en este momento.');
+        if (await TopeDia.lleno()) throw falla(429, Agotada.texto('tope'), Agotada.CODE);   // el gasto del día de todas las cuentas: no gasta cupo
         const via = await cuota.consumir(usuario);
         if (via?.ocupado) throw falla(429, 'Nexa todavía está respondiendo tu pregunta anterior. Espera a que termine.', 'IA_EN_CURSO');
         if (!via) throw falla(402, (await cuota.aviso?.(usuario).catch(() => null)) || 'Usaste tus mensajes gratis de Nexa por hoy. Puedes seguir con Lurs o con Premium.', 'IA_LIMITE');
@@ -77,7 +79,7 @@ function crear({ llm, cuota, M, logger = console }) {
         try {
             const r = await llm.completar({
                 mensajes: [{ role: 'system', content: sistema({ curso: curso.p, modulo: modulo?.p, leccion: leccion, ejercicio, nivel, temario: modo === 'repaso' ? temario : '' }) }, { role: 'user', content: partes }],
-                maxTokens: 650, temperatura: 0.3, rapido: via.via !== 'premium', timeout: 25000,
+                maxTokens: 650, temperatura: 0.3, rapido: via.via !== 'premium' && !via.potente, timeout: 25000,
             });
             const texto = r?.mensaje?.content;
             if (!texto) throw new Error('sin respuesta');

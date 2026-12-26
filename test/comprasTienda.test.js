@@ -124,6 +124,48 @@ const nada = { info() {}, warn() {}, error() {} };
             pagos.get(id).status = 'approved'; assert.strictEqual((await aviso(id)).c, 200);
             assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'eva')).b.compra.estado, 'aprobada'); assert.strictEqual(await LiveTx.countDocuments({ usuario: 'eva', tipo: 'plan' }), 1);
         });
+        await test('cambia el precio con compras a medias: nadie paga otro del que vio y todos reciben lo que compraron', async () => {
+            const A = require('../modulos/archivos'), disponible = A.disponibilidad; A.disponibilidad = () => ({ subidas: true });   // Avanzado solo se vende con el alojamiento encendido
+            for (const u of ['gil', 'hilda', 'irene', 'juana', 'karen']) await Usuario.create({ usuario: u, email: `${u}@example.com`, monedas: u === 'karen' ? 950 : 0 });
+            const cuenta = u => Usuario.findOne({ usuario: u }).lean(), cobrado = async u => (await LiveTx.findOne({ usuario: u, tipo: 'plan' }).lean())?.usd;
+            // Antes del cambio: una ventana de Mercado Pago y una de PayPal, las dos de Avanzado
+            const g = await ir('POST', '/tienda/ventana', 'gil', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 18.99 }, APP), h = await ir('POST', '/tienda/ventana', 'hilda', { producto: 'plan:avanzado30', medio: 'paypal', visto: 18.99 }, APP), oh = [...ordenes.values()].pop();
+            assert.strictEqual(g.c + h.c, 400, JSON.stringify([g.b, h.b]));
+            oh.create_time = new Date(Date.now() - 10 * 60e3).toISOString(); process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 5 * 60e3).toISOString();
+            const cat = (await ir('GET', '/tienda/catalogo', '')).b; assert.deepStrictEqual(cat.planes.map(p => p.usd), [6.29, 14.29, 99.99, 19.99, 146.99]); assert.strictEqual(cat.local['plan:avanzado30'], 80000, 'dólares y pesos cambian juntos');
+            await aviso(pagar(g.b.compra)); let u = await cuenta('gil'); assert.ok(u.avanzadoHasta > new Date() && u.academyHasta > new Date(), 'pagó el precio anterior y recibe Avanzado con Academy'); assert.strictEqual(await cobrado('gil'), 18.99);
+            oh.status = 'APPROVED'; assert.strictEqual((await ir('GET', `/tienda/ventana/${h.b.compra.id}`, 'hilda')).b.compra.estado, 'aprobada'); assert.ok((await cuenta('hilda')).avanzadoHasta > new Date()); assert.strictEqual(await cobrado('hilda'), 18.99, 'queda registrado lo que pagó de verdad');
+            // Después: quien tenía la tienda abierta no paga un precio que no vio
+            let r = await ir('POST', '/tienda/ventana', 'irene', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 18.99 }, APP); assert.strictEqual(r.c, 409); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO'); assert.match(r.b.error, /no se te cobró nada.*Vuelve a abrir los planes/);
+            for (const ruta of ['/tienda/paypal/orden', '/pagos/mp/pagar']) { r = await ir('POST', ruta, 'irene', { producto: 'plan:avanzado30', visto: 18.99, clave: 'clave-de-prueba' }); assert.strictEqual(r.c, 409, ruta); assert.match(r.b.error, /cambió/); }
+            r = await ir('POST', '/tienda/ventana', 'irene', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 19.99 }, APP); assert.strictEqual(r.b.compra.monto, 80000); await aviso(pagar(r.b.compra)); assert.ok((await cuenta('irene')).avanzadoHasta > new Date()); assert.strictEqual(await cobrado('irene'), 19.99);
+            // En la ventana salen las dos cosas, una detrás de otra: primero el precio, y con el de hoy ya visto, la pregunta por lo que acaba de comprar
+            const otra = (visto, si) => ir('POST', '/tienda/ventana', 'irene', { producto: 'plan:avanzado30', medio: 'mercadopago', visto, si }, APP);
+            r = await otra(18.99); assert.deepStrictEqual([r.c, r.b.code, r.b.pregunta, r.b.url], [409, 'PRECIO_CAMBIO', undefined, undefined]);
+            r = await otra(19.99); assert.deepStrictEqual([r.c, r.b.code, !!r.b.pregunta], [409, 'OTRA_VEZ', true]);
+            const di = [r.b.pregunta.si]; r = await otra(18.99, di); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO', 'un sí no vale por un precio que no vio');
+            r = await otra(19.99, di); assert.deepStrictEqual([r.c, r.b.compra?.monto], [200, 80000]); await ir('POST', `/tienda/ventana/${r.b.compra.id}/cancelar`, 'irene', {});
+            // Una orden hecha después con el precio anterior no se cobra
+            r = await ir('POST', '/tienda/ventana', 'juana', { producto: 'plan:avanzado30', medio: 'paypal', visto: 19.99 }, APP); const oj = [...ordenes.values()].pop(); oj.purchase_units[0].amount.value = '18.99'; oj.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'juana'); assert.ok(!(await cuenta('juana')).planHasta); assert.strictEqual(oj.status, 'APPROVED', 'nadie la cobró');
+            // Con Lurs sigue el precio de hoy, y es el plan completo
+            r = await ir('POST', '/tienda/pagar', 'karen', { producto: 'plan:avanzado30', metodo: 'upcoins', clave: 'clave-de-karen', visto: 950 }); assert.strictEqual(r.c, 200, JSON.stringify(r.b)); assert.ok((await cuenta('karen')).avanzadoHasta > new Date());
+            // Renovar con el precio nuevo suma los días; reembolsar la compra vieja quita solo los suyos
+            const renovar = si => ir('POST', '/tienda/ventana', 'gil', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 19.99, si }, APP); r = await renovar([(await renovar()).b.pregunta.si]); await aviso(pagar(r.b.compra)); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 60 * 864e5) < 60e3);
+            const vieja = await LiveTx.findOne({ usuario: 'gil', usd: 18.99 }).lean(); await tienda.revertir(vieja.captureId, 'reembolso de prueba', false); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 30 * 864e5) < 60e3, 'conserva la renovación'); assert.strictEqual(u.monedas, 190);
+            A.disponibilidad = disponible; delete process.env.PRECIOS_PLANES_DESDE; assert.strictEqual(tienda.PLANES.find(p => p.id === 'avanzado30').usd, 18.99, 'vaciar la variable devuelve los de hoy');
+        });
+        await test('una app que no dice qué precio mostró: la primera vez se entera del nuevo, la segunda paga, y lo ya abierto sigue igual', async () => {
+            for (const u of ['lola', 'mario']) await Usuario.create({ usuario: u, email: `${u}@example.com` });
+            const abre = (u, medio) => ir('POST', '/tienda/ventana', u, { producto: 'plan:pase30', medio }, APP), ya = await abre('mario', 'mercadopago'); assert.strictEqual(ya.c, 200);
+            try {
+                process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 60e3).toISOString();
+                let r = await abre('lola', 'mercadopago'); assert.deepStrictEqual([r.c, r.b.code, r.b.url, r.b.compra, r.b.pregunta], [409, 'PRECIO_NUEVO', undefined, undefined, undefined]);
+                assert.strictEqual(r.b.error, 'Premium 30 días ahora vale US$14,29 (57.200 pesos). Antes valía US$13,99. No se te cobró nada. Si estás de acuerdo, toca pagar otra vez.');
+                await pausa(4100); r = await abre('lola', 'mercadopago'); assert.deepStrictEqual([r.c, r.b.compra.monto], [200, 57200]);
+                r = await abre('lola', 'paypal'); assert.strictEqual(r.c, 200, 'cambiar de medio no lo pregunta otra vez'); await ir('POST', `/tienda/ventana/${r.b.compra.id}/cancelar`, 'lola', {});
+                await aviso(pagar(ya.b.compra)); assert.strictEqual((await LiveTx.findOne({ usuario: 'mario', tipo: 'plan' }).lean()).usd, 13.99, 'quien ya estaba pagando paga lo que vio');
+            } finally { delete process.env.PRECIOS_PLANES_DESDE; }
+        });
         await test('la dirección de vuelta devuelve a la app y no cambia nada', async () => {
             const r = await ir('POST', '/tienda/ventana', 'beto', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}?status=approved&collection_status=approved`, '');
             assert.strictEqual(v.c, 200); assert.ok(/intent:\/\/compra\//.test(v.b)); assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'beto')).b.compra.estado, 'abierta');

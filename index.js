@@ -210,7 +210,7 @@ const opcionesCors = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id']
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id', 'x-nexa-equipo']
 };
 // El preflight usa la misma lista (antes respondía «*» a cualquier origen)
 app.options('*', cors(opcionesCors));

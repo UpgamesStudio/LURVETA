@@ -339,6 +339,66 @@ const logger = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual([await entregas(u), (await diciendoSi(tarjeta, u, 'plan:pase30')).c, await entregas(u), await avisado(u)], [0, 200, 1, true]);
         });
 
+        console.log('  — cambia el precio con la tienda abierta —');
+        const cambiar = () => { process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - MIN).toISOString(); }, volver = () => { delete process.env.PRECIOS_PLANES_DESDE; };
+        const pagado = async u => (await LiveTx.find({ usuario: u, tipo: 'plan' }).sort({ fecha: 1 }).lean()).map(x => x.usd);
+        for (const [como, pagar, viejo, nuevo] of [['tarjeta', tarjeta, 13.99, 14.29], ['PayPal', conPayPal, 13.99, 14.29], ['Lurs', conLurs, 650, 700]])
+            await test(`${como}: el precio cambió y además hay algo que preguntar: ve las dos cosas y paga solo el precio que vio`, async () => {
+                const u = await cuenta(5000), abierta = Date.now() - 3 * HORA; assert.strictEqual((await tarjeta(u, 'plan:pase30')).c, 200); await atras(u, 2 * HORA);
+                try {
+                    cambiar(); let r = await pagar(u, 'plan:pase30', clave(), { abierta, visto: viejo });
+                    assert.deepStrictEqual([r.c, r.d.code, r.d.pregunta, await entregas(u), (await registros(u)).length], [409, 'PRECIO_CAMBIO', undefined, 1, 0]); assert.match(r.d.error, /cambió y no se te cobró nada/);
+                    r = await pagar(u, 'plan:pase30', clave(), { abierta, visto: nuevo }); assert.deepStrictEqual([r.c, r.d.code, await entregas(u)], [409, 'OTRA_VEZ', 1]);
+                    const si = [r.d.pregunta.si]; assert.deepStrictEqual([(await pagar(u, 'plan:pase30', clave(), { abierta, visto: viejo, si })).d.code, await entregas(u)], ['PRECIO_CAMBIO', 1], 'el sí no vale por otro precio');
+                    r = await pagar(u, 'plan:pase30', clave(), { abierta, visto: nuevo, si }); assert.strictEqual(r.c, 200, JSON.stringify(r)); assert.deepStrictEqual(await pagado(u), [13.99, como === 'Lurs' ? 14 : 14.29]);
+                } finally { volver(); }
+            });
+        await test('cambia mientras contesta la pregunta: con el sí se entera del precio nuevo y no se le cobra', async () => {
+            const u = await cuenta(); await tarjeta(u, 'plan:pase30'); const q = await tarjeta(u, 'plan:pase30', clave(), { visto: 13.99 }), si = [q.d.pregunta.si];
+            try { cambiar(); for (const pagar of [tarjeta, conPayPal]) assert.deepStrictEqual([(await pagar(u, 'plan:pase30', clave(), { visto: 13.99, si })).d.code, cobros(u), await entregas(u)], ['PRECIO_CAMBIO', 1, 1]); } finally { volver(); }
+        });
+        await test('cambia con el cobro ya pedido: paga el que vio y recibe el plan', async () => {
+            const [u, v] = [await cuenta(), await cuenta()]; let soltar; pas.esperar = new Promise(r => { soltar = r; });
+            try {
+                const o = await pedir('/tienda/paypal/orden', v, { producto: 'plan:pase30', visto: 13.99 }), t = tarjeta(u, 'plan:pase30', clave(), { visto: 13.99 }); await new Promise(r => setTimeout(r, 80)); cambiar(); soltar();
+                assert.deepStrictEqual([(await t).c, await pagado(u)], [200, [13.99]]);
+                assert.deepStrictEqual([(await pedir('/tienda/paypal/capturar', v, { orderID: o.d.orderID })).c, await pagado(v)], [200, [13.99]]);
+            } finally { delete pas.esperar; volver(); }
+        });
+        await test('repetir un pago sin confirmar después del cambio: dice que se está confirmando, no lo pierde y lo entrega una vez', async () => {
+            for (const extra of [{ visto: 13.99 }, {}]) {
+                const u = await cuenta(), k = clave(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(u, 'plan:pase30', k, { visto: 13.99 });
+                try {
+                    cambiar(); pas.mp = 'aprobado'; assert.deepStrictEqual([(await tarjeta(u, 'plan:pase30', k, extra)).d.code, (await registros(u)).length], ['PAGO_POR_CONFIRMAR', 1]);
+                    normal(); await pasar(3 * MIN); assert.deepStrictEqual([cobros(u), await pagado(u)], [1, [13.99]]);
+                } finally { volver(); normal(); }
+            }
+        });
+        await test('una página que no dice qué precio mostró: se entera del nuevo antes de pagar, y con el segundo toque paga', async () => {
+            for (const pagar of [tarjeta, conPayPal]) {
+                const u = await cuenta();
+                try {
+                    cambiar(); let r = await pagar(u, 'plan:pase30'); assert.deepStrictEqual([r.c, r.d.code, r.d.pregunta, cobros(u), (await registros(u)).length], [409, 'PRECIO_NUEVO', undefined, 0, 0]); assert.match(r.d.error, /ahora vale US\$14,29.*Antes valía US\$13,99.*No se te cobró nada.*toca pagar otra vez/);
+                    await new Promise(k => setTimeout(k, 4100)); r = await pagar(u, 'plan:pase30'); assert.deepStrictEqual([r.c, cobros(u), await pagado(u)], [200, 1, [14.29]]);
+                } finally { volver(); }
+            }
+        });
+        await test('solo si hace falta: ni sin cambio, ni si dice el precio, ni en lo que no cambió, ni pasada una semana', async () => {
+            const u = await cuenta(5000), v = await cuenta(5000), w = await cuenta(); assert.strictEqual((await tarjeta(u, 'plan:pase7')).c, 200);
+            try {
+                cambiar(); for (const [pagar, producto, visto] of [[tarjeta, 'plan:pase30', 14.29], [tarjeta, 'plan:pase365'], [tarjeta, 'monedas:p500'], [conLurs, 'plan:pase30']]) { const x = await cuenta(5000), r = await pagar(x, producto, clave(), visto ? { visto } : {}); assert.strictEqual(r.c, 200, JSON.stringify([producto, r])); }
+                const juntas = await Promise.all([1, 2].map(() => tarjeta(v, 'plan:pase30'))); assert.deepStrictEqual([juntas.map(x => x.d.code), cobros(v)], [['PRECIO_NUEVO', 'PRECIO_NUEVO'], 0], 'dos toques seguidos no son un sí');
+                process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 7 * DIA - MIN).toISOString(); assert.strictEqual((await tarjeta(w, 'plan:pase30')).c, 200);
+            } finally { volver(); }
+        });
+        await test('en revisión con el precio anterior: frena con cualquier medio y, al aprobarse, entrega lo que compró', async () => {
+            const u = await cuenta(5000); pas.mp = 'revision'; await tarjeta(u, 'plan:pase30', clave(), { visto: 13.99 }); normal();
+            try {
+                cambiar(); for (const [pagar, visto] of [[tarjeta, 14.29], [conPayPal, 14.29], [conLurs, 700], [tarjeta, 13.99]]) assert.strictEqual((await pagar(u, 'plan:pase30', clave(), { visto })).d.code, 'PAGO_PENDIENTE');
+                for (const p of pagos.values()) if (p.external_reference.startsWith(u + '|')) p.status = 'approved'; await pasar(HORA); assert.deepStrictEqual(await pagado(u), [13.99]);
+            } finally { volver(); }
+        });
+
         console.log('  — compras normales —');
         for (const [como, pagar] of [['tarjeta', tarjeta], ['PayPal', conPayPal]]) for (const producto of ['plan:pase30', 'monedas:p500']) {
             await test(`${producto} con ${como}: se cobra y se entrega; comprarlo otra vez a propósito también, ese día o al siguiente`, async () => {
