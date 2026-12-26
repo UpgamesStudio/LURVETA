@@ -17,6 +17,8 @@ cp "$APK" "$S/Nexa-final.apk"
   # Las piezas de prueba (ganchos de adb y la mensajería de mentira) no pueden ir en lo que se reparte
   "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml > "$T/manifiesto.txt" 2> /dev/null || true
   if unzip -p "$APK" 'classes*.dex' 2> /dev/null | grep -a -q -e 'com/lurveta/nexa/PruebaOrden' -e 'com/lurveta/nexa/WhatsFalso' || grep -q -e 'PruebaOrden' -e 'WhatsFalso' "$T/manifiesto.txt"; then echo "piezas=si"; else echo "piezas=no"; fi
+  # Lo que la cámara con la mano necesita entero para arrancar: encogido solo falla aquí, no en la versión de pruebas
+  if unzip -p "$APK" 'classes*.dex' 2> /dev/null | grep -a -q 'Lcom/google/common/flogger/FluentLogger;' && unzip -l "$APK" | grep -q 'lib/arm64-v8a/libmediapipe_tasks_jni.so' && unzip -l "$APK" | grep -q 'assets/mano.task'; then echo "mano=si"; else echo "mano=no"; fi
   # Tráfico sin cifrar: ni permitido en el manifiesto ni con la configuración de red de las pruebas
   if grep -qi 'usesCleartextTraffic.*=\(true\|(0x12)0xffffffff\)' "$T/manifiesto.txt" || unzip -l "$APK" | grep -q 'red_prueba'; then echo "claro=si"; else echo "claro=no"; fi
   H="$("$BT/apksigner" verify --print-certs "$APK" 2> /dev/null | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //')"

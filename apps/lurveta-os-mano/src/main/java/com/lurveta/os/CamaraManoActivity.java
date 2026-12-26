@@ -30,6 +30,7 @@ import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.TextureView;
 import android.view.View;
 import android.view.WindowInsets;
@@ -95,15 +96,34 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
         if (andando) return; if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[] { android.Manifest.permission.CAMERA }, PERMISO); return; }
         m = new Medidas(); paro = ""; if (mirarCalor() == Calor.Que.APAGA) { apagar("El celular está muy caliente"); return; }
         q.pantalla = "cuarto"; q.nexa = ""; q.mirando = false; andando = true; m.empieza(SystemClock.elapsedRealtime()); hilo = new HandlerThread("mano"); hilo.start(); h = new Handler(hilo.getLooper());
-        h.post(() -> { try { ojo = new OjoMano(this, true); Log.i(TAG, "mano: lista con el procesador " + ojo.con); h.post(mirar); } catch (Throwable e) { Log.e(TAG, "mano: no arrancó: " + e); ui.post(() -> apagar("Este celular no pudo encontrar la mano")); } });
+        // La cámara y las ventanas no esperan a la mano: si ella no arranca, se sigue con el dedo
+        sinMano = false; detalleMano = ""; q.falla = q.sigue = ""; q.copiado = false; final Handler mio = h;
+        mio.post(() -> { OjoMano o = new OjoMano(getApplicationContext()); boolean si = o.arranca(); if (!andando || h != mio) { o.close(); return; } if (si) { ojo = o; Log.i(TAG, "mano: lista con el procesador " + o.con); mio.post(mirar); } else quedaSinMano(o); });
         if (video.isAvailable()) camara(video.getSurfaceTexture()); ui.post(vigilar); capa.invalidate();
     }
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c != PERMISO) return; if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) empezar(); else { q.titulo = "Falta el permiso de la cámara"; q.lineas = new String[] { "Sin la cámara no puedo ver tu mano.", "Dalo en los ajustes de la app y vuelve." }; capa.invalidate(); } }
     private void camara(SurfaceTexture t) { if (camara != null || !andando) return; camara = new Camara(); java.io.File v = new java.io.File(getFilesDir(), "mano.mp4"); camara.abrir(this, t, prueba && v.exists() ? v : null); }
 
+    // ── Si la mano o la cámara fallan ──
+    private volatile boolean sinMano; private String detalleMano = "";
+    private void quedaSinMano(OjoMano o) {
+        final Throwable e = o.fallo; final String d = o.detalle.toString(); o.close(); Log.e(TAG, "mano: no funciona, se sigue con el dedo: " + e);
+        ui.post(() -> { if (!andando) return; sinMano = true; detalleMano = d; mano.perder(); q.falla = e instanceof OutOfMemoryError ? "No alcanzó la memoria" : e instanceof LinkageError || e instanceof IllegalStateException ? "Falló una pieza de la app" : "El detector no abrió"; q.sigue = "Mueve todo con el dedo"; capa.announceForAccessibility("La mano no funciona. " + q.falla + ". " + q.sigue); capa.invalidate(); });
+    }
+    /** Todo lo que hace falta para saber qué pasó, sin nada de la persona. */
+    private String detalle() {
+        String v = "?"; try { android.content.pm.PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), 0); v = i.versionName + " (" + i.versionCode + ")"; } catch (PackageManager.NameNotFoundException ignorada) { /* es esta misma app */ }
+        android.app.ActivityManager.MemoryInfo mem = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(mem);
+        return "Cámara con la mano, Nexa " + v + "\n" + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (" + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0] + ", " + Build.HARDWARE + "\nMemoria libre: " + (mem.availMem >> 20) + " MB\n" + (m == null ? "" : "Batería: " + (Double.isNaN(m.grados1) ? "?" : m.grados1) + " °C\n") + "Cámara: " + (camara == null ? "apagada" : camara.estado + (camara.detalle.isEmpty() ? "" : "\n" + camara.detalle)) + "\n" + (detalleMano.isEmpty() ? "Mano: " + (ojo == null ? "sin arrancar" : "bien, procesador " + ojo.con) : "Mano:\n" + detalleMano);
+    }
+    private void copiar() {
+        getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Detalle del error", detalle())); q.copiado = true; Log.i(TAG, "ra: detalle copiado"); capa.announceForAccessibility("Detalle copiado"); capa.invalidate();
+        ui.postDelayed(() -> { q.copiado = false; capa.invalidate(); }, 4000);
+    }
+
     /** Una mirada tras otra, sin amontonarse: la siguiente se pide cuando acaba esta. */
     private final Runnable mirar = new Runnable() { @Override public void run() {
-        if (!andando || ojo == null) return; final long a = SystemClock.uptimeMillis(); if (ojo.roto()) { ui.post(() -> apagar("Dejé de ver la mano")); return; }
+        if (!andando || ojo == null) return; final long a = SystemClock.uptimeMillis(); if (ojo.roto()) { OjoMano o = ojo; if (o.alNormal()) Log.i(TAG, "mano: sigue con el procesador normal"); else { ojo = null; quedaSinMano(o); return; } }
         ui.post(() -> { if (!andando || !video.isAvailable()) { if (andando) h.postDelayed(this, 100); return; }
             if (cuadro == null) cuadro = Bitmap.createBitmap(ANCHO, ALTO, Bitmap.Config.ARGB_8888); video.getBitmap(cuadro); final long t = SystemClock.uptimeMillis(), nacio = nacio();
             h.post(() -> { if (!andando || ojo == null) return; final float[] p = ojo.mira(cuadro, t); ui.post(() -> { if (andando && !deMentira) { m.mirada(SystemClock.elapsedRealtime(), p != null, nacio < 0 ? -1 : (System.nanoTime() - nacio) / 1_000_000); llega(p, t); } }); h.postDelayed(this, Math.max(1, pausa - (SystemClock.uptimeMillis() - a))); }); });
@@ -141,7 +161,7 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     @Override public void suelta(double x, double y, boolean fue) { if (q.juego != null) { q.juego.mueve(x, y); if (q.juego.suelta(fue)) { capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); Log.i(TAG, "juego: van " + q.juego.hechos()); } } else { q.ventanas.mueve(x, y); if (q.ventanas.agarrada() != null) Log.i(TAG, "mano: suelta " + q.ventanas.agarrada().id); q.ventanas.suelta(); } }
     /** Los botones, también para TalkBack. */
     private void boton(String id) {
-        switch (id) { case "empezar": empezar(); break; case "no": case "listo": finish(); break; case "salir": salir(); break; case "juego": if (q.juego != null && q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } break; case "v:nexa": mira(); break; case "calla": q.oye = false; envia(PuenteInicio.A_NEXA, "cancelar", new Bundle()); capa.invalidate(); break; default: if (id.startsWith("a:")) abre(Integer.parseInt(id.substring(2))); }
+        switch (id) { case "empezar": empezar(); break; case "no": case "listo": finish(); break; case "salir": salir(); break; case "juego": if (q.juego != null && q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } break; case "v:nexa": mira(); break; case "copiar": copiar(); break; case "calla": q.oye = false; envia(PuenteInicio.A_NEXA, "cancelar", new Bundle()); capa.invalidate(); break; default: if (id.startsWith("a:")) abre(Integer.parseInt(id.substring(2))); }
     }
     /** Un toque y ya salió. Si duró lo suficiente para medir, antes muestra cómo anduvo. */
     private void salir() { Medidas x = m; boolean si = andando && x != null && x.dura() >= 20_000; parar(); if (!si) { finish(); return; } mostrar(x); }
@@ -157,11 +177,14 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     private int vueltas;
     private final Runnable vigilar = new Runnable() { @Override public void run() {
         if (!andando) return; Calor.Que c = mirarCalor(); if (camara != null) imagen = camara.estado; if (vueltas++ % 5 == 0) Log.i(TAG, String.format(Locale.US, "ra: %.1f miradas/s · %.0f ms · %s · calor %s · cámara %s", m.porSegundo(), m.ms, m.con, c, imagen));
-        if (c == Calor.Que.APAGA) { apagar("Se calentó de más y apagué la cámara"); return; } q.aviso = c == Calor.Que.AVISA ? "El celular se está calentando" : camara != null && !imagen.isEmpty() && !imagen.startsWith("1280") && !imagen.startsWith("video") ? imagen : ""; capa.invalidate(); ui.postDelayed(this, 1000);
+        if (c == Calor.Que.APAGA) { apagar("Se calentó de más y apagué la cámara"); return; } q.aviso = c == Calor.Que.AVISA ? "El celular se está calentando" : camara != null && !imagen.isEmpty() && !imagen.startsWith("1280") && !imagen.startsWith("video") ? imagen : "";
+        // Una cámara que no abre también se puede copiar; si vuelve, el letrero se quita solo
+        if (!sinMano) { boolean mal = camara != null && !camara.detalle.isEmpty() && !imagen.isEmpty() && !imagen.startsWith("1280"); q.falla = mal ? imagen : ""; q.sigue = mal ? "Lo sigo intentando" : ""; if (mal) q.aviso = c == Calor.Que.AVISA ? q.aviso : ""; }
+        capa.invalidate(); ui.postDelayed(this, 1000);
     } };
     private void apagar(String por) { Log.i(TAG, "ra: apagada, " + por); Medidas x = m; paro = "Se apagó sola"; boolean si = andando && x != null && x.dura() >= 20_000; parar(); if (si && prueba) mostrar(x); q.pantalla = "entrada"; q.titulo = por; q.lineas = new String[] { "Deja descansar el celular unos minutos.", "Todo lo demás sigue funcionando." }; q.puede = false; capa.announceForAccessibility(por); capa.invalidate(); }
     private void parar() {
-        andando = false; mano.perder(); q.juego = null; q.hay = false; q.aviso = ""; q.mirando = false; if (camara != null) { camara.cerrar(); camara = null; } ui.removeCallbacks(vigilar); final HandlerThread t = hilo; hilo = null;
+        andando = false; q.falla = ""; mano.perder(); q.juego = null; q.hay = false; q.aviso = ""; q.mirando = false; if (camara != null) { camara.cerrar(); camara = null; } ui.removeCallbacks(vigilar); final HandlerThread t = hilo; hilo = null;
         if (h != null) h.post(() -> { if (ojo != null) ojo.close(); ojo = null; }); if (t != null) t.quitSafely(); capa.invalidate();
     }
 
@@ -180,6 +203,23 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
         private final LapizInicio lz = new LapizInicio(CamaraManoActivity.this); private Canvas c; private double k = 1, ox; private long antes; private String firma = ""; private int arr, aba; private final Matrix mt = new Matrix();
         Capa() { super(CamaraManoActivity.this); setWillNotDraw(false); }
         void bordes(int a, int b) { arr = a; aba = b; if (k > 0) { q.d.bordeAlto = a / k; q.d.bordeBajo = b / k; } invalidate(); }
+        // El dedo mueve las ventanas y atrapa los puntos igual que la mano. Los botones siguen siendo botones: solo se le quita el toque si se arrastra
+        private float dx0, dy0; private boolean arrastra, bajo; private final int roce = android.view.ViewConfiguration.get(CamaraManoActivity.this).getScaledTouchSlop();
+        private boolean enJuego() { return andando && q.juego != null && !q.juego.acabo(); }
+        private boolean agarraDedo(MotionEvent e) { if (!andando || mano.agarrando() || q.juego == null && !q.pantalla.equals("cuarto")) return false; arrastra = true; agarra(dx0 / getWidth(), dy0 / getHeight()); mueve(e.getX() / getWidth(), e.getY() / getHeight()); invalidate(); return true; }
+        private boolean baja(MotionEvent e) { dx0 = e.getX(); dy0 = e.getY(); arrastra = false; bajo = true; double x = dx0 / getWidth(), y = dy0 / getHeight(); return enJuego() && !q.enSalir(x, y) && !q.enCalla(x, y) && !q.enCopiar(x, y) && agarraDedo(e); }
+        @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) return baja(e);
+            return e.getActionMasked() == MotionEvent.ACTION_MOVE && bajo && !arrastra && Math.hypot(e.getX() - dx0, e.getY() - dy0) > roce && agarraDedo(e);
+        }
+        @android.annotation.SuppressLint("ClickableViewAccessibility") @Override public boolean onTouchEvent(MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN: return andando;
+                case MotionEvent.ACTION_MOVE: if (arrastra) { mueve(e.getX() / getWidth(), e.getY() / getHeight()); invalidate(); } else if (bajo && Math.hypot(e.getX() - dx0, e.getY() - dy0) > roce) agarraDedo(e); return true;
+                case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: if (arrastra) suelta(e.getX() / getWidth(), e.getY() / getHeight(), e.getActionMasked() == MotionEvent.ACTION_UP); arrastra = bajo = false; invalidate(); return true;
+                default: return true;
+            }
+        }
         @Override protected void onSizeChanged(int w, int a, int x, int y) { k = Math.min(w / Cuarto.W, a / 640.); ox = (w - Cuarto.W * k) / 2; q.alto(a / k); bordes(arr, aba); }
         /** Perspectiva a 900 puntos, como en la lámina. */
         @Override public void girar(double cx, double cy, double g) {
@@ -193,7 +233,7 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
         }
         private void botones() {
             while (getChildCount() > q.zonas.size()) removeViewAt(getChildCount() - 1); while (getChildCount() < q.zonas.size()) addView(new View(getContext()) { @Override public CharSequence getAccessibilityClassName() { return "android.widget.Button"; } });
-            for (int i = 0; i < q.zonas.size(); i++) { Inicio.Zona z = q.zonas.get(i); View v = getChildAt(i); v.setContentDescription(z.nombre); v.setClickable(!z.id.equals("medidas") && !z.id.equals("v:hora") && !z.id.equals("v:apps")); v.setFocusable(true); final String id = z.id; if (v.isClickable()) v.setOnClickListener(o -> boton(id)); LayoutParams p = new LayoutParams((int) (z.w * k), (int) (z.h * k)); p.leftMargin = (int) (ox + z.x * k); p.topMargin = (int) (z.y * k); v.setLayoutParams(p); }
+            for (int i = 0; i < q.zonas.size(); i++) { Inicio.Zona z = q.zonas.get(i); View v = getChildAt(i); v.setContentDescription(z.nombre); v.setClickable(!z.id.equals("medidas") && !z.id.equals("v:hora") && !z.id.equals("v:apps") && !z.id.equals("falla")); v.setFocusable(true); final String id = z.id; if (v.isClickable()) v.setOnClickListener(o -> boton(id)); LayoutParams p = new LayoutParams((int) (z.w * k), (int) (z.h * k)); p.leftMargin = (int) (ox + z.x * k); p.topMargin = (int) (z.y * k); v.setLayoutParams(p); }
         }
     }
 }

@@ -16,6 +16,7 @@ final class Cuarto {
     final Inicio d = new Inicio(); private final Giro giro; private Inicio.Pluma p; double H = ALTO;
     /** entrada, cuarto, juego o medidas. */
     String pantalla = "entrada", titulo = "Junta el pulgar y el índice para elegir", aviso = ""; String[] lineas; boolean puede = true;
+    /** Qué parte no funcionó y cómo seguir, en una línea cada una; vacías si todo va bien. */ String falla = "", sigue = ""; boolean copiado;
     String hora = "", dia = "", que = "", cuando = ""; final List<Fila> apps = new ArrayList<>(); String nexa = ""; boolean mirando; /** Nexa está oyendo: se ve en cualquier pantalla, y se puede cerrar. */ boolean oye; String oido = "";
     final Ventanas ventanas = new Ventanas(); Puntos juego; final List<String[]> medidas = new ArrayList<>(); boolean hay, cerrada; double x, y;
     final List<Inicio.Zona> zonas = new ArrayList<>();
@@ -29,8 +30,14 @@ final class Cuarto {
         p = d.p = q; d.A = 1; zonas.clear(); p.guardar(); p.alfa(1); double sube = Math.max(0, d.bordeAlto - 44), baja = H - ALTO - Math.max(0, d.bordeBajo - 28);
         switch (pantalla) { case "cuarto": cuarto(); salir(baja); break; case "juego": juego(sube); salir(baja); break; case "medidas": medidas(sube, baja); break; default: entrada(sube, baja); }
         if ((pantalla.equals("cuarto") || pantalla.equals("juego")) && !aviso.isEmpty()) { p.peso(500); double a = p.ancho(aviso, 16) + 36; d.caja((W - a) / 2, 46 + sube, a, 44, 22, SALIR); d.tx(W / 2, 58 + sube, 16, aviso, Inicio.AMBAR, 500, 'c'); }
+        if (!falla.isEmpty() && !oye && (pantalla.equals("cuarto") || pantalla.equals("juego"))) falla(baja);
         if (oye) oyendo(sube, baja);
         if (hay && !pantalla.equals("entrada") && !pantalla.equals("medidas")) cursor(x * W, y * H); p.restaurar();
+    }
+    /** Lo que no arrancó se dice con su causa, sin tapar nada, y el error exacto se puede copiar. */
+    private void falla(double b) {
+        double y = 696 + b; d.caja(24, y, 342, 64, 26, SALIR); d.tx(42, y + 12, 15, d.corto(falla, 15, 500, 186), Inicio.CREMA, 500); d.tx(42, y + 35, 14, d.corto(sigue, 14, 400, 186), Inicio.GRIS, 400); zona("falla", falla + ". " + sigue, 24, y, 204, 64);
+        d.caja(234, y + 10, 122, 44, 22, Inicio.TARJETA); d.tx(295, y + 23, 15, copiado ? "Copiado" : "Copiar detalle", Inicio.CREMA, 500, 'c'); zona("copiar", copiado ? "Detalle copiado" : "Copiar detalle del error", 232, y + 4, 130, 56);
     }
     /** Con la cámara delante, la burbuja de Nexa está guardada: que está oyendo lo dice esta pastilla. Tocarla la calla. */
     private void oyendo(double sube, double baja) {
@@ -81,6 +88,7 @@ final class Cuarto {
 
     private void salir(double b) { d.caja(90, 775 + b, 210, 46, 23, SALIR); d.tx(W / 2, 787 + b, 16, "Salir", Inicio.CREMA, 500, 'c'); zona("salir", "Salir", 90, 768 + b, 210, 60); }
     boolean enCalla(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("calla")) return a * W >= z.x - 8 && a * W <= z.x + z.w + 8 && b * H >= z.y - 8 && b * H <= z.y + z.h + 4; return false; }
+    boolean enCopiar(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("copiar")) return a * W >= z.x && a * W <= z.x + z.w && b * H >= z.y && b * H <= z.y + z.h; return false; }
     boolean enSalir(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("salir")) return a * W >= z.x - 10 && a * W <= z.x + z.w + 10 && b * H >= z.y - 8 && b * H <= z.y + z.h + 20; return false; }
     private void juego(double s) {
         Puntos j = juego; if (j == null) return; double cx = j.cx * W, cy = j.cy * H; d.aro(cx, cy, 104, 17, -45, 21, 1, 0); for (Puntos.P o : j.puntos) d.disco(o.x * W, o.y * H, o.r * W * (o.cogido ? 1.35 : 1), Inicio.AMBAR);

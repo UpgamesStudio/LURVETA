@@ -102,6 +102,7 @@ ok "con el proceso de Nexa muerto por el teléfono, revive, vuelve a oír sola y
 # Punto 21: lo que se reparte es la versión final, no la de prueba
 ok "la versión que se reparte se compila y lleva la misma firma que la de prueba" "grep -q '^final=si' apk-final.txt && { grep -q '^fija=no' firma.txt || [ \"\$(grep -m1 '^huella=' apk-final.txt)\" = \"\$(grep -m1 '^huella=' firma.txt)\" ]; }"
 ok "la versión que se reparte no es depurable ni trae las piezas de prueba" "grep -q '^depurable=no' apk-final.txt && grep -q '^piezas=no' apk-final.txt"
+ok "la versión que se reparte trae entero lo que la cámara con la mano necesita para abrir" "grep -q '^mano=si' apk-final.txt"
 ok "la versión que se reparte no acepta tráfico sin cifrar" "grep -q '^claro=no' apk-final.txt"
 ok "la de prueba sí trae sus piezas: la comprobación de arriba mira de verdad" "unzip -p Nexa-prueba.apk 'classes*.dex' 2> /dev/null | grep -a -q 'com/lurveta/nexa/PruebaOrden'"
 ok "la versión que se reparte entra encima de la de prueba, arranca con sus manos y no es depurable" "tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: instalar encima=Success' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: proceso vivo=si' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: manos enlazadas=1' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: cierres=0' && tramo '=== 0.6 VERSION FINAL' 'VERSION FINAL ---' | grep -q 'final: depurable según el teléfono=0'"
