@@ -1,0 +1,15 @@
+✓ sin bloqueo · la pantalla se apaga mientras pregunta por el 123: sigue oyendo y el «sí» lo pone
+✓ sin bloqueo · se apaga mientras oye la respuesta: «ayuda por favor» también vale por un sí
+✓ sin bloqueo · si no contesta, repite la pregunta en voz alta, y el «sí» de la segunda la pone
+✓ sin bloqueo · si tampoco contesta, dice que no marcó y cómo pedir ayuda, sin insistir más
+✓ sin bloqueo · ya llamó a todos y nadie contestó: pregunta a oscuras, repite y el «sí» pone el 123
+✓ con PIN · la pantalla se apaga mientras pregunta por el 123: sigue oyendo y el «sí» lo pone
+✓ con PIN · se apaga mientras oye la respuesta: «ayuda por favor» también vale por un sí
+✓ con PIN · si no contesta, repite la pregunta en voz alta, y el «sí» de la segunda la pone
+✓ con PIN · si tampoco contesta, dice que no marcó y cómo pedir ayuda, sin insistir más
+✓ con PIN · ya llamó a todos y nadie contestó: pregunta a oscuras, repite y el «sí» pone el 123
+✓ un «no» no la pone ni insiste
+✓ «cállate» la calla: no insiste ni la pone
+✓ una frase que no es ni sí ni no se pregunta otra vez, y «claro que no» es un no
+✓ ya contestada, otra pregunta con la pantalla apagada no deja el micrófono abierto
+TRAMO 37: 14 bien · 0 mal
