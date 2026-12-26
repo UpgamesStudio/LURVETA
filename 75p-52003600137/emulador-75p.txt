@@ -1,0 +1,98 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:51 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAK82LjGxH6P7guz1z0sZDcZTrKxK9vuz3ldtf1FmPVWhNG6MonRYJvHdZtRdA91Q9qPEUuhVHo3SL0Bc8LJlQ9HFG8z/al3pw3PoWQhBuvBTBTn7/ptyKRQ8marvvptugPU+QrzNlTup99OASOqYSzL2IpQ4lTF8tCtef8wjlZZwaChROgAk+3CImttnnNShykEas3WsBHTnhxckAq2hfuD2jLLV+6iwYp5C3jlKtYzXN7fpLM5xzQ8ZLYbdr5t+jYqoDZUVO67ug9aUrw9kQxpj6X1Yn9MIutDFr8ANw9nNXzhVhNa8kqIo0rPPDqTvnk6pVY+HjbOrlkr3Fs9qqFcc1lfxLBmfqLAwUqQyxbsdw8xpU6Fxn5O90pOy3n/gGQnwxZ1wnz5rcDGuEKmTzhXpTXJqBoSiBhdWyl7X48A3fdD7OTHL2s8nAzfhWBo34Qb3tC5jmUiI59O3qoWQYDF33LwzexcBzyUyadu77S7QURrOjYqL5kv7tNgNzmmuVrqYSaQPuzswFaf1MAXEcUYZJhu3mYJGEYzKBw0TOQO7hpubeT+wJmcPxK4IfoylMNOA75maw7Orf9aP5QM9EfPem7HbzoI/JIDZDvvGEcQI8AZ3Mt4KcGVXfHp0ZT4ly/Sjp1fJMpP0aqTuLjNxnhkUZFb5daTh6DaZDnd+fO0KYJxgPwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1ee4001000 as it is in the protected range from 0x7f1e44000000 to 0x7f1ee4200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38699 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 ENCARGO CON EL CELULAR APAGADO ===
+servidor antes de apagar: "id":"e7" "estado":"trabajando" "estado":"ok" "estado":"va" "estado":"falta" 
+trabajo programado: 9
+12-26 21:53:06.785  3746  3908 I ManosNexa: paso: Te busco tres portatiles de menos de $3.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+12-26 21:53:06.813  3746  3908 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:53:07.026  3746  3746 I ManosNexa: panel: página «un encargo»
+12-26 21:53:07.036  3746  3746 I ManosNexa: panel: dice «Te busco tres portatiles de menos de $3.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?»
+12-26 21:53:18.359  3746  3908 I ManosNexa: encargos: empezó uno, van 1
+12-26 21:53:18.467  3746  3908 I ManosNexa: paso: Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.
+12-26 21:53:18.472  3746  3908 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:53:18.981  3746  3746 I ManosNexa: panel: página «tu encargo»
+12-26 21:53:18.984  3746  3746 I ManosNexa: panel: dice «Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.»
+12-26 21:53:22.875  3746  3746 I ManosNexa: panel: callada por la persona
+--- SE PIDE ---
+celular apagado: si
+servidor con el celular apagado: "id":"e7" "estado":"listo" "estado":"ok" "estado":"ok" "estado":"ok" 
+celular encendido otra vez
+Nexa volvió tras 2 s, proceso 1415; colgadas: 0
+avisos tras encender: 1
+veces que lo contó: 1
+12-26 21:54:19.659  1415  2417 I ManosNexa: encargos: listo, se avisa
+12-26 21:54:28.146  1415  1415 I ManosNexa: panel: dice «Terminé un encargo: tres portatiles. Dime «léeme el encargo» y te lo cuento.»
+--- SE ENCIENDE ---
+12-26 21:54:51.605  1415  2079 I ManosNexa: paso: encargo leído
+12-26 21:54:51.608  1415  2079 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:54:52.408  1415  1415 I ManosNexa: panel: página «tus encargos»
+12-26 21:54:52.413  1415  1415 I ManosNexa: panel: dice «El Modelo C es el más barato, pero tiene la mitad de memoria. Modelo A, 16 GB, $2.390.000. Modelo B, 16 GB, $2.480.000. Modelo C, 8 GB, $1.980.000.»
+12-26 21:54:57.338  1415  1415 I ManosNexa: panel: callada por la persona
+12-26 21:55:02.007  1415  2079 I ManosNexa: paso: Ya está el de tres portatiles. Di «léemelo» y te lo cuento.
+12-26 21:55:02.011  1415  2079 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:55:02.680  1415  1415 I ManosNexa: panel: página «tus encargos»
+12-26 21:55:02.697  1415  1415 I ManosNexa: panel: dice «Ya está el de tres portatiles. Di «léemelo» y te lo cuento.»
+12-26 21:55:06.576  1415  1415 I ManosNexa: panel: callada por la persona
+--- LO QUE TRAJO 75 ---
