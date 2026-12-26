@@ -35,7 +35,7 @@ const T = {
     sinLineaPeligro: n => `Está bien, no la pongo. Busca a alguien que te acompañe ahora, y aléjate de lo que pueda hacerte daño. Cuando quieras, dime: nexa, pon el ${n}.`,
     cierre: 'Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon la línea.',
     // Trozos de los mismos textos: donde no hay marcador ni contactos (la web), donde no hay número confirmado y cuando no se entendió
-    sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
+    sigo: 'Aquí sigo.', busca: 'Aquí sigo. Busca a alguien que te acompañe ahora.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
     ofrece: '¿Quieres que llame a alguien de confianza?', otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
     peligroSin: 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
     // Fuera de Colombia. Si faltara uno de estos cuatro, se dicen los trozos de arriba y los números van en la tarjeta
