@@ -368,6 +368,7 @@ final class PanelNexa {
     private Runnable trasCortado;
     private volatile int vaEn;          // por dónde va diciendo (el motor de voz lo avisa palabra a palabra)
     private boolean cortadoPorToque;    // la cortaron tocándola: lo que diga después es lo que quiere, no se retoma
+    private boolean callada;            // se cerró callada: hasta que vuelva a escuchar, lo que llegue tarde no cuenta
 
     /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
     void callar(final String dicho) {
@@ -382,7 +383,8 @@ final class PanelNexa {
 
     /** Se cierra sin decir nada: solo el tono de fin, que suena aunque los tonos estén apagados (quien no ve la pantalla lo oye). */
     private void cerrarCallada() {
-        vigilando = false; abierta = false; alOir = null; oyePregunta = false; faltaTexto = false; cortado = null; trasCortado = null;
+        vigilando = false; abierta = false; alOir = null; oyePregunta = false; faltaTexto = false; cortado = null; trasCortado = null; callada = true;
+        if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); ui.removeCallbacks(finDeVoz); alCallar = null; resto = "";
         ui.removeCallbacks(soltarFoco); soltarFoco.run();
         if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
@@ -422,6 +424,8 @@ final class PanelNexa {
                     return;
                 }
             }
+            // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
+            if ((callada || (panel == null && !sostenido)) && alOir == null) { Registro.i(TAG, "panel: ya estaba callada, no tomo lo que llegó tarde"); return; }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             // 0.6.11: le hablaron encima mientras decía algo y no era para ella (ruido, la tele, nada): sigue donde iba, sin tono
@@ -451,6 +455,13 @@ final class PanelNexa {
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
                 return;
             }
+            // 0.6.11: sin «nexa», lo que no sea una orden clara (charla de otros, la tele) se descarta en silencio y sigue
+            // oyendo callada hasta que se acabe la misma espera, por si lo siguiente sí es para ella
+            if (era && EscuchaNexa.orden(t) == null && !s.claraSinNexa(t)) {
+                Registro.i(TAG, "conversación: lo oído sin «nexa» no es una orden clara, no hago nada");
+                if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
+                return;
+            }
             abierta = false;
             ui.removeCallbacks(finAbierta);
             ui.removeCallbacks(soltarFoco); soltarFoco.run();
@@ -461,8 +472,7 @@ final class PanelNexa {
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
-                // 0.6.11: sin «nexa», lo que no sea una orden clara (charla de otros, la tele) se descarta en silencio
-                else if (!s.claraSinNexa(t)) { Registro.i(TAG, "conversación: lo oído sin «nexa» no es una orden clara, no hago nada"); cerrarCallada(); return; }
+
             }
             fallos = 0;
             decir(t);
@@ -2300,6 +2310,7 @@ final class PanelNexa {
 
     // ── Dictado dentro del panel ────────────────────────────────────────────────
     private void escuchar() {
+        callada = false;
         if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
         if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);

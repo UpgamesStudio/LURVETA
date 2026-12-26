@@ -1,0 +1,75 @@
+package com.lurveta.nexa;
+
+// 0.6.11: la segunda comprobación callada de «nexa». Un trozo de 80 ms que pasa el umbral es solo un candidato: no suena
+// nada, no sale la burbuja y no habla. Se confirma si en los trozos siguientes el detector sigue oyendo «nexa» con fuerza
+// (y, si se pide, si antes del nombre hubo una pausa: al llamar a alguien se empieza a hablar; al nombrarlo en una charla,
+// no). Si no se confirma, se olvida en silencio y no vuelve a mirar durante un rato. Con música sonando, la regla es más
+// exigente. Es la misma regla que se midió con audio de verdad (.github/nexa-oido/medir-ruido.py), trozo por trozo.
+// Reglas puras (sin Android) para poder probarlas.
+final class Confirmar {
+    /** Una regla: mirar hasta k trozos; al menos n con el detector ≥ u y el verificador ≥ v; el más alto ≥ m; pausa antes (< 0: no se mira). */
+    static final class Regla {
+        final int k, n; final float u, v, m, pausa;
+        Regla(int k, int n, float u, float v, float m, float pausa) { this.k = k; this.n = n; this.u = u; this.v = v; this.m = m; this.pausa = pausa; }
+        @Override public String toString() { return "K=" + k + " n=" + n + " u=" + u + " v=" + v + " m=" + m + (pausa >= 0 ? " pausa<" + pausa : ""); }
+    }
+
+    static final float UMBRAL = 0.85f, VERIFICADOR = 0.5f;
+    /** Trozos que no mira tras un despertar o tras un candidato que no se confirmó (2 s). */
+    static final int DESCANSO = 25;
+    /**
+     * Sin música y con música sonando en el teléfono. Medición del 26 dic (13 h de audio con licencia libre: MUSAN sin las
+     * partes no comerciales, español de Colombia, VoxPopuli y MLS; 936 llamadas de 9 voces sintéticas):
+     *  · como antes (0.6.10): 1,6 falsos por hora con habla, 65 por hora con música o tele; oye 227 de 234 llamadas en silencio.
+     *  · normal: 0 por hora con habla, 6,4 por hora con música o tele; oye 220 de 234 en silencio; 250 ms más.
+     *  · con música en el teléfono: 2,2 por hora con música o tele; oye 214 de 234 en silencio y 170 de 234 con música.
+     * null: como antes, el primer trozo basta (las pruebas lo usan).
+     */
+    static volatile Regla normal = new Regla(6, 4, 0.85f, 0.70f, 0.90f, -1f), conMusica = new Regla(6, 4, 0.92f, 0.70f, 0.90f, -1f);
+
+    private final float[] energia = new float[16];
+    private int nE;
+    private int quedan = -1, cuenta, descanso;
+    private float maximo;
+    private Regla regla;
+    /** El último candidato que no se confirmó (para el registro y las pruebas). */
+    int descartados;
+
+    /** Un trozo más: el puntaje del detector, el del verificador y el nivel del audio. true: ahora sí, despierta. */
+    boolean paso(float sd, float sv, float nivel, boolean musica) {
+        energia[nE % energia.length] = nivel; nE++;
+        if (descanso > 0) { descanso--; return false; }
+        if (quedan < 0) {
+            if (!(sd >= UMBRAL && sv >= VERIFICADOR)) return false;
+            regla = musica && conMusica != null ? conMusica : normal;
+            if (regla == null) { descanso = DESCANSO; return true; }
+            quedan = regla.k; cuenta = 0; maximo = 0;
+        }
+        quedan--;
+        if (sd >= regla.u && sv >= regla.v) cuenta++;
+        maximo = Math.max(maximo, sd);
+        if (cuenta >= regla.n && maximo >= regla.m) {
+            int pasados = regla.k - quedan;           // trozos desde el candidato, este incluido
+            quedan = -1;
+            if (regla.pausa >= 0 && !huboPausa(regla.pausa)) { descanso = Math.max(0, DESCANSO - pasados); descartados++; return false; }
+            descanso = DESCANSO;
+            return true;
+        }
+        if (quedan == 0) { quedan = -1; descanso = Math.max(0, DESCANSO - regla.k); descartados++; }
+        return false;
+    }
+
+    /** Vuelve a empezar (al soltar y abrir el micrófono). */
+    void reiniciar() { quedan = -1; descanso = 0; nE = 0; java.util.Arrays.fill(energia, 0f); }
+
+    // Antes del nombre: la mediana del nivel entre 1,04 y 0,72 s atrás, contra lo más alto del último 0,72 s
+    private boolean huboPausa(float f) {
+        if (nE < 14) return true;
+        float[] pre = new float[4];
+        for (int i = 0; i < 4; i++) pre[i] = energia[(nE - 1 - 13 + i) % energia.length];
+        java.util.Arrays.sort(pre);
+        float med = (pre[1] + pre[2]) / 2f, alto = 0;
+        for (int i = 0; i <= 8; i++) alto = Math.max(alto, energia[(nE - 1 - i) % energia.length]);
+        return med < f * alto;
+    }
+}
