@@ -281,6 +281,9 @@ final class PanelNexa {
 
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
     private boolean oyeBloqueada;      // empezó a oír con el celular bloqueado o apagado: nadie la ve, así que avisa con tonos
+    private boolean pidieron;          // desde que la llamaron aceptó algún pedido: si luego nadie contesta, el fin sí suena
+    private boolean llamadaApagada;    // la llamaron con la pantalla ya apagada: ahí sí oye la respuesta
+    private long seApago;              // la pantalla se apagó estando ella hablando
     private boolean finCallado;        // la despertaron y nadie pidió nada (música, gente hablando): se cierra sin sonar
     private void tono(boolean abre) { tono(abre, false); }
     /** siempre: suena aunque los tonos estén apagados en los ajustes (el cierre en silencio tras no oír nada). */
@@ -1991,6 +1994,7 @@ final class PanelNexa {
     /** Al apagar la pantalla, la hoja con un código o con un mensaje se quita: si no, quedaría a la vista sobre el bloqueo. La voz sigue. */
     void alApagarPantalla() {
         ui.post(() -> {
+            if (!oyeBloqueada && !llamadaApagada) seApago = SystemClock.uptimeMillis();     // si está hablando, al terminar no abre el micrófono a oscuras
             // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin. Siguen lo que se empezó ya bloqueado (se oye con
             // tonos), una llamada (la pantalla se apaga al acercarla a la cara), una emergencia, y la burbuja que la persona está sosteniendo
             String e = hz == null ? "" : hz.estado();
@@ -2142,7 +2146,7 @@ final class PanelNexa {
             vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
-            oyePregunta = false; faltaTexto = false;
+            oyePregunta = false; faltaTexto = false; pidieron = false; seApago = 0; llamadaApagada = apagada(); oyeBloqueada = bloqueada() || llamadaApagada;
             porVoz = escuchar && !hojaPorToque;
             if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
         });
@@ -2364,7 +2368,7 @@ final class PanelNexa {
             if (alCallar != null || alOir != null) Registro.i(TAG, "panel: se cierra con algo pendiente (" + (pedido ? "lo pidieron" : "por tiempo") + (alOir != null ? ", esperaba una respuesta" : ", iba a seguir tras hablar") + ")");
             ui.removeCallbacks(autoCierre);
             ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto);
-            abierta = false; vigilando = false;
+            abierta = false; vigilando = false; pidieron = false; llamadaApagada = false; seApago = 0;
             aroLibre();
             if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
             ui.removeCallbacks(finDeVoz);
@@ -2387,6 +2391,7 @@ final class PanelNexa {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();
             if (t.isEmpty()) return;
+            pidieron = true; seApago = 0; llamadaApagada = apagada(); oyeBloqueada = bloqueada() || llamadaApagada;
             soltarOido();
             if (!resto.isEmpty() && Parecido.llano(t).matches("(?:si )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|mas|que mas|dale|si)(?: por favor| porfa)?")) {
                 final String parte = resto;
@@ -2575,7 +2580,7 @@ final class PanelNexa {
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
         fallos = Math.max(fallos + 1, 2);
-        finCallado = !oyePregunta && !hojaPorToque && !conTalkBack();
+        finCallado = !pidieron && !oyePregunta && !hojaPorToque && !conTalkBack();
         oyePregunta = false; faltaTexto = false;
         s.soltarEspera();
         // El reconocedor puede avisar muchas veces seguidas del mismo error (en las pruebas llegaron 48 de golpe): el cierre va una sola vez
@@ -2593,7 +2598,10 @@ final class PanelNexa {
         if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
         if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
-        oyeBloqueada = bloqueada() || apagada(); finCallado = false;
+        if (seApago > 0 && !llamadaApagada && apagada() && !sostenido && !EmergenciaNexa.enCurso && !enLlamada()) {
+            seApago = 0; Registro.i(TAG, "panel: se apagó la pantalla mientras hablaba, no abre el micrófono"); s.soltarEspera(); if (alOir != null) { Oido o = alOir; alOir = null; sinTonoFin = false; o.dicho(""); } finCallado = false; tono(false, true); cerrarLaPersona(); return;
+        }
+        seApago = 0; oyeBloqueada = bloqueada() || apagada(); finCallado = false;
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
             Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));

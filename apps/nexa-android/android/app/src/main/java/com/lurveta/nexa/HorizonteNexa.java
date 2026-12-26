@@ -180,7 +180,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     /** El inicio (o la cámara con la mano) se acaba de poner delante y no sabe en qué va Nexa. Si oye o pregunta, se dibuja allá. */
     private void cuenta() { if ("oyendo".equals(m.est)) InicioNexa.di("oir"); else if ("preguntando".equals(m.est) && m.eleg < 0) InicioNexa.preguntar(m.txt, m.ops); }
     /** Dejó de oír sin decir nada: las dos notas de cierre. `siempre`: aunque los tonos estén apagados. */
-    void fin(boolean siempre) { Sonidos.tocar(s, "cierra", siempre || panel.sonidos()); Registro.i(TAG, "horizonte: suena el fin"); }
+    void fin(boolean siempre) { Sonidos.tocar(s, "cierra", siempre || panel.sonidos()); Registro.i(TAG, siempre ? "horizonte: suena el fin, siempre" : panel.sonidos() ? "horizonte: suena el fin" : "horizonte: fin sin sonido, tonos apagados"); }
     /** Solo para las pruebas: en qué va y dónde se dibuja. */
     String aLaVista() { return m.est + (enInicio ? " · allá" : escondida ? " · escondida" : " · burbuja"); }
     private void visible() {
