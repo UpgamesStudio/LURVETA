@@ -8,7 +8,7 @@ llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d 
 limpia() { gancho "--es oido 'cállate'" 2; $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard > /dev/null 2>&1; $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; }
 falsa() { decir 'nexa falsa alarma' 4; [ "$(llamada)" = mCallState=0 ] || $ADB shell input keyevent KEYCODE_ENDCALL || true; sleep 2; limpia; }
 preparar
-n=0; for c in 'Mamita:3005550101' 'Carlos Policia:3005550103'; do n=$((n+1))
+n=0; for c in 'Mamita:3005550101' 'Carlos Policia:3005550103' 'Doctora Ana:3005550105' 'Cruz Roja:3005550106'; do n=$((n+1))
   $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: || true
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true; done
@@ -48,3 +48,13 @@ for x in 'co;us;America/New_York' 'us;co;America/Bogota' ';co;America/New_York' 
   gancho "--es sos_pais '$x'" 1; decir 'nexa llame a la ambulancia' 1; espera_n '¿Pongo el' 1 25; echo "número con «$x»: $($ADB logcat -d -s ManosNexa | grep -oE '¿Pongo el [0-9]+' | tail -1 | grep -oE '[0-9]+')"; limpia
 done
 gancho "--es sos_pais ''" 1; decir 'nexa llame a la ambulancia' 1; espera_n '¿Pongo el' 1 25; marca 'QUE NUMERO' "$P|la línea es" 30; limpia
+# 10. «Llame al hospital», «a una doctora»: sin ese contacto se ofrece la línea; con uno solo parecido se pregunta, y nunca se llama sin preguntar
+espera_n_llama() { for i in $(seq 1 14); do [ "$(llamada)" = mCallState=2 ] && break; sleep 1; done; llamada; }
+decir 'nexa llame al hospital' 1; espera_n '¿Pongo el' 1 25; echo "hospital, llamada: $(llamada)"; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'AL HOSPITAL' "$P" 30; limpia
+decir 'nexa llama a una doctora' 1; espera_n '¿Llamo a ese contacto' 1 25; sleep 2; foto e49-04-doctora-parecida; echo "doctora, llamada: $(llamada)"; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 0; echo "doctora, dijo que sí: $(espera_n_llama)"; marca 'DOCTORA SI' "$P" 30; [ "$(llamada)" = mCallState=0 ] || $ADB shell input keyevent KEYCODE_ENDCALL; sleep 2; limpia
+decir 'nexa llama a una doctora' 1; espera_n '¿Llamo a ese contacto' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'no'" 1; espera_n '¿Pongo el' 1 25; echo "doctora, dijo que no: $(llamada)"; marca 'DOCTORA NO' "$P" 30; limpia
+decir 'nexa llama a una doctora' 1; espera_n '¿Llamo a ese contacto' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido ''" 0; espera_n '¿Pongo el' 1 25; espera_n 'panel: escuchando' 2 20; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; echo "doctora, nadie contestó: $(llamada)"; marca 'DOCTORA NADIE' "$P" 40; limpia
+decir 'nexa llama a la cruz roja' 0; echo "contacto igual: $(espera_n_llama)"; marca 'CRUZ ROJA' "$P" 30; [ "$(llamada)" = mCallState=0 ] || $ADB shell input keyevent KEYCODE_ENDCALL; sleep 2; limpia
+# Sin el permiso de contactos (quitarlo reinicia a Nexa)
+$ADB shell pm revoke $QUIEN android.permission.READ_CONTACTS; sleep 8; gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 1" 1; $ADB logcat -c || true
+decir 'nexa llame al hospital' 1; espera_n '¿Pongo el' 1 25; marca 'SIN PERMISO' "$P" 30; limpia; $ADB shell pm grant $QUIEN android.permission.READ_CONTACTS
