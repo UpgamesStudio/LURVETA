@@ -44,7 +44,7 @@ const Secretos = require('../modulos/nexus/secretos');
 const Grupos = require('../modulos/nexus/grupos');
 const Frases = require('../modulos/nexus/ayudaFrases'), Ayuda = require('../modulos/nexus/ayuda');
 /** Un recado sobre quien habla se manda igual, nunca se frena: la respuesta de siempre lleva además la tarjeta. */
-const conTarjeta = (req, res) => { const json = res.json.bind(res), ayuda = Ayuda.soloTarjeta(req.body); res.json = b => json({ ...b, ayuda }); };
+const conTarjeta = (req, res) => { req.esAyuda = true; const json = res.json.bind(res), ayuda = Ayuda.soloTarjeta(req.body); res.json = b => json({ ...b, ayuda }); };
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -216,7 +216,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     /** Plan, manos y redactar en la app pública: además, un tope del día aparte. Contesta y devuelve true si ya no quedan. */
     const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
         if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
-        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica') return false;
+        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica' || req.esAyuda) return false;   // un recado de ayuda no gasta ni se frena por los topes del día
         const freno = await Grupos.frena(req, { Usuario, frase: req.body?.frase || req.body?.tarea, logger });   // muchas cuentas nuevas de una misma persona
         if (freno) return res.status(429).json(freno), true;
         if (Bolsa.activa() && await Bolsa.abrir(req, await cuenta(req.usuario), { logger })) return false;   // «Tu uso de Nexa»: se cierra en el `finally` de cada ruta
@@ -228,7 +228,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     /** La IA de Lurveta se quedó sin cupo: se dice claro, y lo contado para los topes del día vuelve. */
     const iaAgotada = async (req, res, limite) => {
         await Limites.devolver(`nexa-manos:${req.usuario}`, [[Limites.DIA, TOPE_DIA]]);
-        if (!Bolsa.activa() && !req.nexa?.sinLimites && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
+        if (!Bolsa.activa() && !req.nexa?.sinLimites && !req.esAyuda && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
         return res.status(429).json(Agotada.cuerpo(limite, 'telefono'));
     };
 
