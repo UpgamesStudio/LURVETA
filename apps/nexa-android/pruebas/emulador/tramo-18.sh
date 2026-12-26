@@ -57,7 +57,7 @@ espera_n 'panel: dice «Encontré 2' 1 25
 gancho "--es oido 'ábreme la segunda'" 1
 espera_n 'fin ok' 2 30; sleep 2
 foto e18-02-bienvenida
-echo "primera vez: $($ADB logcat -d -s ManosNexa | grep -c 'Abrí «Motor 3D»') dijo que la abrió, $($ADB logcat -d -s ManosNexa | grep -c 'todavía no veo la página') dijo que no la ve; a la vista: $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z.]*Activity' | tail -n 1)"
+echo "primera vez: $($ADB logcat -d -s ManosNexa | grep -c 'Abrí «Motor 3D»') dijo que la abrió, $($ADB logcat -d -s ManosNexa | grep -c 'todavía no veo la página\|Todavía está cargando\|pero no veo «Motor 3D»') dijo que no la ve; a la vista: $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z.]*Activity' | tail -n 1)"
 # La primera vez Chrome recibe con su bienvenida y la página no se ve: ahí no puede decir «Abrí». Sin la bienvenida, la misma orden abre la página
 sin_bienvenida
 $ADB shell input keyevent 3; sleep 2

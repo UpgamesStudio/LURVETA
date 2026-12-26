@@ -33,7 +33,7 @@ ok "al cerrar el teclado, la escucha vuelve sola" "grep -q 'panel: teclado cerra
 ok "brillo dicho de otras formas, sin pasar por Ajustes" "grep -qE 'brillo tras «a la mitad»: 12[78]' $E && grep -qE 'brillo tras «no veo nada»: 1(7[0-9]|8[0-9])' $E && grep -qE 'brillo tras «bajale un poquito»: 1(4[0-9]|5[0-9])' $E"
 ok "volumen dicho de otras formas" "grep -q 'paso: Dejé la música en silencio' $E && tramo 'DICHA DE OTRA FORMA' 'EL PLAN DEL SERVIDOR' | grep -q 'paso: Subí el volumen'"
 ok "«apaga la pantalla del celular nada más» solo bloquea" "tramo 'DICHA DE OTRA FORMA' 'EL PLAN DEL SERVIDOR' | grep -q 'paso: Bloqueé el teléfono' && grep -q 'nada mas»: .*sigue encendido: device' $E"
-ok "«abre Lurveta» abre lurveta.com" "grep -q 'paso: Abrí lurveta.com en el navegador' $E"
+ok "«abre Lurveta» abre lurveta.com" "grep -q 'paso: Abrí lurveta.com en el navegador\|panel: dice «Abrí lurveta.com en el navegador' $E && grep -q 'abrir: la página se ve, a los ' $E"
 ok "«abre Lurveta en Google» busca Lurveta" "grep -q 'paso: Busqué «Lurveta» en Google' $E"
 ok "«¿qué puedes hacer?» cuenta lo del teléfono" "grep -q 'paso: En tu celular puedo abrir apps y sitios' $E && grep -q 'paso: Por ejemplo: «abre WhatsApp»' $E"
 ok "«el primero» abre lo que ya está en pantalla" "grep -q 'elegir: abrí el primero' $E"
