@@ -842,6 +842,8 @@ public class ManosNexa extends AccessibilityService {
      */
     volatile PanelNexa.Tarjeta proxima;
     private PanelNexa.Tarjeta tomar() { PanelNexa.Tarjeta t = proxima; proxima = null; return t; }
+    /** Lo que la persona contestó resultó ser una orden: se hace como si la hubiera dicho sola. */
+    void pedirDeVoz(String texto) { if (panel != null) panel.enviar(texto, false); }
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.preguntar(texto, alOir, t); }
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
     void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
@@ -1418,15 +1420,17 @@ public class ManosNexa extends AccessibilityService {
                     if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|despues|ahora no|luego)\\b.*")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo")).toString());
                     throw new IllegalStateException("pedido nuevo");
                 }
-                if (linea && emergencia != null) emergencia.lineaLista();
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
-                if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
+                if (linea && EmergenciaNexa.siMarca(l)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
+                    if (linea && emergencia != null) emergencia.lineaLista();
                     boolean guardada = publica && publicacion != null && publicacion.has("luego");
                     if (publica) publicacion = null;
                     return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", guardada ? "Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras." : publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
                 }
-                if (linea) throw new IllegalStateException("pedido nuevo");      // ni sí ni no: lo que dijo se toma como un pedido nuevo
+                // Ni sí ni no: una orden clara es un pedido nuevo; una frase suelta no se pierde, se pregunta otra vez
+                if (linea && emergencia != null) { if (Ordenes.entender(t) == null && !Ordenes.esPregunta(t) && emergencia.insiste(true)) return true; emergencia.lineaLista(); }
+                if (linea) throw new IllegalStateException("pedido nuevo");
                 if ("confirmar".equals(e.optString("tipo"))) {
                     // El «sí» a un envío que se oyó sin «nexa». Cualquier otra cosa es un pedido nuevo y no se envía nada
                     if (l.matches("^(?:si|claro|dale|hazlo|hagale|envialo|enviala|enviaselo|mandalo|mandala|mandaselo|envia|manda|enviar ya|ya|ya mismo|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto)\\b.{0,30}$")) { sinClave = false; return ordenar(e.optString("texto")); }
