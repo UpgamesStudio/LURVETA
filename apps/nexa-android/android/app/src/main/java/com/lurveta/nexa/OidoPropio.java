@@ -195,9 +195,10 @@ final class OidoPropio implements Runnable {
                 if (SystemClock.uptimeMillis() - cadaMusica > 1000) { cadaMusica = SystemClock.uptimeMillis(); try { DetectorNexa.musica = Sonido.suenaOtraApp(m); } catch (Exception ignorada) { /* sin servicio de audio */ } }
                 float oido = d.oir(b, n);
                 // Rama de medición: con el segundo paso por texto, despierta Whisper (si abrió); si no, el detector como siempre
-                if (texto != null && OidoTexto.hay() && d instanceof DetectorNexa) {
+                // Con el ahorro de batería o la batería baja, Whisper descansa y despierta el detector solo, con su regla exigente
+                if (texto != null && OidoTexto.hay() && !texto.ahorro() && d instanceof DetectorNexa) {
                     DetectorNexa dn = (DetectorNexa) d;
-                    if (!texto.paso(b, n, dn.ultimo, dn.ultimoV)) continue;
+                    if (!texto.paso(b, n, dn.ultimo, dn.ultimoV, oido >= UMBRAL)) continue;
                 } else if (oido < UMBRAL) continue;
                 // Dijo su nombre: se suelta el micrófono antes de que pase al dictado (un solo oído a la vez)
                 try { g.stop(); } catch (Exception ignorada) { /* ya parado */ }

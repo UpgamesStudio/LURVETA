@@ -30,8 +30,11 @@ final class OidoTexto {
     // Medición de espera del 26 dic (máquina de 4 núcleos): base con este trozo y tope de 8 piezas tarda 0,86 s de media y 1,73 s
     // el 10 % más lento (antes, con 3 s y sin tope, 2,05 y 6,29), y oye más llamadas (91 de 108 contra 86). Con 2 hilos, casi igual.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 0;
-    /** Si a los ESPERA_MAX ms no hay texto, se olvida en silencio (no despierta a medias). */
-    static long ESPERA_MAX = 3000;
+    /**
+     * Si a los ESPERA ms el texto no llegó: despierta solo si el detector, con su regla exigente de siempre, ya confirmó el
+     * nombre; si no, sigue esperando el texto hasta ESPERA_MAX y, si tampoco llega, se olvida en silencio.
+     */
+    static long ESPERA = 2000, ESPERA_MAX = 3000;
     private static final int HZ = 16000;
 
     private static volatile boolean cargada, malo;
@@ -41,8 +44,29 @@ final class OidoTexto {
     static native void cerrar(long ctx);
     static native String texto(long ctx, float[] audio, int hilos, int tope, int contexto);
 
-    /** ¿Esta APK trae el segundo paso? (solo la rama de medición) */
-    static boolean hay() { return BuildConfig.OIDO_TEXTO && !malo; }
+    /** ¿Esta APK trae el segundo paso? Solo en teléfonos de 64 bits (ARM): en los demás sigue el detector de siempre. */
+    static boolean hay() {
+        return BuildConfig.OIDO_TEXTO && !malo && android.os.Build.SUPPORTED_64_BIT_ABIS.length > 0
+                && java.util.Arrays.asList(android.os.Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a");
+    }
+
+    /** Batería baja: por debajo de esto (y sin cargar), o con el ahorro de batería puesto, Whisper descansa. */
+    static int BATERIA_BAJA = 15;
+    private long ahorroVisto; private boolean enAhorro;
+    /** ¿Ahorro de batería o batería baja sin cargar? Entonces despierta el detector solo, con su regla exigente (se mira cada minuto). */
+    boolean ahorro() {
+        long t = SystemClock.elapsedRealtime();
+        if (t - ahorroVisto < 60000) return enAhorro;
+        ahorroVisto = t;
+        boolean a = false;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            BatteryManager b = (BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
+            a = pm != null && pm.isPowerSaveMode() || b != null && !b.isCharging() && b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) <= BATERIA_BAJA;
+        } catch (Exception ignorada) { /* sin datos: sigue como estaba */ }
+        if (a != enAhorro) DiarioOido.anotar(c, a ? "oído por texto: descansa (ahorro o batería baja), despierta el detector solo" : "oído por texto: vuelve");
+        return enAhorro = a;
+    }
 
     private final Context c;
     private final short[] anillo = new short[HZ * 4];      // los últimos 4 s del micrófono, solo en memoria
@@ -52,17 +76,26 @@ final class OidoTexto {
     private volatile boolean ocupado;
     private volatile boolean despierta;
     private long sospechaEn = -1, descansoHasta;
+    private volatile long mirandoDesde;                    // cuándo empezó Whisper con el trozo actual (0: no mira)
+    private boolean fuerte;                                // el detector solo ya confirmó con su regla exigente mientras tanto
+    private volatile boolean yaDesperto;                   // despertó por la regla de los 2 s: el texto que llegue se ignora
     // Para medir: cuántas veces miró, cuántas despertó, cuánto tardó y cuánto procesador usó (nunca el texto)
     private int vistas, despertares; private long sumaMs, sumaCpu, desde = SystemClock.elapsedRealtime(); private final long[] ultimos = new long[200];
     private int bateriaAlEmpezar = -1;
 
     OidoTexto(Context c) { this.c = c.getApplicationContext(); hilo.execute(this::cargar); }   // Whisper se carga al empezar, no en la primera llamada
 
-    /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector. true: despertar ya. */
-    boolean paso(short[] b, int n, float pd, float pv) {
+    /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector y si su regla exigente confirmó. true: despertar ya. */
+    boolean paso(short[] b, int n, float pd, float pv, boolean exigente) {
         for (int i = 0; i < n; i++) { anillo[fin] = b[i]; fin = (fin + 1) % anillo.length; }
         escritas += n;
         if (despierta) { despierta = false; return true; }
+        if (exigente && (sospechaEn >= 0 || ocupado)) fuerte = true;
+        if (ocupado && fuerte && !yaDesperto && mirandoDesde > 0 && SystemClock.elapsedRealtime() - mirandoDesde >= ESPERA) {
+            yaDesperto = true; fuerte = false;
+            Registro.i(TAG, "oído por texto: a los " + ESPERA + " ms sin texto, el detector ya lo había confirmado: despierto");
+            return true;
+        }
         long ahora = escritas;
         if (sospechaEn < 0) {
             if (ocupado || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
@@ -71,8 +104,8 @@ final class OidoTexto {
         }
         if (ahora - sospechaEn < (long) (DESPUES * HZ)) return false;
         final float[] w = trozo((int) ((ANTES + DESPUES) * HZ));
-        sospechaEn = -1; descansoHasta = ahora + 2 * HZ; ocupado = true;
-        final long t0 = SystemClock.elapsedRealtime();
+        sospechaEn = -1; descansoHasta = ahora + 2 * HZ; ocupado = true; yaDesperto = false;
+        final long t0 = SystemClock.elapsedRealtime(); mirandoDesde = t0;
         hilo.execute(() -> mirar(w, t0));
         return false;
     }
@@ -92,10 +125,10 @@ final class OidoTexto {
             boolean si = t != null && ms <= ESPERA_MAX && llama(t);
             java.util.Arrays.fill(w, 0f);          // el audio se borra al terminar
             anotar(si, ms, cpu);
-            if (si) despierta = true;
+            if (si && !yaDesperto) despierta = true;
         } catch (Throwable e) {
             Registro.w(TAG, "oído por texto: tropezó (" + e.getClass().getSimpleName() + ")");
-        } finally { ocupado = false; }
+        } finally { ocupado = false; mirandoDesde = 0; fuerte = false; }
     }
 
     private synchronized boolean cargar() {
@@ -144,7 +177,7 @@ final class OidoTexto {
         catch (Exception e) { return -1; }
     }
 
-    void reiniciar() { sospechaEn = -1; despierta = false; descansoHasta = escritas + 2 * HZ; }
+    void reiniciar() { sospechaEn = -1; despierta = false; fuerte = false; descansoHasta = escritas + 2 * HZ; }
 
     // ── La regla del texto, la misma que se midió (opción 1: el nombre en cualquier parte, una sola vez) ──
     static boolean llama(String texto) {
