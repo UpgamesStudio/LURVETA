@@ -27,7 +27,9 @@ final class OidoTexto {
     /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos). */
     static float ANTES = 1.4f, DESPUES = 0.4f;
     /** Hilos, tope de piezas de texto y contexto de audio de Whisper (0 = los 30 s de siempre). */
-    static int HILOS = 4, TOPE = 10, CONTEXTO = 0;
+    // Medición de espera del 26 dic (máquina de 4 núcleos): base con este trozo y tope de 8 piezas tarda 0,86 s de media y 1,73 s
+    // el 10 % más lento (antes, con 3 s y sin tope, 2,05 y 6,29), y oye más llamadas (91 de 108 contra 86). Con 2 hilos, casi igual.
+    static int HILOS = 2, TOPE = 8, CONTEXTO = 0;
     /** Si a los ESPERA_MAX ms no hay texto, se olvida en silencio (no despierta a medias). */
     static long ESPERA_MAX = 3000;
     private static final int HZ = 16000;
