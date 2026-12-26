@@ -1,4 +1,4 @@
-# Tramo 27 (0.7, lámina 15-4): las mismas rutinas en dos celulares de la misma persona. El 46 lo repite en la versión pública. El otro celular lo hace el servidor de prueba, con la
+# Tramo 27 (0.7, lámina 15-4): las mismas rutinas en dos celulares de la misma persona. El 51 lo repite en la versión pública. El otro celular lo hace el servidor de prueba, con la
 # criptografía de Node. Primero este las tiene y las pasa; después este es el nuevo y las trae. En el servidor nunca hay nada que leer.
 preparar
 P='panel: dice|panel: página|panel: hoja|pase: |automáticas:|prueba: pase|fin ok'
