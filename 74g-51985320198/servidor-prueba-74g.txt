@@ -1,0 +1,31 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /nexus/app/version versión="20" (nada)
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+GET /nexus/app/plan
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+interruptor: precios=7.77,15.55,88.88,23.45,161.61
+GET /nexus/app/version versión="20" (nada)
+GET /tienda/catalogo: 7.77, 15.55, 88.88, 23.45, 161.61
+GET /nexus/app/plan
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+interruptor: funciones=todas
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /nexus/app/version versión="20" (nada)
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+interruptor: funciones=hoy
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /nexus/app/version versión="20" (nada)
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+interruptor: funciones=

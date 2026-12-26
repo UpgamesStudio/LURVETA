@@ -1,0 +1,28 @@
+✓ «ver Premium», dicho: la página de planes se dibuja
+✓ «Ver Avanzado», tocado: la página se dibuja
+nuevos, PREMIUM: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas Estilos de burbuja y temas para tu mensaje del día 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. 
+nuevos, PAGAR: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan qu
+nuevos, AVANZADO: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares 30 días US$19,99 1 año 
+inventados, PREMIUM: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas Estilos de burbuja y temas para tu mensaje del día 7 días 7,77 US$ 30 días 15,55 US$ 1 año 88,88 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. 
+inventados, PAGAR: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $62.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$15,55 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan qu
+inventados, AVANZADO: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares 30 días US$23,45 1 año 
+todas, PREMIUM: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas 50 mensajes cada 3 horas, con el modelo más potente Estilos de burbuja y temas para tu mensaje del día Páginas temporales, pedidas hablando Modelos 3D que se g
+todas, PAGAR: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan qu
+todas, AVANZADO: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares Las comodidades nuevas,
+hoy, PREMIUM: Premium Que se haga solo «Contesto por ti» en WhatsApp Business y en Lurveta 50 mensajes cada 3 horas, con el modelo más potente 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+hoy, PAGAR: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan qu
+hoy, AVANZADO: Avanzado Todo lo de Premium, y a tu medida Todo lo de Premium 30 días US$19,99 1 año US$146,99 Elegir cómo pagar Volver a Premium"
+✓ Premium muestra los precios nuevos del servidor (6,29, 14,29 y 99,99)
+✓ Avanzado muestra los precios nuevos del servidor (19,99 y 146,99)
+✓ al elegir cómo pagar sale el mismo precio, y en pesos el que manda el servidor
+✓ con precios inventados en el servidor, Premium muestra esos
+✓ con precios inventados en el servidor, Avanzado muestra esos
+✓ con precios inventados, el de pagar también
+todas, PREMIUM: encimados: 9 [Modelos 3D que se giran y se + 7 días | Modelos 3D que se giran y se + 6,29 | Modelos 3D que se giran y se + 30 días | Modelos 3D que se giran y se + 14,29 | Modelos 3D que se giran y se + 1 año | Modelos 3D que se giran y se + 99,99] dice
+todas, AVANZADO: encimados: 0 [] dice
+hoy, PREMIUM: encimados: 0 [] dice
+hoy, AVANZADO: encimados: 0 [] dice
+✗ con la lista entera, la página de Premium cabe: ningún texto encima de otro
+✓ con la lista entera, la página de Avanzado cabe: ningún texto encima de otro
+✓ con la lista entera, páginas, modelos 3D y documentos salen en Premium
+TRAMO 74g: 10 bien · 1 mal
