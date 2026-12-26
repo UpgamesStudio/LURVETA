@@ -1,0 +1,92 @@
+# Temporal, no fusionar: corre solo el tramo 20 (Lurveta OS dentro de Nexa) en esta rama. Sin llaves: la firma es la de prueba de la máquina.
+# Sobre la base de la 0.7: una app que tarda en contestar, la llamada que se corta, la ayuda, y los tramos 06, 14 y 20.
+name: Lurveta OS dentro de Nexa
+on:
+  push:
+    branches: ['claude/lurveta-os-en-nexa']
+permissions:
+  contents: read
+concurrency:
+  group: lurveta-os-en-nexa-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  tramo:
+    name: Tramo 20 · ${{ matrix.como }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        como: ['publica-abre1-5', 'vista-abre1-5', 'publica-abre2-5', 'vista-abre2-5', 'publica-vuelve-5', 'vista-vuelve-5', 'publica-normal', 'vista-normal', 'publica-lenta', 'vista-lenta', 'publica-flota', 'vista-flota']
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: contains(matrix.como, 'sin')
+        run: F=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/PanelNexa.java; grep -c 's.miraLlamada()' $F; sed -i '/if (oye) s.miraLlamada();/d' $F; git diff --stat
+      - if: contains(matrix.como, '500')
+        run: F=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/PanelNexa.java; grep -c 'postDelayed(vigia, 1[56]00)' $F; sed -i 's/postDelayed(vigia, 1[56]00)/postDelayed(vigia, 500)/' $F; git diff --stat
+      - name: APK
+        run: |
+          mkdir -p "$RUNNER_TEMP/salida"; yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          if [ "${{ matrix.como }}" = t06 ]; then      # una llave desechable, hecha aquí: la que se reparte tiene que poder instalarse encima
+            keytool -genkeypair -keystore "$RUNNER_TEMP/k.p12" -storetype PKCS12 -storepass prueba1 -keypass prueba1 -alias a -keyalg RSA -dname CN=prueba -validity 30 > /dev/null 2>&1
+            export NEXA_KEYSTORE="$RUNNER_TEMP/k.p12" NEXA_KEY_ALIAS=a NEXA_KEYSTORE_PASSWORD=prueba1 NEXA_KEY_PASSWORD=prueba1; echo fija=no > "$RUNNER_TEMP/salida/firma.txt"; bash apps/nexa-android/pruebas/registros.sh > "$RUNNER_TEMP/salida/ordenes.txt" 2>&1 || true
+          fi
+          cd apps/nexa-android; npm ci --no-audit --no-fund; npm run sync; chmod +x android/gradlew; cd android
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon -q && break; sleep 30; done
+          cp app/build/outputs/apk/prueba/debug/app-prueba-debug.apk "$RUNNER_TEMP/salida/Nexa-prueba.apk"; cp app/build/outputs/apk/publica/debug/app-publica-debug.apk "$RUNNER_TEMP/salida/Nexa-publica.apk"
+          if [ "${{ matrix.como }}" = t06 ]; then for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon -q && break; sleep 30; done; bash ../pruebas/apk-final.sh "$RUNNER_TEMP/salida" app/build/outputs/apk/prueba/release; fi
+      - if: contains(matrix.como, 'lenta') || contains(matrix.como, 'flota') || contains(matrix.como, 'lista') || contains(matrix.como, 'reinicio') || contains(matrix.como, 'cuelga') || contains(matrix.como, 'vuelve') || contains(matrix.como, 'abre') || contains(matrix.como, 'normal')
+        run: bash apps/nexa-android/pruebas/emulador/dosapps.sh "$RUNNER_TEMP"
+      - if: contains(matrix.como, 'lista') || contains(matrix.como, 'reinicio')
+        run: bash apps/nexa-android/pruebas/emulador/falsas.sh "$RUNNER_TEMP" < apps/nexa-android/pruebas/emulador/falsas.txt
+      - if: contains(matrix.como, 'solos') || contains(matrix.como, 'normal')
+        run: bash apps/nexa-android/pruebas/emulador/lector.sh "$RUNNER_TEMP/lector.apk"
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador · tramo 20
+        timeout-minutes: 45
+        env:
+          COMO: ${{ matrix.como }}
+          VISTA: ${{ contains(matrix.como, 'vuelve') && 'vuelve' || contains(matrix.como, 'abre') && 'abre' || contains(matrix.como, 'normal') && 'normal' || contains(matrix.como, 'cuelga') && 'cuelga' || contains(matrix.como, 'reinicio') && 'reinicio' || contains(matrix.como, 'lista') && 'lista' || contains(matrix.como, 'flota') && 'flota' || contains(matrix.como, 'lenta') && 'lenta' || contains(matrix.como, 'apaga') && 'apaga' || contains(matrix.como, 'corte') && 'corte' || contains(matrix.como, 'timbra') && 'timbra' || contains(matrix.como, 'siguen') && 'siguen' || contains(matrix.como, 'sos') && 'sos' || contains(matrix.como, 'solos') && 'solos' || contains(matrix.como, 'vista') && '1' || '' }}
+          VUELTAS: ${{ (contains(matrix.como, 'reinicio') || contains(matrix.como, 'lista') || contains(matrix.como, 'lenta') || contains(matrix.como, 'flota')) && '1' || (contains(matrix.como, 'timbra') || contains(matrix.como, 'solos') || contains(matrix.como, 'siguen') || contains(matrix.como, 'sos')) && '2' || '8' }}
+        run: T=20; case "${{ matrix.como }}" in t*) T="${{ matrix.como }}"; T="${T#t}"; T="${T%%-*}";; esac; bash apps/nexa-android/pruebas/emulador/emulador.sh $T
+      - name: Resumen
+        run: |
+          case "${{ matrix.como }}" in t*) T="${{ matrix.como }}"; T="${T#t}"; T="${T%%-*}"; bash apps/nexa-android/pruebas/emulador/resumen.sh $T; rm -f "$RUNNER_TEMP"/salida/*.apk; ! grep -q '^✗' "$RUNNER_TEMP/salida/resumen-$T.txt"; exit;; esac
+          bash apps/nexa-android/pruebas/emulador/resumen.sh 20; rm -f "$RUNNER_TEMP"/salida/*.apk
+          cd "$RUNNER_TEMP/salida"; case "${{ matrix.como }}" in vista*|publica*) grep -E 'VISTA: [0-9]+ bien · 0 mal' emulador-20.txt; exit;; viejo*) grep -E 'VISTA: [0-9]+ bien · [1-9]' emulador-20.txt; exit;; esac
+          if [[ "${{ matrix.como }}" = entrega* ]]; then ! grep -q '^✗' resumen-20.txt; else grep '^✗ el micrófono del inicio' resumen-20.txt; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: os-${{ matrix.como }}
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+  capturas:
+    needs: tramo
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/s
+      - run: |
+          cd "$RUNNER_TEMP/s"; find . -type f ! -name 'reposo-*.png' ! -name 'lenta-*.png' ! -name 'lista-*.png' -delete; git init -q; git checkout -q -b capturas-lurveta-os-en-nexa; git add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS dentro de Nexa: ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-en-nexa

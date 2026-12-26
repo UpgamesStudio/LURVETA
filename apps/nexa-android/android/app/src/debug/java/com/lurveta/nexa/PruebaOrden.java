@@ -101,6 +101,9 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
             // Lo que hay en la pantalla, visto por Nexa. «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa
+            if (i.hasExtra("ventanas")) { final String vt = i.getStringExtra("ventanas"); new Thread(() -> ventanas(vt)).start(); return; }
+            if (i.hasExtra("atasco")) { atasco(); return; }
+            if (i.hasExtra("a_la_vista")) { final ManosNexa mm = ManosNexa.viva; Log.i("NexaVista", i.getStringExtra("a_la_vista") + " = " + (mm == null ? "" : mm.aLaVista(i.hasExtra("detalle")))); return; }
             if (i.hasExtra("que_se_ve")) {
                 final ManosNexa mm = ManosNexa.viva; if (mm == null) return;
                 final String n = i.getStringExtra("que_se_ve"); new Thread(() -> { Log.i("NexaVe", "vuelta " + n); for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) nodos(w.getRoot(), 0); Log.i("NexaVe", "fin " + n); }).start(); return;
@@ -789,5 +792,34 @@ public class PruebaOrden extends BroadcastReceiver {
         if (n == null || hondo > 40) return; android.graphics.Rect r = new android.graphics.Rect(); n.getBoundsInScreen(r); String t = n.getText() == null ? "" : n.getText().toString(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString();
         if (n.isVisibleToUser() && t.length() + d.length() > 0) Log.i("NexaVe", "<node text=\"" + t.replaceAll("[\"\\s]+", " ") + "\" content-desc=\"" + d.replaceAll("[\"\\s]+", " ") + "\" bounds=\"[" + r.left + "," + r.top + "][" + r.right + "," + r.bottom + "]\">");
         for (int i = 0; i < n.getChildCount(); i++) nodos(n.getChild(i), hondo + 1);
+    }
+
+    private static void ventanas(String t) {
+        ManosNexa m = ManosNexa.viva; if (m == null) return;
+        if (t.contains("limpia") && android.os.Build.VERSION.SDK_INT >= 33) Log.i("NexaVentanas", t + " memoria borrada=" + m.clearCache());
+        android.view.accessibility.AccessibilityNodeInfo a = m.getRootInActiveWindow(); Log.i("NexaVentanas", t + " activa=" + (a == null ? "nada" : a.getPackageName()));
+        for (android.view.accessibility.AccessibilityWindowInfo w : m.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); android.graphics.Rect q = new android.graphics.Rect(); w.getBoundsInScreen(q); Log.i("NexaVentanas", t + " tipo=" + w.getType() + " capa=" + w.getLayer() + " activa=" + w.isActive() + " foco=" + w.isFocused() + " pip=" + w.isInPictureInPictureMode() + " «" + w.getTitle() + "» " + (r == null ? "sin respuesta" : r.getPackageName()) + " " + q); }
+    }
+    private static volatile long latido; private static boolean vigila;
+    private static synchronized void atasco() {
+        if (vigila) return; vigila = true;
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        new Thread(() -> {
+            while (true) {
+                final long t0 = android.os.SystemClock.uptimeMillis(); latido = 0; h.postAtFrontOfQueue(() -> latido = android.os.SystemClock.uptimeMillis());
+                int fotos = 0; long ultima = t0;
+                while (latido == 0) {
+                    try { Thread.sleep(40); } catch (Exception e) { return; }
+                    long va = android.os.SystemClock.uptimeMillis();
+                    if (latido == 0 && va - t0 > 700 && fotos < 4 && (fotos == 0 || va - ultima > 900)) {
+                        fotos++; ultima = va; StringBuilder b = new StringBuilder(); int n = 0;
+                        for (StackTraceElement e : android.os.Looper.getMainLooper().getThread().getStackTrace()) { if (n++ > 26) break; b.append(" < ").append(e.getClassName().replaceAll("^.*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber()); }
+                        Log.w("NexaAtasco", "a los " + (va - t0) + " ms:" + b);
+                    }
+                }
+                if (latido - t0 > 700) Log.w("NexaAtasco", "duró " + (latido - t0) + " ms");
+                try { Thread.sleep(60); } catch (Exception e) { return; }
+            }
+        }, "nexa-atasco").start();
     }
 }

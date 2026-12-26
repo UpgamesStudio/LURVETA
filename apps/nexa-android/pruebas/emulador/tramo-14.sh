@@ -8,7 +8,7 @@ hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 quieta_en() {
   timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep 0.25
   timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true
-  if cmp -s "$S/.m1.png" "$S/.m2.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; fi
+  if cmp -s "$S/.m1.png" "$S/.m2.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; cp "$S/.m1.png" "$S/reposo-1.png"; cp "$S/.m2.png" "$S/reposo-2.png"; fi
   rm -f "$S/.m1.png" "$S/.m2.png"
 }
 # Tres fotos con pausas distintas: un giro regular puede verse igual si dos fotos caen justo a una vuelta de distancia
@@ -33,6 +33,15 @@ hz estado
 sleep 1
 foto e14-01-reposo
 quieta_en REPOSO
+donde() { $ADB exec-out screencap > "$S/.a"; sleep "$1"; $ADB exec-out screencap > "$S/.b"; python3 - "$S/.a" "$S/.b" <<'PY'
+import sys,struct
+a,b=(open(x,'rb').read() for x in sys.argv[1:3]); w,h=struct.unpack('<II',a[:8]); k=len(a)-w*h*4; f=[y for y in range(h) if a[k+y*w*4:k+(y+1)*w*4]!=b[k+y*w*4:k+(y+1)*w*4]]
+if not f: print('DONDE: nada cambia')
+else:
+    c=[x for x in range(w) if any(a[k+(y*w+x)*4:k+(y*w+x)*4+4]!=b[k+(y*w+x)*4:k+(y*w+x)*4+4] for y in f[::max(1,len(f)//40)])]; print('DONDE: filas',f[0],'a',f[-1],'columnas',c[0] if c else '?','a',c[-1] if c else '?','de',w,'x',h)
+PY
+}
+for k in 1 2 3 4 5 6; do donde 0.25; quieta_en "otra vez $k"; sleep 2; done; donde 20; $ADB logcat -d -v time -s ManosNexa | grep -vE "prueba:" | tail -5 | cut -c1-160
 marca 'REPOSO' 'horizonte|boton:|prueba:' 30
 
 # 2. Tocarla es hablar: oye ya, sin «Dime», sin hoja «Te escucho» y sin dial. Las dos notas cuando se abre el micrófono

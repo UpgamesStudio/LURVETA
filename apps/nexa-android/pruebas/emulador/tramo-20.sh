@@ -1,8 +1,9 @@
 # Tramo 20 (0.7): Lurveta OS como inicio del celular, con Nexa por dentro. Solo en la versión de prueba. La pantalla en sí la prueba
 # apps/lurveta-os-inicio; aquí, que las dos partes se entiendan y que siempre haya salida.
+case "${COMO:-}" in publica-*) QUIEN=com.lurveta.nexa.app; CUAL=Nexa-publica.apk; B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden";; esac
 preparar
 P='paso:|fin ok|panel: dice|inicio:|horizonte: guardada|horizonte: de vuelta|panel: escucha'
-N=com.lurveta.nexa; IN="$N/com.lurveta.os.InicioActivity"
+N=$QUIEN; IN="$N/com.lurveta.os.InicioActivity"
 al_frente() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
 # «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa: la pantalla la mira ella misma
 VE=0; pantalla() { local i; for i in 1 2 3 4; do VE=$((VE + 1)); gancho "--es que_se_ve $RANDOM$VE" 1; $ADB logcat -d -v raw -s NexaVe | tac | awk '/^vuelta /{exit} {print}' | tac > "$S/v20.xml"; grep -q '^fin ' "$S/v20.xml" && grep -q '<node' "$S/v20.xml" && return 0; sleep 1; done; return 0; }
@@ -44,6 +45,7 @@ echo "mensaje en hoy: $(se_ve 'sancocho')"; echo "recordatorio en hoy: $(se_ve '
 gancho "--es oido 'gracias'" 3; $ADB shell input keyevent 3; sleep 2
 marca 'PUESTO' "$P" 60; $ADB logcat -c || true
 
+[ -n "${VISTA:-}" ] && { . "$DIR/vista.sh"; return 0; }
 # 3. Nexa dentro del inicio: oye, pregunta y contesta allá
 toca 'Hablar con Nexa' 1; espera_n 'inicio: tocó el micrófono' 1 15; sleep 1; foto e20-04-te-oye
 echo "oyendo: $(se_ve 'Cancelar')"; toca '^Cancelar' 2; espera_n 'inicio: cancelar' 1 10; sleep 2

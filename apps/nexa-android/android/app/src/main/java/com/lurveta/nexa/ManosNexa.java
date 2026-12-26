@@ -81,6 +81,8 @@ public class ManosNexa extends AccessibilityService {
     private static final String TAG = "ManosNexa";
     private static final int MAX_PASOS = 40;
     static volatile ManosNexa viva;
+    /** Solo para las pruebas. */
+    String aLaVista(boolean todo) { return panel == null ? "" : panel.aLaVista() + (todo ? " · " + panel.motivoDePrueba() : ""); }
     static volatile Oyente oyente;
     static volatile String ultimo = "";          // resultado de la última tarea, por si la interfaz estaba dormida
 

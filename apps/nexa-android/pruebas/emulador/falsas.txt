@@ -1,0 +1,19 @@
+co.com.tuya.app|Tuya
+co.bold|Bold
+com.bcs.retail|Caja Social
+com.avalsolucionesdigitalessa.dale_app_embedded|dale!
+com.transferwise.android|Wise
+com.zellepay.zelle|Zelle
+com.todo1.mobile|App Personas
+com.tuya.smart|Tuya Smart
+com.duolingo|Duolingo
+com.grability.rappi|Rappi
+com.airbnb.android|Airbnb
+co.gov.metromedellin.appCivicanew|Cívica
+com.interrapidisimo.app|Interrapidísimo
+nl.sanomamedia.android.nu|NU.nl
+com.razzlepuzzles.cryptograms|Cryptogram
+com.boldapps.fotos|Fotos lindas
+com.modoavion.reloj|Reloj grande
+com.apphorizon.bloodbank|Blood Bank
+org.mozilla.firefox|Firefox
