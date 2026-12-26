@@ -136,19 +136,25 @@ function crear({ transporte, env = process.env } = {}) {
         };
         const r = await req('POST', '/v1/payments', cuerpo, { 'X-Idempotency-Key': idempotencia });
         if (r.status !== 201 && r.status !== 200) {
-            const e = new Error(traducirError(r.data)); e.status = 402; e.detalle = JSON.stringify(r.data).slice(0, 300); throw e;
+            const e = new Error(traducirError(r.data)); e.status = 402; e.detalle = JSON.stringify(r.data).slice(0, 300); e.incierto = r.status >= 500; throw e;
         }
         return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, referencia: r.data.external_reference };
     }
 
+    const aPago = x => ({ id: String(x.id), status: x.status, detalle: x.status_detail, monto: x.transaction_amount, moneda: x.currency_id, referencia: x.external_reference,
+        reembolsado: Number(x.transaction_amount_refunded) || 0, creado: x.date_created || null });
     async function obtener(id) {
         const r = await req('GET', `/v1/payments/${encodeURIComponent(id)}`);
-        if (r.status !== 200) return null;
-        return { id: String(r.data.id), status: r.data.status, detalle: r.data.status_detail, monto: r.data.transaction_amount, moneda: r.data.currency_id, referencia: r.data.external_reference,
-            reembolsado: Number(r.data.transaction_amount_refunded) || 0 };
+        return r.status === 200 ? aPago(r.data) : null;
+    }
+    /** Los pagos hechos con esa referencia, del más nuevo al más viejo. null si no se pudo consultar. */
+    async function buscarPorReferencia(referencia) {
+        const r = await req('GET', `/v1/payments/search?sort=date_created&criteria=desc&limit=20&external_reference=${encodeURIComponent(referencia)}`);
+        if (r.status !== 200 || !Array.isArray(r.data?.results)) return null;
+        return r.data.results.filter(x => x.external_reference === referencia).map(aPago);
     }
 
-    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, req };
+    return { activo, configurado, verificar, webhookConfigurado, firmaWebhookValida, verificarFirmaWebhook, modoFirma, estado: () => ({ ...estado }), publicKey, tasa, tasaConfigurada, montoLocal, pagar, obtener, buscarPorReferencia, req };
 }
 
 /** Motivo de rechazo en lenguaje claro (status_detail de Mercado Pago). */
