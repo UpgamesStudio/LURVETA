@@ -215,6 +215,7 @@ jobs:
   # Fila 13 (pruebas independientes): las listas de los planes con todo encendido, leídas del servidor de la 0.7. No toca ningún servidor
   fila13:
     name: Fila 13 · planes con todo encendido
+    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -248,7 +249,8 @@ jobs:
 
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
-    needs: apk
+    needs: [apk, fila13]
+    if: ${{ !cancelled() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
