@@ -86,6 +86,7 @@ let guion = []; const vistos = []; llm.completar = async o => { vistos.push(o); 
     nota((await pide(null, 'GET', '/c/' + 'a'.repeat(22))).c === 404 && (await pide(null, 'GET', '/c/x')).c === 404, 'un enlace inventado no abre nada');
 
     console.log('\nTopes, vencimiento y borrar');
+    { const q = require('../modulos/creaciones/hacer').cuentaBien; nota(q('Un reloj en diecinueve piezas.', 20) === 'Un reloj en veinte piezas.' && q('Tiene 12 piezas y las piezas giran', 31) === 'Tiene treinta y una piezas y las piezas giran' && q('Quedó en treinta y dos piezas', 6) === 'Quedó en seis piezas' && q('Son varias piezas de acero', 6) === 'Son varias piezas de acero', 'las piezas las cuenta el código, no la IA'); }
     const pu = monta({ NEXA_CREACIONES: '1', NEXA_PUBLICA: '1' }).repo; for (let i = 0; i < 3; i++) await pu.suma('ana', 'pagina', 1); nota((await pu.cuenta('ana')).pagina === 3 && Rutas.MES.pagina === 100 && Rutas.MES.modelo === 30, 'se cuentan por mes');
     r = await repo.cuenta('jefe'); nota(r.pagina === 4 && r.modelo === 2, 'la que no salió no se cuenta', r);
     L._alto = 0; L._c = {}; L._alto = undefined; let ult; for (let i = 0; i < 8; i++) { guion = [M.e1]; ult = await pide('jefe', 'POST', '/creaciones', { clase: 'pagina', pedido: 'otra más', id: `pedido-seguido-${i}` }); } nota(ult.c === 429, 'muchas seguidas, no'); L._alto = 1e6;
