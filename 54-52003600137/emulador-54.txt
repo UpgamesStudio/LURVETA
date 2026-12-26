@@ -1,0 +1,84 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:38 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAALmcm5F3ViQAKN5EPCMhD/OmXiRA54xQ2XR4BuybNKeSuuZwGIllqISI3C+7LpkXBhavuiaclmH6qVs4SASJoLZZTaYbPmbaiVfhDqYdVCaeO1vZ+jYU+QfP7mSjXhFVas45stg66NkFmnWkGsiXED9yRiEB1c+YXFB47SZIsNSfTIxNcaHDFVGTIeaVYDQc6czGQkYntMp8v4Rjw3IuWF4JUZ40Nm5AVEJ9pdny0vWn7wsbRHtPdHPunS645E2XIPSZHNfbsZdgxv6xOdMHqEKCzrJz++mPCQYjfIjq1WCyeEqIxN5Gw1bOd1tOqxzWmGmHMWl6VgS2nKoqkxVVDlqP5Zba4u1E5faUv/oE9cQ1PFxqIzGesl7LIce+wD/x2cvnYwN1VjO4FdiFAktLQFAPENOdCkr9sKc/VXBaZV46CbU+tBOT2QIiuzE5/pPDgneAbHa9g/aJ3PktPMhvMNJj+SapZxSKgVK8fO1T+GTfs6aCAuugKdLfBky9rga15iBDonGhzoH/LzRExZxvsJZqHa+yvVwXw2ahTKziJpFpU8z4vgdWqqmarJRZ1dlj7Lr68085JaktNRnoqVy1z6n20FZQOwTFNelb8tuuJnLn3kdGJXwgjPc1voHdwmk/mSuYXiQphCHVK+82dZniCcbJVZNfSzxgfjhxOWkD17DbXRrUDwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1582e01000 as it is in the protected range from 0x7f14e2e00000 to 0x7f1583000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38392 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music]}]
+12-26 21:40:22.370  4669  4669 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+12-26 21:40:31.377  4669  4669 I ManosNexa: prueba: web dio "tienda de prueba"
+12-26 21:40:32.409  4669  4669 I ManosNexa: prueba: web dio "compra de prueba: aceptada"
+12-26 21:40:33.447  4669  4669 I ManosNexa: prueba: web dio "abrí escribir"
+12-26 21:40:35.199  4669  4702 I ManosNexa: paso: Esta es tu versión de prueba: no tiene planes ni límites.
+12-26 21:40:35.200  4669  4702 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:40:41.223  4669  4669 I ManosNexa: prueba: web dio "HechoEsta es tu versión de prueba: no tiene planes ni límitesToca para hablarDime qué más, o «gracias»Listo | clase  | ancho 412"
+12-26 21:40:41.978  4669  4669 I ManosNexa: prueba: web dio "sin botón de escribir"
+12-26 21:40:47.801  4669  4669 I ManosNexa: prueba: web dio "HechoEsta es tu versión de prueba: no tiene planes ni límitesToca para hablarDime qué más, o «gracias»Listo | clase  | ancho 412"
+12-26 21:40:48.829  4669  4669 I ManosNexa: prueba: web dio "sin botón de escribir"
+12-26 21:40:54.859  4669  4669 I ManosNexa: prueba: web dio "HechoEsta es tu versión de prueba: no tiene planes ni límitesToca para hablarDime qué más, o «gracias»Listo | clase  | ancho 412"
+12-26 21:40:55.934  4669  4669 I ManosNexa: prueba: web dio "no está"
+12-26 21:40:56.967  4669  4669 I ManosNexa: prueba: web dio "peticiones de pago=0 []"
+12-26 21:40:58.122  4669  4669 I ManosNexa: prueba: web, foto lista
+--- SIN COMPRA ---

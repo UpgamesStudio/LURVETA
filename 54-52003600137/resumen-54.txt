@@ -1,0 +1,3 @@
+✓ versión de prueba: pedir un plan dice que aquí no hay planes
+✓ versión de prueba: no sale ninguna pantalla de compra ni ninguna petición de pago
+TRAMO 54: 2 bien · 0 mal
