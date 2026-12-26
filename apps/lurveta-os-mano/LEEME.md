@@ -18,9 +18,12 @@ Pasa por el mismo puente del inicio (`PuenteInicio`).
 | `mira` `foto` | a Nexa | La persona eligió la ventana de Nexa: quiere saber qué tiene al frente. `foto` es una dirección `content://…/foto` con un JPEG de 720 × 1280. Está en memoria, se lee una vez y vence en 30 segundos |
 | `pensar`, `decir`, `fallar` | de Nexa | Se muestran en esa ventana. Si no contesta en 40 segundos, lo dice |
 
+**Peso:** unos 17 MB más en un celular de 64 bits: 10,8 de la librería, 5,9 del modelo de la mano y 0,7 de código. La APK debe llevar solo `arm64-v8a`.
+
 ## Reglas
 - La cámara prende al tocar «Empezar». Se apaga al salir, con otra app encima, con la pantalla apagada y por calor.
 - La imagen se mira en el celular y se olvida. No hay foto si no se elige la ventana de Nexa.
+- La librería (MediaPipe, de Google) mira la mano dentro del celular. Trae con qué enviar estadísticas de uso; aquí se le quita.
 - «Salir» está siempre, con el dedo o con la mano. También el gesto de atrás.
 - Calor: baja el ritmo en «ligero», avisa en «moderado» o desde 41 °C de batería, y apaga en «fuerte» o desde 44 °C.
 - Todo lo que se toca tiene nombre para TalkBack.

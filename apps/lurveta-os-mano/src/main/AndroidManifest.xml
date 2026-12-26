@@ -6,6 +6,8 @@
         <activity android:name="com.lurveta.os.CamaraManoActivity" android:exported="false" android:process=":camara" android:launchMode="singleTask" android:taskAffinity="com.lurveta.os.camara" android:excludeFromRecents="true" android:screenOrientation="portrait" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" android:theme="@style/Lurveta.Inicio" android:label="Cámara con la mano">
             <intent-filter><action android:name="com.lurveta.os.MANO" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
         </activity>
+        <!-- La librería de la mano trae con qué mandarle estadísticas de uso a Google. Sin esto no encuentra a dónde, y no manda nada -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
         <!-- La foto para «¿qué tengo al frente?»: solo la lee esta misma app -->
         <provider android:name="com.lurveta.os.OjoProvider" android:authorities="${applicationId}.ojo" android:exported="false" android:process=":camara" />
     </application>

@@ -49,6 +49,7 @@ jobs:
           for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" :muestra:assembleDebug :muestra:assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
           cp muestra/build/outputs/apk/debug/muestra-debug.apk "$S/muestra.apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/muestra.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk" | tee "$S/apk.txt"
+          if unzip -p "$S/muestra.apk" AndroidManifest.xml | tr -d '\000' | grep -q TransportBackendDiscovery; then echo "La librería podría mandar estadísticas"; exit 1; fi
           # Lo que le suma a la app de Nexa en un celular (arm64, ya reducida)
           stat -c '%n %s bytes' muestra/build/outputs/apk/release/*.apk | sed 's#.*/##' | tee -a "$S/apk.txt"; unzip -v muestra/build/outputs/apk/release/*.apk | awk '$3>100000{print $3,$8}' | sort -rn | tee -a "$S/apk.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
