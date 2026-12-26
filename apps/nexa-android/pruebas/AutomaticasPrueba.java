@@ -127,6 +127,11 @@ public class AutomaticasPrueba {
         ok("los viernes a esta hora: en una semana", Automaticas.proxima("hora:16:00:semana:viernes", ah, tz) - ah == 7 * 86400000L, "");
         ok("de noche", Automaticas.deNoche(22) && Automaticas.deNoche(2) && !Automaticas.deNoche(15) && !Automaticas.deNoche(6), "");
 
+        // Al hablar no hay comas: dos órdenes pegadas son dos, y ninguna se pierde
+        String[][] pegadas = { { "silencia el celular baja el brillo", "volumen|brillo" }, { "prende la linterna baja el brillo", "linterna|brillo" }, { "sube el volumen a 50 baja el brillo prende la linterna", "volumen|brillo|linterna" }, { "baja el brillo y prende la linterna", "brillo|linterna" }, { "pon música sube el volumen", "music|volumen" },
+            { "al dormir silencia el celular baja el brillo y revisa que haya alarma y que este cargando", "volumen|todo|brillo|alarma|carga" }, { "cuando conecte los audífonos pon mi música sube el volumen léeme los mensajes", "volumen|mensajes" } };
+        for (String[] pg : pegadas) { String pp = Ordenes.entender(pg[0]); boolean si = pp != null; for (String q : pg[1].split("\\|")) si &= pp != null && pp.contains(q); ok("pegadas: «" + pg[0] + "»", si, pp); }
+        for (String s : new String[] { "dile a Nati baja el volumen prende la linterna", "pon la canción sube el volumen", "cuando conecte los audífonos baja el brillo", "baja el brillo" }) ok("no se parte: " + s, Ordenes.pegadas(s).equals(s), Ordenes.pegadas(s));
         System.out.println("Rutinas que arrancan solas: " + bien + " bien, " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

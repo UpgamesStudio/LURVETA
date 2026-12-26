@@ -1,6 +1,6 @@
 # Tramo 19 (0.7): lo que Nexa hace sola. Se crea hablando, lo dice antes de hacerlo, se frena con «espera», y escribir pregunta siempre.
 preparar
-P='paso:|fin ok|panel: dice|automáticas:|programada:|prueba: automática'
+P='paso:|fin ok|panel: dice|panel: página|panel: hoja|conversación: cerrada|automáticas:|programada:|prueba: automática'
 $ADB shell pm grant com.lurveta.nexa android.permission.ACCESS_FINE_LOCATION || true
 $ADB shell pm grant com.lurveta.nexa android.permission.ACCESS_BACKGROUND_LOCATION || true
 $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow || true
@@ -38,13 +38,13 @@ marca 'SE CREA HABLANDO' "$P" 40; $ADB logcat -c || true
 antes="$($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es auto_audio 'cable|Audifonos|1'" 1
 espera_n 'panel: dice «Conectaste los audífonos: voy a bajar el brillo' 1 25
-foto e19-11-arranca
 gancho "--es oido 'espera'" 6
 echo "brillo con espera: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es oido 'gracias'" 2
 marca 'ESPERA' "$P" 30; $ADB logcat -c || true
 sleep 68      # un minuto entre una y otra, contado desde que se frenó
 gancho "--es auto_audio 'cable|Audifonos|1'" 1
+espera_n 'panel: dice «Conectaste los audífonos: voy a bajar el brillo' 1 30; foto e19-11-arranca
 espera_n 'programada: la hago ahora' 1 40; sleep 4
 echo "brillo sin frenar: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
 marca 'AUDIFONOS' "$P" 30; $ADB logcat -c || true
@@ -149,7 +149,8 @@ $ADB shell settings put global hide_error_dialogs 0      # en el resto de la pru
 $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
 $ADB shell 'kill -STOP $(pidof com.android.settings)'; sleep 1
 $ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
-espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 2; foto e19-05-no-responde
+espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 1; foto e19-05-no-responde
+echo "aviso de Android a la vista: $($ADB shell dumpsys window windows | grep -c 'Application Not Responding')"
 gancho "--es oido 'ciérrala'" 6
 marca 'NO RESPONDE' "$P|no responde:" 30
 $ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true

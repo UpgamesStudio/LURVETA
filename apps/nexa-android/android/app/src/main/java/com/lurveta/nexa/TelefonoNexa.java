@@ -420,6 +420,16 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
 
     /** Lámina 12: lo que Nexa hace sola, para su pantalla; prender, apagar o quitar una. */
+    // Lámina 14: «Tus encargos». Lo guardado sale al momento; `encargosMirar` le pregunta al servidor y avisa con «encargos»
+    @JavascriptInterface
+    public String encargos() { JSONObject o = EncargosNexa.vista(actividad); return o == null ? "{\"encargos\":[]}" : o.toString(); }
+    @JavascriptInterface
+    public String encargo(String id) { JSONObject o = EncargosNexa.uno(actividad, id); return o == null ? "{}" : o.toString(); }
+    @JavascriptInterface
+    public void encargosMirar() { new Thread(() -> { boolean si = EncargosNexa.mirar(actividad); try { avisar("encargos", new JSONObject().put("red", si)); } catch (Exception ignorada) { /* claves fijas */ } }, "nexa-encargos").start(); }
+    @JavascriptInterface
+    public void encargoTocar(String id, String que) { new Thread(() -> avisar("encargo-tocado", EncargosNexa.tocar(actividad, id, que)), "nexa-encargos").start(); }
+
     @JavascriptInterface
     public String solas() { JSONObject o = AutomaticasNexa.vistas(actividad); return o == null ? "{\"solas\":[]}" : o.toString(); }
     @JavascriptInterface

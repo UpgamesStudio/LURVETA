@@ -128,6 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
+        EncargosNexa.programar(this); EncargosNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -212,7 +213,8 @@ public class ManosNexa extends AccessibilityService {
         String que = NoResponde.que(dicho);
         if (que.isEmpty() && dicho != null && !dicho.trim().isEmpty()) { ui.post(() -> panel.enviar(dicho, false)); return; }       // pidió otra cosa
         if (que.isEmpty()) { cerrarPanelDeVoz(); return; }                                                                  // sin respuesta no se toca nada
-        Nodo b = botonDelAviso("esperar".equals(que) ? NoResponde.ESPERAR : NoResponde.CERRAR);
+        // Al cerrarse el panel, Android tarda un momento en volver a mostrar sus ventanas: se mira varias veces antes de creer que ya no está
+        Nodo b = null; for (int i = 0; i < 6 && b == null; i++) { if (i > 0) dormir(500); b = botonDelAviso("esperar".equals(que) ? NoResponde.ESPERAR : NoResponde.CERRAR); }
         if (b == null) { decirEnVoz("Ese aviso ya se quitó solo."); return; }
         boolean ok = tocar(b);
         Registro.i(TAG, "no responde: " + que + (ok ? "" : ", no pude tocarlo"));
@@ -1057,6 +1059,7 @@ public class ManosNexa extends AccessibilityService {
 
     // Lo que quedó a medias y la siguiente frase completa: el texto de un WhatsApp o cuál contacto era
     private volatile JSONObject espera;
+    boolean esperando() { return espera != null; }
     private volatile long esperaHasta;
 
     private void esperar(String falta, String contacto, String app, String texto) {
@@ -1236,6 +1239,25 @@ public class ManosNexa extends AccessibilityService {
                     if (l.matches("^(?:si|claro|dale|hazlo|hagale|hazla|guardala|guardalo|guarda|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien)\\b.{0,30}$"))
                         return ordenar("hacer".equals(e.optString("falta")) ? new JSONArray().put(new JSONObject().put("tipo", "rutina").put("nombre", e.optString("texto")).put("confirmada", true)).toString() : "[" + e.optString("texto") + "]");
                     if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "hacer".equals(e.optString("falta")) ? "Listo, no hice nada" : "Listo, no la guardé")).toString());
+                    throw new IllegalStateException("pedido nuevo");
+                }
+                // 0.7, lámina 14: «¿lo empiezo?», «¿qué le cambio?», «¿te lo busco ahora?», «¿lo borro?»
+                if ("encargo".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta"); boolean empezar = "empezar".equals(falta), cambio = "cambio".equals(falta);
+                    if (Encargos.esNo(l)) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"" + ("borrar".equals(falta) ? "Listo, no borré nada." : "ahora".equals(falta) || "leer".equals(falta) ? "Listo." : "Listo, no lo empecé.") + "\"}]");
+                    if (empezar || cambio) {
+                        JSONObject g = new JSONObject(e.optString("texto")); boolean otro = Ordenes.entender(t) != null && !Encargos.corrige(l);
+                        if (Encargos.esCambio(l)) return ordenar("[" + g.put("otra", true) + "]");
+                        if (empezar && Encargos.esSi(l)) return ordenar("[" + g.put("confirmada", true) + "]");
+                        if (cambio && !otro || empezar && Encargos.corrige(l)) { g.remove("pedido"); return ordenar("[" + g.put("cambio", t) + "]"); }
+                    }
+                    if ("ahora".equals(falta)) {
+                        if (l.matches("(?:ver |que trae |muestrame |abre )?(?:el )?(?:plan )?avanzado|ver (?:los )?planes")) return ordenar("[{\"tipo\":\"planes\",\"cual\":\"avanzado\"}]");
+                        if (Encargos.esSi(l) || l.matches("(?:si )?busca(?:lo|la|los|las|melo|mela)(?: ahora| ya| de una)*")) return ordenar("[" + new JSONObject().put("tipo", "encargo").put("que", "ahora").put("orden", e.optString("texto")) + "]");
+                    }
+                    if ("borrar".equals(falta) && (Encargos.esSi(l) || l.matches("(?:si )?borra(?:lo|los)(?: todos?)?"))) return ordenar("[" + e.optString("texto") + "]");
+                    if ("leer".equals(falta) && l.matches("(?:si|claro|dale|a ver)?[ ,]*(?:lee(?:me)?l[oa]|cuentamel[oa]|leel[oa]|dimel[oa]|leeme)?(?: por favor)?")) return ordenar("[{\"tipo\":\"encargo\",\"que\":\"leer\"}]");
+                    if ("que".equals(falta) && (Ordenes.entender(t) == null || Encargos.entender(t) != null)) { Encargos.E x = Encargos.armar(t); return ordenar("[" + new JSONObject().put("tipo", "encargo").put("que", "nuevo").put("orden", x == null ? Encargos.mayus(t) : x.orden) + "]"); }
                     throw new IllegalStateException("pedido nuevo");
                 }
                 // 0.7: «¿le escribo a mamá?» de una rutina que arrancó sola, y «¿es tu carro?»
@@ -2178,6 +2200,7 @@ public class ManosNexa extends AccessibilityService {
                 if (h.ok && Automaticas.buscar("dormir") != null && Parecido.llano(a.optString("nombre")).equals("buenas noches")) ui.postDelayed(() -> solas.senal("dormir"), 9000);
                 return h;
             }
+            case "encargo": return EncargosNexa.hacer(this, a);
             case "auto_crear": return solas.crear(a);
             case "auto_lista": return solas.lista();
             case "auto_cambia": return solas.cambia(a.optString("modo"), a.optString("cuando"));
@@ -2386,7 +2409,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
+    private static final String PRIVADO = "encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
         // En la pública, oír, crear o borrar rutinas también: dicen a quién le escribes y dónde vives. Hacer una («buenas noches») sigue libre
         + (BuildConfig.PUBLICA ? "|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|aprendido|olvidar" : "");
 
@@ -2437,6 +2460,7 @@ public class ManosNexa extends AccessibilityService {
         return l;
     }
 
+    boolean cerrado() { return bloqueadoDeVerdad(); }
     private boolean privadoCerrado() { return !Ajustes.privadoBloqueado(this) && bloqueadoDeVerdad(); }
     private boolean pidePrivado(JSONArray pasos) {
         for (int i = 0; i < pasos.length(); i++) { JSONObject a = pasos.optJSONObject(i); if (a != null && a.optString("tipo").matches(PRIVADO)) return true; }
@@ -2474,7 +2498,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
+    private static final String SIN_DESBLOQUEAR = "encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2493,6 +2517,7 @@ public class ManosNexa extends AccessibilityService {
     /** Al desbloquear la persona: lo que había quedado pendiente se hace ahora. */
     void alDesbloquear() {
         solas.desbloqueo();
+        EncargosNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -2755,7 +2780,7 @@ public class ManosNexa extends AccessibilityService {
     /** Borra y dice cómo quedó. Primero la cuenta: si no hay internet, lo del celular se borra igual y se dice que falta lo otro. */
     String borrarTodoLoMio() {
         boolean sesion = !Ajustes.token(this).isEmpty(), cuenta = false;
-        if (sesion) { int st = Red.pedir(this, "DELETE", "/nexus/datos", null, 20000).status; cuenta = st >= 200 && st < 300; }
+        if (sesion) { int st = Red.pedir(this, "DELETE", "/nexus/datos", null, 20000).status; cuenta = st >= 200 && st < 300; if (cuenta) { int casa = Red.pedir(this, "DELETE", "/casa", null, 20000).status; cuenta = casa != 0 && casa < 500; } }
         olvidarTodo();
         Registro.i(TAG, "datos: borrados del celular" + (cuenta ? " y de la cuenta" : sesion ? "; la cuenta no respondió" : ""));
         return cuenta || !sesion ? "Listo, borré todo lo que sabía de ti. Tus contactos de emergencia siguen guardados." : "Borré todo lo de este celular. Lo de tu cuenta no pude, porque no hay conexión. Pídemelo otra vez cuando tengas internet.";

@@ -106,6 +106,19 @@ final class Red {
         return r;
     }
 
+    /** Un archivo de texto de la cuenta (la tabla de un encargo), o null si no llegó. Con la sesión y solo del servidor de Lurveta. */
+    static String texto(Context c, String ruta) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(Ajustes.api(c) + ruta).openConnection(); con.setConnectTimeout(12000); con.setReadTimeout(20000); con.setUseCaches(false); con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("User-Agent", "NexaAndroid"); con.setRequestProperty("X-Nexa-Version", String.valueOf(ActualizarNexa.instalada(c))); if (BuildConfig.PUBLICA) con.setRequestProperty("X-Nexa-Canal", "publica"); con.setRequestProperty("Authorization", "Bearer " + Ajustes.token(c));
+            if (con.getResponseCode() != 200) return null;
+            ByteArrayOutputStream out = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n, total = 0;
+            try (InputStream in = con.getInputStream()) { while ((n = in.read(buf)) > 0 && (total += n) < 800_000) out.write(buf, 0, n); }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) { return null; } finally { if (con != null) con.disconnect(); }
+    }
+
     /**
      * Sube un trozo del archivo a la dirección firmada que dio Lurveta (su almacenamiento, no la API): PUT con los
      * bytes tal cual y SIN la sesión. Devuelve el estado HTTP, o 0 si no hubo conexión.

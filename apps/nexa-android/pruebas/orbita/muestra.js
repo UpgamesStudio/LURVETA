@@ -15,6 +15,7 @@
   const pendientes = { pendientes: true };
 
   // La Nexa pública (0.7), con los datos de las láminas 6, 7 y 9. Aquí salen todas las funciones aunque falten por programar.
+  const ENC = { titulo: 'Tres portátiles', estado: 'listo', fin: 'Terminé a las 4:12 p. m., con tu celular apagado.', cols: [0, 1, 2], filas: [['Portátil', 'Memoria', 'Precio'], ['Modelo A', '16 GB', '$2.390.000'], ['Modelo B', '16 GB', '$2.480.000'], ['Modelo C', '8 GB', '$1.980.000']] };
   const TODAS = [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'conversar_mas', 'estilos'].map(id => ({ id, plan: 'premium', nombre: id })), ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos', 'primero'].map(id => ({ id, plan: 'avanzado', nombre: id }))];
   const PRE = [{ id: 'pase7', dias: 7, usd: 5.99 }, { id: 'pase30', dias: 30, usd: 13.99 }, { id: 'pase365', dias: 365, usd: 99.99 }], AVA = [{ id: 'avanzado30', dias: 30, usd: 18.99 }, { id: 'avanzado365', dias: 365, usd: 139.99 }];
   const EN24 = new Date(new Date().getFullYear() + (new Date().getMonth() > 0 ? 1 : 0), 0, 24, 12), MEDIOS = [{ id: 'mercadopago', monto: 56000, moneda: 'COP' }, { id: 'paypal', monto: 13.99, moneda: 'USD' }];
@@ -82,6 +83,15 @@
     'rec-pagos-nada': () => P.recPagos({ titulo: 'Pagos de diciembre' }, pendientes),
     // 0.7, lámina 12: lo que hace sola
     solas: () => P.solas({ solas: [{ id: '1', titulo: 'Al despertar', hace: 'Leo tu agenda y los mensajes de la noche', activa: true }, { id: '2', titulo: 'Al conectar los audífonos', hace: 'Pongo tu música', activa: true }, { id: '3', titulo: 'Al llegar a la casa', hace: 'Te recuerdo sacar la basura', activa: true }, { id: '4', titulo: 'Al dormir', hace: 'Silencio, brillo bajo y reviso la alarma', activa: false }] }, pendientes),
+    'encargo-nuevo': () => P.encargoNuevo({ cab: 'Te traigo', trae: 'Tres portátiles', sean: ['De menos de $2.500.000'], como: 'Que sean', tope: 'Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.' }, pendientes),
+    'encargo-nuevo-varios': () => P.encargoNuevo({ cab: 'Te traigo', trae: 'Un apartamento', sean: ['En Bogotá', 'De hasta $1.200.000', 'Que tenga parqueadero'], como: 'Así lo busco', tope: 'Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.' }, pendientes),
+    'encargo-nuevo-largo': () => P.encargoNuevo({ cab: 'Averiguo', trae: 'Qué papeles piden para sacar el pasaporte', sean: [], tope: 'Trabajo hasta 30 minutos y te aviso.' }, pendientes),
+    'encargo-voy': () => P.encargoVoy({ titulo: 'Tres portátiles', estado: 'trabajando', va: 2, pasos: [{ texto: 'Buscar los modelos', estado: 'ok' }, { texto: 'Mirar precios en seis tiendas', detalle: 'Voy por la cuarta', estado: 'va' }, { texto: 'Hacerte la tabla', estado: 'falta' }], topeTxt: 'Tope de este encargo: 30 minutos. Van 11.' }, pendientes),
+    'encargo-fila': () => P.encargoVoy({ titulo: 'Cursos de inglés', estado: 'fila', va: 0, pasos: [], topeTxt: 'Tope de este encargo: 30 minutos. Van 0.' }, pendientes),
+    'encargo-listo': () => P.encargos({ encargos: [ENC, { titulo: 'Cursos de inglés gratis', estado: 'trabajando', resumen: 'En fila, empieza ahora' }, { titulo: 'Ideas para mi portada', estado: 'listo', resumen: 'Terminado ayer' }] }, pendientes),
+    'encargos-nada': () => P.encargos({}, pendientes),
+    'encargo-todo': () => P.encargoTodo(Object.assign({}, ENC, { titulo: 'Tres portátiles', texto: 'El Modelo C es el más barato, pero tiene la mitad de memoria. El Modelo A es el que mejor te sirve.' }), pendientes),
+    'encargo-plan': () => P.encargoPlan({}, pendientes),
     'solas-nada': () => P.solas({}, pendientes),
     'sola-nueva': () => P.solaNueva({ cab: 'Cuando', cuando: 'Conectes los audífonos', hago: ['Pongo tu música', 'Leo los mensajes'], nota: 'Di «mejor sin los mensajes» o toca una pieza para cambiarla.' }, pendientes),
     'sola-nueva-larga': () => P.solaNueva({ cab: 'Cuando', cuando: 'Sean las 7:30 a. m., de lunes a viernes', hago: ['Leo tu agenda', 'Leo los mensajes', 'Subo el volumen', 'Prendo la linterna', 'Abro WhatsApp Business'], nota: 'Di «y también baja el brillo» o toca una pieza para cambiarla.' }, pendientes),

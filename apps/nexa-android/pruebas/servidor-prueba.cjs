@@ -20,6 +20,10 @@ let AVISOS_LURVETA = [];
 // 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 21), «caido» (500),
 // «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
 let VERSION = 'nada';
+// 0.7, lámina 14: la casa de Nexa (rutas/casa.js). «no» = servidor sin la casa (404), «gratis» = plan sin encargos, «si» = Avanzado
+let CASA = 'no', ENCARGOS = [], LLEVAS = 6, PEDIDOS = {};
+const TABLA_CSV = 'Portátil,Memoria,Precio,Tienda\r\nModelo A,16 GB,$2.390.000,"Tienda, la grande"\r\nModelo B,16 GB,$2.480.000,Otra\r\nModelo C,8 GB,$1.980.000,Otra más\r\n';
+const encargoNuevo = (id, orden, estado) => ({ id, orden, estado, motivo: null, topes: { minutos: 30, consultas: 40, centavos: 10 }, usado: { minutos: 0, consultas: 0, centavos: 0 }, pasos: [], resultado: null, permiso: null, creado: new Date().toISOString(), cambiado: new Date().toISOString(), terminado: null });
 const APK_FALSA = require('crypto').randomBytes(300 * 1024);
 const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
@@ -52,6 +56,17 @@ http.createServer((req, res) => {
     }
     if (req.headers.authorization !== 'Bearer prueba') { console.log(req.method, ruta, '→ 401'); return json(401, { success: false, code: 'NO_TOKEN' }); }
     if (req.method === 'POST' && ruta === '/auth/logout') { console.log('POST /auth/logout → sesión cerrada en el servidor'); return json(200, { success: true }); }
+    if ((ruta === '/casa' || ruta.startsWith('/casa/')) && CASA !== 'no') {
+      let m; console.log(req.method, ruta, crudo.length ? cuerpo.slice(0, 300) : '');
+      if (ruta === '/casa' && req.method === 'GET') return json(200, { success: true, puede: CASA === 'si', limites: CASA === 'si' ? { mes: 30, espera: 3, minutos: 30, consultas: 40, centavos: 10 } : null, llevas: LLEVAS, apagada: false, casas: [], topes: {} });
+      if (ruta === '/casa' && req.method === 'DELETE') { ENCARGOS = []; return json(200, { success: true }); }
+      if (ruta === '/casa/encargos' && req.method === 'GET') return json(200, { success: true, ahora: new Date(), encargos: ENCARGOS });
+      if (ruta === '/casa/encargos' && req.method === 'POST') { if (CASA !== 'si') return json(403, { success: false, code: 'SIN_PLAN', error: 'Los encargos largos vienen con Avanzado.' }); let e = PEDIDOS[d.pedido]; if (!e) { e = PEDIDOS[d.pedido] = encargoNuevo('e' + (++LLEVAS), d.orden, 'fila'); ENCARGOS.unshift(e); } return json(200, { success: true, encargo: e }); }
+      if ((m = /^\/casa\/encargos\/(\w+)$/.exec(ruta))) { const e = ENCARGOS.find(x => x.id === m[1]); if (!e) return json(404, { success: false, code: 'NO_ESTA', error: 'Ese encargo no está.' }); if (req.method === 'DELETE') { ENCARGOS = ENCARGOS.filter(x => x !== e); return json(200, { success: true }); } return json(200, { success: true, encargo: { ...e, archivos: e.estado === 'listo' && e.pasos.length ? [{ id: 'a1', nombre: 'tabla.csv', tipo: 'text/csv', bytes: TABLA_CSV.length }] : [] } }); }
+      if ((m = /^\/casa\/encargos\/(\w+)\/(pausar|seguir|cancelar)$/.exec(ruta))) { const e = ENCARGOS.find(x => x.id === m[1]); if (!e) return json(404, { success: false, error: 'Ese encargo no está.' }); e.estado = { pausar: 'pausa', seguir: 'fila', cancelar: 'cancelado' }[m[2]]; e.motivo = m[2] === 'seguir' ? null : 'PERSONA'; return json(200, { success: true, encargo: e }); }
+      if (ruta === '/casa/archivos/a1') { res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="tabla.csv"' }); return res.end(TABLA_CSV); }
+      return json(404, { success: false, code: 'NO_ESTA' });
+    }
     // 0.7, asistente dentro de Lurveta (servidor-0.7.md): datos de mentira con la misma forma que rutas/nexaLurveta.js
     if (ruta.startsWith('/nexus/lurveta/')) {
       const u = new URL(req.url, 'http://x'), P = i => String(i).repeat(24).slice(0, 24);
@@ -173,6 +188,12 @@ http.createServer((req, res) => {
     // Interruptores de la prueba (los mueve el flujo con curl): ?foto=si|no|grande|rapido
     if (ruta === '/prueba') {
       const q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('casa')) { CASA = q.get('casa'); console.log('interruptor: casa=' + CASA); }
+      const vivo = ENCARGOS.find(e => /^(?:fila|trabajando|pausa)$/.test(e.estado));
+      if (q.get('encargo') === 'avanza' && vivo) Object.assign(vivo, { estado: 'trabajando', usado: { minutos: 11.2, consultas: 14, centavos: 3 }, pasos: [{ n: 1, texto: 'Buscar los modelos', detalle: '', estado: 'ok' }, { n: 2, texto: 'Mirar precios en seis tiendas', detalle: 'Voy por la cuarta', estado: 'va' }, { n: 3, texto: 'Hacerte la tabla', detalle: '', estado: 'falta' }] });
+      if (q.get('encargo') === 'termina' && vivo) Object.assign(vivo, { estado: 'listo', terminado: new Date().toISOString(), pasos: vivo.pasos.map(p => ({ ...p, estado: 'ok' })), resultado: { texto: 'El Modelo C es el más barato, pero tiene la mitad de memoria.' } });
+      if (q.get('encargo') === 'otros') ENCARGOS.push(encargoNuevo('e8', 'Búscame cursos de inglés gratis', 'fila'), { ...encargoNuevo('e9', 'Dame ideas para mi portada', 'listo'), terminado: new Date(Date.now() - 864e5).toISOString(), resultado: { texto: 'Tres ideas.' } });
+      if (q.get('encargo')) console.log('interruptor: encargo=' + q.get('encargo') + ', quedan ' + ENCARGOS.length);
       if (q.get('version')) { VERSION = q.get('version'); console.log('interruptor: version=' + VERSION); }
       if (q.get('foto')) FOTO = q.get('foto');
       if (q.get('urgente_lurveta')) { URGENTE_LURVETA = q.get('urgente_lurveta') === 'si'; console.log('interruptor: urgente de Lurveta=' + URGENTE_LURVETA); }

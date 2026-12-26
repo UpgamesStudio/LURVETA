@@ -240,6 +240,7 @@
     if (evento === 'compra-vuelta') return volvioDePagar(String(d.id || ''), !!d.no);
     if (evento === 'datos-borrados') return datosBorrados(!!d.cuenta);
     if (evento === 'lectura') return void ponLectura();
+    if (evento === 'encargos' || evento === 'encargo-tocado') return encargosCambio(d);
     if (evento === 'avisos-permiso' || evento === 'telefono-permiso') {
       if (!d.ok && evento === 'avisos-permiso' && pidioAvisos) tostada('Android no deja mostrar notificaciones de Nexa. Puedes permitirlas en Ajustes, Aplicaciones, Nexa.');
       if (!d.ok && d.cual === 'escucha') tostada('Sin el micrófono no puedo oír «nexa».');
@@ -801,6 +802,7 @@
     if (S.espera) {
       const q = S.espera;
       pon('nexa', resultado);
+      if (q.tipo === 'encargo') { if (dato && dato.encargo) return verEncargoNuevo(dato.encargo, resultado, porVoz); if (q.falta === 'ahora' && /Avanzado/.test(resultado)) return verEncargoPlan(resultado, porVoz); if (q.falta === 'leer' && dato && dato.encargos) return verEncargos({ texto: resultado, porVoz }); }
       if (q.tipo === 'rutina' && dato && dato.nueva) return verSolaNueva(dato.nueva, resultado, porVoz);
       if (q.tipo === 'apagar' && q.falta === 'confirmar') return verApagar(resultado, porVoz);
       if (dato && Array.isArray(dato.contactos) && dato.contactos.length > 1) return verCual(dato.nombre || '', dato.contactos, n => responder(n, porVoz), () => responder('ninguno', porVoz), porVoz, resultado);
@@ -812,6 +814,7 @@
     if (d.ok && ultimo.accion === 'recordatorio' && dato && dato.id) { const r = recordatorios().find(x => x.id === dato.id); if (r) { pon('nexa', resultado); return verRecGuardado(r, resultado, porVoz, { sinHora: !!dato.sinHora }); } }
     if (d.ok && dato && dato.pagos) { pon('nexa', resultado); return verPagos(dato, { texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'recordatorio_quitar' && dato && dato.texto) { pon('nexa', resultado); return verRecBorrado(dato, resultado, porVoz); }
+    if (d.ok && dato && dato.encargos) { pon('nexa', resultado); return trasEncargo(resultado, porVoz); }
     if (d.ok && dato && dato.solas) { pon('nexa', resultado); return verSolas({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'agenda') { pon('nexa', resultado); return verRecLista({ texto: resultado, porVoz }); }
     if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
@@ -867,6 +870,7 @@
     const pide = T.pendiente();
     if (pide === 'avisos' && !en('avisos')) return verAvisos();
     if (pide === 'ajustes' && !en('ajustes')) return verAjustes();
+    if (pide === 'encargos') { verEncargos({}); if (T.encargosMirar) T.encargosMirar(); return; }
     if (PUB && pide === 'miplan') return verMiPlan();
     if (PUB && pide === 'planes') return verPlanes();
     if (PUB && (pide === 'premium' || pide === 'avanzado')) return verPlan(pide);
@@ -983,6 +987,46 @@
     }), () => p));
     ir(p);
     conversar(p, { texto: x.dicho });
+  }
+
+  // ── Tus encargos (lámina 14): los que siguen con el celular apagado ──────────
+  const encargos = () => json(T && T.encargos && T.encargos(), {}).encargos || [], andando = e => /^(?:fila|trabajando|espera_si|pausa)$/.test(e.estado);
+  let miraEncargos = 0;
+  /** Mientras la pantalla está abierta se pregunta cada 15 segundos; al salir, no. */
+  function vigilaEncargos(p) { clearTimeout(miraEncargos); miraEncargos = setTimeout(() => { if (escena.actual === p && !document.hidden && T.encargosMirar) T.encargosMirar(); }, 15000); }
+  const trasEncargo = (texto, porVoz) => { const l = encargos(), v = l.find(e => e.estado === 'trabajando') || l.find(andando); return v && !l.some(e => !andando(e)) || /^(?:Listo, (?:ya lo empecé|quedó|sigo|dejé)|Sigo con)/.test(texto) && v ? verEncargoVoy(v, { texto, porVoz }) : verEncargos({ texto, porVoz }); };
+  function verEncargos(o = {}) {
+    let p = null; const otro = () => escuchar({ promesa: 'te lo repito antes de empezar', vuelve: () => verEncargos({}) });
+    p = P.encargos({ encargos: encargos(), voz: !!o.porVoz }, conOido(Object.assign(base(), { otro, abrir: e => { dejaDeOir(); callar(); if (andando(e)) verEncargoVoy(e); else verEncargoTodo(e.id); }, leer: () => responder('léeme el encargo', o.porVoz) }), () => p));
+    ir(p, { de: () => verEncargos({}) }); vigilaEncargos(p);
+    if (!o.refresco) conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz });
+  }
+  function verEncargoVoy(e, o = {}) {
+    let p = null; const toca = que => () => { dejaDeOir(); callar(); T.encargoTocar(e.id, que); };
+    p = P.encargoVoy(Object.assign({}, e, { voz: !!o.porVoz }), conOido(Object.assign(base(), { pausar: toca('pausar'), seguir: toca('seguir'), cancelar: toca('cancelar') }), () => p));
+    p.encargo = e.id; ir(p, { de: () => verEncargos({}) }); vigilaEncargos(p);
+    if (!o.refresco) conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz });
+  }
+  function verEncargoTodo(id) {
+    const e = json(T && T.encargo && T.encargo(id), {}); if (!e.id) return verEncargos({}); let p = null, seguro = 0;
+    p = P.encargoTodo(e, conOido(Object.assign(base(), { leer: () => di([e.texto, ...(e.filas || []).slice(1, 9).map(f => e.cols.map(k => f[k]).filter(Boolean).join(', '))].filter(Boolean).join('. ')),
+      borrar: () => { if (Date.now() - seguro > 5000) { seguro = Date.now(); tostada('Toca otra vez para borrarlo con lo que trajo.'); if (S.leer) di('¿Lo borro? Toca otra vez para borrarlo con lo que trajo.'); return; } T.encargoTocar(e.id, 'borrar'); } }), () => p));
+    p.encargo = e.id; ir(p, { de: () => verEncargos({}) });
+  }
+  /** Llegó algo nuevo del servidor, o se pausó, siguió o borró uno. */
+  function encargosCambio(d) {
+    if (d && d.texto) { tostada(d.texto); if (S.leer) di(d.texto); }
+    const p = escena.actual; if (en('encargos')) return verEncargos({ refresco: true });
+    if (en('encargo-voy')) { const e = encargos().find(x => x.id === p.encargo); return e && andando(e) ? verEncargoVoy(e, { refresco: true }) : verEncargos({ refresco: true }); }
+    if (en('encargo-todo') && d && d.ok && d.texto) verEncargos({});
+  }
+  function verEncargoNuevo(x, texto, porVoz) {
+    let p = null; p = P.encargoNuevo(Object.assign({}, x, { voz: !!porVoz }), conOido(Object.assign(base(), { empezar: () => responder('sí, empieza', porVoz), cambiar: () => responder('cambiar algo', porVoz) }), () => p));
+    ir(p); conversar(p, { texto, porVoz: porVoz || conDictado(), mudo: !(porVoz || S.leer) });
+  }
+  function verEncargoPlan(texto, porVoz) {
+    let p = null; p = P.encargoPlan({ voz: !!porVoz }, conOido(Object.assign(base(), { ahora: () => responder('búscalo ahora', porVoz), ver: () => responder('ver avanzado', porVoz) }), () => p));
+    ir(p); conversar(p, { texto, porVoz: porVoz || conDictado(), mudo: !(porVoz || S.leer) });
   }
 
   // ── Emergencia: a quién llama y le escribe Nexa cuando dices «nexa, ayuda» ───
@@ -1222,6 +1266,7 @@
         va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
         va('Lo que hago sola', () => verSolas({})),
+        ...(json(T.encargos && T.encargos(), {}).hay ? [va('Tus encargos', () => { verEncargos({}); if (T.encargosMirar) T.encargosMirar(); })] : []),
         ...(PUB ? [] : [va('Permisos de Nexa', () => verPermisos())]));
     }
     ir(p, { de: verAjustes });

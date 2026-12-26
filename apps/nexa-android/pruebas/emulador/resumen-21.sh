@@ -1,0 +1,17 @@
+# Las comprobaciones del tramo 21 (0.7: tus encargos). Lo carga resumen.sh.
+A='=== 0.7 TUS ENCARGOS'
+ok "sin la casa encendida no promete: ofrece buscarlo en el momento" "tramo '$A' '--- SIN LA CASA ---' | grep -q 'Todavía no puedo seguir con el celular apagado' && ! tramo '$A' '--- SIN LA CASA ---' | grep -q 'encargos: empezó'"
+ok "sin Avanzado lo dice una vez y lo busca ya" "tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'panel: hoja «Seguir con el celular apagado\|panel: hoja «' && tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'panel: dice «Lurveta es una plataforma'"
+ok "«gracias» la calla sin gastar una pregunta" "tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'conversación: cerrada por la persona'"
+ok "con Avanzado lo repite, se corrige hablando y empieza con el «sí»" "tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'de menos de \$2.500.000' && tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'encargos: empezó uno'"
+ok "un «no» no deja ninguno: hay uno solo en el servidor" "tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'encargos en el servidor: 1\$'"
+ok "mientras hay uno andando, pregunta sola si terminó" "! tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'trabajo programado: 0\$'"
+ok "«¿cómo vas?» dice el paso y cuánto lleva del tope" "tramo '--- SE ENCARGA ---' '--- COMO VA ---' | grep -q 'Llevo 11 minutos de 30'"
+ok "se pausa y sigue hablando" "tramo '--- SE ENCARGA ---' '--- COMO VA ---' | grep -q 'Listo, dejé en pausa' && tramo '--- SE ENCARGA ---' '--- COMO VA ---' | grep -q 'Listo, sigo con el de'"
+ok "termina con el celular bloqueado: avisa sin decirlo en voz alta" "! tramo '--- COMO VA ---' '--- TERMINA BLOQUEADO ---' | grep -q 'avisos del encargo: 0\$' && tramo '--- COMO VA ---' '--- TERMINA BLOQUEADO ---' | grep -q 'dicho con el celular bloqueado: 0\$'"
+ok "bloqueado no lee lo que trajo" "! tramo '--- COMO VA ---' '--- TERMINA BLOQUEADO ---' | grep -q 'encargo leído\|Modelo C es el más barato'"
+ok "al desbloquear lo cuenta" "tramo '--- COMO VA ---' '--- TERMINA BLOQUEADO ---' | grep -q 'panel: dice «Terminé un encargo'"
+ok "muestra la tabla y la lee, sin dejarla en el registro" "tramo '--- TERMINA BLOQUEADO ---' '--- LO QUE TRAJO ---' | grep -q 'panel: página «tus encargos»' && tramo '--- TERMINA BLOQUEADO ---' '--- LO QUE TRAJO ---' | grep -q 'encargo leído' && ! tramo '--- TERMINA BLOQUEADO ---' '--- LO QUE TRAJO ---' | grep -q '2.390.000'"
+ok "borrar pregunta: con «no» queda, con «sí» se va" "tramo '--- LO QUE TRAJO ---' '--- BORRAR ---' | grep -q 'después del no: 3\$' && tramo '--- LO QUE TRAJO ---' '--- BORRAR ---' | grep -q 'después del sí: 2\$'"
+ok "comprar en un encargo, no: lo haces tú" "tramo '--- LO QUE TRAJO ---' '--- BORRAR ---' | grep -q 'mover plata lo haces tú'"
+ok "en la app: el nuevo, el que va y lo que trajo" "tramo '--- BORRAR ---' '--- EN LA APP ---' | grep -q 'Un encargo¿Lo empiezo' && tramo '--- BORRAR ---' '--- EN LA APP ---' | grep -q 'Sigo con tu encargo' && tramo '--- BORRAR ---' '--- EN LA APP ---' | grep -q 'Tu tabla está lista'"

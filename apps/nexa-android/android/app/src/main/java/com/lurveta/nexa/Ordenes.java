@@ -652,10 +652,22 @@ final class Ordenes {
         return "que " + texto;
     }
 
+    // Al hablar no hay comas: «silencia el celular baja el brillo» son dos órdenes. Sin esto se hacía una y la otra se perdía callada.
+    // Solo entre órdenes del propio celular, para no partir una canción, una búsqueda ni lo que se le dice a alguien
+    private static final String SUELTA = "(?:(?:baja|bajale|sube|subele|pon|ponme|prende|prendeme|enciende|apaga|silencia|activa|desactiva|quita|bloquea|leeme|lee|abre)(?: (?:al?|el|la|los|las|mi|mis|un poco|un poquito)){1,2} (?:brillo|volumen|linterna|celular|telefono|musica|wifi|bluetooth|pantalla|mensajes|notificaciones|avisos|agenda|datos|modo avion|modo oscuro|camara)|(?:pon|ponme) musica|silencia todo)";
+    private static final Pattern PEGADAS = Pattern.compile("\\b" + SUELTA + "(?: (?!y |e |que |no |luego |despues |o |cuando |a las )[a-z0-9%]+){0,3}?( )(?=" + SUELTA + "\\b)");
+    static String pegadas(String t) {
+        for (int i = 0; i < 5; i++) {
+            String l = Encargos.igual(t); if (Pattern.compile("\\b(?:cancion|video|busca|dile|digale|escrib|manda|mensaje a|nota|llamad[ao]|titulad|diga|recuerd)").matcher(l).find()) return t;
+            Matcher m = PEGADAS.matcher(l); if (!m.find()) return t; t = t.substring(0, m.start(1)) + " y " + t.substring(m.end(1));
+        }
+        return t;
+    }
     static String entender(String texto) {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
         original = original.replaceAll("(?i)^(?:(?:oye|hey|ok|hola)[ ,]+)?nexa[ ,:]+", "").replaceAll("(?i)[ ,]+por favor$", "").replaceAll("(?i)^por favor[ ,]+", "").trim();
+        original = pegadas(original);
         // 0.7: «borra todo lo que sabes de mí». Pregunta antes de borrar
         if (Limites.pideBorrarLoMio(original)) return "[{\"tipo\":\"borrar_datos\"}]";
         String planes = Compra.pide(original);
@@ -673,6 +685,9 @@ final class Ordenes {
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
+        // 0.7, lámina 14: «búscame tres portátiles baratos y me avisas»: un encargo largo, que sigue con el celular apagado
+        String encargo = Encargos.entender(original);
+        if (encargo != null) return "[" + encargo + "]";
         // 0.7: lo que arranca solo («cuando conecte los audífonos, pon mi música»). Va antes de todo lo que mira solo la acción
         String sola = Automaticas.entender(original);
         if (sola != null) return "[" + sola + "]";

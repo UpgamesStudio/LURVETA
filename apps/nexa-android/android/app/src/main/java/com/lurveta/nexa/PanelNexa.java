@@ -409,6 +409,9 @@ final class PanelNexa {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
                 else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
+            // «Gracias» mientras ella habla o recién despertada, sin una pregunta en el aire: es para callarla, no para conversar
+            } else if (!pregunta && !s.esperando() && Parecido.llano(t).matches(CIERRE) && Parecido.llano(t).matches(".*\\b(?:gracias|eso (?:es|era) todo|nada mas|chao|adios|hasta luego)\\b.*")) {
+                Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return;
             }
             fallos = 0;
             decir(t);

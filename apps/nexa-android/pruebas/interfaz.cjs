@@ -92,6 +92,8 @@ const TELEFONO = () => {
     solas: () => JSON.stringify({ solas: t.solas || [] }),
     solaPoner: (id, si) => { anota('solaPoner', id, si); const x = (t.solas || []).find(y => y.id === id); if (x) x.activa = si; return !!x; },
     solaBorrar: id => { anota('solaBorrar', id); t.solas = (t.solas || []).filter(y => y.id !== id); return true; },
+    encargos: () => JSON.stringify({ encargos: t.encargos || [], hay: !!t.encargos }), encargo: id => JSON.stringify((t.encargos || []).find(e => e.id === id) || {}),
+    encargosMirar: () => anota('encargosMirar'), encargoTocar: (id, que) => anota('encargoTocar', id, que),
     pagos: rango => { anota('pagos', rango); return JSON.stringify(t.pagos || {}); },
     recordatorioPagado: id => { anota('recordatorioPagado', id); const x = t.pagos.sinDecir.find(f => f.id === id); t.pagos.sinDecir = t.pagos.sinDecir.filter(f => f.id !== id); t.pagos.pagados.push(Object.assign({}, x, { sub: 'Vuelve el 24 de enero' })); return 'Listo, pagar Railway ya quedó. Te lo vuelvo a recordar el 24 de enero.'; },
     recordatorioDeshacer: () => { anota('recordatorioDeshacer'); if (!t.borrado) return false; t.recordatorios.push(t.borrado); t.borrado = null; return true; },
@@ -640,6 +642,45 @@ const RESPUESTAS = {
     await boton(p, 'Borrarla').click();
     await llega(p, 'solas');
     c.prueba('borrarla la quita de la lista', (await tel(p)).some(l => l[0] === 'solaBorrar' && l[1] === 's1') && (await p.locator('.ob-pantalla:not([inert]) .ob-sola').count()) === 1, await texto(p));
+    await escribe(p, 'recuérdame algo').catch(() => {}); await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
+    if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
+
+    // ── 7c · Tus encargos (lámina 14) ───────────────────────────────────────
+    c.seccion('Tus encargos');
+    const NUEVO = { cab: 'Te traigo', trae: 'Tres portátiles', sean: ['De menos de $2.500.000'], como: 'Que sean', tope: 'Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.' };
+    const VIVO = { id: 'e1', titulo: 'Tres portátiles', estado: 'trabajando', va: 2, tope: 30, usado: 11, topeTxt: 'Tope de este encargo: 30 minutos. Van 11.', resumen: 'Voy en el paso 2 de 3', pasos: [{ texto: 'Buscar los modelos', estado: 'ok' }, { texto: 'Mirar precios en seis tiendas', detalle: 'Voy por la cuarta', estado: 'va' }, { texto: 'Hacerte la tabla', estado: 'falta' }] };
+    await escribe(p, 'recordatorio: búscame tres portátiles y me avisas');
+    await fin(p, { codigo: 'PREGUNTA', espera: true, pregunta: { tipo: 'encargo', falta: 'empezar' }, pasos: [{ accion: 'encargo', ok: true, texto: 'Te busco tres portátiles. ¿Lo empiezo?', dato: { encargo: NUEVO } }] });
+    await llega(p, 'encargo-nuevo');
+    c.prueba('un encargo se repite en piezas y dice el tope y cuántos lleva', /¿Lo empiezo\?/.test(await texto(p)) && /De menos de \$2\.500\.000/.test(await texto(p)) && /Llevas 6 de 30/.test(await texto(p)), await texto(p));
+    await foto(p, '22g-encargo-nuevo');
+    await boton(p, 'Sí, empieza').click();
+    await hasta(p, () => window.__tel.llamadas.some(l => l[0] === 'pedir' && l[1] === 'sí, empieza'));
+    await p.evaluate(x => { window.__tel.encargos = [x]; }, VIVO);
+    await fin(p, { pasos: [{ accion: 'encargo', ok: true, texto: 'Listo, ya lo empecé. Puedes apagar el celular.', dato: { encargos: [] } }] });
+    await llega(p, 'encargo-voy');
+    c.prueba('el que va muestra el paso, el tope y cómo pararlo', /2 de 3/.test(await texto(p)) && /Voy por la cuarta/.test(await texto(p)) && /Van 11/.test(await texto(p)) && /Cancelarlo/.test(await texto(p)), await texto(p));
+    await foto(p, '22h-encargo-voy');
+    await boton(p, 'Pausar').click();
+    c.prueba('«Pausar» pausa ese', (await tel(p)).some(l => l[0] === 'encargoTocar' && l[1] === 'e1' && l[2] === 'pausar'));
+    await p.evaluate(x => { window.__tel.encargos = [Object.assign({}, x, { estado: 'pausa', motivo: 'Lo pausaste tú.' })]; }, VIVO);
+    await aviso(p, 'encargo-tocado', { ok: true, texto: 'Listo, dejé en pausa el de tres portátiles.' });
+    await hasta(p, () => /está en pausa/.test(document.querySelector('.ob-pantalla:not([inert])').innerText));
+    c.prueba('en pausa dice por qué y ofrece seguir', /Lo pausaste tú/.test(await texto(p)) && /Seguir/.test(await texto(p)), await texto(p));
+    await p.evaluate(x => { window.__tel.encargos = [Object.assign({}, x, { estado: 'listo', fin: 'Terminé a las 4:12 p. m., con tu celular apagado.', texto: 'El C es el más barato.', cols: [0, 1, 3], filas: [['Portátil', 'Memoria', 'Tienda', 'Precio'], ['Modelo A', '16 GB', 'La grande', '$2.390.000'], ['Modelo B', '16 GB', 'Otra', '$2.480.000']] }), Object.assign({}, x, { id: 'e2', titulo: 'Cursos de inglés', estado: 'fila', resumen: 'En fila, sigue después', pasos: [], va: 0 })]; }, VIVO);
+    await aviso(p, 'encargos', { red: true });
+    await llega(p, 'encargos');
+    c.prueba('al terminar sale la tabla con el precio de última y los demás debajo', /Tu tabla está lista/.test(await texto(p)) && /Precio/.test(await texto(p)) && !/La grande/.test(await texto(p)) && /Cursos de inglés/.test(await texto(p)), await texto(p));
+    await foto(p, '22i-encargos');
+    await boton(p, 'Abrir').click();
+    await llega(p, 'encargo-todo');
+    c.prueba('«Abrir» muestra todas las columnas', /La grande/.test(await texto(p)) && /El C es el más barato/.test(await texto(p)), await texto(p));
+    await foto(p, '22j-encargo-todo');
+    await boton(p, 'Borrarlo').click();
+    c.prueba('un toque no borra lo que trajo', !(await tel(p)).some(l => l[0] === 'encargoTocar' && l[2] === 'borrar'));
+    await boton(p, 'Borrarlo').click();
+    c.prueba('el segundo toque sí', (await tel(p)).some(l => l[0] === 'encargoTocar' && l[1] === 'e1' && l[2] === 'borrar'));
+    await p.evaluate(() => { window.__tel.encargos = null; });
     await escribe(p, 'recuérdame algo').catch(() => {}); await p.goBack(); await hasta(p, () => document.querySelectorAll('.ob-pantalla').length === 1);
     if ((await cual(p)) !== 'conversacion') await escribe(p, 'recuérdame algo').catch(() => {});
 

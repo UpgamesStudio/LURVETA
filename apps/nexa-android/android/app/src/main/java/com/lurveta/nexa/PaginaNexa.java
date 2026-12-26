@@ -168,6 +168,35 @@ final class PaginaNexa extends View {
         return this;
     }
 
+    /** Lámina 14: un tramo del aro por cada paso. Los hechos van llenos, el que va llega hasta el punto y los que faltan quedan apagados. */
+    PaginaNexa tramos(float cx, float cy, float r, float w, int total, int va, boolean anda) {
+        final int n = Math.max(1, Math.min(total, 12)), hechos = Math.max(0, Math.min(va - 1, n - 1)); final float seg = 360f / n, abre = n == 1 ? 9 : 7;
+        for (int i = 0; i < n; i++) if (i != hechos || va == 0) arco(cx, cy, r, w, -90 + i * seg + abre, seg - 2 * abre, i < hechos ? CR : CA2);
+        if (va > 0) { float a = -90 + hechos * seg + abre, d = (seg - 2 * abre) * .585f; if (n > 1) arco(cx, cy, r, w, a, seg - 2 * abre, CA2); arco(cx, cy, r, w, a, d, CR); double q = Math.toRadians(a + d); if (anda) C(cx + r * (float) Math.cos(q), cy + r * (float) Math.sin(q), w * .8f, AM); }
+        return this;
+    }
+    private void arco(float cx, float cy, float r, float w, float de, float mide, int color) {
+        pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(w * k); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(color); c.drawArc(new RectF(x(cx - r), y(cy - r), x(cx + r), y(cy + r)), de, mide, false, p); });
+    }
+    /** El texto que cabe en ese ancho; si no cabe entero, con puntos. */
+    String corta(String t, boolean med, float z, float ancho) {
+        p.setTypeface(med ? media : normal); p.setTextSize(z); if (p.measureText(t) <= ancho) return t;
+        String s = t; while (s.length() > 1 && p.measureText(s.trim() + "…") > ancho) s = s.substring(0, s.length() - 1); return s.trim() + "…";
+    }
+    /** Lo que cabe en n renglones de ese ancho. */
+    String renglones(String t, float z, float mw, int n) {
+        p.setTypeface(normal); p.setTextSize(z); List<String> l = envolver(t.replaceAll("\\s+", " ").trim(), mw); if (l.size() <= n) return t.replaceAll("\\s+", " ").trim();
+        String u = l.get(n - 1); int e = u.lastIndexOf(' '); return String.join(" ", l.subList(0, n - 1)) + " " + (e > 0 ? u.substring(0, e) : u) + "…";
+    }
+    /** Un botón a todo lo ancho con el micrófono, como «Encárgame otro». */
+    PaginaNexa botonMic(float y, float h, String t, String d) {
+        R(24, y, 342, h, h / 2, CR); final float z = crece(t, true, 19, 342 - 90); p.setTypeface(media); p.setTextSize(z); final float w = p.measureText(t), mx = 207 - w / 2 - 19, my = y + h / 2;
+        T(207, my + 6.5f, t, true, 19, BG, 'm', 342 - 90);
+        pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f * k); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(BG);
+            c.drawRoundRect(new RectF(x(mx - 3.1f), y(y) + (h / 2 - 9.1f) * k, x(mx + 3.1f), y(y) + (h / 2 + 1.9f) * k), 3.1f * k, 3.1f * k, p); c.drawArc(new RectF(x(mx - 6.5f), y(y) + (h / 2 - 6) * k, x(mx + 6.5f), y(y) + (h / 2 + 5.3f) * k), 0, 180, false, p); c.drawLine(x(mx), y(y) + (h / 2 + 5.3f) * k, x(mx), y(y) + (h / 2 + 9.1f) * k, p); });
+        zona(24, y, 342, h, d); return this;
+    }
+
     /** La palomita del dibujo. */
     PaginaNexa ok(float x0, float y0, float z, int color, float w) {
         pinceles.add(c -> {
