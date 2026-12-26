@@ -549,6 +549,103 @@ _a["ext_E"], _a["ext_E_off"] = _junta([x[3] for x in EXTRAP])
 np.savez_compressed(os.path.join(SALIDA, "puntajes.npz"), **_a)
 json.dump({"neg": [[k, v[1]] for k, v in _neg], "pos": [[x[0], x[1], x[4], x[6]] for x in POSP], "ext": [[x[0], x[4]] for x in EXTRAP]},
           open(os.path.join(SALIDA, "puntajes.json"), "w"), ensure_ascii=False)
+# ───────────────────────── Confirmar por el texto ─────────────────────────
+# Cada vez que el detector se acerca a «nexa» (aunque no llegue al umbral) se pasa un trozo corto del audio (2 s antes
+# del final del nombre y 1 s después) por un reconocedor que corre dentro del teléfono, y se mira si el texto empieza
+# por un nombre de la lista. Solo se guardan sí/no y las primeras palabras; nunca el audio.
+NOMBRES = re.compile(r"^(?:nexa|nexsa|neksa|nekza|neza|nesa|netza|netsa|nitza|nitsa|nitsha|niza|nisa|nicsa|alexa|alexia|aleksa|alesa|lexa|next|nexo|nexus)$")
+RELLENO = {"oye", "oiga", "hey", "ey", "ei", "hola", "ok", "okay", "okey", "bueno", "ay", "uy", "eh", "mira", "buenos", "dias", "días", "buenas", "a", "ver", "y", "pues", "ya", "este", "ah"}
+
+
+def llano(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9 ]+", " ", t).split()
+
+
+def llama(texto):
+    """¿El texto llama a Nexa? Un nombre de la lista al empezar (tras saludos o muletillas), o al final de una orden corta."""
+    w = llano(texto)
+    for i, x in enumerate(w[:4]):
+        if NOMBRES.match(x):
+            return all(y in RELLENO for y in w[:i])
+        if x not in RELLENO:
+            break
+    return 2 <= len(w) - 1 <= 7 and bool(NOMBRES.match(w[-1]))
+
+
+def eventos(sd, sv, L=0.3, V=0.1):
+    c = np.flatnonzero((sd >= L) & (sv >= V)); t = []; i = -99
+    for x in c:
+        if x >= i:
+            t.append(int(x)); i = x + 25
+    return t
+
+
+def ventana(audio, j):
+    fin = 0.08 * j + 1.96
+    a, b = int(max(0, fin - 2.0) * SR), int(min(len(audio) / SR, fin + 1.0) * SR)
+    return audio[a:b]
+
+
+TXT = {}
+try:
+    from vosk import Model as VModel, KaldiRecognizer, SetLogLevel
+    SetLogLevel(-1)
+    _vm = VModel(os.environ.get("VOSK_MODELO", ""))
+
+    def _vosk(a):
+        r = KaldiRecognizer(_vm, SR); r.AcceptWaveform((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())
+        return json.loads(r.FinalResult()).get("text", "")
+    TXT["vosk pequeño"] = _vosk
+except Exception as e:
+    p("  sin vosk: %s" % e)
+try:
+    from faster_whisper import WhisperModel
+    for tam in ("tiny", "base"):
+        _wm = WhisperModel(tam, device="cpu", compute_type="int8")
+
+        def _wh(a, _wm=_wm):
+            seg, _ = _wm.transcribe(a.astype(np.float32), language="es", beam_size=1, vad_filter=False, condition_on_previous_text=False,
+                                   initial_prompt="Nexa, Nitza, Alexa.")
+            return " ".join(x.text for x in seg)
+        TXT["whisper " + tam] = _wh
+except Exception as e:
+    p("  sin whisper: %s" % e)
+
+p("3b. Confirmar por el texto con: %s" % ", ".join(TXT) if TXT else "3b. sin reconocedores")
+CONF = {"neg": [], "pos": [], "ext": []}
+T1 = time.time()
+if TXT:
+    for k, ((sd, sv), horas, E) in NEGP.items():
+        for j in eventos(sd, sv):
+            w = ventana(NEG[k], j); r = {"cual": k, "j": j}
+            for nom, f in TXT.items():
+                t = f(w); r[nom] = llama(t); r[nom + " palabras"] = " ".join(llano(t)[:4])
+            CONF["neg"].append(r)
+    for n, (tipo, fnom, clip, lead, vz) in enumerate(POS):
+        sd, sv = POSP[n][2], POSP[n][3]
+        for j in eventos(sd, sv):
+            if j < POSP[n][4] - 2:
+                continue
+            w = ventana(clip, j); r = {"cual": n, "j": j}
+            for nom, f in TXT.items():
+                r[nom] = llama(f(w))
+            CONF["pos"].append(r)
+    for n, (g, clip, vz) in enumerate(EXTRA):
+        for j in eventos(EXTRAP[n][1], EXTRAP[n][2]):
+            w = ventana(clip, j); r = {"cual": n, "j": j}
+            for nom, f in TXT.items():
+                t = f(w); r[nom] = llama(t); r[nom + " palabras"] = " ".join(llano(t)[:4])
+            CONF["ext"].append(r)
+    json.dump(CONF, open(os.path.join(SALIDA, "confirmar-texto.json"), "w"), ensure_ascii=False)
+    for nom in TXT:
+        p("  %s: neg %d de %d eventos dicen un nombre · llamadas %d de %d · extra %d de %d" % (
+            nom, sum(r[nom] for r in CONF["neg"]), len(CONF["neg"]), sum(r[nom] for r in CONF["pos"]), len(CONF["pos"]),
+            sum(r[nom] for r in CONF["ext"]), len(CONF["ext"])))
+    p("  en %.0f s" % (time.time() - T1))
+
 res = []
 for nombre, regla in REGLAS:
     fila = {"regla": nombre, "falsos": {}, "aciertos": {}, "demora_ms": 0}

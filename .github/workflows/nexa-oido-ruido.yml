@@ -41,6 +41,9 @@ jobs:
           python -m pip install --quiet --no-deps "openwakeword==0.6.0"
           python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
           python -c "import openwakeword.utils as u; u.download_models()" || true
+          # Reconocedores que corren dentro del teléfono, para confirmar el nombre por el texto (Apache 2.0 y MIT)
+          python -m pip install --quiet vosk faster-whisper
+          curl -fsSL -o "$RUNNER_TEMP/vosk.zip" https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip && unzip -q "$RUNNER_TEMP/vosk.zip" -d "$RUNNER_TEMP" || true
       - name: El detector de la app
         run: |
           git fetch -q origin "$RAMA_APP"
@@ -50,7 +53,7 @@ jobs:
       - name: Medir
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
-          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
+          VOSK_MODELO="$RUNNER_TEMP/vosk-model-small-es-0.42" MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-ruido.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
       - name: Resumen
         if: always()
         run: |
