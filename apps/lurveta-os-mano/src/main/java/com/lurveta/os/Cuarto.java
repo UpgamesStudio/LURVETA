@@ -16,7 +16,7 @@ final class Cuarto {
     final Inicio d = new Inicio(); private final Giro giro; private Inicio.Pluma p; double H = ALTO;
     /** entrada, cuarto, juego o medidas. */
     String pantalla = "entrada", titulo = "Junta el pulgar y el índice para elegir", aviso = ""; String[] lineas; boolean puede = true;
-    String hora = "", dia = "", que = "", cuando = ""; final List<Fila> apps = new ArrayList<>(); String nexa = ""; boolean mirando;
+    String hora = "", dia = "", que = "", cuando = ""; final List<Fila> apps = new ArrayList<>(); String nexa = ""; boolean mirando; /** Nexa está oyendo: se ve en cualquier pantalla, y se puede cerrar. */ boolean oye; String oido = "";
     final Ventanas ventanas = new Ventanas(); Puntos juego; final List<String[]> medidas = new ArrayList<>(); boolean hay, cerrada; double x, y;
     final List<Inicio.Zona> zonas = new ArrayList<>();
 
@@ -29,7 +29,13 @@ final class Cuarto {
         p = d.p = q; d.A = 1; zonas.clear(); p.guardar(); p.alfa(1); double sube = Math.max(0, d.bordeAlto - 44), baja = H - ALTO - Math.max(0, d.bordeBajo - 28);
         switch (pantalla) { case "cuarto": cuarto(); salir(baja); break; case "juego": juego(sube); salir(baja); break; case "medidas": medidas(sube, baja); break; default: entrada(sube, baja); }
         if ((pantalla.equals("cuarto") || pantalla.equals("juego")) && !aviso.isEmpty()) { p.peso(500); double a = p.ancho(aviso, 16) + 36; d.caja((W - a) / 2, 46 + sube, a, 44, 22, SALIR); d.tx(W / 2, 58 + sube, 16, aviso, Inicio.AMBAR, 500, 'c'); }
+        if (oye) oyendo(sube, baja);
         if (hay && !pantalla.equals("entrada") && !pantalla.equals("medidas")) cursor(x * W, y * H); p.restaurar();
+    }
+    /** Con la cámara delante, la burbuja de Nexa está guardada: que está oyendo lo dice esta pastilla. Tocarla la calla. */
+    private void oyendo(double sube, double baja) {
+        String s = d.corto(oido.isEmpty() ? "Te oigo" : oido, 17, 500, 210); p.peso(500); double a = Math.max(210, p.ancho(s, 17) + 88), x = (W - a) / 2, y = pantalla.equals("cuarto") || pantalla.equals("juego") ? 709 + baja : pantalla.equals("entrada") ? 623 + baja : 98 + sube;
+        d.caja(x, y, a, 54, 27, 0xF2151418); d.camino(x, y, a, 54, 27); p.trazo(Inicio.CREMA, 1.5); d.logo(x + 16, y + 14, 24); d.tx(x + 50, y + 16, 17, s, Inicio.CREMA, 500); d.icono("x", x + a - 24, y + 27, 18, 1.8, Inicio.CREMA); zona("calla", "Nexa te oye. Toca para que deje de oír", x, y, a, 54);
     }
     private void boton(String id, String s, double y, double h, boolean claro, double z) { d.caja(24, y, 342, h, 40, claro ? Inicio.CREMA : Inicio.TARJETA); d.tx(W / 2, y + h / 2 - .6 * z, z, s, claro ? Inicio.FONDO : Inicio.CREMA, 500, 'c'); zona(id, s, 24, y, 342, h); }
     private void entrada(double s, double b) {
@@ -74,6 +80,7 @@ final class Cuarto {
     int elegido(Ventanas.V v, double a, double b) { for (int i = n - 1; i >= Math.max(0, n - visto.length); i--) { double[] q = visto[i % visto.length]; if (q[0] == a && q[1] == b) return (int) q[2]; } return fila(v, a, b); }
 
     private void salir(double b) { d.caja(90, 775 + b, 210, 46, 23, SALIR); d.tx(W / 2, 787 + b, 16, "Salir", Inicio.CREMA, 500, 'c'); zona("salir", "Salir", 90, 768 + b, 210, 60); }
+    boolean enCalla(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("calla")) return a * W >= z.x - 8 && a * W <= z.x + z.w + 8 && b * H >= z.y - 8 && b * H <= z.y + z.h + 4; return false; }
     boolean enSalir(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("salir")) return a * W >= z.x - 10 && a * W <= z.x + z.w + 10 && b * H >= z.y - 8 && b * H <= z.y + z.h + 20; return false; }
     private void juego(double s) {
         Puntos j = juego; if (j == null) return; double cx = j.cx * W, cy = j.cy * H; d.aro(cx, cy, 104, 17, -45, 21, 1, 0); for (Puntos.P o : j.puntos) d.disco(o.x * W, o.y * H, o.r * W * (o.cogido ? 1.35 : 1), Inicio.AMBAR);

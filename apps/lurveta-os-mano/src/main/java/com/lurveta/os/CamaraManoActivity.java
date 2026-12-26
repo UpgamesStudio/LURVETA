@@ -73,6 +73,9 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     private boolean envia(int que, String op, Bundle b) { if (puente == null) return false; try { Message x = Message.obtain(null, que); x.replyTo = vuelta; b.putString("op", op); x.setData(b); puente.send(x); return true; } catch (RemoteException e) { return false; } }
     private void deNexa(Bundle b) {
         String op = b.getString("op", ""), t = b.getString("texto", ""); if (t.length() > 2000) t = t.substring(0, 2000);
+        // Que está oyendo se ve también aquí: con la cámara delante, su burbuja está guardada
+        if (op.equals("oir")) { if (!q.oye) capa.announceForAccessibility("Nexa te oye"); q.oye = true; q.oido = ""; Log.i(TAG, "ra: Nexa oye, a la vista"); capa.invalidate(); return; }
+        if (op.equals("palabras")) { q.oido = t; capa.invalidate(); return; } if (op.equals("nivel") || op.equals("abrio")) return; if (q.oye && !op.equals("hoy")) { q.oye = false; capa.invalidate(); }
         switch (op) {
             case "hoy": q.que = b.getString("que", ""); q.cuando = q.que.isEmpty() ? "" : Inicio.decirHora(b.getDouble("hora")); break;
             case "pensar": q.mirando = true; break; case "decir": case "preguntar": case "fallar": q.mirando = false; q.nexa = t; capa.announceForAccessibility(t); break;
@@ -125,7 +128,7 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
 
     // ── Lo que hace la mano (y el dedo en la pantalla, por el mismo camino) ──
     @Override public void toca(double x, double y) {
-        capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (q.enSalir(x, y)) { salir(); return; } if (q.juego != null) { if (q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } return; }
+        capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (q.enSalir(x, y)) { salir(); return; } if (q.enCalla(x, y)) { boton("calla"); return; } if (q.juego != null) { if (q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } return; }
         Ventanas.V v = q.ventanas.en(x, y); Log.i(TAG, "mano: toca " + (v == null ? "nada" : v.id)); if (v == null) return; if (v.id.equals("nexa")) mira(); else if (v.id.equals("apps")) abre(q.elegido(v, x, y));
     }
     private void jugar() { q.juego = new Puntos(System.nanoTime(), q.H / Cuarto.W); q.pantalla = "juego"; Log.i(TAG, "juego: empieza"); capa.invalidate(); }
@@ -138,7 +141,7 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     @Override public void suelta(double x, double y, boolean fue) { if (q.juego != null) { q.juego.mueve(x, y); if (q.juego.suelta(fue)) { capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); Log.i(TAG, "juego: van " + q.juego.hechos()); } } else { q.ventanas.mueve(x, y); if (q.ventanas.agarrada() != null) Log.i(TAG, "mano: suelta " + q.ventanas.agarrada().id); q.ventanas.suelta(); } }
     /** Los botones, también para TalkBack. */
     private void boton(String id) {
-        switch (id) { case "empezar": empezar(); break; case "no": case "listo": finish(); break; case "salir": salir(); break; case "juego": if (q.juego != null && q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } break; case "v:nexa": mira(); break; default: if (id.startsWith("a:")) abre(Integer.parseInt(id.substring(2))); }
+        switch (id) { case "empezar": empezar(); break; case "no": case "listo": finish(); break; case "salir": salir(); break; case "juego": if (q.juego != null && q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } break; case "v:nexa": mira(); break; case "calla": q.oye = false; envia(PuenteInicio.A_NEXA, "cancelar", new Bundle()); capa.invalidate(); break; default: if (id.startsWith("a:")) abre(Integer.parseInt(id.substring(2))); }
     }
     /** Un toque y ya salió. Si duró lo suficiente para medir, antes muestra cómo anduvo. */
     private void salir() { Medidas x = m; boolean si = andando && x != null && x.dura() >= 20_000; parar(); if (!si) { finish(); return; } mostrar(x); }
