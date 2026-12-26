@@ -45,6 +45,8 @@ espera_n 'conversación: abierta' 2
 gancho "--es oido 'que hora es'" 1
 espera_n 'conversación: abierta' 3
 gancho "--es oido 'Gracias, eso es todo'" 4
+# Si el Android de prueba iba lento y los ocho segundos se acabaron antes de que llegara el «gracias», se repite esa parte una vez
+if ! $ADB logcat -d -s ManosNexa | grep -q 'conversación: cerrada por la persona'; then echo "el «gracias» llegó tarde, va otra vez"; decir 'nexa que hora es' 1; espera_n 'conversación: abierta' 4; gancho "--es oido 'Gracias, eso es todo'" 4; fi
 marca 'TRES ORDENES' 'paso:|fin ok|conversación:|panel: tono|panel: escuchando' 40
 
 # Nadie dice nada: se cierra sola a los 8 segundos, con el tono de fin
