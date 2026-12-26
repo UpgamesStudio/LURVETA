@@ -1,0 +1,208 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 20:32 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAL9bY1rBawEIT5BW7xcOD53Xkivfd+n0oD4N+Y/AWoPYWaV+Dgk4zn/Oc41vsUn+T8WKf95iU5BRP0hMKDNGXbuhnNOyP6kMyZIcfSScWw94/OPdio2tvODFcqYUMfep48iR7PY+Jf8uiOY1dEPseaYKg49cc2+oC1fhH5hUQv/98ducrvOklkth+yBynUpkitFlCFFjQOtu5JU4NFljqCDsJcDbKIKOISul2RNyyWKbia7CTahNANrul89ZHGa9zk5FwHSFt74elyrrX6BwI1TQDkyXU7xMc4W91boSs0RHXvK7/Dltq4Olqldlcl9LudqtygCqwO7X/fLXAPXu7fv8dFbom3uPgT17gZtOvjyh0TTVI4oDYALaH3xWxpCSiHBV7eYjYCY8NHM9hyMeRNe8Ea7JdhMm7lsn4fjSAnVUwBHjAVGJvHwrcEwrNQR4kkubRIQlv1vckStWzKECWL1BCBuFsTtKVLPaY/YFm9Glj6bcKiIwsjzX9oX301B3ZU+XLpK/C3GMmU0K//kMwxKU3NjxvefH4/n+kqHQyl8nMmlWqdId7tS9sqT4ZhEdRKYyaWehWj6l7PjhaBAE7374L3rP6jmzH3ufD9LF2wvQ9XqQo3tsZ4E0x2Xq5h/zIZ2r/UQRaxZUSVige1Yx6+euyNi7Jb4adGBGPTMwkSj/8CtSjgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1275801000 as it is in the protected range from 0x7f11d5800000 to 0x7f1275a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.contacts][com.android.systemui][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== FRENAR ===
+sin frenar: salió 2
+12-26 20:34:53.876  3412  3561 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 20:34:55.466  3412  3412 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 20:35:06.176  3412  3561 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 20:35:15.883  3412  3412 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-26 20:35:17.145  3412  3561 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 20:35:17.169  3412  3561 I ManosNexa: mensajes: vuelvo al inicio
+12-26 20:35:17.169  3412  3561 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-26 20:35:17.173  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+--- SIN FRENAR ---
+cuenta atrás, «no lo mande»: salió 0, preguntó 0
+cuenta atrás, «cancele»: salió 0, preguntó 0
+cuenta atrás, «cancele eso»: salió 0, preguntó 0
+cuenta atrás, «espérese»: salió 0, preguntó 0
+cuenta atrás, «déjelo así»: salió 0, preguntó 0
+cuenta atrás, «olvídelo»: salió 0, preguntó 0
+cuenta atrás, «pare»: salió 0, preguntó 0
+cuenta atrás, «bórrelo»: salió 0, preguntó 0
+cuenta atrás, «no era para ella»: salió 0, preguntó 0
+cuenta atrás, «aguantá»: salió 0, preguntó 0
+cuenta atrás, «nada, nada»: salió 0, preguntó 0
+cuenta atrás, «uy no»: salió 0, preguntó 0
+cuenta atrás, «ya no importa»: salió 0, preguntó 0
+cuenta atrás, «bueno, ya no importa»: salió 0, preguntó 0
+cuenta atrás, «ya no hace falta»: salió 0, preguntó 0
+cuenta atrás, «no importa ya»: salió 0, preguntó 0
+cuenta atrás, «ya qué»: salió 0, preguntó 0
+cuenta atrás, «no más»: salió 0, preguntó 0
+--- CUENTA ATRAS ---
+es un sí, «sí, no hay problema»: salió 2
+es un sí, «dale, no importa»: salió 2
+es un sí, «cómo no»: salió 2
+es un sí, «mándalo así no más»: salió 2
+es un sí, «dale no más»: salió 2
+es un sí, «déjalo así y mándalo»: salió 2
+su propio «no canceles nada»: salió 2
+la llamada con su propio eco: mCallState=2
+su propia voz: salió 2
+12-26 20:44:49.687  3412  3561 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 20:44:50.101  3412  3412 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «No me esperes». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 20:44:51.572  3412  3412 I ManosNexa: panel: es su propio aviso, la cuenta sigue
+12-26 20:45:00.135  3412  3561 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-26 20:45:05.717  3412  3412 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «No me esperes»
+12-26 20:45:06.888  3412  3561 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-26 20:45:06.901  3412  3561 I ManosNexa: mensajes: vuelvo al inicio
+12-26 20:45:06.901  3412  3561 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «No me esperes»
+12-26 20:45:06.903  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+--- SU VOZ ---
+encima, «no lo mande»: salió 0, avisó 1
+encima, «no se lo mande»: salió 0, avisó 1
+encima, «cancele»: salió 0, avisó 1
+encima, «cancele eso»: salió 0, avisó 1
+encima, «espérese»: salió 0, avisó 1
+encima, «déjelo así»: salió 0, avisó 1
+encima, «bórrelo»: salió 0, avisó 1
+encima, «no era para ella»: salió 0, avisó 1
+encima, «todavía no»: salió 0, avisó 1
+encima, «así no»: salió 0, avisó 1
+encima, «quieto ahí»: salió 0, avisó 1
+encima, «nada nada»: salió 0, avisó 1
+tras el silencio, «no lo mande»: salió 0, avisó 1
+--- ENCIMA ---
+llamada sin frenar: mCallState=2
+palabras sueltas en la llamada: mCallState=2
+«cuelgue» sin nexa, en la llamada: mCallState=2
+colgó al decir que no: mCallState=0
+12-26 20:48:32.150  3412  3412 I ManosNexa: panel: dice «Llamo a Nati.»
+12-26 20:48:36.544  3412  3561 I ManosNexa: paso: Estoy llamando a Nati
+12-26 20:48:36.550  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:48:45.508  3412  3412 I ManosNexa: panel: callada por la persona
+12-26 20:48:52.018  3412  3412 I ManosNexa: panel: callada por la persona
+12-26 20:48:52.029  3412  3412 I ManosNexa: callada: cuelga la llamada que acababa de marcar, true
+--- YA MARCANDO ---
+llamada, «no la llame»: mCallState=0
+llamada, «no la llames»: mCallState=0
+llamada, «no la llamés»: mCallState=0
+llamada, «cancele»: mCallState=0
+llamada, «mejor no»: mCallState=0
+llamada, «espere»: mCallState=0
+llamada sin «nexa», «no la llames»: mCallState=0
+llamada sin «nexa», «cuelgue»: mCallState=0
+llamada sin «nexa», «espérese»: mCallState=0
+--- LLAMADAS ---
+los dos, con «no»: salió 0
+12-26 20:50:37.184  3412  3561 I ManosNexa: paso: Son las 8:50 de la noche
+12-26 20:50:37.184  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:50:37.208  3412  3412 I ManosNexa: panel: dice «Son las 8:50 de la noche.»
+12-26 20:50:41.520  3412  3412 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:50:45.268  3412  3412 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:50:47.885  3412  3561 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 20:50:47.886  3412  3561 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 20:50:48.547  3412  3412 I ManosNexa: panel: dice «¿Le envío a Nati por WhatsApp: «Ya voy», y a mamita por WhatsApp: «Espérame»? Dime sí o no.»
+12-26 20:50:55.750  3412  3561 I ManosNexa: paso: Listo, no envío nada
+12-26 20:50:55.751  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:50:55.928  3412  3412 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-26 20:50:59.889  3412  3412 I ManosNexa: conversación: abierta, escucho sin «nexa»
+--- LOS DOS ---
+los dos, con «ya no importa»: salió 0
+12-26 20:51:01.183  3412  3561 I ManosNexa: paso: Son las 8:51 de la noche
+12-26 20:51:01.184  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:51:01.297  3412  3412 I ManosNexa: panel: dice «Son las 8:51 de la noche.»
+12-26 20:51:05.550  3412  3412 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:51:09.459  3412  3412 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:51:12.059  3412  3561 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 20:51:12.060  3412  3561 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 20:51:12.510  3412  3412 I ManosNexa: panel: dice «¿Le envío a Nati por WhatsApp: «Ya voy», y a mamita por WhatsApp: «Espérame»? Dime sí o no.»
+12-26 20:51:14.052  3412  3412 I ManosNexa: panel: callada por la persona
+12-26 20:51:14.053  3412  3412 I ManosNexa: callada: olvido lo que esperaba respuesta
+--- YA NO ---
+contactos llamados Rosa: 2
+la mamá de Juan: mCallState=0
+12-26 20:51:39.124  3412  3561 I ManosNexa: paso: No encontré a «la mamá de Juan» en tus contactos
+12-26 20:51:39.125  3412  3561 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:51:39.770  3412  3412 I ManosNexa: panel: dice «No encontré a «la mamá de Juan» en tus contactos.»
+--- LA MAMA DE JUAN ---
+dos Rosas, antes de escoger: mCallState=0
+dos Rosas, escogió: mCallState=2
+12-26 20:51:48.385  3412  3561 I ManosNexa: paso: Tengo varios contactos que coinciden con «Rosa»: Rosa terminado en 0 7 0 1, Rosa terminado en 4 4 0 2. ¿A cuál? Dime el nombre completo
+12-26 20:51:48.390  3412  3561 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:51:49.238  3412  3412 I ManosNexa: panel: dice «Tengo varios contactos que coinciden con «Rosa»: Rosa terminado en 0 7 0 1, Rosa terminado en 4 4 0 2. ¿A cuál? Dime el nombre completo.»
+12-26 20:51:57.904  3412  3412 I ManosNexa: panel: dice «Llamo a Rosa.»
+12-26 20:52:02.172  3412  3561 I ManosNexa: paso: Estoy llamando a Rosa
+12-26 20:52:02.173  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+--- DOS ROSAS ---
+charla en la llamada, marcó: mCallState=2
+charla en la llamada, hizo: 0
+12-26 20:52:25.376  3412  3412 I ManosNexa: panel: en una llamada y sin «nexa», no lo tomo como orden
+--- CHARLA EN LLAMADA ---
+Carlos, mientras avisa: mCallState=0
+Carlos, sin frenar: mCallState=2
+12-26 20:52:39.146  3412  3412 I ManosNexa: panel: dice «Llamo a Carlos Policia. Di «espera» si no es.»
+12-26 20:52:47.655  3412  3561 I ManosNexa: paso: Estoy llamando a Carlos Policia
+12-26 20:52:47.656  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+--- CARLOS ---
+Carlos, frenado: mCallState=0
+12-26 20:52:59.403  3412  3412 I ManosNexa: panel: dice «Llamo a Carlos Policia. Di «espera» si no es.»
+12-26 20:53:06.899  3412  3561 I ManosNexa: llamar: la persona la frenó antes de marcar
+12-26 20:53:06.899  3412  3561 I ManosNexa: paso: Listo, no llamé a Carlos Policia
+12-26 20:53:06.900  3412  3561 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:06.912  3412  3412 I ManosNexa: panel: dice «Listo, no llamé a Carlos Policia.»
+--- CARLOS NO ---

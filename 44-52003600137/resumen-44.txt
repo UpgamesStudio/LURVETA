@@ -1,0 +1,21 @@
+✓ sin frenarlo, el mensaje sí sale
+✓ en la cuenta atrás, las 18 formas de decir que no lo paran, sin volver a preguntar
+✓ encima de su voz, las 12 formas lo paran, y la orden que sigue se atiende
+✓ lo que se dice encima sin «nexa» también vale cuando lo anterior se había cerrado por silencio
+✓ dice a quién llama y marca al terminar
+✓ las 6 formas de decir que sí con un «no» adentro («sí, no hay problema», «mándalo así no más») son un sí: sale
+✓ un pedazo de su propio aviso no frena el mensaje
+✓ con la llamada andando, «no», «espérame un momento» o «nexa, espere» no cuelgan
+✓ sin «nexa», «no la llames», «cuelgue» y «espérese» también frenan la llamada antes de marcar
+✓ si ya estaba marcando, «no la llame» cuelga
+✓ las 6 formas frenan la llamada antes de marcar
+✓ dos mensajes sin «nexa»: pregunta por los dos, y con «no» no sale ninguno
+✓ «no canceles nada», del propio mensaje, no lo frena; y su eco no deja esperando la llamada
+✓ «cuelgue» sin «nexa», hablando con alguien, no cuelga
+✓ «ya no importa» a su pregunta es un no: no sale ninguno
+✓ «llama a la mamá de Juan» no llama a «Mamita» ni a otro: dice que no lo tiene
+✓ dos contactos con el mismo nombre: pregunta cuál por cómo termina su número, y llama al escogido
+✓ «llama a Carlos» y solo hay «Carlos Policia»: dice el nombre completo y da tiempo antes de marcar
+✓ …y si le dicen que ese no es, no llama
+✓ con una llamada andando, lo que se oiga sin «nexa» no es una orden
+TRAMO 44: 20 bien · 0 mal
