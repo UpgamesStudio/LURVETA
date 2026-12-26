@@ -1,0 +1,24 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+interruptor: falla=uso
+interruptor: foto=no
+POST /nexus/plan → falla=uso
+POST /nexus/chat → falla=uso
+interruptor: falla=dia
+interruptor: foto=no
+POST /nexus/plan → falla=dia
+POST /nexus/plan → falla=dia
+interruptor: falla=minuto
+interruptor: foto=no
+POST /nexus/plan → falla=minuto
+POST /nexus/plan → falla=minuto
+interruptor: falla=sesion
+interruptor: foto=no
+POST /nexus/plan → falla=sesion
+interruptor: falla=no
+interruptor: foto=no
+interruptor: falla=uso
+interruptor: foto=no
+interruptor: falla=no
+interruptor: foto=no
