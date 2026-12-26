@@ -6318,14 +6318,21 @@ public class ManosNexa extends AccessibilityService {
         CamaraNexa.Resultado r = CamaraNexa.tomar(this, esBillete ? "Billete: frente a la cámara y quieto" : "Apunta hacia lo que quieres que vea", 1, 5000);
         if (r.error != null) { soltar(r); return new Hecho(tipo, false, r.error); }
         burbuja("Mirando…");
+        try { return mirarFoto(r.fotos.get(0), p, esBillete, true); } finally { soltar(r); }
+    }
+
+    /** Una foto ya tomada, a Nexa en el servidor. `parable`: si «para» la corta (la de «Cámara con la mano» llega sola, fuera de una orden). */
+    Hecho mirarFoto(android.graphics.Bitmap f, String p, boolean esBillete, boolean parable) {
+        final String tipo = "camara";
+        if (Ajustes.token(this).isEmpty()) return new Hecho(tipo, false, "Para decirte qué hay al frente necesito tu sesión de Lurveta: abre Nexa y entra");
         String pide = "Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. "
             + (esBillete ? "¿De qué denominación es el billete colombiano que se ve? Responde solo el valor, o di que no se distingue. No digas si es auténtico."
                : p.isEmpty() ? "Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve."
                : p);
         try {
             int[][] medidas = { { 1280, 75 }, { 900, 60 } };
-            for (int k = 0; k < medidas.length && !parar; k++) {
-                JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + enBase64(r.fotos.get(0), medidas[k][0], medidas[k][1]))
+            for (int k = 0; k < medidas.length && !(parable && parar); k++) {
+                JSONObject cuerpo = new JSONObject().put("imagen", "data:image/jpeg;base64," + enBase64(f, medidas[k][0], medidas[k][1]))
                     .put("modo", "preguntar").put("pregunta", recorta(paraFuera(pide), 300)).put("origen", "camara");
                 Red.Respuesta x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000);
                 if (x.status == 429 && "IA_EN_CURSO".equals(x.txt("code"))) { dormir(2500); x = Red.pedir(this, "POST", "/nexus/pantalla", cuerpo, 45000); }
@@ -6347,10 +6354,8 @@ public class ManosNexa extends AccessibilityService {
             }
         } catch (Exception e) {
             Registro.w(TAG, "cámara: fallo al enviar la foto (" + e.getClass().getSimpleName() + ")");
-        } finally {
-            soltar(r);
         }
-        return new Hecho(tipo, false, parar ? "Listo, lo dejé ahí" : "No pude mirar la foto ahora");
+        return new Hecho(tipo, false, parable && parar ? "Listo, lo dejé ahí" : "No pude mirar la foto ahora");
     }
 
     // ── Una foto de la pantalla, para describir también imágenes ────────────────

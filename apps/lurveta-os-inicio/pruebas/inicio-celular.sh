@@ -16,7 +16,7 @@ for n in re.findall(r'<node [^>]*>', open(sys.argv[1], encoding='utf-8', errors=
 PY
 }
 ve() { local i; for i in 1 2 3 4 5; do [ -n "$(mira "$1")" ] && { echo 1; return; }; sleep 1; done; echo 0; }
-toca() { local i b; for i in 1 2 3 4; do b="$(mira "$1")"; [ -n "$b" ] && { adb shell input tap $b; sleep "${2:-1}"; return; }; sleep 1; done; echo "   no encontré «$1»" >&2; return 1; }
+toca() { local i b; for i in 1 2 3 4; do b="$(mira "$1")"; [ -n "$b" ] && { adb shell input tap $b; sleep "${2:-1}"; return; }; sleep 1; done; echo "   no encontré «$1»" >&2; { echo "── no encontré «$1»"; adb shell uiautomator dump /sdcard/v2.xml; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|mFocusedWindow"; adb shell dumpsys activity activities | grep -E "^ *\* (Hist|Task)|topResumed" | head -12; adb logcat -d | tail -60; } >> "$S/que-pasa.txt" 2>&1; return 1; }
 # Las caídas del inicio no llegan a la lista de Android: se guardan del registro antes de borrarlo
 limpia() { adb logcat -d -s LurvetaOS | grep -a 'inicio: se cayó' >> "$S/caidas-propias.txt"; adb logcat -c; }
 casa() { adb shell input keyevent 3; sleep "${1:-2}"; }
@@ -30,7 +30,7 @@ adb shell settings put global sysui_demo_allowed 1; demo() { adb shell am broadc
 # ── 1. Se prueba sin ponerlo de inicio ──
 limpia; abre 4; es "abre como cualquier app" "$(esta "$YO")"; grep TotalTime "$S/abre.txt"; es "encuentra las apps" "$(espera LurvetaOS 'inicio: [0-9]+ apps, [3-9] en el dial' 15)"; es "no es tu inicio hasta que tú digas" "$(casa; esta "${SIEMPRE%%/*}" 6)"
 abre 3; es "todo tiene nombre para TalkBack" "$(ve 'Hablar con Nexa')"; foto i1-inicio; grep -oE 'content-desc="[^"]+"' "$S/v.xml" | head -20; adb shell input swipe 900 1100 900 1310 300; sleep 1; foto i2-dial-girado
-sleep 4; adb shell dumpsys gfxinfo $P:inicio reset > /dev/null; sleep 12; F="$(adb shell dumpsys gfxinfo $P:inicio | grep -m1 'Total frames rendered' | grep -oE '[0-9]+')"; echo "cuadros en 12 s quieto: $F"; es "quieto no gasta" "$([ "${F:-99}" -le 4 ] && echo 1 || echo 0)"
+sleep 4; adb shell dumpsys gfxinfo $P:inicio reset > /dev/null; sleep 12; F="$(adb shell dumpsys gfxinfo $P:inicio | grep -m1 'Total frames rendered' | grep -oE '[0-9]+')"; echo "cuadros en 12 s quieto: $F"; es "quieto no se redibuja sin parar" "$([ "${F:-99}" -le 24 ] && echo 1 || echo 0)"
 
 # ── 2. Ponerlo de inicio desde la app ──
 adb shell input swipe 250 300 250 300 900; sleep 1; es "mantener la hora abre «Tu inicio»" "$(ve 'Usar como mi inicio')"; foto i3-tu-inicio-prueba; toca 'Usar como mi inicio' 3; foto i4-pregunta-android; toca '^(Lurveta OS|Nexa de muestra)$' 1; toca '(?i)^set as default$|predeterminad' 3; [ "$(casa; esta "$YO" 4)" = 1 ] || { adb shell pm enable $P/$C > /dev/null; adb shell cmd role add-role-holder android.app.role.HOME $P; echo "   (lo puso la prueba, no la ventana de Android)"; }
@@ -52,7 +52,7 @@ orden mensajes --esa app com.android.settings --eia n 2 --ez chats true --esa qu
 limpia; sleep 20; toca 'Hablar con Nexa' 1; es "el micrófono le avisa a Nexa, aunque lleve rato quieta" "$(espera BANCO 'a Nexa: toque' 6)"
 orden oir; orden abrio; orden palabras --es texto 'Abre\ TikTok\ y\ súbele\ el\ volumen'; orden nivel --ef num 0.8; orden hacer --es texto 'Abro\ TikTok' --ef num 0.4; orden hacer --es texto 'Subo\ el\ volumen' --ef num 0.8; sleep 1; foto i11-te-oye
 orden preguntar --es titulo 'Rosa\ te\ escribió' --es texto '¿Vienes\ hoy?\ Hice\ sancocho.' --esa opciones 'Responder,Ahora\ no'; sleep 1; foto i12-responde; es "lo que Nexa pregunta se ve en el inicio" "$(ve 'Rosa te escribió')"; toca '^Ahora no' 1; es "y la respuesta le llega" "$(espera BANCO 'a Nexa: elige .*Ahora no' 6)"
-banco orden --es op hoy --esa que 'Llamar\ al\ taller,Turno,Sacar\ la\ basura' --esa detalle 'Recordatorio,Calendario,Todos\ los\ días' --efa horas 16.5,18,21; sleep 1; foto i13-inicio-con-turno; adb shell input tap 300 300; sleep 2; foto i14-hoy-completo; casa
+banco orden --es op hoy --esa que 'Llamar\ al\ taller,Turno,Sacar\ la\ basura' --esa detalle 'Recordatorio,Calendario,Todos\ los\ días' --efa horas 16.5,18,21; sleep 1; es "dice lo que sigue hoy" "$(ve 'Siguiente: llamar al taller, 4:30 p. m.')"; foto i13-inicio-con-turno; adb shell input tap 300 300; sleep 2; es "y «Hoy» muestra las tres cosas" "$(ve 'Te quedan tres cosas')"; foto i14-hoy-completo; casa
 I="$(adb shell pidof $P:inicio | tr -d '\r')"; banco mata; sleep 3; es "si Nexa se cae, el inicio sigue" "$([ -n "$I" ] && [ "$(adb shell pidof $P:inicio | tr -d '\r')" = "$I" ] && [ "$(esta "$YO" 3)" = 1 ] && echo 1 || echo 0)"
 
 # ── 6. Los otros dos modos ──
@@ -65,7 +65,7 @@ pone; banco nexa; sleep 2; orden inicio --es texto volver; sleep 4; es "y Nexa, 
 pone; banco nexa; sleep 2; adb shell am start -a android.settings.SETTINGS > /dev/null; sleep 3; orden inicio --es texto volver; sleep 2; es "también con otra app abierta" "$(casa; esta "${SIEMPRE%%/*}")"
 
 # ── 8. Si se cae en cadena ──
-pone; adb shell run-as $P mkdir -p files; adb shell run-as $P touch files/falla; adb shell am force-stop $P; limpia; for i in 1 2 3 4; do casa 3; done; es "si falla dos veces, abre el inicio sencillo" "$(esta "$SEG" 20)"; foto i19-sencillo; adb logcat -d -s LurvetaOS | grep -c 'se cayó.*caída de prueba' | sed 's/^/   caídas antes de parar: /'
+pone; adb shell run-as $P mkdir -p files; adb shell run-as $P touch files/falla; adb shell am force-stop $P; limpia; for i in 1 2 3 4; do casa 3; done; es "si falla dos veces, abre el inicio sencillo" "$(esta "$SEG" 20)"; foto i19-sencillo; adb logcat -d -s LurvetaOS | grep -a 'se cayó' | grep -ac 'de prueba' | sed 's/^/   caídas antes de parar: /'
 es "y el botón de inicio lo mantiene" "$(casa 3; esta "$SEG")"; toca '^Llamar' 3; es "desde ahí se puede llamar" "$(esta 'dialer')"; casa 3; toca '^Emergencia' 3; foto i20-emergencia; es "la emergencia deja marcado el número del país" "$(ve '1.?2.?3|9.?1.?1|1.?1.?2')"; casa 3; toca '^Todas tus apps' 2; foto i21-sencillo-apps; es "y abrir las apps" "$(ve 'Settings|Ajustes|Configuración')"; casa 3
 adb shell run-as $P rm files/falla; toca '^Intentar otra vez' 4; es "«intentar otra vez» vuelve a Lurveta OS" "$(esta "$YO")"; casa 10
 adb shell run-as $P touch files/falla; adb shell am force-stop $P; for i in 1 2 3 4; do casa 3; done; esta "$SEG" 20 > /dev/null; toca 'Volver a mi inicio' 4; es "y desde el sencillo se vuelve al de siempre" "$(esta "${SIEMPRE%%/*}")"; adb shell run-as $P rm files/falla

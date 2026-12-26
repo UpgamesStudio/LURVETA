@@ -54,7 +54,7 @@ final class Inicio {
     String est = "reposo", dicho = "", titulo = ""; final List<String> pasos = new ArrayList<>(); String[] ops = new String[0]; double voz = .02, nivel;
 
     final List<Zona> zonas = new ArrayList<>(); private final Map<String, double[][]> trazos = new HashMap<>();
-    private double t, A = 1, entra = 1, pos = 2, posG = 1, va, desde, hasta, vaT = 1, sube, vel; private boolean sucio = true;
+    double A = 1; private double t, entra = 1, pos = 2, posG = 1, va, desde, hasta, vaT = 1, sube, vel; private boolean sucio = true;
 
     void sucio() { sucio = true; }
     /** Hay que volver a pintar pronto. */
@@ -90,23 +90,23 @@ final class Inicio {
         p.restaurar();
     }
     /** Texto con `y` arriba, como en la lámina (renglón de 1,2). al: 'l' o 'c'. */
-    private void tx(double x, double y, double z, String s, int c, int peso, char al) { p.peso(peso); p.alfa(A); p.texto(s, x, y + .97 * z, z, c, al); }
-    private void tx(double x, double y, double z, String s, int c, int peso) { tx(x, y, z, s, c, peso, 'l'); }
-    private String corto(String s, double z, int peso, double max) { p.peso(peso); if (p.ancho(s, z) <= max) return s; int n = s.length(); while (n > 1 && p.ancho(s.substring(0, n).trim() + "…", z) > max) n--; return s.substring(0, n).trim() + "…"; }
-    private List<String> renglones(String s, double z, int peso, double max, int tope) {
+    void tx(double x, double y, double z, String s, int c, int peso, char al) { p.peso(peso); p.alfa(A); p.texto(s, x, y + .97 * z, z, c, al); }
+    void tx(double x, double y, double z, String s, int c, int peso) { tx(x, y, z, s, c, peso, 'l'); }
+    String corto(String s, double z, int peso, double max) { p.peso(peso); if (p.ancho(s, z) <= max) return s; int n = s.length(); while (n > 1 && p.ancho(s.substring(0, n).trim() + "…", z) > max) n--; return s.substring(0, n).trim() + "…"; }
+    List<String> renglones(String s, double z, int peso, double max, int tope) {
         p.peso(peso); List<String> l = new ArrayList<>(); String r = "";
         for (String w : s.trim().split("\\s+")) { String u = r.isEmpty() ? w : r + " " + w; if (r.isEmpty() || p.ancho(u, z) <= max) r = u; else { l.add(r); r = w; } }
         if (!r.isEmpty()) l.add(r); if (l.size() > tope) { String f = String.join(" ", l.subList(tope - 1, l.size())); l = new ArrayList<>(l.subList(0, tope - 1)); l.add(corto(f, z, peso, max)); } for (int i = 0; i < l.size(); i++) l.set(i, corto(l.get(i), z, peso, max)); return l;
     }
-    private void disco(double x, double y, double r, int c) { if (r <= 0) return; p.alfa(A); p.empezar(); p.arco(x, y, r, 0, 2 * Math.PI); p.llenar(c, false); }
-    private void arco(double x, double y, double r, double a, double b, int c, double w) { if (b - a < .05) return; p.alfa(A); p.empezar(); p.arco(x, y, r, Math.toRadians(a), Math.toRadians(b)); p.trazo(c, w); }
-    private void caja(double x, double y, double w, double h, double r, int c) { camino(x, y, w, h, r); p.llenar(c, false); }
-    private void camino(double x, double y, double w, double h, double r) {
+    void disco(double x, double y, double r, int c) { if (r <= 0) return; p.alfa(A); p.empezar(); p.arco(x, y, r, 0, 2 * Math.PI); p.llenar(c, false); }
+    void arco(double x, double y, double r, double a, double b, int c, double w) { if (b - a < .05) return; p.alfa(A); p.empezar(); p.arco(x, y, r, Math.toRadians(a), Math.toRadians(b)); p.trazo(c, w); }
+    void caja(double x, double y, double w, double h, double r, int c) { camino(x, y, w, h, r); p.llenar(c, false); }
+    void camino(double x, double y, double w, double h, double r) {
         r = Math.min(r, Math.min(w, h) / 2); double q = Math.PI / 2; p.alfa(A); p.empezar(); p.mover(x + r, y); p.linea(x + w - r, y); p.arco(x + w - r, y + r, r, -q, 0); p.linea(x + w, y + h - r); p.arco(x + w - r, y + h - r, r, 0, q); p.linea(x + r, y + h); p.arco(x + r, y + h - r, r, q, 2 * q); p.linea(x, y + r); p.arco(x + r, y + r, r, 2 * q, 3 * q); p.cerrar();
     }
     /** El aro abierto con su punto en el hueco. */
-    private void aro(double x, double y, double r, double w, double a, double h, double pr, double pd) { arco(x, y, r, a + h, a + 360 - h, CREMA, w); double g = Math.toRadians(a); disco(x + (r + pd) * Math.cos(g), y + (r + pd) * Math.sin(g), pr, AMBAR); }
-    private void logo(double x, double y, double z) { double k = z / 77.5; arco(x + 36 * k, y + 41.5 * k, 29 * k, -12, 282, CREMA, 14 * k); disco(x + 67 * k, y + 10.5 * k, 10.5 * k, AMBAR); }
+    void aro(double x, double y, double r, double w, double a, double h, double pr, double pd) { arco(x, y, r, a + h, a + 360 - h, CREMA, w); double g = Math.toRadians(a); disco(x + (r + pd) * Math.cos(g), y + (r + pd) * Math.sin(g), pr, AMBAR); }
+    void logo(double x, double y, double z) { double k = z / 77.5; arco(x + 36 * k, y + 41.5 * k, 29 * k, -12, 282, CREMA, 14 * k); disco(x + 67 * k, y + 10.5 * k, 10.5 * k, AMBAR); }
     void icono(String n, double cx, double cy, double z, double w, int c) {
         double[][] l = trazos.computeIfAbsent(n, k -> Trazo.leer(ICONOS.getOrDefault(k, ICONOS.get("abrir")))); double k = z / 24; p.alfa(A);
         p.empezar(); for (double[] s : l) for (int i = 0; i < s.length; i += 2) { double x = cx + (s[i] - 12) * k, y = cy + (s[i + 1] - 12) * k; if (i == 0) p.mover(x, y); else p.linea(x, y); } p.trazo(c, w * k);

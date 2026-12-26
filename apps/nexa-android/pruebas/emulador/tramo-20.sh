@@ -58,6 +58,14 @@ decir 'nexa vuelve a mi inicio' 1; espera_n 'panel: dice «Volviste a tu inicio 
 echo "salida: $([ "$(al_frente | cut -d/ -f1)" = "${SIEMPRE%%/*}" ] && echo sí || echo "no, $(al_frente)")"; foto e20-07-de-siempre
 gancho "--es oido 'gracias'" 2; marca 'SALIDA' "$P" 30; $ADB logcat -c || true
 
+# 5b. «Cámara con la mano»: se abre por voz, la persona la enciende, y al elegir la ventana de Nexa ella mira y contesta allá y en voz alta
+curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si"; echo; $ADB shell pm grant $N android.permission.CAMERA > /dev/null 2>&1 || true
+decir 'nexa abre la realidad aumentada' 1; espera_n 'panel: dice «Aquí está la cámara con la mano' 1 25; sleep 3; echo "cámara: $(al_frente)"; gancho "--es oido 'gracias'" 3; foto e20-08-camara
+toca '^Empezar$' 1; M=0; for i in $(seq 1 40); do [ "$($ADB logcat -d -s LurvetaOS | grep -c 'ra: [0-9.,]* miradas')" -gt 0 ] && { M=1; break; }; sleep 1; done; echo "enciende: $M"; sleep 2
+toca 'Pregúntale a Nexa' 1; espera_n 'inicio: contestó a la cámara' 1 40; sleep 2; echo "contesta: $(se_ve 'taza azul')"; foto e20-09-que-hay-al-frente
+$ADB logcat -d -s LurvetaOS | grep -oE 'ra: pide mirar [0-9]+' | tail -1
+$ADB shell input keyevent 3; sleep 3; $ADB logcat -d -s LurvetaOS | grep -oE 'ra: cerrada al salir' | tail -1; gancho "--es oido 'gracias'" 2; marca 'CÁMARA CON LA MANO' "$P" 40; $ADB logcat -c || true
+
 # 6. La pública no lo trae: ni la clase, ni el permiso de ser inicio, ni la orden
 bash apps/lurveta-os-inicio/pruebas/no-en-la-publica.sh "$S/Nexa-publica.apk" || true
 echo "peso: de prueba $(stat -c %s "$S/Nexa-prueba.apk") · pública $(stat -c %s "$S/Nexa-publica.apk")"

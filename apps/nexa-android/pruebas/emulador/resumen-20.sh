@@ -7,4 +7,7 @@ ok "el micrófono del inicio abre el oído de Nexa y «Cancelar» lo cierra" "tr
 ok "al abrir otra app, la burbuja vuelve" "tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'abrió: com.android.settings' && tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'horizonte: de vuelta'"
 ok "si Nexa se cae, el inicio sigue, y se vuelven a conectar" "tramo '--- NEXA ADENTRO ---' '--- SE CAE ---' | grep -q 'inicio tras la caída: igual · com.lurveta.nexa/com.lurveta.os' && tramo '--- NEXA ADENTRO ---' '--- SE CAE ---' | grep -q 'ManosNexa: inicio: conectado'"
 ok "«vuelve a mi inicio» devuelve el de siempre, aunque haya otra app" "tramo '--- SE CAE ---' '--- SALIDA ---' | grep -q 'salida: sí'"
-ok "la versión pública no trae el inicio" "tramo '--- SALIDA ---' '--- PÚBLICA SIN INICIO ---' | grep -q 'la pública no trae el inicio'"
+ok "«abre la realidad aumentada» abre la cámara con la mano, apagada hasta tocar «Empezar»" "tramo '--- SALIDA ---' '--- CÁMARA CON LA MANO ---' | grep -q 'cámara: com.lurveta.nexa/com.lurveta.os.CamaraManoActivity' && tramo '--- SALIDA ---' '--- CÁMARA CON LA MANO ---' | grep -q 'enciende: 1'"
+ok "al elegir la ventana de Nexa, ella mira, contesta ahí y lo dice en voz alta" "tramo '--- SALIDA ---' '--- CÁMARA CON LA MANO ---' | grep -q 'contesta: sí' && tramo '--- SALIDA ---' '--- CÁMARA CON LA MANO ---' | grep -q 'inicio: contestó a la cámara, decir'"
+ok "al salir, la cámara se apaga" "tramo '--- SALIDA ---' '--- CÁMARA CON LA MANO ---' | grep -q 'cerrada al salir'"
+ok "la versión pública no trae el inicio" "tramo '--- CÁMARA CON LA MANO ---' '--- PÚBLICA SIN INICIO ---' | grep -q 'la pública no trae el inicio'"

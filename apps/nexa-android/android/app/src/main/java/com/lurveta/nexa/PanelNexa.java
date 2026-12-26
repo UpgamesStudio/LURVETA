@@ -1541,6 +1541,8 @@ final class PanelNexa {
         }
         @Override public void elige(int n, String texto) { if (texto != null && !texto.isEmpty()) oyo(texto); }
         @Override public void leer(String texto) { if (panel == null && !armar()) return; avisar(texto, () -> ui.postDelayed(autoCierre, 1500)); }
+        // «Cámara con la mano»: la foto que la persona pidió mirar. Se lo dice también en voz alta, porque hay quien no puede leerlo
+        @Override public String[] mira(android.graphics.Bitmap f) { ManosNexa.Hecho h = s.mirarFoto(f, "", false, false); decirSolo(h.texto); return new String[] { h.ok ? "decir" : "fallar", h.texto }; }
         @Override public void frente(boolean si) { ui.post(() -> { if (hz != null) hz.enInicio(si); }); }
         @Override public boolean oye() { return Ajustes.escucha(s) && !dormido; }
     }

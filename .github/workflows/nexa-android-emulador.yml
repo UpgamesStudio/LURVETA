@@ -12,6 +12,7 @@ on:
     paths:
       - 'apps/nexa-android/**'
       - 'apps/lurveta-os-inicio/**'
+      - 'apps/lurveta-os-mano/**'
       - '.github/workflows/nexa-android-emulador.yml'
   workflow_dispatch:
 

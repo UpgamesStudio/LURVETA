@@ -26,6 +26,13 @@ public class InicioOrdenPrueba {
         for (int i = 0; i < iguales.length; i++) ok("sin ponerlo, «" + iguales[i] + "» sigue igual", eran[i].equals(String.valueOf(Ordenes.entender(iguales[i]))));
         OrdenInicio.puesto = true; for (String f : volver) da(f, "volver"); for (String[] z : otras) da(z[0], z[1]);
         for (int i = 0; i < iguales.length; i++) ok("con él puesto, «" + iguales[i] + "» sigue igual → " + Ordenes.entender(iguales[i]), eran[i].equals(String.valueOf(Ordenes.entender(iguales[i]))));
+        // «Cámara con la mano»: la realidad aumentada de prueba. Con el inicio puesto o sin él; y sin el módulo, nada
+        String[] mano = { "abre la cámara con la mano", "abre la realidad aumentada", "pon la realidad aumentada", "activa el modo realidad aumentada", "quiero probar la realidad aumentada", "prueba la realidad aumentada", "nexa muéstrame la realidad aumentada con la cámara", "ábreme la cámara de la mano",
+            "prende la cámara con los dedos", "quiero controlar el celular con la mano en el aire", "manejar las ventanas con la mano en el aire", "muéstrame las ventanas en el cuarto", "pon ventanas flotando en el aire", "abre las ventanas sobre la cámara", "realidad aumentada", "vamos a la realidad aumentada", "abre realidad mixta",
+            "inicia la realidad aumentada en mi cuarto", "modo realidad aumentada", "quiero usar la cámara con las manos", "actívame la realidad aumentada", "a ver la realidad aumentada", "hágame el favor y me abre la realidad aumentada", "ábrame la cámara con la mano", "¿me puede abrir la realidad aumentada?",
+            "pon la cámara con la mano por favor", "usa la realidad aumentada", "quiero ver la realidad aumentada", "nexa abre la realidad aumentada ya", "tócalo en el aire" };
+        String[] noMano = { "abre la cámara", "toma una foto con la cámara", "qué es la realidad aumentada", "dale la mano", "me duele la mano", "busca realidad aumentada en YouTube", "abre las ventanas", "pon música en el cuarto", "dile a Nati que abra la realidad aumentada" };
+        for (int k = 0; k < 2; k++) { OrdenInicio.puesto = k == 1; OrdenInicio.hayMano = false; String[] e = new String[noMano.length]; for (int i = 0; i < e.length; i++) e[i] = String.valueOf(Ordenes.entender(noMano[i])); for (String f : mano) no(f); OrdenInicio.hayMano = true; for (String f : mano) if (!f.equals("tócalo en el aire")) da(f, "mano"); for (int i = 0; i < e.length; i++) ok("«" + noMano[i] + "» no abre la cámara con la mano", e[i].equals(String.valueOf(Ordenes.entender(noMano[i])))); }
         System.out.println("INICIO DE LURVETA OS: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

@@ -33,12 +33,16 @@ import java.util.TimeZone;
  */
 final class InicioNexa {
     private InicioNexa() {}
-    interface Quien { void toque(); void cancelar(); void elige(int n, String texto); void leer(String texto); void frente(boolean si); boolean oye(); }
+    interface Quien { void toque(); void cancelar(); void elige(int n, String texto); void leer(String texto); void frente(boolean si); boolean oye(); String[] mira(android.graphics.Bitmap foto); }
     private static final String TAG = "ManosNexa";
     private static final int ORDEN = 1, HOLA = 2, ADIOS = 3, DEL_INICIO = 10;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static volatile Messenger inicio; private static volatile Quien quien; private static volatile Context app;
     private static ServiceConnection hilo; private static boolean enlazado; private static volatile boolean alFrente;
+    /** «Cámara con la mano» le habla a Nexa por este mismo puente, y al abrirse el inicio deja de estar al frente: se espera un rato. */
+    private static volatile long camaraHasta; private static final long RATO = 10 * 60_000L;
+    private static boolean conCamara() { return android.os.SystemClock.elapsedRealtime() < camaraHasta; }
+    private static void espera() { if (OrdenInicio.hayMano) camaraHasta = android.os.SystemClock.elapsedRealtime() + RATO; }
 
     /** ¿El inicio está delante? Lo dice él mismo. */
     static boolean alFrente() { return !BuildConfig.PUBLICA && alFrente; }
@@ -49,13 +53,15 @@ final class InicioNexa {
             boolean hay = false, puesto = false;
             try { c.getPackageManager().getActivityInfo(new ComponentName(c, "com.lurveta.os.InicioActivity"), 0); hay = true; } catch (Exception e) { /* esta compilación no lo trae */ }
             if (hay) try { ResolveInfo r = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY); puesto = r != null && r.activityInfo != null && c.getPackageName().equals(r.activityInfo.packageName); } catch (Exception e) { /* sin saberlo, no está puesto */ }
-            OrdenInicio.hay = hay; OrdenInicio.puesto = puesto;
+            OrdenInicio.hay = hay; OrdenInicio.puesto = puesto; OrdenInicio.hayMano = hay && MANO(c).resolveActivity(c.getPackageManager()) != null;
         }
     }
 
+    private static Intent MANO(Context c) { return new Intent("com.lurveta.os.MANO").setPackage(c.getPackageName()); }
+
     /** Se llama al encender las manos y cada vez que empieza a oír. Si no es el inicio, no se gasta memoria en despertarlo. */
     static void conectar(Context c, Quien q) {
-        if (!BuildConfig.PUBLICA) { if (q != null) quien = q; mirar(c); if (OrdenInicio.puesto) enlazar(c); else if (!alFrente) soltar(c); }
+        if (!BuildConfig.PUBLICA) { if (q != null) quien = q; mirar(c); if (OrdenInicio.puesto || conCamara()) enlazar(c); else if (!alFrente) soltar(c); }
     }
     private static synchronized void enlazar(Context c0) {
         if (!BuildConfig.PUBLICA) {
@@ -81,15 +87,29 @@ final class InicioNexa {
         if (x.what != DEL_INICIO || x.sendingUid != android.os.Process.myUid()) return true;
         Bundle d = x.getData(); String op = d.getString("op", ""); Quien q = quien;
         switch (op) {
-            case "inicio": frente(d.getBoolean("si")); Registro.i(TAG, "inicio: " + (alFrente ? "al frente" : "detrás")); if (alFrente) refrescar(false); else if (app != null) UI.postDelayed(() -> { if (!alFrente) conectar(app, null); }, 4000); break;
+            case "inicio": frente(d.getBoolean("si")); Registro.i(TAG, "inicio: " + (alFrente ? "al frente" : "detrás")); if (alFrente) refrescar(false); else espera(); if (!alFrente && app != null) UI.postDelayed(() -> { if (!alFrente) conectar(app, null); }, 4000); break;
             case "toque": Registro.i(TAG, "inicio: tocó el micrófono"); if (q != null) q.toque(); break;
             case "cancelar": Registro.i(TAG, "inicio: cancelar"); if (q != null) q.cancelar(); break;
             case "elige": if (q != null) q.elige(d.getInt("n"), d.getString("texto", "")); break;
             case "leer": Registro.i(TAG, "inicio: pidió oír lo de hoy"); if (q != null) q.leer(d.getString("texto", "")); break;
+            case "mira": mira(d.getString("foto", "")); break;
             default: break;
         }
         return true;
     }));
+
+    /** La persona eligió la ventana de Nexa en «Cámara con la mano». La foto está en memoria, se lee una vez y no se guarda. */
+    private static void mira(final String foto) {
+        espera(); final Quien q = quien; final Context c = app; Registro.i(TAG, "inicio: pidió mirar al frente");
+        if (q == null || c == null || !foto.equals("content://" + c.getPackageName() + ".ojo/foto")) { responde("fallar", "Nexa no está lista. Inténtalo otra vez."); return; }
+        envia(b("pensar"));
+        new Thread(() -> {
+            android.graphics.Bitmap f = null; try (java.io.InputStream i = c.getContentResolver().openInputStream(Uri.parse(foto))) { f = android.graphics.BitmapFactory.decodeStream(i); } catch (Exception e) { Registro.w(TAG, "inicio: no pude leer la foto (" + e.getClass().getSimpleName() + ")"); }
+            if (f == null) { responde("fallar", "No pude ver la foto. Inténtalo otra vez."); return; }
+            try { String[] r = q.mira(f); responde(r[0], r[1]); } catch (RuntimeException e) { Registro.w(TAG, "inicio: no pude mirar", e); responde("fallar", "No pude mirar la foto ahora."); } finally { f.recycle(); }
+        }, "nexa-mira").start();
+    }
+    private static void responde(String op, String texto) { Bundle x = b(op); x.putString("texto", texto); envia(x); Registro.i(TAG, "inicio: contestó a la cámara, " + op); }
 
     // ── Lo que se dibuja allá ──
     private static Bundle b(String op) { Bundle b = new Bundle(); b.putString("op", op); return b; }
@@ -166,6 +186,11 @@ final class InicioNexa {
                 c.getPackageManager().setComponentEnabledSetting(new ComponentName(c, "com.lurveta.os.Casa"), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
                 Intent casa = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); if (alFrente) UI.postDelayed(() -> { try { c.startActivity(casa); } catch (Exception ignorada) { /* queda en la app que estaba */ } }, 350);
                 UI.postDelayed(() -> conectar(c, null), 3000); return new ManosNexa.Hecho(t, true, "Volviste a tu inicio de siempre. Si quieres regresar, di «pon Lurveta OS»");
+            }
+            if (que.equals("mano")) {
+                if (!OrdenInicio.hayMano) return new ManosNexa.Hecho(t, false, "Esta versión no trae la cámara con la mano");
+                espera(); enlazar(c); try { c.startActivity(MANO(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { Registro.w(TAG, "inicio: no abrió la cámara", e); return new ManosNexa.Hecho(t, false, "No pude abrir la cámara con la mano"); }
+                return new ManosNexa.Hecho(t, true, "Aquí está la cámara con la mano. Toca «Empezar» y junta el pulgar y el índice para elegir");
             }
             boolean ya = OrdenInicio.puesto; if (!abrir(c)) return new ManosNexa.Hecho(t, false, "No pude abrir Lurveta OS");
             final String pantalla = que.equals("poner") ? "ajustes" : que; UI.postDelayed(() -> { Bundle x = b("inicio"); x.putString("texto", pantalla); envia(x); }, inicio == null ? 1800 : 500);
