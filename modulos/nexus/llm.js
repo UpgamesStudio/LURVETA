@@ -219,7 +219,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 if (tipo === 'modelo') enfriando.set(model, Date.now() + 3600e3);
                 else if (tipo === 'limite') {
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
-                    const ms = Math.min(60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
+                    // (si lo que se acabó es el cupo del DÍA no se insiste cada minuto: se usa otro modelo y se vuelve en media hora)
+                    const ms = Math.min(/per day|\((?:TPD|RPD)\)/i.test(cuerpo) ? 30 * 60e3 : 60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
                     enfriando.set(model, Date.now() + ms); saturados.add(model); salud.http429++;
                 }
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }
@@ -331,4 +332,6 @@ function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.
 
 /** Tokens por minuto que da la cuenta, según lo último que contestó el proveedor; null si aún no se sabe. */
 const cupoMinuto = () => salud.cupo?.tokensMin || null;
-module.exports = { cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+/** Cuánto falta para que el modelo grande vuelva a recibir, por un alto del proveedor o por el cupo del minuto. 0 = ya. Para trabajos que pueden esperar. */
+const espera = (estimado = 6000, m = MODELOS[0]) => Math.max(0, saturados.has(m) ? (enfriando.get(m) || 0) - Date.now() : 0, cupo(m).visto ? faltaMs(m, estimado) : 0);
+module.exports = { espera, cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
