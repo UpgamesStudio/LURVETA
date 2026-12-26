@@ -55,7 +55,7 @@ function simular({ voz, texto }) {
     const movil = ancho < 600;
     const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 2, isMobile: movil, hasTouch: movil, serviceWorkers: 'block', reducedMotion: quieto ? 'reduce' : 'no-preference', timezoneId: 'America/Bogota' });
     await ctx.addInitScript(() => { try {
-      const v = 'T9.3-P4.8', f = new Date().toISOString();
+      const v = 'T9.4-P4.9', f = new Date().toISOString();
       for (const [k, x] of Object.entries({ lv3app: '1', upgames_tutorial_done: '1', ug_onb_hecho: '1', lv_banner_planes: String(Date.now()), ug_legal_inv: JSON.stringify({ v, f }), token: 'x'.repeat(40), user_admin: 'jhonatan', ug_legal_ses: JSON.stringify({ v, u: 'jhonatan', s: '*', f }) })) localStorage.setItem(k, x);
     } catch (_) {} });
     await ctx.addInitScript(simular, { voz, texto: TEXTO });
@@ -69,7 +69,7 @@ function simular({ voz, texto }) {
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
       if (ruta === '/nexus/historial') return json({ ok: true, historial: [] });
-      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.3-P4.8' });
+      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.4-P4.9' });
       if (ruta.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
       return json([]);
     });

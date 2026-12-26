@@ -24,7 +24,7 @@ async function abrir(b, web, { celular = false, vp, dsf, letra = 1, zona = 'Amer
   const ctx = await b.newContext({ viewport: vp || (celular ? { width: 390, height: 844 } : { width: 1440, height: 900 }), deviceScaleFactor: dsf || (celular ? 1080 / 390 : 1.5), serviceWorkers: 'block', timezoneId: zona,
     ...(celular ? { isMobile: true, hasTouch: true, userAgent: UA } : {}), permissions: sinPortapapeles ? [] : ['clipboard-read', 'clipboard-write'] });
   await ctx.addInitScript(([letra, panel, contactos, sinPortapapeles]) => {
-    try { localStorage.setItem('lv3app', panel ? '0' : '1'); for (const k of ['upgames_tutorial_done', 'ug_onb_hecho']) localStorage.setItem(k, '1'); localStorage.setItem('lv_banner_planes', String(Date.now())); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() })); } catch (_) {}
+    try { localStorage.setItem('lv3app', panel ? '0' : '1'); for (const k of ['upgames_tutorial_done', 'ug_onb_hecho']) localStorage.setItem(k, '1'); localStorage.setItem('lv_banner_planes', String(Date.now())); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.4-P4.9', f: new Date().toISOString() })); } catch (_) {}
     if (panel) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }   // el panel de siempre pide la cuenta para abrirse
     if (letra !== 1) addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${letra * 100}%`; });
     Object.defineProperty(navigator, 'contacts', { configurable: true, value: contactos ? { select: async () => contactos } : undefined });
@@ -44,7 +44,7 @@ async function abrir(b, web, { celular = false, vp, dsf, letra = 1, zona = 'Amer
       if (visto.falla) return json({ ok: false, code: { 401: 'IA_LOGIN', 402: 'IA_LIMITE' }[visto.falla] || 'X', error: 'Hazte Premium o crea tu cuenta.' }, visto.falla);
       return json(Ayuda.respuesta(c, null) || { ok: true, texto: 'Tengo tres juegos de carreras.', items: [], acciones: [] });
     }
-    if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.3-P4.8' });
+    if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.4-P4.9' });
     if (ruta.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     if (ruta.startsWith('/nexus/cuota')) return json({ ok: true, premium: false, gratisDia: 10, restantesHoy: 0, creditos: 0 });
     if (ruta.startsWith('/nexus/historial')) return json({ ok: true, historial: [] });

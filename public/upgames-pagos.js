@@ -96,7 +96,7 @@
 
   let desfase = null;   // hora del servidor menos el reloj interno de la página (que no cambia si alguien mueve la hora del celular)
   const horaServidor = () => desfase == null ? undefined : Math.round(desfase + performance.now());
-  let cat = null, nexaTexto = '50 mensajes de Nexa cada 3 horas (hasta 700 por semana)';   // los límites de Nexa Premium los fija el servidor (/tienda/catalogo)
+  let cat = null, nexaTexto = 'más uso de Nexa';   // los límites de Nexa Premium los fija el servidor (/tienda/catalogo)
   const catalogo = () => (cat = cat || api('/tienda/catalogo').then(c => { nexaTexto = c?.nexaPremium?.texto || nexaTexto; if (c?.ahora) desfase = c.ahora - performance.now(); return c; }).catch(e => { cat = null; throw e; }));
   const UGPAGOS_NEXA = () => nexaTexto;
   // Compatibilidad: el live usaba /live/config
