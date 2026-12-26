@@ -9,9 +9,10 @@ echo "=== 0.7 LO QUE SE REPITE ==="
 
 # 1. Como lo diría él: al revés y sin la hora. Lo guarda para cada mes, a las 9, y lo dice
 decir 'nexa el 24 me toca lo de railway acuerdame siempre' 1
-espera_n 'panel: escuchando' 1 25
-foto e16-01-guardado
+# La foto y la consulta van mientras Nexa habla: en un Android lento, después de ellas la conversación ya se había cerrado sola
+espera_n 'panel: dice «Listo. Cada mes' 1 25; foto e16-01-guardado
 gancho "--es rec_proximos 1" 1
+espera_n 'panel: escuchando' 1 25
 gancho "--es oido 'mejor a las 8 de la mañana'" 1
 espera_n 'panel: escuchando' 2 25
 gancho "--es rec_proximos 1" 1
