@@ -51,6 +51,8 @@ final class EmergenciaNexa {
     private final List<String[]> avisados = new ArrayList<>();    // a quiénes ya se les escribió
     private int turno;
     private boolean activa, descolgado;
+    /** 0.6.10: hay una emergencia en curso (o su cuenta atrás): ni una despedida, ni el ruido, ni hablarle encima la cortan. */
+    static volatile boolean enCurso;
     private long llamadaDesde;
     // tres toques al volumen
     private int ultimaTecla, toques;
@@ -179,7 +181,7 @@ final class EmergenciaNexa {
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
             ventana = false;
-            activa = true;
+            activa = true; enCurso = true;
             cola.clear(); cola.addAll(orden);
             avisados.clear();
             turno = 0;
@@ -215,7 +217,7 @@ final class EmergenciaNexa {
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
             if (cuelga) Registro.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
-            ventana = false; activa = false;
+            ventana = false; activa = false; enCurso = false;
             cola.clear(); avisados.clear();
             if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora() + ".");
         });
@@ -307,7 +309,7 @@ final class EmergenciaNexa {
             siguiente(k[0] + " no se pudo llamar.");
             return;
         }
-        if (!sola) { activa = false; s.decirEnVoz("Dejé el número de " + k[0] + " en el marcador. Toca el botón de llamar."); return; }
+        if (!sola) { activa = false; enCurso = false; s.decirEnVoz("Dejé el número de " + k[0] + " en el marcador. Toca el botón de llamar."); return; }
         ui.postDelayed(() -> altavoz(1), 2500);
         ui.postDelayed(vigilar, 1500);
         // Si a los 20 segundos el teléfono ni siquiera empezó a marcar esta llamada, se pasa al siguiente
@@ -382,7 +384,7 @@ final class EmergenciaNexa {
             ui.postDelayed(this::llamar, 1500 + t.length() * 70L);
             return;
         }
-        activa = false;
+        activa = false; enCurso = false;
         ofrecerLinea((porque.isEmpty() ? "" : porque + " ") + (cola.size() > 1 ? "Ya llamé a todos tus contactos de emergencia." : ""));
     }
 
@@ -431,7 +433,7 @@ final class EmergenciaNexa {
     }
 
     private void fin(String dicho) {
-        activa = false;
+        activa = false; enCurso = false;
         ui.removeCallbacksAndMessages(null);
         cola.clear();
         Registro.i(TAG, "emergencia: terminó");
@@ -450,7 +452,7 @@ final class EmergenciaNexa {
         ultimaTecla = k; ultimoToque = t;
         if (toques < 3) return;
         toques = 0;
-        ventana = true;
+        ventana = true; enCurso = true;
         Registro.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
         vibrar(new long[] { 0, 180, 120, 180, 120, 180 });
         s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", pruebaVentana, dicho -> {
@@ -470,11 +472,13 @@ final class EmergenciaNexa {
         ventana = false;
         Registro.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
         String dicho = pedir(null, null);
+        enCurso = activa || dicho == null;               // sin contactos ofrece la línea de emergencias: sigue contando como en curso un momento
+        if (dicho == null) { ui.postDelayed(() -> enCurso = activa, 20000); }
         if (dicho == null) ofrecerLinea("No tienes contactos de emergencia guardados."); else s.decirEnVoz(dicho);
     }
 
     private void cancelar(String como) {
-        ventana = false;
+        ventana = false; enCurso = activa;
         toques = 0;
         ui.removeCallbacks(disparo);
         Registro.i(TAG, "emergencia: cancelada con " + como);
@@ -492,6 +496,6 @@ final class EmergenciaNexa {
 
     void apagar() {
         ui.removeCallbacksAndMessages(null);
-        activa = false; ventana = false;
+        activa = false; enCurso = false; ventana = false;
     }
 }

@@ -48,6 +48,16 @@ final class Cuidado {
      * @param id         id de la vista (com.app:id/nombre) o ""
      * @param ancestros  ids de las vistas que lo contienen, separados por espacio, o ""
      */
+    // 0.6.11: lo que apaga, enciende o cambia un aparato o un ajuste: el botón de encendido de un control de tele, un interruptor
+    private static final Pattern INTERRUPTOR = Pattern.compile("^(?:.*\\b)?(?:apagar|apagado|apaga|encender|encendido|enciende|prender|prendido|power|on|off|on off|"
+        + "wi fi|wifi|bluetooth|datos( moviles)?|modo avion|airplane mode|desactivar|activar|silenciar|mute|silencio|reiniciar|restart|restablecer|reset)(?:\\b.*)?$");
+
+    /** ¿Ese botón apaga, enciende o cambia algo de un aparato o un ajuste? Solo se toca si la frase lo nombra. */
+    static boolean esInterruptor(String texto) {
+        String t = Parecido.llano(texto);
+        return !t.isEmpty() && t.length() <= 40 && INTERRUPTOR.matcher(t).matches();
+    }
+
     static String riesgoDeTocar(String texto, String desc, String id, String ancestros) {
         String t = Parecido.llano(texto), d = Parecido.llano(desc);
         for (String e : new String[] { t, d }) {

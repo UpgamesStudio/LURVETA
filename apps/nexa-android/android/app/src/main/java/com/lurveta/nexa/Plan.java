@@ -91,6 +91,16 @@ final class Plan {
 
     static boolean esNumero(String tipo, String campo) { return NUMEROS.containsKey(tipo + "." + campo); }
 
+    /** ¿La frase nombra ese botón? Alguna palabra de su etiqueta (de 3 letras o más) dicha tal cual. */
+    static boolean nombra(String dicho, String etiqueta) {
+        String d = " " + Parecido.llano(dicho) + " ", et = Parecido.llano(etiqueta == null ? "" : etiqueta);
+        // El botón de encendido cuenta como nombrado si la frase pide apagar o prender algo («apaga la tele»); «apágate» no
+        if (et.matches(".*\\b(?:apagar|apagado|apaga|encender|encendido|enciende|prender|prendido|power|on|off)\\b.*")
+            && d.matches(".*\\b(?:apaga|apagala|apagalo|apagar|apaguen|prende|prendela|prendelo|prender|enciende|enciendela|enciendelo|encender)\\b.*")) return true;
+        for (String w : Parecido.llano(etiqueta == null ? "" : etiqueta).split(" ")) if (w.length() >= 3 && d.contains(" " + w + " ")) return true;
+        return false;
+    }
+
     /**
      * @param pasos  lo que mandó el servidor: una lista de { tipo, …datos } con todos los valores como texto
      * @param frase  lo que dijo la persona, para no hacer nada que no pidió
@@ -140,6 +150,10 @@ final class Plan {
             if (envia && !actuar) { r.motivo = "el plan quería enviar o publicar algo que no pediste"; return r; }
             if (tipo.equals("llamar") && !actuar) { r.motivo = "el plan quería llamar y no lo pediste"; return r; }
             if (tipo.equals("tocar") && !actuar && Cuidado.riesgoDeTocar(limpio.get("texto"), "", "", "") != null) { r.motivo = "el plan quería tocar un botón que envía o cambia algo"; return r; }
+            // 0.6.11: el wifi o el bluetooth solo se tocan si la frase los nombra (así se apagó el wifi con un «apágate»)
+            if (tipo.equals("ajuste") && !dicho.matches(".*\\b(?:wifi|wi fi|guaifai|guifi|internet|red|redes|bluetooth|blutu\\w*|datos)\\b.*")) { r.motivo = "el plan quería cambiar el " + limpio.get("cual") + " y la frase no lo nombra"; return r; }
+            // 0.6.11: un botón que apaga, enciende o cambia algo (el de encendido de un control de tele, un interruptor) solo si la frase lo nombra
+            if (tipo.equals("tocar") && Cuidado.esInterruptor(limpio.get("texto")) && !nombra(dicho, limpio.get("texto"))) { r.motivo = "el plan quería tocar «" + limpio.get("texto") + "» y la frase no lo nombra"; return r; }
             // Apagar el celular solo si la frase lo nombra; apagar la pantalla es bloquear
             if (tipo.equals("apagar") && (!dicho.matches(".*\\b(?:celular|cel|telefono|movil|dispositivo|equipo)\\b.*") || (dicho.matches(".*\\bpantalla\\b.*") && !dicho.matches(".*\\b(?:apaga\\w*|reinicia\\w*) (?:el |mi |este )?(?:celular|cel|telefono|movil)\\b.*")))) {
                 limpio.clear(); limpio.put("tipo", "bloquear");

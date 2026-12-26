@@ -220,7 +220,9 @@ final class Horizonte {
     }
     private long relojHold;
     private void sostiene() { hold = true; relojHold = System.nanoTime(); if (al != null) al.sostiene(); }
-    boolean conAcc() { return "oyendo".equals(est) && np == 0 && !hold && !porVoz && te > .55; }
+    // 0.6.11: al tocarla, los atajos («Escribir» entre ellos) salen enseguida y se quedan mientras oye, aunque oiga palabras
+    // o ruido, hasta que elija uno o la cierre. Si la despertaron con la voz, sale lo que oye
+    boolean conAcc() { return "oyendo".equals(est) && !hold && !porVoz; }
     String[] acciones() { return new String[] { primeroAcc, "leer", "escribir" }; }
 
     // ── Cada cuadro ──

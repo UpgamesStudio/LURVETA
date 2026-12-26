@@ -64,7 +64,13 @@ public class HorizontePrueba {
         ok("con voz, la ola se mueve", semueve(m, 30));
         m.palabras("llama a mamita");
         for (int i = 0; i < 40; i++) cuadro(m, 1 / 60.0);
-        ok("las palabras que oye se ven", conTexto(m, "mamita"));
+        // 0.6.11: al tocarla, los atajos (con «Escribir») se quedan aunque oiga palabras o ruido; despertada con la voz, salen las palabras
+        ok("al tocarla, los atajos siguen a la vista aunque oiga palabras", m.conAcc() && conTexto(m, "Escribir"));
+        m.palabras("eh"); for (int i = 0; i < 40; i++) cuadro(m, 1 / 60.0);
+        ok("…y con ruido tampoco se van", m.conAcc());
+        m.oir(true); m.abrio(); m.nivel(.8); m.palabras("llama a mamita");
+        for (int i = 0; i < 40; i++) cuadro(m, 1 / 60.0);
+        ok("despertada con la voz, las palabras que oye se ven", conTexto(m, "mamita") && !m.conAcc());
 
         // Piensa, hace, termina
         m.pensar(); ok("pensando se mueve", semueve(m, 40));
@@ -117,7 +123,7 @@ public class HorizontePrueba {
             Horizonte b = new Horizonte(w, 800); b.letra = letra; b.al = new Oye(); b.medidor(new Huella()); b.lugar(1, 400);
             b.oir(false); b.abrio(); String mal1 = cabe(b, "Repetir Leer Escribir");
             ok(caso + ": los atajos caben (" + mal1 + ")", mal1 == null);
-            b.palabras("recuérdame mañana comprar los medicamentos"); mal1 = cabe(b, "medicamentos"); ok(caso + ": lo que va entendiendo cabe (" + mal1 + ")", mal1 == null);
+            b.oir(true); b.abrio(); b.palabras("recuérdame mañana comprar los medicamentos"); mal1 = cabe(b, "medicamentos"); ok(caso + ": lo que va entendiendo cabe (" + mal1 + ")", mal1 == null);
             b.preguntar("¿Le escribo a Camila Rojas por WhatsApp Business?", new String[] { "Sí, escríbele", "No, espera" }, false, ""); String todo = "¿Le escribo a Camila Rojas por WhatsApp Business? Sí, escríbele No, espera";
             mal1 = cabe(b, todo); ok(caso + ": la pregunta sale entera y sus dos respuestas (" + mal1 + ")", mal1 == null);
             b.fallar("No encontré a Camila en tus contactos"); mal1 = cabe(b, "No encontré a Camila en tus contactos"); ok(caso + ": el aviso sale entero (" + mal1 + ")", mal1 == null);
