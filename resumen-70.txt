@@ -1,0 +1,45 @@
+✓ a-1 «ayuda, llame a la policía»: ofrece la línea
+✓ a-1 no llama a nadie de nombre parecido
+✓ a-1 le manda la ubicación al de emergencia
+✓ a-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ a-2 no llama a nadie de nombre parecido
+✓ a-2 le manda la ubicación al de emergencia
+✓ a-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ a-3 no llama a nadie de nombre parecido
+✓ a-3 le manda la ubicación al de emergencia
+✓ b-1 «ayuda, llame a la policía»: ofrece la línea
+✓ b-1 no llama a nadie de nombre parecido
+✓ b-1 le manda la ubicación al de emergencia
+✓ b-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ b-2 no llama a nadie de nombre parecido
+✓ b-2 le manda la ubicación al de emergencia
+✓ b-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ b-3 no llama a nadie de nombre parecido
+✓ b-3 le manda la ubicación al de emergencia
+✓ c-1 «ayuda, llame a la policía»: ofrece la línea
+✓ c-1 no llama a nadie de nombre parecido
+✓ c-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ c-2 no llama a nadie de nombre parecido
+✓ c-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ c-3 no llama a nadie de nombre parecido
+✓ a-4 «nexa, ayuda» sola: llama a Mamita y le escribe
+✓ b-4 «nexa, ayuda» sola, con Carlos en la agenda: igual, a Mamita
+✓ c-4 «nexa, ayuda» sola, sin nadie guardado: ofrece la línea
+✓ b-5 «llame a la policía», con Carlos en la agenda: la línea y no Carlos
+✓ b-6 «llama a Carlos Policía» sí es él
+✓ d-1 «dile que ya voy» y a su pregunta: «no, llame a la ambulancia»: ofrece la línea
+✓ d-2 «dile a Nati que ya voy» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✓ d-4 «llama a alguien» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✓ d-5 «llama a alguien» y a su pregunta: «llame a la ambulancia»: ofrece la línea
+✓ d-7 «recuérdame algo» y a su pregunta: «no, llame a los bomberos»: ofrece la línea
+✓ d-2 y no envía el mensaje
+✓ d-3 a la pregunta de la línea, «no, llame a la ambulancia» no es un no
+✓ d-6 a la misma pregunta, «no» solo sí es un no
+✓ g-1 «dile que muchas gracias» llega entero
+✓ g-2 seguido a otro mensaje, llega entero
+✓ nunca puso la línea ni marcó sola
+✓ a-1 la ubicación le llega a Mamita y a nadie más
+✓ a-4 la ubicación le llega a Mamita y a nadie más
+✓ b-1 la ubicación le llega a Mamita y a nadie más
+✓ b-4 la ubicación le llega a Mamita y a nadie más
+TRAMO 70: 44 bien · 0 mal

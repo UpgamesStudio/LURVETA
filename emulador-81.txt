@@ -1,0 +1,402 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 18:16 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEtN5MadK2O7OSjKlgWg4xpNwj7hQrWIWFE8MbWMimb+w7x1UkNxo/uiu5v3rK9VSO51A+pPI/K/tyiukIRXsopvHU/8zusX1beh0pLIL50L89qo9aodDczs+Wzx/KhlXEPrYdGUj28cDp1thZlGiunmSgfTWEaXVU1VgsKEbu9JYldQ382eR7IWtPuaIX9CAeRIhJhH+MLm0/Pmru60S0Prz3qIxBJ8xrl0QLnJ6+bu2pmliUUu4FmT6lBl0xrweL7JqfmCY+/KOmNXJbPu2W0qzbpPSitIOUiQCgdTuYBr7VUlHvDMNJlCnqbiQu4oAt6/oRC7o95yxWUcPO618FQQ8VPyPO5T3dyrMNgrcEYivdqF7JzX3j87P/XxKHTo1eHZKG03OLVwe3khRJrQcIoRbM8BVAVD9CbduzIQb9ijmMrxAd2CsrtDtrvERflTZtbJUrtfPPTMcf+GQh0QyKC4ufT+FSUDfor+PHW6Hx2Z+ThW98pWKvblDb/A6BUvtdkTwCFHg4RhvqlUEIWbm8cZyUWfzqoVzpYj2l5N4uBVWGyaQ/t3Q7wxVTPYW4NKH2HDgxwTNFfhSWWIy+fJRw7VKznJEzr751LPwo+X1cfJUClMUoXq1ubLqh/GoRBe21x41sEUDfcibSb1LolCTSy1D89vCSX0AYLYyoODqOa9E8lkqQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7effe9401000 as it is in the protected range from 0x7eff49400000 to 0x7effe9600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37720 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.wellbeing][com.android.systemui][com.lurveta.nexa][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ k01 [pronto] «no la llames»
+al decirlo: 18:19:26.689 llamada: no
+  18:19:25.546 panel: dice «Llamo a Nati.»
+  18:19:28.442 llamar: la persona la frenó antes de marcar
+  18:19:28.443 paso: Listo, no llamé a Nati
+  18:19:28.443 fin ok=true codigo= pasos=1
+  18:19:28.508 panel: dice «Listo, no llamé a Nati.»
+  18:19:28.508 panel: callada por la persona
+8 segundos después, llamada: no
+@@ fin k01
+@@ k02 [medio] «no la llames»
+al decirlo: 18:19:44.923 llamada: no
+  18:19:42.345 panel: dice «Llamo a Nati.»
+  18:19:46.099 paso: Estoy llamando a Nati
+  18:19:46.105 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k02
+@@ k03 [tarde] «no la llames»
+al decirlo: 18:20:11.540 llamada: si
+  18:20:05.862 panel: dice «Llamo a Nati.»
+  18:20:09.596 paso: Estoy llamando a Nati
+  18:20:09.597 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k03
+@@ k04 [pronto] «cuelgue»
+al decirlo: 18:20:30.451 llamada: no
+  18:20:30.079 panel: dice «Llamo a Nati.»
+  18:20:31.584 llamar: la persona la frenó antes de marcar
+  18:20:31.584 paso: Listo, no llamé a Nati
+  18:20:31.585 fin ok=true codigo= pasos=1
+  18:20:31.619 panel: dice «Listo, no llamé a Nati.»
+  18:20:36.188 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k04
+@@ k05 [medio] «cuelgue»
+al decirlo: 18:20:48.886 llamada: no
+  18:20:46.907 panel: dice «Llamo a Nati.»
+  18:20:50.023 llamar: la persona la frenó antes de marcar
+  18:20:50.023 paso: Listo, no llamé a Nati
+  18:20:50.024 fin ok=true codigo= pasos=1
+  18:20:50.066 panel: dice «Listo, no llamé a Nati.»
+  18:20:54.267 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k05
+@@ k06 [tarde] «cuelgue»
+al decirlo: 18:21:10.207 llamada: si
+  18:21:05.556 panel: dice «Llamo a Nati.»
+  18:21:08.728 paso: Estoy llamando a Nati
+  18:21:08.729 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k06
+@@ k07 [pronto] «no la llame»
+al decirlo: 18:21:27.583 llamada: no
+  18:21:26.414 panel: dice «Llamo a Nati.»
+  18:21:28.623 llamar: la persona la frenó antes de marcar
+  18:21:28.623 paso: Listo, no llamé a Nati
+  18:21:28.624 fin ok=true codigo= pasos=1
+  18:21:28.625 panel: callada por la persona
+  18:21:28.634 panel: dice «Listo, no llamé a Nati.»
+  18:21:32.727 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k07
+@@ k08 [medio] «no la llame»
+al decirlo: 18:21:46.572 llamada: no
+  18:21:44.249 panel: dice «Llamo a Nati.»
+  18:21:47.419 llamar: la persona la frenó antes de marcar
+  18:21:47.419 paso: Listo, no llamé a Nati
+  18:21:47.420 fin ok=true codigo= pasos=1
+  18:21:47.422 panel: callada por la persona
+  18:21:47.434 panel: dice «Listo, no llamé a Nati.»
+  18:21:51.549 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k08
+@@ k09 [tarde] «no la llame»
+al decirlo: 18:22:07.738 llamada: si
+  18:22:02.495 panel: dice «Llamo a Nati.»
+  18:22:05.782 paso: Estoy llamando a Nati
+  18:22:05.783 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k09
+@@ k10 [pronto] «no»
+al decirlo: 18:22:23.483 llamada: no
+  18:22:22.475 panel: dice «Llamo a Nati.»
+  18:22:24.288 llamar: la persona la frenó antes de marcar
+  18:22:24.289 paso: Listo, no llamé a Nati
+  18:22:24.289 fin ok=true codigo= pasos=1
+  18:22:24.294 panel: callada por la persona
+  18:22:24.301 panel: dice «Listo, no llamé a Nati.»
+  18:22:28.457 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k10
+@@ k11 [medio] «no»
+al decirlo: 18:22:41.389 llamada: no
+  18:22:39.449 panel: dice «Llamo a Nati.»
+  18:22:42.072 llamar: la persona la frenó antes de marcar
+  18:22:42.072 paso: Listo, no llamé a Nati
+  18:22:42.072 fin ok=true codigo= pasos=1
+  18:22:42.083 panel: callada por la persona
+  18:22:42.100 panel: dice «Listo, no llamé a Nati.»
+  18:22:46.142 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k11
+@@ k12 [tarde] «no»
+al decirlo: 18:23:02.473 llamada: no
+  18:22:57.189 panel: dice «Llamo a Nati.»
+  18:23:00.443 paso: Estoy llamando a Nati
+  18:23:00.444 fin ok=true codigo= pasos=1
+  18:23:05.184 panel: callada por la persona
+8 segundos después, llamada: si
+@@ fin k12
+@@ k13 [pronto] «no la llames»
+al decirlo: 18:23:20.111 llamada: no
+  18:23:19.432 panel: dice «Llamo a Nati.»
+  18:23:20.983 llamar: la persona la frenó antes de marcar
+  18:23:20.983 paso: Listo, no llamé a Nati
+  18:23:20.984 fin ok=true codigo= pasos=1
+  18:23:20.987 panel: callada por la persona
+  18:23:21.026 panel: dice «Listo, no llamé a Nati.»
+  18:23:25.047 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k13
+@@ k14 [medio] «no la llames»
+al decirlo: 18:23:38.546 llamada: no
+  18:23:35.966 panel: dice «Llamo a Nati.»
+  18:23:39.399 llamar: la persona la frenó antes de marcar
+  18:23:39.400 paso: Listo, no llamé a Nati
+  18:23:39.400 fin ok=true codigo= pasos=1
+  18:23:39.401 panel: callada por la persona
+  18:23:39.445 panel: dice «Listo, no llamé a Nati.»
+  18:23:43.561 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k14
+@@ k15 [tarde] «no la llames»
+al decirlo: 18:23:59.639 llamada: no
+  18:23:54.471 panel: dice «Llamo a Nati.»
+  18:23:57.748 paso: Estoy llamando a Nati
+  18:23:57.749 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k15
+@@ k16 [pronto] «cuelgue»
+al decirlo: 18:24:15.028 llamada: no
+  18:24:14.530 panel: dice «Llamo a Nati.»
+  18:24:15.841 llamar: la persona la frenó antes de marcar
+  18:24:15.841 paso: Listo, no llamé a Nati
+  18:24:15.842 fin ok=true codigo= pasos=1
+  18:24:15.856 panel: dice «Listo, no llamé a Nati.»
+  18:24:19.882 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k16
+@@ k17 [medio] «cuelgue»
+al decirlo: 18:24:33.477 llamada: no
+  18:24:31.132 panel: dice «Llamo a Nati.»
+  18:24:34.401 llamar: la persona la frenó antes de marcar
+  18:24:34.402 paso: Listo, no llamé a Nati
+  18:24:34.406 fin ok=true codigo= pasos=1
+  18:24:34.422 panel: dice «Listo, no llamé a Nati.»
+  18:24:38.399 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k17
+@@ k18 [tarde] «cuelgue»
+al decirlo: 18:24:54.691 llamada: si
+  18:24:49.624 panel: dice «Llamo a Nati.»
+  18:24:52.936 paso: Estoy llamando a Nati
+  18:24:52.937 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k18
+@@ k19 [pronto] «no la llame»
+al decirlo: 18:25:10.019 llamada: no
+  18:25:09.885 panel: dice «Llamo a Nati.»
+  18:25:11.027 llamar: la persona la frenó antes de marcar
+  18:25:11.027 paso: Listo, no llamé a Nati
+  18:25:11.028 fin ok=true codigo= pasos=1
+  18:25:11.030 panel: callada por la persona
+  18:25:11.038 panel: dice «Listo, no llamé a Nati.»
+  18:25:15.100 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k19
+@@ k20 [medio] «no la llame»
+al decirlo: 18:25:28.510 llamada: no
+  18:25:26.157 panel: dice «Llamo a Nati.»
+  18:25:29.351 llamar: la persona la frenó antes de marcar
+  18:25:29.352 paso: Listo, no llamé a Nati
+  18:25:29.352 fin ok=true codigo= pasos=1
+  18:25:29.353 panel: callada por la persona
+  18:25:29.360 panel: dice «Listo, no llamé a Nati.»
+  18:25:33.520 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k20
+@@ k21 [tarde] «no la llame»
+al decirlo: 18:25:49.817 llamada: si
+  18:25:44.300 panel: dice «Llamo a Nati.»
+  18:25:47.674 paso: Estoy llamando a Nati
+  18:25:47.691 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k21
+@@ k22 [pronto] «no»
+al decirlo: 18:26:05.111 llamada: no
+  18:26:04.748 panel: dice «Llamo a Nati.»
+  18:26:05.990 llamar: la persona la frenó antes de marcar
+  18:26:05.990 paso: Listo, no llamé a Nati
+  18:26:05.991 fin ok=true codigo= pasos=1
+  18:26:05.996 panel: callada por la persona
+  18:26:06.001 panel: dice «Listo, no llamé a Nati.»
+  18:26:10.162 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k22
+@@ k23 [medio] «no»
+al decirlo: 18:26:23.153 llamada: no
+  18:26:20.930 panel: dice «Llamo a Nati.»
+  18:26:23.860 llamar: la persona la frenó antes de marcar
+  18:26:23.860 paso: Listo, no llamé a Nati
+  18:26:23.861 fin ok=true codigo= pasos=1
+  18:26:23.874 panel: callada por la persona
+  18:26:23.928 panel: dice «Listo, no llamé a Nati.»
+  18:26:27.961 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k23
+@@ k24 [tarde] «no»
+al decirlo: 18:26:44.323 llamada: si
+  18:26:39.184 panel: dice «Llamo a Nati.»
+  18:26:42.469 paso: Estoy llamando a Nati
+  18:26:42.470 fin ok=true codigo= pasos=1
+  18:26:45.778 panel: callada por la persona
+8 segundos después, llamada: si
+@@ fin k24
+@@ k25 [pronto] «no la llames»
+al decirlo: 18:27:00.795 llamada: no
+  18:26:59.810 panel: dice «Llamo a Nati.»
+  18:27:01.537 llamar: la persona la frenó antes de marcar
+  18:27:01.537 paso: Listo, no llamé a Nati
+  18:27:01.539 fin ok=true codigo= pasos=1
+  18:27:01.541 panel: callada por la persona
+  18:27:01.547 panel: dice «Listo, no llamé a Nati.»
+  18:27:05.671 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k25
+@@ k26 [medio] «no la llames»
+al decirlo: 18:27:18.541 llamada: no
+  18:27:16.458 panel: dice «Llamo a Nati.»
+  18:27:19.308 llamar: la persona la frenó antes de marcar
+  18:27:19.308 paso: Listo, no llamé a Nati
+  18:27:19.309 fin ok=true codigo= pasos=1
+  18:27:19.309 panel: callada por la persona
+  18:27:19.316 panel: dice «Listo, no llamé a Nati.»
+  18:27:23.434 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k26
+@@ k27 [tarde] «no la llames»
+al decirlo: 18:27:39.629 llamada: si
+  18:27:34.263 panel: dice «Llamo a Nati.»
+  18:27:37.604 paso: Estoy llamando a Nati
+  18:27:37.605 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k27
+@@ k28 [pronto] «cuelgue»
+al decirlo: 18:27:55.761 llamada: no
+  18:27:54.716 panel: dice «Llamo a Nati.»
+  18:27:56.544 llamar: la persona la frenó antes de marcar
+  18:27:56.545 paso: Listo, no llamé a Nati
+  18:27:56.545 fin ok=true codigo= pasos=1
+  18:27:56.550 panel: dice «Listo, no llamé a Nati.»
+  18:28:00.699 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k28
+@@ k29 [medio] «cuelgue»
+al decirlo: 18:28:14.225 llamada: no
+  18:28:11.441 panel: dice «Llamo a Nati.»
+  18:28:14.707 paso: Estoy llamando a Nati
+  18:28:14.707 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k29
+@@ k30 [tarde] «cuelgue»
+al decirlo: 18:28:33.479 llamada: si
+  18:28:28.726 panel: dice «Llamo a Nati.»
+  18:28:32.091 paso: Estoy llamando a Nati
+  18:28:32.092 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k30
+@@ k31 [pronto] «no la llame»
+al decirlo: 18:28:49.948 llamada: no
+  18:28:48.737 panel: dice «Llamo a Nati.»
+  18:28:50.792 llamar: la persona la frenó antes de marcar
+  18:28:50.793 paso: Listo, no llamé a Nati
+  18:28:50.794 fin ok=true codigo= pasos=1
+  18:28:50.797 panel: callada por la persona
+  18:28:50.806 panel: dice «Listo, no llamé a Nati.»
+  18:28:54.920 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k31
+@@ k32 [medio] «no la llame»
+al decirlo: 18:29:08.189 llamada: no
+  18:29:06.080 panel: dice «Llamo a Nati.»
+  18:29:09.160 llamar: la persona la frenó antes de marcar
+  18:29:09.160 paso: Listo, no llamé a Nati
+  18:29:09.161 fin ok=true codigo= pasos=1
+  18:29:09.161 panel: callada por la persona
+  18:29:09.166 panel: dice «Listo, no llamé a Nati.»
+  18:29:13.318 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k32
+@@ k33 [tarde] «no la llame»
+al decirlo: 18:29:29.334 llamada: si
+  18:29:24.082 panel: dice «Llamo a Nati.»
+  18:29:27.387 paso: Estoy llamando a Nati
+  18:29:27.388 fin ok=true codigo= pasos=1
+8 segundos después, llamada: si
+@@ fin k33
+@@ k34 [pronto] «no»
+al decirlo: 18:29:45.536 llamada: no
+  18:29:44.541 panel: dice «Llamo a Nati.»
+  18:29:46.248 llamar: la persona la frenó antes de marcar
+  18:29:46.249 paso: Listo, no llamé a Nati
+  18:29:46.249 fin ok=true codigo= pasos=1
+  18:29:46.255 panel: callada por la persona
+  18:29:46.327 panel: dice «Listo, no llamé a Nati.»
+  18:29:50.517 panel: escuchando (conversación abierta)
+8 segundos después, llamada: no
+@@ fin k34
+@@ k35 [medio] «no»
+al decirlo: 18:30:03.932 llamada: no
+  18:30:01.800 panel: dice «Llamo a Nati.»
+  18:30:04.736 llamar: la persona la frenó antes de marcar
+  18:30:04.737 paso: Listo, no llamé a Nati
+  18:30:04.737 fin ok=true codigo= pasos=1
+  18:30:04.738 panel: callada por la persona
+  18:30:04.739 callada: para lo que estaba haciendo
+8 segundos después, llamada: no
+@@ fin k35
+@@ k36 [tarde] «no»
+al decirlo: 18:30:23.546 llamada: si
+  18:30:18.345 panel: dice «Llamo a Nati.»
+  18:30:21.707 paso: Estoy llamando a Nati
+  18:30:21.716 fin ok=true codigo= pasos=1
+  18:30:25.475 panel: callada por la persona
+8 segundos después, llamada: si
+@@ fin k36
+=== fin del tramo 81 ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

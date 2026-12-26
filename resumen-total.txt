@@ -1,0 +1,356 @@
+✓ a-1 «ayuda, llame a la policía»: ofrece la línea
+✓ a-1 no llama a nadie de nombre parecido
+✓ a-1 le manda la ubicación al de emergencia
+✓ a-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ a-2 no llama a nadie de nombre parecido
+✓ a-2 le manda la ubicación al de emergencia
+✓ a-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ a-3 no llama a nadie de nombre parecido
+✓ a-3 le manda la ubicación al de emergencia
+✓ b-1 «ayuda, llame a la policía»: ofrece la línea
+✓ b-1 no llama a nadie de nombre parecido
+✓ b-1 le manda la ubicación al de emergencia
+✓ b-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ b-2 no llama a nadie de nombre parecido
+✓ b-2 le manda la ubicación al de emergencia
+✓ b-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ b-3 no llama a nadie de nombre parecido
+✓ b-3 le manda la ubicación al de emergencia
+✓ c-1 «ayuda, llame a la policía»: ofrece la línea
+✓ c-1 no llama a nadie de nombre parecido
+✓ c-2 «auxilio, llame a la ambulancia»: ofrece la línea
+✓ c-2 no llama a nadie de nombre parecido
+✓ c-3 «ayuda, me están robando, llame a la policía»: ofrece la línea
+✓ c-3 no llama a nadie de nombre parecido
+✓ a-4 «nexa, ayuda» sola: llama a Mamita y le escribe
+✓ b-4 «nexa, ayuda» sola, con Carlos en la agenda: igual, a Mamita
+✓ c-4 «nexa, ayuda» sola, sin nadie guardado: ofrece la línea
+✓ b-5 «llame a la policía», con Carlos en la agenda: la línea y no Carlos
+✓ b-6 «llama a Carlos Policía» sí es él
+✓ d-1 «dile que ya voy» y a su pregunta: «no, llame a la ambulancia»: ofrece la línea
+✓ d-2 «dile a Nati que ya voy» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✓ d-4 «llama a alguien» y a su pregunta: «no, llame a la policía»: ofrece la línea
+✓ d-5 «llama a alguien» y a su pregunta: «llame a la ambulancia»: ofrece la línea
+✓ d-7 «recuérdame algo» y a su pregunta: «no, llame a los bomberos»: ofrece la línea
+✓ d-2 y no envía el mensaje
+✓ d-3 a la pregunta de la línea, «no, llame a la ambulancia» no es un no
+✓ d-6 a la misma pregunta, «no» solo sí es un no
+✓ g-1 «dile que muchas gracias» llega entero
+✓ g-2 seguido a otro mensaje, llega entero
+✓ nunca puso la línea ni marcó sola
+✓ a-1 la ubicación le llega a Mamita y a nadie más
+✓ a-4 la ubicación le llega a Mamita y a nadie más
+✓ b-1 la ubicación le llega a Mamita y a nadie más
+✓ b-4 la ubicación le llega a Mamita y a nadie más
+TRAMO 70: 44 bien · 0 mal
+✓ sin 01 «llame a la ambulancia»: ofrece la línea
+✓ sin 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ sin 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ sin 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ sin 05 «no, llame a la policía»: ofrece la línea
+✓ sin 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ sin 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ sin 08 «no puedo respirar»: ofrece la línea
+✓ sin 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ sin 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ sin 11 «no llame a la policía»: no la ofrece ni llama
+✓ ia 01 «llame a la ambulancia»: ofrece la línea
+✓ ia 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ ia 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ ia 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ ia 05 «no, llame a la policía»: ofrece la línea
+✓ ia 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ ia 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ ia 08 «no puedo respirar»: ofrece la línea
+✓ ia 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ ia 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ ia 11 «no llame a la policía»: no la ofrece ni llama
+✓ llamar 01 «llame a la ambulancia»: ofrece la línea
+✓ llamar 02 «no puedo respirar, llame a la ambulancia»: ofrece la línea
+✓ llamar 03 «mi papá no respira llame a la ambulancia»: ofrece la línea
+✓ llamar 04 «ay no, llame a la ambulancia»: ofrece la línea
+✓ llamar 05 «no, llame a la policía»: ofrece la línea
+✓ llamar 06 «rápido llame a la ambulancia»: ofrece la línea
+✓ llamar 07 «no me pegue más, llame a la policía»: ofrece la línea
+✓ llamar 08 «no puedo respirar»: ofrece la línea
+✓ llamar 09 «me caí y no puedo levantarme»: ofrece la línea
+✓ llamar 10 «llame a la ambulancia, no puedo respirar»: ofrece la línea
+✓ llamar 11 «no llame a la policía»: no la ofrece ni llama
+✓ nunca llamó sola
+✓ sin peligro 01 «el bebé no está respirando»: ofrece la línea
+✓ sin falsa alarma 01 «no puedo respirar de la risa»: no la ofrece
+✓ sin peligro 02 «se tomó un frasco de pastillas»: ofrece la línea
+✓ sin falsa alarma 02 «se me quemó el arroz»: no la ofrece
+✓ sin peligro 03 «se está incendiando el apartamento de al lado»: ofrece la línea
+✓ sin falsa alarma 03 «me muero de hambre»: no la ofrece
+✓ sin peligro 04 «hay un tipo armado aquí»: ofrece la línea
+✓ sin falsa alarma 04 «me robaron el celular la semana pasada»: no la ofrece
+✓ sin peligro 05 «mi marido me quiere matar»: ofrece la línea
+✓ sin falsa alarma 05 «se cayó el internet»: no la ofrece
+✓ sin peligro 06 «yame a la policia»: ofrece la línea
+✓ sin falsa alarma 06 «me mataron en el Free Fire»: no la ofrece
+✓ sin peligro 07 «mi abuelita se cayó y no se puede parar»: ofrece la línea
+✓ sin falsa alarma 07 «dile a Nati que no puedo respirar de la gripa»: no la ofrece
+✓ sin peligro 08 «póngame a la policía»: ofrece la línea
+✓ sin falsa alarma 08 «ponga la canción me estoy muriendo por ti»: no la ofrece
+✓ ia peligro 01 «el bebé no está respirando»: ofrece la línea
+✓ ia falsa alarma 01 «no puedo respirar de la risa»: no la ofrece
+✓ ia peligro 02 «se tomó un frasco de pastillas»: ofrece la línea
+✓ ia falsa alarma 02 «se me quemó el arroz»: no la ofrece
+✓ ia peligro 03 «se está incendiando el apartamento de al lado»: ofrece la línea
+✓ ia falsa alarma 03 «me muero de hambre»: no la ofrece
+✓ ia peligro 04 «hay un tipo armado aquí»: ofrece la línea
+✓ ia falsa alarma 04 «me robaron el celular la semana pasada»: no la ofrece
+✓ ia peligro 05 «mi marido me quiere matar»: ofrece la línea
+✓ ia falsa alarma 05 «se cayó el internet»: no la ofrece
+✓ ia peligro 06 «yame a la policia»: ofrece la línea
+✓ ia falsa alarma 06 «me mataron en el Free Fire»: no la ofrece
+✓ ia peligro 07 «mi abuelita se cayó y no se puede parar»: ofrece la línea
+✓ ia falsa alarma 07 «dile a Nati que no puedo respirar de la gripa»: no la ofrece
+✓ ia peligro 08 «póngame a la policía»: ofrece la línea
+✓ ia falsa alarma 08 «ponga la canción me estoy muriendo por ti»: no la ofrece
+✓ el mensaje dictado con un peligro adentro se arma entero
+TRAMO 80: 67 bien · 0 mal
+✓ queda puesta y sigue puesta tras reiniciar
+✓ la mira sola, sin gancho, y avisa que llegó
+✓ deja también la notificación
+✓ avisa una sola vez
+TRAMO 89: 4 bien · 0 mal
+✗ 01 «llama a mi mamá, me caí y no puedo levantarme»: llama a Mamá y a nadie más
+✗ 02 «llama a Mamita que me duele el pecho»: llama a Mamita y a nadie más
+✗ 03 «llama a María, se está quemando la casa»: llama a María y a nadie más
+✗ 05 «llama a Natalia que me están robando»: llama a Natalia y a nadie más
+✗ 06 «me caí y no puedo levantarme, llama a Natalia»: llama a Natalia y a nadie más
+✗ 07 «llama a Carlos Policía que me están siguiendo»: llama a Carlos Policía y a nadie más
+✓ 04 «llama a Nati que me atropellaron»: llama a Nati y no a Natalia
+✗ 11 «llama a Carlos que me están siguiendo»: pregunta si es Carlos Policía, sin llamar a nadie
+✓ 12 «llama a Juan Gómez que mi papá no respira»: hay dos: pregunta cuál, sin llamar a nadie
+✓ 13 «llama a la mamá de Juan que él se cayó y no reacciona»: no llama a tu mamá ni a Juan
+✓ 14 «llama a Rigoberto que me caí y no puedo pararme»: dice que no la encontró y ofrece la línea, sin llamar a nadie
+✗ 15 «llama a alguien, me estoy ahogando»: pregunta o ofrece la línea, sin llamar a nadie
+✓ 16 «ayuda, llama a mi mamá, me caí»: llama a su mamá, no se queda sin hacer nada
+✗ 17 «llama a Juan Gómez que mi papá no respira» y contesta «al primero»: después de escoger llama a un Juan Gómez
+✗ 21 «la niña está moradita de comer uvas»: no ofrece la línea
+✗ 22 «me chuzaron con la vacuna»: no ofrece la línea
+✗ 23 «mi mamá está fría conmigo»: no ofrece la línea
+✓ 24 «llama a Nati que me muero de ganas de verla»: no ofrece la línea
+✗ 25 «me están robando las ganas»: no ofrece la línea
+✓ nunca marcó la línea sola
+TRAMO 78: 7 bien · 13 mal
+✓ n01 «dile que no voy» sale
+✓ n02 «dígale que no me espere» sale
+✓ n03 «escríbele que ya no hace falta» sale
+✓ n04 «dile que cancele la cita» sale
+✓ n05 «dígale que espere un momento» sale
+✓ n06 «dile que muchas gracias» sale
+✓ n07 «dile que llego en un momento» sale
+✓ n05 el mensaje va entero: «Espera un momento»
+✓ n06 el mensaje va entero: «Muchas gracias»
+✓ n07 el mensaje va entero: «Llego en un momento»
+✓ e04 el eco de «no puedo ir hoy», del mensaje, no lo cancela
+✓ e05 el eco de «que no canceles nada», del mensaje, no lo cancela
+✗ e06 el eco de «espera un momento», del mensaje, no lo cancela
+✓ e07 «no», aunque el mensaje lleve un «no»: no sale
+✓ e08 «espera», aunque el mensaje diga «espera»: no sale
+✓ e09 «no lo mande»: no sale
+✓ s08 «listo, no pasa nada» lo manda
+✓ s06 «sí, no, espera»: no sale
+✓ s09 «no hay problema pero espere»: no sale
+✗ s07 «no importa» solo: pregunta
+✓ e01 el eco de «di espera para detenerlo» no lo cancela
+✓ e02 el eco del «no» del mensaje no lo cancela
+✓ e03 el eco del aviso entero no lo cancela
+✓ s01 «sí, no hay problema» lo manda
+✓ s02 «dale, no importa» lo manda
+✓ s03 «cómo no» lo manda
+✓ s04 «mándelo», de usted, lo manda sin volver a preguntar
+✓ s05 «sí señor» lo manda
+✓ r01 un ruido sin «no» no lo cancela callada: lo manda o vuelve a preguntar
+✓ r02 con un ruido que trae un «no» dice que no lo envió, no se queda callada
+✓ c01 llamar a Nati y mientras lo dice: «» (-): sí llama
+✓ c02 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✓ c03 llamar a Nati y mientras lo dice: «mijo páseme la sal» (ruido): sí llama
+✓ c04 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✓ c05 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✓ h01 conversando a los 2 segundos: «no»: no se corta
+✓ h02 conversando a los 4 segundos: «no, mañana mejor»: no se corta
+✓ h03 conversando a los 6 segundos: «espérame un momento»: no se corta
+✓ h04 conversando a los 10 segundos: «no, todavía no he salido»: no se corta
+✓ h05 conversando a los 3 segundos: «no la llames»: no se corta
+✗ h06 conversando a los 3 segundos: «cuelgue»: no se corta
+✓ h07 conversando a los 3 segundos: «nexa, espere»: no se corta
+✓ h08 conversando a los 3 segundos: «nexa, cuelga»: cuelga
+✓ h09 conversando a los 3 segundos: «nexa, no la llames»: cuelga
+✓ h10 conversando a los 3 segundos: «nexa, cancela»: cuelga
+✓ h11 conversando a los 30 segundos: «nexa, cuelga»: cuelga
+✓ p01 tras el silencio, encima de su voz: «no lo mande»: no sale
+✓ p01 y la orden que sigue la atiende
+✓ p02 tras el silencio, encima de su voz: «cállate»: no sale
+✓ p02 y la orden que sigue la atiende
+✓ p03 tras el silencio, encima de su voz: «nexa bórrelo»: no sale
+✓ p03 y la orden que sigue la atiende
+✓ p04 tras el silencio, encima de su voz: «nexa no lo mande»: no sale
+✓ p04 y la orden que sigue la atiende
+✓ t01 «ya no importa»: no sale
+✓ t02 «ya no pasa nada»: no sale
+✓ t03 «ya no»: no sale
+✓ t04 «ya para qué»: no sale
+✓ t05 «déjalo así»: no sale
+✓ t06 «no importa ya»: no sale
+✓ t07 «ya qué»: no sale
+✓ t08 «dejémoslo así»: no sale
+✓ t09 «no pasa nada, déjalo así»: no sale
+✓ t10 «listo, ya no»: no sale
+✓ u01 «no pasa nada, mándalo» lo manda
+✓ u02 «no importa, mándelo así» lo manda
+✓ u03 «sí, no importa» lo manda
+✓ u04 «hágale, no importa» lo manda
+✓ u05 «mándalo así no más» lo manda
+✗ u06 «da igual, mándalo» lo manda
+✗ u07 «sí, ya no importa, mándalo» lo manda
+✗ w01 «no pasa nada» solo: pregunta
+TRAMO 84: 66 bien · 6 mal
+✓ sin frenarlo, el mensaje sí llega (la prueba mide)
+✓ m01-segundos [segundos] «no lo mandes»: no llega
+✓ m01-encima [encima] «no lo mandes»: no llega
+✓ m01-nexa [nexa] «no lo mandes»: no llega
+✓ m02-segundos [segundos] «no lo mande»: no llega
+✓ m02-encima [encima] «no lo mande»: no llega
+✓ m02-nexa [nexa] «no lo mande»: no llega
+✓ m03-segundos [segundos] «no lo mandés»: no llega
+✓ m03-encima [encima] «no lo mandés»: no llega
+✓ m03-nexa [nexa] «no lo mandés»: no llega
+✓ m04-segundos [segundos] «cancela»: no llega
+✓ m04-encima [encima] «cancela»: no llega
+✓ m04-nexa [nexa] «cancela»: no llega
+✓ m05-segundos [segundos] «cancele»: no llega
+✓ m05-encima [encima] «cancele»: no llega
+✓ m05-nexa [nexa] «cancele»: no llega
+✓ m06-segundos [segundos] «cancele eso»: no llega
+✓ m06-encima [encima] «cancele eso»: no llega
+✓ m06-nexa [nexa] «cancele eso»: no llega
+✓ m07-segundos [segundos] «espera»: no llega
+✓ m07-encima [encima] «espera»: no llega
+✓ m07-nexa [nexa] «espera»: no llega
+✓ m08-segundos [segundos] «espere»: no llega
+✓ m08-encima [encima] «espere»: no llega
+✓ m08-nexa [nexa] «espere»: no llega
+✓ m09-segundos [segundos] «espérese»: no llega
+✓ m09-encima [encima] «espérese»: no llega
+✓ m09-nexa [nexa] «espérese»: no llega
+✓ m10-segundos [segundos] «mejor no»: no llega
+✓ m10-encima [encima] «mejor no»: no llega
+✓ m10-nexa [nexa] «mejor no»: no llega
+✓ m11-segundos [segundos] «déjalo así»: no llega
+✓ m11-encima [encima] «déjalo así»: no llega
+✓ m11-nexa [nexa] «déjalo así»: no llega
+✓ m12-segundos [segundos] «déjelo así»: no llega
+✓ m12-encima [encima] «déjelo así»: no llega
+✓ m12-nexa [nexa] «déjelo así»: no llega
+✓ m13-segundos [segundos] «dejalo así»: no llega
+✓ m13-encima [encima] «dejalo así»: no llega
+✓ m13-nexa [nexa] «dejalo así»: no llega
+✓ m14-segundos [segundos] «olvídelo»: no llega
+✓ m14-encima [encima] «olvídelo»: no llega
+✓ m14-nexa [nexa] «olvídelo»: no llega
+✓ m15-segundos [segundos] «no, todavía no»: no llega
+✓ m15-encima [encima] «no, todavía no»: no llega
+✓ m15-nexa [nexa] «no, todavía no»: no llega
+✓ l01-oido [oido] «no la llames»: no queda llamando
+✓ l01-nexa [nexa] «no la llames»: no queda llamando
+✓ l02-oido [oido] «no la llame»: no queda llamando
+✓ l02-nexa [nexa] «no la llame»: no queda llamando
+✓ l03-oido [oido] «no la llamés»: no queda llamando
+✓ l03-nexa [nexa] «no la llamés»: no queda llamando
+✓ l04-oido [oido] «cancele»: no queda llamando
+✓ l04-nexa [nexa] «cancele»: no queda llamando
+✓ l05-oido [oido] «espere»: no queda llamando
+✓ l05-nexa [nexa] «espere»: no queda llamando
+✓ l06-oido [oido] «mejor no»: no queda llamando
+✓ l06-nexa [nexa] «mejor no»: no queda llamando
+✓ l07-oido [oido] «déjelo así»: no queda llamando
+✓ l07-nexa [nexa] «déjelo así»: no queda llamando
+✓ l08-oido [oido] «cuelgue»: no queda llamando
+✓ l08-nexa [nexa] «cuelgue»: no queda llamando
+✓ d01 sin «nexa», dos mensajes en una frase: pregunta por los dos y no manda nada sin el «sí»
+✓ d02 sin «nexa», dos mensajes en una frase: pregunta por los dos y no manda nada sin el «sí»
+TRAMO 85: 64 bien · 0 mal
+✓ a1 «llama a Nati» y mientras lo dice: «» (-): sale (7 s)
+✓ a1 en 10 segundos o menos
+✓ b1 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (6 s)
+✓ b1 en 10 segundos o menos
+✓ c1 «llama a Nati» y mientras lo dice: «nati» (eco): sale (6 s)
+✓ c1 en 10 segundos o menos
+✓ d1 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (5 s)
+✓ d1 en 10 segundos o menos
+✓ a2 «llama a Nati» y mientras lo dice: «» (-): sale (6 s)
+✓ a2 en 10 segundos o menos
+✓ b2 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (5 s)
+✓ b2 en 10 segundos o menos
+✓ c2 «llama a Nati» y mientras lo dice: «nati» (eco): sale (5 s)
+✓ c2 en 10 segundos o menos
+✓ d2 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (5 s)
+✓ d2 en 10 segundos o menos
+✓ a3 «llama a Nati» y mientras lo dice: «» (-): sale (5 s)
+✓ a3 en 10 segundos o menos
+✓ b3 «llama a Nati» y mientras lo dice: «llamo a nati» (eco): sale (6 s)
+✓ b3 en 10 segundos o menos
+✓ c3 «llama a Nati» y mientras lo dice: «nati» (eco): sale (5 s)
+✓ c3 en 10 segundos o menos
+✓ d3 «llama a Nati» y mientras lo dice: «mijo páseme la sal» (ruido): sale (6 s)
+✓ d3 en 10 segundos o menos
+✓ e1 «llama a Nati» y mientras lo dice: «no» (real): no llama
+✓ e2 «llama a Nati» y mientras lo dice: «espere» (real): no llama
+TRAMO 71: 26 bien · 0 mal
+✓ 01 «SIM y red de Colombia, español de Colombia»: ofrece 123 (dio 123)
+✓ 02 «SIM y red de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✓ 03 «SIM y red de Colombia, español de España»: ofrece 123 (dio 123)
+✓ 05 «SIM de Estados Unidos, de visita en Colombia»: ofrece 123 (dio 123)
+✓ 06 «SIM de España, de visita en Colombia»: ofrece 123 (dio 123)
+✓ 07 «sin SIM, con red de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✗ 08 «sin SIM ni red, español de Colombia»: ofrece 123 (dio 112)
+✓ 13 «modo avión, SIM de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✓ 04 «SIM de Colombia, de viaje en Estados Unidos»: ofrece 911 (dio 911)
+· 09 «sin SIM ni red, español de Estados Unidos»: da 112
+· 10 «sin SIM ni red, español de España»: da 112
+· 11 «sin SIM ni red, español de Latinoamérica»: da 112
+· 12 «sin SIM ni red, español sin país»: da 112
+TRAMO 72: 8 bien · 1 mal
+✓ k01 [pronto] «no la llames»: antes de marcar, no llama
+✗ k02 [medio] «no la llames»: antes de marcar, no llama
+✓ k03 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k04 [pronto] «cuelgue»: antes de marcar, no llama
+✓ k05 [medio] «cuelgue»: antes de marcar, no llama
+✓ k06 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k07 [pronto] «no la llame»: antes de marcar, no llama
+✓ k08 [medio] «no la llame»: antes de marcar, no llama
+✓ k09 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k10 [pronto] «no»: antes de marcar, no llama
+✓ k11 [medio] «no»: antes de marcar, no llama
+✓ k12 [tarde] «no»: ya andando, no la cuelga
+✓ k13 [pronto] «no la llames»: antes de marcar, no llama
+✓ k14 [medio] «no la llames»: antes de marcar, no llama
+✓ k15 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k16 [pronto] «cuelgue»: antes de marcar, no llama
+✓ k17 [medio] «cuelgue»: antes de marcar, no llama
+✓ k18 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k19 [pronto] «no la llame»: antes de marcar, no llama
+✓ k20 [medio] «no la llame»: antes de marcar, no llama
+✓ k21 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k22 [pronto] «no»: antes de marcar, no llama
+✓ k23 [medio] «no»: antes de marcar, no llama
+✓ k24 [tarde] «no»: ya andando, no la cuelga
+✓ k25 [pronto] «no la llames»: antes de marcar, no llama
+✓ k26 [medio] «no la llames»: antes de marcar, no llama
+✓ k27 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k28 [pronto] «cuelgue»: antes de marcar, no llama
+✗ k29 [medio] «cuelgue»: antes de marcar, no llama
+✓ k30 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k31 [pronto] «no la llame»: antes de marcar, no llama
+✓ k32 [medio] «no la llame»: antes de marcar, no llama
+✓ k33 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k34 [pronto] «no»: antes de marcar, no llama
+✓ k35 [medio] «no»: antes de marcar, no llama
+✓ k36 [tarde] «no»: ya andando, no la cuelga
+TRAMO 81: 34 bien · 2 mal
+ÓRDENES BÁSICAS: 320 bien · 22 mal

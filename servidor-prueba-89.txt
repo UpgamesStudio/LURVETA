@@ -1,0 +1,7 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/lurveta/alerta con filtros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/alerta con filtros

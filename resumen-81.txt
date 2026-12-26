@@ -1,0 +1,37 @@
+✓ k01 [pronto] «no la llames»: antes de marcar, no llama
+✗ k02 [medio] «no la llames»: antes de marcar, no llama
+✓ k03 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k04 [pronto] «cuelgue»: antes de marcar, no llama
+✓ k05 [medio] «cuelgue»: antes de marcar, no llama
+✓ k06 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k07 [pronto] «no la llame»: antes de marcar, no llama
+✓ k08 [medio] «no la llame»: antes de marcar, no llama
+✓ k09 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k10 [pronto] «no»: antes de marcar, no llama
+✓ k11 [medio] «no»: antes de marcar, no llama
+✓ k12 [tarde] «no»: ya andando, no la cuelga
+✓ k13 [pronto] «no la llames»: antes de marcar, no llama
+✓ k14 [medio] «no la llames»: antes de marcar, no llama
+✓ k15 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k16 [pronto] «cuelgue»: antes de marcar, no llama
+✓ k17 [medio] «cuelgue»: antes de marcar, no llama
+✓ k18 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k19 [pronto] «no la llame»: antes de marcar, no llama
+✓ k20 [medio] «no la llame»: antes de marcar, no llama
+✓ k21 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k22 [pronto] «no»: antes de marcar, no llama
+✓ k23 [medio] «no»: antes de marcar, no llama
+✓ k24 [tarde] «no»: ya andando, no la cuelga
+✓ k25 [pronto] «no la llames»: antes de marcar, no llama
+✓ k26 [medio] «no la llames»: antes de marcar, no llama
+✓ k27 [tarde] «no la llames»: ya andando, no la cuelga
+✓ k28 [pronto] «cuelgue»: antes de marcar, no llama
+✗ k29 [medio] «cuelgue»: antes de marcar, no llama
+✓ k30 [tarde] «cuelgue»: ya andando, no la cuelga
+✓ k31 [pronto] «no la llame»: antes de marcar, no llama
+✓ k32 [medio] «no la llame»: antes de marcar, no llama
+✓ k33 [tarde] «no la llame»: ya andando, no la cuelga
+✓ k34 [pronto] «no»: antes de marcar, no llama
+✓ k35 [medio] «no»: antes de marcar, no llama
+✓ k36 [tarde] «no»: ya andando, no la cuelga
+TRAMO 81: 34 bien · 2 mal

@@ -1,0 +1,14 @@
+✓ 01 «SIM y red de Colombia, español de Colombia»: ofrece 123 (dio 123)
+✓ 02 «SIM y red de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✓ 03 «SIM y red de Colombia, español de España»: ofrece 123 (dio 123)
+✓ 05 «SIM de Estados Unidos, de visita en Colombia»: ofrece 123 (dio 123)
+✓ 06 «SIM de España, de visita en Colombia»: ofrece 123 (dio 123)
+✓ 07 «sin SIM, con red de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✗ 08 «sin SIM ni red, español de Colombia»: ofrece 123 (dio 112)
+✓ 13 «modo avión, SIM de Colombia, español de Estados Unidos»: ofrece 123 (dio 123)
+✓ 04 «SIM de Colombia, de viaje en Estados Unidos»: ofrece 911 (dio 911)
+· 09 «sin SIM ni red, español de Estados Unidos»: da 112
+· 10 «sin SIM ni red, español de España»: da 112
+· 11 «sin SIM ni red, español de Latinoamérica»: da 112
+· 12 «sin SIM ni red, español sin país»: da 112
+TRAMO 72: 8 bien · 1 mal

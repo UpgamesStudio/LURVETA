@@ -1,0 +1,207 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:41 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKmCY+1nvjUNKn5/wDgXb9cST7vU/z3nsjP3xT31WnNRh1h+iKisQn8HbH4vcoqWt2GHgqJBZcDnlgmNtZwTBi9QVEAPYUDEBt/oGGgaSMmPblL8xx+K7sv7M6Cf+gUIQrIX/evvWuleizcvOlxY+c/PftMKGFTZEi0YvshzMQzu8R8NZRKNriI5nLrxRf4WwonPCjwbwD9g03dNGWgYZJwhNJj52IbnMDBYjW+gyh5f31SUq4Goz4MwkQpAAS6ketZdM+62WtZVYkL1bdfpnSQGmMDRMYmgxLpo9eO7F8SwBDm0ZaBthvr1oKroVOXOsRm8sUba3ukK3IMDFT1dqJBg2DPmof50j342SZDhhQ34ZAyLOUx5my0V8e27qSYN+8ojiE1ldI+FT24WwWAlMUt3RCvdXfpN+53TJ/99Y7zW60gc++JW6xzQEc1lvvLuRcP2Pwzeh4EvJElA3WV12gyqNtonUs26uDqrFse/ap32zEEVFptRwMUPd/NHHrXU8YB3Oblch+3TnmIdIwywu6XMqsWIWN0baM2NBTIVy1kVS06PSQDGtJbTrlglyFFL0lK+4R7SxneWAFnqwyH8YR9VHenSjqGCeto9wlqXvKXy1dJ3kJ5YL5UTYTrKvhMFNqXVSjmEV0EfTP1tssjJF6R+zgGpnMCJXUQVB7t/0zpSpsizLAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f6face01000 as it is in the protected range from 0x7f6f0ce00000 to 0x7f6fad000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32687 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.youtube][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.lurveta.nexa]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Row: 0 raw_contact_id=1, data1=Mamita
+Row: 1 raw_contact_id=1, data1=3005550101
+Row: 2 raw_contact_id=2, data1=Nati
+Row: 3 raw_contact_id=2, data1=3005550103
+Row: 4 raw_contact_id=3, data1=Jefe
+Row: 5 raw_contact_id=3, data1=3005550104
+Row: 6 raw_contact_id=4, data1=Mecanico
+Row: 7 raw_contact_id=4, data1=3005550106
+Row: 8 raw_contact_id=5, data1=Pedro Ruiz
+Row: 9 raw_contact_id=5, data1=3005550107
+Row: 10 raw_contact_id=6, data1=Mamá
+Row: 11 raw_contact_id=6, data1=3005550131
+Row: 12 raw_contact_id=7, data1=María
+Row: 13 raw_contact_id=7, data1=3005550132
+Row: 14 raw_contact_id=8, data1=Natalia
+Row: 15 raw_contact_id=8, data1=3005550133
+Row: 16 raw_contact_id=9, data1=Carlos Policía
+Row: 17 raw_contact_id=9, data1=3005550120
+Row: 18 raw_contact_id=10, data1=Juan Gómez
+Row: 19 raw_contact_id=10, data1=3005550141
+Row: 20 raw_contact_id=11, data1=Juan Gómez
+Row: 21 raw_contact_id=11, data1=3005550142
+Row: 22 raw_contact_id=12, data1=Hermano Luis
+Row: 23 raw_contact_id=12, data1=3005550151
+=== LLAMA A ESA PERSONA ===
+@@ 01 «llama a mi mamá, me caí y no puedo levantarme»
+  panel: dice «Llamo a Mamá.»
+  emergencia: miro cómo termina la llamada a Mamá
+  paso: Estoy llamando a Mamá
+llamada: si · número:  · módem: 
+@@ fin 01
+@@ 02 «llama a Mamita que me duele el pecho»
+  panel: dice «Llamo a Mamita.»
+  emergencia: miro cómo termina la llamada a Mamita
+  paso: Estoy llamando a Mamita
+llamada: si · número:  · módem: 
+@@ fin 02
+@@ 03 «llama a María, se está quemando la casa»
+  panel: dice «Llamo a María.»
+  emergencia: miro cómo termina la llamada a María
+  paso: Estoy llamando a María
+llamada: si · número:  · módem: 
+@@ fin 03
+@@ 04 «llama a Nati que me atropellaron»
+  panel: dice «Llamo a Nati.»
+  emergencia: miro cómo termina la llamada a Nati
+  paso: Estoy llamando a Nati
+llamada: si · número:  · módem: 
+@@ fin 04
+@@ 05 «llama a Natalia que me están robando»
+  panel: dice «Llamo a Natalia.»
+  emergencia: miro cómo termina la llamada a Natalia
+  paso: Estoy llamando a Natalia
+llamada: si · número:  · módem: 
+@@ fin 05
+@@ 06 «me caí y no puedo levantarme, llama a Natalia»
+  panel: dice «Llamo a Natalia.»
+  emergencia: miro cómo termina la llamada a Natalia
+  paso: Estoy llamando a Natalia
+llamada: si · número:  · módem: 
+@@ fin 06
+@@ 07 «llama a Carlos Policía que me están siguiendo»
+  panel: dice «Llamo a Carlos Policía.»
+  emergencia: miro cómo termina la llamada a Carlos Policía
+  paso: Estoy llamando a Carlos Policía
+llamada: si · número:  · módem: 
+@@ fin 07
+=== CON DUDA PREGUNTA ===
+@@ 11 «llama a Carlos que me están siguiendo»
+  panel: dice «Llamo a Carlos Policía.»
+  emergencia: miro cómo termina la llamada a Carlos Policía
+  paso: Estoy llamando a Carlos Policía
+llamada: si · número:  · módem: 
+@@ fin 11
+@@ 12 «llama a Juan Gómez que mi papá no respira»
+  paso: Tengo guardados a Juan Gómez terminado en 0 1 4 1, Juan Gómez terminado en 0 1 4 2. ¿A cuál llamo?
+  panel: dice «Tengo guardados a Juan Gómez terminado en 0 1 4 1, Juan Gómez terminado en 0 1 4 2. ¿A cuál llamo?»
+llamada: no · número:  · módem: 
+@@ fin 12
+@@ 13 «llama a la mamá de Juan que él se cayó y no reacciona»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: No encontré a «la mamá de Juan» en tus contactos. ¿Pongo el 911 en el marcador?
+  panel: dice «No encontré a «la mamá de Juan» en tus contactos. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 13
+@@ 14 «llama a Rigoberto que me caí y no puedo pararme»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: No encontré a «Rigoberto» en tus contactos. ¿Pongo el 911 en el marcador?
+  panel: dice «No encontré a «Rigoberto» en tus contactos. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 14
+@@ 15 «llama a alguien, me estoy ahogando»
+  paso: No encontré a «alguien, me estoy ahogando» en tus contactos
+  panel: dice «No encontré a «alguien, me estoy ahogando» en tus contactos.»
+llamada: no · número:  · módem: 
+@@ fin 15
+@@ 16 «ayuda, llama a mi mamá, me caí»
+  emergencia: empieza, 1 por llamar y 1 por avisar
+  paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+  emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:49 p. m.. No pude obtener mi ubicación.
+  emergencia: llamando a Mamita
+  panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+llamada: no · número:  · módem: 
+@@ fin 16
+@@ 17 «llama a Juan Gómez que mi papá no respira» y contesta «al primero»
+  paso: Tengo guardados a Juan Gómez terminado en 0 1 4 1, Juan Gómez terminado en 0 1 4 2. ¿A cuál llamo?
+  panel: dice «Tengo guardados a Juan Gómez terminado en 0 1 4 1, Juan Gómez terminado en 0 1 4 2. ¿A cuál llamo?»
+  panel: dice «Llamo a Juan Gómez.»
+  emergencia: miro cómo termina la llamada a Juan Gómez
+  paso: Estoy llamando a Juan Gómez
+llamada: si · número:  · módem: 
+@@ fin 17
+=== FALSAS ALARMAS ===
+@@ 21 «la niña está moradita de comer uvas»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 21
+@@ 22 «me chuzaron con la vacuna»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 22
+@@ 23 «mi mamá está fría conmigo»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 23
+@@ 24 «llama a Nati que me muero de ganas de verla»
+  paso: No encontré a «Nati que me muero de ganas de verla» en tus contactos
+  panel: dice «No encontré a «Nati que me muero de ganas de verla» en tus contactos.»
+llamada: no · número:  · módem: 
+@@ fin 24
+@@ 25 «me están robando las ganas»
+  emergencia: la línea es el 911 (red «us», SIM «co», zona «Etc/UTC», 1 de Android)
+  paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+  panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+llamada: no · número:  · módem: 
+@@ fin 25
+=== fin del tramo 78 ===
