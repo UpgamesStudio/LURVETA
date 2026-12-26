@@ -15,7 +15,7 @@ const nota = (ok, t, det) => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' 
     await C.borrar('nadie', { cierre: true });
     nota(!(await db.db.listCollections().toArray()).some(x => /^(casa_|nexa_creaciones)/.test(x.name)), 'con la casa y las creaciones apagadas, borrar no crea sus colecciones');
 
-    const memoria = require('../modulos/nexus/memoria'), Ausencia = require('../modulos/nexus/ausencia'), Varios = require('../rutas/nexaVarios'), F = require('../modulos/casa/fila'), G = require('../modulos/creaciones/guardado');
+    const memoria = require('../modulos/nexus/memoria'), Ausencia = require('../modulos/nexus/ausencia'), Varios = require('../rutas/nexaVarios'), F = require('../modulos/casa/fila'), G = require('../modulos/creaciones/guardado'), { Reporte } = require('../rutas/nexaReportes');
     const R = G.repoMongo(mongoose); await Promise.all([F.indices(), R.indices(), Varios.Bloque.init()]);
     const llenar = async u => {
         await Usuario.create({ usuario: u, email: `${u}@x.test` });
@@ -26,12 +26,13 @@ const nota = (ok, t, det) => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' 
         await F.Archivo.create({ encargo: e.id, usuario: u, nombre: 'a.csv', tipo: 'text/csv', datos: Buffer.from('x'), expira: new Date(Date.now() + 6e5) });
         await F.crearCasa(u, 'Casa'); await F.apagar(u, true); await db.collection('casa_turnos').insertOne({ _id: u, turno: new Date() });
         const c = { _id: G.id(), usuario: u, pedidoId: 'p1', clase: 'pagina', estado: 'lista', pedido: 'el agua', json: { x: 1 }, creado: new Date(), cambiado: new Date(), vence: G.dentro(7) };
-        await R.nueva(c); await R.suma(u, 'pagina', 3); return c._id;
+        await R.nueva(c); await R.suma(u, 'pagina', 3);
+        await Reporte.create({ _id: `reporte-de-${u}`, usuario: u, texto: 'no me oyó', tipo: 'otro', creado: new Date(), expira: G.dentro(7) }); return c._id;
     };
     /** Dónde aparece ese nombre, en toda la base. */
     const donde = async u => { const r = []; for (const { name } of await db.db.listCollections().toArray()) { const n = (await db.collection(name).find().toArray()).filter(d => new RegExp(`"${u}"|:${u}"|"${u}\\|`).test(JSON.stringify(d))).length; if (n) r.push(name); } return r.sort(); };
     await llenar('ana'); const suya = await llenar('beto');
-    nota((await donde('ana')).length === 13, 'la prueba llena todo lo que Nexa guarda', await donde('ana'));
+    nota((await donde('ana')).length === 14, 'la prueba llena todo lo que Nexa guarda', await donde('ana'));
 
     console.log('\n«Borra todo lo que sabes de mí»');
     const rutas = {}, app = {}; for (const v of ['get', 'put', 'post', 'delete']) app[v] = (p, ...f) => { rutas[v + ' ' + p] = f; };
@@ -39,7 +40,7 @@ const nota = (ok, t, det) => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' 
     const res = { c: 200, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; } }; await rutas['delete /nexus/datos'].at(-1)({ usuario: 'ana', headers: {}, body: {} }, res);
     nota(res.c === 200 && res.b.ok, 'responde que sí', res.b);
     nota((await donde('ana')).join() === 'casa_cuentas,nexa_creaciones_mes,usuarios', 'solo quedan la cuenta y cuántos lleva en el mes (borrar no devuelve el cupo)', await donde('ana'));
-    nota((await donde('beto')).length === 13, 'lo de otra persona no se toca', await donde('beto'));
+    nota((await donde('beto')).length === 14, 'lo de otra persona no se toca', await donde('beto'));
 
     console.log('\nCambiar de nombre');
     await db.transaction(async s => { await Usuario.updateOne({ usuario: 'beto' }, { $set: { usuario: 'bea' } }, { session: s }); await db.collection('nexa_ausencias').updateMany({ usuario: 'beto' }, { $set: { usuario: 'bea' } }, { session: s }); await C.renombrar('beto', 'bea', s); });

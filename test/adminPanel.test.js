@@ -19,6 +19,7 @@ const puede = (permisos, m, p) => { const r = permisoRequerido(m, p); return r =
 console.log('permisoRequerido');
 const casos = [
     ['GET', '/admin/equipo', 'owner'], ['PUT', '/admin/equipo/pepe', 'owner'], ['POST', '/admin/equipo-emergencia', 'owner'],
+    ['GET', '/admin/nexa/reportes', 'owner'], ['PUT', '/admin/nexa/reportes/1', 'owner'], ['DELETE', '/admin/nexa/reportes/1', 'owner'],
     ['GET', '/admin/auditoria', 'owner'], ['GET', '/admin/auth/me', null],
     ['GET', '/admin/empresa', 'owner'], ['POST', '/admin/empresa/respaldo', 'owner'], ['DELETE', '/admin/empresa/costos/1', 'owner'],
     ['POST', '/admin/sistema/anuncio', ['anuncios']], ['GET', '/admin/sistema/diagnostico', ['sistema']],

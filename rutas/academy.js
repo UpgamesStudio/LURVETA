@@ -15,6 +15,9 @@ const C = require('../modulos/academy/certificados');
 const L = require('../modulos/academy/logros');
 const Turnos = require('../public/academy/turnos-modelo');
 const UC = require('../modulos/upcoins');
+const Ayuda = require('../modulos/nexus/ayuda');
+const Grupos = require('../modulos/nexus/grupos');
+const Agotada = require('../modulos/nexus/iaAgotada');
 const { PLANES } = require('./tienda');
 
 const numEnv = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
@@ -518,8 +521,11 @@ function registrar(app, deps) {
     app.post('/academy/tutor', verificarToken, async (req, res) => {
         try {
             const b = req.body || {};
+            // Respuesta de ayuda de Nexa: antes del curso, el cupo, los límites y la IA (modulos/nexus/ayuda.js)
+            if (Ayuda.contestar({ body: Ayuda.deAcademy(b), ip: req.ip }, { set: (k, v) => res.set(k, v), json: d => ok(res, d) }, req.usuario)) return;
             const x = await contexto(req, b.curso);
             if (!x) return err(res, 404, 'Curso no encontrado');
+            if (await Grupos.frena(req, req.usuario, { Usuario, logger })) return err(res, 429, Agotada.texto('cuentas'), { code: Agotada.CODE });   // muchas cuentas nuevas de una misma persona
             let leccion = null, modulo = null;
             if (b.sesion) {
                 const hit = x.arbol.porClave.get(String(b.sesion));

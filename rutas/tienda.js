@@ -25,6 +25,8 @@ const UC = require('../modulos/upcoins');
 const PagosPC = require('../modulos/pagosPorConfirmar');
 const Antifraude = require('../modulos/antifraude');
 const Extras = require('../modulos/extras');
+const Precios = require('../modulos/preciosPlanes');
+const Limites = require('../modulos/limites');
 const Ranking = require('../public/upgames-ranking');   // niveles, días y precios de la promoción
 
 // Premium. `monedas` = precio en Lurs; `monedasRegalo` = Lurs de regalo, SOLO si se paga con dinero.
@@ -36,18 +38,23 @@ const Ranking = require('../public/upgames-ranking');   // niveles, días y prec
 // Las compras anteriores conservan lo que pagaron y recibieron: LiveTx guarda usd, planDias y planAcademy
 // (modulos/vigenciasPremium.js reconstruye las que no lo guardaban).
 const PLANES = [
-    { id: 'pase7',   nombre: 'Premium 7 días',  dias: 7,   usd: 5.99,  monedas: 300,  monedasRegalo: 75,   resumen: 'Ideal para probar', academy: false },
-    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  usd: 13.99, monedas: 700,  monedasRegalo: 140,  resumen: 'Incluye Lurveta Academy', destacado: true, academy: true, academyDesde: 9.99 },
-    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, usd: 99.99, monedas: 5000, monedasRegalo: 2085, resumen: 'Academy todo el año', academy: true, academyDesde: 59.99 },
-    { id: 'avanzado30',  nombre: 'Avanzado 30 días', dias: 30,  usd: 18.99,  monedas: 950,  monedasRegalo: 190,  resumen: 'Todo Premium + 20 GB', academy: true, avanzado: true },
-    { id: 'avanzado365', nombre: 'Avanzado 1 año',   dias: 365, usd: 139.99, monedas: 7000, monedasRegalo: 2915, resumen: 'Todo Premium + 20 GB todo el año', academy: true, avanzado: true },
-];
+    { id: 'pase7',   nombre: 'Premium 7 días',  dias: 7,   monedasRegalo: 75,   resumen: 'Ideal para probar', academy: false },
+    { id: 'pase30',  nombre: 'Premium 30 días', dias: 30,  monedasRegalo: 140,  resumen: 'Incluye Lurveta Academy', destacado: true, academy: true, academyDesde: 9.99 },
+    { id: 'pase365', nombre: 'Premium 1 año',   dias: 365, monedasRegalo: 2085, resumen: 'Academy todo el año', academy: true, academyDesde: 59.99 },
+    { id: 'avanzado30',  nombre: 'Avanzado 30 días', dias: 30,  monedasRegalo: 190,  resumen: 'Todo Premium + 20 GB', academy: true, avanzado: true },
+    { id: 'avanzado365', nombre: 'Avanzado 1 año',   dias: 365, monedasRegalo: 2915, resumen: 'Todo Premium + 20 GB todo el año', academy: true, avanzado: true },
+].map(p => Object.defineProperties(p, {   // se leen en cada uso: el cambio de precio llega a todas partes a la vez (modulos/preciosPlanes.js)
+    usd: { enumerable: true, get: () => Precios.de(p.id).usd }, monedas: { enumerable: true, get: () => Precios.de(p.id).monedas },
+}));
 // Beneficios de Premium mientras está vigente (se muestran en la tienda y en "Mi plan")
 // Los GB para el espacio profesional solo se anuncian mientras el alojamiento de archivos funciona (no se vende lo que no funciona)
 function beneficios() {
-    const A = require('../modulos/archivos'), gb = A.premiumGb();
-    return A.disponibilidad().subidas && Number.isInteger(gb) && gb > 0 ? [...BENEFICIOS_PASE, `Tu espacio de Lurveta Business sube a ${gb} GB de alojamiento de archivos`] : BENEFICIOS_PASE;
+    const A = require('../modulos/archivos'), gb = A.premiumGb(), crea = PlanApp.crea();
+    return [BENEFICIOS_PASE[0], ...(crea ? [`Nexa te hace ${crea} en su app para Android. Gastan de tu uso de Nexa`] : []), ...BENEFICIOS_PASE.slice(1),
+        ...(A.disponibilidad().subidas && Number.isInteger(gb) && gb > 0 ? [`Tu espacio de Lurveta Business sube a ${gb} GB de alojamiento de archivos`] : [])];
 }
+const PlanApp = require('../modulos/nexus/planApp');
+const nexaPublico = () => ({ ...Derechos.nexaPremiumPublico(), ...(PlanApp.crea() ? { crea: PlanApp.crea() } : {}) });
 const BENEFICIOS_PASE = [
     `${Derechos.nexaPremiumTexto()} con el modelo más potente`,
     'Más visibilidad para tus publicaciones en el inicio',
@@ -77,7 +84,10 @@ const nombrePlan = id => plan(id)?.nombre || (id === 'cortesia' ? 'Premium (cort
 const paqueteIA = id => PAQUETES_IA.find(p => p.id === id) || null;
 const r2 = n => Math.round(n * 100) / 100;
 /** Texto externo (usuario de una referencia, ids) en una línea de log: sin saltos de línea que falseen entradas. */
-const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 120);
+const enLog = (v, max = 120) => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, max);
+const VALE_SI = 5 * 60e3;     // cuánto vale el sí a una pregunta antes de cobrar
+const SIN_HORA = 24 * 3600e3; // una página abierta desde antes no dice a qué hora se abrió: se mira el último día
+const TOQUE = 2e3;            // dos toques seguidos en pagar: el segundo no confirma un precio que apenas se está mostrando
 const RECIENTE = 10 * 60e3;   // quien acaba de recibir algo confirma antes de pagarlo otra vez, aunque la pantalla sea nueva
 const haceDe = ms => { const m = Math.floor(ms / 60e3), n = (k, x) => `hace ${k} ${x}${k === 1 ? '' : 's'}`; return m < 1 ? 'hace un momento' : m < 60 ? n(m, 'minuto') : m < 48 * 60 ? n(Math.floor(m / 60), 'hora') : n(Math.floor(m / 1440), 'día'); };
 const SOLO_UC = ['ia', 'impulso'];   // productos que solo se pagan con Lurs
@@ -111,6 +121,12 @@ function precioUC(p) {
     if (p.tipo === 'impulso') return p.monedas;
     return null;   // los paquetes de Lurs se compran con dinero
 }
+/** Lo que se aceptó cobrar por PayPal: en un plan, el precio que regía cuando se creó la orden. */
+const validosPayPal = (p, creada) => (p.tipo === 'plan' ? Precios.posibles(p.plan.id, Date.parse(creada || '') || Date.now()) : precioUsd(p, 'paypal'));
+const usdOrden = (p, creada) => [].concat(validosPayPal(p, creada))[0];
+/** ¿La persona vio otro precio? Quien tenía la tienda abierta cuando cambió no paga uno distinto del que leyó. → el error, o null */
+const cambioPrecio = (p, visto, enLurs) => { const v = Number(visto), hoy = p?.tipo === 'plan' ? (enLurs ? p.plan.monedas : p.plan.usd) : null; return hoy == null || visto == null || !Number.isFinite(v) || Math.abs(v - hoy) < 0.005 ? null : Object.assign(new Error('El precio de este plan cambió y no se te cobró nada ahora. Recarga la página para verlo antes de pagar.'), { status: 409, code: 'PRECIO_CAMBIO' }); };
+const enPrecio = (n, moneda) => (moneda === 'lurs' ? `${n.toLocaleString('es-CO')} Lurs` : `US$${n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 /** Precio en USD al pagar con dinero: paquetes y Business suman la comisión de la pasarela (la paga el cliente). */
 function precioUsd(p, metodo) {
     const neto = p.tipo === 'monedas' ? p.paquete.usd : p.tipo === 'acceso' ? 1 : p.tipo === 'plan' ? p.plan.usd
@@ -226,8 +242,8 @@ function registrar(app, deps) {
         const quien = para || usuario;   // Premium regalado: lo recibe `para`, lo paga `usuario`
         // Academy solo si lo pagado cubre el precio vigente: un pago de Mercado Pago iniciado con el catálogo
         // anterior (US$4,99 / US$39,99) y aprobado después recibe lo que compró, sin Academy.
-        const conAcademy = !!p.plan.academy && usd + 0.005 >= (p.plan.academyDesde ?? p.plan.usd);
-        const conAvanzado = !!p.plan.avanzado && usd + 0.005 >= p.plan.usd;
+        const conAcademy = !!p.plan.academy && usd + 0.005 >= (p.plan.academyDesde ?? Precios.minimo(p.plan.id));
+        const conAvanzado = !!p.plan.avanzado && usd + 0.005 >= Precios.minimo(p.plan.id);   // pagado con el precio anterior también es Avanzado
         const e = await UC.entregarUnaVez(LiveTx, { tipo: 'plan', usuario, destinatario: para, monedas: monedasPagadas, bonoMonedas: regalo, creadorUsd: fondo, plataformaUsd: Math.max(0, usd - fondo), usd, planId: p.plan.id, planDias: p.plan.dias, planAcademy: conAcademy, planAvanzado: conAvanzado, ref, captureId, metodo, estado: 'completada' },
             doc => Usuario.updateOne({ usuario: doc.destinatario || doc.usuario, ...UC.filtroCompra(ref) }, [{ $set: {
                 planId: p.plan.id,
@@ -407,7 +423,7 @@ function registrar(app, deps) {
         const m = metodos();
         ok(res, {
             ahora: Date.now(),   // la web calcula con esto a qué hora abrió cada pantalla de pago, sin el reloj del celular
-            planes: planesVenta(), beneficios: beneficios(), nexaPremium: Derechos.nexaPremiumPublico(), nexaTarifa: require('../modulos/nexus/tarifa').publico(), bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE), total: { paypal: Recargo.total(p.usd, 'paypal'), tarjeta_mp: Recargo.total(p.usd, 'tarjeta_mp') } })), recargo: Recargo.publico(), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
+            planes: planesVenta(), beneficios: beneficios(), nexaPremium: nexaPublico(), nexaTarifa: require('../modulos/nexus/tarifa').publico(), bonoPaquete: BONO_PAQUETE, reparto: REPARTO.publico(), paquetes: L.PAQUETES.map(p => ({ ...p, bonoPase: REPARTO.bonoPaquete(p.monedas, p.usd, BONO_PAQUETE), total: { paypal: Recargo.total(p.usd, 'paypal'), tarjeta_mp: Recargo.total(p.usd, 'tarjeta_mp') } })), recargo: Recargo.publico(), acceso: { usd: 1, monedas: Math.round(1 / L.MONEDA_USD) }, ia: PAQUETES_IA, impulso: { ...IMPULSO, dias: Ranking.PROMO_DIAS, niveles: Ranking.PROMO_NIVELES.map(({ id, nombre, peso }) => ({ id, nombre, peso })), precios: Ranking.tablaPrecios(), pesoMax: Ranking.PROMO_PESO_MAX }, monedaUsd: L.MONEDA_USD,
             metodos: m,
             pagos: m.tarjeta ? 'ok' : (paypal.estado().motivo === 'credenciales_invalidas' || mp.estado().motivo === 'credenciales_invalidas' ? 'credenciales_invalidas' : 'sin_configurar'),
             // Precios en moneda local para la tarjeta (Mercado Pago)
@@ -443,7 +459,9 @@ function registrar(app, deps) {
                 acceso.Acceso.countDocuments({ usuario: req.usuario }),
                 activo ? LiveTx.countDocuments({ usuario: req.usuario, metodo: 'pase', fecha: { $gte: new Date(Date.now() - 30 * 864e5) } }) : 0,
             ]);
+            const alSubir = await require('../modulos/nexus/bolsa').alSubir(req.usuario, u);
             ok(res, {
+                ...(alSubir ? { alSubir } : {}),
                 plan: activo ? { id: u.planId, ...plan(u.planId), nombre: nombrePlan(u.planId), hasta: u.planHasta, diasRestantes: Math.ceil((new Date(u.planHasta) - Date.now()) / 864e5) } : null,
                 vencido: !activo && u.planHasta ? { id: u.planId, nombre: nombrePlan(u.planId), hasta: u.planHasta } : null,
                 academy: { activo: Derechos.academy(u), hasta: u.academyHasta || null },
@@ -451,7 +469,7 @@ function registrar(app, deps) {
                 recordatorio: u.planRecordatorio !== false,
                 saldo: u.saldo || 0, saldoBloqueado: !!u.solicitudPagoPendiente, monedas: u.monedas || 0, upcoins: UC.saldoUC(u), iaCreditos: u.iaCreditos || 0,
                 accesosComprados: accesos, descargasConPase30d: conPase,
-                historial, planes: planesVenta(), beneficios: beneficios(), nexaPremium: Derechos.nexaPremiumPublico(), metodos: metodos(),
+                historial, planes: planesVenta(), beneficios: beneficios(), nexaPremium: nexaPublico(), metodos: metodos(),
             });
         } catch (e) { logger.error(`[tienda] mi-plan: ${e.message}`); err(res, 500, 'Error al cargar tu plan'); }
     });
@@ -461,14 +479,32 @@ function registrar(app, deps) {
         ok(res, { recordatorio: activo });
     });
 
+    /**
+     * Una app o una página de antes no dice qué precio mostró. Si el del plan cambió hace poco, la primera vez no se cobra: se le dice el
+     * nuevo, y tocar pagar otra vez es confirmarlo. Se dice una vez al día por cuenta, plan y precio, así que nadie queda sin poder comprar.
+     * `precio`: el que se va a cobrar; quien ya empezó a pagar con el anterior no pasa por aquí. `primero`: lo que haya que decirle antes que esto.
+     */
+    async function avisarPrecio(usuario, p, visto, precio, { moneda = 'usd', local = '', primero } = {}) {
+        if (p?.tipo !== 'plan' || (visto != null && Number.isFinite(Number(visto)))) return;
+        const antes = Precios.antes(p.plan.id)?.[moneda === 'lurs' ? 'monedas' : 'usd'], clave = `precio:${usuario}:${p.id}:${moneda}:${precio}`, corte = 5 * Limites.HORA;
+        if (antes == null || Math.abs(antes - precio) < 0.005) return;
+        const dicho = await Limites.leer(clave, Limites.DIA, corte) > 0;
+        if (dicho && !(await Limites.leer(clave, TOQUE))) return;
+        await primero?.();
+        if (!dicho) await Promise.all([Limites.sumar(clave, Limites.DIA, 1, corte), Limites.sumar(clave, TOQUE), Limites.sumar(clave, TOQUE, 1, 0, Date.now() + TOQUE)]);
+        throw Object.assign(new Error(`${p.plan.nombre} ahora vale ${enPrecio(precio, moneda)}${local}. Antes valía ${enPrecio(antes, moneda)}. No se te cobró nada. Si estás de acuerdo, toca pagar otra vez.`), { status: 409, code: 'PRECIO_NUEVO' });
+    }
+    const enLocal = usd => { const m = mp.estado().moneda, n = mp.montoLocal(usd); return n && m && m !== 'USD' ? ` (${n.toLocaleString('es-CO')} ${m === 'COP' ? 'pesos' : m})` : ''; };
+
     // ── Pagar con saldo o monedas (instantáneo) ─────────────────────────────
     const enCurso = new Map();
-    async function pagarInterno(usuario, p, metodo, clave, para = '') {
+    async function pagarInterno(usuario, p, metodo, clave, para = '', visto) {
         const ref = `${metodo}:${usuario}:${clave}`;
         const previa = await LiveTx.findOne({ ref }).select('_id').lean();
         if (previa) return [200, { repetida: true }];
         const problema = await validarCompra(usuario, p, metodo);
         if (problema) return [p.tipo === 'monedas' || problema === 'Esto se paga con Lurs' ? 400 : 409, { error: problema }];
+        const cambio = cambioPrecio(p, visto, true); if (cambio) throw cambio;   // junto al costo que se cobra, sin esperas en medio
         const costo = precioUC(p);
         const cobro = await UC.cobrar(Usuario, usuario, costo, { diario: ref });   // comprados primero, luego ganados
         if (!cobro) {
@@ -512,12 +548,18 @@ function registrar(app, deps) {
             // Lo mismo por confirmarse con dinero: no gasta Lurs. Y mientras se cobra con Lurs, no se cobra con dinero en otra pantalla
             if (!para && p.tipo === 'plan') { intento = `lurs:${req.usuario}:${clave}`; await PC.abrir({ id: intento, usuario: req.usuario, producto: p.id, usd: 0, via: 'lurs' }); }
             const k = `${req.usuario}:${clave}`;
-            if (!para && !enCurso.has(k) && !(await LiveTx.exists({ ref: `${metodo}:${k}` }))) await preguntar(req.usuario, p, req.body);
-            if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para).finally(() => enCurso.delete(k)));
+            // Un pago nuevo (repetir el mismo no cobra): primero el precio y después las preguntas, para que un sí nunca valga por un precio que no vio
+            const precio = precioUC(p);
+            if (!enCurso.has(k) && !(await LiveTx.exists({ ref: `${metodo}:${k}` }))) {
+                const cambio = cambioPrecio(p, req.body?.visto, true); if (cambio) throw cambio;
+                await avisarPrecio(req.usuario, p, req.body?.visto, precio, { moneda: 'lurs' });
+                if (!para) await preguntar(req.usuario, p, req.body, { medio: 'lurs', precio });
+            }
+            if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para, req.body?.visto ?? precio).finally(() => enCurso.delete(k)));
             const [code, body] = await enCurso.get(k);
             if (intento) await PC.cerrar(intento);
             code === 200 ? ok(res, body) : err(res, code, body.error);
-        } catch (e) { logger.error(`[tienda] pagar: ${e.message}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo completar el pago', e.status ? extraDe(e) : undefined); }
+        } catch (e) { logger.error(`[tienda] pagar: ${enLog(e.message, 400)}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo completar el pago', e.status ? extraDe(e) : undefined); }
         finally { if (intento) await PC.cerrar(intento).catch(() => {}); }
     });
 
@@ -530,11 +572,15 @@ function registrar(app, deps) {
             if (problema) return err(res, 409, problema);
             // Igual que con tarjeta: una cuenta sancionada (p. ej. por contracargo) no vuelve a pagar con PayPal
             if (await Usuario.exists({ usuario: req.usuario, listaNegraAdmin: true })) return err(res, 403, 'Tu cuenta no puede hacer pagos');
-            await antesDePagar?.(req.usuario, p.id);
-            await PC.libre(req.usuario, p.id);
-            await preguntar(req.usuario, p, req.body);
-            ok(res, { orderID: await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd: precioUsd(p, 'paypal'), descripcion: descripcion(p) }) });
-        } catch (e) { logger.error(`[tienda] paypal orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden', e.status ? extraDe(e) : undefined); }
+            // Una página abierta desde antes no manda la hora ni sabe mostrar esto al crear la orden (aquí no se cobra nada): se mira al capturar
+            const sabe = !!req.body?.abierta;
+            if (sabe) { await antesDePagar?.(req.usuario, p.id); await PC.libre(req.usuario, p.id); }
+            // El precio que vio y el de la orden se fijan juntos: la pregunta que sigue ya no lo puede cambiar
+            const cambio = cambioPrecio(p, req.body?.visto), usd = precioUsd(p, 'paypal'); if (cambio) throw cambio;
+            if (sabe) await avisarPrecio(req.usuario, p, req.body?.visto, usd);
+            if (sabe) await preguntar(req.usuario, p, req.body, { medio: 'paypal', precio: usd });
+            ok(res, { orderID: await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd, descripcion: descripcion(p) }) });
+        } catch (e) { logger.error(`[tienda] paypal orden: ${enLog(`${e.message} ${e.detalle || ''}`, 700)}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden', e.status ? extraDe(e) : undefined); }
     });
     app.post('/tienda/paypal/capturar', verificarToken, async (req, res) => {
         let intento = '', nuevo = false;
@@ -549,16 +595,17 @@ function registrar(app, deps) {
             const o = await paypal.consultarOrden(orderID).catch(() => null), po = parsear(o?.referencia);
             if (!o && /^[A-Z0-9]{10,30}$/.test(orderID)) return err(res, 503, 'PayPal no respondió y no se te cobró nada. Inténtalo en un momento.');
             if (po?.tipo === 'plan' && o.estado === 'APPROVED') await antesDePagar?.(req.usuario, po.id);   // una ventana de pago en revisión o ya pagada (modulos/compras.js)
-            if (po && po.tipo !== 'business' && o.usuario === req.usuario && o.estado !== 'COMPLETED') { nuevo = await PC.abrir({ id: ref, usuario: req.usuario, producto: po.id, usd: precioUsd(po, 'paypal'), via: 'paypal', orden: orderID }); intento = ref; }
-            // Lo que recibió antes de crear la orden ya se le preguntó al crearla; aquí, lo que haya llegado después
-            if (intento && nuevo) await preguntar(req.usuario, po, req.body, { desde: o.creada || Date.now(), salvo: ref });
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
-            const p = parsear(referencia), entrega = await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
+            if (po && po.tipo !== 'business' && o.usuario === req.usuario && o.estado !== 'COMPLETED') { nuevo = await PC.abrir({ id: ref, usuario: req.usuario, producto: po.id, usd: usdOrden(po, o.creada), via: 'paypal', orden: orderID }); intento = ref; }
+            if (intento && nuevo && !req.body?.abierta) await avisarPrecio(req.usuario, po, null, o.monto ?? usdOrden(po, o.creada));
+            // Lo que recibió antes de crear la orden ya se le preguntó al crearla; aquí, lo que haya llegado después (sin `abierta`, lo del último día)
+            if (intento && nuevo) await preguntar(req.usuario, po, req.body, { medio: 'paypal', precio: o.monto ?? usdOrden(po, o.creada), desde: req.body?.abierta ? o.creada || Date.now() : 0, salvo: ref });
+            const { captura, referencia, monto } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: (r, cuando) => validosPayPal(parsear(r), cuando) });
+            const p = parsear(referencia), entrega = await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: monto ?? precioUsd(p, 'paypal') });
             await PC.cerrar(ref);
             ok(res, entrega);
         } catch (e) {
-            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] paypal captura sin confirmar: ${e.message}`); return err(res, 503, PagosPC.fallo('ahora').message, { code: 'PAGO_POR_CONFIRMAR' }); }
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${e.detalle}`); return err(res, e.status, e.message, { ...(e.reintentar ? { reintentar: true } : {}), ...extraDe(e) }); }
+            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] paypal captura sin confirmar: ${enLog(e.message, 400)}`); return err(res, 503, PagosPC.fallo('ahora').message, { code: 'PAGO_POR_CONFIRMAR' }); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${enLog(e.detalle, 400)}`); return err(res, e.status, e.message, { ...(e.reintentar ? { reintentar: true } : {}), ...extraDe(e) }); }
             logger.error(`[tienda] paypal capturar: ${e.message}`); err(res, 500, 'Error al confirmar el pago');
         }
     });
@@ -581,7 +628,9 @@ function registrar(app, deps) {
             const u = await Usuario.findOne({ usuario: req.usuario }).select('email listaNegraAdmin').lean();
             if (!u || u.listaNegraAdmin) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             await antesDePagar?.(req.usuario, p.id);
-            const usd = precioUsd(p, 'tarjeta_mp');
+            const cambio = cambioPrecio(p, req.body?.visto), usd = precioUsd(p, 'tarjeta_mp');
+            if (cambio) { await PC.libre(req.usuario, p.id); throw cambio; }   // si repite un intento sin confirmar, eso es lo que tiene que saber
+            await avisarPrecio(req.usuario, p, req.body?.visto, usd, { local: enLocal(usd), primero: () => PC.libre(req.usuario, p.id) });
             const monto = mp.montoLocal(usd);
             // Business con comisión: el neto del plan va al final (las referencias sin él siguen valiendo: neto = usd)
             // Al final, el intento: siempre el mismo para la misma clave, así cada cobro se puede buscar por aparte
@@ -590,7 +639,7 @@ function registrar(app, deps) {
             // Que no haya un pago anterior de lo mismo sin resolver, y este queda anotado antes de pedirlo (modulos/pagosPorConfirmar.js)
             nuevo = await PC.abrir({ id: `mp:${idIntento}`, usuario: req.usuario, producto: p.id, usd, via: 'mp', referencia });
             intento = `mp:${idIntento}`;
-            if (nuevo) await preguntar(req.usuario, p, req.body, { salvo: intento });
+            if (nuevo) await preguntar(req.usuario, p, req.body, { medio: 'tarjeta', precio: usd, salvo: intento });
             const pago = await mp.pagar({
                 formData: req.body?.formData, monto, descripcion: descripcion(p),
                 // El monto cobrado va en la referencia (la fija el servidor): el webhook valida contra él, no contra el precio de ese momento
@@ -602,6 +651,7 @@ function registrar(app, deps) {
             // el pago original lo entrega el webhook con su propia referencia.
             if (pago.referencia !== referencia || Number(pago.monto) !== monto) {
                 logger.warn(`[tienda] MP ${enLog(pago.id)}: la respuesta no corresponde a ${p.id} (clave de pago reutilizada)`);
+                if (!nuevo) throw new Error('el mismo intento, pedido antes con otro monto');   // sigue anotado: se confirma y se entrega solo
                 await PC.cerrar(intento);
                 require('../modulos/shield/auditoria').evento('pago: clave reutilizada', req.usuario, req.ip, `MP ${enLog(pago.id)} · ${p.id}`, 409);
                 return err(res, 409, 'Ese pago ya se usó para otra compra. Recarga la página e inténtalo de nuevo.');
@@ -620,8 +670,8 @@ function registrar(app, deps) {
             await PC.cerrar(intento);
             return err(res, 402, MP.traducirRechazo(pago.detalle), { detalle: pago.detalle });
         } catch (e) {
-            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] MP sin confirmar: ${e.detalle || e.message}`); return err(res, 503, PagosPC.fallo('ahora').message, { code: 'PAGO_POR_CONFIRMAR' }); }
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${e.detalle}`); return err(res, e.status, e.message, extraDe(e)); }
+            if (intento && await sinSaber(intento, nuevo, e)) { logger.warn(`[tienda] MP sin confirmar: ${enLog(e.detalle || e.message, 400)}`); return err(res, 503, PagosPC.fallo('ahora').message, { code: 'PAGO_POR_CONFIRMAR' }); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${enLog(e.detalle, 400)}`); return err(res, e.status, e.message, extraDe(e)); }
             logger.error(`[tienda] MP pagar: ${e.message}`); err(res, 500, 'No se pudo completar el pago');
         }
     });
@@ -726,19 +776,21 @@ function registrar(app, deps) {
      * Antes de cobrar, dos cosas se preguntan y no se cobran sin un sí:
      *  - ya recibió lo mismo después de abrir esta pantalla (`abierta`, hora del servidor) o en los últimos minutos;
      *  - tiene un pago sin resolver de lo mismo (ya pasó el plazo y puede volver a pagar) o de otro plan, y podría terminar con los dos.
-     * El sí es el identificador que acompaña a cada pregunta: sale de la compra o del pago por el que se pregunta, así que vale para
-     * ese aviso y deja de valer apenas hay otra compra. Nunca reemplaza el candado: se mira con el cobro ya anotado.
+     * El sí es el identificador que acompaña a cada pregunta: sale de la compra o del pago por el que se pregunta, del `medio`, del
+     * `precio` y de la hora, así que vale para ese aviso, ese medio de pago y ese precio, unos minutos, y deja de valer apenas hay otra
+     * compra. Nunca reemplaza el candado: se mira con el cobro ya anotado.
      */
-    async function preguntar(usuario, p, cuerpo, { desde = 0, salvo = '' } = {}) {
-        const si = (Array.isArray(cuerpo?.si) ? cuerpo.si : []).slice(0, 5).map(String), t = Date.now(), abierta = Number(cuerpo?.abierta) || t;
+    async function preguntar(usuario, p, cuerpo, { medio, precio, desde = 0, salvo = '' }) {
+        const si = (Array.isArray(cuerpo?.si) ? cuerpo.si : []).slice(-5).map(String), t = Date.now(), abierta = Number(cuerpo?.abierta) || (/^ventana/.test(medio) ? t : t - SIN_HORA);   // la app no tiene página que recargar
         const sinUnSi = (motivo, id, pregunta, boton, error) => {
-            const sello = createHash('sha256').update(`${motivo}|${usuario}|${p.id}|${id}`).digest('hex').slice(0, 32);
-            if (!si.includes(sello)) throw Object.assign(new Error(error), { status: 409, code: motivo, pregunta: { texto: pregunta, boton, si: sello } });
+            const sello = h => `${h}.${createHash('sha256').update(`${motivo}|${usuario}|${p.id}|${id}|${medio}|${precio}|${h}`).digest('hex').slice(0, 32)}`;
+            if (!si.some(x => { const h = Number(x.split('.')[0]); return h <= t && t - h < VALE_SI && x === sello(h); }))
+                throw Object.assign(new Error(error), { status: 409, code: motivo, pregunta: { texto: pregunta, boton, si: sello(t) } });
         };
         const productos = [p.id, ...(p.tipo === 'plan' ? PLANES.map(x => `plan:${x.id}`).filter(x => x !== p.id) : [])];
         const dudas = [...await PC.dudas(usuario, productos, salvo), ...(await dudasVentana?.(usuario, productos, p.id) || [])];   // lo que ya pasó se entrega aquí mismo
         const f = recibido(usuario, p, desde || Math.min(abierta, t - RECIENTE)), ya = f && await LiveTx.findOne(f).sort({ fecha: -1, _id: -1 }).select('fecha').lean();
-        if (ya) sinUnSi('OTRA_VEZ', ya._id, `Ya lo compraste ${haceDe(t - ya.fecha)}. ¿Quieres comprarlo otra vez?`, 'Sí, comprarlo otra vez', `Ya lo compraste ${haceDe(t - ya.fecha)}. No se te cobró otra vez. Si quieres comprarlo de nuevo, recarga la página.`);
+        if (ya) sinUnSi('OTRA_VEZ', ya._id, `Ya lo compraste ${haceDe(t - ya.fecha)}. ¿Quieres comprarlo otra vez?`, 'Sí, comprarlo otra vez', `Ya lo compraste ${haceDe(t - ya.fecha)}. No se te cobró otra vez. Para comprarlo de nuevo, recarga la página.`);
         for (const c of dudas) {
             if (c.producto === p.id) {
                 if (c.estado === 'aprobada') continue;
@@ -783,10 +835,10 @@ function registrar(app, deps) {
         const previa = await LiveTx.findOne({ ref }).select('acreditada').lean();
         if (previa && previa.acreditada !== false) return;
         try {
-            const { captura, referencia, creada } = await paypal.capturar(orderID, { usuario: usuarioRef, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
+            const { captura, referencia, creada, monto } = await paypal.capturar(orderID, { usuario: usuarioRef, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: (r, cuando) => validosPayPal(parsear(r), cuando) });
             const p = parsear(referencia), usuario = await cuentaActual(usuarioRef);
             if (!usuario) { logger.error(`[tienda] PayPal ${orderID}: la cuenta @${usuarioRef} ya no existe; queda para revisión`); return; }
-            await entregar(usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal'), desde: creada });
+            await entregar(usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: monto ?? precioUsd(p, 'paypal'), desde: creada });
             logger.info(`[tienda] PayPal ${orderID}: pago pendiente completado y entregado a @${usuario}`);
         } catch (e) {
             if (e.status && e.status < 500) { logger.warn(`[tienda] PayPal ${orderID} (webhook): ${e.message}`); return; }   // no es de la tienda o sigue pendiente
@@ -802,18 +854,19 @@ function registrar(app, deps) {
         const o = await paypal.consultarOrden(orderID);
         if (!o) throw new Error('PayPal no respondió la consulta');
         if (o.captura === 'PENDING') return { estado: 'pendiente' };
+        if (o.captura === 'REFUNDED') return { estado: 'rechazada', motivo: 'PayPal devolvió este pago. Si todavía lo quieres, paga de nuevo.' };
         if (o.captura === 'DECLINED' || o.captura === 'FAILED' || o.estado === 'VOIDED') return { estado: 'rechazada', motivo: 'PayPal no aprobó el pago. Prueba con otro medio.' };
         if (o.estado !== 'APPROVED' && o.estado !== 'COMPLETED') return { estado: 'abierta' };
         if (o.estado === 'APPROVED' && !cobrar) return { estado: 'abierta' };   // la canceló: sin cobrar, PayPal la vence sola
         const cuenta = await cuentaActual(usuario), po = parsear(o.referencia);
         let intento = '', nuevo = false;
         try {
-            if (cuenta && po && o.estado === 'APPROVED') { nuevo = await PC.abrir({ id: ref, usuario: cuenta, titular: usuario, producto: po.id, usd: precioUsd(po, 'paypal'), via: 'paypal', orden: orderID }); intento = ref; }
-            const { captura, referencia, creada } = await paypal.capturar(orderID, { usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal'),
+            if (cuenta && po && o.estado === 'APPROVED') { nuevo = await PC.abrir({ id: ref, usuario: cuenta, titular: usuario, producto: po.id, usd: usdOrden(po, o.creada), via: 'paypal', orden: orderID }); intento = ref; }
+            const { captura, referencia, creada, monto } = await paypal.capturar(orderID, { usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: (r, cuando) => validosPayPal(parsear(r), cuando),
                 antesDeCobrar: x => noRepetir(cuenta, parsear(x.referencia), x.creada) });
             const p = parsear(referencia);
             if (!cuenta) return { estado: 'pendiente', motivo: 'Estamos revisando el pago.' };
-            await entregar(cuenta, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal'), desde: creada });
+            await entregar(cuenta, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: monto ?? precioUsd(p, 'paypal'), desde: creada });
             await PC.cerrar(ref);
             return { estado: 'aprobada', pago: ref };
         } catch (e) {
@@ -826,7 +879,10 @@ function registrar(app, deps) {
         }
     }
 
-    return { PLANES, parsear, precioUsd, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, yaPagada, revisarPagos: n => PC.revisar(n), libre: (u, producto) => PC.libre(u, producto), preguntar, vincular: o => { if (o?.alPagarPlan) alPagarPlan = o.alPagarPlan; if (o?.inicioCompra) inicioCompra = o.inicioCompra; if (o?.dudasVentana) dudasVentana = o.dudasVentana; if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; if (o?.antesDePagar) antesDePagar = o.antesDePagar; } };
+    Precios.revisar(logger);
+    /** Lo mismo para la compra en ventana (rutas/compras.js): en Mercado Pago el precio también va en pesos. */
+    const avisarVentana = async (usuario, p, visto, medio) => { if (p?.tipo === 'plan') { const usd = precioUsd(p); await avisarPrecio(usuario, p, visto, usd, { local: medio === 'mercadopago' ? enLocal(usd) : '' }); } };
+    return { PLANES, parsear, precioUsd, cambioPrecio, avisarPrecio: avisarVentana, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, yaPagada, revisarPagos: n => PC.revisar(n), libre: (u, producto) => PC.libre(u, producto), preguntar, vincular: o => { if (o?.alPagarPlan) alPagarPlan = o.alPagarPlan; if (o?.inicioCompra) inicioCompra = o.inicioCompra; if (o?.dudasVentana) dudasVentana = o.dudasVentana; if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; if (o?.antesDePagar) antesDePagar = o.antesDePagar; } };
 }
 
 /**

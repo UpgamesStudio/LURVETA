@@ -55,6 +55,11 @@ const opts = { usuario: 'ana', validarRef: r => r === 'acceso:abc', usd: 1 };
         await assert.rejects(pp.capturar('ORDEN123456', opts), e => e.status === 400);
         assert.ok(!llamadas.some(l => l.includes('capture')));
     });
+    await test('precio que cambió: vale el que regía cuando se creó la orden, y dice cuánto se cobró', async () => {
+        const usd = (ref, creada) => (creada === 'antes' ? [1, 0.9] : 2);
+        const { pp } = cliente(ordenDe({ create_time: 'antes' }), capturaOk); assert.strictEqual((await pp.capturar('ORDEN123456', { ...opts, usd })).monto, 1);
+        const b = cliente(ordenDe({ create_time: 'despues' }), capturaOk); await assert.rejects(b.pp.capturar('ORDEN123456', { ...opts, usd }), e => e.status === 400); assert.ok(!b.llamadas.some(l => l.includes('capture')));
+    });
     await test('ya capturada (reintento) → no vuelve a cobrar', async () => {
         const { pp, llamadas } = cliente(ordenDe({ status: 'COMPLETED' }, { payments: { captures: [{ id: 'CAP1', status: 'COMPLETED', amount: { value: '1.00' } }] } }));
         assert.strictEqual((await pp.capturar('ORDEN123456', opts)).captura.id, 'CAP1');

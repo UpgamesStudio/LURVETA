@@ -40,7 +40,7 @@ async function ok(ruta, m, cuerpo, token) {
 }
 
 async function cuenta(db, usuario, bio) {
-    const registro = await llamar('/auth/register', 'POST', { usuario, email: `${usuario}@demo.test`, password: clave });
+    const registro = await llamar('/auth/register', 'POST', { usuario, email: `${usuario}@demo.test`, password: clave, legal: { acepto: true, version: require('../../modulos/versionLegal').VERSION } });
     assert.equal(registro.status, 202, JSON.stringify(registro.data));
     assert.equal(registro.data.token, undefined);
     const token = crypto.randomBytes(32).toString('hex');

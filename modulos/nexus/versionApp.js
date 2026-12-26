@@ -26,7 +26,7 @@
 'use strict';
 const crypto = require('crypto');
 
-const { canalDe, abierta } = require('./planApp');
+const { canalDe, abierta, beta } = require('./planApp');
 const Pais = require('./paisApp');
 
 const CANAL = 'prueba', PARTE = 10 * 1024 * 1024, TOPE = 200 * 1024 * 1024;
@@ -41,7 +41,7 @@ function clavePublicarValida(dada, env = process.env) {
 }
 /** Las rutas de Nexa que usa la app y se bloquean con una versión vieja. Quedan abiertas: la sesión (/auth), /nexus/app/*
  *  (consultar y descargar la actualización), /nexus/status y lo de la web que la app no usa. La emergencia no pasa por el servidor. */
-const RUTAS_APP = ['/nexus/plan', '/nexus/manos', '/nexus/asistir', '/nexus/datos', '/nexus/redactar', '/nexus/chat', '/nexus/pantalla', '/nexus/ausencia', '/nexus/atender', '/nexus/agente', '/nexus/github', '/nexus/publicar', '/nexus/historial', '/nexus/cuota', '/nexus/lurs'];
+const RUTAS_APP = ['/nexus/plan', '/nexus/manos', '/nexus/asistir', '/nexus/datos', '/nexus/redactar', '/nexus/chat', '/nexus/pantalla', '/nexus/ausencia', '/nexus/atender', '/nexus/agente', '/nexus/github', '/nexus/publicar', '/nexus/historial', '/nexus/cuota', '/nexus/lurs', '/nexus/reportes'];
 const ORIGENES_APP = new Set(['http://localhost', 'https://localhost', 'capacitor://localhost']);
 
 /** ¿La petición viene de la app (parte nativa o su interfaz)? La web de Nexa (lurveta.com) no. */
@@ -146,7 +146,7 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
 
     async function version(req, res) {
         const est = await estado(canalDe(req));
-        res.json({ ok: true, version: publico(est.publicada, minimoReal(est)) });
+        res.json({ ok: true, version: publico(est.publicada, minimoReal(est)), ...beta(env) });
     }
 
     async function apk(req, res) {
@@ -248,7 +248,7 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     async function publica(req, res) {
         const est = abierta(env) ? await estado('publica') : null, v = est?.publicada;
         res.set?.('Cache-Control', 'no-store');
-        res.json({ ok: true, abierta: !!v, ...Pais.revisar(req, env), version: v ? { codigo: v.codigo, nombre: v.nombre, bytes: v.bytes, sha256: v.sha256, publicadaEn: v.publicadaEn } : null });
+        res.json({ ok: true, abierta: !!v, ...Pais.revisar(req, env), version: v ? { codigo: v.codigo, nombre: v.nombre, bytes: v.bytes, sha256: v.sha256, publicadaEn: v.publicadaEn } : null, ...beta(env) });
     }
     function registrar(app, { verificarToken, soloDueno }) {
         app.get('/nexus/publica', envolver(publica));

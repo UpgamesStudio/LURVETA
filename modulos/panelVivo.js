@@ -74,6 +74,8 @@ async function calcular({ env = process.env, Archivos = null, AutoP = null } = {
     if (autoprueba && !autoprueba.ok) alertas.push({ nivel: 'alta', id: 'autoprueba', texto: `La autoprueba de la subida falló: ${(autoprueba.pasos || []).filter(p => !p.ok).map(p => p.nombre + (p.error ? ` (${p.error})` : '')).join('; ').slice(0, 220)}` });
     if ((porEstado.cuarentena?.n || 0) > 0) alertas.push({ nivel: 'media', id: 'cuarentena', texto: `${porEstado.cuarentena.n} archivo(s) esperando al antivirus.` });
     if (archivos?.limiteGlobalBytes && archivos.usoGlobalBytes / archivos.limiteGlobalBytes > 0.8) alertas.push({ nivel: 'media', id: 'almacenamiento', texto: `El almacenamiento va al ${Math.round(100 * archivos.usoGlobalBytes / archivos.limiteGlobalBytes)} % del tope global.` });
+    const ia = await seguro(() => require('./nexus/topeDia').estado(), null);
+    if (ia?.parte >= 0.8) alertas.push({ nivel: ia.lleno ? 'alta' : 'media', id: 'tope-ia', texto: ia.lleno ? `La IA llegó al tope de hoy (US$${r2(ia.tope)}): la conversación con Nexa vuelve a las 12 de la noche, hora de Colombia.` : `La IA va en ${Math.floor(100 * ia.parte)} % del tope de hoy (US$${r2(ia.gastado)} de ${r2(ia.tope)}).` });
     if (retiros.n > 0) alertas.push({ nivel: 'media', id: 'retiros', texto: `${retiros.n} retiro(s) por pagar (US$${r2(retiros.v)}).` });
     for (const [v, t] of [['MERCADOPAGO_WEBHOOK_SECRET', 'Falta MERCADOPAGO_WEBHOOK_SECRET: los avisos de Mercado Pago no se pueden verificar.'], ['ADMIN_JWT_SECRET', 'Falta ADMIN_JWT_SECRET: las sesiones del panel usan el secreto general.']])
         if (!String(env[v] || '').trim()) alertas.push({ nivel: 'media', id: 'config-' + v.toLowerCase(), texto: t });

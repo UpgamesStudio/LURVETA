@@ -68,7 +68,7 @@ async function ocupado(boton, tarea) {
 /** Error para el usuario; si es el límite del plan gratis de Nexa, ofrece Premium en vez de un aviso suelto. */
 function avisarError(e) {
   if (e.code !== 'LIMITE') return toast(e.message, true);
-  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes 50 usos de Nexa cada 3 horas (hasta 700 por semana), temas exclusivos y tu blog sin la marca de Lurveta.</p>
+  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> también tienes temas exclusivos y tu blog sin la marca de Lurveta.</p>
     <div class="fila"><button class="btn" data-no style="flex:1">Mañana sigo</button><a class="btn pri" style="flex:1" href="/?plan=1">${ico('star')} Ver Premium</a></div>`).querySelector('[data-no]').onclick = cerrarHoja;
 }
 // Cupo de Nexa (lo devuelve el servidor en cada respuesta de Nexa)

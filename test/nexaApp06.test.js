@@ -1,11 +1,14 @@
 /**
  * La app 0.6 (0.6.9 y 0.6.10, la que el dueño usa hoy) contra el servidor de la 0.7: las mismas rutas, con las cabeceras que manda
  * Red.java y los campos que lee su código. No manda canal ni sabe nada de planes. MongoDB en memoria e IA simulada, sin red.
- * Autónomo: `node test/nexaApp06.test.js`.
+ * Autónomo: `node test/nexaApp06.test.js`, y `DIA_SALIDA=1 node test/nexaApp06.test.js`.
  */
 'use strict';
 process.env.OWNER_EMAIL = 'dueno@lurveta.test';
-for (const k of ['NEXA_PUBLICA', 'NEXA_MANOS_TODOS', 'NEXA_CASA', 'NEXA_CREACIONES', 'NEXA_STREAM']) delete process.env[k];
+// DIA_SALIDA=1: lo mismo con lo que se enciende ese día («Tu uso de Nexa», creaciones y Mercado Pago). Sin eso, todo apagado
+const SALIDA = process.env.DIA_SALIDA === '1', ENCIENDE = ['NEXA_BOLSA', 'NEXA_CREACIONES', 'NEXA_CREACIONES_PLANES', 'TIENDA_PSE'];
+for (const k of ['NEXA_PUBLICA', 'NEXA_MANOS_TODOS', 'NEXA_CASA', 'NEXA_STREAM', ...ENCIENDE]) delete process.env[k];
+if (SALIDA) for (const k of ENCIENDE) process.env[k] = '1';
 const express = require('express'), mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const llm = require('../modulos/nexus/llm'), cerebro = require('../modulos/nexus/cerebro'), V = require('../modulos/nexus/versionApp');
@@ -35,7 +38,7 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     llm.disponible = () => true; llm.completar = async o => { vistos.push(o); return dice === null ? null : { modelo: 'x', uso: { entrada: 10, salida: 5 }, mensaje: { content: typeof dice === 'string' ? dice : JSON.stringify(dice) } }; };
     const usados = async () => (await Usuario.findOne({ usuario: 'jhonatan' }).lean()).iaUso?.usados || 0;
 
-    console.log('\nLa app 0.6 con el servidor de la 0.7');
+    console.log(`\nLa app 0.6 con el servidor de la 0.7${SALIDA ? ', como el día de la salida' : ''}`);
     await repo.guardarVersion({ codigo: 15, nombre: '0.6.9', sha256: 'a'.repeat(64), bytes: 9000, cambios: 'x', clave: 'nexa-app/nexa-15' });
     await repo.canal('publica').guardarVersion({ codigo: 20, nombre: '0.7.0', sha256: 'b'.repeat(64), bytes: 9000, clave: 'nexa-app/publica/nexa-20' });
     let r = await pide('GET', '/nexus/app/version'); nota(r.c === 200 && r.b.ok && r.b.version.codigo === 15 && r.b.version.nombre === '0.6.9' && r.b.version.sha256.length === 64 && r.b.version.bytes === 9000 && r.b.version.minimo === 0 && r.b.version.cambios === 'x', 'actualizar: ve su canal, no la pública 0.7', r.b);
@@ -56,11 +59,11 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     r = await pide('POST', '/nexus/atender', { canal: 'business', conversacion: [{ quien: 'ellos', texto: 'hola' }] }); nota(r.c === 409, 'apagado contesta 409, como espera la app', r);
 
     cerebro.responder = async () => ({ texto: 'Hola. ¿Qué necesitas?', items: [], acciones: [], fuente: 'ia', uso: {} });
-    r = await pide('POST', '/nexus/chat', { mensaje: 'hola', contexto: { pestana: 'app' } }); nota(r.c === 200 && r.b.ok && r.b.texto && Array.isArray(r.b.items) && Array.isArray(r.b.acciones) && r.b.cuota.gratisDia === 10, 'chat: texto, items, acciones y cuota.gratisDia', r); nota(await usados() === antes + 1, 'el chat sí cuenta, como siempre');
-    await new Promise(k => setTimeout(k, 100)); r = await pide('GET', '/nexus/historial'); nota(r.c === 200 && r.b.historial.map(x => x.rol).join() === 'user,assistant' && r.b.historial[0].texto === 'hola', 'historial: rol y texto', r.b); r = await pide('GET', '/nexus/cuota'); nota(r.c === 200 && r.b.gratisDia === 10, 'cuota', r.b); nota((await pide('DELETE', '/nexus/historial')).c === 200, 'empezar de cero');
+    r = await pide('POST', '/nexus/chat', { mensaje: 'hola', contexto: { pestana: 'app' } }); nota(r.c === 200 && r.b.ok && r.b.texto && Array.isArray(r.b.items) && Array.isArray(r.b.acciones) && r.b.cuota.gratisDia === (SALIDA ? 55 : 10), 'chat: texto, items, acciones y cuota.gratisDia', r); nota(await usados() === antes + 1, 'el chat sí cuenta, como siempre');
+    await new Promise(k => setTimeout(k, 100)); r = await pide('GET', '/nexus/historial'); nota(r.c === 200 && r.b.historial.map(x => x.rol).join() === 'user,assistant' && r.b.historial[0].texto === 'hola', 'historial: rol y texto', r.b); r = await pide('GET', '/nexus/cuota'); nota(r.c === 200 && r.b.gratisDia === (SALIDA ? 55 : 10), 'cuota', r.b); nota((await pide('DELETE', '/nexus/historial')).c === 200, 'empezar de cero');
 
     for (const [met, ruta, b] of [['POST', '/nexus/plan', { frase: 'x' }], ['POST', '/nexus/manos', { tarea: 'x' }], ['POST', '/nexus/redactar', { dicho: 'x' }], ['POST', '/nexus/pantalla', { imagen: JPG }], ['POST', '/nexus/ausencia', { encendida: true, canales: { lurveta: true } }], ['POST', '/nexus/atender', {}], ['GET', '/nexus/app/version'], ['GET', '/nexus/app/apk/15']]) { r = await pide(met, ruta, b, { u: 'otra' }); nota(r.c === 403, `otra cuenta no entra a ${ruta}`, r); }
-    nota(casa === false && crea === false && (await pide('GET', '/casa')).c === 404 && (await pide('GET', '/creaciones')).c === 404, 'los encargos y las creaciones no existen mientras estén apagados');
+    nota(casa === false && (await pide('GET', '/casa')).c === 404 && (SALIDA ? crea === true : crea === false && (await pide('GET', '/creaciones')).c === 404), SALIDA ? 'los encargos no existen mientras estén apagados' : 'los encargos y las creaciones no existen mientras estén apagados');
     await repo.guardarAjuste({ minimo: 15, historial: [], pendiente: null }); versionApp.olvidar(); r = await pide('POST', '/nexus/plan', { frase: 'x' }, { version: '14' }); nota(r.c === 426 && r.b.code === 'ACTUALIZACION_REQUERIDA', 'el bloqueo de versiones viejas sigue igual', r); nota((await pide('POST', '/nexus/plan', { frase: 'bájale el brillo' })).c !== 426, 'y la suya pasa');
     nota(!errores.length, 'sin errores en el servidor', errores);
     s.close(); await mongoose.disconnect(); await m.stop(); console.log(`\nAPP 0.6 CON EL SERVIDOR 0.7: ${bien} bien · ${mal} mal`); process.exit(mal ? 1 : 0);

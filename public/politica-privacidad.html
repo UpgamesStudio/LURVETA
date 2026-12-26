@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0A0B0F">
-<title>Política de Privacidad v4.8 | Lurveta</title>
+<title>Política de Privacidad v4.9 | Lurveta</title>
 <meta name="description" content="Cómo Lurveta recopila, usa y protege tus datos según la Ley 1581 de 2012 de Colombia. Sin publicidad ni redes de anuncios. Incluye Nexa.">
 <link rel="icon" type="image/png" sizes="96x96" href="./icons/icon-96.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
       Esta política se rige por la ley colombiana: Ley Estatutaria 1581 de 2012 y su reglamentación (Decreto 1074 de 2015, que compila el
       Decreto 1377 de 2013). Si vives en otro país, también respetamos los derechos que te dé tu ley local (por ejemplo, el GDPR en la Unión Europea).</p>
     <div class="lg-meta">
-      <span>Versión 4.8</span><span>Vigente desde diciembre de 2026</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
+      <span>Versión 4.9</span><span>Vigente desde el 10 de enero de 2027</span><span>Ley 1581 de 2012</span><span>Ley de Colombia</span>
     </div>
   </section>
 
@@ -48,7 +48,8 @@
     fraude. Si usas Nexa, guardamos un registro mínimo de tus preguntas (30 días) para mejorarla. Si pagas con tarjeta, <strong>los datos de la tarjeta los procesan
     Mercado Pago o PayPal, no nosotros</strong>: solo guardamos qué compraste y el estado del pago. Nada más, y nunca lo vendemos.</div></div>
 
-  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.8 (21 de diciembre de 2026):</strong> <strong>Lurveta ahora solo aloja archivos</strong>:
+  <div class="lg-note g"><span class="ic">🆕</span><div><strong>Novedades de la v4.9 (10 de enero de 2027):</strong><ul><li>Qué datos usa <strong>Nexa para Android, en beta</strong> (<a href="#nexa-android">sección 3.5</a>).</li><li>Qué guardamos para contar tu uso de Nexa y las páginas, modelos y documentos que le pides (3.0 y 06), dónde queda tu conversación (3.1) y qué recibe Groq, el proveedor de inteligencia artificial (3.2 y 05). Anthropic ya no aparece porque no lo usamos.</li></ul>Rige desde hoy para las cuentas nuevas. Si ya tenías cuenta, te aplica cuando la aceptes al volver a entrar.</div></div>
+  <div class="lg-note"><span class="ic">📄</span><div><strong>Cambios de la v4.8 (21 de diciembre de 2026):</strong> <strong>Lurveta ahora solo aloja archivos</strong>:
     las publicaciones ya no tienen enlaces externos de descarga y las que los usaban se retiraron de la plataforma. Cada cuenta tiene <strong>2 GB de espacio gratis</strong>
     para subir archivos: se guardan en <a href="#terceros">Cloudflare R2</a> con su nombre, tamaño, tipo y el resultado del antivirus ClamAV, y se descargan con enlaces temporales firmados
     (<a href="#archivos-business">sección 2.5</a>).</div></div>
@@ -222,8 +223,13 @@
     <h2><span class="n">03</span>Nexa y funciones automáticas</h2>
     <h3 id="nexa">3.0 Uso de Nexa</h3>
     <ul>
-      <li>Para aplicar el límite diario guardamos cuántos mensajes gratis usaste <strong>hoy</strong> (se reinicia cada día), cuántos mensajes extra
-        compraste antes con Lurs y, si activas «Seguir con Lurs», cuántos tokens usó cada respuesta y los Lurs que costó. No se guarda el contenido para esto.</li>
+      <li>Para aplicar los límites guardamos solo números, nunca lo que escribiste:
+        <ul>
+          <li><strong>Tu uso:</strong> cuánto gastaste en el último bloque de 3 horas, la última semana y el último día que usaste Nexa, y cuántos minutos manejaste con la mano y la cámara ese día. Se borra solo 60 días después de la última vez que la usaste, o al cerrar tu cuenta.</li>
+          <li><strong>Estadística,</strong> mientras exista tu cuenta: cuántos mensajes enviaste el último día en Gratis y el total que has enviado con un plan.</li>
+          <li><strong>Con Lurs:</strong> cuántos mensajes extra compraste antes y, si activas «Seguir con Lurs», cuántos tokens usó cada respuesta y los Lurs que costó.</li>
+        </ul></li>
+      <li><strong>Páginas, modelos 3D y documentos:</strong> guardamos lo que pediste y el resultado durante 7 días, para que puedas verlo, cambiarlo o descargarlo, y puedes borrarlo antes. Tu pedido va a Groq para hacerlo. Para comprobar datos consultamos Wikipedia y Wikidata solo con el tema, sin nada tuyo. Si lo compartes, quien tenga el enlace lo ve, sin tu nombre. Aparte queda solo el número de los que hiciste en el mes, durante unos 70 días.</li>
     </ul>
     <h3>3.0b «¿Funciona en mi celular?» y búsqueda con Nexa</h3>
     <ul>
@@ -234,7 +240,7 @@
     <h3>3.1 Qué guarda Nexa</h3>
     <div class="lg-scroll"><table class="lg-table">
       <tr><th>DATO</th><th>PARA QUÉ</th><th>DÓNDE / CUÁNTO</th></tr>
-      <tr><td>Conversación del panel</td><td>Mantener el hilo de la charla</td><td>Tu navegador (sessionStorage) · se borra al cerrar la pestaña o con «Nueva conversación»</td></tr>
+      <tr><td>Conversación del panel</td><td>Mantener el hilo de la charla</td><td>Con cuenta, en Lurveta hasta 30 días; sin cuenta, solo en tu navegador hasta cerrar la pestaña · se borra con «Nueva conversación»</td></tr>
       <tr><td>Registro de preguntas</td><td>Medir y mejorar el asistente (pregunta recortada, intención, tiempo de respuesta)</td><td>Servidor de Nexa · se elimina a los 30 días</td></tr>
       <tr><td>Eventos de uso (búsquedas, vistas, favoritos, categorías)</td><td>Personalizar recomendaciones y el feed</td><td>Servidor de Nexa · se elimina a los 90 días</td></tr>
       <tr><td>Tu saldo y estadísticas</td><td>Responder si preguntas por tus ganancias</td><td>Se consultan a Lurveta en el momento con tu sesión; Nexa no los almacena</td></tr>
@@ -245,9 +251,9 @@
     </table></div>
     <h3>3.2 Proveedores de IA</h3>
     <ul>
-      <li><strong>Groq y Anthropic (Claude):</strong> reciben el texto de tu consulta y el contexto necesario (por ejemplo, tu nombre de usuario y estadísticas públicas si preguntas por ellas) para generar la respuesta. No les enviamos tu email ni tu contraseña.</li>
+      <li><strong>Groq:</strong> recibe el texto de tu consulta y el contexto necesario (por ejemplo, tu nombre de usuario y estadísticas públicas si preguntas por ellas) para generar la respuesta. No le enviamos tu email ni tu contraseña. Según su documentación, no guarda por defecto lo que procesa, y puede conservarlo hasta 30 días para investigar fallos o abusos, o más si la ley lo exige.</li>
     </ul>
-    <p>Cada proveedor trata los datos según su propia política de privacidad. Evita compartir con Nexa información
+    <p>Groq trata los datos según su propia política de privacidad. Evita compartir con Nexa información
       sensible (salud, finanzas, documentos de identidad).</p>
     <h3>3.2b Moderación automática</h3>
     <ul>
@@ -268,6 +274,23 @@
     <h3>3.4 Decisiones automatizadas</h3>
     <p>Usamos sistemas automáticos para recomendar contenido, filtrar publicaciones y detectar fraude. Puedes solicitar
       revisión humana de cualquier decisión automática que te afecte (por ejemplo, un bloqueo) escribiendo al email de privacidad.</p>
+    <h3 id="nexa-android">3.5 Nexa para Android (beta)</h3>
+    <p>Nexa para Android es para personas de 18 años o más, con cuenta de Lurveta y en Latinoamérica. Cada permiso se pide cuando enciendes la función que lo necesita, y puedes quitarlo en los ajustes de Android.</p>
+    <div class="lg-scroll"><table class="lg-table">
+      <tr><th>DATO</th><th>PARA QUÉ</th><th>DÓNDE QUEDA</th></tr>
+      <tr><td>Tu voz</td><td>Entender lo que pides</td><td>La convierte en texto el reconocedor de tu Android, que puede ser el de Google. Lurveta no recibe ni guarda el audio</td></tr>
+      <tr><td>Lo que dices, ya en texto</td><td>Hacer lo que pides o contestarte</td><td>Puede ir a Lurveta y a Groq. La conversación queda hasta 30 días en tu cuenta</td></tr>
+      <tr><td>Textos y botones de la pantalla</td><td>Leerla, traducirla o hacer una tarea que pediste</td><td>Van a Lurveta y a Groq en ese momento. Lurveta no los guarda. Pueden incluir mensajes y nombres de otras personas</td></tr>
+      <tr><td>Imagen de la pantalla o de la cámara</td><td>Describir lo que ves</td><td>Se usa en ese momento y Lurveta no la guarda. El texto de los papeles y los billetes se lee primero en tu teléfono</td></tr>
+      <tr><td>Nombres de tus apps instaladas</td><td>Abrir la correcta en una tarea</td><td>Se envían al empezar algunas tareas en la pantalla. Lurveta no los guarda. Las de bancos y claves no se le pasan a Groq</td></tr>
+      <tr><td>Contactos, llamadas y notificaciones</td><td>Llamar, escribir y leerte avisos</td><td>Se consultan en tu teléfono. Un nombre o un mensaje viaja si hace parte de lo que pediste</td></tr>
+      <tr><td>Mensajes que contestas con «Contesto por ti»</td><td>Responder en tu nombre mientras está encendida</td><td>Lo que te escriben va a Lurveta y a Groq para preparar la respuesta. No se guarda aparte: solo queda en el chat, como cualquier mensaje. La función se apaga sola a las 24 horas como máximo</td></tr>
+      <tr><td>Ubicación</td><td>«¿Dónde estoy?», rutas y emergencia</td><td>No pasa por Lurveta. Para decirte la dirección, tu Android la consulta en su servicio de mapas, que puede ser el de Google. En la emergencia va por mensaje de texto a tus contactos</td></tr>
+      <tr><td>Archivos y calendario</td><td>Buscar, abrir o anotar lo que pidas</td><td>Se consultan en tu teléfono. Un archivo solo sube a Lurveta si pides publicarlo</td></tr>
+      <tr><td>Reporte de fallo, si lo envías</td><td>Arreglar la app</td><td>Lo que escribiste, tipo de fallo, versión, modelo, pantalla de Nexa, código y hora, junto a tu cuenta. 90 días, o 30 después de resuelto</td></tr>
+    </table></div>
+    <p>Antes de enviar texto a la inteligencia artificial, Nexa intenta tapar claves, códigos y tarjetas. Puede no reconocerlos todos: evita mostrarlos o decirlos.</p>
+    <p>El reporte nunca incluye mensajes, contactos, audio, capturas ni tu PIN de forma automática. Si escribes algo de eso, queda en el reporte. Puedes ver y borrar tus reportes desde la app.</p>
   </section>
 
   <section class="lg-sec lg-card" id="finalidad">
@@ -297,7 +320,7 @@
       <div class="lg-tile"><b>☁️ Cloudflare R2</b>Almacenamiento privado de los archivos que suben las cuentas a Lurveta.</div>
       <div class="lg-tile"><b>🖼️ Cloudinary</b>Avatares, imágenes y videos (URLs públicas).</div>
       <div class="lg-tile"><b>🧊 Hugging Face</b>Solo si usas la IA de fotos a 3D de Lurveta Studio: recibe las fotos que eliges para generar el modelo.</div>
-      <div class="lg-tile"><b>🤖 Groq · Anthropic</b>Texto de consultas a la IA, sin identificación personal. Groq también revisa textos y portadas para la moderación automática.</div>
+      <div class="lg-tile"><b>🤖 Groq</b>Texto de tus consultas a la IA y, si usas la app, el texto o la imagen de la pantalla o la cámara que le pidas mirar. También revisa textos y portadas para la moderación automática. No le enviamos tu email ni tu contraseña.</div>
       <div class="lg-tile"><b>🐞 Sentry (opcional)</b>Si está activo, recibe los errores técnicos (mensaje, página, navegador) para ayudarnos a arreglarlos.</div>
       <div class="lg-tile"><b>📄 GitHub Pages</b>Hosting del frontend estático.</div>
       <div class="lg-tile"><b>🚫 Sin redes publicitarias</b>Lurveta no carga redes de anuncios ni acortadores. Al descargar, tu navegador va directo al servicio donde el creador alojó el archivo, que verá tu IP y tiene su propia política.</div>
@@ -329,11 +352,15 @@
       <tr><td>Registros de actividad sospechosa</td><td>Mientras sean necesarios para la investigación</td><td>Módulo anti-fraude</td></tr>
       <tr><td>Historial de pagos, compras de Lurs, regalos, accesos directos y Premium</td><td>7 años</td><td>Obligación fiscal y prevención de fraude</td></tr>
       <tr><td>Premium (plan, vencimiento, preferencias de recordatorio)</td><td>Mientras exista la cuenta</td><td>Eliminación a petición</td></tr>
-      <tr><td>Contador de mensajes de Nexa</td><td>Solo el del día en curso</td><td>Se reinicia a diario</td></tr>
+      <tr><td>Contador de mensajes gratis de Nexa</td><td>Solo el del último día que la usaste, mientras exista la cuenta</td><td>Vuelve a cero con tu primer mensaje de otro día</td></tr>
+      <tr><td>Tu uso de Nexa</td><td>60 días desde la última vez que la usaste</td><td>TTL automático, o al cerrar la cuenta</td></tr>
+      <tr><td>Páginas, modelos 3D y documentos hechos con Nexa</td><td>7 días. El número de los que hiciste en el mes, unos 70 días</td><td>TTL automático, o cuando los borres</td></tr>
+      <tr><td>Total de mensajes enviados a Nexa con Premium o Avanzado</td><td>Mientras exista la cuenta</td><td>Se borra con la cuenta</td></tr>
       <tr><td>Método de cobro (cifrado)</td><td>Mientras exista la cuenta o hasta que lo cambies</td><td>Se reemplaza al cambiarlo; se borra con la cuenta</td></tr>
       <tr><td>Datos de cobro usados en cada retiro (cifrados)</td><td>7 años</td><td>Soporte del pago ante reclamos y obligaciones fiscales</td></tr>
       <tr><td>Datos de los directos (retirados en dic. 2026)</td><td>Se eliminan</td><td>Los regalos y Super Chats se conservan como transacciones</td></tr>
       <tr><td>Registro de Nexa</td><td>30 días (eventos de uso: 90 días)</td><td>Borrado a petición</td></tr>
+      <tr><td>Reportes de fallos de Nexa</td><td>90 días, o 30 después de resueltos</td><td>TTL automático, o cuando los borres</td></tr>
       <tr><td>Caché de reconocimiento de títulos</td><td>24 horas</td><td>Caché en memoria, sin datos personales</td></tr>
       <tr><td>Tokens de verificación / reseteo</td><td>24 h / 1 h</td><td>Expiración automática</td></tr>
       <tr><td>Código de recuperación de contraseña (6 dígitos)</td><td>15 minutos o 5 intentos; un solo uso</td><td>Solo se guarda un resumen cifrado (hash), nunca el código</td></tr>
@@ -359,7 +386,7 @@
       <div class="lg-tile"><b>Rectificación</b>Corregir email, avatar, biografía y demás.</div>
       <div class="lg-tile"><b>Supresión</b>Borrar tu cuenta, publicaciones y datos asociados.</div>
       <div class="lg-tile"><b>Oposición y limitación</b>Frente a tratamientos concretos.</div>
-      <div class="lg-tile"><b>Datos de Nexa</b>Borrar tus preguntas y eventos de uso.</div>
+      <div class="lg-tile"><b>Datos de Nexa</b>Borrar tus preguntas y eventos de uso. En la app, con «borra todo lo que sabes de mí».</div>
       <div class="lg-tile"><b>Revisión humana</b>De decisiones automatizadas que te afecten.</div>
     </div>
     <p style="margin-top:12px">Escribe a <a href="mailto:mr.m0onster@protonmail.com">mr.m0onster@protonmail.com</a> con el
@@ -400,7 +427,7 @@
 
   <section class="lg-sec lg-card" id="transferencias">
     <h2><span class="n">10</span>Transferencias internacionales</h2>
-    <p>Algunos proveedores (MongoDB Atlas, Railway, Cloudflare, PayPal, Anthropic, Groq, Cloudinary, Hugging Face) procesan datos fuera de
+    <p>Algunos proveedores (MongoDB Atlas, Railway, Cloudflare, PayPal, Groq, Cloudinary, Hugging Face) procesan datos fuera de
       Colombia, principalmente en Estados Unidos, bajo cláusulas contractuales estándar u otros mecanismos equivalentes a los
       exigidos por el art. 26 de la Ley 1581 de 2012.</p>
   </section>
@@ -416,13 +443,13 @@
     <h2><span class="n">12</span>Cambios y contacto</h2>
     <ul>
       <li>Los cambios sustanciales se notificarán por email y con un aviso en la plataforma con al menos 15 días de antelación.</li>
-      <li>La versión y fecha de vigencia se actualizan en cada revisión (actualmente v4.8).</li>
+      <li>La versión y fecha de vigencia se actualizan en cada revisión (actualmente v4.9).</li>
       <li>Responsable de protección de datos: LURVETA — <a href="mailto:mr.m0onster@protonmail.com">mr.m0onster@protonmail.com</a> — respuesta en 5–10 días hábiles.</li>
     </ul>
   </section>
 
   <footer class="lg-foot">
-    © 2026 Lurveta · Política de Privacidad v4.8 · Vigente desde diciembre de 2026<br><br>
+    © 2026 Lurveta · Política de Privacidad v4.9 · Vigente desde el 10 de enero de 2027<br><br>
     <a href="./terminos_condiciones.html">Términos</a>·<a href="./politica-privacidad.html">Privacidad</a>·<a href="/">Volver a Lurveta</a>
   </footer>
 </main>
