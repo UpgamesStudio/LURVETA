@@ -1,0 +1,10 @@
+servidor de prueba en :8787
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"modelo","pedido":"un reloj por dentro pa ver las piezas","id":"06b7918f-9bce-4e36-993c-e3cbf645aed5"}
+GET /nexus/app/version versión="20" (nada)
+interruptor: creacion=termina (modelo), hay 1
+interruptor: foto=no
+GET /creaciones/8fda2ebdcdef337706bc4c34/vista 
+GET /nexus/app/version versión="20" (nada)
+POST /creaciones {"clase":"modelo","pedido":"hazme una pistola en 3d","id":"a666766e-37f8-46c6-acb8-ed3b373364f7"}

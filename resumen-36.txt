@@ -1,0 +1,11 @@
+✓ 20 · la carta se pide, se apaga el celular y al encenderlo está lista, diciendo qué falta
+✓ 20 · enviarla dice a quién y espera: con «todavía no» no sale
+✓ 20 · con el «sí» llega el archivo entero a Laura
+✓ 20 · el Excel se corrige hablando y dice el total nuevo
+✓ 20 · el Excel guardado trae sus fórmulas y el total
+✓ 20 · la presentación se ensaya lámina por lámina
+✓ «¿qué tengo guardado?» las dice y abre la que se nombra
+✓ sin internet se abre la que ya estaba
+✓ borrar pregunta: con «no» queda, con «sí» se va
+✓ nada se quedó esperando ni contestó otra cosa
+TRAMO 36: 10 bien · 0 mal

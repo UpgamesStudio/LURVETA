@@ -1,0 +1,30 @@
+npm warn deprecated uuid@7.0.3: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 98 packages in 983ms
+
+> nexa-android@0.1.0 sync
+> cap sync android
+
+✔ Copying web assets from www to android/app/src/main/assets/public in 4.42ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 423.60μs
+✔ copy android in 8.65ms
+✔ Updating Android plugins in 423.90μs
+✔ update android in 11.75ms
+[info] Sync finished in 0.029s
+From https://github.com/UpgamesStudio/LURVETA
+ * branch            6f78a00f3108528cd723fbbc845779dfa0e9e03c -> FETCH_HEAD
+Preparing worktree (detached HEAD 6f78a00)
+HEAD is now at 6f78a00 Nexa 0.6.1: «dile a Nati que se apure» llega como «Apúrate»; ajustes de las escenas
+npm warn deprecated uuid@7.0.3: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 98 packages in 617ms
+
+> nexa-android@0.1.0 sync
+> cap sync android
+
+✔ Copying web assets from www to android/app/src/main/assets/public in 4.04ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 370.34μs
+✔ copy android in 8.11ms
+✔ Updating Android plugins in 403.42μs
+✔ update android in 11.48ms
+[info] Sync finished in 0.029s

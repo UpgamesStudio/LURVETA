@@ -1,0 +1,32 @@
+servidor de prueba en :8787
+interruptor: crea=no
+interruptor: foto=no
+POST /creaciones → 404
+interruptor: crea=gratis
+interruptor: foto=no
+POST /creaciones {"clase":"pagina","pedido":"hazme una pagina del ciclo del agua","id":"3351cd96-da9d-490b-841b-5cf9abea9a7c"}
+POST /nexus/chat 86 caracteres: "Explícame esto hablando, en cinco o seis frases claras y sin listas: el ciclo del agua"
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"pagina","pedido":"hazme una pagina del ciclo del agua pa mi hermanito","id":"a2a83433-aa37-46cd-afaf-b964899d73e8"}
+interruptor: creacion=revisa (pagina), hay 1
+interruptor: foto=no
+interruptor: creacion=termina (pagina), hay 1
+interruptor: foto=no
+GET /creaciones/7772af7c01b78378729dd28e/vista 
+GET /nexus/app/version versión="20" (nada)
+POST /creaciones/7772af7c01b78378729dd28e/cambiar {"cambio":"ponle un ejemplo con el rio Bogota"}
+interruptor: creacion=termina (pagina), hay 1
+interruptor: foto=no
+GET /creaciones/7772af7c01b78378729dd28e/vista 
+POST /creaciones/7772af7c01b78378729dd28e/deshacer {}
+GET /creaciones/7772af7c01b78378729dd28e/vista 
+POST /creaciones/7772af7c01b78378729dd28e/compartir {"si":true}
+GET /creaciones/7772af7c01b78378729dd28e/vista 
+POST /creaciones/7772af7c01b78378729dd28e/compartir {"si":false}
+GET /creaciones/7772af7c01b78378729dd28e/vista 
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"pagina","pedido":"hazme una pagina de los volcanes","id":"450879cf-de51-4174-b0ee-b9f7ebcf48f1"}
+interruptor: creacion=falla (pagina), hay 2
+interruptor: foto=no

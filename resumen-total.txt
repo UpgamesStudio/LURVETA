@@ -1,0 +1,32 @@
+✓ sin eso en el servidor o sin Avanzado lo dice una vez y lo explica hablando
+✓ 18 · «hazme una página…» empieza sin preguntar nada más
+✓ 18 · se apaga el celular, y al encenderlo la página ya está y lo dice
+✓ 18 · además deja su notificación
+✓ 18 · la página se ve entera, sin salirse de lado y sin poder salir a internet
+✓ 18 · la lee en voz alta
+✓ 18 · se corrige hablando, dice qué cambió y se deshace
+✓ 18 · el enlace solo se crea con el «sí», y se puede cerrar
+✓ si no le sale lo dice
+✓ nada se quedó esperando ni contestó otra cosa
+TRAMO 34: 10 bien · 0 mal
+✓ 19 · «un reloj por dentro» empieza, se apaga el celular y al encenderlo está listo
+✓ 19 · el modelo se dibuja en el celular
+✓ 19 · «ábrelo» lo abre por piezas y «ciérralo» lo cierra
+✓ 19 · «¿qué es el rotor?» lo señala y dice qué hace
+✓ 19 · guarda el archivo para imprimir, entero y en milímetros
+✓ 19 · guarda la foto
+✓ 19 · armas no hace
+✓ nada se quedó esperando ni contestó otra cosa
+TRAMO 35: 8 bien · 0 mal
+✓ 20 · la carta se pide, se apaga el celular y al encenderlo está lista, diciendo qué falta
+✓ 20 · enviarla dice a quién y espera: con «todavía no» no sale
+✓ 20 · con el «sí» llega el archivo entero a Laura
+✓ 20 · el Excel se corrige hablando y dice el total nuevo
+✓ 20 · el Excel guardado trae sus fórmulas y el total
+✓ 20 · la presentación se ensaya lámina por lámina
+✓ «¿qué tengo guardado?» las dice y abre la que se nombra
+✓ sin internet se abre la que ya estaba
+✓ borrar pregunta: con «no» queda, con «sí» se va
+✓ nada se quedó esperando ni contestó otra cosa
+TRAMO 36: 10 bien · 0 mal
+ÓRDENES BÁSICAS: 28 bien · 0 mal
