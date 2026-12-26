@@ -80,14 +80,14 @@ const tipoHttp = (status, det) => status === 401 || status === 403 ? 'autenticac
 // Un 429 por minuto se arregla en segundos; uno del día o el corte por gasto, no. Ahí se descansa 10 minutos y se prueba otra
 // vez: no se insiste en cadena, y si la cuenta pasa a un plan de pago vuelve sola, sin reiniciar ni tocar nada.
 const DESCANSO = 10 * 60e3;
-const agotado = new Map();   // modelo → { limite: 'minuto' | 'dia', desde, hasta }
+const agotado = new Map();   // modelo → { limite: 'minuto' | 'dia', desde, hasta, vuelve: cuándo dijo el proveedor que vuelve, o 0 }
 let pausa = { desde: 0, hasta: 0 }, apreton = 0;   // pausa: corte por gasto, vale para todos los modelos · apreton: aquí no cupo una petición
 /** ¿Qué límite dice este 429? Primero lo que diga el proveedor; si no lo dice, los pedidos del día que quedan o cuánto pide esperar. */
 const limiteDe = (det, h, esperaS) => /per day|\b(?:RPD|TPD)\b/i.test(det) ? 'dia' : /per minute|\b(?:RPM|TPM)\b/i.test(det) ? 'minuto'
     : h.get('x-ratelimit-remaining-requests') === '0' || esperaS > 90 ? 'dia' : 'minuto';
-function agotar(model, limite, ms) {
+function agotar(model, limite, ms, vuelve = 0) {
     const antes = agotado.get(model), hasta = Date.now() + ms;
-    agotado.set(model, { limite, desde: antes?.limite === limite && antes.hasta > Date.now() - DESCANSO ? antes.desde : Date.now(), hasta });
+    agotado.set(model, { limite, desde: antes?.limite === limite && antes.hasta > Date.now() - DESCANSO ? antes.desde : Date.now(), hasta, vuelve });
     enfriando.set(model, hasta);
 }
 /**
@@ -101,6 +101,12 @@ function sinCupo({ rapido = false, vision = false } = {}) {
         .filter(x => x.a || !x.retirado);
     if (l.length && l.every(x => x.a)) return l.some(x => x.a === 'minuto') ? 'minuto' : 'dia';
     return apreton > n ? 'minuto' : null;
+}
+
+/** Agotado el cupo del día: cuándo dijo el proveedor que se puede volver a intentar (el primero de los modelos), o null si alguno no lo dijo. */
+function vuelve({ vision = false } = {}) {
+    const n = Date.now(), l = (vision ? MODELOS_VISION : MODELOS).map(m => agotado.get(m)).filter(a => a?.hasta > n && a.limite === 'dia').map(a => a.vuelve);
+    return l.length && l.every(v => v > n) ? Math.min(...l) : null;
 }
 
 // ── Capacidad: cupo por modelo, reparto y cola ──────────────────────────────
@@ -257,7 +263,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 if (tipo === 'modelo') enfriando.set(model, Date.now() + 3600e3);
                 else if (tipo === 'limite') {
                     const pide = parseFloat(r.headers.get('retry-after')); salud.http429++;
-                    if (limiteDe(cuerpo, r.headers, pide) === 'dia') { agotar(model, 'dia', Math.min(DESCANSO, Math.max(60e3, pide * 1000 || DESCANSO))); saturados.delete(model); continue; }
+                    if (limiteDe(cuerpo, r.headers, pide) === 'dia') { agotar(model, 'dia', Math.min(DESCANSO, Math.max(60e3, pide * 1000 || DESCANSO)), pide > 0 ? Date.now() + pide * 1000 : 0); saturados.delete(model); continue; }
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
                     const ms = Math.min(60e3, Math.max(1000, (pide * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
                     agotar(model, 'minuto', ms); saturados.add(model);
@@ -376,4 +382,4 @@ function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.
 const cupoMinuto = () => salud.cupo?.tokensMin || null;
 /** Cuánto falta para que el modelo grande vuelva a recibir: por el corte por gasto, por su cupo del día o del minuto. 0 = ya. Para trabajos que pueden esperar. */
 const espera = (estimado = 6000, m = MODELOS[0]) => { const n = Date.now(); return Math.max(0, pausa.hasta - n, (agotado.get(m)?.hasta || 0) - n, saturados.has(m) ? (enfriando.get(m) || 0) - n : 0, cupo(m).visto ? faltaMs(m, estimado) : 0); };
-module.exports = { espera, cupoMinuto, sinCupo, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+module.exports = { vuelve, espera, cupoMinuto, sinCupo, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };

@@ -337,7 +337,7 @@ function registrar(app, deps) {
             if (!r) {
                 await (mira ? reembolsar(usuario, mira) : devolver(req, true));
                 const agotada = llm.sinCupo({ vision: true });
-                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono'));
+                if (agotada) return res.status(429).json(Agotada.cuerpo(agotada, 'telefono', true));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
             }
             if (mira) await confirmar(usuario, mira); else { Bolsa.anotar(req, r.modelo, r.uso); await Bolsa.cerrar(req, logger); }
