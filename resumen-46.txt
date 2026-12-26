@@ -1,0 +1,18 @@
+✓ sin internet: pregunta si hay peligro, ofrece el 123 y lo deja en el marcador solo después del «sí»
+✓ …y no marca sola
+✓ sin peligro: la línea 106, y si no entra, el 123
+✓ prefiere a alguien de confianza: pregunta a quién y llama a esa persona
+✗ habla de otra persona: le pregunta por ella, y un «no» se respeta
+✗ si no contesta, pregunta una vez más y ofrece el número
+✓ si ya hay daño, va directo al 123
+✓ «pon la línea» sirve a cualquier hora
+✓ fuera de Colombia, el número de apoyo de ese país
+✓ «llama a Camila, me quiero morir»: la llama primero
+✓ …y si no tiene a esa persona, ofrece el número ahí mismo
+✓ «me muero de la risa» no la abre
+✓ no gasta, no sale al servidor y no queda para después
+✓ tarjeta: «Llamar al 123» deja el número en el marcador, sin llamar
+✓ tarjeta: el contacto de emergencia va al marcador
+✓ tarjeta: lo escrito se contesta sin leerlo en voz alta
+✓ tarjeta: sin saber el país, el marcador sale vacío
+TRAMO 46: 15 bien · 2 mal
