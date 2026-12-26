@@ -22,7 +22,7 @@
   function miniatura(url, px) {
     const t = `c_fill,g_face,w_${px},h_${px},q_auto,f_auto`;
     if (typeof window.cldOpt === 'function') { try { return window.cldOpt(url, t) || url; } catch (_) {} }
-    return /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) && !/\/upload\/[a-z]_[^/]*,/.test(url) ? url.replace('/image/upload/', `/image/upload/${t}/`) : url;
+    return /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) && !/\/upload\/[a-z]_[^/]*,/.test(url) ? url.replace('/image/upload/', `/image/upload/${t}/`) : url;
   }
   function conocida(u) {
     const c = cache.get(u);
