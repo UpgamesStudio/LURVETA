@@ -14,7 +14,10 @@ abre; es "con antena de Estados Unidos, 911: el número sale del país del celul
 pais co; sabe; abre; es "con antena de Colombia, 123" "$(ve '^Emergencia: 123$')"; foto e2-colombia; echo "   al frente: $(teclado e3-colombia-marcado)"; es "y queda marcado el 123, sin llamar" "$(ve '^1.?2.?3$')"
 sinnumero() { abre; es "$1 no adivina un número" "$(ve '^Emergencia$')"; foto "$2"; F="$(teclado "$2-teclado")"; echo "   al frente: $F"; es "$1 abre el teclado de emergencia de Android" "$(echo "$F" | grep -ciE 'EmergencyDialer' | sed 's/^[1-9].*/1/')"; }
 adb shell cmd connectivity airplane-mode enable; sleep 6; sabe; sinnumero "en modo avión" e4-modo-avion; adb shell cmd connectivity airplane-mode disable; sleep 6
-# Sin SIM ni antena: se apaga el módem simulado
-for m in $(adb shell getprop | tr -d '\r' | grep -E 'init\.svc\..*(radio|ril)' | grep running | sed -E 's/^\[init\.svc\.([^]]+)\].*/\1/'); do echo "   apago $m"; adb shell stop "$m"; done; sleep 15; sabe; sinnumero "sin SIM ni antena" e5-sin-sim
+# Sin SIM: se le quita la energía a la tarjeta y se olvida el país de la antena. Si Android sigue viendo la SIM, esta parte no se da por probada
+bash "$(dirname "$0")/sinsim/arma.sh" /tmp/sinsim.jar; adb push /tmp/sinsim.jar /data/local/tmp/ > /dev/null
+adb shell CLASSPATH=/data/local/tmp/sinsim.jar app_process / SinSim 0; adb emu gsm voice unregistered; adb emu gsm data unregistered; adb shell am broadcast -a com.android.internal.telephony.action.COUNTRY_OVERRIDE --es country "''" > /dev/null; sleep 15; sabe
+E="$(adb shell getprop gsm.sim.state | tr -d '\r')"; es "el celular simulado se quedó sin SIM" "$(case "$E" in ABSENT*|NOT_READY*|POWER*|CARD_IO*|UNKNOWN*) echo 1;; *) echo 0;; esac)"
+sinnumero "sin SIM ni antena" e5-sin-sim
 es "no quedó ninguna llamada hecha" "$([ "$(adb shell dumpsys telecom | grep -cE 'state: (DIALING|ACTIVE|CONNECTING)')" = 0 ] && echo 1 || echo 0)"
 B=$(grep -c '^✓' "$R"); M=$(grep -c '^✗' "$R"); echo "EMERGENCIA: $B bien · $M mal" | tee -a "$R"; [ "$M" = 0 ]

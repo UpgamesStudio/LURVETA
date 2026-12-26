@@ -20,6 +20,8 @@ Sin permisos, sin internet y sin librerías. Vive en el proceso `:inicio`; el se
    ```java
    new Intent().setClassName(this, "com.lurveta.os.InicioActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
    ```
+   Para abrirlo en una pantalla: `.putExtra("pantalla", "ajustes")` (`inicio`, `todas`, `hoy` o `ajustes`). Va en el Intent y no por el
+   puente, porque en frío el puente tarda en conectarse y la orden se perdía.
    Abrirlo no lo pone de inicio. Eso lo decide la persona con «Usar como mi inicio» y la ventana de Android.
 4. Nexa se conecta a `com.lurveta.os.PuenteInicio` con `bindService`. `proyecto/muestra` trae un ejemplo completo.
 
