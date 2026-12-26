@@ -19,15 +19,20 @@ function tema(titulo) {
 // insiste con calma: esto corre con el celular apagado, hay tiempo. `caidas` cuenta las que ni así respondieron.
 const RITMO = { juntas: 2, respiro: 250, insiste: [2000, 6000, 15_000, 30_000] }, dormir = ms => new Promise(r => setTimeout(r, ms)); let activas = 0, frenada = 0; const fila = [], estado = { caidas: 0, rota: 0 };
 const turno = async f => { while (activas >= RITMO.juntas) await new Promise(r => fila.push(r)); activas++; try { return await f(); } finally { setTimeout(() => { activas--; fila.shift()?.(); }, RITMO.respiro); } };
-async function pedir(q, extra, fetchFn, ms) {
-    const u = `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'extracts', explaintext: '1', ...extra, ...q })}`; let r = null;
+/** Una consulta con paciencia. → la respuesta, o lanza si ni insistiendo contestó. */
+async function traer(u, fetchFn, ms) {
+    let r = null;
     for (let v = 0; ; v++) {
         r = await turno(async () => { if (frenada > Date.now()) await dormir(frenada - Date.now()); return fetchFn(u, { headers: { 'User-Agent': AGENTE, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) }).catch(() => null); });
         if (r?.ok || r && r.status < 500 && r.status !== 429 || v >= RITMO.insiste.length || estado.rota > Date.now()) break;   // si acaba de fallar del todo, las demás no vuelven a esperar lo mismo
         const espera = Math.min(60e3, Math.max(RITMO.insiste[v], (parseFloat(r?.headers?.get?.('retry-after')) || 0) * 1000)); if (r?.status === 429) frenada = Date.now() + espera; else await dormir(espera);
     }
     if (!r?.ok) { estado.caidas++; if (estado.rota < Date.now()) estado.rota = Date.now() + 2 * 60e3; throw Error('HTTP ' + (r?.status || 'sin red')); }
-    return ((await r.json()).query?.pages || []).filter(p => p?.extract).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => ({ titulo: String(p.title).slice(0, 120), texto: String(p.extract).replace(/\n={2,}\s*(?:Véase también|Referencias|Bibliografía|Enlaces externos|Notas)[\s\S]*$/i, '').replace(/={2,}/g, '').slice(0, 90_000) }));
+    return r.json();
+}
+async function pedir(q, extra, fetchFn, ms) {
+    const j = await traer(`${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'extracts', explaintext: '1', ...extra, ...q })}`, fetchFn, ms);
+    return (j.query?.pages || []).filter(p => p?.extract).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => ({ titulo: String(p.title).slice(0, 120), texto: String(p.extract).replace(/\n={2,}\s*(?:Véase también|Referencias|Bibliografía|Enlaces externos|Notas)[\s\S]*$/i, '').replace(/={2,}/g, '').slice(0, 90_000) }));
 }
 /** → [{ titulo, texto }] o [] si no hay o no respondió. */
 async function buscar(titulo, { fetchFn = globalThis.fetch, ms = 6000 } = {}) {
@@ -68,8 +73,8 @@ function deFicha(claims) {
 async function conFicha(arts, fetchFn, ms) {
     const T = arts.filter(a => a && a.ficha === undefined); if (!T.length) return arts;
     try {
-        const r = await turno(() => fetchFn(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', format: 'json', sites: 'eswiki', titles: T.map(a => a.titulo).join('|'), props: 'claims|sitelinks', sitefilter: 'eswiki' })}`, { headers: { 'User-Agent': AGENTE, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) })); if (!r.ok) return arts;
-        const E = Object.values((await r.json()).entities || {}); for (const a of T) { const e = E.find(x => x.sitelinks?.eswiki?.title === a.titulo); a.ficha = deFicha(e?.claims); if (a.ficha) { const F = a.texto.indexOf('. ') + 1 || a.texto.length; a.texto = `${a.texto.slice(0, F).trim()} Ficha de ${a.titulo}: ${a.ficha}. ${a.texto.slice(F).trim()}`; } }
+        const r = await traer(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbgetentities', format: 'json', sites: 'eswiki', titles: T.map(a => a.titulo).join('|'), props: 'claims|sitelinks', sitefilter: 'eswiki' })}`, fetchFn, ms * 2);
+        const E = Object.values(r.entities || {}); for (const a of T) { const e = E.find(x => x.sitelinks?.eswiki?.title === a.titulo); a.ficha = deFicha(e?.claims); if (a.ficha) { const F = a.texto.indexOf('. ') + 1 || a.texto.length; a.texto = `${a.texto.slice(0, F).trim()} Ficha de ${a.titulo}: ${a.ficha}. ${a.texto.slice(F).trim()}`; } }
     } catch (_) { /* sin la ficha se sigue con el texto */ } return arts;
 }
 /** Los artículos por su título. Los que no existen, o hablan de otra cosa («Galera» el barco, por el volcán Galeras), se buscan con el tema al lado. */

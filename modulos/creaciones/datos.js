@@ -93,13 +93,15 @@ function sinSustento(texto, sabe, { libre = () => false, mas = [] } = {}) {
 const VACIAS = new Set('sobre entre desde hasta donde cuando durante despues antes fecha fechas importante importantes oficial primer primera segundo grandes parte'.split(' ').map(w => w.slice(0, 5)));
 const claves = t => new Set(llano(t).replace(new RegExp(`\\b(?:${MES.join('|')})\\b`, 'g'), ' ').split(/[^a-zñ]+/).filter(w => w.length > 4).map(w => w.slice(0, 5)).filter(w => !VACIAS.has(w)));
 const frasesDe = t => String(t).split(/\n+|(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ«¿¡\d])/).map(x => x.trim()).filter(Boolean);
+// «Se proclamó», «se fundó», «murió»: la fuente tiene que decir eso mismo de ese día, no solo nombrar el lugar
+const ACTO = [/proclam|declar/, /\bfirm/, /\bfund(?!am)/, /\bnaci(?:o|eron|miento)\b/, /\bmur(?:io|ieron)|muerte|fallec/, /descubr/, /\binvent/, /inaugur/];
 /** Una fecha exacta tiene que estar en la fuente, y la fuente tiene que hablar de lo mismo ese día. `tema`: palabras que están en todo. */
 function fechasSinFuente(texto, fuente, tema = '', pedido = '') {
     const F = frasesDe(fuente).map(x => ({ x, l: llano(x) })), T = claves(tema), r = [], re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')})(?:,? (?:de|del) (\\d{4}))?`, 'g'), dicho = llano(pedido);
     for (const l of renglones(texto)) for (const m of llano(l).matchAll(re)) {
         if (dicho.includes(`${m[1]} de ${m[2]}`)) continue; const an = +m[3] || 0; if (an && an >= hoy().getUTCFullYear()) continue;
         const dia = F.map((q, k) => ({ ...q, k })).filter(q => new RegExp(`(?<!\\d)${m[1]}(?:º|°|ro)? de ${m[2]}`).test(q.l) && (!an || !/\b1\d{3}\b|\b20\d\d\b/.test(q.l) || q.l.includes(String(an))));
-        const mio = [...claves(l)].filter(w => !T.has(w)), igual = dia.some(q => { const s = claves(q.x); return !mio.length || mio.some(w => s.has(w)); });
+        const mio = [...claves(l)].filter(w => !T.has(w)), suya = frasesDe(l).find(x => llano(x).includes(m[0])) || l, acto = ACTO.find(a => a.test(llano(suya))), igual = dia.some(q => { const s = claves(q.x); return (!acto || acto.test(q.l)) && (!mio.length || mio.some(w => s.has(w))); });
         if (!dia.length || !igual) { r.push({ cifra: `${m[1]} de ${m[2]}${m[3] ? ' de ' + m[3] : ''}`, frase: l, ...(dia[0] ? { fuente: dia[0].x.slice(0, 300) } : {}) }); break; }
     } return r;
 }
@@ -133,9 +135,11 @@ function ponFecha(j, q, leer) {
 function enDuda(j, leer, arts) {
     const re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')}) (?:de|del) (1\\d{3})`, 'g'), malas = [];
     for (const l of renglones(leer)) { const m = [...llano(l).matchAll(re)]; if (m.length !== 1) continue; const [todo, , , an] = m[0], que = llano(l).replace(todo, '').replace(/^[\s:.,-]+|[\s.]+$/g, ''); if (que.split(' ').length > 7 || claves(que).size < 2) continue;
-        for (const a of arts) { const t = llano(a.texto); if (!t.includes(que) || t.includes(todo.replace(/ (?:de|del) \d{4}$/, ''))) continue; const cerca = frasesDe(a.texto).filter(x => llano(x).includes(que)).map(llano).join(' '), otras = [...cerca.matchAll(re)].filter(q => q[3] === an).length || new RegExp(`(?:${MES.join('|')}) (?:de|del) ${an}`).test(cerca); if (otras) { malas.push([todo, an]); break; } } }
+        // Si el artículo de ese hecho, u otro que lo nombra, da el mismo día, no hay duda
+        const mismo = todo.replace(/ (?:de|del) \d{4}$/, ''); if (arts.some(a => llano(a.texto).includes(mismo) && (llano(a.titulo).includes(que) || frasesDe(a.texto).some(x => llano(x).includes(que) && llano(x).includes(mismo))))) continue;
+        for (const a of arts) { const t = llano(a.texto); if (!t.includes(que) || t.includes(mismo)) continue; const cerca = frasesDe(a.texto).filter(x => llano(x).includes(que)).map(llano).join(' '), otras = [...cerca.matchAll(re)].filter(q => q[3] === an).length || new RegExp(`(?:${MES.join('|')}) (?:de|del) ${an}`).test(cerca); if (otras) { malas.push([todo, an]); break; } } }
     if (!malas.length) return null; let n = 0; const iso = ([d]) => { const [, x, mm, a] = new RegExp(re.source).exec(d); return `${a}-${String(MES.indexOf(mm) + 1).padStart(2, '0')}-${x.padStart(2, '0')}`; };
-    const ve = v => { if (typeof v === 'string') { let s = v; for (const q of malas) { if (s.trim() === iso(q)) { n++; s = q[1]; } else if (llano(s).includes(q[0])) { n++; s = s.replace(new RegExp(q[0].replace(/ (?:de|del) (\d{4})$/, ' (?:de|del) $1'), 'gi'), q[1]); } } return s; } return Array.isArray(v) ? v.map(ve) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ve(x)])) : v; }; const r = ve(j); return n ? r : null;
+    const ve = v => { if (typeof v === 'string') { let s = v; for (const q of malas) { if (s.trim() === iso(q)) { n++; s = q[1]; } else if (llano(s).includes(q[0])) { n++; const d = q[0].replace(/ (?:de|del) (\d{4})$/, ' (?:de|del) $1'); s = s.replace(new RegExp(`\\bel ${d}`, 'gi'), `en ${q[1]}`).replace(new RegExp(d, 'gi'), q[1]); } } return s; } return Array.isArray(v) ? v.map(ve) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ve(x)])) : v; }; const r = ve(j); return n ? r : null;
 }
 /** De qué trataba lo que se quitó, para decirlo sin repetir el dato malo: «la fecha de Discurso de Angostura». */
 function deQue(q) {
