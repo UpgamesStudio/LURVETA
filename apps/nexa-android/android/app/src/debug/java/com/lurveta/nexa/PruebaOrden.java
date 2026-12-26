@@ -406,6 +406,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // 0.7: los límites de la versión pública
+            if (i.hasExtra("llamada_antes")) { PanelNexa.pruebaAntes = "1".equals(i.getStringExtra("llamada_antes")); return; }
             if (i.hasExtra("compra")) {      // «tapa»: la pantalla de mentira hace de ventana de pago; «mira»: si Nexa la mira; «revisa=ID»: cómo quedó
                 String v = i.getStringExtra("compra");
                 if (v.equals("tapa")) CompraNexa.prueba(app.getPackageName());

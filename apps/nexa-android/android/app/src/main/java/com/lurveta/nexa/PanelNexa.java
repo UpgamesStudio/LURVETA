@@ -1350,6 +1350,7 @@ final class PanelNexa {
         if (w > ancho) p.setTextSize(Math.max(min, ideal * ancho / w * .995f));
     }
 
+    static volatile boolean pruebaAntes;       // solo en la rama temporal: para tomar la foto de antes
     /** El aro de Órbita grande de la pantalla 2-4 (radio 96, trazo 16, el punto a -45°) con el nombre y la app dentro. */
     private final class AroLlamada extends View implements Pintado {
         private boolean entero = true;
@@ -1377,7 +1378,7 @@ final class PanelNexa {
                 ajusta(p, por, ideal, 11 * dp, ancho);
                 float una = p.getTextSize();
                 // «WhatsApp Business» no crece en un renglón: si queda muy por debajo de lo que pide la letra, va en dos (nunca más grande que el nombre)
-                String[] dos = una < ideal * .8f ? partir(por) : null;
+                String[] dos = una < ideal * .8f && !pruebaAntes ? partir(por) : null;
                 float z = dos == null ? 0 : enDos(dos, Math.min(ideal, Math.max(una, nombre)));
                 if (z > una * 1.1f) {
                     p.setTextSize(z);
