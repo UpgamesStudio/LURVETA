@@ -269,7 +269,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 1
       matrix:
-        tramo: ['45', '47', '48', '27', '46', '49', '50', '40', '19']
+        tramo: ['54', '55', '56', '57']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -305,7 +305,7 @@ jobs:
         run: |
           python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1 || true
           cd "$RUNNER_TEMP/salida"
-          for f in e47-*.png e49-*.png e50-*.png e27-0[56]*.png e19-1[256]*.png e21-1*.png; do [ -s "$f" ] || continue; python3 -c 'import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((540,1300)); b=io.BytesIO(); i.save(b,"JPEG",quality=72); print("FOTO",sys.argv[1],base64.b64encode(b.getvalue()).decode())' "$f"; done
+          for f in e52-*.png e54-*.png e55-*.png e56-*.png e27-0[56]*.png e19-1[256]*.png e21-1*.png; do [ -s "$f" ] || continue; python3 -c 'import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((540,1300)); b=io.BytesIO(); i.save(b,"JPEG",quality=72); print("FOTO",sys.argv[1],base64.b64encode(b.getvalue()).decode())' "$f"; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
