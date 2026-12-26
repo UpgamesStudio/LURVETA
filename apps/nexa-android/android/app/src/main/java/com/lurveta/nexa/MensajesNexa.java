@@ -102,6 +102,7 @@ public class MensajesNexa extends NotificationListenerService {
         boolean mensaje = false;
         try { mensaje = tomar(s); } catch (Exception e) { Registro.w(TAG, "mensajes: una notificación no se pudo leer"); }
         try { avisar(s, mensaje); } catch (Exception e) { Registro.w(TAG, "avisos: una notificación no se pudo mirar"); }
+        InicioNexa.cambio();
     }
 
     // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
@@ -109,7 +110,7 @@ public class MensajesNexa extends NotificationListenerService {
     // Las apps de SMS de fábrica: algunas no marcan sus avisos como «mensaje»
     private static final java.util.regex.Pattern SMS = java.util.regex.Pattern.compile("com\\.google\\.android\\.apps\\.messaging|com\\.android\\.(?:mms|messaging)(?:\\..*)?|com\\.samsung\\.android\\.messaging");
     static final class Vista {
-        String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, correo; long cuando;
+        String clave, paquete, app, titulo, texto, largo = ""; boolean mensaje, grupo, secreta, correo; long cuando; int cuantos = 1;
         /** El texto completo, cuando la notificación trae más que el renglón que se ve. */
         String entero() { return largo.length() > texto.length() ? largo : texto; }
         Avisos.Llegada llegada() { return new Avisos.Llegada(app, secreta ? "" : titulo, mensaje, grupo); }
@@ -140,6 +141,7 @@ public class MensajesNexa extends NotificationListenerService {
         Parcelable[] crudos = null;
         try { crudos = x.getParcelableArray(Notification.EXTRA_MESSAGES); } catch (Exception ignorada) { /* sin estilo de mensajes */ }
         v.mensaje = deWhatsApp || SMS.matcher(v.paquete).matches() || Notification.CATEGORY_MESSAGE.equals(n.category) || (crudos != null && crudos.length > 0);
+        if (crudos != null) v.cuantos = Math.max(1, crudos.length);
         v.grupo = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false);
         String titulo = str(cs(x, Notification.EXTRA_CONVERSATION_TITLE));
         if (titulo.isEmpty()) titulo = str(cs(x, Notification.EXTRA_TITLE));
@@ -194,6 +196,7 @@ public class MensajesNexa extends NotificationListenerService {
         synchronized (chats) { if (chats.remove(s.getKey()) != null) dichos.remove(s.getKey()); }
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.llamadaDeAppSeFue(s.getKey());
+        InicioNexa.cambio();
     }
 
     private static android.app.PendingIntent boton(Bundle x, String k) { try { Parcelable p = x.getParcelable(k); return p instanceof android.app.PendingIntent ? (android.app.PendingIntent) p : null; } catch (Exception e) { return null; } }

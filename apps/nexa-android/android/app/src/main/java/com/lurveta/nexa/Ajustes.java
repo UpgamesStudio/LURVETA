@@ -166,7 +166,7 @@ final class Ajustes {
     /** 0.6.5: qué tan rápido habla Nexa (1 = normal), cambiado por voz: «más despacio», «más rápido», «normal». */
     static float ritmo(Context c) { return Math.max(0.6f, Math.min(1.6f, p(c).getFloat("ritmo", 1f))); }
     static void ritmo(Context c, float r) { p(c).edit().putFloat("ritmo", Math.max(0.6f, Math.min(1.6f, r))).apply(); }
-    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); }
+    static void escucha(Context c, boolean si) { p(c).edit().putBoolean("escucha", si).apply(); InicioNexa.estado(); }
     /** ¿La persona ya encendió o apagó «di nexa» alguna vez? Mientras no, se enciende sola al dar el micrófono. */
     static boolean escuchaElegida(Context c) { return p(c).contains("escucha"); }
     // Dónde dejó la persona el botón flotante, como fracción del espacio libre de la pantalla (así sirve al girarla). -1: sin mover.

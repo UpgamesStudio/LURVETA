@@ -376,7 +376,7 @@
       }
     });
     cuerpo.push(N(y + 30, 1, h('hr', {})), T(y + 58, 16, lectura ? 'El tamaño de letra se suma al de tu teléfono. Las animaciones siguen las suyas.' : 'El tamaño de letra y las animaciones siguen los de tu teléfono.', { c: 'gris', lh: 22, n: 2 })); y += 106;
-    for (const [txt, al] of [['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
+    for (const [txt, al] of [...(ac.inicio ? [['Lurveta OS como inicio', ac.inicio]] : []), ['Empezar conversación nueva', ac.nueva], ['Abrir Lurveta', ac.lurveta]]) { cuerpo.push(N(y - 15, 46, h('button', { type: 'button', class: 'ob-va', onclick: al || nada }, linea(19, txt, { p: 500, tag: 'span' }), icono('flecha', 24, 1.8)))); y += 46; }
     cuerpo.push(N(y - 13, 46, h('button', { type: 'button', class: 'ob-va ob-salir', onclick: ac.salir || nada }, linea(19, 'Cerrar sesión', { p: 500, tag: 'span' }))));
     return { nodo: pantalla('ajustes', { cab: cabMenu('Ajustes', ac.volver), cuerpo }), lectura: l => ponLectura(l) };
   };

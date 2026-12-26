@@ -1529,6 +1529,19 @@ final class PanelNexa {
         else p.hablarAhora();
     }
 
+    /** Lo que se toca en el inicio de Lurveta OS (solo en la versión de prueba): lo mismo que en la burbuja. */
+    private final class AlInicio implements InicioNexa.Quien {
+        @Override public void toque() { if (!vetado) toqueDeGafas(); }
+        @Override public void cancelar() {
+            String e = hz == null ? "reposo" : hz.estado(); AlHorizonte p = new AlHorizonte();
+            if ("haciendo".equals(e) || "pensando".equals(e)) p.pararAhora(); else { if (hz != null) hz.cerrar(); p.cerrarAhora(); }
+        }
+        @Override public void elige(int n, String texto) { if (texto != null && !texto.isEmpty()) oyo(texto); }
+        @Override public void leer(String texto) { if (panel == null && !armar()) return; avisar(texto, () -> ui.postDelayed(autoCierre, 1500)); }
+        @Override public void frente(boolean si) { ui.post(() -> { if (hz != null) hz.enInicio(si); }); }
+        @Override public boolean oye() { return Ajustes.escucha(s) && !dormido; }
+    }
+
     // ── Botón flotante ──────────────────────────────────────────────────────────
     void boton(boolean ver) {
         ui.post(() -> {
@@ -1538,6 +1551,8 @@ final class PanelNexa {
             hz = new HorizonteNexa(s, new AlHorizonte());
             hz.poner();
             PuenteGafas.conectar(s, this::toqueDeGafas);
+            InicioNexa.conectar(s, new AlInicio());
+            if (InicioNexa.alFrente()) hz.enInicio(true);
             if (dormido) hz.sorda(true);
             if (vetado) hz.banco(true);
             return;
@@ -1695,6 +1710,7 @@ final class PanelNexa {
             // Pantalla 1-2 aprobada: la burbuja en gris, tachada en ámbar, con un «!»; y una vez, la tarjeta de abajo
             if (aro != null) aro.sorda(si);
             if (hz != null) hz.sorda(si);
+            InicioNexa.estado();
             ui.removeCallbacks(seguirInsignia);
             // la tarjeta, cuando el panel que lo dice en voz alta se haya abierto y cerrado (si no, lo taparía)
             if (si) { seguirInsignia.run(); esperasSorda = 0; ui.postDelayed(this::avisoSorda, 1500); } else { quitar(insignia); insignia = null; quitar(tarjetaSorda); tarjetaSorda = null; }

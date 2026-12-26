@@ -168,6 +168,8 @@ public class ManosNexa extends AccessibilityService {
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 String pk = s(e.getPackageName());
                 if (pk.equals(PuenteGafas.APP)) { AccessibilityNodeInfo enCelular = raizDeApp(); pk = enCelular == null ? "" : pkDe(enCelular); }
+                // El inicio de Lurveta OS va en esta misma app: estar ahí es estar en el inicio, no en lo que había abierto antes
+                if (pk.equals(getPackageName()) && s(e.getClassName()).startsWith("com.lurveta.os.")) { ultimaAppDelante = pk; if (panel != null) panel.escena(escenaDelante(pk)); }
                 if (!pk.isEmpty() && !pk.equals(getPackageName()) && !pk.equals("com.android.systemui") && !pk.startsWith("com.google.android.inputmethod") && !pk.contains(".inputmethod")) {
                     if (!pk.equals(ultimaAppDelante)) costumbreVista(pk);
                     ultimaAppDelante = pk;
@@ -300,6 +302,7 @@ public class ManosNexa extends AccessibilityService {
         lurveta.parar();
         solas.parar();
         PuenteGafas.desconectar(this);
+        InicioNexa.soltar(this);
         ui.removeCallbacks(revisarVersion);
         if (bateriaVigia != null) { try { unregisterReceiver(bateriaVigia); } catch (Exception ignorada) { /* ya no estaba */ } bateriaVigia = null; }
         if (viva == this) viva = null;
@@ -1614,7 +1617,7 @@ public class ManosNexa extends AccessibilityService {
             AccessibilityWindowInfo w = raiz.getWindow();
             if (w != null && w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return true;
         } catch (Exception ignorada) { /* sin ventana: decide el paquete */ }
-        return getPackageName().equals(s(raiz.getPackageName())) && !pruebaWa && !pruebaAjena;
+        return getPackageName().equals(s(raiz.getPackageName())) && !pruebaWa && !pruebaAjena && !InicioNexa.alFrente();
     }
     /** Pruebas (0.6.5): las pantallas de mentira (TextoFalso) cuentan como otra app, para leerlas. */
     static volatile boolean pruebaAjena;
@@ -2336,6 +2339,7 @@ public class ManosNexa extends AccessibilityService {
             case "permiso_avisos": return activarAccesoAvisos();
             case "borrar_datos": return borrarDatos();
             case "planes": return planes(a.optString("cual"));
+            case "inicio_os": return InicioNexa.hacer(this, a.optString("que"));
             case "gafas": return PuenteGafas.hacer(this, a.optString("que"), a.optString("cuanto"), "si".equals(a.optString("si")));
             case "hilo": {
                 if ("olvidar".equals(a.optString("modo"))) {

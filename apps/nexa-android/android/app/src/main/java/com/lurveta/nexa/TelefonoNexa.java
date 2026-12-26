@@ -427,6 +427,13 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public boolean solaBorrar(String id) { return AutomaticasNexa.poner(actividad, id, false, true); }
 
+    /** Lurveta OS como inicio: «» si esta versión no lo trae (la pública), «apagado» o «puesto». */
+    @JavascriptInterface
+    public String inicioOs() { return InicioNexa.como(actividad); }
+    /** Lo abre. Ponerlo de inicio lo decide la persona allá, con la ventana de Android. */
+    @JavascriptInterface
+    public boolean abrirInicioOs() { return InicioNexa.abrir(actividad); }
+
     /** Lámina 10: «Pagos de diciembre». */
     @JavascriptInterface
     public String pagos(String rango) { JSONObject o = ManosNexa.pagosVistos(actividad, rango == null || rango.isEmpty() ? "mes" : rango); return o == null ? "{}" : o.toString(); }

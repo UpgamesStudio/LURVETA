@@ -667,6 +667,9 @@ final class Ordenes {
         // Con las gafas de Lurveta abiertas: «acércalo», «me puse las tapas», «¿qué tengo al frente?». Sin ellas, null siempre
         String gafas = OrdenGafas.entender(Parecido.llano(original), original);
         if (gafas != null) return "[" + gafas + "]";
+        // Lurveta OS como inicio del celular, solo en la versión de prueba. En la pública, null siempre
+        String casa = OrdenInicio.entender(Parecido.llano(original));
+        if (casa != null) return "[" + casa + "]";
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";

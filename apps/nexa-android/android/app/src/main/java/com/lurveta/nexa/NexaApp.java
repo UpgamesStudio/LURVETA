@@ -9,6 +9,7 @@ public class NexaApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Lurveta OS (el inicio, solo en la versión de prueba) corre en otros dos procesos de esta misma app: allá no arranca nada de Nexa
         Registro.detalle = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 }

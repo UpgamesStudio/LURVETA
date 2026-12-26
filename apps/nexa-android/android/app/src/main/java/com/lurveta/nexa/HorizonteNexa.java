@@ -170,10 +170,18 @@ final class HorizonteNexa implements Horizonte.Oyente {
     void esconder(boolean si) {
         ui.post(() -> {
             escondida = si;
-            if (lienzo != null) lienzo.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
-            if (toque != null) toque.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
-            for (View z : zonas) z.setVisibility(si ? View.INVISIBLE : View.VISIBLE);
+            visible();
         });
+    }
+
+    /** Con el inicio de Lurveta OS al frente, todo se dibuja allá: la burbuja se guarda y vuelve al abrir otra app. */
+    private boolean enInicio;
+    void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
+    private void visible() {
+        int v = escondida || enInicio ? View.INVISIBLE : View.VISIBLE;
+        if (lienzo != null) lienzo.setVisibility(v);
+        if (toque != null) toque.setVisibility(v);
+        for (View z : zonas) z.setVisibility(v);
     }
 
     /** La pantalla giró: se conserva la orilla y la altura en proporción. */
@@ -188,7 +196,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── Lo que llega del panel ──
-    void oir(boolean deVoz) { PuenteGafas.conectar(s, null); PuenteGafas.di("oir"); ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
+    void oir(boolean deVoz) { PuenteGafas.conectar(s, null); InicioNexa.conectar(s, null); PuenteGafas.di("oir"); ui.post(() -> { m.ligera = ligera() || lenta; m.oir(deVoz); arrancar(); leerAparte(true); }); }
     void abrio() { PuenteGafas.di("abrio"); ui.post(() -> { m.abrio(); arrancar(); }); }
     void palabras(String p) { PuenteGafas.di("palabras", p, 0); ui.post(() -> { m.palabras(p); arrancar(); }); }
     void nivel(float rmsDb) { double n = Math.max(0, Math.min(1, (rmsDb + 2) / 12.0)); m.nivel(n); PuenteGafas.nivel(n); }

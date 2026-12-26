@@ -2,4 +2,8 @@ include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 
+// Lurveta OS como inicio del celular. Entra solo en la versión de prueba (app/build.gradle)
+include ':inicio'
+project(':inicio').projectDir = new File(rootDir, '../../lurveta-os-inicio')
+
 apply from: 'capacitor.settings.gradle'

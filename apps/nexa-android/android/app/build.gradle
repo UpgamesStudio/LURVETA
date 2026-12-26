@@ -77,6 +77,8 @@ repositories {
 }
 
 dependencies {
+    // El inicio de Lurveta OS, solo en la versión de prueba (decisión del dueño, 25 dic 2026): la pública ni lo compila
+    pruebaImplementation project(':inicio')
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

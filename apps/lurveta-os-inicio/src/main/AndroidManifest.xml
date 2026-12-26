@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El inicio del celular de Lurveta OS. Sin permisos propios ni internet, y en su propio proceso -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="com.lurveta.os.MANO" /></intent>
+    </queries>
+    <application>
+        <activity android:name="com.lurveta.os.InicioActivity" android:exported="false" android:process=":inicio" android:launchMode="singleTask" android:screenOrientation="portrait" android:excludeFromRecents="true" android:resumeWhilePausing="true" android:stateNotNeeded="true" android:taskAffinity="com.lurveta.os.inicio" android:windowSoftInputMode="adjustResize|stateHidden" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" android:theme="@style/Lurveta.Inicio" android:label="Lurveta OS" />
+        <!-- Lo que Android ofrece como inicio. Viene apagado: solo se enciende cuando la persona toca «Usar como mi inicio» -->
+        <activity-alias android:name="com.lurveta.os.Casa" android:targetActivity="com.lurveta.os.InicioActivity" android:enabled="false" android:exported="true" android:label="Lurveta OS">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity-alias>
+        <!-- El sencillo, por si el inicio falla dos veces: en otro proceso y sin depender de nada -->
+        <activity android:name="com.lurveta.os.SeguroActivity" android:exported="false" android:process=":seguro" android:launchMode="singleTask" android:screenOrientation="portrait" android:excludeFromRecents="true" android:taskAffinity="com.lurveta.os.seguro" android:theme="@style/Lurveta.Inicio" android:label="Lurveta OS" />
+        <service android:name="com.lurveta.os.PuenteInicio" android:exported="false" android:process=":inicio" />
+    </application>
+</manifest>

@@ -69,6 +69,7 @@ final class RecordatoriosNexa {
                 .put("repite", r.repite).put("pendiente", r.pendiente).put("hecho", r.hecho).put("pago", r.pago));
         } catch (Exception ignorada) { /* claves fijas */ }
         Ajustes.recordatorios(c, a.toString());
+        InicioNexa.cambio();
     }
 
     static Recordatorios.R agregar(Context c, String texto, long cuando, boolean cita, int antes) { return agregar(c, texto, cuando, cita, antes, "", false); }

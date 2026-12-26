@@ -60,11 +60,11 @@ final class PuenteGafas {
     // ── Lo que se ve en las gafas ── (un código, una clave o una tarjeta nunca pasan: eso se mira en el celular)
     private static Bundle b(String op) { Bundle b = new Bundle(); b.putString("op", op); return b; }
     static void manda(Bundle b) { Messenger g = gafas; if (g == null || !OrdenGafas.abiertas) return; try { Message m = Message.obtain(null, ORDEN); m.setData(b); g.send(m); } catch (Exception e) { gafas = null; } }
-    static void di(String op) { if (OrdenGafas.abiertas) manda(b(op)); }
-    static void di(String op, String texto, double segundos) { if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putString("texto", Limites.enOtraPantalla(texto)); x.putDouble("segundos", segundos); manda(x); }
-    static void nivel(double n) { if (!OrdenGafas.abiertas) return; Bundle x = b("nivel"); x.putDouble("n", n); manda(x); }
+    static void di(String op) { InicioNexa.di(op); if (OrdenGafas.abiertas) manda(b(op)); }
+    static void di(String op, String texto, double segundos) { InicioNexa.di(op, texto, segundos); if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putString("texto", Limites.enOtraPantalla(texto)); x.putDouble("segundos", segundos); manda(x); }
+    static void nivel(double n) { InicioNexa.nivel(n); if (!OrdenGafas.abiertas) return; Bundle x = b("nivel"); x.putDouble("n", n); manda(x); }
     static void si(String op, boolean si) { if (!OrdenGafas.abiertas) return; Bundle x = b(op); x.putBoolean("si", si); manda(x); }
-    static void preguntar(String q, String[] ops) { if (!OrdenGafas.abiertas) return; Bundle x = b("preguntar"); x.putString("texto", Limites.enOtraPantalla(q)); x.putStringArray("opciones", ops == null ? new String[0] : ops); manda(x); }
+    static void preguntar(String q, String[] ops) { InicioNexa.preguntar(q, ops); if (!OrdenGafas.abiertas) return; Bundle x = b("preguntar"); x.putString("texto", Limites.enOtraPantalla(q)); x.putStringArray("opciones", ops == null ? new String[0] : ops); manda(x); }
 
     // ── Lo que las gafas ven ──
     private static Bundle estado(Context c) { try { Bundle b = c.getContentResolver().call(OJOS, "estado", null, null); return b == null ? new Bundle() : b; } catch (Exception e) { return new Bundle(); } }

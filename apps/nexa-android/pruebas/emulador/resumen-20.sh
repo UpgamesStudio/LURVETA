@@ -1,0 +1,10 @@
+# Las comprobaciones del tramo 20 (0.7: Lurveta OS como inicio, solo en la versión de prueba). Lo carga resumen.sh.
+A='=== 0.7 LURVETA OS DE INICIO'
+ok "«pon Lurveta OS» lo abre en «Tu inicio» y no lo pone solo" "tramo '$A' '--- SE ABRE ---' | grep -q 'al frente: com.lurveta.nexa/com.lurveta.os.InicioActivity' && tramo '$A' '--- SE ABRE ---' | grep -q 'tu inicio: sí' && ! tramo '$A' '--- SE ABRE ---' | grep -q 'sin ponerlo: com.lurveta.nexa'"
+ok "puesto de inicio, se conecta con Nexa y la burbuja se guarda" "tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'botón de inicio: com.lurveta.nexa/com.lurveta.os' && tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'inicio: conectado' && tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'horizonte: guardada'"
+ok "«Hoy» trae los mensajes y los recordatorios, y ningún código" "tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'mensaje en hoy: sí' && tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'recordatorio en hoy: sí' && tramo '--- SE ABRE ---' '--- PUESTO ---' | grep -q 'código en hoy: 0'"
+ok "el micrófono del inicio abre el oído de Nexa y «Cancelar» lo cierra" "tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'inicio: tocó el micrófono' && tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'oyendo: sí' && tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'inicio: cancelar'"
+ok "al abrir otra app, la burbuja vuelve" "tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'abrió: com.android.settings' && tramo '--- PUESTO ---' '--- NEXA ADENTRO ---' | grep -q 'horizonte: de vuelta'"
+ok "si Nexa se cae, el inicio sigue, y se vuelven a conectar" "tramo '--- NEXA ADENTRO ---' '--- SE CAE ---' | grep -q 'inicio tras la caída: igual · com.lurveta.nexa/com.lurveta.os' && tramo '--- NEXA ADENTRO ---' '--- SE CAE ---' | grep -q 'ManosNexa: inicio: conectado'"
+ok "«vuelve a mi inicio» devuelve el de siempre, aunque haya otra app" "tramo '--- SE CAE ---' '--- SALIDA ---' | grep -q 'salida: sí'"
+ok "la versión pública no trae el inicio" "tramo '--- SALIDA ---' '--- PÚBLICA SIN INICIO ---' | grep -q 'la pública no trae el inicio'"
