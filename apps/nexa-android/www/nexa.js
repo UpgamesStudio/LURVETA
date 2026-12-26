@@ -1434,6 +1434,7 @@
     const si = () => sigue(p);             // abrirPago no deja salir dos peticiones ni seguir si ya se cambió de pantalla
     const p = P.pagoPregunta(q, { volver: no, si, no });
     ir(p);
+<<<<<<< HEAD
     const frase = llano(q.boton), larga = frase.split(' ').length > 2;
     const oir = (texto, veces) => preguntaVoz(p, texto, [
       [{ test: l => larga && l.replace(/^(?:nexa )?/, '').replace(/(?: (?:por favor|porfa|nexa))+$/, '') === frase }, si],
@@ -1441,6 +1442,23 @@
       // «sí», «dale» o «cómpralo» sueltos pueden ser para otra persona o venir de un televisor: no compran
       [/^(?:nexa )?(?:si|sip|sisas|claro|dale|hagale|hazlo|listo|ok|okay|vale|bueno|ya|de una|obvio|por supuesto|confirm\w*|acept\w*|adelante|correcto|compr\w*|pag\w*|quiero)\b/, () => { if (veces) oir(`Con eso no compro. Toca el botón, o di completo: ${q.boton}. Si no quieres, di «no».`, veces - 1); }]]);
     oir(`${q.texto} Para seguir, toca el botón o di completo: ${q.boton}. Para no comprar, di «no».`, 2);
+=======
+    // Lo que Nexa dice en voz alta nunca lleva la frase entera: si el micrófono recoge su eco, no puede comprar. Con un lector de
+    // pantalla encendido, que sí lee el botón entero, por voz solo se puede decir que no
+    const frase = llano(q.boton), resto = (/^\s*s[ií][\s,]+(.+)$/i.exec(q.boton) || [])[1] || '', porVoz = frase.split(' ').length > 2 && !!resto && !telefono().lector;
+    const como = `Si no quieres, di «no». Para seguir, toca el botón${porVoz ? `, o di «sí» y enseguida «${resto}»` : ': por voz no vale'}.`;
+    let dicho = ' ', ecos = 4;
+    const oir = (texto, veces) => {
+      if (texto) dicho += llano(texto) + ' ';
+      preguntaVoz(p, texto, [
+        [/^(?:nexa )?(?:que )?(?:no|nada|mejor no|ahora no|cancel\w*|dej[ae]\w*|olvid\w*|volver|atras)\b/, no],
+        [{ test: l => l.includes(' ') && dicho.includes(' ' + l + ' ') }, () => { if (ecos-- > 0) oir('', veces); }],      // es su propia voz: ni compra ni es una orden
+        [{ test: l => porVoz && l.replace(/^nexa /, '').replace(/(?: (?:por favor|porfa|nexa))+$/, '') === frase }, si],
+        // «sí», «dale» o «cómpralo» sueltos pueden ser para otra persona o venir de un televisor: no compran
+        [/^(?:nexa )?(?:si|sip|sisas|claro|dale|hagale|hazlo|listo|ok|okay|vale|bueno|ya|de una|obvio|por supuesto|confirm\w*|acept\w*|adelante|correcto|compr\w*|pag\w*|quiero)\b/, () => { if (veces) oir('Con eso no compro. ' + como, veces - 1); }]]);
+    };
+    oir(`${q.texto} ${como}`, 2);
+>>>>>>> claude/nexa-07-compra-pregunta
   }
   /** Un pago anterior sigue sin resolver: el texto del servidor y nada que cobre. */
   function pagoEnDuda(texto) {

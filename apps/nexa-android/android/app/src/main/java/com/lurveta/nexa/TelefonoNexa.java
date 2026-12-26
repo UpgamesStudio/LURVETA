@@ -176,6 +176,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("android", Build.VERSION.SDK_INT)
                 .put("avisos", Ajustes.avisos(actividad) && AvisosNexa.permiso(actividad))
                 .put("manos", m != null || manosEnAjustes())
+                .put("lector", lectorDePantalla())
                 .put("ocupado", m != null && m.ocupado())
                 .put("contactos", todosLosDeLlamadas())
                 .put("flotante", Ajustes.flotante(actividad))
@@ -207,6 +208,12 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     private boolean manosEnAjustes() {
         String lista = Settings.Secure.getString(actividad.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         return lista != null && lista.contains(new ComponentName(actividad, ManosNexa.class).flattenToString());
+    }
+
+    /** ¿Hay un lector de pantalla encendido (TalkBack)? Lee en voz alta los botones, y el micrófono podría oírlo. */
+    private boolean lectorDePantalla() {
+        android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) actividad.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE);
+        return am != null && am.isTouchExplorationEnabled();
     }
 
     // ── Avisos ──────────────────────────────────────────────────────────────────
