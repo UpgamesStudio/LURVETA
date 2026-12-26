@@ -74,9 +74,20 @@ const groq = http.createServer((req, res) => {
     nota(r.b.limitada && r.b.sinCupo === 'dia' && !/se me acabó/.test(r.b.texto) && /Premium/.test(r.b.texto), 'lo que Lurveta sabe sin IA se sigue contestando', r.b.texto);
     r = await pedir('post /nexus/chat', 'gratis', { mensaje: 'explícame qué es la fotosíntesis' });
     nota(/buscar en el catálogo/.test(r.b.texto) && !/abrir tus apps/.test(r.b.texto), 'en la web no habla de llamar ni de abrir apps', r.b.texto);
-    {   const antes = [{ rol: 'user', texto: '¿cuánto cuesta premium?' }, { rol: 'assistant', texto: 'Planes Premium…' }], sigue = async m => (await require('../modulos/nexus/cerebro').responder({ mensaje: m, historial: antes, usuario: 'gratis' }, { Juego, Usuario, logger, config: {}, search: {}, recommendations: {} })).texto;
-        for (const m of ['explícame qué es la fotosíntesis', '¿quién descubrió América?', '¿y qué es la gravedad?']) { const t = await sigue(m); nota(/se me acabó/.test(t) && !/Lurs|US\$/.test(t), `después de hablar de Premium, «${m}» no recibe los precios`, t); }
-        for (const m of ['¿y cuánto cuesta?', '¿y por un año?']) { const t = await sigue(m); nota(/Premium/.test(t) && !/se me acabó/.test(t), `«${m}» sí sigue el hilo`, t); } }
+    // La misma regla en la web y en la app: sigue el hilo de los planes solo si la frase habla de planes; lo demás se dice claro
+    const PLANES = ['¿cuánto cuesta premium?', '¿y por un año?'], cerebro = require('../modulos/nexus/cerebro');
+    const responde = async (mensaje, pestana, antes = PLANES) => (await cerebro.responder({ mensaje, historial: antes.flatMap(t => [{ rol: 'user', texto: t }, { rol: 'assistant', texto: '…' }]), usuario: 'gratis', contexto: { pestana } }, { Juego, Usuario, logger, config: {}, search: { buscar: async () => ({ items: [] }) }, recommendations: {} })).texto;
+    const OTRA = ['explícame qué es la fotosíntesis', '¿quién descubrió América?', '¿y qué es la gravedad?', '¿y cómo se hace el arroz?', 'y la capital de Perú', 'entonces cuéntame de Bolívar', 'pero mi mamá está enferma', 'o dime un chiste', '¿cuánto cuesta un pasaje a Cali?',
+        '¿cuánto vale el dólar?', '¿y cuántos días tiene un año?', '¿y cuánto pagan en Uber?', 'entonces cuánto mide el Everest', 'quiero un plan para bajar de peso', 'cuál es la mejor tarjeta de crédito', '¿cuánto dinero tiene Elon Musk?', 'ayuda con mi equipo de fútbol', 'los juegos olímpicos'];
+    const SIGUE = ['¿y cuánto cuesta?', '¿y al mes?', '¿y qué trae?', '¿y ese qué tiene?', '¿lo puedo cancelar?', '¿y el Avanzado?', '¿es muy caro?', '¿hay descuento?', '¿cuál es la diferencia?', '¿trae Academy?', '¿puedo pagar con Nequi?', '¿se renueva solo?', '¿y si pago por semana?', 'entonces cuál me conviene'];
+    for (const pestana of ['v3-nexa', 'app']) {
+        const donde = pestana === 'app' ? 'app' : 'web', mal = [];
+        for (const f of OTRA) for (const antes of [PLANES, []]) { const t = await responde(f, pestana, antes); if (!/se me acabó.*(siguen funcionando|Todavía puedo)/.test(t) || /US\$/.test(t)) mal.push(`${f} → ${t.slice(0, 60)}`); }
+        nota(!mal.length, `${donde}: ${OTRA.length} preguntas de otra cosa, con y sin planes antes, dicen claro que ahora no puede y qué sigue funcionando`, mal.join('\n      '));
+        mal.length = 0; for (const f of SIGUE) { const t = await responde(f, pestana); if (!/Premium/.test(t) || /se me acabó/.test(t)) mal.push(`${f} → ${t.slice(0, 60)}`); }
+        nota(!mal.length, `${donde}: ${SIGUE.length} preguntas que siguen con los planes conservan el hilo`, mal.join('\n      '));
+        nota(/se me acabó/.test(await responde('¿y qué trae?', pestana, [])), `${donde}: sin planes antes, «¿y qué trae?» no supone nada`);
+    }
 
     const claro = (x, limite) => x.c === 429 && x.b.ok === false && x.b.code === 'IA_SIN_CUPO' && x.b.limite === limite && x.b.error.length > 40;
     const TELEFONO = [['plan', { frase: 'haz algo raro con el teléfono', acciones: ['abrir_app'] }], ['manos', { tarea: 'sube el brillo', paso: 1, pantalla: { paquete: 'com.android.settings', ancho: 1080, alto: 2400, nodos: [{ i: 0, t: 'Pantalla', k: 1, r: [0, 0, 1080, 100] }] } }],

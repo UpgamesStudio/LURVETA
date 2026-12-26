@@ -187,13 +187,16 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         });
         await test('las constancias de antes, sin identificador: cada cuenta conserva la suya y nadie hereda una ajena', async () => {
             const hace = dias => new Date(Date.now() - dias * 864e5), vieja = (usuario, dias, version = Version.VERSION) => ({ usuario, version, terminos: '9', privacidad: '4', sesion: `v${usuario}${dias}`, fecha: hace(dias) });
-            cuentas.set('iris', idDeHace(300)); cuentas.set('juno', idDeHace(2));
-            await Modelo.insertMany([vieja('iris', 3), vieja('iris', 5, 'T9.2-P4.7'), vieja('juno', 4), vieja('kira', 4)]);   // juno se creó después; kira ya no existe
+            cuentas.set('iris', idDeHace(300)); cuentas.set('juno', idDeHace(2)); cuentas.set('lola', idDeHace(300)); cuentas.set('nico', idDeHace(300));
+            const cambios = { lola: hace(2), nico: hace(6) };   // los dos se cambiaron a ese nombre: lola después de lo aceptado, nico antes
+            await Modelo.insertMany([vieja('iris', 3), vieja('iris', 5, 'T9.2-P4.7'), vieja('juno', 4), vieja('kira', 4), vieja('lola', 4), vieja('nico', 4)]);   // juno se creó después; kira ya no existe
             assert.equal((await pedir(sesion('iris'))).d.aceptada, false, 'sin marcar no se supone de quién es');
-            const Usuario = { find: f => ({ select: () => ({ lean: async () => f.usuario.$in.filter(u => cuentas.has(u)).map(u => ({ _id: cuentas.get(u), usuario: u })) }) }) }, antes = await Modelo.countDocuments();
-            assert.deepEqual(await Aceptacion.marcarCuentas(Modelo, Usuario), { puestas: 2, sinDueno: 2 });
+            const Usuario = { find: f => ({ select: () => ({ lean: async () => f.usuario.$in.filter(u => cuentas.has(u)).map(u => ({ _id: cuentas.get(u), usuario: u, lastUsernameChange: cambios[u] || null })) }) }) }, antes = await Modelo.countDocuments();
+            assert.deepEqual(await Aceptacion.marcarCuentas(Modelo, Usuario), { puestas: 3, sinDueno: 3 });
             assert.equal((await pedir(sesion('iris', { n: 2 }))).d.aceptada, true, 'nadie pierde la suya');
             assert.equal((await pedir(sesion('juno'))).d.aceptada, false, 'con la duda, se vuelve a pedir');
+            assert.equal((await pedir(sesion('lola'))).d.aceptada, false, 'tomó el nombre después: esa aceptación era de otra cuenta');
+            assert.equal((await pedir(sesion('nico'))).d.aceptada, true, 'ya tenía el nombre cuando aceptó');
             cuentas.set('kira', idDeHace(800));   // una cuenta vieja toma el nombre libre y el servidor se reinicia
             assert.deepEqual(await Aceptacion.marcarCuentas(Modelo, Usuario), { puestas: 0, sinDueno: 0 }, 'repetirlo no cambia nada');
             assert.equal((await pedir(sesion('kira'))).d.aceptada, false);
