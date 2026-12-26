@@ -1,0 +1,139 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:22 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKnfF0tny/rwFGcjS/rW1QbOfP7BMA6OaLT2BCC3hLbvboo1ZdVQSS+4215Lg2fqrKnM/V/HSKmQNL1nWRMNtKnbnvJ/e806C4uTP8Uwpdq6llw1Q23fPWX6pdExweK1RqarXVFhhGNnRz0DX49jaMtBD43MLrCwMF4IeQZGUwqwuP6BS8T1IeE9+vu8k7Q+/Ue71apaWbVVnLcu1N1ypWup+N258p2JDmjBkXcF2/y5fpMnvHk2lDxT3K6vtiqXaVa2CTB9WyFvho8RVETt/M/Ef+lvivUV2TGgMyO8/RRVJ+iRsuYSZGokxUr84rsWPMaQOF1Y/2uQV940A33s5dbH5LrW5ZN0x0TshrjSwVOFMAfernjM5lhAOHGBaE8zFSj74h6fs5pKKTc+HoDo85z1NhflHiZtDLBLNorrBGwi6dyvz+2Y/pQF+77ULVxUkgfpUNnrlGFxyGR9F5zKjAqkIWaFh/BpN5SlfqiVkYeAxqeKXDrzbbuurm/hWcLJ5VwjXwWLoJz/f2NT+9LVuqZZC0UTZf4pNf0yAP2vqzd90s9HvQE0GgGBy2/Z1MgZmnBPdnkf8IWBtcIqfqCslf4gdlXLzeyc9J/Bbk3f2it7NHKlIvP2pX4EBIyao/Jqgiod8FWyiAdrY2XbBLHjXkRR1Qlxp2RmAIaKS9ogD3UkufNMbAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f8038601000 as it is in the protected range from 0x7f7f98600000 to 0x7f8038800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.youtube][com.android.systemui][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.lurveta.nexa][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LO QUE ESPERA NO SE PIERDE ===
+mientras habla: hechas 0, brillo 200
+al terminar: hechas 1, brillo 200
+12-26 21:25:59.614  3846  4021 I ManosNexa: paso: Son las 9:25 de la noche
+12-26 21:25:59.614  3846  4021 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:25:59.725  3846  3846 I ManosNexa: panel: dice «Son las 9:25 de la noche.»
+12-26 21:26:01.765  3846  3846 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:26:04.501  3846  3846 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:26:08.618  3846  3846 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:26:08.796  3846  3846 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:26:20.010  3846  4021 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:26:20.012  3846  4021 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:26:20.863  3846  3846 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- ESPERA ---
+ya no era así: hechas 0, brillo 200, avisos 3
+12-26 21:27:27.781  3846  4021 I ManosNexa: paso: Son las 9:27 de la noche
+12-26 21:27:27.782  3846  4021 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:27:27.815  3846  3846 I ManosNexa: panel: dice «Son las 9:27 de la noche.»
+12-26 21:27:29.790  3846  3846 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:27:32.484  3846  3846 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:27:37.064  3846  3846 I ManosNexa: automáticas: no alcancé (con:audifonos, ya no era así), queda en la notificación
+--- YA NO ---
+mientras habla: dichas 0
+al terminar: dichas 1
+12-26 21:28:50.853  3846  4021 I ManosNexa: paso: Son las 9:28 de la noche
+12-26 21:28:50.854  3846  4021 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:28:51.654  3846  3846 I ManosNexa: panel: dice «Son las 9:28 de la noche.»
+12-26 21:28:52.900  3846  3846 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:28:59.635  3846  3846 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 21:28:59.916  3846  3846 I ManosNexa: panel: dice «Conectaste los audífonos. Tomar agua.»
+12-26 21:29:03.782  3846  3846 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:29:11.363  3846  3846 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:29:11.504  3846  3846 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+--- RECUERDA ---
+tras cerrarse: dichas 1
+12-26 21:30:23.862  3846  4021 I ManosNexa: paso: Son las 9:30 de la noche
+12-26 21:30:23.863  3846  4021 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:23.898  3846  3846 I ManosNexa: panel: dice «Son las 9:30 de la noche.»
+12-26 21:30:26.072  3846  3846 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:30:28.618  3846  3846 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:30:37.419  6928  6928 I ManosNexa: automáticas: retomo la fila, van 2
+12-26 21:30:37.446  6928  6928 I ManosNexa: automáticas: no alcancé (con:audifonos, muy tarde), queda en la notificación
+12-26 21:30:37.450  6928  6928 I ManosNexa: automáticas: ahora no (encima de un banco), espero
+12-26 21:30:40.899  6928  6928 I ManosNexa: automáticas: retomo la fila, van 1
+12-26 21:30:40.915  6928  6928 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 21:30:41.036  6928  6928 I ManosNexa: panel: dice «Conectaste los audífonos. Cerrar la ventana.»
+--- SE CERRO ---
+en la conversación: dicho 1
+12-26 21:30:55.905  6928  7004 I ManosNexa: recordatorios: guardado uno, suena en 59 s
+12-26 21:30:55.933  6928  7004 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 21:30:55.943  6928  7004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:56.036  6928  6928 I ManosNexa: panel: dice «Listo. En 1 minuto, a las 9:31 de la noche, te recuerdo: apagar el horno.»
+12-26 21:31:37.961  6928  7004 I ManosNexa: paso: Son las 9:31 de la noche
+12-26 21:31:37.963  6928  7004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:31:38.014  6928  6928 I ManosNexa: panel: dice «Son las 9:31 de la noche.»
+12-26 21:31:42.818  6928  6928 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:31:43.702  6928  7004 I ManosNexa: paso: Son las 9:31 de la noche
+12-26 21:31:43.702  6928  7004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:31:44.176  6928  6928 I ManosNexa: panel: dice «Son las 9:31 de la noche.»
+12-26 21:31:48.799  6928  6928 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:31:49.512  6928  7004 I ManosNexa: paso: Son las 9:31 de la noche
+12-26 21:31:49.513  6928  7004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:31:49.817  6928  6928 I ManosNexa: panel: dice «Son las 9:31 de la noche.»
+12-26 21:31:54.167  6928  6928 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:31:55.188  6928  7004 I ManosNexa: paso: Son las 9:31 de la noche
+12-26 21:31:55.189  6928  7004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:31:55.321  6928  6928 I ManosNexa: panel: dice «Son las 9:31 de la noche.»
+12-26 21:31:56.039  6928  6928 I ManosNexa: recordatorios: suena
+12-26 21:31:56.237  6928  6928 I ManosNexa: recordatorios: Nexa está hablando con la persona, espero
+12-26 21:31:59.826  6928  6928 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:32:06.324  6928  6928 I ManosNexa: panel: dice «Recordatorio: apagar el horno. Di «listo», o «en 10 minutos» para más tarde.»
+--- RECORDATORIO ---
+--- FIN LO QUE ESPERA ---

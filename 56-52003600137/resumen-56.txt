@@ -1,0 +1,8 @@
+✓ mientras la persona habla con Nexa, la rutina no la corta
+✗ al terminar la hace, una sola vez
+✓ si se quitó los audífonos antes, ya no la hace y queda un aviso
+✓ lo que recuerda espera y sale una sola vez
+✓ si Android cierra la app mientras esperaba, al volver lo dice, una sola vez
+✓ un recordatorio que suena en medio de la conversación espera a que termine
+✓ el Android de prueba llegó hasta el final
+TRAMO 56: 6 bien · 1 mal
