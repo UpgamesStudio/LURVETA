@@ -38,7 +38,7 @@ final class Callar {
     // «Mándalo así no más»: ese «no más» es «y ya», no un no. Solo pegado a la orden de hacerlo; «no más» suelto sí frena
     private static final String MANDA = "(?:mand[ae]l[oae]s?|mand[ae]|envi[ae]l[oae]s?|envi[ae]|dale|hagale|hazle|hazl[oa]|hagal[oa]|llam[ae]l[oae]s?|llam[ae]|marc[ae]|marqu[ae]|marqu?[ae]l[oae]|public[ae]l[oa]|publiquel[oa]|public[ae]|de una)";
     private static final Pattern P_NO_MAS = Pattern.compile("\\b(" + MANDA + "(?: asi)?) (?:no mas|nomas)\\b"), P_ASI_NO_MAS = Pattern.compile("\\basi (?:no mas|nomas)(?= (?:y |pues |ya |por favor )*" + MANDA + "\\b)"),
-        P_DEJALO_Y = Pattern.compile("\\b(?:(?:asi )?dej[ae]l[oa]s?(?: asi)?|deja asi|asi esta(?: bien)?|esta bien asi|no l[eoa]s? (?:cambi|quit|pong|toqu|agregu|mov)\\w+ nada)(?: no mas| nomas)?(?: y| pues)? (?=(?:ya )?" + MANDA + "\\b)");
+        P_DEJALO_Y = Pattern.compile("\\b(?:(?:asi )?dej[ae]l[oa]s?(?: asi)?|deja asi|asi esta(?: bien)?|esta bien asi|(?:ya )?no importa(?: ya| nada)?|(?:ya )?no pasa nada|(?:me )?da (?:igual|lo mismo)|no l[eoa]s? (?:cambi|quit|pong|toqu|agregu|mov)\\w+ nada)(?: no mas| nomas)?(?: y| pues)? (?=(?:ya )?" + MANDA + "\\b)");
     /** Quita lo que suena a freno y no lo es: el «no más» de «mándalo no más» y el «déjalo así» de «déjalo así y mándalo». */
     static String sinNoMas(String l) {
         String x = P_ASI_NO_MAS.matcher(l).replaceAll("asi"); x = P_NO_MAS.matcher(x).replaceAll("$1");
@@ -122,13 +122,13 @@ final class Callar {
     static boolean para(String dicho, String aviso) { return para(dicho) && !esSuVoz(dicho, aviso); }
 
     // «Sí, no hay problema», «dale, no importa», «cómo no»: traen un «no» y son un sí
-    private static final String INOFENSIVO = "(?:no hay (?:ningun )?(?:problema|lio|rollo|bronca|inconveniente|drama|de que preocuparse)|no hay (?:ningun )?afan|no importa|no pasa nada|no (?:te|se) preocup\\w+|no le veo problema|no tengo problema|no tiene problema|no me molesta|sin problemas?|sin lio|sin miedo|como no|por que no|como que no|no faltaba mas|no es nada malo|no esta mal)";
+    private static final String INOFENSIVO = "(?:(?:me )?da (?:igual|lo mismo)|no hay (?:ningun )?(?:problema|lio|rollo|bronca|inconveniente|drama|de que preocuparse)|no hay (?:ningun )?afan|no importa|no pasa nada|no (?:te|se) preocup\\w+|no le veo problema|no tengo problema|no tiene problema|no me molesta|sin problemas?|sin lio|sin miedo|como no|por que no|como que no|no faltaba mas|no es nada malo|no esta mal)";
     private static final String AFIRMA = "(?:si|sip|sisas|claro|claro que si|por supuesto|obvio|dale|vale|listo|ok|okay|okey|bueno|bien|perfecto|correcto|exacto|eso|eso es|asi es|asi|de una|de acuerdo|adelante|hagale|hazle|hazlo|hagalo|ya|ya mismo|mandalo|mandala|mandele|mandelo|mandela|envialo|enviala|envielo|enviela|manda|envia|enviar|enviar ya|llamala|llamalo|llamela|llamelo|llama|llame|marca|marque|esta bien|todo bien|tranquila|gracias|senora|senor)";
     private static final Pattern P_INOFENSIVO = Pattern.compile("\\b" + INOFENSIVO + "\\b"), P_AFIRMA = Pattern.compile("(?:(?:" + RELLENO + "|" + AFIRMA + ") )*" + AFIRMA + "(?: (?:" + RELLENO + "|" + AFIRMA + "))*"),
         P_COMO_NO = Pattern.compile("(?:" + RELLENO + " )*(?:como no|por que no|no hay (?:ningun )?(?:problema|lio|rollo|inconveniente)|sin problemas?|no faltaba mas|no (?:l[oa] )?(?:canceles|pares|detengas|frenes)(?: nada)?)(?: " + RELLENO + ")*");
 
     /** «No importa» a secas: puede ser «no importa, mándalo» o «déjalo, no importa». Ni sale ni se olvida: se pregunta. */
-    static boolean soloCortesia(String dicho) { return Parecido.llano(dicho).matches("(?:" + RELLENO + " )*(?:no importa|no pasa nada|tranquil[oa]|no (?:te|se) preocup\\w+)(?: " + RELLENO + ")*"); }
+    static boolean soloCortesia(String dicho) { return Parecido.llano(dicho).matches("(?:" + RELLENO + " )*(?:no importa|no pasa nada|(?:me )?da (?:igual|lo mismo)|tranquil[oa]|no (?:te|se) preocup\\w+)(?: " + RELLENO + ")*"); }
     /** ¿Es un sí, aunque traiga un «no» de cortesía? Un solo freno de verdad («sí, no, espera») y ya no lo es. */
     static boolean afirma(String dicho) {
         String l = sinNoMas(Parecido.llano(dicho)); if (l.isEmpty() || yaNo(l) || ASI_SOLO.matcher(l).matches()) return false;

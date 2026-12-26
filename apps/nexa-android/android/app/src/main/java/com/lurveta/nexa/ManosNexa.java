@@ -4141,7 +4141,7 @@ public class ManosNexa extends AccessibilityService {
         if (a.optBoolean("confirmado") || a.optBoolean("programada") || panel == null) return null;
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
         String lo = oido == null ? "" : norma(oido);
-        if (oido != null && Callar.para(lo, aviso)) {
+        if (oido != null && !Callar.soloCortesia(lo) && Callar.para(lo, aviso)) {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
             return new Hecho("whatsapp", true, "Listo, no lo envié.");
         }
@@ -5069,11 +5069,23 @@ public class ManosNexa extends AccessibilityService {
         String apodo = PaseNexa.apodo(this, Parecido.llano(pedido).replaceAll("^(?:(?:mi|a mi|el|la|al|a|un|una) )+(?=.)", ""));
         return !Parecido.esElNombre(nombre, apodo.isEmpty() ? pedido : apodo);
     }
-    private boolean frenoLlamada(String nombre, boolean yaDicha) { return frenoLlamada(nombre, yaDicha, false); }
+    // Lo que se dijo justo antes de marcar puede llegar un instante después: ahí nadie ha contestado todavía, así que es para Nexa y cuelga
+    private static final long RECIEN_MS = 1000;
+    private volatile long marcoEn;
+    private void marca() { marcoEn = SystemClock.uptimeMillis(); marcoHasta = marcoEn + 20000; }
+    boolean recienMarco() { return marcoEn > 0 && SystemClock.uptimeMillis() - marcoEn < RECIEN_MS; }
+    void arrepentida() {
+        marcoEn = 0; marcoHasta = 0; Registro.i(TAG, "llamar: la frenó justo al marcar, cuelgo");
+        new Thread(() -> {
+            boolean ya = false;      // Android tarda un momento en tener la llamada lista para colgarla
+            for (int i = 0; i < 25 && !ya; i++) { if (enLlamada()) { ya = colgar().ok; if (!ya) break; } else SystemClock.sleep(200); }
+            decirEnVozDesdeFuera(ya || !enLlamada() ? "Listo, no hice la llamada." : "Todavía no puedo colgar por ti: cuelga con el botón del teléfono.");
+        }, "nexa-cuelga").start();
+    }
     /** `parecido`: el contacto no se llama tal cual lo pidió («Carlos» y solo hay «Carlos Policía»): se dice el nombre completo y se dan unos segundos para frenar. */
-    private boolean frenoLlamada(String nombre, boolean yaDicha, boolean parecido) {
+    private boolean frenoLlamada(String nombre, boolean yaDicha, boolean parecido, boolean peligro) {
         if (!avisaAntes(yaDicha) && !(parecido && !yaDicha && panel != null)) return parar;
-        String oido = decirYEsperar("Llamo " + aQuien(nombre) + "." + (parecido ? " Di «espera» si no es." : ""), parecido ? 2500 : -1);
+        String oido = decirYEsperar("Llamo " + aQuien(nombre) + "." + (parecido ? " Di «espera» si no es." : ""), parecido ? 2500 : peligro ? -1 : 800);      // un momento para el «no» que se dice al final; en una emergencia no se espera
         boolean no = parar || oido != null && Callar.para(oido); if (no) Registro.i(TAG, "llamar: la persona la frenó antes de marcar"); return no;
     }
     private Hecho lineaPorSalud(String antes) { esperar("linea", "confirmar", null, null, null); return new Hecho("emergencia", true, emergencia.preguntaDeLinea(antes)); }
@@ -5139,9 +5151,9 @@ public class ManosNexa extends AccessibilityService {
             if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
             if (empates > 0 && peligro) return cualLlamo(nombre + ", " + otros, app, quien, true);
             if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, nombre + ", " + otros)); }
-            if (frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, "") && !peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
+            if (frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, "") && !peligro, peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
             try {
-                marcoHasta = SystemClock.uptimeMillis() + 20000; startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                marca(); startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 if (peligro) emergencia.cuida(nombre, "", true);
                 Hecho h = new Hecho("llamar", true, "Estoy llamando " + aQuien(nombre) + " por WhatsApp"); return avisaAntes(yaDicha) ? h.mudo() : h;
             } catch (Exception e) {
@@ -5164,9 +5176,9 @@ public class ManosNexa extends AccessibilityService {
             nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
         boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-        if (sola && frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, digitos) && !peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
+        if (sola && frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, digitos) && !peligro, peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
         try {
-            if (sola) marcoHasta = SystemClock.uptimeMillis() + 20000;
+            if (sola) marca();
             startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", numero, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             if (peligro) emergencia.cuida(nombre, numero, false);
         } catch (Exception e) {
@@ -6144,7 +6156,7 @@ public class ManosNexa extends AccessibilityService {
             }
             String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
             String lo = oido == null ? "" : norma(oido);
-            if (oido != null && Callar.para(lo, aviso)) {
+            if (oido != null && !Callar.soloCortesia(lo) && Callar.para(lo, aviso)) {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
                 return new Hecho(tipo, true, "Listo, no lo envié.");
             }

@@ -558,12 +558,13 @@ final class PanelNexa {
                 return;
             }
             // Mientras avisa lo que va a hacer, un pedazo de su propio aviso («no me esperes», del mensaje) no es la persona: sigue la cuenta
-            if (!t.isEmpty() && tocarHoja != null && Callar.esSuVoz(t, ultimoDicho) && !Callar.cancela(t) && !Callar.frena(t)) {
+            if (!t.isEmpty() && tocarHoja != null && Callar.esSuVoz(t, ultimoDicho) && (!Callar.cancela(t) && !Callar.frena(t) || SystemClock.uptimeMillis() - calloEn < 1000 && t.split("\\s+").length > 2)) {      // tres palabras suyas en el segundo en que calló: a la persona no le da tiempo
                 Registro.i(TAG, "panel: es su propio aviso, la cuenta sigue");
                 if (alOir != null) { escuchar(); return; }
                 if (cortado == null) return;
                 t = "";
             }
+            if (!t.isEmpty() && alOir == null && tocarHoja == null && !EmergenciaNexa.enCurso && s.recienMarco() && (Callar.para(t) || Callar.cuelga(t))) { s.arrepentida(); return; }
             // Con una llamada andando, un «cuelgue» sin «nexa» puede ser para quien está al otro lado: solo cuelga si se lo dijeron a ella
             if (!t.isEmpty() && !suToque && alOir == null && tocarHoja == null && (enLlamada() || s.marcando()) && EscuchaNexa.orden(t) == null && Callar.cuelga(t)) { Registro.i(TAG, "panel: en una llamada y sin «nexa», «cuelga» puede ser para la otra persona"); return; }
             // …y lo demás que se oiga ahí tampoco es una orden: es la conversación con esa persona. Solo pasa un pedido de ayuda, o la respuesta a algo que Nexa preguntó
