@@ -17,6 +17,7 @@ const PARTE = 1048576;
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
 let AVISOS_LURVETA = [];
+let CREADOR = { quieto: false, van: 62, plan: true };      // 0.7: lo del plan para quien publica (rutas/nexaCreador.js)
 // 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 21), «caido» (500),
 // «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
 let VERSION = 'nada';
@@ -109,6 +110,23 @@ http.createServer((req, res) => {
       if (que === 'avisos') { const l = AVISOS_LURVETA; AVISOS_LURVETA = []; return json(200, { ok: true, avisos: l, cursor: Date.now() }); }
       if (que === 'resumen') return json(200, { ok: true, texto: 'Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.' });
       if (que === 'novedades') return json(200, { ok: true, deQuienesSigues: [{ id: P(3), titulo: 'Ceniza Roja', autor: 'marea' }], loMasNuevo: [{ id: P(4), titulo: 'Notas', autor: 'ana' }], texto: 'De quienes sigues: @marea publicó «Ceniza Roja». Lo más nuevo en Lurveta: «Notas».' });
+      // Láminas 13 y 15: los mismos números del diseño, para poder compararlas
+      if (['dia', 'comparar', 'alerta', 'semana'].includes(que)) {
+        if (!CREADOR.plan) return json(402, { ok: false, code: 'PLAN', plan: que === 'alerta' || que === 'semana' ? 'avanzado' : 'premium', error: 'Eso viene con Premium.' });
+        const mias = [{ id: P(1), titulo: 'Focus Timer' }, { id: P(2), titulo: 'Mapa de notas' }], halla = v => { const l = mias.filter(p => v && (p.id === v || p.titulo.toLowerCase().includes(v.toLowerCase()) || /focus/i.test(v) && p.id === P(1))); return l[0]; };
+        const no = v => json(404, { ok: false, code: 'NO_ENCONTRADA', error: `No encuentro «${v}» entre tus publicaciones.`, publicaciones: mias });
+        if (que === 'dia') return json(200, CREADOR.quieto ? { ok: true, quieto: true, hoy: { descargas: 0, vistas: 0 }, ayer: { descargas: 0, vistas: 0 }, masVisto: null, sinResponder: 0, texto: 'Hoy estuvo quieto en Lurveta.' }
+          : { ok: true, quieto: false, hoy: { descargas: 38, vistas: 90 }, ayer: { descargas: 26, vistas: 70 }, masVisto: { ...mias[0], cuantas: 21 }, sinResponder: 2, texto: 'Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.' });
+        if (que === 'comparar') {
+          const a = q('a') ? halla(q('a')) : mias[0], b = q('b') ? halla(q('b')) : mias.find(p => p !== a); if (!a) return no(q('a')); if (!b) return no(q('b'));
+          return json(200, { ok: true, dias: 7, titulo: '«Focus Timer» va mejor en su primera semana.', a: { ...mias[0], descargas: 210, vistas: 900, comentarios: 8 }, b: { ...mias[1], descargas: 140, vistas: 640, comentarios: 14 },
+            texto: '«Focus Timer» va mejor en su primera semana. «Focus Timer»: 210 descargas, 900 vistas y 8 comentarios. «Mapa de notas»: 140 descargas, 640 vistas y 14 comentarios.' });
+        }
+        if (que === 'alerta') { const p = q('de') ? halla(q('de')) : mias[0]; return p ? json(200, { ok: true, que: q('que'), publicacion: p, van: CREADOR.van, texto: `«${p.titulo}» lleva ${CREADOR.van} descargas.` }) : no(q('de')); }
+        const v = [18, 24, 21, 52, 40, 31, 24], dias = v.map((d, i) => ({ dia: `2026-12-${14 + i}`, nombre: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][i], descargas: d, vistas: d * 3 }));
+        return json(200, { ok: true, dias, desde: '2026-12-14', hasta: '2026-12-20', mejor: dias[3], total: 210, antes: 160, gusto: { ...mias[0], cuantas: 134 }, sinResponder: 3,
+          texto: 'Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.' });
+      }
       if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: P(9), titulo: 'Motor 3D' }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D».' });
       if (que === 'responder') { const c = com.find(x => x.id === d.comentarioId); return c ? json(200, { ok: true, borrador: {}, leer: 'x', confirmar: { metodo: 'POST', ruta: '/comentarios', cuerpo: { itemId: c.itemId, texto: `@${c.quien} ${d.dicho[0].toUpperCase()}${d.dicho.slice(1)}` } } }) : json(404, { ok: false, error: 'Ese comentario no está en una publicación tuya.' }); }
       if (que === 'publicar/guia') {
@@ -119,6 +137,7 @@ http.createServer((req, res) => {
       }
       return json(404, { ok: false, error: 'No existe' });
     }
+    if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
     if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }
     if (req.method === 'POST' && ruta === '/chat/enviar') { console.log('POST /chat/enviar', JSON.stringify(d)); return d.para === 'nadie' ? json(404, { success: false, error: 'Ese usuario no existe' }) : json(200, { success: true }); }
@@ -288,7 +307,13 @@ http.createServer((req, res) => {
       console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
-      if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
+      // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
+      if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
+      else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };
+      // 0.6.11: un modelo que se equivoca y quiere apagar el wifi o tocar «Apagar» con una frase que no lo pide (así pasó en su teléfono)
+      else if (/le dije que no fuera|que partido tan bueno/.test(f)) r = { pasos: [{ tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }] };
+      else if (/ya ni se que decir/.test(f)) r = { pasos: [{ tipo: 'tocar', texto: 'Apagar' }] };
+      else if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
       else if (/algo tranquilo/.test(f)) r = { pasos: [{ tipo: 'volumen', nivel: 30 }, { tipo: 'brillo', direccion: 'bajar', poco: true }] };
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)

@@ -664,7 +664,14 @@ final class Ordenes {
         return t;
     }
     static String entender(String texto) {
+        // «Cancele la alarma» es una orden de usted; «cancelé la factura» es un cuento, y ese sí se queda
+        if (texto != null) texto = texto.replaceFirst("(?i)^((?:nexa,? )?(?:por favor,? )?)cancele(?= (?:la|el|las|los|mi|mis|ese|esa|eso|todo|todas|todos)(?: (?:alarmas?|citas?|recordatorios?|temporizador|rutinas?|reuni[oó]n|evento|encargos?|mensaje|env[ií]o))?(?: |$))(?! (?:la|el|las|los|mi|mis) (?!alarma|cita|recordatorio|temporizador|rutina|reuni|evento|encargo|mensaje|env))", "$1cancela");
+        if (texto != null) { String c = DeUsted.comun(texto); if (!c.equals(texto)) { String q = entiende(c); if (q != null) texto = c; } }
         String p = entiende(texto);
+        // Un cronómetro no es una canción
+        if (p != null && p.startsWith("[{\"tipo\":\"musica\"") && p.matches("(?s).*\"texto\":\"(?:un |el )?(?:cron[oó]metro|contador|temporizador|silencio|modo .*)\".*")) p = null;
+        // «Apagué el wifi», «me apaga el wifi», «pon la mesa»: se cuenta o va para otra persona. Lo ya hecho de un recordatorio sí se anota
+        if (Charla.cuento(texto) && !(p != null && p.contains("\"tipo\":\"crear\"") && Parecido.llano(texto).matches("(?:(?:oye |hola |hey )?nexa )?(?:escrib|mand|redact)[aeio]?(?:me|nos) .*")) && (p == null || !p.matches("(?s)\\[\\{\"tipo\":\"(?:recordatorio_hecho|emergencia|gafas|inicio_os)\".*"))) return null;
         // De usted o con cortesía: la misma orden, de tú. Solo si así como la dijo no se entendió
         if (p == null && texto != null) { String tu = DeUsted.aTu(texto); if (!tu.isEmpty() && !tu.equalsIgnoreCase(texto.trim())) { p = entiende(tu); if (p != null) texto = tu; }
             // «…que estoy en misa», «…que me voy a dormir»: el motivo no cambia la orden. Solo en ajustes del celular, nunca en un recado
@@ -674,6 +681,8 @@ final class Ordenes {
         // «Búscame si hay entradas y me cuentas»: que conteste ella; abrir Google no le sirve a quien no ve la pantalla
         return p != null && p.startsWith("[{\"tipo\":\"buscar\"") && p.indexOf("\"tipo\"", 10) < 0 && !p.contains("\"donde\":\"") && Encargos.quiereOir(texto) ? null : p;
     }
+    /** «Los ajustes del celular», «la calculadora de mi teléfono»: la app es ajustes, calculadora. */
+    private static String sinCelular(String a) { return a.replaceFirst("(?i)\\s+(?:de mi|del|de este|de el|en el|en mi)\\s+(?:celular|cel|tel[eé]fono|m[oó]vil|aparato|oppo)$", ""); }
     private static String entiende(String texto) {
         String original = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFC).replaceAll("[¿?¡!]", " ").trim().replaceAll("[.]+$", "").trim();
         // «Nexa, describe…», «oye Nexa abre…», «…por favor»: el saludo y la cortesía no son parte de la orden
@@ -694,11 +703,18 @@ final class Ordenes {
         String casa = OrdenInicio.entender(Parecido.llano(original));
         if (casa != null) return "[" + casa + "]";
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
+        // 0.6.11: volver a prender lo último que se apagó («vuelve a prenderlo», «déjalo como estaba»); «deshazlo» sigue siendo de los recordatorios
+        if (Parecido.llano(original).matches("^(?:no )?(?:vuelve a (?:prender|encender|activar)(?:lo|la)?|"
+            + "(?:prende|enciende|activa)(?:lo|la) otra vez|(?:ponlo|ponla|dejalo|dejala) como estaba|como estaba|arregla lo que apagaste|prende lo que apagaste)(?: (?:otra vez|de nuevo|ya|porfa|por favor))*$"))
+            return "[" + paso("deshacer") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
         // 0.7, láminas 18 a 20: «hazme una página del ciclo del agua», «un reloj por dentro», «mis gastos en Excel»
         String creacion = Creaciones.entender(original);
         if (creacion != null) return "[" + creacion + "]";
+        // 0.7, láminas 13 y 15: su día, una publicación frente a otra, alertas y el informe de la semana. Antes que los números sueltos
+        String creador = Creador.entender(original);
+        if (creador != null) return "[" + creador + "]";
         // 0.7, lámina 14: «búscame tres portátiles baratos y me avisas»: un encargo largo, que sigue con el celular apagado
         String encargo = Encargos.entender(original);
         if (encargo != null) return "[" + encargo + "]";
@@ -969,8 +985,8 @@ final class Ordenes {
             else if ((x = m("espera(?: (\\d{1,2})(?: segundos?)?)?", l)) != null) p = paso("esperar", "ms", String.valueOf(Math.min(x.group(1) == null ? 2 : Integer.parseInt(x.group(1)), 10) * 1000));
             else if (m("(?:envia|enviar|envie|envialo|enviarlo|envielo|enviala|enviaselo|mandalo|mandala|mandaselo|mandelo)(?: (?:el|ese|este) (?:mensaje|texto)| eso| lo que escribi(?:ste)?| lo escrito)?(?: ya| de una)?", l) != null
                 || m("(?:manda|mande|mandar) (?:(?:el|ese|este) (?:mensaje|texto)|eso|lo que escribi(?:ste)?|lo escrito)(?: ya| de una)?", l) != null) p = paso("enviar");
-            else if ((x = m("(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)", l)) != null) { app = orig(o, x, 1); p = paso("abrir_app", "app", app); }
-            else if ((x = m("(?:entra|entrar|ingresa|metete|ve|vete|ir)(?: a la| a el| al| a| en)? (?:app |aplicacion (?:de )?)?(.+)", l)) != null) { app = orig(o, x, 1); p = paso("abrir_app", "app", app); }
+            else if ((x = m("(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
+            else if ((x = m("(?:entra|entrar|ingresa|metete|ve|vete|ir)(?: a la| a el| al| a| en)? (?:app |aplicacion (?:de )?)?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
             else if ((x = m("(?:toca|tocar|pulsa|presiona|oprime) (?:en |sobre )?(?:el boton |la opcion |el |la )?(.+)", l)) != null) p = paso("tocar", "texto", orig(o, x, 1));
             // «escribe en el chat los amo»: «en el chat» dice dónde, no es parte del mensaje
             else if ((x = m("(?:escribe|escriba|escribir|teclea)(?: (?:en|por) (?:el|este|ese) (?:chat|grupo)| (?:aqui|aca|ahi))? (.+?)(?: (?:en|por) (?:el|este|ese) (?:chat|grupo))?", l)) != null) p = paso("escribir", "texto", orig(o, x, 1));

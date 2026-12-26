@@ -67,6 +67,8 @@ public class EncargosPrueba {
         da("oiga nexa hágame una vuelta: averigüe lo del pasado judicial", "Averiguo", "Lo del pasado judicial");
         da("quiero que me ayudes a buscar un psicólogo y me avisas", "Te traigo", "Un psicólogo");
         da("búsquenme por ahí una lavadora de segunda y me avisan", "Te traigo", "Una lavadora", "De segunda");
+        for (String[] y : new String[][] { { "que papeles piden", "Qué papeles piden" }, { "cuanto cuesta un viaje a Cali", "Cuánto cuesta un viaje a Cali" }, { "cual es el mejor", "Cuál es el mejor" }, { "como se saca la visa", "Cómo se saca la visa" }, { "donde venden repuestos", "Dónde venden repuestos" }, { "quien vende repuestos", "Quién vende repuestos" }, { "cuando abren la feria", "Cuándo abren la feria" }, { "a como esta el dolar", "A cómo esta el dolar" } })
+            ok("pone la tilde de la pregunta: " + y[0], Encargos.armar("averigua " + y[0] + " y me avisas").trae.equals(y[1]));
         ok("al servidor va limpio", Encargos.armar("mira a ver si consigues un repuesto barato y me avisas").orden.equals("Buscar un repuesto barato") && Encargos.armar("sácame un listado de tiendas y me avisas").orden.equals("Hacer un listado de tiendas"));
         for (String s : new String[] { "búscame a ver si hay entradas para Shakira y me cuentas", "busca quién ganó el partido y me dices" }) ok("contesta ella, no abre Google: " + s + " → " + Ordenes.entender(s), Ordenes.entender(s) == null);
         ok("sin pedir respuesta sigue abriendo la búsqueda", String.valueOf(Ordenes.entender("búscame un restaurante")).contains("buscar"));

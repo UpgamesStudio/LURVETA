@@ -4,25 +4,29 @@ preparar
 P='paso:|fin ok|panel: dice|inicio:|horizonte: guardada|horizonte: de vuelta|panel: escucha'
 N=com.lurveta.nexa; IN="$N/com.lurveta.os.InicioActivity"
 al_frente() { $ADB shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
-pantalla() { local i; for i in 1 2 3 4; do $ADB shell rm -f /sdcard/v.xml; $ADB shell uiautomator dump --windows /sdcard/v.xml > /dev/null 2>&1; $ADB shell cat /sdcard/v.xml > "$S/v20.xml" 2>/dev/null; [ -s "$S/v20.xml" ] || { $ADB shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; $ADB shell cat /sdcard/v.xml > "$S/v20.xml" 2>/dev/null; }; [ -s "$S/v20.xml" ] && break; sleep 2; done; }
+# «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa: la pantalla la mira ella misma
+VE=0; pantalla() { local i; for i in 1 2 3 4; do VE=$((VE + 1)); gancho "--es que_se_ve $RANDOM$VE" 1; $ADB logcat -d -v raw -s NexaVe | tac | awk '/^vuelta /{exit} {print}' | tac > "$S/v20.xml"; grep -q '^fin ' "$S/v20.xml" && grep -q '<node' "$S/v20.xml" && return 0; sleep 1; done; return 0; }
 se_ve() { local i; for i in 1 2 3 4; do pantalla; grep -qE "$1" "$S/v20.xml" && { echo sí; return; }; sleep 2; done; echo no; }
 toca() { pantalla; local b; b="$(python3 - "$S/v20.xml" "$1" <<'PY'
 import re,sys
 for n in re.findall(r'<node [^>]*>', open(sys.argv[1], encoding='utf-8', errors='replace').read()):
-    if re.search(sys.argv[2], ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', n))):
+    if re.search(sys.argv[2], ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', n)).strip()):
         a,b,c,d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); print((a+c)//2, (b+d)//2); break
 PY
 )"; [ -n "$b" ] || { echo "no encontré «$1»"; return 0; }; $ADB shell input tap $b; sleep "${2:-1}"; }
 SIEMPRE="$($ADB shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | tr -d '\r')"; echo "el inicio de siempre: $SIEMPRE"
 $ADB shell cmd notification allow_listener $N/$N.MensajesNexa || true
 for p in READ_CALENDAR WRITE_CALENDAR; do $ADB shell pm grant $N android.permission.$p > /dev/null 2>&1 || true; done
-gancho "--es oido_prueba 1" 1; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+# Nexa lista de verdad (contesta lo que ve), y otra vez con sus ganchos de prueba: se pierden cada vez que Android la reinicia
+lista() { local i m; for i in $(seq 1 30); do m="lista$RANDOM"; gancho "--es que_se_ve $m" 1; [ "$($ADB logcat -d -s NexaVe | grep -c "fin $m")" -gt 0 ] && break; done; gancho "--es oido_prueba 1" 1; gancho "--es wa_prueba 1" 1; }
+lista; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== 0.7 LURVETA OS DE INICIO ==="
 
 # 1. Con la voz se abre, y no queda de inicio hasta que la persona lo diga
 gancho "--es otra_aviso 'id=81;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Rosa;texto=Vienes hoy? Hice sancocho'" 2
 gancho "--es otra_aviso 'id=82;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Tienda;texto=Tu codigo de acceso es 905527'" 2
 gancho "--es oido 'gracias'" 2
+$ADB shell "kill -9 \$(pidof $N:inicio) \$(pidof $N)"; sleep 3; lista; echo "en frío: inicio $($ADB shell pidof $N:inicio | tr -d '\r' | grep -c .)"
 decir 'nexa pon Lurveta OS' 1
 espera_n 'panel: dice «Este es Lurveta OS' 1 25; sleep 3
 echo "al frente: $(al_frente)"; echo "tu inicio: $(se_ve 'Usar como mi inicio')"; foto e20-01-tu-inicio
@@ -31,7 +35,7 @@ $ADB shell input keyevent 3; sleep 3; echo "sin ponerlo: $(al_frente)"
 marca 'SE ABRE' "$P" 40; $ADB logcat -c || true
 
 # 2. Puesto de inicio: se conectan solos y la burbuja se guarda
-$ADB shell pm enable $N/com.lurveta.os.Casa > /dev/null; $ADB shell cmd role add-role-holder android.app.role.HOME $N; sleep 1
+$ADB shell pm enable $N/com.lurveta.os.Casa > /dev/null; $ADB shell cmd role add-role-holder android.app.role.HOME $N; sleep 3; lista
 decir 'nexa recuerdame a las 11 y 50 de la noche llamar al taller' 5; gancho "--es oido 'gracias'" 3
 $ADB shell input keyevent 3; espera_n 'inicio: al frente' 1 25; sleep 4
 echo "botón de inicio: $(al_frente)"; echo "ofrece nexa: $(se_ve 'nexa')"; foto e20-02-inicio

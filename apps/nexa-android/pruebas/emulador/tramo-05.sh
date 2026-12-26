@@ -65,13 +65,11 @@ espera_n 'conversación: cerrada por silencio' 1 25
 sleep 2
 marca 'RUIDO CON LA CONVERSACION ABIERTA' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido' 30
 
-# 0.6.10: despertada sin que le pidan nada (o por un ruido): insiste una sola vez y luego se calla, con el tono de fin, a esperar «nexa»
+# 0.6.11: despertada sin que le pidan nada (o por un ruido): no insiste. Se calla de una vez, con el tono de fin, a esperar «nexa»
 decir 'nexa' 1
 espera_n 'panel: escuchando' 1 20
 gancho "--es oido 'eh'" 1
 espera_n 'panel: lo oído parece ruido' 1 20
-espera_n 'panel: escuchando' 2 20
-gancho "--es oido ''" 1
 espera_n 'tampoco oí nada, me callo' 1 20
 sleep 4
 marca 'INSISTE UNA VEZ' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido|tampoco oí|panel: escuchando' 30
@@ -84,7 +82,7 @@ gancho "--es oido 'gracias'" 3
 marca 'SIN PREGUNTA DE RELLENO' 'paso:|fin ok|conversación:|panel: dice' 20
 
 # Nexa pregunta y escucha sola la respuesta, sin tocar nada
-decir 'nexa apaga' 1
+decir 'nexa apágalo' 1
 espera_n 'panel: escuchando' 1
 gancho "--es oido 'la musica'" 6
 marca 'PREGUNTA Y RESPUESTA' 'paso:|fin ok|conversación:|panel: escuchando|panel: dice' 20

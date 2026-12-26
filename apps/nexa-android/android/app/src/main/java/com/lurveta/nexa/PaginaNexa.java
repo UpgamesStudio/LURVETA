@@ -202,6 +202,10 @@ final class PaginaNexa extends View {
     private void arco(float cx, float cy, float r, float w, float de, float mide, int color) {
         pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(w * k); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(color); c.drawArc(new RectF(x(cx - r), y(cy - r), x(cx + r), y(cy + r)), de, mide, false, p); });
     }
+    /** Lámina 13: el aro lleno hasta donde va, con el punto en la punta. `va` de 0 a 1. */
+    PaginaNexa parte(float cx, float cy, float r, float w, float va, int carril, int color, int punto) {
+        arco(cx, cy, r, w, -90, 359.9f, carril); arco(cx, cy, r, w, -90, Math.max(1, 360 * va - (va < 1 ? 9 : 0)), color); double q = Math.toRadians(-90 + 360 * va); C(cx + r * (float) Math.cos(q), cy + r * (float) Math.sin(q), w * .8125f, punto); return this;
+    }
     /** El texto que cabe en ese ancho; si no cabe entero, con puntos. */
     String corta(String t, boolean med, float z, float ancho) {
         p.setTypeface(med ? media : normal); p.setTextSize(z); if (p.measureText(t) <= ancho) return t;

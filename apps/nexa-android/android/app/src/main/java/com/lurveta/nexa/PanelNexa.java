@@ -99,6 +99,8 @@ final class PanelNexa {
     private boolean otraVez;            // el oído se reabre dentro de la misma espera: sin repetir el tono
     private boolean callado;            // esta escucha va sin tonos ni «Te escucho…» (la cuenta atrás de la emergencia)
     private boolean oyePregunta;        // 0.6.10: esta escucha es la respuesta a una pregunta de verdad: lo que llegue va tal cual
+    private boolean faltaTexto;         // 0.6.11: esa pregunta pide el texto de un mensaje: «gracias» ahí es parte del mensaje
+    private boolean porVoz;             // 0.6.11: esta escucha la abrió «nexa» (puede ser un despertar falso): sin nada que oír, se cierra callada
     private boolean sinTonoFin;
     /** Solo en pruebas (lo fija PruebaOrden): el micrófono no se abre y lo oído llega por adb. */
     static volatile boolean pruebaOido;
@@ -252,6 +254,9 @@ final class PanelNexa {
         });
     }
 
+    /** 0.7: la página sola, sin voz: la app ya dijo la respuesta. */
+    void ver(final Tarjeta t) { ui.post(() -> { if (bloqueada()) return; ui.removeCallbacks(autoCierre); vestir(t); if (panel == null) armar(); ui.postDelayed(autoCierre, 60000); }); }
+
     // Se cierra en el acto (ya está en el hilo de la interfaz). Si pasara por la cola, una orden nueva que llegara en ese
     // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
     private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
@@ -341,7 +346,7 @@ final class PanelNexa {
     private static boolean esOrden(String t) {
         String clave = EscuchaNexa.orden(t);
         if (clave != null && !clave.isEmpty()) return true;
-        if (Parecido.llano(t).matches(CIERRE)) return true;
+        if (Callar.de(t) != Callar.Fuerza.NADA) return true;
         try { return Ordenes.entender(t) != null; } catch (Exception e) { return false; }
     }
 
@@ -361,6 +366,36 @@ final class PanelNexa {
         ui.postDelayed(autoCierre, 400);
     };
 
+    // 0.6.11: le hablaron encima: lo que faltaba por decir y lo que seguía, por si no era para ella
+    private String cortado;
+    private Runnable trasCortado;
+    private volatile int vaEn;          // por dónde va diciendo (el motor de voz lo avisa palabra a palabra)
+    private boolean cortadoPorToque;    // la cortaron tocándola: lo que diga después es lo que quiere, no se retoma
+
+    /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
+    void callar(final String dicho) {
+        ui.post(() -> {
+            Registro.i(TAG, "panel: callada por la persona");
+            if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
+            cerradoEn = SystemClock.uptimeMillis();
+            s.soltarEspera();
+            cerrarCallada();
+        });
+    }
+
+    /** Se cierra sin decir nada: solo el tono de fin, que suena aunque los tonos estén apagados (quien no ve la pantalla lo oye). */
+    private void cerrarCallada() {
+        vigilando = false; abierta = false; alOir = null; oyePregunta = false; faltaTexto = false; cortado = null; trasCortado = null;
+        ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); ui.removeCallbacks(finDeVoz); alCallar = null; resto = "";
+        ui.removeCallbacks(soltarFoco); soltarFoco.run();
+        if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+        if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
+        tono(false, true);
+        EscuchaNexa.pausa(false);
+        ui.removeCallbacks(autoCierre);
+        ui.postDelayed(autoCierre, 300);
+    }
+
     /** Lo que se oyó (o "" si nada). En las pruebas llega por adb; en el teléfono, del reconocedor de voz. */
     void oyo(final String texto) {
         ui.post(() -> {
@@ -378,13 +413,34 @@ final class PanelNexa {
                 else if (++fallos < 3) escuchar(); else ui.postDelayed(autoCierre, 4000);
                 return;
             }
+            // 0.6.11: «cállate», «silencio», «apágate», «gracias», «chao»… la callan en cualquier momento, sin responder ni preguntar
+            // nada, y nunca van al servidor ni a la pantalla. Una emergencia en curso no se corta así. En el texto de un mensaje
+            // dictado («dile que muchas gracias»), solo frena un «cancela» o un «no lo mandes» explícito.
+            final boolean dictando = oyePregunta && faltaTexto;
+            if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
+                boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null;
+                if (dictando ? Callar.cancela(t) : (Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) && !musicaYPausa)) {
+                    if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
+                    callar(t);
+                    return;
+                }
+            }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
+            // 0.6.11: le hablaron encima mientras decía algo y no era para ella (ruido, la tele, nada): sigue donde iba, sin tono
+            if (cortadoPorToque) { cortadoPorToque = false; cortado = null; trasCortado = null; }
+            if (cortado != null && (t.isEmpty() || Ruido.parece(t, esOrden(t)))) {
+                String sigue = cortado; Runnable despues = trasCortado; cortado = null; trasCortado = null;
+                Registro.i(TAG, "panel: lo de encima no era para mí, sigo donde iba");
+                hablar(sigue, despues);
+                return;
+            }
+            cortado = null; trasCortado = null;
             boolean era = abierta;
             if (era && t.isEmpty()) { if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run(); return; }
             // Con sonido de fondo, lo que no sea una orden corta (ni traiga «nexa») puede ser el video: se deja pasar y sigue oyendo
             final boolean sonido = era && conSonido;
-            if (sonido && EscuchaNexa.orden(t) == null && !Parecido.llano(t).matches(CIERRE) && !Ordenes.corta(t)) {
+            if (sonido && EscuchaNexa.orden(t) == null && !Ordenes.corta(t)) {
                 Registro.i(TAG, "conversación: con sonido de fondo, lo oído no es una orden corta y se deja pasar");
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
                 return;
@@ -392,7 +448,7 @@ final class PanelNexa {
             // 0.6.10: con la conversación abierta, lo que parece ruido (un sonido suelto, una muletilla, su nombre solo) no es un
             // pedido: sigue oyendo en silencio hasta que se acabe la misma espera, sin alargarla ni decir nada
             final boolean pregunta = oyePregunta;
-            oyePregunta = false;
+            oyePregunta = false; faltaTexto = false;
             if (era && Ruido.parece(t, esOrden(t))) {
                 Registro.i(TAG, "conversación: lo oído parece ruido, sigo oyendo en silencio");
                 if (SystemClock.uptimeMillis() < abiertaHasta - 1500) { otraVez = true; escuchar(); } else finAbierta.run();
@@ -408,10 +464,8 @@ final class PanelNexa {
             if (era) {
                 String clave = EscuchaNexa.orden(t);
                 if (clave != null && !clave.isEmpty()) { t = clave; era = sonido; }            // dijo «nexa» de todos modos: vale como siempre, salvo con sonido de fondo (pudo decirlo el video)
-                else if (Parecido.llano(t).matches(CIERRE)) { Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return; }
-            // «Gracias» mientras ella habla o recién despertada, sin una pregunta en el aire: es para callarla, no para conversar
-            } else if (!pregunta && !s.esperando() && Parecido.llano(t).matches(CIERRE) && Parecido.llano(t).matches(".*\\b(?:gracias|eso (?:es|era) todo|nada mas|chao|adios|hasta luego)\\b.*")) {
-                Registro.i(TAG, "conversación: cerrada por la persona"); cerradoEn = SystemClock.uptimeMillis(); avisar(conAlma(Parecido.llano(t).contains("gracias") ? "gracias" : "cierre", "Listo."), () -> ui.postDelayed(autoCierre, 600)); return;
+                // 0.6.11: sin «nexa», lo que no sea una orden clara (charla de otros, la tele) se descarta en silencio
+                else if (!s.claraSinNexa(t)) { Registro.i(TAG, "conversación: lo oído sin «nexa» no es una orden clara, no hago nada"); cerrarCallada(); return; }
             }
             fallos = 0;
             decir(t);
@@ -441,6 +495,7 @@ final class PanelNexa {
         if (!Ajustes.interrumpir(s) || pruebaOido || s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
         if (!android.media.audiofx.AcousticEchoCanceler.isAvailable()) { Registro.i(TAG, "panel: este teléfono no quita el eco, no se puede interrumpir hablando"); return; }
         vigilando = true;
+        final boolean conMusica = sonaba;                // con música de fondo pide más voz encima antes de parar
         new Thread(() -> {
             android.media.AudioRecord r = null;
             android.media.audiofx.AcousticEchoCanceler eco = null;
@@ -461,8 +516,8 @@ final class PanelNexa {
                     for (int i = 0; i < n; i++) suma += (double) b[i] * b[i];
                     double rms = Math.sqrt(suma / n);
                     if (SystemClock.uptimeMillis() - desde < 500) { base = Math.max(base, rms); continue; }       // cuánto de su propia voz se cuela
-                    if (rms > Math.max(base * 2.5, 1200)) altos++; else altos = Math.max(0, altos - 1);
-                    if (altos >= 12) { vigilando = false; ui.post(this::interrumpir); break; }                    // un cuarto de segundo de voz encima
+                    if (rms > Math.max(base * (conMusica ? 3.5 : 2.5), conMusica ? 1800 : 1200)) altos++; else altos = Math.max(0, altos - 1);
+                    if (altos >= (conMusica ? 20 : 12)) { vigilando = false; ui.post(this::interrumpir); break; }                    // un cuarto de segundo de voz encima
                 }
             } catch (Exception e) {
                 Registro.i(TAG, "panel: no se pudo vigilar el micrófono");
@@ -480,6 +535,13 @@ final class PanelNexa {
             if (alCallar == null && (voz == null || !voz.isSpeaking())) return;      // ya había terminado
             vigilando = false;
             ui.removeCallbacks(finDeVoz);
+            // 0.6.11: lo que faltaba por decir (desde el comienzo de la frase en que iba), por si lo de encima no era para ella
+            String d = ultimoDicho == null ? "" : ultimoDicho;
+            int en = Math.max(0, Math.min(vaEn, d.length()));
+            int frase = Math.max(Math.max(d.lastIndexOf(". ", en), d.lastIndexOf("? ", en)), d.lastIndexOf("! ", en));
+            String falta = d.substring(frase < 0 ? 0 : frase + 2).trim();
+            cortado = falta.length() > 3 ? falta + (resto.isEmpty() ? "" : "\n\n" + resto) : null;
+            trasCortado = alCallar;
             alCallar = null;
             resto = "";
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
@@ -503,7 +565,8 @@ final class PanelNexa {
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
                 Sonido.elegirVoz(voz);          // 0.6.9: la más natural que tenga el teléfono, sin internet
                 voz.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override public void onStart(String id) { }
+                    @Override public void onStart(String id) { vaEn = 0; }
+                    @Override public void onRangeStart(String id, int inicio, int fin, int cuadro) { vaEn = inicio; }
                     @Override public void onDone(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
                     @Override public void onError(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
                 });
@@ -559,6 +622,8 @@ final class PanelNexa {
         static Tarjeta sinPlan(String que, String dice, String nota, String[] b, String[] d) { return pagina("sin plan", dice, c -> { PaginaNexa g = new PaginaNexa(c, 0, 0).abajo(0).hoja(404).aro(52, 466, 16, 5, -45, 16, CR, AM, 4.4f); g.T(84, 473, que, true, 22, CR, 'l'); g.P(24, 524, dice, true, 22, CR, 342, 30, 'l'); g.P(24, 602, nota, false, 17, GR, 342, 24, 'l'); return g.boton(24, 664, 342, 68, b[0], CR, BG, d[0]).boton(24, 744, 342, 68, b[1], CA2, CR, d[1]); }); }
         /** 20-5: a quién se le manda y qué le falta. */
         static Tarjeta enviar(String cab, String titulo, String sub, String pregunta, String[] b, String[] d) { return pagina("enviar", pregunta, c -> { PaginaNexa g = new PaginaNexa(c, 0, 0).abajo(0).hoja(424).aro(52, 484, 16, 5, -45, 16, CR, AM, 4.4f); g.T(84, 491, cab, true, 22, CR, 'l'); g.fila(520, titulo, sub, "", null); g.P(24, 630, pregunta, true, 21, CR, 342, 29, 'l'); return g.dos(744, b[0], b[1], 68, d[0], d[1]); }); }
+        /** También se ve si lo pidió dentro de la app, encima de ella (la app dice la respuesta). */
+        boolean enApp; Tarjeta enApp() { enApp = true; return this; }
         /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
         static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
             Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);
@@ -1581,7 +1646,7 @@ final class PanelNexa {
                 aro = v;
                 v.sorda(dormido);
                 // Si Nexa está hablando, tocar la burbuja la calla y la pone a escuchar
-                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) interrumpir(); else { hojaPorToque = true; abrirDial(); abrir(true); } });
+                v.setOnClickListener(x -> { boolean habla = false; try { habla = voz != null && voz.isSpeaking(); } catch (Exception ignorada) { /* motor sin arrancar */ } if (habla && panel != null) { interrumpir(); cortadoPorToque = true; } else { hojaPorToque = true; abrirDial(); abrir(true); } });
                 final WindowManager.LayoutParams p = new WindowManager.LayoutParams(px(56), px(56), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
                 p.gravity = Gravity.TOP | Gravity.START;
@@ -2002,7 +2067,8 @@ final class PanelNexa {
             vestir(null);
             if (panel == null && !armar()) return;
             fallos = 0;
-            oyePregunta = false;
+            oyePregunta = false; faltaTexto = false;
+            porVoz = escuchar && !hojaPorToque;
             if (escuchar) avisar("Dime", this::escuchar); else decir("¿Qué hago?");
         });
     }
@@ -2259,6 +2325,8 @@ final class PanelNexa {
                 if (!delDial) quitarDial();
             }
             delDial = false;
+            // 0.6.11: sin «nexa», lo que no es claramente para ella se descarta en silencio (ni servidor ni pantalla)
+            if (sinClave && !s.claraSinNexa(t)) { Registro.i(TAG, "panel: sin «nexa» y no es una orden clara, me callo"); if (panel == null) armar(); cerrarCallada(); return; }
             s.paraPanel = true;
             if (!s.pedir(t, sinClave)) { if (panel == null) armar(); avisar("Sigo con lo anterior. Espera un momento.", null); return; }
             Registro.i(TAG, "panel: pedido aceptado");
@@ -2296,7 +2364,7 @@ final class PanelNexa {
             // tras poner música, un video o un audio (taparía lo que suena), ni en una llamada o una emergencia
             final boolean algoMas = algoMas(r) && !pregunta;
             hablar(t, () -> {
-                if ((pregunta || !resto.isEmpty()) && panel != null) { oyePregunta = true; escuchar(); }
+                if ((pregunta || !resto.isEmpty()) && panel != null) { oyePregunta = true; JSONObject pq = r.optJSONObject("pregunta"); faltaTexto = pq != null && "texto".equals(pq.optString("falta")); escuchar(); }
                 else if (algoMas && panel != null && !escribiendo && !enLlamada() && !suenaAlgo()) { Registro.i(TAG, "panel: pregunta si necesita algo más"); hablar(conAlma("algo_mas", ALGO_MAS), () -> { if (!seguir()) ui.postDelayed(autoCierre, 6000); }); }
                 else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
             });
@@ -2403,14 +2471,25 @@ final class PanelNexa {
         try { voz.setSpeechRate(ritmo); } catch (Exception ignorada) { /* el motor no deja cambiarlo */ }
         if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
         ui.postDelayed(finDeVoz, (long) (tope / Math.min(1f, ritmo)) + 4000);
-        if (despues != null) vigilarVoz();
+        vigilarVoz();                                   // 0.6.11: también en la última frase, para que «cállate» la pare
     }
 
     // No escuchó nada: lo dice, vuelve a intentar una vez y después se cierra sola
     private void noEscuche(boolean sinPermiso) {
         if (escribiendo) return;
+        if (cortado != null && !cortadoPorToque && !sinPermiso) {
+            String sigue = cortado; Runnable despues = trasCortado; cortado = null; trasCortado = null;
+            Registro.i(TAG, "panel: nadie me habló encima, sigo donde iba");
+            hablar(sigue, despues);
+            return;
+        }
+        cortado = null; trasCortado = null; cortadoPorToque = false;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
-        if (++fallos < 2) { avisar(conAlma("no_oi", "No te escuché. Dime otra vez."), this::escuchar); return; }
+        // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
+        // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
+        fallos = Math.max(fallos + 1, 2);
+        oyePregunta = false; faltaTexto = false;
+        s.soltarEspera();
         // El reconocedor puede avisar muchas veces seguidas del mismo error (en las pruebas llegaron 48 de golpe): el cierre va una sola vez
         if (fallos > 2 && SystemClock.uptimeMillis() - ultimoTono < 2000) return;
         // 0.6.10: insiste una sola vez. Si tampoco oye nada, se calla y sigue esperando «nexa»: solo el tono de fin, que suena

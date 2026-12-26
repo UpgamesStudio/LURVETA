@@ -1,11 +1,16 @@
-# Las comprobaciones del tramo 23 (0.7: páginas). Lo carga resumen.sh.
-A='=== 0.7 PAGINAS'; t() { tramo "$1" "--- $2 ---"; }
-ok "sin eso en el servidor o sin Avanzado lo dice una vez y lo explica hablando" "t '$A' 'SIN PLAN' | grep -q 'Todavía no puedo crear' && t '$A' 'SIN PLAN' | grep -q 'viene con Avanzado' && t '$A' 'SIN PLAN' | grep -q 'panel: página «sin plan»' && t '$A' 'SIN PLAN' | grep -q 'panel: dice «Lurveta es una plataforma'"
-ok "18 · «hazme una página…» empieza sin preguntar nada más" "t '--- SIN PLAN ---' 'SE PIDE LA PAGINA' | grep -q 'creaciones: empezó pagina' && t '--- SIN PLAN ---' 'SE PIDE LA PAGINA' | grep -q 'creaciones: pantalla haciendo'"
-ok "18 · se apaga el celular, y al encenderlo la página ya está y lo dice" "t '--- SE PIDE LA PAGINA ---' 'PAGINA LISTA AL ENCENDER' | grep -q 'celular apagado: si' && t '--- SE PIDE LA PAGINA ---' 'PAGINA LISTA AL ENCENDER' | grep -q 'panel: dice «Listo, hice la página'"
-ok "18 · además deja su notificación" "t '--- SE PIDE LA PAGINA ---' 'PAGINA LISTA AL ENCENDER' | grep -q 'avisos de la página: [1-9]'"
-ok "18 · la página se ve entera, sin salirse de lado y sin poder salir a internet" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'El ciclo del agua.*ancho true' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'sin red' && ! t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'SALIÓ A LA RED'"
-ok "18 · la lee en voz alta" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'panel: dice «El ciclo del agua'"
-ok "18 · se corrige hablando, dice qué cambió y se deshace" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'panel: dice «Listo, l[ao] cambié' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'quedó como estaba antes'"
-ok "18 · el enlace solo se crea con el «sí», y se puede cerrar" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'enlaces tras el no: 0\$' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'enlaces tras el sí: 1\$' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'cerré el enlace'"
-ok "si no le sale lo dice" "t '--- LA PAGINA ---' 'NO SALE' | grep -q 'No me salió la página'"
+# Las comprobaciones del tramo 23 (0.7: lo de los planes para quien publica). Lo carga resumen.sh.
+R0='=== 0.7 PARA QUIEN PUBLICA'
+ok "«¿cómo me fue hoy en Lurveta?» dice el día y lo muestra" "tramo '$R0' '--- TU DIA ---' | grep -q 'panel: dice «Hoy llevas 38 descargas, 12 más que ayer' && tramo '$R0' '--- TU DIA ---' | grep -q 'panel: página «tu día en Lurveta»'"
+ok "«todos los días a las 8» queda guardado a las 8 de la noche" "tramo '$R0' '--- TU DIA ---' | grep -q 'prueba: día a las 1200,'"
+ok "a su hora lo dice sola" "tramo '--- TU DIA ---' '--- A SU HORA ---' | grep -q 'panel: dice «Hoy llevas 38 descargas'"
+ok "un día quieto no molesta" "tramo '--- TU DIA ---' '--- A SU HORA ---' | grep -q 'lo dicho con el día quieto: 0\$' && tramo '--- TU DIA ---' '--- A SU HORA ---' | grep -q 'quieto, no molesto'"
+ok "«ya no me digas mi día» lo quita" "tramo '--- TU DIA ---' '--- A SU HORA ---' | grep -q 'prueba: día a las -1,'"
+ok "compara dos por su nombre y muestra las barras" "tramo '--- A SU HORA ---' '--- COMPARAR ---' | grep -q 'panel: dice ««Focus Timer» va mejor en su primera semana' && tramo '--- A SU HORA ---' '--- COMPARAR ---' | grep -q 'panel: página «una frente a otra»'"
+ok "si una no existe pregunta cuál, una vez, y sigue" "[ \"\$(tramo '--- A SU HORA ---' '--- COMPARAR ---' | grep -c 'panel: dice ««Focus Timer» va mejor')\" -ge 2 ]"
+ok "«avísame cuando llegue a cien» la pone, y «mejor 200» la cambia" "tramo '--- COMPARAR ---' '--- AVISAME CUANDO ---' | grep -q 'panel: dice «Listo. Te aviso una sola vez.*100 descargas' && tramo '--- COMPARAR ---' '--- AVISAME CUANDO ---' | grep -q 'panel: dice «Listo, la cambié.*200 descargas'"
+ok "no avisa antes, avisa una sola vez y se va" "tramo '--- COMPARAR ---' '--- AVISAME CUANDO ---' | grep -q 'avisos con 62: 0\$' && tramo '--- COMPARAR ---' '--- AVISAME CUANDO ---' | grep -q 'avisos con 203: 1\$' && tramo 'avisos con 203' '--- AVISAME CUANDO ---' | grep -q 'alertas 0\$'"
+ok "el informe de la semana, con su mejor día" "tramo '--- AVISAME CUANDO ---' '--- TU SEMANA ---' | grep -q 'panel: dice «Tu mejor día fue el jueves, con 52 descargas' && tramo '--- AVISAME CUANDO ---' '--- TU SEMANA ---' | grep -q 'panel: página «tu semana en Lurveta»'"
+ok "«los domingos a las 6» queda para el domingo a las 6 de la tarde" "tramo '--- AVISAME CUANDO ---' '--- TU SEMANA ---' | grep -q 'informe a las 1080 el día 7'"
+ok "sin el plan el resumen del día sigue gratis" "tramo '--- TU SEMANA ---' '--- SIN PLAN ---' | grep -q 'panel: dice «Hoy llevas 5 descargas'"
+ok "sin el plan no pone la alerta y dice con qué viene" "tramo '--- TU SEMANA ---' '--- SIN PLAN ---' | grep -q 'panel: dice «Eso viene con Avanzado\|panel: dice «.*Avanzado' && tramo '--- TU SEMANA ---' '--- SIN PLAN ---' | grep -q 'alertas 0\$'"
+ok "una conversación parecida no toca nada" "! tramo '--- SIN PLAN ---' '--- NO ERA PARA ELLA ---' | grep -q 'paso:\|panel: dice' && tramo '--- SIN PLAN ---' '--- NO ERA PARA ELLA ---' | grep -q 'alertas 0\$'"

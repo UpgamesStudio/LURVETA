@@ -96,6 +96,10 @@
             android:name=".EncargosNexa"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="true" />
+        <service
+            android:name=".CreadorNexa"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
 
         <!-- Comprar un plan (CompraNexa): pregunta a Lurveta cómo quedó el pago aunque la app esté cerrada -->
         <service
@@ -142,8 +146,6 @@
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
-        <!-- Las gafas: la app Lurveta OS en este mismo celular -->
-        <package android:name="com.lurveta.os" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

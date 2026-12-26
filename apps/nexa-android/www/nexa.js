@@ -875,6 +875,8 @@
     if (pide === 'avisos' && !en('avisos')) return verAvisos();
     if (pide === 'ajustes' && !en('ajustes')) return verAjustes();
     if (pide === 'encargos') { verEncargos({}); if (T.encargosMirar) T.encargosMirar(); return; }
+    // Un aviso tocado de «lo tuyo en Lurveta»: se vuelve a mirar, para que los números sean los de ahora
+    if (/^creador:/.test(pide || '')) { const d = { dia: 'mi día en Lurveta', semana: 'dame el informe semanal', alerta: 'muéstrame mis alertas' }[pide.slice(8)]; if (d) return responder(d, false); }
     if (PUB && pide === 'miplan') return verMiPlan();
     if (PUB && pide === 'planes') return verPlanes();
     if (PUB && (pide === 'premium' || pide === 'avanzado')) return verPlan(pide);

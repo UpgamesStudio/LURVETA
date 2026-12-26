@@ -1,4 +1,4 @@
-# Lo que comparten los tramos 23, 24 y 25 (0.7, láminas 18 a 20: páginas, modelos 3D y documentos). El servidor es simulado, pero lo que
+# Lo que comparten los tramos 24, 25 y 26 (0.7, láminas 18 a 20: páginas, modelos 3D y documentos). El servidor es simulado, pero lo que
 # entrega (la página, el visor con su modelo, el Word, el Excel y el PowerPoint) salió del servidor de verdad: pruebas/creaciones/
 P='paso:|fin ok|panel: dice|panel: página|conversación: cerrada|creaciones:|archivo:|privado:|prueba: creación|prueba: toca|prueba: no hay|WAFALSO'
 crea() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?$1" > /dev/null; }

@@ -184,7 +184,7 @@ final class Ajustes {
     static boolean sonidos(Context c) { return p(c).getBoolean("sonidos", true); }
     static void sonidos(Context c, boolean si) { p(c).edit().putBoolean("sonidos", si).apply(); }
     // Callar a Nexa hablándole encima. Experimental: depende de que el teléfono quite bien el eco (apagado por defecto)
-    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", false); }
+    static boolean interrumpir(Context c) { return p(c).getBoolean("interrumpir", true); }      // 0.6.11: encendido de fábrica (callarla hablándole encima)
     static void interrumpir(Context c, boolean si) { p(c).edit().putBoolean("interrumpir", si).apply(); }
 
     // Emergencia: los contactos (lista ordenada en JSON, el primero es el principal) y el disparador de tres toques al volumen

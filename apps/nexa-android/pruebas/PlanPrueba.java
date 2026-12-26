@@ -65,9 +65,17 @@ public class PlanPrueba {
         ok("apagar sin nombrar el celular no", !Plan.validar(plan(p("tipo", "apagar", "modo", "apagar")), "apágalo").vale());
         r = Plan.validar(plan(p("tipo", "apagar", "modo", "apagar")), "apaga el celular");
         ok("«apaga el celular» sí (y la app lo confirma en voz alta)", r.vale() && "apagar".equals(r.pasos.get(0).get("tipo")));
-        ok("cada acción del contrato tiene su fila", Plan.validar(plan(p("tipo", "info", "que", "bateria"), p("tipo", "media", "tecla", "pausa"), p("tipo", "pantalla", "modo", "leer"), p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "x").vale());
+        ok("cada acción del contrato tiene su fila", Plan.validar(plan(p("tipo", "info", "que", "bateria"), p("tipo", "media", "tecla", "pausa"), p("tipo", "pantalla", "modo", "leer"), p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "pausa, lee la pantalla y apaga el wifi").vale());
+        // 0.6.11: el plan nunca apaga ni cambia algo que la frase no nombra (así se apagaron el wifi y la tele sin pedirlo)
+        ok("«cállate» no apaga el wifi", !Plan.validar(plan(p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "cállate").vale());
+        ok("una charla sin nombrarlo no apaga el wifi", !Plan.validar(plan(p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "y entonces le dije que no fuera").vale());
+        ok("«quítale el internet» sí apaga el wifi", Plan.validar(plan(p("tipo", "ajuste", "cual", "wifi", "estado", "apagar")), "quítale el internet").vale());
+        ok("«apágate» no toca el botón de apagar la tele", !Plan.validar(plan(p("tipo", "tocar", "texto", "Apagar")), "apágate").vale());
+        ok("una charla no toca el botón de encendido", !Plan.validar(plan(p("tipo", "tocar", "texto", "Power")), "qué rico ese partido").vale());
+        ok("«apaga la tele» sí toca «Apagar»", Plan.validar(plan(p("tipo", "tocar", "texto", "Apagar")), "apaga la tele").vale());
+        ok("tocar «Buscar» sigue igual aunque no lo nombre", Plan.validar(plan(p("tipo", "tocar", "texto", "Buscar")), "busca recetas de arepas").vale());
         // Las formas exactas que devuelve el servidor (modulos/nexus/plan.js), con los valores como texto, igual que los pasa la app
-        String todo = "envía un mensaje, llama, publica y sube, escribe, apaga el celular";
+        String todo = "envía un mensaje, llama, publica y sube, escribe, apaga el celular y el bluetooth";
         String[][][] delServidor = {
             { { "tipo", "abrir_app", "app", "TikTok" } }, { { "tipo", "buscar", "texto", "juegos de pc", "donde", "play store" } }, { { "tipo", "buscar", "texto", "panaderías", "donde", "maps" } },
             { { "tipo", "buscar", "texto", "arepas" } }, { { "tipo", "elegir", "n", "2" } }, { { "tipo", "video", "texto", "querer querernos", "app", "youtube" } }, { { "tipo", "musica" } },

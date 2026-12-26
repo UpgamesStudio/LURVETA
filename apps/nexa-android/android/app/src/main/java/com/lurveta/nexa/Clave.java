@@ -23,10 +23,36 @@ final class Clave {
 
     private static final Pattern EXACTA = Pattern.compile("(?:^|\\s)(?:nexa|nexas|nexsa|neksa|necsa|nexia|neza|next a|nex a)(?=$|[\\s,.!?])");
     private static final String SALUDO = "(?:(?:oye|oiga|hey|ey|ei|hola|ok|okay|okey|a ver|hello|hi) )?";
-    private static final Pattern PARECIDA = Pattern.compile("^" + SALUDO + "(?:next ha|next ah|nex ah|en exa|ne xa|nek sa|neck sa|nec sa|nexos|nexo|nexta|nexus|next|nexi|nexe|nexy|nexar|nexxa|nexada|nex|neexa|mexa|lexa|hexa|texa|anexa|anexo|alexa|nessa|nesa|necesa|neca)(?=$|[\\s,.!?])");
+    private static final Pattern PARECIDA = Pattern.compile("^" + SALUDO + "(?:nitza|nitsa|nitsha|netza|netsa|nekza|nicsa|next ha|next ah|nex ah|en exa|ne xa|nek sa|neck sa|nec sa|nexos|nexo|nexta|nexus|next|nexi|nexe|nexy|nexar|nexxa|nexada|nex|neexa|mexa|lexa|hexa|texa|anexa|anexo|alexa|nessa|nesa|necesa|neca)(?=$|[\\s,.!?])");
 
     /** Si lo dicho trae «nexa», la orden que viene después ("" si solo se dijo «nexa»); si no, null. */
-    static String exacta(String dicho) { return tras(EXACTA, dicho); }
+    static String exacta(String dicho) {
+        String o = tras(EXACTA, dicho);
+        if (o == null) return null;
+        // 0.6.11: llamarla no es nombrarla. «ayer nexa me apagó la tele» o «le dije a nexa que…» la nombran en una charla:
+        // no la despiertan. Vale al empezar (con hasta dos palabras antes: «bueno nexa», «ay oye nexa») o al final de una
+        // frase corta dicha a ella («¿qué hora es, nexa?»), que se toma como una orden dicha con un nombre parecido: solo
+        // vale si es una orden clara.
+        String l = Ordenes.llano(dicho).replaceAll("[¿¡]", "").trim();
+        Matcher m = EXACTA.matcher(l);
+        if (!m.find()) return o;
+        String antes = l.substring(0, m.start()).replaceAll("[,.:;!?]", " ").trim();
+        int n = antes.isEmpty() ? 0 : antes.split("\\s+").length;
+        // lo de antes solo puede ser un saludo o una muletilla, no el comienzo de otra frase
+        if (n <= 3 && (antes.isEmpty() || antes.matches("^(?:(?:buenos dias|buenas tardes|buenas noches|buenas|buen dia|oye|oiga|hey|ey|ei|hola|ok|okay|okey|a ver|bueno|ay|uy|eh|mira|este|pues|ya|disculpa|perdon|ome|parce|che|y)\\s*)+$"))) return o;
+        return null;
+    }
+
+    /** 0.6.11: «nexa» al final de una frase corta («pon música, nexa»): lo de antes, o null. */
+    static String alFinal(String dicho) {
+        if (dicho == null) return null;
+        String l = Ordenes.llano(dicho).replaceAll("[¿¡?!.,]", " ").replaceAll("\\s+", " ").trim();
+        Matcher m = Pattern.compile("^(.+?)\\s+(?:nexa|nexas|nexsa|neksa|necsa|nexia|neza)$").matcher(l);
+        if (!m.find()) return null;
+        String antes = m.group(1).trim();
+        int n = antes.split("\\s+").length;
+        return n >= 2 && n <= 7 ? antes : null;
+    }
 
     /** Lo mismo para una palabra parecida a «nexa», que solo cuenta al empezar la frase. */
     static String parecida(String dicho) { return tras(PARECIDA, dicho); }
@@ -44,6 +70,7 @@ final class Clave {
     static Oida entender(List<String> versiones) {
         if (versiones == null) return null;
         for (String v : versiones) { String o = exacta(v); if (o != null) return new Oida(o, false); }
+        for (String v : versiones) { String o = alFinal(v); if (o != null) return new Oida(o, true); }
         for (String v : versiones) { String o = parecida(v); if (o != null) return new Oida(o, true); }
         return null;
     }
