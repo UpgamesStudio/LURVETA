@@ -118,4 +118,52 @@ function clasificar(mensaje, historial = []) {
     return { intencion: puntos >= 2 ? intencion : 'general', tema: TEMA[puntos >= 2 ? intencion : ''] || null, aprender: ['educativa', 'tecnica'].includes(intencion) ? aprender : null, confianza: puntos, heredada };
 }
 
-module.exports = { clasificar, norm, TEMA };
+// ── Sin IA: ¿de qué habla la frase? ──
+// Con la IA agotada no hay quien entienda una frase: es mejor decirlo que contestar otra cosa. Se mira qué palabras quedan al
+// quitar las de relleno y las del tema: si queda alguna («el pasaje a Cali», «Bolívar»), la frase tiene un tema propio.
+const RELLENO = new Set(('a al ante algo alguna alguno ahi ahora alli aqui asi aun bien bueno cada como con cual cuales cuando cuanta cuantas cuanto cuantos de decir del desde dice digo dime donde e el ella ellos en entonces era es esa ese eso esta estan este esto fue '
+    + 'gracias ha hacer hacerlo hacen hago han hasta hay hoy la las le les lo los mas me mejor menos mi mis mismo mucho muy nada nexa lurveta ni no nos o oye para pero podria poco por porque por puede pueden puedes puedo pues que quien quiero quisiera sabes saber se seria ser si siempre sin sobre solo '
+    + 'son soy su sus tambien tan te tengo tener ti toca todo todos todavia tu un una unas uno unos usted va vas ver voy y ya yo otra otro otros vez favor oiga ok vale igual juntos dos tres seis doce').split(' '));
+const DE_PLANES = /^(?:premium|avanzad[oa]s?|basic[oa]|plan(?:es)?|suscri\w+|membresia|an(?:o|os|ual|uales)|mes(?:es)?|mensual(?:es|idad)?|seman(?:a|as|al|ales)|precios?|cuest\w+|cost\w+|val(?:e|en|dria)|sal(?:e|en|dria)|tarifa|cobr(?:a|an|aran|o)|pag(?:a|ar|arlo|arla|o|ue|os|ando)|cancel\w+|tra(?:e|en|eria)|inclu(?:ye|yen|ido|ida|idos|idas|ir)|tien(?:e|en)|vien(?:e|en)|dan?|ofrece\w*|benefici\w+|ventajas?|diferenci\w+|gratis|barat\w+|car[oa]s?|economic[oa]|descuentos?|ofertas?|promocion\w*|renov\w+|renuev\w+|venc(?:e|en|er)|dura\w*|prueba|probar\w*|dolares|pesos|lurs|upcoins?|tarjeta|nequi|pse|paypal|efectivo|convien\w+|recomiendas?|compr(?:ar|arlo|o)|diario|dinero|completo|total|ahorr\w+)$/;
+// Lo que un plan puede traer: solo cuenta si se pregunta si lo trae («¿incluye Academy?»), no por sí solo («¿qué cursos hay?»)
+const EN_EL_PLAN = /^(?:academy|cursos?|anuncios?|blogs?|mensajes|limites?|ia|modelos?|almacenamiento|espacio|insignia|soporte|dias)$/, TRAE = /\b(?:tra(?:e|en|eria)|inclu\w+|vien(?:e|en) con|tiene|da|quita)\b/;
+const DEL_CALENDARIO = /^(?:y )?(?:en )?que (?:mes|ano|semana|dia)\b|\bcuant[oa]s (?:meses|semanas|dias|anos)\b/;
+const DE_LURVETA = /^(?:lurveta|upgames|nexa|lurs?|upcoins?|app|web|pagina|plataforma|biblioteca|cuentas?|perfil|avatar|foto|portada|bio|nombre|usuario|correo|email|contrasena|clave|sesion|notificaciones|saldo|dinero|plata|monedas?|gan\w+|llevo|monetiz\w+|cpm|visualizaciones|publicidad|anuncios?|pag\w+|cobr\w+|retir\w*|sacar|paypal|mercado|pse|nequi|tarjetas?|metodos?|recarg\w*|compr\w+|reembolso|retracto|devol\w+|public\w+|sub\w+|compart\w+|aport\w+|proyectos?|juegos?|mods?|apps?|aplicaci\w+|videos?|software|programas?|enlaces?|links?|descarg\w+|baj(?:o|ar)|caido|roto|funciona\w*|normas?|reglas?|prohibid\w+|permitid\w+|pirateria|sancion\w*|verific\w+|insignia|soporte|contact\w+|report\w+|denunci\w+|estafa|acoso|hackearon|ayuda|human[oa]|hablar|alguien|persona|seguridad|privacidad|datos|personales|live|lives|vivo|transmi\w+|stream|regalos?|super|chats?|grupos?|privados|blogs?|sitio|landing|dominio|propio|crear?|creo|abr(?:o|ir)|editar|cambi\w+|elimin\w+|borr\w+|cerrar|business|modo|profesional|panel|post|studio|empresa|equipo|negocio|shield|cloud|core|servicios?|empez\w+|empiezo|comienzo|explorar|ofrece|sirve|minimo|cuesta|falta|tarda|demora|rechaz\w+|aprob\w+|aprueb\w+)$/;
+const DE_CURSOS = /^(?:lurveta|academy|cursos?|clases?|tutorial\w*|leccion\w*|certificados?|formacion|aprend\w*|estudi\w*|ensen\w*|capacit\w*|recomiend\w*|gustaria|necesito|ayudame|nuevo|basic[oa]|avanzad[oa]|cero|principiantes?|gratis|cuesta|programa\w*|desarrollo|idiomas?)$/;
+const tieneTemaPropio = (m, tema) => m.split(' ').some(w => w && !RELLENO.has(w) && !tema.test(w));
+
+/** ¿La frase habla de los planes y de nada más? «¿y por un año?», «¿y ese qué tiene?»; no «¿cuánto cuesta un pasaje a Cali?». */
+function hablaDePlanes(mensaje) {
+    const m = norm(mensaje), palabras = m.split(' ');
+    if (DEL_CALENDARIO.test(m)) return false;
+    const trae = TRAE.test(m);
+    return palabras.some(w => DE_PLANES.test(w)) && !palabras.some(w => !RELLENO.has(w) && !DE_PLANES.test(w) && !(trae && EN_EL_PLAN.test(w)));
+}
+const NOMBRA_PLAN = /\b(?:premium|avanzado|plan|planes|suscripcion(?:es)?)\b/;
+/** ¿Se venía hablando de los planes? Mira hacia atrás mientras las preguntas sigan en eso. */
+function veniaDePlanes(historial = []) {
+    for (const h of [...historial].reverse()) {
+        if (h?.rol !== 'user' || !h.texto) continue;
+        const m = norm(h.texto), i = puntuar(h.texto).p;
+        if (/\bpremium\b/.test(m) || (NOMBRA_PLAN.test(m) && hablaDePlanes(m))) return true;
+        if (!i.gracias && !i.saludo && !hablaDePlanes(m)) return false;
+    }
+    return false;
+}
+/**
+ * Sin IA, ¿qué se puede contestar con seguridad? La misma regla en la web y en la app. → { planes } o { propio }
+ *  planes: la frase es sobre los planes, sola («¿cuánto cuesta Premium?») o siguiendo el hilo («¿y por un año?»)
+ *  propio: la intención de la frase se entiende por sí sola, sin tema ajeno; si no, se dice que ahora no se puede
+ */
+function sinIA(mensaje, historial = []) {
+    const m = norm(mensaje), { intencion, confianza } = clasificar(mensaje);
+    const habla = hablaDePlanes(mensaje), pago = ['pagos', 'economia'].includes(intencion) && confianza >= 4;
+    if (habla && (NOMBRA_PLAN.test(m) || (veniaDePlanes(historial) && !(pago && /\b(?:recarg\w+|reembolso|retracto)\b/.test(m))))) return { planes: true, propio: false };
+    if (intencion === 'premium') return { planes: /\bpremium\b/.test(m), propio: false };
+    if (['saludo', 'gracias', 'contenido', 'recomendacion', 'tecnica'].includes(intencion)) return { planes: false, propio: true };
+    if (intencion === 'educativa') return { planes: false, propio: !!m.match(TEMA_APRENDER) || !tieneTemaPropio(m, DE_CURSOS) || /\b(?:cursos?|academy|aprender)\b/.test(m) };
+    const fuerte = confianza >= 7 && intencion !== 'mi_cuenta', nombra = /\b(?:lurveta|upgames|lurs?|upcoins?|business|shield)\b/.test(m);
+    return { planes: false, propio: confianza >= 2 && (fuerte || nombra || !tieneTemaPropio(m, DE_LURVETA)) };
+}
+
+module.exports = { clasificar, norm, TEMA, hablaDePlanes, veniaDePlanes, sinIA };

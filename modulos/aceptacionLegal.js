@@ -71,7 +71,8 @@ async function deLaCuenta(Modelo, usuario, uid) {
 
 /**
  * Las constancias de antes de guardar `uid`: se les pone el de la cuenta que hoy tiene el nombre, si ya existía cuando se
- * aceptó. Si no hay cuenta o es más nueva, quedan con uid '' (no se sabe de quién son): se conservan, pero no valen para nadie.
+ * aceptó y no ha tomado el nombre después (lastUsernameChange). Si no, quedan con uid '' (no se sabe de quién son): se
+ * conservan, pero no valen para nadie y se vuelve a pedir.
  * Se hace una sola vez por constancia: así, quien tome después un nombre libre no recibe las viejas. Repetirlo no cambia nada.
  */
 async function marcarCuentas(Modelo, Usuario, logger) {
@@ -79,8 +80,8 @@ async function marcarCuentas(Modelo, Usuario, logger) {
     let puestas = 0, sinDueno = 0;
     for (let i = 0; i < nombres.length; i += 500) {
         const lote = nombres.slice(i, i + 500), sin = { uid: { $exists: false } };
-        for (const c of await Usuario.find({ usuario: { $in: lote } }).select('_id usuario').lean())
-            puestas += (await Modelo.updateMany({ usuario: c.usuario, ...sin, fecha: { $gte: nacio(c._id) } }, { $set: { uid: String(c._id) } })).modifiedCount;
+        for (const c of await Usuario.find({ usuario: { $in: lote } }).select('_id usuario lastUsernameChange').lean())
+            puestas += (await Modelo.updateMany({ usuario: c.usuario, ...sin, fecha: { $gte: desdeCuando(c) } }, { $set: { uid: String(c._id) } })).modifiedCount;
         sinDueno += (await Modelo.updateMany({ usuario: { $in: lote }, ...sin }, { $set: { uid: '' } })).modifiedCount;
     }
     if (puestas || sinDueno) logger?.info?.(`[legal] constancias con su cuenta: ${puestas} · sin cuenta conocida: ${sinDueno}`);
@@ -88,6 +89,8 @@ async function marcarCuentas(Modelo, Usuario, logger) {
 }
 /** Cuándo se creó la cuenta: lo dice su propio ObjectId. */
 const nacio = id => new Date(parseInt(String(id).slice(0, 8), 16) * 1000);
+/** Desde cuándo tiene el nombre de hoy: su último cambio de nombre o, si nunca lo cambió, desde que existe. */
+const desdeCuando = c => { const n = nacio(c._id), cambio = new Date(c.lastUsernameChange || 0); return cambio > n ? cambio : n; };
 
 /** Lo que manda el formulario de registro → la aceptación por guardar, o null si no aceptó. La versión es la que vio la persona. */
 function deRegistro(b, { ip = '', navegador = '' } = {}) {
