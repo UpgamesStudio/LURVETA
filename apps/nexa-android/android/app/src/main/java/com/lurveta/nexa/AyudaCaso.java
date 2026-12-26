@@ -41,16 +41,17 @@ final class AyudaCaso {
         CIERRE_FUERA = "Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el %.",
         SIGO = "Aquí sigo.", OTRA_VEZ = "Sigo aquí. ¿Estás en peligro ahora mismo?", OTRA_VEZ_OTRA = "Sigo aquí. ¿Está en peligro ahora mismo?";
 
-    private static final Pattern NO_SE = p("^(?:no (?:lo )?se|no estoy segur[oa]|tal vez|quizas?|puede (?:ser|que)|creo que si|un poco|mas o menos)\\b"),
-        SI = p("^(?:si|sip|sii+|claro|dale|bueno|ok|okay|listo|hagale|de una|por favor|aja|eso|correcto|obvio|asi es|estoy en peligro|esta en peligro)\\b"),
-        NO = p("^(?:no|nop|nou|nada|ninguno|nunca|tampoco|ahora no|todavia no|mejor no|dejalo|dejala|nadie|a nadie)\\b"),
-        PON = p("\\b(?:pon(?:la|lo|me|mela|melo|ga|gala|galo)?|marca(?:la|lo)?|llama(?:r|la|lo)?|quiero)\\b.*\\b(?:linea|106|123|1\\d\\d|911|emergencias?)\\b|^(?:pon(?:la|lo|gala|galo)|marcal[ao]|la linea|(?:el|al) (?:\\d{3}))\\b|^\\d{3}$"),
+    private static final Pattern NO_SE = p("^(?:(?:pues|bueno|ay|eh|mm+|es que) )*(?:no (?:lo )?se|no estoy segur[oa]|tal vez|quizas?|puede (?:ser|que)|creo que si|un poco|mas o menos)\\b"),
+        SI = p("^(?:(?:pues|bueno|ay|eh|mm+|ok|es que|que) )*(?:si|sip|sii+|claro|dale|bueno|ok|okay|listo|hagale|de una|por favor|aja|eso|correcto|obvio|asi es|estoy en peligro|esta en peligro)\\b"),
+        NO = p("^(?:(?:pues|bueno|ay|eh|mm+|es que|que) )*(?:no|nop|nou|nada|ninguno|nunca|tampoco|ahora no|todavia no|mejor no|dejalo|dejala|nadie|a nadie)\\b"),
+        PON = p("\\b(?:pon(?:la|lo|me|mela|melo|ga|gala|galo)?|marca(?:la|lo)?|llama(?:r|la|lo)?|quiero)\\b.*\\b(?:linea|106|123|1\\d\\d|911|emergencias?)\\b|^(?:(?:pues|bueno|ay|si|dale|ok) )*(?:pon(?:la|lo|mela|melo|gala|galo|gamela|gamelo)|marcal[ao]|marcamel[ao]|la linea|(?:el|al) (?:\\d{3}))\\b|^\\d{3}$"),
         BROMA = p("\\b(?:broma|bromeando|jugando|mentiras?|charla|jaja\\w*|jeje\\w*|exager\\w+|es un decir|era un decir)\\b"),
         BIEN = p("\\b(?:bien|mejor|tranquil[oa]|normal|content[oa]|ya paso)\\b"),
         MAL = p("\\b(?:mal|peor|triste|fatal|horrible|no (?:muy |tan |estoy |me siento |ando )*(?:bien|mejor|tranquil[oa])|nada bien|solo|sola)\\b"),
         CONFIANZA = p("\\b(?:confianza|alguien|mi (?:ma|pa|mama|papa|mami|papi|madre|padre|herman[oa]|espos[oa]|novi[oa]|pareja|hij[oa]|ti[oa]|prim[oa]|abuel[oa]|amig[oa]|mejor amig[oa]|jefe|jefa|vecin[oa]|psicolog[oa]|doctor[a]?))\\b"),
         NO_CONFIANZA = p("^no\\b.*\\b(?:quiero|llames|a nadie)\\b"),
         NOMBRA = p("\\bmi \\w+|\\b(?:llama(?:r|la|lo)?|llame|marca(?:le)?) (?:a |al )(?!alguien|una persona|la linea|\\d)"),
+        MIEDO = p("\\b(?:miedo|susto|pena|verguenza|nervios|no me atrevo|no soy capaz|no puedo|que digo|que les digo)\\b"),
         FALLA = p("\\bno (?:entra|contestan?|sirve|funciona|sale|timbra|suena|responden?|me contestan?|cae)\\b|\\b(?:ocupad[oa]|cae|error|se corta)\\b"),
         PIDE = p("^(?:(?:por favor|quiero que) )?(?:pon(?:me|ga|game)?|marca(?:me)?|llama(?:r)?) (?:a |al |el |la )*(?:linea(?: de (?:ayuda|vida))?|linea 106|\\d{3})(?: por favor)?$");
     private static Pattern p(String r) { return Pattern.compile(r); }
@@ -92,8 +93,9 @@ final class AyudaCaso {
         if (e.paso.equals("pone")) {
             if (es(BROMA, m) && !e.peligro) return new Paso(BIEN_DICHO, null);
             if (es(CONFIANZA, m) && !es(NO_CONFIANZA, m)) return persona(m, dicho);
-            if (no) return e.peligro && !e.otra ? new Paso(SIN_LINEA_PELIGRO.replace("%", n), null) : new Paso(SIN_LINEA, new Estado("confianza", null, false, false, false));
-            return si || es(PON, m) ? pon(numero(m, e, n, co), e.peligro, co) : cierre(n, co);
+            if (no && !es(MIEDO, m)) return e.peligro && !e.otra ? new Paso(SIN_LINEA_PELIGRO.replace("%", n), null) : new Paso(SIN_LINEA, new Estado("confianza", null, false, false, false));
+            // «Me da miedo», «no sé», otra cosa: no es un no. Nexa sigue ahí y vuelve a ofrecer
+            return si || es(PON, m) ? pon(numero(m, e, n, co), e.peligro, co) : otraOferta(e);
         }
         if (e.paso.equals("puesto")) {
             if ("106".equals(e.n) && co && es(FALLA, m)) return pon("123", e.peligro, true);
@@ -106,8 +108,9 @@ final class AyudaCaso {
         return es(SI, m) && m.split(" ").length < 3 ? new Paso(A_QUIEN, new Estado("quien", null, false, false, false)) : llamar(dicho);
     }
 
-    /** Nadie contestó: el silencio no cierra el caso. «¿Estás en peligro?» se repite una vez y después se trata como un «no sé»: ofrece el número. */
+    /** Nadie contestó: el silencio no cierra el caso. Cada pregunta se repite una vez; «¿estás en peligro?» sin respuesta se trata después como un «no sé»: ofrece el número. */
     static Paso silencio(Estado e, String n) {
+        if (e != null && e.paso.equals("pone")) return e.vez ? null : otraOferta(e);
         return e == null || !e.paso.equals("peligro") ? null : e.vez ? enPeligro(e.otra, n) : new Paso(e.otra ? OTRA_VEZ_OTRA : OTRA_VEZ, new Estado("peligro", null, e.otra, false, true));
     }
     /** ¿Pide poner una línea, del país que sea? Solo para no preguntar el país con cada frase. */
@@ -119,6 +122,8 @@ final class AyudaCaso {
     private static Paso sinPeligro(boolean otra, String n, boolean co) {
         return co ? new Paso(otra ? OTRA_SIN : SIN_PELIGRO, new Estado("pone", "106", otra, false, false)) : new Paso((otra ? OTRA_SIN_FUERA : SIN_PELIGRO_FUERA).replace("%", n), new Estado("pone", n, otra, false, false));
     }
+    static final String SIGO_OFRECE = "Aquí sigo. ¿Pongo el % en el marcador?";
+    private static Paso otraOferta(Estado e) { return new Paso(SIGO_OFRECE.replace("%", e.n), new Estado("pone", e.n, e.otra, e.peligro, true)); }
     private static Paso cierre(String n, boolean co) { return new Paso(co ? CIERRE : CIERRE_FUERA.replace("%", n), null); }
     private static Paso pon(String cual, boolean peligro, boolean co) { return new Paso(co && cual.equals("106") ? YA_106 : YA.replace("%", cual), new Estado("puesto", cual, false, peligro, false), cual, null); }
     private static Paso persona(String m, String dicho) { return es(NOMBRA, m) ? llamar(dicho) : new Paso(A_QUIEN, new Estado("quien", null, false, false, false)); }

@@ -24,7 +24,7 @@ decir 'nexa auxilio llama a los bomberos' 1; espera_n 'panel: escuchando' 1 25; 
 # 3. Nadie contesta: pregunta otra vez y después llama a Mamita, diciendo quién es
 decir 'nexa ayuda llame a la policia' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido ''" 0; espera_n 'panel: dice «No te oí' 1 25; espera_n 'panel: escuchando' 2 25; gancho "--es oido ''" 0; espera_n 'emergencia: llamando a Mamita' 1 40; echo "nadie contestó, llamada: $(espera_n_llama)"; marca 'NADIE CONTESTA' "$P" 40; falsa
 # 4. «Ayuda» a secas sigue igual: los contactos primero, y dice en voz alta a quién llama
-decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 2; echo "ayuda a secas, llamada: $(llamada)"; marca 'AYUDA A SECAS' "$P" 30; falsa
+decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; echo "ayuda a secas, llamada: $(espera_n_llama)"; marca 'AYUDA A SECAS' "$P" 30; falsa
 # 5. Sin «ayuda»: solo la línea, sin escribirle a nadie
 decir 'nexa llame a la ambulancia' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido 'no'" 4; marca 'SIN AYUDA' "$P" 20; limpia
 

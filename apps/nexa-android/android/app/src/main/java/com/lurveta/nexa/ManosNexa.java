@@ -1195,7 +1195,7 @@ public class ManosNexa extends AccessibilityService {
 
     /** Si es de ayuda, o sigue un caso abierto, contesta aquí mismo. false: es un pedido cualquiera. */
     private boolean acompana(String texto) {
-        if (emergencia == null || EmergenciaNexa.enCurso) return false;
+        if (!Ayuda.LISTA || emergencia == null || EmergenciaNexa.enCurso) return false;
         AyudaCaso.Estado va = ayudaViva();
         String caso = Ayuda.caso(texto);
         if (caso.startsWith("recado")) caso = "";      // lo dictado para otra persona se manda como siempre, sin frenarlo ni preguntar de más
@@ -1215,6 +1215,8 @@ public class ManosNexa extends AccessibilityService {
         AyudaCaso.Paso p = AyudaCaso.sigue(va, texto, caso, l[0], co);
         // «Llame a la ambulancia» en medio del caso: es el número de emergencias, y ya
         if (va != null && caso.isEmpty() && Socorro.cual(texto) > 0 && (p == null || p.marcar == null)) p = AyudaCaso.sigue(va, "pon el " + l[0], "", l[0], co);
+        // Pidió otra cosa mientras se le ofrecía el número: se hace, y el caso sigue abierto
+        if (p != null && p.sigue != null && p.sigue.vez && p.sigue.paso.equals("pone") && Ordenes.entender(texto) != null) return false;
         ayuda = null;
         if (p == null) return false;
         ayudar(p); return true;
@@ -4859,7 +4861,7 @@ public class ManosNexa extends AccessibilityService {
     String[] buscarContacto(String pedido, String paqueteWa, boolean llamada) {
         String[] g = deLosGemelos(pedido); if (g != null) return new String[] { g[0], g[1], g[3] };
         String[] fin = Parecido.termina(pedido); if (fin != null && fin[0].isEmpty()) return null; if (fin != null) pedido = fin[0];
-        String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", ""), aqui = PaseNexa.apodo(this, q); if (!aqui.isEmpty()) q = Parecido.llano(aqui);
+        String q = Parecido.llano(pedido).replaceAll("^(?:(?:mi|a mi|el|la|al|a|un|una) )+(?=.)", ""), aqui = PaseNexa.apodo(this, q); if (!aqui.isEmpty()) q = Parecido.llano(aqui);
         if (q.isEmpty()) return null;
         // nombre llano → { nombre, número, nota }
         java.util.LinkedHashMap<String, String[]> vistos = new java.util.LinkedHashMap<>();
@@ -4944,7 +4946,7 @@ public class ManosNexa extends AccessibilityService {
     private boolean avisaAntes(boolean yaDicha) { return !yaDicha && panel != null && (paraPanel || decirAlTerminar); }
     private boolean soloSeParece(String nombre, String pedido, String digitos) {
         if (digitos.matches("\\+?\\d{3,15}") || Parecido.termina(pedido) != null || deLosGemelos(pedido) != null) return false;
-        String apodo = PaseNexa.apodo(this, Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", ""));
+        String apodo = PaseNexa.apodo(this, Parecido.llano(pedido).replaceAll("^(?:(?:mi|a mi|el|la|al|a|un|una) )+(?=.)", ""));
         return !Parecido.esElNombre(nombre, apodo.isEmpty() ? pedido : apodo);
     }
     private boolean frenoLlamada(String nombre, boolean yaDicha) { return frenoLlamada(nombre, yaDicha, false); }
@@ -4996,7 +4998,7 @@ public class ManosNexa extends AccessibilityService {
             List<String[]> filas = new ArrayList<>();      // { nombre, número, fila, , nota }
             String[] escogido = deLosGemelos(quien), fin = Parecido.termina(quien);
             try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data._ID, ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1, ContactsContract.Data.CONTACT_ID }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
-                String q = Parecido.llano(escogido != null ? escogido[0] : fin != null ? fin[0] : quien).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
+                String q = Parecido.llano(escogido != null ? escogido[0] : fin != null ? fin[0] : quien).replaceAll("^(?:(?:mi|a mi|el|la|al|a|un|una) )+(?=.)", "");
                 while (c != null && c.moveToNext()) {
                     int p = Parecido.notaPersona(c.getString(1), q); String n = s(c.getString(2)).replaceAll("@.*$", "").replaceAll("\\D", "");
                     if (p < Parecido.MINIMO || escogido != null && !Parecido.mismoNumero(n, escogido[1]) || escogido == null && fin != null && !n.endsWith(fin[1])) continue;

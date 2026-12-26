@@ -129,6 +129,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
      */
     @JavascriptInterface
     public String ayuda(String texto, String estado) {
+        if (!Ayuda.LISTA) return "";
         try {
             AyudaCaso.Estado e = null; JSONObject j = estado == null || estado.isEmpty() ? null : new JSONObject(estado);
             if (j != null) e = new AyudaCaso.Estado(j.optString("paso"), j.optString("n"), j.optBoolean("otra"), j.optBoolean("peligro"), j.optBoolean("vez"));

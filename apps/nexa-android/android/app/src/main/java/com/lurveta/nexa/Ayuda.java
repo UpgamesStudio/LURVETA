@@ -1,2 +1,8 @@
 package com.lurveta.nexa;
-final class Ayuda { static String caso(String t) { return ""; } }
+
+/** Reconocer una frase de ayuda: "propia", "otra", "dudosa" o "recado", con "+" si ya hay daño, o "". Apagada hasta que las frases queden aprobadas. */
+final class Ayuda {
+    static final boolean LISTA = false;
+    static String caso(String t) { return ""; }
+    private Ayuda() {}
+}

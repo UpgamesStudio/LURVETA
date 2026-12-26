@@ -43,7 +43,11 @@ public class AyudaCasoPrueba {
         nota(hablar("123", true, "sí").get(0) == null && hablar("123", true, "pon música").get(0) == null, "sin caso, un «sí» o una orden no abren nada");
         AyudaCaso.Estado e = AyudaCaso.sigue(null, "me quiero matar", "propia", "123", true).sigue; AyudaCaso.Paso uno = AyudaCaso.silencio(e, "123");
         nota(uno.texto.equals(AyudaCaso.OTRA_VEZ) && AyudaCaso.silencio(uno.sigue, "123").texto.equals(con(AyudaCaso.PELIGRO, "123")), "el silencio no cierra el caso: pregunta otra vez y ofrece el número");
-        nota(AyudaCaso.silencio(AyudaCaso.silencio(uno.sigue, "123").sigue, "123") == null && AyudaCaso.silencio(null, "123") == null, "y no insiste más que eso");
+        AyudaCaso.Paso dos = AyudaCaso.silencio(AyudaCaso.silencio(uno.sigue, "123").sigue, "123");
+        nota(dos.texto.equals(con(AyudaCaso.SIGO_OFRECE, "123")), "con el número ofrecido, el silencio lo vuelve a ofrecer una vez");
+        for (String d : new String[] { "pues sí", "pónmela", "bueno", "bueno sí", "ay sí por favor", "sí, ponla", "pues pónmelo" }) nota("123".equals(hablar("123", true, "me tomé todas las pastillas", d).get(1).marcar), "«" + d + "» pone el número");
+        for (String d : new String[] { "me da miedo", "no sé", "pues no sé", "no me atrevo", "qué les digo", "ay" }) { AyudaCaso.Paso x = hablar("123", true, "me tomé todas las pastillas", d).get(1); nota(x != null && x.marcar == null && x.sigue != null && x.texto.contains("¿Pongo el 123"), "«" + d + "» no cierra: vuelve a ofrecer"); }
+        nota(AyudaCaso.silencio(dos.sigue, "123") == null && AyudaCaso.silencio(null, "123") == null, "y no insiste más que eso");
         l = hablar("911", false, "me quiero matar", "no", "sí");
         son("fuera de Colombia, solo el número de emergencias", l, AyudaCaso.PROPIA, con(AyudaCaso.SIN_PELIGRO_FUERA, "911"), con(AyudaCaso.YA, "911"));
         boolean limpio = true; for (AyudaCaso.Paso p : l) limpio &= !p.texto.matches(".*\\b(?:106|123)\\b.*"); nota(limpio, "ni el 106 ni el 123 fuera de Colombia");
