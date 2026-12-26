@@ -31,7 +31,7 @@ final class OjoMano implements AutoCloseable {
         return false;
     }
     /** El gráfico abrió pero no mira bien: se sigue con el normal. */
-    boolean alNormal() { close(); malos = 0; return !con.equals("normal") && prueba(Delegate.CPU, 0); }
+    boolean alNormal() { close(); malos = 0; if (con.equals("normal")) return false; marca(true); return prueba(Delegate.CPU, 0); }
     private boolean prueba(Delegate q, int vuelta) {
         boolean g = q == Delegate.GPU; if (g) marca(true);
         try { abrir(c, q); con = g ? "gráfico" : "normal"; return true; }
@@ -41,10 +41,10 @@ final class OjoMano implements AutoCloseable {
     static String cuenta(Throwable e) {
         StringBuilder s = new StringBuilder(); for (int i = 0; e != null && i < 4; i++, e = e.getCause() == e ? null : e.getCause()) { if (i > 0) s.append("\n  por "); s.append(e); StackTraceElement[] t = e.getStackTrace(); for (int k = 0; k < Math.min(4, t.length); k++) s.append("\n    ").append(t[k]); } return s.toString();
     }
-    // Si el procesador gráfico tumba esta pantalla (se cae el proceso, sin error que atrapar), la próxima vez se va directo al normal
+    // Si el procesador gráfico tumba esta pantalla (se cae el proceso, sin error que atrapar) o deja de mirar, la próxima vez se va directo al normal
     private android.content.SharedPreferences notas() { return c.getSharedPreferences("mano", Context.MODE_PRIVATE); }
     private void marca(boolean si) { notas().edit().putBoolean("grafico_en_prueba", si).commit(); }
-    private boolean cayo() { if (!notas().getBoolean("grafico_en_prueba", false)) return false; detalle.append("Gráfico: la vez pasada cerró la pantalla de golpe, no se usa\n"); return true; }
+    private boolean cayo() { if (!notas().getBoolean("grafico_en_prueba", false)) return false; detalle.append("Gráfico: la vez pasada falló, no se usa\n"); return true; }
     private void abrir(Context c, Delegate q) {
         d = HandLandmarker.createFromOptions(c, HandLandmarker.HandLandmarkerOptions.builder().setBaseOptions(BaseOptions.builder().setModelAssetPath("mano.task").setDelegate(q).build())
             .setRunningMode(RunningMode.VIDEO).setNumHands(1).setMinHandDetectionConfidence(.6f).setMinHandPresenceConfidence(.6f).setMinTrackingConfidence(.55f).build());
@@ -59,5 +59,6 @@ final class OjoMano implements AutoCloseable {
         float[] p = new float[Mano.PUNTOS * 3]; for (int i = 0; i < Mano.PUNTOS; i++) { NormalizedLandmark n = l.get(i); p[i * 3] = n.x(); p[i * 3 + 1] = n.y(); p[i * 3 + 2] = n.z(); } return p;
     }
     boolean roto() { return malos > 30; }
-    @Override public void close() { if (d != null) d.close(); d = null; }
+    /** Al cerrar bien con el gráfico sano se borra la marca: salir antes de las primeras miradas no es una caída. */
+    @Override public void close() { boolean sano = d != null && malos == 0 && con.equals("gráfico"); if (d != null) d.close(); d = null; if (sano) marca(false); }
 }
