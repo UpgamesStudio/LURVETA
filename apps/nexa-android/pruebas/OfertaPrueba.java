@@ -19,6 +19,7 @@ public class OfertaPrueba {
         ok("en Gratis, el horario no dice que lo demás de «Contesto por ti» sigue igual", !Oferta.dicho("contesto_fino", "avanzado", false).contains("sigue igual") && Oferta.dicho("contesto_fino", "avanzado", true).endsWith("Lo demás de «Contesto por ti» sigue igual."), Oferta.dicho("contesto_fino", "avanzado", false));
         ok("en Gratis no dice que sus rutinas siguen", !Oferta.dicho("varios_equipos", "avanzado", false).contains("siguen igual"), Oferta.dicho("varios_equipos", "avanzado", false));
         ok("con la publicación lista, «di publícala»; sin preparar nada, no", Oferta.cuerpo("publicar_luego", true).contains("«publícala»") && !Oferta.cuerpo("publicar_luego", false).contains("«publícala»"), "");
+        for (String id : Oferta.ids()) for (boolean mejora : new boolean[] { false, true }) ok("cabe en su hoja, seis renglones: " + id, Oferta.cuerpo(id, mejora).length() <= 154, Oferta.cuerpo(id, mejora).length() + " " + Oferta.cuerpo(id, mejora));
         ok("páginas: si las trae Premium, dice los dos planes", Oferta.creaciones("premium").equals("Crear páginas, modelos y archivos viene con Premium y con Avanzado."), Oferta.creaciones("premium"));
         ok("páginas: hoy el servidor las da con Avanzado, y eso dice", Oferta.creaciones("avanzado").equals("Crear páginas, modelos y archivos viene con Avanzado."), Oferta.creaciones("avanzado"));
         // El código: ninguna otra pieza arma una hoja de plan por su cuenta. Las que ofrecen algo más (encargos y creaciones) preguntan antes si se puede
