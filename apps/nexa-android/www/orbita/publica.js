@@ -143,10 +143,10 @@
    * El servidor pregunta antes de cobrar («Ya lo compraste hace 5 minutos…»). Ningún botón viene marcado, y el de comprar queda
    * arriba: donde estaba «Pagar» está el que no compra, para que un doble toque no responda por la persona.
    */
-  P.pagoPregunta = function ({ texto, boton: si }, ac = {}) {
+  P.pagoPregunta = function ({ texto, boton: si, que, monto, moneda }, ac = {}) {
     let pide = false; const nacio = Date.now(), toca = fn => () => { if (!pide && Date.now() - nacio > 900) (fn || nada)(); };
     const compra = boton(656, 68, si, toca(ac.si), { tono: 'oscuro' }), no = boton(736, 68, 'No, no comprar', toca(ac.no), { tono: 'oscuro' });
-    const p = alTexto(cobro('pago-pregunta', cuenta(0), oculto(linea(64, '?', { p: 500, centro: true, lh: 62 })), 'Antes de pagar', 1, texto, [], [compra, no], ac));
+    const p = alTexto(cobro('pago-pregunta', cuenta(0), oculto(linea(64, '?', { p: 500, centro: true, lh: 62 })), 'Antes de pagar', 1, texto, [N(584, 54, h('div', { class: 'ob-pu-dato ob-pu-bajo' }, span(17, que, { p: 500 }), span(17, plata(monto, moneda), { p: 500 })))], [compra, no], ac));
     p.espera = v => { pide = !!v; compra.el.disabled = no.el.disabled = pide; compra.el.lastChild.textContent = pide ? 'Un momento' : si; };
     return p;
   };
