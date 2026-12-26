@@ -30,9 +30,10 @@ marca 'AL DIA' "$P" 60
 gancho "--es pase_borrar 1" 1; gancho "--es auto_borrar 1" 1
 decir 'nexa trae mis rutinas' 1; espera_n 'Primero, en el celular que las tiene' 1 25; gancho "--es oido 'gracias'" 3
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba/otro?haz=tiene&tramposo=1" > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n 'Algo no cuadra' 1 40; gancho "--es oido 'gracias'" 3
-# Se queda sin dar el número y empieza otra vez en los dos: vuelve a pedirlo
+# Se queda sin dar el número y lo pide otra vez, con el otro celular quieto y después empezando de nuevo en los dos: vuelve a preguntarlo
 otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; gancho "--es oido ''" 4; gancho "--es oido 'gracias'" 2
-otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; echo "la segunda vez: lo pide $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿Qué número te muestra'), no pudo $($ADB logcat -d -s ManosNexa | grep -c 'No pude conectarme con tu otro celular')"; foto e27-06-otra-vez; gancho "--es oido 'gracias'" 2
+decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; echo "dos veces seguidas: lo pide $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿Qué número te muestra')"; gancho "--es oido ''" 4; gancho "--es oido 'gracias'" 2
+otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 3 40; echo "la segunda vez: lo pide $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿Qué número te muestra'), no pudo $($ADB logcat -d -s ManosNexa | grep -c 'No pude conectarme con tu otro celular')"; foto e27-06-otra-vez; gancho "--es oido 'gracias'" 2
 marca 'OTRA VEZ' "$P" 60
 otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; gancho "--es oido 'uno uno uno uno uno uno'" 3; gancho "--es oido 'dos dos dos dos dos dos'" 3; gancho "--es pase_estado 1" 1; gancho "--es oido 'gracias'" 2
 otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; N=$(num); gancho "--es oido '$N'" 1; espera_n 'pase: el número coincide' 1 20; otro pasarlas > /dev/null

@@ -32,21 +32,21 @@ abre_app
 # La pública pregunta primero cuándo te oye (lámina 7-1): se elige como lo haría la persona
 if [ -n "$PUB" ]; then espera_web 'Cuándo quieres que te oiga' 10; webfoto e40-01-micro; gancho "--es web 'toca:Solo si toco'" 1; gancho "--es web 'toca:Seguir'" 4; fi
 # Primero «Lo que hago sola»: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
-en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; espera_web 'La guardo'; webfoto e19-15-app-nueva
+en_la_app 'cuando conecte los audífonos pon mi música y léeme los mensajes'; espera_web 'La guardo'; webfoto e19-15-app-nueva
 gancho "--es web 'toca:Guárdala'" 4; espera_web 'Lo que hago sola'; webfoto e19-16-app-lista
 marca 'LO QUE HAGO SOLA' "$P|web" 120; $ADB logcat -c || true
 # Los encargos, con la app recién abierta en su inicio. El que va se actualiza solo en la página, sin tocar nada
 abre_app
-en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-11-app-encarga
+en_la_app 'búscame tres portátiles de menos de dos millones y medio y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 5; casa 'encargo=avanza'; espera_web 'Sigo con tu encargo'; webfoto e21-12-app-voy
 marca 'EL QUE VA' "$P|web" 120
 # Termina con la app cerrada; al abrirla y pedirlos, ahí está lo que trajo
 $ADB shell am force-stop $QUIEN > /dev/null 2>&1; casa 'encargo=termina'; abre_app
-en_la_app 'muestrame mis encargos'; espera_web 'Tu tabla está lista'; webfoto e21-13-app-listo
+en_la_app 'muéstrame mis encargos'; espera_web 'Tu tabla está lista'; webfoto e21-13-app-listo
 gancho "--es web 'toca:Abrir'" 3; espera_web 'Terminé a las'; webfoto e21-14-app-abierto
 marca 'EN LA APP' "$P|web" 120
 # Si el servidor no dice cuántos encargos trae el mes, la hoja no inventa la cuenta
 casa 'mes=no'; abre_app
-en_la_app 'buscame dos bicicletas de menos de un millon y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-15-app-sin-mes
+en_la_app 'búscame dos bicicletas de menos de un millón y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-15-app-sin-mes
 $ADB shell settings put global private_dns_mode off
 marca 'SIN CUENTA DEL MES' "$P|web" 60
