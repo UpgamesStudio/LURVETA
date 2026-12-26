@@ -265,8 +265,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                     const pide = parseFloat(r.headers.get('retry-after')); salud.http429++;
                     if (limiteDe(cuerpo, r.headers, pide) === 'dia') { agotar(model, 'dia', Math.min(DESCANSO, Math.max(60e3, pide * 1000 || DESCANSO)), pide > 0 ? Date.now() + pide * 1000 : 0); saturados.delete(model); continue; }
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
-                    const ms = Math.min(60e3, Math.max(1000, (pide * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
-                    agotar(model, 'minuto', ms); saturados.add(model);
+                    const dice = (pide * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')), ms = Math.min(60e3, Math.max(1000, dice || 20e3));
+                    agotar(model, 'minuto', ms); if (dice) saturados.add(model); else saturados.delete(model);   // sin decir cuánto falta, nadie se queda esperando a ciegas: respaldo ya
                 }
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }
                 continue;
