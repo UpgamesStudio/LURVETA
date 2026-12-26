@@ -28,7 +28,7 @@ const DIA = 864e5, equipo = crypto.createHash('sha256').update('uno').digest('he
     // ── Se agota todo ──
     const C = mongoose.connection.collection.bind(mongoose.connection), hoy = Date.now();
     await Usuario.create([{ usuario: 'ana', createdAt: new Date(hoy - 3600e3) }, ...Array.from({ length: 9 }, (_, i) => ({ usuario: `otra${i}`, createdAt: new Date(hoy - 3600e3) }))]);
-    for (const u of ['ana', ...Array.from({ length: 9 }, (_, i) => `otra${i}`)]) { const req = { usuario: u, ip: '190.1.1.1', headers: { 'x-nexa-equipo': equipo }, nexa: { canal: 'publica' } }; if (!(await Grupos.frena(req, { Usuario, logger }))) await Grupos.anotar(req, 9e5); }
+    for (const u of ['ana', ...Array.from({ length: 9 }, (_, i) => `otra${i}`)]) { const req = { usuario: u, ip: '190.1.1.1', headers: { 'x-nexa-equipo': equipo }, nexa: { canal: 'publica' } }; await Grupos.cuenta(req, { Usuario, logger }); await Grupos.anotar(req, 9e5); }
     for (let i = 0; i < 30; i++) await Tope.anotar('openai/gpt-oss-120b', { entrada: 2e5, salida: 0 });
     const lleno = Bolsa.ajustes().planes.gratis, [V3, SEM] = require('../modulos/derechos').NEXA_PREMIUM, k = w => Math.floor((Date.now() - w.desfase) / w.ms);
     const agota = u => { const base = Bolsa.repoMongo(mongoose); Bolsa.usar({ repo: { ...base, lee: async x => (x === u ? { s: { k: k(SEM), p: lleno.semana, a: lleno.semana, m: 0 }, v: { k: k(V3), p: lleno.ventana, a: lleno.ventana, m: 0 }, d: { k: Math.floor((Date.now() - V3.desfase) / DIA), u: 9e9, mano: 999, ids: [] } } : base.lee(x)) } }); };
@@ -37,7 +37,8 @@ const DIA = 864e5, equipo = crypto.createHash('sha256').update('uno').digest('he
     console.log('\nCon todo agotado, lo demás se frena');
     let r = await pedir('/nexus/chat', 'ana', { mensaje: 'explícame qué es la fotosíntesis', contexto: { pestana: 'app' } });
     nota(await Tope.lleno() && r.b.sinCupo === 'tope' && /se acabó/.test(r.b.texto), 'el chat: el tope del día', r.b);
-    r = await pedir('/nexus/plan', 'ana', { frase: 'haz algo raro', acciones: ['abrir_app'] }); nota(r.c === 429 && r.b.motivo === 'CUENTAS_NUEVAS' && !r.b.ayuda, 'el plan: las cuentas nuevas', r.b);
+    const tope = process.env.NEXA_TOPE_DIA_USD; delete process.env.NEXA_TOPE_DIA_USD; r = await pedir('/nexus/chat', 'ana', { mensaje: 'explícame qué es la fotosíntesis', contexto: { pestana: 'app' } }); process.env.NEXA_TOPE_DIA_USD = tope; nota(r.b.sinCupo === 'cuentas' && /muchas cuentas nuevas/.test(r.b.texto), 'y, sin ese tope, el de las cuentas nuevas', r.b);
+    process.env.NEXA_BOLSA_ASISTENCIA_USD = '0'; r = await pedir('/nexus/plan', 'ana', { frase: 'haz algo raro', acciones: ['abrir_app'] }); nota(r.c === 429 && !r.b.ayuda, 'el plan: «Tu uso de Nexa»', r.b);
     const permitir = Limites.permitir; Limites.permitir = async () => false;   // y los límites por minuto
 
     console.log('\nLa respuesta de ayuda sale completa');

@@ -217,8 +217,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
         if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
         if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica' || req.esAyuda) return false;   // un recado de ayuda no gasta ni se frena por los topes del día
-        const freno = await Grupos.frena(req, { Usuario, frase: req.body?.frase || req.body?.tarea, logger });   // muchas cuentas nuevas de una misma persona
-        if (freno) return res.status(429).json(freno), true;
+        await Grupos.cuenta(req, { Usuario, logger });   // solo suma lo que gaste: la asistencia no se frena
         if (Bolsa.activa() && await Bolsa.abrir(req, await cuenta(req.usuario), { logger })) return false;   // «Tu uso de Nexa»: se cierra en el `finally` de cada ruta
         if (Bolsa.activa()) return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
         if (await Limites.permitir(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]])) return false;

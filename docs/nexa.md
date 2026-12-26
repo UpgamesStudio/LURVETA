@@ -139,7 +139,7 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
 | `NEXA_TOPE_DIA_USD` | Tope de gasto en IA al día, en dólares, sumando todas las cuentas (apagado). Ver abajo |
-| `NEXA_GRUPOS=1` | Limita la ayuda con IA de muchas cuentas nuevas de una misma persona (apagado). Ver abajo |
+| `NEXA_GRUPOS=1` | Pausa por un día conversar, Blogs y la IA de las búsquedas en muchas cuentas nuevas de una misma persona (apagado). Ver abajo |
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
 | `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
 | `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
@@ -168,8 +168,9 @@ cambia: todo sigue siendo solo del dueño.
 `modulos/nexus/grupos.js`, con las reglas y los números arriba del archivo. Solo cuentas de menos de 7 días, sin plan y sin compras.
 
 - **Mismo celular:** la app manda `X-Nexa-Equipo` (64 letras y números en hexadecimal: el SHA-256 de un identificador que no pida permisos).
-- **Al limitar:** `429 { code: 'ASISTENCIA_TOPE', motivo: 'CUENTAS_NUEVAS', error }`. Quedan las miradas de `NEXA_GRUPOS_MIRADAS` y lo que hace el
-  teléfono. No pasan por aquí el chat, la respuesta de ayuda ni la versión de prueba del dueño.
+- **Al limitar** se pausa lo mismo que con el tope diario: el chat contesta sin IA (`sinCupo: 'cuentas'`), y el tutor y Blogs responden `429`.
+- **La asistencia solo se cuenta, nunca se frena:** ahí puede venir una emergencia. Para limitarla algún día hace falta en el servidor la regla de
+  emergencias del teléfono (`Negacion.java`), y en la duda dejar pasar. Tampoco se frenan la respuesta de ayuda ni la versión del dueño.
 - **Qué se guarda** (`nexa_grupos`, dos días): códigos que cambian cada día y el gasto. Ni la dirección ni el celular.
 
 ## «Tu uso de Nexa» (NEXA_BOLSA)

@@ -1,5 +1,5 @@
 /**
- * Muchas cuentas nuevas de una misma persona (NEXA_GRUPOS): a quién limita y, sobre todo, a quién no: una familia, un centro para personas
+ * Muchas cuentas nuevas de una misma persona (NEXA_GRUPOS): qué se les pausa, que la asistencia nunca se frena y a quién no toca: una familia, un centro para personas
  * ciegas y miles de celulares con la misma dirección del operador. MongoDB en memoria. Autónomo: `node test/nexaGrupos.test.js`.
  */
 'use strict';
@@ -21,13 +21,19 @@ const DIA = 864e5, equipo = n => crypto.createHash('sha256').update('equipo ' + 
     const G = require('../modulos/nexus/grupos'), registros = [], logger = { debug() {}, info: x => registros.push(x), warn: x => registros.push('AVISO ' + x), error: x => registros.push('ERROR ' + x) };
     let n = 0;
     const cuenta = async (extra = {}) => { const usuario = `c${++n}`; await Usuario.create({ usuario, createdAt: new Date(Date.now() - 3600e3), ...extra }); return usuario; };
-    /** Una ayuda que costó `usd`, desde un celular y una conexión. → lo que contestaría el servidor (null = la hace). */
-    const ayuda = async (usuario, { e, ip = '190.0.0.1', usd = 0.01, ...o } = {}) => { const req = { usuario, ip, headers: e ? { 'x-nexa-equipo': equipo(e) } : {}, nexa: { canal: 'publica' } }; const r = await G.frena(req, { Usuario, logger, ...o }); if (!r) await G.anotar(req, Math.round(usd * 1e6)); return r; };
+    /** Una ayuda de asistencia que costó `usd` (0: ninguna), desde un celular y una conexión. → ¿la cuenta quedó limitada para conversar? */
+    const ayuda = async (usuario, { e, ip = '190.0.0.1', usd = 0.01 } = {}) => {
+        const req = { usuario, ip, headers: e ? { 'x-nexa-equipo': equipo(e) } : {}, nexa: { canal: 'publica' } };
+        const limitada = await G.frena(req, usuario, { Usuario, logger });
+        if (usd) { nota2(await G.cuenta(req, { Usuario, logger }) === undefined); await G.anotar(req, Math.round(usd * 1e6)); }
+        return limitada;
+    };
+    const nota2 = ok => { if (!ok) nota(false, 'contar una ayuda no devuelve nada que la pueda frenar'); };
     const docs = () => mongoose.connection.collection('nexa_grupos').countDocuments({});
     const cuantas = l => l.filter(Boolean).length;
 
     console.log('\nApagado: todo igual');
-    const x = await cuenta(); nota((await ayuda(x, { e: 'x', usd: 90 })) === null && (await docs()) === 0, 'no limita ni guarda nada');
+    const x = await cuenta(); nota((await ayuda(x, { e: 'x', usd: 90 })) === false && (await docs()) === 0, 'no limita ni guarda nada');
     process.env.NEXA_GRUPOS = '1';
 
     console.log('\nA quién no toca');
@@ -46,37 +52,38 @@ const DIA = 864e5, equipo = n => crypto.createHash('sha256').update('equipo ' + 
     l = []; for (const u of viejas) { await ayuda(u, { e: 'viejas', usd: 1.4 }); l.push(await ayuda(u, { e: 'viejas' })); } nota(cuantas(l) === 0, 'cuentas de más de 7 días');
 
     console.log('\nUna persona con 40 cuentas');
-    const abuso = async o => { const us = [], freno = []; let gasto = 0; for (let i = 0; i < 40; i++) us.push(await cuenta()); for (const u of us) { let r = null; for (let k = 0; k < 14 && !r; k++) { r = await ayuda(u, { ...o, usd: 0.1 }); if (!r) gasto += 0.1; } freno.push(r); } return { us, freno, gasto }; };
-    let a = await abuso({ e: 'granja', ip: '190.9.9.9' });
-    nota(cuantas(a.freno) >= 32 && a.gasto < 12, 'en un celular: desde la octava ya no gastan', `${cuantas(a.freno)} limitadas, US$${a.gasto.toFixed(2)} de 56`);
-    const f = a.freno.at(-1); nota(f.code === 'ASISTENCIA_TOPE' && f.motivo === 'CUENTAS_NUEVAS' && /muchas cuentas nuevas.*12 de la noche, hora de Colombia.*teléfono hace solo.*20 miradas.*emergencia siguen igual/.test(f.error) && !/premium|plan/i.test(f.error), 'lo dice claro, sin ofrecer un plan', f.error);
-    const g = await abuso({ ip: '190.9.9.10' }); nota(cuantas(g.freno) >= 30 && g.gasto < 40, 'en varios celulares o sin decirlo, por la conexión: se limitan las de gasto muy alto', `${cuantas(g.freno)} limitadas, US$${g.gasto.toFixed(2)} de 56`);
-    const d = 'granja', ultima = a.us.at(-1), primera = a.us[0];
-    l = []; for (let i = 0; i < 25; i++) l.push(await ayuda(ultima, { e: d, ip: '190.9.9.9', usd: 0.0035, mirada: true })); nota(cuantas(l) === 5 && l[19] === null && /20 miradas de cámara de hoy ya se usaron/.test(l[24].error), 'a cada una le quedan 20 miradas al día');
-    nota((await ayuda(ultima, { e: d, frase: 'ayúdame, me caí y no puedo levantarme' })) === null && (await ayuda(ultima, { e: d, frase: 'llama a la policía' })) === null && !!(await ayuda(ultima, { e: d, frase: 'pon música de salsa' })), 'una frase de emergencia pasa siempre');
-    await LiveTx.create({ usuario: a.us[1], metodo: 'paypal', estado: 'ok' }); for (const [i, k] of [[2, 'planHasta'], [4, 'avanzadoHasta']]) await Usuario.updateOne({ usuario: a.us[i] }, { $set: { [k]: new Date(Date.now() + DIA) } });
-    nota(!!(await ayuda(primera, { e: d })) && (await ayuda(a.us[1], { e: d })) === null && (await ayuda(a.us[2], { e: d })) === null && (await ayuda(a.us[4], { e: d })) === null, 'quien compró algo o tiene plan no se limita, aunque use ese celular');
-    const dueno = await cuenta(); nota((await G.frena({ usuario: dueno, ip: '190.9.9.9', headers: { 'x-nexa-equipo': equipo(d) }, nexa: { sinLimites: true } }, { Usuario })) === null, 'la versión de prueba del dueño tampoco');
+    const abuso = async o => { const us = []; for (let i = 0; i < 40; i++) us.push(await cuenta()); for (const u of us) for (let k = 0; k < 10; k++) await ayuda(u, { ...o, usd: 0.1 }); const freno = []; for (const u of us) freno.push(await ayuda(u, { ...o, usd: 0 })); return { us, freno }; };
+    const d = 'granja', a = await abuso({ e: d, ip: '190.9.9.9' }); nota(cuantas(a.freno) === 40, 'en un celular: las 40 quedan limitadas', String(cuantas(a.freno)));
+    const g = await abuso({ ip: '190.9.9.10' }); nota(cuantas(g.freno) === 40, 'en varios celulares o sin decirlo, por la conexión', String(cuantas(g.freno)));
+    const Agotada = require('../modulos/nexus/iaAgotada'), dice = Agotada.texto('cuentas', 'telefono');
+    nota(/muchas cuentas nuevas.*no puedo conversar en esta cuenta hasta las 12 de la noche, hora de Colombia.*Leerte la pantalla, mirar con la cámara, llamar.*emergencia siguen/.test(dice) && ['telefono', 'chat', undefined].every(x => !/premium|plan/i.test(Agotada.texto('cuentas', x))), 'lo dice claro, sin ofrecer un plan', dice);
+    const primera = a.us[0]; await LiveTx.create({ usuario: a.us[1], metodo: 'paypal', estado: 'ok' }); for (const [i, k] of [[2, 'planHasta'], [4, 'avanzadoHasta']]) await Usuario.updateOne({ usuario: a.us[i] }, { $set: { [k]: new Date(Date.now() + DIA) } });
+    nota(await ayuda(primera, { e: d }) === true && (await Promise.all([1, 2, 4].map(i => ayuda(a.us[i], { e: d })))).every(x => x === false), 'quien compró algo o tiene plan no se limita, aunque use ese celular');
+    const dueno = await cuenta(); nota(await G.frena({ ip: '190.9.9.9', headers: { 'x-nexa-equipo': equipo(d) }, nexa: { sinLimites: true } }, dueno, { Usuario }) === false, 'la versión de prueba del dueño tampoco');
 
     console.log('\nPor las rutas de verdad');
     const rutas = {}, sigue = (q, s, nx) => nx(), app = Object.fromEntries(['get', 'post', 'put', 'delete'].map(k => [k, (r, ...fs) => { rutas[`${k} ${r}`] = fs; }]));
     require('../rutas/nexus').registrar(app, { verificarToken: sigue, usuarioOpcional: q => q.usuario, Juego: {}, Usuario, logger, config: {}, LINKS_PERMITIDOS: [] }); require('../rutas/nexusManos').registrar(app, { verificarToken: sigue, Usuario, logger });
     const pedir = async (ruta, usuario, body) => { const res = { c: 200, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; }, set() { return this; } }, req = { usuario, body, query: {}, headers: { 'x-nexa-canal': 'publica', 'x-nexa-equipo': equipo(d) }, ip: '190.9.9.9' }, fs = rutas[ruta]; let i = 0; const nx = async () => { const fn = fs[++i]; if (fn) await fn(req, res, nx); }; llamadas = 0; await fs[0](req, res, nx); return res; };
-    const RUTAS = [['plan', { frase: 'haz algo raro', acciones: ['abrir_app'] }], ['manos', { tarea: 'sube el brillo', paso: 1, pantalla: {} }], ['asistir', { modo: 'describir', texto: 'Una pantalla' }], ['redactar', { dicho: 'dile que ya llego' }]];
-    for (const [k, b] of RUTAS) { const r = await pedir(`post /nexus/${k}`, primera, b); nota(r.c === 429 && r.b.motivo === 'CUENTAS_NUEVAS' && llamadas === 0, `${k}: 429 sin llamar a la IA`, `${r.c} ${JSON.stringify(r.b)}`); }
-    let r = await pedir('post /nexus/pantalla', a.us[3], { imagen: PNG }); nota(r.c === 200 && llamadas === 1, 'pantalla: mira, dentro de sus 20', JSON.stringify(r.b));
-    r = await pedir('post /nexus/plan', primera, { frase: 'auxilio, me están robando', acciones: ['abrir_app'] }); nota(r.c === 200 && llamadas === 1, 'plan con una emergencia: se atiende');
+    console.log('  La asistencia de una cuenta limitada nunca se frena');
+    const RUTAS = [['plan', { frase: 'haz algo raro', acciones: ['abrir_app'] }], ['manos', { tarea: 'sube el brillo', paso: 1, pantalla: {} }], ['asistir', { modo: 'describir', texto: 'Una pantalla' }], ['redactar', { dicho: 'dile que ya llego' }], ['pantalla', { imagen: PNG }]];
+    for (const [k, b] of RUTAS) { const r = await pedir(`post /nexus/${k}`, primera, b); nota(llamadas > 0 && r.b.motivo !== 'CUENTAS_NUEVAS', `${k}: llega a la IA`, `${r.c} ${JSON.stringify(r.b)}`); }
+    // Las que el servidor rechazaba porque no las reconocía como emergencia
+    const PELIGRO = ['llama a emergencias', 'se está quemando la casa', 'mi papá no despierta', 'no puedo respirar', 'me estoy ahogando', 'me caí y no puedo levantarme', 'hay un incendio en el edificio', 'mi hijo no respira', 'se me metieron a la casa', 'me están robando', 'me están siguiendo y tengo miedo', 'hubo un accidente, hay un herido', 'mi abuela está fría y no se mueve', 'huele a gas'];
+    const mal2 = []; for (const frase of PELIGRO) for (const [k, b] of [['plan', { frase, acciones: ['abrir_app'] }], ['manos', { tarea: frase, paso: 1, pantalla: {} }]]) { salto += 5e3; const r = await pedir(`post /nexus/${k}`, primera, b); if (r.c === 429 || !llamadas) mal2.push(`${k}: ${frase} → ${r.c}`); }
+    nota(!mal2.length, `${PELIGRO.length} frases de peligro pasan todas, en plan y en manos`, mal2.join('\n'));
+    let mira = 0; for (let i = 0; i < 25; i++) { const r = await G.cuenta({ usuario: primera, ip: '190.9.9.9', headers: { 'x-nexa-equipo': equipo(d) }, nexa: {} }, { Usuario, logger }); if (r === undefined) mira++; } nota(mira === 25, 'ni la cámara tiene ya un número de miradas');
     const sola = await cuenta(); const antes = await docs(); await Promise.all(Array.from({ length: 8 }, () => ayuda(sola, { e: 'sola', ip: '190.3.3.3', usd: 0.01 }))); const S = (await mongoose.connection.collection('nexa_grupos').find({}).toArray()).at(-1);
     nota((await docs()) === antes + 1 && S.u === 80000 && S.e.length === 1 && S.c.length === 1, 'ocho a la vez: un solo registro y no se pierde nada', JSON.stringify(S));
 
     console.log('\nQué se guarda');
     const todo = JSON.stringify(await mongoose.connection.collection('nexa_grupos').find({}).toArray());
-    nota(!/190\.|181\.|186\./.test(todo) && !todo.includes(equipo(d)) && !/"(?:c|op)\d+"/.test(todo) && Object.keys(S).every(k => ['_id', 'u', 'm', 's', 'expira', 'e', 'c'].includes(k)), 'ni la dirección, ni el celular, ni la cuenta: solo códigos y el gasto');
+    nota(!/190\.|181\.|186\./.test(todo) && !todo.includes(equipo(d)) && !/"(?:c|op)\d+"/.test(todo) && Object.keys(S).every(k => ['_id', 'u', 'expira', 'e', 'c'].includes(k)), 'ni la dirección, ni el celular, ni la cuenta: solo códigos y el gasto');
     nota(+S.expira - Date.now() <= 2 * DIA, 'se borra solo a los dos días'); nota(!registros.some(t => /ERROR|AVISO/.test(t)) && !registros.some(t => /nexa grupos/.test(t) && /\d/.test(t)), 'los registros tampoco dicen quién');
     for (let i = 0; i < 9; i++) await ayuda(sola, { e: `inventado${i}`, ip: `10.0.0.${i}` }); const I = await mongoose.connection.collection('nexa_grupos').findOne({ _id: S._id }); nota(I.e.length === 5 && I.c.length === 5, 'inventar celulares no hace crecer el registro');
-    salto += Date.parse('2027-01-13T05:00:10Z') - Date.now(); nota((await ayuda(primera, { e: d, ip: '190.9.9.9' })) === null, 'a las 12 de la noche en Colombia empieza de cero');
+    salto += Date.parse('2027-01-13T05:00:10Z') - Date.now(); nota((await ayuda(primera, { e: d, ip: '190.9.9.9' })) === false, 'a las 12 de la noche en Colombia empieza de cero');
     const hoy = (await mongoose.connection.collection('nexa_grupos').find({}).toArray()).at(-1); nota(!todo.includes(hoy.e[0]) && !todo.includes(hoy.c[0]), 'y los códigos del otro día no se pueden unir con los de ayer');
-    const B = G.usar({ entrar: async () => { throw new Error('sin base'); } }); nota(B === undefined && (await ayuda(primera, { e: d })) === null, 'si la base falla, no limita a nadie');
+    const B = G.usar({ entrar: async () => { throw new Error('sin base'); } }); nota(B === undefined && (await ayuda(primera, { e: d })) === false, 'si la base falla, no limita a nadie');
 
     console.log(`\nCuentas nuevas: ${bien} bien, ${mal} mal`);
     await mongoose.disconnect(); await m.stop(); process.exit(mal ? 1 : 0);

@@ -144,7 +144,7 @@ async function esDueno(usuario, deps) {
 const recorte = o => { const s = JSON.stringify(o); return s.length > 3500 ? s.slice(0, 3500) + '…' : s; };
 
 /**
- * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium, tope: sin IA por el tope del día }
+ * @param {object} p { mensaje, historial:[{rol,texto}], usuario|null, contexto, gustos, premium, tope: sin IA hoy, 'tope' (el gasto del día) o 'cuentas' (muchas cuentas nuevas) }
  * @param {object} deps dependencias para las herramientas
  * @returns {Promise<{texto, items, acciones, fuente, herramientas, intencion, limitada}>}
  */
@@ -169,7 +169,7 @@ async function responder(p, deps) {
     previos.forEach((h, i) => mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol !== 'assistant' ? LARGO_USUARIO : i === ultimaConCodigo && i >= previos.length - 4 ? LARGO_CODIGO : LARGO_NEXA).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') }));
     mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
 
-    let texto = '', fuente = null, motivo = p.tope ? 'tope' : llm.disponible() ? 'sin_respuesta' : 'sin_clave';
+    let texto = '', fuente = null, motivo = p.tope ? p.tope : llm.disponible() ? 'sin_respuesta' : 'sin_clave';
     const conIA = !p.tope && llm.disponible();
     // Lo que la intención deja claro se consulta AQUÍ, antes de llamar al modelo (son lecturas baratas y con caché):
     // el modelo recibe el dato oficial ya en la primera vuelta. Ahorra una ronda entera (tokens y segundos), evita que
@@ -247,7 +247,7 @@ async function responder(p, deps) {
         }
     }
 
-    const limitada = !texto, agotada = !limitada ? null : p.tope ? 'tope' : llm.sinCupo({ rapido: !p.premium });
+    const limitada = !texto, agotada = !limitada ? null : p.tope ? p.tope : llm.sinCupo({ rapido: !p.premium });
     let aviso = null;
     if (limitada) {
         // Lo que el modelo alcanzó a proponer no se mezcla con el respaldo: empieza limpio

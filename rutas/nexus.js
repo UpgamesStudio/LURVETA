@@ -231,7 +231,7 @@ function registrar(app, deps) {
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
         // Se acabó el gasto del día entre todas las cuentas: contesta lo que se pueda sin IA. Va antes del cupo: ni gasta ni ofrece planes
-        const tope = await TopeDia.lleno();
+        const tope = await TopeDia.lleno() ? 'tope' : await Grupos.frena(req, usuario, { Usuario, logger }) ? 'cuentas' : null;   // o muchas cuentas nuevas de una misma persona
         let reserva = tope ? { via: 'tope', devuelta: true } : null;
         try { reserva ||= await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
         if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
@@ -317,8 +317,7 @@ function registrar(app, deps) {
         if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
         const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
         if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        const freno = await Grupos.frena(req, { Usuario, mirada: true, logger });   // muchas cuentas nuevas de una misma persona
-        if (freno) return res.status(429).json(freno);
+        await Grupos.cuenta(req, { Usuario, logger });   // solo suma lo que gaste: la asistencia no se frena
         // Preguntar por lo que ve en realidad aumentada es una comodidad: gasta como conversar (y no la mitad, como la asistencia)
         let mira = null;
         if (req.body?.para === 'realidad' && conBolsa(req)) {
@@ -350,8 +349,7 @@ function registrar(app, deps) {
         const v = Asistir.validar(req.body || {});
         if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que hay que leer o la pregunta.' });
         if (!(await Limites.permitir(`asistir:${usuario}`, [[Limites.MIN, 20]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
-        const freno = await Grupos.frena(req, { Usuario, logger });
-        if (freno) return res.status(429).json(freno);
+        await Grupos.cuenta(req, { Usuario, logger });
         if (await noAlcanza(req, false)) return sinAsistencia(res);
         try {
             const r = await Asistir.asistir(v);
@@ -444,7 +442,7 @@ function registrar(app, deps) {
             const lim = limBuscar('b:' + (yo || req.ip));
             if (lim) return res.status(429).json({ ok: false, error: lim });
             // La IA (de pago) solo con sesión; sin sesión se interpretan los filtros con las reglas
-            const r = await filtrosNexus.interpretar(q, { conIA: !!yo && req.body?.ia !== false });
+            const r = await filtrosNexus.interpretar(q, { conIA: !!yo && req.body?.ia !== false && !(await Grupos.frena(req, yo, { Usuario, logger })) });
             const items = await filtrosNexus.buscar(r.filtros, { Juego });
             res.json({ ok: true, filtros: r.filtros, entendido: filtrosNexus.resumen(r.filtros), explicacion: r.explicacion || '', fuente: r.fuente, total: items.length, items });
         } catch (e) {

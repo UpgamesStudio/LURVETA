@@ -18,6 +18,7 @@ on:
       - 'modulos/nexus/ayuda-frases.json'
       - 'test/nexaAyuda.test.js'
       - 'test/nexaAyudaTopes.test.js'
+      - 'test/nexaPausas.test.js'
       - '.github/workflows/creaciones-servidor.yml'
 permissions:
   contents: read
@@ -43,6 +44,7 @@ jobs:
       - run: node test/nexaGrupos.test.js
       - run: node test/nexaAyuda.test.js
       - run: node test/nexaAyudaTopes.test.js
+      - run: node test/nexaPausas.test.js
       - run: node test/nexaPremium.test.js
       - run: node test/nexaPantalla.test.js
       - run: node test/nexaApp06.test.js
