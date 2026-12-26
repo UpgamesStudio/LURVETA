@@ -21,7 +21,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: ${{ startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
+  RAMA_CAPTURAS: ${{ startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'oido-dos-pasos') && 'capturas-nexa-oido-dos-pasos' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -125,6 +125,24 @@ jobs:
             git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
             ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
           } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
+      # Rama de medición del segundo paso de «nexa»: whisper.cpp (MIT, versión fija) y el modelo base de Whisper (MIT) se traen
+      # y el puente se compila con el NDK aquí, ANTES de que exista la llave: así ningún código de terceros corre con ella.
+      - name: Segundo paso por texto (solo en la rama de medición)
+        if: contains(github.head_ref || github.ref_name, 'oido-dos-pasos')
+        run: |
+          set -e
+          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp "$RUNNER_TEMP/whisper.cpp"
+          [ "$(git -C "$RUNNER_TEMP/whisper.cpp" rev-parse HEAD)" = "96ec4d9823e9d0211944172da35f9f29134af990" ] || { echo "whisper.cpp no es la versión fija"; exit 1; }
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          A=apps/nexa-android/android/app/src/main
+          cmake -S "$A/cpp" -B "$RUNNER_TEMP/oido-texto" -DWHISPER_DIR="$RUNNER_TEMP/whisper.cpp" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release > "$RUNNER_TEMP/salida/oido-texto-cmake.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/salida/oido-texto-cmake.txt"; exit 1; }
+          cmake --build "$RUNNER_TEMP/oido-texto" -j 4 > "$RUNNER_TEMP/salida/oido-texto-compila.txt" 2>&1 || { tail -60 "$RUNNER_TEMP/salida/oido-texto-compila.txt"; exit 1; }
+          mkdir -p "$A/jniLibs/arm64-v8a" "$A/assets/oido-texto"
+          cp "$RUNNER_TEMP/oido-texto/liboido_texto.so" "$A/jniLibs/arm64-v8a/"
+          curl -fsSL --retry 3 -o "$A/assets/oido-texto/ggml-base-q5_1.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
+          ls -la "$A/jniLibs/arm64-v8a/" "$A/assets/oido-texto/" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
+          sha256sum "$A/assets/oido-texto/ggml-base-q5_1.bin" "$A/jniLibs/arm64-v8a/liboido_texto.so" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
       # La misma frase da siempre la misma llave. Sin el secreto, la firma es la de prueba de esta máquina y cambia cada vez.
       # Un PR que venga de otro repositorio (fork) no recibe el secreto: GitHub no se lo pasa, y aquí sale «fija=no».
       # La clave derivada se enmascara en los registros; la frase ya la enmascara GitHub por ser un secreto.
@@ -266,7 +284,8 @@ jobs:
       # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
       max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 14 || 16 }}
       matrix:
-        tramo: ['33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        # En la rama de medición del segundo paso solo se compila la APK y se prueban los tramos del oído (Whisper corre en el OPPO)
+        tramo: ${{ fromJSON(contains(github.head_ref || github.ref_name, 'oido-dos-pasos') && '["32","39"]' || '["33","37","38","39","40","34","35","36","27","28","16","18","24","25","26","20","22","32","23","21","19","15","17","04","05","06","07","08","09","10","11","12","13","14"]') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -326,6 +345,8 @@ jobs:
           path: ${{ runner.temp }}/partes
       - name: Juntar los tramos
         id: juntar
+        env:
+          SOLO_OIDO: ${{ contains(github.head_ref || github.ref_name, 'oido-dos-pasos') && '1' || '' }}
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
@@ -334,7 +355,7 @@ jobs:
           {
             for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
-              if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
+              if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; elif [ -z "$SOLO_OIDO" ]; then echo "✗ el tramo $t no dejó resumen"; fi
             done
           } > todo.txt
           bien=$(grep -c '^✓' todo.txt || true); mal=$(grep -c '^✗' todo.txt || true)
