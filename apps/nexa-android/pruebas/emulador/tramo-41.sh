@@ -32,4 +32,4 @@ fi
 falla 403; ayuda 'la beta cerrada'; decir 'nexa baja el brillo' 1; espera_n 'fin ok' 1 20; gancho "--es oido 'gracias'" 2; marca 'CERRADA' "$P" 20
 gancho "--es olvida 1" 1; falla 426; decir 'nexa haz esa cosa de los ajustes rapidos' 1; sleep 12; limpia; ayuda 'una versión vieja'
 falla no; red disable; ayuda 'internet apagado'; decir 'nexa sube el brillo' 1; espera_n 'fin ok' 1 20; gancho "--es oido 'gracias'" 2; marca 'SIN INTERNET' "$P" 20; red enable
-gancho "--es olvida 1" 1; decir 'nexa pon algo tranquilo' 1; espera_n 'fin ok' 1 40; marca 'VUELVE' "$P" 20
+gancho "--es olvida 1" 1; decir 'nexa deja el celular en algo tranquilo' 1; espera_n 'fin ok' 1 40; marca 'VUELVE' "$P" 20

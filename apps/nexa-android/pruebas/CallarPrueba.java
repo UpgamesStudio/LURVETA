@@ -50,6 +50,17 @@ public class CallarPrueba {
         for (String d : new String[] { "para", "pausa", "nexa para", "pausa eso", "pare por favor" }) ok(Callar.esPausa(d), "«" + d + "» es pausar");
         for (String d : new String[] { "cállate", "para la música ya", "gracias" }) ok(!Callar.esPausa(d), "«" + d + "» no es solo pausar");
         for (String x : new String[] { "para de hablar", "deja de escuchar", "guarda silencio", "haz silencio", "no hables más", "que te calles", "quédate callada", "ya no te necesito", "nexa, guarda silencio por favor" }) ok(Callar.de(x) == Callar.Fuerza.FUERTE, "calla: " + x);
+        // La cuenta atrás de un envío, una llamada o una publicación: cualquier «no», de tú, de usted o de vos, lo para. En la duda no sale
+        for (String d : new String[] { "no", "no lo mandes", "no lo mande", "no lo mandés", "no la llame", "no la llames", "no la llamés", "no le escriba", "no lo envíe", "no lo haga", "no publique", "no la publique todavía", "cancele", "cancelá", "cancélelo", "cancele la llamada",
+            "cancela el mensaje", "mejor no", "no mejor no", "espere", "esperá", "espérese", "espéreme un momento", "aguante", "aguantá", "déjelo así", "déjalo", "dejá", "dejalo quieto", "detenga eso", "deténgase", "frene", "frená", "pare", "pará", "párelo", "quieta", "todavía no", "aún no", "después",
+            "mejor luego", "me equivoqué", "ese no era", "a ella no", "uy no no no", "ay, ese no", "nexa no lo mande por favor", "cámbielo", "cambiá eso", "borre eso", "bórralo", "corrige eso", "olvídelo", "olvidate", "un momento", "un segundito no", "ya no", "no señora", "no gracias", "cállate", "apágate", "eso no era así" })
+            ok(Callar.para(d), "«" + d + "» debería parar la cuenta atrás");
+        for (String d : new String[] { "", "sí", "dale", "mándalo ya", "mándelo", "envíalo", "hágale", "de una", "ya", "gracias", "listo", "ok", "sí señora", "claro que sí", "correcto" }) ok(!Callar.para(d), "«" + d + "» no para la cuenta atrás");
+        // …y mientras trabaja, la frase entera de cancelar, también de usted y de vos
+        for (String d : new String[] { "cancele", "cancele eso", "no la llame", "no lo mande", "nexa, no lo haga", "espérese", "cancelá", "frene", "no la llamés", "pare eso" }) ok(Callar.frena(d), "«" + d + "» frena lo que hace");
+        for (String d : new String[] { "no suba el volumen", "dile a Nati que no lo mande", "espera a mi mamá en la puerta", "llama a mamita", "no llegues tarde le digo siempre" }) ok(!Callar.frena(d), "«" + d + "» no es cancelar");
+        for (String d : new String[] { "no la llame", "espéreme", "aguante", "después" }) ok(!Callar.cancelaDictado(d), "dictando, «" + d + "» es el mensaje");
+        for (String d : new String[] { "cancele", "no lo mande" }) ok(Callar.cancelaDictado(d), "dictando, «" + d + "» cancela");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

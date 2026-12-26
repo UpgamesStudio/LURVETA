@@ -78,6 +78,11 @@ gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 1 30; sleep 2; 
 gancho "--es oido 'más tarde'" 1; espera_n 'panel: dice «¿A qué hora la dejo?' 1 25; gancho "--es oido 'en tres horas'" 1; espera_n 'panel: dice «Listo, dejo «Musicor» para' 2 25; gancho "--es oido 'gracias'" 3
 gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 2 30; sleep 2; gancho "--es oido 'claro que no'" 1; espera_n 'panel: dice «Listo, no la publico. Sigue guardada' 1 25; gancho "--es oido 'gracias'" 3
 gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 3 30; sleep 2; gancho "--es oido 'sí, espera'" 1; espera_n 'panel: dice «Listo, no la publico. Sigue guardada' 2 25; gancho "--es oido 'gracias'" 3
+# Nadie contesta: no insiste ni publica, la hoja se queda un rato, y «nexa, más tarde» todavía vale
+marca 'CON NO SE QUEDA' "$PL" 80; gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 1 30; espera_n 'panel: escuchando' 1 30; gancho "--es oido ''" 1; espera_n 'la hoja se queda un rato' 1 15; sleep 3; foto e23-11-nadie-contesta
+echo "habló de más tras el silencio: $($ADB logcat -d -s ManosNexa | sed -n '/la hoja se queda un rato/,$p' | grep -c 'panel: dice\|suena el fin')"
+decir 'nexa más tarde' 1; espera_n 'panel: dice «¿A qué hora la dejo?' 1 25; gancho "--es oido 'en cuatro horas'" 1; espera_n 'panel: dice «Listo, dejo «Musicor» para' 1 25; gancho "--es oido 'gracias'" 3
+echo "la contestó después: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «¿A qué hora la dejo?')"
 echo "subidas sin el sí: $(subidas)"; gancho "--es luego_estado 1" 1
 decir 'nexa publica la que tengo lista' 1; espera_n '¿Publico «Musicor» ahora' 1 25; gancho "--es oido 'sí, publícala'" 1; espera_n 'panel: dice «Publiqué «Musicor»' 1 60; gancho "--es oido 'gracias'" 3
 echo "subidas con el sí: $(subidas)"; gancho "--es luego_estado 1" 1

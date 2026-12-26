@@ -25,6 +25,8 @@ rm -f "$RUNNER_TEMP/apagando"
     pkill -f "platform-tools/adb" || true
   done ) > /dev/null 2>&1 &
 # Las paginas web no se prueban aqui, solo que Nexa las pida: el navegador y el buscador se cierran enseguida
+# Chrome sin su pantalla de bienvenida, como en un celular ya usado: así una página pedida se ve de verdad
+sin_bienvenida() { $ADB shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome; pm grant com.android.chrome android.permission.POST_NOTIFICATIONS; am force-stop com.android.chrome" > /dev/null 2>&1 || true; }
 cerrarWeb() { $ADB shell "am force-stop com.android.chrome; am force-stop com.google.android.googlequicksearchbox; am force-stop org.chromium.webview_shell" > /dev/null 2>&1 || true; }
 $ADB devices
 timeout 120 $ADB wait-for-device || { echo "EL EMULADOR NO APARECIÓ"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }

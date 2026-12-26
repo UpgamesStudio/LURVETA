@@ -9,7 +9,7 @@ name: Nexa Android · prueba en Android
 
 on:
   push:
-    branches: ['claude/nexa-pruebas-negacion']
+    branches: ['claude/nexa-pruebas-freno']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: capturas-nexa-pruebas-negacion
+  RAMA_CAPTURAS: capturas-nexa-pruebas-freno
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -219,10 +219,10 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
-      # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
-      max-parallel: 2
+      # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
+      max-parallel: 1
       matrix:
-        tramo: ['85', '98']
+        tramo: ['85', '84', '82']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -253,6 +253,13 @@ jobs:
           fi
           # El APK ya viaja en el artefacto del primer trabajo
           rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk" "$RUNNER_TEMP/salida/Nexa-final.apk" "$RUNNER_TEMP/salida/Nexa-publica.apk"
+      - name: Fotos en el registro
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1 || true
+          cd "$RUNNER_TEMP/salida"
+          for f in e${{ matrix.tramo }}-*.png $([ "${{ matrix.tramo }}" = 15 ] && ls 4[0-9]-*.png 5[0-9]-*.png); do [ -s "$f" ] || continue; python3 -c 'import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((540,1300)); b=io.BytesIO(); i.save(b,"JPEG",quality=72); print("FOTO",sys.argv[1],base64.b64encode(b.getvalue()).decode())' "$f"; done
+          for f in *.mp4; do [ -s "$f" ] && echo "VIDEO $f $(base64 -w0 "$f")"; done; true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -285,10 +292,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 85 98; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 85 84 82; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 85 98; do
+            for t in 85 84 82; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done
