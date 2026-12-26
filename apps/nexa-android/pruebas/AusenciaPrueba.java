@@ -126,6 +126,8 @@ public class AusenciaPrueba {
         ok("sin nadie", "Mientras no estabas no me escribió nadie.".equals(Ausencia.resumenDicho(new java.util.ArrayList<>(), 1000)));
         ok("sin saber quién escribió", "Alguien dice que es urgente".equals(Ausencia.tituloUrgente("Alguien")) && "Nati te escribió algo urgente".equals(Ausencia.tituloUrgente("Nati")));
         String ap = "Qué duro. Hiciste bien en decirlo. Le estoy avisando a Daniel ahora mismo. Si está en peligro, llama también al número de emergencias.", carino = new Ausencia().conCarino(ap, new Ausencia.Persona());
+        ok("si el aviso no salió, no dice que está avisando", "Qué duro. Hiciste bien en decirlo. Si está en peligro, llama también al número de emergencias.".equals(Ausencia.sinAviso(ap))
+            && "Siento mucho que estés pasando por esto. Gracias por decírmelo. Si estás en peligro, llama también al número de emergencias.".equals(Ausencia.sinAviso("Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel P. ahora mismo. Si estás en peligro, llama también al número de emergencias.")));
         ok("al texto de ayuda no se le agrega nada", ap.equals(carino));
         ok("en voz alta, quién y nada más", "Ana te escribió y parece urgente. ¿Te lo leo?".equals(Ausencia.avisoUrgente("Ana")));
         for (String x : new String[] { "si", "si leelo", "dale", "leemelo", "que dice", "por favor si" }) ok("«" + x + "» lo quiere oír", Ausencia.quiereOirlo(x));

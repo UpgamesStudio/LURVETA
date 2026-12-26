@@ -114,7 +114,7 @@ final class AutomaticasNexa {
         if (!x.una && !x.pide) for (Automaticas.A y : l) if (y.cuando.equals(x.cuando) && !y.una && !y.pide) ya = y;
         if (ya == null) {
             String tope = tope(l);
-            if (tope != null) { ManosNexa.Hecho ahoraNo = OfertaNexa.ahoraNo(m, TIPO); return ahoraNo != null ? ahoraNo : tope.isEmpty() ? OfertaNexa.dar(m, TIPO, "rutinas_solas") : no(tope); }
+            if (tope != null) { ManosNexa.Hecho ahoraNo = OfertaNexa.ahoraNo(m, TIPO); return ahoraNo != null ? ahoraNo : !tope.isEmpty() ? no(tope) : !OfertaNexa.hay(m, "rutinas_solas") ? OfertaNexa.todavia(TIPO, "rutinas_solas", false) : OfertaNexa.dar(m, TIPO, "rutinas_solas"); }
         }
         if (!a.optBoolean("confirmada")) {
             String antes = "";
@@ -155,7 +155,7 @@ final class AutomaticasNexa {
         if (!BuildConfig.PUBLICA) return null;
         String plan = plan(true);
         if (plan.equals("avanzado")) return null;
-        if (plan.equals("premium")) return l.size() < TOPE_PREMIUM ? null : "Ya tienes " + TOPE_PREMIUM + ", el tope de Premium. Borra una, o con Avanzado no hay tope.";
+        if (plan.equals("premium")) return l.size() < TOPE_PREMIUM ? null : "Ya tienes " + TOPE_PREMIUM + ", el tope de Premium. Borra una" + (OfertaNexa.hay(m, "rutinas_libres") ? ", o con Avanzado no hay tope." : " para guardar otra.");
         if (plan.isEmpty()) return "No pude revisar tu plan. Mira el internet y pídemelo otra vez.";
         return "";
     }
@@ -167,7 +167,7 @@ final class AutomaticasNexa {
         if (!preguntar) return guardado;
         Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 8000);
         if (r.status != 200) return guardado;
-        String plan = r.txt("plan");
+        OfertaNexa.anota(m, r.json); String plan = r.txt("plan");
         JSONArray f = r.json.optJSONArray("funciones");
         boolean incluida = false;
         for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && "rutinas_solas".equals(x.optString("id")) && x.optBoolean("incluida")) incluida = true; }
@@ -176,7 +176,7 @@ final class AutomaticasNexa {
         return plan;
     }
 
-    ManosNexa.Hecho lista() { List<Automaticas.A> l = leer(m); return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(l) + (!l.isEmpty() && prefs(m).getBoolean("vencido", false) ? Automaticas.SIGUEN : "")).dato(vistas(m)); }
+    ManosNexa.Hecho lista() { List<Automaticas.A> l = leer(m); if (l.isEmpty() && !OfertaNexa.hay(m, "rutinas_solas")) return OfertaNexa.todavia("auto_lista", "rutinas_solas", false); return new ManosNexa.Hecho("auto_lista", true, Automaticas.todas(l) + (!l.isEmpty() && prefs(m).getBoolean("vencido", false) ? Automaticas.SIGUEN : "")).dato(vistas(m)); }
 
     ManosNexa.Hecho cambia(String modo, String cuando) {
         List<Automaticas.A> l = leer(m), quedan = new ArrayList<>();
@@ -443,7 +443,7 @@ final class AutomaticasNexa {
             }
             if (!van.isEmpty()) { ui.post(mira); return; }
             Registro.i(TAG, "automáticas: " + (plan.isEmpty() ? "hace días que no puedo confirmar el plan" : "el plan ya no las trae") + ", en pausa");
-            if (Automaticas.avisaPausa(plan, prefs(m).getBoolean("vencido", false), OfertaNexa.callada(m))) vencido();
+            if (OfertaNexa.hay(m, "rutinas_solas") && Automaticas.avisaPausa(plan, prefs(m).getBoolean("vencido", false), OfertaNexa.callada(m))) vencido();
         }, "nexa-automaticas").start();
     }
     /** El plan terminó: se dice una sola vez que quedaron en pausa. No se borra ni se apaga ninguna: al renovar siguen solas. */

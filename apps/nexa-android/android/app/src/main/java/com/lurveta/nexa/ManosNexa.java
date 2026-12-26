@@ -2615,7 +2615,7 @@ public class ManosNexa extends AccessibilityService {
                 return apagar(modo);
             }
             case "capacidades": {
-                List<String> faltan = faltan();
+                List<String> faltan = faltan(); OfertaNexa.alDia(this);
                 return "ejemplos".equals(a.optString("modo")) ? new Hecho(tipo, true, Capacidades.ejemplosDichos(faltan)) : new Hecho(tipo, true, Capacidades.dicho(faltan)).con(Capacidades.lista(faltan));
             }
             case "elegir": return elegir(Math.max(1, a.optInt("n", 1)), "");

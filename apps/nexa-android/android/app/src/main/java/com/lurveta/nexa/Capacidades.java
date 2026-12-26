@@ -43,6 +43,16 @@ final class Capacidades {
         new C("lurveta", "sesion", "ayudarte en Lurveta", "Decirte los números de tus publicaciones, leer y responder comentarios y mensajes de Lurveta, avisarte, buscar y ayudarte a publicar", "¿cómo va mi última publicación? · ¿qué me comentaron? · ayúdame a publicar · busca juegos de carros en Lurveta"),
     };
 
+    private static final C SIN_SOLAS = new C("rutinas", "", "hacer rutinas", "Hacer varias cosas con una frase, como «buenas noches»", "buenas noches · cuando diga modo clase, silencia y baja el brillo · ¿qué rutinas tengo?");
+    private static volatile boolean sinSolas, sinDia, sinGusto;
+    /** Lo que el servidor todavía no enciende (solo pasa en la pública): no se cuenta entre lo que sabe hacer. */
+    static void sin(boolean solas, boolean dia, boolean gusto) { sinSolas = solas; sinDia = dia; sinGusto = gusto; }
+    private static List<C> todas() {
+        List<C> l = new ArrayList<>();
+        for (C c : TODAS) if (!(sinDia && c.clave.equals("dia") || sinGusto && c.clave.equals("gusto"))) l.add(sinSolas && c.clave.equals("rutinas") ? SIN_SOLAS : c);
+        return l;
+    }
+
     private static String nombre(String permiso) {
         switch (permiso) {
             case "contactos": return "Contactos";
@@ -66,14 +76,14 @@ final class Capacidades {
     /** Lo que se dice en voz alta: una frase, solo con lo que está activo. `faltan`: permisos que no están dados. */
     static String dicho(Collection<String> faltan) {
         List<String> si = new ArrayList<>(), no = new ArrayList<>();
-        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) { if (!c.voz.isEmpty()) si.add(c.voz); } else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
+        for (C c : todas()) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) { if (!c.voz.isEmpty()) si.add(c.voz); } else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
         return "En tu celular puedo " + junta(si) + "." + (no.isEmpty() ? "" : " Haría más cosas si me permites " + junta(no) + ".") + " Di «ejemplos» y te digo cómo pedirlo.";
     }
 
     /** Unas pocas frases de ejemplo, para oírlas. */
     static String ejemplosDichos(Collection<String> faltan) {
         List<String> f = new ArrayList<>();
-        for (C c : TODAS) if ((c.requiere.isEmpty() || !faltan.contains(c.requiere)) && f.size() < 7 && !c.clave.equals("contestar") && !c.clave.equals("pasos")) f.add("«" + c.ejemplos.split(" · ")[0] + "»");
+        for (C c : todas()) if ((c.requiere.isEmpty() || !faltan.contains(c.requiere)) && f.size() < 7 && !c.clave.equals("contestar") && !c.clave.equals("pasos")) f.add("«" + c.ejemplos.split(" · ")[0] + "»");
         return "Por ejemplo: " + junta(f) + ".";
     }
 
@@ -81,7 +91,7 @@ final class Capacidades {
     static String lista(Collection<String> faltan) {
         StringBuilder b = new StringBuilder("Esto es lo que hago en tu celular:\n");
         List<String> no = new ArrayList<>();
-        for (C c : TODAS) {
+        for (C c : todas()) {
             if (!c.requiere.isEmpty() && faltan.contains(c.requiere)) { no.add(c.texto + " (falta " + nombre(c.requiere) + ")"); continue; }
             b.append("\n- **").append(c.texto).append("**: ").append(c.ejemplos);
         }
@@ -93,7 +103,7 @@ final class Capacidades {
     /** Las órdenes de ejemplo, una línea por capacidad (la ayuda de la app). */
     static String ayuda() {
         StringBuilder b = new StringBuilder();
-        for (C c : TODAS) if (!c.clave.equals("contestar")) b.append(b.length() == 0 ? "" : "\n").append("- ").append(c.ejemplos.replace(" · ", ", "));
+        for (C c : todas()) if (!c.clave.equals("contestar")) b.append(b.length() == 0 ? "" : "\n").append("- ").append(c.ejemplos.replace(" · ", ", "));
         return b.toString();
     }
 }

@@ -317,6 +317,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** Las órdenes de ejemplo, de la lista única de capacidades (para la ayuda de la app). */
     @JavascriptInterface
     public String capacidades() {
+        OfertaNexa.alDia(actividad);
         return Capacidades.ayuda();
     }
 
@@ -511,6 +512,8 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     @JavascriptInterface
     public int hayCreaciones() { return CreacionesNexa.lista(actividad).length(); }
 
+    @JavascriptInterface
+    public boolean haySolas() { return OfertaNexa.hay(actividad, "rutinas_solas") || !AutomaticasNexa.leer(actividad).isEmpty(); }
     @JavascriptInterface
     public String solas() { JSONObject o = AutomaticasNexa.vistas(actividad); return o == null ? "{\"solas\":[]}" : o.toString(); }
     @JavascriptInterface

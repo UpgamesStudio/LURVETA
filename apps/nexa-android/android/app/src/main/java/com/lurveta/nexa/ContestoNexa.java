@@ -493,7 +493,8 @@ final class ContestoNexa {
             return;
         }
         String sale = respuesta.trim();
-        if (leAvise && !ayuda) sale = Ausencia.avisado(sale);      // el texto de ayuda va letra por letra, como se aprobó
+        // El texto de ayuda va letra por letra, como se aprobó; si el aviso no salió, sin decir que se le está avisando
+        if (ayuda) { if (!leAvise) { sale = Ausencia.sinAviso(sale); Registro.i(TAG, "contesto: el aviso no te salió, no digo que te estoy avisando"); } } else if (leAvise) sale = Ausencia.avisado(sale);
         sale = x.conCarino(sale, p);
         // Lo que ya se le dijo no se repite: si el chat cambió mientras tanto, se vuelve a mirar en el siguiente mensaje
         synchronized (ContestoNexa.class) { String k2 = claves.get(titulo); if (k2 != null) clave = k2; }

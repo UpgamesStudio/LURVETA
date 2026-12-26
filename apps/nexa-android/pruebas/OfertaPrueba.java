@@ -14,6 +14,7 @@ public class OfertaPrueba {
             ok(id + ": cabe en la hoja", Oferta.cuerpo(id, mejora).length() <= 190, Oferta.cuerpo(id, mejora).length() + " " + d);
             ok(id + ": sin raya ni «de el»", !d.matches(".*(?:—| de el ).*"), d);
         }
+        for (String id : Oferta.ids()) for (boolean mejora : new boolean[] { false, true }) { String d = Oferta.todavia(id, mejora); ok("apagada en el servidor, no se vende: " + id, d.startsWith("Todavía no") && !d.matches("(?s).*\\b(?:Premium|Avanzado)\\b.*"), d); }
         ok("el plan lo dice el servidor", Oferta.plan("alertas", "premium").equals("premium") && Oferta.dicho("alertas", "premium", false).contains("viene con Premium."), Oferta.dicho("alertas", "premium", false));
         ok("si el servidor no lo dice, el de siempre", Oferta.plan("alertas", "").equals("avanzado") && Oferta.plan("alertas", "null").equals("avanzado"), "");
         ok("en Gratis, el horario no dice que lo demás de «Contesto por ti» sigue igual", !Oferta.dicho("contesto_fino", "avanzado", false).contains("sigue igual") && Oferta.dicho("contesto_fino", "avanzado", true).endsWith("Lo demás de «Contesto por ti» sigue igual."), Oferta.dicho("contesto_fino", "avanzado", false));

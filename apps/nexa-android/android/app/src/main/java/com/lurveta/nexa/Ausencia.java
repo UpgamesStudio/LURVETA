@@ -191,6 +191,9 @@ final class Ausencia {
         return r;
     }
 
+    /** La respuesta de ayuda cuando el aviso no le salió al dueño: sin la oración que dice que se le está avisando. Lo demás queda igual. */
+    static String sinAviso(String respuesta) { return respuesta == null ? null : respuesta.replaceAll("\\s*Le estoy avisando a .{1,80}? ahora mismo\\.", "").trim(); }
+
     /** Un cariño que él autorizó, al cerrar con alguien de la familia («Listo, Mamita, ya le dejé tu mensaje. Te manda un abrazo.»). */
     String conCarino(String respuesta, Persona p) {
         if (respuesta == null || carino.isEmpty() || !"familia".equals(p.voz) || !respuesta.startsWith("Listo")) return respuesta;

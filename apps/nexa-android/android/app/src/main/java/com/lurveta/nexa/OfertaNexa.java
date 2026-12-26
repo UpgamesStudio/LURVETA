@@ -1,5 +1,8 @@
 package com.lurveta.nexa;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -46,9 +49,33 @@ final class OfertaNexa {
     static ManosNexa.Hecho falta(ManosNexa m, String tipo, String id, boolean listo, String fallo) {
         if (!BuildConfig.PUBLICA) return null;
         Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000); if (r.status != 200) return fallo == null ? null : new ManosNexa.Hecho(tipo, false, fallo);
-        if (trae(r.json, id)) return null;
-        JSONObject x = funcion(r.json, id); return dar(m, tipo, id, x == null ? "" : x.optString("plan"), listo || trae(r.json, Oferta.base(id)), "");
+        anota(m, r.json); if (trae(r.json, id)) return null;
+        JSONObject x = funcion(r.json, id); boolean mejora = listo || trae(r.json, Oferta.base(id));
+        return x == null ? todavia(tipo, id, mejora) : dar(m, tipo, id, x.optString("plan"), mejora, "");
     }
+
+    // ── Lo que el servidor tiene encendido ── Solo eso se ofrece. Vuelve solo cuando el servidor lo enciende
+    static ManosNexa.Hecho todavia(String tipo, String id, boolean mejora) { Registro.i("ManosNexa", "plan: el servidor aún no enciende " + id); return new ManosNexa.Hecho(tipo, !id.matches("estilos|contesto|contesto_fino|rutinas_solas"), Oferta.todavia(id, mejora)); }
+    private static SharedPreferences p(Context c) { return c.getSharedPreferences("nexa_oferta", Context.MODE_PRIVATE); }
+    /** La lista de /nexus/app/plan trae solo las funciones encendidas. */
+    static void anota(Context c, JSONObject plan) {
+        JSONArray f = plan.optJSONArray("funciones"); if (f == null) return; StringBuilder b = new StringBuilder("|");
+        for (int i = 0; i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null) b.append(x.optString("id")).append('|'); }
+        p(c).edit().putString("hay", b.toString()).putLong("visto", System.currentTimeMillis()).apply();
+    }
+    private static volatile boolean mirando;
+    /** ¿La tiene encendida el servidor? Lo último que dijo; mientras no haya dicho nada, no. Cada seis horas se vuelve a mirar, sin hacer esperar. */
+    static boolean hay(Context c, String id) {
+        if (!BuildConfig.PUBLICA) return true;
+        final Context x = c.getApplicationContext(); long d = System.currentTimeMillis() - p(x).getLong("visto", 0);
+        if ((d < 0 || d > 6 * 3600000L) && !mirando && !Ajustes.usuario(x).isEmpty()) {
+            mirando = true;
+            new Thread(() -> { try { Red.Respuesta r = Red.pedir(x, "GET", "/nexus/app/plan", null, 12000); if (r.status == 200) anota(x, r.json); } catch (Exception e) { Registro.w("ManosNexa", "plan: no pude mirar qué hay"); } finally { mirando = false; } }, "nexa-hay").start();
+        }
+        return p(x).getString("hay", "").contains("|" + id + "|");
+    }
+    /** Lo que Nexa dice que sabe hacer, sin lo que está apagado. */
+    static void alDia(Context c) { Capacidades.sin(!hay(c, "rutinas_solas"), !hay(c, "dia_armado"), !hay(c, "estilos")); }
     private static JSONObject funcion(JSONObject plan, String id) { JSONArray f = plan.optJSONArray("funciones"); for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && id.equals(x.optString("id"))) return x; } return null; }
     static boolean trae(JSONObject plan, String id) { JSONObject x = funcion(plan, id); return x != null && x.optBoolean("incluida"); }
 }

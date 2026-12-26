@@ -45,6 +45,8 @@ final class Oferta {
     /** Qué hace, y qué sigue gratis. `mejora`: ya tiene la función de la que esta es la mejora (o ya hay algo listo que puede salir gratis). */
     static String cuerpo(String id, boolean mejora) { String[] x = f(id); return x[3] + " " + (mejora && x.length > 5 ? x[5] : x[4]); }
     static String dicho(String id, String plan, boolean mejora) { return viene(id, plan) + " " + cuerpo(id, mejora); }
+    /** El servidor todavía no la enciende: ni se ofrece ni se vende. Dice que aún no, y lo que sí puede. */
+    static String todavia(String id, boolean mejora) { String[] x = f(id); return "Todavía no puedo hacer eso. " + (mejora && x.length > 5 ? x[5] : x[4]); }
     /** La función de la que esta es la mejora, o "". */
     static String base(String id) { return id.equals("contesto_fino") ? "contesto" : id.equals("varios_equipos") ? "rutinas_solas" : ""; }
 

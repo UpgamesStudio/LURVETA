@@ -22,7 +22,7 @@ const DUENO = 'Daniel';
 const APOYO = new Map(require('fs').readFileSync(require('path').join(__dirname, 'apoyo/apoyo-frases.txt'), 'utf8').split('\n').map(l => l.split('\t')).filter(p => p.length > 1 && p[0] && p[0][0] !== '#').map(p => [p[1].trim(), p[0]]));
 let AVISOS_LURVETA = [], DESDE_LURVETA = 0;      // como en Lurveta: siguen ahí, y se entregan los de después del cursor que manda la app
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
-let PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
+let APAGADAS = [], PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
 const DE_PLAN = { recordatorios: 'gratis', rutinas_solas: 'premium', resumen_dia: 'premium', comparar: 'premium', estilos: 'premium', contesto: 'premium', rutinas_libres: 'avanzado', encargos: 'avanzado', dia_armado: 'avanzado', contesto_fino: 'avanzado', publicar_luego: 'avanzado', alertas: 'avanzado', informe: 'avanzado', varios_equipos: 'avanzado' };
 let CREADOR = { quieto: false, van: 62, plan: PLAN !== 'gratis' };      // 0.7: lo del plan para quien publica (rutas/nexaCreador.js)
 // 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 21), «caido» (500),
@@ -273,6 +273,7 @@ http.createServer((req, res) => {
       const q = new URL(req.url, 'http://x').searchParams;
       if (q.get('plan')) { PLAN = q.get('plan'); CREADOR.plan = PLAN !== 'gratis'; if (PLAN === 'gratis') { CASA = CREA = 'gratis'; } console.log('interruptor: plan=' + PLAN); }
       if (q.get('lento')) { LENTO = Number(q.get('lento')); console.log('interruptor: el plan tarda ' + LENTO + ' s'); }
+      if (q.has('apagadas')) { APAGADAS = q.get('apagadas').split(',').filter(Boolean); console.log('interruptor: apagadas=' + APAGADAS); }
       if (q.get('sinplan')) { SIN_PLAN = q.get('sinplan') === 'si'; console.log('interruptor: el plan ' + (SIN_PLAN ? 'no contesta' : 'contesta')); }
       if (q.get('casa')) { CASA = q.get('casa'); console.log('interruptor: casa=' + CASA); }
       if (q.get('mes')) { MES = q.get('mes') !== 'no'; console.log('interruptor: límite del mes=' + MES); }
@@ -349,7 +350,7 @@ http.createServer((req, res) => {
     }
     // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
     if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return OTRO(req, ruta, json, d);
-    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); const contesta = () => { if (SIN_PLAN) return json(503, { ok: false }); if (PLAN) return json(200, { plan: PLAN, hasta: null, funciones: Object.entries(DE_PLAN).map(([id, plan]) => ({ id, nombre: id, plan, incluida: ['gratis', 'premium', 'avanzado'].indexOf(PLAN) >= ['gratis', 'premium', 'avanzado'].indexOf(plan) })) }); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }; return LENTO ? setTimeout(contesta, LENTO * 1000) : contesta(); }
+    if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); const contesta = () => { if (SIN_PLAN) return json(503, { ok: false }); if (PLAN) return json(200, { plan: PLAN, hasta: null, funciones: Object.entries(DE_PLAN).filter(([id]) => !APAGADAS.includes(id)).map(([id, plan]) => ({ id, nombre: id, plan, incluida: ['gratis', 'premium', 'avanzado'].indexOf(PLAN) >= ['gratis', 'premium', 'avanzado'].indexOf(plan) })) }); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }; return LENTO ? setTimeout(contesta, LENTO * 1000) : contesta(); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
       const f = String(d.frase || ''), ctx = d.contexto || {};

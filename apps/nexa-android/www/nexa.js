@@ -1303,7 +1303,7 @@
         va('Recordatorios y citas', () => verRecLista({})),
         va('Mis lugares', () => pedido('¿Qué lugares tengo guardados?', {})),
         va('Mis rutinas', () => pedido('¿Qué rutinas tengo?', {})),
-        va('Lo que hago sola', () => verSolas({})),
+        ...(!T.haySolas || T.haySolas() ? [va('Lo que hago sola', () => verSolas({}))] : []),
         ...(json(T.encargos && T.encargos(), {}).hay ? [va('Tus encargos', () => { verEncargos({}); if (T.encargosMirar) T.encargosMirar(); })] : []),
         ...(T.hayCreaciones && T.hayCreaciones() > 0 ? [va('Mis creaciones', () => T.creaciones())] : []),
         ...(PUB ? [] : [va('Permisos de Nexa', () => verPermisos())]));
