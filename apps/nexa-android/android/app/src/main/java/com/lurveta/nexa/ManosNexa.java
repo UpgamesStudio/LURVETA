@@ -4546,18 +4546,33 @@ public class ManosNexa extends AccessibilityService {
      * porque un mensaje enviado a quien no era no se puede recoger.
      */
     String[] contacto(String quien) { return buscarContacto(quien, "com.whatsapp"); }
-    String[] buscarContacto(String pedido, String paqueteWa) {
+    String[] buscarContacto(String pedido, String paqueteWa) { return buscarContacto(pedido, paqueteWa, false); }
+    /** Los que se llaman igual, de la última pregunta «¿a cuál?»: { nombre, número, , para marcar }. Así «el que termina en 0103» o «el segundo» se entienden. */
+    private volatile List<String[]> gemelos = null; private volatile long gemelosHasta;
+    private String[] deLosGemelos(String pedido) {
+        String[] t = Parecido.termina(pedido); List<String[]> l = gemelos; String q = Parecido.llano(pedido);
+        if (l == null || SystemClock.uptimeMillis() > gemelosHasta) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:(?:a|al|el|la) )*(primer|primero|primera|segundo|segunda|tercer|tercero|tercera)").matcher(q);
+        if (m.matches()) { int i = m.group(1).startsWith("pri") ? 0 : m.group(1).startsWith("seg") ? 1 : 2; return i < l.size() ? l.get(i) : null; }
+        if (t == null) return null;
+        String[] uno = null; for (String[] g : l) if (g[1].endsWith(t[1])) { if (uno != null) return null; uno = g; }
+        return uno;
+    }
+    /** `llamada`: para una llamada cuentan todos los que se llaman igual; para un mensaje, el que tiene WhatsApp gana. */
+    String[] buscarContacto(String pedido, String paqueteWa, boolean llamada) {
+        String[] g = deLosGemelos(pedido); if (g != null) return new String[] { g[0], g[1], g[3] };
+        String[] fin = Parecido.termina(pedido); if (fin != null && fin[0].isEmpty()) return null; if (fin != null) pedido = fin[0];
         String q = Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", ""), aqui = PaseNexa.apodo(this, q); if (!aqui.isEmpty()) q = Parecido.llano(aqui);
         if (q.isEmpty()) return null;
         // nombre llano → { nombre, número, nota }
         java.util.LinkedHashMap<String, String[]> vistos = new java.util.LinkedHashMap<>();
         String mime = "com.whatsapp.w4b".equals(paqueteWa) ? "vnd.android.cursor.item/vnd.com.whatsapp.w4b.profile" : "vnd.android.cursor.item/vnd.com.whatsapp.profile";
         // 1) Los contactos que WhatsApp ya enlazó traen el número tal como lo usa WhatsApp
-        try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1 }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
+        try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1, ContactsContract.Data.CONTACT_ID }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
             while (c != null && c.moveToNext()) {
                 int p = Parecido.notaPersona(c.getString(0), q);
                 String n = s(c.getString(1)).replaceAll("@.*$", "").replaceAll("\\D", "");
-                if (p >= Parecido.MINIMO && n.length() >= 8) anotar(vistos, c.getString(0), n, "+" + n, p + 1);
+                if (p >= Parecido.MINIMO && n.length() >= 8 && (fin == null || n.endsWith(fin[1]))) anotar(vistos, c.getString(0), n, "+" + n, p + 1, c.getString(2));
             }
         } catch (Exception ignorada) { /* sin esas filas */ }
         // 2) Y el teléfono guardado, llevado a formato internacional con el país de la SIM
@@ -4565,7 +4580,7 @@ public class ManosNexa extends AccessibilityService {
         TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
         if (tm != null) pais = s(tm.getSimCountryIso()).isEmpty() ? s(tm.getNetworkCountryIso()) : s(tm.getSimCountryIso());
         if (pais.isEmpty()) pais = java.util.Locale.getDefault().getCountry();
-        try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER }, null, null, null)) {
+        try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[] { ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER, ContactsContract.CommonDataKinds.Phone.CONTACT_ID }, null, null, null)) {
             while (c != null && c.moveToNext()) {
                 int p = Parecido.notaPersona(c.getString(0), q);
                 if (p < Parecido.MINIMO) continue;
@@ -4574,18 +4589,26 @@ public class ManosNexa extends AccessibilityService {
                 String n = e164.replaceAll("\\D", ""), crudo = guardado.replaceAll("[^\\d+]", "");
                 // Android no supo llevarlo a formato internacional: se arma con el prefijo del país de la SIM
                 if (n.length() < 8 && crudo.replaceAll("\\D", "").length() >= 7) n = crudo.startsWith("+") ? crudo.substring(1) : prefijo(pais) + crudo.replaceFirst("^0+", "");
-                if (n.length() >= 8) anotar(vistos, c.getString(0), n, crudo.isEmpty() ? "+" + n : crudo, p);
+                if (n.length() >= 8 && (fin == null || n.endsWith(fin[1]))) anotar(vistos, c.getString(0), n, crudo.isEmpty() ? "+" + n : crudo, p, c.getString(3));
             }
         } catch (Exception ignorada) { /* sin contactos */ }
         if (vistos.isEmpty()) return null;
         String[] mejor = null;
         for (String[] v : vistos.values()) if (mejor == null || Integer.parseInt(v[2]) > Integer.parseInt(mejor[2])) mejor = v;
         int tope = Integer.parseInt(mejor[2]);
+        // Dos contactos con el mismo nombre y números distintos: no se escoge uno a la suerte
+        List<String[]> iguales = new ArrayList<>(); List<String> sus = new ArrayList<>();
+        for (String[] v : vistos.values()) if (Parecido.compacto(v[0]).equals(Parecido.compacto(mejor[0])) && Integer.parseInt(v[2]) >= (llamada ? tope - 1 : tope)) { iguales.add(v); sus.add(v[1]); }
+        if (iguales.size() > 1) {
+            List<String> d = Parecido.distintos(mejor[0], sus); if (d.size() > 4) d = d.subList(0, 4);
+            gemelos = iguales; gemelosHasta = SystemClock.uptimeMillis() + 150000;
+            return new String[] { null, android.text.TextUtils.join(", ", d), null };
+        }
         // ¿Hay otra persona que coincide casi igual? Un nombre exacto (100) gana solo; «juan» con dos Juanes, no.
         StringBuilder otros = new StringBuilder(mejor[0]);
         int cuantos = 1;
         for (String[] v : vistos.values()) {
-            if (v == mejor || Integer.parseInt(v[2]) < tope - 8 || tope >= 100) continue;
+            if (v == mejor || Integer.parseInt(v[2]) < tope - 8 || tope >= 100 || Parecido.compacto(v[0]).equals(Parecido.compacto(mejor[0]))) continue;
             if (cuantos++ < 4) otros.append(", ").append(v[0]);
         }
         if (cuantos > 1) return new String[] { null, otros.toString(), null };
@@ -4593,8 +4616,10 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // { nombre, número internacional solo con dígitos (para WhatsApp), nota, número para marcar tal como está guardado }
-    private static void anotar(java.util.Map<String, String[]> vistos, String nombre, String numero, String marcar, int nota) {
-        String k = Parecido.compacto(nombre);
+    private static void anotar(java.util.Map<String, String[]> vistos, String nombre, String numero, String marcar, int nota, String contacto) {
+        String k = Parecido.compacto(nombre) + "#" + contacto;
+        // El mismo nombre con el mismo número, guardado dos veces (en la SIM y en la cuenta), es una sola persona
+        for (java.util.Map.Entry<String, String[]> e : vistos.entrySet()) if (Parecido.compacto(e.getValue()[0]).equals(Parecido.compacto(nombre)) && Parecido.mismoNumero(e.getValue()[1], numero)) { k = e.getKey(); break; }
         String[] ya = vistos.get(k);
         if (ya == null || nota > Integer.parseInt(ya[2])) vistos.put(k, new String[] { nombre, numero, String.valueOf(nota), marcar });
     }
@@ -4620,9 +4645,16 @@ public class ManosNexa extends AccessibilityService {
     private static String aQuien(String nombre) { return nombre.startsWith("el ") ? "al " + nombre.substring(3) : "a " + nombre; }
     /** Dice a quién va a llamar y marca al terminar de decirlo, sin sumar una espera: si en ese momento oye cualquier freno, no marca. */
     private boolean avisaAntes(boolean yaDicha) { return !yaDicha && panel != null && (paraPanel || decirAlTerminar); }
-    private boolean frenoLlamada(String nombre, boolean yaDicha) {
-        if (!avisaAntes(yaDicha)) return parar;
-        String oido = decirYEsperar("Llamo " + aQuien(nombre) + ".", -1);
+    private boolean soloSeParece(String nombre, String pedido, String digitos) {
+        if (digitos.matches("\\+?\\d{3,15}") || Parecido.termina(pedido) != null || deLosGemelos(pedido) != null) return false;
+        String apodo = PaseNexa.apodo(this, Parecido.llano(pedido).replaceAll("^(?:mi|a mi|el|la|al|a) ", ""));
+        return !Parecido.esElNombre(nombre, apodo.isEmpty() ? pedido : apodo);
+    }
+    private boolean frenoLlamada(String nombre, boolean yaDicha) { return frenoLlamada(nombre, yaDicha, false); }
+    /** `parecido`: el contacto no se llama tal cual lo pidió («Carlos» y solo hay «Carlos Policía»): se dice el nombre completo y se dan unos segundos para frenar. */
+    private boolean frenoLlamada(String nombre, boolean yaDicha, boolean parecido) {
+        if (!avisaAntes(yaDicha) && !(parecido && !yaDicha && panel != null)) return parar;
+        String oido = decirYEsperar("Llamo " + aQuien(nombre) + "." + (parecido ? " Di «espera» si no es." : ""), parecido ? 2500 : -1);
         boolean no = parar || oido != null && Callar.para(oido); if (no) Registro.i(TAG, "llamar: la persona la frenó antes de marcar"); return no;
     }
     private Hecho lineaPorSalud(String antes) { esperar("linea", "confirmar", null, null, null); return new Hecho("emergencia", true, emergencia.preguntaDeLinea(antes)); }
@@ -4664,19 +4696,31 @@ public class ManosNexa extends AccessibilityService {
             if (!instalada(pk)) return new Hecho("llamar", false, "No encontré WhatsApp en este teléfono");
             String mime = "com.whatsapp.w4b".equals(pk) ? "vnd.android.cursor.item/vnd.com.whatsapp.w4b.voip.call" : "vnd.android.cursor.item/vnd.com.whatsapp.voip.call";
             long id = -1; int nota = 0, empates = 0; String otros = "";
-            try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data._ID, ContactsContract.Data.DISPLAY_NAME }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
-                String q = Parecido.llano(quien).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
+            List<String[]> filas = new ArrayList<>();      // { nombre, número, fila, , nota }
+            String[] escogido = deLosGemelos(quien), fin = Parecido.termina(quien);
+            try (Cursor c = getContentResolver().query(ContactsContract.Data.CONTENT_URI, new String[] { ContactsContract.Data._ID, ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1, ContactsContract.Data.CONTACT_ID }, ContactsContract.Data.MIMETYPE + "=?", new String[] { mime }, null)) {
+                String q = Parecido.llano(escogido != null ? escogido[0] : fin != null ? fin[0] : quien).replaceAll("^(?:mi|a mi|el|la|al|a) ", "");
                 while (c != null && c.moveToNext()) {
-                    int p = Parecido.notaPersona(c.getString(1), q);
-                    if (p < Parecido.MINIMO) continue;
-                    if (p > nota) { if (nota >= p - 8 && nota < 100 && !Parecido.compacto(nombre).equals(Parecido.compacto(c.getString(1)))) { empates = 1; otros = nombre; } else empates = 0; nota = p; id = c.getLong(0); nombre = c.getString(1); }
-                    else if (p >= nota - 8 && nota < 100 && !Parecido.compacto(nombre).equals(Parecido.compacto(c.getString(1)))) { empates++; if (empates < 4) otros += (otros.isEmpty() ? "" : ", ") + c.getString(1); }
+                    int p = Parecido.notaPersona(c.getString(1), q); String n = s(c.getString(2)).replaceAll("@.*$", "").replaceAll("\\D", "");
+                    if (p < Parecido.MINIMO || escogido != null && !Parecido.mismoNumero(n, escogido[1]) || escogido == null && fin != null && !n.endsWith(fin[1])) continue;
+                    boolean ya = false; for (String[] f : filas) ya |= Parecido.compacto(f[0]).equals(Parecido.compacto(c.getString(1))) && (n.isEmpty() || f[5].equals(s(c.getString(3))) || Parecido.mismoNumero(f[1], n));
+                    if (!ya) filas.add(new String[] { c.getString(1), n, String.valueOf(c.getLong(0)), "+" + n, String.valueOf(p), s(c.getString(3)) });
                 }
             } catch (Exception ignorada) { /* sin esas filas */ }
+            for (String[] f : filas) if (Integer.parseInt(f[4]) > nota) { nota = Integer.parseInt(f[4]); nombre = f[0]; id = Long.parseLong(f[2]); }
+            List<String[]> iguales = new ArrayList<>(); List<String> sus = new ArrayList<>();
+            for (String[] f : filas) {
+                if (Integer.parseInt(f[4]) == nota && Parecido.compacto(f[0]).equals(Parecido.compacto(nombre))) { iguales.add(f); sus.add(f[1]); }
+                else if (Integer.parseInt(f[4]) >= nota - 8 && nota < 100 && !Parecido.compacto(f[0]).equals(Parecido.compacto(nombre)) && ++empates < 4) otros += (otros.isEmpty() ? "" : ", ") + f[0];
+            }
+            if (iguales.size() > 1) {      // dos contactos con el mismo nombre: se pregunta por cómo termina su número
+                List<String> d = Parecido.distintos(nombre, sus); if (d.size() > 4) d = d.subList(0, 4);
+                gemelos = iguales; gemelosHasta = SystemClock.uptimeMillis() + 150000; empates = d.size() - 1; nombre = d.get(0); otros = android.text.TextUtils.join(", ", d.subList(1, d.size()));
+            }
             if (id < 0) return new Hecho("llamar", false, "No encontré a «" + quien + "» entre tus contactos de WhatsApp");
             if (empates > 0 && peligro) return cualLlamo(nombre + ", " + otros, app, quien, true);
             if (empates > 0) { esperar("llamar", "contacto", null, app, null); return new Hecho("llamar", false, "Tengo varios contactos que coinciden con «" + quien + "»: " + nombre + ", " + otros + ". ¿A cuál? Dime el nombre completo").dato(varios(quien, nombre + ", " + otros)); }
-            if (frenoLlamada(nombre, yaDicha)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
+            if (frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, "") && !peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
             try {
                 marcoHasta = SystemClock.uptimeMillis() + 20000; startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.android.contacts/data/" + id), mime).setPackage(pk).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 if (peligro) emergencia.cuida(nombre, "", true);
@@ -4686,7 +4730,7 @@ public class ManosNexa extends AccessibilityService {
             }
         }
         if (numero == null) {
-            String[] c = buscarContacto(quien, "com.whatsapp");
+            String[] c = buscarContacto(quien, "com.whatsapp", true);
             // «Llame al hospital», «a un médico»: puede ser urgente. Un contacto solo parecido no se llama sin preguntar, y si no hay ninguno se ofrece la línea
             if (!yaDicha && Socorro.salud(quien) && emergencia != null) {
                 String que = Socorro.sinArticulo(quien);
@@ -4701,7 +4745,7 @@ public class ManosNexa extends AccessibilityService {
             nombre = c[0]; numero = c[2] != null && !c[2].isEmpty() ? c[2] : "+" + c[1];
         }
         boolean sola = checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-        if (sola && frenoLlamada(nombre, yaDicha)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
+        if (sola && frenoLlamada(nombre, yaDicha, soloSeParece(nombre, quien, digitos) && !peligro)) return new Hecho("llamar", true, "Listo, no llamé " + aQuien(nombre));
         try {
             if (sola) marcoHasta = SystemClock.uptimeMillis() + 20000;
             startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", numero, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

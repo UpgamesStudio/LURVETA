@@ -59,3 +59,16 @@ gancho "--es oido 'no'" 5; echo "los dos, con «no»: salió $(salio)"; marca 'L
 # …y «ya no importa» a una pregunta tampoco es un sí
 decir 'nexa qué hora es' 1; espera_n 'conversación: abierta' 1 30; gancho "--es oido 'dile a Nati que ya voy y a mamita que me espere'" 1; espera_n 'panel: dice «¿Le' 1 25; sleep 1
 gancho "--es oido 'ya no importa'" 5; echo "los dos, con «ya no importa»: salió $(salio)"; marca 'YA NO' "$P|conversación:" 30
+# 5. Llamar a quien es: ni la mamá de otro, ni uno de dos que se llaman igual sin preguntar, ni «Carlos Policía» sin decirlo entero y dar tiempo
+for c in "Carlos Policia:3005550103" "Rosa:3005550701" "Rosa:3105554402"; do
+  n=$((n+1)); $ADB shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:s:prueba$n --bind account_name:s:prueba$n || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
+  $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
+done
+$ADB shell "content insert --uri content://com.android.contacts/aggregation_exceptions --bind type:i:2 --bind raw_contact_id1:i:$((n-1)) --bind raw_contact_id2:i:$n" || $ADB shell "content update --uri content://com.android.contacts/aggregation_exceptions --bind type:i:2 --bind raw_contact_id1:i:$((n-1)) --bind raw_contact_id2:i:$n" || true
+echo "contactos llamados Rosa: $($ADB shell content query --uri content://com.android.contacts/contacts --projection display_name | grep -c 'display_name=Rosa')"
+suena() { for i in $(seq 1 14); do [ "$(estado_llamada)" = "mCallState=2" ] && break; sleep 1; done; estado_llamada; }
+limpia; decir 'nexa llama a la mamá de Juan' 1; espera_n 'fin ok' 1 20; sleep 4; echo "la mamá de Juan: $(estado_llamada)"; marca 'LA MAMA DE JUAN' "$P" 20; colgar_si_hay; limpia
+decir 'nexa llama a Rosa' 1; espera_n 'terminado en' 1 25; sleep 1; foto e43-02-dos-rosas; espera_n 'panel: escuchando' 1 20; echo "dos Rosas, antes de escoger: $(estado_llamada)"; gancho "--es oido 'la que termina en 4402'" 0; echo "dos Rosas, escogió: $(suena)"; marca 'DOS ROSAS' "$P" 30; colgar_si_hay; sleep 2; limpia
+decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; sleep 1; echo "Carlos, mientras avisa: $(estado_llamada)"; echo "Carlos, sin frenar: $(suena)"; marca 'CARLOS' "$P" 30; colgar_si_hay; sleep 2; limpia
+decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; espera_n 'panel: escuchando' 1 12; gancho "--es oido 'no, ese no'" 5; echo "Carlos, frenado: $(estado_llamada)"; marca 'CARLOS NO' "$P" 30; colgar_si_hay; limpia
