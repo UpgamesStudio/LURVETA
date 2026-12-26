@@ -1057,6 +1057,7 @@ public class ManosNexa extends AccessibilityService {
             return;
         }
         if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
+        panel.empieza();
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
         // Con una emergencia andando, «nexa, cancela» la frena: antes solo la callaba y la ayuda seguía llamando
         if (EmergenciaNexa.enCurso && emergencia != null) {

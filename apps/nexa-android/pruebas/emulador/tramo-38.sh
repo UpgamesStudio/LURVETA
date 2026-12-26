@@ -1,0 +1,43 @@
+# Tramo 38 (0.7.0): con la pantalla apagada y sin un motivo vigente, el micrófono se cierra solo. Un solo candado (PanelNexa, «Oír a
+# oscuras») decide para todos los caminos. Veinte vueltas apagando la pantalla en momentos distintos, desde el inicio y desde otra app,
+# con y sin una llamada cortada antes; y cada excepción (llamarla ya apagada, una llamada, la emergencia) se acaba.
+# El tramo 39 lo repite en la versión pública.
+F='panel: se apagó|panel: a oscuras|panel: oye con|panel: escuchando|panel: dice|no abre el micrófono|horizonte está|llamadas:|emergencia:'
+prende() { $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; gancho "--es oido 'cállate'" 1; $ADB logcat -c || true; }
+# ¿Quedó oyendo? Lo dice el estado de la burbuja, pedido con la pantalla apagada
+oye_ahora() { gancho "--es horizonte estado" 1; $ADB logcat -d -s ManosNexa | grep -oE 'horizonte está «[a-z]+»' | tail -1; }
+apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
+vuelta() {   # vuelta N momento lugar
+  local cual; if [ "$3" = otra ]; then $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; else $ADB shell input keyevent 3; fi; sleep 1
+  $ADB logcat -c || true; decir 'nexa apágalo' 0
+  case "$2" in ya) ;; medio) sleep 0.7 ;; dice) espera_n 'panel: dice «' 1 20 ;; oye) espera_n 'panel: escuchando' 1 25 ;; oyetarde) espera_n 'panel: escuchando' 1 25; sleep 4 ;; esac
+  $ADB shell input keyevent 223; sleep 9
+  echo "vuelta $1 ($3, $2, ${4:-sin llamada}): $(apagada_ya) $(oye_ahora) · motivo: $($ADB logcat -d -s ManosNexa | grep -oE 'oye con la pantalla apagada: .*' | tail -1 | tr -d '\r')"
+  prende
+}
+preparar
+gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 1" 1
+$ADB shell settings put system screen_off_timeout 600000 || true
+$ADB shell locksettings set-disabled true || true
+echo "=== EL CANDADO DE OÍR A OSCURAS ==="
+prende; n=0
+for m in medio dice oye oyetarde; do for l in inicio otra; do n=$((n+1)); vuelta $n $m $l; done; done
+# Una llamada que se corta sin contestar, y otra contestada y colgada: nada de eso deja permiso para seguir oyendo después
+$ADB emu gsm call 3005550101 || true; sleep 5; $ADB emu gsm cancel 3005550101 || true; sleep 3; prende
+for m in medio dice oye; do for l in otra inicio; do n=$((n+1)); vuelta $n $m $l "tras llamada sin contestar"; done; done
+$ADB emu gsm call 3005550101 || true; sleep 4; $ADB shell input keyevent KEYCODE_CALL || true; sleep 4; $ADB emu gsm cancel 3005550101 || true; sleep 3; prende
+for m in medio dice oye; do for l in otra inicio; do n=$((n+1)); vuelta $n $m $l "tras llamada contestada"; done; done
+echo "vueltas: $n"; echo "--- LAS VUELTAS ---"
+# La llaman con la pantalla ya apagada: ahí sí oye. Si después se enciende y se vuelve a apagar, se acaba
+$ADB shell input keyevent 223; sleep 3; $ADB logcat -c || true; decir 'nexa apágalo' 0; espera_n 'panel: escuchando' 1 25; sleep 4
+echo "la llaman apagada: $(apagada_ya) $(oye_ahora)"
+$ADB shell input keyevent 224; sleep 4; $ADB shell input keyevent 223; sleep 5
+echo "la encendió y la apagó: $(apagada_ya) $(oye_ahora)"; marca 'LLAMADA A OSCURAS' "$F" 30; prende
+# La emergencia espera el «sí» 45 segundos a oscuras; sin respuesta, el candado cierra el micrófono
+gancho "--es sos_contactos ''" 1; $ADB logcat -c || true; decir 'nexa ayuda' 0; espera_n 'panel: escuchando' 1 30; $ADB shell input keyevent 223; sleep 6
+echo "la línea, a los 6 segundos: $(apagada_ya) $(oye_ahora)"; sleep 50
+echo "la línea, vencida: $(apagada_ya) $(oye_ahora)"; marca 'LA LINEA VENCE' "$F" 30; prende
+# Y cerrar la burbuja también borra esa espera: la pregunta que sigue ya no oye a oscuras
+decir 'nexa ayuda' 0; espera_n 'panel: escuchando' 1 30; $ADB shell input keyevent 4; sleep 1; gancho "--es oido 'cállate'" 2
+decir 'nexa apágalo' 0; espera_n 'panel: dice «¿Qué apago' 1 25; $ADB shell input keyevent 223; sleep 8
+echo "tras cerrar la pregunta de ayuda: $(apagada_ya) $(oye_ahora)"; marca 'CERRADA LA BURBUJA' "$F" 30; prende

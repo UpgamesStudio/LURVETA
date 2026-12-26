@@ -56,7 +56,8 @@ final class EmergenciaNexa {
     private static volatile long lineaHasta;       // ofreció la línea de emergencias y espera el «sí»
     private boolean repetida;                      // ya preguntó dos veces
     /** ¿Tiene que seguir oyendo aunque la pantalla se apague? Con la ayuda en marcha, y mientras espera el «sí» para la línea de emergencias. */
-    static boolean oyeAOscuras() { return enCurso || android.os.SystemClock.uptimeMillis() < lineaHasta; }
+    static boolean oyeAOscuras() { long t = android.os.SystemClock.uptimeMillis(); return enCurso && t - enCursoDesde < 600000 || t < lineaHasta; }
+    private static volatile long enCursoDesde;     // nada queda oyendo a oscuras para siempre: vence a los diez minutos
     private long llamadaDesde;
     // tres toques al volumen
     private int ultimaTecla, toques;
@@ -185,7 +186,7 @@ final class EmergenciaNexa {
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
             ventana = false;
-            activa = true; enCurso = true;
+            activa = true; enCurso = true; enCursoDesde = SystemClock.uptimeMillis();
             cola.clear(); cola.addAll(orden);
             avisados.clear();
             turno = 0;
@@ -487,7 +488,7 @@ final class EmergenciaNexa {
         ultimaTecla = k; ultimoToque = t;
         if (toques < 3) return;
         toques = 0;
-        ventana = true; enCurso = true;
+        ventana = true; enCurso = true; enCursoDesde = SystemClock.uptimeMillis();
         Registro.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
         vibrar(new long[] { 0, 180, 120, 180, 120, 180 });
         s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", pruebaVentana, dicho -> {
