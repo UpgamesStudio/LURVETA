@@ -99,18 +99,20 @@ const captura = async (p, nombre) => { if (CAPT) await p.screenshot({ path: path
     const menu = await foto(p, '#v3app main [data-av="lurveta"]');
     C.prueba('Perfil: el círculo grande muestra la foto', menu.foto, JSON.stringify(menu));
     await captura(p, 'avatar-2-perfil.png');
-    await p.evaluate(id => window.LurvetaV3.abrir(id), ID(1)); await espera(1800);
+    await p.evaluate(id => window.LurvetaV3.abrir(todosLosItems.find(x => x._id === id)), ID(1)); await espera(1800);
     await p.waitForFunction(() => document.querySelector('#v3app [data-a="autor"][data-av] img.lav-foto')?.naturalWidth > 0, null, { timeout: 6000 }).catch(() => {});
     const autor = await foto(p, '#v3app [data-a="autor"][data-av]');
     C.prueba('Publicación: el autor (@creador) sale con su foto', autor.foto, JSON.stringify(autor));
     await captura(p, 'avatar-3-publicacion.png');
     await p.evaluate(id => window.UGVideos && window.UGVideos.abrir(id), ID(9)); await espera(2500);
-    await p.waitForFunction(() => [...document.querySelectorAll('.ugv-av[data-av]')].some(x => x.querySelector('img.lav-foto')?.naturalWidth > 0), null, { timeout: 6000 }).catch(() => {});
-    const vid = await p.evaluate(() => [...document.querySelectorAll('.ugv-av[data-av]')].map(x => ({ u: x.dataset.av, foto: !!(x.querySelector('img.lav-foto')?.naturalWidth > 0) })));
-    C.prueba('Video: el autor del clip sale con su foto', vid.length > 0 && vid.every(x => x.foto), JSON.stringify(vid));
+    // Solo el clip a la vista (los demás cargan su foto al llegar a ellos)
+    const aLaVista = () => [...document.querySelectorAll('.ugv-av[data-av]')].filter(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+    await p.waitForFunction(f => (0, eval)(f)().some(x => x.querySelector('img.lav-foto')?.naturalWidth > 0), aLaVista.toString(), { timeout: 6000 }).catch(() => {});
+    const vid = await p.evaluate(f => (0, eval)(f)().map(x => ({ u: x.dataset.av, foto: !!(x.querySelector('img.lav-foto')?.naturalWidth > 0) })), aLaVista.toString());
+    C.prueba('Video: el autor del clip a la vista sale con su foto', vid.length > 0 && vid.every(x => x.foto), JSON.stringify(vid));
     await captura(p, 'avatar-4-video.png');
-    const pedidos = visto.tarjetas.flat();
-    C.prueba('cada cuenta se pide una sola vez, en lotes', pedidos.length === new Set(pedidos).size && visto.tarjetas.length <= 4, JSON.stringify(visto.tarjetas));
+    const lotes = await p.evaluate(() => window.LurvetaAvatar.lotes()), pedidos = lotes.flat();
+    C.prueba('cada cuenta se pide una sola vez, en lotes', pedidos.length > 0 && pedidos.length === new Set(pedidos).size && lotes.length <= 3, JSON.stringify(lotes));
     C.prueba('la foto propia queda en la sesión para la próxima visita', await p.evaluate(() => localStorage.getItem('user_avatar')) === FOTO('lurveta'));
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
@@ -122,7 +124,7 @@ const captura = async (p, nombre) => { if (CAPT) await p.screenshot({ path: path
     await espera(800);
     const cab = await foto(p, '#v3app header [data-a="perfil"]');
     C.prueba('cuenta sin foto: el botón del perfil muestra la inicial', !cab.foto && cab.letra === 'S', JSON.stringify(cab));
-    await p.evaluate(id => window.LurvetaV3.abrir(id), ID(3)); await espera(2200);
+    await p.evaluate(id => window.LurvetaV3.abrir(todosLosItems.find(x => x._id === id)), ID(3)); await espera(2200);
     const rota = await foto(p, '#v3app [data-a="autor"][data-av]');
     C.prueba('foto que no carga (404): se quita y queda la inicial', !rota.foto && rota.letra === 'R' && !rota.src, JSON.stringify(rota));
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));

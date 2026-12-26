@@ -13,7 +13,8 @@
   const fotoOk = u => typeof u === 'string' && /^https:\/\/[^\s"'<>`\\]+$/i.test(u) && u.length <= 600;
   const VIDA = 10 * 60 * 1000;
   const cache = new Map();   // usuario → { url, t }  (url '' = sin foto)
-  const pendientes = new Set();
+  const pendientes = new Set(), enVuelo = new Set();
+  const lotes = [];   // cuentas pedidas en cada petición (diagnóstico y pruebas)
   const fallidas = new Set();   // fotos que no cargaron: no se vuelven a intentar en esta visita
   let temporizador = 0;
 
@@ -61,7 +62,7 @@
   function pedir(u) {
     if (!/^[a-z0-9_.-]{1,30}$/.test(u)) return;
     const c = cache.get(u);
-    if (c && Date.now() - c.t < VIDA) return;
+    if ((c && Date.now() - c.t < VIDA) || enVuelo.has(u)) return;
     pendientes.add(u);
     clearTimeout(temporizador);
     temporizador = setTimeout(traer, 60);
@@ -70,7 +71,8 @@
     const lote = [...pendientes].slice(0, 40);
     lote.forEach(u => pendientes.delete(u));
     if (!lote.length) return;
-    lote.forEach(u => cache.set(u, { url: (cache.get(u) || {}).url || '', t: Date.now() }));   // no repetir la petición mientras va
+    lote.forEach(u => enVuelo.add(u));   // no repetir la petición mientras va
+    lotes.push(lote);
     try {
       const r = await fetch(`${API()}/usuarios/tarjetas?u=${encodeURIComponent(lote.join(','))}`);
       const d = r.ok ? await r.json() : {};
@@ -80,7 +82,8 @@
         cache.set(u, { url, t: Date.now() });
         if (u === yo()) { try { url ? localStorage.setItem('user_avatar', url) : localStorage.removeItem('user_avatar'); } catch (_) {} }
       }
-    } catch (_) { lote.forEach(u => cache.set(u, { url: (cache.get(u) || {}).url || '', t: Date.now() - VIDA + 30000 })); }   // sin red: reintento en 30 s
+    } catch (_) { lote.forEach(u => cache.set(u, { url: (cache.get(u) || {}).url || (u === yo() && fotoOk(ls('user_avatar')) ? ls('user_avatar') : ''), t: Date.now() - VIDA + 30000 })); }   // sin red: reintento en 30 s
+    lote.forEach(u => enVuelo.delete(u));
     repintar(lote);
     if (pendientes.size) traer();
   }
@@ -114,6 +117,7 @@
     },
     url(usuario) { const c = conocida(norm(usuario)); return c ? c.url : ''; },
     repintar,
+    lotes: () => lotes.map(l => l.slice()),
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
