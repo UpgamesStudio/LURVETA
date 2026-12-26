@@ -4,6 +4,8 @@
  *  - Bandera encendida: un apoyo pagado con Lurs comprados llega al creador como Lurs NO retirables; la parte
  *    pagada con Lurs ganados sigue siendo retirable (retenida 7 días). El valor total se conserva exacto.
  *  - Reintento con la misma clave y peticiones simultáneas: un solo cobro y un solo abono.
+ *  - Dos apoyos, o un apoyo y otra compra, a la vez con Lurs para uno solo: se paga uno, nunca queda en negativo.
+ *  - Caída del servidor a mitad de un apoyo: se devuelve o le llega a la creadora, una sola vez, y se puede repetir.
  *  - Pase Premium (fondo de una suscripción): no retirable.
  *  - Liberación tras la retención: pasa a retirable solo la parte retirable.
  *  - Reversión (contracargo/reembolso): descuenta exactamente lo abonado de cada clase.
@@ -112,6 +114,61 @@ async function servidor(uri, extra = {}) {
         const txs = await T.find({ destinatario: 'creadora' }).toArray();
         for (const t of txs) cerca(UC.retirableDe(t) + (t.creadorUc || 0) * UC.UC_USD, t.creadorUsd, `conservación en ${t.ref}`);
 
+        // ── Varios pagos a la vez de la misma persona: se comprueba cómo queda la cuenta, no quién llega primero ──
+        await cuenta('autora');
+        const { insertedId: deAutora } = await J.insertOne({ usuario: 'autora', title: 'Juego de la autora', status: 'aprobado', link: 'https://ejemplo.test/c', category: 'Juegos', createdAt: new Date() });
+        const apoyar = (tok, clave) => S.post(tok, `/items/${deAutora}/apoyar`, { monto: 100, clave });
+        const tiene = x => (x.monedas || 0) * UC.UC_USD + (x.saldo || 0) + (x.saldoRetenido || 0);   // todo lo suyo, en US$
+        const enCurso = x => x.s === 409 && /se está procesando/.test(x.d.error);
+        let apoyos = 0;   // los que la autora debe haber recibido: ni uno de más ni uno de menos
+        const revisar = async (n, queda, pagos, cuando) => {
+            const x = await u(n);
+            assert.ok((x.monedas || 0) >= 0 && (x.saldo || 0) >= 0, `${n}: nunca queda en negativo ${cuando}`);
+            cerca(tiene(x), queda * UC.UC_USD, `${n}: lo que queda ${cuando}`);
+            assert.equal((x.ucAbiertos || []).length, 0, `${n}: ningún cobro a medias ${cuando}`);
+            assert.equal(await T.countDocuments({ usuario: n }), pagos, `${n}: registros ${cuando}`);
+            cerca(tiene(await u('autora')), apoyos * 1.8, `la autora recibe cada apoyo una sola vez ${cuando}`);
+        };
+        // Dos apoyos distintos y Lurs para uno solo, cada uno enviado dos veces: se paga uno, el otro no
+        const mezclas = [{ monedas: 100 }, { saldo: 2 }, { monedas: 60, saldo: 0.8 }, { monedas: 199 }, { monedas: 99, saldo: 1.98 }];
+        for (const [i, lurs] of mezclas.entries()) {
+            const n = `justa${i}`, tenia = Math.round(tiene(lurs) / UC.UC_USD); await cuenta(n, lurs);
+            const tok = await S.login(n), claves = ['apoyo-uno-0001', 'apoyo-dos-0002'];
+            const rs = await Promise.all([0, 1, 1, 0].map(k => apoyar(tok, claves[(k + i) % 2]).then(x => ({ ...x, clave: claves[(k + i) % 2] }))));
+            const bien = new Set(rs.filter(x => x.s === 200).map(x => x.clave));
+            assert.equal(bien.size, 1, `${n}: alcanza para uno solo: ${JSON.stringify(rs)}`);
+            const [pagado] = bien, otro = claves.find(k => k !== pagado);
+            assert.ok(rs.every(x => x.clave === pagado ? x.s === 200 || enCurso(x) : x.s === 402), JSON.stringify(rs));
+            apoyos++; await revisar(n, tenia - 100, 1, 'con dos apoyos a la vez');
+            assert.equal((await apoyar(tok, pagado)).s, 200); assert.equal((await apoyar(tok, otro)).s, 402);
+            await revisar(n, tenia - 100, 1, 'al repetir los dos');
+        }
+        // Un apoyo y otra compra (promocionar lo propio) con Lurs para una sola de las dos
+        for (let i = 0; i < 4; i++) {
+            const n = `mixta${i}`; await cuenta(n, i % 2 ? { monedas: 100 } : { monedas: 30, saldo: 1.4 });
+            const { insertedId: suyo } = await J.insertOne({ usuario: n, title: 'Lo suyo', status: 'aprobado', link: 'https://ejemplo.test/d', category: 'Juegos', createdAt: new Date() });
+            const tok = await S.login(n), pedir = [() => apoyar(tok, 'apoyo-mixta-01'), () => S.post(tok, '/tienda/pagar', { producto: `impulso:${suyo}`, metodo: 'upcoins', clave: 'compra-mixta-01' })];
+            const rs = await Promise.all((i < 2 ? pedir : [...pedir].reverse()).map(f => f())), [ap, co] = i < 2 ? rs : [rs[1], rs[0]];
+            assert.deepEqual([ap.s, co.s].sort(), [200, 402], `${n}: una de las dos: ${JSON.stringify(rs)}`);
+            if (ap.s === 200) apoyos++;
+            await revisar(n, ap.s === 200 ? 0 : 100 - co.d.cobradoUC, 1, 'con un apoyo y una compra a la vez');
+            assert.equal(!!(await J.findOne({ _id: suyo })).destacadoHasta, co.s === 200, `${n}: la promoción solo si se pagó`);
+        }
+        console.log('  ✓ a la vez: dos apoyos, o un apoyo y otra compra, con Lurs para uno solo → se paga uno, el otro no, nunca en negativo');
+
+        // ── El servidor se cae a mitad de un apoyo: así queda la cuenta en cada punto (se sigue al arrancar otra vez, más abajo) ──
+        const aMedias = (n, t) => [{ ref: `apoyo:${n}:apoyo-caida-01`, c: 100, g: 0, p: 0, t }], hace = min => new Date(Date.now() - min * 60000);
+        const registro = n => T.insertOne({ tipo: 'regalo', usuario: n, destinatario: 'autora', monedas: 100, usd: 2, regaloId: 'apoyo', juegoId: String(deAutora), creadorUsd: 1.8, plataformaUsd: 0.2, metodo: 'upcoins', ref: `apoyo:${n}:apoyo-caida-01`,
+            estado: 'retenida', liberarEn: new Date(Date.now() + 7 * 864e5), pagoUc: { compradas: 100, ganadas: 0 }, retirableUsd: 0, creadorUc: 90, creadorEstado: 'pendiente', creadorPendiente: true, fecha: new Date() });
+        await cuenta('caida1', { monedas: 100, ucAbiertos: aMedias('caida1', new Date()) });   // cobrado, sin registro; le quedan Lurs para otro
+        const tCaida = await S.login('caida1');
+        r = await apoyar(tCaida, 'apoyo-caida-01');
+        assert.ok(enCurso(r), 'cobrado y sin registro: se está procesando'); assert.equal((await u('caida1')).monedas, 100, 'y no se cobra otra vez');
+        await U.updateOne({ usuario: 'caida1' }, { $set: { ucAbiertos: aMedias('caida1', hace(3)) } });
+        await cuenta('caida2', { ucAbiertos: aMedias('caida2', hace(3)) }); await registro('caida2');   // con registro, sin cerrar ni abonar
+        await cuenta('caida3'); await registro('caida3');                                              // cerrado, sin abonar
+        apoyos += 2;
+
         // Liberación: solo pasa a retirable la parte retirable
         await T.updateMany({ destinatario: 'creadora', estado: 'retenida' }, { $set: { liberarEn: new Date(Date.now() - 1000) } });
         for (let i = 0; i < 90 && await T.countDocuments({ destinatario: 'creadora', estado: 'retenida' }); i++) await espera(500);
@@ -137,6 +194,13 @@ async function servidor(uri, extra = {}) {
         await U.updateOne({ usuario: 'creadora' }, { $set: { saldo: 0, saldoRetenido: 0, monedas: 0 } });
         await U.updateOne({ usuario: 'compradora' }, { $set: { monedas: 60, saldo: 0.8 } });
         S = await servidor(uri);
+        // Lo que quedó a medias se resuelve solo: lo que no llegó a registrarse se devuelve; lo registrado le llega a la autora, una vez
+        const quedan = async () => await U.countDocuments({ 'ucAbiertos.0': { $exists: true } }) + await T.countDocuments({ creadorPendiente: true });
+        for (let i = 0; i < 180 && await quedan(); i++) await espera(500);
+        await revisar('caida1', 200, 0, 'tras la caída, sin registro: devuelto'); await revisar('caida2', 0, 1, 'tras la caída, con registro'); await revisar('caida3', 0, 1, 'tras la caída, sin abonar');
+        // Y «se está procesando» no se queda para siempre: el mismo apoyo ya se puede repetir, y se cobra una vez
+        for (let i = 0; i < 2; i++) { r = await apoyar(await S.login('caida1'), 'apoyo-caida-01'); assert.equal(r.s, 200, JSON.stringify(r.d)); if (!i) apoyos++; await revisar('caida1', 100, 1, 'al repetir el apoyo'); }
+        console.log('  ✓ caída a mitad de un apoyo: se devuelve o le llega a la autora, una sola vez, y el mismo apoyo se puede repetir');
         r = await apoyo(S, await S.login('compradora'), 'apoyo-sinbandera');
         assert.equal(r.s, 200);
         c = await u('creadora'); cerca(c.saldoRetenido, 1.8, 'apagada: todo retirable tras la retención'); cerca(c.monedas || 0, 0, 'apagada: sin Lurs no retirables');
