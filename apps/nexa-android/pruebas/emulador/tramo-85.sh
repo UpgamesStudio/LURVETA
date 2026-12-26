@@ -18,7 +18,7 @@ frena85() {
   echo "llegó a la app de mensajes: $($ADB logcat -d | grep -c 'WAFALSO ENVIADO')"; echo "@@ fin $1"
 }
 # sin freno: tiene que llegar, para saber que la prueba mide
-calma; echo "@@ m00 [nada] «(sin frenarlo)»"; decir 'nexa dile a Nati que ya voy en camino' 1; espera_n 'panel: dice «A Nati, por WhatsApp' 1 30; sleep 14; echo "llegó a la app de mensajes: $($ADB logcat -d | grep -c 'WAFALSO ENVIADO')"; echo "@@ fin m00"
+calma; for k in 1 2; do $ADB logcat -c || true; echo "@@ m00 [nada] «(sin frenarlo)»"; timeout 20 $ADB shell "$B --es voz 'nexa dile a Nati que ya voy en camino'" > /dev/null 2>&1; espera_n 'panel: dice «A Nati, por WhatsApp' 1 35; sleep 15; $ADB logcat -d -s ManosNexa WAFALSO | grep -E "$V85" | sed -E 's/^.*(ManosNexa|WAFALSO): /  /' | cut -c1-200 | head -10; echo "llegó a la app de mensajes: $($ADB logcat -d | grep -c 'WAFALSO ENVIADO')"; echo "@@ fin m00"; done
 n=0
 for f in 'no lo mandes' 'no lo mande' 'no lo mandés' 'cancela' 'cancele' 'cancele eso' 'espera' 'espere' 'espérese' 'mejor no' 'déjalo así' 'déjelo así' 'dejalo así' 'olvídelo' 'no, todavía no'; do
   n=$((n+1)); i=$(printf %02d $n)

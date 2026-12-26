@@ -82,7 +82,7 @@ gancho "--es chat_prueba no" 1
 
 # 5. Los permisos los da la persona: abre la pantalla y no toca el interruptor
 $ADB shell input keyevent 3; sleep 2
-pedir 'lee mis mensajes' 5
+decir 'nexa lee mis mensajes' 1; espera_n 'panel: escuchando' 1 30
 gancho "--es oido 'sí'" 9; foto 41-publica-permiso
 echo "acceso a notificaciones: $($ADB shell settings get secure enabled_notification_listeners | tr -d '\r')"
 marca 'EL PERMISO ES SUYO' "$P" 30

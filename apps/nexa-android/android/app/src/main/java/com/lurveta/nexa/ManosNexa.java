@@ -1069,7 +1069,7 @@ public class ManosNexa extends AccessibilityService {
             if (emergencia.activa() && EmergenciaNexa.DETIENE.matcher(Parecido.llano(orden)).matches()) { panel.enviar("falsa alarma", false); return; }
         }
         // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
-        if (!Ordenes.esEmergencia(orden) && (Callar.cierra(orden, false) || (ocupado || marcando()) && Callar.frena(orden)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
+        if (!Ordenes.esEmergencia(orden) && (Callar.cierra(orden, false) || ocupado && Callar.frena(orden) || marcando() && (Callar.cuelga(orden) || Callar.para(orden) && Ordenes.entender(orden) == null)) && !(Callar.esPausa(orden) && !ocupado && Sonido.suenaOtraApp(this))) { panel.callar(orden, true); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
@@ -1083,10 +1083,12 @@ public class ManosNexa extends AccessibilityService {
 
     /** 0.6.11: la callaron: lo que esperaba respuesta («¿qué apago?», «¿a quién?») se olvida, para que lo próximo no lo complete. */
     /** «Cállate», «para», «cancela» o «apágate» también frenan lo que estaba haciendo y la programada que está por hacerse. «Gracias» no. */
-    void frenar(String dicho) {
-        if (EmergenciaNexa.enCurso || !Callar.frena(dicho)) return;
+    void frenar(String dicho, boolean conNexa) {
+        if (EmergenciaNexa.enCurso) return;
+        // Recién marcada, Android no dice si ya contestaron: solo la cuelga una orden clara de colgar y dicha a Nexa. Una palabra suelta puede ser para la otra persona
+        if (conNexa && marcando() && Callar.cuelga(dicho)) { marcoHasta = 0; Hecho c = colgar(); Registro.i(TAG, "callada: cuelga la llamada que acababa de marcar, " + c.ok); if (!c.ok) ui.post(() -> decirEnVoz(c.texto)); }
+        if (!Callar.frena(dicho)) return;
         if (SystemClock.uptimeMillis() < programadaAvisoHasta) { programadaFrenada = true; Registro.i(TAG, "callada: frena la programada"); }
-        if (marcando()) { marcoHasta = 0; Hecho c = colgar(); Registro.i(TAG, "callada: cuelga la llamada que acababa de marcar, " + c.ok); if (!c.ok) ui.post(() -> decirEnVoz(c.texto)); }
         if (ocupado) { parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "callada: para lo que estaba haciendo"); }
     }
     void soltarEspera() {
@@ -2613,8 +2615,8 @@ public class ManosNexa extends AccessibilityService {
     /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
     int tresSegundos(String aviso) {
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso)), lo = oido == null ? "" : norma(oido);
-        if (oido != null && Callar.para(lo)) return -1;
-        return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO)) ? -2 : 1;
+        if (oido != null && Callar.para(lo, aviso)) return -1;
+        return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO) && !Callar.afirma(lo)) ? -2 : 1;
     }
     Hecho pideArchivos() { return publicar("", "", 0); }
     /** Un paso que nace de un «sí» a algo que Nexa ofreció. */
@@ -3688,11 +3690,11 @@ public class ManosNexa extends AccessibilityService {
         if (a.optBoolean("confirmado") || a.optBoolean("programada") || panel == null) return null;
         String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
         String lo = oido == null ? "" : norma(oido);
-        if (oido != null && Callar.para(lo)) {
+        if (oido != null && Callar.para(lo, aviso)) {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
             return new Hecho("whatsapp", true, "Listo, no lo envié.");
         }
-        if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO))) {
+        if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO) && !Callar.afirma(lo))) {
             Registro.i(TAG, "mensajes: sin silencio claro, el envío espera un sí");
             try { a.put("confirmado", true); } catch (Exception ignorada) { /* clave fija */ }
             esperarRecado("confirmar", a);
@@ -4561,7 +4563,7 @@ public class ManosNexa extends AccessibilityService {
      * deja el número en el marcador. «…por WhatsApp» hace la llamada de voz de WhatsApp.
      */
     private volatile long marcoHasta;
-    /** ¿Acaba de marcar? Un «no la llame» o un «cancele» de ese momento cuelga. */
+    /** ¿Acaba de marcar? Un «nexa, cuelga» o «nexa, no la llame» de ese momento cuelga. */
     boolean marcando() { return SystemClock.uptimeMillis() < marcoHasta; }
     private static String aQuien(String nombre) { return nombre.startsWith("el ") ? "al " + nombre.substring(3) : "a " + nombre; }
     /** Dice a quién va a llamar y marca al terminar de decirlo, sin sumar una espera: si en ese momento oye cualquier freno, no marca. */
@@ -5591,11 +5593,11 @@ public class ManosNexa extends AccessibilityService {
             }
             String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
             String lo = oido == null ? "" : norma(oido);
-            if (oido != null && Callar.para(lo)) {
+            if (oido != null && Callar.para(lo, aviso)) {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
                 return new Hecho(tipo, true, "Listo, no lo envié.");
             }
-            if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO))) {
+            if (oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO) && !Callar.afirma(lo))) {
                 // No se pudo oír bien el silencio (la cortaron, o dijo otra cosa): no se envía a ciegas
                 Registro.i(TAG, "mensajes: sin silencio claro, la respuesta espera un sí");
                 esperar("confirmar", "si", null, null, confirmar);

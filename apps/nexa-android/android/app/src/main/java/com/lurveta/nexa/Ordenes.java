@@ -616,6 +616,8 @@ final class Ordenes {
         return null;
     }
 
+    // Un recado con su texto, sin otra orden pegada después («…que ya voy y prende la linterna ya» sí trae otra)
+    private static final Pattern LO_DICTADO = Pattern.compile("(?i)(?:.*[ ,])?(?:d[ií]le|d[ií]les|dec[ií]le|dec[ií]les|d[ií]gale|d[ií]gales|av[ií]sale|av[ií]sele|escr[ií]be(?:le)?|escr[ií]bale|escrib[ií](?:le)?|m[aá]nda(?:le)?|m[aá]ndele|env[ií]a(?:le)?|env[ií]ele|resp[oó]nde(?:le)?|resp[oó]ndale|cont[eé]sta(?:le)?|cont[eé]stele|cu[eé]ntale)\\b.*?\\b(?:que|diciendo(?:le)?(?: que)?) (?!.*(?: y|,)(?: luego| despu[eé]s)? (?:" + VERBOS + ")\\b).+");
     /** Deja la frase como una orden llana: sin muletillas ni cortesías, con el verbo en imperativo y los nombres de sitios bien escritos. */
     static String hablado(String o) {
         String t = o.trim();
@@ -627,10 +629,12 @@ final class Ordenes {
              .replaceAll("(?i)[ ,]+en voz alta\\b", "")
              // 0.6.5: lo que el dictado escribe a su manera en «qué dice ahí», «léeme esto», «cuál es esa letra»
              .replaceAll("(?i)\\bdise\\b", "dice").replaceAll("(?i)\\b(?:leme|leeme|lee me|léeme|lé eme)\\b", "léeme").replaceAll("(?i)^q\\b", "qué").replaceAll("(?i)\\bsa letra\\b", "esa letra").replaceAll("(?i)\\b(?:ahí|ahi) mismo\\b", "ahí");
+        // Lo dictado para otra persona se queda entero: «que espere un momento», «que muchas gracias», «que venga ya». Ahí solo sobra el «por favor» final
+        final String cola = LO_DICTADO.matcher(t).matches() ? "por favor|porfa|porfis|porfavor" : "por favor|porfa|porfis|porfavor|gracias|ya|ahora|ahora mismo|r[aá]pido|de una|pues|eh+|si|un moment(?:o|ico|ito)|un ratico|un segundo";
         String antes;
         do {
             antes = t;
-            t = t.replaceAll("(?i)^" + MULETILLA + "[ ,]+", "").replaceAll("(?i)[ ,]+(?:por favor|porfa|porfis|porfavor|gracias|ya|ahora|ahora mismo|r[aá]pido|de una|pues|eh+|si|un moment(?:o|ico|ito)|un ratico|un segundo)$", "").trim();
+            t = t.replaceAll("(?i)^" + MULETILLA + "[ ,]+", "").replaceAll("(?i)[ ,]+(?:" + cola + ")$", "").trim();
         } while (!t.equals(antes));
         t = t.replaceAll("(?i)[ ,]+(?:eh+|este|o sea|pues|mm+)(?=[ ,])", "");
         // «no, mejor…»: vale lo último. Si lo último no trae verbo, hereda el de la primera parte («llama a mamá, no, mejor a papá»)

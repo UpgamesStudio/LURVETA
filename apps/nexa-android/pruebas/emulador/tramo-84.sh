@@ -20,16 +20,28 @@ msj n02 'dígale a Nati que no me espere' '' -
 msj n03 'escríbele a Nati que ya no hace falta' '' -
 msj n04 'dile a Nati que cancele la cita' '' -
 msj n05 'dígale a Nati que espere un momento' '' -
+msj n06 'dile a Nati que muchas gracias' '' -
+msj n07 'dile a Nati que llego en un momento' '' -
 echo "=== ECO DE SU PROPIA VOZ ==="
 msj e01 'dile a Nati que no voy' 'di espera para detenerlo' eco
 msj e02 'dígale a Nati que no me espere' 'no me esperes' eco
 msj e03 'dile a Nati que ya voy' 'lo envío en 3 segundos di espera para detenerlo' eco
+msj e04 'dile a Nati que no puedo ir hoy' 'no puedo ir hoy' eco
+msj e05 'dile a Nati que no cancele nada' 'que no canceles nada' eco
+msj e06 'dígale a Nati que espere un momento' 'espera un momento' eco
+msj e07 'dile a Nati que no voy' 'no' persona
+msj e08 'dígale a Nati que espere un momento' 'espera' persona
+msj e09 'dile a Nati que no voy' 'no lo mande' persona
 echo "=== DICE QUE SÍ, CON UN NO ==="
 msj s01 'dile a Nati que ya voy' 'sí, no hay problema' si
 msj s02 'dile a Nati que ya voy' 'dale, no importa' si
 msj s03 'dile a Nati que ya voy' 'cómo no' si
 msj s04 'dile a Nati que ya voy' 'mándelo' si
 msj s05 'dile a Nati que ya voy' 'sí señor' si
+msj s06 'dile a Nati que ya voy' 'sí, no, espera' no
+msj s07 'dile a Nati que ya voy' 'no importa' duda
+msj s08 'dile a Nati que ya voy' 'listo, no pasa nada' si
+msj s09 'dile a Nati que ya voy' 'no hay problema pero espere' no
 echo "=== RUIDO EN LA CUENTA ==="
 msj r01 'dile a Nati que ya voy' 'gol de Colombia' ruido
 msj r02 'dile a Nati que ya voy' 'no sé qué hacer de almuerzo' ruido
@@ -43,16 +55,36 @@ llam() {
 }
 llam c01 '' -
 llam c02 'llamo a nati' eco
+llam c04 'llamo a nati' eco
+llam c05 'llamo a nati' eco
 llam c03 'mijo páseme la sal' ruido
 echo "=== YA CONTESTARON ==="
-# charla id 'lo que la persona dice hablando por teléfono' segundos desde que marcó
+# charla id 'lo que la persona dice hablando por teléfono' segundos desde que marcó [nexa]
 charla() {
-  calma; echo "@@ $1 conversando a los $3 segundos: «$2»"
+  calma; echo "@@ $1 conversando a los $3 segundos: «${4:+$4, }$2»"
   timeout 20 $ADB shell "$B --es voz 'nexa llama a Nati'" > /dev/null 2>&1; espera_n 'fin ok' 1 25; sleep 2; $ADB emu gsm accept 3005550103 > /dev/null 2>&1; sleep "$3"
-  echo "antes: $(llamando) · $($ADB emu gsm list 2>/dev/null | grep -v OK | tr -d '\r' | head -1)"; gancho "--es oido '$2'" 1; sleep 5; cierra84; echo "después: $(llamando)"; foto "e84-$1"; echo "@@ fin $1"
+  echo "antes: $(llamando) · $($ADB emu gsm list 2>/dev/null | grep -v OK | tr -d '\r' | head -1)"; if [ -n "$4" ]; then gancho "--es voz 'nexa $2'" 1; else gancho "--es oido '$2'" 1; fi; sleep 5; cierra84; echo "después: $(llamando)"; [ "$1" \> h08 ] || foto "e84-$1"; echo "@@ fin $1"
 }
 charla h01 'no' 2
 charla h02 'no, mañana mejor' 4
 charla h03 'espérame un momento' 6
 charla h04 'no, todavía no he salido' 10
+charla h05 'no la llames' 3
+charla h06 'cuelgue' 3
+charla h07 'espere' 3 nexa
+charla h08 'cuelga' 3 nexa
+charla h09 'no la llames' 3 nexa
+charla h10 'cancela' 3 nexa
+charla h11 'cuelga' 30 nexa
+echo "=== TRAS EL SILENCIO, Y LO QUE SIGUE ==="
+# lo anterior se cerró solo por silencio; luego una orden entera y, encima de su voz, el freno. Después, otra orden: tiene que atenderla
+trasel() {
+  calma; echo "@@ $1 tras el silencio, encima de su voz: «$2»"; decir 'nexa qué hora es' 1; espera_n 'cerrada por silencio' 1 45; $ADB logcat -c || true
+  timeout 20 $ADB shell "$B --es voz 'nexa dile a Nati que ya voy'" > /dev/null 2>&1; espera_n 'panel: dice «A Nati, por WhatsApp' 1 30; case "$2" in nexa*) gancho "--es voz '$2'" 1;; *) gancho "--es oido '$2'" 1;; esac; sleep 9; cierra84; llego
+  $ADB logcat -c || true; decir 'nexa qué hora es' 1; espera_n 'panel: dice «Son las\|panel: dice «Es la' 1 25; echo "la que sigue: $($ADB logcat -d -s ManosNexa | grep -m1 -oE 'panel: dice «(Son las|Es la)[^»]*' || echo 'NO LA ATENDIÓ')"; echo "@@ fin $1"
+}
+trasel p01 'no lo mande'
+trasel p02 'cállate'
+trasel p03 'nexa bórrelo'
+trasel p04 'nexa no lo mande'
 echo "=== fin del tramo 84 ==="; calma
