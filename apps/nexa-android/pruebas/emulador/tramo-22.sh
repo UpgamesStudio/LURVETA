@@ -68,6 +68,17 @@ espera_n 'frenado con la voz antes de apagar' 1 15
 sleep 3
 echo "wifi tras «espera»: $(wifi)"
 marca 'APAGAR CON ESPERA' "$F" 20
+# Otras formas de decir que no en esos 3 segundos: «claro que no», «sí, espera», «no, así está bien»
+for t in 'claro que no' 'si espera' 'no asi esta bien'; do
+  decir 'nexa apaga el wifi' 0
+  espera_n 'panel: dice «Apago el wifi.»' 1 20
+  gancho "--es oido '$t'" 1
+  espera_n 'frenado con la voz antes de apagar' 1 15
+  sleep 3
+  echo "wifi tras «$t»: $(wifi)"
+  $ADB logcat -c || true
+done
+marca 'OTROS NO' "$F" 20
 # Sin «espera», a los 3 segundos lo apaga; y «vuelve a prenderlo» lo deshace
 decir 'nexa apaga el wifi' 0
 for i in $(seq 1 30); do [ "$(wifi)" = "0" ] && break; sleep 1; done

@@ -50,7 +50,10 @@ final class Callar {
     private static final String CANCELA = "(?:para|pare|parale|detente|frena|alto|espera|esperate|espere|un momento|un segundo|"
         + "cancela|cancelalo|cancelala|cancelar|cancela eso|cancela todo|olvidalo|olvidate|dejalo|deja eso|no|no no|mejor no|ya no|"
         + "no lo mandes|no lo envies|no lo envies todavia|no la mandes|no mandes nada|no envies nada|no le digas nada|no lo hagas|no lo apagues|no apagues nada|"
-        + "callate|cayate|silencio|basta|ya basta)";
+        + "callate|cayate|silencio|basta|ya basta|"
+        // 0.7.0: un «no» dicho de otras formas («claro que no», «no, así está bien», «déjalo así»)
+        + "claro que no|por supuesto que no|obvio no|obvio que no|no gracias|para nada|de ninguna manera|ni se te ocurra|nada de eso|no hace falta|"
+        + "asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
 
     private static final Pattern P_FUERTE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + ") )*" + FUERTE + "(?: (?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + "))*");
     private static final Pattern P_SUAVE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + ") )*" + SUAVE + "(?: (?:" + RELLENO + "|" + SUAVE + "))*");
