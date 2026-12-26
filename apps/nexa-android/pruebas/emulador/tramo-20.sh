@@ -21,6 +21,7 @@ gancho "--es oido_prueba 1" 1; $ADB shell input keyevent 3; sleep 2; $ADB logcat
 echo "=== 0.7 LURVETA OS DE INICIO ==="
 
 # 1. Con la voz se abre, y no queda de inicio hasta que la persona lo diga
+gancho "--es wa_prueba 1" 1                        # lo que llega a Mensajes solo se mira con las apps de mentira puestas
 gancho "--es otra_aviso 'id=81;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Rosa;texto=Vienes hoy? Hice sancocho'" 2
 gancho "--es otra_aviso 'id=82;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Tienda;texto=Tu codigo de acceso es 905527'" 2
 gancho "--es oido 'gracias'" 2

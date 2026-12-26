@@ -252,6 +252,9 @@ final class PanelNexa {
         });
     }
 
+    /** 0.7: la página sola, sin voz: la app ya dijo la respuesta. */
+    void ver(final Tarjeta t) { ui.post(() -> { if (bloqueada()) return; ui.removeCallbacks(autoCierre); vestir(t); if (panel == null) armar(); ui.postDelayed(autoCierre, 60000); }); }
+
     // Se cierra en el acto (ya está en el hilo de la interfaz). Si pasara por la cola, una orden nueva que llegara en ese
     // instante empezaría a hablar y el cierre atrasado le cortaría la frase y la dejaría sin escuchar la respuesta.
     private final Runnable autoCierre = () -> { if (!escribiendo) cerrarYa(false); };
@@ -552,6 +555,8 @@ final class PanelNexa {
             t.pagina = h; t.nombrePagina = nombre;
             return t;
         }
+        /** También se ve si lo pidió dentro de la app, encima de ella (la app dice la respuesta). */
+        boolean enApp; Tarjeta enApp() { enApp = true; return this; }
         /** Pantalla 2-4 aprobada: la llamada que entra, a pantalla completa, con el aro grande, quién y por dónde. */
         static Tarjeta llamada(String quien, String por, String frase, String[] botones, String[] dichos) {
             Tarjeta t = new Tarjeta(quien, por, frase, "Di «sí» o «no»", botones, dichos, false, false);

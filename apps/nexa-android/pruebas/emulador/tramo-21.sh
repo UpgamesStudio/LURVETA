@@ -59,7 +59,7 @@ abre_pin; espera_n 'panel: dice «Terminé un encargo' 1 30; sleep 2; gancho "--
 # Con el celular bloqueado se lo pide: no lo lee, pide el PIN, y si la persona lo pone ella misma, sigue y no insiste
 $ADB shell input keyevent 223; sleep 3; decir 'nexa leeme el encargo' 1; espera_n 'Dime tu PIN' 1 25; sleep 2
 echo "leído con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'encargo leído\|Modelo C es el más')"
-$ADB shell input text 1234; $ADB shell input keyevent 66; espera_n 'encargo leído' 1 30; sleep 4; gancho "--es oido 'gracias'" 3
+abre_pin; espera_n 'encargo leído' 1 30; sleep 4; gancho "--es oido 'gracias'" 3
 echo "insistió en el PIN: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Ese PIN no entró')"
 $ADB shell locksettings clear --old 1234 > /dev/null 2>&1; sleep 1; $ADB shell input keyevent 3; sleep 1
 marca 'TERMINA BLOQUEADO' "$P" 40; $ADB logcat -c || true
@@ -90,6 +90,7 @@ $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep
 en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
 gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
 marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
+$ADB shell input keyevent 4; sleep 3          # la lista de rutinas no tiene «Escribir»: se vuelve al inicio
 en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
 casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo

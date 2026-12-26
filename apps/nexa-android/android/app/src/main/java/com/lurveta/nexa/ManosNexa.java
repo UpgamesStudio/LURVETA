@@ -128,7 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
-        EncargosNexa.programar(this); EncargosNexa.alVolver(this);
+        EncargosNexa.programar(this); CreadorNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -1243,6 +1243,8 @@ public class ManosNexa extends AccessibilityService {
                     if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,20}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "hacer".equals(e.optString("falta")) ? "Listo, no hice nada" : "Listo, no la guardé")).toString());
                     throw new IllegalStateException("pedido nuevo");
                 }
+                // 0.7, láminas 13 y 15: «¿cuál es?», «mejor 200»
+                if ("creador".equals(e.optString("tipo"))) { String sigue = CreadorNexa.respuesta(e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 // 0.7, lámina 14: «¿lo empiezo?», «¿qué le cambio?», «¿te lo busco ahora?», «¿lo borro?»
                 if ("encargo".equals(e.optString("tipo"))) {
                     String falta = e.optString("falta"); boolean empezar = "empezar".equals(falta), cambio = "cambio".equals(falta);
@@ -1611,6 +1613,7 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.7: lo que pasó de verdad con una acción programada se dice en voz alta, aunque nadie haya abierto el panel
         if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) { if (tj != null && tj.pagina != null) proxima = tj; decirEnVoz(d); } } }
         if (paraPanel && panel != null) panel.resultado(r, tj);
+        else if (o != null && bien && panel != null && tj != null && tj.enApp) panel.ver(tj);          // pedido desde la app: ella lo dice y la página se ve encima
         paraPanel = false;
         sinClave = false;
     }
@@ -2206,6 +2209,7 @@ public class ManosNexa extends AccessibilityService {
                 return h;
             }
             case "encargo": return EncargosNexa.hacer(this, a);
+            case "creador": return CreadorNexa.hacer(this, a);
             case "auto_crear": return solas.crear(a);
             case "auto_lista": return solas.lista();
             case "auto_cambia": return solas.cambia(a.optString("modo"), a.optString("cuando"));
@@ -2415,7 +2419,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
+    private static final String PRIVADO = "creador|encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
         // En la pública, oír, crear o borrar rutinas también: dicen a quién le escribes y dónde vives. Hacer una («buenas noches») sigue libre
         + (BuildConfig.PUBLICA ? "|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|aprendido|olvidar" : "");
 
@@ -2504,7 +2508,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
+    private static final String SIN_DESBLOQUEAR = "creador|encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2526,7 +2530,7 @@ public class ManosNexa extends AccessibilityService {
         // insistir en el PIN, y lo demás que había para contar espera a que acabe
         if (abriendo) { Registro.i(TAG, "desbloqueo: lo abrió la persona"); java.util.concurrent.CountDownLatch l = oyendoSecreto; if (l != null) l.countDown(); ui.postDelayed(() -> { if (pantallaLista()) alDesbloquear(); }, 15000); return; }
         solas.desbloqueo();
-        EncargosNexa.alVolver(this);
+        EncargosNexa.alVolver(this); CreadorNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -2644,7 +2648,7 @@ public class ManosNexa extends AccessibilityService {
             if (!km.isKeyguardLocked()) { for (int k = 0; k < 30 && km.isDeviceLocked(); k++) dormir(100); return null; }
             if (dicho == null) return "Encendí la pantalla. Aquí no puedo oír el PIN sin que salga del teléfono, así que lo marcas tú.";
             String pin = Ordenes.digitos(dicho);
-            if (pin.isEmpty()) { Registro.i(TAG, "desbloqueo: no oí un PIN"); if (intento == 0) continue; return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }
+            if (pin.isEmpty()) { Registro.i(TAG, "desbloqueo: no oí un PIN"); return "No alcancé a oír el PIN. La pantalla quedó encendida para que lo marques tú."; }
             Map<Character, Nodo> teclas = teclasDelPin();
             if (teclas.size() < 10) return "Encendí la pantalla, pero el teclado del PIN ya no está a la vista. Márcalo tú.";
             for (int i = 0; i < pin.length(); i++) { tocar(teclas.get(pin.charAt(i))); dormir(140); }
@@ -5944,11 +5948,13 @@ public class ManosNexa extends AccessibilityService {
     /** Lo dice en voz alta desde otro hilo (la descarga, el instalador). */
     void decirEnVozDesdeFuera(String t) { ui.post(() -> decirEnVoz(t)); }
     /** 0.7: una noticia suya (terminó un encargo, quedó el plan) nunca corta a la persona: espera a que acaben de hablar, hasta cinco minutos. */
-    void decirCuandoPueda(final String t) { decirCuandoPueda(t, SystemClock.uptimeMillis() + 300_000); }
-    private void decirCuandoPueda(final String t, final long hasta) {
+    void decirCuandoPueda(final String t) { decirCuandoPueda(t, null, SystemClock.uptimeMillis() + 300_000); }
+    /** Lo mismo, con su página: se pone justo antes de decirlo, para que una orden de por medio no se la quite. */
+    void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj) { decirCuandoPueda(t, tj, SystemClock.uptimeMillis() + 300_000); }
+    private void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final long hasta) {
         ui.post(() -> {
-            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) decirEnVoz(t); return; }
-            if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, hasta), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
+            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) { if (tj != null) proxima = tj; decirEnVoz(t); } return; }
+            if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, tj, hasta), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
         });
     }
 
