@@ -1,0 +1,58 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321390889: 0
+aviso nuevo de @beto
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321390889: 1
+aviso nuevo de @carla
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321390889: 2
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321390889: 2
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321390889: 2
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321417532: 0
+aviso nuevo de @dora
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321417532: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321465482: 0
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321465482: 0
+aviso nuevo de @eva
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321465482: 1
+GET /nexus/lurveta/avisos
+GET /nexus/lurveta/avisos desde 0: 4
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321490851: 0
+aviso nuevo de @fabio
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321490851: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321517374: 0
+aviso nuevo de @gina
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321517374: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321535168: 0
+GET /nexus/app/version versión="20" (nada)
+aviso nuevo de @hugo
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321535168: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321624345: 0
+aviso nuevo de @ines
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321624345: 1
+aviso nuevo de @julio
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321636872: 1
+aviso nuevo de @karen
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321675232: 0
+aviso nuevo de @lina
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321675232: 1

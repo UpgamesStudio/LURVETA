@@ -1,0 +1,11 @@
+✓ bloqueado: «Te llegó algo de Lurveta» una sola vez, y no dice qué
+✓ al desbloquear salen los dos, juntos y una sola vez
+✗ en silencio no habla, y al quitarlo lo dice una vez
+✗ si los pide ella, no se los repite
+✗ si lo leyó en la app, no lo anuncia
+✗ si la app se cierra antes de decirlo, o se acaba de actualizar, lo dice al volver, una vez
+✗ si apaga los avisos, lo pendiente se olvida; lo nuevo sí llega
+✗ si entra otra persona, los avisos empiezan apagados y no oye nada de la anterior
+✗ cuando vuelve la primera los conserva: no le suelta lo viejo y sí le dice lo nuevo
+✓ el Android de prueba llegó hasta el final
+TRAMO 69: 3 bien · 7 mal
