@@ -12,7 +12,7 @@ done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6
 "$SDK/emulator/emulator" -list-avds
 ls "$ANDROID_AVD_HOME" "$HOME/.config/.android/avd" 2>/dev/null || true
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back "$([ "$T" = 20 ] && echo virtualscene || echo none)" -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back "$([ "$T" = 20 ] && echo virtualscene || echo none)" -accel on $(case "$T" in 76*|98*) echo "-timezone America/Bogota";; esac) > "$RUNNER_TEMP/emulador.log" 2>&1 &
 sleep 45
 echo "--- registro del emulador (45 s) ---"; tail -n 40 "$RUNNER_TEMP/emulador.log"
 # Vigia: el emulador a veces se cae solo (fallo de segmento al pintar paginas web). Si pasa, se deja escrito y se
@@ -70,6 +70,15 @@ encender_manos() {
 pedir() { timeout 20 $ADB shell "$B --es pedir '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 decir() { timeout 20 $ADB shell "$B --es voz '$1'" > /dev/null 2>&1 || true; sleep "${2:-4}"; }
 gancho() { timeout 20 $ADB shell "$B $1" > /dev/null 2>&1 || true; sleep "${2:-2}"; }
+# en_bogota: la hora de allá, también después de reiniciar (sin esto el Android de prueba vuelve a UTC). Dice con cuál quedó
+en_bogota() { local z; z=$($ADB shell getprop persist.sys.timezone | tr -d '\r'); [ "$z" = America/Bogota ] || { $ADB shell cmd alarm set-timezone America/Bogota > /dev/null 2>&1; $ADB shell setprop persist.sys.timezone America/Bogota; sleep 2; }; echo "hora del celular: $($ADB shell date '+%Y-%m-%d %H:%M:%S %Z' | tr -d '\r') (estaba en «$z»)"; }
+# reinicio_real: el aparato entero, y espera a que encienda. Nadie abre la app: Nexa tiene que volver sola
+reinicio_real() {
+  touch "$RUNNER_TEMP/apagando"; $ADB shell reboot > /dev/null 2>&1 || true; sleep 25
+  timeout 200 $ADB wait-for-device; timeout 300 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 4; done' "$ADB"
+  rm -f "$RUNNER_TEMP/apagando"; $ADB root > /dev/null 2>&1; sleep 6; timeout 60 $ADB wait-for-device; $ADB shell input keyevent 82; sleep 15; en_bogota
+  echo "reinició: lleva $($ADB shell cat /proc/uptime | cut -d. -f1) s encendido, accesibilidad: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
+}
 # apagado_hasta MMDDhhmmAAAA.ss: el celular vuelve a encender en esa fecha, como tras horas o meses apagado. El reloj de este Android de prueba
 # vuelve al de la máquina en cada reinicio del aparato: por eso se apaga Android entero (todas las apps y sus alarmas), se cambia la fecha con él
 # apagado y se enciende otra vez. El reinicio del aparato completo, sin cambiar de día, lo hace reinicia
@@ -94,6 +103,17 @@ marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|pr
 apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return 0 ;; esac; done; echo "la pantalla no se apagó"; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
+# oye_ya [segundos]: espera a que Nexa termine de hablar y abra el micrófono. Desde a772360 lo que llegue antes no se toma (en un
+# celular tampoco lo oiría). Si no lo abre, lo dice: hizo una pregunta y no se quedó oyendo.
+oye_ya() {
+  local i
+  for i in $(seq 1 "${1:-15}"); do
+    timeout 10 $ADB logcat -d -s ManosNexa | awk '/panel: dice/{o=0} /panel: escuchando/{o=1} END{exit !o}' && return 0
+    sleep 0.5
+  done
+  echo "NO ABRIÓ EL MICRÓFONO tras: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -o 'panel: dice.*' | tail -1)"
+  return 0
+}
 # espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
 espera_n() {
   local i

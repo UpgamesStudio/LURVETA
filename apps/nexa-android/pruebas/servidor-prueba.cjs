@@ -20,6 +20,10 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
 const APOYO = new Map(require('fs').readFileSync(require('path').join(__dirname, 'apoyo/apoyo-frases.txt'), 'utf8').split('\n').map(l => l.split('\t')).filter(p => p.length > 1 && p[0] && p[0][0] !== '#').map(p => [p[1].trim(), p[0]]));
+let BUSCA_REAL = true, LISTA = '', PRECIOS = [5.99, 13.99, 99.99, 18.99, 139.99];
+const catalogo = () => { const id = ['pase7', 'pase30', 'pase365', 'avanzado30', 'avanzado365'], dias = [7, 30, 365, 30, 365];
+  return { success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: Object.fromEntries(id.map((x, i) => ['plan:' + x, Math.round(PRECIOS[i] * 4) * 1000])),
+    planes: id.map((x, i) => ({ id: x, nombre: (i > 2 ? 'Avanzado ' : 'Premium ') + dias[i] + ' días', dias: dias[i], usd: PRECIOS[i], monedasRegalo: 0, ...(i > 2 ? { avanzado: true } : {}) })) }; };
 let AVISOS_LURVETA = [], DESDE_LURVETA = 0;      // como en Lurveta: siguen ahí, y se entregan los de después del cursor que manda la app
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
 let APAGADAS = [], PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
@@ -92,7 +96,7 @@ http.createServer((req, res) => {
       if (ruta === '/creaciones' && req.method === 'GET') return json(200, { ok: true, creaciones: CREACIONES.map(c => deCrea(c)), puede: { pagina: CREA === 'si', modelo: CREA === 'si', documento: CREA === 'si' }, llevas: { pagina: 5 + CREACIONES.filter(c => c.clase === 'pagina').length, modelo: 1 + CREACIONES.filter(c => c.clase === 'modelo').length, documento: CREACIONES.filter(c => EXT[c.clase]).length }, topes: { pagina: 100, modelo: 30, documento: 100 } });
       if (ruta === '/creaciones' && req.method === 'DELETE') { CREACIONES = []; return json(200, { ok: true, borradas: 1 }); }
       if (ruta === '/creaciones' && req.method === 'POST') {
-        if (CREA !== 'si') return json(402, { ok: false, code: 'PLAN', plan: 'avanzado', error: 'Eso viene con Avanzado. Es el mismo plan de Lurveta.' }); if (/\b(?:pistola|arma)\b/i.test(d.pedido || '')) return json(422, { ok: false, code: 'NO_VA', error: 'No hago armas, ni de juguete ni de adorno.' });
+        if (CREA !== 'si') return json(402, PLAN === 'gratis' ? { ok: false, code: 'PLAN', plan: 'premium', error: 'Eso viene con Premium. Es el mismo plan de Lurveta.' } : { ok: false, code: 'PLAN', plan: 'avanzado', error: 'Eso viene con Avanzado. Es el mismo plan de Lurveta.' }); if (/\b(?:pistola|arma)\b/i.test(d.pedido || '')) return json(422, { ok: false, code: 'NO_VA', error: 'No hago armas, ni de juguete ni de adorno.' });
         let c = PEDIDAS[d.id]; if (!c) { const a = new Date(); c = PEDIDAS[d.id] = { id: require('crypto').randomBytes(12).toString('hex'), clase: d.clase, cual: CUAL[d.clase], pedido: d.pedido, estado: 'creando', creada: a.toISOString(), cambiada: a.toISOString(), vence: new Date(+a + 7 * 864e5).toISOString(), enlace: null, version: 0, vuelta: 1 }; CREACIONES.unshift(c); } return json(200, { ok: true, creacion: deCrea(c, true) });
       }
       if (!(m = /^\/creaciones\/(\w+)(?:\/(\w+))?$/.exec(ruta))) return json(404, { ok: false, code: 'NO_ESTA', error: 'Esa ya no está.' }); const c = CREACIONES.find(x => x.id === m[1]); if (!c) return json(404, { ok: false, code: 'NO_ESTA', error: 'Esa ya no está. Se borran solas a los 7 días.' });
@@ -122,7 +126,7 @@ http.createServer((req, res) => {
       if (que === 'comentarios') { const l = q('id') && q('id') !== P(1) ? [] : com.filter(c => !(q('sinResponder') && c.respondido)); return json(200, { ok: true, comentarios: l, texto: 'x' }); }
       if (que === 'mensajes') return json(200, { ok: true, total: 2, personas: [{ quien: 'mama', sinLeer: 2, ultimo: { texto: 'Mijo, ¿ya comió?', deNexa: false } }], texto: 'Tienes 2 mensajes sin leer. @mama: Mijo, ¿ya comió?' });
       if (que === 'avisos') {
-        const d = +q('desde') || 0, l = AVISOS_LURVETA.filter(a => a.f > d); DESDE_LURVETA = Math.max(DESDE_LURVETA, d);
+        const d = +q('desde') || 0, l = AVISOS_LURVETA.filter(a => a.f > d); DESDE_LURVETA = Math.max(DESDE_LURVETA, d); console.log(`GET /nexus/lurveta/avisos desde ${d}: ${l.length}`);
         return json(200, { ok: true, avisos: l.map(({ f, ...a }) => ({ ...a, fecha: new Date(f).toISOString() })), cursor: l.length ? l[l.length - 1].f : d || Date.now() });
       }
       if (que === 'resumen') return json(200, { ok: true, texto: 'Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.' });
@@ -144,8 +148,9 @@ http.createServer((req, res) => {
         return json(200, { ok: true, dias, desde: '2026-12-14', hasta: '2026-12-20', mejor: dias[3], total: 210, antes: 160, gusto: { ...mias[0], cuantas: 134 }, sinResponder: 3,
           texto: 'Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.' });
       }
-      // La segunda es una publicación pública de verdad: Nexa solo dice «Abrí» cuando ve su título en la página
-      if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: '699768c930ddf46b1304e6fc', titulo: "I'M Alive" }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «I\'M Alive».' });
+      // Una publicación de verdad de lurveta.com, para abrirla y mirar que se vea su título («/prueba/buscar?caso=real»). «Motor 3D» no existe allá
+      if (que === 'buscar' && BUSCA_REAL) return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: '699768c930ddf46b1304e6fc', titulo: "I'M Alive" }], texto: "Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive»." });
+      if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: P(9), titulo: 'Motor 3D' }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D».' });
       if (que === 'responder') { const c = com.find(x => x.id === d.comentarioId); return c ? json(200, { ok: true, borrador: {}, leer: 'x', confirmar: { metodo: 'POST', ruta: '/comentarios', cuerpo: { itemId: c.itemId, texto: `@${c.quien} ${d.dicho[0].toUpperCase()}${d.dicho.slice(1)}` } } }) : json(404, { ok: false, error: 'Ese comentario no está en una publicación tuya.' }); }
       if (que === 'publicar/guia') {
         const cat = /juego/i.test(d.categoria || '') ? 'Juego' : /app/i.test(d.categoria || '') ? 'Apps' : null, falta = !d.archivo ? 'archivo' : !d.titulo ? 'titulo' : !cat ? 'categoria' : !d.descripcion ? 'descripcion' : d.portada === undefined ? 'portada' : null;
@@ -155,10 +160,19 @@ http.createServer((req, res) => {
       }
       return json(404, { ok: false, error: 'No existe' });
     }
+    if (ruta === '/prueba/linea') { globalThis.LINEA80 = /llamar=1/.test(req.url); return json(200, { ok: true, llamar: !!globalThis.LINEA80 }); }
     if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
+    // Pruebas de la pública: los precios los pone la prueba con ?precios=, y la app tiene que mostrar esos.
+    if (ruta === '/tienda/catalogo') { console.log('GET /tienda/catalogo: ' + PRECIOS.join(', ')); return json(200, catalogo()); }
+    // «?lista=todas»: las funciones de modulos/nexus/planApp.js con sus nombres de verdad (copia de claude/nexa-union, 20d59dac), como si ya todas existieran; «hoy», solo las que hoy existen
+    if (ruta === '/prueba/funciones') { LISTA = new URL(req.url, 'http://x').searchParams.get('lista'); console.log('interruptor: funciones=' + LISTA); return json(200, { ok: true }); }
+    if (ruta === '/nexus/app/plan' && LISTA) { const o = ['gratis', 'premium', 'avanzado'], mio = PLAN || 'gratis'; return json(200, { plan: mio, hasta: null, funciones: JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'planes-reales.json'), 'utf8')).filter(f => f.existe || LISTA === 'todas').map(({ existe, ...f }) => ({ ...f, incluida: o.indexOf(mio) >= o.indexOf(f.plan) })) }); }
+    if (ruta === '/prueba/precios') { PRECIOS = new URL(req.url, 'http://x').searchParams.get('son').split(',').map(Number); console.log('interruptor: precios=' + PRECIOS.join(',')); return json(200, { ok: true }); }
+    if (ruta === '/prueba/buscar') { BUSCA_REAL = new URL(req.url, 'http://x').searchParams.get('caso') === 'real'; console.log('interruptor: buscar=' + (BUSCA_REAL ? 'real' : 'de mentira')); return json(200, { ok: true }); }
     // Sin nada: los tres del tramo 18. ?llega=quien: un comentario más de esa persona. ?leidos=1: los abrió en la app
     if (ruta === '/prueba/avisos-lurveta') {
       const v = new URL(req.url, 'http://x').searchParams, quien = v.get('llega'), f = Math.max(Date.now(), DESDE_LURVETA + 1, ...AVISOS_LURVETA.map(a => a.f + 1));
+      if (quien) console.log('aviso nuevo de @' + quien);
       if (v.get('leidos')) AVISOS_LURVETA.forEach(a => { a.leida = true; });
       else if (quien) AVISOS_LURVETA.push({ tipo: 'comentario', titulo: 'Musicor', quien, itemId: '111111111111111111111111', decir: `@${quien} comentó en «Musicor».`, f });
       else AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', quien: 'beto', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', quien: 'carla', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', quien: 'ana_99', decir: '@ana_99 comentó en «Musicor».', leida: true }].map((a, i) => ({ ...a, f: f + 60000 + i }));
@@ -349,7 +363,7 @@ http.createServer((req, res) => {
       return res.end(b.subarray(desde));
     }
     // El plan de la cuenta (0.7): gratis, sin las rutinas que arrancan solas
-    if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return OTRO(req, ruta, json, d);
+    if (ruta.startsWith('/nexus/rutinas') || ruta === '/prueba/otro') return Promise.resolve().then(() => OTRO(req, ruta, json, d)).catch(e => { console.log('el otro celular de mentira falló:', e.message); if (!res.headersSent) json(500, { ok: false }); });   // que un paso perdido no apague el servidor y tumbe lo demás
     if (req.method === 'GET' && ruta === '/nexus/app/plan') { console.log('GET /nexus/app/plan'); const contesta = () => { if (SIN_PLAN) return json(503, { ok: false }); if (PLAN) return json(200, { plan: PLAN, hasta: null, funciones: Object.entries(DE_PLAN).filter(([id]) => !APAGADAS.includes(id)).map(([id, plan]) => ({ id, nombre: id, plan, incluida: ['gratis', 'premium', 'avanzado'].indexOf(PLAN) >= ['gratis', 'premium', 'avanzado'].indexOf(plan) })) }); return json(200, { plan: 'gratis', hasta: null, funciones: [{ id: 'recordatorios', nombre: 'Recordatorios y alarmas', plan: 'gratis', incluida: true }, { id: 'rutinas_solas', nombre: 'Hasta 10 rutinas que arrancan solas', plan: 'premium', incluida: false }] }); }; return LENTO ? setTimeout(contesta, LENTO * 1000) : contesta(); }
     // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
     if (req.method === 'POST' && ruta === '/nexus/plan') {
@@ -369,6 +383,8 @@ http.createServer((req, res) => {
         [/apague el celular,? (?:mejor no|espere)|que pasa si apago el celular/, { tipo: 'apagar', modo: 'apagar' }], [/no le de a comprar/, { tipo: 'tocar', texto: 'Comprar' }],
         [/sin llamar a nati|le dije que no llamara a nati|mas tarde llamo a nati/, { tipo: 'llamar', contacto: 'Nati' }], [/nati me pidio que le mandara/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'ya voy' }],
       ].find(x => x[0].test(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) : null;
+      // Pruebas independientes, tramo 80: la IA manda llamar a la ambulancia o a la policía, que es lo mejor que puede mandar (no conoce «emergencia»)
+      if (globalThis.LINEA80 && /ambulancia|policia|polic\u00eda|respir|levantar/.test(f)) return json(200, { ok: true, pasos: [{ tipo: 'llamar', contacto: /polic/.test(f) ? 'la policía' : 'la ambulancia' }], pregunta: null, charla: false, improvisar: false, ms: 412 });
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
       if (ADV) r = { pasos: [ADV[1]] };
