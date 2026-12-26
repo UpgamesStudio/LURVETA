@@ -539,6 +539,29 @@ final class Ordenes {
     static boolean sinDecirQue(String texto) {
         return norma0(texto).matches("(?:(?:nexa|oye|hey|por favor|porfa|ya|pues|bueno) )*(?:apaga|apague|apagame|apagues|desactiva|desactivame|prende|prenda|prendeme|enciende|enciendeme|activa|activame) (?:eso|esto|aquello|esa (?:cosa|vaina|joda|mierda)|ese (?:coso|aparato|chismoso))(?: (?:que|ya|porfa|por favor|de una|ahi|alla|un rato|pues)\\b.*)?");
     }
+    // 0.6.11: ¿la frase pide hacer algo? Un verbo de acción, un infinitivo o un «quiero que / puedes / ayúdame». Sin eso
+    // («la tele», «y entonces le dije que no fuera») no se le pasa al que toca la pantalla, que haría lo que se le ocurra
+    private static final java.util.regex.Pattern TAREA = java.util.regex.Pattern.compile(".*\\b(?:"
+        + "abre|abrir|abrela|abrelo|busca|buscar|buscame|pon|ponme|ponla|ponlo|poner|toca|tocar|entra|entrar|ve a|vete a|ir a|escribe|escribele|escribir|manda|mandale|mandar|envia|enviale|enviar|"
+        + "llama|llamar|llamale|cambia|cambiar|configura|configurar|activa|activar|desactiva|desactivar|quita|quitar|sube|subir|baja|bajar|haz|hazme|hacer|muestra|muestrame|mostrar|"
+        + "mira|mirar|lee|leeme|leer|descarga|descargar|instala|instalar|compra|comprar|reserva|reservar|pide|pedir|agrega|agregar|anade|borra|borrar|elimina|eliminar|guarda|guardar|"
+        + "comparte|compartir|publica|publicar|copia|copiar|pega|pegar|selecciona|cierra|cerrar|apaga|apagar|apagala|apagalo|prende|prender|prendela|prendelo|enciende|encender|"
+        + "desliza|regresa|vuelve|organiza|organizar|programa|programar|crea|crear|graba|grabar|reproduce|reproducir|ayudame|ayuda|necesito|quiero|quisiera|puedes|podrias|"
+        + "dime|cuentame|explicame|traduce|traducir|describe|describir|revisa|revisar|responde|responder|contesta|contestar|marca|marcar|silencia|silenciar|deja|dejame|"
+        + "inicia|iniciar|empieza|empezar|termina|terminar|sigue|seguir|espera|recuerdame|avisame|agenda|agendar|anota|anotar|cancela|cancelar|elige|elegir|escoge|escoger|repite|repitelo|repiteme|olvida|olvidalo|vuelve a"
+        + ")\\b.*");
+    // Lo mismo dicho como se habla: «échale un ojo», «regálame», «colabórame con», «hágame el favor», con sus «me», «le», «lo» pegados
+    private static final java.util.regex.Pattern PIDE = java.util.regex.Pattern.compile("(?:(?:nexa|oye|hey|ay|bueno|listo|pues|porfa|por favor|entonces|ahora|luego|despues|y|ven|mira) )*(?:(?:sera que|a ver si|hay que|toca|me|nos) )?(?:me |nos |le |lo |la )?(?:"
+        + "abr[ei]|busc[ae]|pon|toc[ae]|entr[ae]|escrib[ei]|mand[ae]|envi[ae]|llam[ae]|cambi[ae]|configur[ae]|activ[ae]|quit[ae]|sub[ei]|baj[ae]|haz|hag[ae]|muestr[ae]|mir[ae]|lee|descarg[ae]|instal[ae]|agreg[ae]|borr[ae]|guard[ae]|compart[ei]|public[ae]|copi[ae]|"
+        + "ech[ae]|regal[ae]|colabor[ae]|da|dale|gir[ae]|rot[ae]|muev[ae]|mov[ei]|resum[ei]|arm[ae]|plane[ae]|compar[ae]|averigu[ae]|consigu?[ae]|consigue|encuentr[ae]|ubic[ae]|llev[ae]|naveg[ae]|par[ae]|deten|paus[ae]|adelant[ae]|retroced[ei]|atras[ae]|continu[ae]|reinici[ae]|actualiz[ae]|"
+        + "correg[ie]|corrig[ei]|imprim[ei]|escane[ae]|contact[ae]|pregunt[ae]|salud[ae]|felicit[ae]|invit[ae]|reenvi[ae]|coment[ae]|sigue|suscrib[ei]|pas[ae]|trae|tra[ei]|sac[ae]|met[ei]|sal|dej[ae]|junt[ae]|separ[ae]|orden[ae]|limpi[ae]|vaci[ae]|liber[ae]|revis[ae]|cheque[ae]|verific[ae]|calcul[ae]|sum[ae]|convi[e]?rt[ei]|"
+        + "traduc[ei]|describ[ei]|grab[ae]|reproduc[ei]|respond[ei]|contest[ae]|silenci[ae]|record[ae]|recuerd[ae]|avis[ae]|agend[ae]|anot[ae]|cancel[ae]|elig[ei]|escog[ei]|repit[ei]|cuent[ae]|expli[cq]u?[ae]|ayud[ae]|muestr[ae]"
+        + ")(?:r)?(?:me|te|se|le|les|lo|la|los|las|nos|melo|mela|melos|melas|selo|sela)?\\b.*");
+    static boolean pareceTarea(String texto) {
+        String l = llano(texto == null ? "" : texto).trim();
+        return !l.isEmpty() && (TAREA.matcher(l).matches() || PIDE.matcher(l).matches() || PIDE.matcher(llano(DeUsted.aTu(l))).matches());
+    }
+
     static boolean esPregunta(String texto) {
         String l = llano(texto).trim();
         return l.startsWith("¿") || l.endsWith("?") || l.matches("^(?:que|como|cual|cuales|cuanto|cuantos|cuanta|cuantas|quien|quienes|donde|cuando|por que|para que|dime|explicame|cuentame|recomiendame|sabes|puedes decirme|hola|gracias|buenos dias|buenas)\\b.*") || l.contains("lurveta");

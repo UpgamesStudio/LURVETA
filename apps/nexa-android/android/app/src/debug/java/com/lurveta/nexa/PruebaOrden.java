@@ -332,6 +332,8 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("rec_proximos")) { for (Recordatorios.R r : RecordatoriosNexa.leer(app)) Log.i("ManosNexa", "prueba: repite=" + r.repite + " próxima=" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(new java.util.Date(r.cuando)) + " pendiente=" + (r.pendiente > 0) + " hecho=" + (r.hecho > 0)); return; }
             if (i.hasExtra("rec_cuantos")) { Log.i("ManosNexa", "prueba: recordatorios guardados=" + RecordatoriosNexa.leer(app).size()); return; }
             if (i.hasExtra("sos_ventana")) { EmergenciaNexa.pruebaVentana = Integer.parseInt(i.getStringExtra("sos_ventana")); return; }
+            if (i.hasExtra("sos_vence")) { EmergenciaNexa.pruebaVence = Integer.parseInt(i.getStringExtra("sos_vence")); return; }
+            if (i.hasExtra("motivo")) { Log.i("ManosNexa", "prueba: a oscuras: " + (ManosNexa.viva == null ? "sin servicio" : ManosNexa.viva.motivoDePrueba())); return; }
             if (i.hasExtra("sos_duracion")) { EmergenciaNexa.pruebaDuracion = Integer.parseInt(i.getStringExtra("sos_duracion")); return; }
             if (i.hasExtra("billete_olvida")) { Ajustes.billeteAvisado(app, false); return; }
             // 0.6, punto 25: cerrar la sesión como lo hace el botón «Salir» de la app

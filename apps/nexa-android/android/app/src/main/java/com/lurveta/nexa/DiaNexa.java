@@ -99,7 +99,7 @@ final class DiaNexa {
             case "cambiar": { P q = propuesta; if (q == null) return no("Ya no tengo ese plan. Di «organízame el día» y lo armo otra vez."); m.esperarDe(TIPO, "cambio", ""); return si("¿Qué cambio? Dime, por ejemplo, «" + ejemplo(q) + "»."); }
             case "mostrar": { P q = propuesta; if (q == null) return no("Ya no tengo ese plan."); m.esperarDe(TIPO, "si", ""); m.proxima = pagina(m, q, true); String antes = a.optString("antes"); return si((antes.isEmpty() ? "" : antes + " ") + "¿Lo dejo así?"); }
             case "aceptar": return aceptar(m);
-            case "mover": return mover(m, a.optLong("cuando"));
+            case "mover": return a.has("cuales") ? moverVarias(m, a.optString("cuales")) : mover(m, a.optLong("cuando"));
             default: return no("No pude hacer eso ahora.");
         }
     }
@@ -148,9 +148,23 @@ final class DiaNexa {
         JSONArray d = x.optJSONArray("dichos"); List<String> dichos = new ArrayList<>(); for (int i = 0; d != null && i < d.length(); i++) dichos.add(d.optString(i));
         Dia.Choque k = Dia.choque(suyas, cal, lista(x.optJSONArray("antes")), dichos, recs, ahora, tz()); if (k == null) return; Registro.i(TAG, "dia: algo se corrió y choca con lo suyo");
         if (m.cerrado()) { notificar(m, k); return; }      // se pregunta al desbloquear
-        x.put("dichos", (d == null ? new JSONArray() : d).put(Dia.clave(k.suya, k.evento))); p(m).edit().putString("plan", x.toString()).apply(); notificar(m, k); if (m.callado()) return;
-        final PanelNexa.Tarjeta t = PanelNexa.Tarjeta.hoja(Dia.cabeza(k), "", Dia.pregunta(k, tz()), "", "", Dia.nota(k), k.cabe < 0 ? new String[] { "Sí, de pendiente", "Déjala igual" } : new String[] { "Sí, pásala", "Déjala igual" }, new String[] { "sí", "déjala igual" }, 50).fila(k.suya.que, k.cabe < 0 ? Dia.relojEntero(k.suya.ini, tz()) : Dia.relojEntero(k.cabe, tz())); if (k.cabe >= 0) t.filaAntes = Dia.reloj(k.suya.ini, tz());
-        m.preguntarCuandoPueda(Dia.cabeza(k) + ". " + Dia.pregunta(k, tz()), t, () -> { choque = k; propuesta = null; m.esperarDe(TIPO, "mover", ""); quitarAviso(m); });
+        x.put("dichos", (d == null ? new JSONArray() : d).put(Dia.clave(k.suya, k.evento))); for (Dia.Choque o : k.mas) x.getJSONArray("dichos").put(Dia.clave(o.suya, o.evento)); p(m).edit().putString("plan", x.toString()).apply(); notificar(m, k); if (m.callado()) return;
+        final boolean pide = Dia.pregunta(k, tz()).endsWith("?"); m.preguntarCuandoPueda(Dia.cabeza(k) + ". " + Dia.pregunta(k, tz()), hojaChoque(k), () -> { quitarAviso(m); if (!pide) return; choque = k; propuesta = null; m.esperarDe(TIPO, "mover", ""); });
+    }
+    /** La lámina 15-2. Si chocaron varias, una fila por cada una. */
+    private static PanelNexa.Tarjeta hojaChoque(Dia.Choque k) {
+        List<Dia.Choque> l = k.todas(); boolean pide = Dia.pregunta(k, tz()).endsWith("?"), varias = l.size() > 1, pasa = false; for (Dia.Choque o : l) pasa |= o.cabe >= 0;
+        PanelNexa.Tarjeta t = PanelNexa.Tarjeta.hoja(Dia.cabeza(k), "", Dia.pregunta(k, tz()), "", "", Dia.nota(k), !pide ? new String[] { "Listo" } : new String[] { !pasa ? "Sí, de pendiente" : varias ? "Sí, pásalas" : "Sí, pásala", varias ? "Déjalas igual" : "Déjala igual" }, !pide ? new String[] { "listo" } : new String[] { "sí", varias ? "déjalas igual" : "déjala igual" }, 50);
+        for (Dia.Choque o : l) { String ya = Dia.relojEntero(o.suya.ini, tz()); if (o.cabe < 0) t.fila(o.suya.que, ya, ""); else t.fila(o.suya.que, Dia.relojEntero(o.cabe, tz()), Dia.reloj(o.suya.ini, tz())); } return t;
+    }
+    /** Varias a la vez: lo que eligió Dia.elige. Lo que no nombró sigue a su hora, y se le dice. */
+    private static ManosNexa.Hecho moverVarias(ManosNexa m, String cuales) {
+        Dia.Choque k = choque; choque = null; if (k == null) return no("Ya no sé cuáles mover. Dime, por ejemplo, «cambia el recordatorio de la portada a las 4»."); quitarAviso(m); List<Dia.Choque> l = k.todas();
+        if (cuales.equals("?")) { choque = k; m.esperarDe(TIPO, "mover", ""); List<Dia.C> cs = new ArrayList<>(); for (Dia.Choque o : l) cs.add(o.suya); StringBuilder b = new StringBuilder(); for (int i = 0; i < cs.size(); i++) b.append(i == 0 ? "" : i == cs.size() - 1 ? " o " : ", ").append(Dia.cosa(cs.get(i).que)); return si("¿Cuál paso a esa hora, " + b + "?"); }
+        if (cuales.startsWith("-")) { Dia.Choque q = l.remove(Integer.parseInt(cuales.substring(1))), n = l.get(0); n.mas.clear(); n.mas.addAll(l.subList(1, l.size())); choque = n; m.esperarDe(TIPO, "mover", ""); String p = Dia.pregunta(n, tz()); return si("Listo, " + Dia.baja(q.suya.que) + " sigue a " + Dia.hora(q.suya.ini, tz()) + ". " + p.substring(Math.max(0, p.indexOf('¿')))); }
+        StringBuilder b = new StringBuilder(); boolean bien = true; List<Dia.C> quedan = new ArrayList<>(); for (Dia.Choque o : l) quedan.add(o.suya);
+        for (String x : cuales.split(";")) { String[] y = x.split("@"); Dia.Choque o = l.get(Integer.parseInt(y[0])); quedan.remove(o.suya); choque = o; ManosNexa.Hecho h = mover(m, Long.parseLong(y[1])); bien &= h.ok; b.append(b.length() == 0 ? "" : " ").append(b.length() == 0 ? h.texto : Dia.mayus(h.texto.replaceFirst("^Listo, ", ""))); }
+        for (Dia.C c : quedan) b.append(" ").append(Dia.mayus(c.que)).append(" sigue a ").append(Dia.hora(c.ini, tz())).append("."); return bien ? si(b.toString()) : no(b.toString());
     }
     private static ManosNexa.Hecho mover(ManosNexa m, long cuando) {
         Dia.Choque k = choque; choque = null; if (k == null) return no("Ya no sé cuál mover. Dime, por ejemplo, «cambia el recordatorio de la portada a las 4»."); quitarAviso(m);
@@ -177,7 +191,9 @@ final class DiaNexa {
     static String respuesta(ManosNexa m, JSONObject e, String t, String l) {
         String falta = e.optString("falta"); long ahora = System.currentTimeMillis();
         if (falta.equals("mover")) {
-            Dia.Choque k = choque; if (k == null) return null; if (l.matches("^(?:no\\b.{0,24}|deja(?:l[ao]|me)? (?:igual|asi|como esta|ahi|quiet[ao])\\b.{0,12}|igual)$")) { long h = Luego.hora(t.replaceFirst("(?i)^no,?\\s*(?:mejor\\s*)?", ""), "", ahora, tz()); if (h <= 0) { choque = null; return decir("Listo, la dejo como está."); } return paso("que", "mover", "cuando", String.valueOf(h)); }
+            Dia.Choque k = choque; if (k == null) return null;
+            if (!k.mas.isEmpty()) { String x = Dia.elige(k, t, ahora, tz()); if (x == null) return null; if (x.isEmpty()) { choque = null; return decir("Listo, las dejo como están."); } return paso("que", "mover", "cuales", x); }
+            if (l.matches("^(?:no\\b.{0,24}|deja(?:l[ao]|me)? (?:igual|asi|como esta|ahi|quiet[ao])\\b.{0,12}|igual)$")) { long h = Luego.hora(t.replaceFirst("(?i)^no,?\\s*(?:mejor\\s*)?", ""), "", ahora, tz()); if (h <= 0) { choque = null; return decir("Listo, la dejo como está."); } return paso("que", "mover", "cuando", String.valueOf(h)); }
             if (l.matches(SI + "|^(?:pasal[ao]|muevel[ao]|correl[ao])\\b.{0,20}$") && !l.matches(".*\\d.*")) return paso("que", "mover"); long h = Luego.hora(t, "", ahora, tz()); return h > 0 && Ordenes.entender(t) == null ? paso("que", "mover", "cuando", String.valueOf(h)) : null;
         }
         P q = propuesta; if (q == null) return null; boolean nada = l.matches(NO);

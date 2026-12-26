@@ -124,8 +124,11 @@ final class CreacionesNexa {
         if (delante) CreacionActivity.llego(x); else notificar(c, x);
         // Recién encendido el celular puede terminar antes de que Nexa pueda hablar: queda por decir, y lo dice alVolver
         ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
-        if (m == null || m.cerrado()) { Registro.i(TAG, "creaciones: queda por decir"); if (!delante) p(c).edit().putString("por_decir", id).putLong("por_decir_t", System.currentTimeMillis()).commit(); return; }
+        // Se anota antes de decirlo y se borra al decirlo: si Android cierra a Nexa en ese instante (recién encendido pasa), no se pierde
+        if (!delante) p(c).edit().putString("por_decir", id).putLong("por_decir_t", System.currentTimeMillis()).commit();
+        if (m == null || m.cerrado()) { Registro.i(TAG, "creaciones: queda por decir"); return; }
         decir(m, x, delante);
+        if (!delante) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (id.equals(p(c).getString("por_decir", ""))) p(c).edit().remove("por_decir").apply(); });
     }
     private static void decir(ManosNexa m, JSONObject x, boolean delante) {
         m.esperarDe(T, delante ? "abierta" : "abrir", x.optString("id")); if (delante) m.proxima = PanelNexa.Tarjeta.sobre("creación"); m.decirEnVozDesdeFuera(anuncio(x, delante));

@@ -35,13 +35,17 @@ public class CallarPrueba {
         }
         // Cancelar lo pendiente: para, espera, cancela, no lo mandes; una despedida no cancela
         for (String d : new String[] { "para", "espera", "espérate", "cancela", "cancélalo", "no", "no no", "mejor no", "no lo mandes", "no lo envíes", "olvídalo",
-            "déjalo", "nexa espera", "un momento", "no lo apagues", "cállate" })
+            "déjalo", "nexa espera", "un momento", "no lo apagues", "cállate",
+            "claro que no", "sí, espera", "no, así está bien", "así está bien", "déjalo así", "no gracias", "ni se te ocurra", "no, déjalo como está", "ay no, para nada" })
             ok(Callar.cancela(d), "«" + d + "» debería frenar lo pendiente");
-        for (String d : new String[] { "gracias", "listo", "ok", "chao", "muchas gracias", "dile que gracias", "ya voy", "para mañana", "espera a que llegue mamá" })
+        for (String d : new String[] { "gracias", "listo", "ok", "chao", "muchas gracias", "dile que gracias", "ya voy", "para mañana", "espera a que llegue mamá", "sí", "sí, apágalo", "claro que sí", "así está bien, mándalo", "no sé, apágalo" })
             ok(!Callar.cancela(d), "«" + d + "» no debería frenar lo pendiente");
         // Lo que está haciendo en ese momento: se frena con «cállate», «para» o «apágate»; no con un «gracias»
         for (String d : new String[] { "cállate", "nexa cállate ya", "para", "para ya", "cancela", "apágate", "silencio", "detente", "déjame en paz", "olvídalo", "basta" }) ok(Callar.frena(d), "«" + d + "» debería parar lo que hace");
         for (String d : new String[] { "gracias", "chao", "listo gracias", "ok", "eso es todo", "para mañana", "apaga el wifi", "dile que se calle" }) ok(!Callar.frena(d), "«" + d + "» no debería parar lo que hace");
+        // Dictando un mensaje, eso mismo puede ser el mensaje
+        for (String d : new String[] { "no gracias", "así está bien", "para nada", "no hace falta", "claro que no", "por supuesto que no" }) ok(!Callar.cancelaDictado(d), "dictando, «" + d + "» es el mensaje");
+        for (String d : new String[] { "cancela", "no lo mandes", "olvídalo", "nexa cancela", "ay no, espera" }) ok(Callar.cancelaDictado(d), "dictando, «" + d + "» lo frena");
         // Con música: «para» o «pausa» solos pausan la música
         for (String d : new String[] { "para", "pausa", "nexa para", "pausa eso", "pare por favor" }) ok(Callar.esPausa(d), "«" + d + "» es pausar");
         for (String d : new String[] { "cállate", "para la música ya", "gracias" }) ok(!Callar.esPausa(d), "«" + d + "» no es solo pausar");

@@ -13,5 +13,8 @@ apagado() {
   echo "celular apagado: $(pgrep -f -- '-avd nexa' > /dev/null && echo no || echo si)"; eval "$1"
   nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics -camera-back none -accel on > "$RUNNER_TEMP/emulador.log" 2>&1 &
   sleep 12; timeout 200 $ADB wait-for-device || true; encendido || echo "NO VOLVIÓ A ENCENDER"; $ADB root > /dev/null 2>&1 || true; sleep 5; timeout 60 $ADB wait-for-device || true
-  $ADB shell settings put global hide_error_dialogs 1 || true; $ADB shell input keyevent 82 || true; echo "celular encendido otra vez"; gancho "--es oido_prueba 1" 1
+  $ADB shell settings put global hide_error_dialogs 1 || true; $ADB shell input keyevent 82 || true; echo "celular encendido otra vez"
+  # Recién encendido, Android tarda en devolverle la accesibilidad a Nexa: se espera, y se dice cuánto tardó y si algo se colgó
+  for k in $(seq 1 60); do timeout 10 $ADB shell dumpsys accessibility 2>/dev/null | grep -A3 "Bound services" | grep -q lurveta && break; sleep 2; done; echo "Nexa volvió tras $((k*2)) s, proceso $($ADB shell pidof $QUIEN | tr -d '\r'); colgadas: $($ADB shell ls /data/anr 2>/dev/null | wc -l)"
+  gancho "--es oido_prueba 1" 1
 }

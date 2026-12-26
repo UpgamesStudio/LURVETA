@@ -43,10 +43,10 @@ decir 'nexa muestrame mi dia armado' 1; espera_n 'panel: página «tu día»' 1 
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 11) --bind dtend:l:$(ms 12)"; sleep 15
 echo "avisos sin choque: $($ADB logcat -d -s ManosNexa | grep -cE 'algo se corrió|se corrió\.')"; marca 'SIN CHOQUE' "$P" 40
 
-# 4c. La reunión se corre: avisa una vez, pregunta y con el «sí» pasa lo suyo (lámina 15-2). Ahora va de 10 a 3 de la tarde: choca de verdad con la portada de las 2 y media
+# 4c. La reunión se corre: avisa una vez, pregunta y con el «sí» pasa lo suyo (lámina 15-2). Ahora va de 10 a 3 de la tarde: choca de verdad con la portada de las 2 y media y con pagar la luz de las 2, que era un recordatorio suyo: las dos en una sola pregunta
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 10) --bind dtend:l:$(ms 15)"
 espera_n 'dia: algo se corrió' 1 40; espera_n 'panel: dice «La reunión se corrió' 1 30; sleep 3; foto e26-03-se-corrio
-gancho "--es oido 'sí, pásala'" 1; espera_n 'dia: movido' 1 20; gancho "--es oido 'gracias'" 3
+gancho "--es oido 'sí, pásalas'" 1; espera_n 'dia: movido' 2 20; espera_n 'fin ok' 1 10; sleep 2; foto e26-03b-movidas; gancho "--es oido 'gracias'" 3
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind description:s:nota"; sleep 8
 echo "veces que avisó: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «La reunión se corrió')"
 marca 'SE CORRIO' "$P" 40

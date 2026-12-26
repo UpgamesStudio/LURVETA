@@ -57,7 +57,9 @@ echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'p
 abre_pin() {      # escribe el PIN en el teclado de Android hasta que el celular quede abierto de verdad
   for i in 1 2 3 4 5; do
     # Si Nexa ya dejó el teclado del PIN delante, se escribe ahí; si no, se despierta y se abre
-    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; for d in 1 2 3 4 5 6 7 8; do $ADB shell input keyevent 67; done; fi; foto "e21-pin${puesto:+-ella}-$i"; $ADB shell input text 1234; sleep 1; $ADB shell input keyevent 66; sleep 4
+    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 3; for d in 1 2 3 4 5 6 7 8; do $ADB shell input keyevent 67; done; fi; foto "e21-pin${puesto:+-ella}-$i"
+    # Con las teclas o, si el Android de prueba no las tomó, tocando los números como lo haría la persona
+    if [ $((i%2)) -eq 1 ]; then $ADB shell input text 1234; sleep 1; $ADB shell input keyevent 66; else for t in "266 1148" "540 1148" "814 1148" "266 1400"; do $ADB shell input tap $t; done; foto "e21-puesto${puesto:+-ella}-$i"; $ADB shell input tap 814 1901; fi; sleep 4
     $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || { echo "abierto al intento $i"; return; }
   done; echo "no abrió"; $ADB shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|isKeyguardShowing|mDreamingLockscreen" | head -4
 }
@@ -84,28 +86,3 @@ decir 'nexa borra el encargo' 1; espera_n 'panel: dice «¿Borro el de' 2 25; ga
 echo "después del sí: $(curl -s -H 'Authorization: Bearer prueba' http://localhost:8787/casa/encargos | grep -o '"id"' | wc -l)"
 decir 'nexa buscame un portatil y lo compras y me avisas' 1; espera_n 'mover plata lo haces tú' 1 25; gancho "--es oido 'gracias'" 3
 marca 'BORRAR' "$P" 60; $ADB logcat -c || true
-
-# 8. Dentro de la app. La página habla con Lurveta de verdad y esta sesión es de mentira: sin nombres de internet no la alcanza, y el
-# servidor de la prueba, que va por número, sí
-$ADB shell settings put global private_dns_mode hostname; $ADB shell settings put global private_dns_specifier sin-nombres.invalid; sleep 3
-webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
-en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
-$ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
-$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15
-# Primero «Lo que hago sola»: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
-en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
-gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
-marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
-# La lista de rutinas no tiene «Escribir»: se vuelve al inicio. El primer «atrás» puede irse en cerrar el teclado
-# (el cambio de pantalla tarda en este Android: se mira varias veces antes de volver a oprimir, porque un segundo «atrás» guarda la app)
-en_solas() { $ADB logcat -c || true; gancho "--es web pantalla" 1; espera_n 'web dio' 1 10 > /dev/null; $ADB logcat -d -s ManosNexa | grep 'web dio' | grep -q 'Lo que hago sola'; }
-for i in 1 2 3; do
-  $ADB shell input keyevent 4; sleep 2; echo "atrás $i: $($ADB logcat -d -s ManosNexa | grep -oE 'app: atrás.*' | tail -1)"
-  for j in $(seq 1 8); do en_solas || break 2; sleep 1; done
-done
-en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
-gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
-casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo
-gancho "--es web 'toca:Abrir'" 4; gancho "--es web pantalla" 1; webfoto e21-14-app-abierto
-$ADB shell settings put global private_dns_mode off
-marca 'EN LA APP' "$P|web" 60

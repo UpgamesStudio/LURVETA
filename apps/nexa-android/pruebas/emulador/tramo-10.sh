@@ -27,28 +27,32 @@ $ADB shell input keyevent 3; sleep 2
 decir 'nexa pon el audio de mamita' 1
 espera_n 'WAREAL REPRODUCE' 1 40
 oye
+# (se espera el número de vuelta: al terminar un audio suena solo el siguiente, y contar audios se adelantaba)
 gancho "--es oido 'y ahora el otro'" 1
-espera_n 'WAREAL REPRODUCE' 2 40
+espera_n 'hilo: vuelta 2 ' 1 40
 oye
 gancho "--es oido 'el de antes'" 1
-espera_n 'WAREAL REPRODUCE' 3 40
+espera_n 'hilo: vuelta 3 ' 1 40
 oye
 gancho "--es oido 'y ella k dijo'" 1
-espera_n 'Mamita escribió' 1 40
+espera_n 'hilo: vuelta 4 ' 1 40
 oye
 gancho "--es oido 'y de nati'" 1
-espera_n 'Nati escribió' 1 40
+espera_n 'hilo: vuelta 5 ' 1 40
 oye
 gancho "--es oido 'repitelo'" 1
-espera_n 'Nati escribió' 2 30
+espera_n 'hilo: vuelta 6 ' 1 30
 oye
 gancho "--es oido 'no a mamita'" 1
-espera_n 'Mamita escribió' 2 40
+espera_n 'hilo: vuelta 7 ' 1 40
+oye
+gancho "--es oido 'sí'" 1            # el último era un audio y preguntó si lo quería oír: ahora sí suena, y de ahí sigue el hilo al volver
+espera_n 'hilo: vuelta 8 ' 1 40
 oye
 gancho "--es oido 'gracias'" 1
-espera_n 'conversación: cerrada por la persona' 1 15
+espera_n 'panel: callada por la persona' 1 15
 sleep 3
-marca 'AUDIOS Y MENSAJES' 'paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
+marca 'AUDIOS Y MENSAJES' 'panel: callada|paso:|fin ok|hilo:|conversación:|prueba: WAREAL|panel: dice|musica|video|buscar' 80
 
 # 2. Cerrar el panel y volver poco después: sigue el hilo
 $ADB shell input keyevent 3; sleep 6
