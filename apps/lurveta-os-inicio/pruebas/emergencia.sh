@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # El número de emergencia del inicio sencillo, en un Android de verdad (emulador). No llama a nadie: mira qué queda marcado.
-# Uso: emergencia.sh <apk> <salida>. Con SIN_SIM=1, un celular sin SIM ni antena.
+# Uso: emergencia.sh <apk> <salida>
 set -u
 APK="$1"; S="$2"; mkdir -p "$S"; R="$S/resumen-emergencia.txt"; : > "$R"; P=com.lurveta.muestra; . "$(dirname "$0")/android.sh"
 adb install -r -g "$APK" | tail -1; adb root > /dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell input keyevent 3; sleep 4
@@ -10,12 +10,11 @@ abre() { adb shell am force-stop $P; adb shell am start -n $P/com.lurveta.os.Seg
 sabe() { echo "   Android dice: SIM «$(adb shell getprop gsm.sim.state | tr -d '\r')» de «$(adb shell getprop gsm.sim.operator.iso-country | tr -d '\r')», antena de «$(adb shell getprop gsm.operator.iso-country | tr -d '\r')»"; adb shell dumpsys activity service TelephonyDebugService 2>/dev/null | grep -m4 -iE 'mCurrentCountryIso|mCountryIso|mCountryOverride|EmergencyNumberDb' | cut -c1-200; }
 teclado() { toca '^Emergencia' 4; foto "$1"; frente; }
 sabe
-if [ -z "${SIN_SIM:-}" ]; then
-  abre; es "con antena de Estados Unidos, 911: el número sale del país del celular simulado" "$(ve '^Emergencia: 911$')"; foto e1-estados-unidos
-  pais co; sabe; abre; es "con antena de Colombia, 123" "$(ve '^Emergencia: 123$')"; foto e2-colombia; echo "   al frente: $(teclado e3-colombia-marcado)"; es "y queda marcado el 123, sin llamar" "$(ve '^1.?2.?3$')"
-  adb shell cmd locale set-app-locales $P --locales en-US > /dev/null; adb shell cmd connectivity airplane-mode enable; sleep 5; sabe; abre; es "en modo avión no cambia de país por el idioma" "$([ "$(ve '^Emergencia: 911$')" = 0 ] && echo 1 || echo 0)"; foto e4-modo-avion; adb shell cmd connectivity airplane-mode disable
-else
-  abre; es "sin SIM ni antena no adivina un número" "$(ve '^Emergencia$')"; foto e5-sin-sim; F="$(teclado e6-teclado-de-emergencia)"; echo "   al frente: $F"; es "y abre el teclado de emergencia de Android" "$(echo "$F" | grep -ciE 'EmergencyDialer' | sed 's/^[1-9].*/1/')"
-fi
+abre; es "con antena de Estados Unidos, 911: el número sale del país del celular simulado" "$(ve '^Emergencia: 911$')"; foto e1-estados-unidos
+pais co; sabe; abre; es "con antena de Colombia, 123" "$(ve '^Emergencia: 123$')"; foto e2-colombia; echo "   al frente: $(teclado e3-colombia-marcado)"; es "y queda marcado el 123, sin llamar" "$(ve '^1.?2.?3$')"
+sinnumero() { abre; es "$1 no adivina un número" "$(ve '^Emergencia$')"; foto "$2"; F="$(teclado "$2-teclado")"; echo "   al frente: $F"; es "$1 abre el teclado de emergencia de Android" "$(echo "$F" | grep -ciE 'EmergencyDialer' | sed 's/^[1-9].*/1/')"; }
+adb shell cmd connectivity airplane-mode enable; sleep 6; sabe; sinnumero "en modo avión" e4-modo-avion; adb shell cmd connectivity airplane-mode disable; sleep 6
+# Sin SIM ni antena: se apaga el módem simulado
+for m in $(adb shell getprop | tr -d '\r' | grep -E 'init\.svc\..*(radio|ril)' | grep running | sed -E 's/^\[init\.svc\.([^]]+)\].*/\1/'); do echo "   apago $m"; adb shell stop "$m"; done; sleep 15; sabe; sinnumero "sin SIM ni antena" e5-sin-sim
 es "no quedó ninguna llamada hecha" "$([ "$(adb shell dumpsys telecom | grep -cE 'state: (DIALING|ACTIVE|CONNECTING)')" = 0 ] && echo 1 || echo 0)"
-B=$(grep -c '^✓' "$R"); M=$(grep -c '^✗' "$R"); echo "EMERGENCIA${SIN_SIM:+ SIN SIM}: $B bien · $M mal" | tee -a "$R"; [ "$M" = 0 ]
+B=$(grep -c '^✓' "$R"); M=$(grep -c '^✗' "$R"); echo "EMERGENCIA: $B bien · $M mal" | tee -a "$R"; [ "$M" = 0 ]
