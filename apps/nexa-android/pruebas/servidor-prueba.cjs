@@ -206,7 +206,9 @@ http.createServer((req, res) => {
       console.log('GET /nexus/ausencia/resumen →', personas.length, 'de Lurveta');
       return json(200, { ok: true, personas });
     }
-    if (FALLA && /^\/nexus\/(?:plan|manos|pantalla|asistir|atender|chat)$/.test(ruta) && req.method === 'POST') {
+    // «corte»: sin conexión con Lurveta (se corta sin contestar)
+    if (FALLA === 'corte' && ruta === '/nexus/atender') { console.log('POST /nexus/atender → se corta la conexión'); return req.socket.destroy(); }
+    if (FALLA && FALLA !== 'corte' && /^\/nexus\/(?:plan|manos|pantalla|asistir|atender|chat)$/.test(ruta) && req.method === 'POST') {
       console.log(`POST ${ruta} → falla=${FALLA}`);
       if (SIN_CUPO[FALLA]) return ruta === '/nexus/chat' ? json(200, { ok: true, texto: SIN_CUPO[FALLA], limitada: true, sinCupo: FALLA }) : json(429, { ok: false, code: 'IA_SIN_CUPO', limite: FALLA, error: SIN_CUPO[FALLA] });
       return FALLA === '426' ? json(426, { ok: false, code: 'ACTUALIZACION_REQUERIDA', error: 'Actualiza Nexa para seguir.' }) : json(403, { ok: false, code: 'NEXA_CERRADA', error: 'Nexa para todos todavía no está abierta.' });
@@ -220,7 +222,10 @@ http.createServer((req, res) => {
       if (!AUS.encendida || !AUS.canales.business) { console.log('   → 409 (apagado para Business)'); return json(409, { ok: false, code: 'APAGADA' }); }
       if (!ult || ult.quien !== 'ellos') return json(400, { ok: false });
       const r = (respuesta, extra = {}) => json(200, { ok: true, respuesta, urgente: false, motivo: '', resumen: texto.slice(0, 200), fin: false, aviso: false, ...extra });
-      if (deNexa >= 5) return r(null, { fin: true });
+      // 0.7: pedir ayuda (dos frases de esta prueba; la lista de verdad es del servidor). Pasados los cinco mensajes no se escribe, pero se avisa
+      const auxilio = /me ca[ií]|ven r[aá]pido/i.test(texto) ? { ayuda: true, urgente: true, aviso: true, motivo: 'se cayó y necesita que vayas' } : {};
+      if (deNexa >= 5) return r(null, { fin: true, ...auxilio });
+      if (auxilio.ayuda) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`, auxilio);
       // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
       if (d.trato) {
         const q = d.trato, hola = `Hola${q.carino && n ? `, ${n}` : ''}. Soy Nexa, la asistente de ${DUENO}.`; console.log('   trato:', JSON.stringify(q));

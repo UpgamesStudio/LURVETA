@@ -1,14 +1,18 @@
 package com.lurveta.nexa;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Parcelable;
+import android.os.PowerManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,7 +46,9 @@ final class ContestoNexa {
     private static Ausencia a;
     private static HandlerThread hilo;
     private static Handler h;
-    private static final Map<String, Runnable> pendientes = new LinkedHashMap<>();
+    /** Un chat por atender, con lo que mantiene despierto el celular mientras tanto. Es de ese turno: el siguiente trae el suyo. */
+    private static final class Turno { Runnable r; PowerManager.WakeLock w; }
+    private static final Map<String, Turno> pendientes = new LinkedHashMap<>();
     private static final Map<String, String> claves = new LinkedHashMap<>();      // chat → la última notificación por la que se puede contestar
     private static final Set<String> avisosVistos = new HashSet<>();
 
@@ -56,7 +62,7 @@ final class ContestoNexa {
     }
 
     /** Los datos cambiaron por fuera (otra cuenta, o la persona los borró): se vuelven a leer. */
-    static synchronized void releer() { a = null; pendientes.clear(); claves.clear(); }
+    static synchronized void releer() { a = null; sinPendientes(); claves.clear(); avisosVistos.clear(); vistosLeidos = false; }
 
     /** Lo mismo, y espera a que quede escrito: justo después sale un mensaje y Android puede cerrar la app. */
     private static synchronized void guardarYa(Context c) { if (a != null) prefs(c).edit().putString("a", a.guardar()).commit(); }
@@ -154,7 +160,7 @@ final class ContestoNexa {
         synchronized (ContestoNexa.class) {
             Ausencia x = estado(c);
             boolean seguia = x.encendida;
-            if (!seguia) { a = new Ausencia(); x = a; x.desde = ahora(); x.carino = prefs(c).getString("carino", ""); avisosVistos.clear(); }
+            if (!seguia) { a = new Ausencia(); x = a; x.desde = ahora(); x.carino = prefs(c).getString("carino", ""); avisosVistos.clear(); vistosLeidos = true; prefs(c).edit().remove("vistos").apply(); }
             x.encendida = true; x.hasta = hasta; x.hastaVolver = volver; x.business = business; x.lurveta = lurveta;
         }
         canales(c, business, lurveta);
@@ -177,8 +183,7 @@ final class ContestoNexa {
         Ausencia x = estado(c);
         List<Ausencia.Persona> l = new ArrayList<>();
         synchronized (ContestoNexa.class) {
-            for (Runnable q : pendientes.values()) hilo().removeCallbacks(q);
-            pendientes.clear();
+            sinPendientes();
             for (Ausencia.Persona p : x.personas.values()) if (p.deNexa > 0 || !p.quiso.isEmpty()) { if (p.lediji.isEmpty()) p.lediji = Ausencia.lediji(p); l.add(p); }
         }
         try {
@@ -195,6 +200,7 @@ final class ContestoNexa {
         try { Red.pedir(c, "POST", "/nexus/ausencia", cuerpo(c, false, 0, false, false), 15000); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudo apagar en el servidor (se apaga solo al vencer)"); }
         long duro = ahora() - x.desde;
         synchronized (ContestoNexa.class) { a = new Ausencia(); claves.clear(); }
+        alarma(c);
         prefs(c).edit().remove("a").remove("carino").putString("resumen", resumenGuardado(l)).putLong("duro", duro).apply();
         Registro.i(TAG, "contesto: apagado; hablé con " + l.size() + (l.size() == 1 ? " persona" : " personas"));
         return Ausencia.ordenadas(l);
@@ -222,21 +228,61 @@ final class ContestoNexa {
     // ── El reloj de la ausencia y los avisos de Lurveta ──
     private static final Runnable[] vigia = { null };
 
+    static final String RONDA = "com.lurveta.nexa.CONTESTO_RONDA";
+    private static final int ALARMA = 41600;
+
     static void vigilar(final Context c) { vigilar(c, false); }
     static void vigilar(final Context c, boolean ya) {
         final Context app = c.getApplicationContext();
         synchronized (vigia) {
             if (vigia[0] != null) hilo().removeCallbacks(vigia[0]);
             vigia[0] = new Runnable() { @Override public void run() {
-                Ausencia x = estado(app);
-                if (!x.encendida) return;
-                if (ahora() > x.hasta) { porTiempo(app); return; }
-                if (x.lurveta) try { avisosDeLurveta(app, x); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudieron mirar los avisos de Lurveta"); }
-                hilo().postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
+                if (mira(app)) hilo().postDelayed(this, pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
             } };
             hilo().postDelayed(vigia[0], ya ? 0 : pruebaVigiaMs > 0 ? pruebaVigiaMs : 45000);
         }
+        alarma(app);
     }
+
+    /** Un vistazo: ¿se acabó el tiempo?, ¿hay algo urgente de Lurveta? Devuelve false si ya no hay que seguir mirando. */
+    private static boolean mira(Context app) {
+        Ausencia x = estado(app);
+        if (!x.encendida) return false;
+        if (ahora() > x.hasta) { porTiempo(app); return false; }
+        if (x.lurveta) try { avisosDeLurveta(app, x); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudieron mirar los avisos de Lurveta"); }
+        return true;
+    }
+
+    /** 0.7: el reloj de arriba se detiene cuando el celular duerme. Esta alarma lo despierta para dar el vistazo; apagado, se quita. */
+    private static void alarma(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); if (am == null) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(RONDA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long t = estado(c).proximaRonda(ahora());
+        try { if (t == 0) am.cancel(pi); else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); } catch (Exception e) { Registro.w(TAG, "contesto: no se pudo programar la ronda", e); }
+    }
+
+    /** Android volvió a abrir Nexa, se reinició el celular o cambió la hora: si estaba encendido, sigue. */
+    static void volver(Context c) { if (estado(c).encendida) vigilar(c, true); else alarma(c.getApplicationContext()); }
+
+    /** Sonó la alarma. `alFin` suelta al receptor cuando el vistazo termina, para que Android no cierre la app a la mitad. */
+    static void ronda(Context c, final Runnable alFin) {
+        final Context app = c.getApplicationContext(); final PowerManager.WakeLock w = despierto(app, "ronda");
+        hilo().post(() -> {
+            try { Registro.i(TAG, "contesto: ronda"); if (estado(app).encendida) { if (mira(app)) vigilar(app); } else alarma(app); }
+            catch (RuntimeException e) { Registro.w(TAG, "contesto: la ronda falló", e); alarma(app); }
+            finally { suelta(w); alFin.run(); }
+        });
+    }
+
+    // ── Mantener despierto el celular, lo justo ──
+    private static final long DESPIERTO_MS = 60000;
+    /** Nunca más de 60 segundos: si algo falla, Android lo suelta solo. */
+    private static PowerManager.WakeLock despierto(Context c, String para) {
+        try { PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE); PowerManager.WakeLock w = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nexa:contesto-" + para); w.setReferenceCounted(false); w.acquire(DESPIERTO_MS); return w; }
+        catch (Exception e) { return null; }
+    }
+    private static void suelta(PowerManager.WakeLock w) { try { if (w != null && w.isHeld()) w.release(); } catch (RuntimeException ignorada) { /* ya lo soltó Android */ } }
+    private static synchronized void sinPendientes() { for (Turno t : pendientes.values()) { hilo().removeCallbacks(t.r); suelta(t.w); } pendientes.clear(); }
 
     private static void porTiempo(Context c) {
         List<Ausencia.Persona> l = terminar(c);
@@ -257,8 +303,7 @@ final class ContestoNexa {
             JSONObject n = lista.optJSONObject(i);
             if (n == null || n.optBoolean("leida")) continue;
             String id = n.optString("_id"), item = n.optString("itemId");
-            if (!item.startsWith("nexa-ausencia:") || avisosVistos.contains(id)) continue;
-            avisosVistos.add(id);
+            if (!item.startsWith("nexa-ausencia:") || !nuevo(c, id)) continue;
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("@([A-Za-z0-9_.]{2,30})").matcher(n.optString("itemTitle"));
             String quien = m.find() ? "@" + m.group(1) : "Alguien";
             boolean urgente = item.endsWith(":urgente");
@@ -267,10 +312,19 @@ final class ContestoNexa {
             if (urgente) {
                 boolean salio = notificar(c, 41100 + (quien.hashCode() & 0xff), quien + " te escribió algo urgente por Lurveta", "Nexa le está contestando por ti.", true);
                 if (mm != null) mm.urgenteDeContesto(quien, "Lurveta", "", null);
-                else if (!salio) Registro.w(TAG, "contesto: el aviso urgente de Lurveta no se pudo mostrar");
+                else if (!salio) { Registro.w(TAG, "contesto: el aviso urgente de Lurveta no se pudo mostrar"); synchronized (ContestoNexa.class) { avisosVistos.remove(id); vistos(c); } }
             } else notificar(c, 41200 + (quien.hashCode() & 0xff), quien + " quiere hablar contigo", "Te escribió por Lurveta mientras estabas ocupado.", false);
         }
     }
+
+    /** ¿Es la primera vez que se ve? Se guarda (solo el número del aviso), para no repetirlo cuando Android cierra y vuelve a abrir la app. */
+    private static synchronized boolean nuevo(Context c, String id) {
+        if (!vistosLeidos) { vistosLeidos = true; for (String v : prefs(c).getString("vistos", "").split("\n")) if (!v.isEmpty()) avisosVistos.add(v); }
+        if (!avisosVistos.add(id)) return false;
+        vistos(c); return true;
+    }
+    private static boolean vistosLeidos;
+    private static void vistos(Context c) { prefs(c).edit().putString("vistos", String.join("\n", avisosVistos)).apply(); }
 
     // ── Lo que llega por WhatsApp Business ──
     /**
@@ -300,7 +354,7 @@ final class ContestoNexa {
                     // lo que mandó Nexa vuelve en la notificación como si fuera del dueño: eso no cuenta
                     boolean deNexa = false;
                     if (p0 != null) for (String[] tu : p0.turnos) if ("nexa".equals(tu[0]) && tu[1].equals(t.toString().trim())) deNexa = true;
-                    // lo que él escribió responde a lo de antes; solo lo que llegue después es nuevo
+                    // lo que él escribió responde a lo de antes; lo que llegue después sí cuenta
                     if (!deNexa && !unaVez && Ausencia.fueDeNexa(p0, tm, t.toString().trim().length())) deNexa = unaVez = true;
                     if (!deNexa) { escribioEl = true; suyoHasta = tm; suyos.clear(); tiempos.clear(); }
                     continue;
@@ -313,24 +367,32 @@ final class ContestoNexa {
             synchronized (ContestoNexa.class) { Ausencia.Persona p = persona(c, x, titulo); p.callada = true; p.visto = Math.max(p.visto, suyoHasta); }
             guardar(c);
             Registro.i(TAG, "contesto: escribiste tú en ese chat; ahí ya no contesto");
-            return;
         }
         if (suyos.isEmpty()) return;
+        final boolean ayuda = Ausencia.ayudaEn(suyos);
         String no = x.porQueNo(paquete, grupo, titulo, ultimo, false, ahora());
-        if (no != null) { Registro.i(TAG, "contesto: no contesto: " + no); return; }
+        if (no != null && !(ayuda && Ausencia.soloAviso(no))) { Registro.i(TAG, "contesto: no contesto: " + no); return; }
         synchronized (ContestoNexa.class) {
             Ausencia.Persona p = persona(c, x, titulo);
+            if (p.vistoAntes < 0) p.vistoAntes = p.visto;
             for (int i = 0; i < suyos.size(); i++) { p.turnos.add(new String[] { "ellos", suyos.get(i) }); p.visto = Math.max(p.visto, tiempos.get(i)); }
+            if (ayuda) p.ayuda = true;
             claves.put(titulo, clave);
             // ritmo de persona: espera unos segundos y, si siguen escribiendo, espera a que terminen; un mensaje por turno
-            Runnable viejo = pendientes.remove(titulo);
-            if (viejo != null) hilo().removeCallbacks(viejo);
-            Runnable r = () -> { synchronized (ContestoNexa.class) { pendientes.remove(titulo); } atender(c.getApplicationContext(), titulo); };
-            pendientes.put(titulo, r);
-            hilo().postDelayed(r, pruebaRitmoMs >= 0 ? pruebaRitmoMs : 5000 + (long) (Math.random() * 4000));
+            Turno viejo = pendientes.remove(titulo);
+            if (viejo != null) { hilo().removeCallbacks(viejo.r); suelta(viejo.w); }
+            final Context app = c.getApplicationContext(); final Turno t = new Turno(); t.w = despierto(app, "chat");
+            t.r = () -> {
+                synchronized (ContestoNexa.class) { if (pendientes.get(titulo) == t) pendientes.remove(titulo); }
+                // Con varios chats en fila, el tiempo de este empieza cuando le toca
+                PowerManager.WakeLock w = despierto(app, "chat"); suelta(t.w);
+                try { atender(app, titulo); } catch (RuntimeException e) { Registro.w(TAG, "contesto: no se pudo atender ese chat", e); } finally { atendido(app, titulo); suelta(w); }
+            };
+            pendientes.put(titulo, t);
+            hilo().postDelayed(t.r, pruebaRitmoMs >= 0 ? pruebaRitmoMs : 5000 + (long) (Math.random() * 4000));
         }
         guardar(c);
-        Registro.i(TAG, "contesto: llegó un mensaje por Business; contesto en unos segundos");
+        Registro.i(TAG, no == null ? "contesto: llegó un mensaje por Business; contesto en unos segundos" : "contesto: piden ayuda donde ya no contesto (" + no + "); te aviso");
     }
 
     private static Ausencia.Persona persona(Context c, Ausencia x, String titulo) {
@@ -344,17 +406,26 @@ final class ContestoNexa {
         return p;
     }
 
+    /** Ya se atendió (o se decidió no hacerlo): lo leído queda guardado como leído, si no llegó algo más mientras tanto. */
+    private static void atendido(Context c, String titulo) {
+        synchronized (ContestoNexa.class) { Ausencia.Persona p = estado(c).personas.get(titulo); if (p == null || pendientes.containsKey(titulo)) return; p.vistoAntes = -1; }
+        guardar(c);
+    }
+
     private static void atender(Context c, String titulo) {
         Ausencia x = estado(c);
         Ausencia.Persona p;
         JSONObject b;
         String clave;
+        boolean ayuda, calla;
         synchronized (ContestoNexa.class) {
             p = x.personas.get(titulo);
             clave = claves.get(titulo);
             if (p == null || clave == null || !x.encendida) return;
+            ayuda = p.ayuda; p.ayuda = false;
             String no = x.porQueNo(Ausencia.BUSINESS, false, titulo, "", false, ahora());
-            if (no != null) { Registro.i(TAG, "contesto: no contesto: " + no); return; }
+            calla = no != null;                                  // ahí ya no se le escribe a esa persona, conteste lo que conteste el servidor
+            if (calla && !(ayuda && Ausencia.soloAviso(no))) { Registro.i(TAG, "contesto: no contesto: " + no); return; }
             try {
                 JSONArray conv = new JSONArray();
                 int desde = Math.max(0, p.turnos.size() - 10);
@@ -368,15 +439,18 @@ final class ContestoNexa {
             } catch (Exception e) { return; }
         }
         Red.Respuesta r;
-        if (Cupo.descansa(android.os.SystemClock.elapsedRealtime())) { Registro.w(TAG, "contesto: sin cupo de IA hace poco; no contesté"); sinCupo(c, titulo, p); return; }
+        // Si pidió ayuda, el dueño se entera aunque el servidor no conteste: el aviso sale desde el teléfono
+        if (Cupo.descansa(android.os.SystemClock.elapsedRealtime())) { if (ayuda && avisaSolo(c, titulo, p, clave, Ausencia.SIN_CUPO)) return; Registro.w(TAG, "contesto: sin cupo de IA hace poco; no contesté"); sinCupo(c, titulo, p); return; }
         try { r = Red.pedir(c, "POST", "/nexus/atender", b, 25000); }
-        catch (Exception e) { Registro.w(TAG, "contesto: sin conexión con Lurveta; no contesté"); return; }
-        if (r.sinCupo()) { Registro.w(TAG, "contesto: sin cupo de IA; no contesté"); sinCupo(c, titulo, p); return; }
-        if (r.status == 409) { Registro.w(TAG, "contesto: Lurveta dice que está apagado para Business; no contesté"); return; }
-        if (r.status != 200 || r.json == null || !r.json.optBoolean("ok")) { Registro.w(TAG, "contesto: Lurveta no dio respuesta (" + r.status + "); no contesté"); return; }
+        catch (Exception e) { Registro.w(TAG, "contesto: sin conexión con Lurveta; no contesté"); if (ayuda) avisaSolo(c, titulo, p, clave, Ausencia.SIN_RED); return; }
+        if (r.sinCupo()) { if (ayuda && avisaSolo(c, titulo, p, clave, Ausencia.SIN_CUPO)) return; Registro.w(TAG, "contesto: sin cupo de IA; no contesté"); sinCupo(c, titulo, p); return; }
+        if (r.status == 409) { Registro.w(TAG, "contesto: Lurveta dice que está apagado para Business; no contesté"); if (ayuda) avisaSolo(c, titulo, p, clave, Ausencia.CALLA); return; }
+        if (r.status != 200 || r.json == null || !r.json.optBoolean("ok")) { Registro.w(TAG, "contesto: Lurveta no dio respuesta (" + r.status + "); no contesté"); if (ayuda) avisaSolo(c, titulo, p, clave, r.status == 0 ? Ausencia.SIN_RED : Ausencia.FALLO); return; }
         JSONObject o = r.json;
-        String respuesta = o.isNull("respuesta") ? null : o.optString("respuesta", null);
-        boolean urgente = o.optBoolean("urgente"), aviso = o.optBoolean("aviso", urgente), fin = o.optBoolean("fin");
+        String respuesta = calla || o.isNull("respuesta") ? null : o.optString("respuesta", null);
+        final boolean habla = respuesta != null && !respuesta.trim().isEmpty();
+        if (o.optBoolean("ayuda")) ayuda = true;
+        boolean urgente = ayuda || o.optBoolean("urgente"), aviso = o.optBoolean("aviso", urgente), fin = o.optBoolean("fin");
         String motivo = Limites.tapar(o.optString("motivo")), resumen = Limites.tapar(o.optString("resumen"));
         boolean avisado = false;
         synchronized (ContestoNexa.class) {
@@ -386,24 +460,23 @@ final class ContestoNexa {
             if (aviso && !urgente) p.hablar = true;
         }
         // Avisarle al dueño primero; «ya le avisé» solo si el aviso salió de verdad
-        if (aviso && !p.avisado) {
-            if (urgente) {
-                boolean notif = notificar(c, 41300 + (titulo.hashCode() & 0xff), titulo + " te escribió algo urgente", "Por WhatsApp Business. Nexa le está contestando por ti.", true);
-                ManosNexa m = ManosNexa.viva;
-                boolean pantalla = m != null && m.urgenteDeContesto(titulo, "Business", motivo, clave);
-                avisado = notif || pantalla;
-            } else avisado = notificar(c, 41400 + (titulo.hashCode() & 0xff), titulo + " quiere hablar contigo", "Te escribió por WhatsApp Business.", false);
-            synchronized (ContestoNexa.class) { p.avisado = avisado; }
+        boolean toca = ayuda ? Ausencia.tocaAyuda(p.ayudaAvisada, ahora()) : aviso && !p.avisado;
+        if (toca) {
+            if (urgente) avisado = avisaUrgente(c, titulo, motivo, clave, habla ? Ausencia.CONTESTA : Ausencia.CALLA);
+            else avisado = notificar(c, 41400 + (titulo.hashCode() & 0xff), titulo + " quiere hablar contigo", "Te escribió por WhatsApp Business.", false);
+            anota(p, ayuda, avisado);
             Registro.i(TAG, "contesto: " + (urgente ? "lo urgente" : "que quiere hablar contigo") + (avisado ? " ya te salió" : " no te pudo salir"));
-        }
-        if (respuesta == null || respuesta.trim().isEmpty()) {
+        } else if (ayuda) Registro.i(TAG, "contesto: vuelve a pedir ayuda; te avisé hace menos de diez minutos");
+        // «Ya le avisé» solo si el aviso de esto salió de verdad (o salió hace nada)
+        final boolean leAvise = toca ? avisado : p.avisado;
+        if (!habla) {
             synchronized (ContestoNexa.class) { if (fin) p.callada = true; }
             guardar(c);
-            Registro.i(TAG, "contesto: Lurveta dijo no mandar nada" + (o.has("code") ? " (" + o.optString("code") + ")" : "") + (fin ? "; ese chat terminó" : ""));
+            Registro.i(TAG, calla ? "contesto: ahí ya no contesto; solo te avisé" : "contesto: Lurveta dijo no mandar nada" + (o.has("code") ? " (" + o.optString("code") + ")" : "") + (fin ? "; ese chat terminó" : ""));
             return;
         }
         String sale = respuesta.trim();
-        if (p.avisado) sale = Ausencia.avisado(sale);
+        if (leAvise) sale = Ausencia.avisado(sale);
         sale = x.conCarino(sale, p);
         // Lo que ya se le dijo no se repite: si el chat cambió mientras tanto, se vuelve a mirar en el siguiente mensaje
         synchronized (ContestoNexa.class) { String k2 = claves.get(titulo); if (k2 != null) clave = k2; }
@@ -411,7 +484,7 @@ final class ContestoNexa {
         final long salio = ahora(), antes = p.enviada; final int antesLargo = p.enviadaLargo; final boolean callaba = p.callada; final String dije = p.lediji; final String[] turno = { "nexa", sale };
         synchronized (ContestoNexa.class) {
             p.turnos.add(turno);
-            p.deNexa++; p.enviada = salio; p.enviadaLargo = sale.length();
+            p.deNexa++; p.enviada = salio; p.enviadaLargo = sale.length(); p.vistoAntes = -1;
             x.enviados.add(salio);
             if (fin || p.deNexa >= Ausencia.TOPE_PERSONA) p.callada = true;
             p.lediji = Ausencia.lediji(p);
@@ -420,12 +493,34 @@ final class ContestoNexa {
         if (!MensajesNexa.responder(c, clave, sale)) {
             synchronized (ContestoNexa.class) { p.turnos.remove(turno); p.deNexa--; p.enviada = antes; p.enviadaLargo = antesLargo; x.enviados.remove(Long.valueOf(salio)); p.callada = callaba; p.lediji = dije; }
             Registro.w(TAG, "contesto: la notificación no dejó contestar");
+            if (toca && urgente && avisado) notificar(c, idUrgente(titulo), titulo + " te escribió algo urgente", Ausencia.CALLA, true, true);      // la que ya salió decía que Nexa contestaba
             guardar(c); return;
         }
         guardar(c);
         Registro.i(TAG, "contesto: contesté por Business con la voz de " + p.voz + " (" + p.deNexa + " de " + Ausencia.TOPE_PERSONA + ")" + (p.callada ? "; ese chat terminó" : ""));
         ManosNexa m = ManosNexa.viva;
         if (m != null) m.cursoDeContesto();
+    }
+
+    private static int idUrgente(String titulo) { return 41300 + (titulo.hashCode() & 0xff); }
+    /** La notificación y, si Nexa está a la mano, la pantalla de lo urgente. Devuelve si alguna salió. */
+    private static boolean avisaUrgente(Context c, String titulo, String motivo, String clave, String texto) {
+        boolean notif = notificar(c, idUrgente(titulo), titulo + " te escribió algo urgente", texto, true);
+        ManosNexa m = ManosNexa.viva;
+        boolean pantalla = m != null && m.urgenteDeContesto(titulo, "Business", motivo, clave);
+        return notif || pantalla;
+    }
+    private static void anota(Ausencia.Persona p, boolean ayuda, boolean avisado) {
+        synchronized (ContestoNexa.class) { p.avisado = p.avisado || avisado; if (ayuda && avisado) p.ayudaAvisada = ahora(); }
+    }
+    /** 0.7: pidió ayuda y el servidor no está para verlo. No se le escribe nada a esa persona. Devuelve si el dueño ya lo sabe. */
+    private static boolean avisaSolo(Context c, String titulo, Ausencia.Persona p, String clave, String texto) {
+        synchronized (ContestoNexa.class) { p.urgente = true; if (p.quiso.isEmpty()) p.quiso = "Pidió ayuda"; }
+        if (!Ausencia.tocaAyuda(p.ayudaAvisada, ahora())) { Registro.i(TAG, "contesto: vuelve a pedir ayuda; te avisé hace menos de diez minutos"); guardar(c); return true; }
+        boolean avisado = avisaUrgente(c, titulo, "", clave, texto);
+        anota(p, true, avisado); guardar(c);
+        Registro.i(TAG, "contesto: pidió ayuda; sin el servidor, " + (avisado ? "te avisé desde el teléfono" : "el aviso no pudo salir"));
+        return avisado;
     }
 
     /** Sin cupo de IA no se le contesta nada a la otra persona. A ti sí se te dice, una vez por chat, para que no quede esperando sin que lo sepas. */
@@ -437,10 +532,9 @@ final class ContestoNexa {
     // ── Solo pruebas ──
     /** Empieza de cero: apagado, sin resumen; con `todo`, también sin familia ni la primera vez vista. */
     static synchronized void borrarParaPrueba(Context c, boolean todo) {
-        for (Runnable q : pendientes.values()) hilo().removeCallbacks(q);
-        pendientes.clear(); claves.clear(); avisosVistos.clear();
-        a = new Ausencia();
-        SharedPreferences.Editor e = prefs(c).edit().remove("a").remove("resumen").remove("duro").remove("carino");
+        sinPendientes(); claves.clear(); avisosVistos.clear();
+        a = new Ausencia(); alarma(c);
+        SharedPreferences.Editor e = prefs(c).edit().remove("vistos").remove("a").remove("resumen").remove("duro").remove("carino");
         if (todo) e.clear();
         e.commit();
     }
@@ -449,7 +543,9 @@ final class ContestoNexa {
     static synchronized void vencerParaPrueba(Context c) { Ausencia x = estado(c); if (x.encendida) { x.hasta = ahora() - 1; guardar(c); vigilar(c); } }
 
     // ── Avisos propios de Nexa (el aviso de lo urgente suena) ──
-    static boolean notificar(Context c, int id, String titulo, String texto, boolean urgente) {
+    static boolean notificar(Context c, int id, String titulo, String texto, boolean urgente) { return notificar(c, id, titulo, texto, urgente, false); }
+    /** `corrige`: cambia el texto de una que ya salió, sin volver a sonar. */
+    private static boolean notificar(Context c, int id, String titulo, String texto, boolean urgente, boolean corrige) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return false;
@@ -460,7 +556,7 @@ final class ContestoNexa {
             }
             if (android.os.Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
             Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL) : new Notification.Builder(c);
-            b.setSmallIcon(R.drawable.ic_aviso).setContentTitle(titulo).setContentText(texto).setAutoCancel(true).setCategory(urgente ? Notification.CATEGORY_MESSAGE : Notification.CATEGORY_STATUS);
+            b.setSmallIcon(R.drawable.ic_aviso).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto)).setOnlyAlertOnce(corrige).setAutoCancel(true).setCategory(urgente ? Notification.CATEGORY_MESSAGE : Notification.CATEGORY_STATUS);
             android.content.Intent abrir = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (abrir != null) b.setContentIntent(android.app.PendingIntent.getActivity(c, id, abrir, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
             nm.notify(id, b.build());

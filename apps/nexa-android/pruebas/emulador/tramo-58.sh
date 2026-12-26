@@ -1,0 +1,74 @@
+# Tramo 58 (0.7): el aviso urgente de «Contesto por ti» no se pierde. Con el servidor, sin conexión, sin cupo, en un chat donde Nexa ya no contesta,
+# con la app cerrada por el sistema y con el celular dormido. Las frases de ayuda son dos de esta prueba. El 59 es este mismo en la versión pública.
+preparar
+P='contesto:|mensajes: acceso|panel: página|WAFALSO RESPUESTA|prueba: (contesto|frases)'
+server() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba?$1" > /dev/null; }
+veces() { $ADB logcat -d -s ManosNexa | grep -c "$1"; }
+# avisa: el texto de la notificación de lo urgente de esa persona, tal como quedó en la barra
+avisa() { $ADB shell dumpsys notification --noredact 2>/dev/null | grep -A60 "pkg=$QUIEN " | grep -A3 "android.title=.*$1 te escribió algo urgente" | grep -m1 -o 'android.text=.*' | tr -d '\r'; }
+barra() { $ADB shell cmd statusbar expand-notifications; sleep 3; foto "$1"; $ADB shell cmd statusbar collapse; sleep 1; }
+llega() { gancho "--es wa_aviso 'app=business;fijo=1;$1'" "${2:-1}"; }
+despues() { sleep 3; gancho "--es oido 'después'" 2; }
+manos_de_prueba() { gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es wa_prueba 1" 1; gancho "--es contesto_ritmo 1500" 1; }
+ronda_puesta() { $ADB shell dumpsys alarm | tr -d '\r' | grep -c "tag=.*CONTESTO_RONDA"; }
+$ADB shell cmd notification allow_listener $QUIEN/com.lurveta.nexa.MensajesNexa; espera_n 'mensajes: acceso a notificaciones activo' 1 20
+manos_de_prueba; gancho "--es contesto_borrar todo" 1; gancho "--es contesto_ayuda 'me caí'" 1; server 'resumen_lurveta=no&urgente_lurveta=no'
+$ADB shell input keyevent 3; $ADB logcat -c || true
+echo "=== EL AVISO URGENTE NO SE PIERDE ==="
+echo "alarma antes de encender: $(ronda_puesta)"
+decir 'nexa responde mis mensajes por dos horas' 2; espera_n 'panel: página «contesto por ti»' 1 25; espera_n 'panel: escuchando (una respuesta)' 1 25; gancho "--es oido 'empezar'" 1; espera_n 'contesto: encendido' 1 25; sleep 6
+echo "alarma encendido: $(ronda_puesta)"; marca 'ENCENDIDO' "$P" 30
+
+# 1. Con el servidor: él dice que es ayuda (la frase no está en el teléfono). Sale el aviso y Nexa contesta
+llega 'id=81;chat=Nati;textos=Ven rápido por favor'; espera_n 'WAFALSO RESPUESTA a Nati' 1 30; despues
+echo "normal: $(avisa Nati)"; barra e58-1-normal
+# otra vez antes de diez minutos: no repite el aviso
+llega 'id=81;chat=Nati;textos=Ven rápido por favor|[nexa]|Ven rápido, en serio'; espera_n 'WAFALSO RESPUESTA a Nati' 2 30; sleep 2
+echo "otra vez: avisos $(veces 'contesto: lo urgente ya te salió'), callado por los diez minutos $(veces 'te avisé hace menos de diez minutos')"; marca 'NORMAL' "$P" 40
+
+# 2. El dueño escribió en ese chat: callada para todo, menos para avisarle a él
+llega 'id=82;chat=Carlos;textos=Hola'; espera_n 'WAFALSO RESPUESTA a Carlos' 1 30
+llega 'id=82;chat=Carlos;textos=Hola|[nexa]|yo:Ya te escribo' 4; llega 'id=82;chat=Carlos;textos=Hola|[nexa]|yo:Ya te escribo|Cuánto vale el reloj' 8
+echo "escribió el dueño: respuestas $(veces 'WAFALSO RESPUESTA a Carlos'), avisos $(veces 'contesto: lo urgente ya te salió')"
+llega 'id=82;chat=Carlos;textos=Hola|[nexa]|yo:Ya te escribo|Cuánto vale el reloj|Me caí y no puedo pararme'; espera_n 'contesto: lo urgente ya te salió' 1 30; despues; sleep 3
+echo "pide ayuda ahí: respuestas $(veces 'WAFALSO RESPUESTA a Carlos'), $(avisa Carlos)"; barra e58-2-callada; marca 'ESCRIBIÓ EL DUEÑO' "$P" 40
+
+# 3. Sin conexión y sin cupo: avisa el teléfono, y no dice que está contestando
+server falla=corte; llega 'id=83;chat=Laura;textos=Me caí en el baño'; espera_n 'te avisé desde el teléfono' 1 40; despues
+echo "sin conexión: respuestas $(veces 'WAFALSO RESPUESTA a Laura'), $(avisa Laura)"; barra e58-3-sin-conexion; marca 'SIN CONEXIÓN' "$P" 30
+server falla=dia; llega 'id=84;chat=Pedro;textos=Me caí de la moto'; espera_n 'te avisé desde el teléfono' 1 40; despues
+echo "sin cupo: respuestas $(veces 'WAFALSO RESPUESTA a Pedro'), $(avisa Pedro)"; barra e58-4-sin-cupo; marca 'SIN CUPO' "$P" 30
+server falla=no; server urgente_lurveta=si
+$ADB shell am broadcast -n $QUIEN/com.lurveta.nexa.RecordatorioAviso -a com.lurveta.nexa.CONTESTO_RONDA > /dev/null 2>&1; espera_n 'contesto: aviso de Lurveta (urgente)' 1 20; despues
+echo "Lurveta, la primera vez: $(veces 'contesto: aviso de Lurveta (urgente)')"; marca 'LURVETA' "$P" 20
+
+# 4. Android cierra la app (el proceso, de golpe) y la vuelve a abrir
+cierra() { $ADB shell "kill -9 \$(pidof $QUIEN)"; espera_n 'mensajes: acceso a notificaciones activo' 1 60; sleep 8; }
+cierra; echo "alarma tras cerrarla: $(ronda_puesta)"; manos_de_prueba; espera_n 'contesto: ronda' 1 5 > /dev/null; sleep 5
+echo "Lurveta, tras cerrarla: $(veces 'contesto: aviso de Lurveta (urgente)')"
+llega 'id=81;chat=Nati;textos=Ven rápido por favor|[nexa]|Ven rápido, en serio|Me caí'; espera_n 'WAFALSO RESPUESTA a Nati' 1 30; sleep 2
+echo "Nati tras cerrarla: respuestas $(veces 'WAFALSO RESPUESTA a Nati'), confundida con el dueño $(veces 'contesto: escribiste tú'), avisos $(veces 'contesto: lo urgente ya te salió'), callado por los diez minutos $(veces 'te avisé hace menos de diez minutos')"
+marca 'APP CERRADA' "$P" 40
+# la cierra justo cuando llegó la ayuda y todavía no la atendía: al volver la toma otra vez
+gancho "--es contesto_ritmo 20000" 1; llega 'id=85;chat=Sofia;textos=Me caí en la calle' 2; $ADB logcat -c || true; cierra; echo "a medias: avisos antes de volver $(veces 'contesto: lo urgente ya te salió')"
+manos_de_prueba; llega 'id=85;chat=Sofia;textos=Me caí en la calle'; espera_n 'contesto: lo urgente ya te salió' 1 30; despues; echo "a medias: $(avisa Sofia)"; marca 'A MEDIAS' "$P" 40
+
+# 5. El celular dormido a la fuerza. Este Android de prueba nunca apaga su procesador: el reloj de siempre se pone lejísimos y solo queda la alarma
+gancho "--es contesto_vigia 90000000" 1; server 'urgente_lurveta=no'; gancho "--es contesto_ritmo -1" 1
+$ADB shell am broadcast -n $QUIEN/com.lurveta.nexa.RecordatorioAviso -a com.lurveta.nexa.CONTESTO_RONDA > /dev/null 2>&1; sleep 5
+apaga; $ADB shell "dumpsys battery unplug; dumpsys batterystats --reset; dumpsys deviceidle force-idle deep" | tr -d '\r' | tail -2; $ADB logcat -c || true
+pedidos() { grep -c "$1" "$S/servidor-prueba${SUFIJO}.txt"; }
+N0=$(pedidos 'GET /notificaciones/'); T0=$(date +%s)
+llega 'id=86;chat=Jorge;textos=Me caí por la escalera' 0; espera_n 'WAFALSO RESPUESTA a Jorge\|te avisé desde el teléfono' 1 60; echo "dormido, Business: $(( $(date +%s) - T0 )) s, $($ADB shell dumpsys deviceidle get deep | tr -d '\r'), $(avisa Jorge)"
+echo "despierto mientras atiende: $($ADB shell dumpsys power | grep -c "PARTIAL_WAKE_LOCK.*nexa:contesto")"; foto e58-5-dormido
+for i in $(seq 1 80); do [ "$(veces 'contesto: ronda')" -ge 1 ] && break; sleep 10; done
+echo "dormido, rondas: $(veces 'contesto: ronda') en $(( $(date +%s) - T0 )) s, pedidos $(( $(pedidos 'GET /notificaciones/') - N0 )), $($ADB shell dumpsys deviceidle get deep | tr -d '\r')"
+sleep 3; echo "la siguiente quedó puesta: $(ronda_puesta)"; echo "quedó despierto: $($ADB shell dumpsys power | grep -c "PARTIAL_WAKE_LOCK.*nexa:contesto")"
+$ADB shell dumpsys batterystats --charged $QUIEN | tr -d '\r' | grep -iE 'wake lock.*contesto|wakeup alarm|CONTESTO_RONDA' | head -8
+$ADB shell "dumpsys deviceidle unforce; dumpsys battery reset"; $ADB shell input keyevent 224; $ADB shell input keyevent 82; marca 'DORMIDO' "$P" 40
+
+# 6. Reiniciar el celular y actualizar la app: la alarma vuelve. Apagar «Contesto por ti»: se quita
+$ADB install -r "$S/$CUAL" > /dev/null; sleep 12; echo "alarma tras actualizar: $(ronda_puesta)"
+reinicia; sleep 25; echo "alarma tras reiniciar: $(ronda_puesta)"; marca 'TRAS REINICIAR' "$P" 30
+gancho "--es oido_prueba 1" 1; decir 'nexa ya volví' 2; espera_n 'contesto: apagado' 1 30; sleep 5; foto e58-6-resumen; gancho "--es oido 'listo'" 2; echo "alarma apagado: $(ronda_puesta)"; marca 'APAGADO' "$P" 30
+gancho "--es contesto_borrar todo" 1; gancho "--es contesto_ayuda ''" 1
