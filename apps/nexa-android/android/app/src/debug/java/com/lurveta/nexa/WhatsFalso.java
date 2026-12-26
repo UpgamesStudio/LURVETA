@@ -73,6 +73,7 @@ public class WhatsFalso extends Activity {
     private String prellenado;
     private boolean mudo, anota, asistente;
     private void desdeAviso(android.content.Intent i) {
+        if (i != null && i.hasExtra("archivo")) { archivo(i); return; }
         if (i == null || !i.hasExtra("chat")) return;
         prellenado = i.getStringExtra("texto");
         asistente = i.hasExtra("asistente");
@@ -83,6 +84,13 @@ public class WhatsFalso extends Activity {
         chat(i.getStringExtra("chat"));
         if (!i.getBooleanExtra("audio", false)) return;
         audios(i);
+    }
+
+    /** Como WhatsApp al recibir un archivo para un chat: el nombre, el archivo y Enviar. De paso comprueba que el archivo se deja leer. */
+    private void archivo(android.content.Intent i) {
+        cuerpo.removeAllViews(); final String para = i.getStringExtra("para"), n = i.getStringExtra("archivo"); long b = -1; try (java.io.InputStream in = getContentResolver().openInputStream(i.getData())) { byte[] x = new byte[8192]; int k; b = 0; while ((k = in.read(x)) > 0) b += k; } catch (Exception e) { Log.w(TAG, "no se deja leer", e); }
+        final long bytes = b; TextView t = texto(para, 20); t.setId(R.id.conversation_contact_name); cuerpo.addView(t); cuerpo.addView(texto(n, 16)); cuerpo.addView(new View(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1)); ImageView s = new ImageView(this); s.setId(R.id.send); s.setContentDescription("Enviar"); s.setBackgroundColor(0xFF25D366); s.setClickable(true);
+        s.setOnClickListener(v -> { Log.i("ManosNexa", "prueba: WAFALSO ENVIADO el archivo «" + n + "» a " + para + ", " + bytes + " bytes"); anota = true; chat(para); }); cuerpo.addView(s, new LinearLayout.LayoutParams(px(56), px(56)));
     }
 
     private void audios(android.content.Intent i) {

@@ -385,7 +385,7 @@ echo "=== 0.4 EL PLAN DEL SERVIDOR (simulado con el contrato de /nexus/plan) ===
 $ADB logcat -c || true
 P 'quiero algo tranquilo para dormir' 4; espera_n 'fin ok' 1 30; sleep 2      # la primera respuesta puede tardar más de diez segundos
 echo "volumen tras el plan: $($ADB shell dumpsys audio | grep -m1 -A3 'STREAM_MUSIC' | tr '\n' ' ' | cut -c1-160)"
-P 'comunicame con alguien' 6
+P 'conectame por voz con quien toca' 6
 P 'con mamita' 6
 P 'de verdad que es lurveta' 7
 P 'abre esa cosa de los ajustes rapidos de arriba' 24

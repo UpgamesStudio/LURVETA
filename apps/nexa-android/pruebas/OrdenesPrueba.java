@@ -242,6 +242,7 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "¿qué hora es?", "dime la hora", "qué horas son", "la hora");
         varias("[{\"tipo\":\"media\",\"tecla\":\"pausa\"}]", "pausa", "pausa la música", "para la música", "detén la canción", "quita la música");
         varias("[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]", "siguiente", "siguiente canción", "pon la siguiente", "pasa la canción", "cambia de canción");
+        varias("[{\"tipo\":\"llamar\",\"contacto\":\"nati\"}]", "ponme a hablar con nati", "pásame con nati", "ponme en contacto con nati", "comunícame con nati");
         varias("[{\"tipo\":\"llamar\",\"contacto\":\"mamá\"}]", "llama a mamá", "llama a mi mamá", "márcale a mamá", "llámale a mamá", "hazle una llamada a mamá");
         varias("[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp\",\"texto\":\"ya voy\"}]", "envíale a mamá por WhatsApp que ya voy", "dile a mamá por WhatsApp que ya voy", "mándale un mensaje a mi mamá por WhatsApp que diga ya voy", "escríbele a mamá por WhatsApp ya voy");
         varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "haz una captura de pantalla", "saca un screenshot");

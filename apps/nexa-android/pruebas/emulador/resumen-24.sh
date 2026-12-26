@@ -6,7 +6,7 @@ ok "dice qué tocar y dónde está" "tramo '$R0' '--- UN PASO ---' | grep -q 'pa
 ok "lo marca en la pantalla" "tramo '$R0' '--- UN PASO ---' | grep -q 'guía: marca puesta'"
 ok "espera a la persona: ella sola no toca" "tramo '$R0' '--- UN PASO ---' | grep -q 'ella sola no tocó: 0\$'"
 ok "«otra vez» repite el mismo paso, sin avanzar" "[ \"\$(tramo '$R0' '--- UN PASO ---' | grep -c 'panel: dice «Toca «Editar»')\" -ge 2 ]"
-ok "ve que lo tocó la persona y sigue con el siguiente" "tramo '$R0' '--- UN PASO ---' | grep -q 'PERFIL tocaron editar' && tramo '$R0' '--- UN PASO ---' | grep -q 'panel: dice «Bien. Toca «Tu foto». Está arriba, en el centro\|panel: dice «Bien. Toca «Tu foto». Está '"
+ok "ve que lo tocó la persona y sigue con el siguiente" "tramo '$R0' '--- UN PASO ---' | grep -q 'PERFIL tocaron editar' && tramo '$R0' '--- UN PASO ---' | grep -q 'panel: dice «Bien. Toca «Tu foto». Está '"
 ok "«tócalo tú»: lo toca ella y sigue" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'PERFIL tocaron foto' && tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'panel: dice «Hecho'"
 ok "la clave es de la persona: lo dice" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'Aquí va tu clave. Escríbela tú'"
 ok "aunque le pidan tocar la clave, no la toca" "tramo '--- UN PASO ---' '--- LO TUYO ---' | grep -q 'panel: dice «Ese paso es solo tuyo'"

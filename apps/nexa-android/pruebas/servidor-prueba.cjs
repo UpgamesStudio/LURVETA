@@ -25,6 +25,11 @@ let VERSION = 'nada';
 let CASA = 'no', ENCARGOS = [], LLEVAS = 6, PEDIDOS = {};
 const TABLA_CSV = 'Portátil,Memoria,Precio,Tienda\r\nModelo A,16 GB,$2.390.000,"Tienda, la grande"\r\nModelo B,16 GB,$2.480.000,Otra\r\nModelo C,8 GB,$1.980.000,Otra más\r\n';
 const encargoNuevo = (id, orden, estado) => ({ id, orden, estado, motivo: null, topes: { minutos: 30, consultas: 40, centavos: 10 }, usado: { minutos: 0, consultas: 0, centavos: 0 }, pasos: [], resultado: null, permiso: null, creado: new Date().toISOString(), cambiado: new Date().toISOString(), terminado: null });
+// 0.7, láminas 18 a 20: páginas, modelos 3D y documentos (rutas/creaciones.js). «no» = servidor sin eso (404), «gratis» = plan que no lo trae (402).
+// Lo que devuelve es de verdad: pruebas/creaciones/ salió del servidor de Lurveta. Nada termina solo: lo termina el interruptor `creacion`.
+let CREA = 'no', CREACIONES = [], PEDIDAS = {};
+const CREADAS = require('path').join(__dirname, 'creaciones'), creada = f => require('fs').readFileSync(require('path').join(CREADAS, f)), DATOS_CREA = JSON.parse(creada('datos.json')), CUAL = { pagina: 'agua', modelo: 'reloj', word: 'carta', excel: 'gastos', presentacion: 'solar', pdf: 'hoja' }, EXT = { word: 'docx', excel: 'xlsx', presentacion: 'pptx', pdf: 'pdf' };
+const deCrea = (c, entera) => { const d = DATOS_CREA[c.cual], lista = c.estado === 'lista', { voz, leer, piezas, ensayo, cambio, ...corta } = d; return { id: c.id, clase: c.clase, estado: c.estado, pedido: c.pedido, creada: c.creada, cambiada: c.cambiada, vence: c.vence, enlace: c.enlace, version: c.version, vuelta: c.vuelta, titulo: '', faltan: [], ...(lista || c.version ? corta : {}), ...(c.estado === 'fallo' ? { error: 'No me quedó bien esta vez. Dímelo con otras palabras o más corto.' } : {}), ...(entera && (lista || c.version) ? { voz, leer, piezas, ensayo, cambio: c.cambio || '', aviso: c.aviso || '', revisada: 1, sinLograr: [], deshacer: c.version > 1 } : {}) }; };
 const APK_FALSA = require('crypto').randomBytes(300 * 1024);
 const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
@@ -67,6 +72,22 @@ http.createServer((req, res) => {
       if ((m = /^\/casa\/encargos\/(\w+)\/(pausar|seguir|cancelar)$/.exec(ruta))) { const e = ENCARGOS.find(x => x.id === m[1]); if (!e) return json(404, { success: false, error: 'Ese encargo no está.' }); e.estado = { pausar: 'pausa', seguir: 'fila', cancelar: 'cancelado' }[m[2]]; e.motivo = m[2] === 'seguir' ? null : 'PERSONA'; return json(200, { success: true, encargo: e }); }
       if (ruta === '/casa/archivos/a1') { res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="tabla.csv"' }); return res.end(TABLA_CSV); }
       return json(404, { success: false, code: 'NO_ESTA' });
+    }
+    if ((ruta === '/creaciones' || ruta.startsWith('/creaciones/')) && CREA !== 'no') {
+      let m; if (!(req.method === 'GET' && (ruta === '/creaciones' || /^\/creaciones\/\w+$/.test(ruta)))) console.log(req.method, ruta, crudo.length ? cuerpo.slice(0, 300) : '');
+      if (ruta === '/creaciones' && req.method === 'GET') return json(200, { ok: true, creaciones: CREACIONES.map(c => deCrea(c)), puede: { pagina: CREA === 'si', modelo: CREA === 'si', documento: CREA === 'si' }, llevas: { pagina: 5 + CREACIONES.filter(c => c.clase === 'pagina').length, modelo: 1 + CREACIONES.filter(c => c.clase === 'modelo').length, documento: CREACIONES.filter(c => EXT[c.clase]).length }, topes: { pagina: 100, modelo: 30, documento: 100 } });
+      if (ruta === '/creaciones' && req.method === 'DELETE') { CREACIONES = []; return json(200, { ok: true, borradas: 1 }); }
+      if (ruta === '/creaciones' && req.method === 'POST') {
+        if (CREA !== 'si') return json(402, { ok: false, code: 'PLAN', plan: 'avanzado', error: 'Eso viene con Avanzado. Es el mismo plan de Lurveta.' }); if (/\b(?:pistola|arma)\b/i.test(d.pedido || '')) return json(422, { ok: false, code: 'NO_VA', error: 'No hago armas, ni de juguete ni de adorno.' });
+        let c = PEDIDAS[d.id]; if (!c) { const a = new Date(); c = PEDIDAS[d.id] = { id: require('crypto').randomBytes(12).toString('hex'), clase: d.clase, cual: CUAL[d.clase], pedido: d.pedido, estado: 'creando', creada: a.toISOString(), cambiada: a.toISOString(), vence: new Date(+a + 7 * 864e5).toISOString(), enlace: null, version: 0, vuelta: 1 }; CREACIONES.unshift(c); } return json(200, { ok: true, creacion: deCrea(c, true) });
+      }
+      if (!(m = /^\/creaciones\/(\w+)(?:\/(\w+))?$/.exec(ruta))) return json(404, { ok: false, code: 'NO_ESTA', error: 'Esa ya no está.' }); const c = CREACIONES.find(x => x.id === m[1]); if (!c) return json(404, { ok: false, code: 'NO_ESTA', error: 'Esa ya no está. Se borran solas a los 7 días.' });
+      if (!m[2] && req.method === 'GET') return json(200, { ok: true, creacion: deCrea(c, true) }); if (!m[2] && req.method === 'DELETE') { CREACIONES = CREACIONES.filter(x => x !== c); return json(200, { ok: true }); }
+      if (m[2] === 'vista') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip' }); return res.end(creada(c.cual + '.html.gz')); } if (m[2] === 'archivo') { res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); return res.end(creada(c.cual + '.' + EXT[c.clase])); }
+      if (m[2] === 'cambiar') { c.estado = 'creando'; c.vuelta = 1; c.pide = d.cambio; c.cambiada = new Date().toISOString(); return json(200, { ok: true, creacion: deCrea(c, true) }); }
+      if (m[2] === 'deshacer') { if (c.version < 2) return json(409, { ok: false, code: 'SIN_ANTES', error: 'No hay nada que deshacer.' }); c.cual = CUAL[c.clase]; c.cambio = 'Quedó como estaba antes del último cambio.'; c.version++; return json(200, { ok: true, creacion: deCrea(c, true) }); }
+      if (m[2] === 'compartir') { c.enlace = d.si ? 'https://api.lurveta.com/c/AbCdEfGhIjKlMnOpQrStUv' : null; return json(200, { ok: true, creacion: deCrea(c, true) }); }
+      return json(404, { ok: false, code: 'NO_ESTA' });
     }
     // 0.7, asistente dentro de Lurveta (servidor-0.7.md): datos de mentira con la misma forma que rutas/nexaLurveta.js
     if (ruta.startsWith('/nexus/lurveta/')) {
@@ -220,6 +241,9 @@ http.createServer((req, res) => {
       if (q.get('encargo') === 'termina' && vivo) Object.assign(vivo, { estado: 'listo', terminado: new Date().toISOString(), pasos: vivo.pasos.map(p => ({ ...p, estado: 'ok' })), resultado: { texto: 'El Modelo C es el más barato, pero tiene la mitad de memoria.' } });
       if (q.get('encargo') === 'otros') ENCARGOS.push(encargoNuevo('e8', 'Búscame cursos de inglés gratis', 'fila'), { ...encargoNuevo('e9', 'Dame ideas para mi portada', 'listo'), terminado: new Date(Date.now() - 864e5).toISOString(), resultado: { texto: 'Tres ideas.' } });
       if (q.get('encargo')) console.log('interruptor: encargo=' + q.get('encargo') + ', quedan ' + ENCARGOS.length);
+      if (q.get('crea')) { CREA = q.get('crea'); console.log('interruptor: crea=' + CREA); }
+      if (q.get('creacion')) { const c = CREACIONES.find(x => x.estado === 'creando'), que = q.get('creacion'); if (c && que === 'revisa') c.vuelta = 2; if (c && que === 'falla') c.estado = 'fallo';
+        if (c && que === 'termina') { const cambia = c.version > 0; if (cambia && c.cual === 'gastos') { c.cual = 'gastos2'; c.cambio = DATOS_CREA.gastos2.cambio; } else if (cambia) c.cambio = 'Agregué: Un ejemplo con el río Bogotá.'; c.version++; c.estado = 'lista'; } console.log('interruptor: creacion=' + que + (c ? ' (' + c.clase + ')' : ' (ninguna andando)') + ', hay ' + CREACIONES.length); }
       if (q.get('version')) { VERSION = q.get('version'); console.log('interruptor: version=' + VERSION); }
       if (q.get('foto')) FOTO = q.get('foto');
       if (q.get('urgente_lurveta')) { URGENTE_LURVETA = q.get('urgente_lurveta') === 'si'; console.log('interruptor: urgente de Lurveta=' + URGENTE_LURVETA); }
@@ -301,7 +325,7 @@ http.createServer((req, res) => {
       else if (/algo tranquilo/.test(f)) r = { pasos: [{ tipo: 'volumen', nivel: 30 }, { tipo: 'brillo', direccion: 'bajar', poco: true }] };
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)
-      else if (/comunicame/.test(f)) r = { pregunta: '¿A quién llamo?' };
+      else if (/comunicame|conectame por voz/.test(f)) r = { pregunta: '¿A quién llamo?' };
       // 0.6: los campos nuevos de un mensaje solo se le devuelven a una app que dice entenderlos (version 0.6 o más)
       else if (/sera que le preguntas a mamita/.test(f)) r = parseFloat(d.version) >= 0.6 ? { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'como sigue', modo: 'pregunta' }] } : { improvisar: true };
       // Crear una rutina: el servidor la manda con sus pasos dentro (la app tiene que guardarlos, preguntando antes)

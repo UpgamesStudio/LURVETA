@@ -155,7 +155,9 @@ final class GuiaNexa {
         if (como.equals("ya")) { if (x.espera && x.delicado.isEmpty() && x.tipo.matches("tocar|abrir_app|deslizar") && ManosNexa.huella(m.leer()) == x.huella) { contar(m, x, ""); return si("Todavía lo veo igual. " + x.dicho); } x.espera = false; anota(x, x.tipo, hizo(x)); return pensar(m, x, "Bien."); }
         // «Tócalo tú»: lo hace Nexa, con los mismos límites de siempre. Lo delicado no
         if (!x.delicado.isEmpty()) { contar(m, x, ""); return si("Ese paso es solo tuyo: no lo toco. " + x.dicho); }
-        if (x.accion == null) return aqui(m); x.espera = false; m.ui.post(() -> marcar(m, null)); ManosNexa.Hecho h = m.hacerDeGuia(x.meta, x.accion, x.nodos); if (g != x) return h;
+        if (x.accion == null) return aqui(m); List<ManosNexa.Nodo> ya = m.leer();
+        if (x.tipo.matches("tocar|escribir") && !x.r.isEmpty() && !ya.isEmpty() && !sigueAhi(x, ya)) { x.espera = false; Registro.i(TAG, "guía: eso ya no está, mira otra vez"); anota(x, x.tipo, "La pantalla cambió"); return pensar(m, x, ""); }   // no toca lo que quedó en su lugar
+        x.espera = false; m.ui.post(() -> marcar(m, null)); ManosNexa.Hecho h = m.hacerDeGuia(x.meta, x.accion, x.nodos); if (g != x) return h;
         if (!h.ok) { fin(m); return h; } anota(x, x.tipo, h.texto); SystemClock.sleep(900); return pensar(m, x, "Hecho.");
     }
     private static String hizo(G x) { return "La persona lo hizo: " + (x.delicado.matches("clave|codigo") ? "puso su " + x.delicado.replace("codigo", "código") : x.dicho); }
@@ -171,9 +173,18 @@ final class GuiaNexa {
         final G x = g; if (x == null || !x.espera || e == null) return; if (!activa()) { fin(m); return; }
         String pk = e.getPackageName() == null ? "" : e.getPackageName().toString(); if (pk.equals("com.android.systemui") || pk.contains("inputmethod") || pk.equals(m.getPackageName()) && !ManosNexa.pruebaAjena) return;
         int t = e.getEventType(); long ahora = SystemClock.uptimeMillis();
-        if (t == AccessibilityEvent.TYPE_VIEW_CLICKED) { AccessibilityNodeInfo n = e.getSource(); if (n != null && !x.r.isEmpty()) { Rect r = new Rect(); n.getBoundsInScreen(r); if (r.contains(x.r.centerX(), x.r.centerY()) || x.r.contains(r.centerX(), r.centerY())) x.tocado = true; } revisar(m, x, 900); }
+        if (t == AccessibilityEvent.TYPE_VIEW_CLICKED) { AccessibilityNodeInfo n = e.getSource(); if (n == null && dice(e, x.nombre)) x.tocado = true;   // el botón cambió apenas lo tocó y ya no está: queda lo que decía
+            if (n != null && !x.r.isEmpty()) { Rect r = new Rect(); n.getBoundsInScreen(r); if (r.contains(x.r.centerX(), x.r.centerY()) || x.r.contains(r.centerX(), r.centerY())) x.tocado = true; } revisar(m, x, 900); }
         else if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) revisar(m, x, 1100);
         else if (ahora - miradoEn > 1500 && !x.tipo.equals("escribir")) { miradoEn = ahora; revisar(m, x, 1200); }
+    }
+    private static boolean dice(AccessibilityEvent e, String nombre) {
+        String q = Parecido.llano(nombre); if (q.isEmpty()) return false; if (e.getContentDescription() != null && Parecido.llano(e.getContentDescription().toString()).equals(q)) return true;
+        for (CharSequence c : e.getText()) if (c != null && Parecido.llano(c.toString()).equals(q)) return true; return false;
+    }
+    /** ¿Lo que hay que tocar sigue en la pantalla? En el mismo sitio y con otro nombre («Editar» que pasa a «Guardar») ya es otro botón. */
+    private static boolean sigueAhi(G x, List<ManosNexa.Nodo> l) {
+        for (ManosNexa.Nodo n : l) { String q = Parecido.llano(nombre(n, l)); if (!x.nombre.isEmpty() && q.equals(Parecido.llano(x.nombre)) || n.r.equals(x.r) && (x.nombre.isEmpty() || q.isEmpty() || n.clave || n.edita)) return true; } return false;
     }
     private static void revisar(ManosNexa m, G x, long en) {
         final int mio = ++turno[0]; m.ui.postDelayed(() -> { if (mio == turno[0] && g == x && x.espera) m.enTrabajo(() -> mirar(m, x)); }, en);
@@ -181,8 +192,7 @@ final class GuiaNexa {
     private static void mirar(ManosNexa m, G x) {
         if (g != x || !x.espera) return; if (m.ocupado()) { revisar(m, x, 700); return; }      // estaba en algo: el toque no se pierde, se mira apenas termine
         if (m.vetadaDelante()) { fin(m); return; }
-        List<ManosNexa.Nodo> l = m.leer(); if (l.isEmpty()) return; boolean cambio = ManosNexa.huella(l) != x.huella, esta = false; if (!cambio && !x.tocado) return;
-        for (ManosNexa.Nodo n : l) if (n.r.equals(x.r) || !x.nombre.isEmpty() && Parecido.llano(nombre(n, l)).equals(Parecido.llano(x.nombre))) esta = true;
+        List<ManosNexa.Nodo> l = m.leer(); if (l.isEmpty()) return; boolean cambio = ManosNexa.huella(l) != x.huella, esta = sigueAhi(x, l); if (!cambio && !x.tocado) return;
         // Un reloj que avanza o un anuncio que cambia no es que la persona lo haya hecho: lo que hay que tocar sigue ahí
         if (!x.tocado && esta && x.tipo.matches("tocar|escribir") && x.app.equals(m.paqueteActivo())) return; if (x.tipo.equals("abrir_app") && x.app.equals(m.paqueteActivo())) return; if (x.delicado.matches("clave|codigo") && esta) return;
         x.espera = false; boolean bien = x.tocado || !x.tipo.equals("tocar") || !esta; anota(x, x.tipo, x.tocado ? hizo(x) : "La pantalla cambió"); Registro.i(TAG, "guía: vio que lo hizo"); m.guiaSigue(pensar(m, x, bien ? "Bien." : ""));

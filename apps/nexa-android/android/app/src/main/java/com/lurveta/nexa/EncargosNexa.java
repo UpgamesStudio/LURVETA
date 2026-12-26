@@ -34,7 +34,7 @@ public class EncargosNexa extends JobService {
     private static final String VIVOS = "fila|trabajando|espera_si|pausa", ANDANDO = "fila|trabajando";
 
     @Override public boolean onStartJob(final JobParameters q) {
-        new Thread(() -> { boolean bien = true; try { bien = mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-encargos").start();
+        new Thread(() -> { boolean bien = true; try { if (CreacionesNexa.andando(getApplicationContext())) bien = CreacionesNexa.mirar(getApplicationContext()); if (primero(lista(getApplicationContext()), ANDANDO) != null) bien &= mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-encargos").start();
         return true;
     }
     @Override public boolean onStopJob(JobParameters q) { return true; }
@@ -49,7 +49,7 @@ public class EncargosNexa extends JobService {
 
     static void programar(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE); if (js == null) return;
-        if (primero(lista(c), ANDANDO) == null) { js.cancel(TRABAJO); return; }
+        if (primero(lista(c), ANDANDO) == null && !CreacionesNexa.andando(c)) { js.cancel(TRABAJO); return; }
         if (js.getPendingJob(TRABAJO) != null) return;
         try { js.schedule(new JobInfo.Builder(TRABAJO, new ComponentName(c, EncargosNexa.class)).setPeriodic(CADA_MS).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()); }
         catch (Exception e) { Registro.w(TAG, "encargos: no se pudo programar", e); }
@@ -109,8 +109,9 @@ public class EncargosNexa extends JobService {
                 nm.notify(AVISO, nota(c, t[0], t[1]).setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, t[0], "Desbloquea para verlo").build()).build());
             }
         } catch (Exception x) { Registro.w(TAG, "encargos: no se pudo notificar", x); }
-        ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
-        if (m.cerrado()) { p(c).edit().putString("por_decir", e.optString("id")).apply(); return; }
+        // Recién encendido el celular puede terminar antes de que Nexa pueda hablar: queda por decir, y lo dice alVolver
+        ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
+        if (m == null || m.cerrado()) { Registro.i(TAG, "encargos: queda por decir"); p(c).edit().putString("por_decir", e.optString("id")).putLong("por_decir_t", System.currentTimeMillis()).commit(); return; }
         m.decirCuandoPueda(dicho(e));
     }
     private static String dicho(JSONObject e) { String[] t = anuncio(e); return t[0] + ": " + Encargos.minus(t[1]).replaceAll("[.]+$", "") + (es(e, "listo") ? ". Dime «léeme el encargo» y te lo cuento." : "."); }
@@ -123,13 +124,13 @@ public class EncargosNexa extends JobService {
 
     /** Al desbloquear (o al encender): si hay uno vivo se pregunta ya, y si terminó mientras tanto se dice. */
     static void alVolver(final ManosNexa m) {
-        final String id = p(m).getString("por_decir", ""); final boolean hay = primero(lista(m), ANDANDO) != null;
-        if (id.isEmpty() && !hay) return;
-        p(m).edit().remove("por_decir").apply();
+        final boolean hay = primero(lista(m), ANDANDO) != null; if (!hay && p(m).getString("por_decir", "").isEmpty()) return;
         new Thread(() -> {
             if (hay) mirar(m);
-            if (id.isEmpty()) return;
-            JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id) && !m.callado()) { m.decirCuandoPueda(dicho(l.optJSONObject(i))); return; }
+            synchronized (EncargosNexa.class) {   // después de mirar: esa misma mirada pudo dejarlo por decir
+                String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L; if (id.isEmpty() || m.cerrado()) return; p(m).edit().remove("por_decir").commit();
+                if (!vale || m.callado()) return; JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id)) { m.decirCuandoPueda(dicho(l.optJSONObject(i))); return; }
+            }
         }, "nexa-encargos").start();
     }
 

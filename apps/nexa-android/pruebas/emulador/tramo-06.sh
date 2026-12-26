@@ -199,6 +199,9 @@ marca 'POR PARTES' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 # 7. Un texto que no escribió Nexa: antes de enviarlo lo lee y pregunta
 gancho "--es oido 'gracias'" 3
 gancho "--es falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú' --es texto hola" 4
+# Un «sí» que es no tampoco envía: ni «claro que no», ni «sí, espera», ni «no, así está bien»
+for t in 'claro que no' 'sí, espera' 'no, así está bien'; do decir 'nexa envia el mensaje' 6; gancho "--es oido '$t'" 5; gancho "--es oido 'gracias'" 2; done
+marca 'UN SÍ QUE ES NO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 60; $ADB logcat -c || true
 decir 'nexa envia el mensaje' 6
 gancho "--es oido 'si'" 1
 espera_n 'mensajes: enviado y comprobado' 1 25

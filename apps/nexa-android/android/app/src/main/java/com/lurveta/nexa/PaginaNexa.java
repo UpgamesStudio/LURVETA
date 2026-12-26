@@ -175,6 +175,30 @@ final class PaginaNexa extends View {
         if (va > 0) { float a = -90 + hechos * seg + abre, d = (seg - 2 * abre) * .585f; if (n > 1) arco(cx, cy, r, w, a, seg - 2 * abre, CA2); arco(cx, cy, r, w, a, d, CR); double q = Math.toRadians(a + d); if (anda) C(cx + r * (float) Math.cos(q), cy + r * (float) Math.sin(q), w * .8f, AM); }
         return this;
     }
+    /** Lámina 18: cuánto va, de 0 a 1: el aro apagado, lo hecho encima y el punto en la punta. */
+    PaginaNexa progreso(float cx, float cy, float r, float w, float va) {
+        arco(cx, cy, r, w, 0, 360, CA2); if (va <= 0) return this; arco(cx, cy, r, w, -90, 360 * va, CR); double q = Math.toRadians(-90 + 360 * va); return C(cx + r * (float) Math.cos(q), cy + r * (float) Math.sin(q), w * .8f, AM);
+    }
+    /** Un paso con su marca: hecho, el que va o el que falta. */
+    PaginaNexa marca(float y, String t, String e) {
+        if ("ok".equals(e)) { C(46, y - 6, 13, CR); ok(46, y - 6, 13, BG, 2.4f); } else if ("va".equals(e)) aro(46, y - 6, 11, 4, -45, 16, CR, AM, 3.8f); else onda(46, y - 6, 11, OS);
+        return T(76, y, t, !"falta".equals(e), 19, "falta".equals(e) ? GR : CR, 'l');
+    }
+    /** Láminas 18 y 19: un renglón en su caja, con lo suyo debajo y una nota a la derecha. */
+    PaginaNexa fila(float y, String t, String sub, String mas, String d) {
+        R(24, y, 342, 76, 24, CA); T(46, y + 33, corta(t, true, 19, mas.isEmpty() ? 298 : 200), true, 19, CR, 'l', 0); T(46, y + 57, corta(sub, false, 15.5f, 298), false, 15.5f, GR, 'l'); if (!mas.isEmpty()) T(344, y + 33, mas, true, 15, AM, 'e'); zona(24, y, 342, 76, d); return this;
+    }
+    /** Tres botones iguales en un renglón (lámina 20). */
+    PaginaNexa tres(float y, String a, String b, String c, float h) { String[] t = { a, b, c }; for (int i = 0; i < 3; i++) { R(24 + i * 117, y, 108, h, h / 2, CA2); T(78 + i * 117, y + h / 2 + 6, t[i], true, 17, CR, 'm', 96); zona(24 + i * 117, y, 108, h, t[i]); } return this; }
+    /** La hoja negra que sube desde abajo, sobre la app de delante, con su asa. */
+    PaginaNexa hoja(float y) { R(0, y, 390, 900, 34, BG); return R(160, y + 12, 70, 5, 2.5f, ASA); }
+    /** Cuántos renglones ocupa. */
+    int cuantos(String t, boolean med, float z, float mw) { p.setTypeface(med ? media : normal); p.setTextSize(z); return envolver(t, mw).size(); }
+    /** Dónde queda en la pantalla una altura del dibujo, y sus zonas tocables (para poner botones de verdad encima). */
+    float enY(float y) { return y(y); }
+    int zonas() { return zonas.size(); }
+    String dichoDe(int i) { return dichos.get(i); }
+    RectF zona(int i) { float[] z = zonas.get(i); return new RectF(x(z[0]), y(z[1]), x(z[0] + z[2]), y(z[1]) + z[3] * k); }
     private void arco(float cx, float cy, float r, float w, float de, float mide, int color) {
         pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(w * k); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(color); c.drawArc(new RectF(x(cx - r), y(cy - r), x(cx + r), y(cy + r)), de, mide, false, p); });
     }
