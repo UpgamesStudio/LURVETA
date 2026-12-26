@@ -982,12 +982,13 @@ public class ManosNexa extends AccessibilityService {
         // En la pública, una emergencia pedida mientras algo suena en el celular tiene cuenta atrás: pudo decirla un video. Sin un «no», llama
         if (BuildConfig.PUBLICA && orden != null && Ordenes.esEmergencia(orden) && Sonido.suenaOtraApp(this)) {
             Registro.i(TAG, "emergencia: con otra app sonando; unos segundos para frenarla");
-            trabajo.post(() -> {
+            parar = true;                      // lo que estuviera haciendo se corta: la ayuda no hace fila
+            new Thread(() -> {
                 pausarParaElSi();
                 String oido = preguntaYEspera("Oí que pides ayuda y voy a llamar. Di «no» si no fuiste tú.", null, 5000);
-                if (oido != null && Limites.no(oido) && !Ordenes.esEmergencia(oido)) { Registro.i(TAG, "emergencia: frenada por voz"); decirEnVoz("Listo, no llamé a nadie."); ui.postDelayed(() -> { if (espera == null) reanudarTrasElSi(null); }, 3500); return; }
+                if (oido != null && Limites.frenaEmergencia(oido)) { Registro.i(TAG, "emergencia: frenada por voz"); decirEnVoz("Listo, no llamé a nadie."); ui.postDelayed(() -> { if (espera == null) reanudarTrasElSi(null); }, 3500); return; }
                 ui.post(() -> panel.enviar(orden, false));
-            });
+            }, "nexa-emergencia").start();
             return;
         }
         if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
@@ -1112,7 +1113,7 @@ public class ManosNexa extends AccessibilityService {
                     if (falta.equals("confirmar")) {
                         String cambia = EnLurveta.cambia(l);
                         if (!cambia.isEmpty()) { esperar("guia", cambia, null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", cambia.equals("titulo") ? "¿Cuál título le pongo?" : cambia.equals("categoria") ? "¿Qué es: juego, mod, app, software, ajustes, optimización o video?" : cambia.equals("archivo") ? "¿Qué archivo publico?" : cambia.equals("portada") ? "¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada»." : "¿Qué descripción le pongo?")).toString()); }
-                        if (l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|publica|ok|okay|listo|de una|adelante|por supuesto|asi esta bien|esta bien)\\b.{0,40}$") && !l.matches(".*\\bno\\b.*")) {
+                        if (Limites.siClaro("publicar", l) || l.matches("(?:asi )?esta bien|publica(?: ya| asi)?")) {
                             publicacion = lurveta.entregarGuia();
                             if (publicacion == null) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Ya no tengo ese borrador. Di «ayúdame a publicar» y lo armamos otra vez.\"}]");
                             if (publicacion.optBoolean("requiereDeclaracion")) {
@@ -1961,7 +1962,7 @@ public class ManosNexa extends AccessibilityService {
                 // Versión pública: fuera de un cuadro de búsqueda, «escribir y enviar» es enviar: pasa por el tope y por la pregunta
                 if (BuildConfig.PUBLICA && ok && a.optBoolean("enviar") && !soloMirar && !busca) {
                     dormir(300); ultimoEscrito = textoDe(campo);
-                    try { return hacer(new JSONObject().put("tipo", "enviar").put("confirmado", chatALaVista() != null), nodos, conPaciencia); } catch (org.json.JSONException e) { return new Hecho(tipo, false, "No pude enviarlo"); }
+                    try { return hacer(new JSONObject().put("tipo", "enviar"), nodos, conPaciencia); } catch (org.json.JSONException e) { return new Hecho(tipo, false, "No pude enviarlo"); }
                 }
                 boolean mandar = a.optBoolean("enviar") && (!soloMirar || Cuidado.campoDeBusqueda(Build.VERSION.SDK_INT >= 26 ? s(campo.getHintText()) : "", s(campo.getContentDescription()), s(campo.getViewIdResourceName())));
                 if (ok && mandar) { dormir(300); enviar(campo); }
@@ -1985,6 +1986,15 @@ public class ManosNexa extends AccessibilityService {
                         return new Hecho(tipo, true, "En el campo dice: «" + corto(hay) + "». ¿Lo envío" + (ch.titulo.isEmpty() ? "" : " " + aQuien(ch, "")) + "? Dime sí o no.").reservado();
                     }
                     espera = null;
+                    // En la pública, todo mensaje se dice antes y da tres segundos para frenarlo, también el que sale de pensar los pasos
+                    if (BuildConfig.PUBLICA && !a.optBoolean("confirmado")) {
+                        int v = tresSegundos((ch.titulo.isEmpty() ? "En este chat" : (ch.grupo ? "Al grupo " : "A ") + ch.titulo) + ": «" + hay + "».");
+                        if (v == -1) return new Hecho(tipo, true, "Listo, no lo envié. Quedó escrito.");
+                        if (v == -2) { esperar("confirmar", "si", null, null, "[{\"tipo\":\"enviar\",\"confirmado\":true}]"); return new Hecho(tipo, true, "No lo envié todavía. ¿Lo envío? Dime sí o no."); }
+                        ChatVisto ah = chatALaVista();
+                        if (ah == null || !Parecido.llano(ah.titulo).equals(Parecido.llano(ch.titulo)) || !textoDe(ah.campo).equals(hay)) return new Hecho(tipo, false, "El chat cambió mientras te lo decía. No envié nada");
+                        ch = ah;
+                    }
                     return enviarAqui(ch, new Redaccion.Texto(hay, 1, true), "", "");
                 }
                 AccessibilityNodeInfo campo = campoConFoco();
@@ -2623,7 +2633,7 @@ public class ManosNexa extends AccessibilityService {
         cerrarPanelDeVoz();
         dormir(350);
         if (espera == null) reanudarTrasElSi(null);
-        boolean si = Limites.si(oido);
+        boolean si = Limites.siClaro(clase, oido);
         Registro.i(TAG, "límite: " + clase + (si ? ", dijo que sí" : ", sin un sí"));
         return si;
     }
@@ -2666,7 +2676,7 @@ public class ManosNexa extends AccessibilityService {
         if (!tipo.matches(PENSABLE)) { freno = "Eso me lo tienes que pedir tú directamente."; Registro.i(TAG, "límite: un paso pensado no puede «" + tipo + "»"); return new Hecho(tipo, false, freno); }
         if (!tipo.matches("whatsapp|responder|llamar|enviar")) return null;
         String quien = a.optString("contacto", a.optString("de"));
-        if ("enviar".equals(tipo)) { ChatVisto ch = chatALaVista(); if (ch == null) return null; quien = ch.titulo; if (quien.isEmpty()) return null; }
+        if ("enviar".equals(tipo)) { ChatVisto ch = chatALaVista(); if (ch == null) return null; quien = ch.titulo; }       // un chat sin título no se sabe de quién es: se pregunta
         if (Limites.loNombro(pensada, quien)) return null;
         String q = "llamar".equals(tipo) ? "¿Llamo a " + (quien.isEmpty() ? "ese número" : corto(quien)) + "? Tú no me lo nombraste. Dime sí o no." : "¿Le escribo a " + (quien.isEmpty() ? "ese contacto" : corto(quien)) + "? Tú no me lo nombraste. Dime sí o no.";
         return diceQueSi("a quién", q) ? null : noLoHago(tipo);

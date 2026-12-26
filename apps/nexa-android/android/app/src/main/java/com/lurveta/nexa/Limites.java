@@ -22,12 +22,12 @@ final class Limites {
 
     // ── Qué hace un botón ───────────────────────────────────────────────────────
     private static final String FIN = "(?![a-z0-9]).*";
-    private static final Pattern PAGA = Pattern.compile("^(?:pagar|paga ahora|pay|comprar|compra ahora|buy|purchase|transferir|transfer|girar|recargar|donar|donate|apostar|dar propina|enviar (?:dinero|plata|pago)|send money"
+    private static final Pattern PAGA = Pattern.compile("^(?:pagar|paga ahora|pay|comprar|compra (?:ahora|ya|rapida|con|en un|express|inmediata)|buy|purchase|(?:usar|use) (?:mi|esta|la|my|this) (?:tarjeta|card)|transferir|transfer|girar|recargar|donar|donate|apostar|dar propina|enviar (?:dinero|plata|pago)|send money"
         + "|(?:finalizar|confirmar|completar|realizar|hacer|terminar) (?:la |el |mi |tu )?(?:compra|pago|pedido|orden|reserva|suscripcion|transferencia)|(?:confirm|complete|place) (?:purchase|payment|order)|place your order"
         + "|pedir ahora|order now|(?:ir a|continuar (?:al|con el)|proceder al) pag\\w+|checkout|suscribirme|suscribirse por|suscribirte por|renovar|contratar|(?:empezar|iniciar|comenzar) (?:la )?prueba|start (?:free )?trial|reservar y pagar)" + FIN);
     private static final Pattern PRECIO = Pattern.compile("^(?:(?:comprar|pagar|obtener|suscribir\\w*|pedir|buy|pay|get|desde|por) .*)?(?:us ?\\$|cop|usd|mxn|ars|clp|pen|\\$|s/) ?\\d[\\d.,]*(?: ?(?:cop|usd|/ ?mes|al mes))?$");
-    private static final Pattern BORRA = Pattern.compile("^(?:eliminar|borrar|delete|erase|vaciar|empty|mover a (?:la )?papelera|move to trash|restablecer|formatear|factory reset|desinstalar|uninstall|remove account|quitar cuenta|cerrar cuenta|eliminar para)" + FIN);
-    private static final Pattern PUBLICA = Pattern.compile("^(?:publicar|postear|post|tweet|twittear|tuitear|publish|compartir (?:ahora|historia|en (?:tu|mi) historia)|share now|tu historia|your story|anadir a (?:tu|mi) historia|add to (?:your )?story|transmitir|iniciar directo|go live|comentar|enviar (?:comentario|resena|opinion)|publicar (?:resena|ahora|ya|en .+)|(?:si|ok|yes) (?:publicar|publish|post))$");
+    private static final Pattern BORRA = Pattern.compile("^(?:eliminar|borrar|delete|erase|vaciar|empty|mover a (?:la )?papelera|move to trash|restablecer|formatear|factory reset|desinstalar|uninstall|remove|quitar|descartar|discard|cerrar cuenta|eliminar para)" + FIN);
+    private static final Pattern PUBLICA = Pattern.compile("^(?:publicar (?:mi |el |la |un |una |tu )?(?:comentario|foto|video|historia|reel|estado|post|publicacion|respuesta|anuncio|todo|igual|de todos modos|sin titulo)s?|post (?:comment|reply|now|it|story|video|photo)|share (?:post|story|reel|photo|video|to story)|repost|repostear|republicar|retweet|retwittear|retuitear|upload|subir (?:foto|video|historia|reel|archivo|ahora|publicacion)s?|publicar|postear|post|tweet|twittear|tuitear|publish|compartir (?:ahora|historia|en (?:tu|mi) historia)|share now|tu historia|your story|anadir a (?:tu|mi) historia|add to (?:your )?story|transmitir|iniciar directo|go live|comentar|enviar (?:comentario|resena|opinion)|publicar (?:resena|ahora|ya|en .+)|(?:si|ok|yes) (?:publicar|publish|post))$");
     private static final Pattern INSTALA = Pattern.compile("^(?:instalar|install|obtener|instalar (?:de todos modos|app|la app|aplicacion|la aplicacion|ahora|juego|el juego)|install (?:anyway|app|now)|(?:si|ok|yes) (?:instalar|install))$");
     // La misma palabra más adentro: «Confirmar y pagar», «Sí, comprar», «Revisar y pagar», «Tramitar pedido», «Reservar ahora»
     private static final Pattern PAGA_DENTRO = Pattern.compile("^(?:[a-z]+ ){0,3}(?:y|and|e|&|si|yes|ok|o|or|continue to|review and) (?:pagar|pague|paga|pay|comprar|compra|buy|pedir|order|transferir|transfer|suscribir\\w*|subscribe|reservar|book|donar|donate|renovar|contratar)(?![a-z]).*"
@@ -46,12 +46,19 @@ final class Limites {
      */
     static String claseSegun(String texto, String desc, String pantalla) {
         String t = llano(texto), d = llano(desc);
-        if (!GENERICO.matcher(t).matches() && !(t.isEmpty() && GENERICO.matcher(d).matches())) return "";
+        String e = t.isEmpty() ? d : t;
+        boolean comparte = COMPARTE.matcher(e).matches();
+        if (!GENERICO.matcher(e).matches() && !comparte) return "";
         String p = pantalla == null ? "" : java.text.Normalizer.normalize(pantalla, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ");
+        if (comparte && ARMANDO.matcher(p).find()) return "publicar";
+        if (!GENERICO.matcher(e).matches()) return "";
         if (PREGUNTA_BORRAR.matcher(p).find()) return "borrar";
         if (HAY_PRECIO.matcher(p).find() && HAY_COBRO.matcher(p).find()) return "pagar";
         return PREGUNTA_PUBLICAR.matcher(p).find() ? "publicar" : "";
     }
+    // «Compartir», «Subir» o «Siguiente» publican cuando lo que hay a la vista es una publicación a medio armar
+    private static final Pattern COMPARTE = Pattern.compile("^(?:compartir|comparte|share|subir|sube|listo|done|enviar|send|confirmar|ok|continuar|next|siguiente|finalizar)(?: [a-z0-9 ]{1,20})?$");
+    private static final Pattern ARMANDO = Pattern.compile("\\b(?:escribe (?:un )?(?:pie de foto|texto|una leyenda|una descripcion)|(?:write|add) (?:a )?(?:caption|description)|nueva publicacion|nuevo reel|nuevo post|crear publicacion|new (?:post|reel)|create post|agrega(?:r)? (?:una )?(?:descripcion|leyenda|ubicacion)|describe tu (?:publicacion|video|post)|describe your (?:post|video)|quien puede ver|who can (?:view|see|watch)|etiquetar personas|tag people|tambien compartir en|also share|que estas pensando|what'?s on your mind|que esta pasando|what'?s happening)\\b");
     // Pantallas de Android donde el último toque es de la persona
     private static final Pattern DE_PERMISOS = Pattern.compile("permissioncontroller|packageinstaller|\\.permission\\b");
     private static final Pattern PERMITE = Pattern.compile("^(?:permitir|allow|conceder|autorizar|activar|aceptar|accept|si|yes|ok|usar nexa|use nexa|nexa|permitir acceso|permitir de esta fuente|allow from this source|permitir (?:el )?acceso a (?:las )?notificaciones|mientras (?:la app )?se usa|solo esta vez|while using the app|only this time)$");
@@ -66,7 +73,10 @@ final class Limites {
         if (DE_PERMISOS.matcher(pk).find()) return "permiso";
         String i = id == null ? "" : id.toLowerCase(java.util.Locale.ROOT).replaceFirst(".*/", "");
         for (String e : es) {
-            if (e.isEmpty() || e.length() > 60) continue;
+            e = e.replaceFirst("^[^a-z0-9$]+", "");                 // «🛒 Comprar», «✓ Pagar»: el dibujo no cambia lo que hace
+            if (e.isEmpty()) continue;
+            // Un rótulo largo casi siempre es un título; si empieza como un botón de pagar y trae el precio, sí es el botón
+            if (e.length() > 60) { if (PAGA.matcher(e).matches() && HAY_PRECIO.matcher(e).find()) return "pagar"; continue; }
             if (pk.contains("settings") && PERMITE.matcher(e).matches()) return "permiso";
             if (PAGA.matcher(e).matches() || PRECIO.matcher(e).matches() || PAGA_DENTRO.matcher(e).matches()) return "pagar";
             if (BORRA.matcher(e).matches() || BORRA_DENTRO.matcher(e).matches()) return "borrar";
@@ -99,18 +109,33 @@ final class Limites {
     static String titulo(String nombre) { return "¿Toco " + (nombre == null || nombre.trim().isEmpty() ? "ese botón" : "«" + nombre.trim() + "»") + "?"; }
     static final String PERMISO_TUYO = "Ese permiso lo das tú. Te dejé la pantalla abierta: toca «Permitir» si quieres.";
 
-    private static final Pattern NO = Pattern.compile(".*\\b(?:no|nada|espera|esperate|espere|para|cancela|cancelalo|cancelar|detente|alto|dejalo|mejor no|todavia no|ni se te ocurra|jamas|nunca)\\b.*");
-    private static final Pattern SI = Pattern.compile("^(?:(?:ay|pues|bueno|ok|listo|claro que|que|aja|ajam|si|dale|ya) )*(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|listo|ok|okay|bueno|correcto|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|eso|exacto|hagamoslo|metele|simon|cierto|toca(?:lo)?)"
+    private static final Pattern NO = Pattern.compile(".*\\b(?:no|nada|esper\\w*|par[ae](?:lo|la|los|las|r|le|te|n)?|cancel\\w*|det[ei]\\w*|alto|dej[aeo]\\w*|olvid\\w*|quit\\w*|suelt\\w*|basta|atras|salir|cierra\\w*|me equivoque|jamas|nunca)\\b.*");
+    // Los verbos que confirman, y ninguno más: «sí, olvídalo» o «sí, cancélala» no son un sí
+    private static final String VERBO = "(?:haz|hag[ae]|compr[ae]|pag(?:a|ue)|borr[ae]|elimin[ae]|publi(?:ca|que)|post[ea]e?|instal[ae]|desinstal[ae]|to(?:ca|que)|envi[ae]|mand[ae]|llam[ae]|vaci[ae]|sub[ae]|pid[ae]|renuev[ae]|reserv[ae]|transfi[ea]r[ae]|contrat[ae]|don[ae]|compart[ae]|acept[ae]|confirm[ae]|abr[ae]|pon|ponga|lee|lea|di|diga|escrib[ae])(?:me|se|te|nos)?(?:lo|la|le|los|las|les)";
+    private static final Pattern SI = Pattern.compile("^(?:(?:ay|pues|bueno|ok|listo|claro que|que|aja|ajam|si|dale|ya) )*(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|listo|ok|okay|bueno|correcto|asi esta bien|esta bien|" + VERBO + "|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|eso|exacto|hagamoslo|metele|simon|cierto|toca(?:lo)?)"
         // Después de un sí solo cabe lo que lo confirma: «sí, cómpralo», «dale pues», «claro que sí». «Eso es mentira» o «si llama tu papá» no lo son
-        + "(?: (?:por favor|porfa|pues|ya|claro|dale|de una|que si|senora?|nexa|gracias|mi amor|esta bien|esta perfecto|confirmo|correcto|adelante|eso es|asi es|hagale|hazlo|si|toca|quiero|estoy segur[oa]|segur[oa]|[a-z]{2,11}(?:alo|ala|elo|ela|ilo|ila|alos|alas|elos|elas)))*$");
+        + "(?: (?:por favor|porfa|pues|ya|claro|dale|de una|que si|senora?|nexa|gracias|mi amor|esta bien|esta perfecto|confirmo|correcto|adelante|eso es|asi es|hagale|hazlo|si|toca|quiero|estoy segur[oa]|segur[oa]|" + VERBO + "))*$");
+    // Para pagar, borrar, publicar o instalar hace falta más que un «listo» o un «bueno», que también sirven para cerrar la hoja
+    private static final Pattern FUERTE = Pattern.compile(".*\\b(?:si|sip|sisas|claro|dale|hagale|hazlo|de una|ok|okay|confirmo|confirmado|adelante|por supuesto|obvio|acepto|vale|sale|orale|exacto|hagamoslo|metele|simon|correcto|" + VERBO + ")\\b.*");
     /** ¿Dijo que sí? Solo un sí claro cuenta: el silencio, un «no» o cualquier otra cosa es no. */
     static boolean si(String dicho) {
         String d = llano(dicho);
         return !d.isEmpty() && !NO.matcher(d).matches() && SI.matcher(d).matches();
     }
 
-    /** ¿Dijo que no, o pidió esperar? */
-    static boolean no(String dicho) { return NO.matcher(llano(dicho)).matches(); }
+    /** El sí de pagar, borrar, publicar o instalar: claro, y que no hable de otra cosa («sí, bórralo» no compra). */
+    static boolean siClaro(String clase, String dicho) {
+        String d = llano(dicho), otra = "pagar".equals(clase) ? "borr|elimin|desinstal" : "publicar".equals(clase) ? "borr|elimin|compr|pag[au]" : clase != null && clase.startsWith("borrar") ? "compr|pag[au]|publi|envi" : "instalar".equals(clase) ? "borr|elimin|desinstal|compr|pag[au]" : "";
+        return si(dicho) && FUERTE.matcher(d).matches() && (otra.isEmpty() || !Pattern.compile("\\b(?:" + otra + ")").matcher(d).find());
+    }
+
+    /**
+     * Frenar una emergencia: solo un «no» corto y claro, o «fue un video». «No puedo respirar», «no me dejes sola» o «no puedo
+     * salir» son lo contrario, y ante la duda se llama.
+     */
+    static boolean frenaEmergencia(String dicho) {
+        return llano(dicho).matches("^(?:nexa )?(?:(?:no|ay no|que no|nada)(?: (?:no|gracias|nexa|fui yo|fue nada|era yo|era para ti|es nada|es para mi|es una emergencia|hace falta|llames(?: a nadie)?|era en serio))*|(?:cancela|cancelalo|cancelala|cancelar|cancele)(?: (?:eso|todo|la llamada|nexa))?|falsa alarma|no fui yo(?: .{0,20})?|(?:no )?(?:fue|era|es) (?:un |el |la )?(?:video|televisor|tele|television|pelicula|cancion|broma|juego|audio).{0,20})$");
+    }
 
     // ── Las órdenes las da la persona ───────────────────────────────────────────
     /** ¿La persona nombró a este contacto en lo que pidió? Un paso pensado a partir de la pantalla no le escribe a nadie más. */
@@ -196,7 +221,12 @@ final class Limites {
     private static final Pattern SUELTO = Pattern.compile("(?<![\\w$.,/*#+:-])(?<!\\d )(?:[A-Z]{1,3}-)?(?:\\d{3}[ -]\\d{3}|\\d{4,8})(?![\\w/%]|[.,:]\\d|-\\d| \\d{2}| ?(?:minutos|horas|d[ií]as|puntos|pesos|mil|megas|d[oó]lares|cop|usd))");
     private static final Pattern NO_ES = Pattern.compile("(?:terminad[ao] en|termina en|pedido|orden|gu[ií]a|factura|referencia|radicado|caso|ticket|llama(?:r|nos)? al?|l[ií]nea|nit|cc|a[nñ]o|de(?:l)?|\\$)\\s*(?:n[uú]mero |no\\.? |#)?$", U);
 
-    /** Los números que parecen un código o un PIN en ese texto. Nunca se escriben en el registro. */
+    // «Tu código es A7K2P9»: letras y números, pegado a la palabra
+    private static final Pattern MEZCLA = Pattern.compile("(?<![\\w-])(?=[A-Z0-9]*\\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,8}(?![\\w-])");
+    // «La contraseña Firulais2020», «clave del wifi casa1234»: sin «es», pero con letras y números juntos
+    private static final Pattern SIN_ES = Pattern.compile("((?<![\\p{L}\\d])(?:contrase(?:ñ|n)a|clave|password)(?:\\s+(?:de|del|la|el|mi|wi-?fi|internet|casa|red))*\\s+)((?=[^\\s]*\\d)(?=[^\\s]*\\p{L})[^\\s,;]{5,64})", U);
+
+    /** Los números (o letras y números) que parecen un código o un PIN en ese texto. Nunca se escriben en el registro. */
     static Set<String> codigos(String texto) {
         Set<String> r = new java.util.LinkedHashSet<>();
         String t = texto == null ? "" : texto;
@@ -209,6 +239,8 @@ final class Limites {
             if (NO_ES.matcher(t.substring(0, m.start())).find()) continue;
             for (int[] x : p) if ((m.start() >= x[1] ? m.start() - x[1] : x[0] - m.end()) <= 90) { r.add(m.group()); break; }
         }
+        m = MEZCLA.matcher(t);
+        while (m.find()) for (int[] x : p) if ((m.start() >= x[1] ? m.start() - x[1] : x[0] - m.end()) <= 40) { r.add(m.group()); break; }
         return r;
     }
     private static boolean bastante(String cifras) {
@@ -230,6 +262,9 @@ final class Limites {
         }
         m = DICHA.matcher(t); b = new StringBuffer();
         while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(COMUN.matcher(m.group(2)).matches() || m.group(2).startsWith("[clave") ? m.group() : m.group(1) + TAPADO));
+        t = m.appendTail(b).toString();
+        m = SIN_ES.matcher(t); b = new StringBuffer();
+        while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(m.group(1) + TAPADO));
         t = m.appendTail(b).toString();
         for (String c : codigos(t)) t = t.replace(c, TAPADO);
         return t;

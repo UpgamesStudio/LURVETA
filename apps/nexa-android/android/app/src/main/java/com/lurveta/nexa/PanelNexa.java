@@ -821,6 +821,8 @@ final class PanelNexa {
                 + (t.etiqueta.isEmpty() ? "" : " " + t.etiqueta + ": ") + (t.subCabeza.isEmpty() ? "" : t.subCabeza + ". ") + (t.codigo.isEmpty() ? "" : Codigos.deletreado(t.codigo)) + (t.cuerpo.isEmpty() ? "" : " " + t.cuerpo) + (t.senales.length == 0 ? "" : " " + String.join(". ", t.senales)) + (t.nota.isEmpty() ? "" : ". " + t.nota));
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            // Quien esté viendo la pantalla compartida (una estafa de «soporte técnico») no alcanza a ver el código
+            if (!t.codigo.isEmpty() && !capturaDePrueba) p.flags |= WindowManager.LayoutParams.FLAG_SECURE;
             p.gravity = Gravity.BOTTOM;
             pPanel = p;
             escribiendo = false; teclado = false;
@@ -1599,6 +1601,7 @@ final class PanelNexa {
 
     /** Láminas de «Te cuido»: con su hoja o su tarjeta a la vista, el texto no se repite en la burbuja ni arriba. */
     private boolean cuidoBloq;
+    static boolean capturaDePrueba;        // solo la pone el Android de prueba, para poder comparar la hoja con la lámina
     private boolean yaEscrito() { return cuidoBloq || (tarjeta != null && tarjeta.cuido); }
 
     private void notar(String t) {

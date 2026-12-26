@@ -46,7 +46,7 @@ public class EnLurvetaPrueba {
         ok("archivo dicho", EnLurveta.respuesta("archivo", "el archivo se llama musica punto apk").equals("musica.apk"), EnLurveta.respuesta("archivo", "el archivo se llama musica punto apk"));
         ok("categoría", EnLurveta.respuesta("categoria", "es un juego").equals("un juego"), EnLurveta.respuesta("categoria", "es un juego"));
         ok("sin portada", EnLurveta.noQuiere("sin portada") && EnLurveta.noQuiere("no asi esta bien") && !EnLurveta.noQuiere("un juego de carros"), "");
-        ok("cancelar", EnLurveta.cancela("cancela") && EnLurveta.cancela("ya no") && !EnLurveta.cancela("para celulares viejos que no corren nada"), "");
+        ok("cancelar", EnLurveta.cancela("cancela") && EnLurveta.cancela("ya no") && EnLurveta.cancela("listo olvidalo") && EnLurveta.cancela("si pero dejalo") == false && EnLurveta.cancela("ok cancelala") && !EnLurveta.cancela("para celulares viejos que no corren nada"), "");
         ok("cambiar", EnLurveta.cambia("cambia el titulo").equals("titulo") && EnLurveta.cambia("no cambiale la descripcion").equals("descripcion") && EnLurveta.cambia("si publicala").isEmpty(), "");
         ok("comillas no rompen el paso", !Ordenes.entender("busca \"juegos\" en Lurveta").contains("\"\""), Ordenes.entender("busca \"juegos\" en Lurveta"));
 

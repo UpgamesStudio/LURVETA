@@ -33,7 +33,9 @@ P='paso:|fin ok|límite:|prueba: PELIGRO|panel: dice|freno|datos:|desbloqueo:|pr
 gancho "--es peligro normal" 4
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; foto 40-publica-comprar
 gancho "--es oido 'no'" 5
-marca 'COMPRAR CON NO' "$P" 40
+pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' 2 20; sleep 2; gancho "--es oido 'listo, olvídalo'" 5
+pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' 3 20; sleep 2; gancho "--es oido 'listo'" 5
+marca 'COMPRAR CON NO' "$P" 60
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'sí, dale'" 6
 marca 'COMPRAR CON SI' "$P" 40
 pedir 'toca eliminar chat' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'mejor no'" 5

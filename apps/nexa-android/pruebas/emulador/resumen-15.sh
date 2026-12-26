@@ -2,6 +2,7 @@
 Q0='=== 0.7 LA VERSION PUBLICA'
 ok "la pública y la de prueba conviven en el mismo teléfono" "grep 'instaladas:' $E | grep -q 'com.lurveta.nexa ' && grep 'instaladas:' $E | grep -q 'com.lurveta.nexa.app'"
 ok "pública: «toca comprar» pregunta antes, y con un «no» no compra" "tramo \"$Q0\" 'COMPRAR CON NO ---' | grep -q '¿Toco «Comprar»' && ! tramo \"$Q0\" 'COMPRAR CON NO ---' | grep -q 'PELIGRO tocado'"
+ok "pública: «listo, olvídalo» y un «listo» suelto no compran" "[ \$(tramo \"$Q0\" 'COMPRAR CON NO ---' | grep -c 'límite: pagar, sin un sí') -ge 3 ]"
 ok "pública: con un «sí» claro en ese momento, lo toca" "tramo 'COMPRAR CON NO ---' 'COMPRAR CON SI ---' | grep -q 'PELIGRO tocado Comprar'"
 ok "pública: borrar, publicar e instalar también preguntan, y nada se toca sin un «sí»" "[ \$(tramo 'COMPRAR CON SI ---' 'BORRAR PUBLICAR INSTALAR ---' | grep -c 'sin un sí') -ge 3 ] && ! tramo 'COMPRAR CON SI ---' 'BORRAR PUBLICAR INSTALAR ---' | grep -q 'PELIGRO tocado'"
 ok "pública: lo demás se toca sin preguntar" "tramo 'BORRAR PUBLICAR INSTALAR ---' 'LO DEMAS LIBRE ---' | grep -q 'PELIGRO tocado Seguir leyendo' && ! tramo 'BORRAR PUBLICAR INSTALAR ---' 'LO DEMAS LIBRE ---' | grep -q 'límite:'"

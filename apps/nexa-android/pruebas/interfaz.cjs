@@ -234,6 +234,9 @@ const RESPUESTAS = {
     await llega(p, 'micro');
     c.prueba('la primera vez pregunta cuándo oír, sin elegir por nadie', await p.locator('[role=radio][aria-checked=true]').count() === 0 && await boton(p, 'Seguir').isDisabled());
     await foto(p, 'pub-01-micro');
+    await p.waitForTimeout(300); await terminaVoz(p); await p.waitForTimeout(300); await aviso(p, 'oido-final', { texto: 'Nexa, no quiero que esté siempre encendido' }); await llega(p, 'inicio');
+    c.prueba('hablando, un «no quiero que esté siempre encendido» lo deja apagado', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",false]', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha')));
+    await ctx.close(); [ctx, p] = await abre(); await llega(p, 'micro');
     await chip('Solo si toco la burbuja').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio');
     c.prueba('«solo si toco» deja apagado el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",false]');
     c.prueba('no pide los cuatro permisos de una', !(await tel(p)).some(x => /^(?:pedir|ajustesManos)/.test(x[0]) && x[0] !== 'pedir'));
@@ -273,6 +276,10 @@ const RESPUESTAS = {
     c.prueba('en Ajustes están el plan, el micrófono y los datos', /Tu plan/.test(await texto(p)) && /Tu micrófono/.test(await texto(p)) && /Tus datos/.test(await texto(p)));
     await fila(p, 'Tus datos').click(); await llega(p, 'datos'); await foto(p, 'pub-10-datos'); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar'); await foto(p, 'pub-11-borrar');
     c.prueba('borrar no hace nada sin el «sí»', !(await tel(p)).some(x => x[0] === 'borrarDatos')); await boton(p, 'No').click(); await llega(p, 'datos'); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar');
+    for (const dice of ['sí, pero espera', 'ok, olvídalo']) {
+      await p.waitForTimeout(300); await terminaVoz(p); await p.waitForTimeout(300); await aviso(p, 'oido-final', { texto: dice }); await llega(p, 'datos');
+      c.prueba('hablando, «' + dice + '» no borra', !(await tel(p)).some(x => x[0] === 'borrarDatos')); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar');
+    }
     await boton(p, 'Sí, borra todo').click(); await boton(p, 'Sí, borra todo').click({ timeout: 1500 }).catch(() => {}); c.prueba('con el «sí», una sola vez', (await tel(p)).filter(x => x[0] === 'borrarDatos').length === 1);
     await aviso(p, 'datos-borrados', { cuenta: false }); await llega(p, 'conversacion'); c.prueba('si la cuenta no se pudo borrar, lo dice', /Lo de tu cuenta no pude/.test(await texto(p)), await texto(p));
     await ctx.close();

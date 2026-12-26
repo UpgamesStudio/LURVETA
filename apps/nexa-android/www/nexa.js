@@ -1212,7 +1212,9 @@
     };
     const p = P.micro({ siempre: guardado.leer('nexa_micro') ? !!e.escucha : null }, { volver: sigue, seguir: elige });
     ir(p);
-    preguntaVoz(p, O.publica.di.micro, [[/\b(?:diga|nexa|siempre|primera|encendido)\b/, () => elige(true)], [/\b(?:toco|toque|tocar|burbuja|segunda|solo)\b/, () => elige(false)]]);
+    preguntaVoz(p, O.publica.di.micro, [
+      // Primero lo que lo deja apagado: «Nexa, solo si toco» o «no quiero que esté siempre encendido» nunca lo encienden
+      [/\b(?:toco|toque|toca|tocar|tocarla|burbuja|segunda)\b|\b(?:no|nunca)\b.*\b(?:siempre|encendid[oa]|diga|oigas|primera)\b|^solo(?: eso)?$/, () => elige(false)], [/\b(?:diga|siempre|primera|encendido)\b|^(?:con )?nexa$/, () => elige(true)]]);
   }
 
   // 7-2: antes de abrir cada permiso, para qué es, qué no hace y quién da el último toque
@@ -1247,7 +1249,9 @@
     const no = () => { callar(); dejaDeOir(); if (!borrando) verDatos(); };
     const si = () => { if (borrando) return; borrando = true; callar(); dejaDeOir(); tostada('Borrando…'); T.borrarDatos(); };
     const p = P.borrar({}, { si, no }); ir(p);
-    preguntaVoz(p, O.publica.di.borrar, [[/^(?:no|espera|cancela|mejor no)/, no], [/^(?:si|borra|dale|hazlo)/, si]]);
+    preguntaVoz(p, O.publica.di.borrar, [
+      // Borrarlo todo pide un sí sin peros: «sí, pero espera» u «ok, olvídalo» no borran
+      [/\b(?:no|nada|mejor|pero|esper\w*|cancel\w*|olvid\w*|dej[aeo]\w*|quit\w*|par[ae](?:lo|le)?|volver)\b/, no], [/^(?:(?:si|dale|claro|ok|de una|por favor|nexa|ya|hazlo|hagale|borr[ae](?:lo|la|los|las)?|elimin[ae](?:lo)?|todo|estoy segur[oa]) ?)+$/, si]]);
   }
   function datosBorrados(cuenta) {
     borrando = false; S.turnos = []; S.viejos = []; S.espera = null;

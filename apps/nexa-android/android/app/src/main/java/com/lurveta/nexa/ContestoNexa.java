@@ -352,7 +352,11 @@ final class ContestoNexa {
             try {
                 JSONArray conv = new JSONArray();
                 int desde = Math.max(0, p.turnos.size() - 10);
-                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", Limites.tapar(p.turnos.get(i)[1])));
+                // «Te mando el código» y, en otro mensaje, «482913»: se mira la conversación entera, no cada mensaje suelto
+                StringBuilder junto = new StringBuilder();
+                for (int i = desde; i < p.turnos.size(); i++) junto.append(p.turnos.get(i)[1]).append(" | ");
+                java.util.Set<String> codigos = Limites.codigos(junto.toString());
+                for (int i = desde; i < p.turnos.size(); i++) conv.put(new JSONObject().put("quien", p.turnos.get(i)[0]).put("texto", Limites.tapar(p.turnos.get(i)[1], codigos)));
                 b = new JSONObject().put("canal", "business").put("voz", p.voz).put("nombre", p.nombre).put("conversacion", conv).put("deNexa", p.deNexa);
             } catch (Exception e) { return; }
         }

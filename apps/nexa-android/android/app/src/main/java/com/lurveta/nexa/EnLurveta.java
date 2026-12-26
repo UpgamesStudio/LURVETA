@@ -249,7 +249,7 @@ final class EnLurveta {
 
     // ── Publicar hablando: lo que contesta a cada pregunta ──────────────────────
     static boolean noQuiere(String l) { return l.matches("(?:no|nada|ninguna?|sin (?:portada|foto|imagen|descripcion)|asi (?:no mas|nomas|esta bien)|dejalo sin|no quiero|no hace falta|despues|luego|mejor no)\\b.{0,30}"); }
-    static boolean cancela(String l) { return l.matches("(?:cancela|cancelalo|cancelar|olvidalo|ya no|dejalo|deja asi|dejemoslo|no publiques(?: nada)?|para|parale|salir|no quiero publicar)\\b.{0,20}"); }
+    static boolean cancela(String l) { return l.matches("(?:(?:si|ok|listo|bueno|dale|no|ay|mejor)[ ,]+)*(?:cancel\\w*|olvid[ae]\\w*|ya no|dej[ae]l[oa]|deja asi|dejemoslo|no publiques(?: nada)?|para|parale|salir|no quiero publicar)\\b.{0,20}"); }
     /** «Se llama Musicor», «ponle Musicor»: solo el nombre. */
     static String respuesta(String campo, String dicho) {
         String o = dicho == null ? "" : dicho.trim().replaceAll("[.]+$", "");
