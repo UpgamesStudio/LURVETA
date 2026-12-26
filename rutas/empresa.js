@@ -634,8 +634,12 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
             chequeo('Mercado Pago', true, async () => { const r = await pedir('https://api.mercadopago.com/users/me', { headers: { Authorization: `Bearer ${String(env.MERCADOPAGO_ACCESS_TOKEN || env.MP_ACCESS_TOKEN).trim()}` } }); return { ok: r.ok, detalle: r.ok ? 'Token válido' : `Rechazó el token (HTTP ${r.status})` }; },
                 { configurado: !!(env.MERCADOPAGO_ACCESS_TOKEN || env.MP_ACCESS_TOKEN), lentoMs: 4000 }),
             chequeo('Nexa', false, async () => { const p = await nexusLLM.ping(); return { ok: !!p.ok, detalle: p.ok ? 'El modelo responde' : (p.error || 'No responde') }; }, { configurado: !!env.GROQ_API_KEY, lentoMs: 4000 }),
-            chequeo('Imágenes (Cloudinary)', false, async () => { await cloudinary.api.ping(); return { detalle: 'Responde' }; },
-                { configurado: !!(cloudinary && (env.CLOUDINARY_URL || env.CLOUDINARY_API_KEY)), lentoMs: 4000 }),
+            // Sin llaves las imágenes se siguen subiendo y sirviendo (modulos/imagenes.js): se comprueba que el servicio conteste
+            chequeo('Imágenes (Cloudinary)', false, async () => {
+                if (cloudinary && (env.CLOUDINARY_URL || env.CLOUDINARY_API_KEY)) { await cloudinary.api.ping(); return { detalle: 'Responde' }; }
+                const r = await pedir(`https://res.cloudinary.com/${require('../modulos/imagenes').NUBE}/image/upload/`, { method: 'HEAD' });
+                return { ok: r.status < 500, detalle: r.status < 500 ? 'Responde · subida sin llaves propias' : `HTTP ${r.status}` };
+            }, { lentoMs: 4000 }),
             chequeo('Avisos de errores', false, async () => ({ detalle: env.SENTRY_DSN ? 'Correo + Sentry' : 'Por correo (Sentry opcional)' })),
         ]);
         const doc = { _id: 'diagnostico', fecha: new Date(), resultados };

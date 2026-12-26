@@ -38,7 +38,7 @@ La empresa completa en una pantalla. Código: `rutas/empresa.js` · pruebas: `te
 | Finanzas | Estado de resultados de 6 meses; **costos e ingresos reales** del mes (se agregan, editan ✏️ y quitan); balance de hoy; proyección al cierre; ventas por producto |
 | Operación | **Diagnóstico** real de cada servicio, **monitoreo en vivo** (disponibilidad, errores, tiempos de respuesta), servidor, errores, seguridad y fraude, trabajo pendiente, **respaldo** y cuánto se guarda cada dato |
 | Crecimiento | ARPU, ARPPU, conversión a pago, % Premium, churn de Premium, CAC, LTV, LTV ÷ CAC, usuarios y referidos |
-| Metas y parámetros | CPM que paga la red publicitaria, comisión de la pasarela, caja disponible y metas mensuales |
+| Metas y parámetros | Comisión de la pasarela, caja disponible y metas mensuales |
 
 El número rojo del menú cuenta las alertas urgentes.
 
@@ -51,7 +51,7 @@ Todo es **devengado**: lo generado en el mes, aunque se cobre o pague después.
 - **Creadores:** su parte de las ventas y regalos (`creadorUsd`), el CPM que se les abonaba por anuncios (`stats_items.g`, hasta ese mismo día: después solo trae apoyos, que ya están en `creadorUsd`) y lo de los blogs (`blogvistas.g` + `gd`).
 - **Comisiones de pasarela:** estimadas, con la tarifa de cada una (Mercado Pago o PayPal, `modulos/recargo.js`). La de los parámetros solo se usa si la venta no tiene una.
 - **Montos:** se escriben como en Colombia: `12,50`, `1.500` (mil quinientos) o `1.234,56`. También vale `1,234.56`.
-- **Ingresos escritos a mano:** misma colección, `tipo: 'ingreso'`. Si el mes tiene un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM.
+- **Ingresos escritos a mano:** misma colección, `tipo: 'ingreso'`. Si el mes tiene un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM (`cpmBrutoUsd`, que se conserva para los meses con anuncios y ya no se edita en el panel).
 - **Editar un movimiento:** cambia el valor en su mes. Si es un recurrente que empezó antes, se parte: el anterior termina el mes previo y el nuevo valor cuenta desde el mes que estás viendo.
 - **Costos fijos:** colección `empresa_costos`. «Cada mes» repite un costo hasta que se quita. Quitarlo en un mes posterior lo detiene desde ese mes y conserva el historial.
 - **Churn de Premium:** Premium que vencieron en el mes sin renovar ÷ (esos + los activos). Es aproximado.

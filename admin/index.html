@@ -1091,7 +1091,7 @@ body::before{opacity:.45}body::after{display:none}
     <section class="view" id="v-blogs">
       <div class="vh"><div><h2>Blogs y NEW</h2><p>Sitios creados por los usuarios en Lurveta Blogs: reportados, en revisión y suspendidos</p></div>
         <button class="btn sm" onclick="loadBlogs()"><ion-icon name="refresh-outline"></ion-icon> Recargar</button></div>
-      <div class="row" id="blF" style="margin-bottom:12px;flex-wrap:wrap"><button class="chip on" data-f="">Por revisar</button><button class="chip" data-f="monetizados">Con publicidad</button><button class="chip" data-f="todos">Todos</button></div>
+      <div class="row" id="blF" style="margin-bottom:12px;flex-wrap:wrap"><button class="chip on" data-f="">Por revisar</button><button class="chip" data-f="todos">Todos</button></div>
       <div class="list" id="blList"></div>
     </section>
 
@@ -1115,7 +1115,7 @@ body::before{opacity:.45}body::after{display:none}
           <button class="chip on" data-f="all">Todos</button><button class="chip" data-f="verif">✅ Verificados</button>
           <button class="chip" data-f="equipo">🛡️ Equipo</button><button class="chip" data-f="sus">⛔ Suspendidos</button>
           <button class="chip" data-f="neg">🚫 Lista negra</button><button class="chip" data-f="saldo">💰 Lurs ganados</button>
-          <button class="chip" data-f="uc">🪙 Lurs comprados</button><button class="chip" data-f="premium">⭐ Premium</button>
+          <button class="chip" data-f="uc">🪙 Con Lurs</button><button class="chip" data-f="premium">⭐ Premium</button>
           <button class="chip" data-f="sinpp">Sin método de cobro</button><button class="chip" data-f="contarj">Con tarjetas</button>
         </div>
         <select class="in" id="uSort" style="width:auto;padding:8px 34px 8px 12px" onchange="render()">
@@ -1164,7 +1164,7 @@ body::before{opacity:.45}body::after{display:none}
         <div class="card"><p class="ct">⭐ Premium activos</p><p class="cs" id="ecPremS"></p><div id="ecPrem" style="max-height:320px;overflow:auto"></div></div>
         <div class="card"><p class="ct">🚀 Publicaciones destacadas</p><p class="cs">Promocionadas con Lurs ahora mismo</p><div id="ecDest" style="max-height:320px;overflow:auto"></div></div>
       </div>
-      <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, Nexa y destacados (los regalos de lives están en el resumen de lives)</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
+      <div class="card" style="margin-bottom:14px"><p class="ct">🧾 Últimas transacciones</p><p class="cs">Compras, Premium, accesos, Nexa y destacados</p><div id="ecTx" style="max-height:420px;overflow:auto"></div></div>
       <div class="grid2">
         <div class="card"><p class="ct">📦 Catálogo vigente</p><p class="cs">Precios que cobra el servidor</p><div id="ecCat"></div></div>
         <div class="card"><p class="ct">⚖️ Reparto y reglas</p><p class="cs">Lo que recibe el creador del valor de los Lurs</p><div id="ecRep"></div></div>
@@ -1174,32 +1174,32 @@ body::before{opacity:.45}body::after{display:none}
 
     <!-- EXTRAS Lurs -->
     <section class="view" id="v-extras">
-      <div class="vh"><div><h2>Tienda y misiones de Lurs</h2><p>Usos extra de los Lurs: activa o pausa cada uno, cambia precios, el catálogo de estilo y las misiones semanales</p></div>
+      <div class="vh"><div><h2>Tienda y misiones de Lurs</h2><p>Usos extra de los Lurs: activa o pausa cada uno, cambia precios y las misiones semanales</p></div>
         <div class="row" style="gap:8px"><button class="btn sm" onclick="loadExtras()"><ion-icon name="refresh-outline"></ion-icon> Recargar</button><button class="btn sm pri" onclick="guardarExtras()" id="xGuardar"><ion-icon name="save-outline"></ion-icon> Guardar cambios</button></div></div>
       <div class="kpis" id="xKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card"><p class="ct">⚙️ Funciones</p><p class="cs">Pausar una función la oculta en la app y el servidor la rechaza al instante</p><div id="xActivo"></div></div>
-        <div class="card"><p class="ct">💲 Precios (Lurs)</p><p class="cs">1 Lur = US$0,02 · el creador recibe el 90 % de regalos, Super Chats y apoyos</p><div id="xPrecios"></div></div>
+        <div class="card"><p class="ct">💲 Precios (Lurs)</p><p class="cs">1 Lur = US$0,02 · el creador recibe el 90 % de los apoyos</p><div id="xPrecios"></div></div>
       </div>
-      <div class="card" style="margin-bottom:14px"><p class="ct">✨ Catálogo de estilo</p><p class="cs">Quien ya lo compró lo conserva aunque lo retires de la tienda</p><div id="xCosm" style="overflow:auto"></div></div>
+      <div class="card" style="margin-bottom:14px"><p class="ct">✨ Tienda de estilo, retirada</p><p class="cs">Ya no se vende. Las compras se devolvieron en Lurs</p><div id="xEstilo"></div></div>
       <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><p class="ct">🎯 Misiones semanales</p><p class="cs" style="margin:0">Se reinician cada lunes (hora Colombia). Las recompensas en Lurs son de regalo: no se retiran</p></div><button class="btn sm" onclick="xNuevaMision()"><ion-icon name="add-outline"></ion-icon> Misión</button></div><div id="xMis" style="overflow:auto"></div></div>
     </section>
 
     <!-- MODERACIÓN AUTOMÁTICA -->
     <section class="view" id="v-moder">
-      <div class="vh"><div><h2>Moderación y seguridad</h2><p>Lo que las reglas y Nexa quitaron solos: contenido sexual, odio, acoso, insultos y spam en comentarios, chat de lives, publicaciones y lives</p></div>
+      <div class="vh"><div><h2>Moderación y seguridad</h2><p>Lo que las reglas y Nexa quitaron solos: contenido sexual, odio, acoso, insultos y spam en comentarios, chats y publicaciones</p></div>
         <button class="btn sm" onclick="loadModer()"><ion-icon name="refresh-outline"></ion-icon> Recargar</button></div>
       <div class="card" id="segCard" style="margin-bottom:14px;border-color:rgba(255,77,109,.45);overflow:auto">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><p class="ct">🚨 Incidentes de seguridad · cero tolerancia</p>
-          <p class="cs" style="margin:0">Menores, animales, abuso o gore real detectados por Nexa o reportados por usuarios en chats, grupos, comentarios, publicaciones, historias y lives. El contenido ya se bloqueó; aquí está la evidencia y el expediente (correo, IPs, cobros, pagos e historial) para entregarlo a las autoridades.</p></div>
+          <p class="cs" style="margin:0">Menores, animales, abuso o gore real detectados por Nexa o reportados por usuarios en chats, grupos, comentarios, publicaciones e historias. El contenido ya se bloqueó; aquí está la evidencia y el expediente (correo, IPs, cobros, pagos e historial) para entregarlo a las autoridades.</p></div>
           <div class="chips" id="segF"><button class="chip on" data-f="abierto">Abiertos</button><button class="chip" data-f="reportado">Reportados</button><button class="chip" data-f="descartado">Descartados</button><button class="chip" data-f="">Todos</button></div></div>
         <div id="segLista" style="margin-top:10px"><div class="skel"></div></div>
         <p class="small muted" style="margin:10px 0 0">Dónde denunciar en Colombia: <a href="https://www.teprotejo.org" target="_blank" rel="noopener">Te Protejo</a> (abuso infantil en internet) · <a href="https://caivirtual.policia.gov.co" target="_blank" rel="noopener">CAI Virtual de la Policía</a> · <a href="https://www.fiscalia.gov.co/colombia/servicios-de-informacion-al-ciudadano/donde-y-como-denunciar/" target="_blank" rel="noopener">Fiscalía</a>. Internacional: <a href="https://report.cybertip.org" target="_blank" rel="noopener">NCMEC CyberTipline</a>. No descargues ni reenvíes el material: entrega el expediente y deja que la autoridad lo pida a Lurveta.</p>
       </div>
       <div class="kpis" id="mdKpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-      <div class="chips" id="mdF" style="margin:12px 0"><button class="chip on" data-f="">Todo</button><button class="chip" data-f="comentario">💬 Comentarios</button><button class="chip" data-f="chat">🔴 Chat de lives</button><button class="chip" data-f="publicacion">📦 Publicaciones</button><button class="chip" data-f="live">📡 Lives</button></div>
+      <div class="chips" id="mdF" style="margin:12px 0"><button class="chip on" data-f="">Todo</button><button class="chip" data-f="comentario">🗨️ Comentarios</button><button class="chip" data-f="chat">💬 Chats</button><button class="chip" data-f="publicacion">📦 Publicaciones</button></div>
       <div class="grid2">
-        <div class="card" style="overflow:auto"><p class="ct">🛡️ Últimas acciones</p><p class="cs">"Bloqueado" = no llegó a publicarse · "Borrado/Rechazada/Live cerrado" = Nexa lo quitó después</p><div id="mdLista"></div></div>
+        <div class="card" style="overflow:auto"><p class="ct">🛡️ Últimas acciones</p><p class="cs">"Bloqueado" = no llegó a publicarse · "Borrado" o "Rechazada" = Nexa lo quitó después</p><div id="mdLista"></div></div>
         <div class="card"><p class="ct">⚠️ Reincidentes</p><p class="cs">Cuentas con más strikes de moderación (revisa y sanciona si hace falta)</p><div id="mdTop"></div></div>
       </div>
     </section>
@@ -1929,8 +1929,6 @@ function render() {
 }
 
 // ─────────── Inicio ───────────
-// Lo que gana el creador por 1.000 visualizaciones de publicidad (lo dice el servidor; por defecto US$1,50)
-function cpmCreador() { const v = Number(econ?.catalogo?.cpmUsd); return v > 0 ? v : 1.5; }
 function rDash() {
   const al = [];
   const rev = D.items.filter(enRev).length, rep = D.items.filter(i => i.reportes > 0).length;
@@ -1981,7 +1979,7 @@ async function loadDashEquipo() {
 
 // ── Guía de inicio: embudo anónimo (rutas/extrasUC.js → /admin/stats/guia) ──
 let guiaD = null, gModo = 'usr';
-const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a Nexa'], ['live', '🔴 Mirar un live'], ['upcoins', '🪙 Conocer sus Lurs'], ['publicar', '☁️ Publicar contenido']],
+const G_PASOS = { usr: [['email', '✉️ Verificar email'], ['abrir', '📦 Abrir una publicación'], ['favorito', '❤️ Guardar un favorito'], ['seguir', '👥 Seguir a un creador'], ['nexus', '✦ Preguntar a Nexa'], ['upcoins', '🪙 Conocer sus Lurs'], ['publicar', '☁️ Publicar contenido']],
   inv: [['explorar', '🔎 Explorar el catálogo'], ['abrir', '📦 Abrir una publicación'], ['cuenta', '👤 Crear su cuenta']] };
 chips('gF', f => { gModo = f; rGuia(); });
 async function loadAB() {
@@ -2093,7 +2091,7 @@ async function infRevisarMes() {
 const AYUDA = {
   dash: ['Inicio', 'Tu punto de partida cada día.', ['<b>Por hacer</b>: las cuatro tarjetas de arriba son el trabajo pendiente (revisión, reportes, pagos, cuentas suspendidas). Tócalas para ir directo.', '<b>En vivo</b>: cuántas personas hay ahora en la página y qué están haciendo, minuto a minuto.', '<b>Lurveta en vivo</b>: cuentas, publicaciones alojadas, Premium, ventas, archivos y antivirus (con la autoprueba de la subida), Lurs y Nexa; se actualiza cada 15 s y son las mismas cifras que lee Claude por el MCP.', '<b>Cifras</b>: descargas y retiros por pagar. «Más cifras» despliega el resto.'], 'Si una tarjeta de «Por hacer» está en color, empieza por ahí.'],
   metr: ['Métricas', 'Cómo se comporta la gente en la web: cuántos llegan, buscan, abren publicaciones, van a descargar y vuelven.', ['Elige el rango (7, 30 o 90 días) arriba a la derecha.', '<b>Embudo</b>: en qué paso se pierde más gente.', '<b>Búsquedas sin resultado</b>: contenido que la comunidad pide y no existe; son ideas para publicar.'], 'Los visitantes son anónimos: no se guarda IP ni cuenta.'],
-  emp: ['Empresa', 'La empresa completa en una pantalla (solo el dueño): cuánto entra, cuánto sale, cuánto se gana, cómo está el sistema y cómo crece.', ['<b>Resumen</b>: ingresos, costos, ganancia, caja, usuarios y las alertas que debes mirar ya.', '<b>Finanzas</b>: estado de resultados de 6 meses, costos por proveedor (los escribes tú: Railway, MongoDB, Resend, IA…), balance y proyección.', '<b>Operación</b>: servidor, errores, seguridad, fraude, trabajo pendiente y el <b>respaldo completo</b> de la base de datos.', '<b>Crecimiento</b>: ARPU, conversión a pago, churn de Premium, CAC, LTV y referidos, cada uno explicado.', '<b>Metas y parámetros</b>: el CPM que te paga la red publicitaria, las comisiones, la caja disponible y las metas del mes.'], 'Las cifras son devengadas (lo generado en el mes). Registra los costos cada mes y descarga un respaldo al menos una vez al mes.'],
+  emp: ['Empresa', 'La empresa completa en una pantalla (solo el dueño): cuánto entra, cuánto sale, cuánto se gana, cómo está el sistema y cómo crece.', ['<b>Resumen</b>: ingresos, costos, ganancia, caja, usuarios y las alertas que debes mirar ya.', '<b>Finanzas</b>: estado de resultados de 6 meses, costos por proveedor (los escribes tú: Railway, MongoDB, Resend, IA…), balance y proyección.', '<b>Operación</b>: servidor, errores, seguridad, fraude, trabajo pendiente y el <b>respaldo completo</b> de la base de datos.', '<b>Crecimiento</b>: ARPU, conversión a pago, churn de Premium, CAC, LTV y referidos, cada uno explicado.', '<b>Metas y parámetros</b>: las comisiones, la caja disponible y las metas del mes.'], 'Las cifras son devengadas (lo generado en el mes). Registra los costos cada mes y descarga un respaldo al menos una vez al mes.'],
   inf: ['Informes', 'El registro mensual de toda la actividad, para descargar y archivar.', ['Elige el mes y pulsa <b>Descargar Excel (CSV)</b>: se abre con doble clic en Excel o Google Sheets.', '<b>Imprimir / PDF</b> genera una versión para guardar como PDF.', 'Marca <b>Descargar solo cada mes</b> y el informe del mes cerrado se bajará la primera vez que entres al panel ese mes.', 'El día 1 el dueño recibe además un correo con el resumen.'], 'Los pagos solo aparecen si tienes permiso de finanzas; las acciones del equipo, solo para el dueño. Nunca incluye emails, IP ni datos de cobro.'],
   revn: ['Revisión', 'Publicaciones nuevas que esperan aprobación.', ['Abre cada una, comprueba que el enlace funciona y que el contenido es legítimo.', 'El botón <b>Nexa</b> da una recomendación de la IA antes de decidir.', 'Aprueba o rechaza. Con <b>Seleccionar</b> puedes hacerlo en bloque.'], 'Si no se aprueban en 2 días, el enlace se marca como caído. Las que llevan ⚡ pagaron revisión prioritaria: van primero.'],
   apro: ['Publicaciones', 'Todo el contenido publicado.', ['Filtra por estado (aprobadas, pendientes, caídas, reportadas…).', 'Edita título, categoría o enlace, o cambia el estado del enlace.'], 'Usa el buscador de arriba para encontrar una publicación por título o creador.'],
@@ -2175,7 +2173,7 @@ async function loadPanelVivo() {
     + `<div class="small">Disponibles <b>${num(a.aprobados)}</b> · en análisis <b>${num(a.enAnalisis)}</b> · subiendo <b>${num(a.subiendo)}</b> · rechazados <b>${num(a.rechazados)}</b></div>`
     + (t ? `<div class="small" style="margin-top:8px">${estado(t.ok, 'Autoprueba OK', 'Autoprueba falló')} ${new Date(t.fecha).toLocaleString('es-CO')}${t.ms ? ` · ${(t.ms / 1000).toFixed(1).replace('.', ',')} s` : ''}${t.fallidos?.length ? '<br>' + t.fallidos.map(f => `✗ ${esc(f.paso)}${f.error ? ': ' + esc(f.error) : ''}`).join('<br>') : ''}</div>` : '<div class="small muted" style="margin-top:8px">La autoprueba aún no ha corrido (corre al arrancar y cada 6 h)</div>');
   const L = v.lurs, porTipo = (v.ventas.porTipo30 || []).slice(0, 4).map(x => `${esc(x.tipo)} <b>${money(x.usd)}</b>`).join(' · ');
-  $('pvEco').innerHTML = `<div class="small">Lurs comprados en cuentas <b>${num(L.compradas)}</b> · ganados por creadores <b>${num(L.ganadas)}</b> (≈ ${money(L.ganadasUsd)}) · retenidos <b>${num(L.retenidas)}</b></div>`
+  $('pvEco').innerHTML = `<div class="small">Lurs en las cuentas <b>${num(L.compradas)}</b> · ganados por creadores <b>${num(L.ganadas)}</b> (≈ ${money(L.ganadasUsd)}) · retenidos <b>${num(L.retenidas)}</b></div>`
     + `<div class="small">Retiros por pagar <b>${num(v.retiros.pendientes)}</b> (${money(v.retiros.pendientesUsd)})</div>`
     + `<div class="small">Ventas 30 días: <b>${num(v.ventas.dias30.n)}</b> pagos${porTipo ? ' · ' + porTipo : ''}</div>`
     + `<div class="small">Nexa hoy: <b>${num(v.nexa.cuentasHoy)}</b> cuentas · <b>${num(v.nexa.mensajesGratisHoy)}</b> mensajes del cupo gratis</div>`
@@ -2375,7 +2373,7 @@ function setLink(id, ls) { if (ls === 'caido' && !confirm('¿Marcar el enlace co
 async function resetRep(id, extra) {
   const it = D.items.find(x => x._id === id);
   // Fuera del turno: reportes de malware nuevos piden confirmar que se revisó el archivo (el servidor también lo exige)
-  if (!extra) { const m = it?.reportesDesglose?.malware || 0; if (m > (it?.revisionReportes?.malware || 0) && !confirm(`Tiene ${m} reporte(s) de malware. ¿Revisaste el archivo y está limpio?`)) return false; extra = { confirmaMalware: m > 0, esperado: it ? { reportes: it.reportes } : undefined }; }
+  if (!extra) { const m = it?.reportesDesglose?.malware || 0; if (m > (it?.revisionReportes?.malware || 0) && !confirm(`Tiene ${m} ${m === 1 ? 'reporte' : 'reportes'} de malware. ¿Revisaste el archivo y está limpio?`)) return false; extra = { confirmaMalware: m > 0, esperado: it ? { reportes: it.reportes } : undefined }; }
   try { const { ok, status, d } = await api(`/admin/items/${id}/reset-reports`, { method: 'PUT', body: extra });
     if (ok) { if (it) Object.assign(it, { reportes: 0, linkStatus: 'online', revisionReportes: d.item?.revisionReportes || it.revisionReportes }); updBadges(); render(); toast('✓ Reportes limpiados'); return true; }
     toast(d.error || 'Error', 'err'); if (status === 409) sync();
@@ -2466,7 +2464,7 @@ function pintarIA(it, a, cache) {
       <div class="ia-ring" style="--p:${pct};--c:${t[1]}">${pct}%</div>
       <div class="grow"><div class="small muted">Nexa recomienda</div><div class="ia-dec" style="color:${t[1]}">${t[3]} ${t[0]}</div>
         <div class="small" style="margin-top:4px">${esc(a.resumen || '')}</div>
-        <div class="small muted" style="margin-top:6px">Puntuación ${a.puntos}/100 · ${malos} problema(s) · ${avisos} aviso(s) · ${ia ? 'IA: ' + esc(ia.fuente) : 'IA no disponible: solo reglas'} · ${cache ? 'analizado ' + ago(a.fecha) : 'recién analizado'}</div></div>
+        <div class="small muted" style="margin-top:6px">Puntuación ${a.puntos}/100 · ${malos} ${malos === 1 ? 'problema' : 'problemas'} · ${avisos} ${avisos === 1 ? 'aviso' : 'avisos'} · ${ia ? 'reglas e IA' : 'IA no disponible: solo reglas'} · ${cache ? 'analizado ' + ago(a.fecha) : 'recién analizado'}</div></div>
     </div>
     ${f ? `<div class="small muted" style="margin:-4px 0 10px">⏳ Si no lo apruebas, el enlace se marcará como caído ${f > Date.now() ? 'en ' + plazoChip(it).replace(/<[^>]+>/g, '').replace('⏳ ', '') : 'en la próxima revisión automática'}.</div>` : ''}
 
@@ -2563,7 +2561,7 @@ function userCard(u) {
       <div class="uc-f"><span>Registro · Activo</span><span>${fdate(u.fecha || u.createdAt)} · ${ago(u.ultimoLogin)}</span></div>
       <div class="uc-f"><span>IP registro</span><span class="mono" onclick="cp(this.textContent)">${esc(u.registrationIP || '—')}</span></div>
     </div>
-    <div class="uc-s"><div title="Comprados ${ucFmt(u.monedas)} · ganados ${ucFmt(ucDe(u.saldo))} (${money(u.saldo)}) · en retención ${ucFmt(ucDe(u.saldoRetenido))}"><b style="color:var(--warn)">${ucFmt(ucTotal(u))}</b><small>Lurs${u.saldoRetenido > 0 ? ` · 🔒 ${ucFmt(ucDe(u.saldoRetenido))}` : ''}</small></div><div><b>${num(u.descargasTotales)}</b><small>Descargas</small></div><div><b>${num((u.listaSeguidores || []).length)}</b><small>Seguidores</small></div></div>
+    <div class="uc-s"><div title="Comprados o de regalo ${ucFmt(u.monedas)} · ganados ${ucFmt(ucDe(u.saldo))} (${money(u.saldo)}) · en retención ${ucFmt(ucDe(u.saldoRetenido))}"><b style="color:var(--warn)">${ucFmt(ucTotal(u))}</b><small>Lurs${u.saldoRetenido > 0 ? ` · 🔒 ${ucFmt(ucDe(u.saldoRetenido))}` : ''}</small></div><div><b>${num(u.descargasTotales)}</b><small>Descargas</small></div><div><b>${num((u.listaSeguidores || []).length)}</b><small>Seguidores</small></div></div>
     ${can('usuarios') ? `<div class="uc-nt"><textarea placeholder="Notas privadas del equipo…" onblur="saveNotas('${u._id}',this.value)" ${dis}>${esc(u.notasAdmin || '')}</textarea></div>` : ''}
     <div class="uc-a">
       <button onclick="omDetail('${u._id}')" title="Detalle"><ion-icon name="eye-outline"></ion-icon></button>
@@ -2571,7 +2569,7 @@ function userCard(u) {
       <button onclick="omNeg('${u._id}')" title="Lista negra" ${dis}><ion-icon name="eye-off-outline" style="color:var(--org)"></ion-icon></button>` : ''}
       ${can('sanciones') ? `<button onclick="omSus('${u._id}')" title="${u.suspendido ? 'Reactivar' : 'Suspender'}" ${own ? 'disabled' : dis}><ion-icon name="${u.suspendido ? 'lock-open-outline' : 'ban-outline'}" style="color:var(--bad)"></ion-icon></button>` : ''}
       ${can('finanzas') ? `<button onclick="omSaldo('${u._id}')" title="Lurs ganados (retirables)" ${dis}><ion-icon name="cash-outline" style="color:var(--warn)"></ion-icon></button>
-      <button onclick="omUC('${u._id}')" title="Lurs comprados/regalo" ${dis}><ion-icon name="diamond-outline" style="color:var(--oro)"></ion-icon></button>
+      <button onclick="omUC('${u._id}')" title="Dar o ajustar Lurs" ${dis}><ion-icon name="diamond-outline" style="color:var(--oro)"></ion-icon></button>
       <button onclick="omPremium('${u._id}')" title="Premium" ${dis}><ion-icon name="star-outline" style="color:var(--vio)"></ion-icon></button>` : ''}
       ${can('sanciones') ? `<button onclick="delUser('${u._id}')" title="Eliminar" ${own ? 'disabled' : dis}><ion-icon name="trash-outline" style="color:var(--bad)"></ion-icon></button>` : ''}
     </div></div>`;
@@ -2607,9 +2605,9 @@ function omSaldo(id) { const u = U(id); if (!u) return; const act = Math.floor(u
       const { d } = await api(`/admin/users/ajustar-saldo/${id}`, { method: 'PUT', body: { saldo, motivo } }); if (d.success) { u.saldo = saldo; cm('mTxt'); render(); toast(`💰 @${u.usuario} → ${ucFmt(val)} ganados`); } else toast(d.error || 'Error', 'err'); } }); }
 // Lurs comprados o de regalo (campo monedas): se gastan en Lurveta, no se retiran
 function omUC(id) { const u = U(id); if (!u) return; const act = Math.floor(u.monedas || 0);
-  txtModal({ t: 'Lurs comprados · @' + u.usuario, s: `Actual: ${ucFmt(act)}. Úsalo para compensar un error o regalar Lurs: no se pueden retirar como dinero. Si sumas, el usuario recibe un aviso.`, l: 'Motivo (lo verá el usuario si sumas)', ok: 'Guardar', numero: { l: 'Nuevos Lurs comprados', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+1000', act + 1000]] },
+  txtModal({ t: 'Lurs en la cuenta · @' + u.usuario, s: `Actual: ${ucFmt(act)}, entre comprados y de regalo. Úsalo para compensar un error o regalar Lurs: no se pueden retirar como dinero. Si sumas, el usuario recibe un aviso.`, l: 'Motivo (lo verá el usuario si sumas)', ok: 'Guardar', numero: { l: 'Lurs que tendrá la cuenta', v: act, quick: [['0', 0], ['+50', act + 50], ['+250', act + 250], ['+1000', act + 1000]] },
     fn: async (motivo, val) => { val = Math.round(val); if (isNaN(val) || val < 0) return toast('Cantidad inválida', 'err'); if (!motivo) return toast('Escribe el motivo', 'err');
-      const { ok, d } = await api(`/admin/finanzas/usuarios/${id}/upcoins`, { method: 'PUT', body: { upcoins: val, motivo } }); if (ok && d.success) { u.monedas = val; cm('mTxt'); render(); toast(`🪙 @${u.usuario} → ${ucFmt(val)} comprados`); econAt = 0; } else toast(d.error || 'Error', 'err'); } }); }
+      const { ok, d } = await api(`/admin/finanzas/usuarios/${id}/upcoins`, { method: 'PUT', body: { upcoins: val, motivo } }); if (ok && d.success) { u.monedas = val; cm('mTxt'); render(); toast(`🪙 @${u.usuario} → ${ucFmt(val)} en la cuenta`); econAt = 0; } else toast(d.error || 'Error', 'err'); } }); }
 function omPremium(id) { const u = U(id); if (!u) return; const on = esPremium(u);
   txtModal({ t: 'Premium · @' + u.usuario, s: on ? `Activo hasta el ${fdate(u.planHasta)}. Los días se suman al vencimiento; 0 lo quita.` : 'No tiene Premium. Los días de cortesía incluyen Lurveta Academy; no regalan Lurs ni generan fondo para creadores.', l: 'Motivo', ok: 'Guardar', numero: { l: 'Días a sumar (0 = quitar Premium)', v: on ? 0 : 7, quick: [['Quitar', 0], ['7 días', 7], ['30 días', 30], ['1 año', 365]] },
     fn: async (motivo, val) => { val = Math.round(val); if (isNaN(val) || val < 0) return toast('Días inválidos', 'err'); if (!motivo) return toast('Escribe el motivo', 'err');
@@ -2630,7 +2628,7 @@ function omDetail(id) {
   const u = U(id); if (!u) return; const p = protegido(u);
   const its = D.items.filter(i => i.usuario === u.usuario), tj = D.tarjetas.filter(t => t.usuario === u.usuario);
   $('mdT').textContent = '@' + u.usuario;
-  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['Lurs comprados', ucFmt(u.monedas)], ['Lurs ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['Lurs en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos Nexa', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
+  const kv = [['Email', u.email], ['Verificación', ['Sin verificar', 'Bronce', 'Oro', 'Élite'][u.verificadoNivel || 0]], ['Lurs en la cuenta (comprados o de regalo)', ucFmt(u.monedas)], ['Lurs ganados', `${ucFmt(ucDe(u.saldo))} (${money(u.saldo)})`], ['Lurs en retención', u.saldoRetenido ? `${ucFmt(ucDe(u.saldoRetenido))} (${money(u.saldoRetenido)}) · regalos, Super Chat, apoyos y accesos de los últimos 7 días; pasan solos a ganados` : '0'], ['Premium', esPremium(u) ? `${u.planId || '—'} · hasta ${fdate(u.planHasta)}` : (u.planHasta ? 'Venció el ' + fdate(u.planHasta) : 'No')], ['Créditos Nexa', num(u.iaCreditos)], ['Método de cobro', u.cobro?.resumen || (u.paypalEmail ? 'PayPal · ' + u.paypalEmail : '—')], ['Descargas', num(u.descargasTotales)], ['Publicaciones', its.length],
     ['Seguidores', num((u.listaSeguidores || []).length)], ['Siguiendo', num((u.siguiendo || []).length)], ['Registro', fdate(u.fecha || u.createdAt)], ['Última actividad', ago(u.ultimoLogin)], ['IP registro', u.registrationIP || '—'], ['Pago pendiente', u.solicitudPagoPendiente ? 'Sí' : 'No'],
     ['Rol', isOwnerUser(u) ? 'Dueño' : (u.adminRol ? rolNombre(u.adminRol) : 'Usuario')], ['Estado', u.suspendido ? 'Suspendido' + (u.motivoSuspension ? ': ' + u.motivoSuspension : '') : 'Activo']];
   $('mdB').innerHTML = `<div class="kv">${kv.map(([a, b]) => `<div><small>${a}</small><span title="${esc(b)}">${esc(b)}</span></div>`).join('')}</div>
@@ -2667,7 +2665,7 @@ async function emailEstado() {
   const el = $('emEstado'); if (!el) return;
   try { const { d } = await api('/admin/sistema/email');
     el.innerHTML = d.ok ? `<span style="color:var(--ok)">✅ Funcionando</span> · proveedor: <b>${esc(d.proveedor)}</b> · remitente: ${esc(d.remitente || '—')}`
-      : `<span style="color:var(--bad)">❌ No funciona</span> · ${esc(d.detalle || '')}<br>En Railway agrega <b>RESEND_API_KEY</b> y <b>EMAIL_FROM</b> (p. ej. no-reply@upgames.games, con el dominio verificado en Resend).`;
+      : `<span style="color:var(--bad)">❌ No funciona</span> · ${esc(d.detalle || '')}<br>En Railway agrega <b>RESEND_API_KEY</b> y <b>EMAIL_FROM</b> (p. ej. no-reply@lurveta.com, con el dominio verificado en Resend).`;
   } catch (_) { el.textContent = 'No se pudo comprobar'; }
 }
 async function emailPrueba() {
@@ -2728,10 +2726,10 @@ function rEcon() {
   const k = (ic, col, v, l, det) => `<div class="card kpi"><div class="k-ic" style="background:color-mix(in srgb,${col} 15%,transparent);color:${col}"><ion-icon name="${ic}"></ion-icon></div><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-d">${det}</div></div>`;
   $('ecKpis').innerHTML =
     k('cash', 'var(--ok)', money(per.ingresosUsd), 'Ingresos con dinero', `<b>${num(per.ventas)}</b> ventas · creadores <b>${money(per.paraCreadoresUsd)}</b>`) +
-    k('diamond', 'var(--oro)', ucFmt(per.ucGastados), 'Lurs gastados', `Regalados en lives <b>${ucFmt(per.ucRegalados)}</b>${per.ucMisiones ? ` · misiones <b>${ucFmt(per.ucMisiones)}</b>` : ''}`) +
-    k('wallet', 'var(--info)', ucFmt(c.compradas), 'Lurs comprados en cuentas', 'No se retiran: solo se gastan en Lurveta') +
+    k('diamond', 'var(--oro)', ucFmt(per.ucGastados), 'Lurs gastados', [per.ucMisiones && `Misiones <b>${ucFmt(per.ucMisiones)}</b>`, per.ucRegalados && `regalos de los lives que hubo <b>${ucFmt(per.ucRegalados)}</b>`].filter(Boolean).join(' · ') || 'En apoyos, Nexa, destacados y Premium') +
+    k('wallet', 'var(--info)', ucFmt(c.compradas), 'Lurs en las cuentas', 'Comprados y de regalo. No se retiran: solo se gastan en Lurveta') +
     k('trending-up', 'var(--warn)', ucFmt(c.ganadas), 'Lurs ganados por creadores', `Retirables · deuda <b>${money(c.deudaRetirableUsd)}</b>${c.retenidasUsd ? ` (retenido ${money(c.retenidasUsd)})` : ''}`) +
-    k('lock-closed', 'var(--org)', ucFmt(ucDe(c.retenidasUsd)), 'Lurs en retención (creadores)', `${money(c.retenidasUsd)} de regalos, Super Chat, apoyos y accesos · pasan a ganados a los 7 días`) +
+    k('lock-closed', 'var(--org)', ucFmt(ucDe(c.retenidasUsd)), 'Lurs en retención (creadores)', `${money(c.retenidasUsd)} de apoyos · pasan a ganados a los 7 días`) +
     k('star', 'var(--vio)', num(pr.activos), 'Premium activos', `Vencen en 7 días <b>${num(pr.vencen7dias)}</b>`) +
     k('sparkles', 'var(--g2)', num(nx.mensajesHoy), 'Mensajes Nexa hoy', `<b>${num(nx.usuariosHoy)}</b> usuarios · ${num(nx.creditosCirculando)} créditos sin usar`) +
     k('rocket', 'var(--g1)', num(e.destacadas.length), 'Destacadas ahora', 'Publicaciones con “Promocionado”') +
@@ -2863,9 +2861,9 @@ function empFin() {
     ['Publicidad', p => p.ingresos.publicidadUsd, '', 'Lurveta ya no muestra anuncios: solo cuenta hasta el 18 de diciembre de 2026, o lo que escribas a mano'],
     ['Otros ingresos', p => p.ingresos.otrosUsd || 0, '', 'Patrocinios, servicios y otros que escribiste'],
     ['Ingresos', p => p.ingresos.total, 'tot'],
-    ['Creadores · ventas y regalos', p => -p.costos.creadoresVentasUsd, '', 'Su parte de regalos, Super Chat, apoyos, accesos y fondo Premium'],
-    ['Creadores · publicidad', p => -p.costos.creadoresPublicidadUsd, '', 'CPM que se les abona por los anuncios de sus publicaciones'],
-    ['Creadores · blogs', p => -p.costos.creadoresBlogsUsd, '', 'Publicidad y descargas generadas desde Lurveta Blogs'],
+    ['Creadores · apoyos y ventas', p => -p.costos.creadoresVentasUsd, '', 'Su parte de los apoyos. En meses anteriores incluye lives, accesos y el fondo Premium'],
+    ['Creadores · publicidad', p => -p.costos.creadoresPublicidadUsd, '', 'Lo que se les abonó por anuncios hasta el 18 de diciembre de 2026'],
+    ['Creadores · blogs', p => -p.costos.creadoresBlogsUsd, '', 'Lo que ganaron desde Lurveta Blogs'],
     ['Comisiones de pasarela (est.)', p => -p.costos.comisionesUsd, '', 'Según con qué pagaron: Mercado Pago o PayPal'],
     ['Margen de contribución', p => p.contribucion, 'tot', 'Lo que queda para pagar los costos fijos'],
     ...Object.entries(E.categorias).filter(([k]) => H.some(h => h.pyg.costos.manuales[k])).map(([k, n]) => [n, p => -(p.costos.manuales[k] || 0)]),
@@ -2880,12 +2878,12 @@ function empFin() {
   const form = `<div class="emp-form">
       <div class="fg"><label class="lbl">Tipo</label><div class="emp-seg" role="group" aria-label="Tipo de movimiento"><button type="button" class="${empTipo === 'costo' ? 'on' : ''}" onclick="empSetTipo('costo')"${ed ? ' disabled' : ''}>Costo</button><button type="button" class="${empTipo === 'ingreso' ? 'on in' : ''}" onclick="empSetTipo('ingreso')"${ed ? ' disabled' : ''}>Ingreso</button></div></div>
       <div class="fg"><label class="lbl" for="ecCat2">Categoría</label><select class="in" id="ecCat2">${catsDe(empTipo)}</select></div>
-      <div class="fg emp-full"><label class="lbl" for="ecCon">Concepto</label><input class="in" id="ecCon" maxlength="80" value="${esc(ed?.concepto || '')}" placeholder="${empTipo === 'ingreso' ? 'Ej.: Pago de AdSense de octubre' : 'Ej.: Railway plan Pro'}" autocomplete="off"></div>
+      <div class="fg emp-full"><label class="lbl" for="ecCon">Concepto</label><input class="in" id="ecCon" maxlength="80" value="${esc(ed?.concepto || '')}" placeholder="${empTipo === 'ingreso' ? 'Ej.: Patrocinio de octubre' : 'Ej.: Railway plan Pro'}" autocomplete="off"></div>
       <div class="fg"><label class="lbl" for="ecUsd">Monto (USD)</label><input class="in" id="ecUsd" type="text" inputmode="decimal" value="${ed ? empNumIn(ed.usd) : ''}" placeholder="12,50" autocomplete="off" onkeydown="if(event.key==='Enter')empGuardarMov()"></div>
       <label class="row small muted" style="gap:6px;cursor:pointer;padding-bottom:10px"><input type="checkbox" id="ecRec" style="accent-color:#32D583"${ed?.recurrente ? ' checked' : ''}> Cada mes</label>
       <div class="row emp-full" style="gap:6px"><button class="btn pri" id="ecBtn" style="margin-bottom:2px" onclick="empGuardarMov()"${empGuardando ? ' disabled' : ''}><ion-icon name="${ed ? 'save-outline' : 'add-outline'}"></ion-icon> ${ed ? 'Guardar cambios' : 'Agregar'}</button>${ed ? '<button class="btn ghost" style="margin-bottom:2px" onclick="empEditar(null)">Cancelar</button>' : ''}</div></div>
       ${ed ? `<p class="emp-hint" style="margin-top:6px">✏️ Editando «${esc(ed.concepto)}».${ed.recurrente && ed.desde < E.mes ? ` Como se repite desde ${esc(ed.desde)}, el cambio cuenta desde ${esc(E.nombre)}; los meses anteriores no cambian.` : ''}</p>` : ''}
-      ${empTipo === 'ingreso' ? '<p class="emp-hint" style="margin-top:6px">💡 Si escribes un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM de este mes.</p>' : ''}`;
+      ${empTipo === 'ingreso' ? '<p class="emp-hint" style="margin-top:6px">💡 Si escribes un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación de este mes.</p>' : ''}`;
   const nomCat = c => (c.tipo === 'ingreso' ? E.categoriasIngreso : E.categorias)[c.categoria] || c.categoria;
   const filasMov = lista => lista.map(c => `<tr${c.id === empEdit ? ' style="background:rgba(57,255,136,.06)"' : ''}><td class="small">${esc(nomCat(c))}</td><td style="white-space:normal">${esc(c.concepto)}${c.recurrente ? ` <span class="tag t-ok" title="Se repite cada mes desde ${esc(c.desde)}">cada mes</span>` : ''}</td><td class="num ${c.tipo === 'ingreso' ? 'emp-pos' : ''}">${c.tipo === 'ingreso' ? '+' : ''}${usd(c.usd)}</td><td class="num" style="white-space:nowrap"><button class="btn sm ghost" onclick="empEditar('${esc(c.id)}')" aria-label="Editar ${esc(c.concepto)}" title="Editar"><ion-icon name="create-outline"></ion-icon></button><button class="btn sm ghost" onclick="empDelCosto('${esc(c.id)}')" aria-label="Quitar ${esc(c.concepto)}" title="Quitar"><ion-icon name="trash-outline"></ion-icon></button></td></tr>`).join('');
   const cos = E.costos.filter(c => c.tipo !== 'ingreso'), ings = E.costos.filter(c => c.tipo === 'ingreso');
@@ -2900,7 +2898,7 @@ function empFin() {
     ['⏳ Retiros pedidos sin pagar', usd(B.pagosPendientesUsd)],
     ['✅ Retiros pagados este mes', `${usd(B.retirosPagadosMes.usd)} <span class="muted small">(${num(B.retirosPagadosMes.n)})</span>`],
     ['🧾 Caja libre', empSigno(B.cajaLibreUsd), 'Caja menos la deuda con creadores'],
-    ['🪙 Lurs comprados sin gastar', usd(B.ucCompradosUsd), 'Servicio que aún debes prestar (no se retiran en dinero)'],
+    ['🪙 Lurs en las cuentas sin gastar', usd(B.ucCompradosUsd), 'Suma los comprados y los de regalo: se usan en Lurveta, no se retiran en dinero'],
     ['🛟 Meses de caja', sinDato(B.runwayMeses) ? '<span class="emp-pos">sin pérdidas</span>' : String(B.runwayMeses).replace('.', ','), 'Caja ÷ pérdida media de los últimos 3 meses'],
   ]);
   const proy = empDl([
@@ -2919,7 +2917,7 @@ function empOpe() {
   const O = EMP.operacion, S2 = O.servidor, Se = O.seguridad, F = Se.fraude, R = O.respaldo, Dg = O.diagnostico, Mo = O.monitor || {};
   const COL = { ok: 'var(--ok)', lento: 'var(--warn)', falla: 'var(--bad)', sin_configurar: 'var(--tx3)' }, TXT = { ok: 'Funciona', lento: 'Lento', falla: 'Falla', sin_configurar: 'Sin configurar' };
   const fallas = (Dg?.resultados || []).filter(r => r.estado === 'falla'), lentos = (Dg?.resultados || []).filter(r => r.estado === 'lento');
-  const general = !Dg ? ['var(--tx3)', 'Aún sin diagnóstico: ejecútalo ahora'] : fallas.length ? ['var(--bad)', `${fallas.length} servicio(s) con fallas`] : lentos.length ? ['var(--warn)', `Todo responde; ${lentos.length} lento(s)`] : ['var(--ok)', 'Todo funciona'];
+  const general = !Dg ? ['var(--tx3)', 'Aún sin diagnóstico: ejecútalo ahora'] : fallas.length ? ['var(--bad)', `${fallas.length} ${fallas.length === 1 ? 'servicio' : 'servicios'} con fallas`] : lentos.length ? ['var(--warn)', `Todo responde; ${lentos.length} ${lentos.length === 1 ? 'lento' : 'lentos'}`] : ['var(--ok)', 'Todo funciona'];
   const diag = `<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="row" style="gap:10px;flex-wrap:nowrap;min-width:0"><span style="flex:none;width:14px;height:14px;border-radius:50%;background:${general[0]};box-shadow:0 0 12px ${general[0]}"></span><div><b>${general[1]}</b><div class="emp-hint">${Dg ? `Última prueba ${ago(Dg.fecha) === 'ahora' ? 'hace un momento' : 'hace ' + ago(Dg.fecha)} · se repite sola cada 30 min y te avisa por correo si algo deja de funcionar` : 'Se ejecuta solo cada 30 minutos'}</div></div></div>
       <button class="btn sm pri" id="empDgBtn" onclick="empDiagnosticar()"><ion-icon name="pulse-outline"></ion-icon> Probar ahora</button></div>`
     + (Dg ? `<div class="emp-diag">${Dg.resultados.map(r => `<div class="emp-ck" style="border-color:color-mix(in srgb,${COL[r.estado]} 35%,transparent)"><i style="background:${COL[r.estado]}"></i><div><b>${esc(r.nombre)}</b><small>${TXT[r.estado]}${r.ms !== null && r.estado !== 'sin_configurar' ? ` · ${num(r.ms)} ms` : ''}${r.detalle ? ' · ' + esc(r.detalle) : ''}</small></div></div>`).join('')}</div>` : '');
@@ -2953,7 +2951,7 @@ function empOpe() {
   const pend = empDl([
     ['📝 Publicaciones en revisión', `<a href="#" onclick="go('revn');return false" style="color:var(--g1)">${num(O.contenido.enRevision)}</a>`],
     ['🚩 Publicaciones con reportes', `<a href="#" onclick="go('reportes');return false" style="color:var(--g1)">${num(O.contenido.reportadas)}</a>`],
-    ['💸 Pagos a creadores pendientes', `<a href="#" onclick="go('pays');return false" style="color:var(--g1)">${num(O.pagos.n)}</a> · ${usd(O.pagos.usd)}`, O.pagos.n ? `El más antiguo espera hace ${num(O.pagos.masAntiguoDias)} día(s)` : ''],
+    ['💸 Pagos a creadores pendientes', `<a href="#" onclick="go('pays');return false" style="color:var(--g1)">${num(O.pagos.n)}</a> · ${usd(O.pagos.usd)}`, O.pagos.n ? `El más antiguo espera hace ${num(O.pagos.masAntiguoDias)} ${O.pagos.masAntiguoDias === 1 ? 'día' : 'días'}` : ''],
   ]);
   const resp = `${R ? empDl([['Último respaldo', `${fdate(R.fecha)} <span class="muted small">hace ${ago(R.fecha)}</span>`], ['Tamaño', `${String(R.mb).replace('.', ',')} MB · ${num(R.colecciones)} colecciones · ${num(R.documentos)} documentos`], ['Por', '@' + esc(R.por)]]) : '<p class="small" style="color:var(--warn);margin:0">Nunca se ha descargado un respaldo.</p>'}
     <label style="display:block;margin-top:12px">Frase para cifrar el respaldo (mín. 12 caracteres; guárdala fuera del panel, no se puede recuperar)
@@ -2997,8 +2995,7 @@ function empCre() {
 function empCfg() {
   const c = EMP.cfg, M = EMP.nombresMetas;
   const campo = (id, l, v, h, extra = '') => `<div class="fg"><label class="lbl" for="${id}">${l}</label><input class="in" id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(empNumIn(v))}" ${extra}>${h ? `<div class="emp-hint">${h}</div>` : ''}</div>`;
-  return empCard('⚙️ Parámetros', 'Con esto se calculan los ingresos por publicidad, las comisiones y los meses de caja', `<div class="emp-cfg">
-      ${campo('ecfCpm', 'CPM de la red publicitaria (USD)', c.cpmBrutoUsd, 'Lo que la red te paga por 1.000 anuncios vistos (por ejemplo 2,50). Si escribes el pago real del mes en Finanzas, se usa ese.')}
+  return empCard('⚙️ Parámetros', 'Con esto se calculan las comisiones y los meses de caja', `<div class="emp-cfg">
       ${campo('ecfPct', 'Comisión de la pasarela (%)', c.comisionPct, 'Solo para ventas sin tarifa propia. Mercado Pago y PayPal ya usan la suya')}
       ${campo('ecfFija', 'Comisión fija por venta (USD)', c.comisionFijaUsd, 'Por ejemplo 0,30')}
       ${campo('ecfCaja', 'Caja disponible hoy (USD)', c.cajaUsd, c.cajaFecha ? `Actualizada el ${fdate(c.cajaFecha)}. Déjala vacía si no quieres usarla.` : 'Suma de tus cuentas (PayPal, banco…). Déjala vacía si no quieres usarla.')}</div>`)
@@ -3009,7 +3006,7 @@ function empCfg() {
 async function empGuardarCfg() {
   // (se envía el número ya interpretado: 12,50 → 12.5; un texto que no es número llega tal cual y el servidor explica el error)
   const v = id => { const t = $(id).value.trim(); if (!t) return ''; const n = empNum(t); return Number.isFinite(n) ? n : t; };
-  const body = { cpmBrutoUsd: v('ecfCpm') || 0, comisionPct: v('ecfPct'), comisionFijaUsd: v('ecfFija'), cajaUsd: v('ecfCaja'),
+  const body = { comisionPct: v('ecfPct'), comisionFijaUsd: v('ecfFija'), cajaUsd: v('ecfCaja'),
     metas: Object.fromEntries(Object.keys(EMP.nombresMetas).map(k => [k, v('ecfM-' + k) || 0])) };
   $('ecfBtn').disabled = true;
   try {
@@ -3025,7 +3022,7 @@ async function empDiagnosticar() {
     const { ok, d } = await api('/admin/empresa/diagnostico', { method: 'POST' });
     if (!ok || !d.success) throw new Error(d?.error || 'No se pudo ejecutar');
     const f = d.diagnostico.resultados.filter(r => r.estado === 'falla').length;
-    toast(f ? `⚠ ${f} servicio(s) con fallas` : '✓ Diagnóstico completo: todo funciona', f ? 'err' : 'ok');
+    toast(f ? `⚠ ${f} ${f === 1 ? 'servicio' : 'servicios'} con fallas` : '✓ Diagnóstico completo: todo funciona', f ? 'err' : 'ok');
     await loadEmp(true);
   } catch (e) { if (e.message !== '401') toast(e.message, 'err'); const b2 = $('empDgBtn'); if (b2) { b2.disabled = false; b2.innerHTML = '<ion-icon name="pulse-outline"></ion-icon> Probar ahora'; } }
 }
@@ -3101,7 +3098,7 @@ async function empRespaldo() {
 
 // ─────────── Extras Lurs ───────────
 let XT = null;   // { config, tiposMision, stats }
-const X_FUN = { cosmeticos: ['✨', 'Estilo del perfil'], packs: ['🎁', 'Packs de estilo con descuento'], superchat: ['💬', 'Super Chat en lives'], apoyar: ['🪙', 'Apoyar publicaciones'], prioridad: ['⚡', 'Revisión prioritaria'], regalarPremium: ['🎁', 'Regalar Premium'], nombre: ['✏️', 'Cambio de nombre inmediato'], misiones: ['🎯', 'Misiones semanales'], referidos: ['🤝', 'Referidos (invita y gana)'], promoLive: ['🚀', 'Promover lives con Lurs'] };
+const X_FUN = { apoyar: ['🪙', 'Apoyar publicaciones'], prioridad: ['⚡', 'Revisión prioritaria'], regalarPremium: ['🎁', 'Regalar Premium'], nombre: ['✏️', 'Cambio de nombre inmediato'], misiones: ['🎯', 'Misiones semanales'], referidos: ['🤝', 'Referidos (invita y gana)'] };   // los lives y la tienda de estilo se retiraron: lo guardado no se toca
 const X_VENTA = { cosmetico: 'Estilo', pack: 'Packs de estilo', superchat: 'Super Chat', apoyo: 'Apoyos', prioridad: 'Prioridad', regalo_premium: 'Premium regalado', nombre: 'Nombre', mision: 'Misiones y referidos (regalo)', promolive: 'Promoción de lives' };
 let MD = null, mdF = '';
 // ─────────── Incidentes de seguridad (cero tolerancia) ───────────
@@ -3159,7 +3156,7 @@ function rBlogs() {
   $('blList').innerHTML = BL.blogs.length ? BL.blogs.map(b => `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><div style="font-weight:700">${esc(b.titulo)}</div>
       <div class="small muted">/b/${esc(b.direccion)} · por <span style="color:var(--g1)">@${esc(b.usuario)}</span>${b.dominio ? ' · ' + esc(b.dominio) : ''}</div>
-      <div class="small muted">${num(b.entradas)} entradas · ${num(b.vistas)} visitas${b.monetizar ? ` · 💵 con publicidad (${num(b.anunciosVistos)} anuncios, US$${Number(b.ingresos).toFixed(2)})` : ''}</div></div>
+      <div class="small muted">${num(b.entradas)} entradas · ${num(b.vistas)} visitas${b.monetizar ? ` · 💵 ganó US$${Number(b.ingresos).toFixed(2)}` : ''}</div></div>
       <div style="text-align:right"><span class="tag ${est[b.estado][0]}">${est[b.estado][1]}</span>${b.reportes ? `<div style="margin-top:5px"><span class="tag t-bad">${b.reportes} reportes</span></div>` : ''}</div></div>
     ${b.ultimosReportes.length ? `<div class="rep-b" style="flex-direction:column;align-items:flex-start;gap:4px">${b.ultimosReportes.map(r => `<span>${mot[r.motivo] || esc(r.motivo)}${r.detalle ? ': ' + esc(r.detalle) : ''}</span>`).join('')}</div>` : ''}
     ${b.motivoEstado ? `<div class="small muted">Motivo de la suspensión: ${esc(b.motivoEstado)}</div>` : ''}
@@ -3190,7 +3187,7 @@ function rModer() {
     + (MD.pendientes?.total ? k('hourglass', 'var(--warn)', num(MD.pendientes.total), 'Sin analizar por la IA', MD.pendientes.manual ? `${num(MD.pendientes.manual)} necesitan revisión manual` : 'Se reintentan solas cada 5 min') : '');
   const pe = MD.pendientes?.lista || [];
   const ac = { 'bloqueado-antes': ['t-warn', 'Bloqueado'], borrado: ['t-bad', 'Borrado'], rechazada: ['t-bad', 'Rechazada'], 'live cerrado': ['t-bad', 'Live cerrado'] };
-  const ti = { comentario: '💬', chat: '🔴', publicacion: '📦', live: '📡' };
+  const ti = { comentario: '🗨️', chat: '💬', publicacion: '📦', live: '📡' };
   const pendHtml = pe.length ? `<div class="card" style="margin-bottom:12px"><b>Pendiente de revisión (la IA no pudo analizarlo)</b><table class="tbl"><tr><th>Desde</th><th>Dónde</th><th>Usuario</th><th>Referencia</th><th>Intentos</th></tr>${pe.map(x => `<tr><td class="small muted">${fdate(x.fecha)}</td><td>${esc(x.donde || x.tipo)}</td><td><b>@${esc(x.usuario)}</b></td><td class="small">${esc(x.texto || '')} <span class="muted">${esc(x.ref)}</span>${/^https:\/\//.test(x.imagen || '') ? ` · <a href="${esc(x.imagen)}" target="_blank" rel="noopener noreferrer">ver imagen</a>` : ''}</td><td>${x.intentos}</td></tr>`).join('')}</table></div>` : '';
   $('mdLista').innerHTML = pendHtml + (MD.lista.length ? `<table class="tbl"><tr><th>Cuándo</th><th></th><th>Usuario</th><th>Categoría</th><th>Texto / motivo</th><th>Acción</th></tr>${MD.lista.map(x => `<tr>
     <td class="small muted">${fdate(x.fecha)}</td><td>${ti[x.tipo] || ''}</td><td><b>@${esc(x.usuario)}</b></td><td>${esc(x.categoria)}<div class="small muted">${esc(x.fuente)}</div></td>
@@ -3211,23 +3208,18 @@ function rExtras() {
     + k('trophy', 'var(--ok)', num(st.misionesSemana.reclamadas), 'Misiones reclamadas esta semana', `<b>${num(st.misionesSemana.usuarios)}</b> usuarios con progreso · regalado ${ucFmt(v.mision?.uc || 0)} (30 d)`);
   $('xActivo').innerHTML = Object.entries(X_FUN).map(([id, [ic, t]]) => `<label class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer"><span>${ic} ${t}</span><input type="checkbox" data-xact="${id}" ${c.activo[id] ? 'checked' : ''} style="width:20px;height:20px;accent-color:#32D583"></label>`).join('');
   const pin = (id, l, val, ayuda) => `<div class="fg"><label class="lbl">${l}</label><input class="in" data-xpre="${id}" value="${esc(val)}">${ayuda ? `<p class="small muted" style="margin:4px 0 0">${ayuda}</p>` : ''}</div>`;
-  $('xPrecios').innerHTML = pin('superchat', '💬 Montos de Super Chat', c.precios.superchat.join(', '), 'Separados por coma (hasta 6). 20 → fijado 30 s · 50 → 1 min · 100 → 2 min · 200+ → 5 min')
-    + pin('apoyo', '🪙 Montos para apoyar', c.precios.apoyo.join(', '), 'Separados por coma (hasta 6)')
+  $('xPrecios').innerHTML = pin('apoyo', '🪙 Montos para apoyar', c.precios.apoyo.join(', '), 'Separados por coma (hasta 6)')
     + pin('prioridad', '⚡ Revisión prioritaria', c.precios.prioridad) + pin('nombre', '✏️ Cambio de nombre inmediato', c.precios.nombre)
-    + pin('packDescuento', '🎁 Descuento de los packs de estilo (%)', c.precios.packDescuento ?? 25, 'Se cobra solo lo que le falta a cada persona, con este descuento (0 a 60 %)')
-    + pin('promoLive', '🚀 Paquetes para promover un live', (c.precios.promoLive || []).join(', '), 'Separados por coma. Suman un plus al puesto del live (lo orgánico pesa más: espectadores, seguidores, descargas)')
     + pin('refInvitador', '🤝 Referidos · Lurs para quien invita', c.precios.refInvitador, 'Se paga cuando el invitado verifica su email (Lurs de regalo, no retirables). 0 = nada')
     + pin('refInvitado', '🎁 Referidos · Lurs de bienvenida al invitado', c.precios.refInvitado)
     + pin('refMaxMes', '📅 Referidos · invitaciones pagadas por mes (por persona)', c.precios.refMaxMes, 'Por encima del tope el invitado igual recibe su regalo, quien invita no');
-  const vend = st.vendidosPorCosmetico || {};
-  $('xCosm').innerHTML = `<table class="tbl"><tr><th></th><th>Artículo</th><th>Tipo</th><th class="num">Precio (Lurs)</th><th class="num">Vendidos</th><th>En tienda</th></tr>${c.cosmeticos.map(x => `<tr><td style="font-size:1.2rem">${esc(x.emoji)}</td><td><b>${esc(x.nombre)}</b><div class="small muted mono">${esc(x.id)}</div></td><td class="muted">${esc({ marco: 'Marco', color: 'Color', fondo: 'Fondo', tarjeta: 'Tarjeta', insignia: 'Insignia' }[x.tipo])}${x.req ? `<div class="small muted">${x.req.verificado ? 'Verif. nv.' + x.req.verificado : ''}${x.req.verificado && x.req.seguidores ? ' · ' : ''}${x.req.seguidores ? x.req.seguidores + ' seguidores' : ''}</div>` : ''}</td>
-    <td class="num">${x.soloMision ? '<span class="muted small">Solo misión</span>' : `<input class="in" type="number" min="1" data-xcp="${esc(x.id)}" value="${x.precio}" style="width:90px;padding:6px 8px;text-align:right">`}</td><td class="num">${num(vend[x.id] || 0)}</td>
-    <td>${x.soloMision ? '—' : `<input type="checkbox" data-xca="${esc(x.id)}" ${x.activo ? 'checked' : ''} style="width:18px;height:18px;accent-color:#32D583">`}</td></tr>`).join('')}</table>`;
+  const de = st.devolucionEstilo;
+  $('xEstilo').innerHTML = de?.compras ? `<p class="small" style="margin:0">Se devolvieron <b>${ucFmt(de.lurs)}</b> de <b>${num(de.compras)}</b> ${de.compras === 1 ? 'compra' : 'compras'} a <b>${num(de.cuentas)}</b> ${de.cuentas === 1 ? 'cuenta' : 'cuentas'}. La última, el ${fdate(de.ultima)}.</p>` : '<p class="small muted" style="margin:0">No hubo compras por devolver.</p>';
   rMisiones();
 }
 function rMisiones() {
   const c = XT.config, ins = c.cosmeticos.filter(x => x.tipo === 'insignia');
-  $('xMis').innerHTML = `<table class="tbl"><tr><th>Activa</th><th>Tipo</th><th>Título (lo ve el usuario)</th><th class="num">Objetivo</th><th class="num">Lurs</th><th>Insignia</th><th></th></tr>${c.misiones.map((m, i) => `<tr data-xmi="${i}">
+  $('xMis').innerHTML = `<table class="tbl"><tr><th>Activa</th><th>Tipo</th><th>Título (lo ve el usuario)</th><th class="num">Objetivo</th><th class="num">Lurs</th><th>Insignia</th><th></th></tr>${c.misiones.map((m, i) => !XT.tiposMision[m.tipo] ? '' : `<tr data-xmi="${i}">
     <td><input type="checkbox" data-f="activa" ${m.activa ? 'checked' : ''} style="width:18px;height:18px;accent-color:#32D583"></td>
     <td><select class="in" data-f="tipo" style="padding:6px 28px 6px 8px">${Object.entries(XT.tiposMision).map(([t, l]) => `<option value="${t}" ${t === m.tipo ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
     <td><input class="in" data-f="titulo" value="${esc(m.titulo)}" maxlength="60" style="padding:6px 8px;min-width:170px"></td>
@@ -3237,20 +3229,18 @@ function rMisiones() {
     <td><button class="btn sm bad" onclick="xQuitarMision(${i})" title="Quitar"><ion-icon name="trash-outline"></ion-icon></button></td></tr>`).join('')}</table>`;
 }
 function xLeerMisiones() {
-  return [...document.querySelectorAll('[data-xmi]')].map(tr => { const i = +tr.dataset.xmi, f = n => tr.querySelector(`[data-f="${n}"]`);
-    return { id: XT.config.misiones[i].id, tipo: f('tipo').value, titulo: f('titulo').value.trim(), objetivo: +f('objetivo').value, uc: +f('uc').value, insignia: f('insignia').value, activa: f('activa').checked }; });
+  return XT.config.misiones.map((m, i) => { const tr = document.querySelector(`[data-xmi="${i}"]`), f = n => tr.querySelector(`[data-f="${n}"]`);
+    if (!tr) return m;   // misión de los lives: no se muestra ni cuenta, pero sigue guardada
+    return { id: m.id, tipo: f('tipo').value, titulo: f('titulo').value.trim(), objetivo: +f('objetivo').value, uc: +f('uc').value, insignia: f('insignia').value, activa: f('activa').checked }; });
 }
-function xNuevaMision() { if (!XT) return; XT.config.misiones = xLeerMisiones(); if (XT.config.misiones.length >= 12) return toast('Máximo 12 misiones', 'err');
+function xNuevaMision() { if (!XT) return; XT.config.misiones = xLeerMisiones(); if (XT.config.misiones.length >= 12) return toast(XT.config.misiones.some(m => !XT.tiposMision[m.tipo]) ? 'Máximo 12 misiones, contando las de lives que quedaron guardadas' : 'Máximo 12 misiones', 'err');
   XT.config.misiones.push({ id: 'm_' + Date.now().toString(36), tipo: 'comentar', titulo: 'Nueva misión', objetivo: 3, uc: 3, insignia: '', activa: true }); rMisiones(); }
 function xQuitarMision(i) { XT.config.misiones = xLeerMisiones(); XT.config.misiones.splice(i, 1); rMisiones(); }
-async function guardarExtras() {
+async function guardarExtras() {   // lo que ya no se muestra no se envía, y el servidor conserva lo guardado
   if (!XT) return; const b = $('xGuardar'); b.disabled = true;
   const activo = Object.fromEntries([...document.querySelectorAll('[data-xact]')].map(x => [x.dataset.xact, x.checked]));
   const precios = Object.fromEntries([...document.querySelectorAll('[data-xpre]')].map(x => [x.dataset.xpre, x.value]));
-  const cosmeticos = {};
-  document.querySelectorAll('[data-xcp]').forEach(x => { (cosmeticos[x.dataset.xcp] ||= {}).precio = +x.value; });
-  document.querySelectorAll('[data-xca]').forEach(x => { (cosmeticos[x.dataset.xca] ||= {}).activo = x.checked; });
-  try { const { ok, d } = await api('/admin/finanzas/extras', { method: 'PUT', body: { activo, precios, cosmeticos, misiones: xLeerMisiones() } });
+  try { const { ok, d } = await api('/admin/finanzas/extras', { method: 'PUT', body: { activo, precios, misiones: xLeerMisiones() } });
     if (ok && d.success) { XT.config = d.config; rExtras(); toast('✓ Extras guardados: ya se aplican en la app'); } else toast(d.error || 'No se pudo guardar', 'err');
   } catch (_) {} finally { b.disabled = false; }
 }
@@ -3503,7 +3493,7 @@ async function runDiag() {
       c(n.ok, 'Nexa (nativa)', n.ok ? `${n.ms} ms` : 'Sin conexión', n.ok ? `Groq · ${esc((n.modelos || []).length)} modelos · ${esc(n.uso?.ok || 0)} respuestas · ${esc(n.uso?.fallos || 0)} fallos${n.uso?.ultimoError ? ' · último error: ' + esc(n.uso.ultimoError) : ''}` : esc(n.error)) +
       c(k.ok, 'Datos', `${num(k.usuarios)} usuarios`, `${num(k.items)} items · ${num(k.comentarios)} comentarios · ${k.pagosPend} pagos pend. · ${k.subAdmins} sub-admins · ${k.suspendidos} suspendidos`) +
       c(cf.groq ? true : null, 'Configuración', Object.values(cf).filter(Boolean).length + '/' + Object.keys(cf).length + ' variables',
-        [['Groq (Nexa)', cf.groq], ['Email', cf.email], ['Cloudinary', cf.cloudinary], ['Llave maestra', cf.adminPin]].map(([a, b]) => `${b ? '✅' : '⚪'} ${a}`).join(' · '));
+        [['Groq (Nexa)', cf.groq], ['Email', cf.email], ['Llave maestra', cf.adminPin]].map(([a, b]) => `${b ? '✅' : '⚪'} ${a}`).join(' · '));
   } catch (_) {}
 }
 const EPS = [
@@ -3710,9 +3700,13 @@ const NX_QUICK = [
 function nxFmt(t) {
   return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*•]\s+/gm, '• ');
 }
+// La pregunta sobre el equipo solo sale si hay alguien más en el panel
+function nxPreguntas() {
+  $('nxQuick').innerHTML = NX_QUICK.filter(([, p]) => p === 'owner' ? isOwner() && nxBrief?.datos?.equipo?.miembros > 0 : can(p)).map(([q]) => `<button type="button">${esc(q)}</button>`).join('');
+}
 function nxAbrir() {
   $('nxDock').classList.add('open');
-  $('nxQuick').innerHTML = NX_QUICK.filter(([, p]) => p === 'owner' ? isOwner() : can(p)).map(([q]) => `<button type="button">${esc(q)}</button>`).join('');
+  nxPreguntas();
   if (!nxBrief) nxBriefing(); else pintarBrief();
   setTimeout(() => $('nxQ').focus(), 250);
 }
@@ -3728,8 +3722,9 @@ function accionesHTML(lista, max) {
 }
 function pintarBrief() {
   const b = nxBrief; if (!b) return;
+  nxPreguntas();
   $('nxBrief').innerHTML = `<div class="nx-brief"><div class="small" style="color:#c4b5fd;font-weight:700;margin-bottom:6px">Briefing · ${ago(b.generado)}</div><p>${nxFmt(b.resumen || '')}</p>${accionesHTML(b.acciones, 8)}
-    <span class="nx-src">${b.fuente ? 'Redactado por ' + esc(b.fuente) : 'Prioridades calculadas por Nexa (IA de redacción no disponible)'}</span></div>`;
+    <span class="nx-src">${b.fuente ? 'Redactado por Nexa' : 'Prioridades calculadas por Nexa, sin redacción por ahora'}</span></div>`;
   const altas = (b.acciones || []).filter(a => a.prioridad === 'alta').length, dot = $('nxDot');
   dot.style.display = altas ? 'flex' : 'none'; dot.textContent = altas;
   if ($('dashNx')) { $('dashNxTxt').innerHTML = nxFmt(b.resumen || ''); $('dashNxAct').innerHTML = accionesHTML(b.acciones, 4); }
@@ -3765,18 +3760,18 @@ function csv(nombre, filas) {
   a.href = URL.createObjectURL(new Blob(['﻿' + filas.map(f => f.map(celda).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `${nombre}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
-function exportUsers() { csv('usuarios-upgames', [['usuario', 'email', 'paypal', 'verificacion', 'saldo_usd', 'uc_comprados', 'uc_ganados', 'premium_hasta', 'descargas', 'seguidores', 'registro', 'ultima_actividad', 'suspendido', 'lista_negra', 'rol_panel', 'ip_registro'],
+function exportUsers() { csv('lurveta-usuarios', [['usuario', 'email', 'paypal', 'verificacion', 'saldo_usd', 'lurs_en_cuenta', 'lurs_ganados', 'premium_hasta', 'descargas', 'seguidores', 'registro', 'ultima_actividad', 'suspendido', 'lista_negra', 'rol_panel', 'ip_registro'],
   ...D.users.map(u => [u.usuario, u.email, u.paypalEmail, u.verificadoNivel || 0, (u.saldo || 0).toFixed(2), Math.floor(u.monedas || 0), Math.floor(ucDe(u.saldo)), esPremium(u) ? new Date(u.planHasta).toISOString().slice(0, 10) : '', u.descargasTotales || 0, (u.listaSeguidores || []).length, u.fecha || u.createdAt, u.ultimoLogin, u.suspendido ? 'si' : 'no', u.listaNegraAdmin ? 'si' : 'no', u.esDueno ? 'dueño' : (u.adminRol || ''), u.registrationIP])]); }
-async function exportPagos() { try { const { d } = await api('/admin/finanzas/historial-completo?limite=5000'); csv('pagos-upgames', [['fecha', 'usuario', 'monto', 'estado', 'paypal', 'notas'], ...(d.historial || []).map(p => [p.fecha, p.usuario, (p.monto || 0).toFixed(2), p.estado, p.paypalEmail, p.notas])]); } catch (_) {} }
+async function exportPagos() { try { const { d } = await api('/admin/finanzas/historial-completo?limite=5000'); csv('lurveta-pagos', [['fecha', 'usuario', 'monto', 'estado', 'paypal', 'notas'], ...(d.historial || []).map(p => [p.fecha, p.usuario, (p.monto || 0).toFixed(2), p.estado, p.paypalEmail, p.notas])]); } catch (_) {} }
 async function exportAudit() { try { const qs = new URLSearchParams({ limite: 1000 }); if ($('auF').value) qs.set('admin', $('auF').value); if ($('auC').checked) qs.set('soloCambios', '1');
-  const { d } = await api('/admin/auditoria?' + qs); csv('auditoria-upgames', [['fecha', 'admin', 'rol', 'accion', 'descripcion', 'objetivo', 'detalle', 'estado', 'ip'], ...(d.logs || []).map(l => [l.fecha, l.admin, l.rol, l.accion, descAccion(l.accion), l.objetivo, l.detalle, l.estado, l.ip])]); } catch (_) {} }
+  const { d } = await api('/admin/auditoria?' + qs); csv('lurveta-auditoria', [['fecha', 'admin', 'rol', 'accion', 'descripcion', 'objetivo', 'detalle', 'estado', 'ip'], ...(d.logs || []).map(l => [l.fecha, l.admin, l.rol, l.accion, descAccion(l.accion), l.objetivo, l.detalle, l.estado, l.ip])]); } catch (_) {} }
 
 // ─────────── Auditoría ───────────
 function descAccion(a) {
   const M = [[/^LOGIN$/, '🔑 Inició sesión'], [/^LOGIN pin/, '🗝️ Entró con la llave maestra'], [/^LOGIN denegado/, '🚷 Intento de acceso sin permiso'], [/^LOGOUT/, '👋 Cerró sesión'], [/^BLOQUEADO/, '⛔ Acción bloqueada'], [/^SEGURIDAD /, '🛡️ Evento de seguridad'],
     [/equipo-emergencia/, '🚨 Pausa de emergencia del equipo'], [/\/pausa$/, '⏸ Pausó o reanudó a un miembro'], [/cerrar-sesiones/, '🔒 Cerró sesiones de un miembro'],
     [/PUT \/admin\/equipo/, '🛡️ Asignó un rol'], [/DELETE \/admin\/equipo/, '🛡️ Quitó a un miembro'], [/suspender/, '⛔ Suspensión de cuenta'], [/anuncio/, '📢 Envió un anuncio'],
-    [/ajustar-saldo|reset-saldo/, '💰 Ajustó Lurs ganados'], [/\/upcoins$/, '🪙 Ajustó Lurs comprados'], [/\/premium$/, '⭐ Cambió un Premium'], [/finanzas\/extras/, '✨ Cambió los extras de Lurs'], [/economia/, '📊 Vio la economía'], [/procesar-pago/, '✅ Marcó un pago'], [/\/resolver$/, '💸 Resolvió una incidencia de pago'], [/finanzas\/pagos\/[^/]+\/incidencia$/, '⚠️ Abrió una incidencia de pago'], [/paypal-cancelar/, '✖ Canceló un payout no reclamado'], [/paypal-estado/, '🔎 Consultó un payout en PayPal'], [/reconciliar-pago/, '🔁 Concilió un retiro'], [/rechazar-pago/, '✗ Rechazó un pago'], [/tarjetas/, '💳 Cambió una tarjeta'],
+    [/ajustar-saldo|reset-saldo/, '💰 Ajustó Lurs ganados'], [/\/upcoins$/, '🪙 Ajustó los Lurs de una cuenta'], [/\/premium$/, '⭐ Cambió un Premium'], [/finanzas\/extras/, '✨ Cambió los extras de Lurs'], [/economia/, '📊 Vio la economía'], [/procesar-pago/, '✅ Marcó un pago'], [/\/resolver$/, '💸 Resolvió una incidencia de pago'], [/finanzas\/pagos\/[^/]+\/incidencia$/, '⚠️ Abrió una incidencia de pago'], [/paypal-cancelar/, '✖ Canceló un payout no reclamado'], [/paypal-estado/, '🔎 Consultó un payout en PayPal'], [/reconciliar-pago/, '🔁 Concilió un retiro'], [/rechazar-pago/, '✗ Rechazó un pago'], [/tarjetas/, '💳 Cambió una tarjeta'],
     [/lista-negra/, '🚫 Lista negra'], [/notas/, '📝 Nota interna'], [/verificacion/, '🏅 Cambió verificación'], [/DELETE \/auth\/users/, '🗑 Eliminó una cuenta'], [/DELETE \/admin\/users\/.*\/items/, '🗑 Borró las publicaciones de un usuario'],
     [/bulk-action/, '☑️ Acción masiva'], [/reset-reports/, '🧹 Limpió reportes'], [/DELETE \/items/, '🗑 Eliminó una publicación'], [/\/admin\/items/, '✏️ Editó una publicación'], [/DELETE \/comentarios/, '💬 Eliminó un comentario'], [/cache/, '⚙️ Caché']];
   return (M.find(([r]) => r.test(a)) || [, '⚙️ ' + a])[1];

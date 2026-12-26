@@ -114,6 +114,13 @@ function servirRepo() {   // admin/ usa ../public/: se sirve la raíz del reposi
           const uno = empGuardarMov(), dos = empGuardarMov(), v = { quieto: $('ecBtn').disabled, texto: $('ecBtn').textContent }; await Promise.all([uno, dos]); return { ...v, libre: !$('ecBtn').disabled }; });
         const nCostos = () => db.collection('empresa_costos').countDocuments({ concepto: 'Costo de prueba' });
         C.prueba('dos toques en Guardar: un solo costo, botón quieto mientras guarda y libre al terminar', await nCostos() === 1 && boton.quieto && /Guardando/.test(boton.texto) && boton.libre, JSON.stringify({ n: await nCostos(), ...boton }));
+        // Extras: guardar no toca lo retirado que ya no se ve (lives y tienda de estilo)
+        const misiones = [{ id: 'm_com', tipo: 'comentar', titulo: 'Comenta', objetivo: 5, uc: 5, insignia: '', activa: true }, { id: 'm_live', tipo: 'ver_live', titulo: 'Mira un live', objetivo: 1, uc: 5, insignia: '', activa: true }];
+        await p.evaluate(misiones => api('/admin/finanzas/extras', { method: 'PUT', body: { misiones, precios: { superchat: [25, 75], promoLive: [40] }, activo: { superchat: false } } }), misiones);
+        const ex = await p.evaluate(async () => { go('extras'); XT = null; await loadExtras(); const v = $('v-extras').innerText, filas = document.querySelectorAll('[data-xmi]').length;
+          document.querySelector('[data-xmi="0"] [data-f="objetivo"]').value = 7; await guardarExtras(); return { v, filas }; });
+        const guardado = await db.collection('config_extras').findOne({ _id: 'extras' });
+        C.prueba('Extras no muestra lives ni catálogo, y al guardar los conserva', !/super chat|\blives?\b|catálogo/i.test(ex.v) && ex.filas === 1 && guardado.misiones[0].objetivo === 7 && JSON.stringify(guardado.misiones[1]) === JSON.stringify(misiones[1]) && guardado.precios.superchat.join() === '25,75' && guardado.precios.promoLive.join() === '40' && guardado.activo.superchat === false, JSON.stringify({ ...ex, guardado }));
         const cat = await p.evaluate(async () => { go('econ'); await new Promise(r => setTimeout(r, 1500)); return document.getElementById('v-econ').innerText; });
         C.prueba('Economía muestra el reparto vigente (90 %), sin el tope viejo', /Apoyos\s*90 %/.test(cat) && !/tope 30/.test(cat), cat.slice(-600));
       }

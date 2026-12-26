@@ -35,5 +35,20 @@ test('con una sola, en singular; sin nada, sin avisos', () => {
     assert.strictEqual(acciones({ agente: { publicacionesPorDecidir: 1, deEsasNoEstuvoSegura: 0 } })[0].texto, 'Nexa te dejó 1 publicación para decidir');
     assert.deepStrictEqual(acciones({ agente: { publicacionesPorDecidir: 0 }, revision: { enRevision: 0, sinAnalizar: 0 } }), []);
 });
+test('los avisos concuerdan en número, sin «(es)»', () => {
+    const datos = k => ({ revision: { vencenEnMenosDe12h: k, nexusRecomiendaRechazar: k, nexusRecomiendaAprobar: k, enRevision: k }, reportes: { conReportesDeMalware: k, publicacionesReportadas: k },
+        pagos: { pendientes: k, totalPendienteUSD: 5, masAntiguoHaceDias: k }, usuarios: { alertasFraudeGraves: k, ipsConVariasCuentasNuevas: Array(k).fill({}) }, comentarios: { conEnlaces24h: k },
+        economia: { revisionesPrioritariasPendientes: k, contracargosOReembolsos7d: k } });
+    const uno = acciones(datos(1)).map(a => a.texto), dos = acciones(datos(2)).map(a => a.texto), todo = [...uno, ...dos].join('\n');
+    assert.ok(uno.length >= 11 && !/\((s|es)\)/.test(todo) && !/undefined|NaN/.test(todo), todo);
+    assert.ok(uno.includes('1 publicación en revisión vence en menos de 12 h y se marcará como caída') && uno.includes('1 pago pendiente por US$5 (el más antiguo, hace 1 día)'), uno.join('\n'));
+    assert.ok(dos.includes('2 publicaciones tienen reportes de malware') && dos.includes('2 IP crearon 3 o más cuentas esta semana (posibles multicuentas)'), dos.join('\n'));
+});
+
+test('el panel ya no ofrece lo retirado ni usa el nombre viejo', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../admin/index.html'), 'utf8'), X = require('../modulos/extras');
+    assert.ok(!/upgames\.games|csv\('[a-z]+-upgames'|Lurs comprados en cuentas|Catálogo de estilo|Promover lives con Lurs|ecfCpm/.test(html));
+    assert.ok(!('ver_live' in X.tiposVigentes()) && 'comentar' in X.tiposVigentes() && 'ver_live' in X.TIPOS_MISION);
+});
 console.log(`  ${n} pruebas OK`);
 setTimeout(() => process.exit(0), 50);

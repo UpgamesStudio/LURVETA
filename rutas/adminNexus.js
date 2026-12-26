@@ -43,27 +43,30 @@ function reglasEconomia() {
 const UC_USD = require('../modulos/live').MONEDA_USD;
 const escRegex = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const cant = (n, uno, varios) => `${n} ${+n === 1 ? uno : varios}`;
+const pub = n => cant(n, 'publicación', 'publicaciones');
+
 // ── Acciones priorizadas (reglas, sin IA) ────────────────────
 function acciones(d) {
     const a = [], add = (prioridad, icono, texto, vista) => a.push({ prioridad, icono, texto, vista });
     const r = d.revision, rp = d.reportes, p = d.pagos, u = d.usuarios, c = d.comentarios, e = d.equipo, s = d.sistema;
-    if (r?.vencenEnMenosDe12h) add('alta', '⏳', `${r.vencenEnMenosDe12h} publicación(es) en revisión vencen en menos de 12 h y se marcarán como caídas`, 'revn');
-    if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexa recomienda rechazar ${r.nexusRecomiendaRechazar} publicación(es) en revisión`, 'revn');
-    if (rp?.conReportesDeMalware) add('alta', '🛡️', `${rp.conReportesDeMalware} publicación(es) tienen reportes de malware`, 'reportes');
+    if (r?.vencenEnMenosDe12h) add('alta', '⏳', `${pub(r.vencenEnMenosDe12h)} en revisión ${r.vencenEnMenosDe12h === 1 ? 'vence en menos de 12 h y se marcará como caída' : 'vencen en menos de 12 h y se marcarán como caídas'}`, 'revn');
+    if (r?.nexusRecomiendaRechazar) add('alta', '⛔', `Nexa recomienda rechazar ${pub(r.nexusRecomiendaRechazar)} en revisión`, 'revn');
+    if (rp?.conReportesDeMalware) add('alta', '🛡️', `${pub(rp.conReportesDeMalware)} ${rp.conReportesDeMalware === 1 ? 'tiene' : 'tienen'} reportes de malware`, 'reportes');
     if (p?.deUsuariosEnListaNegra?.length) add('alta', '🚫', `Hay pagos pendientes de usuarios en lista negra: ${p.deUsuariosEnListaNegra.map(x => '@' + x).join(', ')}`, 'pays');
-    if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${p.pendientes} pago(s) pendiente(s) por $${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo hace ${p.masAntiguoHaceDias} días)` : ''}`, 'pays');
+    if (p?.pendientes) add(p.masAntiguoHaceDias >= 3 ? 'alta' : 'media', '💰', `${cant(p.pendientes, 'pago pendiente', 'pagos pendientes')} por US$${p.totalPendienteUSD}${p.masAntiguoHaceDias ? ` (el más antiguo, hace ${cant(p.masAntiguoHaceDias, 'día', 'días')})` : ''}`, 'pays');
     if (e?.intentosBloqueados24h?.length) add('alta', '🔐', `Intentos bloqueados del equipo en 24 h: ${e.intentosBloqueados24h.map(x => `@${x.admin} (${x.intentos})`).join(', ')}`, 'audit');
-    if (u?.alertasFraudeGraves) add('alta', '🚨', `${u.alertasFraudeGraves} alerta(s) de fraude grave sin revisar`, 'usrs');
-    if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${d.economia.revisionesPrioritariasPendientes} publicación(es) con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
-    if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${d.economia.contracargosOReembolsos7d} compra(s) reembolsada(s) o con contracargo en 7 días: revisa esas cuentas (quedan en lista negra)`, 'econ');
+    if (u?.alertasFraudeGraves) add('alta', '🚨', `${cant(u.alertasFraudeGraves, 'alerta', 'alertas')} de fraude grave sin revisar`, 'usrs');
+    if (d.economia?.revisionesPrioritariasPendientes) add(d.economia.prioritariasCercaDe24h ? 'alta' : 'media', '⚡', `${pub(d.economia.revisionesPrioritariasPendientes)} con revisión prioritaria pagada${d.economia.prioritariasCercaDe24h ? ` (${d.economia.prioritariasCercaDe24h} a punto de cumplir 24 h: si no se revisan se devuelven los Lurs)` : ''}`, 'revn');
+    if (d.economia?.contracargosOReembolsos7d) add('alta', '↩️', `${cant(d.economia.contracargosOReembolsos7d, 'compra reembolsada', 'compras reembolsadas')} o con contracargo en 7 días: revisa ${d.economia.contracargosOReembolsos7d === 1 ? 'esa cuenta (queda' : 'esas cuentas (quedan'} en lista negra)`, 'econ');
     // Cada publicación se cuenta una sola vez, aunque Nexa la haya mirado varias veces o haya dudado
     const porDecidir = d.agente?.publicacionesPorDecidir, dudas = d.agente?.deEsasNoEstuvoSegura;
-    if (porDecidir) add(dudas ? 'alta' : 'media', '✦', `Nexa te dejó ${porDecidir} ${porDecidir === 1 ? 'publicación' : 'publicaciones'} para decidir${dudas ? dudas === porDecidir ? ': no estuvo segura' : ` (en ${dudas} no estuvo segura)` : ''}`, 'nxagente');
-    if (r?.enRevision) add('media', '📥', `${r.enRevision} ${r.enRevision === 1 ? 'publicación' : 'publicaciones'} en Revisión${r.sinAnalizar ? `, ${r.sinAnalizar === r.enRevision ? '' : r.sinAnalizar + ' '}sin el análisis de Nexa` : ''}`, 'revn');
-    if (r?.nexusRecomiendaAprobar) add('media', '✅', `${r.nexusRecomiendaAprobar} publicación(es) que Nexa recomienda aprobar: puedes aprobarlas rápido`, 'revn');
-    if (rp?.publicacionesReportadas) add('media', '🚩', `${rp.publicacionesReportadas} publicación(es) con reportes de usuarios`, 'reportes');
-    if (u?.ipsConVariasCuentasNuevas?.length) add('media', '🕵️', `${u.ipsConVariasCuentasNuevas.length} IP(s) crearon 3 o más cuentas esta semana (posibles multicuentas)`, 'usrs');
-    if (c?.conEnlaces24h) add('baja', '💬', `${c.conEnlaces24h} comentario(s) con enlaces en las últimas 24 h (posible spam)`, 'comt');
+    if (porDecidir) add(dudas ? 'alta' : 'media', '✦', `Nexa te dejó ${pub(porDecidir)} para decidir${dudas ? dudas === porDecidir ? ': no estuvo segura' : ` (en ${dudas} no estuvo segura)` : ''}`, 'nxagente');
+    if (r?.enRevision) add('media', '📥', `${pub(r.enRevision)} en Revisión${r.sinAnalizar ? `, ${r.sinAnalizar === r.enRevision ? '' : r.sinAnalizar + ' '}sin el análisis de Nexa` : ''}`, 'revn');
+    if (r?.nexusRecomiendaAprobar) add('media', '✅', `Nexa recomienda aprobar ${pub(r.nexusRecomiendaAprobar)} en revisión`, 'revn');
+    if (rp?.publicacionesReportadas) add('media', '🚩', `${pub(rp.publicacionesReportadas)} con reportes de usuarios`, 'reportes');
+    if (u?.ipsConVariasCuentasNuevas?.length) add('media', '🕵️', `${cant(u.ipsConVariasCuentasNuevas.length, 'IP creó', 'IP crearon')} 3 o más cuentas esta semana (posibles multicuentas)`, 'usrs');
+    if (c?.conEnlaces24h) add('baja', '💬', `${cant(c.conEnlaces24h, 'comentario', 'comentarios')} con enlaces en las últimas 24 h (posible spam)`, 'comt');
     if (s && s.iaNexus !== 'en línea') add('media', '⚙️', `La IA de Nexa está ${s.iaNexus}: revisa GROQ_API_KEY en Railway`, 'api');
     const orden = { alta: 0, media: 1, baja: 2 };
     return a.sort((x, y) => orden[x.prioridad] - orden[y.prioridad]);
@@ -140,7 +143,7 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
             ]);
             const c = circ[0] || {};
             datos.economia = { valorUC_USD: UC_USD, ventasConDinero30d: Object.fromEntries(v30.map(x => [x._id === 'compra' ? 'paquetesUC' : x._id === 'plan' ? 'premium' : x._id === 'business' ? 'business' : 'accesoDirecto', { ventas: x.n, usd: +x.usd.toFixed(2) }])),
-                ingresos30dUSD: +v30.reduce((a, x) => a + x.usd, 0).toFixed(2), ucCompradosEnCuentas: Math.floor(c.compradas || 0),
+                ingresos30dUSD: +v30.reduce((a, x) => a + x.usd, 0).toFixed(2), lursEnLasCuentasCompradosORegalados: Math.floor(c.compradas || 0),
                 ucGanadosPorCreadores: Math.floor((c.ganadasUsd || 0) / UC_USD + 1e-6), deudaRetirableUSD: +(c.ganadasUsd || 0).toFixed(2),
                 premiumActivos: premium, premiumVencenEn3Dias: vencen, contracargosOReembolsos7d: revertidas7,
                 revisionesPrioritariasPendientes: prioritarias.length, prioritariasCercaDe24h: prioritarias.filter(j => ahora - new Date(j.prioridadDesde) > 18 * H).length };
@@ -158,12 +161,13 @@ function registrar(app, { verificarAdmin, Juego, Usuario, Comentario, Pago, logg
             const AdminLog = mongoose.models.AdminLog;
             if (!AdminLog) return;
             const desde = new Date(ahora - D);
-            const [bloqueos, acciones, pausados] = await Promise.all([
+            const [bloqueos, acciones, pausados, miembros] = await Promise.all([
                 AdminLog.aggregate([{ $match: { fecha: { $gte: desde }, accion: /^BLOQUEADO/ } }, { $group: { _id: '$admin', n: { $sum: 1 } } }]),
                 AdminLog.countDocuments({ fecha: { $gte: desde }, accion: { $not: /^(LOGIN|LOGOUT|BLOQUEADO)/ } }),
                 Usuario.countDocuments({ adminRol: { $nin: ['', null] }, adminPausado: true }),
+                Usuario.countDocuments({ adminRol: { $nin: ['', null] } }),
             ]);
-            datos.equipo = { accionesUltimas24h: acciones, intentosBloqueados24h: bloqueos.map(b => ({ admin: b._id, intentos: b.n })), miembrosPausados: pausados };
+            datos.equipo = { accionesUltimas24h: acciones, intentosBloqueados24h: bloqueos.map(b => ({ admin: b._id, intentos: b.n })), miembrosPausados: pausados, miembros };
         })());
         if (puede(adm, 'sistema')) tareas.push((async () => {
             const p = await llm.ping();
@@ -199,7 +203,7 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
                 { maxTokens: 350, temperatura: 0.3 }).catch(() => null);
             if (ia) { resumen = ia.texto; fuente = ia.fuente; }
             else resumen = lista.length
-                ? `Hay ${lista.filter(x => x.prioridad === 'alta').length} asunto(s) urgente(s) y ${lista.length} en total. Empieza por: ${lista[0].texto.charAt(0).toLowerCase() + lista[0].texto.slice(1)}.`
+                ? `Hay ${cant(lista.filter(x => x.prioridad === 'alta').length, 'asunto urgente', 'asuntos urgentes')} y ${lista.length} en total. Empieza por: ${lista[0].texto.charAt(0).toLowerCase() + lista[0].texto.slice(1)}.`
                 : 'Todo en orden: no hay nada pendiente en tus áreas ahora mismo.';
             const data = { acciones: lista, resumen, fuente, datos, generado: new Date() };
             cacheBriefing.set(clave, { t: Date.now(), data });
@@ -230,7 +234,7 @@ Las decisiones finales son del administrador: recomienda, no ordenes.`;
                     if (!u) return { usuario: h, existe: false };
                     const [pubs, caidas, rechazadas] = await Promise.all([
                         Juego.countDocuments({ usuario: h }), Juego.countDocuments({ usuario: h, linkStatus: 'caido' }), Juego.countDocuments({ usuario: h, status: 'rechazado' })]);
-                    return { usuario: u.usuario, registro: u.fecha, verificacion: u.verificadoNivel, ...(puede(adm, 'finanzas') ? { ucComprados: Math.floor(u.monedas || 0), ucGanadosRetirables: Math.floor((u.saldo || 0) / UC_USD + 1e-6), ganadoUSD: u.saldo || 0, metodoCobro: u.cobro?.resumen || '' } : { upcoins: 'sin permiso' }),
+                    return { usuario: u.usuario, registro: u.fecha, verificacion: u.verificadoNivel, ...(puede(adm, 'finanzas') ? { lursEnCuentaCompradosORegalados: Math.floor(u.monedas || 0), ucGanadosRetirables: Math.floor((u.saldo || 0) / UC_USD + 1e-6), ganadoUSD: u.saldo || 0, metodoCobro: u.cobro?.resumen || '' } : { upcoins: 'sin permiso' }),
                         premiumHasta: Derechos.premiumHasta(u), creditosNexus: u.iaCreditos || 0, descargas: u.descargasTotales,
                         seguidores: (u.listaSeguidores || []).length, publicaciones: pubs, caidas, rechazadas, listaNegra: !!u.listaNegraAdmin, suspendido: !!u.suspendido,
                         emailVerificado: !!u.emailVerificado, ultimaActividad: u.ultimoLogin, esEquipo: !!u.adminRol };
