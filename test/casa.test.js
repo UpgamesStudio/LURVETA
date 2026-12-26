@@ -35,6 +35,7 @@ const Usuario = { findOne: f => ({ select: () => ({ lean: async () => ({ email: 
 
     console.log('\nLo que no se acepta');
     for (const [o, c] of [['cómprame el portátil A', 'PAGOS_NO'], ['transfiérele 50 mil a Rosa', 'PAGOS_NO'], ['entra a Bancolombia y mira el saldo', 'BANCOS_NO'], ['mi clave es gato22, entra y mira', 'CLAVES_NO'], ['  ', 'SIN_ORDEN']]) { const r = await yo('ana', 'POST', '/casa/encargos', { orden: o, pedido: 'pedido-malo-1' }); nota(r.b.code === c, `«${o.trim()}» → ${c}`, r.b); }
+    nota((await yo('ana', 'POST', '/casa/encargos', { orden: 'algo bueno', pedido: ['pedido-raro-1'] })).b.code === 'SIN_PEDIDO' && (await yo('ana', 'POST', '/casa/encargos', { orden: 'algo bueno', pedido: { $gt: '' } })).b.code === 'SIN_PEDIDO', 'un número de pedido que no es texto se rechaza');
     for (const o of ['compárame tres portátiles y dime cuál compro', 'cuánto toca pagar de matrícula', 'busca bancos con cuenta sin cuota de manejo', 'averigua la clave del éxito de los podcasts']) nota(!F.rechazo(o), `«${o}» sí`);
 
     console.log('\nLa fila');

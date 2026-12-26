@@ -91,12 +91,12 @@ const publico = (e, archivos) => e && ({ id: String(e._id), orden: e.orden, esta
     creado: e.creado, cambiado: e.cambiado, terminado: e.terminado || null, ...(archivos ? { archivos: archivos.map(a => ({ id: String(a._id), nombre: a.nombre, tipo: a.tipo, bytes: a.bytes })) } : {}) });
 async function encargar(usuario, { orden, pedido, topes = {} } = {}) {
     const o = corta(orden, MAX.orden); if (o.length < 4) throw new Fallo(400, 'SIN_ORDEN', 'Dime qué quieres que haga.');
-    if (!/^[\w-]{8,64}$/.test(String(pedido || ''))) throw new Fallo(400, 'SIN_PEDIDO', 'Falta el número del pedido.');
+    if (typeof pedido !== 'string' || !/^[\w-]{8,64}$/.test(pedido)) throw new Fallo(400, 'SIN_PEDIDO', 'Falta el número del pedido.');
     const no = rechazo(o); if (no) throw new Fallo(422, ...no);
-    const ya = await Encargo.findOne({ usuario, pedido }).lean(); if (ya) return publico(ya);   // el celular reintentó: es el mismo
+    const ya = await Encargo.findOne({ usuario, pedido: { $eq: pedido } }).lean(); if (ya) return publico(ya);   // el celular reintentó: es el mismo
     if (await Encargo.countDocuments({ usuario, estado: { $in: VIVOS } }) >= MAX.activos) throw new Fallo(409, 'FILA_LLENA', 'La fila está llena. Espera a que termine uno o quita alguno.');
     try { return publico(await Encargo.create({ usuario, pedido, orden: o, topes: { minutos: tope(topes.minutos, TOPES.minutos), consultas: tope(topes.consultas, TOPES.consultas), centavos: tope(topes.centavos, TOPES.centavos) } })); }
-    catch (e) { if (e.code === 11000) return publico(await Encargo.findOne({ usuario, pedido }).lean()); throw e; }
+    catch (e) { if (e.code === 11000) return publico(await Encargo.findOne({ usuario, pedido: { $eq: pedido } }).lean()); throw e; }
 }
 async function lista(usuario, desde) {
     const d = desde ? new Date(desde) : null, f = { usuario, ...(d && !isNaN(d) ? { cambiado: { $gt: d } } : {}) };
