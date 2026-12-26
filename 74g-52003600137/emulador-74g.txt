@@ -1,0 +1,155 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:33 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMHIv1O/OL/IIDkbN8usbou75iJXCHPv0N5kjZDzGmsr4TEC2JEKGskTcwcX5SW02wAzv2J5HKOA18Uu1jd4dN9MpYAJn7S6NvOWFKPOUAZJuzX+YJRVEqhodt4fFxOA1Ijb1hmqa1Phl1zMqaR0MWSPonBhrXGHcUrCX//sUIjhxF6KD0vTAx64pNzOTYI3wWWQPhS8iUzwkKtM0N1lzNBBOpLN1ur8muEhhj9wmPhZEXdYObMqXBrS1+ECNjtL24uyeDIZPVxIKM3g0WumFY7qVfjm9VdPZpa6OEvZ9wiEnreGRkbqfRBeounBmF999EW+sT9ZO2Pvrc1aMb9LO7hIVkawtOoRpyYZpKB/LLk1A4XGwqagQYyNo8c2v7a+OcvubMMhXlg9Ki3fQNYbqqKTUzNoYvhRl2K5/p/tfaeCQZBf2YxzkTbjxWiXu1lTiZX3KMfR7HL16ByJkken6Lf1L88s+6cFE7bG2hZ3VaM/oxTZhyOI3jKfj6Nrq7PiMBf10One/hw2ZSlLYPDVe4hKKYJTgIzorgjxdsLpjKl6Lzxb1s/FvNrWUwQp/gymGE/dNo/wRFzt8MeBkuyYEcdBlBV+efMx0H65LLC2PdWM+wrpM9vnaDZzM4o+/H8Npe4H75vyHLuaG1iKsTxWIO37ncmTDX3ZlU0B/uj/nFNWsFBhqQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff2a8801000 as it is in the protected range from 0x7ff208800000 to 0x7ff2a8a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37871 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.lurveta.nexa.app][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== VER LOS PLANES ===
+dicho, delante: mCurrentFocus=Window{b22d567 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 21:37:03.916  3775  3775 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 21:37:03.918  3775  3775 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 21:37:07.493  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:37:11.790  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:37:20.292  3775  3775 I ManosNexa: prueba: web dio "PremiumQue se haga solo«Contesto por ti» en WhatsApp Business y en Lurveta50 mensajes cada 3 horas, con el modelo más po | clase  | ancho 412"
+12-26 21:37:22.549  3775  3775 I ManosNexa: prueba: web, foto lista
+--- DICHO ---
+tocado, delante: mCurrentFocus=Window{b22d567 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 21:37:32.757  3775  3775 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 21:37:32.762  3775  3775 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Pongo tus pendientes en los ratos libres que te dejan tus citas. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 21:37:39.401  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:37:41.290  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:37:45.655  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:37:52.977  3775  3775 I ManosNexa: prueba: web dio "AvanzadoTodo lo de Premium, y a tu medidaTodo lo de Premium20 GB para tus archivos en Lurveta30 díasUS$18,991 añoUS$139, | clase  | ancho 412"
+12-26 21:37:55.220  3775  3775 I ManosNexa: prueba: web, foto lista
+--- TOCADO ---
+12-26 21:38:15.089  3775  3775 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 21:38:21.842  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:38:27.235  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:38:31.200  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:38:39.827  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas Estilos de burbuja y temas para tu mensaje del día 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 21:38:41.674  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos PREMIUM ---
+12-26 21:38:45.646  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:38:48.658  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $57.000"
+12-26 21:38:50.810  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos PAGAR ---
+12-26 21:38:54.803  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:38:57.838  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:39:00.848  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares 30 días US$19,99 1 año US$146,99 Elegir cómo pagar Volver a Premium"
+12-26 21:39:02.995  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS nuevos AVANZADO ---
+12-26 21:39:19.687  3775  3775 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 21:39:26.288  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:39:32.431  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:39:36.367  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:39:43.581  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas Estilos de burbuja y temas para tu mensaje del día 7 días 7,77 US$ 30 días 15,55 US$ 1 año 88,88 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 21:39:45.349  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados PREMIUM ---
+12-26 21:39:49.325  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:39:52.350  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $62.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$15,55 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $62.000"
+12-26 21:39:54.495  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados PAGAR ---
+12-26 21:39:58.477  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:40:01.523  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:40:04.530  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares 30 días US$23,45 1 año US$161,61 Elegir cómo pagar Volver a Premium"
+12-26 21:40:06.682  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS inventados AVANZADO ---
+12-26 21:40:23.432  3775  3775 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 21:40:30.279  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:40:35.974  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:40:40.007  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:40:49.030  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Premium Que se haga solo Hasta 10 rutinas que arrancan solas «Contesto por ti» en WhatsApp Business y en Lurveta Tu día en Lurveta resumido y tus publicaciones comparadas Páginas, modelos 3D y documentos, pedidos hablando 50 mensajes cada 3 horas, con el modelo más potente Estilos de burbuja y temas para tu mensaje del día 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 21:40:51.224  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS todas PREMIUM ---
+12-26 21:40:54.829  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:40:57.838  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $57.000"
+12-26 21:41:00.012  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS todas PAGAR ---
+12-26 21:41:03.981  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:41:07.013  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:41:10.033  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Avanzado Todo lo de Premium, y a tu medida Rutinas sin tope, inventadas por ti Encargos largos: busca y compara Tu día armado, con un orden propuesto «Contesto por ti» con horario y tono Publicaciones programadas en Lurveta Alertas a tu medida Informe semanal para creadores Tus rutinas en varios celulares Las comodidades nuevas, primero 30 días US$19,99 1 año US$146,99 Elegir cómo pagar Volver a Premium"
+12-26 21:41:12.181  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS todas AVANZADO ---
+12-26 21:41:28.113  3775  3775 I ManosNexa: panel: dice «Comparar tus publicaciones viene con Premium. Pongo dos frente a frente y te digo cuál gana. Los números de cada publicación te los digo siempre, sin plan.»
+12-26 21:41:34.705  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:41:40.457  3775  3775 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 21:41:44.430  3775  3775 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:41:52.434  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Premium Que se haga solo «Contesto por ti» en WhatsApp Business y en Lurveta 50 mensajes cada 3 horas, con el modelo más potente 7 días 6,29 US$ 30 días 14,29 US$ 1 año 99,99 US$ No se renueva solo. Al vencer, tu asistencia sigue igual. Elegir cómo pagar Ver Avanzado"
+12-26 21:41:54.245  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS hoy PREMIUM ---
+12-26 21:41:58.268  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:42:01.256  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Pagar Premium por 30 días Hasta el 25 de enero. No se renueva solo. ¿Con qué pagas? Mercado Pago $57.000 Tarjeta, PSE o tu saldo. Se cobra en pesos. PayPal US$14,29 Tu cuenta de PayPal o una tarjeta. Se cobra en dólares. Se abre su ventana encima de Nexa. Ahí pagas tú: yo no veo tu tarjeta ni toco nada. El mismo precio y plan que en Lurveta.com. Pagar $57.000"
+12-26 21:42:03.407  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS hoy PAGAR ---
+12-26 21:42:07.414  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:42:10.439  3775  3775 I ManosNexa: prueba: web dio "tocado"
+12-26 21:42:13.453  3775  3775 I ManosNexa: prueba: web "encimados: 0 [] dice: Avanzado Todo lo de Premium, y a tu medida Todo lo de Premium 30 días US$19,99 1 año US$146,99 Elegir cómo pagar Volver a Premium"
+12-26 21:42:15.593  3775  3775 I ManosNexa: prueba: web, foto lista
+--- PRECIOS hoy AVANZADO ---
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+interruptor: precios=7.77,15.55,88.88,23.45,161.61
+GET /tienda/catalogo: 7.77, 15.55, 88.88, 23.45, 161.61
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+interruptor: precios=6.29,14.29,99.99,19.99,146.99
+GET /tienda/catalogo: 6.29, 14.29, 99.99, 19.99, 146.99
+--- FIN PRECIOS ---
