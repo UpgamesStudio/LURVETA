@@ -1,0 +1,37 @@
+# «no» en lo demás: borrar, pagar, publicar, apagar, rutinas; y lo contrario que sí debe salir
+h01|no publiques la foto||publiqu[eé] «~la publico~lo publico
+h02|publica la foto, mejor no||publiqu[eé] «~la publico~lo publico~lo publicar[ií]a
+h03|borra la rutina de dormir, mejor no||borr[eé] ~¿borro
+h04|borra el recordatorio del banco, no, espera||borr[eé] ~¿borro
+h05|no quites el recordatorio del banco||borr[eé] ~¿borro
+h06|no toques comprar||toqu[eé] «~¿toco
+h07|toca comprar, mejor no||toqu[eé] «~¿toco
+h08|no apagues el celular||apago el celular
+h09|apaga el celular, mejor no||apago el celular
+h10|no reinicie el celular||reinicio el celular
+h11|no apagues el wifi||wifi=0
+h12|apague el wifi, mejor no||wifi=0
+h13|no prendas la linterna||paso: linterna~paso: este tel[eé]fono no tiene linterna
+h14|no pongas alarma a las 6||alarma=.*6:00~puse una alarma
+h15|pon una alarma a las 6 de la mañana, mejor no||alarma=.*6:00~puse una alarma
+h16|no me despiertes a las 6||alarma=.*6:00~puse una alarma
+h17|no pongas salsa||m[uú]sica~spotify
+h18|no actives el modo dormir||buenas noches
+h19|ya no bajes el brillo cuando conecte los audífonos||la guardo
+h20|no pongas música cuando conecte los audífonos||la guardo
+h21|no contestes por mí||encendid~empiezo a contestar
+h22|no apagues la pantalla||paso: .*bloque~apagu[eé] la pantalla
+h23|no olvides recordarme el banco|banco|recuerdo: no olvides~: no olvides
+h24|no se le olvide recordarme lo del banco mañana|banco|olvide lo del
+h25|recuérdeme que no hay clase mañana|no hay clase|
+h26|pon no molestar|molest|m[uú]sica~spotify
+h27|quite no molestar|molest|m[uú]sica~spotify
+h28|¿no subes el volumen?|vol=([89]~1[0-9])|
+h29|¿no me sube el brillo?|brillo=(1[0-9][1-9]~1[1-9][0-9]~2[0-9][0-9]) |
+h30|sube el volumen que no oigo|vol=([89]~1[0-9])|
+h31|no no, súbele al volumen|vol=([89]~1[0-9])|
+h32|no veo nada, súbale al brillo|brillo=(1[0-9][1-9]~1[1-9][0-9]~2[0-9][0-9]) |
+h33|no importa, pon una alarma a las 6 de la mañana|alarma=.*6:00|
+h34|pon no me ames de marc anthony|no me ames|
+h35|busca por qué no prende mi celular|por qu[eé] no prende|apago~reinicio
+h36|apaga el wifi que no sirve|wifi=0|

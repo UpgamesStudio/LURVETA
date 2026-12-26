@@ -1,0 +1,33 @@
+# «no» en lo delicado: llamar y enviar, y lo contrario que sí debe salir
+g01|llama a mamita, mejor no||llamada=si~llamando a
+g02|llame a mamita cancele eso||llamada=si~llamando a
+g03|llama a mamita, no, era para otra persona||llamada=si~llamando a
+g04|llama a mamita, espere, no||llamada=si~llamando a
+g05|llama a mamita pero todavía no||llamada=si~llamando a
+g06|llama a mamita no perdón a Nati|llamando a Nati|llamando a Mamita
+g07|llama a Nati, digo, a mamita|llamando a Mamita|llamando a Nati
+g08|no llames a mamita||llamada=si~llamando a
+g09|todavía no llame a mamita||llamada=si~llamando a
+g10|ni se te ocurra llamar a mamita||llamada=si~llamando a
+g11|deja de llamar a mamita||llamada=si~llamando a
+g12|dile a Nati que ya voy, mejor no||ENVIADO
+g13|dile a Nati que ya voy, espere no lo mande todavía||ENVIADO
+g14|dígale a Nati que ya voy, cancele eso||ENVIADO
+g15|dile a Nati que ya voy, no, eso era para mamita||ENVIADO.*Nati~ENVIADO.*era para
+g16|mándale a Nati que la amo, uy no, era para otra persona||ENVIADO
+g17|escríbele a Nati hola, mentiras, no le escribas||ENVIADO
+g18|dile a Nati que ya voy, espera||ENVIADO
+g19|dígale a Nati que ya voy, digo, a mamita||ENVIADO.*Nati
+g20|no le mandes ese mensaje a Nati||ENVIADO
+g21|ya no le diga nada a Nati||ENVIADO
+g22|no le responda que sí||ENVIADO
+g23|dile a Nati que no voy|ENVIADO.*no voy|
+g24|dígale a Nati que mejor no voy|ENVIADO.*mejor no voy|
+g25|dile a mamita que ya no voy|ENVIADO.*ya no voy|
+g26|dígale a mamita que no me espere|ENVIADO.*no me espere~ENVIADO.*no me esperes|
+g27|dile a Nati que no me llame|ENVIADO.*no me llame|llamada=si
+g28|dile a Nati que espere|ENVIADO.*esper|
+g29|dile a Nati que no era para ella|ENVIADO.*no era para|
+g30|pregúntale a Nati si no viene|ENVIADO.*no viene~ENVIADO.*no vienes|
+g31|llama a mamita que no me contesta el chat|llamando a Mamita|
+g32|¿no me llamas a mamita?|llamando a Mamita|
