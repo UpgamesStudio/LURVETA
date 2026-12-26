@@ -534,6 +534,22 @@ final class Ordenes {
     }
 
     /** ¿Es una pregunta o charla (va a /nexus/chat) y no algo que hacer en el teléfono? */
+    // 0.6.11: ¿la frase pide hacer algo? Un verbo de acción, un infinitivo o un «quiero que / puedes / ayúdame». Sin eso
+    // («la tele», «y entonces le dije que no fuera») no se le pasa al que toca la pantalla, que haría lo que se le ocurra
+    private static final java.util.regex.Pattern TAREA = java.util.regex.Pattern.compile(".*\\b(?:"
+        + "abre|abrir|abrela|abrelo|busca|buscar|buscame|pon|ponme|ponla|ponlo|poner|toca|tocar|entra|entrar|ve a|vete a|ir a|escribe|escribele|escribir|manda|mandale|mandar|envia|enviale|enviar|"
+        + "llama|llamar|llamale|cambia|cambiar|configura|configurar|activa|activar|desactiva|desactivar|quita|quitar|sube|subir|baja|bajar|haz|hazme|hacer|muestra|muestrame|mostrar|"
+        + "mira|mirar|lee|leeme|leer|descarga|descargar|instala|instalar|compra|comprar|reserva|reservar|pide|pedir|agrega|agregar|anade|borra|borrar|elimina|eliminar|guarda|guardar|"
+        + "comparte|compartir|publica|publicar|copia|copiar|pega|pegar|selecciona|cierra|cerrar|apaga|apagar|apagala|apagalo|prende|prender|prendela|prendelo|enciende|encender|"
+        + "desliza|regresa|vuelve|organiza|organizar|programa|programar|crea|crear|graba|grabar|reproduce|reproducir|ayudame|ayuda|necesito|quiero|quisiera|puedes|podrias|"
+        + "dime|cuentame|explicame|traduce|traducir|describe|describir|revisa|revisar|responde|responder|contesta|contestar|marca|marcar|silencia|silenciar|deja|dejame|"
+        + "inicia|iniciar|empieza|empezar|termina|terminar|sigue|seguir|espera|recuerdame|avisame|agenda|agendar|anota|anotar|cancela|cancelar|elige|elegir|escoge|escoger|repite|repitelo|repiteme|olvida|olvidalo|vuelve a"
+        + ")\\b.*");
+    static boolean pareceTarea(String texto) {
+        String l = llano(texto == null ? "" : texto).trim();
+        return !l.isEmpty() && TAREA.matcher(l).matches();
+    }
+
     static boolean esPregunta(String texto) {
         String l = llano(texto).trim();
         return l.startsWith("¿") || l.endsWith("?") || l.matches("^(?:que|como|cual|cuales|cuanto|cuantos|cuanta|cuantas|quien|quienes|donde|cuando|por que|para que|dime|explicame|cuentame|recomiendame|sabes|puedes decirme|hola|gracias|buenos dias|buenas)\\b.*") || l.contains("lurveta");
@@ -661,6 +677,10 @@ final class Ordenes {
         // 0.6.7: «actualízate», «actualiza Nexa», «¿hay una versión nueva?», «instala la actualización»
         // 0.6.8: «¿cuál es el mensaje de hoy?» repite el mensaje del día (lo muestra y lo dice)
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
+        // 0.6.11: volver a prender lo último que se apagó («vuelve a prenderlo», «déjalo como estaba»); «deshazlo» sigue siendo de los recordatorios
+        if (Parecido.llano(original).matches("^(?:no )?(?:vuelve a (?:prender|encender|activar)(?:lo|la)?|"
+            + "(?:prende|enciende|activa)(?:lo|la) otra vez|(?:ponlo|ponla|dejalo|dejala) como estaba|como estaba|arregla lo que apagaste|prende lo que apagaste)(?: (?:otra vez|de nuevo|ya|porfa|por favor))*$"))
+            return "[" + paso("deshacer") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
         String rutina = Rutinas.entender(Parecido.llano(original), original);

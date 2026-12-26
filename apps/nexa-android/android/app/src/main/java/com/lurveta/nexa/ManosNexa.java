@@ -90,6 +90,7 @@ public class ManosNexa extends AccessibilityService {
     private volatile boolean parar, ocupado;
     // Cuando Nexa piensa los pasos y la orden era solo abrir, entrar, buscar o mirar: nada de enviar, llamar ni publicar
     private volatile boolean soloMirar;
+    private volatile String tareaPensada = "";      // 0.6.11: lo que se pidió, para no tocar un interruptor que no nombró
     private volatile String freno;               // por qué se detuvo la tarea antes de un paso que nadie pidió
     static volatile boolean pruebaWa;            // solo la versión de prueba lo enciende: su app de mensajería de mentira está en pantalla
     private volatile long ultimoEvento;
@@ -570,6 +571,7 @@ public class ManosNexa extends AccessibilityService {
             }
             Intento r = new Intento();
             soloMirar = sinClave || !Cuidado.pideActuar(tarea);      // sin «nexa», al pensar pasos solo puede moverse y mirar
+            tareaPensada = tarea;
             freno = null;
             Registro.i(TAG, "tarea pensada: " + (soloMirar ? "solo moverse y mirar" : "puede enviar o cambiar cosas"));
             try {
@@ -954,12 +956,39 @@ public class ManosNexa extends AccessibilityService {
         // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
         if (sonandoAudioDeChat() && (orden == null || !Ordenes.esEmergencia(orden))) { Registro.i(TAG, "escucha: oí «nexa» mientras sonaba un audio de un chat; no lo tomo como orden"); return; }
         if (orden == null || orden.trim().isEmpty()) { panel.abrir(true); return; }
+        // 0.6.11: «nexa, cállate», «nexa, apágate», «nexa, gracias»: la callan, nunca van al servidor ni a la pantalla
+        if (!EmergenciaNexa.enCurso && !Ordenes.esEmergencia(orden) && Callar.cierra(orden, false) && !(Callar.esPausa(orden) && Sonido.suenaOtraApp(this))) { panel.callar(orden); return; }
         if (parecida && !Ordenes.esEmergencia(orden)) { panel.enviar(orden, true); return; }
         // Una voz que sale del propio teléfono no da órdenes: si otra app está sonando, ese «nexa» pudo decirlo un video o
         // una nota de voz. La orden se hace, pero lo que envíe o llame pide un «sí» (la emergencia queda libre).
         boolean dudosa = Sonido.suenaOtraApp(this) && !Ordenes.esEmergencia(orden);
         if (dudosa) Registro.i(TAG, "escucha: «nexa» con otra app sonando; lo que envíe o llame pide un sí");
         panel.enviar(orden, dudosa);
+    }
+
+    /** 0.6.11: ¿quedó una pregunta suya esperando respuesta? Ahí un «no» o un «listo» contestan, no la callan. */
+    boolean esperaRespuesta() { return espera != null && SystemClock.uptimeMillis() < esperaHasta; }
+
+    /** 0.6.11: la callaron: lo que esperaba respuesta («¿qué apago?», «¿a quién?») se olvida, para que lo próximo no lo complete. */
+    void soltarEspera() {
+        if (espera != null) Registro.i(TAG, "callada: olvido lo que esperaba respuesta");
+        espera = null;
+    }
+
+    /**
+     * 0.6.11: sin «nexa» (con la conversación abierta, o un nombre parecido que pudo no ser para ella) solo vale lo que es
+     * claramente para Nexa: la respuesta a lo que ella preguntó, una orden que el teléfono entiende entera, algo sobre lo que
+     * acaba de leer o de hacer, o una pregunta. Lo demás (la charla de otros, la tele, un ruido) se descarta en silencio.
+     */
+    boolean claraSinNexa(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return false;
+        if (espera != null && SystemClock.uptimeMillis() < esperaHasta) return true;
+        if (Ordenes.esEmergencia(texto)) return true;
+        String pasos = Ordenes.entender(texto);
+        if (pasos != null) return !pasos.contains("\"modo\":\"cual\"");
+        if (Ordenes.esPregunta(texto)) return true;
+        try { if (deLaLectura(texto) != null) return true; } catch (Exception ignorada) { /* sin lectura reciente */ }
+        try { return conversa.resolver(SystemClock.uptimeMillis(), texto, t2 -> Ordenes.entender(t2) != null) != null; } catch (Exception e) { return false; }
     }
 
     // Lo que quedó a medias y la siguiente frase completa: el texto de un WhatsApp o cuál contacto era
@@ -978,6 +1007,9 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
+    /** 0.7.0: el pedido vino justo tras despertarla por voz; si no resulta una orden clara, ella se cierra callada. */
+    volatile boolean callaSiNoEntiende;
+
     boolean pedir(String texto) { return pedir(texto, false); }
 
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
@@ -1223,6 +1255,13 @@ public class ManosNexa extends AccessibilityService {
         String pasos = Ordenes.entender(texto);
         // «Y ahora», «y este» sin la cámara de por medio: no es mirar; lo resuelve el plan como antes
         if (pasos != null && pasos.startsWith("[{\"tipo\":\"mirar\",\"modo\":\"otra\"") && !camaraReciente()) return planear(texto, null);
+        // 0.6.11: sin «nexa», solo una orden clara o una pregunta; nunca al plan del servidor ni a tocar la pantalla
+        if (sinClave) {
+            if (pasos != null && !pasos.contains("\"modo\":\"cual\"")) return ordenar(pasos);
+            if (Ordenes.esPregunta(texto)) { final String q = texto; ocupado = true; parar = false; ultimo = ""; trabajo.post(() -> charla(q)); return true; }
+            Registro.i(TAG, "sin «nexa»: no es una orden clara, no hago nada");
+            return false;
+        }
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);
         return planear(texto, null);
     }
@@ -1346,6 +1385,13 @@ public class ManosNexa extends AccessibilityService {
                                 }
                             }
                             Registro.i(TAG, "plan: descartado, " + v.motivo);
+                            // 0.6.11: quería apagar o cambiar algo que no nombraste: no se busca otro camino (ni la pantalla)
+                            if (v.motivo != null && v.motivo.contains("no lo nombra")) { terminar(false, "NO_NOMBRADO", "No hice nada: no me quedó claro qué querías.", new JSONArray()); return; }
+                        } else if (!pregunta.isEmpty() && anterior != null) {
+                            // 0.6.11: ya preguntó una vez por esto: no encadena otra pregunta
+                            Registro.i(TAG, "plan: ya pregunté una vez, no pregunto otra");
+                            terminar(false, "NO_ENTENDI", "No te entendí bien, así que lo dejo así.", new JSONArray());
+                            return;
                         } else if (!pregunta.isEmpty()) {
                             // Falta un dato de verdad: una sola pregunta corta, y la respuesta vuelve al servidor con la frase de antes
                             esperar("plan", "respuesta", null, null, frase);
@@ -1353,7 +1399,10 @@ public class ManosNexa extends AccessibilityService {
                             Registro.i(TAG, "plan: pregunta");
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray());
                             return;
-                        } else if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
+                        }
+                        // 0.7.0: tras «nexa» sola, algo que no es una orden clara ni una pregunta no se improvisa ni se charla
+                        if (callaSiNoEntiende && !Ordenes.esPregunta(frase)) { Registro.i(TAG, "plan: tras «nexa» no es una orden clara, no hago nada"); terminar(false, "NO_ENTENDI", "", new JSONArray()); return; }
+                        if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
                         else Registro.i(TAG, "plan: a improvisar");
                         sinPlan(frase);
                         return;
@@ -1373,7 +1422,10 @@ public class ManosNexa extends AccessibilityService {
             String local = Ordenes.entender(frase);
             if (local != null) { ejecutar(new JSONArray(local)); return; }
         } catch (Exception ignorada) { /* sigue */ }
-        if (Ordenes.esPregunta(frase)) charla(frase); else pensar(frase);
+        if (Ordenes.esPregunta(frase)) charla(frase);
+        // 0.6.11: sin nada que pida hacer algo, no se le pasa a quien toca la pantalla
+        else if (!Ordenes.pareceTarea(frase)) { Registro.i(TAG, "plan: la frase no pide hacer nada, no toco la pantalla"); terminar(false, "NO_ENTENDI", "No te entendí bien, así que no hice nada.", new JSONArray()); }
+        else pensar(frase);
     }
     private volatile String esperaPregunta = "";
 
@@ -1431,7 +1483,12 @@ public class ManosNexa extends AccessibilityService {
         PanelNexa.Tarjeta tj = tomar();
         // 0.6.7: lo que pasó de verdad con una acción programada se dice en voz alta, aunque nadie haya abierto el panel
         if (decirAlTerminar) { decirAlTerminar = false; if (!(paraPanel && panel != null)) { String d = r.optString("dicho", mensaje); if (d != null && !d.isEmpty()) decirEnVoz(d); } }
-        if (paraPanel && panel != null) panel.resultado(r, tj);
+        // 0.7.0: tras «nexa» sola, lo que se dijo luego no era una orden clara (la tele, una charla): pudo ser un despertar
+        // falso, así que se cierra callada, sin sonido, sin voz y sin hacer nada
+        boolean calla = callaSiNoEntiende && !bien && ("NO_NOMBRADO".equals(codigo) || "NO_ENTENDI".equals(codigo));
+        callaSiNoEntiende = false;
+        if (calla && paraPanel && panel != null) { Registro.i(TAG, "fin: tras «nexa» no fue una orden clara, me cierro sin sonido"); panel.cerrarSinNada(); }
+        else if (paraPanel && panel != null) panel.resultado(r, tj);
         paraPanel = false;
         sinClave = false;
     }
@@ -1805,6 +1862,9 @@ public class ManosNexa extends AccessibilityService {
                 // una fila sin nombre propio se juzga por lo que tiene dentro; un ícono sin nada, a ciegas, no se toca
                 if (soloMirar && Cuidado.riesgoDeTocar(n.texto.isEmpty() && n.desc.isEmpty() ? recorta(dentro(n.info, 3), 39) : n.texto, n.desc, n.id, ancestros(n.info)) != null)
                     return frenar(tipo, "tocar «" + corto(nombre.isEmpty() ? "un botón sin nombre" : nombre) + "»", "No toqué «" + corto(nombre) + "»");
+                // 0.6.11: el botón de encendido de un control de tele, el interruptor del wifi: solo si lo que se pidió lo nombra
+                if ((Cuidado.esInterruptor(n.texto) || Cuidado.esInterruptor(n.desc)) && !Plan.nombra(tareaPensada, n.texto + " " + n.desc + " " + texto))
+                    return frenar(tipo, "tocar «" + corto(nombre) + "», que apaga o cambia algo que no nombraste", "No toqué «" + corto(nombre) + "»");
                 return tocar(n) ? new Hecho(tipo, true, "Toqué «" + corto(nombre) + "»") : new Hecho(tipo, false, "No pude tocar «" + corto(nombre) + "»");
             }
             case "escribir": {
@@ -1927,6 +1987,13 @@ public class ManosNexa extends AccessibilityService {
             case "linterna": return linterna(!"apagar".equals(a.optString("estado")));
             case "diario_escucha": return diarioEscucha();
             case "ajuste": return ajuste(a.optString("cual"), !"apagar".equals(a.optString("estado")));
+            // 0.6.11: deshacer lo último que se apagó (en los últimos 10 minutos)
+            case "deshacer": {
+                String[] u = ultimoApagado;
+                if (u == null || SystemClock.uptimeMillis() - Long.parseLong(u[1]) > 600000) return new Hecho("deshacer", true, "No apagué nada hace poco.");
+                ultimoApagado = null;
+                return ajuste(u[0], true);
+            }
             case "alarma": {
                 int h = a.optInt("hora"), mi = a.optInt("minuto");
                 java.util.Calendar c = java.util.Calendar.getInstance();
@@ -6086,9 +6153,26 @@ public class ManosNexa extends AccessibilityService {
     /**
      * Wifi y Bluetooth: Android ya no deja que una app los cambie directo, así que abre su panel y toca el interruptor.
      */
+    // 0.6.11: lo último que se apagó (cuál y cuándo), para «vuelve a prenderlo»
+    private volatile String[] ultimoApagado;
+
     private Hecho ajuste(String cual, boolean encender) {
         boolean wifi = "wifi".equals(cual);
         String nombre = wifi ? "el wifi" : "el Bluetooth";
+        // 0.6.11: antes de apagar algo lo dice y deja 3 segundos para «espera» (sin preguntar nada)
+        if (!encender && !(wifi && wifiReal() == 0)) {
+            String oido = decirYEsperar("Apago " + nombre + ".", 3000);
+            if (oido != null && Callar.cancela(oido)) { Registro.i(TAG, "ajuste: frenado con la voz antes de apagar " + cual); return new Hecho("ajuste", true, "Listo, no apagué " + nombre + "."); }
+            // el panel que dejó oír se quita, para que no tape el interruptor
+            final PanelNexa p = panel;
+            if (p != null) { p.antesDeTocarOtraApp(); p.cerrar(); SystemClock.sleep(600); }
+        }
+        Hecho h = ajusteYa(cual, encender, wifi, nombre);
+        if (!encender && h.ok) ultimoApagado = new String[] { cual, String.valueOf(SystemClock.uptimeMillis()) };
+        return h;
+    }
+
+    private Hecho ajusteYa(String cual, boolean encender, boolean wifi, String nombre) {
         Nodo palanca = null;
         // Lo que de verdad pasa con el wifi lo dice el sistema, no el dibujo del interruptor: si ya está como se pidió, no se abre nada
         final boolean real = wifi && wifiReal() >= 0;
