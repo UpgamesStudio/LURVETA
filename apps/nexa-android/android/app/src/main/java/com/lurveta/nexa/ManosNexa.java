@@ -6739,13 +6739,18 @@ public class ManosNexa extends AccessibilityService {
     /** Lo dice en voz alta desde otro hilo (la descarga, el instalador). */
     void decirEnVozDesdeFuera(String t) { ui.post(() -> decirEnVoz(t)); }
     /** 0.7: una noticia suya (terminó un encargo, quedó el plan) nunca corta a la persona: espera a que acaben de hablar, hasta cinco minutos. */
-    void decirCuandoPueda(final String t) { decirCuandoPueda(t, null, SystemClock.uptimeMillis() + 300_000); }
+    void decirCuandoPueda(final String t) { decirCuandoPueda(t, null, SystemClock.uptimeMillis() + 300_000, null); }
+    void decirCuandoPueda(final String t, final Runnable dicho) { decirCuandoPueda(t, null, SystemClock.uptimeMillis() + 300_000, dicho); }
     /** Lo mismo, con su página: se pone justo antes de decirlo, para que una orden de por medio no se la quite. */
-    void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj) { decirCuandoPueda(t, tj, SystemClock.uptimeMillis() + 300_000); }
-    private void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final long hasta) {
+    void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj) { decirCuandoPueda(t, tj, SystemClock.uptimeMillis() + 300_000, null); }
+    /** Lo que terminó y falta decir sigue anotado hasta unos segundos después de empezar a decirlo: recién encendido, Android puede cerrar a Nexa en ese instante, y al volver lo dice. */
+    private final Map<String, Long> diciendo = new LinkedHashMap<>();
+    boolean yaLoDice(String id) { synchronized (diciendo) { Long t = diciendo.get(id); if (t != null && SystemClock.uptimeMillis() - t < 310_000) return true; diciendo.put(id, SystemClock.uptimeMillis()); return false; } }
+    void quedoDicho(final android.content.SharedPreferences p, final String id) { ui.postDelayed(() -> { if (id.equals(p.getString("por_decir", ""))) p.edit().remove("por_decir").apply(); }, 5000); }
+    private void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final long hasta, final Runnable dicho) {
         ui.post(() -> {
-            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) { if (tj != null) proxima = tj; decirEnVoz(t); } return; }
-            if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, tj, hasta), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
+            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) { if (tj != null) proxima = tj; decirEnVoz(t); } if (dicho != null) dicho.run(); return; }
+            if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, tj, hasta, dicho), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
         });
     }
 

@@ -111,8 +111,9 @@ public class EncargosNexa extends JobService {
         } catch (Exception x) { Registro.w(TAG, "encargos: no se pudo notificar", x); }
         // Recién encendido el celular puede terminar antes de que Nexa pueda hablar: queda por decir, y lo dice alVolver
         ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
-        if (m == null || m.cerrado()) { Registro.i(TAG, "encargos: queda por decir"); p(c).edit().putString("por_decir", e.optString("id")).putLong("por_decir_t", System.currentTimeMillis()).commit(); return; }
-        m.decirCuandoPueda(dicho(e));
+        final String id = e.optString("id"); p(c).edit().putString("por_decir", id).putLong("por_decir_t", System.currentTimeMillis()).commit();
+        if (m == null || m.cerrado()) { Registro.i(TAG, "encargos: queda por decir"); return; }
+        if (!m.yaLoDice(id + dicho(e).hashCode())) m.decirCuandoPueda(dicho(e), () -> m.quedoDicho(p(c), id));
     }
     private static String dicho(JSONObject e) { String[] t = anuncio(e); return t[0] + ": " + Encargos.minus(t[1]).replaceAll("[.]+$", "") + (es(e, "listo") ? ". Dime «léeme el encargo» y te lo cuento." : "."); }
     private static Notification.Builder nota(Context c, String titulo, String texto) {
@@ -128,8 +129,9 @@ public class EncargosNexa extends JobService {
         new Thread(() -> {
             if (hay) mirar(m);
             synchronized (EncargosNexa.class) {   // después de mirar: esa misma mirada pudo dejarlo por decir
-                String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L; if (id.isEmpty() || m.cerrado()) return; p(m).edit().remove("por_decir").commit();
-                if (!vale || m.callado()) return; JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id)) { m.decirCuandoPueda(dicho(l.optJSONObject(i))); return; }
+                String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L; if (id.isEmpty() || m.cerrado()) return;
+                if (!vale || m.callado()) { m.quedoDicho(p(m), id); return; } JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id)) { String d = dicho(l.optJSONObject(i)); if (!m.yaLoDice(id + d.hashCode())) m.decirCuandoPueda(d, () -> m.quedoDicho(p(m), id)); return; }
+                m.quedoDicho(p(m), id);
             }
         }, "nexa-encargos").start();
     }

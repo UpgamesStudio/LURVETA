@@ -127,8 +127,9 @@ final class CreacionesNexa {
         // Se anota antes de decirlo y se borra al decirlo: si Android cierra a Nexa en ese instante (recién encendido pasa), no se pierde
         if (!delante) p(c).edit().putString("por_decir", id).putLong("por_decir_t", System.currentTimeMillis()).commit();
         if (m == null || m.cerrado()) { Registro.i(TAG, "creaciones: queda por decir"); return; }
+        if (!delante && m.yaLoDice(id + anuncio(x, false).hashCode())) return;
         decir(m, x, delante);
-        if (!delante) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (id.equals(p(c).getString("por_decir", ""))) p(c).edit().remove("por_decir").apply(); });
+        if (!delante) m.quedoDicho(p(c), id);
     }
     private static void decir(ManosNexa m, JSONObject x, boolean delante) {
         m.esperarDe(T, delante ? "abierta" : "abrir", x.optString("id")); if (delante) m.proxima = PanelNexa.Tarjeta.sobre("creación"); m.decirEnVozDesdeFuera(anuncio(x, delante));
@@ -152,8 +153,9 @@ final class CreacionesNexa {
             if (hay && mirar(m) && andando(m)) seguir(m);
             synchronized (CreacionesNexa.class) {   // después de mirar: otra pasada pudo dejarla por decir hace un instante
                 String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L;
-                if (id.isEmpty() || m.cerrado()) return; p(m).edit().remove("por_decir").commit();
-                JSONObject x = una(m, id); if (x != null && vale && !m.callado() && !CreacionActivity.mira(id)) decir(m, x, false);
+                if (id.isEmpty() || m.cerrado()) return;
+                JSONObject x = una(m, id); if (x != null && m.yaLoDice(id + anuncio(x, false).hashCode())) return;
+                m.quedoDicho(p(m), id); if (x != null && vale && !m.callado() && !CreacionActivity.mira(id)) decir(m, x, false);
             }
         }, "nexa-creaciones").start();
     }

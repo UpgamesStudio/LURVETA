@@ -519,7 +519,10 @@ public class PruebaOrden extends BroadcastReceiver {
             ManosNexa m = ManosNexa.viva;
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
-            if (i.hasExtra("oido_prueba")) { PanelNexa.pruebaOido = "1".equals(i.getStringExtra("oido_prueba")); Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
+            if (i.hasExtra("oido_prueba")) { String o = i.getStringExtra("oido_prueba"); PanelNexa.pruebaOido = !"0".equals(o) && ("1".equals(o) || "2".equals(o));
+                // «2»: que siga así aunque Android cierre la app
+                try { if ("2".equals(o)) c.openFileOutput("prueba_oido", 0).close(); else c.deleteFile("prueba_oido"); } catch (Exception ignorada) { /* solo pruebas */ }
+                Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
             if (i.hasExtra("oido")) { Log.i("ManosNexa", "prueba: dicho"); m.oidoDePrueba(i.getStringExtra("oido"), false); return; }
             // Tocar un botón de la tarjeta que Nexa tiene puesta sobre otras apps (por lo que vale decir: «listo», «repite»…)
             if (i.hasExtra("boton")) { m.botonDePrueba(i.getStringExtra("boton")); return; }

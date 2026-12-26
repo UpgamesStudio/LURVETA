@@ -296,7 +296,7 @@ final class PanelNexa {
     /** Con un paso de la guía a la vista la hoja no se va por tiempo: la persona está haciéndolo. */
     private boolean esperaGuia() { if (tarjeta == null || !tarjeta.guia || !GuiaNexa.activa()) return false; ui.postDelayed(this.autoCierre, 5000); return true; }
     // Al terminar de hablar espera un momento antes de seguir: si escucha enseguida, oye el final de su propia voz
-    private final Runnable finDeVoz = () -> { if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
+    private final Runnable finDeVoz = () -> { if (diceAhora()) return; if (this.hz != null) this.hz.dijo(); vigilando = false; Runnable r = alCallar; alCallar = null; calloEn = SystemClock.uptimeMillis(); EscuchaNexa.pausa(false); if (r != null) { trasCallar = r; ui.postDelayed(r, 350); } };
     // Lo que seguía a la frase anterior (volver a escuchar, cerrarse): si Nexa empieza a decir otra cosa antes, ya no va
     private Runnable trasCallar;
     /** La callaron o la cerraron: lo que iba a decir enseguida («¿Necesitas algo más?», volver a oír) ya no va. */
@@ -741,10 +741,22 @@ final class PanelNexa {
         s = servicio;
         wm = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
         dp = s.getResources().getDisplayMetrics().density;
+        if (BuildConfig.DEBUG && s.getFileStreamPath("prueba_oido").exists()) pruebaOido = true;      // solo pruebas: Android puede cerrar la app recién encendido el celular
+        iniciaVoz();
+    }
+
+    // ── La voz del teléfono ──
+    // Recién encendido, el motor de voz puede no arrancar a la primera, y Android también lo puede cerrar después. Sin insistir, Nexa quedaba muda hasta reiniciar
+    private int vozVan; private boolean vozEnCamino, vozFin; private String porDecir; private int esperasVoz;
+    private void iniciaVoz() {
+        if (vozEnCamino || vozFin) return;
+        vozEnCamino = true; final TextToSpeech vieja = voz; voz = null; vozLista = false;
+        try { if (vieja != null) vieja.shutdown(); } catch (Exception ignorada) { /* ya no estaba */ }
         try {
-            voz = new TextToSpeech(s, st -> {
-                vozLista = st == TextToSpeech.SUCCESS;
-                if (!vozLista) return;
+            voz = new TextToSpeech(s, st -> ui.post(() -> {
+                vozEnCamino = false; vozLista = st == TextToSpeech.SUCCESS && voz != null; if (vozFin) return;
+                if (!vozLista) { vozFalla(); return; }
+                if (vozVan > 0) Registro.i(TAG, "panel: la voz del teléfono volvió"); vozVan = 0;
                 Sonido.comoAsistente(voz);
                 voz.setLanguage(new Locale("es", Locale.getDefault().getCountry()));
                 Sonido.elegirVoz(voz);          // 0.6.9: la más natural que tenga el teléfono, sin internet
@@ -754,8 +766,23 @@ final class PanelNexa {
                     @Override public void onDone(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
                     @Override public void onError(String id) { ui.removeCallbacks(finDeVoz); ui.post(finDeVoz); }
                 });
-            });
-        } catch (Exception e) { voz = null; }
+            }));
+        } catch (Exception e) { voz = null; vozEnCamino = false; vozFalla(); }
+    }
+    private void vozFalla() { long en = Math.min(60_000L, 2000L << Math.min(vozVan++, 5)); Registro.w(TAG, "panel: la voz del teléfono no arrancó, lo intento otra vez en " + en / 1000 + " s"); ui.postDelayed(this::iniciaVoz, en); }
+    /** Lo que quedó esperando a que la voz arranque: lo dice apenas se pueda. true: todavía no ha terminado de hablar. */
+    private boolean diceAhora() {
+        String d = porDecir; if (d == null) return false;
+        if (!vozLista && esperasVoz++ < 25) { ui.postDelayed(finDeVoz, 400); return true; }
+        porDecir = null; return vozLista && suena(d);
+    }
+    private boolean suena(String dicho) {
+        float ritmo = Ajustes.ritmo(s);
+        try { voz.setSpeechRate(ritmo); } catch (Exception ignorada) { /* el motor no deja cambiarlo */ }
+        if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) return false;
+        ui.postDelayed(finDeVoz, (long) ((1500 + dicho.length() * 85L) / Math.min(1f, ritmo)) + 4000);
+        vigilarVoz();                                   // 0.6.11: también en la última frase, para que «cállate» la pare
+        return true;
     }
 
     private int px(float v) { return (int) (v * dp); }
@@ -2761,7 +2788,7 @@ final class PanelNexa {
         if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         alCallar = despues;
         // Un texto largo se dice por partes: lo primero ahora y, si dices «sigue», lo demás
-        String dicho = t;
+        String dicho = t; porDecir = null;
         resto = "";
         int parrafo = t.indexOf("\n\n");
         if (parrafo > 20 && t.length() > 170) {                  // lo importante primero; el detalle, solo si lo pide
@@ -2789,12 +2816,10 @@ final class PanelNexa {
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
         if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
-        if (voz == null || !vozLista || dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
-        float ritmo = Ajustes.ritmo(s);
-        try { voz.setSpeechRate(ritmo); } catch (Exception ignorada) { /* el motor no deja cambiarlo */ }
-        if (voz.speak(dicho, TextToSpeech.QUEUE_FLUSH, null, "nexa") != TextToSpeech.SUCCESS) { ui.postDelayed(finDeVoz, 400); return; }
-        ui.postDelayed(finDeVoz, (long) (tope / Math.min(1f, ritmo)) + 4000);
-        vigilarVoz();                                   // 0.6.11: también en la última frase, para que «cállate» la pare
+        if (dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
+        if (vozLista && voz != null && suena(dicho)) return;
+        if (vozLista) { Registro.w(TAG, "panel: Android cerró la voz del teléfono, la arranco otra vez"); iniciaVoz(); }
+        porDecir = dicho; esperasVoz = 0; ui.postDelayed(finDeVoz, 400);
     }
 
     // No escuchó nada: lo dice, vuelve a intentar una vez y después se cierra sola
@@ -2916,6 +2941,7 @@ final class PanelNexa {
         quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitar(tarjetaBloq); quitarOyendo(); if (sosten != null) sosten.quitar();
         panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
+        vozFin = true;
         if (voz != null) { try { voz.shutdown(); } catch (Exception ignorada) { /* ya cerrado */ } voz = null; }
         vigilando = false;
         if (tonos != null) { try { tonos.release(); } catch (Exception ignorada) { /* ya suelto */ } tonos = null; }
