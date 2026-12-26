@@ -1,5 +1,6 @@
 # Tramo 56 (temporal, fila 12): la hoja de llamada con la letra normal y al doble, antes y después del cambio del aro
 preparar
+$ADB shell cmd notification allow_listener $QUIEN/com.lurveta.nexa.MensajesNexa; sleep 3
 P='panel: pantalla|cortes'
 gancho "--es wa_prueba 1" 1; gancho "--es oido_prueba 1" 1
 llama() { # archivo antes(1|0) datos
