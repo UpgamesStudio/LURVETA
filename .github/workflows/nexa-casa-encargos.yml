@@ -1,0 +1,68 @@
+# La casa de Nexa trabajando: instala el navegador y la fila de encargos como en un servidor, contra un Lurveta de prueba, y la
+# corta a propósito. Sin secretos, sin servicios de pago y sin cuentas.
+name: Casa de Nexa · encargos
+
+on:
+  pull_request:
+    paths:
+      - 'apps/lurveta-os-gafas/servidor/encargos.sh'
+      - 'apps/lurveta-os-gafas/servidor/encargos/**'
+      - 'apps/lurveta-os-gafas/pruebas/encargos*.js'
+      - '.github/workflows/nexa-casa-encargos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexa-casa-encargos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  encargos:
+    name: Instalar y trabajar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      # La fila vive en el servidor de Lurveta. Cuando esa rama se una, aquí va main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/nexa-encargos-servidor
+          path: con-fila
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: con-fila
+      - name: Instalar y probar
+        run: |
+          mkdir -p salida
+          sudo env "PATH=$PATH" CON_INTERNET=1 node apps/lurveta-os-gafas/pruebas/encargos.js docker con-fila salida
+      - if: always()
+        run: '{ echo "\`\`\`"; cat salida/resultado-encargos.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; cat salida/resultado-encargos.txt'
+
+  medida:
+    name: Cuánto gasta cada encargo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/nexa-encargos-servidor
+          path: con-fila
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: con-fila
+      - run: sudo env "PATH=$PATH" node apps/lurveta-os-gafas/pruebas/encargos-medida.js con-fila salida 1,4,8
+      - if: always()
+        run: '{ echo "\`\`\`"; cat salida/medida-encargos.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
