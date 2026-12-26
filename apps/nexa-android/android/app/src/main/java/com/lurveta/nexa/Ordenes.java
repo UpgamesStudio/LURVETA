@@ -512,7 +512,7 @@ final class Ordenes {
             || m("(?:la pantalla )?(?:esta |se ve )?(?:muy |demasiado )brillante(?: la pantalla)?|me (?:encandila|ciega|molesta)(?: la pantalla| el brillo)?", l) != null)
             return poco ? paso("brillo", "direccion", "bajar", "poco", "1") : paso("brillo", "direccion", "bajar");
         // Silencio
-        if (m("silencio|en silencio|sin sonido|mute|mutea(?:lo|la)?|silencia(?:lo|la|r)?(?: (?:el|la|mi) (?:celular|telefono|volumen|musica|sonido))?|quita(?:le)? el (?:sonido|volumen)|pon(?:lo|la)?(?: el (?:celular|telefono))? en silencio|(?:pon(?:lo)? (?:el |en )?)?modo silencio(?:so)?|" + SON + " (?:en|a) cero", l) != null) return paso("volumen", "nivel", "0");
+        if (m("silencio|en silencio|sin sonido|mute|mutea(?:lo|la)?|silencia(?:lo|la|r)?(?: (?:el|la|mi) (?:celular|telefono|volumen|musica|sonido))?|quita(?:le)? el (?:sonido|volumen)|deja(?:lo|la)?(?:me)?(?: (?:el |mi )?(?:celular|cel|telefono))? en silencio|pon(?:lo|la)?(?: el (?:celular|telefono))? en silencio|(?:pon(?:lo)? (?:el |en )?)?modo silencio(?:so)?|" + SON + " (?:en|a) cero", l) != null) return paso("volumen", "nivel", "0");
         // Volumen a un nivel
         if ((x = m("(?:pon|ponle|ponme|deja|dejame|sube|subele|baja|bajale|quiero|coloca)?(?: (?:el|al|le))? ?" + SON + DE_QUE + " (?:al|a|en|hasta)(?: el| la)? ?" + NIVEL, l)) != null) return paso("volumen", "nivel", pct(x.group(1)));
         if ((x = m(SON + " (maximo|minimo|medio|full)", l)) != null) return paso("volumen", "nivel", pct(x.group(1)));
@@ -665,6 +665,12 @@ final class Ordenes {
     }
     static String entender(String texto) {
         String p = entiende(texto);
+        // De usted o con cortesía: la misma orden, de tú. Solo si así como la dijo no se entendió
+        if (p == null && texto != null) { String tu = DeUsted.aTu(texto); if (!tu.isEmpty() && !tu.equalsIgnoreCase(texto.trim())) { p = entiende(tu); if (p != null) texto = tu; }
+            // «…que estoy en misa», «…que me voy a dormir»: el motivo no cambia la orden. Solo en ajustes del celular, nunca en un recado
+            if (p == null) { String corta = DeUsted.sinMotivo(tu); if (corta != null) { String q = entiende(corta); if (q != null && q.matches("(?:[\\[,]\\{\"tipo\":\"(?:volumen|brillo|linterna|media|bloquear|apagar|ajuste)\"[^}]*\\})+\\]")) { p = q; texto = corta; } } } }
+        // «Llama a Nati que estoy en misa»: el contacto es Nati
+        if (p != null && p.startsWith("[{\"tipo\":\"llamar\"") && p.contains(" que ")) { String corta = DeUsted.sinMotivo(texto); if (corta != null) { String q = entiende(corta); if (q != null && q.startsWith("[{\"tipo\":\"llamar\"")) p = q; } }
         // «Búscame si hay entradas y me cuentas»: que conteste ella; abrir Google no le sirve a quien no ve la pantalla
         return p != null && p.startsWith("[{\"tipo\":\"buscar\"") && p.indexOf("\"tipo\"", 10) < 0 && !p.contains("\"donde\":\"") && Encargos.quiereOir(texto) ? null : p;
     }
@@ -899,7 +905,7 @@ final class Ordenes {
             else if (m("(?:pausa|pausar|para|deten|pausalo|pausala|paralo|parala|detenlo|detenla|ponle pausa|ponlo en pausa|ponla en pausa)(?: (?:el |la |ese |esa |este |esta )?(?:musica|cancion|video|audio|pelicula|peli))?|(?:apaga|quita|calla) (?:la )?(?:musica|cancion)", l) != null) p = paso("media", "tecla", "pausa");
             else if (m("(?:siguiente|(?:pon |pasa a |pasa al |pasa )?(?:la |el )?(?:siguiente|otra|otro|proxima|proximo|que sigue)(?: cancion| video)?|pasa (?:la|de|esa) cancion|cambia (?:la|de|esa) cancion|otra cancion|otro video)", l) != null) p = paso("media", "tecla", "siguiente");
             else if (m("(?:anterior|(?:pon )?(?:la )?(?:cancion )?anterior|(?:devuelve|devuelvete|devuelveme|regresa|regresame|retrocede|vuelve)(?: a)?(?: la| esa| una)? cancion(?: anterior| de antes)?|la (?:cancion )?de antes)", l) != null) p = paso("media", "tecla", "anterior");
-            else if (m("(?:reproduce|reanuda|continua|reanudalo|continualo|dale play|quitale la pausa|sigue reproduciendo)(?: (?:la |el )?(?:musica|video|cancion))?", l) != null) p = paso("media", "tecla", "play");
+            else if (m("(?:reproduce|reanuda|continua|reanudalo|continualo|dale play|quitale la pausa|sigue reproduciendo)(?: (?:la |el )?(?:musica|video|cancion))?|sigue (?:con )?(?:la|el|esa|ese) (?:musica|video|cancion)", l) != null) p = paso("media", "tecla", "play");
             // Poner un video: «pon videos de gatos en TikTok», «pon el tráiler de Dune en YouTube»
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame|ver|quiero ver|quiero mirar|mirar)(?: (?:el|un|unos|los|algun|algunos))? videos? (?:de |del |sobre )?(.+?)(?: (?:en|por) (youtube|tiktok|tik tok))?", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", x.group(2));
             else if ((x = m("(?:pon|ponme|reproduce|coloca|muestrame)(?: la cancion| el tema| el video| a)? (.+) (?:en|por) (tiktok|tik tok)", l)) != null) p = paso("video", "texto", orig(o, x, 1), "app", "tiktok");
