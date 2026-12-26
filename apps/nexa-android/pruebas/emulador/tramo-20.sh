@@ -17,14 +17,16 @@ PY
 SIEMPRE="$($ADB shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | tr -d '\r')"; echo "el inicio de siempre: $SIEMPRE"
 $ADB shell cmd notification allow_listener $N/$N.MensajesNexa || true
 for p in READ_CALENDAR WRITE_CALENDAR; do $ADB shell pm grant $N android.permission.$p > /dev/null 2>&1 || true; done
-gancho "--es oido_prueba 1" 1; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+# Nexa lista de verdad (contesta lo que ve), y otra vez con sus ganchos de prueba: se pierden cada vez que Android la reinicia
+lista() { local i m; for i in $(seq 1 30); do m="lista$RANDOM"; gancho "--es que_se_ve $m" 1; [ "$($ADB logcat -d -s NexaVe | grep -c "fin $m")" -gt 0 ] && break; done; gancho "--es oido_prueba 1" 1; gancho "--es wa_prueba 1" 1; }
+lista; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== 0.7 LURVETA OS DE INICIO ==="
 
 # 1. Con la voz se abre, y no queda de inicio hasta que la persona lo diga
-gancho "--es wa_prueba 1" 1                        # lo que llega a Mensajes solo se mira con las apps de mentira puestas
 gancho "--es otra_aviso 'id=81;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Rosa;texto=Vienes hoy? Hice sancocho'" 2
 gancho "--es otra_aviso 'id=82;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Tienda;texto=Tu codigo de acceso es 905527'" 2
 gancho "--es oido 'gracias'" 2
+$ADB shell "kill -9 \$(pidof $N:inicio) \$(pidof $N)"; sleep 3; lista; echo "en frío: inicio $($ADB shell pidof $N:inicio | tr -d '\r' | grep -c .)"
 decir 'nexa pon Lurveta OS' 1
 espera_n 'panel: dice «Este es Lurveta OS' 1 25; sleep 3
 echo "al frente: $(al_frente)"; echo "tu inicio: $(se_ve 'Usar como mi inicio')"; foto e20-01-tu-inicio
@@ -33,7 +35,7 @@ $ADB shell input keyevent 3; sleep 3; echo "sin ponerlo: $(al_frente)"
 marca 'SE ABRE' "$P" 40; $ADB logcat -c || true
 
 # 2. Puesto de inicio: se conectan solos y la burbuja se guarda
-$ADB shell pm enable $N/com.lurveta.os.Casa > /dev/null; $ADB shell cmd role add-role-holder android.app.role.HOME $N; sleep 1
+$ADB shell pm enable $N/com.lurveta.os.Casa > /dev/null; $ADB shell cmd role add-role-holder android.app.role.HOME $N; sleep 3; lista
 decir 'nexa recuerdame a las 11 y 50 de la noche llamar al taller' 5; gancho "--es oido 'gracias'" 3
 $ADB shell input keyevent 3; espera_n 'inicio: al frente' 1 25; sleep 4
 echo "botón de inicio: $(al_frente)"; echo "ofrece nexa: $(se_ve 'nexa')"; foto e20-02-inicio

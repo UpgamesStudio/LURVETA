@@ -703,6 +703,10 @@ final class Ordenes {
         String casa = OrdenInicio.entender(Parecido.llano(original));
         if (casa != null) return "[" + casa + "]";
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
+        // 0.6.11: volver a prender lo último que se apagó («vuelve a prenderlo», «déjalo como estaba»); «deshazlo» sigue siendo de los recordatorios
+        if (Parecido.llano(original).matches("^(?:no )?(?:vuelve a (?:prender|encender|activar)(?:lo|la)?|"
+            + "(?:prende|enciende|activa)(?:lo|la) otra vez|(?:ponlo|ponla|dejalo|dejala) como estaba|como estaba|arregla lo que apagaste|prende lo que apagaste)(?: (?:otra vez|de nuevo|ya|porfa|por favor))*$"))
+            return "[" + paso("deshacer") + "]";
         if (Parecido.llano(original).matches("^(?:y )?(?:actualizate|actualizese|actualiza(?:te)?(?: a)? (?:nexa|la app|la aplicacion|tu app|tu aplicacion)|actualizar (?:nexa|la app)|(?:instala|instalame|descarga|descargame|baja|bajame|pon|ponme)(?: la)? (?:actualizacion|version nueva|nueva version|ultima version)(?: de nexa)?|(?:busca|buscar|mira si hay|revisa si hay|hay)(?: alguna| una)? (?:actualizacion(?:es)?|version nueva|nueva version)(?: de nexa)?|(?:quiero |hay que )?actualizar(?:la|te)?|actualizala|ya actualizate)$"))
             return "[" + paso("actualizar") + "]";
         // 0.7, láminas 13 y 15: su día, una publicación frente a otra, alertas y el informe de la semana. Antes que los números sueltos

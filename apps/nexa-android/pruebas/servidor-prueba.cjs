@@ -264,7 +264,13 @@ http.createServer((req, res) => {
       console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
       if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
-      if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
+      // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
+      if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
+      else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };
+      // 0.6.11: un modelo que se equivoca y quiere apagar el wifi o tocar «Apagar» con una frase que no lo pide (así pasó en su teléfono)
+      else if (/le dije que no fuera|que partido tan bueno/.test(f)) r = { pasos: [{ tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }] };
+      else if (/ya ni se que decir/.test(f)) r = { pasos: [{ tipo: 'tocar', texto: 'Apagar' }] };
+      else if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
       else if (/algo tranquilo/.test(f)) r = { pasos: [{ tipo: 'volumen', nivel: 30 }, { tipo: 'brillo', direccion: 'bajar', poco: true }] };
       else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
       else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)

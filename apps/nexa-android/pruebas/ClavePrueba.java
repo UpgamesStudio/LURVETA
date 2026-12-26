@@ -62,6 +62,17 @@ public class ClavePrueba {
         // El atajo de siempre sigue igual
         ok("exacta devuelve null sin la palabra", Clave.exacta("abre Spotify") == null);
         ok("parecida no vale para la palabra exacta en medio", Clave.parecida("bueno nexa sube el volumen") == null);
+        // 0.6.11: llamarla no es nombrarla en una charla
+        oye("nombrarla en una charla no la despierta", null, false, "ayer nexa me apagó la tele");
+        oye("«le dije a nexa que…» tampoco", null, false, "le dije a nexa que pusiera música");
+        oye("«mi hermana dice que nexa es muy chismosa» tampoco", null, false, "mi hermana dice que nexa es muy chismosa");
+        oye("«bueno nexa, sube el volumen» sí", "sube el volumen", false, "bueno nexa, sube el volumen");
+        oye("«ay oye nexa, qué hora es» sí", "qué hora es", false, "ay oye nexa, qué hora es");
+        oye("«nexa» sola sí", "", false, "nexa");
+        oye("«¿qué hora es, nexa?» sí, con cuidado (solo una orden clara)", "que hora es", true, "¿qué hora es, nexa?");
+        oye("«pon música nexa» sí, con cuidado", "pon musica", true, "pon música nexa");
+        oye("una frase larga que acaba en nexa no", null, false, "y eso fue lo que me dijo el señor de la tienda ayer con nexa");
+        oye("«nitza» al empezar sigue valiendo, con cuidado", "pon música", true, "nitza pon música");
         System.out.println(bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }
