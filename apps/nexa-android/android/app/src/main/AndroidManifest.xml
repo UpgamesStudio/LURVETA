@@ -31,6 +31,30 @@
         </activity>
 
         <!-- Revisión periódica de avisos de Lurveta (AvisosNexa). Solo el sistema puede arrancarla. -->
+        <!-- Recordatorios: la alarma del próximo, los botones de su notificación y el encendido del teléfono. No exportado. -->
+        <receiver
+            android:name=".RecordatorioAviso"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- La cámara de Nexa: una pantalla que toma la foto y se cierra. Tarea aparte, para volver a lo que la persona tenía abierto. -->
+        <activity
+            android:name=".CamaraNexa"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.lurveta.nexa.camara"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:turnScreenOn="true" />
+
         <service
             android:name=".AvisosJob"
             android:permission="android.permission.BIND_JOB_SERVICE"
@@ -53,6 +77,18 @@
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/manos_nexa" />
+        </service>
+
+        <!-- Leer los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones (MensajesNexa). Apagado hasta que
+             el dueño del teléfono le da el «acceso a notificaciones» en Ajustes; solo el sistema puede enlazarlo. -->
+        <service
+            android:name=".MensajesNexa"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
     </application>
 
@@ -105,7 +141,31 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- Alarmas y temporizadores en la app de reloj del teléfono («pon una alarma a las 7») -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- «Nexa, prende el celular»: encender la pantalla cuando se le pide por voz -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Emergencia («nexa, ayuda»): escribirles por SMS a los contactos de emergencia, con la ubicación. La ubicación
+         también con la app cerrada, porque la ayuda se pide por voz sobre cualquier app. Vibrar: la cuenta atrás de los
+         tres toques al volumen. Android pregunta cada permiso en la pantalla de Emergencia de la app. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Recordatorios y citas: alarma exacta, para que suenen a su hora con la app cerrada y el teléfono en reposo.
+         Calendario: solo para dejar también ahí las citas, y solo si la persona lo enciende en la app. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Cámara: de cuánto es un billete, leer un papel y qué hay al frente. Las fotos no se guardan. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 </manifest>

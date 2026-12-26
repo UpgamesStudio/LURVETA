@@ -7,14 +7,18 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "0.3.0"
+        versionCode 5
+        versionName "0.5.0"
+        // El lector de letras (cámara) trae código nativo por arquitectura: van las de los teléfonos de hoy y la del emulador
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Firma de publicación: solo si el entorno trae el almacén de claves (secretos del repositorio en GitHub Actions).
-    // Sin él se compila la versión de prueba, que se instala a mano igual.
+    // Firma: solo si el entorno trae el almacén de claves (GitHub Actions). Puede venir de los secretos
+    // NEXA_KEYSTORE_* o de la frase NEXA_FIRMA, que herramientas/firma.py convierte siempre en la misma llave.
+    // Con él, la versión de prueba también sale con esa firma, así cada APK se instala encima de la anterior.
+    // Sin él se compila con la firma de prueba de la máquina, que cambia de una compilación a otra.
     signingConfigs {
         if (System.getenv("NEXA_KEYSTORE")) {
             release {
@@ -26,6 +30,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (System.getenv("NEXA_KEYSTORE")) signingConfig signingConfigs.release
+        }
         release {
             if (System.getenv("NEXA_KEYSTORE")) signingConfig signingConfigs.release
             minifyEnabled false
@@ -46,6 +53,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Leer letras en una foto dentro del teléfono (billetes, papeles): el modelo viaja en la app, no usa internet
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation project(':capacitor-cordova-android-plugins')
 }
 

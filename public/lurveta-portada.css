@@ -87,28 +87,29 @@ html[data-modo="claro"] .v3l-btn2:not(.v3l-hero .v3l-btn2):not(.v3l-sec-osc) { b
 .v3l-tira .lp-proy span { display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--v3l-tx3); }
 .v3l-tira .lp-proy b { font-size:13px; font-weight:500; color:var(--v3l-tx); white-space:nowrap; }
 
-/* Video de presentación (vertical, en bucle). Sin marco: los cuatro bordes se funden con el fondo, por eso la sección es
-   siempre oscura, como la portada que tiene encima. Abajo el fundido tapa la línea «Pantallas reales…» del propio video;
-   por eso va escrita debajo (.v3l-pres-nota). Sin JS quedan los controles del navegador. */
+/* Videos de presentación (verticales, en bucle): el primero bajo la portada y otro (.v3l-pres2) antes de «Para creadores».
+   Sin marco: los cuatro bordes se funden con el fondo, por eso la sección es siempre oscura, como la portada. Abajo, el primero
+   se funde más tarde para que se lea su línea «Pantallas reales…» del final. Sin JS quedan los controles del navegador. */
 .v3l-pres { --v3l-tx:#F4F1EC; --v3l-tx2:#B8B1A8; --v3l-tx3:#A39C93; --v3l-ac:#F2A65A; max-width:none; padding:56px max(24px,calc(50% - 356px)) 0; overflow:hidden; background:#07070A; color:#F4F1EC; }
 html[data-modo="claro"] .v3l-pres { padding-bottom:48px; }
 .v3l-pres .v3l-h2 em { white-space:nowrap; color:#F2A65A!important; }
 .v3l-pres-video { margin:6px -24px 0; }
-.v3l-pres-marco { position:relative; width:min(100%,460px,50.5svh); margin:0 auto; aspect-ratio:624/1112; }
+.v3l-pres-marco { position:relative; width:min(100%,460px,50.5svh); margin:0 auto; aspect-ratio:9/16; }
 .v3l-pres-marco :is(img,video) { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; mix-blend-mode:lighten;   /* el negro del video es más oscuro que el fondo: así no se nota ni como una sombra */
   --lados:linear-gradient(90deg,transparent,rgba(0,0,0,.12) 2%,rgba(0,0,0,.45) 4%,rgba(0,0,0,.82) 6%,#000 8.5%,#000 91.5%,rgba(0,0,0,.82) 94%,rgba(0,0,0,.45) 96%,rgba(0,0,0,.12) 98%,transparent);
-  --alto:linear-gradient(180deg,transparent,rgba(0,0,0,.12) 2.5%,rgba(0,0,0,.5) 6%,rgba(0,0,0,.88) 9%,#000 11.5%,#000 84%,rgba(0,0,0,.86) 87%,rgba(0,0,0,.45) 91%,rgba(0,0,0,.1) 94%,transparent 95.6%);
+  --alto:linear-gradient(180deg,transparent,rgba(0,0,0,.12) 2.5%,rgba(0,0,0,.5) 6%,rgba(0,0,0,.88) 9%,#000 11.5%,#000 94.6%,rgba(0,0,0,.82) 96%,rgba(0,0,0,.45) 97.6%,rgba(0,0,0,.12) 99%,transparent);
   -webkit-mask-image:var(--lados),var(--alto); -webkit-mask-composite:source-in; mask-image:var(--lados),var(--alto); mask-composite:intersect; }
+.v3l-pres2 { margin-top:64px; }
+.v3l-pres2 .v3l-pres-marco :is(img,video) { --alto:linear-gradient(180deg,transparent,rgba(0,0,0,.12) 2.5%,rgba(0,0,0,.5) 6%,rgba(0,0,0,.88) 9%,#000 11.5%,#000 84%,rgba(0,0,0,.86) 88%,rgba(0,0,0,.45) 93%,rgba(0,0,0,.12) 97.5%,transparent); }
 .v3l-pres-listo .v3l-pres-marco video { opacity:0; transition:opacity .6s ease; }
 .v3l-pres-listo.v3l-en-video .v3l-pres-marco video { opacity:1; }
 .v3l-pres-listo.v3l-en-video .v3l-pres-marco img { opacity:0; transition:opacity .6s ease; }   /* si no, el texto de la imagen se vería por los bordes fundidos */
 .v3l-pres-toque { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }   /* todo el video es el botón del sonido: sin nada visible, con nombre para lector de pantalla y foco de teclado */
 body.v3l .v3l-pres-toque:focus-visible { outline-offset:-14px; border-radius:28px; }
-.v3l-pres-toque[hidden], .v3l-pres-enlace[hidden] { display:none; }
+.v3l-pres-toque[hidden], .v3l-pres-enlace[hidden], .v3l-pres-marco video[hidden] { display:none; }
 .v3l-pres-play { display:none; position:absolute; left:50%; top:44.8%; width:76px; height:76px; margin:-38px 0 0 -38px; padding-left:3px; border-radius:50%; align-items:center; justify-content:center; background:#F2A65A; color:#0B0A0C; box-shadow:0 18px 40px -12px rgba(242,166,90,.6); pointer-events:none; }   /* solo si no puede arrancar solo; justo sobre el punto de luz de la primera escena */
 .v3l-pres-listo.v3l-parado .v3l-pres-play { display:flex; }
-.v3l-pres-enlace { position:absolute; left:25%; top:65.6%; width:50%; height:8.6%; border-radius:999px; }   /* sobre el botón «Crea tu cuenta gratis» que aparece dibujado al final */
-.v3l-pres-nota { position:relative; margin:-14px 24px 0; text-align:center; font-size:11.5px; line-height:1.4; color:var(--v3l-tx3); }
+.v3l-pres-enlace { position:absolute; left:24%; top:67.6%; width:52%; height:8%; border-radius:999px; }   /* sobre el botón «Crea tu cuenta gratis» que aparece dibujado al final */
 
 /* ¿Quién eres hoy? */
 .v3l-who { margin-top:22px; display:grid; gap:12px; }

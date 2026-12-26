@@ -13,6 +13,16 @@ function permitido(req, origenes = []) {
     // Las peticiones fetch del mismo origen pueden omitir Origin en GET.
     return req.get('sec-fetch-site') === 'same-origin';
 }
+/**
+ * Orígenes que pueden usar la sesión por cookie: solo la web, por https. En producción quedan fuera los de las apps
+ * (https://localhost): usan Bearer, y ese origen lo puede servir cualquier programa instalado en el equipo de la persona.
+ */
+function origenesWeb(origenes, produccion = process.env.NODE_ENV === 'production') {
+    return (origenes || []).filter(o => {
+        const esLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(o);
+        return esLocal ? !produccion : /^https:\/\//i.test(o);
+    });
+}
 function nombre(req, tipo) { return (req.secure ? '__Host-' : '') + nombres[tipo]; }
 function leer(req, tipo) {
     const clave = nombre(req, tipo) + '=';
@@ -57,4 +67,4 @@ function leerSocket(req, origenes = []) {
     const partes = String(req.headers.cookie || '').split(';').map(x => x.trim()).filter(x => validos.some(n => x.startsWith(n + '=')));
     return partes.length === 1 ? partes[0].slice(partes[0].indexOf('=') + 1) : undefined;
 }
-module.exports = { HEADER, solicita, leer, escribir, borrar, proteger, registrarPrueba, leerSocket, webActiva };
+module.exports = { HEADER, solicita, leer, escribir, borrar, origenesWeb, proteger, registrarPrueba, leerSocket, webActiva };

@@ -178,6 +178,16 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         }
     }
 
+    // Un tono corto al abrir el oído y otro al cerrarlo, para quien no mira la pantalla (se apagan en los ajustes de voz)
+    private android.media.ToneGenerator tonos;
+    private void tono(boolean abre) {
+        if (!Ajustes.sonidos(actividad)) return;
+        try {
+            if (tonos == null) tonos = new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 45);
+            tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
+        } catch (Exception ignorada) { /* sin tonos en este teléfono */ }
+    }
+
     @JavascriptInterface
     public void dejarDeEscuchar() {
         actividad.runOnUiThread(() -> {
@@ -191,7 +201,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
             ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0);
         }
-        @Override public void onReadyForSpeech(Bundle params) { avisar("oido-listo", null); }
+        @Override public void onReadyForSpeech(Bundle params) { tono(true); avisar("oido-listo", null); }
         @Override public void onBeginningOfSpeech() { }
         @Override public void onRmsChanged(float rms) {
             long ahora = System.currentTimeMillis();
@@ -204,6 +214,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         @Override public void onError(int error) {
             if (!escuchando) return;            // lo canceló la propia app
             escuchando = false;
+            tono(false);
             String c = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "silencio"
                 : error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "sin-permiso"
                 : error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || error == SpeechRecognizer.ERROR_SERVER ? "red"
@@ -212,6 +223,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         }
         @Override public void onResults(Bundle results) {
             escuchando = false;
+            tono(false);
             avisar("oido-final", dato("texto", mejor(results)));
         }
         @Override public void onPartialResults(Bundle partial) {

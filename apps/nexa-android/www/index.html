@@ -2,19 +2,31 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- La app solo carga su propio código, solo habla con api.lurveta.com y no ejecuta nada que venga en una respuesta. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://api.lurveta.com; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#050506">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- La app solo carga su propio código y su propia letra, solo habla con api.lurveta.com y no ejecuta nada que venga en una respuesta. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src https://api.lurveta.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#09090B">
 <meta name="color-scheme" content="dark">
 <title>Nexa</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="orbita/orbita.css">
 <link rel="stylesheet" href="nexa.css">
 </head>
 <body>
-<div id="app" class="app" aria-live="off"></div>
+<div id="app" class="app"></div>
+<!-- El diseño Órbita: primero las piezas, después las pantallas, y de último quien las conecta con el teléfono y el servidor -->
+<script src="orbita/nucleo.js"></script>
+<script src="orbita/aro.js"></script>
+<script src="orbita/dial.js"></script>
+<script src="orbita/piezas.js"></script>
+<script src="orbita/orden.js"></script>
+<script src="orbita/senales.js"></script>
+<script src="orbita/escena.js"></script>
+<script src="orbita/pantallas.js"></script>
+<script src="orbita/recordatorios.js"></script>
+<script src="orbita/ayuda.js"></script>
+<script src="orbita/camara.js"></script>
+<script src="orbita/mensajes.js"></script>
+<script src="orbita/conversa.js"></script>
 <script src="nexa.js"></script>
 </body>
 </html>

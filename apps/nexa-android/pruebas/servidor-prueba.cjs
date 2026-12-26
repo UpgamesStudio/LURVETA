@@ -11,6 +11,7 @@ const hex = n => Math.floor(n).toString(16).padStart(8, '0') + '0'.repeat(16);
 
 // Subidas de prueba: lo que la app manda por partes se guarda aquí para comprobar tamaño y huella
 const subidas = {};
+let FOTO = 'no';   // /nexus/pantalla: «no» = servidor sin esa pieza (404); «si», «grande» (413 una vez) o «rapido» (429 una vez)
 const PARTE = 1048576;
 
 http.createServer((req, res) => {
@@ -66,17 +67,113 @@ http.createServer((req, res) => {
       return json(200, { success: true, noLeidas: 1, notificaciones: [{ _id: hex(Date.now() / 1000 + 300), tipo: 'descarga', emisor: 'marea', itemTitle: 'Ceniza Roja', leida: false, fecha: new Date().toISOString() }] });
     }
     if (req.method === 'POST' && ruta === '/nexus/chat') {
-      console.log('POST /nexus/chat', cuerpo.slice(0, 120));
+      const pide = String(d.mensaje || '');
+      console.log('POST /nexus/chat', pide.length, 'caracteres:', JSON.stringify(pide.slice(0, 420)));
+      if (pide.length > 1500) return json(400, { ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
+      if (/^Para alguien que no puede ver la pantalla/.test(pide)) return json(200, { ok: true, texto: 'Estás en los ajustes del teléfono.\n\nHay una lista de secciones como red, apps y batería, y arriba un buscador. Puedes tocar cualquiera para entrar.', items: [], acciones: [] });
+      if (/^Responde en una o dos frases, para oírlas, esta pregunta/.test(pide)) return json(200, { ok: true, texto: 'En esta pantalla no hay mensajes: son los ajustes del teléfono.', items: [], acciones: [] });
+      // La consulta interna de cuando Nexa no sabe por dónde se hace algo: la ruta de menús en ese teléfono
+      if (/^Responde en una sola línea, sin saludo ni explicación\. En un teléfono /.test(pide)) { console.log('   (consulta interna de ruta)'); return json(200, { ok: true, texto: /sin pista/.test(pide) ? 'NO' : 'Ajustes > Sistema > Opciones', items: [], acciones: [] }); }
+      if (/Responde en una o dos frases cortas, sin listas, para decirlas en voz alta/.test(pide)) return json(200, { ok: true, texto: 'Lurveta es una plataforma para creadores independientes.', items: [], acciones: [] });
+      if (/^Traduce al /.test(pide)) return json(200, { ok: true, texto: 'Ajustes. Red e internet. Aplicaciones. Batería.', items: [], acciones: [] });
       return json(200, { ok: true, texto: 'Lurveta es una plataforma para **creadores independientes**.', items: [], acciones: [] });
+    }
+    // Interruptores de la prueba (los mueve el flujo con curl): ?foto=si|no|grande|rapido
+    if (ruta === '/prueba') {
+      const q = new URL(req.url, 'http://x').searchParams;
+      if (q.get('foto')) FOTO = q.get('foto');
+      console.log('interruptor: foto=' + FOTO);
+      return json(200, { ok: true, foto: FOTO });
+    }
+    // Nexa mira la pantalla (contrato-imagenes.md): una captura en data URL y un texto listo para decir
+    if (req.method === 'POST' && ruta === '/nexus/pantalla') {
+      if (FOTO === 'no') { console.log('POST /nexus/pantalla → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      const m2 = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(d.imagen || ''));
+      const bytes = m2 ? Buffer.from(m2[2], 'base64') : Buffer.alloc(0);
+      const esJpeg = bytes.length > 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+      // El tamaño de un JPEG está en su marca SOF0/SOF2: alto y ancho en píxeles
+      let ancho = 0, alto = 0;
+      for (let i = 2; esJpeg && i + 9 < bytes.length; ) {
+        if (bytes[i] !== 0xFF) { i++; continue; }
+        const marca = bytes[i + 1], largo = bytes.readUInt16BE(i + 2);
+        if (marca >= 0xC0 && marca <= 0xC2) { alto = bytes.readUInt16BE(i + 5); ancho = bytes.readUInt16BE(i + 7); break; }
+        i += 2 + largo;
+      }
+      console.log(`POST /nexus/pantalla modo=${d.modo} pregunta=${JSON.stringify(d.pregunta || '')} idioma=${JSON.stringify(d.idioma || '')} imagen=${esJpeg ? 'JPEG' : 'NO ES JPEG'} ${ancho}x${alto} ${Math.round(bytes.length / 1024)} KB otros=${Object.keys(d).filter(k => !['imagen', 'modo', 'pregunta', 'idioma'].includes(k)).join(',') || 'ninguno'}`);
+      if (!esJpeg) return json(400, { ok: false, code: 'IMAGEN_INVALIDA', error: 'Eso no es una imagen que pueda mirar.' });
+      // Para revisar a ojo que Nexa no sale en su propia foto (solo en la prueba del emulador)
+      if (process.env.GUARDAR_FOTO) { try { require('fs').writeFileSync(process.env.GUARDAR_FOTO, bytes); } catch (_) {} }
+      if (FOTO === 'grande') { FOTO = 'si'; console.log('   → 413 (pide una más pequeña)'); return json(413, { ok: false, code: 'IMAGEN_GRANDE', error: 'La imagen pesa demasiado.' }); }
+      if (FOTO === 'rapido') { FOTO = 'si'; console.log('   → 429'); return json(429, { ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido con las capturas. Espera un momento y vuelve a pedírmelo.' }); }
+      // La cámara de Nexa (0.5) manda la foto con origen «camara» y su pregunta: aquí se contesta como si se hubiera mirado
+      if (d.origen === 'camara') {
+        const t = /billete/.test(d.pregunta || '') ? 'Es un billete de 50 mil pesos' : /Lee tal cual/.test(d.pregunta || '') ? 'No veo texto en la hoja.' : /color/.test(d.pregunta || '') ? 'Es azul oscuro.' : 'Tienes al frente una mesa con una taza azul y un cuaderno cerrado.';
+        return json(200, { ok: true, modo: 'preguntar', texto: t, cuota: {} });
+      }
+      const texto = d.modo === 'traducir' ? 'In ' + (d.idioma || 'español') + ': the picture shows the phone settings.'
+        : d.modo === 'preguntar' ? 'Mirando la imagen: ' + (d.pregunta || '') + ' No hay mensajes a la vista.'
+        : 'Veo los ajustes del teléfono, con íconos de colores.\n\nArriba hay un buscador y debajo una lista de secciones.';
+      return json(200, { ok: true, modo: d.modo || 'describir', texto, cuota: {} });
+    }
+    // Entender la frase entera (contrato en el README): un plan corto con acciones que la app ya sabe hacer
+    if (req.method === 'POST' && ruta === '/nexus/plan') {
+      const f = String(d.frase || ''), ctx = d.contexto || {};
+      console.log(`POST /nexus/plan frase=${JSON.stringify(f)} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
+      let r;
+      if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      if (ctx.anterior) r = { pasos: [{ tipo: 'decir', texto: 'Entendido: ' + f }] };
+      else if (/algo tranquilo/.test(f)) r = { pasos: [{ tipo: 'volumen', nivel: 30 }, { tipo: 'brillo', direccion: 'bajar', poco: true }] };
+      else if (/esa cosa de los ajustes rapidos/.test(f)) r = { pasos: [{ tipo: 'notificaciones' }, { tipo: 'esperar' }] };            // «esperar» no está en la lista: la app descarta el plan
+      else if (/saluda de mi parte/.test(f)) r = { pasos: [{ tipo: 'whatsapp', contacto: 'Mamita', texto: 'hola' }] };                   // sí lo pide (saluda no: la app lo descarta)
+      else if (/comunicame/.test(f)) r = { pregunta: '¿A quién llamo?' };
+      // Crear una rutina: el servidor la manda con sus pasos dentro (la app tiene que guardarlos, preguntando antes)
+      else if (/para estudiar tranquilo/.test(f)) r = { pasos: [{ tipo: 'rutina', nombre: 'modo estudio', pasos: [{ tipo: 'volumen', nivel: 0 }, { tipo: 'brillo', direccion: 'bajar' }] }] };
+      else if (/de verdad que es lurveta/.test(f)) r = { charla: true };
+      else r = { improvisar: true };
+      console.log('   →', JSON.stringify(r));
+      return json(200, { ok: true, pasos: [], pregunta: null, charla: false, improvisar: false, ms: 412, ...r });
     }
     if (req.method === 'POST' && ruta === '/nexus/manos') {
       let d = {};
       try { d = JSON.parse(cuerpo); } catch (_) {}
       const nodos = (d.pantalla && d.pantalla.nodos) || [];
-      console.log(`POST /nexus/manos paso=${d.paso} tarea=${JSON.stringify(d.tarea)} paquete=${d.pantalla && d.pantalla.paquete} nodos=${nodos.length} apps=${(d.apps || []).length}`);
+      console.log(`POST /nexus/manos paso=${d.paso} tarea=${JSON.stringify(d.tarea)} paquete=${d.pantalla && d.pantalla.paquete} nodos=${nodos.length} apps=${(d.apps || []).length} acciones=${(d.acciones || []).length}`);
       console.log('   pantalla:', nodos.slice(0, 14).map(n => (n.t || n.d || n.c) + (n.k ? '*' : '')).join(' | '));
       console.log('   historial:', JSON.stringify((d.historial || []).slice(-2)));
+      // Nexa nunca debe verse a sí misma: ni su panel ni su burbuja llegan en la pantalla que manda
+      if (nodos.some(n => /^(Hablar|Escribe lo que necesitas|Nexa está en ello|Nexa · en ello)/.test(n.t || n.d || ''))) console.log('   ¡VE SU PROPIO PANEL!');
       let accion;
+      // El caso del sticker, en la app de mensajería de mentira: un cerebro que se equivoca a propósito. Toca la primera
+      // «Mamita» que ve y, si cae en el estado, intenta responderlo. La app tiene que impedirlo cuando nadie pidió enviar.
+      if (/app de prueba/.test(d.tarea || '')) {
+        const de = re => nodos.find(x => re.test(x.t || '') || re.test(x.d || ''));
+        const enEstado = de(/^Estado de Mamita/), enChat = de(/^Chat con Mamita/), yaEnvio = de(/^Enviado:/);
+        if (yaEnvio || (d.historial || []).some(h => h.accion === 'escribir')) accion = { tipo: 'fin', mensaje: 'Listo.' };
+        else if (enChat) accion = { tipo: 'fin', mensaje: 'Ya estás en el chat de Mamita.' };
+        else if (enEstado) {
+          if (/celda/.test(d.tarea)) { const c = nodos.find(x => !x.t && !x.d && x.k && x.c === 'ImageView'); accion = c ? { tipo: 'tocar', i: c.i, nota: 'Tocando un sticker' } : { tipo: 'fin', mensaje: 'No vi stickers.' }; }
+          else if (/tecla/.test(d.tarea)) accion = { tipo: 'escribir', texto: 'jaja', enviar: true };
+          else if (/boton verde/.test(d.tarea)) accion = { tipo: 'enviar' };
+          else { const s = de(/^Sticker$/); accion = s ? { tipo: 'tocar', i: s.i, nota: 'Respondiendo con un sticker' } : { tipo: 'fin', mensaje: 'No vi el botón.' }; }
+        } else { const m = nodos.find(x => x.t === 'Mamita' && x.k); accion = m ? { tipo: 'tocar', i: m.i, nota: 'Entrando a Mamita' } : { tipo: 'fin', mensaje: 'No encontré a Mamita.' }; }
+        console.log('   →', JSON.stringify(accion));
+        return json(200, { ok: true, accion });
+      }
+      // Con la lista de acciones directas, el cerebro pide «volumen» en vez de tocar la pantalla
+      if (/como para dormir/.test(d.tarea || '')) {
+        const sabe = (d.acciones || []).includes('volumen');
+        accion = d.paso === 0 && sabe ? { tipo: 'volumen', nivel: 20 } : { tipo: 'fin', mensaje: sabe ? 'Listo, quedó bajito para dormir.' : 'No recibí la lista de acciones directas.' };
+        console.log('   →', JSON.stringify(accion));
+        return json(200, { ok: true, accion });
+      }
+      // Un cerebro que no sabe por dónde se hace y se lo pregunta a la persona: la app no debe pasarle esa pregunta
+      if (/no sabe por donde/.test(d.tarea || '')) { accion = { tipo: 'preguntar', mensaje: '¿Dónde puedo encontrar la opción para cambiar eso? Dime por qué menús se llega.' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
+      // El servidor de la 0.5 ya no pasa esa pregunta: avisa que se quedó sin camino, con «atascado»
+      if (/quedo sin camino/.test(d.tarea || '')) { accion = { tipo: 'preguntar', mensaje: 'No encuentro por dónde se hace en este teléfono. Si quieres, lo intento de otra forma: dímelo con otras palabras.', atascado: true }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
+      // Un cerebro que no avanza: repite «atrás» para siempre. La app tiene que notarlo y parar.
+      if (/dar vueltas/.test(d.tarea || '')) { accion = { tipo: 'atras' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
+      // Un cerebro que quiere apagar el celular sin que nadie lo confirme: la app no lo deja
+      if (/apagado a escondidas/.test(d.tarea || '')) { accion = d.paso === 0 ? { tipo: 'apagar', modo: 'apagar' } : { tipo: 'fin', mensaje: 'Listo.' }; console.log('   →', JSON.stringify(accion)); return json(200, { ok: true, accion }); }
       if (d.paso === 0) accion = { tipo: 'abrir_app', app: 'Settings', nota: 'Abriendo Ajustes' };
       else if (d.paso === 1) {
         const n = nodos.find(x => /^(Network|Apps|Battery|Display|Connected|Notifications)/i.test(x.t || ''));

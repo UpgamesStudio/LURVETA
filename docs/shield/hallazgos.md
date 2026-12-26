@@ -70,7 +70,7 @@ OWASP API Security Top 10 2023 y CWE. Todas las correcciones están **activas po
 | Reversión de compras y cobros `UC.cobrar` + registro posterior no son atómicos ante una caída del proceso (`rutas/tienda.js`, `rutas/live.js`, `rutas/extrasUC.js`); capturas PayPal «pendientes» no se entregan solas | Media | Necesita transacciones o un diario de operaciones: cambio amplio en rutas de dinero, no se hizo a ciegas |
 | `saldo` sin libro por movimiento ni reconciliación total (solo el libro de creador y los retiros la tienen); importes en coma flotante | Media | Migración de datos: debe empezar por dry-run y autorización |
 | Reembolsos parciales de Mercado Pago no se reflejan | Baja | — |
-| No hay pantalla para que un usuario active 2FA (solo el panel y el inicio de sesión lo usan) | Media | Interfaz nueva; fuera de «no tocar el diseño sin necesidad» |
+| Solo el equipo tiene pantalla para activar 2FA (panel → menú → «Segundo paso», voluntaria); los demás usuarios no | Media | Interfaz nueva; fuera de «no tocar el diseño sin necesidad» |
 | `/2fa/setup` sin reautenticación; enumeración de cuentas en registro/recuperación; `GET /favoritos/:usuario` público | Baja | — |
 | Texto en claro aceptado tras migrar (compatibilidad), `paypalEmail` en claro junto al sobre, respaldo en claro permitido, clave VAPID en la base | Media | Se cierran con las banderas y migraciones del runbook |
 | H01, H02, H12, H13, H14, H15, H17, H22, KMS | — | Sin cambios en su estado (ver tabla superior) |

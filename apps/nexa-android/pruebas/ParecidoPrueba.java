@@ -43,6 +43,16 @@ public class ParecidoPrueba {
             if (nota < Parecido.MINIMO) m = null;
             if (c[1] == null ? m == null : c[1].equals(m)) bien++; else { mal++; System.out.println("  ✗ familia «" + c[0] + "» → " + m + " (esperaba " + c[1] + ")"); }
         }
+        // El eco de su propia voz: solo el final de lo que dijo, y nunca un «no» ni un «espera»
+        String[][] eco = {
+            { "te lo recuerdo", "¿Cuándo te lo recuerdo?", "si" }, { "recuerdo", "¿Cuándo te lo recuerdo?", "si" }, { "¿Cuándo te lo recuerdo?", "¿Cuándo te lo recuerdo?", "si" },
+            { "de la noche", "¿A las 8 de la mañana o de la noche?", "si" }, { "de la mañana", "¿A las 8 de la mañana o de la noche?", "no" }, { "de la noche", "¿A las 8 de la mañana o de la noche? Dime cuál.", "no" },
+            { "no", "No lo envié todavía. ¿Lo envío? Dime sí o no.", "no" }, { "sí", "No lo envié todavía. ¿Lo envío? Dime sí o no.", "no" }, { "sí o no", "¿Lo envío? Dime sí o no.", "si" },
+            { "espera", "Le respondo a Mamita por WhatsApp: «ya voy». Di «espera» si no.", "no" }, { "cancela", "Emergencia en 3 segundos. Para detenerla di «cancela».", "no" }, { "no, gracias", "¿Te los leo?", "no" },
+            { "en 10 minutos", "Recordatorio: sacar la ropa. Di «listo», o «en 10 minutos» para más tarde.", "no" }, { "listo", "Recordatorio: sacar la ropa. Di «listo», o «en 10 minutos» para más tarde.", "no" },
+            { "deshacer", "Borré el de mañana: entregar una tarea. Di «deshacer» si no era ese.", "no" }, { "abre WhatsApp", "Abrí YouTube", "no" }, { "", "Hola", "no" }, { "hola", "", "no" },
+            { "en bus", "¿Vas caminando, en carro o en bus?", "si" }, { "en bus", "¿Vas caminando, en carro o en bus? Dime cómo.", "no" }, { "caminando", "¿Vas caminando, en carro o en bus?", "no" } };
+        for (String[] c : eco) { boolean e = Parecido.eco(c[0], c[1]); if (e == "si".equals(c[2])) bien++; else { mal++; System.out.println("  ✗ eco «" + c[0] + "» tras «" + c[1] + "» → " + e); } }
         System.out.println("Parecido: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

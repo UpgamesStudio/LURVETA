@@ -23,10 +23,13 @@ const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
+const Hilo = require('../modulos/nexus/hilo');
 const { CATEGORIAS, VISIBLE } = require('../modulos/nexus/herramientas');
 const filtrosNexus = require('../modulos/nexus/filtros');
 const compat = require('../modulos/nexus/compatibilidad');
 const Tarifa = require('../modulos/nexus/tarifa');
+const Pantalla = require('../modulos/nexus/pantalla');
+const Vetadas = require('../modulos/nexus/vetadas');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
@@ -194,6 +197,9 @@ function registrar(app, deps) {
             categoria: CATEGORIAS.includes(c.categoria) ? c.categoria : null,
             busqueda: typeof c.busqueda === 'string' ? c.busqueda.slice(0, 60) : null,
             item: null,
+            // 0.6.6, app del teléfono: el modelo del equipo y el hilo de la conversación por voz (no se guardan)
+            equipo: c.pestana === 'app' && typeof c.equipo === 'string' ? c.equipo.replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 60) : null,
+            hilo: c.pestana === 'app' ? Hilo.limpiarHilo(c.hilo) : [],
         };
         if (esId(c.itemId)) {
             const it = await Juego.findOne({ _id: c.itemId, ...VISIBLE }).select('title').lean().catch(() => null);
@@ -225,6 +231,38 @@ function registrar(app, deps) {
             const err = { ok: false, error: 'Nexa tuvo un problema. Inténtalo de nuevo.' };
             if (enVivo) { clearTimeout(temporizador); evento('error', err); return res.end(); }
             res.status(500).json(err);
+        }
+    });
+
+    // ── Nexa mira tu pantalla (app Android): describe una captura, traduce su texto o responde una pregunta sobre ella.
+    // Gasta del cupo de Nexa como un mensaje. La imagen no se guarda ni se escribe en los registros, ni entra en el historial.
+    app.post('/nexus/pantalla', verificarToken, async (req, res) => {
+        const usuario = req.usuario;
+        const v = Pantalla.validarImagen(req.body?.imagen);
+        if (!v.ok) return res.status(v.status).json({ ok: false, code: v.code, error: v.error });
+        // La app dice qué app se ve en la captura: si es un banco, una billetera o un gestor de claves, no se mira ni se cobra
+        if (Vetadas.paqueteVetado(req.body?.paquete)) return res.status(403).json({ ok: false, code: 'APP_VETADA', error: Vetadas.AVISO });
+        const modo = Pantalla.MODOS.includes(req.body?.modo) ? req.body.modo : 'describir';
+        if (!(await Limites.permitir(`pantalla:${usuario}`, [[Limites.MIN, 8]]))) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: 'Vas muy rápido. Espera un momento y vuelve a pedírmelo.' });
+        const lim = limUsuario(usuario);
+        if (lim) return res.status(429).json({ ok: false, code: 'IA_RAPIDO', error: lim });
+        let reserva;
+        try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/pantalla] cuota: ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
+        if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
+        if (!reserva) return res.status(402).json(await sinCupo(usuario));
+        try {
+            const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
+            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
+            if (!r) {
+                await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/pantalla] reembolso @${usuario}: ${e.message}`));
+                return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
+            }
+            const cobro = await confirmar(usuario, reserva, r.uso);
+            res.json({ ok: true, modo, origen, texto: r.texto, ...(reserva.via === 'lurs' ? { lurs: { costo: cobro?.costo ?? null, cobrados: cobro?.cobrados || 0 } } : {}), cuota: await cuota(usuario).catch(() => null) });
+        } catch (e) {
+            try { await reembolsar(usuario, reserva); } catch (error) { logger.error(`[nexus/pantalla] reembolso @${usuario}: ${error.message}`); }
+            logger.error(`[nexus/pantalla] ${e.message}`);   // nunca la imagen ni lo que dice
+            res.status(500).json({ ok: false, error: 'Nexa tuvo un problema mirando tu pantalla. Inténtalo de nuevo.' });
         }
     });
 

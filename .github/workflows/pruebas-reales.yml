@@ -66,6 +66,8 @@ jobs:
         run: node test/real/nexa.js
       - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
         run: node test/real/nexa-v3.js
+      - name: Nexa en la web con el aro · escuchar, pensar, responder y fallar (celular y computador; API y dictado simulados)
+        run: node test/real/nexa-aro.js
       - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
         run: node test/real/rediseno02.js
       - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)

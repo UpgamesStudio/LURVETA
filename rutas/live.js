@@ -138,7 +138,7 @@ function registrar(app, server, deps) {
         const a = socket.handshake.auth || {};
         if (typeof a.token === 'string' && a.token) return a.token;
         if (typeof a.sesion !== 'string' || !/^[a-f0-9]{32}$/.test(a.sesion)) return undefined;
-        const t = require('../modulos/cookiesSesion').leerSocket(socket.request, config.ALLOWED_ORIGINS);
+        const t = require('../modulos/cookiesSesion').leerSocket(socket.request, require('../modulos/cookiesSesion').origenesWeb(config.ALLOWED_ORIGINS));
         return t && require('jsonwebtoken').decode(t)?.jti === a.sesion ? t : undefined;
     };
     io.use(async (socket, next) => {
