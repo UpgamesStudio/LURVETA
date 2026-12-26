@@ -332,7 +332,7 @@ function registrar(app, deps) {
     // publicaciones. Si algo no se pudo borrar, lo dice: nunca responde que sí sin haberlo hecho.
     app.delete('/nexus/datos', verificarToken, async (req, res) => {
         try {
-            await Promise.all([memoria.olvidar(req.usuario), Ausencia.apagar(req.usuario)]);
+            await Promise.all([memoria.olvidar(req.usuario), Ausencia.apagar(req.usuario), require('./nexaVarios').olvidar(req.usuario)]);
             Ausencia.entregarResumen(req.usuario);
             logger.info(`[nexus/datos] @${req.usuario} borró lo que Nexa sabía de su cuenta`);
             res.json({ ok: true });

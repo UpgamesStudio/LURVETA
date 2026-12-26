@@ -1402,6 +1402,8 @@ app.use(VersionApp.RUTAS_APP, versionApp.exigir);
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
+require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
+require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
 require('./rutas/casa').registrar(app, { verificarToken, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
 // ================================================================================================
 
