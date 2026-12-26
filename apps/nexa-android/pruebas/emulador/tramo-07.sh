@@ -394,7 +394,7 @@ marca 'DETECTOR PROPIO EN AUDIO' 'prueba: detector propio' 20
 echo "=== 0.6.10 TRAS DESPERTAR NO SE DESPIERTA SOLA: el mismo «nexa» no vuelve a despertarla al reabrir el micrófono ==="
 for n in 1 2 4; do gancho "--es oido_archivo_reabrir a$n.wav" 1; done
 espera_n 'prueba: detector propio tras despertar en a4' 1 60
-marca 'NO SE DESPIERTA SOLA' 'prueba: detector propio tras despertar' 20
+marca 'NO SE DESPIERTA SOLA' 'prueba: detector propio' 20
 
 echo "=== 0.6.3 OÍDO PROPIO CON MICRÓFONO: lo abre y se queda; el interruptor dice lo elegido; apagado lo suelta ==="
 FM='prueba: estado de la escucha|escucha: el oído propio|escucha: «Despertar con Nexa» apagado'

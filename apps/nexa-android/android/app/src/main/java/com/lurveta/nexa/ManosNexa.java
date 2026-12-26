@@ -94,6 +94,8 @@ public class ManosNexa extends AccessibilityService {
     static volatile boolean pruebaWa;            // solo la versión de prueba lo enciende: su app de mensajería de mentira está en pantalla
     private volatile long ultimoEvento;
     private android.content.BroadcastReceiver alPresente;
+    private android.hardware.display.DisplayManager.DisplayListener visor;
+    private android.hardware.display.DisplayManager pantallas() { return (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE); }
     private View burbuja;
     private TextView burbujaTexto;
     private PanelNexa panel;
@@ -140,6 +142,13 @@ public class ManosNexa extends AccessibilityService {
             alPresente = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { if (panel != null) panel.alApagarPantalla(); } else alDesbloquear(); } };
             IntentFilter ps = new IntentFilter(Intent.ACTION_USER_PRESENT); ps.addAction(Intent.ACTION_SCREEN_OFF);
             registerReceiver(alPresente, ps);
+            // El aviso de Android de que se apagó la pantalla puede tardar segundos; el del propio visor llega enseguida
+            visor = new android.hardware.display.DisplayManager.DisplayListener() {
+                @Override public void onDisplayAdded(int d) { }
+                @Override public void onDisplayRemoved(int d) { }
+                @Override public void onDisplayChanged(int d) { android.view.Display v = d == android.view.Display.DEFAULT_DISPLAY && panel != null ? pantallas().getDisplay(d) : null; if (v != null && v.getState() == android.view.Display.STATE_OFF) panel.alApagarPantalla(); }
+            };
+            pantallas().registerDisplayListener(visor, ui);
         } catch (Exception e) { Registro.w(TAG, "sin aviso de desbloqueo", e); }
         Registro.i(TAG, "encendidas");
         // Lo que se pasó con el teléfono apagado se dice ahora, y queda programado lo que sigue
@@ -224,6 +233,7 @@ public class ManosNexa extends AccessibilityService {
     public boolean onUnbind(Intent i) {
         try { if (alPresente != null) unregisterReceiver(alPresente); } catch (Exception ignorada) { /* no estaba registrado */ }
         alPresente = null;
+        if (visor != null) { pantallas().unregisterDisplayListener(visor); visor = null; }
         apagar();
         return super.onUnbind(i);
     }

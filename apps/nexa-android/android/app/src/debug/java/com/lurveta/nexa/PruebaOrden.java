@@ -157,6 +157,24 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("actualizar_prueba")) { ActualizarNexa.pruebaSinInstalar = "1".equals(i.getStringExtra("actualizar_prueba")); Log.i("ManosNexa", "prueba: actualizar sin instalador=" + ActualizarNexa.pruebaSinInstalar); return; }
             // 0.6.10: «cortes nombre»: mira lo que Nexa tiene pintado fuera de la app y dice qué texto quedó cortado (con la letra en grande)
             if (i.hasExtra("cortes")) { new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> cortes(app, i.getStringExtra("cortes"))); return; }
+            // 0.6.10: la página de la app, que en el Android de prueba no sale en las capturas: «web interruptor» toca «Lectura clara» en Ajustes y «web pantalla» dice qué hay;
+            // «web_foto nombre» la dibuja en un PNG (files/nombre.png)
+            if (i.hasExtra("web") || i.hasExtra("web_foto")) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    android.webkit.WebView w = null;
+                    for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
+                    if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
+                    if (i.hasExtra("web")) { String q = i.getStringExtra("web"); w.evaluateJavascript("interruptor".equals(q) ? WEB_INTERRUPTOR : q.startsWith("escribe:") ? WEB_ESCRIBE.replace("%T", org.json.JSONObject.quote(q.substring(8))) : WEB_PANTALLA, r -> Log.i("ManosNexa", "prueba: web dio " + r)); return; }
+                    try {
+                        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w.getWidth(), w.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                        w.draw(new android.graphics.Canvas(b));
+                        java.io.FileOutputStream f = new java.io.FileOutputStream(new java.io.File(app.getExternalFilesDir(null), i.getStringExtra("web_foto") + ".png"));
+                        b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f); f.close();
+                        Log.i("ManosNexa", "prueba: web, foto lista");
+                    } catch (Throwable e) { Log.i("ManosNexa", "prueba: web sin foto: " + e); }
+                });
+                return;
+            }
             // 0.6.10: «lectura si | no | sin | 0…3 | estado»: Lectura clara y el tamaño, como desde Ajustes («sin»: la persona no ha elegido)
             if (i.hasExtra("lectura")) {
                 String q = i.getStringExtra("lectura");
@@ -629,6 +647,17 @@ public class PruebaOrden extends BroadcastReceiver {
             v.synthesizeToFile(frase, null, new java.io.File(dir, "voz-antes.wav"), "antes");
         });
         vozMuestra = t[0];
+    }
+
+    private static final String V = "document.querySelector('.ob-pantalla:not([inert])')",
+        WEB_INTERRUPTOR = "(function(){var p=" + V + ";if(!p)return 'sin pantalla';var b=[].slice.call(p.querySelectorAll('[role=switch]')).filter(function(x){return /Lectura clara/.test(x.textContent+(x.getAttribute('aria-label')||''))})[0];if(!b)return 'sin interruptor';b.click();return 'tocado: '+b.getAttribute('aria-checked')})()",
+        // 0.7: «web escribe:una frase» abre «Escribir» si hace falta, la pone y la envía, como con el teclado
+        WEB_ESCRIBE = "(function(){function p(){return " + V + "}function va(){var f=p()&&p().querySelector('form.ob-escribe');if(!f)return false;f.querySelector('input').value=%T;f.requestSubmit();return true}if(va())return 'enviada';var b=p()&&p().querySelector('.ob-campo-t');if(!b)return 'sin botón de escribir';b.click();setTimeout(va,1200);return 'abrí escribir'})()",
+        WEB_PANTALLA = "(function(){var p=" + V + ";return (p?p.textContent.slice(0,120):'sin pantalla')+' | clase '+document.documentElement.className+' | ancho '+innerWidth})()";
+    private static android.webkit.WebView web(android.view.View v) {
+        if (v instanceof android.webkit.WebView) return (android.webkit.WebView) v;
+        if (v instanceof android.view.ViewGroup) for (int k = 0; k < ((android.view.ViewGroup) v).getChildCount(); k++) { android.webkit.WebView w = web(((android.view.ViewGroup) v).getChildAt(k)); if (w != null) return w; }
+        return null;
     }
 
     // ── 0.6.10: textos cortados ──

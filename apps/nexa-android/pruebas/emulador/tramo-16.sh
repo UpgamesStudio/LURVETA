@@ -72,14 +72,17 @@ $ADB logcat -c || true
 # Las mismas en la app: escritas, para verlas junto a la lámina 10
 gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:30;pago=1'" 1
 gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:10;pago=1'" 1
-$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 25
-foto e16-20-app
-en_la_app() { $ADB shell input tap 400 2235; sleep 4; $ADB shell input text "$(echo "$1" | sed 's/ /%s/g')"; sleep 2; $ADB shell input keyevent 66; sleep "${2:-6}"; }
-en_la_app 'que pagos tengo este mes'; foto e16-21-app-pagos
-$ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; gancho "--es oido_prueba 1" 1
-$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 25
-en_la_app 'el 24 me toca lo de railway acuerdame siempre'; foto e16-22-app-guardado
-marca 'EN LA APP' "$P" 40
+# (la página sale negra en las capturas de este Android: se dibuja desde adentro, sin internet y con la sesión de prueba)
+webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
+red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
+sesion() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; }
+abre_app() { $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion; gancho "--es oido_prueba 1" 1; $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15; }
+en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
+red disable; abre_app; webfoto e16-20-app
+en_la_app 'que pagos tengo este mes'; webfoto e16-21-app-pagos
+abre_app; en_la_app 'el 24 me toca lo de railway acuerdame siempre'; webfoto e16-22-app-guardado
+red enable
+marca 'EN LA APP' "$P|prueba: web" 40
 gancho "--es rec_limpia 1" 1
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 
@@ -93,7 +96,7 @@ gancho "--es cuido 'codigos=1;estafas=1'" 1
 # Con la hoja del código puesta se apaga la pantalla: no puede quedar a la vista
 gancho "--es otra_aviso 'id=60;app=Mensajes;paquete=com.google.android.apps.messaging;titulo=Nequi;texto=Tu codigo de acceso es 118402'" 1
 espera_n 'panel: hoja «» bajo «Te llegó un código»' 1 30; sleep 2
-$ADB shell input keyevent 223; sleep 2
+$ADB shell input keyevent 223; espera_n 'quito la hoja al apagar la pantalla' 1 12
 echo "hoja al apagar: $($ADB logcat -d -s ManosNexa | grep -c 'quito la hoja al apagar la pantalla')"
 $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2
 gancho "--es wa_quita 60" 1
