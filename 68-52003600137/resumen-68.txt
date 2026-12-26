@@ -1,0 +1,10 @@
+✓ dos cosas: las nombra y «listo» dice cuáles cerró
+✓ dos pagos: los nombra
+✗ «ya lo pagué» a secas pregunta cuál y no cierra ninguno
+✗ «ya pagué la luz» cierra solo esa, y lo dice
+✓ el que falta vuelve a los cinco minutos, y solo ese
+✓ con el botón también pregunta cuál
+✗ sin respuesta siguen los dos
+✓ en la notificación cada pago tiene su botón
+✗ «los dos» cierra ambos
+TRAMO 68: 5 bien · 4 mal
