@@ -1,5 +1,5 @@
 # Tramo 62 (0.7, filas 21, 23, 24 y 27): las alertas las mira Android a su hora, siguen tras reiniciar, y lo que tocaba con el celular
-# apagado, sin internet o bloqueado se dice después. Pedido hablando, con el reinicio y el reloj de verdad.
+# apagado, sin internet o bloqueado se dice después. Pedido hablando, con el reloj de verdad y el Android entero apagado y encendido.
 preparar
 P='paso:|fin ok|panel: dice|panel: página|panel: hoja|creador:|luego:|prueba: (día a las|para más)'
 creador() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/creador?$1"; echo; }
@@ -7,15 +7,6 @@ fecha() { $ADB shell date "+%Y-%m-%d_%H:%M:%S" | tr -d '\r'; }
 trabajo() { $ADB shell dumpsys jobscheduler "$QUIEN" 2>/dev/null | grep -cE "JOB [^ ]*/7331"; }
 veces() { $ADB logcat -d -s ManosNexa | grep -c "$1"; }
 listo62() { gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell "settings put global auto_time 0; locksettings set-disabled true" > /dev/null 2>&1; }
-apagado_hasta() {
-  touch "$RUNNER_TEMP/apagando"
-  $ADB shell "D=\$(date +%s); date $1 > /dev/null; hwclock -w; date @\$D > /dev/null; reboot" > /dev/null 2>&1 || true; sleep 25
-  timeout 200 $ADB wait-for-device; timeout 300 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 2; done' "$ADB"
-  rm -f "$RUNNER_TEMP/apagando"; $ADB shell input keyevent 82
-  local i; for i in $(seq 1 40); do gancho "--es oido_prueba 1" 1; $ADB logcat -d -s ManosNexa | grep -q 'llega por adb=true' && break; done
-  $ADB root > /dev/null 2>&1; sleep 3; timeout 60 $ADB wait-for-device
-  echo "encendió: $(fecha)"
-}
 listo62; $ADB shell "date 122710002026.00" > /dev/null 2>&1; sleep 3; $ADB logcat -c || true      # un domingo, a las 10 de la mañana
 echo "=== AVISAME CUANDO, DE VERDAD ==="; echo "al empezar: $(fecha)"
 
