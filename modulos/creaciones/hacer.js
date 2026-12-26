@@ -64,15 +64,15 @@ async function hacer(o) {
 const dormir = ms => new Promise(q => setTimeout(q, ms));
 async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: proveedor = require('../nexus/llm'), buscar = Fuentes.buscar, buscarHechos = Fuentes.hechos, articulos = Fuentes.articulos, alVivir = async () => {}, topes = REVISION }) {
     // Con el celular apagado hay tiempo: si el proveedor pide esperar por el cupo del minuto, se espera en vez de rendirse
-    const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r || k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || Date.now() - t0 + ms > topes.ms) return r; await dormir(Math.min(ms, 65e3) + 1500); } } };
+    let cortada = false; const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r) return r; cortada = true; if (k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || Date.now() - t0 + ms > topes.ms) return r; cortada = false; await dormir(Math.min(ms, 65e3) + 1500); } } };
     const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0 }, tope = topes.usd[esDoc ? 'documento' : clase];
     const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, dijo = Datos.resueltas([pedido, cambio].filter(Boolean).join('. ')),
         quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido + (clase === 'modelo' ? '' : `\n\nFechas ya resueltas por el sistema, úsalas tal cual: ${dijo.join('; ')}.`);
     anterior = sinNota(anterior);
     const pedir = async o => { await alVivir(uso.vueltas + 1); const r = await llm.completar(o); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; } return r; };
     // Lo de cultura general se consulta antes de escribir
-    let consultado = null, debe = []; if (!anterior && clase !== 'modelo' && !Datos.pideSuyo(clase, pedido)) { const p = Saber.parse(await pedir(Saber.plan(pedido))); if (p) { debe = p.no_puede_faltar || []; if (Array.isArray(p.articulos)) { const l = await articulos(p.articulos).catch(() => []); consultado = l.length || !p.articulos.length ? l : null; } } }
-    const conFuente = consultado?.length ? `\n\nEsto dice la Wikipedia. Toda fecha, cifra, nombre o hecho que escribas sale de aquí; si algo no está aquí, cuéntalo sin cifra. No lo copies, explícalo:\n${Saber.contexto(consultado, pedido, esDoc ? 4600 : 5200)}${debe.length ? `\n\nNo puede faltar: ${debe.slice(0, 5).join('; ')}.` : ''}` : '';
+    let consultado = null, debe = []; if (!anterior && clase !== 'modelo' && !Datos.pideSuyo(clase, pedido)) { const p = Saber.parse(await pedir(Saber.plan(pedido))); if (p) { debe = p.no_puede_faltar || []; if (Array.isArray(p.articulos)) { const l = await articulos(p.articulos, { tema: `${p.tema || ''} ${pedido}` }).catch(() => []); consultado = l.length || !p.articulos.length ? l : null; } } }
+    const conFuente = consultado?.length ? `\n\nEsto dice la Wikipedia. Toda fecha, cifra, nombre o hecho que escribas sale de aquí; si algo no está aquí, cuéntalo sin cifra. Lo que no encuentres no se le pregunta a la persona ni se deja un cuadro vacío: no pongas esa columna o esa fila. No lo copies, explícalo:\n${Saber.contexto(consultado, pedido, esDoc ? 4600 : 5200)}${debe.length ? `\n\nNo puede faltar: ${debe.slice(0, 5).join('; ')}.` : ''}` : '';
     let pide = anterior ? `Esto es lo que ya hay:\n${JSON.stringify(anterior)}\n\nLa persona pide este cambio: ${cambio}\n\nDevuelve todo completo con SOLO ese cambio. Lo demás queda idéntico, palabra por palabra, menos una frase que con el cambio ya sería falsa.` : quiere + conFuente;
     // Groq rechaza un pedido si lo que se manda más lo que se le deja escribir pasa del cupo por minuto de la cuenta (8.000 en el plan
     // gratis, probado el 26 dic 2026): se le deja escribir lo que quepa. Con pago por uso el cupo es mucho mayor y manda TOPE.
@@ -154,6 +154,7 @@ async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: prove
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
     if (mejor && !['modelo', 'excel'].includes(clase)) mejor = await verificar(mejor);
+    if (mejor && cortada && peso(mejor.fallas) >= 3) mejor.cortada = true;   // quedó a medias porque la IA se quedó sin cupo: la fila la retoma más tarde
     if (mejor && decero) mejor.avisa = 'No tenía un molde, así que lo armé desde cero: puede no ser exacto.';
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }

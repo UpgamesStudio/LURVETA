@@ -219,7 +219,8 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 if (tipo === 'modelo') enfriando.set(model, Date.now() + 3600e3);
                 else if (tipo === 'limite') {
                     // El proveedor dice cuánto esperar (Retry-After); si no, lo que tarde en reponerse su cupo
-                    const ms = Math.min(60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
+                    // (si lo que se acabó es el cupo del DÍA no se insiste cada minuto: se usa otro modelo y se vuelve en media hora)
+                    const ms = Math.min(/per day|\((?:TPD|RPD)\)/i.test(cuerpo) ? 30 * 60e3 : 60e3, Math.max(1000, (parseFloat(r.headers.get('retry-after')) * 1000) || duracion(r.headers.get('x-ratelimit-reset-tokens')) || 20e3));
                     enfriando.set(model, Date.now() + ms); saturados.add(model); salud.http429++;
                 }
                 else if (tipo === 'proveedor') { enfriando.set(model, Date.now() + 8000); saturados.delete(model); }

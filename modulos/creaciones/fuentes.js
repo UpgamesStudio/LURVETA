@@ -43,11 +43,12 @@ async function hechos(renglones, tema0 = '', { fetchFn = globalThis.fetch, ms = 
         return a.filter(p => [...claves(p.titulo)].some(w => C.has(w))).map(p => ({ titulo: p.titulo, texto: p.texto.slice(0, 5000), de: l }));
     })); return r.flat();
 }
-/** Los artículos por su título: el primero entero y el comienzo de los demás. Los que no existen se buscan. */
-async function articulos(titulos, { fetchFn = globalThis.fetch, ms = 7000 } = {}) {
+/** Los artículos por su título. Los que no existen, o hablan de otra cosa («Galera» el barco, por el volcán Galeras), se buscan con el tema al lado. */
+async function articulos(titulos, { fetchFn = globalThis.fetch, ms = 7000, tema: de = '' } = {}) {
     const T = [...new Set((titulos || []).map(t => String(t || '').replace(/[|«»"]/g, ' ').replace(/\s+/g, ' ').trim()).filter(t => t.length > 1 && t.length < 90))].slice(0, 10); if (!T.length) return [];
-    const uno = async (t, entero) => { const k = (entero ? 'a:' : 'i:') + llano(t), g = guardadas.get(k); if (g && Date.now() - g.t < DURA) return g.v; try { let r = await pedir({ titles: t }, entero ? {} : { exintro: '1' }, fetchFn, ms); if (!r.length || /puede referirse a|desambiguaci[oó]n/i.test(r[0].texto.slice(0, 200))) r = (await pedir({ generator: 'search', gsrsearch: t, gsrlimit: '1' }, entero ? {} : { exintro: '1' }, fetchFn, ms)).filter(p => [...claves(p.titulo)].some(w => claves(t).has(w))); return pon(k, r[0] || null); } catch (_) { return null; } };
-    const r = (await Promise.all(T.map((t, i) => uno(t, !i)))).filter(Boolean); return r.filter((x, i) => r.findIndex(y => y.titulo === x.titulo) === i);
+    const DE = [...claves(de)], viene = p => p && !/puede referirse a|desambiguaci[oó]n/i.test(p.texto.slice(0, 200)) && (!DE.length || DE.some(w => claves(p.titulo + ' ' + p.texto.slice(0, 6000)).has(w)));
+    const uno = async t => { const k = 'a:' + llano(t + '|' + de), g = guardadas.get(k); if (g && Date.now() - g.t < DURA) return g.v; try { let p = (await pedir({ titles: t }, {}, fetchFn, ms))[0]; if (!viene(p)) p = (await pedir({ generator: 'search', gsrsearch: `${t} ${de}`.trim(), gsrlimit: '1' }, {}, fetchFn, ms)).filter(q => [...claves(q.titulo)].some(w => claves(t).has(w)) && viene(q))[0]; return pon(k, p || null); } catch (_) { return null; } };
+    const r = (await Promise.all(T.map(uno))).filter(Boolean); return r.filter((x, i) => r.findIndex(y => y.titulo === x.titulo) === i);
 }
 /** Los pedazos de la fuente que hablan de lo escrito, en su orden y hasta `max` letras. */
 function pedazos(fuentes, escrito, max = 5500) {

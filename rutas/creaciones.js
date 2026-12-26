@@ -23,7 +23,7 @@ const PlanApp = require('../modulos/nexus/planApp'), Limites = require('../modul
 const encendida = (env = process.env) => env.NEXA_CREACIONES === '1';
 const FUNCION = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
 const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, con Avanzado; ajustable cuando se mida el costo
-const DIA = 864e5, AL_DIA = 60, CAMBIOS = 20, PRESTADA = 4 * 60e3, ESPERAS = [30e3, 60e3, 2 * 60e3, 5 * 60e3, 10 * 60e3, 20 * 60e3], INTENTOS = ESPERAS.length + 1, A_LA_VEZ = 2, OCULTAR_CON = 3, MAX_PEDIDO = 1200;
+const DIA = 864e5, AL_DIA = 60, CAMBIOS = 20, PRESTADA = 4 * 60e3, ESPERAS = [30e3, 60e3, 2 * 60e3, 5 * 60e3, 10 * 60e3, 20 * 60e3, 40 * 60e3, 60 * 60e3, 60 * 60e3], INTENTOS = ESPERAS.length + 1, A_LA_VEZ = 2, OCULTAR_CON = 3, MAX_PEDIDO = 1200;
 const grupo = clase => (clase === 'pagina' || clase === 'modelo' ? clase : 'documento');
 const esId = v => typeof v === 'string' && /^[a-f\d]{24}$/.test(v), esPedido = v => typeof v === 'string' && /^[\w-]{8,64}$/.test(v), esToken = v => typeof v === 'string' && /^[\w-]{22}$/.test(v);
 class Fallo extends Error { constructor(status, code, error, mas = {}) { super(error); Object.assign(this, { status, code, mas }); } }
@@ -59,7 +59,7 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
         try { r = await H.hacer({ clase: c.clase, pedido: c.pedido, ...(cambio ? { anterior: c.json, cambio } : {}), alVivir: async v => { await R.pon(c.usuario, c._id, { hasta: new Date(Date.now() + PRESTADA), vuelta: v }, { turno: c.turno }); } }); } catch (e) { logger.error(`[creaciones] ${que}: ${e.message}`); r = { ok: false, motivo: 'SIN_IA' }; }
         logger.info(`[creaciones] ${que} ${c.clase}: ${r.ok ? 'lista' : r.motivo} en ${Date.now() - t0} ms, ${r.uso?.vueltas || 0} vueltas, ${r.fallas?.length || 0} sin lograr, ${r.uso?.entrada || 0}+${r.uso?.salida || 0} tokens, US$${r.uso && H.usd ? H.usd(r.uso).toFixed(4) : '?'}`);   // nunca lo pedido ni lo creado
         const pon = set => R.pon(c.usuario, c._id, { ...set, turno: null }, { turno: c.turno });   // si ya la tomó otro o la borraron, esto no escribe
-        if (!r.ok && r.motivo === 'SIN_IA' && c.intentos < INTENTOS) return pon({ hasta: new Date(Date.now() + ESPERAS[c.intentos - 1]) });
+        if ((!r.ok && r.motivo === 'SIN_IA' || r.cortada) && c.intentos < INTENTOS) return pon({ hasta: new Date(Date.now() + ESPERAS[c.intentos - 1]) });
         if (cambio) {
             if (!r.ok) return pon({ estado: 'lista', trabajo: null, cambio: '', aviso: `${r.veto?.decir || (r.motivo === 'SIN_IA' ? FRASE.SIN_IA : 'No me salió ese cambio.')} La dejé como estaba.` });
             const d = H.cambios(c.leer, r.leer); if (!d.quitadas.length && !d.puestas.length) return pon({ estado: 'lista', trabajo: null, cambio: '', aviso: 'No encontré qué cambiar. Dímelo con otras palabras.' });

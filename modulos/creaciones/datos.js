@@ -41,8 +41,11 @@ function fechaDeCarta(clase, j, pedido, H = hoy()) {
 function arreglar(clase, j, pedido, H = hoy()) {
     if (!j || ['modelo', 'excel'].includes(clase)) return j; const p = llano(pedido), dias = resueltas(pedido, H).slice(1), iva = /\biva\b/.test(p) && !/\bsin (?:el )?iva\b|iva incluido|con iva ya/.test(p);
     const unDia = dias.length === 1 ? new RegExp(`(\\d+) de (${MES.join('|')}) de (\\d{4})`).exec(dias[0]) : null, iso = unDia && `${unDia[3]}-${String(MES.indexOf(unDia[2]) + 1).padStart(2, '0')}-${unDia[1].padStart(2, '0')}`;
-    const falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
-    const r = limpia(j); if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
+    const nada = /^(?:null|undefined|n\/?a|sin datos?|desconocid[oa]|—|-)$/i, falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? nada.test(v.trim()) ? '' : (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
+    const r = limpia(j), tapa = !pideSuyo(clase, pedido) && !/llenar|en blanco|formato|planilla|plantilla/.test(p);
+    // Una columna sin datos en casi ninguna fila no enseña nada: se va, y con ella las filas que queden vacías
+    if (tapa) for (const b of [...(r.bloques || []), ...(r.laminas || [])]) if (Array.isArray(b?.columnas) && Array.isArray(b.filas) && b.filas.length) { const hay = (f, i) => Array.isArray(f) && String(f[i] ?? '').trim() && !/^\[\[/.test(f[i]), van = b.columnas.map((_, i) => i).filter(i => !i || b.filas.filter(f => hay(f, i)).length >= b.filas.length / 2); if (van.length > 1 && van.length < b.columnas.length) { b.columnas = van.map(i => b.columnas[i]); b.filas = b.filas.map(f => van.map(i => (Array.isArray(f) ? f[i] : '') ?? '')); } }
+    if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
 }
 /** El total que se dice en voz es el que sacó el código. */
 const totalDicho = (voz, totales) => totales.length !== 1 ? voz : String(voz || '').replace(/(\btotal\b[^.\d]{0,24}?)(\d{1,3}(?:[.,]\d{3})+|\d{4,})/i, (_, a) => a + corta(totales[0]));
@@ -70,7 +73,7 @@ const adorno = l => l.replace(/^(?:Lámina|Paso|Hoja)\s+\d+:?/i, '').replace(/^\
 /**
  * Las cifras escritas que no salen ni de lo que dijo la persona ni de la fuente. `libre`: líneas que no se miran (ejercicios de un quiz).
  */
-const MUCHOS = /\b(?:varios |muchos |miles de |cientos de )(?:miles de )?(?:millones|miles|billones)\b/i;
+const MUCHOS = /\b(?:(?:varios |muchos |miles de |cientos de )(?:miles de )?(?:millones|miles|billones)|(?:decenas|cientos|centenares|miles|millones) de (?:v[ií]ctimas|muert[oe]s|personas|heridos|habitantes|desplazados|desaparecidos|soldados|especies))\b/i;
 function sinSustento(texto, sabe, { libre = () => false, mas = [] } = {}) {
     const hay = [...numeros(sabe).map(x => Math.abs(x.v)), ...mas], H = hoy(), cal = [H.getUTCFullYear(), H.getUTCFullYear() + 1], r = [];
     for (const l of renglones(texto)) { if (libre(l)) continue; const q = adorno(l), mm = MUCHOS.exec(q); if (mm && !llano(sabe).includes(llano(mm[0]))) { r.push({ cifra: mm[0], frase: l }); continue; } for (const x of numeros(q)) { const v = Math.abs(x.v); if (!x.unidad && Number.isInteger(v) && v <= 12 || cal.includes(v) || esta(x, hay)) continue; if (/\d/.test(q[x.i - 1] || '') || new RegExp(`${x.texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} de (?:${MES.join('|')})`).test(llano(q)) && hay.includes(v)) continue; r.push({ cifra: (x.texto + (x.unidad ? ' ' + x.unidad : '')).trim(), frase: l }); break; } }
