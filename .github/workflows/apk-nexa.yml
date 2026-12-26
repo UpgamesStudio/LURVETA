@@ -180,8 +180,10 @@ jobs:
           NEXA_FIRMA_PUBLICA_1: ${{ secrets.NEXA_FIRMA_PUBLICA_1 }}
           NEXA_FIRMA_PUBLICA_2: ${{ secrets.NEXA_FIRMA_PUBLICA_2 }}
         run: |
-          # 3: falta alguna frase; se compila solo para probar. Cualquier otra falla para la compilación
-          python3 herramientas/firma.py --publica "$RUNNER_TEMP/firma-publica" || { E=$?; [ "$E" = 3 ] || exit "$E"; }
+          # 3: falta alguna frase; 4: alguna no sirve. Se compila solo para probar, con aviso. Cualquier otra falla para la compilación
+          E=0; D="$(python3 herramientas/firma.py --publica "$RUNNER_TEMP/firma-publica")" || E=$?
+          echo "$D"
+          case "$E" in 0) ;; 3|4) echo "::warning::$D" ;; *) exit "$E" ;; esac
           if [ -f "$RUNNER_TEMP/firma-publica/nexa-firma.clave" ]; then echo "::add-mask::$(cat "$RUNNER_TEMP/firma-publica/nexa-firma.clave")"; fi
 
       - name: Compilar APK
@@ -235,7 +237,7 @@ jobs:
           if [ "$(huella "$RUNNER_TEMP/Nexa.apk")" = "$(huella "$RUNNER_TEMP/Nexa-publica.apk")" ] && [ -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::La pública salió con la firma de la versión de prueba"; exit 1; fi
           if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "Sin firma fija: son de prueba y no se pueden publicar"; exit 0; fi
           node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa.apk" $G prueba
-          if [ ! -f "$RUNNER_TEMP/firma-publica-fija" ]; then echo "::notice::La pública es solo para probar: faltan sus dos frases y no se puede publicar"; exit 0; fi
+          if [ ! -f "$RUNNER_TEMP/firma-publica-fija" ]; then echo "::warning::La pública es solo para probar: sus dos frases faltan o no sirven, y no se puede publicar"; exit 0; fi
           node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa-publica.apk" $G publica
           # Cruzadas tienen que rechazarse
           if node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa.apk" $G publica || node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa-publica.apk" $G prueba; then echo "::error::Una versión pasó por el canal de la otra"; exit 1; fi

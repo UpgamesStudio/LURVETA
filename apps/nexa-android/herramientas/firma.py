@@ -15,7 +15,7 @@ Uso (dentro del flujo de GitHub):
         del certificado, que es pública: va dentro de cada APK.
     NEXA_FIRMA_PUBLICA_1='…' NEXA_FIRMA_PUBLICA_2='…' python3 firma.py --publica <carpeta>
         lo mismo para la app pública, que tiene su propia firma: sale de dos frases, hacen falta las dos y nunca se usa
-        NEXA_FIRMA en su lugar. Si falta alguna, no escribe nada y termina con 3. Perderlas es no poder actualizarla nunca.
+        NEXA_FIRMA en su lugar. Si falta alguna, no escribe nada y termina con 3; si alguna es corta o son iguales, con 4. Perderlas es no poder actualizarla nunca.
     python3 firma.py --autoprueba
         comprueba, con una frase de ejemplo, que la firma que sale es la de siempre.
 
@@ -195,9 +195,11 @@ def publica(carpeta):
     if faltan:
         print("Falta " + " y ".join(faltan) + ": la pública no lleva su firma y no se puede publicar.")
         return 3
-    if min(len(una), len(dos)) < MINIMO or una == dos:
-        print("Las dos frases de la firma pública tienen que ser distintas y de %d letras o más." % MINIMO)
-        return 1
+    cortas = [n for n, f in (("NEXA_FIRMA_PUBLICA_1", una), ("NEXA_FIRMA_PUBLICA_2", dos)) if len(f) < MINIMO]
+    if cortas or una == dos:
+        print(("Tiene que ser más larga, de %d letras o más: " % MINIMO + " y ".join(cortas) if cortas else "Las dos frases son iguales y tienen que ser distintas")
+              + ". La pública no lleva su firma y no se puede publicar.")
+        return 4
     print("Firma de la pública lista. Huella del certificado (pública): " + escribir(de_la_publica(una, dos), carpeta, SAL_PUBLICA, NOMBRE_PUBLICA))
     return 0
 
