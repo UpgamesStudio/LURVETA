@@ -11,6 +11,9 @@ adb root > /dev/null 2>&1; sleep 3; adb wait-for-device;
 # El inicio del propio emulador a veces no responde al arrancar y su aviso tapa la pantalla. Se ocultan los avisos; si la que se traba es la nuestra, se mira al final
 adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell input keyevent 3; sleep 5
 adb install -r -g "$APK" | tail -1
+# El idioma, el día y la barra de la lámina
+adb shell cmd locale set-app-locales $P --locales es-CO > /dev/null 2>&1; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone America/Bogota; adb shell date 122515452026.10 > /dev/null; adb shell am broadcast -a android.intent.action.TIME_SET > /dev/null 2>&1
+adb shell settings put global sysui_demo_allowed 1; demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }; demo enter; demo clock -e hhmm 0345; demo battery -e level 82 -e plugged false; demo notifications -e visible false; demo network -e wifi hide; demo network -e mobile hide
 for f in "$FOTOS"/*.jpg; do n=$(basename "$f"); adb push "$f" /data/local/tmp/ > /dev/null; adb shell "chmod 644 /data/local/tmp/$n; run-as $P sh -c 'mkdir -p files; cat /data/local/tmp/$n > files/$n'"; done
 L="$(cd "$FOTOS"; ls *.jpg | tr '\n' ',' | sed 's/,$//')"; adb logcat -c; ojo --es que ojo --es fotos "$L"; espera BANCO 'ojo: (fin|falla)' 90 > /dev/null; adb logcat -d -s BANCO | grep 'ojo:' | tee "$S/ojo.txt"
 v() { grep -oE "ojo: $1.jpg mano [0-9.]+" "$S/ojo.txt" | grep -oE '[0-9.]+$'; }
@@ -21,7 +24,7 @@ es "distingue dedos juntos de separados" "$(awk -v a="$(v fist)" -v b="$(v point
 abre() { adb logcat -c; adb shell am start -S -n $P/$A "$@" > /dev/null; }; adb shell am force-stop $P
 adb shell am start -n $P/.NexaActivity > /dev/null; sleep 1; banco nexa; adb shell run-as $P touch files/marca
 adb logcat -c; adb shell am start -n $P/$A > /dev/null; sleep 5; foto ra-1-entrada; es "antes de empezar la cámara está apagada" "$(no "$(hay LurvetaOS 'ra: ')")"; adb shell input tap 540 2020; es "Empezar prende la cámara" "$(espera LurvetaOS 'ra: .*cámara 1280' 40)"; es "y mira sin parar" "$(espera LurvetaOS 'ra: [1-9]' 25)"
-orden hoy --esa que Turno --esa detalle Calendario --efa horas 23.9; sleep 1; foto ra-2-ventanas
+orden hoy --esa que Turno --esa detalle Calendario --efa horas 18; sleep 1; foto ra-2-ventanas
 dedos() { adb logcat -c; ojo --es que dedos --ef x "$1" --ef y "$2" --ef x2 "${3:-$1}" --ef y2 "${4:-$2}"; }
 dedos .3 .2 .5 .7; es "agarra la ventana de la hora" "$(espera LurvetaOS 'mano: agarra hora' 8)"; es "y la suelta en otro sitio" "$(espera LurvetaOS 'mano: suelta hora' 8)"; sleep 1; foto ra-3-ventana-movida
 dedos .85 .75; sleep 4; es "en el aire no toca nada" "$(hay LurvetaOS 'mano: toca nada' | sed 's/^[1-9].*/1/')"
