@@ -581,9 +581,11 @@ JuegoSchema.pre('save', function () {
 const CONTADORES_JUEGO = new Set(['descargasEfectivas', 'likesCount', 'meGustaCount', 'vistas', 'scoreRecomendacion', 'reportes', 'resenas', 'enlaceRevisado', 'enlaceMuertoDesde', 'compat']);
 const soloContadores = u => !!u && !Array.isArray(u) && Object.keys(u).length > 0 &&
     Object.entries(u).every(([op, campos]) => (op === '$inc' || op === '$set') && campos && Object.keys(campos).every(f => CONTADORES_JUEGO.has(f)));
+let avisarPaginas = () => {};   // rutas/seo.js: pide a GitHub rehacer las páginas estáticas (se enlaza al registrar ese módulo)
 JuegoSchema.post(['save', 'insertMany', 'updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete', 'findOneAndReplace', 'replaceOne'], function () {
     if (typeof this?.getUpdate === 'function' && soloContadores(this.getUpdate())) return;
     memCache.invalidate('items:*');
+    if (typeof this?.getUpdate === 'function' && Seo.cambiaPaginas(this.op, this.getUpdate())) avisarPaginas();
 });
 JuegoSchema.add({ imageOrigen: { type: String, default: '' }, portadaMigrada: { type: Boolean, default: false } });
 // Visibilidad: impulsoHasta = el autor tiene Premium (sube en el inicio); destacadoHasta = lo
@@ -1484,6 +1486,7 @@ _economia.vincularTarde({ cobros, live });   // rutas/economia.js usa estas depe
 // Una acción de GitHub la copia a diario a public/sitemap.xml del sitio (mismo dominio
 // que las páginas, como exige Google).
 const { paginasSeoPronto } = require('./rutas/seo')({ Juego, Seo, Usuario, app, cacheado, gameDetector, logger, memCache });   // SEO: sitemap y datos de páginas estáticas
+avisarPaginas = paginasSeoPronto;   // también al aprobar, editar, rechazar o borrar
 _items.vincularTarde({ paginasSeoPronto });   // rutas/items.js usa estas dependencias, creadas después de registrar el módulo
 
 // Lurveta Blogs: el creador arma su sitio (temas, entradas, páginas) y se sirve en /b/<direccion> o en su dominio
