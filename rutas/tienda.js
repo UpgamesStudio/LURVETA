@@ -686,7 +686,7 @@ function registrar(app, deps) {
 
     /** Una orden de PayPal abierta en ventana (modulos/compras.js): si la persona ya la aprobó, se cobra y se entrega; una sola vez.
      *  → { estado: 'abierta'|'pendiente'|'rechazada'|'aprobada', motivo?, pago? } */
-    async function confirmarPayPal(orderID, usuario) {
+    async function confirmarPayPal(orderID, usuario, { cobrar = true } = {}) {
         const ref = `paypal:${orderID}`, previa = await LiveTx.findOne({ ref }).select('acreditada').lean();
         if (previa && previa.acreditada !== false) return { estado: 'aprobada', pago: ref };
         const o = await paypal.consultarOrden(orderID);
@@ -694,6 +694,7 @@ function registrar(app, deps) {
         if (o.captura === 'PENDING') return { estado: 'pendiente' };
         if (o.captura === 'DECLINED' || o.captura === 'FAILED' || o.estado === 'VOIDED') return { estado: 'rechazada', motivo: 'PayPal no aprobó el pago. Prueba con otro medio.' };
         if (o.estado !== 'APPROVED' && o.estado !== 'COMPLETED') return { estado: 'abierta' };
+        if (o.estado === 'APPROVED' && !cobrar) return { estado: 'abierta' };   // la canceló: sin cobrar, PayPal la vence sola
         try {
             const { captura, referencia } = await paypal.capturar(orderID, { usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
             const p = parsear(referencia), cuenta = await cuentaActual(usuario);

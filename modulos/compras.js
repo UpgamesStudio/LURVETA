@@ -56,7 +56,7 @@ const fallo = (status, code, mensaje, extra = {}) => Object.assign(new Error(men
 
 /**
  * @param {object} d { repo, mp, paypal, parsear, precioUsd, descripcion, validar(usuario,p,metodo), puedePagar(usuario) → correo|null,
- *   aplicarPagoMP(pago) → {estado,motivo}, confirmarPayPal(orderID, usuario) → {estado,motivo}, urlApi(), alDoble?, logger, ahora? }
+ *   aplicarPagoMP(pago) → {estado,motivo}, confirmarPayPal(orderID, usuario, {cobrar}) → {estado,motivo}, urlApi(), alDoble?, logger, ahora? }
  */
 function crear(d) {
     const { repo, mp, paypal, logger } = d, ahora = d.ahora || (() => new Date());
@@ -77,8 +77,16 @@ function crear(d) {
     async function conciliar(c) {
         if (!c.viva && c.estado !== 'cancelada' && c.estado !== 'vencida') return c;
         let r = null;
-        try { r = c.medio === 'paypal' ? await d.confirmarPayPal(c.externo, c.usuario) : await conciliarMP(c); }
-        catch (e) { logger.warn(`[compras] ${c._id}: no se pudo consultar (${e.message}); se reintenta`); return c; }
+        try {
+            // En PayPal la plata solo sale cuando el servidor la cobra: una compra cancelada (o cambiada por otro medio) ya no se cobra
+            r = c.medio === 'paypal' ? await d.confirmarPayPal(c.externo, c.usuario, { cobrar: c.estado !== 'cancelada' }) : await conciliarMP(c);
+        } catch (e) {
+            logger.warn(`[compras] ${c._id}: no se pudo consultar (${e.message}); se reintenta`);
+            // Que una que siempre falla no tape a las demás en la revisión automática, ni se quede viva para siempre
+            if (c.viva && +ahora() - +new Date(c.creada) > MAX_PENDIENTE) { await cerrar(c, 'vencida'); return { ...c, viva: undefined, estado: 'vencida' }; }
+            if (c.viva) await repo.cambiar(c._id, { revisarEn: new Date(+ahora() + 5 * 60e3) });
+            return c;
+        }
         const t = +ahora(), vieja = t > +new Date(c.expira);
         if (r.estado === 'aprobada') { await cerrar(c, 'aprobada', { pago: r.pago || '', motivo: '' }); return { ...c, viva: undefined, estado: 'aprobada', motivo: '' }; }
         if (!c.viva) return c;   // cancelada o vencida y sin pago: se queda así

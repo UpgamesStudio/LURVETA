@@ -43,7 +43,7 @@ async function mundo({ mpApagado = false } = {}) {
         precioUsd: p => p.plan.usd, descripcion: p => p.plan.nombre, validar: async () => null, traducirRechazo: MP.traducirRechazo,
         puedePagar: async u => u === 'sancionada' ? null : 'persona@example.com',
         aplicarPagoMP: async p => { const [u, prod, monto] = p.referencia.split('|'); if (Math.abs(p.monto - Number(monto)) > 1) return { estado: 'revision' }; entregar(`mp:${p.id}`, u, prod); return { estado: 'aprobada' }; },
-        confirmarPayPal: async (id, u) => { const o = await paypal.consultarOrden(id); if (!o) throw new Error('nada'); if (o.captura === 'PENDING') return { estado: 'pendiente' }; if (o.captura === 'DECLINED') return { estado: 'rechazada', motivo: 'PayPal no aprobó el pago.' }; if (o.estado !== 'APPROVED') return { estado: 'abierta' }; entregar(`paypal:${id}`, u, ordenes.get(id).purchase_units[0].reference_id); return { estado: 'aprobada', pago: `paypal:${id}` }; },
+        confirmarPayPal: async (id, u, { cobrar } = {}) => { const o = await paypal.consultarOrden(id); if (!o) throw new Error('nada'); if (o.captura === 'PENDING') return { estado: 'pendiente' }; if (o.captura === 'DECLINED') return { estado: 'rechazada', motivo: 'PayPal no aprobó el pago.' }; if (o.estado !== 'APPROVED' || !cobrar) return { estado: 'abierta' }; entregar(`paypal:${id}`, u, ordenes.get(id).purchase_units[0].reference_id); return { estado: 'aprobada', pago: `paypal:${id}` }; },
         alDoble: (c, ids) => dobles.push(ids),
     };
     return { C: Compras.crear(d), d, repo, prefs, pagos, ordenes, entregas, dobles, llamadas, pasar: ms => { t += ms; }, caer: v => { caido = v; },
@@ -125,6 +125,17 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
     await test('PayPal: el aviso no llega, la revisión lo cobra y lo entrega', async () => {
         const w = await mundo(), c = await w.C.iniciar('ana', { producto: 'plan:avanzado30', medio: 'paypal' }); [...w.ordenes.values()][0].status = 'APPROVED';
         w.pasar(6 * 60e3); assert.strictEqual(await w.C.revisar(), 1); assert.strictEqual(w.entregas[0].producto, 'plan:avanzado30'); assert.strictEqual((await w.C.estado('ana', c.id)).estado, 'aprobada');
+    });
+    await test('PayPal: una compra cancelada o cambiada por otro medio ya no se cobra, aunque la persona la apruebe después', async () => {
+        const w = await mundo(), a = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'paypal' }); await w.C.antesDePagar('ana', 'plan:pase30');   // pagó con tarjeta en la web
+        [...w.ordenes.values()][0].status = 'APPROVED';
+        assert.strictEqual((await w.C.estado('ana', a.id)).estado, 'cancelada'); w.pasar(10 * 60e3); assert.strictEqual(await w.C.revisar(), 0); assert.strictEqual(w.entregas.length, 0);
+    });
+    await test('una compra que siempre falla no tapa a las demás en la revisión, ni queda viva para siempre', async () => {
+        const w = await mundo(), a = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'paypal' }), b = await w.C.iniciar('beto', { producto: 'plan:pase30', medio: 'mercadopago' });
+        w.ordenes.clear(); w.pagar(b); w.pasar(6 * 60e3);   // PayPal ya no conoce la orden de ana
+        await w.C.revisar(1); assert.strictEqual(await w.C.revisar(1), 1, 'le toca a beto'); assert.strictEqual(w.entregas.length, 1);
+        w.pasar(8 * 864e5); await w.C.revisar(); assert.strictEqual(w.repo._todas.get(a.id).estado, 'vencida');
     });
     await test('dos pagos aprobados en la misma ventana: avisa para devolver uno', async () => {
         const w = await mundo(), c = await w.C.iniciar('ana', { producto: 'plan:pase30', medio: 'mercadopago' }); w.pagar(c); w.pagar(c);

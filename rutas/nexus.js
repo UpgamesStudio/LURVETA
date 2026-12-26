@@ -38,6 +38,7 @@ const Ausencia = require('../modulos/nexus/ausencia');
 const PlanApp = require('../modulos/nexus/planApp');
 const Asistir = require('../modulos/nexus/asistir');
 const Secretos = require('../modulos/nexus/secretos');
+const CuentaNexa = require('../modulos/nexus/cuentaNexa');
 
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
 
@@ -328,11 +329,12 @@ function registrar(app, deps) {
         res.json({ ok: true });
     });
 
-    // «Borra todo lo que sabes de mí» (app): conversaciones, gustos y «Contesto por ti». No toca el plan, las compras ni las
+    // «Borra todo lo que sabes de mí» (app): conversaciones, gustos, «Contesto por ti», rutinas
+    // compartidas, encargos y creaciones. No toca el plan, las compras ni las
     // publicaciones. Si algo no se pudo borrar, lo dice: nunca responde que sí sin haberlo hecho.
     app.delete('/nexus/datos', verificarToken, async (req, res) => {
         try {
-            await Promise.all([memoria.olvidar(req.usuario), Ausencia.apagar(req.usuario), require('./nexaVarios').olvidar(req.usuario)]);
+            await Promise.all([memoria.olvidar(req.usuario), Ausencia.apagar(req.usuario), CuentaNexa.borrar(req.usuario)]);
             Ausencia.entregarResumen(req.usuario);
             logger.info(`[nexus/datos] @${req.usuario} borró lo que Nexa sabía de su cuenta`);
             res.json({ ok: true });

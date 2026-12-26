@@ -84,6 +84,25 @@ const nada = { info() {}, warn() {}, error() {} };
             o.status = 'APPROVED'; assert.strictEqual((await ir('GET', id, 'dora')).b.compra.estado, 'aprobada');
             const u = await Usuario.findOne({ usuario: 'dora' }).lean(); assert.strictEqual(u.planId, 'pase30'); assert.strictEqual(u.monedas, 140);
         });
+        await test('PayPal: si la canceló, aprobarla después no le cobra', async () => {
+            await Usuario.create({ usuario: 'fabi', email: 'fabi@example.com' });
+            const r = await ir('POST', '/tienda/ventana', 'fabi', { producto: 'plan:pase30', medio: 'paypal' }, APP), id = `/tienda/ventana/${r.b.compra.id}`, o = [...ordenes.values()].pop();
+            assert.strictEqual((await ir('POST', id + '/cancelar', 'fabi', {})).b.compra.estado, 'cancelada'); o.status = 'APPROVED';
+            assert.strictEqual((await ir('GET', id, 'fabi')).b.compra.estado, 'cancelada'); assert.strictEqual(o.status, 'APPROVED', 'nadie la cobró');
+            assert.ok(!(await Usuario.findOne({ usuario: 'fabi' }).lean()).planHasta);
+        });
+        await test('si se cambia de nombre con un PSE en revisión, la compra lo sigue y no se puede pagar dos veces', async () => {
+            await Usuario.create({ usuario: 'gina', email: 'gina@example.com' });
+            const r = await ir('POST', '/tienda/ventana', 'gina', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), id = pagar(r.b.compra, 'pending');
+            await mongoose.connection.transaction(async s => {
+                await Usuario.updateOne({ usuario: 'gina' }, { $set: { usuario: 'gina2' } }, { session: s }); await mongoose.models.CompraVentana.updateMany({ usuario: 'gina' }, { $set: { usuario: 'gina2' } }, { session: s });
+                await require('../modulos/nexus/cuentaNexa').renombrar('gina', 'gina2', s);
+                await require('../modulos/nombresReservados').reservar('gina', (await Usuario.findOne({ usuario: 'gina2' }).session(s).lean())._id, { session: s });
+            });
+            const x = await ir('POST', '/tienda/paypal/orden', 'gina2', { producto: 'plan:pase30' }); assert.strictEqual(x.c, 409, JSON.stringify(x.b));
+            pagos.get(id).status = 'approved'; assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'gina2')).b.compra.estado, 'aprobada');
+            assert.ok((await Usuario.findOne({ usuario: 'gina2' }).lean()).planHasta > new Date());
+        });
         await test('una cuenta sancionada no paga, y nadie ve la compra de otra', async () => {
             assert.strictEqual((await ir('POST', '/tienda/ventana', 'mala', { producto: 'plan:pase30', medio: 'paypal' }, APP)).c, 403);
             const r = await ir('POST', '/tienda/ventana', 'ana', { producto: 'plan:pase30', medio: 'paypal' }, APP); assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'beto')).c, 404);
