@@ -88,6 +88,8 @@ jobs:
         run: node test/real/checkout-business.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
         run: node test/real/sesion-web.js
+      - name: Entrar y volver a donde estabas (Business, ?volver solo dentro de Lurveta, una sola recuperación de contraseña) y contadores de Academy
+        run: node test/real/entrar.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         run: node test/real/seo.js
       - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)
