@@ -38,7 +38,7 @@ final class CuidoNexa {
     // ── Al llegar ───────────────────────────────────────────────────────────────
     /** Mira lo que acaba de llegar. true si Nexa ya se encarga de decirlo (entonces no se anuncia como un mensaje más). */
     boolean llego(final MensajesNexa.Vista v) {
-        if (v.grupo || Vetadas.paquete(v.paquete) || Vetadas.nombre(v.app)) return false;      // lo de una app de banco sigue cerrado
+        if (v.grupo || v.vetada) return false;      // lo de una app de banco sigue cerrado
         String texto = v.entero();
         if (Ajustes.codigosSolos(m)) {
             boolean tapado = Codigos.tapado(texto);
@@ -139,7 +139,7 @@ final class CuidoNexa {
         if (!"repite".equals(modo)) {
             long ahora = System.currentTimeMillis();
             for (MensajesNexa.Vista v : MensajesNexa.activas()) {
-                if (ahora - v.cuando > MEDIA_HORA || Vetadas.paquete(v.paquete) || Vetadas.nombre(v.app)) continue;
+                if (ahora - v.cuando > MEDIA_HORA || v.vetada) continue;
                 if (Codigos.tapado(v.entero())) { tapado = true; break; }
                 c = Codigos.hallar(v.titulo, v.entero());
                 if (c != null) { por = por(v); break; }
@@ -196,7 +196,7 @@ final class CuidoNexa {
             if (!texto.trim().isEmpty()) { de = "pantalla"; for (String t : m.titulosDelante()) if (guardado(t)) conocido = true; }
         }
         if (texto.trim().isEmpty()) for (MensajesNexa.Vista v : MensajesNexa.activas()) {
-            if (!(v.mensaje || correo(v)) || Vetadas.paquete(v.paquete) || Vetadas.nombre(v.app)) continue;
+            if (!(v.mensaje || correo(v)) || v.vetada) continue;
             texto = v.entero(); conocido = !correo(v) && guardado(v.titulo); de = "aviso"; break;
         }
         if (texto.trim().isEmpty()) return new ManosNexa.Hecho(tipo, true, "No tengo a la vista ningún mensaje. Ábrelo y pregúntame otra vez: «¿esto es una estafa?».");
