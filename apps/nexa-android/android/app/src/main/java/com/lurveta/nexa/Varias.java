@@ -14,20 +14,59 @@ import java.util.regex.Pattern;
 final class Varias {
     private Varias() {}
 
-    /**
-     * «Llama a la ambulancia que no respira», «llama a la policía, espere»: lo que se diga después no le quita la línea a quien la pide.
-     * Solo la frena un «mejor no», «no la llame», «cancele» o decir que era para otra persona; y una hora la deja para esa hora.
-     */
-    private static final Pattern LINEA = Pattern.compile("^(?<a>(?:(?:nexa|oye|oiga|hey|por favor|porfa|rapido|urgente|ya|ay|dios mio)[ ,]+)*(?:llama|llame|llamen|marca|marque|marquele)(?:me|le)? (?:a |al )?(?:la |el |los |una |un )?(?:policia|ambulancia|bomberos|123|112|911))(?<r>(?:,| (?:que|por|ya|rapido|urgente|y|porque|es que|no|ah|ay|esper[ae]|un momento|aqui|de una|pronto|era|es)(?![a-zñ])).*)$"),
-        FRENO = Pattern.compile("(?<![a-zñ])(?:mejor (?:ya )?no|no (?:la|lo|los|las|le)? ?(?:llam|marqu)[a-zñ]*|cancel[a-z]*|olvid[a-z]*|falsa alarma|mentiras?|broma|perdon|digo|(?:a|para) (?:las? (?:\\d|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce))|manana|cuando|si (?!no respira))(?![a-zñ])");
+    // ── La ambulancia, la policía, los bomberos ──
+    // Quien los pide no siempre empieza por «llame»: «no puedo respirar, llame a la ambulancia», «rápido, una ambulancia». Basta con que la frase los
+    // pida, con lo que sea antes o después. Ofrecer la línea no marca nada (pregunta antes), así que ante la duda se ofrece. No se ofrece si lo que se pide es
+    // que no («no llame a la policía»), si se retira («mejor no»), si es para otra hora, si se le dicta a alguien o si solo se cuenta o se pregunta.
+    private static final String AB = "(?<![a-zñ0-9])", CB = "(?![a-zñ0-9])", SERVICIO = "(?:h?a[mn]bulan[cs]ias?|poli[cs]ias?|bo[mn]beros?|patrulla|paramedicos?)" + CB,
+        NUMERO = "(?:(?:(?:linea|numero) de )?(?:la )?emergencias?|(?:linea|numero) de (?:la |los )?" + SERVICIO + "|123|911|112|1 2 3|uno dos tres|nueve (?:uno uno|once))" + CB + "(?! ?[0-9])",
+        EN_MEDIO = "(?:(?:a|al|la|el|los|las|un|una|unos|otra|con|de|por favor|porfa|ya|mismo|ya mismo|rapido|urgente|urgentemente|pronto|de una|de inmediato|inmediatamente|ahora|ahora mismo|ahi|aqui|pues|usted|ayuda)[ ,]+)*",
+        PRO = "(?:me|nos|le|les|la|los|las|lo)?", MARCAR = "(?:llam(?:a|e|en|ad|emos)|marc(?:a|ad)|marqu(?:e|en|emos)|timbr(?:a|e)|telefone(?:a|e))" + PRO,
+        PEDIR = "(?:(?:necesit(?:o|a|an|amos)|urgen?|ocup(?:o|amos)|requier(?:o|e|en)|requerimos|quiero|queremos|hace falta|solicit(?:o|a|e|en|amos)|venga|vengan)|(?:pid(?:a|e|an)|pedi|mand(?:a|e|en)|envi(?:a|e|en)|traiga|traigan|trae|consiga|consigan|consigue|busque|busquen|avis(?:a|e|en)|alert(?:a|e|en)|contact(?:a|e|en)|comuni(?:ca|que|quen)|pasa|pase)" + PRO + ")",
+        PEDIRLO = "(?:llamar|marcar|pedir|solicitar|conseguir|buscar|traer|mandar|enviar|avisar|contactar|alertar)" + PRO,
+        PUEDE = "(?:pued(?:e|es|en|o)|podemos|podr(?:ia|ias|ian)|quier(?:o|e|es)|queremos|quisiera|gustaria|necesit(?:o|a|as|amos)|hay que|toca|teng(?:o|a) que|tien(?:e|es) que|tenemos que|deb(?:o|e|es|emos)|favor(?: de)?|ayud(?:a|e|en)(?:me|nos)? a|hago para|hacemos para|alcanzo a|como|urgente|rapido|ya)";
+    private static final Pattern PIDE = Pattern.compile(AB + "(?:(?<v>" + MARCAR + ") " + EN_MEDIO + "(?:" + SERVICIO + "|" + NUMERO + ")|(?<w>" + PEDIR + ") " + EN_MEDIO + "(?!123|911|112)" + SERVICIO
+            + "|(?:(?<=" + AB + PUEDE + " (?:(?:me|nos|le|les|usted|tu) )?)|(?<=^|, |nexa |oye |favor ))(?<i>" + PEDIRLO + ") " + EN_MEDIO + "(?:" + SERVICIO + "|" + NUMERO + ")"
+            // «Llame a mi hermano y a la policía», «mande mi ubicación a los bomberos»
+            + "|(?<y>" + MARCAR + ") (?:(?!que |y |digale |dile )[a-zñ]+ ){1,5}(?:y|e|o) (?:a )?(?:la |los |una )" + SERVICIO + "|(?<u>(?:mand|envi)(?:a|e|en)" + PRO + ") (?:(?!que |diga )[a-zñ]+ ){1,5}a (?:la |los )" + SERVICIO
+            // «Rápido, una ambulancia», «la policía, por favor»
+            + "|(?<=^|, )(?<n>" + EN_MEDIO + "(?:(?:nexa|oye|ay|dios mio|auxilio|socorro)[ ,]+)*" + EN_MEDIO + SERVICIO + "(?: nacional)?)(?=$|,|(?: (?:por favor|porfa|ya|rapido|urgente|pronto|aqui|de una|ahora|auxilio|ayuda|nexa))+(?:$|,)))"),
+        AMBULANCIA_YA = Pattern.compile(AB + "(?<n>una h?a[mn]bulan[cs]ia)(?:[ ,]+(?:por favor|porfa|ya|rapido|urgente|pronto|aqui|de una|ahora|nexa))*$"),
+        PELIGRO = Pattern.compile(AB + "(?:no (?:puedo |puede |me deja )?respir(?:a|o|ar|an)|no (?:reacciona|despierta|se despierta|responde|se mueve|para de sangrar|paro de sangrar)|(?:se )?(?:esta )?(?:ahog|asfixi|desmay|desangr|convulsion)[a-z]*|inconsciente|infart[a-z]*|sangr(?:a|e|ando)|se (?:me |nos )?(?:cayo|corto|quemo|muere|esta muriendo)|me (?:cai|muero|corte|queme|estoy muriendo|duele el pecho)|accidente|atropell[a-z]*|dispar[a-z]*|apunal[a-z]*|herid[oa]s?|robando|me roban|nos roban|ladron(?:es)?|atrac[a-z]*|incendi[a-z]*|se (?:esta )?quema(?:ndo)?|fuego|auxilio|socorro|ayuda|ayudeme|ayudame|rapido|urgente|en el (?:piso|suelo)|amenaza[a-z]*|golpeando|pegando|matar|matando)" + CB);
+    private static final Pattern NIEGA = Pattern.compile("(?:^|.*[ ,])(?:(?<!(?<![a-zñ])(?:ay|uy|ah|mio) )no|ni|nunca|jamas|tampoco|sin|evit(?:a|e|ar)|en vez de|en lugar de|dej(?:a|e|en) de) (?:(?:me|te|se|le|les|lo|la|los|las|nos|ya|mas|todavia|aun|por ahora) )*(?:(?:quiero|quieras?|quisiera|hace falta|es necesario|hay que|hay necesidad de|tien(?:e|es) que|vay(?:a|as|an) a|vay(?:a|as|an) y|(?:se )?(?:te|le) ocurra|deb(?:a|as|e|es)|necesit(?:o|a|amos)|dej(?:e|es) de|dej(?:e|es)|permit(?:a|as)|voy a|vamos a|dije|pedi|digo|estoy pidiendo) (?:que )?(?:(?:me|le|la|lo|se|nos) )*)?$"),
+        SE_CUENTA = Pattern.compile(AB + "(?:ayer|anoche|antier|anteayer|antenoche|(?:la|el) (?:semana|noche|vez|mes|ano|dia|lunes|martes|miercoles|jueves|viernes|sabado|domingo) pasad[oa]|hace (?:un|una|unos|unas|dos|tres|cuatro|cinco|mucho|poco|rato|[0-9]+)|la otra vez|una vez|esa vez|ese dia|aquella vez)" + CB),
+        SI_PASA = Pattern.compile("(?:^|.*[ ,])(?:si (?!puede|quiere|es (?:tan|usted)|me hace|me puede|no es mucho)|cuando |cada vez que |siempre que |apenas |en caso de |por si |el dia que ).*"),
+        ES_PREGUNTA = Pattern.compile("^(?:(?:nexa|oye|y|una pregunta)[ ,]+)*(?:cuanto|cuanta|cuantos|cuantas|por que|para que|que (?:pasa|pasaria|significa|quiere decir|es)|quien|quienes|desde cuando|que tan|como se (?:dice|escribe))" + CB + ".*"),
+        ES_TITULO = Pattern.compile(AB + "(?:cancion|tema|video|pelicula|serie|documental|poema|cuento|historia|chiste|dibuj[a-z]*|imagen|juego|ejemplo|carta|redact[a-z]*|escrib[ae](?:me)?|traduc[a-z]*|traduzca|como se dice|busca(?:me)?|busque(?:me)?|googlea|recuerd[a-z]*|recordar(?:me)?|recordatorio|acuerd[a-z]*|anot[a-z]*|apunt[a-z]*|agend[a-z]*|programa|programe|nota|alarma|rutina)" + CB),
+        PARA_LUEGO = Pattern.compile("^ (?:(?:pasado )?manana|(?:el|los|este) (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|fin de semana)|(?:a|para) las? (?:[0-9]|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)|cuando (?!pueda)|si (?!no |puede|es (?:posible|tan))|cada|todos los|en (?:una?|dos|tres|media|[0-9]+) (?:horas?|minutos?|dias?)|dentro de|despues|mas tarde|(?:por|en) la (?:tarde|noche)|esta (?:tarde|noche)|de juguete|de lego|en (?:youtube|google|tiktok|internet|wikipedia|spotify))" + CB),
+        ES_LUEGO = Pattern.compile("(?:^|.*[ ,])(?:(?:pasado )?(?<!la )manana|(?:el|los) (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)s?|a las? (?:[0-9]{1,2}(?::[0-9]{2})?|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?: (?:de|en|por) la (?:manana|tarde|noche))?|(?:en|dentro de) (?:una?|dos|tres|media|[0-9]+) (?:horas?|minutos?|dias?)|todos los dias),? $"),
+        FRENO = Pattern.compile(AB + "(?:mejor (?:ya )?no|no (?:me |nos )?(?:la|lo|los|las|le|les) (?:llam|marqu)[a-z]*|no (?:llam|marqu)(?:e|es|en)(?: (?:a |al )?(?:la |los |una |el )?" + SERVICIO + "| nada| todavia| mas| ya|$|,)|cancel(?:a|e|en|ar)(?:l[oa])?(?: eso)?|olvid(?:a|e|al[oa]|el[oa]|ate|ese)|falsa alarma|(?<!no es )(?<!no son )mentiras?|(?<!no es )(?<!no es una )(?<!no es ninguna )broma|perdon,? (?:a|al|no|era|es)|(?<!le |te |les |que )digo(?! que))" + CB);
+    /** Los pasos si la frase pide la ambulancia, la policía, los bomberos o la línea de emergencias; si no, null. */
     static String linea(String texto) {
-        String l = Ordenes.llano(texto.replaceAll("[¿?¡!.]", " ").replaceAll("\\s*,\\s*", ", ").replaceAll("\\s+", " ").trim()); if (!l.matches(".*(?:policia|ambulancia|bomberos|123|112|911).*")) return null;
-        Matcher m = LINEA.matcher(l); if (!m.matches() || FRENO.matcher(m.group("r")).find() || texto.contains("?")) return null;
-        String p = Ordenes.sinMirarElNo(m.group("a")); return p != null && p.startsWith("[{\"tipo\":\"emergencia\"") ? p : null;
+        String t = java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFC).replaceAll("[¿?¡!«»\"“”]", " ").replaceAll("\\s*[,;:.]+(?=\\s|$)\\s*", ", ").replaceAll("\\s+", " ").replaceAll("^[ ,]+|[ ,]+$", ""), l = Ordenes.llano(t);
+        if (l.length() != t.length() || l.length() > 600 || !Pattern.compile("bulan|poli[cs]ia|bo[mn]bero|patrulla|paramedic|emergencia|123|911|112|1 2 3|uno dos tres|nueve (?:uno|once)").matcher(l).find()) return null;
+        if (Ordenes.pideAyuda(l)) return null;      // «ayuda, llame a la policía» ya llama a sus contactos de emergencia, y eso va primero
+        boolean peligro = PELIGRO.matcher(l).find(); Matcher m = PIDE.matcher(l); int de = 0;
+        while (m.find(de)) { if (vale(t, l, m.start(), m.end(), m.group("n") != null, peligro)) return LINEA; de = Math.max(m.start() + 1, m.group("n") != null ? m.end() : m.start() + 1); if (de > l.length()) break; }
+        m = AMBULANCIA_YA.matcher(l); return peligro && m.find() && vale(t, l, m.start(), m.end(), true, true) ? LINEA : null;
+    }
+    private static final String LINEA = "[" + Ordenes.paso("emergencia", "modo", "linea") + "]";
+    private static boolean vale(String t, String l, int a, int z, boolean sola, boolean peligro) {
+        String antes = l.substring(0, a), sigue = l.substring(z), frase = antes.substring(antes.lastIndexOf(',') + 1), pide = t.substring(a, z);
+        if (NIEGA.matcher(antes).matches() || FRENO.matcher(sigue).find()) return false;
+        // «Me llama la policía»: ella llama. «Llamé a la policía» ya pasó, salvo que haya un peligro ahora: el micrófono también escribe «llamé» por «llame»
+        if (antes.matches("(?:.*[ ,])?(?:me|nos|te|lo|la|le) ") && l.substring(a).matches("(?:llama|marca|timbra|manda|envia|avisa|pasa|busca) (?:la|el|los) .*")) return false;
+        if (!peligro && Pattern.compile("^\\p{L}+é(?!\\p{L})").matcher(pide).find()) return false;
+        if (!peligro && (PARA_LUEGO.matcher(sigue).find() || ES_LUEGO.matcher(antes).matches() || SE_CUENTA.matcher(frase).find() || ES_PREGUNTA.matcher(antes + "x").matches())) return false;
+        if (!peligro && SI_PASA.matcher(antes).matches() && !Pattern.compile("\\p{L}[éó](?!\\p{L})").matcher(t.substring(0, a)).find()) return false;
+        // Lo que se le dicta a otro, se busca, se anota o es un título. Con un peligro, «…y llame a la ambulancia» se ofrece igual
+        boolean aparte = peligro && antes.matches(".*(?:,| y) ?(?:(?:por favor|porfa|rapido|ya|nexa),? )*");
+        if (!aparte && ES_TITULO.matcher(antes).find()) return false;
+        Matcher d = A_OTRO.matcher(antes); return aparte || !d.find() || !Pattern.compile("(?:^| )(?:que|diciendo(?:le)?|si)(?: |$)|,").matcher(antes.substring(d.end())).find();
     }
     /** Los pasos de una frase con más de una orden, o null para que siga como siempre. */
     static String entender(String texto) {
-        String p = plan(texto);
+        String p = plan(texto); if (p == null) p = queja(texto);
         if (p == null) p = alarmas(texto);
         if (p == null) p = ajustes(texto);
         if (p == null) p = mensajes(texto);
@@ -98,6 +137,19 @@ final class Varias {
         String calla = "{\"tipo\":\"volumen\",\"nivel\":\"0\",\"todo\":\"si\"}"; if (h == null) return "[" + calla + (m.pattern() == MODO ? "," + Ordenes.paso("decir", "texto", "Eso es silencio: el modo No molestar de Android todavía no lo sé prender.") : "") + "]";
         int en = l.lastIndexOf(h); String a = h.startsWith(" hasta la") ? " a" + t.substring(en + 6, en + h.length()) : h.matches(" hasta (?:manana.*|el .*)") ? t.substring(en + 6, en + h.length()) : " después";
         return "[" + calla + "," + Ordenes.paso("decir", "texto", "El sonido lo devuelves tú" + a + ": todavía no sé hacerlo sola.") + "]";
+    }
+
+    // ── «No oigo, súbele» ── La queja dice qué y el verbo dice cuánto: es una sola orden, y salía dos veces
+    private static final String AJUSTA = "(?:sub[ae]|baj[ae]|aument[ae])(?:me|le|l[oa]|mel[oa])?";
+    private static final Pattern QUEJA = Pattern.compile("^" + ANTES + "(?:es que |casi |ya )*no (?:(?:se|me|te|le|lo|la|los|las) )*(?:(?<o>oigo|oye|oyen|escucho|escucha|escuchan|(?:alcanzo|puedo) a? ?(?:oir|escuchar))|(?<b>veo|ve|ven|(?:alcanzo|puedo) a? ?ver))(?: (?:casi |muy )?(?:nada|bien|mucho|la pantalla|el celular|la musica|el video|el audio))*[ ,]+(?:(?:y|entonces|por favor|porfa|ya|mejor)[ ,]+)*(?<v>" + AJUSTA + ")(?<r>(?: .*)?)$"),
+        // «Está muy bajo, súbele», «el brillo está muy bajo, súbale»
+        MUY = Pattern.compile("^" + ANTES + "(?:es que )?(?:(?:el|la|eso|esto) ?(?:[a-z]+ )?)?(?:(?:esta|suena|se (?:oye|escucha|ve)|l[oa] oigo) (?:(?:muy|demasiado|tan) )?|(?:muy|demasiado|tan) )(?:(?<o>baj(?:o|a|ito|ita)|pasito|suave|dur[oa]|alt[oa]|fuerte|recio)|(?<b>oscur[oa]|opac[oa]|brillante|clar[oa]))[ ,]+(?:(?:y|entonces|por favor|porfa|ya|mejor)[ ,]+)*(?<v>" + AJUSTA + ")(?<r>(?: .*)?)$"),
+        SUELTO = Pattern.compile("(?: (?:un (?:poco|poquito|tris|tantico)|mas|mucho|por favor|porfa|gracias|nexa|ya|pues|al? (?:maximo|tope)))*");
+    static String queja(String texto) {
+        String t = texto.replaceAll("[¿?¡!.]", " ").replaceAll("\\s*,\\s*", ", ").replaceAll("\\s+", " ").trim(), l = Ordenes.llano(t); if (l.length() != t.length()) return null;
+        Matcher m = QUEJA.matcher(l); if (!m.matches()) { m = MUY.matcher(l); if (!m.matches()) return null; } String v = m.group("v"), r = m.group("r");
+        if (!SUELTO.matcher(r).matches()) { String p = Ordenes.entender(t.substring(m.start("v"))); return p != null && p.matches("\\[\\{\"tipo\":\"(?:volumen|brillo)\".*") ? p : null; }
+        return Ordenes.entender((v.startsWith("baj") ? "baja" : "sube") + " el " + (m.group("o") != null && !l.substring(0, m.start("v")).matches(".*\\b(?:brillo|pantalla)\\b.*") ? "volumen" : "brillo") + t.substring(m.start("r")));
     }
 
     // ── Su plan ──

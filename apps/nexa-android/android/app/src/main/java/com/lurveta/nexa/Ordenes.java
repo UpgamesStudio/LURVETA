@@ -658,6 +658,8 @@ final class Ordenes {
     /** Pasos en JSON ([{"tipo":…}, …]) o null si alguna parte no es una orden directa. */
     private static final Pattern SOS = Pattern.compile("^(?:ayuda|auxilio|socorro|emergencia)(?:[ ,]+(?:urgente|rapido|ya))*(?:[ ,]+(?:y )?(?:llama|llamale|llame|llamen|marca|marcale|marque)(?: a| al)?(?: mi)? (.+))?$");
 
+    static boolean pideAyuda(String l) { return SOS.matcher(l.replaceFirst("^(?:nexa|oye)[ ,]+", "").replaceAll("[ ,]+", " ")).matches(); }
+
     /** ¿La frase es un pedido de ayuda de emergencia? (lo usa el servicio para atenderlo aunque esté ocupado) */
     static boolean esEmergencia(String texto) {
         String p = entender(texto);

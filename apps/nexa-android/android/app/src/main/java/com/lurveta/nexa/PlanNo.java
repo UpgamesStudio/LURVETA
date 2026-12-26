@@ -31,6 +31,7 @@ final class PlanNo {
         { "leer", "le(?:as?|an|er)|describ(?:as?|an|ir)|traduzc(?:as?|an)|traducir" }, { "foto", "tom(?:es?|en|ar)|saqu(?:es?|en)|sacar|captur(?:es?|en|ar)" },
         { "tocar", "toqu(?:es?|en)|tocar|oprim(?:as?|an|ir)|hund(?:as?|an|ir)|presion(?:es?|en|ar)|compr(?:es?|en|ar)|pag(?:ues?|uen|ar)|instal(?:es?|en|ar)|cierr(?:es?|en)|cerrar" },
         { "todo", "hag(?:as?|an)|hacer|muev(?:as?|an)|mover|us(?:es?|en|ar)|cambi(?:es?|en|ar)|deje?s?" },
+        { "prender", "corr(?:as?|an|er)|ejecut(?:es?|en|ar)|inici(?:es?|en|ar)|empiec(?:es?|en)|empezar|arranqu(?:es?|en)|arrancar" },
     };
     private static final Pattern[] V = new Pattern[VERBOS.length];
     static { for (int i = 0; i < VERBOS.length; i++) V[i] = Pattern.compile("(?:" + VERBOS[i][1] + ")"); }
@@ -70,7 +71,7 @@ final class PlanNo {
     static boolean pura(String frase) {
         if (frase == null) return false; if (Negacion.retirada(frase)) return true;
         for (String[] c : Negacion.niega(frase)) if (c[0].equals("dejar") && c[1].matches("(?:dormir|olvidar|pasar|que ).*")) return false;      // «no me dejes dormir más de las 7» sí pide algo
-        return !Negacion.niega(frase).isEmpty() && Negacion.relleno(Negacion.resto(frase));
+        return !Negacion.niega(frase).isEmpty() && Negacion.nadaMas(Negacion.resto(frase));
     }
 
     /** «no conteste más por mí» → «deja de contestar por mí»: quizá sí es algo que ya hace y hay que apagar. null si no se deja decir así. */
