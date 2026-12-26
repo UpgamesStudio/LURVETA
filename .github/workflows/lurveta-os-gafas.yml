@@ -10,6 +10,7 @@ on:
       # Lo del servidor y los documentos no cambian la app: tienen su propia prueba o no la necesitan
       - '!apps/lurveta-os-gafas/servidor/**'
       - '!apps/lurveta-os-gafas/pruebas/servidor.sh'
+      - '!apps/lurveta-os-gafas/pruebas/encargos*.js'
       - '!apps/lurveta-os-gafas/docs/**'
       - '.github/workflows/lurveta-os-gafas.yml'
   workflow_dispatch:
