@@ -41,6 +41,7 @@ if [ -f "$FOTOS/mano.mp4" ]; then
   adb push "$FOTOS/mano.mp4" /data/local/tmp/ > /dev/null; adb shell "chmod 644 /data/local/tmp/mano.mp4; run-as $P sh -c 'cat /data/local/tmp/mano.mp4 > files/mano.mp4'"
   abre --ez empezar true; es "con un video de manos de verdad, elige o agarra sola" "$(espera LurvetaOS 'mano: (toca|agarra)' 60)"; sleep 22; foto ra-9-video; adb shell input tap 540 2235; espera LurvetaOS 'ra: medidas' 8 > /dev/null; adb logcat -d -s LurvetaOS | grep -E 'mano: (toca|agarra|suelta)' | cut -c60-120 | sort | uniq -c | head; adb logcat -d -s LurvetaOS | grep 'ra: medidas' | tail -1 | cut -c1-500; adb shell run-as $P rm files/mano.mp4
 fi
+adb shell am start -n $P/com.lurveta.os.InicioActivity > /dev/null; sleep 4; adb shell input swipe 250 300 250 300 900; sleep 1; es "«Tu inicio» la ofrece" "$(ve '^Cámara con la mano')"; foto ra-0-tu-inicio; toca '^Cámara con la mano' 3; es "y desde ahí se abre" "$(esta "$A")"
 es "no guardó ninguna imagen" "$(no "$(adb shell run-as $P find . -newer files/marca -type f 2>/dev/null | grep -v 'mano.mp4' | grep -ciE '\.(jpg|png|mp4|webp)')")"
 adb logcat -d -b crash > "$S/caidas-mano.txt"; es "ninguna caída" "$(no "$(grep -c "$P" "$S/caidas-mano.txt")")"
 adb shell dumpsys dropbox --print data_app_anr 2>/dev/null | grep -a "Process: $P" > "$S/trabada-mano.txt"; es "nunca se trabó" "$(no "$(grep -c . "$S/trabada-mano.txt")")"
