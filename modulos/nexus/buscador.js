@@ -422,4 +422,7 @@ const estado = () => ({
     sugerencia: !process.env.SERPER_API_KEY && !process.env.BRAVE_SEARCH_API_KEY ? 'Configura SERPER_API_KEY (o BRAVE_SEARCH_API_KEY) en Railway para buscar con Google en TikTok, Facebook e Instagram. Sin clave se usa DuckDuckGo, que trae menos resultados de redes.' : null,
 });
 
-module.exports = { buscar, estado, FUENTES, PERIODOS, parsearDuckDuckGo, parsearYouTube, limpiarUrl, fuenteDe, consultasPorReglas, coincidenciaUpGames, palabras, _cache: cache, _catalogo: () => catalogo };
+/** Solo resultados de la web, sin redes ni catálogo: lo usa la casa de Nexa. */
+const buscarEnWeb = async (q, f = fetch) => (await buscarWeb(f, q, { n: 12, idioma: 'es', periodo: 'todo' })).items;
+
+module.exports = { buscar, buscarEnWeb, estado, FUENTES, PERIODOS, parsearDuckDuckGo, parsearYouTube, limpiarUrl, fuenteDe, consultasPorReglas, coincidenciaUpGames, palabras, _cache: cache, _catalogo: () => catalogo };
