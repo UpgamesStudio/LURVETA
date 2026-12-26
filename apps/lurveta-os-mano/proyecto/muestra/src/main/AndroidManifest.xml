@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="Nexa de muestra" android:allowBackup="false">
+        <activity android:name=".NexaActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity>
+        <!-- DUMP no lo tiene ninguna app instalada, solo adb -->
+        <receiver android:name=".BancoReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name="com.lurveta.os.ManoReceiver" android:exported="true" android:permission="android.permission.DUMP" android:process=":camara" />
+    </application>
+</manifest>

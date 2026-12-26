@@ -1,0 +1,15 @@
+apply plugin: 'com.android.application'
+
+// La app vacía de las pruebas, con el inicio y la cámara con la mano. No se entrega
+android {
+    namespace = "com.lurveta.muestra"
+    compileSdk = 36
+    defaultConfig { applicationId "com.lurveta.muestra"; minSdkVersion 24; targetSdkVersion 36; versionCode 1; versionName "0"; ndk { abiFilters 'x86_64' } }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig signingConfigs.debug; ndk { abiFilters.clear(); abiFilters 'arm64-v8a' } } }
+    sourceSets { main { java.srcDirs += '../../../lurveta-os-inicio/proyecto/muestra/src/main/java' } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation project(':inicio'); implementation project(':mano') }
+// Kotlin 1.8 ya trae lo de jdk7 y jdk8; las copias viejas chocan
+configurations.configureEach { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'; exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8' }

@@ -1,0 +1,119 @@
+# «Cámara con la mano», de Lurveta OS, en una app vacía que hace de Nexa. No usa ningún secreto. El resumen y las capturas quedan como
+# artefactos y en la rama capturas-lurveta-os-mano (solo resultados de prueba, nunca se fusiona).
+name: Lurveta OS cámara con la mano · prueba en Android
+
+on:
+  pull_request:
+    paths:
+      - 'apps/lurveta-os-mano/**'
+      - '!apps/lurveta-os-mano/LEEME.md'
+      - 'apps/lurveta-os-inicio/src/**'
+      - '.github/workflows/lurveta-os-mano.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lurveta-os-mano-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compila y pasa sin Android (cámara con la mano)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Dibujo, mano y calor (sin Android)
+        working-directory: apps/lurveta-os-mano
+        run: |
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/salida"; I=../lurveta-os-inicio; J=src/main/java/com/lurveta/os
+          javac -d "$RUNNER_TEMP/pc" $I/src/main/java/com/lurveta/os/Inicio.java $I/pruebas/com/lurveta/os/LapizInicioPC.java $J/{Cuarto,Medidas,Ventanas,Puntos,Mano,Calor}.java pruebas/com/lurveta/os/*.java
+          java -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.ManoPrueba | tee "$RUNNER_TEMP/salida/comprobaciones-mano.txt"
+          java -Djava.awt.headless=true -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.CuartoPrueba $I/src/main/assets/outfit-500.ttf | tee "$RUNNER_TEMP/salida/comprobaciones-cuarto.txt"
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: APK
+        working-directory: apps/lurveta-os-mano/proyecto
+        run: |
+          set -o pipefail; S="$RUNNER_TEMP/salida"
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" :muestra:assembleDebug :muestra:assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          cp muestra/build/outputs/apk/debug/muestra-debug.apk "$S/muestra.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/muestra.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk" | tee "$S/apk.txt"
+          # Lo que le suma a la app de Nexa en un celular (arm64, ya reducida)
+          stat -c '%n %s bytes' muestra/build/outputs/apk/release/*.apk | sed 's#.*/##' | tee -a "$S/apk.txt"; unzip -v muestra/build/outputs/apk/release/*.apk | awk '$3>100000{print $3,$8}' | sort -rn | tee -a "$S/apk.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: mano-apk
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  emulador:
+    name: La cámara con la mano en Android
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mano-apk
+          path: ${{ runner.temp }}/salida
+      # Las fotos con las que Google prueba el mismo detector, y dos de Wikimedia con el pulgar y el índice juntos. No van en el repositorio.
+      # Con ellas se arma un video: mano abierta, dedos juntos que se mueven, mano abierta. Son manos de verdad, pero no una mano en vivo
+      - name: Manos de verdad
+        run: |
+          mkdir -p "$RUNNER_TEMP/manos"; cd "$RUNNER_TEMP/manos"; for f in fist pointing_up thumb_up victory right_hands; do curl -sSf --retry 3 -O "https://storage.googleapis.com/mediapipe-assets/$f.jpg"; done
+          for f in OK_Hand_Gesture.jpg OK_Sign.jpg; do curl -sSfL --retry 2 -A "LurvetaOS-pruebas/1.0" -o pellizco.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=960" && file pellizco.jpg | grep -q JPEG && break || rm -f pellizco.jpg; done; ls -l
+          [ -f pellizco.jpg ] || exit 0; sudo apt-get install -yq ffmpeg > /dev/null
+          parte() { ffmpeg -v error -y -f lavfi -i "color=c=gray:s=720x1280:r=30:d=$3" -loop 1 -t "$3" -i "$1" -filter_complex "[1]scale=620:-2[m];[0][m]overlay=x='50+$4*t':y='(H-h)/2':shortest=1,format=yuv420p" -c:v libx264 "$2"; }
+          parte pointing_up.jpg a.mp4 1.6 0; parte pellizco.jpg b.mp4 1.4 40; printf "file a.mp4\nfile b.mp4\n" > l.txt; ffmpeg -v error -y -f concat -i l.txt -c copy mano.mp4; ls -l mano.mp4
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 24
+        run: bash apps/lurveta-os-mano/pruebas/mano.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/manos" "$RUNNER_TEMP/mano"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: mano-android
+          path: ${{ runner.temp }}/mano
+          retention-days: 14
+
+  resultado:
+    name: Guardar resultados (cámara con la mano)
+    needs: [apk, emulador]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mano-android
+          path: ${{ runner.temp }}/salida
+      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
+      - name: Publicar los resultados en su propia rama
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$RUNNER_TEMP/salida"; rm -f ra-9-video.png; cat resumen*.txt || true
+          git init -q && git checkout -q -b capturas-lurveta-os-mano
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS cámara con la mano: prueba ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-mano
