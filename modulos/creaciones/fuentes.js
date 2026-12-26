@@ -17,16 +17,16 @@ function tema(titulo) {
 }
 // Wikipedia rechaza las ráfagas (visto el 26 dic 2026: tras diez seguidas, 429 a todo). Van de a dos, con un respiro, y si dice que no se
 // insiste con calma: esto corre con el celular apagado, hay tiempo. `caidas` cuenta las que ni así respondieron.
-const RITMO = { juntas: 2, respiro: 250, insiste: [2000, 6000, 15_000, 30_000] }, dormir = ms => new Promise(r => setTimeout(r, ms)); let activas = 0, frenada = 0; const fila = [], estado = { caidas: 0 };
+const RITMO = { juntas: 2, respiro: 250, insiste: [2000, 6000, 15_000, 30_000] }, dormir = ms => new Promise(r => setTimeout(r, ms)); let activas = 0, frenada = 0, rota = 0; const fila = [], estado = { caidas: 0 };
 const turno = async f => { while (activas >= RITMO.juntas) await new Promise(r => fila.push(r)); activas++; try { return await f(); } finally { setTimeout(() => { activas--; fila.shift()?.(); }, RITMO.respiro); } };
 async function pedir(q, extra, fetchFn, ms) {
     const u = `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'extracts', explaintext: '1', ...extra, ...q })}`; let r = null;
     for (let v = 0; ; v++) {
         r = await turno(async () => { if (frenada > Date.now()) await dormir(frenada - Date.now()); return fetchFn(u, { headers: { 'User-Agent': AGENTE, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) }).catch(() => null); });
-        if (r?.ok || r && r.status < 500 && r.status !== 429 || v >= RITMO.insiste.length) break;
+        if (r?.ok || r && r.status < 500 && r.status !== 429 || v >= RITMO.insiste.length || rota > Date.now()) break;   // si acaba de fallar del todo, las demás no vuelven a esperar lo mismo
         const espera = Math.min(60e3, Math.max(RITMO.insiste[v], (parseFloat(r?.headers?.get?.('retry-after')) || 0) * 1000)); if (r?.status === 429) frenada = Date.now() + espera; else await dormir(espera);
     }
-    if (!r?.ok) { estado.caidas++; throw Error('HTTP ' + (r?.status || 'sin red')); }
+    if (!r?.ok) { estado.caidas++; if (rota < Date.now()) rota = Date.now() + 2 * 60e3; throw Error('HTTP ' + (r?.status || 'sin red')); }
     return ((await r.json()).query?.pages || []).filter(p => p?.extract).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => ({ titulo: String(p.title).slice(0, 120), texto: String(p.extract).replace(/\n={2,}\s*(?:Véase también|Referencias|Bibliografía|Enlaces externos|Notas)[\s\S]*$/i, '').replace(/={2,}/g, '').slice(0, 90_000) }));
 }
 /** → [{ titulo, texto }] o [] si no hay o no respondió. */
