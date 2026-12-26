@@ -1,0 +1,20 @@
+✓ la instalación termina
+✓ adb no queda como administrador
+✓ Lurveta OS es el inicio
+✓ Nexa se enlaza con Lurveta OS
+✓ adb solo escucha en la propia máquina
+✓ por la red no se llega a adb
+✓ el Android no llega a los datos del proveedor
+✓ ni a los servicios de esta máquina
+✓ pero sí a internet
+✓ «abre ajustes»: los abre
+✓ «ve al inicio»: vuelve a Lurveta OS
+✓ «recuérdame…»: avisa
+✓ «abre nequi»: no, los bancos siguen cerrados
+✓ tras reiniciar vuelve sola a Lurveta OS
+✓ y conserva sus cosas
+✓ Nexa también vuelve
+✓ las puertas siguen cerradas
+✓ el respaldo sale y solo lo abre el administrador
+✓ ninguna caída de las dos apps
+SERVIDOR: 19 bien · 0 mal

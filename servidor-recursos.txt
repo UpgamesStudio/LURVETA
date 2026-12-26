@@ -1,0 +1,7 @@
+               total        used        free      shared  buff/cache   available
+Mem:           15982        2212        8365         153        6027       13770
+Swap:           3071           0        3071
+Up About a minute
+memoria 1005MiB / 2.93GiB · procesador 0.05%
+      topResumedActivity=ActivityRecord{64ce727 u0 com.lurveta.os/.Casa t8}
+disco 64G de 145G
