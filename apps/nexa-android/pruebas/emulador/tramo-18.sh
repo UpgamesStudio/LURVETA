@@ -11,7 +11,7 @@ echo "=== 0.7 EN LURVETA ==="
 # 1. Los números de la última, y la comparación sin repetir de cuál habla
 decir 'nexa como va mi ultima publicacion' 1
 espera_n 'panel: dice ««Musicor» lleva 12' 1 25
-foto e18-01-numeros
+sleep 2; foto e18-01-numeros
 gancho "--es oido 'y frente a la anterior'" 1
 espera_n 'panel: dice ««Musicor» lleva 12' 2 25
 gancho "--es oido 'cuántas descargas tiene Zapatos en Lurveta'" 1
@@ -98,7 +98,7 @@ gancho "--es oido 'un reproductor de música para celulares viejos'" 1
 espera_n 'panel: dice «¿Qué portada le pongo' 1 25
 gancho "--es oido 'la última foto'" 1
 espera_n 'panel: dice «Así queda: «Musicor»' 1 25
-foto e18-03-publicar
+sleep 2; foto e18-03-publicar
 gancho "--es oido 'cambia el título'" 1
 espera_n 'panel: dice «¿Cuál título' 1 25
 gancho "--es oido 'Musicor dos'" 1

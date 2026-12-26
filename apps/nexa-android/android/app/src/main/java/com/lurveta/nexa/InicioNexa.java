@@ -81,7 +81,11 @@ final class InicioNexa {
             inicio = null; frente(false); if (enlazado) try { c.getApplicationContext().unbindService(hilo); } catch (Exception ignorada) { /* ya suelto */ } enlazado = false;
         }
     }
-    private static void frente(boolean si) { if (alFrente == si) return; alFrente = si; Quien q = quien; if (q != null) q.frente(si); }
+    private static void frente(boolean si) { if (alFrente == si) return; alFrente = si; Quien q = quien; if (q != null) q.frente(si || conMano); }
+    /** «Cámara con la mano» está delante: la burbuja se guarda y lo que Nexa dice sale solo en su ventana de allá, sin taparla. */
+    private static volatile boolean conMano;
+    static void camaraDelante(boolean si) { if (BuildConfig.PUBLICA || conMano == si) return; conMano = si; Registro.i(TAG, "inicio: la cámara con la mano " + (si ? "delante, dibuja ella" : "se fue")); Quien q = quien; if (q != null) q.frente(si || alFrente); }
+    static boolean dibujaAlla() { return !BuildConfig.PUBLICA && (alFrente || conMano); }
 
     private static final Messenger OYE = new Messenger(new Handler(Looper.getMainLooper(), x -> {
         if (x.what != DEL_INICIO || x.sendingUid != android.os.Process.myUid()) return true;
@@ -114,10 +118,10 @@ final class InicioNexa {
     // ── Lo que se dibuja allá ──
     private static Bundle b(String op) { Bundle b = new Bundle(); b.putString("op", op); return b; }
     private static boolean envia(Bundle b) { Messenger g = inicio; if (g == null) return false; try { Message m = Message.obtain(null, ORDEN); m.setData(b); g.send(m); return true; } catch (Exception e) { inicio = null; return false; } }
-    static void di(String op) { if (alFrente()) envia(b(op)); }
-    static void di(String op, String texto, double segundos) { if (!alFrente()) return; Bundle x = b(op); x.putString("texto", texto); x.putDouble("segundos", segundos); envia(x); }
-    static void nivel(double n) { if (!alFrente()) return; Bundle x = b("nivel"); x.putDouble("n", n); envia(x); }
-    static void preguntar(String q, String[] ops) { if (!alFrente()) return; Bundle x = b("preguntar"); x.putString("titulo", "Nexa"); x.putString("texto", q); x.putStringArray("opciones", ops == null ? new String[0] : ops); envia(x); }
+    static void di(String op) { if (dibujaAlla()) envia(b(op)); }
+    static void di(String op, String texto, double segundos) { if (!dibujaAlla()) return; Bundle x = b(op); x.putString("texto", texto); x.putDouble("segundos", segundos); envia(x); }
+    static void nivel(double n) { if (!dibujaAlla()) return; Bundle x = b("nivel"); x.putDouble("n", n); envia(x); }
+    static void preguntar(String q, String[] ops) { if (!dibujaAlla()) return; Bundle x = b("preguntar"); x.putString("titulo", "Nexa"); x.putString("texto", q); x.putStringArray("opciones", ops == null ? new String[0] : ops); envia(x); }
     /** ¿Está oyendo su nombre? Sin eso, el inicio no ofrece «Di «nexa»». */
     static void estado() { if (!BuildConfig.PUBLICA) { Quien q = quien; if (inicio == null || q == null) return; Bundle x = b("estado"); x.putBoolean("si", q.oye()); envia(x); } }
 

@@ -1632,7 +1632,7 @@ final class PanelNexa {
             hz.poner();
             PuenteGafas.conectar(s, this::toqueDeGafas);
             InicioNexa.conectar(s, new AlInicio());
-            if (InicioNexa.alFrente()) hz.enInicio(true);
+            if (InicioNexa.dibujaAlla()) hz.enInicio(true);
             if (dormido) hz.sorda(true);
             if (vetado) hz.banco(true);
             return;
@@ -1751,7 +1751,7 @@ final class PanelNexa {
     /** Láminas de «Te cuido»: con su hoja o su tarjeta a la vista, el texto no se repite en la burbuja ni arriba. */
     private boolean cuidoBloq;
     static boolean capturaDePrueba;        // solo la pone el Android de prueba, para poder comparar la hoja con la lámina
-    private boolean yaEscrito() { return cuidoBloq || (tarjeta != null && tarjeta.cuido); }
+    private boolean yaEscrito() { return cuidoBloq || (tarjeta != null && panel != null && (tarjeta.cuido || tarjeta.hoja || tarjeta.pagina != null)); }     // la hoja o la página ya lo dice: la burbuja no lo repite encima
 
     private void notar(String t) {
         if (cuidoBloq) return;

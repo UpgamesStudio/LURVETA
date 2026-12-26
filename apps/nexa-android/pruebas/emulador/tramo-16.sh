@@ -55,23 +55,27 @@ $ADB logcat -c || true
 
 # 5. «Ya pagué…» sin que esté sonando, y «¿qué pagos tengo?». Lo que no reconoce no lo toca
 gancho "--es rec_limpia 1" 1
-gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:15,30;pago=1'" 1
-gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:10;pago=1'" 1
+# Cada uno en su propio día, como los guardaría una persona: el arriendo mañana y el internet pasado mañana, cada mes
+dia_en() { $ADB shell "date -d @\$((\$(date +%s) + $1)) +%d" | tr -d '\r' | sed 's/^0//'; }
+D1="$(dia_en 86400)"; D2="$(dia_en 172800)"; echo "días: $D1 y $D2"
+gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:$D1;pago=1'" 1
+gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:$D2;pago=1'" 1
 decir 'nexa que pagos me faltan' 1
-espera_n 'panel: escuchando' 1 25
+espera_n 'panel: escuchando' 1 25; sleep 1
 foto e16-03-pagos
 gancho "--es oido 'ya pagué el arriendo'" 1
 espera_n 'panel: escuchando' 2 25
+gancho "--es oido 'qué pagos me faltan'" 1; espera_n 'panel: escuchando' 3 25; sleep 1; foto e16-04-pagado
 gancho "--es oido 'ya pagué el gimnasio'" 1
-espera_n 'panel: escuchando' 3 25
+espera_n 'panel: escuchando' 4 25
 gancho "--es rec_proximos 1" 1
 marca 'QUE PAGOS' "$P" 40
 gancho "--es rec_limpia 1" 1
 $ADB logcat -c || true
 
 # Las mismas en la app: escritas, para verlas junto a la lámina 10
-gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:30;pago=1'" 1
-gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:10;pago=1'" 1
+gancho "--es rec_prueba 'texto=pagar el arriendo;en=86400;repite=mes:$D1;pago=1'" 1
+gancho "--es rec_prueba 'texto=pagar el internet;en=172800;repite=mes:$D2;pago=1'" 1
 # (la página sale negra en las capturas de este Android: se dibuja desde adentro, sin internet y con la sesión de prueba)
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
