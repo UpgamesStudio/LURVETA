@@ -10,8 +10,7 @@
   const span = (z, txt, o = {}) => linea(z, txt, Object.assign({ tag: 'span' }, o));
   const enlace = (y, txt, al) => { const b = h('button', { type: 'button', class: 'ob-enlace ob-pu-enlace', onclick: al || nada }, txt); letra(b, 17); return N(y, 44, b); };
   /** Renglones con su marca redonda: ✓ lo que hace o trae, ✗ lo que no. y = línea base del primero. */
-  function marcas(y, filas, paso, z = 18, no) {
-    const alto = paso > 50 ? 46 : 24;     // separados, cada uno tiene lugar para dos renglones
+  function marcas(y, filas, paso, z = 18, no, alto = paso > 50 ? 46 : 24) {      // separados, cada uno tiene lugar para dos renglones
     return filas.map((t, i) => { const el = h('div', { class: 'ob-pu-m' + (no ? ' ob-no-hace' : '') }, h('i', { 'aria-hidden': 'true' }, icono(no ? 'x' : 'ok', no ? 14 : 13, no ? 3 : 3.6)), no ? h('span', { class: 'ob-solo-voz' }, 'No: ') : null, span(z, t, { lh: 23 })); el.style.minHeight = alto + 'px'; return N(y + i * paso - 18, alto, el); });
   }
   /** Un dibujo dentro del aro de 92, en las medidas de la lámina (centro en 0,0). */
@@ -21,10 +20,11 @@
 
   // ── Los planes ────────────────────────────────────────────────────────────────────────────────
   // Lo que se dice de cada función, con las palabras de la lámina y en su orden. Solo sale si el servidor dice que ya existe.
+  const CREAR = [['paginas+modelos_3d+documentos', 'Páginas, modelos 3D, Word, Excel, PDF y presentaciones, pedidos hablando'], ['paginas', 'Páginas para explicar o resolver algo, pedidas hablando'], ['modelos_3d', 'Modelos 3D que se abren por piezas'], ['documentos', 'Word, Excel, PDF y presentaciones, pedidos hablando']];
   const DICHO = {
     premium: [['rutinas_solas', 'Hasta 10 rutinas que arrancan solas'], ['contesto', '«Contesto por ti» en WhatsApp Business y en Lurveta'], ['resumen_dia+comparar', 'Tu día en Lurveta resumido y tus publicaciones comparadas'], ['resumen_dia', 'Tu día en Lurveta, resumido sin pedirlo'], ['comparar', 'Tus publicaciones comparadas'],
-      ['conversar_mas', '50 mensajes cada 3 horas, con el modelo más potente'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día']],
-    avanzado: [['rutinas_libres', 'Rutinas sin tope, inventadas por ti'], ['encargos', 'Encargos largos: busca y compara'], ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D, Word, Excel, PDF y presentaciones, pedidos hablando'], ['paginas', 'Páginas para explicar o resolver algo, pedidas hablando'], ['modelos_3d', 'Modelos 3D que se abren por piezas'], ['documentos', 'Word, Excel, PDF y presentaciones, pedidos hablando'], ['dia_armado', 'Tu día armado, con un orden propuesto'], ['contesto_fino', '«Contesto por ti» con horario y tono'], ['publicar_luego', 'Publicaciones programadas en Lurveta'], ['alertas', 'Alertas a tu medida'], ['informe', 'Informe semanal para creadores'], ['varios_equipos', 'Tus rutinas en varios celulares'], ['primero', 'Las comodidades nuevas, primero']],
+      ['conversar_mas', '50 mensajes cada 3 horas, con el modelo más potente'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día'], ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D y documentos, pedidos hablando'], ...CREAR],
+    avanzado: [['rutinas_libres', 'Rutinas sin tope, inventadas por ti'], ['encargos', 'Encargos largos: busca y compara'], ...CREAR, ['dia_armado', 'Tu día armado, con un orden propuesto'], ['contesto_fino', '«Contesto por ti» con horario y tono'], ['publicar_luego', 'Publicaciones programadas en Lurveta'], ['alertas', 'Alertas a tu medida'], ['informe', 'Informe semanal para creadores'], ['varios_equipos', 'Tus rutinas en varios celulares'], ['primero', 'Las comodidades nuevas, primero']],
   };
   /** Los renglones de un plan con las funciones que el servidor da por hechas: [{ id, nombre, plan }] */
   function trae(plan, funciones) {
@@ -51,12 +51,14 @@
    * Con menos renglones que en la lámina, lo de abajo se queda en su sitio.
    */
   P.plan = function ({ plan, precios, sel = 0, funciones = [], extra = [] }, ac = {}) {
-    const av = plan === 'avanzado', l = [...trae(plan, funciones), ...extra], y0 = av ? 226 : 186, paso = av ? 38 : 58, yp = av ? 574 : 492, alto = av ? 88 : 104;
+    const av = plan === 'avanzado', l = [...trae(plan, funciones), ...extra], y0 = av ? 226 : 186, renglon = av ? 24 : 46, aire = av ? 24 : 18, alto = av ? 88 : 104;
+    // Con más renglones que en la lámina se juntan un poco; si ni así caben, los precios bajan y la pantalla se desliza. Nunca se tapan
+    const yd = av ? 574 : 492, paso = Math.max(renglon + 5, Math.min(av ? 38 : 58, Math.floor((yd - aire + 18 - renglon - y0) / Math.max(1, l.length - 1)))), yp = Math.max(yd, y0 + (l.length - 1) * paso - 18 + renglon + aire), baja = yp - yd;
     const fichas = precios.map((x, i) => { const b = h('button', { type: 'button', role: 'radio', class: 'ob-pu-precio', 'aria-checked': String(i === sel), 'aria-label': `${tiempo(x.dias)}, ${dolar(x.usd)} dólares`, onclick: () => { sel = i; fichas.forEach((f, k) => f.setAttribute('aria-checked', String(k === i))); } }, span(17, tiempo(x.dias), { p: 500 }), av ? span(23, 'US$' + dolar(x.usd), { p: 500 }) : span(25, dolar(x.usd), { p: 500 }), av ? null : span(13, 'US$')); return b; });
     const grupo = h('div', { class: 'ob-pu-precios', role: 'radiogroup', 'aria-label': 'Por cuánto tiempo' }, fichas); grupo.style.minHeight = alto + 'px';
-    return { nodo: pantalla(plan, { cab: cabMenu(av ? 'Avanzado' : 'Premium', ac.volver), cuerpo: [av ? T(136, 30, 'Todo lo de Premium, y a tu medida', { p: 500, lh: 37, n: 2, tag: 'h2' }) : T(136, 32, 'Que se haga solo', { p: 500, lh: 38, tag: 'h2' }), ...marcas(y0, l, paso, av ? 17 : 18), N(yp, alto, grupo),
-      av ? null : T(632, 17, 'No se renueva solo. Al vencer, tu asistencia sigue igual.', { c: 'gris', lh: 24, n: 2 })],
-      pie: [boton(692, 64, 'Elegir cómo pagar', () => (ac.pagar || nada)(precios[sel]), { tono: 'claro' }), enlace(770, av ? 'Volver a Premium' : 'Ver Avanzado', ac.otro)] }), get sel() { return sel; } };
+    return { nodo: pantalla(plan, { cab: cabMenu(av ? 'Avanzado' : 'Premium', ac.volver), cuerpo: [av ? T(136, 30, 'Todo lo de Premium, y a tu medida', { p: 500, lh: 37, n: 2, tag: 'h2' }) : T(136, 32, 'Que se haga solo', { p: 500, lh: 38, tag: 'h2' }), ...marcas(y0, l, paso, av ? 17 : 18, false, renglon), N(yp, alto, grupo),
+      av ? null : T(632 + baja, 17, 'No se renueva solo. Al vencer, tu asistencia sigue igual.', { c: 'gris', lh: 24, n: 2 })],
+      pie: [boton(692 + baja, 64, 'Elegir cómo pagar', () => (ac.pagar || nada)(precios[sel]), { tono: 'claro' }), enlace(770 + baja, av ? 'Volver a Premium' : 'Ver Avanzado', ac.otro)] }), get sel() { return sel; } };
   };
   /** 6-4. filas: [[nombre, dato]] */
   P.miPlan = function ({ nombre, hasta, dias, total = 30, filas = [] }, ac = {}) {

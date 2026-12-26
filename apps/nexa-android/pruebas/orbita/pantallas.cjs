@@ -121,13 +121,16 @@ function servir() {
 
   // Con la letra del teléfono en grande nada pasa el margen ni se sale de su botón (el valor de un billete, los precios, los planes)
   for (const z of [100, 130, 160]) { const mal = [];
-    for (const p of ['planes', 'premium', 'avanzado', 'mi-plan', 'cupo', 'micro', 'permiso', 'datos', 'borrar', 'pagar', 'pago-espera', 'pago-listo', 'pago-revision', 'pago-no', 'pago-fuera', 'cam-billete', 'cam-billete-100', 'cam-papel', 'rec-paso', 'ms-responde', 'enviar']) {
+    for (const p of ['planes', 'premium', 'avanzado', 'premium-lleno', 'avanzado-lleno', 'premium-suelto', 'avanzado-suelto', 'mi-plan', 'cupo', 'micro', 'permiso', 'datos', 'borrar', 'pagar', 'pago-espera', 'pago-listo', 'pago-revision', 'pago-no', 'pago-fuera', 'cam-billete', 'cam-billete-100', 'cam-papel', 'rec-paso', 'ms-responde', 'enviar']) {
       const { pag, cierra } = await abre(p, { extra: '&t=0', ctx: { bypassCSP: true } });
       if (z !== 100) { await pag.addStyleTag({ content: `html, body, .ob-escena { -webkit-text-size-adjust: ${z}% !important; }` }); await pag.waitForTimeout(150); }
       const r = await pag.evaluate(() => { const o = [], w = document.createTreeWalker(document.querySelector('.ob-pantalla'), NodeFilter.SHOW_TEXT); let n;
         while ((n = w.nextNode())) { const e = n.parentElement; if (!n.data.trim() || e.closest('.ob-solo-voz, [hidden]')) continue;
           const g = document.createRange(); g.selectNodeContents(n); const b = e.closest('button'), a = b && b.getBoundingClientRect();
           for (const q of g.getClientRects()) if (q.right > 367 || q.left < 22.5 || (a && (q.right > a.right + 1 || q.left < a.left - 1 || q.bottom > a.bottom + 2))) { o.push(n.data.slice(0, 40)); break; } }
+        // Ni un renglón de los planes debajo de otro o de los precios
+        const l = [...document.querySelectorAll('.ob-pantalla:is([data-pantalla=premium], [data-pantalla=avanzado]) :is(.ob-pu-m, .ob-pu-precios, .ob-cuerpo > .ob-t, .ob-pie > *)')].map(e => [e, e.getBoundingClientRect()]);
+        for (let i = 1; i < l.length; i++) if (l[i][1].top < l[i - 1][1].bottom - 1) o.push('tapado: ' + l[i][0].textContent.slice(0, 40));
         return o; });
       if (r.length) mal.push(`${p}: ${r.join(' · ')}`); await cierra(); }
     c.prueba(`con la letra al ${z} % nada pasa el margen`, !mal.length, mal.join(' | ')); }
