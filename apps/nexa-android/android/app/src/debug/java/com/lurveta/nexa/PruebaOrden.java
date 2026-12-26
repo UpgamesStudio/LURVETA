@@ -287,9 +287,18 @@ public class PruebaOrden extends BroadcastReceiver {
             }
             // El candado de bancos: un paquete de mentira que se veta para la prueba (solo agrega, nunca quita), y cómo se ve desde Nexa
             if (i.hasExtra("gafas_sin_firma")) { PuenteGafas.pruebaSinFirma = true; PuenteGafas.desconectar(app); PuenteGafas.conectar(app, null); return; }
+            if (i.hasExtra("vetadas_puestas")) {        // qué apps instaladas cierra el candado, y cuánto tarda en saberlo
+                StringBuilder q = new StringBuilder(); int n = 0; long t0 = android.os.SystemClock.elapsedRealtimeNanos();
+                for (android.content.pm.ResolveInfo r : app.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { n++; if (NombreApp.vetada(app, r.activityInfo.packageName)) q.append(' ').append(r.activityInfo.packageName); }
+                long t1 = android.os.SystemClock.elapsedRealtimeNanos(); for (int k = 0; k < 1000; k++) NombreApp.vetada(app, "com.android.settings");
+                Log.i("ManosNexa", "prueba: candado en " + n + " apps:" + (q.length() == 0 ? " ninguna" : q) + " · " + (t1 - t0) / 1000000 + " ms · mil veces más " + (android.os.SystemClock.elapsedRealtimeNanos() - t1) / 1000000 + " ms");
+                return;
+            }
             if (i.hasExtra("vetada_prueba")) {
                 String pk = i.getStringExtra("vetada_prueba");
-                Vetadas.deMentira = pk == null || pk.isEmpty() ? null : pk.toLowerCase(java.util.Locale.ROOT);
+                boolean conNombre = pk != null && pk.contains("=");        // «paquete=Nombre»: un nombre visible de mentira para una app instalada
+                NombreApp.deMentira = conNombre ? pk : null; NombreApp.olvidar();
+                Vetadas.deMentira = pk == null || pk.isEmpty() || conNombre ? null : pk.toLowerCase(java.util.Locale.ROOT);
                 ManosNexa m0 = ManosNexa.viva;
                 Log.i("ManosNexa", "prueba: vetada de mentira=" + Vetadas.deMentira + " delante=" + (m0 != null && m0.vetadaDelante()));
                 return;
@@ -399,6 +408,7 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.6.4: la WhatsApp de mentira completa (WhatsReal): encenderla, abrir un chat o la lista, si sigue sola con el
             // siguiente audio, olvidar lo descargado, y quitar una notificación de mentira (como si la persona la hubiera visto)
             // 0.6.5: una pantalla de mentira para leer por partes (tienda, aviso, letra, seleccion, foto, web)
+            if (i.hasExtra("pin_teclas")) { ManosNexa v = ManosNexa.viva; new Thread(() -> Log.i("ManosNexa", "prueba: teclas del bloqueo " + (v == null ? -1 : v.teclasDelPin().size()))).start(); return; }
             if (i.hasExtra("texto_falso")) { (ManosNexa.viva != null ? ManosNexa.viva : app).startActivity(new Intent(app, TextoFalso.class).putExtra("modo", i.getStringExtra("texto_falso")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }
             // 0.7: los límites de la versión pública
             if (i.hasExtra("compra")) {      // «tapa»: la pantalla de mentira hace de ventana de pago; «mira»: si Nexa la mira; «revisa=ID»: cómo quedó

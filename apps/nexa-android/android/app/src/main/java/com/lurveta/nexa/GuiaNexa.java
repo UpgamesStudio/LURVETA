@@ -102,7 +102,7 @@ final class GuiaNexa {
     /** Pide el siguiente paso y lo cuenta. `antes`: lo que se dice primero («Bien.»). */
     private static ManosNexa.Hecho pensar(ManosNexa m, G x, String antes) {
         try {
-            if (m.vetadaDelante()) { fin(m); return no(Vetadas.AVISO); }
+            if (m.vetadaDelante()) { fin(m); return no(m.avisoDelante()); }
             if (x.paso >= MAX) { fin(m); return no("Llevamos muchos pasos y no lo veo. Dime con otras palabras qué quieres y empezamos de nuevo."); }
             List<ManosNexa.Nodo> l = m.leer(); for (int k = 0; k < 6 && l.isEmpty(); k++) { SystemClock.sleep(400); l = m.leer(); }
             JSONObject c = new JSONObject().put("tarea", ManosNexa.paraFuera(x.meta)).put("paso", x.paso).put("pantalla", m.pantalla(l)).put("historial", x.hechos).put("guia", true); if (x.paso == 0) c.put("apps", m.apps());

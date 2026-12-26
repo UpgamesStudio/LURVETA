@@ -56,6 +56,14 @@ pedir 'apaga la linterna' 4
 marca 'BANCO Y LO DEMAS' 'paso:|fin ok|candado:' 20
 gancho "--es vetada_prueba ''" 1
 $ADB logcat -c || true
+# El nombre que se ve bajo el icono también cuenta, y las apps corrientes del celular siguen libres
+gancho "--es vetadas_puestas 1" 2
+gancho "--es vetada_prueba 'com.android.settings=Banco de Prueba'" 1
+$ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4; espera_n 'candado: burbuja escondida' 1 15
+for q in 'que hay en mi pantalla' 'toma una captura' 'toca Internet' 'escribe hola' 'baja la pantalla'; do n=$($ADB logcat -d -s ManosNexa | grep -c 'fin ok'); pedir "$q" 1; espera_n 'fin ok' $((n+1)) 20; done
+marca 'BANCO POR SU NOMBRE VISIBLE' 'paso:|fin ok|candado:|prueba: (vetada|candado)' 40
+gancho "--es vetada_prueba ''" 1; $ADB shell input keyevent 3; sleep 2
+$ADB logcat -c || true
 
 echo "=== 0.6 SEGUIR OYENDO: los tonos y la voz de Nexa no cuentan como música ==="
 $ADB shell input keyevent 3; sleep 2
