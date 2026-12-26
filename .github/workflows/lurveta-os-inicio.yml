@@ -94,7 +94,7 @@ jobs:
           path: ${{ runner.temp }}/inicio
           retention-days: 14
 
-  # Un número de emergencia equivocado es un peligro: se mira con antena de Colombia, en modo avión y en un celular sin SIM. No llama a nadie
+  # Un número de emergencia equivocado es un peligro: se mira con antena de Colombia y en modo avión. No llama a nadie
   emergencia:
     name: Número de emergencia
     needs: apk
