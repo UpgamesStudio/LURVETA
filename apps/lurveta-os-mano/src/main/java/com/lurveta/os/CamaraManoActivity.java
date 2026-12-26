@@ -119,6 +119,8 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
             p[0] = a + .04f; p[1] = b + .3f * f; p[27] = a + .04f; p[28] = b + .1f * f; p[15] = a; p[16] = b + .1f * f; p[51] = a + .12f; p[52] = b + .12f * f; p[12] = a - s / 2; p[13] = b; p[24] = a + s / 2; p[25] = b; mano.llega(p, capa.getWidth(), capa.getHeight(), t0 + k * 33L); capa.invalidate(); if (k == 39) { deMentira = false; Log.i(TAG, "ra: dedos de prueba listos"); } }, i * 33L); }
     }
     private boolean deMentira;
+    /** Solo para las pruebas: con esos mismos dedos busca un punto del juego y lo lleva al aro, o lo suelta afuera. */
+    void atrapa(boolean dentro) { if (q.juego == null || q.juego.puntos.isEmpty()) return; Puntos.P p = q.juego.puntos.get(0); dedos((float) (p.x + p.vx * .3), (float) (p.y + p.vy * .3), .5f, dentro ? .35f : .8f); }
 
     // ── Lo que hace la mano (y el dedo en la pantalla, por el mismo camino) ──
     @Override public void toca(double x, double y) {
