@@ -65,6 +65,7 @@ public class SeguroActivity extends Activity {
         v.setOnItemClickListener((a, w, i, id) -> ir(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(l.get(i).activityInfo.packageName, l.get(i).activityInfo.name))); setContentView(v);
     }
     @Override public void onBackPressed() { if (enApps) principal(); }
+    @Override protected void onNewIntent(Intent n) { super.onNewIntent(n); principal(); }
     /** El aro con el punto caído. */
     private final class Aro extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); Aro(Context c) { super(c); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }

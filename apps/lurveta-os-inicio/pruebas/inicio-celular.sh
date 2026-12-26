@@ -2,20 +2,21 @@
 # Lurveta OS como inicio del celular, en un Android de verdad (emulador): que se vea, que se toque, que llame, y sobre todo que siempre
 # haya salida. Uso: inicio-celular.sh <apk> <carpeta de salida>
 set -u
-APK="$1"; S="$2"; mkdir -p "$S"; R="$S/resumen-inicio.txt"; : > "$R"; P="${APP:-com.lurveta.muestra}"; A0=com.lurveta.os.InicioActivity; C=com.lurveta.os.Casa; YO="$P/$A0"; SEG="$P/com.lurveta.os.SeguroActivity"
+APK="$1"; S="$2"; mkdir -p "$S"; R="$S/resumen-inicio.txt"; : > "$R"; P="${APP:-com.lurveta.muestra}"; A0=com.lurveta.os.InicioActivity; C=com.lurveta.os.Casa; YO="$P/($A0|$C)"; SEG="$P/com.lurveta.os.SeguroActivity"
 . "$(dirname "$0")/android.sh"
 no() { echo "$1" | sed 's/^0$/x/; s/^[1-9].*/0/; s/x/1/'; }
 frente() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
 esta() { local i; for i in $(seq 1 "${2:-10}"); do frente | grep -qE "$1" && { echo 1; return; }; sleep 1; done; echo "   al frente: $(frente)" >&2; echo 0; }
-ve() { local i; for i in 1 2 3 4 5; do adb shell rm -f /sdcard/v.xml; adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; adb shell cat /sdcard/v.xml > "$S/v.xml" 2> /dev/null; grep -qE "$1" "$S/v.xml" && { echo 1; return; }; sleep 2; done; echo 0; }
-# Toca lo que diga eso, buscándolo como lo busca TalkBack
-toca() { ve "$1" > /dev/null; local b; b="$(python3 - "$S/v.xml" "$1" <<'PY'
-import re,sys
+# Lo que hay en pantalla, leído como lo lee TalkBack: «hay» dice si está; «donde», en qué punto
+mira() { adb shell rm -f /sdcard/v.xml; adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; adb shell cat /sdcard/v.xml > "$S/v.xml" 2> /dev/null; python3 - "$S/v.xml" "$1" <<'PY'
+import html,re,sys
 for n in re.findall(r'<node [^>]*>', open(sys.argv[1], encoding='utf-8', errors='replace').read()):
-    if re.search(sys.argv[2], ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', n))):
+    if any(t and re.search(sys.argv[2], html.unescape(t)) for t in re.findall(r' (?:text|content-desc)="([^"]*)"', n)):
         a,b,c,d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); print((a+c)//2, (b+d)//2); break
 PY
-)"; [ -n "$b" ] || { echo "   no encontré «$1»" >&2; return 1; }; adb shell input tap $b; sleep "${2:-1}"; }
+}
+ve() { local i; for i in 1 2 3 4 5; do [ -n "$(mira "$1")" ] && { echo 1; return; }; sleep 1; done; echo 0; }
+toca() { local i b; for i in 1 2 3 4; do b="$(mira "$1")"; [ -n "$b" ] && { adb shell input tap $b; sleep "${2:-1}"; return; }; sleep 1; done; echo "   no encontré «$1»" >&2; return 1; }
 casa() { adb shell input keyevent 3; sleep "${1:-2}"; }
 abre() { adb shell am start -W -n $P/$A0 > "$S/abre.txt" 2>&1; sleep "${1:-2}"; }
 
@@ -27,15 +28,15 @@ adb shell settings put global sysui_demo_allowed 1; demo() { adb shell am broadc
 # ── 1. Se prueba sin ponerlo de inicio ──
 adb logcat -c; abre 4; es "abre como cualquier app" "$(esta "$YO")"; grep TotalTime "$S/abre.txt"; es "encuentra las apps" "$(espera LurvetaOS 'inicio: [0-9]+ apps, [3-9] en el dial' 15)"; es "no es tu inicio hasta que tú digas" "$(casa; esta "${SIEMPRE%%/*}" 6)"
 abre 3; es "todo tiene nombre para TalkBack" "$(ve 'Hablar con Nexa')"; foto i1-inicio; grep -oE 'content-desc="[^"]+"' "$S/v.xml" | head -20; adb shell input swipe 900 1100 900 1310 300; sleep 1; foto i2-dial-girado
-adb shell dumpsys gfxinfo $P reset > /dev/null; sleep 12; F="$(adb shell dumpsys gfxinfo $P | grep -m1 'Total frames rendered' | grep -oE '[0-9]+')"; echo "cuadros en 12 s quieto: $F"; es "quieto no gasta" "$([ "${F:-99}" -le 4 ] && echo 1 || echo 0)"
+adb shell dumpsys gfxinfo $P:inicio reset > /dev/null; sleep 12; F="$(adb shell dumpsys gfxinfo $P:inicio | grep -m1 'Total frames rendered' | grep -oE '[0-9]+')"; echo "cuadros en 12 s quieto: $F"; es "quieto no gasta" "$([ "${F:-99}" -le 4 ] && echo 1 || echo 0)"
 
 # ── 2. Ponerlo de inicio desde la app ──
-adb shell input swipe 250 300 250 300 900; sleep 1; es "mantener la hora abre «Tu inicio»" "$(ve 'Usar como mi inicio')"; foto i3-tu-inicio-prueba; toca 'Usar como mi inicio' 3; foto i4-pregunta-android; toca '^Lurveta OS' 1; toca '(?i)set as default|predeterminad' 3; [ "$(casa; esta "$YO" 4)" = 1 ] || { adb shell pm enable $P/$C > /dev/null; adb shell cmd role add-role-holder android.app.role.HOME $P; echo "   (lo puso la prueba, no la ventana de Android)"; }
+adb shell input swipe 250 300 250 300 900; sleep 1; es "mantener la hora abre «Tu inicio»" "$(ve 'Usar como mi inicio')"; foto i3-tu-inicio-prueba; toca 'Usar como mi inicio' 3; foto i4-pregunta-android; toca '^(Lurveta OS|Nexa de muestra)$' 1; toca '(?i)^set as default$|predeterminad' 3; [ "$(casa; esta "$YO" 4)" = 1 ] || { adb shell pm enable $P/$C > /dev/null; adb shell cmd role add-role-holder android.app.role.HOME $P; echo "   (lo puso la prueba, no la ventana de Android)"; }
 casa; es "el botón de inicio trae Lurveta OS" "$(esta "$YO")"
 
 # ── 3. Usarlo ──
 adb shell input swipe 200 1900 200 1200 200; sleep 2; es "subir el dedo muestra todas las apps" "$(ve 'Todas tus apps')"; foto i5-todas; adb shell input swipe 500 1700 500 700 200; sleep 2; foto i6-todas-abajo
-casa; es "inicio otra vez vuelve al dial" "$(ve 'reloj|Busca, o toca')"; toca 'Busca, o toca' 2; adb shell input text sett; sleep 2; foto i7-buscar; adb shell input keyevent 66; sleep 2; es "buscar y dar Enter abre la app" "$(esta 'com.android.settings')"
+casa; es "inicio otra vez vuelve al dial" "$(ve 'reloj|Busca, o toca')"; toca 'Busca, o toca' 2; adb shell input text conf; sleep 2; foto i7-buscar; adb shell input keyevent 66; sleep 2; es "buscar y dar Enter abre la app" "$(esta 'com.android.settings')"
 casa; toca '^Teléfono' 3; es "el teléfono abre para llamar" "$(esta 'dialer')"
 adb emu gsm call 5551234 > /dev/null; sleep 5; es "una llamada que entra se ve encima" "$(adb shell dumpsys telecom | grep -cE 'state: RINGING|RINGING' | sed 's/^[1-9].*/1/')"; foto i8-llamada; adb emu gsm cancel 5551234 > /dev/null; casa
 adb shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 18 --ei android.intent.extra.alarm.MINUTES 0 --ez android.intent.extra.alarm.SKIP_UI true > /dev/null 2>&1; sleep 3; casa; es "dice la próxima alarma" "$(ve 'Siguiente: alarma, 6:00 p. m.')"; adb shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 15 --ei android.intent.extra.alarm.MINUTES "$(( 10#$(adb shell date +%M | tr -d '\r') + 2 ))" --ez android.intent.extra.alarm.SKIP_UI true > /dev/null 2>&1; sleep 2; casa
@@ -63,12 +64,12 @@ pone; adb shell am start -a android.settings.SETTINGS > /dev/null; sleep 3; orde
 
 # ── 8. Si se cae en cadena ──
 pone; adb shell run-as $P mkdir -p files; adb shell run-as $P touch files/falla; adb shell am force-stop $P; adb logcat -c; for i in 1 2 3 4; do casa 3; done; es "si falla dos veces, abre el inicio sencillo" "$(esta "$SEG" 20)"; foto i19-sencillo; grep -c . < <(adb logcat -d -b crash | grep 'caída de prueba') | sed 's/^/   caídas antes de parar: /'
-es "y el botón de inicio lo mantiene" "$(casa 3; esta "$SEG")"; toca '^Llamar' 3; es "desde ahí se puede llamar" "$(esta 'dialer')"; casa 3; toca '^Emergencia' 3; foto i20-emergencia; es "la emergencia deja marcado el número del país" "$(ve '1.?2.?3|9.?1.?1|1.?1.?2')"; casa 3; toca '^Todas tus apps' 2; foto i21-sencillo-apps; es "y abrir las apps" "$(ve 'Settings|Ajustes')"; casa 3
+es "y el botón de inicio lo mantiene" "$(casa 3; esta "$SEG")"; toca '^Llamar' 3; es "desde ahí se puede llamar" "$(esta 'dialer')"; casa 3; toca '^Emergencia' 3; foto i20-emergencia; es "la emergencia deja marcado el número del país" "$(ve '1.?2.?3|9.?1.?1|1.?1.?2')"; casa 3; toca '^Todas tus apps' 2; foto i21-sencillo-apps; es "y abrir las apps" "$(ve 'Settings|Ajustes|Configuración')"; casa 3
 adb shell run-as $P rm files/falla; toca '^Intentar otra vez' 4; es "«intentar otra vez» vuelve a Lurveta OS" "$(esta "$YO")"; casa 10
 adb shell run-as $P touch files/falla; adb shell am force-stop $P; for i in 1 2 3 4; do casa 3; done; esta "$SEG" 20 > /dev/null; toca 'Volver a mi inicio' 4; es "y desde el sencillo se vuelve al de siempre" "$(esta "${SIEMPRE%%/*}")"; adb shell run-as $P rm files/falla
 
 # ── 9. Bloqueado y recién prendido ──
-adb shell run-as $P rm -f shared_prefs/arranque.xml; pone; adb shell locksettings set-pin 1379 > /dev/null; adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 2; adb shell input swipe 540 1900 540 500 250; sleep 2; foto i22-bloqueado; es "bloqueado, Android deja la emergencia" "$(ve '(?i)emergenc')"; adb shell locksettings clear --old 1379 > /dev/null
+adb shell run-as $P rm -f shared_prefs/arranque.xml; pone; adb shell locksettings set-pin 1379 > /dev/null; adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 2; adb shell input swipe 540 1900 540 500 250; sleep 2; foto i22-bloqueado; es "bloqueado, Android deja la emergencia" "$(ve '(?i)emergency|emergencia')"; adb shell locksettings clear --old 1379 > /dev/null
 adb reboot; sleep 15; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 12; adb shell wm dismiss-keyguard; sleep 3; es "al reiniciar el celular, arranca en Lurveta OS" "$(esta "$YO" 40)"; foto i23-tras-reiniciar
 adb shell dumpsys meminfo $P | grep -E 'TOTAL PSS|TOTAL:' | head -1
 adb uninstall $P > /dev/null; sleep 3; casa 3; es "al desinstalarlo vuelve el de siempre" "$(esta "${SIEMPRE%%/*}" 15)"
