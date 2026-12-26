@@ -9,7 +9,7 @@
  *   DELETE /admin/nexa/reportes/:id
  *
  * Solo entra lo que está en CAMPOS: cualquier otro dato se rechaza, para que un error de la app no pueda mandar un mensaje, un
- * contacto o una pantalla. Sin audio, capturas ni archivos, y sin la IP. Lo escrito pasa por el filtro que tapa claves y tarjetas,
+ * contacto o una pantalla. Sin audio, capturas ni archivos, y sin la IP. Lo escrito pasa por los filtros que tapan claves, tarjetas y frases de ayuda,
  * no va a los registros ni a la IA. Se borra solo a los 90 días, o a los 30 de resuelto. NEXA_REPORTES=0 cierra los nuevos.
  */
 'use strict';
@@ -18,6 +18,7 @@ const Limites = require('../modulos/limites');
 const PlanApp = require('../modulos/nexus/planApp');
 const Dueno = require('../modulos/dueno');
 const Secretos = require('../modulos/nexus/secretos');
+const Frases = require('../modulos/nexus/ayudaFrases');
 
 const DIA = 864e5, DURA = 90 * DIA, RESUELTO = 30 * DIA, MAX_BYTES = 8 * 1024;
 const TIPOS = ['no_hizo', 'se_cerro', 'no_me_oyo', 'lectura', 'compra', 'otro'];
@@ -39,7 +40,7 @@ const enLista = l => v => l.includes(v) ? v : undefined;
 /** Cada dato que se acepta y cómo se revisa: devuelve el valor limpio, o undefined si no vale. */
 const CAMPOS = {
     id: v => typeof v === 'string' && UUID.test(v) ? v : undefined,
-    texto: v => { if (typeof v !== 'string' || v.length > 1000) return undefined; const t = letras(v, 1000); return t.length >= 10 ? Secretos.tapar(t) : undefined; },
+    texto: v => { if (typeof v !== 'string' || v.length > 1000) return undefined; const t = letras(v, 1000); return t.length >= 10 ? Frases.tapar(Secretos.tapar(t)) : undefined; },
     tipo: enLista(TIPOS),
     version: v => typeof v === 'string' && /^\d{1,3}(?:\.\d{1,3}){1,3}$/.test(v) ? v : undefined,
     codigo_version: v => Number.isInteger(v) && v > 0 && v < 1e7 ? v : undefined,

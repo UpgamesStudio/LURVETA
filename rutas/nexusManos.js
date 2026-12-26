@@ -40,6 +40,7 @@ const Limites = require('../modulos/limites');
 const Vetadas = require('../modulos/nexus/vetadas');
 const PlanApp = require('../modulos/nexus/planApp');
 const Secretos = require('../modulos/nexus/secretos');
+const Frases = require('../modulos/nexus/ayudaFrases');
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -226,6 +227,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
     app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
+            // La respuesta de ayuda no se piensa con IA ni gasta: la app sigue por /nexus/chat, que la contesta
+            if (Frases.reconocer(req.body?.frase)) return res.json({ ok: true, pasos: [], pregunta: null, charla: true, improvisar: false, ms: 0 });
             if (await sinCupo(req, res)) return;
             const b = req.body || {};
             const frase = corta(b.frase, 500);

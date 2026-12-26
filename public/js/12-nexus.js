@@ -3,7 +3,8 @@
 // Nexa vive en el backend de Lurveta (/nexus/*): misma base de datos y
 // servidor. Aquí solo está el chat: mensajes, tarjetas tocables y botones.
 let nxOpen=false, nxExpanded=false;
-const NX = { cargado:false, enviando:false, msgs:[] };   // msgs: [{rol, texto, items, acciones}]
+const NX = { cargado:false, enviando:false, msgs:[], ayuda:null };   // msgs: [{rol, texto, items, acciones}] · ayuda: por dónde va la respuesta de ayuda (sin lo que se escribió)
+const nxZona = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } };
 // Tarjetas de bienvenida: cada una empieza una conversación real («duda» deja escribir la pregunta)
 const NX_INICIOS = [
   ['Explorar', 'Lurveta', '¿Qué puedo hacer en Lurveta? Muéstrame por dónde empezar.', '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>'],
@@ -20,7 +21,7 @@ function nxAislar() {
   const t = nxToken();
   if (_nxSesion !== null && t !== _nxSesion) {
     _nxEpoca++; _nxCorte.abort(); _nxCorte = new AbortController();   // cancela lo que siga en vuelo de la sesión anterior
-    _nxCarga = null; NX.msgs = []; NX.cargado = false; NX.enviando = false; NX.borrando = false;
+    _nxCarga = null; NX.msgs = []; NX.ayuda = null; NX.cargado = false; NX.enviando = false; NX.borrando = false;
     // nada de la cuenta anterior queda a la vista: borrador, cuota, botones bloqueados y aviso de respuesta
     const q = id => document.getElementById(id);
     q('nxSend')?.removeAttribute('disabled'); q('nxNuevo')?.removeAttribute('disabled');
@@ -113,7 +114,7 @@ function nxCargar() {
     nxPintar(NX.enviando);
   })();
 }
-function nxGuardarLocal() { if (!nxToken()) LS.setJSON('nx_hist_inv', NX.msgs.slice(-20).map(m => ({ rol:m.rol, texto:m.texto, items:m.items||[], acciones:m.acciones||[] }))); }
+function nxGuardarLocal() { if (!nxToken()) LS.setJSON('nx_hist_inv', NX.msgs.filter(m => !m.ayuda).slice(-20).map(m => ({ rol:m.rol, texto:m.texto, items:m.items||[], acciones:m.acciones||[] }))); }
 
 async function nxNuevaConversacion() {
   const s = nxSesion();
@@ -133,7 +134,7 @@ async function nxNuevaConversacion() {
     _nxCarga = Promise.resolve();   // historial vacío confirmado por el servidor: no hace falta volver a pedirlo
   }
   if (!nxViva(s)) return;
-  NX.msgs = []; nxGuardarLocal();
+  NX.msgs = []; NX.ayuda = null; nxGuardarLocal();
   nxPintar();
 }
 
@@ -150,6 +151,8 @@ function nxFormato(t) {
   if (enLista) html += '</ul>';
   return html.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<i>$2</i>');
 }
+// «Llamar al 123» se puede tocar; la llamada la hace la persona
+const nxTelefonos = html => html.replace(/Llamar al (\d{3})/g, '<a href="tel:$1">$&</a>');
 function nxTarjetas(items) {
   if (!items?.length) return '';
   return `<div class="nx-cards">${items.map(it => {
@@ -183,7 +186,7 @@ function nxPintar(pensando = false) {
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
     : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
-    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
+    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${m.ayuda ? nxTelefonos(nxFormato(m.texto)) : nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
   // Primer mensaje: la bienvenida se contrae y se desvanece sobre la conversación (solo transform/opacity)
@@ -211,22 +214,24 @@ async function nxEnviar(texto, extra) {
   NX.enviando = true;
   const carga = nxCargar();   // invitado: ya quedó cargado; con sesión se espera antes de pedir la respuesta
   window.dispatchEvent(new CustomEvent('ug:guia', { detail: 'nexus' }));
-  const historialInv = s.token ? undefined : NX.msgs.filter(m => !m.error).slice(-10).map(m => ({ rol:m.rol, texto:m.texto }));
-  NX.msgs.push({ rol:'user', texto });
+  const historialInv = s.token ? undefined : NX.msgs.filter(m => !m.error && !m.ayuda).slice(-10).map(m => ({ rol:m.rol, texto:m.texto }));
+  const mio = { rol:'user', texto };
+  NX.msgs.push(mio);
   nxPintar(true);
   const input = document.getElementById('nxInput'), send = document.getElementById('nxSend');
   if (send) send.disabled = true;
   try {
     await carga;
     if (!nxViva(s)) return true;
-    const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) } }) });
+    const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) }, ayuda:{ estado:NX.ayuda, zona:nxZona() } }) });
     const d = await r.json().catch(() => ({}));
     if (!nxViva(s)) return true;   // respuesta de una sesión anterior: no se muestra en esta cuenta
     if (d.cuota) nxPintarCuota(d.cuota);
     // Sin cupo: se ofrece seguir con Lurs (IA_LIMITE) o recargar si ya los usa y no le alcanzan (IA_SIN_LURS). El texto queda guardado para reenviarlo
     if (r.status === 402 && (d.code === 'IA_LIMITE' || d.code === 'IA_SIN_LURS')) { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error, code:d.code, pendiente:texto }); return; }
     if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
-    NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada });
+    NX.ayuda = d.ayuda?.estado || null; if (d.ayuda) mio.ayuda = true;   // no se guarda en este navegador
+    NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada, ...(d.ayuda ? { ayuda:true } : {}) });
   } catch (e) {
     if (nxViva(s)) NX.msgs.push({ rol:'assistant', error:true, texto: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : (e.message || 'Sin conexión. Inténtalo otra vez.') });
   } finally {

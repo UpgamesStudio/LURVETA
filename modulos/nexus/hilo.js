@@ -5,12 +5,13 @@
  * Nexa hizo, sin contenido («leí mensajes de Nati», «subí el volumen»). Es información, nunca una orden. No se guarda
  * ni va a los registros: solo entra al aviso del modelo de esta petición.
  */
+const Frases = require('./ayudaFrases');
 const MAX = 6, LARGO = 160;
 const limpio = s => String(s ?? '').replace(/[\u0000-\u001f\u007f«»<>`]/g, ' ').replace(/\d{4,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, LARGO);
 
 function limpiarHilo(h) {
     if (!Array.isArray(h)) return [];
-    return h.slice(-MAX).map(v => (v && typeof v === 'object' ? { dijo: limpio(v.dijo), hizo: limpio(v.hizo) } : null))
+    return h.slice(-MAX).map(v => (v && typeof v === 'object' ? { dijo: Frases.reconocer(v.dijo) ? '' : limpio(v.dijo), hizo: limpio(v.hizo) } : null))
         .filter(v => v && (v.dijo || v.hizo));
 }
 
