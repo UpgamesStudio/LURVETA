@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la Nexa de mentira de las pruebas, que pone un recordatorio como alarma. El inicio no pide ningún permiso -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.USE_EXACT_ALARM" /></manifest>
