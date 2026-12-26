@@ -1,0 +1,178 @@
+# Lurveta OS para las gafas: compila el APK y lo prueba en un Android de verdad (emulador) con unas gafas simuladas
+# (segunda pantalla de 3840 × 1080). No usa ningún secreto. Deja el APK, las capturas y el resumen como artefactos y en
+# la rama capturas-lurveta-os-gafas (solo resultados de prueba, nunca se fusiona).
+name: Lurveta OS gafas · prueba en Android
+
+on:
+  pull_request:
+    paths:
+      - 'apps/lurveta-os-gafas/**'
+      # Lo del servidor y los documentos no cambian la app: tienen su propia prueba o no la necesitan
+      - '!apps/lurveta-os-gafas/servidor/**'
+      - '!apps/lurveta-os-gafas/pruebas/servidor.sh'
+      - '!apps/lurveta-os-gafas/docs/**'
+      - '.github/workflows/lurveta-os-gafas.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lurveta-os-gafas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK y comprobaciones sin Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Óptica, panel y bloqueo de bancos (sin Android)
+        working-directory: apps/lurveta-os-gafas
+        run: |
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/salida"; J=app/src/main/java/com/lurveta/os
+          javac -d "$RUNNER_TEMP/pc" $J/{Horizonte,Hud,Optica,Vetadas}.java pruebas/com/lurveta/os/*.java
+          java -Djava.awt.headless=true -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.Comprobaciones | tee "$RUNNER_TEMP/salida/comprobaciones.txt"
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: APK
+        working-directory: apps/lurveta-os-gafas
+        run: |
+          set -o pipefail; S="$RUNNER_TEMP/salida"
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$S/LurvetaOS-gafas-prueba.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/LurvetaOS-gafas-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" | tee "$S/apk-permisos.txt"
+          sha256sum "$S/LurvetaOS-gafas-prueba.apk" | sed "s#$S/##" | tee -a "$S/apk-permisos.txt"
+      # Con una llave de usar y botar, que cambia en cada compilación. No usa ningún secreto: sirve para verla en el celular, pero
+      # no se conecta con la Nexa instalada, porque las dos apps se reconocen por la firma
+      - name: Firma de prueba para la que se instala
+        run: |
+          S="$RUNNER_TEMP/salida"; B="$ANDROID_HOME/build-tools/36.0.0"; cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore pasajera.p12 -storetype PKCS12 -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Lurveta OS prueba" 2> /dev/null
+          "$B/zipalign" -f -p 4 "$GITHUB_WORKSPACE/apps/lurveta-os-gafas/app/build/outputs/apk/release/app-release-unsigned.apk" alineada.apk
+          "$B/apksigner" sign --ks pasajera.p12 --ks-pass pass:prueba1 --out "$S/LurvetaOS-gafas-0.1.0.apk" alineada.apk; rm -f pasajera.p12 "$S"/*.idsig
+          "$B/apksigner" verify "$S/LurvetaOS-gafas-0.1.0.apk" && sha256sum "$S/LurvetaOS-gafas-0.1.0.apk" | sed "s#$S/##" | tee -a "$S/apk-permisos.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lurveta-os-salida
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  emulador:
+    name: Android de prueba con gafas simuladas
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lurveta-os-salida
+          path: ${{ runner.temp }}/salida
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 18
+        run: bash apps/lurveta-os-gafas/pruebas/emulador.sh "$RUNNER_TEMP/salida/LurvetaOS-gafas-prueba.apk" "$RUNNER_TEMP/salida"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lurveta-os-emulador
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  # Nexa con el puente vive en su rama hasta que se fusione: se compila de ahí, con firma de prueba y sin secretos
+  nexa:
+    name: Nexa y las gafas juntas
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/nexa-gafas
+          path: con-puente
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lurveta-os-salida
+          path: ${{ runner.temp }}/salida
+      - name: APK de Nexa con el puente
+        working-directory: con-puente/apps/nexa-android
+        run: |
+          # «yes» termina con error cuando sdkmanager deja de leer: por eso va antes de pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          set -o pipefail
+          npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew; cd android
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon 2>&1 | tail -n 200 | tee "$RUNNER_TEMP/salida/compilacion-nexa.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/nexa.apk"
+      # Dos llaves de usar y botar: las apps se firman con la misma, y otra Nexa con la otra para ver que no la dejan entrar
+      - name: Firmas de prueba
+        run: |
+          B="$ANDROID_HOME/build-tools/36.0.0/apksigner"; cd "$RUNNER_TEMP"
+          for k in buena ajena; do keytool -genkeypair -keystore $k.p12 -storetype PKCS12 -storepass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 30 -dname "CN=$k" 2> /dev/null; done
+          "$B" sign --ks ajena.p12 --ks-pass pass:prueba1 --out nexa-ajena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out nexa-buena.apk nexa.apk
+          "$B" sign --ks buena.p12 --ks-pass pass:prueba1 --out os-buena.apk salida/LurvetaOS-gafas-prueba.apk
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 18
+        run: bash apps/lurveta-os-gafas/pruebas/con-nexa.sh "$RUNNER_TEMP/os-buena.apk" "$RUNNER_TEMP/nexa-buena.apk" "$RUNNER_TEMP/nexa-ajena.apk" con-puente "$RUNNER_TEMP/salida"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: lurveta-os-con-nexa
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  resultado:
+    name: Guardar resultados
+    needs: [apk, emulador, nexa]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/partes
+      - name: Juntar
+        run: mkdir -p "$RUNNER_TEMP/salida"; for p in lurveta-os-salida lurveta-os-emulador lurveta-os-con-nexa; do cp -rn "$RUNNER_TEMP/partes/$p/." "$RUNNER_TEMP/salida/" 2>/dev/null || true; done; cat "$RUNNER_TEMP"/salida/resumen*.txt || true
+      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
+      - name: Publicar en la rama capturas-lurveta-os-gafas
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$RUNNER_TEMP/salida"
+          git init -q && git checkout -q -b capturas-lurveta-os-gafas
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS gafas: prueba ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-gafas
