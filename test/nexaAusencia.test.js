@@ -118,6 +118,14 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
     const antes = (await deNexa('cliente')).length + (await deNexa('mama')).length;
     await escribe('mama', 'jhonatan', 'mijo?');
     nota(antes === (await deNexa('cliente')).length + (await deNexa('mama')).length, 'apagado ya no contesta');
+    console.log('\nNexa · cómo le habla a cada quien (Avanzado)');
+    r = await llamar('POST /nexus/ausencia', 'jhonatan', { encendida: true, canales: { lurveta: true }, tratos: [{ usuario: 'otro', nombre: 'laura', carino: true }, { usuario: '*', usted: true, corto: true, dato: 'el reloj azul vale 90 mil' }, { usuario: '$mal', usted: true }] });
+    nota(r.b.fino === true && r.b.tratos === 2, 'guarda el trato de cada quien y el de la gente nueva; lo mal formado no entra', JSON.stringify(r.b));
+    await escribe('otro', 'jhonatan', 'hola'); dichos = await deNexa('otro');
+    nota(/^Hola, Laura\./.test(dichos[dichos.length - 1]), 'a quien va con cariño, por su nombre', dichos[dichos.length - 1]);
+    await escribe('ana', 'jhonatan', '¿cuánto vale el reloj azul?'); dichos = await deNexa('ana');
+    nota(/me dejó dicho: el reloj azul vale 90 mil\.$/.test(dichos[dichos.length - 1]), 'a la gente nueva, el precio con las palabras de él', dichos[dichos.length - 1]);
+    await llamar('POST /nexus/ausencia', 'jhonatan', { encendida: false });
     const textos = ['hola mijo', 'reloj azul', 'me caí', 'cuánto vale', 'Mamita'];
     nota(!registros.some(x => textos.some(t => String(x).includes(t))), 'lo que dicen ni lo que contesta Nexa va a los registros', registros.filter(x => textos.some(t => String(x).includes(t))).join(' | '));
     const enBase = await mongoose.connection.collection('nexa_ausencias').find({}).toArray();

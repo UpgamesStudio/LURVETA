@@ -264,7 +264,10 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     app.post('/nexus/ausencia', verificarToken, conContesto, async (req, res) => {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
-            const r = await Ausencia.poner(req.usuario, req.body || {}, { dueno: req.nexa.sinLimites });
+            // El trato por persona viene con Avanzado; sin él, «Contesto por ti» sigue igual que siempre
+            const pide = Array.isArray(req.body?.tratos) && req.body.tratos.length > 0;
+            const fino = pide && (req.nexa.sinLimites || PlanApp.puede(await cuenta(req.usuario), 'contesto_fino').ok);
+            const r = await Ausencia.poner(req.usuario, req.body || {}, { dueno: req.nexa.sinLimites, fino });
             if (r.ok === false) return res.status(r.status || 400).json(r);
             logger.info(`[nexa ausencia] @${req.usuario} ${r.encendida ? `encendida (${Object.keys(r.canales).filter(c => r.canales[c]).join(', ')})` : 'apagada'}`);
             res.json(r);
@@ -282,14 +285,14 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             if (b.canal !== 'business') return res.status(400).json({ ok: false, code: 'CANAL', error: 'Por ahora solo contesto WhatsApp Business desde el teléfono.' });
             const a = await Ausencia.encendida(req.usuario, 'business');
             if (!a) return res.status(409).json({ ok: false, code: 'APAGADA', error: '«Contesto por ti» está apagado para Business.' });
-            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre, neutro: !req.nexa.sinLimites });
+            const v = Atender.validar({ ...b, trato: a.fino ? b.trato : null, dueno: b.dueno || a.nombre, neutro: !req.nexa.sinLimites });
             if (!v) return res.status(400).json({ ok: false, error: 'Falta la conversación, y lo último tiene que ser de la otra persona.' });
             const t0 = Date.now();
             const r = await Atender.atender(v);
             if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
                 return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
             logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
-            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin });
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}) });
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
