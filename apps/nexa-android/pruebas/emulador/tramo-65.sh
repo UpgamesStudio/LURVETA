@@ -27,12 +27,13 @@ decir 'nexa lee mis mensajes' 1; espera_n 'Ya casi llego' 1 30; sleep 5; decir '
 echo "leyendo: ofertas $($ADB logcat -d -s ManosNexa | grep 'panel: ' | grep -c "$OF"), ahora no $(veces 'plan: ahora no ofrezco nada')"
 gancho "--es oido 'ya no más'" 2; calla; gancho "--es wa_prueba 0" 1; gancho "--es estilo_borrar 1" 1; marca 'LEYENDO UN CHAT' "$P" 40
 
-# 2b. Leyendo la pantalla por partes: con la pregunta abierta tampoco ofrece. Pasado eso, la oferta sale como siempre
-$ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4; $ADB logcat -c || true
-decir 'nexa lee la pantalla' 1; espera_n 'panel: dice «.*?»' 1 30; sleep 4; decir 'nexa ponte blanca' 6; foto e65-2b-pantalla
-echo "la pantalla: ofertas $($ADB logcat -d -s ManosNexa | grep 'panel: ' | grep -c "$OF"), ahora no $(veces 'plan: ahora no ofrezco nada')"
-calla; $ADB shell input keyevent 3; gancho "--es estilo_borrar 1" 1; sleep 75; marca 'LEYENDO LA PANTALLA' "$P" 40
-decir 'nexa ponte blanca' 8; echo "pasada la lectura: ofertas $($ADB logcat -d -s ManosNexa | grep 'panel: dice' | grep -c "$OF")"; gancho "--es oido 'no'" 2; calla; gancho "--es estilo_borrar 1" 1; marca 'PASADA LA LECTURA' "$P" 20
+# 2b. Mientras le lee la pantalla no ofrece. Si la calla, o si pide otra cosa con la pregunta abierta, la oferta sale como siempre
+ajustes() { $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4; $ADB logcat -c || true; }
+ofrece() { decir 'nexa ponte blanca' 8; echo "$1: ofertas $($ADB logcat -d -s ManosNexa | grep 'panel: dice' | grep -c "$OF")"; gancho "--es oido 'no'" 2; calla; gancho "--es estilo_borrar 1" 1; }
+ajustes; decir 'nexa lee la pantalla' 1; espera_n 'panel: dice «.*¿Te leo' 1 20; gancho "--es oido 'todo'" 1; espera_n 'panel: dice «' 2 20; sleep 2; decir 'nexa ponte blanca' 5; foto e65-2b-pantalla
+echo "la pantalla: ofertas $($ADB logcat -d -s ManosNexa | grep 'panel: ' | grep -c "$OF"), ahora no $(veces 'plan: ahora no ofrezco nada')"; calla; marca 'LEYENDO LA PANTALLA' "$P" 40
+ofrece 'callada la lectura'; marca 'CALLADA LA LECTURA' "$P" 20
+ajustes; decir 'nexa lee la pantalla' 1; espera_n 'panel: dice «.*¿Te leo' 1 20; sleep 20; ofrece 'otra orden con la pregunta abierta'; $ADB shell input keyevent 3; marca 'PASADA LA LECTURA' "$P" 20
 
 # 3. Con el plan al día se guarda una y arranca sola
 server plan=avanzado

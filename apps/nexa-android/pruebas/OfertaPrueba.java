@@ -25,8 +25,12 @@ public class OfertaPrueba {
         for (String t : "estilo creador dia trato ausencia auto_crear publicar lurveta crear encargo brillo volumen musica decir alarma recordatorio".split(" ")) ok("no es ayuda: " + t, !Oferta.asiste(t), "");
         ok("sin nada que decir, se acaba ahí", Oferta.dura("") == 0 && Oferta.dura(null) == 0, ""); ok("lo corto dura poco", Oferta.dura("Es un billete de 20 mil pesos.") < 6000, Oferta.dura("Es un billete de 20 mil pesos."));
         String trozo = "En la pantalla dice: " + "una línea de texto. ".repeat(10); ok("lo largo, lo que tarda en leerlo", Oferta.dura(trozo) > 14000 && Oferta.dura(trozo) < 25000, Oferta.dura(trozo));
-        ok("con «¿Sigo?» todavía está leyendo", Oferta.dura(trozo + " ¿Sigo?") >= Oferta.dura(trozo) + 60000, Oferta.dura(trozo + " ¿Sigo?")); ok("nunca más de tres minutos", Oferta.dura("x".repeat(9000)) == 180000, "");
-        String billete = "¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no."; ok("«Dime sí o no» también espera respuesta", Oferta.dura(billete) >= 60000, Oferta.dura(billete));
+        ok("nunca más de tres minutos", Oferta.dura("x".repeat(9000)) == 180000, "");
+        // La pregunta que dejó: el freno dura lo que dure abierta esa misma, sin otro reloj
+        Object sigo = new Object(), otra = new Object();
+        ok("mientras lo hace, ayuda", Oferta.ayudando(1, 9, 0, null, null), ""); ok("mientras lo dice, ayuda", Oferta.ayudando(0, 9, 10, null, null), ""); ok("dicho y sin pregunta, ya no", !Oferta.ayudando(0, 10, 10, null, null), "");
+        ok("con «¿Sigo?» abierto sigue, por mucho que tarde", Oferta.ayudando(0, 9999999, 10, sigo, sigo), ""); ok("contestada, descartada o vencida, ya no", !Oferta.ayudando(0, 99, 10, sigo, null), "");
+        ok("una orden nueva que deja otra pregunta la suelta", !Oferta.ayudando(0, 99, 10, sigo, otra), ""); ok("una pregunta que no es de ayuda no calla nada", !Oferta.ayudando(0, 99, 0, null, otra), "");
         ok("páginas: si las trae Premium, dice los dos planes", Oferta.creaciones("premium").equals("Crear páginas, modelos y archivos viene con Premium y con Avanzado."), Oferta.creaciones("premium"));
         ok("páginas: hoy el servidor las da con Avanzado, y eso dice", Oferta.creaciones("avanzado").equals("Crear páginas, modelos y archivos viene con Avanzado."), Oferta.creaciones("avanzado"));
         // El código: ninguna otra pieza arma una hoja de plan por su cuenta. Las que ofrecen algo más (encargos y creaciones) preguntan antes si se puede

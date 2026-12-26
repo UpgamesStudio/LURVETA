@@ -9,14 +9,15 @@ final class Oferta {
 
     /** En una emergencia, una llamada, una guía o leyéndole algo no se ofrece nada: solo esto. */
     static final String AHORA_NO = "Ahora no puedo cambiar eso.";
-    private static final long ESPERA_MS = 60000;
     static final String UNA_VEZ = "Lo digo una vez y no insisto.";
     private static final String NUMEROS = "Los números de cada publicación te los digo siempre, sin plan.";
 
     /** Lo que ayuda a ver, leer o llamar: la pantalla, la cámara, los mensajes, los avisos y los códigos. Solo eso; pedir otra cosa no calla las ofertas. */
     static boolean asiste(String tipo) { return tipo != null && tipo.matches("pantalla|pantalla_sigue|camara|mirar|mensajes|avisos|codigo|estafa|llamar"); }
-    /** Cuánto sigue ayudando después de contestar, en milisegundos: lo que tarda en decirlo y, si pregunta («¿Sigo?»), lo que espera la respuesta. */
-    static long dura(String dicho) { return dicho == null || dicho.isEmpty() ? 0 : Math.min(180000, 2000 + 75L * dicho.length() + (dicho.trim().matches("(?s).*(?:\\?|Dime sí o no\\.?)") ? ESPERA_MS : 0)); }
+    /** Lo que tarda en decir lo que contestó, en milisegundos. */
+    static long dura(String dicho) { return dicho == null || dicho.isEmpty() ? 0 : Math.min(180000, 2000 + 75L * dicho.length()); }
+    /** ¿Sigue ayudando? Haciéndolo, diciéndolo, o con la pregunta que dejó («¿Sigo?») todavía abierta: la misma, no otra que vino después. */
+    static boolean ayudando(int enCurso, long ahora, long hastaDecirlo, Object pregunta, Object abierta) { return enCurso > 0 || ahora < hastaDecirlo || pregunta != null && pregunta == abierta; }
 
     // id, plan, con qué viene (% es el plan), qué hace, qué sigue gratis, y lo mismo si ya tiene la función de la que esta es la mejora
     private static final String[][] F = {

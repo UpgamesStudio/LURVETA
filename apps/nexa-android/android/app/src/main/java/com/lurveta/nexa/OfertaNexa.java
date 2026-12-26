@@ -12,16 +12,18 @@ final class OfertaNexa {
 
     /** ¿Está en algo que una oferta no puede interrumpir? */
     static boolean callada(ManosNexa m) {
-        if (EmergenciaNexa.enCurso || GuiaNexa.activa() || leyendo(m) || ayudando()) return true;
+        if (EmergenciaNexa.enCurso || GuiaNexa.activa() || leyendo(m) || ayudando(m)) return true;
         String no = m.mensajeDiaEnContra(); return "en una llamada".equals(no) || "emergencia".equals(no);
     }
     /** Leyéndole un chat, o recién leído. La respuesta a un chat se puede dar hasta cinco minutos después, pero eso ya no es estar leyendo. */
     private static boolean leyendo(ManosNexa m) { return m.chatEnLectura() != null && MensajesNexa.leidoEn >= 0 && android.os.SystemClock.uptimeMillis() - MensajesNexa.leidoEn < 45000; }
-    private static int enAyuda; private static long ayudaHasta;
-    /** ManosNexa avisa al empezar y al acabar cada orden. «Listo» a un «¿Sigo?» (una frase sola) termina la lectura. */
-    static synchronized void empieza(String tipo) { if (Oferta.asiste(tipo)) enAyuda++; else if ("decir".equals(tipo)) ayudaHasta = 0; }
-    static synchronized void acaba(String tipo, String dicho) { if (Oferta.asiste(tipo)) { enAyuda--; ayudaHasta = android.os.SystemClock.uptimeMillis() + Oferta.dura(dicho); } }
-    private static synchronized boolean ayudando() { return enAyuda > 0 || android.os.SystemClock.uptimeMillis() < ayudaHasta; }
+    private static int enAyuda; private static long ayudaHasta; private static Object pregunta;
+    /** ManosNexa avisa al empezar y al acabar cada orden, con la pregunta que dejó abierta, si dejó una. «Listo» (una frase sola) termina la lectura. */
+    static synchronized void empieza(String tipo) { if (Oferta.asiste(tipo)) enAyuda++; else if ("decir".equals(tipo)) suelta(); }
+    static synchronized void acaba(String tipo, String dicho, Object queda) { if (Oferta.asiste(tipo)) { enAyuda--; ayudaHasta = android.os.SystemClock.uptimeMillis() + Oferta.dura(dicho); if (queda != null) pregunta = queda; } }
+    /** La persona la calló o no contestó: ya no está diciendo nada ni espera nada. */
+    static synchronized void suelta() { ayudaHasta = 0; pregunta = null; }
+    private static synchronized boolean ayudando(ManosNexa m) { return Oferta.ayudando(enAyuda, android.os.SystemClock.uptimeMillis(), ayudaHasta, pregunta, m.preguntaAbierta()); }
     /** Lo que se contesta si ahora no se puede ofrecer; null si se puede. También para las hojas que ofrecen algo más que un plan. */
     static ManosNexa.Hecho ahoraNo(ManosNexa m, String tipo) {
         if (!callada(m)) return null;
