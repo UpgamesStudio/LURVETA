@@ -1,0 +1,28 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/numeros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/comentarios con filtros
+POST /nexus/lurveta/responder {"comentarioId":"666666666666666666666666","dicho":"Muy pronto sale para iPhone"}
+POST /nexus/lurveta/responder {"comentarioId":"888888888888888888888888","dicho":"Ya lo estoy arreglando"}
+GET /nexus/lurveta/mensajes
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos con filtros
+POST /nexus/lurveta/publicar/guia {"archivo":false,"titulo":"","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":"un reproductor de música para celulares viejos"}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":"un reproductor de música para celulares viejos","portada":true}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor dos","categoria":"Apps","descripcion":"un reproductor de música para celulares viejos","portada":true}
+POST portada 66968 bytes sin sesión (bien) sin datos de la cámara (bien)
+GET /business/me
+POST /business/ws/ws_aaaaaaaaaaaaaaaaaaaaaaaa/archivos {"nombre":"musica.apk","bytes":1331200,"tipo":"application/vnd.android.package-archive","idem":"nexamy4fc2ltof5b8kdi0eqt"} → arc_00000000000001a2b26d3813, 2 partes
+PUT /r2/arc_00000000000001a2b26d3813/1 1048576 bytes sin sesión (bien)
+PUT /r2/arc_00000000000001a2b26d3813/2 282624 bytes sin sesión (bien)
+POST completar arc_00000000000001a2b26d3813: 1331200 bytes de 1331200, sha256=23d3fe910a187ea21ea55d63c7ca90b5d34e71a53dacb9967cad40352fc5d9f8
+POST /items/add {"title":"Musicor dos","category":"Apps","description":"un reproductor de música para celulares viejos","tags":[],"guiaInstalacion":"","archivoId":"arc_00000000000001a2b26d3813","image":"https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg"}
