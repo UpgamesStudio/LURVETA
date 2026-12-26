@@ -120,7 +120,7 @@ jobs:
     name: Android de prueba · tramo ${{ matrix.tramo }}
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ startsWith(matrix.tramo, '89') && 115 || 65 }}
+    timeout-minutes: ${{ startsWith(matrix.tramo, '89') && 105 || 65 }}
     permissions:
       contents: write
       actions: read
@@ -129,7 +129,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 3
       matrix:
-        tramo: ['89p', '18p', '70g', '71g', '98p', '76p', '74g', '19p', '27p', '73p']
+        tramo: ['98p', '18p', '71g', '70g', '76p', '74g', '19p', '27p', '73p', '89p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -146,7 +146,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulador · tramo ${{ matrix.tramo }}
-        timeout-minutes: ${{ startsWith(matrix.tramo, '89') && 95 || 45 }}
+        timeout-minutes: ${{ startsWith(matrix.tramo, '89') && 90 || 45 }}
         run: bash apps/nexa-android/pruebas/emulador/emulador.sh "${{ matrix.tramo }}"
       # Lo que tiene que salir bien antes de cada APK, con ✓ o ✗. Cada fallo que se reporte se suma aquí.
       - name: Resumen del tramo

@@ -15,7 +15,6 @@ gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es creador_hor
 echo "reinició: $(hora), miradas: $(miradas)"; trabajo; marca 'TRAS REINICIAR' "$P" 30
 curl -s -H 'Authorization: Bearer prueba' 'http://localhost:8787/prueba/creador?van=203' > /dev/null; $ADB logcat -c || true
 echo "llega a 203 a las $(hora), miradas: $(miradas)"
-# Android corre ese trabajo entre los 30 y los 60 minutos: en la corrida 51945993329 avisó a los 36 y la espera de 35 ya se había acabado
 n=0; until [ "$(timeout 10 $ADB logcat -d -s ManosNexa | grep -c 'creador: llegó una alerta')" -ge 1 ] || [ $n -ge 460 ]; do sleep 8; n=$((n+1)); [ $((n % 38)) = 0 ] && echo "sigue esperando: $(hora), miradas: $(miradas)"; done
 sleep 6; foto e89-aviso; echo "avisó o se acabó la espera: $(hora), miradas: $(miradas)"; $ADB logcat -d -v time -s ManosNexa | grep 'creador: llegó' | cut -c1-18
 echo "notificaciones: $($ADB shell dumpsys notification --noredact | grep -E 'android.title|android.text' | grep -iE 'Llegaste|Focus' | tr -s ' ' | head -4 | tr '\n' ' ')"
