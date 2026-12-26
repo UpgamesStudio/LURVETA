@@ -36,6 +36,7 @@ async function abrir(b, web, { celular = false, vp, dsf, letra = 1, zona = 'Amer
     const q = r.request(), U = new URL(q.url()), ruta = U.pathname, propio = U.origin === web.url;
     const api = U.origin === API || (propio && ruta !== '/' && !ruta.startsWith('/public/') && !/\.[a-z0-9]+$/i.test(ruta)) ? ruta : null;
     const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (U.hostname === 'unpkg.com' && /\/svg\//.test(U.pathname)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });   // sin red: un corte de unpkg no es un fallo de la página
     if (api === null) return propio || ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'].includes(U.hostname) ? r.continue() : r.abort();
     if (q.method() === 'OPTIONS') return json({}, 204);
     if (ruta === '/nexus/chat') {

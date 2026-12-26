@@ -65,6 +65,7 @@ function simular({ voz, texto }) {
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
       const json = body => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
       if (U.hostname === 'res.cloudinary.com') return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="700"><rect width="520" height="700" fill="${/p1/.test(ruta) ? '#2e2350' : '#123F33'}"/></svg>` });
+      if (U.hostname === 'unpkg.com' && /\/svg\//.test(U.pathname)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });   // sin red: un corte de unpkg no es un fallo de la página
       if (!api) return propio || ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'].includes(U.hostname) ? r.continue() : r.abort();
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
