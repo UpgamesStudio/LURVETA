@@ -56,11 +56,17 @@ marca 'CALLAR CON NEXA' "$F" 40
 # Con la conversación abierta, a mitad de lo que dice: «cállate» la calla en seco y no se vuelve a abrir sola
 decir 'nexa cuentame un dato curioso' 1
 espera_n 'panel: dice «El pulpo' 1 40
-# mientras habla el micrófono de las órdenes está cerrado: en el celular le llega por «nexa, cállate»
-decir 'nexa cállate' 1
+# Como en un celular: le hablan encima, Nexa para y abre el micrófono, y oye «cállate»
+gancho "--es interrumpe 1" 1; espera_n 'panel: interrumpida' 1 10; oye_ya 8; gancho "--es oido 'cállate'" 1
 espera_n 'panel: callada por la persona' 1 15
 sleep 10
-marca 'CALLAR MIENTRAS HABLA' "$F|panel: escuchando" 30
+marca 'CALLAR MIENTRAS HABLA' "$F|panel: escuchando|panel: interrumpida" 30
+# Las otras dos formas: «nexa, cállate» encima de lo que dice; y, solo para el registro, lo que hacía antes esta prueba (contestar con el micrófono cerrado)
+$ADB logcat -c || true; decir 'nexa cuentame un dato curioso' 1; espera_n 'panel: dice «El pulpo' 1 40; decir 'nexa cállate' 1; espera_n 'panel: callada por la persona' 1 15; sleep 8
+marca 'NEXA CALLATE ENCIMA' "$F|panel: escuchando|panel: interrumpida" 30
+$ADB logcat -c || true; decir 'nexa sube el volumen' 1; espera_n 'conversación: cerrada por silencio' 1 40; sleep 1
+decir 'nexa cuentame un dato curioso' 1; espera_n 'panel: dice «El pulpo' 1 40; gancho "--es oido 'cállate'" 6
+marca 'CON EL MICROFONO CERRADO' "$F|panel: " 40
 
 # Un apagado que sí pidió: lo dice, deja 3 segundos para «espera» (sin preguntar nada) y con «espera» no apaga
 decir 'nexa apaga el wifi' 0
@@ -121,6 +127,7 @@ done
 decir 'nexa apaga eso que no deja dormir' 1; espera_n 'No me dijiste qué apagar' 1 20
 sleep 3
 echo "wifi tras la charla abierta: $(wifi)"
+timeout 20 $ADB logcat -d -s ManosNexa | grep -vE 'paso:|automáticas|horizonte' | cut -c1-200 | tail -n 90 | sed 's/^/todo: /' || true
 marca 'CHARLA CON LA CONVERSACION ABIERTA' "$F|panel: llegó|panel: eco|digo:" 50
 $ADB shell input keyevent 3; sleep 2
 reposo
