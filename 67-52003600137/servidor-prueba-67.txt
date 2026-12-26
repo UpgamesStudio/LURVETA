@@ -1,0 +1,3 @@
+servidor de prueba en :8787
+POST /nexus/plan frase="los dos" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}

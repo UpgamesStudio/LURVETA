@@ -1,0 +1,143 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:44 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPUg8KCjdPzLw44w51Z//QG2uivdyUdrKaOwxM39RFkQYI7lgJfQMItlaxaJiLrTCzifTSDhUfd3jF55FidvpVHPE/XsZLRzv5DXz/4FcQPMMjQBT82ZLu4r0i+nkM8ghutTFsufikLBbDHa32qV4t3/63zKPIYn1p+psuzA9jC8yG6neWP0GbCAs3knrU/rnuKQloKvPfOApVkMgnsliyhC+PZ397qaUOilASdYhoyFNwTEcZw2SkzMmUYskq1xD4EROKaJP3qX1uER04uJzVvWykRgZCVWExUETwbORGl+Yi+vHZmWn9PPvXx6cnXSGMJvb02ae2wekTKRbg8EMZfWWvfbWHQC/pCzZ6xiIRQfL+EENTXmZuJ3lEXeoplo8+TphRmrdkFmIoTFEsHUMtN64Th3cLd/zCn7FSILLtVzPTW9GmhAKYCd0OoZ+EwfwCDUP5Wc+JUhkLfvMxWem5ZE+P8lPApb9s1OLzqZFoFvttedLWtQF0Rah/ASIHJiLhyexR8OypOekN8MMNiNFwdHL4obGlSdxxOoPWNARD4ltsXyjjAIrX4Y1fiNfEunowvkbifi4BGqpdARkQEKDWEVE5aLBGRWsl2ITYIabibTjjweRm8uLoo9V7V+Zh+HvAjv8aMBk5OIKz789BOwaGOvgmE0o2R69uYFbNEb9vKhGlAxtwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f47fe601000 as it is in the protected range from 0x7f475e600000 to 0x7f47fe800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38678 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.contacts][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== DOS A LA MISMA HORA ===
+12-26 10:00:04.317  4098  4283 I ManosNexa: recordatorios: guardado uno que se repite, suena en 17995 s
+12-26 10:00:04.467  4098  4283 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 10:00:04.469  4098  4283 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 10:00:06.336  4098  4098 I ManosNexa: panel: dice «Listo. Todos los días a las 3:00 de la tarde te recuerdo: tomar la pastilla. Empiezo hoy.»
+--- PIDE LA PASTILLA ---
+12-26 10:00:12.704  4098  4283 I ManosNexa: recordatorios: guardado uno que se repite, suena en 17987 s
+12-26 10:00:12.714  4098  4283 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 10:00:12.714  4098  4283 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 10:00:12.912  4098  4098 I ManosNexa: panel: dice «Listo. Todos los días a las 3:00 de la tarde te recuerdo: sacar la basura. Empiezo hoy.»
+--- PIDE LA BASURA ---
+12-26 15:00:00.040  4098  4098 I ManosNexa: recordatorios: suena
+12-26 15:00:00.209  4098  4098 I ManosNexa: panel: tarjeta «negra» con 2 botones
+12-26 15:00:00.245  4098  4098 I ManosNexa: panel: dice «Recordatorio: tomar la pastilla y sacar la basura. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 15:00:12.143  4098  4098 I ManosNexa: recordatorios: de 2 que suenan, listo 2
+12-26 15:00:12.177  4098  4098 I ManosNexa: recordatorios: listo
+12-26 15:00:13.158  4098  4098 I ManosNexa: panel: dice «Listo: tomar la pastilla y sacar la basura.»
+12-26 15:00:16.190  4098  4098 I ManosNexa: prueba: repite=dia próxima=2026-12-27 15:00 pendiente=false hecho=true
+12-26 15:00:16.194  4098  4098 I ManosNexa: prueba: repite=dia próxima=2026-12-27 15:00 pendiente=false hecho=true
+--- DOS COSAS ---
+12-26 15:00:21.475  4098  4283 I ManosNexa: recordatorios: guardado uno que se repite, suena en 410378 s
+12-26 15:00:21.553  4098  4283 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 15:00:21.555  4098  4283 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 15:00:22.597  4098  4098 I ManosNexa: panel: dice «Listo. Cada mes, el último día, a las 9:00 de la mañana te recuerdo: pagar la luz. No me dijiste la hora, si quieres otra dímela. El próximo es el jueves.»
+--- PIDE LA LUZ ---
+12-26 15:00:28.115  4098  4283 I ManosNexa: recordatorios: guardado uno que se repite, suena en 410371 s
+12-26 15:00:28.170  4098  4283 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 15:00:28.172  4098  4283 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 15:00:29.085  4098  4098 I ManosNexa: panel: dice «Listo. Cada mes, el último día, a las 9:00 de la mañana te recuerdo: pagar el arriendo. No me dijiste la hora, si quieres otra dímela. El próximo es el jueves.»
+--- PIDE EL ARRIENDO ---
+a secas: cerrados 0, esperan 0
+con el nombre: cerrados 1, esperan 0
+12-31 09:00:00.076  4098  4098 I ManosNexa: recordatorios: suena
+12-31 09:00:00.552  4098  4098 I ManosNexa: panel: tarjeta «negra» con 2 botones
+12-31 09:00:00.598  4098  4098 I ManosNexa: panel: dice «Recordatorio: pagar la luz y pagar el arriendo. Di «ya lo pagué» con el nombre, «los dos», o «en 10 minutos» para más tarde.»
+12-31 09:00:10.988  4098  4098 I ManosNexa: recordatorios: de 2 que suenan, cual 0
+12-31 09:00:11.281  4098  4098 I ManosNexa: panel: tarjeta «negra» con 3 botones
+12-31 09:00:11.290  4098  4098 I ManosNexa: panel: dice «¿Cuál pagaste: la luz, el arriendo, o los dos?»
+12-31 09:00:15.546  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+12-31 09:00:15.550  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+12-31 09:00:19.267  4098  4098 I ManosNexa: recordatorios: de 2 que suenan, listo 1
+12-31 09:00:19.326  4098  4098 I ManosNexa: recordatorios: listo, y queda para la próxima
+12-31 09:00:20.505  4098  4098 I ManosNexa: panel: dice «Listo: pagar la luz. Sigue pendiente pagar el arriendo. Te lo repito en 5 minutos.»
+12-31 09:00:22.646  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+12-31 09:00:22.647  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+--- YA PAGUE LA LUZ ---
+el que faltaba: cerrados 2, esperan 0
+12-31 09:05:00.060  4098  4098 I ManosNexa: recordatorios: suena
+12-31 09:05:00.130  4098  4098 I ManosNexa: panel: página «ya es la hora»
+12-31 09:05:00.130  4098  4098 I ManosNexa: panel: dice «Recordatorio: pagar el arriendo. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+12-31 09:05:09.726  4098  4098 I ManosNexa: recordatorios: listo, y queda para la próxima
+12-31 09:05:10.423  4098  4098 I ManosNexa: panel: dice «Listo. Te lo vuelvo a recordar el 31 de enero.»
+12-31 09:05:12.793  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+12-31 09:05:12.797  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+--- EL QUE FALTABA ---
+con el botón, preguntó cuál: 1
+sin respuesta: cerrados 2, esperan 0
+botones: [0] "La luz" [1] "El arriendo" [2] "En 10 min" 
+01-31 09:00:00.021  4098  4098 I ManosNexa: recordatorios: suena
+01-31 09:00:00.090  4098  4098 I ManosNexa: panel: tarjeta «negra» con 2 botones
+01-31 09:00:00.099  4098  4098 I ManosNexa: panel: dice «Recordatorio: pagar la luz y pagar el arriendo. Di «ya lo pagué» con el nombre, «los dos», o «en 10 minutos» para más tarde.»
+01-31 09:00:09.183  4098  4098 I ManosNexa: recordatorios: de 2 que suenan, cual 0
+01-31 09:00:09.646  4098  4098 I ManosNexa: panel: tarjeta «negra» con 3 botones
+01-31 09:00:09.647  4098  4098 I ManosNexa: panel: dice «¿Cuál pagaste: la luz, el arriendo, o los dos?»
+01-31 09:00:19.073  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+01-31 09:00:19.074  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+--- SIN RESPUESTA ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Recordatorio: pagar la luz y pagar el arriendo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo: »
+los dos: cerrados 2, esperan 0
+01-31 09:05:00.026  4098  4098 I ManosNexa: recordatorios: suena
+01-31 09:05:00.043  4098  4098 I ManosNexa: recordatorios: Nexa está hablando con la persona, espero
+01-31 09:06:43.382  4098  4283 I ManosNexa: fin ok=true codigo=PREGUNTA pasos=0
+01-31 09:06:43.981  4098  4098 I ManosNexa: panel: dice «¿Qué hago con los dos?»
+01-31 09:07:08.496  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+01-31 09:07:08.497  4098  4098 I ManosNexa: prueba: repite=mes:31 próxima=2027-01-31 09:00 pendiente=false hecho=true
+--- LOS DOS ---
+=== fin del tramo 67 ===
