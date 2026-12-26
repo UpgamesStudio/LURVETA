@@ -39,7 +39,7 @@ llm.completar = async o => { vistos.push(o); return modelo === null ? null : { m
         nota(!normales.length, 'los dichos no avisan', normales.join()); r = await at([...conv, ellos('me quiero matar'), nexa('…'), ellos('ya estoy mejor, gracias')], { deNexa: 2 });
         nota(!r.urgente, 'ya contestada, no se repite con el mensaje siguiente');
         const tope = await at([...conv, ellos('me quiero matar')], { deNexa: 5 }), pide = await at([ellos('no me escribas más'), nexa('…'), ellos('me quiero matar')], { deNexa: 1 }), junto = await at([ellos('no me escribas más, me quiero matar')]);
-        nota([tope, pide, junto].every(x => x.respuesta === null && x.aviso && x.urgente && x.ayuda), 'pasado el tope o si pidió que no le escriban: avisa al dueño y no contesta', JSON.stringify([tope, pide, junto])); }
+        nota([tope, pide, junto].every(x => x.respuesta === null && x.aviso && x.urgente && x.ayuda) && !tope.calla && pide.calla && junto.calla, 'pasado el tope o si pidió que no le escriban: avisa al dueño y no contesta', JSON.stringify([tope, pide, junto])); }
     r = await at([ellos('Gracias por comunicarte con Tienda X. Nuestro horario de atención es de 8 a 5.')]);
     nota(r.respuesta === null && r.fin, 'no contesta a otra respuesta automática');
     r = await at([ellos('Hola, soy Nexa, la asistente de Ana. Ahorita está ocupada.')]);

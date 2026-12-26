@@ -159,8 +159,9 @@ function validar(b = {}, duenoDefecto = 'Jhonatan') {
 
 /**
  * La respuesta para este turno. Nunca lanza.
+ * `calla: true`: pidió que Nexa no le escriba; no se le escribe nunca más en esta ausencia.
  * `ayuda: true`: es una frase de ayuda; el aviso al dueño va aunque ya se le haya avisado de esa persona (uno cada 10 minutos).
- * @returns {Promise<{ respuesta: string|null, urgente: boolean, motivo: string, resumen: string, fin: boolean, aviso: boolean, ayuda?: true }>}
+ * @returns {Promise<{ respuesta: string|null, urgente: boolean, motivo: string, resumen: string, fin: boolean, aviso: boolean, ayuda?: true, calla?: true }>}
  */
 async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = false, trato = null, ayuda = esAyuda(conversacion) }) {
     if (trato?.carino) voz = 'familia';
@@ -172,7 +173,7 @@ async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = fals
 
     if (AUTOMATICO.test(ultimo)) return fuera(null, { fin: true, motivo: 'respuesta automática', resumen: '' });   // nunca un bucle entre contestadores
     // Eso avisa siempre, también pasado el tope de mensajes o si pidió que Nexa no le escriba: entonces avisa y no le escribe nada
-    if (ayuda) return fuera(deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) ? null : T.urgente(dueno, n), { ayuda: true, urgente: true, aviso: true, motivo: linea(ayuda, 140), resumen: linea(suyos.join(' · '), 200), fin: deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) });
+    if (ayuda) return fuera(deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) ? null : T.urgente(dueno, n), { ayuda: true, ...(nuncaEscribir(suyos) ? { calla: true } : {}), urgente: true, aviso: true, motivo: linea(ayuda, 140), resumen: linea(suyos.join(' · '), 200), fin: deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) });
     if (deNexa >= TOPE_PERSONA) return fuera(null, { fin: true, resumen: linea(suyos.join(' · '), 200) });
     if (PARAR.test(ultimo)) return fuera(T.parar(dueno, n), { fin: true, motivo: 'pidió que no le escriban', resumen: 'Pidió que Nexa no le escriba más.' });
     if (deNexa >= TOPE_PERSONA - 1) return fuera(T.tope(dueno, n), { fin: true, resumen: linea(suyos.join(' · '), 200), urgente: URGENTE.test(todo), aviso: URGENTE.test(todo) });
