@@ -35,7 +35,7 @@ $ADB shell "date 122819592026.45" > /dev/null 2>&1; echo "reloj en: $(fecha)"; s
 echo "dicho con el celular bloqueado: $(veces 'panel: dice «\(¡«Focus\|Hoy llevas\)')"; marca 'BLOQUEADO' "$P" 30
 $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2
 for xy in "265 1148" "541 1148" "815 1148" "265 1400" "815 1905"; do $ADB shell input tap $xy; sleep 0.5; done
-espera_n 'panel: dice «¡«Focus Timer» ya tiene 205' 1 60; gancho "--es oido 'gracias'" 2; espera_n 'panel: dice «Hoy llevas' 1 60; sleep 1; foto e62-2-al-desbloquear; gancho "--es oido 'gracias'" 3
+espera_n 'panel: dice «¡«Focus Timer» ya tiene 205' 1 60; sleep 2; foto e62-2a-alerta-al-desbloquear; echo "encima de la alerta: $(veces 'panel: dice «Hoy llevas')"; gancho "--es oido 'gracias'" 2; espera_n 'panel: dice «Hoy llevas' 1 60; sleep 1; foto e62-2-al-desbloquear; gancho "--es oido 'gracias'" 3
 marca 'DESBLOQUEADO' "$P" 30
 $ADB shell locksettings clear --old 1234 || true; gancho "--es pin_prueba 0" 1; $ADB shell locksettings set-disabled true || true
 
