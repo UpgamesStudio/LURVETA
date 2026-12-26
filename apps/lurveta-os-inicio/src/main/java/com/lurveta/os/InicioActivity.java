@@ -54,8 +54,8 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
     private TextToSpeech voz; private void lee(String s) { Log.i(TAG, "voz: " + s.length()); voz.speak(s, TextToSpeech.QUEUE_FLUSH, null, "inicio"); }
     /** Abre la app que lleva este inicio. */
     private Intent nexa() { return getPackageManager().getLaunchIntentForPackage(getPackageName()); }
-    /** «Cámara con la mano» vive en la app de las gafas, que es aparte. null si no está instalada o no la ofrece. */
-    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage("com.lurveta.os"); return n.resolveActivity(getPackageManager()) == null ? null : n; }
+    /** «Cámara con la mano» es otro módulo de esta misma app. null si no está. */
+    private Intent mano() { Intent n = new Intent("com.lurveta.os.MANO").setPackage(getPackageName()); return n.resolveActivity(getPackageManager()) == null ? null : n; }
     private boolean aNexa(String op, Bundle b) { return PuenteInicio.aNexa(op, b); }
     /** Lo que dijo Nexa. Solo en memoria. Por app: cuántos avisos hay y si son mensajes; los últimos mensajes (quién, qué); y las cosas de hoy. */
     static volatile Map<String, int[]> cuentas = new java.util.HashMap<>(); static volatile List<String[]> ultimos = new ArrayList<>(); static volatile List<Inicio.Cosa> hoy = new ArrayList<>(); static volatile boolean despierta;
