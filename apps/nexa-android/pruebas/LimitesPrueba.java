@@ -103,6 +103,16 @@ public class LimitesPrueba {
             { "claro que si", "claro que si" }, { "si", "si" }, { "dale", "dale" }, { "listo para manana", "listo para manana" }, { "si, por favor", "si, por favor" }, { "si, nada mas", "no nada mas" }, { "ok, a las 4", "ok, a las 4" }, { "no", "no" }, { "", "" }, { "si senor", "si senor" }, { "ya la puse", "ya la puse" }, { "si, manana a las 4", "si, manana a las 4" }, { "esta bien", "esta bien" }, { "bueno, luego", "no luego" } }) es("de verdad: " + x[0], Limites.deVerdad(x[0]), x[1]);
         for (String y : new String[] { "claro que no", "ok no la publiques", "sí espera", "listo", "no", "ahora no", "cambiale el titulo" }) es("no publica con: " + y, Limites.siClaro("publicar", Limites.deVerdad(y)), false);
         for (String y : new String[] { "sí", "si publicala", "dale", "claro que sí", "sí, por favor", "hágale" }) es("sí publica con: " + y, Limites.siClaro("publicar", Limites.deVerdad(y)), true);
+        // ── Un texto larguísimo no la demora ──
+        for (String x : new String[] { "1", "1 ", "1,", "1.", "uno ", "mil ", "a", "A1", " ", "clave ", "clave es a ", "1-", "1234 ", "código ", "$1" }) {
+            StringBuilder b = new StringBuilder("mi clave es "); while (b.length() < 5000) b.append(x); String largo = b + "x"; final long t0 = System.nanoTime();
+            Thread h = new Thread(null, () -> { Limites.tapar(largo); Limites.codigos(largo); Limites.enOtraPantalla(largo); Limites.llevaClave(largo); Limites.claseSegun(largo, "", largo); Avisos.urgente(largo); Estafas.mirar(largo, false); Codigos.hallar("", largo); }, "largo", 1L << 29);      // el Java de escritorio lee con la pila; Android no
+            h.start(); try { h.join(20000); } catch (InterruptedException corte) { /* sigue */ }
+            long ms = (System.nanoTime() - t0) / 1000000; es("5000 letras de «" + x.trim() + "» en menos de cuatro segundos (" + ms + " ms)", ms < 4000, true);
+        }
+        es("un número entero se lee de una sola forma", Limites.unaForma(), true);
+        es("un número larguísimo tras «mi clave es» también se tapa", Limites.tapar("mi clave es 12345678901234567890123456789012345").contains("1234567890"), false);
+        es("números y palabras mezclados", Limites.tapar("mi clave es 48 veinte 19 y 3"), "mi clave es " + Limites.TAPADO);
         System.out.println("Límites de la versión pública: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

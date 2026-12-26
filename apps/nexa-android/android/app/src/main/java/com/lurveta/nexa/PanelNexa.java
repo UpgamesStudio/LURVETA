@@ -246,7 +246,7 @@ final class PanelNexa {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             soltarOido();
-            alOir = null;
+            alOir = null; escucha++;            // dice algo nuevo: lo que contesten ya no es de la conversación que se cerró
             vestir(t);
             if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
             if (panel == null) armar();
@@ -259,7 +259,7 @@ final class PanelNexa {
         ui.post(() -> {
             if (t == null || bloqueada()) { anunciar(texto, t); return; }
             ui.removeCallbacks(autoCierre); soltarOido(); alOir = null; vestir(t); if (panel == null) armar();
-            callada = false; fallos = 0; quedaHoja = t.cuido ? 60000 : 20000;      // la habían callado antes: esta es otra conversación, y lo que contesten cuenta
+            callada = false; escucha++; fallos = 0; quedaHoja = t.cuido ? 60000 : 20000;      // la habían callado antes: esta es otra conversación, y lo que contesten cuenta
             avisar(texto, () -> { if (panel == null) return; oyePregunta = true; escuchar(); });
         });
     }
@@ -504,13 +504,13 @@ final class PanelNexa {
         ui.postDelayed(autoCierre, 300);
     }
 
-    /** Lo que se oyó (o "" si nada). En las pruebas llega por adb; en el teléfono, del reconocedor de voz. */
     /** Lo que entregó el micrófono, con el número de la escucha que lo oyó: si esa conversación ya se cerró sola, se descarta. */
     private void oyoDelOido(final String texto, final int deEscucha) {
         if (deEscucha == escuchaCerrada && !abierta && alOir == null) { Registro.i(TAG, "panel: llegó de una conversación ya cerrada, no lo tomo"); return; }
         oyo(texto);
     }
 
+    /** Lo que se oyó (o "" si nada). En las pruebas llega por adb; en el teléfono, del reconocedor de voz. */
     void oyo(final String texto) {
         ui.post(() -> {
             String t = texto == null ? "" : texto.trim();

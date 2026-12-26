@@ -36,7 +36,7 @@ final class Limites {
     private static final Pattern BORRA_DENTRO = Pattern.compile("^(?:[a-z]+ ){0,3}(?:y|and|si|yes|ok) (?:eliminar|elimina|borrar|borra|delete|erase|desinstalar|uninstall)(?![a-z]).*");
     // Un «Confirmar» o un «Continuar» no dice qué hace: lo dice lo que hay en la pantalla
     private static final Pattern GENERICO = Pattern.compile("^(?:confirmar|confirma|confirm|aceptar|acepto|accept|agree|si|yes|ok|okay|continuar|continue|siguiente|next|listo|done|finalizar|finish|terminar|proceder|proceed|enviar|submit|solicitar|request|suscribirse|suscribete|subscribe|reservar|book|unirse|unirme|join|obtener|empezar|start|activar)(?: (?!como|en|de|leyendo|viendo|chats?)[a-z0-9 ]{1,24})?$");
-    private static final Pattern HAY_PRECIO = Pattern.compile("(?:us ?\\$|r\\$|\\$|€|s/|\\b(?:cop|usd|mxn|ars|clp|pen|brl|eur)\\b) ?\\d|\\d[\\d.,]* ?(?:cop|usd|mxn|ars|clp|pen|brl|pesos|soles|dolares|euros)\\b");
+    private static final Pattern HAY_PRECIO = Pattern.compile("(?:us ?\\$|r\\$|\\$|€|s/|\\b(?:cop|usd|mxn|ars|clp|pen|brl|eur)\\b) ?\\d|(?<!\\d)\\d[\\d.,]* ?(?:cop|usd|mxn|ars|clp|pen|brl|pesos|soles|dolares|euros)\\b");
     private static final Pattern HAY_COBRO = Pattern.compile("\\b(?:total|subtotal|comprar|compralo|carrito|anadir al carro|suscribirte|gratis despues|prueba gratis|pagar|pago|cobro|cobrar|cobraremos|tarjeta|compra|pedido|reserva|suscripcion|tarifa|viaje|plan|al mes|mensual|mensuales|payment|checkout|order|purchase|per month|card)\\b");
     private static final Pattern PREGUNTA_BORRAR = Pattern.compile("(?:¿|\\b(?:quieres|deseas|seguro|do you want|are you sure)\\b)[^?]{0,60}\\b(?:eliminar|borrar|vaciar|desinstalar|restablecer|delete|erase|uninstall|remove)\\b|\\bno se (?:puede|podra) (?:deshacer|recuperar)|cannot be undone|\\b(?:se eliminara|se borrara|sera eliminad[oa])");
     private static final Pattern PREGUNTA_PUBLICAR = Pattern.compile("(?:¿|\\b(?:quieres|deseas)\\b)[^?]{0,60}\\b(?:publicar|compartir|transmitir)\\b");
@@ -218,7 +218,9 @@ final class Limites {
     private static final int U = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
     private static final String NOMBRE = "(?:contrase(?:ñ|n)as?|claves?|pin|cvv|cvc|password|token|otp|c[oó]digo\\s+(?:de\\s+)?(?:verificaci[oó]n|seguridad|acceso|whatsapp|banco|sms))";
     private static final String CODIGO = "(?:c[oó]digos?(?!\\s+(?:postal|de\\s+barras|de\\s+[aá]rea|de\\s+pa[ií]s|qr|de\\s+descuento|promocional|fuente|penal|civil|de\\s+tr[aá]nsito|de\\s+polic[ií]a|de\\s+vestir)))";
-    private static final String CIFRA = "(?:\\d+|(?:cero|un[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil|dieci\\p{L}+|veinti\\p{L}+|\\p{L}+cient[oa]s|quinient[oa]s)(?![\\p{L}\\d]))";
+    private static final String CIFRA = "(?:\\d+(?!\\d)|(?:cero|un[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil|dieci\\p{L}+|veinti\\p{L}+|\\p{L}+cient[oa]s|quinient[oa]s)(?![\\p{L}\\d]))";
+    /** Solo para las pruebas: cada número entra entero, nunca por pedazos. */
+    static boolean unaForma() { return CIFRA.startsWith("(?:\\d+(?!\\d)|"); }
     private static final String CIFRAS = CIFRA + "(?:[\\s,-]*(?:y\\s+)?" + CIFRA + ")*";
     private static final String ENTRE = "(?:\\s+\\p{L}{1,20}|\\s+wi-fi){0,5}?\\s*(?:(?<=\\s)(?:es|son|era|fue)(?=\\s)|:|=)\\s*";
     // «Mi clave es el 1234», «el código es uno dos tres cuatro», «el PIN es 4 8 2 1»
