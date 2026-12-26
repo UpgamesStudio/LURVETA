@@ -20,6 +20,12 @@ concurrency:
 
 jobs:
   pruebas:
+    # Cinco partes a la vez: son las mismas pruebas de siempre, en unos 8 minutos en vez de 28
+    name: pruebas (${{ matrix.grupo }})
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [rapidas, app, nexa, servidor, portada]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -34,35 +40,38 @@ jobs:
       - name: Dependencias del servidor
         run: npm ci --no-audit --no-fund
       - name: Pruebas rápidas (npm test)
+        if: ${{ !cancelled() && matrix.grupo == 'rapidas' }}
         run: npm test
       - name: Retirada de temas y diseños obsoletos
+        if: ${{ !cancelled() && matrix.grupo == 'rapidas' }}
         run: node test/estilo-retirado.test.js
       - name: Regresión del perfil restaurado
+        if: ${{ !cancelled() && matrix.grupo == 'rapidas' }}
         run: node test/perfil-regresiones.test.js
       - name: Dependencias de las pruebas reales
-        if: ${{ !cancelled() }}
+        if: matrix.grupo != 'rapidas'
         working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Lurveta Blogs de extremo a extremo
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/blog-editorial.js
       - name: App v3 · Inicio, Explorar, Publicación, Nexa, Perfil, Blog, Video y Mis publicaciones (API simulada)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: mkdir -p capturas-v3 && node test/real/v3app.js
         env:
           CAPTURAS: capturas-v3
       - name: Fotos de perfil en la app v3 (cabecera, perfil, publicación y video; sin foto o rota queda la letra)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: mkdir -p capturas-v3 && node test/real/avatares.js
         env:
           CAPTURAS: capturas-v3
       - name: Capturas de la app v3 (móvil)
-        if: always()
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: capturas-v3
@@ -70,21 +79,21 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Navegación, perfil y NEW (móvil y escritorio)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: node test/real/navegacion.js
       - name: Nexa · IA de Lurveta (apertura, conversación, errores, cuotas, dictado, temas, tamaños y teclado; API simulada)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'nexa' }}
         run: node test/real/nexa.js
       - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: node test/real/nexa-v3.js
       - name: Tarjeta de apoyo en la web (celular, computador, teclado, letra al doble y pantalla baja; sin red)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'nexa' }}
         run: mkdir -p capturas-apoyo && node test/real/apoyo.js
         env:
           CAPTURAS: capturas-apoyo
       - name: Capturas de la tarjeta de apoyo
-        if: always()
+        if: ${{ !cancelled() && matrix.grupo == 'nexa' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: capturas-apoyo
@@ -92,45 +101,46 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Nexa en la web con el aro · escuchar, pensar, responder y fallar (celular y computador; API y dictado simulados)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'nexa' }}
         run: node test/real/nexa-aro.js
       - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: node test/real/rediseno02.js
       - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/admin.js
       - name: Nexa como agente · modo observador (un reporte real, registro, reglamento e interruptor; servidor real, celular)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/nexa-agente.js
       - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/business.js
       - name: Lurveta Business · Fase C en el navegador (respuestas cruzadas, sesión, paginación, Blogs/Live y service worker)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/businessFaseC.js
       - name: Lurveta Business · Archivos alojados (vista real con el servicio apagado; motor de subida con almacenamiento simulado)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/archivos.js
       - name: Lurveta Business · pago de plan con Mercado Pago (servidor real, checkout común, SDK simulado, sin cobros)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/checkout-business.js
       - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/sesion-web.js
       - name: Entrar y volver a donde estabas (Business, ?volver solo dentro de Lurveta, una sola recuperación de contraseña) y contadores de Academy
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/entrar.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/seo.js
       - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/migracion.js
       - name: Economía adversarial sin publicidad (descargar no crea dinero, sin redirección abierta, métrica sin inflar, vistas)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/economia.js
       - name: Lurveta Academy (curso, sesiones, progreso y ejercicios)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/academy.js
 
   checkout:
