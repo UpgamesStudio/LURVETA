@@ -12,3 +12,5 @@ ok "al dormir: de día no, y de noche al ponerlo a cargar revisa la alarma y la 
 ok "a una hora, con la alarma de Android" "tramo '--- DORMIR ---' '--- A UNA HORA ---' | grep -q 'automáticas: toca (hora' && tramo '--- DORMIR ---' '--- A UNA HORA ---' | grep -q 'programada: la hago ahora'"
 ok "las cuenta, y la que se borra ya no arranca" "tramo '--- A UNA HORA ---' '--- CONTAR Y BORRAR ---' | grep -q 'panel: dice «Hago [0-9] cosas solas' && ! tramo '--- A UNA HORA ---' '--- CONTAR Y BORRAR ---' | grep -q 'automáticas: toca\|prueba: automática con:audifonos'"
 ok "ni el lugar ni lo que recuerda quedan en el registro" "! sed -n '/$A/,\$p' $E | grep 'automáticas:' | grep -qi 'casa\|basura\|4\\.5981'"
+ok "una app congelada: dice cuál y pregunta si la cierra" "tramo 'CONTAR Y BORRAR ---' 'NO RESPONDE ---' | grep -q 'no responde. ¿La cierro?'"
+ok "con «ciérrala» la cierra" "tramo 'CONTAR Y BORRAR ---' 'NO RESPONDE ---' | grep -q 'no responde: cerrar$'"

@@ -315,7 +315,7 @@ span.ob-t { display: block; }
 .ob-lee-a { position: relative; height: 60px; display: flex; align-items: center; justify-content: center; -webkit-text-size-adjust: 100%; }
 .ob-lee-a::before { content: ''; position: absolute; width: 50px; height: 50px; border-radius: 50%; background: var(--tarjeta); }
 .ob-lee-a > .ob-aro { position: absolute; width: 50px; height: 50px; }
-.ob-lee-a > span { position: relative; font-size: calc(max(var(--z), var(--zmin, 0)) * 1px); font-weight: calc(500 + var(--peso, 0)); line-height: 1; color: var(--gris); } .ob-lee-a[aria-checked='true'] > span { color: var(--crema); }
+.ob-lee-l { position: relative; display: block; height: calc(var(--z) * .7px); width: calc(var(--z) * .702px); overflow: visible; fill: var(--gris); stroke: var(--gris); stroke-width: calc(var(--peso, 0) * .16); } .ob-lee-a[aria-checked='true'] > .ob-lee-l { fill: var(--crema); stroke: var(--crema); }
 .ob-lee-m { margin: 14px 6px 0 0; padding-top: 16px; border-top: 1px solid var(--carril); } .ob-lee-m .ob-t + .ob-t { margin-top: 4px; }
 
 /* ── Lectura clara: la misma Órbita, con contraste AAA, letra más firme y bordes que se ven ── */

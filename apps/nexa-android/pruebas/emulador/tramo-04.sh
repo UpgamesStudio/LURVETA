@@ -383,7 +383,7 @@ $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok|foto|elegir:" | tail -n 60
 $ADB shell input keyevent 3; sleep 3
 echo "=== 0.4 EL PLAN DEL SERVIDOR (simulado con el contrato de /nexus/plan) ==="
 $ADB logcat -c || true
-P 'quiero algo tranquilo para dormir' 9
+P 'quiero algo tranquilo para dormir' 4; espera_n 'fin ok' 1 30; sleep 2      # la primera respuesta puede tardar más de diez segundos
 echo "volumen tras el plan: $($ADB shell dumpsys audio | grep -m1 -A3 'STREAM_MUSIC' | tr '\n' ' ' | cut -c1-160)"
 P 'comunicame con alguien' 6
 P 'con mamita' 6

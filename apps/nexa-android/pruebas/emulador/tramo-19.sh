@@ -126,3 +126,13 @@ gancho "--es auto_estado 1" 1
 gancho "--es auto_audio 'cable|Audifonos|1'" 5
 marca 'CONTAR Y BORRAR' "$P" 60
 gancho "--es ubica_prueba ''" 1
+
+# 9. «X no responde»: se congelan los Ajustes de verdad y Android saca su aviso. Con un «sí» la cierra; sin respuesta no toca nada
+$ADB logcat -c || true
+$ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 4
+$ADB shell 'kill -STOP $(pidof com.android.settings)'; sleep 1
+$ADB shell input tap 500 900; sleep 1; $ADB shell input tap 500 1200; sleep 1; $ADB shell input keyevent 20
+espera_n 'panel: dice «.* no responde. ¿La cierro?' 1 45; sleep 2; foto e19-05-no-responde
+gancho "--es oido 'ciérrala'" 6
+marca 'NO RESPONDE' "$P|no responde:" 30
+$ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true

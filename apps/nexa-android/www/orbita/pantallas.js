@@ -348,7 +348,8 @@
     if (lectura) {
       // El aro de Órbita señala el tamaño elegido y viaja de una «A» a otra; la muestra de abajo cambia al instante
       const elegido = O.aro({ r: 25, w: 4.5, a: -45, h: 15, pr: 5, pd: 1 }).nodo, cual = linea(17, '', { c: 'ambar', p: 500, tag: 'span' }), clara = ajuste({ id: 'lectura', nombre: 'Lectura clara', nota: 'Más contraste, letra más firme y bordes marcados', si: lectura.si }, ac);
-      const as = P.TAMANOS.map((n, i) => { const a = h('span', { 'aria-hidden': 'true' }, 'A'); a.style.setProperty('--z', [18, 22, 26, 31][i]); return h('button', { type: 'button', role: 'radio', class: 'ob-lee-a', 'aria-label': n, onclick: () => (ac.tamano || nada)(i) }, a); });
+      // La «A» va dibujada (es la de Outfit): así cada una mide siempre lo mismo y cabe en su aro, también con la letra al máximo
+      const as = P.TAMANOS.map((n, i) => { const a = O.s('svg', { class: 'ob-lee-l', viewBox: '0 -700 702 700', 'aria-hidden': 'true' }, O.s('path', { transform: 'scale(1 -1)', d: 'M24 0 312 700H392L678 0H554L330 567H372L146 0ZM166 135V235H537V135Z' })); a.style.setProperty('--z', [18, 22, 26, 31][i]); return h('button', { type: 'button', role: 'radio', class: 'ob-lee-a', 'aria-label': n, onclick: () => (ac.tamano || nada)(i) }, a); });
       ponLectura = l => {
         clara.setAttribute('aria-checked', String(!!l.si)); cual.textContent = P.TAMANOS[l.tam];
         as.forEach((b, i) => { b.setAttribute('aria-checked', String(i === l.tam)); if (i === l.tam) b.prepend(elegido); });

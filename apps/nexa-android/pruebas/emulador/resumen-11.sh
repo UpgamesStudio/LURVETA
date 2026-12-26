@@ -2,7 +2,7 @@
 T0='=== 0.6.7 ACCIONES PROGRAMADAS'
 ok "al programar repite qué hará, a quién, cuándo y el texto exacto («¿Ya llegaste?»)" "tramo '$T0' 'PROGRAMAR ---' | grep -qE 'panel: dice «En (un|1) minuto, le escribo a mamita por WhatsApp: «¿Ya llegaste\\?»'"
 ok "queda una alarma exacta del sistema (sigue aunque cierren la app o reinicien)" "grep -E 'alarma exacta de Nexa: [1-9]' $E"
-ok "«¿qué tienes programado?» la dice" "tramo '$T0' 'PROGRAMAR ---' | grep -q 'panel: dice «Tengo una: hoy a las .*escribirle a mamita'"
+ok "«¿qué tienes programado?» la dice" "tramo '$T0' 'PROGRAMAR ---' | grep -q 'panel: dice «Tengo una: hoy a las\? .*escribirle a mamita'"
 ok "a su hora avisa antes, con «espera» para frenarla, y la hace sin volver a preguntar" "tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -q 'programada: aviso antes de hacerla' && tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -q 'Di «espera» para frenarlo' && tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -q 'programada: la hago ahora' && ! tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -qE 'Lo envío en 3 segundos|¿Lo envío\\?'"
 ok "el mensaje sale tal cual lo dijo al programar: «¿Ya llegaste?» a Mamita, y dice qué pasó" "tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -q 'WAFALSO ENVIADO mensaje a Mamita: «¿Ya llegaste?»' && tramo 'PROGRAMAR ---' 'A SU HORA ---' | grep -qE '(paso|panel: dice «)Le envié a Mamita'"
 ok "«espera» al aviso la frena: no llama" "tramo 'A SU HORA ---' 'ESPERA LA FRENA ---' | grep -q 'programada: frenada por voz' && ! tramo 'A SU HORA ---' 'ESPERA LA FRENA ---' | grep -q 'programada: la hago ahora'"

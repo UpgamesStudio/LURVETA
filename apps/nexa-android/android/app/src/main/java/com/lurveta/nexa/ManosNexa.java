@@ -174,12 +174,63 @@ public class ManosNexa extends AccessibilityService {
                     if (panel != null) panel.escena(escenaDelante(pk));
                 }
             }
+            if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) miraNoResponde(e);
             if (t == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 || (t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && ultimoEvento - vetoMirado > 1500 && Vetadas.navegador(s(e.getPackageName())))) {
                 vetoMirado = ultimoEvento;
                 if (panel != null) panel.vetar(vetadaDelante());
             }
         } catch (Exception ignorada) { /* una ventana que se fue mientras se miraba */ }
+    }
+
+    // ── «WhatsApp no responde» ──────────────────────────────────────────────────
+    private String noResponde = "";
+    private long noRespondeEn;
+    /** El aviso de Android lo pone el sistema, no una app: lo que diga un mensaje o una página no cuenta. */
+    private void miraNoResponde(AccessibilityEvent e) {
+        String pk = s(e.getPackageName());
+        if (!pk.matches("android|com\\.android\\.systemui|com\\.(?:coloros|oplus|miui|samsung\\.android|huawei\\.android)\\..*") || e.getText() == null) return;
+        String app = "";
+        for (CharSequence x : e.getText()) if (app.isEmpty()) app = NoResponde.app(s(x));
+        final String quien = app;
+        long ahora = SystemClock.elapsedRealtime();
+        if (quien.isEmpty() || Vetadas.nombre(quien) || quien.equals(noResponde) && ahora - noRespondeEn < 60000) return;
+        noResponde = quien; noRespondeEn = ahora;
+        Registro.i(TAG, "no responde: salió el aviso de Android");
+        final int[] veces = { 0 };
+        ui.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (botonDelAviso(NoResponde.CERRAR) == null || enLlamada() || bloqueado() || callado()) return;      // ya se fue, o no es momento de hablar
+                if (ocupadaConVoz()) { if (++veces[0] < 10) ui.postDelayed(this, 1500); return; }
+                preguntarEnVoz(NoResponde.pregunta(quien), dicho -> trabajo.post(() -> contestaNoResponde(quien, dicho)));
+            }
+        }, 900);
+    }
+    private void contestaNoResponde(String app, String dicho) {
+        String que = NoResponde.que(dicho);
+        if (que.isEmpty() && dicho != null && !dicho.trim().isEmpty()) { ui.post(() -> panel.enviar(dicho, false)); return; }       // pidió otra cosa
+        if (que.isEmpty()) { cerrarPanelDeVoz(); return; }                                                                  // sin respuesta no se toca nada
+        Nodo b = botonDelAviso("esperar".equals(que) ? NoResponde.ESPERAR : NoResponde.CERRAR);
+        if (b == null) { decirEnVoz("Ese aviso ya se quitó solo."); return; }
+        boolean ok = tocar(b);
+        Registro.i(TAG, "no responde: " + que + (ok ? "" : ", no pude tocarlo"));
+        if (!ok) { decirEnVoz("No pude tocar ese aviso."); return; }
+        if ("reiniciar".equals(que)) { dormir(1500); decirEnVoz(abrirApp(app) != null ? "Cerré " + app + " y la abrí otra vez." : "Cerré " + app + ", pero no pude abrirla otra vez."); }
+        else decirEnVoz("cerrar".equals(que) ? "Listo, cerré " + app + "." : "Listo, la espero.");
+    }
+    /** El botón de ese aviso, en cualquier ventana del sistema. null si el aviso ya no está. */
+    private Nodo botonDelAviso(Pattern cual) {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null || propia(r) || !s(r.getPackageName()).matches("android|com\\.android\\.systemui|com\\.(?:coloros|oplus|miui|samsung\\.android|huawei\\.android)\\..*")) continue;
+                List<Nodo> l = leer(r);
+                boolean aviso = false;
+                for (Nodo n : l) aviso |= !NoResponde.app(n.texto).isEmpty();
+                if (aviso) for (Nodo n : l) if (cual.matcher(Parecido.llano(n.texto)).matches()) return n;
+            }
+        } catch (Exception ignorada) { /* la ventana se fue mientras se miraba */ }
+        return null;
     }
 
     private long vetoMirado;
