@@ -14,8 +14,8 @@ ok "con «espera» no sale, y a quien no comentó no le inventa" "tramo '--- NUM
 fi
 ok "lee los mensajes de Lurveta y responde al que leyó" "tramo '--- SERVIDOR COMENTARIOS ---' '=== FIN' | grep -q 'POST /chat/enviar {\"para\":\"mama\",\"texto\":\"[^\"]*[Yy]a comí'"
 # De cada vez que pidió abrirla: si dijo «Abrí», la página tenía textos y algo pintado en ese instante; y si no lo dijo, dijo algo
-abre_de_verdad() { local x; x=$(grep "^AL DECIRLO, $1: " "$E" | tail -n 1); echo "$x" | grep -q ': \[[^]]' || return 1; echo "$x" | grep -q '\[[^]]*Abrí' || return 0; [ "$(echo "$x" | grep -o 'textos=[0-9]*' | cut -d= -f2)" -ge 3 ] && [ "$(echo "$x" | grep -o 'pintado=[0-9]*' | cut -d= -f2)" -ge 2 ]; }
-grep -E '^(AL DECIRLO|la página de Lurveta cargó|paquetes que|doce segundos)' "$E" | cut -c1-330
+abre_de_verdad() { local x; x=$(grep "^AL DECIRLO, $1: " "$E" | tail -n 1); echo "$x" | grep -q ': \[[^]]' || return 1; echo "$x" | grep -q '\[[^]]*Abrí' || return 0; echo "$x" | grep -q 'textos=[0-9]' || return 1; [ "$(echo "$x" | grep -o 'textos=[0-9]*' | cut -d= -f2)" -ge 3 ] && [ "$(echo "$x" | grep -o 'pintado=[0-9]*' | cut -d= -f2)" -ge 2 ]; }
+grep -E '^(AL DECIRLO|después de decirlo|la otra pestaña|la página de Lurveta cargó|paquetes que|doce segundos)' "$E" | cut -c1-330
 ok "«Abrí» la primera vez, con los avisos de Chrome: solo si la página se ve" "abre_de_verdad primera"
 ok "con la página en negro no dice «Abrí», y dice que todavía no la ve" "abre_de_verdad cortada && ! grep '^AL DECIRLO, cortada' '$E' | grep -q '\[[^]]*Abrí' && grep -q '^doce segundos después, aún cortada: 0 veces' '$E' && grep -qE '^paquetes que no salieron .cortada.: [1-9]' '$E'"
 ok "con la página lenta no dice «Abrí» antes de que cargue" "abre_de_verdad lenta && grep -qE '^paquetes que no salieron .lenta.: [1-9]' '$E'"

@@ -3,7 +3,11 @@ ok "fila 24: a su hora, con el reloj, pregunta si publica" "tramo 'TRAS REINICIA
 ok "fila 21: a las 8 de la noche dice tu día sola" "tramo 'PUBLICAR A SU HORA ---' 'TU DIA A SU HORA ---' | grep -q 'panel: dice «Hoy llevas'"
 ok "fila 27: el domingo a las 6 da el informe sola" "tramo 'TU DIA A SU HORA ---' 'INFORME DEL DOMINGO ---' | grep -q 'panel: dice «Tu mejor día'"
 ok "fila 10: la rutina de las 6 baja el brillo sola" "tramo 'INFORME DEL DOMINGO ---' 'RUTINA A LAS 6 ---' | grep -q 'paso: Bajé el brillo'"
-ok "fila 1: el último día de diciembre avisa" "tramo 'RUTINA A LAS 6 ---' 'ULTIMO DIA DE DICIEMBRE ---' | grep -qi 'panel: dice «Recordatorio.*luz'"
+ok "fila 1: el último día de diciembre avisa" "tramo 'RUTINA SIN PERMISO ---' 'ULTIMO DIA DE DICIEMBRE ---' | grep -qi 'panel: dice «Recordatorio.*luz'"
 ok "fila 1: el 24 de enero avisa" "tramo 'ULTIMO DIA DE DICIEMBRE ---' 'EL 24 DE ENERO ---' | grep -qi 'panel: dice «Recordatorio.*railway'"
 ok "fila 1: el último día de febrero avisa el 28" "tramo 'EL 24 DE FEBRERO ---' 'ULTIMO DIA DE FEBRERO ---' | grep -qi 'panel: dice «Recordatorio.*luz'"
 ok "fila 1: el 31 de enero avisa" "tramo 'EL 24 DE ENERO ---' 'EL 31 DE ENERO ---' | grep -qi 'panel: dice «Recordatorio.*luz'"
+grep -E '^(permiso del brillo|sin permiso)' "$E" | cut -c1-420
+ok "fila 10: dado en la pantalla de Android, el permiso del brillo aguanta el reinicio" "grep -q '^permiso del brillo, dado en la pantalla: .*allow' '$E' && grep -q '^permiso del brillo, tras reiniciar: .*allow' '$E'"
+ok "fila 10: sin el permiso, la rutina no abre la pantalla de ajustes" "grep -q '^permiso del brillo, para la que va sin él: .*deny' '$E' && tramo 'RUTINA A LAS 6 ---' 'RUTINA SIN PERMISO ---' | grep -q 'automáticas: toca (hora' && grep '^sin permiso, delante: ' '$E' | grep -qv 'settings'"
+ok "fila 10: sin el permiso, deja un aviso que dice qué falta" "grep '^sin permiso, avisos de Nexa: ' '$E' | grep -qiE 'brillo|permiso|ajustes del sistema'"
