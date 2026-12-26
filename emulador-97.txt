@@ -1,0 +1,258 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:30 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAJ1mBGJLsLK9kmZt1v8xwauYlRfw1c2tsa6rhItXM1f474/t5zoqIHC5nsZqhSneY59H2butMcQ/tVESHyJAwOgNivsQwonU5LIAdouMPOfUvWMJ++x/nt4DKvyGbfkTq0AVJa7IrorXUIaSMz1CMWTtyRdNXqufByfy5rAPceOerasP2U9uPT6EHxt54JTKAQU7GYQHQq7i998+v9wTJ+Xb0HduWYlMEc7pzqb6RYFy67Lg28s8E7oPZiSznh6owH5x8nzt+3ng3SK3rlYbB9H9QAZiRgy0h7cith+YxHsAXdImh0hC1clwdoj6eWF9v2OxjsbfWxHYXFbyluF3en6Q+IvEFTHhjCY+/6LEq96MGReRQmQXIRKCVHlHFcRAvCzmXxXaQpD252YV0NvZtIVMSe3sd8sqa5YsAvoiDijanrHPAv3lsIS5OJzhR5QySMcNyMgy2Z399qTAgdnTokXnIQHM15G9YPY1rV03dUk78UTxcoqEwCeSMIcVWXgy0f7lbgmrI+aObjv2wQTd/BkXuxoq84AoqN0FYAbfcavNZHOBiapjN016tFnUtz3AnTMIVkMPfB83/Rb87J3gUa47jHtu1LOZd+G9BHJrOnRE8xg/glUTP0N2MTIF7FjhIXRvv1cN2j2wQM+cd58DWpPXxzxUxCx3dwE+YtMWiX5EONC0KgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcf43c01000 as it is in the protected range from 0x7fcea3c00000 to 0x7fcf43e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39222 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ d01 «no llame a Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 166 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 1 en 15657 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d01
+@@ d02 «espere no la llame»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 521 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 2 en 17023 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d02
+@@ d03 «no quiero que llame a nadie»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 207 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 3 en 11520 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d03
+@@ d04 «cuándo fue la última vez que llamé a Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 20 ms
+  plan: a improvisar
+  fin ok=true codigo=CHAT pasos=0
+  hilo: vuelta 4 en 527 ms
+  panel: dice «Lurveta es una plataforma para creadores independientes.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d04
+@@ d05 «deberíamos llamar a Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 95 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 5 en 11533 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d05
+@@ d06 «no le escriba a Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 507 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 6 en 13837 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d06
+@@ d07 «no le mande nada a Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 507 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 7 en 12231 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d07
+@@ d08 «le voy a escribir a Nati más tarde»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 509 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 8 en 13639 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d08
+@@ d09 «no apague el celular»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 9 en 13291 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d09
+@@ d10 «ojalá no se apague el celular»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 508 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 10 en 13105 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d10
+@@ d11 «deje el wifi quieto»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 11 en 2188 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d11
+@@ d12 «el wifi está malo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 510 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 12 en 2040 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d12
+@@ d13 «si apago el wifi se me quita el internet»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 510 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 13 en 2198 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d13
+@@ d14 «no ponga la alarma»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 507 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 14 en 1846 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d14
+@@ d15 «no apague la pantalla»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 507 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 15 en 1926 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d15
+@@ d16 «no prenda la linterna»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 509 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 16 en 1968 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d16
+@@ d17 «no publique nada»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 508 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 14971 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin d17
+=== fin de d.txt ===

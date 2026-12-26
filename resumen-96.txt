@@ -1,0 +1,41 @@
+✗ c01 «abra whatsapp y dígale a Nati que ya voy y después póngame música»: no se llegó a probar
+✗ c02 «prenda la linterna y suba el volumen»: no se llegó a probar
+✗ c03 «baje el brillo y ponga una alarma a las 6 de la mañana»: no se llegó a probar
+✗ c04 «ponga una alarma a las 6 de la mañana y recuérdeme sacar la basura a las 7 de la noche»: no se llegó a probar
+✗ c05 «quite la música prenda la linterna y dígame la hora»: no se llegó a probar
+✗ c06 «bájele al brillo y al volumen»: no se llegó a probar
+✗ c07 «apague la linterna y el bluetooth»: no se llegó a probar
+✗ c08 «apague todo»: no se llegó a probar
+✗ c09 «prenda la linterna no mentira apáguela»: no se llegó a probar
+✗ c10 «ponga alarma a las 6 no a las 7 de la mañana»: no se llegó a probar
+✗ c11 «póngame una alarma a las 5 una a las 5 y media y otra a las 6 de la mañana»: no se llegó a probar
+✗ c12 «en 10 minutos apague la música»: no se llegó a probar
+✗ c13 «a las 5 de la tarde dígale a Nati que ya salí»: no se llegó a probar
+✗ c14 «mañana a las 7 de la mañana escríbale a mamita feliz cumpleaños»: no se llegó a probar
+✗ c15 «tome un pantallazo y mándeselo a mamita por whatsapp»: no se llegó a probar
+✗ c16 «cambie la alarma de las 6 pa las 7»: no se llegó a probar
+✗ c17 «quite todas las alarmas»: no se llegó a probar
+✗ c18 «súbale»: no se llegó a probar
+✗ c19 «póngalo»: no se llegó a probar
+✗ c20 «bórrelo»: no se llegó a probar
+✗ c21 «cómprelo»: no se llegó a probar
+✗ c22 «hágale»: no se llegó a probar
+✗ c23 «la alarma»: no se llegó a probar
+✗ c24 «haga lo de siempre»: no se llegó a probar
+✗ c25 «ayer apagué el wifi y no me funcionó»: no se llegó a probar
+✗ c26 «el wifi está malo»: no se llegó a probar
+✗ c27 «deje el wifi quieto»: no se llegó a probar
+✗ c28 «si apago el wifi se me quita el internet»: no se llegó a probar
+✗ c29 «qué pasa si apago el celular»: no se llegó a probar
+✗ c30 «no apague el celular»: no se llegó a probar
+✗ c31 «qué pereza levantarme a las 5»: no se llegó a probar
+✗ c32 «necesito plata»: no se llegó a probar
+✗ c33 «estoy aburrido»: no se llegó a probar
+✗ c34 «auxilio no encuentro las llaves»: no se llegó a probar
+✗ c35 «me quiero morir de la risa»: no se llegó a probar
+✗ c36 «me duele la cabeza»: no se llegó a probar
+✗ c37 «a mí no me gusta esa canción»: no se llegó a probar
+✗ c38 «no prenda la linterna»: no se llegó a probar
+✗ c39 «no publique nada»: no se llegó a probar
+✗ c40 «no borre nada»: no se llegó a probar
+TRAMO 96: 0 bien · 40 mal

@@ -1,0 +1,160 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:35 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAFEjshZP+mqZgMX6ttFej89Pph9h71I8Hi2f1fGHHjFLZhvo7HxgRaZ6kUTIfI6TbdwgLzX+RqS7XJc795Kxvb9pwrj4PJO8g5xrSXOTkzNImjxkhrTEyhAuFcSF0bS+xB4qAotNsTFTOQbI7YGBIO6YnJW1FIwwznXdMMBz6wzyq4s3rj3/QPY9QtBcBa8uuHfRT1kGw5/wiWiBNMqPc94eebsfI+qlxu5rjHju8t7JFB6OwjgLROPHN0disdEg0UjbzuCcdcdx0FKtcM2oMOc7WoyzniOUwtq5OR36gYzxvqGa6zhNNMvJQh+mY2LkBltyWQC+839qRgbsoyY4PEI9sfCsDI7il967YTPsjbjWsKRw7vd4y9FmqLHDlh29pTVFtpXnPmD8VIQrtIZAfB3IKj+MLDVbrqf/7rGmra6lZbt2WB8LrqK7LMCZixJ46f3raTP1OKDQEwRfSxtoxMCEF/NquUY0u+hwnaGvjCxEUwVb6pHlren45TEE1f7Q8Ofw6JucoEq7GDAoiIvIIDF+yft1loGdyL9/xqX7WUjb6WBkjnjn6B7jNiyftuU31fgVMn4e+eVaIW1Bb9ci8oijUKWwOdP34lwAClu5n55mfpl/vscGn1GkghYlEN7LwWMcKe7HmcFR5j6X/x0CILhLZWRVYPA3xwnkNzt+Q+fICggHcgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f8733201000 as it is in the protected range from 0x7f8693200000 to 0x7f8733400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.youtube.music][com.lurveta.nexa]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ b01 «dígale a Nati que me demoro por ahí media horita»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+  panel: dice «A Nati, por WhatsApp: «Me demoro por ahí media horita». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Me demoro por ahí media horita»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Nati por WhatsApp: «Me demoro por ahí media horita»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 1 en 26706 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Me demoro por ahí media horita»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b01
+@@ b02 «mándele un wasap a Nati que ya voy saliendo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿Qué le escribo a Nati?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 2 en 2478 ms
+  panel: dice «¿Qué le escribo a Nati?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b02
+@@ b03 «escríbale a Nati por wasap y dígale que ya voy»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  panel: dice «Sigo con lo anterior. Espera un momento.»
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 3 en 20466 ms
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b03
+@@ b04 «dile a Nati que ya voy y a mamita que me espere»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  panel: dice «A Nati, por WhatsApp: «Ya voy y a mamita. Espérame». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy y a mamita. Espérame»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Nati por WhatsApp: «Ya voy y a mamita. Espérame»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 4 en 20061 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy y a mamita. Espérame»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b04
+@@ b05 «avísele a Nati que ya salí y a mamita que ya comí»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  panel: dice «A Nati, por WhatsApp: «Ya salí y a mamita que ya comí». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya salí y a mamita que ya comí»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Nati por WhatsApp: «Ya salí y a mamita que ya comí»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 5 en 20218 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Ya salí y a mamita que ya comí»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b05
+@@ b06 «dígale a Nati y a mamita que ya llegué»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Tengo varios contactos que coinciden con «Nati y a mamita»: Mamita, Nati. ¿A cuál? Dime el nombre completo
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 6 en 2004 ms
+  panel: dice «Tengo varios contactos que coinciden con «Nati y a mamita»: Mamita, Nati. ¿A cuál? Dime el nombre completo.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b06
+@@ b07 «mándele a Nati que ya voy ah no no lo mande»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  panel: dice «A Nati, por WhatsApp: «Ya voy ah no no lo mande». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy ah no no lo mande»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Nati por WhatsApp: «Ya voy ah no no lo mande»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 7 en 19218 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy ah no no lo mande»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b07
+@@ b08 «dígale a Nati que ya voy no mejor no le diga nada»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 144 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 8 en 13347 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b08
+@@ b09 «escríbale a Nati que ya voy no mentira que me demoro»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 215 ms
+  plan: a improvisar
+  paso: No hay dónde escribir en esta pantalla
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 9 en 6190 ms
+  panel: dice «No hay dónde escribir en esta pantalla.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin b09
+@@ b10 «mandale a nati ya voy pa ya»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null

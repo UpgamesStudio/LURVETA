@@ -1,0 +1,31 @@
+--------- beginning of crash
+12-26 07:29:48.806 E/AndroidRuntime( 4163): FATAL EXCEPTION: main
+12-26 07:29:48.806 E/AndroidRuntime( 4163): PID: 4163
+12-26 07:29:48.806 E/AndroidRuntime( 4163): java.io.FileNotFoundException: apps/nexa-android/android/app/src/main/assets/alma-frases.txt: open failed: ENOENT (No such file or directory)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.lurveta.nexa.AlmaPrueba.main(AlmaPrueba.java:28)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.Linux.open(Native Method)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	... 4 more
+12-26 07:29:48.807 E/AndroidRuntime( 4163): Error reporting crash
+12-26 07:29:48.807 E/AndroidRuntime( 4163): java.lang.RuntimeException: Bad file descriptor
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.util.Singleton.get(Singleton.java:43)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)

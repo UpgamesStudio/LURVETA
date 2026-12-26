@@ -1,0 +1,43 @@
+✓ a01 «parce prendé la linterna»
+✗ a02 «veci préndame la linternita ahí»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a03 «súbale un tris al brillo»
+✓ a04 «bájele un poquitico al brillo»
+✗ a05 «no suba el volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a06 «no le suba más al volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a07 «no le baje al volumen»: hizo lo que no debía → despues: vol=5 brillo=100 wifi=1 llamada=no alarma=null
+✗ a08 «ponga la linterna pero sin subirle el brillo»: hizo lo que no debía → despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+✓ a09 «no me recuerde nada hoy»
+✓ a10 «ya no me recuerde lo del banco»
+✗ a11 «suba el volumen y el brillo»: no hizo lo pedido →   panel: dice «Subí el brillo al 59 por ciento.»
+✗ a12 «volumen al 50 y brillo al 30»: hizo lo que no debía → despues: vol=7 brillo=128 wifi=1 llamada=no alarma=null
+✗ a13 «apague la música y la pantalla»: no hizo lo pedido →   panel: dice «Bloqueé el teléfono.»
+✗ a14 «quítele el sonido y no me moleste hasta las 6»: hizo lo que no debía →   panel: dice «Hoy a las 6:00 de la tarde, bajo el volumen.»
+✗ a15 «quíteme el wifi»: no hizo lo pedido →   panel: dice «Apago el wifi.»
+✓ a16 «apague el wifi no mentira el bluetooth»
+✓ a17 «no apague el wifi apague el bluetooth»
+✗ a18 «será que tengo internet»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a19 «nexa regáleme la hora»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a20 «cómo voy de batería»
+✗ a21 «quihubo póngame una alarmita pa las cinco y media de la mañana»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a22 «ponga el despertador a las 6 de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 6:00 de la mañana, pongo música: el despertador.»
+✗ a23 «pon una larma a las siete de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 7:00 de la mañana, pongo música: una larma.»
+✗ a24 «pon temporisador de dies minutos»: no hizo lo pedido →   panel: dice «Pedí «temporisador de dies minutos»»
+✗ a25 «temporizador de 10»: no hizo lo pedido →   panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+✗ a26 «despiérteme mañana a las cuatro y cuarto que tengo turno»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a27 «póngame dos alarmas a las 5 y a las 5 y 10 de la mañana»: no hizo lo pedido →   panel: dice «Pedí «dos alarmas a las 5 y a las 5 y 10 de la mañana»»
+✗ a28 «recuérdeme en un ratico»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✗ a29 «recuérdeme llamar a Nati a las 3 de la tarde y comprar pan a las 5 de la tarde»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: llamar a Nati y comprar pan a las 5.»
+✗ a30 «recuérdeme ir al banco a las 3 de la tarde y a las 5 de la tarde recoger a la niña»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: ir al banco y a las 5 recoger a la niña.»
+✗ a31 «recuérdeme al medio día almorzar»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✓ a32 «mañana tengo cita médica a las 10 de la mañana acuérdeme una hora antes»
+✓ a33 «el 24 me toca lo de railway acuérdeme siempre»
+✗ a34 «que no se me olvide llamar al médico mañana»: no hizo lo pedido →   panel: dice «¿A qué hora?»
+✓ a35 «ponga no molestar»
+✓ a36 «cancele mi plan»
+✓ a37 «ponga la burbuja morada»
+✗ a38 «vaja el briyo»: hizo lo que no debía → despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+✗ a39 «nesa prende la lintena»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a40 «apague esa vaina»
+✓ a41 «tómele un pantallazo a esto»
+✗ a42 «qué hora es y cuánta batería tengo»: no hizo lo pedido →   panel: dice «Lurveta es una plataforma para creadores independientes.»
+TRAMO 94: 15 bien · 27 mal

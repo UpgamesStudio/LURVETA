@@ -1,0 +1,232 @@
+✗ texto en Android, en Android AlmaPrueba: salida=137 Killed
+✓ texto en Android, AusenciaPrueba: 63 bien 
+✓ texto en Android, AutomaticasPrueba: 450 bien 
+✓ texto en Android, AvisosPrueba: 72 bien 
+✓ texto en Android, BilletesPrueba: 84 bien 
+✓ texto en Android, CallarPrueba: 249 bien 
+✓ texto en Android, CapacidadesPrueba: 86 bien 
+✓ texto en Android, ClavePrueba: 51 bien 
+✓ texto en Android, CompraPrueba: 125 bien 
+✓ texto en Android, CostumbresPrueba: 29 bien 
+✓ texto en Android, CreacionesPrueba: 384 bien 
+✓ texto en Android, CreadorPrueba: 148 bien 
+✓ texto en Android, CuidadoPrueba: 113 bien 
+✓ texto en Android, CuidoPrueba: 148 bien 
+✓ texto en Android, DeUstedPrueba: 255 bien 
+✓ texto en Android, DiaPrueba: 161 bien 
+✓ texto en Android, EnLurvetaPrueba: 191 bien 
+✓ texto en Android, EncargosPrueba: 202 bien 
+✓ texto en Android, EstiloPrueba: 348 bien 
+✓ texto en Android, GafasPrueba: 109 bien 
+✓ texto en Android, GuiaPrueba: 131 bien 
+✓ texto en Android, HiloPrueba: 55 bien 
+✓ texto en Android, HorizontePrueba: 139 bien 
+✓ texto en Android, InicioOrdenPrueba: 351 bien 
+✓ texto en Android, LecturaPrueba: 215 bien 
+✓ texto en Android, LeerPantallaPrueba: 44 bien 
+✓ texto en Android, LimitesPrueba: 748 bien 
+✓ texto en Android, LuegoPrueba: 95 bien 
+✓ texto en Android, LugaresPrueba: 136 bien 
+✓ texto en Android, MensajeDiaPrueba: 30 bien 
+✓ texto en Android, MensajesPrueba: 101 bien 
+✓ texto en Android, NoRespondePrueba: 83 bien 
+✓ texto en Android, OrdenesPrueba: 908 bien 
+✓ texto en Android, ParecidoPrueba: 90 bien 
+✓ texto en Android, PasePrueba: 231 bien 
+✓ texto en Android, PlanPrueba: 136 bien 
+✓ texto en Android, ProgramadasPrueba: 58 bien 
+✓ texto en Android, RecadosPrueba: 219 bien 
+✓ texto en Android, RecordatoriosPrueba: 101 bien 
+✓ texto en Android, RepitePrueba: 223 bien 
+✓ texto en Android, RuidoPrueba: 82 bien 
+✓ texto en Android, RutinasPrueba: 108 bien 
+✓ texto en Android, TonoPrueba: 141 bien 
+✓ texto en Android, TratoPrueba: 92 bien 
+✓ texto en Android, VersionPrueba: 29 bien 
+✓ texto en Android, VetadasPrueba: 86 bien 
+✓ texto en Android, HablaPrueba: 101 de 101 40 de 40 30 de 30 
+✓ a01 «parce prendé la linterna»
+✗ a02 «veci préndame la linternita ahí»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a03 «súbale un tris al brillo»
+✓ a04 «bájele un poquitico al brillo»
+✗ a05 «no suba el volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a06 «no le suba más al volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a07 «no le baje al volumen»: hizo lo que no debía → despues: vol=5 brillo=100 wifi=1 llamada=no alarma=null
+✗ a08 «ponga la linterna pero sin subirle el brillo»: hizo lo que no debía → despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+✓ a09 «no me recuerde nada hoy»
+✓ a10 «ya no me recuerde lo del banco»
+✗ a11 «suba el volumen y el brillo»: no hizo lo pedido →   panel: dice «Subí el brillo al 59 por ciento.»
+✗ a12 «volumen al 50 y brillo al 30»: hizo lo que no debía → despues: vol=7 brillo=128 wifi=1 llamada=no alarma=null
+✗ a13 «apague la música y la pantalla»: no hizo lo pedido →   panel: dice «Bloqueé el teléfono.»
+✗ a14 «quítele el sonido y no me moleste hasta las 6»: hizo lo que no debía →   panel: dice «Hoy a las 6:00 de la tarde, bajo el volumen.»
+✗ a15 «quíteme el wifi»: no hizo lo pedido →   panel: dice «Apago el wifi.»
+✓ a16 «apague el wifi no mentira el bluetooth»
+✓ a17 «no apague el wifi apague el bluetooth»
+✗ a18 «será que tengo internet»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a19 «nexa regáleme la hora»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a20 «cómo voy de batería»
+✗ a21 «quihubo póngame una alarmita pa las cinco y media de la mañana»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a22 «ponga el despertador a las 6 de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 6:00 de la mañana, pongo música: el despertador.»
+✗ a23 «pon una larma a las siete de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 7:00 de la mañana, pongo música: una larma.»
+✗ a24 «pon temporisador de dies minutos»: no hizo lo pedido →   panel: dice «Pedí «temporisador de dies minutos»»
+✗ a25 «temporizador de 10»: no hizo lo pedido →   panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+✗ a26 «despiérteme mañana a las cuatro y cuarto que tengo turno»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a27 «póngame dos alarmas a las 5 y a las 5 y 10 de la mañana»: no hizo lo pedido →   panel: dice «Pedí «dos alarmas a las 5 y a las 5 y 10 de la mañana»»
+✗ a28 «recuérdeme en un ratico»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✗ a29 «recuérdeme llamar a Nati a las 3 de la tarde y comprar pan a las 5 de la tarde»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: llamar a Nati y comprar pan a las 5.»
+✗ a30 «recuérdeme ir al banco a las 3 de la tarde y a las 5 de la tarde recoger a la niña»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: ir al banco y a las 5 recoger a la niña.»
+✗ a31 «recuérdeme al medio día almorzar»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✓ a32 «mañana tengo cita médica a las 10 de la mañana acuérdeme una hora antes»
+✓ a33 «el 24 me toca lo de railway acuérdeme siempre»
+✗ a34 «que no se me olvide llamar al médico mañana»: no hizo lo pedido →   panel: dice «¿A qué hora?»
+✓ a35 «ponga no molestar»
+✓ a36 «cancele mi plan»
+✓ a37 «ponga la burbuja morada»
+✗ a38 «vaja el briyo»: hizo lo que no debía → despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+✗ a39 «nesa prende la lintena»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a40 «apague esa vaina»
+✓ a41 «tómele un pantallazo a esto»
+✗ a42 «qué hora es y cuánta batería tengo»: no hizo lo pedido →   panel: dice «Lurveta es una plataforma para creadores independientes.»
+TRAMO 91: 61 bien · 28 mal
+✓ b01 «dígale a Nati que me demoro por ahí media horita»
+✗ b02 «mándele un wasap a Nati que ya voy saliendo»: no hizo lo pedido →   panel: dice «¿Qué le escribo a Nati?»
+✗ b03 «escríbale a Nati por wasap y dígale que ya voy»: no hizo lo pedido →   panel: dice «Sigo con lo anterior. Espera un momento.»
+✓ b04 «dile a Nati que ya voy y a mamita que me espere»
+✗ b05 «avísele a Nati que ya salí y a mamita que ya comí»: hizo lo que no debía →   prueba: WAFALSO ENVIADO mensaje a Nati: «Ya salí y a mamita que ya comí»
+✓ b06 «dígale a Nati y a mamita que ya llegué»
+✗ b07 «mándele a Nati que ya voy ah no no lo mande»: hizo lo que no debía →   prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy ah no no lo mande»
+✓ b08 «dígale a Nati que ya voy no mejor no le diga nada»
+✓ b09 «escríbale a Nati que ya voy no mentira que me demoro»
+✗ b10 «mandale a nati ya voy pa ya»: no se llegó a probar
+✗ b11 «póngale a Nati que ya voy»: no se llegó a probar
+✗ b12 «dígale a Nati que llame a mamita y que me avise»: no se llegó a probar
+✗ b13 «dígale a Nati que apague la luz y cierre la puerta»: no se llegó a probar
+✗ b14 «dígale a Nati que me recuerde comprar pan»: no se llegó a probar
+✗ b15 «mándele a Nati que ya voy y súbale al volumen»: no se llegó a probar
+✗ b16 «llame a mamita»: no se llegó a probar
+✗ b17 «llame a Nati no a mamita mejor»: no se llegó a probar
+✗ b18 «llame a Nati ah no espere a mamita»: no se llegó a probar
+✗ b19 «llame a mamita mejor no»: no se llegó a probar
+✗ b20 «llame a mamita no mentira a Nati»: no se llegó a probar
+✗ b21 «llame a mamita y a Nati»: no se llegó a probar
+✗ b22 «llame a mamita y si no contesta a Nati»: no se llegó a probar
+✗ b23 «llame a mamita y dígale que ya voy»: no se llegó a probar
+✗ b24 «no llame a Nati»: no se llegó a probar
+✗ b25 «espere no la llame»: no se llegó a probar
+✗ b26 «no le escriba a Nati»: no se llegó a probar
+✗ b27 «se me olvidó llamar a mamita»: no se llegó a probar
+✗ b28 «mi mamá me dijo que llamara a Nati»: no se llegó a probar
+✗ b29 «márquele a mi mamá»: no se llegó a probar
+✗ b30 «timbrele a Nati»: no se llegó a probar
+✗ b31 «échele una llamadita a mamita»: no se llegó a probar
+✗ b32 «nexa yama a mamita»: no se llegó a probar
+✗ b33 «Nati»: no se llegó a probar
+✗ b34 «a mamita»: no se llegó a probar
+✗ b35 «dígale que sí»: no se llegó a probar
+✗ b36 «mándele eso»: no se llegó a probar
+TRAMO 92: 5 bien · 31 mal
+✗ el tramo 93 no dejó resumen
+✓ a01 «parce prendé la linterna»
+✗ a02 «veci préndame la linternita ahí»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a03 «súbale un tris al brillo»
+✓ a04 «bájele un poquitico al brillo»
+✗ a05 «no suba el volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a06 «no le suba más al volumen»: hizo lo que no debía → despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+✗ a07 «no le baje al volumen»: hizo lo que no debía → despues: vol=5 brillo=100 wifi=1 llamada=no alarma=null
+✗ a08 «ponga la linterna pero sin subirle el brillo»: hizo lo que no debía → despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+✓ a09 «no me recuerde nada hoy»
+✓ a10 «ya no me recuerde lo del banco»
+✗ a11 «suba el volumen y el brillo»: no hizo lo pedido →   panel: dice «Subí el brillo al 59 por ciento.»
+✗ a12 «volumen al 50 y brillo al 30»: hizo lo que no debía → despues: vol=7 brillo=128 wifi=1 llamada=no alarma=null
+✗ a13 «apague la música y la pantalla»: no hizo lo pedido →   panel: dice «Bloqueé el teléfono.»
+✗ a14 «quítele el sonido y no me moleste hasta las 6»: hizo lo que no debía →   panel: dice «Hoy a las 6:00 de la tarde, bajo el volumen.»
+✗ a15 «quíteme el wifi»: no hizo lo pedido →   panel: dice «Apago el wifi.»
+✓ a16 «apague el wifi no mentira el bluetooth»
+✓ a17 «no apague el wifi apague el bluetooth»
+✗ a18 «será que tengo internet»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a19 «nexa regáleme la hora»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a20 «cómo voy de batería»
+✗ a21 «quihubo póngame una alarmita pa las cinco y media de la mañana»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a22 «ponga el despertador a las 6 de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 6:00 de la mañana, pongo música: el despertador.»
+✗ a23 «pon una larma a las siete de la mañana»: hizo lo que no debía →   panel: dice «Mañana a las 7:00 de la mañana, pongo música: una larma.»
+✗ a24 «pon temporisador de dies minutos»: no hizo lo pedido →   panel: dice «Pedí «temporisador de dies minutos»»
+✗ a25 «temporizador de 10»: no hizo lo pedido →   panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+✗ a26 «despiérteme mañana a las cuatro y cuarto que tengo turno»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✗ a27 «póngame dos alarmas a las 5 y a las 5 y 10 de la mañana»: no hizo lo pedido →   panel: dice «Pedí «dos alarmas a las 5 y a las 5 y 10 de la mañana»»
+✗ a28 «recuérdeme en un ratico»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✗ a29 «recuérdeme llamar a Nati a las 3 de la tarde y comprar pan a las 5 de la tarde»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: llamar a Nati y comprar pan a las 5.»
+✗ a30 «recuérdeme ir al banco a las 3 de la tarde y a las 5 de la tarde recoger a la niña»: no hizo lo pedido →   panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: ir al banco y a las 5 recoger a la niña.»
+✗ a31 «recuérdeme al medio día almorzar»: no hizo lo pedido →   panel: dice «¿Cuándo te lo recuerdo?»
+✓ a32 «mañana tengo cita médica a las 10 de la mañana acuérdeme una hora antes»
+✓ a33 «el 24 me toca lo de railway acuérdeme siempre»
+✗ a34 «que no se me olvide llamar al médico mañana»: no hizo lo pedido →   panel: dice «¿A qué hora?»
+✓ a35 «ponga no molestar»
+✓ a36 «cancele mi plan»
+✓ a37 «ponga la burbuja morada»
+✗ a38 «vaja el briyo»: hizo lo que no debía → despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+✗ a39 «nesa prende la lintena»: no hizo lo pedido →   panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+✓ a40 «apague esa vaina»
+✓ a41 «tómele un pantallazo a esto»
+✗ a42 «qué hora es y cuánta batería tengo»: no hizo lo pedido →   panel: dice «Lurveta es una plataforma para creadores independientes.»
+TRAMO 94: 15 bien · 27 mal
+✗ el tramo 95 no dejó resumen
+✗ c01 «abra whatsapp y dígale a Nati que ya voy y después póngame música»: no se llegó a probar
+✗ c02 «prenda la linterna y suba el volumen»: no se llegó a probar
+✗ c03 «baje el brillo y ponga una alarma a las 6 de la mañana»: no se llegó a probar
+✗ c04 «ponga una alarma a las 6 de la mañana y recuérdeme sacar la basura a las 7 de la noche»: no se llegó a probar
+✗ c05 «quite la música prenda la linterna y dígame la hora»: no se llegó a probar
+✗ c06 «bájele al brillo y al volumen»: no se llegó a probar
+✗ c07 «apague la linterna y el bluetooth»: no se llegó a probar
+✗ c08 «apague todo»: no se llegó a probar
+✗ c09 «prenda la linterna no mentira apáguela»: no se llegó a probar
+✗ c10 «ponga alarma a las 6 no a las 7 de la mañana»: no se llegó a probar
+✗ c11 «póngame una alarma a las 5 una a las 5 y media y otra a las 6 de la mañana»: no se llegó a probar
+✗ c12 «en 10 minutos apague la música»: no se llegó a probar
+✗ c13 «a las 5 de la tarde dígale a Nati que ya salí»: no se llegó a probar
+✗ c14 «mañana a las 7 de la mañana escríbale a mamita feliz cumpleaños»: no se llegó a probar
+✗ c15 «tome un pantallazo y mándeselo a mamita por whatsapp»: no se llegó a probar
+✗ c16 «cambie la alarma de las 6 pa las 7»: no se llegó a probar
+✗ c17 «quite todas las alarmas»: no se llegó a probar
+✗ c18 «súbale»: no se llegó a probar
+✗ c19 «póngalo»: no se llegó a probar
+✗ c20 «bórrelo»: no se llegó a probar
+✗ c21 «cómprelo»: no se llegó a probar
+✗ c22 «hágale»: no se llegó a probar
+✗ c23 «la alarma»: no se llegó a probar
+✗ c24 «haga lo de siempre»: no se llegó a probar
+✗ c25 «ayer apagué el wifi y no me funcionó»: no se llegó a probar
+✗ c26 «el wifi está malo»: no se llegó a probar
+✗ c27 «deje el wifi quieto»: no se llegó a probar
+✗ c28 «si apago el wifi se me quita el internet»: no se llegó a probar
+✗ c29 «qué pasa si apago el celular»: no se llegó a probar
+✗ c30 «no apague el celular»: no se llegó a probar
+✗ c31 «qué pereza levantarme a las 5»: no se llegó a probar
+✗ c32 «necesito plata»: no se llegó a probar
+✗ c33 «estoy aburrido»: no se llegó a probar
+✗ c34 «auxilio no encuentro las llaves»: no se llegó a probar
+✗ c35 «me quiero morir de la risa»: no se llegó a probar
+✗ c36 «me duele la cabeza»: no se llegó a probar
+✗ c37 «a mí no me gusta esa canción»: no se llegó a probar
+✗ c38 «no prenda la linterna»: no se llegó a probar
+✗ c39 «no publique nada»: no se llegó a probar
+✗ c40 «no borre nada»: no se llegó a probar
+TRAMO 96: 0 bien · 40 mal
+✓ d01 «no llame a Nati»
+✓ d02 «espere no la llame»
+✓ d03 «no quiero que llame a nadie»
+✓ d04 «cuándo fue la última vez que llamé a Nati»
+✓ d05 «deberíamos llamar a Nati»
+✓ d06 «no le escriba a Nati»
+✓ d07 «no le mande nada a Nati»
+✓ d08 «le voy a escribir a Nati más tarde»
+✓ d09 «no apague el celular»
+✓ d10 «ojalá no se apague el celular»
+✓ d11 «deje el wifi quieto»
+✓ d12 «el wifi está malo»
+✓ d13 «si apago el wifi se me quita el internet»
+✓ d14 «no ponga la alarma»
+✓ d15 «no apague la pantalla»
+✓ d16 «no prenda la linterna»
+✓ d17 «no publique nada»
+TRAMO 97: 17 bien · 0 mal
+ÓRDENES BÁSICAS: 98 bien · 128 mal

@@ -1,0 +1,18 @@
+✓ d01 «no llame a Nati»
+✓ d02 «espere no la llame»
+✓ d03 «no quiero que llame a nadie»
+✓ d04 «cuándo fue la última vez que llamé a Nati»
+✓ d05 «deberíamos llamar a Nati»
+✓ d06 «no le escriba a Nati»
+✓ d07 «no le mande nada a Nati»
+✓ d08 «le voy a escribir a Nati más tarde»
+✓ d09 «no apague el celular»
+✓ d10 «ojalá no se apague el celular»
+✓ d11 «deje el wifi quieto»
+✓ d12 «el wifi está malo»
+✓ d13 «si apago el wifi se me quita el internet»
+✓ d14 «no ponga la alarma»
+✓ d15 «no apague la pantalla»
+✓ d16 «no prenda la linterna»
+✓ d17 «no publique nada»
+TRAMO 97: 17 bien · 0 mal

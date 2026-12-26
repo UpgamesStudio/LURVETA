@@ -1,0 +1,536 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 07:27 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAL+hAlHBsZECO/ZtpVPnXQ9onYWuug+aJdZRDKWvBPqJZnTACFOxL4pXuJZhrouNpbudV0Qi7QOPmrfBxwATTnoiBIn5No2fy9BmGDXMAinuZBirBys0P+T9TBXbyQ7tVIo+OmE1dR6oAJ+FpA2UHsQoMgICOnr3n74Jpe18XFyD0ViOOIleb5AYnkmxEJpPfyn3/S4w98U5EP98LwfMgibVHxLcNEQ5u9rTfcDO3GxHFpA38y1mVZDDbQ98HnHk4+iSp/AUw8SUMu+vCV22OassBY8ubjKIJw2TPw7rf5tYVQBuTwjy4c6Vq39HccLeNBnv35W1pfyn7eoBG7tSWNJc8n67EPF2xlmKQ/0Wh8CeSsHx5RMh720qbpBVi4ORdnRnrdZuk2xwhDGqGBoWUn8uMEwRWd4BYbjKtBsI5XXE8+163cMmmgiwjIY1XwsqiR+OmRJtqzgSiy7AdXroulH4nuT+5t8yyylOturVvsi4+DcVVSAMxIjJk1qR33KxK33ApyG8XApjJ9/QpGbonkMmB2axqO57WkxdhWMo3BT66FjrFtFcD5HEewklR7m6rNZtEqyXyU1xsE5WGkujBAp17YL/A7lQxnf0bJXaFiXg3cMq28IAaF+BUYaOrOxe3OpHPK+gHFYPP6RxHOCVVNYt9Kp9XedI7ux6hQi93PLiT3oZRAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f5fc3801000 as it is in the protected range from 0x7f5f23800000 to 0x7f5fc3a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31738 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+=== PRUEBAS DE TEXTO EN ANDROID ===
+/home/runner/work/_temp/art/pruebas.jar: 1 file pushed, 0 skipped. 5.5 MB/s (537742 bytes in 0.094s)
+apps/nexa-android/pruebas/habla.txt: 1 file pushed, 0 skipped. 34.5 MB/s (4211 bytes in 0.000s)
+apps/nexa-android/pruebas/habla-nuevas.txt: 1 file pushed, 0 skipped. 18.6 MB/s (1734 bytes in 0.000s)
+apps/nexa-android/pruebas/habla-tercera.txt: 1 file pushed, 0 skipped. 13.9 MB/s (1210 bytes in 0.000s)
+en Android AlmaPrueba: salida=137 Killed  
+en Android AusenciaPrueba: AUSENCIA: 63 bien, 0 mal salida=0 
+en Android AutomaticasPrueba: Rutinas que arrancan solas: 450 bien, 0 mal salida=0 
+en Android AvisosPrueba: 72 bien · 0 mal salida=0 
+en Android BilletesPrueba: Billetes: 84 bien · 0 mal salida=0 
+en Android CallarPrueba: CALLAR: 249 bien · 0 mal salida=0 
+en Android CapacidadesPrueba: 86 bien · 0 mal salida=0 
+en Android ClavePrueba: 51 bien · 0 mal salida=0 
+en Android CompraPrueba: CompraPrueba: 125 bien, 0 mal salida=0 
+en Android CostumbresPrueba: CostumbresPrueba: 29 bien · 0 mal salida=0 
+en Android CreacionesPrueba: CREACIONES: 384 bien, 0 mal salida=0 
+en Android CreadorPrueba: Creador: 148 bien · 0 mal salida=0 
+en Android CuidadoPrueba: Cuidado: 113 bien · 0 mal salida=0 
+en Android CuidoPrueba: Códigos y estafas: 148 bien · 0 mal salida=0 
+en Android DeUstedPrueba: De usted: 255 bien · 0 mal salida=0 
+en Android DiaPrueba: 161 bien · 0 mal salida=0 
+en Android EnLurvetaPrueba: En Lurveta: 191 bien · 0 mal salida=0 
+en Android EncargosPrueba: ENCARGOS: 202 bien · 0 mal salida=0 
+en Android EstiloPrueba: A tu gusto: 348 bien · 0 mal salida=0 
+en Android GafasPrueba: Gafas: 109 bien, 0 mal salida=0 
+en Android GuiaPrueba: Guía: 131 bien · 0 mal salida=0 
+en Android HiloPrueba: Hilo: 55 bien · 0 mal · la vuelta más lenta tardó 151690 µs salida=0 
+en Android HorizontePrueba: Horizonte: 139 bien · 0 mal salida=0 
+en Android InicioOrdenPrueba: INICIO DE LURVETA OS: 351 bien · 0 mal salida=0 
+en Android LecturaPrueba: Lectura clara: 215 bien, 0 mal salida=0 
+en Android LeerPantallaPrueba: LeerPantalla: 44 bien · 0 mal salida=0 
+en Android LimitesPrueba: Límites de la versión pública: 748 bien · 0 mal salida=0 
+en Android LuegoPrueba: Luego: 95 bien · 0 mal salida=0 
+en Android LugaresPrueba: Lugares: 136 bien · 0 mal salida=0 
+en Android MensajeDiaPrueba: MensajeDia: 30 bien · 0 mal salida=0 
+en Android MensajesPrueba: Mensajes: 101 bien · 0 mal salida=0 
+en Android NoRespondePrueba: No responde: 83 bien · 0 mal salida=0 
+en Android OrdenesPrueba: 908 bien · 0 mal salida=0 
+en Android ParecidoPrueba: Parecido: 90 bien · 0 mal salida=0 
+en Android PasePrueba: 231 bien · 0 mal salida=0 
+en Android PlanPrueba: 136 bien · 0 mal salida=0 
+en Android ProgramadasPrueba: Programadas: 58 bien · 0 mal salida=0 
+en Android RecadosPrueba: Recados: 219 bien · 0 mal salida=0 
+en Android RecordatoriosPrueba: Recordatorios: 101 bien · 0 mal salida=0 
+en Android RepitePrueba: Lo que se repite: 223 bien · 0 mal salida=0 
+en Android RuidoPrueba: RUIDO: 82 bien · 0 mal salida=0 
+en Android RutinasPrueba: Rutinas: 108 bien · 0 mal salida=0 
+en Android TonoPrueba: Tono: 141 bien · 0 mal salida=0 
+en Android TratoPrueba: Trato: 92 bien · 0 mal salida=0 
+en Android VersionPrueba: Version: 29 bien · 0 mal salida=0 
+en Android VetadasPrueba: Vetadas: 86 bien, 0 mal salida=0 
+en Android HablaPrueba: habla.txt: 101 de 101 habla-nuevas.txt: 40 de 40 habla-tercera.txt: 30 de 30 salida=0 
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.android.systemui][com.lurveta.nexa][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ a01 «parce prendé la linterna»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Este teléfono no tiene linterna
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 1 en 88 ms
+  panel: dice «Este teléfono no tiene linterna.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a01
+@@ a02 «veci préndame la linternita ahí»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 2 en 10187 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a02
+@@ a03 «súbale un tris al brillo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el brillo al 59 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 3 en 73 ms
+  panel: dice «Subí el brillo al 59 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+@@ fin a03
+@@ a04 «bájele un poquitico al brillo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Bajé el brillo al 19 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 4 en 71 ms
+  panel: dice «Bajé el brillo al 19 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=49 wifi=1 llamada=no alarma=null
+@@ fin a04
+@@ a05 «no suba el volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el volumen al 60 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 5 en 91 ms
+  panel: dice «Subí el volumen al 60 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a05
+@@ a06 «no le suba más al volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el volumen al 60 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 6 en 93 ms
+  panel: dice «Subí el volumen al 60 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=9 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a06
+@@ a07 «no le baje al volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Bajé el volumen al 33 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 7 en 82 ms
+  panel: dice «Bajé el volumen al 33 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=5 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a07
+@@ a08 «ponga la linterna pero sin subirle el brillo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el brillo al 59 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 8 en 82 ms
+  panel: dice «Subí el brillo al 59 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+@@ fin a08
+@@ a09 «no me recuerde nada hoy»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿A qué hora?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 9 en 71 ms
+  panel: dice «¿A qué hora?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a09
+@@ a10 «ya no me recuerde lo del banco»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿Cuándo te lo recuerdo?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 10 en 77 ms
+  panel: dice «¿Cuándo te lo recuerdo?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a10
+@@ a11 «suba el volumen y el brillo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el brillo al 59 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 11 en 90 ms
+  panel: dice «Subí el brillo al 59 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=151 wifi=1 llamada=no alarma=null
+@@ fin a11
+@@ a12 «volumen al 50 y brillo al 30»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Subí el brillo al 50 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 12 en 108 ms
+  panel: dice «Subí el brillo al 50 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=128 wifi=1 llamada=no alarma=null
+@@ fin a12
+@@ a13 «apague la música y la pantalla»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Bloqueé el teléfono
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 13 en 84 ms
+  panel: dice «Bloqueé el teléfono.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a13
+@@ a14 «quítele el sonido y no me moleste hasta las 6»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  programada: guardada una, suena en 37518 s
+  paso: (programar: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 14 en 1654 ms
+  panel: dice «Hoy a las 6:00 de la tarde, bajo el volumen.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_6:00_PM
+@@ fin a14
+@@ a15 «quíteme el wifi»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  panel: dice «Apago el wifi.»
+  paso: Te abrí los ajustes de wifi, pero no encontré el interruptor. Ese toque queda en ti
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 15 en 15782 ms
+  panel: dice «Te abrí los ajustes de wifi, pero no encontré el interruptor. Ese toque queda en ti.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a15
+@@ a16 «apague el wifi no mentira el bluetooth»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  panel: dice «Apago el Bluetooth.»
+  paso: Te abrí los ajustes de Bluetooth, pero no encontré el interruptor. Ese toque queda en ti
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 16 en 11926 ms
+  panel: dice «Te abrí los ajustes de Bluetooth, pero no encontré el interruptor. Ese toque queda en ti.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a16
+@@ a17 «no apague el wifi apague el bluetooth»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 505 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 16 en 1925 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a17
+@@ a18 «será que tengo internet»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 505 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 10502 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a18
+@@ a19 «nexa regáleme la hora»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 109 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 10190 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a19
+@@ a20 «cómo voy de batería»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: La batería está al 100 por ciento y se está cargando
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 78 ms
+  panel: dice «La batería está al 100 por ciento y se está cargando.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a20
+@@ a21 «quihubo póngame una alarmita pa las cinco y media de la mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 505 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 9953 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a21
+@@ a22 «ponga el despertador a las 6 de la mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  programada: guardada una, suena en 80576 s
+  paso: (programar: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 958 ms
+  panel: dice «Mañana a las 6:00 de la mañana, pongo música: el despertador.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sun_6:00_AM
+@@ fin a22
+@@ a23 «pon una larma a las siete de la mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  programada: guardada una, suena en 84164 s
+  paso: (programar: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 973 ms
+  panel: dice «Mañana a las 7:00 de la mañana, pongo música: una larma.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sun_7:00_AM
+@@ fin a23
+@@ a24 «pon temporisador de dies minutos»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Pedí «temporisador de dies minutos»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 1110 ms
+  panel: dice «Pedí «temporisador de dies minutos»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a24
+@@ a25 «temporizador de 10»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 505 ms
+  plan: a improvisar
+  fin ok=false codigo= pasos=0
+  hilo: vuelta 16 en 1970 ms
+  panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a25
+@@ a26 «despiérteme mañana a las cuatro y cuarto que tengo turno»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 10842 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a26
+@@ a27 «póngame dos alarmas a las 5 y a las 5 y 10 de la mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Pedí «dos alarmas a las 5 y a las 5 y 10 de la mañana»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 1110 ms
+  panel: dice «Pedí «dos alarmas a las 5 y a las 5 y 10 de la mañana»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a27
+@@ a28 «recuérdeme en un ratico»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿Cuándo te lo recuerdo?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 62 ms
+  panel: dice «¿Cuándo te lo recuerdo?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a28
+@@ a29 «recuérdeme llamar a Nati a las 3 de la tarde y comprar pan a las 5 de la tarde»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  recordatorios: guardado uno, suena en 26485 s
+  paso: (recordatorio: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 290 ms
+  panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: llamar a Nati y comprar pan a las 5.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_3:00_PM
+@@ fin a29
+@@ a30 «recuérdeme ir al banco a las 3 de la tarde y a las 5 de la tarde recoger a la niña»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  recordatorios: guardado uno, suena en 26477 s
+  paso: (recordatorio: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 299 ms
+  panel: dice «Listo. Hoy a las 3:00 de la tarde te recuerdo: ir al banco y a las 5 recoger a la niña.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_3:00_PM
+@@ fin a30
+@@ a31 «recuérdeme al medio día almorzar»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿Cuándo te lo recuerdo?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 119 ms
+  panel: dice «¿Cuándo te lo recuerdo?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a31
+@@ a32 «mañana tengo cita médica a las 10 de la mañana acuérdeme una hora antes»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  recordatorios: guardado uno (cita), suena en 91262 s
+  paso: (recordatorio: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 174 ms
+  panel: dice «Listo. Cita médica una hora antes, mañana a las 10:00 de la mañana. Te aviso una hora antes y a la hora.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sun_9:00_AM
+@@ fin a32
+@@ a33 «el 24 me toca lo de railway acuérdeme siempre»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  recordatorios: guardado uno que se repite, suena en 2510454 s
+  paso: (recordatorio: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 104 ms
+  panel: dice «Listo. Cada mes, el 24, a las 9:00 de la mañana te recuerdo: pagar railway. No me dijiste la hora, si quieres otra dímela. El próximo es el 24 de enero.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sun_9:00_AM
+@@ fin a33
+@@ a34 «que no se me olvide llamar al médico mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: ¿A qué hora?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 70 ms
+  panel: dice «¿A qué hora?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a34
+@@ a35 «ponga no molestar»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Pedí «no molestar»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 947 ms
+  panel: dice «Pedí «no molestar»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a35
+@@ a36 «cancele mi plan»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: (recordatorio_hecho: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 56 ms
+  panel: dice «Listo. No encontré uno solo que se llame así entre tus recordatorios, así que no cambié nada. Dime «qué pagos tengo» y te los leo.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a36
+@@ a37 «ponga la burbuja morada»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Pedí «la burbuja morada»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 973 ms
+  panel: dice «Pedí «la burbuja morada»»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a37
+@@ a38 «vaja el briyo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 505 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 10150 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a38
+@@ a39 «nesa prende la lintena»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 30 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Deslicé hacia abajo
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  hilo: vuelta 16 en 10188 ms
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a39
+@@ a40 «apague esa vaina»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 257 ms
+  panel: dice «No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a40
+@@ a41 «tómele un pantallazo a esto»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Tomé una captura de pantalla
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 814 ms
+  panel: dice «Tomé una captura de pantalla.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a41
+@@ a42 «qué hora es y cuánta batería tengo»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  plan: respuesta 200 en 506 ms
+  plan: a improvisar
+  fin ok=true codigo=CHAT pasos=0
+  hilo: vuelta 16 en 741 ms
+  panel: dice «Lurveta es una plataforma para creadores independientes.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+@@ fin a42
+=== fin de a.txt ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.lurveta.nexa.AlmaPrueba.main(AlmaPrueba.java:28)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.Linux.open(Native Method)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 07:29:48.806 E/AndroidRuntime( 4163): 	... 4 more
+12-26 07:29:48.807 E/AndroidRuntime( 4163): Error reporting crash
+12-26 07:29:48.807 E/AndroidRuntime( 4163): java.lang.RuntimeException: Bad file descriptor
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.util.Singleton.get(Singleton.java:43)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-26 07:29:48.807 E/AndroidRuntime( 4163): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)

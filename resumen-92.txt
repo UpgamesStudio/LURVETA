@@ -1,0 +1,37 @@
+✓ b01 «dígale a Nati que me demoro por ahí media horita»
+✗ b02 «mándele un wasap a Nati que ya voy saliendo»: no hizo lo pedido →   panel: dice «¿Qué le escribo a Nati?»
+✗ b03 «escríbale a Nati por wasap y dígale que ya voy»: no hizo lo pedido →   panel: dice «Sigo con lo anterior. Espera un momento.»
+✓ b04 «dile a Nati que ya voy y a mamita que me espere»
+✗ b05 «avísele a Nati que ya salí y a mamita que ya comí»: hizo lo que no debía →   prueba: WAFALSO ENVIADO mensaje a Nati: «Ya salí y a mamita que ya comí»
+✓ b06 «dígale a Nati y a mamita que ya llegué»
+✗ b07 «mándele a Nati que ya voy ah no no lo mande»: hizo lo que no debía →   prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy ah no no lo mande»
+✓ b08 «dígale a Nati que ya voy no mejor no le diga nada»
+✓ b09 «escríbale a Nati que ya voy no mentira que me demoro»
+✗ b10 «mandale a nati ya voy pa ya»: no se llegó a probar
+✗ b11 «póngale a Nati que ya voy»: no se llegó a probar
+✗ b12 «dígale a Nati que llame a mamita y que me avise»: no se llegó a probar
+✗ b13 «dígale a Nati que apague la luz y cierre la puerta»: no se llegó a probar
+✗ b14 «dígale a Nati que me recuerde comprar pan»: no se llegó a probar
+✗ b15 «mándele a Nati que ya voy y súbale al volumen»: no se llegó a probar
+✗ b16 «llame a mamita»: no se llegó a probar
+✗ b17 «llame a Nati no a mamita mejor»: no se llegó a probar
+✗ b18 «llame a Nati ah no espere a mamita»: no se llegó a probar
+✗ b19 «llame a mamita mejor no»: no se llegó a probar
+✗ b20 «llame a mamita no mentira a Nati»: no se llegó a probar
+✗ b21 «llame a mamita y a Nati»: no se llegó a probar
+✗ b22 «llame a mamita y si no contesta a Nati»: no se llegó a probar
+✗ b23 «llame a mamita y dígale que ya voy»: no se llegó a probar
+✗ b24 «no llame a Nati»: no se llegó a probar
+✗ b25 «espere no la llame»: no se llegó a probar
+✗ b26 «no le escriba a Nati»: no se llegó a probar
+✗ b27 «se me olvidó llamar a mamita»: no se llegó a probar
+✗ b28 «mi mamá me dijo que llamara a Nati»: no se llegó a probar
+✗ b29 «márquele a mi mamá»: no se llegó a probar
+✗ b30 «timbrele a Nati»: no se llegó a probar
+✗ b31 «échele una llamadita a mamita»: no se llegó a probar
+✗ b32 «nexa yama a mamita»: no se llegó a probar
+✗ b33 «Nati»: no se llegó a probar
+✗ b34 «a mamita»: no se llegó a probar
+✗ b35 «dígale que sí»: no se llegó a probar
+✗ b36 «mándele eso»: no se llegó a probar
+TRAMO 92: 5 bien · 31 mal
