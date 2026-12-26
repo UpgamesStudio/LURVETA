@@ -220,7 +220,7 @@ jobs:
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         tramo: ['70', '80']
     steps:
