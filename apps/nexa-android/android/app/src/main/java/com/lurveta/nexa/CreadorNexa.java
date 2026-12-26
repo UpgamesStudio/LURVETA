@@ -31,7 +31,7 @@ import java.util.List;
  * el celular. Una alerta avisa una sola vez y se va. Un día quieto no se anuncia.
  */
 public class CreadorNexa extends JobService {
-    static final int TRABAJO = 7331, AVISO = 7332, ALARMA = 7460;
+    static final int TRABAJO = 7331, AVISO = 7332, OTRA_VEZ = 7333, ALARMA = 7460;
     static final String SUENA = "com.lurveta.nexa.CREADOR_SUENA", ARCHIVO = "nexa_creador";
     private static final String TAG = "ManosNexa", CANAL = "creador";
     private static final int DIA = 20 * 60, SEMANA = 18 * 60;      // a las 8 de la noche; el informe, los domingos a las 6
@@ -46,7 +46,9 @@ public class CreadorNexa extends JobService {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long ahora = System.currentTimeMillis();
         for (String cual : new String[] { "dia", "semana" }) {
             int min = p(c).getInt(cual, -1); long t = min < 0 ? -1 : Creador.proxima(min, cual.equals("dia") ? 0 : p(c).getInt("semana_dia", 7), ahora + 1000, java.util.TimeZone.getDefault());
-            PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA + (cual.equals("dia") ? 0 : 1), new Intent(c, RecordatorioAviso.class).setAction(SUENA + "_" + cual).putExtra("cuando", t), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            // Se pasó con el celular apagado: se dice ahora, con unos segundos para que las manos de Nexa ya estén arriba
+            long toca = min < 0 ? 0 : p(c).getLong(cual + "_toca", 0), cuando = Creador.alcanza(toca, ahora, java.util.TimeZone.getDefault()) ? toca : t; if (cuando != t) t = ahora + 25000; else p(c).edit().putLong(cual + "_toca", t).apply();
+            PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA + (cual.equals("dia") ? 0 : 1), new Intent(c, RecordatorioAviso.class).setAction(SUENA + "_" + cual).putExtra("cuando", cuando), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             try { if (t < 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); }
             catch (Exception e) { Registro.w(TAG, "creador: no se pudo programar", e); }
         }
@@ -59,7 +61,7 @@ public class CreadorNexa extends JobService {
         try { js.schedule(new JobInfo.Builder(TRABAJO, new ComponentName(c, CreadorNexa.class)).setPeriodic(30 * 60000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()); }
         catch (Exception e) { Registro.w(TAG, "creador: no se pudo vigilar", e); }
     }
-    @Override public boolean onStartJob(final JobParameters q) { new Thread(() -> { boolean bien = true; try { bien = mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "creador: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-creador").start(); return true; }
+    @Override public boolean onStartJob(final JobParameters q) { new Thread(() -> { boolean bien = true; try { bien = q.getJobId() == TRABAJO ? mirar(getApplicationContext()) : otraVez(getApplicationContext(), q.getExtras().getString("cual"), q.getExtras().getLong("cuando")); } catch (Exception e) { Registro.w(TAG, "creador: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-creador").start(); return true; }
     @Override public boolean onStopJob(JobParameters q) { return true; }
 
     /** Una pasada por las alertas: la que llegó avisa una sola vez y se quita. false si no hubo red. */
@@ -71,24 +73,36 @@ public class CreadorNexa extends JobService {
             if (r.status == 200 && r.json.has("van")) a.van = r.json.optLong("van");
             if (r.status == 200 && a.van >= a.meta) llegaron.add(a); else if (r.status != 404) quedan.add(a);        // la publicación ya no está: no hay qué vigilar
         }
-        // Lo que quitó mientras se miraba no vuelve, y lo que pidió no se pierde
-        List<Creador.A> hoy = alertas(c); quedan.removeIf(a -> { for (Creador.A n : hoy) if (misma(a, n)) return false; return true; }); llegaron.removeIf(a -> { for (Creador.A n : hoy) if (misma(a, n)) return false; return true; });
-        for (Creador.A n : alertas(c)) { boolean estaba = false; for (Creador.A a : l) estaba |= misma(a, n) && a.meta == n.meta; if (!estaba) quedan.add(n); }
-        alertas(c, quedan);
-        for (Creador.A a : llegaron) { Registro.i(TAG, "creador: llegó una alerta, quedan " + quedan.size()); avisar(c, "alerta", "Llegaste a la meta", Creador.cumplida(a, a.van), paginaAlerta(a, true)); }
+        List<Creador.A> siguen = Creador.alMirar(l, quedan, llegaron, alertas(c));
+        alertas(c, siguen);
+        for (Creador.A a : llegaron) { Registro.i(TAG, "creador: llegó una alerta, quedan " + siguen.size()); avisar(c, "alerta", "Llegaste a la meta", Creador.cumplida(a, a.van), paginaAlerta(a, true)); }
         return true;
     }
     private static boolean misma(Creador.A a, Creador.A b) { return a.cosa.equals(b.cosa) && a.pub.equals(b.pub); }
 
     // ── A su hora ──────────────────────────────────────────────────────────────
-    static void alSonar(final Context c, final String cual, long cuando) {
-        final boolean tarde = System.currentTimeMillis() - cuando > 3 * 3600000L; programar(c); if (tarde) return;
-        new Thread(() -> {
-            Red.Respuesta r = null; for (int i = 0; i < 3 && (r == null || r.status == 0); i++) { if (i > 0) android.os.SystemClock.sleep(20000); r = Red.pedir(c, "GET", "/nexus/lurveta/" + cual, null, 15000); }
-            if (r.status != 200) { Registro.i(TAG, "creador: " + cual + " sin respuesta (" + r.status + ")"); if (r.status == 402 || r.status == 403) { p(c).edit().putInt(cual, -1).apply(); programar(c); } return; }
-            if (r.json.optBoolean("ninguna") || r.json.optBoolean("quieto")) { Registro.i(TAG, "creador: " + cual + " quieto, no molesto"); return; }
-            JSONObject d = r.json; avisar(c, cual, cual.equals("dia") ? "Tu día en Lurveta" : "Tu semana en Lurveta", d.optString("texto"), cual.equals("dia") ? paginaDia(d) : paginaSemana(d));
-        }, "nexa-creador").start();
+    static void alSonar(final Context c, final String cual, final long cuando) {
+        long ahora = System.currentTimeMillis(); p(c).edit().remove(cual + "_toca").apply(); programar(c); if (cuando <= ahora && !Creador.alcanza(cuando, ahora, java.util.TimeZone.getDefault())) return;
+        // Si a esa hora no hay internet, o Android cierra a Nexa a medias, queda un segundo intento para cuando vuelva
+        guardarOtraVez(c, cual, cuando);
+        new Thread(() -> { for (int i = 0; i < 3; i++) { if (i > 0) android.os.SystemClock.sleep(20000); if (contar(c, cual)) return; } Registro.i(TAG, "creador: " + cual + " sin internet, lo digo cuando vuelva"); }, "nexa-creador").start();
+    }
+    private static int trabajo(String cual) { return OTRA_VEZ + (cual.equals("dia") ? 0 : 1); }
+    private static void guardarOtraVez(Context c, String cual, long cuando) {
+        try {
+            android.os.PersistableBundle b = new android.os.PersistableBundle(); b.putString("cual", cual); b.putLong("cuando", cuando); JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js != null) js.schedule(new JobInfo.Builder(trabajo(cual), new ComponentName(c, CreadorNexa.class)).setMinimumLatency(120000).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setExtras(b).setPersisted(true).build());
+        } catch (Exception e) { Registro.w(TAG, "creador: sin segundo intento", e); }
+    }
+    /** El segundo intento. true si ya no hay que volver. */
+    private static boolean otraVez(Context c, String cual, long cuando) { return cual == null || p(c).getInt(cual, -1) < 0 || !Creador.alcanza(cuando, System.currentTimeMillis(), java.util.TimeZone.getDefault()) || contar(c, cual); }
+    /** Lo pide y lo dice. false si no hubo internet. */
+    private static boolean contar(Context c, String cual) {
+        Red.Respuesta r = Red.pedir(c, "GET", "/nexus/lurveta/" + cual, null, 15000); if (r.status == 0) return false;
+        JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE); if (js != null) js.cancel(trabajo(cual));
+        if (r.status != 200) { Registro.i(TAG, "creador: " + cual + " sin respuesta (" + r.status + ")"); if (r.status == 402 || r.status == 403) { p(c).edit().putInt(cual, -1).apply(); programar(c); } return true; }
+        if (r.json.optBoolean("ninguna") || r.json.optBoolean("quieto")) { Registro.i(TAG, "creador: " + cual + " quieto, no molesto"); return true; }
+        JSONObject d = r.json; avisar(c, cual, cual.equals("dia") ? "Tu día en Lurveta" : "Tu semana en Lurveta", d.optString("texto"), cual.equals("dia") ? paginaDia(d) : paginaSemana(d)); return true;
     }
 
     private static void avisar(Context c, String cual, String titulo, String texto, PanelNexa.Tarjeta t) {
@@ -98,17 +112,19 @@ public class CreadorNexa extends JobService {
             PendingIntent abrir = PendingIntent.getActivity(c, 9, new Intent(c, MainActivity.class).putExtra("abrir", "creador:" + cual).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             nm.notify(AVISO + (cual.equals("dia") ? 0 : cual.equals("semana") ? 1 : 2 + Math.abs(texto.hashCode() % 50)), nota(c, titulo, texto).setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, titulo, "Desbloquea para verlo").build()).build());
         } catch (Exception x) { Registro.w(TAG, "creador: no se pudo notificar", x); }
-        ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
-        if (m.cerrado()) { pendiente = t; pendienteDicho = texto; pendienteHasta = System.currentTimeMillis() + 3 * 3600000L; return; }
+        ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
+        if (m == null || m.cerrado()) { synchronized (pendientes) { pendientes.add(new Object[] { t, texto, System.currentTimeMillis() + 3 * 3600000L }); if (pendientes.size() > 5) pendientes.remove(0); } return; }
         m.decirCuandoPueda(texto, t);
     }
     private static Notification.Builder nota(Context c, String titulo, String texto) { return (Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL) : new Notification.Builder(c)).setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto)); }
-    private static volatile PanelNexa.Tarjeta pendiente; private static volatile String pendienteDicho = ""; private static volatile long pendienteHasta;
+    /** Lo que llegó con el celular bloqueado, o antes de que Nexa terminara de encender: página, lo dicho y hasta cuándo sirve. */
+    private static final List<Object[]> pendientes = new ArrayList<>();
     /** Al desbloquear: lo que llegó con el celular bloqueado, y una pasada por las alertas («al desbloquearlo»). */
     static void alVolver(final ManosNexa m) {
-        PanelNexa.Tarjeta t = pendiente; pendiente = null;
-        if (t != null && System.currentTimeMillis() < pendienteHasta && !m.callado()) m.decirCuandoPueda(pendienteDicho, t);
-        long ultima = p(m).getLong("mirada", 0); if (alertas(m).isEmpty() || System.currentTimeMillis() - ultima < 5 * 60000L) return;
+        if (m.cerrado()) return;
+        List<Object[]> hay; synchronized (pendientes) { hay = new ArrayList<>(pendientes); pendientes.clear(); }
+        if (!m.callado()) for (Object[] x : hay) if (System.currentTimeMillis() < (Long) x[2]) m.decirCuandoPueda((String) x[1], (PanelNexa.Tarjeta) x[0]);
+        long ultima = p(m).getLong("mirada", 0); if (alertas(m).isEmpty() || Math.abs(System.currentTimeMillis() - ultima) < 5 * 60000L) return;
         p(m).edit().putLong("mirada", System.currentTimeMillis()).apply(); new Thread(() -> mirar(m), "nexa-creador").start();
     }
 
@@ -143,7 +159,7 @@ public class CreadorNexa extends JobService {
             }
             case "comparar": if (a.has("otra")) { m.esperarDe("creador", "par", "{}"); return si("¿Cuál con cuál? Dime los dos nombres."); } return comparar(m, a);
             case "hora": return hora(m, a);
-            case "apagar": { String cual = a.optString("cual"); boolean estaba = p(m).getInt(cual, -1) >= 0; p(m).edit().putInt(cual, -1).apply(); programar(m); return si(cual.equals("dia") ? estaba ? "Listo, ya no te digo tu día en Lurveta." : "No te lo estaba diciendo. Así sigo." : estaba ? "Listo, ya no te doy el informe de la semana." : "No te lo estaba dando. Así sigo."); }
+            case "apagar": { String cual = a.optString("cual"); boolean estaba = p(m).getInt(cual, -1) >= 0; p(m).edit().putInt(cual, -1).remove(cual + "_toca").apply(); programar(m); return si(cual.equals("dia") ? estaba ? "Listo, ya no te digo tu día en Lurveta." : "No te lo estaba diciendo. Así sigo." : estaba ? "Listo, ya no te doy el informe de la semana." : "No te lo estaba dando. Así sigo."); }
             case "alerta": return alerta(m, a);
             case "alertas": { List<Creador.A> l = alertas(m); if (l.size() == 1) m.proxima = paginaAlerta(l.get(0), false); return si(Creador.lista(l)); }
             case "alerta_quitar": return quitar(m, a);
@@ -172,7 +188,7 @@ public class CreadorNexa extends JobService {
     private static ManosNexa.Hecho hora(ManosNexa m, JSONObject a) {
         String cual = a.optString("cual"); boolean dia = cual.equals("dia"); int min = a.has("min") ? a.optInt("min") : Math.max(p(m).getInt(cual, -1), -1), d = a.optInt("dia", dia ? 0 : p(m).getInt("semana_dia", 7)); if (min < 0) min = dia ? DIA : SEMANA;
         Red.Respuesta r = Red.pedir(m, "GET", "/nexus/lurveta/" + cual, null, 20000); ManosNexa.Hecho f = falla(m, r); if (f != null) return f;
-        p(m).edit().putInt(cual, min).putInt("semana_dia", dia ? p(m).getInt("semana_dia", 7) : d).apply(); programar(m); Registro.i(TAG, "creador: " + cual + " a las " + min / 60 + ":" + min % 60);
+        p(m).edit().putInt(cual, min).putInt("semana_dia", dia ? p(m).getInt("semana_dia", 7) : d).remove(cual + "_toca").apply(); programar(m); Registro.i(TAG, "creador: " + cual + " a las " + min / 60 + ":" + min % 60);
         return si(dia ? "Listo, todos los días a " + Creador.horaDicha(min) + " te digo cómo te fue en Lurveta. Si el día estuvo quieto, no te molesto." : "Listo, los " + Creador.DIAS_DICHOS[Math.max(0, d - 1)] + " a " + Creador.horaDicha(min) + " te doy el informe de la semana.");
     }
 

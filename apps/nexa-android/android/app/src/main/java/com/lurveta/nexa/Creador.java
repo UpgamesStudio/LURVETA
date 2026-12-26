@@ -75,6 +75,13 @@ final class Creador {
         return -1;
     }
 
+    /** La de esa hora que no se alcanzó a decir (apagado, sin internet) todavía sirve: hasta tres horas después y el mismo día. */
+    static boolean alcanza(long toca, long ahora, java.util.TimeZone tz) {
+        if (toca <= 0 || toca > ahora || ahora - toca > 3 * 3600000L) return false;
+        java.util.Calendar a = java.util.Calendar.getInstance(tz), b = java.util.Calendar.getInstance(tz); a.setTimeInMillis(toca); b.setTimeInMillis(ahora);
+        return a.get(java.util.Calendar.DAY_OF_YEAR) == b.get(java.util.Calendar.DAY_OF_YEAR);
+    }
+
     // ── Lo que se pide ─────────────────────────────────────────────────────────
     private static final String SIEMPRE = "todos los dias|cada dia|diario|a diario|diariamente|cada noche|todas las noches|en las noches|por las noches|cada tarde|todas las tardes|siempre|cada ma[nñ]ana|todas las ma[nñ]anas";
     private static final String LUR = "lurveta|mis publicaciones|mi publicacion|mis descargas|mis apps|mis juegos";
@@ -188,6 +195,14 @@ final class Creador {
         List<A> l = new ArrayList<>();
         for (String r : (t == null ? "" : t).split("\n")) { String[] c = r.split("\t", 5); if (c.length < 5) continue; try { A a = new A(); a.cosa = c[0]; a.meta = Long.parseLong(c[1]); a.van = Long.parseLong(c[2]); a.pub = c[3]; a.de = c[4]; l.add(a); } catch (NumberFormatException e) { /* un renglón dañado no tumba los demás */ } }
         return l;
+    }
+    private static boolean esta(List<A> l, A a, boolean conMeta) { for (A n : l) if (n.cosa.equals(a.cosa) && n.pub.equals(a.pub) && (!conMeta || n.meta == a.meta)) return true; return false; }
+    /** Lo que quitó mientras se miraba no vuelve, lo que cambió de número vale con el nuevo, y lo que pidió no se pierde. Deja en `llegaron` solo las que siguen puestas. */
+    static List<A> alMirar(List<A> miradas, List<A> quedan, List<A> llegaron, List<A> hoy) {
+        List<A> r = new ArrayList<>(); llegaron.removeIf(a -> !esta(hoy, a, true));
+        for (A a : quedan) if (esta(hoy, a, true)) r.add(a);
+        for (A n : hoy) if (!esta(miradas, n, true)) r.add(n);
+        return r;
     }
     static String dicha(A a) { return (a.cosa.equals("seguidores") ? "" : a.de.isEmpty() ? "tu última publicación " : "«" + a.de + "» ") + "llegue" + " a " + mil(a.meta) + " " + a.cosa; }
     static String lista(List<A> l) {

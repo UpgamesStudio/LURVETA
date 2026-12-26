@@ -11,6 +11,21 @@ public class CreadorPrueba {
     static void no(String... fs) { for (String f : fs) { String r = Ordenes.entender(f); ok("«" + f + "» no es de esto", r == null || !r.contains("\"creador\""), r); } }
     static String k(String a, String b) { return "\"" + a + "\":\"" + b + "\""; }
 
+    static Creador.A alerta(String cosa, String pub, long meta) { Creador.A a = new Creador.A(); a.cosa = cosa; a.pub = pub; a.meta = meta; return a; }
+    static String van(java.util.List<Creador.A> l) { StringBuilder b = new StringBuilder(); for (Creador.A a : l) b.append(a.cosa.charAt(0)).append(a.pub).append(':').append(a.meta).append(' '); return b.toString().trim(); }
+    static java.util.List<Creador.A> de(Creador.A... a) { return new java.util.ArrayList<>(java.util.Arrays.asList(a)); }
+    /** Lo que no se alcanzó a decir a su hora, y las alertas que cambian mientras se miran. */
+    static void aSuHora() {
+        TimeZone co = TimeZone.getTimeZone("America/Bogota"); long ocho = 1798228800000L + 5 * 3600000L;      // viernes 25, 8 de la noche
+        ok("encendió 20 minutos tarde: todavía lo dice", Creador.alcanza(ocho, ocho + 20 * 60000L, co), ""); ok("a las 10:59, todavía", Creador.alcanza(ocho, ocho + 179 * 60000L, co), ""); ok("cuatro horas después, no", !Creador.alcanza(ocho, ocho + 4 * 3600000L, co), "");
+        ok("pasada la medianoche ya es otro día", !Creador.alcanza(ocho + 3 * 3600000L, ocho + 3 * 3600000L + 90 * 60000L, co), ""); ok("lo que aún no llega no se adelanta", !Creador.alcanza(ocho, ocho - 1000, co), ""); ok("sin nada guardado, nada", !Creador.alcanza(0, ocho, co), "");
+        Creador.A f100 = alerta("descargas", "f", 100), f200 = alerta("descargas", "f", 200), m50 = alerta("vistas", "m", 50), s9 = alerta("seguidores", "", 9);
+        java.util.List<Creador.A> ll = de(f100); String r = van(Creador.alMirar(de(f100, m50), de(m50), ll, de(f100, m50))); ok("llegó una: se va y queda la otra", r.equals("vm:50") && van(ll).equals("df:100"), r + " / " + van(ll));
+        ll = de(f100); r = van(Creador.alMirar(de(f100, m50), de(m50), ll, de(f200, m50))); ok("la cambió a 200 mientras miraba: queda una sola, con 200, y no avisa la de 100", r.equals("vm:50 df:200") && ll.isEmpty(), r + " / " + van(ll));
+        ll = de(); r = van(Creador.alMirar(de(f100), de(f100), ll, de(f200))); ok("cambiada sin haber llegado: una sola", r.equals("df:200"), r);
+        ll = de(f100); r = van(Creador.alMirar(de(f100, m50), de(m50), ll, de(s9))); ok("quitadas mientras miraba no vuelven, y la nueva no se pierde", r.equals("s:9") && ll.isEmpty(), r);
+        ll = de(); r = van(Creador.alMirar(de(f100, m50), de(m50), ll, de(f100, m50))); ok("la publicación ya no está: se deja de vigilar", r.equals("vm:50"), r);
+    }
     static void lasAlertas() {
         java.util.List<Creador.A> al = new java.util.ArrayList<>(); for (String[] x : new String[][] { { "descargas", "Focus Timer" }, { "vistas", "Focus Timer" }, { "descargas", "Calculadora" }, { "seguidores", "" } }) { Creador.A z = new Creador.A(); z.cosa = x[0]; z.de = x[1]; al.add(z); }
         for (Object[] x : new Object[][] { { "descargas de Focus", 1 }, { "Focus Timer", 2 }, { "las descargas", 2 }, { "seguidores", 1 }, { "vistas de la calculadora", 0 }, { "calculadora", 1 }, { "otra cosa", 0 } }) ok("alertas de «" + x[0] + "»", Creador.cuales(al, (String) x[0]).size() == (Integer) x[1], Creador.cuales(al, (String) x[0]).size());
@@ -55,6 +70,7 @@ public class CreadorPrueba {
         ok("la lista dicha", Creador.lista(l).equals("Tienes 2 alertas: cuando «Focus Timer» llegue a 100 descargas, y cuando llegue a 1.500 seguidores."), Creador.lista(l));
         ok("cumplida", Creador.cumplida(x, 101).equals("¡«Focus Timer» ya tiene 101 descargas! Querías que te avisara a las 100."), Creador.cumplida(x, 101));
         lasAlertas();
+        aSuHora();
         System.out.println("Creador: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

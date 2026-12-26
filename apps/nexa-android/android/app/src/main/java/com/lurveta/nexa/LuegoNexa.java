@@ -43,7 +43,8 @@ final class LuegoNexa {
     private static String titulo(JSONObject pub) { JSONObject b = pub.optJSONObject("borrador"); return b == null ? "" : b.optString("title"); }
 
     static void programar(Context c) {
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = -1; for (Luego.P q : leer(c)) if (!q.avisada && (t < 0 || q.cuando < t)) t = q.cuando;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); long t = -1; for (Luego.P q : leer(c)) if (!q.avisada && (t < 0 || q.cuando < t)) t = q.cuando; 
+        long ahora = System.currentTimeMillis(); if (t > 0 && t < ahora) t = ahora + 25000;      // se pasó con el celular apagado: unos segundos, para que las manos de Nexa ya estén arriba
         PendingIntent pi = PendingIntent.getBroadcast(c, ALARMA, new Intent(c, RecordatorioAviso.class).setAction(SUENA), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try { if (t < 0) am.cancel(pi); else if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi); }
         catch (Exception e) { Registro.w(TAG, "luego: no se pudo programar", e); }
@@ -59,9 +60,9 @@ final class LuegoNexa {
             PendingIntent abrir = PendingIntent.getActivity(c, 10, new Intent(c, MainActivity.class).putExtra("abrir", "creador:luego").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             nm.notify(AVISO, nota(c, "¿Publico «" + toca.titulo + "»?", "La dejaste para esta hora. Sin tu «sí» no sale.").setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, "Nexa", "Desbloquea para verlo").build()).build());
         } catch (Exception e) { Registro.w(TAG, "luego: no se pudo notificar", e); }
-        ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
-        if (m.cerrado()) { pendiente = toca.id; pendienteHasta = ahora + 12 * 3600000L; return; }
-        preguntar(m, toca, true);
+        ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
+        if (m == null || m.cerrado()) { pendiente = toca.id; pendienteHasta = ahora + 12 * 3600000L; return; }
+        preguntar(m, toca, ahora - toca.cuando < 10 * 60000L);
     }
     /** Pruebas: como si ya fuera la hora de la primera. */
     static void pruebaYa(Context c) { List<Luego.P> l = leer(c); if (l.isEmpty()) return; l.get(0).cuando = System.currentTimeMillis() + 1200; l.get(0).avisada = false; guardar(c, l); alSonar(c); }
@@ -69,12 +70,13 @@ final class LuegoNexa {
     private static volatile String pendiente = ""; private static volatile long pendienteHasta;
     /** Al desbloquear: la que llegó a su hora con el celular bloqueado se pregunta una vez. */
     static void alVolver(ManosNexa m) {
+        if (m.cerrado()) return;
         String id = pendiente; pendiente = ""; if (id.isEmpty() || System.currentTimeMillis() > pendienteHasta || m.callado()) return;
         for (Luego.P q : leer(m)) if (q.id.equals(id)) { preguntar(m, q, false); return; }
     }
     private static void preguntar(ManosNexa m, Luego.P q, boolean enPunto) {
         String son = Luego.son(enPunto ? System.currentTimeMillis() : q.cuando, TimeZone.getDefault());
-        try { m.preguntarCuandoPueda((enPunto ? son + ". " : "") + "¿Publico «" + q.titulo + "»? " + (enPunto ? "" : "La dejaste para " + Luego.dicho(q.cuando, System.currentTimeMillis(), TimeZone.getDefault()).replaceFirst("^hoy ", "") + ". ") + "Dime sí, o a qué hora.", hoja(q, enPunto ? son : "La dejaste lista"), marca(q)); }
+        try { m.preguntarCuandoPueda((enPunto ? son + ". " : "") + "¿Publico «" + q.titulo + "»? " + (enPunto ? "" : "La dejaste para " + Luego.dicho(q.cuando, System.currentTimeMillis(), TimeZone.getDefault()).replaceFirst("^hoy a ", "") + ". ") + "Dime sí, o a qué hora.", hoja(q, enPunto ? son : "La dejaste lista"), marca(q)); }
         catch (Exception e) { Registro.w(TAG, "luego", e); }
     }
     /** Lo que espera el «sí» de siempre, con la marca de cuál es, para quitarla de la lista cuando salga. */
