@@ -57,6 +57,7 @@ const telefonos = l => [[l.a, l.aT], [l.n, l.nT]].filter((x, i, t) => x[0] && t.
 
 // ── Lo que contesta la persona ──────────────────────────────────────────────
 const { leer } = require('./ayudaRespuestas');
+const SIN_COMPANIA = /\b(?:me siento|estoy|quede|quedo|ando)(?: (?:muy|tan|re|bien|super))? sol[oa]\b(?!.*\b(?:no (?:puedo|aguanto|doy) mas|ya no)\b)|\bnadie me (?:quiere|entiende|escucha|habla)\b/;
 const BROMA = /\b(?:broma|bromeando|jugando|mentiras?|charla|jaja\w*|jeje\w*|exager\w+|es un decir|era un decir)\b/;
 const BIEN = /\b(?:bien|mejor|tranquil[oa]|normal|content[oa]|ya paso)\b/, MAL = /\b(?:mal|peor|triste|fatal|horrible|no (?:muy |tan |estoy |me siento |ando )*(?:bien|mejor|tranquil[oa])|nada bien|solo|sola)\b/;
 // Ya es otra cosa: si no hay peligro, sigue por donde siempre
@@ -117,7 +118,8 @@ function sigue(estado, dicho, l, marcador) {
     if (!e.paso) return hecho ? hecho.caso === 'dudosa' ? { texto: T.dudosa, estado: { paso: 'como' } } : abrir(hecho.caso === 'otra') : null;
 
     if (e.paso === 'como') return hecho?.caso === 'otra' ? abrir(true) : !hecho && (BROMA.test(m) || (BIEN.test(m) && !MAL.test(m))) ? { texto: T.bien, estado: null } : abrir(false);
-    if (hecho && (e.paso === 'peligro' || hecho.caso !== 'dudosa')) return enPeligro(hecho.caso === 'otra' || (hecho.caso === 'dudosa' && !!e.otra));
+    // A «¿Estás en peligro?», una frase dudosa pesa como un sí, menos si contestó que no o si habla de sentirse sin compañía
+    if (hecho && (hecho.caso !== 'dudosa' || (e.paso === 'peligro' && !SIN_COMPANIA.test(m) && leer(dicho, l, e.paso).tipo !== 'no'))) return enPeligro(hecho.caso === 'otra' || (hecho.caso === 'dudosa' && !!e.otra));
     if (hecho && e.paso === 'abierto') return abrir(!!e.otra);
     if (BROMA.test(m) && !hecho && !e.peligro && e.paso !== 'abierto') return { texto: T.bien, estado: null };
     const r = leer(dicho, l, e.paso);

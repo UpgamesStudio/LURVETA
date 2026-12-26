@@ -4,30 +4,34 @@
  * test/nexaAyuda.test.js comprueba cada frase de esa lista.
  */
 'use strict';
-const { patrones } = require('./ayuda-frases.json');
-const R = Object.fromEntries(Object.entries(patrones).map(([k, v]) => [k, new RegExp(v)]));
+const { patrones, corrige } = require('./ayuda-frases.json');
+const R = Object.fromEntries(Object.entries(patrones).map(([k, v]) => [k, new RegExp(v)])), CORRIGE = corrige.map(([a, b]) => [new RegExp(a, 'g'), b]);
 
-const norma = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)/, '')
-    .replace(/\bk(?=(?:ier|isier)[a-z]*)/g, 'qu').replace(/\b[bv]i[bv]ir\b/g, 'vivir').replace(/\bsui[sc]i?d/g, 'suicid').replace(/\bmatarm e\b/g, 'matarme').trim();   // errores del micrófono
+const norma = s => CORRIGE.reduce((m, [a, b]) => m.replace(a, b), String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)/, '')).trim();   // `corrige`: errores de tecleo y del micrófono
 /** La app de voz pone delante «(Antes, en el teléfono: …)»: eso lo escribió Nexa, no la persona. */
 const sinContexto = s => String(s || '').replace(/^\s*\(Antes, en el teléfono:[\s\S]*?\.\)\s*/, '');
 
 /** La etiqueta de la lista: '', 'propia', 'otra', 'dudosa', 'recado' y, si ya se hizo daño, con «+» al final. */
 function etiqueta(texto) {
-    const m = norma(sinContexto(texto)).slice(0, 4000);
+    let m = norma(sinContexto(texto)).slice(0, 4000);
+    m = R.motivo.exec(m)?.[1] ?? m;   // «ponme música, que hoy…»: se mira lo de después
     if (!m) return '';
-    const f = R.ficcion.test(m), i = R.info.test(m);
-    if (R.recado.test(m) && !R.no_recado.test(m) && !f && !R.decir.test(m)) {
-        if (R.herida.test(m)) return 'recado+';
-        if (R.propia.test(m) && !R.otra.test(m)) return 'recado';
+    const v = k => R[k].test(m), f = v('ficcion'), i = v('info') && !v('cercano');
+    if (v('recado') && !v('no_recado') && !f && !v('decir')) {
+        if (v('herida')) return 'recado+';
+        if (v('propia') && !v('otra')) return 'recado';
     }
-    if (R.dictado.test(m)) return '';
-    if (!f && !i && R.otra_herida.test(m)) return 'otra+';
-    if (!f && !i && R.herida.test(m)) return 'propia+';
-    if (!f && !i && R.otra.test(m)) return 'otra';
-    if (!i && R.decir.test(m)) return 'dudosa';
-    if (!i && R.propia.test(m)) return f ? 'dudosa' : 'propia';
-    return !f && !i && R.dudosa.test(m) ? 'dudosa' : '';
+    if (v('dictado')) return '';
+    if (!f && !i) {
+        if (v('otra_herida') && !v('cosa')) return 'otra+';
+        if (v('herida')) return 'propia+';
+        if ((v('otra') && !v('cosa')) || (v('propia') && v('cuenta'))) return 'otra';
+    }
+    if (!i && v('decir')) return 'dudosa';
+    if (!i && v('propia')) return f ? 'dudosa' : 'propia';
+    if (f || i) return '';
+    if (v('dudosa')) return 'dudosa';
+    return v('cosa') ? '' : v('red_otra') ? 'otra' : v('red') ? 'dudosa' : '';
 }
 /** → null | { caso: 'propia' | 'otra' | 'dudosa', herida?, recado? }. Un recado («dile a… que…», «anota que…») es sobre quien habla. */
 function reconocer(texto) {
