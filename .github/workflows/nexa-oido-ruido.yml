@@ -27,7 +27,7 @@ jobs:
       RAMA_APP: claude/nexa-lectura-clara
       H_MUSICA: '3'
       # MUSAN (Creative Commons) de OpenSLR; se salta lo que su licencia marque «no comercial»
-      MUSAN_URL: https://us.openslr.org/resources/17/musan.tar.gz
+      MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz https://us.openslr.org/resources/17/musan.tar.gz
       H_COLOMBIA: '3'
       H_ESPONTANEA: '2'
       H_RUIDO: '3'

@@ -353,14 +353,20 @@ import re
 def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
     """Baja MUSAN de OpenSLR leyendo el tar sobre la marcha: guarda solo hasta h_* horas por carpeta y sus notas de licencia."""
     import urllib.request
-    url = os.environ.get("MUSAN_URL", "")
-    if not url or os.path.isdir(os.path.join(dest, "music")):
+    urls = os.environ.get("MUSAN_URL", "").split()
+    if not urls or os.path.isdir(os.path.join(dest, "music")):
         return
-    p("  MUSAN: bajando de %s (solo unas horas por carpeta)" % url)
     usado = {}
-    try:
+    for url in urls:
+      if usado:
+        break
+      p("  MUSAN: bajando de %s (solo unas horas por carpeta)" % url)
+      try:
         with urllib.request.urlopen(url, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
             for m in t:
+                partes = m.name.split("/")
+                if len(partes) >= 2 and partes[1] == "speech" and usado:
+                    break                               # la música y el ruido van antes que el habla: ya está todo
                 partes = m.name.split("/")
                 if len(partes) < 4 or partes[1] not in ("music", "noise"):
                     continue
@@ -378,7 +384,7 @@ def bajar_musan(dest, h_musica=1.5, h_ruido=1.5):
                 datos = t.extractfile(m).read()
                 usado[sub] = usado.get(sub, 0) + len(datos)
                 open(os.path.join(dest, partes[1], partes[2], partes[3]), "wb").write(datos)
-    except Exception as e:
+      except Exception as e:
         p("  MUSAN: se cortó (%s); sigo con lo bajado" % repr(e)[:120])
     p("  MUSAN: " + ", ".join("%s %.1f h" % (k, v / SR / 2 / 3600) for k, v in sorted(usado.items())))
 p("Detector de la app:", os.path.join(APP, "nexa.bin"), "· verificador:", "sí" if VER is not None else "no")
