@@ -148,6 +148,19 @@ public class AutomaticasPrueba {
         ok("vencido: se dice", Automaticas.avisaPausa("gratis", false, false), ""); ok("se dice una sola vez", !Automaticas.avisaPausa("gratis", true, false), "");
         ok("no se dice en una emergencia ni en una llamada", !Automaticas.avisaPausa("gratis", false, true), ""); ok("sin saber el plan no se dice que terminó", !Automaticas.avisaPausa("", false, false) && Automaticas.van(hay, "").size() == 3, "");
 
+        // La fila: lo que tocó mientras Nexa hablaba, había una llamada, una emergencia o un banco
+        Automaticas.A rec = new Automaticas.A(), bri = new Automaticas.A(); rec.cuando = "hora:20:00:dia"; rec.pasos = "[{\"tipo\":\"decir\",\"texto\":\"Toma agua\"}]"; bri.cuando = "con:audifonos"; bri.pasos = "[{\"tipo\":\"brillo\",\"nivel\":\"10\"}]";
+        Automaticas.P fp = new Automaticas.P(); fp.t = 1000; long min = 60000;
+        ok("fila: ocupada espera; libre lo dice, también una hora después", Automaticas.turno(fp, rec, 2000, false, true).equals("espera") && Automaticas.turno(fp, rec, 2000, true, true).equals("decir") && Automaticas.turno(fp, rec, 60 * min, true, true).equals("decir"), "");
+        ok("fila: pasadas dos horas queda el aviso", Automaticas.turno(fp, rec, 121 * min, false, true).equals("aviso") && Automaticas.turno(fp, rec, 121 * min, true, true).equals("aviso"), "");
+        ok("fila: borrada o apagada no sale", Automaticas.turno(fp, null, 2000, true, true).equals("fuera"), "");
+        ok("fila: lo que hace, hasta diez minutos", Automaticas.turno(fp, bri, 9 * min, false, true).equals("espera") && Automaticas.turno(fp, bri, 9 * min, true, true).equals("hacer") && Automaticas.turno(fp, bri, 11 * min, true, true).equals("tarde"), "");
+        fp.yaNo = true; ok("fila: si se quitó los audífonos ya no", Automaticas.turno(fp, bri, 2 * min, true, true).equals("tarde") && Automaticas.opuesta("sin:audifonos").equals("con:audifonos"), ""); fp.yaNo = false;
+        ok("fila: bloqueado espera hasta media hora", Automaticas.turno(fp, bri, 2 * min, true, false).equals("bloqueada"), ""); fp.bloqueada = true; ok("fila: y después queda el aviso", Automaticas.turno(fp, bri, 29 * min, true, true).equals("hacer") && Automaticas.turno(fp, bri, 32 * min, true, false).equals("tarde"), ""); fp.bloqueada = false;
+        fp.cerrada = true; ok("fila: si Android cerró la app, lo de los audífonos ya no se hace", Automaticas.turno(fp, bri, 2 * min, true, true).equals("tarde") && Automaticas.turno(fp, rec, 2 * min, true, true).equals("decir"), "");
+        fp.dicho = true; ok("fila: lo ya dicho no se repite", Automaticas.turno(fp, rec, 2 * min, true, true).equals("fin"), "");
+        ok("fila: con su hora", Automaticas.paso(rec.cuando, 5 * min).startsWith("Era para las 8:00") && Automaticas.paso(rec.cuando, 5000).startsWith("Son las 8:00") && Automaticas.paso(bri.cuando, 5 * min).equals("Hace un rato conectaste los audífonos"), Automaticas.paso(rec.cuando, 5 * min));
+
         System.out.println("Rutinas que arrancan solas: " + bien + " bien, " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

@@ -39,6 +39,7 @@ final class AutomaticasNexa {
     private static final String TAG = "ManosNexa";
     static final String SUENA = "com.lurveta.nexa.AUTOMATICA_SUENA";
     static final int TOPE_PREMIUM = 10;
+    private static final String CANAL = "nexa_rutinas";
     private static final Object candado = new Object();
     /** Solo en pruebas: la hora que se finge para «al dormir» (−1: la de verdad), el dispositivo de audio y el plan. */
     static volatile int pruebaHora = -1;
@@ -50,9 +51,7 @@ final class AutomaticasNexa {
     private AudioDeviceCallback audio;
     private LocationListener lugar;
     private long desde;
-    private volatile List<Automaticas.A> alDesbloquear = new ArrayList<>();
-    private volatile long alDesbloquearHasta, pideHasta, carroHasta;
-    private volatile Automaticas.A pideAlDesbloquear;
+    private volatile long carroHasta;
     private volatile String carroAlDesbloquear;         // bloqueado o con la pantalla apagada no se pregunta: queda para cuando lo desbloquee
     private volatile String porConocer = "";             // el nombre del bluetooth que se preguntó si es el carro
 
@@ -96,7 +95,7 @@ final class AutomaticasNexa {
         Automaticas.cargadas = new ArrayList<>(l);
         programar(c);
     }
-    static void olvidar(Context c) { prefs(c).edit().clear().commit(); releer(c); }
+    static void olvidar(Context c) { synchronized (candado) { for (Automaticas.P p : fila(c)) quitarAviso(c, p); } prefs(c).edit().clear().commit(); releer(c); }
     /** Cambió lo guardado (otra cuenta, o se borró todo): la alarma y los lugares siguen a lo que hay ahora. */
     static void releer(Context c) { leer(c); programar(c); ManosNexa v = ManosNexa.viva; if (v != null && v.solas != null) v.solas.ui.post(v.solas::mirarLugares); }
 
@@ -339,8 +338,10 @@ final class AutomaticasNexa {
         };
         try { ((AudioManager) m.getSystemService(Context.AUDIO_SERVICE)).registerAudioDeviceCallback(audio, ui); } catch (Exception e) { Registro.w(TAG, "automáticas: sin aviso de los audífonos", e); }
         mirarLugares();
+        ui.postDelayed(this::retomar, 6000);
     }
     void parar() {
+        ui.removeCallbacks(mira);
         try { m.unregisterReceiver(vigia); } catch (Exception ignorada) { /* no estaba */ }
         try { ((AudioManager) m.getSystemService(Context.AUDIO_SERVICE)).unregisterAudioDeviceCallback(audio); } catch (Exception ignorada) { /* no estaba */ }
         quitarLugar();
@@ -410,6 +411,7 @@ final class AutomaticasNexa {
 
     /** Pasó algo: se hacen las que tocan. La misma señal dos veces en un minuto cuenta una; «despertar» y «dormir», una por día. */
     void senal(String s) {
+        deshacer(s);
         List<Automaticas.A> l = leer(m);
         if (pausa) return;
         long ahora = System.currentTimeMillis();
@@ -418,20 +420,28 @@ final class AutomaticasNexa {
         if (tocan.isEmpty()) return;
         hacer(tocan);
     }
-    void suena(String id) { for (Automaticas.A x : leer(m)) if (x.id.equals(id) && viva(x)) { List<Automaticas.A> u = new ArrayList<>(); u.add(x); hacer(u); } }
 
-    private void hacer(List<Automaticas.A> tocan) {
-        if (!BuildConfig.PUBLICA) { ui.post(() -> hacerYa(tocan)); return; }
+    private void hacer(List<Automaticas.A> tocan) { hacer(tocan, System.currentTimeMillis()); }
+    /** `t`: cuándo pasó. Primero quedan en la fila, guardadas; de ahí sale cada una cuando se puede. */
+    private void hacer(List<Automaticas.A> tocan, long t) {
         // Las de asistencia no dependen del plan: se hacen ya, conteste o no el servidor
-        List<Automaticas.A> ya = Automaticas.aparta(tocan, true), esperan = Automaticas.aparta(tocan, false);
-        if (!ya.isEmpty()) ui.post(() -> hacerYa(ya));
-        if (esperan.isEmpty()) return;
-        // En las demás manda lo que diga ahora el servidor. Solo si no se le pudo preguntar vale lo último que dijo, hasta tres días
+        List<Automaticas.A> esperan = BuildConfig.PUBLICA ? Automaticas.aparta(tocan, false) : new ArrayList<>(), ya = new ArrayList<>(tocan); ya.removeAll(esperan);
+        aLaFila(m, ya, t, false); aLaFila(m, esperan, t, true);
+        ui.post(mira);
+        if (!esperan.isEmpty()) consultar(esperan);
+    }
+    /** En las demás manda lo que diga ahora el servidor. Solo si no se le pudo preguntar vale lo último que dijo, hasta tres días. */
+    private void consultar(List<Automaticas.A> esperan) {
         new Thread(() -> {
             String plan = plan(true); boolean trae = !Limites.sinRutinas(plan);
             if (trae && prefs(m).getBoolean("vencido", false)) { prefs(m).edit().remove("vencido").apply(); Registro.i(TAG, "automáticas: el plan volvió, siguen como estaban"); }
             List<Automaticas.A> van = Automaticas.van(esperan, plan);
-            if (!van.isEmpty()) { ui.post(() -> hacerYa(van, ya.isEmpty() ? 1 : 8)); return; }
+            synchronized (candado) {
+                List<Automaticas.P> f = fila(m);
+                for (Automaticas.A x : esperan) { Automaticas.P p = en(f, x.id); if (p == null) continue; if (van.contains(x)) p.plan = false; else { f.remove(p); quitarAviso(m, p); } }
+                guardarFila(m, f);
+            }
+            if (!van.isEmpty()) { ui.post(mira); return; }
             Registro.i(TAG, "automáticas: " + (plan.isEmpty() ? "hace días que no puedo confirmar el plan" : "el plan ya no las trae") + ", en pausa");
             if (Automaticas.avisaPausa(plan, prefs(m).getBoolean("vencido", false), OfertaNexa.callada(m))) vencido();
         }, "nexa-automaticas").start();
@@ -442,55 +452,124 @@ final class AutomaticasNexa {
         CreadorNexa.notificar(m, 7455, "Tu plan terminó", Automaticas.EN_PAUSA); m.decirCuandoPueda(Automaticas.EN_PAUSA);
     }
 
-    private void hacerYa(List<Automaticas.A> tocan) { hacerYa(tocan, 1); }
-    /** `esperas`: cuántas veces de 15 segundos aguarda si Nexa está hablando; más si lo que habla es la de asistencia que salió primero. */
-    private void hacerYa(List<Automaticas.A> piden, int esperas) {
-        final List<Automaticas.A> tocan = Automaticas.porHacer(piden, leer(m)); if (tocan.isEmpty()) return;
-        String no = m.mensajeDiaEnContra();
-        if (no != null) {
-            Registro.i(TAG, "automáticas: ahora no (" + no + ")");
-            // Una hablando con Nexa espera un poco; en llamada, emergencia o un banco, esta vez no se hace
-            if (no.startsWith("Nexa") && esperas > 0) ui.postDelayed(() -> hacerYa(tocan, esperas - 1), 15000);
-            return;
-        }
-        synchronized (candado) {
-            List<Automaticas.A> l = leer(m), quedan = new ArrayList<>();
-            for (Automaticas.A y : l) { boolean esta = false; for (Automaticas.A x : tocan) esta |= x.id.equals(y.id); if (esta) y.ultima = System.currentTimeMillis(); if (!(esta && y.una)) quedan.add(y); }
-            guardar(m, quedan);
-        }
-        StringBuilder decir = new StringBuilder();
-        String pasos = "[]"; Automaticas.A pide = null;
-        for (Automaticas.A x : tocan) {
-            if (x.pide) { pide = x; continue; }
-            StringBuilder otros = new StringBuilder();
-            for (java.util.Map<String, String> p : Rutinas.leer(x.pasos)) if ("decir".equals(p.get("tipo"))) decir.append(decir.length() > 0 ? " " : "").append(p.getOrDefault("texto", "").replaceAll("[.]*$", "."));
-            java.util.regex.Matcher o = java.util.regex.Pattern.compile("\\{[^{}]*\\}").matcher(x.pasos);
-            while (o.find()) if (!o.group().contains("\"tipo\":\"decir\"")) otros.append(otros.length() > 0 ? "," : "").append(o.group());
-            if (otros.length() > 0) pasos = Rutinas.unir(pasos, "[" + otros + "]");
-        }
-        String paso = Automaticas.paso(tocan.get(0).cuando);
-        Registro.i(TAG, "automáticas: toca (" + tocan.get(0).cuando.replaceAll("^(llega|sale):.*", "$1").replaceAll("^hora:.*", "hora") + ", " + Rutinas.leer(pasos).size() + " cosas" + (decir.length() > 0 ? ", un recordatorio" : "") + (pide != null ? ", pregunto antes de enviar" : "") + ")");
-        if (pide != null) {
-            // Bloqueado, ni a quién ni qué: se pregunta al desbloquear
-            if (!seVe()) { pideAlDesbloquear = pide; pideHasta = SystemClock.uptimeMillis() + 30 * 60000L; m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular."); }
-            // Si además hay algo que decir o hacer, la pregunta va al final: si no, eso le cortaría la escucha
-            else { final Automaticas.A x = pide; ui.postDelayed(() -> pidePermiso(x), (decir.length() > 0 ? 5000 : 0) + (Rutinas.leer(pasos).isEmpty() ? 0 : 1500)); }
-        }
-        if (decir.length() > 0) m.avisarSola(paso + ". " + decir);
-        if (Rutinas.leer(pasos).isEmpty()) return;
-        // Con la pantalla bloqueada la música sigue donde iba, sin abrir la app
-        final String cuando = tocan.get(0).cuando;
-        if (cuando.equals("dormir")) pasos = conNoche(pasos);
-        final String p = m.puedeAhora("[{\"tipo\":\"musica\"}]") ? pasos : pasos.replaceAll("\\{\"tipo\":\"musica\",\"mias\":\"si\"\\}", "{\"tipo\":\"media\",\"tecla\":\"play\"}");
-        // Con el teléfono bloqueado, lo que abre una pantalla espera a que lo desbloquee (hasta media hora)
-        if (!m.puedeAhora(p)) {
-            Automaticas.A x = new Automaticas.A(); x.pasos = p; x.cuando = cuando;
-            List<Automaticas.A> l = new ArrayList<>(); l.add(x); alDesbloquear = l; alDesbloquearHasta = SystemClock.uptimeMillis() + 30 * 60000L;
-            Registro.i(TAG, "automáticas: espero a que lo desbloquee");
-            return;
-        }
-        ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(p), p, System.currentTimeMillis(), false, paso, Automaticas.frase(p, cuando)), decir.length() > 0 ? 5000 : 0);
+    // ── La fila ─────────────────────────────────────────────────────────────────
+    // Queda guardada: si Android cierra la app mientras una espera, no se pierde. Una por rutina: la misma señal otra vez no la dobla.
+    private static List<Automaticas.P> fila(Context c) {
+        List<Automaticas.P> l = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString("fila", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i); Automaticas.P p = new Automaticas.P(); String s = o.optString("s");
+                p.id = o.optString("id"); p.cuando = o.optString("cuando"); p.t = o.optLong("t");
+                p.dicho = s.contains("d"); p.yaNo = s.contains("n"); p.plan = s.contains("p"); p.bloqueada = s.contains("b"); p.avisada = s.contains("a"); p.cerrada = s.contains("c");
+                l.add(p);
+            }
+        } catch (Exception e) { Registro.w(TAG, "automáticas: la fila no se pudo leer"); }
+        return l;
     }
+    private static void guardarFila(Context c, List<Automaticas.P> l) {
+        JSONArray a = new JSONArray();
+        try { for (Automaticas.P p : l) a.put(new JSONObject().put("id", p.id).put("cuando", p.cuando).put("t", p.t).put("s", (p.dicho ? "d" : "") + (p.yaNo ? "n" : "") + (p.plan ? "p" : "") + (p.bloqueada ? "b" : "") + (p.avisada ? "a" : "") + (p.cerrada ? "c" : ""))); }
+        catch (Exception ignorada) { /* claves fijas */ }
+        prefs(c).edit().putString("fila", a.toString()).commit();      // antes de decirla o hacerla: así no sale dos veces
+    }
+    private static Automaticas.P en(List<Automaticas.P> f, String id) { for (Automaticas.P p : f) if (p.id.equals(id)) return p; return null; }
+    private static void aLaFila(Context c, List<Automaticas.A> piden, long t, boolean plan) {
+        if (piden.isEmpty()) return;
+        synchronized (candado) {
+            List<Automaticas.A> l = leer(c); List<Automaticas.P> f = fila(c);
+            for (Automaticas.A x : Automaticas.porHacer(piden, l)) {
+                Automaticas.P p = en(f, x.id);
+                if (p == null) { p = new Automaticas.P(); p.id = x.id; p.cuando = x.cuando; p.plan = plan; f.add(p); }
+                p.t = t; p.yaNo = false;
+            }
+            guardarFila(c, f);
+            for (Automaticas.A y : l) for (Automaticas.A x : piden) if (x.id.equals(y.id)) y.ultima = System.currentTimeMillis();
+            guardar(c, l);
+        }
+    }
+    /** Lo que la arrancó se deshizo (se quitó los audífonos), o volvió a pasar. */
+    private void deshacer(String s) {
+        synchronized (candado) {
+            List<Automaticas.P> f = fila(m); boolean cambio = false;
+            for (Automaticas.P p : f) { boolean no = Automaticas.opuesta(s).equals(p.cuando); if ((no || s.equals(p.cuando)) && p.yaNo != no) { p.yaNo = no; cambio = true; } }
+            if (cambio) guardarFila(m, f);
+        }
+    }
+    /** Al encender: lo que se quedó esperando cuando Android cerró la app. */
+    private void retomar() {
+        List<Automaticas.A> faltan = new ArrayList<>();
+        synchronized (candado) {
+            List<Automaticas.P> f = fila(m); if (f.isEmpty()) return;
+            for (Automaticas.P p : f) { p.cerrada = true; if (p.plan) for (Automaticas.A x : leer(m)) if (x.id.equals(p.id)) faltan.add(x); }
+            guardarFila(m, f); Registro.i(TAG, "automáticas: retomo la fila, van " + f.size());
+        }
+        mirar();
+        if (!faltan.isEmpty()) consultar(faltan);
+    }
+    /** ¿Por qué ahora no? Una emergencia, una llamada o un banco delante van antes; y a quien está hablando con Nexa no se le corta. null: se puede. */
+    private String ahoraNo() { String no = m.mensajeDiaEnContra(); return no != null ? no : m.enUnaLlamada() ? "en una llamada" : m.ocupadaConVoz() ? "Nexa está ocupada" : null; }
+
+    private final Runnable mira = this::mirar;
+    private String esperaPor = "";
+    /** Mira la fila: dice o hace la que sigue, una a la vez, y vuelve a mirar mientras quede alguna. */
+    private void mirar() {
+        ui.removeCallbacks(mira);
+        String no = ahoraNo(), que = ""; long ahora = System.currentTimeMillis(); Automaticas.A va = null; Automaticas.P de = null; boolean quedan = false; List<Runnable> luego = new ArrayList<>();
+        synchronized (candado) {
+            List<Automaticas.A> l = leer(m); List<Automaticas.P> f = fila(m); if (f.isEmpty()) { esperaPor = ""; return; }
+            java.util.Map<String, Automaticas.A> por = new java.util.HashMap<>(); for (Automaticas.A x : l) if (viva(x)) por.put(x.id, x);
+            List<Automaticas.P> orden = new ArrayList<>(f);
+            // Primero lo que se recuerda, después lo que se hace y al final lo que pregunta: si no, eso le cortaría la escucha
+            orden.sort(java.util.Comparator.comparingInt(p -> { Automaticas.A a = por.get(p.id); return a == null ? 0 : a.pide ? 3 : Automaticas.conDecir(a) && !p.dicho ? 1 : 2; }));
+            for (Automaticas.P p : orden) {
+                if (p.plan) continue;
+                Automaticas.A a = por.get(p.id); String q = Automaticas.turno(p, a, ahora, no == null && va == null, a != null && puede(a));
+                if (q.equals("aviso")) { p.dicho = true; avisa(m, p, "Me pediste que te lo recordara", Automaticas.paso(a.cuando, Automaticas.TARDE) + ". " + Automaticas.recuerda(a.pasos)); Registro.i(TAG, "automáticas: no hubo un momento para decirlo, queda en la notificación"); quedan = true; continue; }
+                if (q.equals("bloqueada") && !p.bloqueada) { p.bloqueada = true; Registro.i(TAG, "automáticas: espero a que lo desbloquee"); if (a.pide) { luego.add(() -> m.avisarSola("Tengo algo que preguntarte. Desbloquea el celular.")); no = "Nexa habla"; } }
+                if (q.equals("espera") && no != null && !p.avisada && Automaticas.conDecir(a) && !p.dicho) { p.avisada = true; avisa(m, p, "Me pediste que te lo recordara", Automaticas.paso(a.cuando, Automaticas.TARDE) + ". " + Automaticas.recuerda(a.pasos)); }
+                if (q.equals("decir")) { va = a; de = p; que = q; p.dicho = true; }
+                if (q.equals("hacer")) { va = a; de = p; que = q; }
+                if (q.equals("fuera")) quitarAviso(m, p);
+                if (q.equals("tarde")) { avisa(m, p, "No alcancé a hacer tu rutina", Automaticas.noAlcance(a, p)); Registro.i(TAG, "automáticas: no alcancé (" + clase(a.cuando) + (p.yaNo ? ", ya no era así" : p.bloqueada ? ", siguió bloqueado" : ", muy tarde") + "), queda en la notificación"); }
+                if (q.matches("fuera|fin|tarde|hacer")) { f.remove(p); if (a != null && a.una) { l.remove(a); guardar(m, l); } } else quedan |= !q.equals("bloqueada") || no != null;
+            }
+            guardarFila(m, f);
+        }
+        for (Runnable r : luego) r.run();
+        String motivo = quedan && no != null ? no : ""; if (!motivo.isEmpty() && !motivo.equals(esperaPor)) Registro.i(TAG, "automáticas: ahora no (" + motivo + "), espero"); esperaPor = motivo;
+        // En una llamada o con un banco se mira más despacio; con solo cosas que esperan el desbloqueo, una vez por minuto, por si se pasa su rato
+        ui.postDelayed(mira, va != null && que.equals("hacer") ? 8000 : !quedan ? 60000 : no != null && !no.startsWith("Nexa") ? 10000 : 3000);
+        if (va == null) return;
+        long tarde = ahora - de.t; String paso = Automaticas.paso(va.cuando, tarde);
+        Registro.i(TAG, "automáticas: toca (" + clase(va.cuando) + ", " + (que.equals("decir") ? 0 : Rutinas.leer(Automaticas.sinDecir(va.pasos)).size()) + " cosas" + (que.equals("decir") ? ", un recordatorio" : "") + (va.pide ? ", pregunto antes de enviar" : "") + (tarde >= Automaticas.TARDE ? ", tarde" : "") + ")");
+        if (que.equals("decir")) {
+            String t = paso + ". " + Automaticas.recuerda(va.pasos);
+            // En silencio no la dice: su aviso queda, y otro recordatorio no se lo tapa
+            if (m.callado()) avisa(m, de, "Me pediste que te lo recordara", t); else { quitarAviso(m, de); m.avisarSola(t); }
+        } else if (va.pide) pidePermiso(va);
+        else { String p = listos(va); m.programadaSuena(Automaticas.queHace(p), p, ahora, false, paso, Automaticas.frase(p, va.cuando)); }
+    }
+    private static String clase(String cuando) { return cuando.replaceAll("^(llega|sale):.*", "$1").replaceAll("^hora:.*", "hora"); }
+    /** Lo que hace, listo para hacerse ya: con la pantalla bloqueada la música sigue donde iba, sin abrir la app. */
+    private String listos(Automaticas.A a) {
+        String p = Automaticas.sinDecir(a.pasos); if (a.cuando.equals("dormir")) p = conNoche(p);
+        return m.puedeAhora("[{\"tipo\":\"musica\"}]") ? p : p.replaceAll("\\{\"tipo\":\"musica\",\"mias\":\"si\"\\}", "{\"tipo\":\"media\",\"tecla\":\"play\"}");
+    }
+    /** Con el teléfono bloqueado, lo que abre una pantalla o pregunta a quién escribirle espera a que lo desbloquee. */
+    private boolean puede(Automaticas.A a) { return a.pide ? seVe() : m.puedeAhora(listos(a)); }
+
+    /** Su aviso, uno por rutina y sin sonar: puede haber una llamada o una emergencia. */
+    private static void avisa(Context c, Automaticas.P p, String titulo, String texto) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new android.app.NotificationChannel(CANAL, "Rutinas que esperaron", android.app.NotificationManager.IMPORTANCE_LOW));
+            android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(c, CANAL) : new android.app.Notification.Builder(c);
+            nm.notify("rutina:" + p.id, 7457, b.setSmallIcon(R.drawable.ic_aviso).setColor(0xFFF2A65A).setContentTitle(titulo).setContentText(texto).setStyle(new android.app.Notification.BigTextStyle().bigText(texto)).setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(c, 7457, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+        } catch (Exception e) { Registro.w(TAG, "automáticas: no se pudo dejar el aviso", e); }
+    }
+    private static void quitarAviso(Context c, Automaticas.P p) { try { ((android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("rutina:" + p.id, 7457); } catch (Exception ignorada) { /* no estaba */ } }
 
     /** Al dormir, revisar la alarma y la carga va al final, en una sola pantalla. */
     private static String conNoche(String pasos) {
@@ -503,15 +582,9 @@ final class AutomaticasNexa {
 
     /** Al desbloquear: lo que quedó esperando y, de mañana, lo de «al despertar». */
     void desbloqueo() {
-        Automaticas.A pide = pideAlDesbloquear; pideAlDesbloquear = null;
-        if (pide != null && SystemClock.uptimeMillis() < pideHasta) ui.postDelayed(() -> pidePermiso(pide), 1500);
         String carro = carroAlDesbloquear; carroAlDesbloquear = null;
         if (carro != null && !porConocer.isEmpty() && SystemClock.uptimeMillis() < carroHasta) ui.postDelayed(() -> esElCarro(carro), 1500);
-        List<Automaticas.A> l = alDesbloquear;
-        if (!l.isEmpty()) {
-            alDesbloquear = new ArrayList<>();
-            if (SystemClock.uptimeMillis() < alDesbloquearHasta) ui.postDelayed(() -> m.programadaSuena(Automaticas.queHace(l.get(0).pasos), l.get(0).pasos, System.currentTimeMillis(), false, Automaticas.paso(l.get(0).cuando), Automaticas.frase(l.get(0).pasos, l.get(0).cuando)), 1200);
-        }
+        ui.postDelayed(mira, 1500);
         int h = pruebaHora >= 0 ? pruebaHora : java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
         if (h >= MensajeDia.DESDE && h < MensajeDia.HASTA) quitarSilencioDeNoche();
         // Después del mensaje del día, si ese día sale
@@ -531,12 +604,17 @@ final class AutomaticasNexa {
             else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
         } catch (Exception e) { Registro.w(TAG, "automáticas: no se pudo programar la hora", e); }
     }
-    /** Sonó la alarma: se hacen todas las de esa hora. Muy tarde (el teléfono estaba apagado) no se hace nada. */
+    /** Sonó la alarma: tocan todas las de esa hora. Si Nexa no estaba encendida quedan en la fila, y lo que recuerda, además, en un aviso. */
     static void alSonar(Context c, long cuando) {
         ManosNexa v = ManosNexa.viva;
-        long ahora = System.currentTimeMillis();
-        List<Automaticas.A> l = leer(c);
-        if (v != null && v.solas != null && ahora - cuando < 10 * 60000L) for (Automaticas.A x : l) if (viva(x) && Math.abs(Automaticas.proxima(x.cuando, cuando - 1000, java.util.TimeZone.getDefault()) - cuando) < 1000) v.solas.suena(x.id);
+        List<Automaticas.A> tocan = new ArrayList<>();
+        for (Automaticas.A x : leer(c)) if (viva(x) && Math.abs(Automaticas.proxima(x.cuando, cuando - 1000, java.util.TimeZone.getDefault()) - cuando) < 1000) tocan.add(x);
+        if (v != null && v.solas != null) v.solas.hacer(tocan, cuando);
+        else {
+            aLaFila(c, Automaticas.aparta(tocan, true), cuando, false); aLaFila(c, Automaticas.aparta(tocan, false), cuando, BuildConfig.PUBLICA);
+            synchronized (candado) { List<Automaticas.P> f = fila(c); for (Automaticas.A x : tocan) { Automaticas.P p = en(f, x.id); if (p != null && Automaticas.conDecir(x) && !(p.plan && prefs(c).getBoolean("vencido", false))) { p.avisada = true; avisa(c, p, "Me pediste que te lo recordara", Automaticas.paso(x.cuando, Automaticas.TARDE) + ". " + Automaticas.recuerda(x.pasos)); } } guardarFila(c, f); }
+            if (!tocan.isEmpty()) Registro.i(TAG, "automáticas: llegó la hora sin las manos de Nexa, queda en la fila");
+        }
         programar(c);
     }
 
