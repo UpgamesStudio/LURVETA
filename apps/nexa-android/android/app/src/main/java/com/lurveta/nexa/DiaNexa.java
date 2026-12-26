@@ -127,8 +127,7 @@ final class DiaNexa {
     private static String ejemplo(P q) { for (Dia.C c : q.l) if (c.propuesta || c.de.equals("pend")) return Dia.cosa(c.que) + " más tarde"; return "agrega lavar la ropa"; }
 
     private static ManosNexa.Hecho armar(ManosNexa m, JSONObject a) {
-        String falta = LuegoNexa.sinPlan(m, "dia_armado", "Armarte el día viene con Avanzado. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».", "No pude mirar tu plan ahora. Inténtalo en un momento.");
-        if (falta != null) { if (falta.contains("Avanzado")) m.proxima = PanelNexa.Tarjeta.hoja("Eso viene con Avanzado", "", "", "", "Armarte el día viene con Avanzado. Decirte qué tienes hoy es gratis.", "Lo digo una vez y no insisto.", new String[] { "Ver Avanzado", "Ahora no" }, new String[] { "ver avanzado", "no" }, 54); return si(falta); }
+        ManosNexa.Hecho falta = OfertaNexa.falta(m, TIPO, "dia_armado"); if (falta != null) return falta;
         long ahora = System.currentTimeMillis(), hoy = Dia.dia0(ahora, tz()); P q = new P(); q.manana = "manana".equals(a.optString("dia")); q.dia0 = q.manana ? Dia.dia0(hoy + 36 * 3600000L, tz()) : hoy;
         if (!q.manana && Dia.minutos(ahora, tz()) >= 19 * 60 + 20 && a.optString("dia").isEmpty()) { q.manana = true; q.dia0 = Dia.dia0(hoy + 36 * 3600000L, tz()); }
         List<Dia.C> fijas = fijas(m, q.dia0, ahora), pend = Dia.partes(a.optString("pend"), q.manana ? q.dia0 : ahora, tz()), nuevos = new ArrayList<>(pend); for (Dia.C x : pendientes(m)) { boolean ya = false; for (Dia.C y : pend) ya |= Parecido.llano(y.que).equals(Parecido.llano(x.que)) || Dia.cual(java.util.Collections.singletonList(x), y.que) != null; if (!ya) pend.add(x); }

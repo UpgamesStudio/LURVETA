@@ -137,7 +137,7 @@ final class ContestoNexa {
         return b;
     }
 
-    static final String PIDE_PLAN = "Eso viene con Premium. Leerte los mensajes y responder lo que me dictes es gratis siempre";
+    static final String PIDE_PLAN = Oferta.dicho("contesto", "premium", false);
 
     /** null si quedó encendido; si no, lo que se le dice a la persona. */
     static String encender(Context c, long hasta, boolean volver, boolean business, boolean lurveta) {

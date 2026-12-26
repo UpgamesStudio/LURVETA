@@ -38,7 +38,8 @@ final class Recordatorios {
 
         /** La próxima vez que este recordatorio debe sonar. */
         long proximo() {
-            if (sigue > 0) return sigue;
+            // Lo que se repite: insistir en uno, o aplazarlo, no tapa ni corre el siguiente, que suena a su hora
+            if (sigue > 0) { long n = repite.isEmpty() ? -1 : Repite.proxima(repite, cuando, cuando, TimeZone.getDefault()); return n > 0 ? Math.min(sigue, n) : sigue; }
             if (cita && antes > 0 && !previoDado) return cuando - antes * 60000L;
             return cuando;
         }
@@ -47,6 +48,14 @@ final class Recordatorios {
     static final int REPITE_MIN = 5, LUEGO_MIN = 10, VECES = 3;
     /** `sigue` de uno que ya sonó las veces que tocaban sin respuesta: no vuelve a sonar solo, pero sigue ahí por si dicen «en 10 minutos». */
     static final long NUNCA = Long.MAX_VALUE;
+
+    /** Acaba de sonar a su hora: sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación). */
+    static void sono(R r, long ahora, TimeZone tz) {
+        r.previoDado = true;
+        r.veces++;
+        if (r.veces >= VECES && !r.repite.isEmpty()) Repite.vencer(r, ahora, tz);     // y la próxima vez también suena
+        else r.sigue = r.veces >= VECES ? NUNCA : ahora + REPITE_MIN * 60000L;
+    }
 
     // ── Entender la frase ───────────────────────────────────────────────────────
     private static final String N = "(?:\\d{1,2}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti[a-z]+"
@@ -554,6 +563,75 @@ final class Recordatorios {
         }
         return puntos > 0 && empate == 1 ? mejor : null;
     }
+
+    // ── Varios a la misma hora ──────────────────────────────────────────────────
+    /** «pagar la luz y pagar el arriendo»: todos, con «y» o con «o». */
+    static String juntos(List<String> n, String une) { StringBuilder b = new StringBuilder(); for (int i = 0; i < n.size(); i++) b.append(i == 0 ? "" : i < n.size() - 1 ? ", " : ("y".equals(une) && Parecido.llano(n.get(i)).matches("h?i(?!e).*") ? " e " : " " + une + " ")).append(n.get(i)); return b.toString(); }
+    static String nombres(List<R> l) { List<String> n = new ArrayList<>(); for (R r : l) n.add(r.texto); return juntos(n, "y"); }
+    /** «pagar la luz» → «la luz», para preguntar cuál y para los botones. */
+    static String corto(R r) { return r.texto.replaceFirst("(?iu)^pagar\\s+", ""); }
+    static String todos(int n) { return n == 2 ? "los dos" : "todos"; }
+    private static List<R> pagos(List<R> l) { List<R> p = new ArrayList<>(); for (R r : l) if (Pagos.es(r)) p.add(r); return p; }
+
+    /** Lo que se dice cuando suenan varios a su hora: el nombre de cada uno y, una sola vez, qué contestar. */
+    static String suenan(List<R> l) { return "Recordatorio: " + nombres(l) + "."; }
+    static String contestar(List<R> l) { return " Di " + (l.size() == 1 || pagos(l).isEmpty() ? "«listo»" : (pagos(l).size() == l.size() ? "«ya lo pagué»" : "«listo»") + " con el nombre, «" + todos(l.size()) + "»") + ", o «en " + LUEGO_MIN + " minutos» para más tarde."; }
+
+    /** «¿Cuál pagaste: la luz, el arriendo, o los dos?» */
+    static String cual(List<R> l) {
+        boolean pagan = pagos(l).size() == l.size(); StringBuilder b = new StringBuilder(pagan ? "¿Cuál pagaste: " : "¿Cuál ya hiciste: ");
+        for (R r : l) b.append(pagan ? corto(r) : r.texto).append(", ");
+        return b.append("o ").append(todos(l.size())).append("?").toString();
+    }
+
+    /** Lo que contestó: qué (listo, luego, cual, ninguno, otro, o "" si no era una respuesta) y a cuáles de los que suenan. */
+    static final class Contesta { String que = ""; List<R> cuales = new ArrayList<>(); int min = LUEGO_MIN; }
+    private static final String TODOS = "\\b(?:l[oa]s (?:dos|tres|cuatro|cinco)|ambos|ambas|todos|todas|todo)\\b", NO = "\\b(?:no|todavia|aun|falta|faltan|menos|excepto|ni)\\b";
+    private static final String HIZO = "pague|pago|paga|pagado|pagada|pagados|pagadas|cancele|cancelado|consigne|hice|hecho|hecha|compre|tome|di";
+    private static final String RELLENO = "\\b(?:nexa|ya|listo|lista|si|claro|bueno|" + HIZO + "|esta|quedo|estaba|fue|era|solo|solamente|nada mas|hoy|ayer|lo|la|le|el|los|las|un|una|de|del|al|a|mi|mis|que|eso|y|e|o|por|para)\\b";
+
+    /** Uno que no nombró nunca se cierra: con varios sonando, «ya lo pagué» a secas pregunta cuál. */
+    static Contesta contesta(List<R> l, String dicho) {
+        Contesta c = new Contesta(); int[] min = new int[1]; String t = Parecido.llano(dicho == null ? "" : dicho).replaceAll("^(?:nexa[ ,]+)", "").trim();
+        String corta = respuesta(t, min); boolean paga = t.matches(".*\\b(?:pag\\w+|cancele|cancelad\\w|consigne)\\b.*");
+        if (l.isEmpty() || t.isEmpty()) return c;
+        if ("luego".equals(corta)) { c.que = corta; c.min = min[0]; c.cuales.addAll(l); return c; }
+        // «la luz en 10 minutos», «los dos en una hora»
+        Matcher f = Pattern.compile("^(.+?) ((?:en|dentro de) .+)$").matcher(t);
+        if (f.matches() && Ordenes.duracion(f.group(2).replaceFirst("^(?:en|dentro de) ", "")) > 0) {
+            respuesta(f.group(2), min); List<R> n = f.group(1).matches(".*" + TODOS + ".*") ? l : nombrados(l, f.group(1));
+            if (n != null && !n.isEmpty()) { c.que = "luego"; c.min = min[0]; c.cuales.addAll(n); return c; }
+        }
+        if (l.size() > 1 && t.matches(".*" + TODOS + ".*") && !t.matches(".*" + NO + ".*") && t.replaceAll(TODOS, " ").replaceAll(RELLENO, " ").trim().isEmpty()) { c.que = "listo"; c.cuales.addAll(l); return c; }
+        List<R> n = nombrados(l, Parecido.llano(dicho.replace(",", " y ")).trim());      // la coma también separa: «la luz, el arriendo no»
+        if (n == null) { c.que = "cual"; return c; }                                          // dos se llaman parecido
+        if (!n.isEmpty()) { c.que = "listo"; c.cuales.addAll(n); return c; }
+        if (t.matches("^(?:no|ninguno|ninguna|todavia no|aun no)\\b.{0,25}$")) { if (l.size() > 1) c.que = "ninguno"; return c; }
+        if (t.matches(".*\\b(?:pague|cancele|consigne) (?:el|la|los|las|lo del?|mi) [a-z].*")) { c.que = "otro"; return c; }    // «ya pagué el agua», y el agua no es de estos
+        if (!"listo".equals(corta)) return c;
+        List<R> p = pagos(l);
+        if (l.size() == 1 || p.isEmpty()) { c.que = "listo"; c.cuales.addAll(l); }
+        else if (paga && p.size() == 1) { c.que = "listo"; c.cuales.addAll(p); }
+        else c.que = "cual";
+        return c;
+    }
+    /** Los que nombra; null si un nombre les sirve a dos. Todo lo que diga tiene que ser del nombre: «prende la luz» no es «pagar la luz». */
+    private static List<R> nombrados(List<R> l, String t) {
+        List<R> r = new ArrayList<>(); boolean duda = false, sinHacer = false;
+        for (R x : l) if (Parecido.llano(x.texto).equals(t) || Parecido.llano(corto(x)).equals(t)) r.add(x);
+        if (r.size() == 1) return r; r.clear();                                              // el nombre entero, como en su botón
+        for (String parte : t.split(" y | e | pero |,")) {
+            if (parte.matches(".*" + NO + ".*")) { sinHacer = true; continue; }
+            String[] w = parte.replaceAll(RELLENO, " ").trim().split("\\s+"); if (w[0].isEmpty()) continue;
+            List<R> van = new ArrayList<>();
+            for (R x : l) { String n = " " + Parecido.llano(x.texto) + " "; boolean todas = true; for (String p : w) todas &= n.contains(" " + p + " ") || p.length() > 3 && (n.contains(" " + p + "s ") || p.endsWith("s") && n.contains(" " + p.substring(0, p.length() - 1) + " ")); if (todas) van.add(x); }
+            if (van.isEmpty()) return new ArrayList<>();                                     // dijo algo más: no era solo una respuesta
+            if (van.size() > 1) duda = true; else if (!r.contains(van.get(0))) r.add(van.get(0));
+        }
+        return duda || sinHacer && !r.isEmpty() && !t.matches(".*\\b(?:" + HIZO + ")\\b.*") ? null : r;      // «la luz y el arriendo no»: no está claro, pregunta
+    }
+    /** «La luz», «Tomar la pastilla»: el nombre en un botón. */
+    static String boton(R r) { String t = corto(r); return t.isEmpty() ? "Listo" : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
 
     /** Lo que responde la persona cuando suena: "listo", "luego" (con los minutos en `min[0]`) o "". */
     static String respuesta(String dicho, int[] min) {

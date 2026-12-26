@@ -1391,10 +1391,40 @@ final class PanelNexa {
             k.drawText(q, cx, cy - 8 * dp, p);
             if (!por.isEmpty()) {
                 p.setColor(GR);
-                ajusta(p, por, Math.min(18 * sp, 26 * dp), 11 * dp, ancho);
-                entero &= p.measureText(por) <= ancho + 1;
-                k.drawText(por, cx, cy + 16 * dp + p.getTextSize() * .45f, p);
+                float nombre = p.getTextSize(), ideal = Math.min(18 * sp, 26 * dp);
+                ajusta(p, por, ideal, 11 * dp, ancho);
+                float una = p.getTextSize();
+                // «WhatsApp Business» no crece en un renglón: si queda muy por debajo de lo que pide la letra, va en dos (nunca más grande que el nombre)
+                String[] dos = una < ideal * .8f ? partir(por) : null;
+                float z = dos == null ? 0 : enDos(dos, Math.min(ideal, Math.max(una, nombre)));
+                if (z > una * 1.1f) {
+                    p.setTextSize(z);
+                    for (int i = 0; i < 2; i++) k.drawText(dos[i], cx, cy + 16 * dp + z * (.45f + 1.12f * i), p);
+                } else {
+                    p.setTextSize(una);
+                    entero &= p.measureText(por) <= ancho + 1;
+                    k.drawText(por, cx, cy + 16 * dp + una * .45f, p);
+                }
             }
+        }
+        /** Los dos renglones más parejos; null si es una sola palabra. */
+        private String[] partir(String t) {
+            String[] m = null; float menor = Float.MAX_VALUE;
+            for (int i = t.indexOf(' '); i > 0; i = t.indexOf(' ', i + 1)) {
+                String a = t.substring(0, i), b = t.substring(i + 1); float w = Math.max(p.measureText(a), p.measureText(b));
+                if (w < menor) { menor = w; m = new String[] { a, b }; }
+            }
+            return m;
+        }
+        /** El tamaño más grande con el que los dos renglones quedan dentro del aro, que abajo se cierra; 0 si no caben. */
+        private float enDos(String[] l, float ideal) {
+            float libre = 80 * dp;
+            for (float z = ideal; z >= 11 * dp; z -= .5f * dp) {
+                p.setTextSize(z); boolean cabe = true;
+                for (int i = 0; i < 2 && cabe; i++) { float abajo = 16 * dp + z * (.45f + 1.12f * i) + z * .22f; cabe = abajo < libre && p.measureText(l[i]) / 2 <= Math.sqrt(libre * libre - abajo * abajo); }
+                if (cabe) return z;
+            }
+            return 0;
         }
         @Override public boolean entero() { return entero; }
     }
