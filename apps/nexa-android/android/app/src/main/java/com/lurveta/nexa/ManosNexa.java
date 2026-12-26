@@ -1614,7 +1614,10 @@ public class ManosNexa extends AccessibilityService {
                             terminar(true, "PREGUNTA", esperaPregunta, new JSONArray());
                             return;
                         } else if (r.json.optBoolean("charla")) { Registro.i(TAG, "plan: es charla"); charla(frase); return; }
-                        else Registro.i(TAG, "plan: a improvisar");
+                        else if (!Charla.soloNombra(frase).isEmpty()) {
+                            esperar("plan", "respuesta", null, null, frase); esperaPregunta = "¿Qué hago con " + Charla.soloNombra(frase) + "?"; Registro.i(TAG, "plan: solo nombró algo, pregunto qué hago");
+                            terminar(true, "PREGUNTA", esperaPregunta, new JSONArray()); return;
+                        } else Registro.i(TAG, "plan: a improvisar");
                         sinPlan(frase);
                         return;
                     }

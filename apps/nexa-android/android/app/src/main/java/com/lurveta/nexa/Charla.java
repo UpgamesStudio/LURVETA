@@ -38,6 +38,13 @@ final class Charla {
         + ")$");
 
     /** ¿Lo que dijeron cuenta algo o va para otra persona? Entonces no es una orden. */
+    private static final java.util.regex.Pattern SOLO_NOMBRE = java.util.regex.Pattern.compile("(?:nexa )?(?<q>(?:el|la|los|las|mi|mis|ese|esa|este|esta|un|una) [a-zñ]+(?: (?:de|del|de la) [a-zñ]+)?)");
+    /** «Nexa, la tele»: nombra algo y no dice qué hacer. "" si dice algo más. No se le busca un camino por la pantalla: se pregunta. */
+    static String soloNombra(String texto) {
+        if (texto == null) return ""; java.util.regex.Matcher m = SOLO_NOMBRE.matcher(Encargos.igual(texto.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[¿?¡!.,]+", " ").replaceAll("\\s+", " ").trim()));
+        return m.matches() ? m.group("q").replaceFirst("^mi ", "tu ").replaceFirst("^mis ", "tus ") : "";
+    }
+
     static boolean cuento(String texto) {
         if (texto == null || texto.trim().isEmpty()) return false;
         String t = texto.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[!¡.]+", " ").replaceAll("\\s+", " ").trim(), con = t.replaceAll("[¿?]", "").trim(), l = Encargos.igual(con);
