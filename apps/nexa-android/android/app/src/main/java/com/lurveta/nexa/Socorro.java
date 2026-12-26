@@ -15,6 +15,12 @@ final class Socorro {
     /** ¿Ese «contacto» es en realidad la policía, la ambulancia, los bomberos o el número de emergencias? */
     static boolean servicio(String contacto) { String l = llano(contacto); return l.matches(ANTES + SERVICIO + DESPUES) || l.matches(".* y " + ANTES + SERVICIO + DESPUES); }
 
+    private static final String CENTRO = "(?:hospital|clinica|urgencias|cruz roja|(?:medic|doctor|enfermer)[oa]?s?|centro (?:medico|de salud|de urgencias)|puesto de salud|defensa civil)(?: (?:mas )?cercan[oa]| de turno| de urgencias| de urgencia)?";
+    /** ¿Pide un hospital o un médico cualquiera, sin nombre propio? «Mi médico» o «el doctor Pérez» son alguien suyo. */
+    static boolean salud(String contacto) { return llano(contacto).matches(ANTES + CENTRO + DESPUES); }
+    /** Lo pedido sin sus artículos: «un médico» → «médico». */
+    static String sinArticulo(String contacto) { return (contacto == null ? "" : contacto.trim()).replaceAll("(?i)^(?:(?:a|al|la|el|los|las|una|un|unos) )+", ""); }
+
     /** ¿Además pide ayuda («ayuda», «auxilio»)? «¿Me ayudas a llamar a la policía?» es pedir la llamada, no gritar ayuda. */
     static boolean grita(String texto) { return llano(texto).replaceAll("\\b(?:me |nos )?ayud(?:a|e|as|en|ame|eme|enme|anos) (?:a|con) .*", "").matches(".*\\b(?:ayuda|ayudame|ayudeme|ayudenme|ayudanos|auxilio|socorro)\\b.*"); }
 

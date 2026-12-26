@@ -17,6 +17,9 @@ String[][] donde = { { "co", "us", "America/New_York", "123" }, { "us", "co", "A
         for (String[] d : donde) ok("red " + d[0] + ", SIM " + d[1] + ", zona " + d[2] + " → " + Socorro.numero(Socorro.pais(d[0], d[1], d[2]), null), Socorro.numero(Socorro.pais(d[0], d[1], d[2]), null).equals(d[3]));
         java.util.List<String[]> bo = java.util.Arrays.asList(new String[] { "119", "" }, new String[] { "118", "a" }, new String[] { "110", "p" }), fr = java.util.Arrays.asList(new String[] { "18", "" }, new String[] { "112", "pa" }), co = java.util.Arrays.asList(new String[] { "112", "pa" }, new String[] { "911", "pa" });
         ok("la de Android confirma o escoge", Socorro.numero("bo", bo).equals("110") && Socorro.numero("fr", fr).equals("112") && Socorro.numero("co", co).equals("123") && Socorro.numero("us", co).equals("911"));
+        for (String c : new String[] { "hospital", "el hospital", "un hospital", "la cruz roja", "un médico", "una doctora", "un doctor", "urgencias", "a urgencias", "la clínica", "un enfermero", "centro de salud", "el centro médico", "la defensa civil", "un médico por favor", "hospital más cercano", "un médico urgente" }) ok("«" + c + "» es un servicio de salud cualquiera", Socorro.salud(c) && !Socorro.servicio(c));
+        for (String c : new String[] { "mi médico", "doctor Pérez", "la doctora Ana", "Hospital San José", "Clínica del Norte", "Mamita", "Medicina legal", "el doctor de mi mamá", "enfermera Luz", "" }) ok("«" + c + "» es alguien suyo", !Socorro.salud(c));
+        ok("sin artículo", Socorro.sinArticulo("un médico").equals("médico") && Socorro.sinArticulo("a la cruz roja").equals("cruz roja") && Socorro.sinArticulo("Ana").equals("Ana"));
         System.out.println("SOCORRO: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }
