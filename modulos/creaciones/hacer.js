@@ -69,4 +69,7 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
 /** Qué cambió de verdad, comparando lo que se lee de los dos. */
 const cambios = (antes, ahora) => documentos().cambios(antes, ahora);
 const documento = (clase, json) => documentos().documento(clase, json);
-module.exports = { REVISION, usd, CLASES, DOCUMENTOS, hacer, leido, noVa, cambios, documento, deModelo };
+/** Lo que se puede decir en cada lámina, para ensayarla. */
+const sinHueco = v => String(v || '').replace(/\[\[|\]\]/g, '').slice(0, 900);
+const ensayo = j => documentos().limpiarPres(j).laminas.map(l => ({ titulo: sinHueco(l.titulo), decir: sinHueco(l.decir) }));
+module.exports = { ensayo, REVISION, usd, CLASES, DOCUMENTOS, hacer, leido, noVa, cambios, documento, deModelo };

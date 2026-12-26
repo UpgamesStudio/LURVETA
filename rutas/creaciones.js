@@ -45,7 +45,7 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
     const publica = (c, entera = false) => {
         const estado = c.estado;
         return { id: c._id, clase: c.clase, estado, pedido: c.pedido, titulo: c.titulo || '', creada: c.creado, cambiada: c.cambiado, vence: c.vence, enlace: enlace(c), oculta: !!c.compartida?.oculta, faltan: c.faltan || [], archivo: c.nombre || null, laminas: c.laminas, version: c.version || 0, ...(estado === 'fallo' ? { error: c.error || FRASE.NO_SALIO } : {}), ...(estado === 'creando' && c.intentos > 1 ? { demorada: true } : {}), ...(estado === 'creando' ? { vuelta: c.vuelta || 1 } : {}),
-            ...(entera ? { voz: vozDe(c), revisada: c.revisada || 0, sinLograr: c.sinLograr || [], leer: c.leer || '', piezas: c.piezas || [], cambio: c.cambio || '', aviso: c.aviso || '', deshacer: !!c.hayAntes } : {}) };
+            ...(entera ? { voz: vozDe(c), revisada: c.revisada || 0, sinLograr: c.sinLograr || [], leer: c.leer || '', piezas: c.piezas || [], cambio: c.cambio || '', aviso: c.aviso || '', deshacer: !!c.hayAntes, ...(c.clase === 'presentacion' && c.json?.laminas ? { ensayo: H.ensayo(c.json) } : {}) } : {}) };
     };
     const mia = async req => { const c = esId(req.params.id) ? await R.una(req.usuario, req.params.id) : null; if (!c) throw new Fallo(404, 'NO_ESTA', 'Esa ya no está. Se borran solas a los 7 días.'); return c; };
     const lista = c => { if (!c.json) throw new Fallo(409, 'NO_LISTA', 'Todavía no está lista.'); return c; };

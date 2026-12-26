@@ -68,6 +68,7 @@ let guion = []; const vistos = []; llm.completar = async o => { vistos.push(o); 
         nota(p.estado === 'lista' && r.c === 200 && r.buf.subarray(0, cab.length).toString() === cab && /attachment/.test(r.h.get('content-disposition')), `${clase}: ${p.archivo}, ${(r.buf.length / 1024).toFixed(0)} KB`, p); D[clase].buf = r.buf;
         const v = await pide('jefe', 'GET', `/creaciones/${p.id}/vista?tema=oscuro`); nota(v.c === 200 && !/undefined|\[\[|NaN/.test(v.t), `${clase}: se ve antes de abrirlo`, (v.t.match(/.{60}(undefined|\[\[|NaN).{60}/) || [])[0]); D[clase].v = v.t;
     }
+    r = await pide('jefe', 'GET', `/creaciones/${D.presentacion.id}`); nota(r.b.creacion.ensayo?.length === M.p1.laminas.length && r.b.creacion.ensayo[0].decir.length > 20 && !/\[\[/.test(JSON.stringify(r.b.creacion.ensayo)), 'la presentación trae la nota de cada lámina, para ensayarla', r.b.creacion.ensayo?.[0]);
     nota(D.word.faltan.length === 5 && /<mark>tu nombre completo<\/mark>/.test(D.word.v) && /Faltan 5 datos/.test(D.word.v), 'lo que no sabe queda marcado y contado', D.word.faltan);
     nota(/\$ ?1\.415\.000/.test(D.excel.v) && /1\.415\.000/.test(D.excel.leer), 'el total lo saca el código');
     p = await cambia('jefe', D.excel.id, 'agrégale el celular 45 mil', M['x1-b']); nota(/Agregué: .*Celular.*45\.000.*1\.460\.000/.test(p.cambio), 'agrega la fila y dice el total nuevo', p.cambio);
