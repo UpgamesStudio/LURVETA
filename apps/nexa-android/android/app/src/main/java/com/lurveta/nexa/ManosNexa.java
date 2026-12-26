@@ -1032,6 +1032,7 @@ public class ManosNexa extends AccessibilityService {
     }
     /** Pruebas: lo que el panel «oye» llega por adb, y la interrupción también. */
     void oidoDePrueba(String texto, boolean eco) { if (panel != null) panel.oyoDePrueba(texto, eco); }
+    String motivoDePrueba() { return panel == null ? "" : panel.motivoDePrueba(); }
     void botonDePrueba(String dicho) { if (panel != null) panel.botonDePrueba(dicho); }
     void dialDePrueba(String que) { if (panel != null) panel.dialDePrueba(que); }
     void interrumpirVoz() { if (panel != null) panel.interrumpir(); }

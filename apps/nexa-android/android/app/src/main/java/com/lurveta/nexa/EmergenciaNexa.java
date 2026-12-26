@@ -56,8 +56,11 @@ final class EmergenciaNexa {
     private static volatile long lineaHasta;       // ofreció la línea de emergencias y espera el «sí»
     private boolean repetida;                      // ya preguntó dos veces
     /** ¿Tiene que seguir oyendo aunque la pantalla se apague? Con la ayuda en marcha, y mientras espera el «sí» para la línea de emergencias. */
-    static boolean oyeAOscuras() { long t = android.os.SystemClock.uptimeMillis(); return enCurso && t - enCursoDesde < 600000 || t < lineaHasta; }
-    private static volatile long enCursoDesde;     // nada queda oyendo a oscuras para siempre: vence a los diez minutos
+    static boolean oyeAOscuras() { long t = android.os.SystemClock.uptimeMillis(); return enCurso && t - enCursoDesde < pruebaVence || t < lineaHasta; }
+    private static volatile long enCursoDesde;     // lo último que pasó en la emergencia: marcar, una llamada viva, pasar al siguiente
+    /** Mientras la ayuda se mueve no vence; quieta diez minutos, deja de contar para oír a oscuras. Solo las pruebas lo acortan. */
+    static int pruebaVence = 600000;
+    private static void sigueViva() { enCursoDesde = android.os.SystemClock.uptimeMillis(); }
     private long llamadaDesde;
     // tres toques al volumen
     private int ultimaTecla, toques;
@@ -303,7 +306,7 @@ final class EmergenciaNexa {
     private void llamar() {
         if (!activa || turno >= cola.size()) return;
         final String[] k = cola.get(turno);
-        descolgado = false;
+        descolgado = false; sigueViva();
         llamadaDesde = System.currentTimeMillis();
         boolean sola = tiene(Manifest.permission.CALL_PHONE);
         Registro.i(TAG, "emergencia: llamando a " + k[0] + (sola ? "" : " (sin permiso para marcar sola: queda en el marcador)"));
@@ -343,7 +346,7 @@ final class EmergenciaNexa {
         @Override public void run() {
             if (!activa) return;
             boolean en = enLlamada();
-            if (en) descolgado = true;
+            if (en) { descolgado = true; sigueViva(); }
             if (descolgado && !en) { ui.postDelayed(EmergenciaNexa.this::colgo, 1800); return; }     // el registro de llamadas tarda un momento
             ui.postDelayed(this, 1000);
         }
@@ -352,7 +355,7 @@ final class EmergenciaNexa {
     // La llamada terminó: con duración 0 nadie contestó; con duración, se pregunta (el buzón de voz también «contesta»)
     private void colgo() {
         if (!activa || turno >= cola.size()) return;
-        final String[] k = cola.get(turno);
+        final String[] k = cola.get(turno); sigueViva();
         int duro = duracion(k[1]);
         if (pruebaDuracion > -2) { Registro.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
         Registro.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
@@ -381,7 +384,7 @@ final class EmergenciaNexa {
 
     private void siguiente(String porque) {
         if (!activa) return;
-        turno++;
+        turno++; sigueViva();
         if (turno < cola.size()) {
             String t = (porque.isEmpty() ? "" : porque + " ") + "Llamo a " + cola.get(turno)[0] + ".";
             Registro.i(TAG, "emergencia: sigue con " + cola.get(turno)[0]);

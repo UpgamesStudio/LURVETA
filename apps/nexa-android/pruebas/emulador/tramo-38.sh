@@ -41,3 +41,14 @@ echo "la línea, vencida: $(apagada_ya) $(oye_ahora)"; marca 'LA LINEA VENCE' "$
 decir 'nexa ayuda' 0; espera_n 'panel: escuchando' 1 30; $ADB shell input keyevent 4; sleep 1; gancho "--es oido 'cállate'" 2
 decir 'nexa apágalo' 0; espera_n 'panel: dice «¿Qué apago' 1 25; $ADB shell input keyevent 223; sleep 8
 echo "tras cerrar la pregunta de ayuda: $(apagada_ya) $(oye_ahora)"; marca 'CERRADA LA BURBUJA' "$F" 30; prende
+# La ayuda que se mueve no vence: con el plazo en 6 segundos, una llamada de más de 15 sigue contando, y la pregunta de después oye a oscuras.
+# Quieta (nadie contesta esa pregunta y no hay llamada), sí vence: se cierra el micrófono y sigue con lo que toca, no se queda callada
+motivo() { gancho "--es motivo 1" 1; $ADB logcat -d -s ManosNexa | grep -oE 'a oscuras: apagada=.*' | tail -1 | tr -d '\r'; }
+gancho "--es sos_contactos 'Mamita=3005550101'" 1; gancho "--es sos_duracion 6" 1; gancho "--es sos_vence 6000" 1; $ADB logcat -c || true
+decir 'nexa ayuda' 0; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 5; $ADB shell input keyevent 223; sleep 12
+echo "ayuda en llamada, a los 17 segundos con plazo de 6: $(apagada_ya) $(motivo)"
+$ADB emu gsm cancel 3005550101 || true; $ADB shell input keyevent KEYCODE_ENDCALL || true
+espera_n 'panel: escuchando (una respuesta)' 1 25; $ADB shell input keyevent 223; sleep 1
+echo "ayuda, pregunta si pudo hablar: $(apagada_ya) $(oye_ahora) $(motivo)"; sleep 9
+marca 'LA AYUDA NO VENCE' "$F|a oscuras: " 40
+gancho "--es sos_vence 600000" 1; gancho "--es sos_duracion -2" 1; gancho "--es sos_contactos ''" 1; prende

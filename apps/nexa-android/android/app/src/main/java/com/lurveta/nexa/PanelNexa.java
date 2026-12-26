@@ -320,6 +320,8 @@ final class PanelNexa {
         if (enLlamada() && (s.enUnaLlamada() || apagoEn > 0 && ahora - apagoEn < 60000)) return "una llamada";
         return ahora < oscuraHasta ? oscuraPor : null;
     }
+    /** Solo para las pruebas: el motivo que hay ahora. */
+    String motivoDePrueba() { return "apagada=" + apagada() + " motivo=" + motivoAOscuras(); }
     private boolean oyendoYa() { String e = hz == null ? "" : hz.estado(); return "oyendo".equals(e) || "preguntando".equals(e); }
     private final Runnable vigia = this::vigilaOscuro;
     private void vigilaOscuro() {
@@ -333,8 +335,9 @@ final class PanelNexa {
     private void cierraAOscuras(String porque) {
         Registro.i(TAG, porque);
         finCallado = false; tono(false, true); s.soltarEspera(); if (s.emergencia != null) s.emergencia.lineaLista();
-        if (alOir != null) { Oido o = alOir; alOir = null; sinTonoFin = false; o.dicho(""); }
+        final Oido o = alOir; alOir = null; sinTonoFin = false;
         oscuraHasta = 0; cerrarLaPersona();
+        if (o != null) ui.post(() -> o.dicho(""));         // después de cerrar: si era de una emergencia, sigue con el próximo contacto
     }
     private boolean finCallado;        // la despertaron y nadie pidió nada (música, gente hablando): se cierra sin sonar
     private void tono(boolean abre) { tono(abre, false); }
@@ -352,7 +355,7 @@ final class PanelNexa {
 
     /** Tras una orden, se queda oyendo un pedido más. Devuelve false si no conviene y el panel se cierra como siempre. */
     private boolean seguir() {
-        String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada"
+        String no = panel == null ? "sin panel" : escribiendo ? "está escribiendo" : !Ajustes.conversa(s) ? "apagada en los ajustes" : bloqueada() ? "pantalla bloqueada" : apagada() && motivoAOscuras() == null ? "pantalla apagada"
             : enLlamada() ? "hay una llamada" : s.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ? "sin micrófono" : null;
         if (no != null) { Registro.i(TAG, "conversación: no queda abierta, " + no); return false; }
         // Si sonaba algo de otra app antes de que ella hablara, o suena ahora, se mira otra vez un instante después antes
