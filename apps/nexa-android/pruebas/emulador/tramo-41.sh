@@ -10,8 +10,10 @@ webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/$QUIEN/
 pagina() { timeout 10 $ADB logcat -d | grep -o 'prueba: terminos [A-Z]*[^"]*' | sed 's/"[^"]*$//' | tail -n "${1:-20}"; }
 posts() { timeout 10 $ADB logcat -d | grep -c 'prueba: terminos POST'; }
 abre() { $ADB shell am start -W -n $QUIEN/com.lurveta.nexa.MainActivity > /dev/null 2>&1 || true; sleep "${1:-6}"; }
-mantener() {   # mantener 24|25 milisegundos
-  $ADB shell "input keyevent --duration $2 $1" > /dev/null 2>&1 || $ADB shell "input keyevent --longpress $1" || true; sleep 2
+mantener() {   # mantener 24|25 milisegundos. «input keyevent» del emulador no mantiene la tecla, así que la prueba la
+  # mantiene por dentro el tiempo exacto (el toque corto sí va con la tecla de verdad)
+  local q=bajar; [ "$1" = 24 ] && q=subir
+  gancho "--es tecla_terminos '$q $2'" 1; sleep $(( $2 / 1000 + 2 ))
 }
 preparar
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 1" 1

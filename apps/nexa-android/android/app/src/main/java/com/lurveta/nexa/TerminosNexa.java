@@ -137,7 +137,7 @@ final class TerminosNexa {
     }
 
     /** Desde MainActivity.dispatchKeyEvent. true: la tecla es de esta pantalla. */
-    static boolean tecla(Activity a, KeyEvent e) {
+    static boolean tecla(Context a, KeyEvent e) {
         int k = e.getKeyCode();
         if (!armada || (k != KeyEvent.KEYCODE_VOLUME_UP && k != KeyEvent.KEYCODE_VOLUME_DOWN)) return false;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {

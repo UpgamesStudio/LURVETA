@@ -110,6 +110,18 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("token")) Ajustes.sesion(app, i.getStringExtra("token"), i.getStringExtra("usuario"));
             // 0.7, lámina 9: la sesión de prueba entra con los Términos ya aceptados, salvo que el tramo pida probarlos («sin_terminos 1»)
             if (i.hasExtra("token") && BuildConfig.PUBLICA && !"1".equals(i.getStringExtra("sin_terminos"))) TerminosNexa.guardar(app, "T9.3-P4.8");
+            // Mantener la tecla de volumen un tiempo exacto («subir 3600»): el emulador no siempre deja mantenerla con «input»
+            if (i.hasExtra("tecla_terminos")) {
+                String[] t = i.getStringExtra("tecla_terminos").split(" ");
+                final int k = "subir".equals(t[0]) ? android.view.KeyEvent.KEYCODE_VOLUME_UP : android.view.KeyEvent.KEYCODE_VOLUME_DOWN;
+                final long ms = t.length > 1 ? Long.parseLong(t[1]) : 3600;
+                final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                final long d = android.os.SystemClock.uptimeMillis();
+                Log.i("ManosNexa", "prueba: mantengo «" + t[0] + "» " + ms + " ms");
+                h.post(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, d, android.view.KeyEvent.ACTION_DOWN, k, 0)));
+                h.postDelayed(() -> TerminosNexa.tecla(app, new android.view.KeyEvent(d, android.os.SystemClock.uptimeMillis(), android.view.KeyEvent.ACTION_UP, k, 0)), ms);
+                return;
+            }
             if (i.hasExtra("terminos_ver")) { Log.i("ManosNexa", "prueba: términos guardados=«" + TerminosNexa.guardada(app) + "»"); return; }
             if (i.hasExtra("terminos")) { TerminosNexa.guardar(app, i.getStringExtra("terminos")); Log.i("ManosNexa", "prueba: términos=" + TerminosNexa.guardada(app)); return; }
             Log.i("ManosNexa", "prueba: api=" + Ajustes.api(app));
