@@ -20,7 +20,7 @@ function cortados(json, visto) {
     const t = llano(visto), r = []; const ve = (v, k) => { if (r.length > 3 || ['voz', 'id', 'color', 'para_que', 'porque'].includes(k)) return; if (typeof v === 'string') { const l = llano(v); if (l.length > 60 && !t.includes(l.slice(-24).trim())) r.push(f(`Un texto quedó cortado porque es muy largo: «${v.slice(0, 50).trim()}…». Acórtalo o pártelo en dos.`, 2)); } else if (v && typeof v === 'object') for (const [q, x] of Object.entries(v)) ve(x, Array.isArray(v) ? k : q); };
     ve(json, ''); return r;
 }
-const comunes = (json, x) => { const r = []; if (/https?:\/\/|www\./i.test(x.leer)) r.push(f('Hay una dirección web escrita. Quítala: no la puedes comprobar.', 2)); if (x.voz.split(/\s+/).length > 75) r.push(f('Lo que dices al terminar es muy largo. Máximo 45 palabras.')); if (/lorem ipsum|texto de ejemplo|\bxxx+\b|undefined|\bnull\b/i.test(x.leer)) r.push(f('Quedó texto de relleno.', 3)); return r; };
+const comunes = (json, x) => { const r = []; if (/https?:\/\/|www\./i.test(x.leer)) r.push(f('Hay una dirección web escrita. Quítala: no la puedes comprobar.', 2)); if (x.voz.split(/\s+/).length > 75) r.push(f('Lo que dices al terminar es muy largo. Máximo 45 palabras.')); if (/lorem ipsum|texto de ejemplo|\bxxx+\b|undefined|\bnull\b/i.test(x.leer)) r.push(f('Quedó texto de relleno.', 3)); const inv = /\b(?:XYZ|ABC S\.?A\.?S?|Fulan[oa]|Pepito P[eé]rez|Juan P[eé]rez)\b/.exec(x.leer); if (inv) r.push(f(`«${inv[0]}» es un nombre inventado. Quítalo o márcalo como dato que falta.`, 3)); return r; };
 
 async function deArchivo(clase, json, x, doc) {
     const r = await doc.documento(clase, json); if (!r.ok) return [f('El archivo no se pudo armar.', 10)]; const L = r.limpio, res = []; for (const c of L.caidos || []) res.push(f(`Una parte de tipo «${c}» quedó vacía o mal llenada. Llénala bien o quítala.`, 2)); for (const a of L.avisos || []) res.push(f(`En la hoja: ${a}. Usa los nombres exactos de las columnas.`, 3));
@@ -43,10 +43,15 @@ async function comprobar(clase, json, x, pedido, { doc, vivo = true } = {}) {
     else {
         r.push(...comunes(json, x), ...cortados(json, x.leer + '\n' + (x.decir || ''))); if (vivo) r.push(...numeros(pedido, json, x.leer));
         if (clase === 'pagina') {
-            const p = Pagina.limpiar(json); for (const c of p.caidos) r.push(f(`Una parte de tipo «${c}» quedó vacía o mal llenada. Llénala bien o quítala.`, 2)); if (p.bloques.length < 2 && x.leer.length < 260) r.push(f('Quedó muy corta. Desarróllala más.', 2));
+            const p = Pagina.limpiar(json); for (const c of p.caidos) r.push(f(`Una parte de tipo «${c}» quedó vacía o mal llenada. Llénala bien o quítala.`, 2)); if (p.bloques.length < 2 && x.leer.length < 260 && !p.bloques.some(b => ['cuentas', 'evento', 'tabla', 'marcar', 'formula'].includes(b.tipo))) r.push(f('Quedó muy corta. Desarróllala más.', 2));
             const n = vivo ? cuantas(pedido, 'preguntas') : 0, hay = p.bloques.reduce((a, b) => a + (b.preguntas?.length || 0), 0); if (n && hay < Math.min(n, 12)) r.push(f(`Pidió ${n} preguntas y hay ${hay}.`, 3));
+            if (vivo && /\biva\b/.test(llano(pedido)) && !/\bsin (?:el )?iva\b/.test(llano(pedido)) && p.bloques.some(b => b.tipo === 'cuentas') && !p.bloques.some(b => b.tipo === 'cuentas' && b.ip)) r.push(f('Pidió IVA y no está en la cuenta. Pon iva_pct: 19 si no dijo otro.', 3));
             for (const b of p.bloques) if (b.tipo === 'tabla' && b.filas.flat().filter(c => c === '—').length > b.filas.length) r.push(f('La tabla tiene muchas casillas vacías.', 2));
-        } else { r.push(...await deArchivo(clase, json, x, doc)); if (clase === 'presentacion' && vivo) { const n = cuantas(pedido, 'laminas|diapositivas|hojas|slides'); if (n && Math.abs(x.laminas - n) > 1) r.push(f(`Pidió ${n} láminas y hay ${x.laminas}.`, 2)); } }
+        } else {
+            // La fecha de una carta es la de hoy, no la del día que se pide (pasó en la prueba real)
+            const de = q => (/(\d{1,2}) de ([a-z]+)/.exec(llano(q)) || [])[0], hoy = de(new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', timeZone: 'America/Bogota' }).format(new Date()));
+            if (vivo && json.clase === 'carta' && de(json.lugar_y_fecha) && de(json.lugar_y_fecha) !== hoy && !llano(pedido).includes('fecha')) r.push(f(`La carta se escribe hoy: en lugar_y_fecha va ${hoy}.`, 2));
+            r.push(...await deArchivo(clase, json, x, doc)); if (clase === 'presentacion' && vivo) { const n = cuantas(pedido, 'laminas|diapositivas|hojas|slides'); if (n && Math.abs(x.laminas - n) > 1) r.push(f(`Pidió ${n} láminas y hay ${x.laminas}.`, 2)); } }
     }
     return r.sort((a, b) => b.peso - a.peso);
 }

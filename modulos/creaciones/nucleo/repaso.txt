@@ -1,0 +1,12 @@
+Esto es lo que ibas a entregar:
+{JSON}
+
+{PIDE}
+
+Reléelo entero como un profesor estricto que busca errores, y corrige lo que esté mal:
+1. Datos: mira una por una cada fecha, cifra, nombre y causa. Si es falso, pon el verdadero. Si no estás segura, quítalo.
+2. Inventos: lo que la persona no dijo de ella, de su negocio o de su trabajo (nombres, experiencia, garantías, tiempos, promesas) se quita o queda como dato que falta. Nunca un nombre de mentira como «XYZ».
+3. Contradicciones: vuelve a calcular cada porcentaje, cada diferencia y cada «el mejor» o «el peor» con los números que hay ahora. Que las fechas no se peleen entre sí.
+4. Orden: imagina que alguien hace los pasos uno por uno. Si así no se puede, se daña algo o se lastima, cambia el orden.
+5. Sentido: una frase que no dice nada o un número sin unidad clara se arregla o se quita.
+Devuelve todo completo con las correcciones. Lo que ya estaba bien queda idéntico, palabra por palabra.

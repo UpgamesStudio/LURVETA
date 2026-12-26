@@ -7,10 +7,10 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const Pagina = require('./nucleo/pagina'), { ESQUEMA } = require('./nucleo/esquema-pagina'), { ESQUEMA3D } = require('./nucleo/esquema-3d'), { ESQUEMA_DOC, ESQUEMA_HOJA, ESQUEMA_PRES } = require('./nucleo/esquema-doc');
-const { revisar } = require('./nucleo/filtro');
+const { revisar } = require('./nucleo/filtro'), { ordenar } = require('./nucleo/ordenar');
 const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOCUMENTOS = ['word', 'pdf', 'excel', 'presentacion'];
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
-const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') };
+const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') }, REPASO = texto('repaso.txt');
 const ESQ = { pagina: ESQUEMA, modelo: ESQUEMA3D, word: ESQUEMA_DOC, pdf: ESQUEMA_DOC, excel: ESQUEMA_HOJA, presentacion: ESQUEMA_PRES };
 const TOPE = { pagina: 3000, modelo: 8000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
 // Se cargan al usarlos: con la función apagada no ocupan memoria
@@ -59,17 +59,25 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
     // gratis, probado el 26 dic 2026): se le deja escribir lo que quepa. Con pago por uso el cupo es mucho mayor y manda TOPE.
     const cabe = pide => Math.max(2000, Math.min(TOPE[clase], (llm.cupoMinuto?.() || 8000) - Math.ceil((sistema.content.length + pide.length + JSON.stringify(ESQ[clase]).length) / 3.2) - 50));
     let mejor = null, sinMejora = 0; const peso = l => l.reduce((a, x) => a + x.peso, 0);
+    const pedirle = async (pide, esfuerzo) => { const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: clase, forma: ESQ[clase] }, maxTokens: cabe(pide), temperatura: 0.3, esfuerzo, timeout: 75_000 }); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; } return r; };
+    // Un dato roto no tumba nada: se intenta otra vez
+    const mirar = async r => { const j = ordenar(clase, require('../nexus/llm').parsearJSON(r.mensaje?.content)); if (!j) return {}; try { const x = await leido(clase, j); return { x, j, fallas: x.ok ? await comprobar(clase, j, x, pedido, { doc: esDoc ? documentos() : null, vivo: !anterior }) : null }; } catch (_) { return {}; } };
     for (let v = 1; v <= topes.vueltas; v++) {
         await alVivir(v);
-        const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: clase, forma: ESQ[clase] }, maxTokens: cabe(pide), temperatura: 0.3, esfuerzo: clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low', timeout: 75_000 });
+        const r = await pedirle(pide, clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low');
         if (!r) return mejor || { ok: false, motivo: 'SIN_IA', uso };
-        uso.vueltas = v; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0;
-        const j = require('../nexus/llm').parsearJSON(r.mensaje?.content); let x = null, fallas = null;
-        if (j) try { x = await leido(clase, j); if (x.ok) fallas = await comprobar(clase, j, x, pedido, { doc: esDoc ? documentos() : null, vivo: !anterior }); } catch (_) { x = null; }   // un dato roto no tumba nada: se intenta otra vez
+        const { x, j, fallas } = await mirar(r);
         if (x?.veto) return mejor || { ok: false, veto: x.veto, motivo: 'NO_VA', uso };
         if (x?.ok && fallas && (!mejor || peso(fallas) < peso(mejor.fallas))) { mejor = { ...x, json: j, uso, fallas }; sinMejora = 0; } else sinMejora++;
         if (mejor && !mejor.fallas.length || sinMejora >= topes.sinMejora || Date.now() - t0 > topes.ms || usd(uso) >= tope) break;
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
+    }
+    // Lo que el código no puede saber (un dato falso, un invento, un porcentaje viejo, unos pasos en mal orden) lo relee ella una vez.
+    // En Excel los números los saca el código, y en 3D no hay datos que releer.
+    if (mejor && !['modelo', 'excel'].includes(clase) && uso.vueltas < topes.vueltas && Date.now() - t0 <= topes.ms && usd(uso) < tope) {
+        await alVivir(uso.vueltas + 1);
+        const r = await pedirle(REPASO.replace('{PIDE}', () => anterior ? `Antes ya existía y la persona pidió solo este cambio: ${cambio}` : `La persona pidió: ${quiere}`).replace('{JSON}', () => JSON.stringify(mejor.json)), 'medium'), q = r ? await mirar(r) : {};
+        if (q.x?.ok && q.fallas && peso(q.fallas) <= peso(mejor.fallas)) mejor = { ...q.x, json: q.j, uso, fallas: q.fallas, releida: true };
     }
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }
