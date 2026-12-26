@@ -1,6 +1,6 @@
 /**
  * Aceptación de Términos y Privacidad (banner «Antes de continuar»): versiones en sincronía con los
- * documentos, constancia por cuenta y sesión contra MongoDB en memoria y el HTML de la biblioteca.
+ * documentos, constancia por cuenta y sesión (la web pregunta por sesión; la app, por cuenta) contra MongoDB en memoria y el HTML de la biblioteca.
  * Autónomo: `node test/aceptacionLegal.test.js` (o `npm test`).
  */
 'use strict';
@@ -43,6 +43,7 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         assert.ok(html.includes('lurveta-legal.css'));
         const js = leer('public/js/11-bienvenida.js');
         assert.ok(!/ugBienvAnim|UG_AB|\/ab\/evento/.test(js), 'sin la animación ni la prueba A/B');
+        for (const x of [js, leer('public/script.js')]) assert.ok(/r\.ok && d\.enSesion && d\.version === TERMINOS_VERSION/.test(x) && !/d\.aceptada/.test(x), 'la biblioteca mira la sesión, no la cuenta');
         assert.ok(!/UG_INVITADO\s*\|\|/.test(js), 'los invitados no quedan excluidos');
     });
 
@@ -71,7 +72,7 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         });
         await test('una sesión nueva todavía no aceptó', async () => {
             const r = await pedir(t1);
-            assert.equal(r.status, 200); assert.equal(r.d.aceptada, false); assert.equal(r.d.version, Version.VERSION);
+            assert.equal(r.status, 200); assert.deepEqual([r.d.aceptada, r.d.enSesion, r.d.anterior], [false, false, null], 'cuenta nueva: nunca aceptó nada'); assert.equal(r.d.version, Version.VERSION);
             assert.match(r.cc, /no-store/);
         });
         await test('sin aceptación explícita o con otra versión no cuenta', async () => {
@@ -88,7 +89,7 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             assert.equal(c.version, Version.VERSION); assert.equal(c.terminos, Version.TERMINOS); assert.equal(c.privacidad, Version.PRIVACIDAD);
             assert.equal(c.sesion, Aceptacion.huella(t1)); assert.ok(!JSON.stringify(c).includes(t1), 'el token no se guarda');
             assert.ok(c.fecha instanceof Date && c.emitida instanceof Date); assert.equal(c.navegador, 'prueba/1.0');
-            assert.equal((await pedir(t1)).d.aceptada, true);
+            assert.deepEqual([(await pedir(t1)).d.aceptada, (await pedir(t1)).d.enSesion], [true, true]);
         });
         await test('repetir en la misma sesión (o en dos pestañas a la vez) no duplica ni cambia la primera fecha', async () => {
             const antes = (await Modelo.findOne({ usuario: 'ana' }).lean()).fecha.getTime();
@@ -96,13 +97,53 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             assert.equal(await Modelo.countDocuments({ usuario: 'ana' }), 1);
             assert.equal((await Modelo.findOne({ usuario: 'ana' }).lean()).fecha.getTime(), antes);
         });
-        await test('cada inicio de sesión (y cada cuenta) pide su propia aceptación', async () => {
-            const t2 = sesion('ana', { n: 2 }), otra = sesion('beto');
-            assert.equal((await pedir(t2)).d.aceptada, false, 'nuevo login de la misma cuenta');
-            assert.equal((await pedir(otra)).d.aceptada, false, 'otra cuenta');
+        await test('en otra sesión de la misma cuenta: la app no la repite y la biblioteca sí, como siempre', async () => {
+            const t2 = sesion('ana', { n: 2 }), r = await pedir(t2);
+            assert.deepEqual([r.d.aceptada, r.d.enSesion, r.d.anterior], [true, false, null]); assert.ok(r.d.fecha);
             await pedir(t2, 'POST', { version: Version.VERSION, acepto: true });
             assert.equal(await Modelo.countDocuments({ usuario: 'ana' }), 2);
-            assert.equal((await pedir(t1)).d.aceptada, true, 'la sesión anterior conserva su constancia');
+            for (const t of [t1, t2]) assert.equal((await pedir(t)).d.enSesion, true, 'cada sesión conserva su constancia');
+        });
+        await test('otra cuenta no hereda nada, ni aunque mande el nombre de quien ya aceptó', async () => {
+            const beto = sesion('beto'), r = await pedir(beto);
+            assert.deepEqual([r.d.aceptada, r.d.enSesion, r.d.anterior], [false, false, null]);
+            await pedir(beto, 'POST', { version: Version.VERSION, acepto: true, usuario: 'caro' });
+            assert.equal((await pedir(sesion('caro'))).d.aceptada, false);
+        });
+        await test('quien aceptó una versión anterior vuelve a aceptar, y se sabe cuál fue', async () => {
+            const vieja = (version, dias) => ({ usuario: 'dani', version, terminos: '9', privacidad: '4', sesion: 'x' + dias, fecha: new Date(Date.now() - dias * 864e5) });
+            await Modelo.create([vieja('T9.1-P4.6', 40), vieja('T9.2-P4.7', 9)]);
+            const t = sesion('dani'), r = await pedir(t);
+            assert.deepEqual([r.d.aceptada, r.d.enSesion, r.d.anterior, r.d.fecha], [false, false, 'T9.2-P4.7', null]);
+            await pedir(t, 'POST', { version: Version.VERSION, acepto: true });
+            const d = (await pedir(sesion('dani', { n: 2 }))).d; assert.deepEqual([d.aceptada, d.anterior], [true, null]);
+            assert.equal(await Modelo.countDocuments({ usuario: 'dani' }), 3, 'las constancias viejas se quedan');
+        });
+        await test('un nombre que fue de otra cuenta, ya eliminada, empieza de cero', async () => {
+            const uid = hace => Math.floor((Date.now() - hace * 864e5) / 1000).toString(16).padStart(8, '0') + '0'.repeat(16);
+            await Modelo.create({ usuario: 'eva', version: Version.VERSION, terminos: '9', privacidad: '4', sesion: 'vieja', fecha: new Date(Date.now() - 100 * 864e5) });
+            assert.equal((await pedir(sesion('eva', { uid: uid(200) }))).d.aceptada, true, 'la cuenta que aceptó');
+            const n = (await pedir(sesion('eva', { uid: uid(1) }))).d; assert.deepEqual([n.aceptada, n.anterior], [false, null], 'la cuenta nueva con ese nombre');
+        });
+        await test('si no se pudo guardar, no responde bien', async () => {
+            const t = sesion('fabio'), original = Modelo.findOneAndUpdate, cuerpo = { version: Version.VERSION, acepto: true };
+            const con = devuelve => { Modelo.findOneAndUpdate = () => ({ select: () => ({ lean: devuelve }) }); };
+            try {
+                for (const falla of [async () => { throw new Error('sin base'); }, async () => null]) { con(falla); const r = await pedir(t, 'POST', cuerpo); assert.equal(r.status, 500); assert.equal(r.d.success, false); }
+            } finally { Modelo.findOneAndUpdate = original; }
+            assert.equal((await pedir(t)).d.aceptada, false);
+            assert.equal((await pedir(t, 'POST', cuerpo)).status, 200); assert.equal((await pedir(t)).d.aceptada, true);
+        });
+        await test('la app recibe qué leer en voz alta y qué abrir, y su «sí» queda como de la app', async () => {
+            const t = sesion('ciega'), con = (metodo, cuerpo) => fetch(`${base}/legal/aceptacion?nexa_v=20&nexa_c=publica`, { method: metodo, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}`, Origin: 'https://localhost' }, body: cuerpo && JSON.stringify(cuerpo) }).then(r => r.json());
+            const d = await con('GET');
+            assert.deepEqual(d.documentos.map(x => [x.id, x.version]), [['terminos', Version.TERMINOS], ['privacidad', Version.PRIVACIDAD]]);
+            assert.ok(d.documentos.every(x => x.url.startsWith('https://lurveta.com/public/') && fs.existsSync(path.join(raiz, new URL(x.url).pathname))), 'los documentos existen');
+            assert.ok(d.resumen.length >= 5 && d.resumen.every(x => x.length <= 260 && /[.]$/.test(x) && !/[*<>_]/.test(x)), 'frases cortas y sin símbolos, para oírlas');
+            assert.ok(/18 años/.test(d.resumen.join(' ')) && /emergencia/.test(d.resumen.join(' ')));
+            for (const x of ['terminos_condiciones.html', 'politica-privacidad.html']) assert.ok(leer('public/' + x).includes(d.contacto), 'el mismo correo de los documentos');
+            assert.equal((await con('POST', { version: d.version, acepto: true })).success, true);
+            assert.equal((await Modelo.findOne({ usuario: 'ciega' }).lean()).origen, 'app Nexa 20');
         });
     } finally {
         server.close();

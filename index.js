@@ -1402,6 +1402,10 @@ app.use(VersionApp.RUTAS_APP, versionApp.exigir);
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)
+require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
+require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
+require('./rutas/casa').registrar(app, { verificarToken, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
+require('./rutas/creaciones').registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl: API_URL_SELF });   // Nexa 0.7: páginas, modelos 3D y documentos; apagado mientras NEXA_CREACIONES no sea 1
 // ================================================================================================
 
 // ========== MEJORAS v2 ==========
@@ -1430,6 +1434,8 @@ const tienda = require('./rutas/tienda').registrar(app, {
 });
 live.alRevertir((captureId, sancionar) => tienda.revertir(captureId, 'PayPal', sancionar));
 live.alCompletar((orderID, usuario) => tienda.completarPayPal(orderID, usuario));
+// Comprar un plan en la ventana de Mercado Pago o PayPal, desde la app de Nexa o la web (mismo precio y misma entrega que la tienda)
+require('./rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal: live.paypal, mongoose, urlApi: () => API_URL_SELF, notificacionMP: tienda.notificacionMP, logger });
 // Usos extra de los Lurs: estilo, apoyar, revisión prioritaria, misiones (Super Chat está en live)
 require('./rutas/business').registrar(app, { verificarToken, verificarAdmin, Usuario, Juego, logger });
 // Números en tiempo real: panel admin (GET /admin/panel/vivo) y MCP de solo lectura para Claude (/mcp/<LURVETA_MCP_TOKEN>)

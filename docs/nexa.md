@@ -74,3 +74,52 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
 - `node test/nexa-inteligencia.test.js`: intención, las 10 preguntas de referencia en modo respaldo, fallos simulados del proveedor y conocimiento. Con `NEXA_EVAL_REAL=1` (y clave del proveedor) repite las 10 preguntas contra el modelo real, gratis y Premium; `NEXA_EVAL_PAUSA_MS` espacia las llamadas si la clave tiene poco cupo.
+
+## La Nexa pública (0.7)
+
+La app sale del mismo código en dos versiones: la de **prueba** (solo la cuenta del dueño, sin límites) y la **pública**. La
+pública se presenta con el canal `publica` (cabecera `X-Nexa-Canal` o `?nexa_c=`). Mientras `NEXA_PUBLICA` no sea `1`, nada
+cambia: todo sigue siendo solo del dueño.
+
+- **Planes** (`modulos/nexus/planApp.js`): los de Lurveta. La lista `FUNCIONES` dice qué plan trae cada función y si ya
+  `existe`; lo que no existe no se muestra ni se puede usar. Toda la asistencia es `gratis`. `GET /nexus/app/plan`.
+- **Asistencia** (`POST /nexus/pantalla` y `POST /nexus/asistir`): no gasta los mensajes de conversar. Tope aparte contra
+  abusos por cuenta y día de Colombia. `asistir` recibe el texto de la pantalla y no lo guarda (antes iba por
+  `/nexus/chat` y quedaba 30 días en el historial).
+- **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
+  guardar el historial.
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos y creaciones
+  de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
+  nueva que guarde algo se suma ahí.**
+- **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
+  publicar. `GET /nexus/publica` da la página de descarga sin sesión.
+- **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
+  candado.
+
+- **Comprar un plan** (`modulos/compras.js`, `rutas/compras.js`): la ventana de Mercado Pago (Checkout Pro: tarjeta, PSE o
+  saldo; sin efectivo) o de PayPal. El precio lo pone la tienda y el plan lo entrega la tienda, una vez por pago. Se enciende
+  con el aviso del proveedor o preguntándole con nuestro token, nunca porque lo diga la app. Una compra viva por cuenta; con un
+  pago en revisión no se abre otro. Las compras vivas se revisan solas cada minuto, por si el aviso no llega.
+  En la web (`public/upgames-pagos.js`) los planes siguen cobrándose con tarjeta en el formulario de Mercado Pago y con el botón de
+  PayPal, y suman «PSE o saldo de Mercado Pago», que abre esta misma ventana y vuelve a `biblioteca.html?compra=ID`. Antes de cobrar
+  un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago de ese plan en revisión o por confirmar: con uno así, no se
+  cobra otro. Los pagos con tarjeta y PayPal de la web los sigue `modulos/pagosPorConfirmar.js`: quedan anotados antes de pedirlos,
+  se vuelve a preguntar por ellos hasta saber cómo terminaron y, pasado su plazo, se puede volver a pagar y salen en el panel.
+  La ventana de Mercado Pago está apagada hasta poner `TIENDA_PSE=1`, en la web y en la app: mientras tanto solo la abre la cuenta del
+  dueño. Lo ya empezado termina y se entrega aunque se apague.
+  Antes de cobrar algo que la cuenta acaba de recibir, o un plan cuando hay otro sin resolver, el servidor pregunta (`preguntar` en
+  `rutas/tienda.js`): responde 409 con `pregunta: { texto, boton, si }` y solo cobra si la misma petición se repite con ese valor en
+  `si: [...]`. La web y la app muestran el texto y dos botones; `POST /tienda/ventana` también lo hace. Al quedar pagado un plan, la
+  ventana que estuviera abierta para él se cierra o no se cobra. Si aun así
+  entran dos pagos, se entregan los dos y Empresa lo avisa en el panel (`LiveTx.dobleDe`) con las referencias; nada se devuelve solo.
+
+| Variable (todas opcionales) | Efecto |
+|---|---|
+| `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `TIENDA_PSE=1` | Ofrece PSE, saldo y tarjeta en la página de Mercado Pago, en la web y en la app. Sin ella, la app cobra solo con PayPal |
+| `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
+| `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
+| `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
+| `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
+| `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
+| `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |

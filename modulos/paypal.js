@@ -66,24 +66,51 @@ function crear(config, getToken, { transporte } = {}) {
     }
 
     /** Crea una orden. Devuelve el orderID o lanza un error con .status. */
-    async function crearOrden({ usuario, referencia, usd, descripcion }) {
+    const crearOrden = async o => (await nuevaOrden(o)).id;
+    /** La misma orden, para abrirla en la ventana de PayPal y volver (app de Nexa). → { id, url } */
+    async function crearOrdenConVuelta(o) {
+        const r = await nuevaOrden(o), url = (r.links || []).find(l => l.rel === 'approve' || l.rel === 'payer-action')?.href || '';
+        if (!/^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//.test(url)) { const e = new Error('PayPal no pudo abrir la ventana de pago. Inténtalo de nuevo.'); e.status = 502; throw e; }
+        return { id: r.id, url };
+    }
+    async function nuevaOrden({ usuario, referencia, usd, descripcion, vuelta, cancelar }) {
         const r = await req('POST', '/v2/checkout/orders', {
             intent: 'CAPTURE',
             purchase_units: [{ reference_id: referencia, custom_id: usuario, description: descripcion.slice(0, 127), amount: { currency_code: 'USD', value: usd.toFixed(2) } }],
-            application_context: { brand_name: 'Lurveta', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' },
+            application_context: { brand_name: 'Lurveta', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW', ...(vuelta ? { return_url: vuelta, cancel_url: cancelar || vuelta } : {}) },
         }, { 'PayPal-Request-Id': `ug-${usuario}-${referencia}-${Date.now()}`.slice(0, 108) });
         if (r.status !== 201 || !r.data.id) {
             const e = new Error('PayPal no pudo crear la orden'); e.status = 502; e.detalle = JSON.stringify(r.data).slice(0, 300); throw e;
         }
-        return r.data.id;
+        return r.data;
+    }
+
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, creada } o null si PayPal no respondió. */
+    async function consultarOrden(orderID) {
+        if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
+        const r = await req('GET', `/v2/checkout/orders/${orderID}`);
+        if (r.status !== 200) return null;
+        const pu = r.data?.purchase_units?.[0];
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', creada: r.data?.create_time || null };
+    }
+
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, usuario, creada } o null si PayPal no respondió. */
+    async function consultarOrden(orderID) {
+        if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
+        const r = await req('GET', `/v2/checkout/orders/${orderID}`);
+        if (r.status === 404) return { estado: 'VOIDED', captura: '', referencia: '', usuario: '', creada: null };   // PayPal borra las que nadie cobró
+        if (r.status !== 200) return null;
+        const pu = r.data?.purchase_units?.[0];
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', usuario: pu?.custom_id || '', creada: r.data?.create_time || null };
     }
 
     /**
      * Verifica dueño, producto y monto de la orden y la captura (idempotente si
-     * ya estaba capturada). Devuelve { captura, referencia }.
+     * ya estaba capturada). Devuelve { captura, referencia, creada }.
      * `validarRef(ref)` decide si la referencia corresponde a lo que se compra.
+     * `antesDeCobrar({ referencia, creada })` corre solo si todavía no se ha cobrado; si lanza, no se cobra.
      */
-    async function capturar(orderID, { usuario, validarRef, usd }) {
+    async function capturar(orderID, { usuario, validarRef, usd, antesDeCobrar }) {
         const fallo = (status, msg, extra = {}) => { const e = new Error(msg); e.status = status; Object.assign(e, extra); return e; };
         if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) throw fallo(400, 'Orden no válida');
         const o = await req('GET', `/v2/checkout/orders/${orderID}`);
@@ -95,16 +122,17 @@ function crear(config, getToken, { transporte } = {}) {
 
         let captura = pu.payments?.captures?.[0];
         if (o.data.status !== 'COMPLETED') {
+            await antesDeCobrar?.({ referencia: pu.reference_id, creada: o.data.create_time || null });
             const c = await req('POST', `/v2/checkout/orders/${orderID}/capture`, {}, { 'PayPal-Request-Id': `ug-cap-${orderID}` });
             if (c.status !== 201 && c.status !== 200) {
                 const rechazo = c.data?.details?.[0]?.issue === 'INSTRUMENT_DECLINED';
-                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, detalle: JSON.stringify(c.data).slice(0, 300) });
+                throw fallo(402, rechazo ? 'Tu banco o PayPal rechazó el pago. Prueba con otra tarjeta.' : 'No se pudo completar el pago', { reintentar: rechazo, incierto: c.status >= 500, detalle: JSON.stringify(c.data).slice(0, 300) });
             }
             captura = c.data.purchase_units?.[0]?.payments?.captures?.[0];
         }
         if (!captura || captura.status !== 'COMPLETED' || Math.abs(parseFloat(captura.amount?.value) - monto) > 0.001)
             throw fallo(402, 'El pago quedó pendiente en PayPal. Se acreditará cuando se confirme.', { detalle: captura?.status });
-        return { captura, referencia: pu.reference_id };
+        return { captura, referencia: pu.reference_id, creada: o.data.create_time || null };
     }
 
     /**
@@ -153,7 +181,7 @@ function crear(config, getToken, { transporte } = {}) {
         return { estado: '', item: r.data?.transaction_status || '', itemId: r.data?.payout_item_id || itemId, error: '', procesado: r.data?.time_processed || '' };
     }
 
-    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
+    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, crearOrdenConVuelta, consultarOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
 }
 
 module.exports = { crear };

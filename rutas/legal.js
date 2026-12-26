@@ -1,15 +1,22 @@
 /**
- * Aceptación de los Términos y la Privacidad desde la biblioteca (banner «Antes de continuar»).
+ * Aceptación de los Términos y la Privacidad: la biblioteca (banner «Antes de continuar») y la app de Nexa.
  *
- *   GET  /legal/aceptacion  → { version, aceptada, fecha }   ¿esta sesión ya aceptó la versión vigente?
+ *   GET  /legal/aceptacion  → { version, aceptada, anterior, enSesion, fecha, documentos, resumen, contacto }
+ *        aceptada: la CUENTA ya aceptó la versión vigente, en cualquier sesión. Es lo que mira la app.
+ *        anterior: la última versión anterior que aceptó la cuenta («T9.3-P4.8»), o null si nunca aceptó o ya aceptó la vigente.
+ *        enSesion: esta sesión ya la aceptó. Es lo que mira la biblioteca, que la pide en cada inicio de sesión.
+ *        documentos, resumen y contacto: para que la app los muestre y los lea en voz alta sin escribirlos adentro.
  *   POST /legal/aceptacion  { version, acepto: true }       registra la constancia (cuenta + sesión)
  *
- * Solo cuenta una aceptación explícita: sin `acepto: true` o con una versión que no es la
- * vigente no se guarda nada. Los invitados aceptan en su navegador (no hay cuenta a la que asociarla).
+ * Solo cuenta una aceptación explícita: sin `acepto: true` o con una versión que no es la vigente (409) no se guarda nada, y
+ * solo responde bien cuando la constancia quedó guardada. Los invitados aceptan en su navegador (no hay cuenta a la que asociarla).
  */
 'use strict';
 
 const Aceptacion = require('../modulos/aceptacionLegal');
+
+/** La app dice su versión en la dirección (?nexa_v=) o, desde su parte nativa, en una cabecera. Solo sirve para saber de dónde vino. */
+const deLaApp = req => { const v = String(req.query?.nexa_v ?? req.get('x-nexa-version') ?? ''); return /^\d{1,7}$/.test(v) ? `app Nexa ${v}` : null; };
 
 function registrar(app, { verificarToken, tokenDePeticion, ipDe = req => req.ip, mongoose, logger }) {
     const Modelo = Aceptacion.modelo(mongoose);
@@ -19,8 +26,9 @@ function registrar(app, { verificarToken, tokenDePeticion, ipDe = req => req.ip,
     app.get('/legal/aceptacion', verificarToken, async (req, res) => {
         sinCache(res);
         try {
-            const c = await Aceptacion.buscar(Modelo, req.usuario, tokenDePeticion(req));
-            res.json({ success: true, version: VERSION, aceptada: !!c, fecha: c?.fecha || null });
+            const { DOCUMENTOS, RESUMEN_APP, CONTACTO } = Aceptacion.Version;
+            const [c, cuenta] = await Promise.all([Aceptacion.buscar(Modelo, req.usuario, tokenDePeticion(req)), Aceptacion.deLaCuenta(Modelo, req.usuario, req.userTokenData?.uid)]);
+            res.json({ success: true, version: VERSION, aceptada: !!(c || cuenta.vigente), anterior: c ? null : cuenta.anterior, enSesion: !!c, fecha: c?.fecha || cuenta.vigente, documentos: DOCUMENTOS, resumen: RESUMEN_APP, contacto: CONTACTO });
         } catch (e) {
             logger.error(`[legal] consultar aceptación: ${e.message}`);
             res.status(503).json({ success: false, error: 'No se pudo comprobar la aceptación. Reintenta.' });
@@ -36,9 +44,10 @@ function registrar(app, { verificarToken, tokenDePeticion, ipDe = req => req.ip,
         try {
             const c = await Aceptacion.registrar(Modelo, {
                 usuario: req.usuario, token: tokenDePeticion(req), datosToken: req.userTokenData,
-                ip: ipDe(req), navegador: req.get('user-agent'), origen: req.get('origin'),
+                ip: ipDe(req), navegador: req.get('user-agent'), origen: deLaApp(req) || req.get('origin'),
             });
-            res.json({ success: true, version: VERSION, fecha: c?.fecha || new Date() });
+            if (c?.version !== VERSION) throw new Error('la constancia no quedó guardada');
+            res.json({ success: true, version: VERSION, fecha: c.fecha });
         } catch (e) {
             logger.error(`[legal] registrar aceptación de @${req.usuario}: ${e.message}`);
             res.status(500).json({ success: false, error: 'No se pudo registrar tu aceptación. Reintenta.' });

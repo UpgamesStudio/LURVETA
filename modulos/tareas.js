@@ -236,6 +236,7 @@ function iniciarJobsAutomaticos() {
             ]);
             logger.info(`JOB 8 Inactividad: ${usuariosEliminados.deletedCount} cuentas y ${juegosEliminados.deletedCount} juegos eliminados`);
             // Sus espacios Business (si falla, la reconciliación periódica de Business lo termina)
+            await require('./nexus/cuentaNexa').borrar(nombres, { cierre: true }).catch(e => logger.warn(`JOB 8 Nexa: ${e.message}`));
             await require('./business').alEliminarCuentas(usuariosInactivos.map(u => u._id)).catch(e => logger.warn(`JOB 8 Business: ${e.message}`));
         } catch (err) { logger.error(`JOB 8 Error: ${err.message}`); }
     }

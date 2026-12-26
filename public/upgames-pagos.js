@@ -3,6 +3,7 @@
    Métodos, en este orden:
      1. 💳 Tarjeta de crédito o débito — Mercado Pago (Card Payment Brick);
         si Mercado Pago no está activo, el botón de tarjeta de PayPal.
+        En los planes Premium, además, «PSE o saldo de Mercado Pago»: se paga en la página de Mercado Pago y se vuelve solo.
      2. PayPal.
      3. Lurs (los comprados y los ganados como creador: una sola moneda).
    Los formularios de tarjeta los dibujan Mercado Pago / PayPal: los datos de la
@@ -11,6 +12,7 @@
      UGPagos.pagar(el, { producto: 'plan:pase30', alExito })
      UGPagos.tienda(el, { alComprar })        // paquetes de Lurs
      UGPagos.planes(el, { alComprar })        // Premium
+     UGPagos.vuelta(id)                       // al volver de la página de Mercado Pago (?compra=ID)
      UGPagos.pagar(el, { producto: 'business:<espacio>:<plan>', alExito })   // plan Business: solo tarjeta (Mercado Pago), precio cotizado por el servidor
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -55,6 +57,9 @@
   .ugp-msg{font-size:.8rem;color:#A3A8B6;text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);margin:0}
   .ugp-msg.warn{color:#ffd27a;background:rgba(255,204,77,.08);border:1px solid rgba(255,204,77,.22)}
   .ugp-msg.ok{color:#7ff0b5;background:rgba(50,213,131,.1);border:1px solid rgba(50,213,131,.3)}
+  .ugp-preg{padding:16px;border-radius:14px;background:rgba(255,204,77,.08);border:1px solid rgba(255,204,77,.32);display:flex;flex-direction:column;gap:10px}
+  .ugp-preg p{margin:0;color:#fff;font-size:1rem;line-height:1.45;font-weight:600;outline:none;border-radius:6px}.ugp-preg p:focus-visible{box-shadow:0 0 0 2px #ffd27a}
+  .ugp-preg .ugp-alt{justify-content:center;min-height:48px;text-align:center}
   .ugp-load{height:48px;border-radius:24px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.1),rgba(255,255,255,.05));background-size:200% 100%;animation:ugpSk 1.2s infinite}
   @keyframes ugpSk{to{background-position:-200% 0}}
   .ugp-alt{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;text-align:left}
@@ -89,8 +94,10 @@
     no_disponible: 'El procesador de pagos no responde en este momento. Inténtalo de nuevo en unos minutos.',
   };
 
+  let desfase = null;   // hora del servidor menos el reloj interno de la página (que no cambia si alguien mueve la hora del celular)
+  const horaServidor = () => desfase == null ? undefined : Math.round(desfase + performance.now());
   let cat = null, nexaTexto = '50 mensajes de Nexa cada 3 horas (hasta 700 por semana)';   // los límites de Nexa Premium los fija el servidor (/tienda/catalogo)
-  const catalogo = () => (cat = cat || api('/tienda/catalogo').then(c => { nexaTexto = c?.nexaPremium?.texto || nexaTexto; return c; }).catch(e => { cat = null; throw e; }));
+  const catalogo = () => (cat = cat || api('/tienda/catalogo').then(c => { nexaTexto = c?.nexaPremium?.texto || nexaTexto; if (c?.ahora) desfase = c.ahora - performance.now(); return c; }).catch(e => { cat = null; throw e; }));
   const UGPAGOS_NEXA = () => nexaTexto;
   // Compatibilidad: el live usaba /live/config
   const config = catalogo;
@@ -181,6 +188,13 @@
     try { [c, est] = await Promise.all([catalogo(), est ? Promise.resolve(est) : (token() ? api('/tienda/mi-plan').catch(() => null) : null)]); }
     catch (e) { if (vigente()) el.innerHTML = '<p class="ugp-msg warn">' + esc(e.message) + '</p>'; return; }
     if (!vigente()) return;
+    // Un pago del plan en revisión (PSE, banco): no se ofrece pagar otra vez hasta que respondan. Otro plan sí: el servidor pregunta antes
+    if (opts.producto.startsWith('plan:') && c.metodos?.ventana && token()) {
+      const r = await api('/tienda/ventana').catch(() => null);
+      if (!vigente()) return;
+      if (r?.compra?.estado === 'pendiente' && r.compra.producto === opts.producto) return enRevision(el, r.compra, vigente, opts);
+    }
+    const abierta = horaServidor();   // cuándo se abrió esta pantalla: el servidor pregunta antes de cobrar algo que ya se recibió después
     const m = c.metodos, producto = opts.producto, biz = producto.startsWith('business:');
     // Plan Business: el precio lo fija el servidor con el plan del panel admin; se paga solo con Mercado Pago
     let cot = null;
@@ -190,6 +204,28 @@
       if (!vigente()) return;
     }
     const aviso = msg => { if (!vigente()) return; el.querySelector('[data-ugp="aviso"]').innerHTML = msg ? `<p class="ugp-msg warn">${esc(msg)}</p>` : ''; (opts.alError || (() => {}))(msg); };
+    /** La pregunta del servidor antes de cobrar, en la misma pantalla. El foco va al texto: ningún botón queda elegido. → true solo si toca el sí */
+    const preguntar = q => new Promise(resolver => {
+      const caja = vigente() && el.querySelector('[data-ugp="aviso"]');
+      if (!caja) return resolver(false);
+      caja.innerHTML = `<div class="ugp-preg" role="group" aria-labelledby="ugp-preg-t"><p id="ugp-preg-t" tabindex="-1">${esc(q.texto)}</p>
+        <button type="button" class="ugp-alt" data-r="no">No, no cobrar</button><button type="button" class="ugp-alt" data-r="si">${esc(q.boton)}</button></div>`;
+      const texto = caja.querySelector('p');
+      caja.querySelectorAll('button').forEach(b => { b.onclick = () => { aviso(''); caja.tabIndex = -1; caja.focus({ preventScroll: true }); resolver(b.dataset.r === 'si'); }; });
+      texto.scrollIntoView({ block: 'center' }); texto.focus({ preventScroll: true });
+    });
+    /** Cobra; si el servidor pregunta algo antes, lo muestra y solo sigue con un sí, que vale para esta compra. `otra`: se llama antes de repetir. */
+    async function cobrar(ruta, cuerpo, otra, si = []) {
+      for (;;) {
+        try { return await api(ruta, { method: 'POST', body: { ...cuerpo(), abierta, si } }); }
+        catch (e) {
+          const q = e.data?.pregunta;
+          if (!q || si.includes(q.si)) throw e;
+          if (!(await preguntar(q))) { e.message = 'No se te cobró nada.'; throw e; }
+          si.push(q.si); otra?.();
+        }
+      }
+    }
     const exito = d => { if (!vigente()) { celebrar(d, producto); return; } if (d?.hasta && producto.startsWith('plan:')) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
       el.querySelector('[data-ugp="aviso"]').innerHTML = '<p class="ugp-msg ok">✅ ¡Pago confirmado!</p>';
       celebrar(d, producto); opts.alExito?.(d); };
@@ -225,7 +261,7 @@
 
     el.innerHTML = `<div class="ugp">
       ${resumen}
-      <div data-ugp="aviso"></div>
+      <div data-ugp="aviso" aria-live="polite"></div>
       ${puedeUC ? `<button type="button" class="ugp-alt ugp-uc" data-ugp="upcoins" ${ucs.total < precioUC ? 'disabled' : ''}>
         <span class="e">🪙</span><span>Pagar con Lurs<small>${ucs.total < precioUC ? `Tienes ${fmt(Math.floor(ucs.total))} · te faltan ${fmt(Math.ceil(precioUC - ucs.total))}` : `Tienes ${fmt(Math.floor(ucs.total))}`}${ucs.bloqueadas ? ' · los ganados están reservados por un retiro pendiente' : ''}</small></span><span class="p">${fmt(precioUC)} Lurs</span></button>` : ''}
       ${conDinero ? (tarjeta ? `<div class="ugp-card">
@@ -236,6 +272,7 @@
         <div class="ugp-brands"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>DÉBITO</span></div>
         <div data-ugp="tarjeta" class="ugp-mp"><div class="ugp-load"></div></div>
       </div>` : `<p class="ugp-msg warn">${esc(MOTIVOS[c.pagos] || MOTIVOS.sin_configurar)}</p>`) : ''}
+      ${plan && m.ventana ? `<button type="button" class="ugp-alt" data-ugp="ventana"><span class="e">🏦</span><span>${m.mercadopago?.moneda === 'COP' ? 'PSE o saldo de Mercado Pago' : 'Saldo de Mercado Pago'}<small>Pagas en la página de Mercado Pago y vuelves aquí</small></span><span class="p">${localP ? esc(local(localP, m.mercadopago.moneda)) : `US$${usd.toFixed(2)}`}</span></button>` : ''}
       ${conDinero && !biz && m.paypal && m.tarjeta === 'mercadopago' ? `<div class="ugp-or">o</div>${usdPP > neto + 0.004 ? `<p class="ugp-msg">Con PayPal: <b>US$${usdPP.toFixed(2)}</b>${comision(usdPP, 'PayPal')}</p>` : ''}<div data-ugp="paypal"></div>` : ''}
       ${conDinero && tarjeta ? `<p class="ugp-safe">🔒 Pago cifrado. ${tarjeta === 'mercadopago' ? 'Mercado Pago' : 'PayPal'} procesa tu tarjeta: Lurveta nunca ve ni guarda sus datos.</p>` : ''}
       ${!conDinero && ucs.total < precioUC ? `<button type="button" class="ugp-alt" data-ugp="recargar"><span class="e">➕</span><span>Conseguir Lurs<small>Desde US$5 con tarjeta o PayPal</small></span></button>` : ''}
@@ -249,12 +286,25 @@
     let claveUC = uid();
     if (bUC) bUC.onclick = async () => {
       bUC.disabled = true;
-      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC } })); claveUC = uid(); }
+      try { exito(await cobrar('/tienda/pagar', () => ({ producto, metodo: 'upcoins', clave: claveUC }), () => { claveUC = uid(); })); claveUC = uid(); }
       catch (e) { if (definitivo(e)) claveUC = uid(); aviso(e.message); bUC.disabled = false; }
     };
     const bRec = el.querySelector('[data-ugp="recargar"]');
     if (bRec) bRec.onclick = () => tienda(el, { alComprar: () => pagar(el, opts) });
     if (!conDinero) return;
+
+    // PSE y saldo: la página de Mercado Pago. Al volver (?compra=ID) se le pregunta al servidor cómo quedó.
+    const bV = el.querySelector('[data-ugp="ventana"]');
+    if (bV) bV.onclick = async () => {
+      if (!token()) return aviso('Inicia sesión para pagar.');
+      bV.disabled = true; bV.setAttribute('aria-busy', 'true');
+      try { const d = await cobrar('/tienda/ventana', () => ({ producto, medio: 'mercadopago', canal: 'web' }));
+        if (!/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//.test(d.url || '')) throw new Error('No se pudo abrir Mercado Pago. Inténtalo en un momento.');
+        location.assign(d.url); setTimeout(() => { bV.disabled = false; bV.removeAttribute('aria-busy'); }, 6000); }
+      catch (e) { bV.disabled = false; bV.removeAttribute('aria-busy');
+        if (e.data?.code === 'PAGO_PENDIENTE' && e.data.compra && vigente()) return enRevision(el, e.data.compra, vigente, opts);
+        aviso(e.message); }
+    };
 
     // Tarjeta con Mercado Pago (Card Payment Brick)
     const caja = el.querySelector('[data-ugp="tarjeta"]');
@@ -305,7 +355,7 @@
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
-                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP } })
+                return cobrar('/pagos/mp/pagar', () => ({ producto, formData, clave: claveMP }), () => { claveMP = uid(); })
                   .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else { claveMP = uid(); exito(d); } })
                   .catch(e => { if (definitivo(e)) claveMP = uid(); aviso(e.message); throw e; });
               },
@@ -329,10 +379,20 @@
         const pp = await cargarPayPal(cfgLive.paypal.clientId);
         if (!vigente()) return;
         ppCaja.innerHTML = '';
+        let orden = null, si = [], lista = false;
         const comunes = {
-          createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto } })).orderID,
+          // La orden se pide al tocar, antes de abrir la ventana: si no se puede cobrar o hay algo que preguntar, se dice aquí
+          onClick: async (_, actions) => {
+            if (lista) { lista = false; return actions.resolve(); }   // ya dijo que sí y la orden está hecha
+            let pregunto = false; aviso(''); si = [];
+            try { orden = (await cobrar('/tienda/paypal/orden', () => ({ producto }), () => { pregunto = true; }, si)).orderID; }
+            catch (e) { aviso(e.message); return actions.reject(); }
+            if (!pregunto) return actions.resolve();
+            lista = true; aviso('Listo. Toca otra vez el botón de PayPal para pagar.'); return actions.reject();
+          },
+          createOrder: async () => orden,
           onApprove: async (data, actions) => {
-            try { exito(await api('/tienda/paypal/capturar', { method: 'POST', body: { orderID: data.orderID } })); }
+            try { exito(await cobrar('/tienda/paypal/capturar', () => ({ orderID: data.orderID }), null, si)); }
             catch (e) { if (e.data?.reintentar) return actions.restart(); aviso(e.message); }
           },
           onError: err => { diag('boton_error', err?.message || err); aviso('No se pudo procesar el pago. Intenta de nuevo o usa otra tarjeta.'); },
@@ -347,6 +407,66 @@
         }
       } catch (e) { ppCaja.innerHTML = `<p class="ugp-msg warn">${esc(e.message)}</p>`; }
     }
+  }
+
+  /** En lugar de los medios de pago, cuando ya hay uno en revisión. */
+  function enRevision(el, compra, vigente, opts) {
+    el.innerHTML = `<div class="ugp"><div class="ugp-msg warn" role="status"><b>Tu pago está en revisión</b><br>${esc(compra.nombre || 'Premium')} · ${esc(local(compra.monto, compra.moneda))}. Tu plan se enciende solo cuando lo aprueben. No pagues otra vez.</div>
+      <button type="button" class="ugp-alt" data-ugp="mirar"><span class="e">🔄</span><span>Ver cómo va</span></button></div>`;
+    const b = el.querySelector('[data-ugp="mirar"]');
+    b.onclick = async () => {
+      b.disabled = true;
+      const r = await api(`/tienda/ventana/${encodeURIComponent(compra.id)}`).catch(() => null);
+      if (!vigente()) return;
+      if (r?.compra?.estado === 'pendiente' || !r) { b.disabled = false; b.querySelector('span:last-child').textContent = r ? 'Sigue en revisión. Ver otra vez' : 'No pude revisar. Intentar otra vez'; return; }
+      if (r.compra.estado === 'aprobada') { const d = await planListo(r.compra); if (vigente()) opts.alExito?.(d); return; }
+      pagar(el, opts);
+    };
+  }
+  /** El plan ya está encendido en el servidor: se lee de allí y se celebra. */
+  async function planListo(compra) {
+    const mio = await api('/tienda/mi-plan').catch(() => null), d = { estado: 'aprobado', hasta: mio?.plan?.hasta || null, monedasRegalo: compra.regalo };
+    if (d.hasta) try { localStorage.setItem('ug_pase_hasta', localStorage.getItem('user_admin') + '|' + (+new Date(d.hasta))); } catch (_) {}
+    if (d.hasta) celebrar(d, compra.producto); else cartel('⭐', '¡Pago confirmado!', 'Tu plan ya está activo.');
+    return d;
+  }
+  function cartel(ic, titulo, texto, boton = 'Entendido', alCerrar) {
+    document.getElementById('ugp-vuelta')?.remove();
+    const o = document.createElement('div');
+    o.id = 'ugp-vuelta'; o.className = 'ugp-fiesta'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', titulo);
+    o.innerHTML = `<div class="ugp-fiesta-c"><div class="ugp-fiesta-ic" aria-hidden="true">${ic}</div><b aria-live="polite">${esc(titulo)}</b><p>${esc(texto)}</p><button type="button">${esc(boton)}</button></div>`;
+    const b = o.querySelector('button');
+    b.onclick = () => { o.remove(); alCerrar?.(); };
+    document.body.appendChild(o); b.focus();
+    return o;
+  }
+  /**
+   * De vuelta de la página de Mercado Pago. Lo que diga la dirección no vale: se le pregunta al servidor, y este al proveedor.
+   * alReintentar: abrir otra vez los planes. → el último estado visto
+   */
+  async function vuelta(id, { alReintentar, cada = 4000, veces = 20 } = {}) {
+    if (!/^[a-f\d]{24}$/.test(String(id || ''))) return null;
+    estilos();
+    if (!token()) { cartel('👋', 'Inicia sesión para ver tu pago', 'Entra con la cuenta con la que pagaste. Si el pago pasó, tu plan se enciende solo.'); return null; }
+    let abierto = true; const cerrar = () => { abierto = false; };
+    cartel('⏳', 'Revisando tu pago…', 'Le estamos preguntando a Mercado Pago. Toma unos segundos.', 'Seguir en Lurveta', cerrar);
+    let estado = null;
+    for (let i = 0; i < veces && abierto; i++) {
+      let c = null;
+      try { c = (await api(`/tienda/ventana/${id}`)).compra; }
+      catch (e) { if (e.status === 404 || e.status === 401) { cartel('👋', 'No encontramos ese pago en tu cuenta', 'Entra con la cuenta con la que pagaste.'); return null; } }
+      if (c) {
+        const era = estado; estado = c.estado;
+        if (!abierto && estado !== 'aprobada') return estado;   // la persona cerró el aviso: no se le vuelve a poner encima
+        if (estado === 'aprobada') { document.getElementById('ugp-vuelta')?.remove(); await planListo(c); return estado; }
+        if (estado === 'rechazada') { cartel('💳', 'El pago no pasó', `${c.motivo || 'El banco lo rechazó.'} No se cobró nada.`, 'Elegir cómo pagar', alReintentar); return estado; }
+        if (estado === 'cancelada' || estado === 'vencida') { cartel('↩️', 'No se hizo el pago', c.motivo || 'No se cobró nada.', 'Elegir cómo pagar', alReintentar); return estado; }
+        if (estado === 'pendiente' && era !== 'pendiente' && abierto) cartel('🏦', 'Tu pago está en revisión', 'Tu plan se enciende solo cuando lo aprueben. Puedes seguir en Lurveta. No pagues otra vez.', 'Entendido', cerrar);
+        if (estado === 'abierta' && i >= 2) { cartel('↩️', 'Todavía no vemos el pago', 'Si no pagaste, no se cobró nada. Si ya pagaste, tu plan se enciende solo en unos minutos.', 'Elegir cómo pagar', alReintentar); return estado; }
+      }
+      await new Promise(r => setTimeout(r, cada));
+    }
+    return estado;
   }
 
   /** Compatibilidad con la página puente anterior (PayPal con órdenes propias). */
@@ -404,5 +524,5 @@
     });
   }
 
-  window.UGPagos = { api, config, catalogo, pagar, desmontar, botones, tienda, planes, creditosIA, fmt, uid };
+  window.UGPagos = { api, config, catalogo, pagar, vuelta, desmontar, botones, tienda, planes, creditosIA, fmt, uid };
 })();

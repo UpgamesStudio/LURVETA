@@ -32,6 +32,10 @@ const Esquema = new mongoose.Schema({
     canales: { business: { type: Boolean, default: false }, lurveta: { type: Boolean, default: false } },
     familia: { type: [{ usuario: String, nombre: String, _id: false }], default: [] },
     nombre:  { type: String, default: DUENO_DEFECTO },        // cómo lo llama Nexa («Jhonatan»)
+    neutro:  { type: Boolean, default: false },               // app pública: sin suponer si es hombre o mujer ni el país
+    // 0.7, Avanzado: cómo le habla a cada quien. `*` es la gente nueva. Lo dictó el dueño y se borra al apagar, como lo demás
+    fino:    { type: Boolean, default: false },
+    tratos:  { type: [{ usuario: String, nombre: String, usted: Boolean, corto: Boolean, carino: Boolean, recado: Boolean, dato: String, _id: false }], default: [] },
     callados:{ type: [String], default: [] },                 // pidieron que Nexa no les escriba más
     avisados:{ type: [String], default: [] },                 // ya se le avisó de su urgencia
 }, { collection: 'nexa_ausencias', timestamps: false });
@@ -54,7 +58,7 @@ const limpiarNombre = s => String(s ?? '').replace(/[^\p{L} '.-]+/gu, ' ').repla
 const handle = s => String(s ?? '').toLowerCase().trim().replace(/^@/, '').slice(0, 40);
 
 /** Encender o apagar. → el estado como lo ve la app */
-async function poner(usuario, b = {}) {
+async function poner(usuario, b = {}, { dueno = true, fino = false } = {}) {
     if (b.encendida === false) return apagar(usuario);
     const ahora = Date.now();
     let hasta = typeof b.hasta === 'number' ? b.hasta : Date.parse(b.hasta || '');
@@ -64,10 +68,13 @@ async function poner(usuario, b = {}) {
     if (!canales.business && !canales.lurveta) return { ok: false, status: 400, code: 'SIN_CANAL', error: 'Dime qué contesto: Business, Lurveta o los dos.' };
     const familia = (Array.isArray(b.familia) ? b.familia : []).slice(0, 30).map(f => typeof f === 'string' ? { usuario: handle(f), nombre: '' } : { usuario: handle(f?.usuario), nombre: limpiarNombre(f?.nombre) })
         .filter(f => /^[a-z0-9._-]{2,40}$/.test(f.usuario));
-    const nombre = limpiarNombre(b.nombre) || DUENO_DEFECTO;
+    // Cada quien con su nombre: el del dueño de Lurveta nunca sale en la cuenta de otra persona
+    const nombre = limpiarNombre(b.nombre) || (dueno ? DUENO_DEFECTO : limpiarNombre(usuario.replace(/[._\d-]+/g, ' ')) || 'la persona a la que le escribes');
+    const tratos = !fino ? [] : (Array.isArray(b.tratos) ? b.tratos : []).slice(0, 40).map(x => { const c = Atender.tratoLimpio(x); return c && { ...c, usuario: x?.usuario === '*' ? '*' : handle(x?.usuario), nombre: limpiarNombre(x?.nombre) }; })
+        .filter(x => x && (x.usuario === '*' || /^[a-z0-9._-]{2,40}$/.test(x.usuario)));
     const previa = await NexaAusencia().findOne({ usuario }).lean();
     const sigue = previa && +new Date(previa.hasta) > ahora;
-    await NexaAusencia().updateOne({ usuario }, { $set: { hasta: new Date(hasta), canales, familia, nombre, ...(sigue ? {} : { desde: new Date(ahora), callados: [], avisados: [] }) } }, { upsert: true });
+    await NexaAusencia().updateOne({ usuario }, { $set: { hasta: new Date(hasta), canales, familia, nombre, fino, tratos, neutro: !dueno, ...(sigue ? {} : { desde: new Date(ahora), callados: [], avisados: [] }) } }, { upsert: true });
     if (canales.lurveta) activas.set(usuario, hasta); else activas.delete(usuario);
     return estado(usuario);
 }
@@ -80,7 +87,7 @@ async function apagar(usuario) {
 async function estado(usuario) {
     const a = await NexaAusencia().findOne({ usuario, hasta: { $gt: new Date() } }).lean();
     if (!a) return { ok: true, encendida: false };
-    return { ok: true, encendida: true, desde: a.desde, hasta: a.hasta, canales: a.canales, familia: a.familia.map(f => f.usuario), nombre: a.nombre };
+    return { ok: true, encendida: true, desde: a.desde, hasta: a.hasta, canales: a.canales, familia: a.familia.map(f => f.usuario), nombre: a.nombre, fino: a.fino === true, tratos: (a.tratos || []).length };
 }
 /** ¿Está encendido para este canal? (para /nexus/atender) */
 async function encendida(usuario, canal) {
@@ -148,15 +155,17 @@ async function responder(dueno, persona) {
     filas.reverse();
     const ultimo = filas[filas.length - 1];
     if (!ultimo || ultimo.de !== persona || new Date(ultimo.fecha) < desde) return;   // nunca empieza ni contesta lo viejo
-    const conversacion = filas.map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
+    // Lo que Nexa dijo en otra ausencia no cuenta: cada vez se presenta de nuevo, para que sepan quién les contesta
+    const conversacion = filas.filter(m => !m.deNexa || new Date(m.fecha) >= desde).map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
         texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : '') }));
     const deNexa = await Mensaje.countDocuments({ de: dueno, para: persona, deNexa: true, fecha: { $gte: desde } });
     const fam = a.familia.find(f => f.usuario === persona);
-    const v = Atender.validar({ voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : '', dueno: a.nombre, conversacion, deNexa });
+    const trato = (a.tratos || []).find(x => x.usuario === persona) || (fam ? null : (a.tratos || []).find(x => x.usuario === '*')) || null;
+    const v = Atender.validar({ trato, voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : trato && trato.usuario !== '*' ? (trato.nombre || '') : '', dueno: a.nombre, conversacion, deNexa, neutro: a.neutro === true });
     if (!v) return;
     const r = await Atender.atender(v);
     let respuesta = r.respuesta;
-    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} Si es una emergencia, llama también al 123.`;
+    const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
     if (r.aviso && !a.avisados.includes(persona)) {
         const urgente = !!r.urgente;
