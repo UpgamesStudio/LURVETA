@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Nexa · El futuro te escucha</title>
+<!-- Un solo shader dibuja el campo de teclas, el aro, el teléfono y su reflejo; la pantalla del teléfono son las tomas de capturar.js. render(t) es exacto. ?v=1&t=12 → un instante -->
+<style>
+@font-face{font-family:Outfit;font-weight:400 600;src:url(../../apps/nexa-android/www/orbita/outfit.woff2)}
+*{box-sizing:border-box;margin:0}html,body{background:#000;overflow:hidden}
+#film{position:relative;width:1080px;height:1920px;overflow:hidden;color:#F4F1EC;font-family:Outfit;-webkit-font-smoothing:antialiased}
+#film>*{position:absolute;left:0;top:0}canvas{display:block}
+.t{position:absolute;left:0;width:1080px;text-align:center;font-weight:500;letter-spacing:-.025em;line-height:1.08}
+.t .r{display:block;white-space:nowrap}.t .p{display:inline-block}.t em{font-style:normal;color:#F2A65A}
+.d{font-weight:400;letter-spacing:0;color:#9A948C}
+</style></head><body><div id="film"><canvas id="gl" width="1080" height="1920"></canvas><div id="textos"></div></div>
+<script type="module">
+const W=1080,H=1920,TAU=Math.PI*2,$=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+window.DURACION=52.5;window.FPS=30;
+const ci=x=>x<0?0:x>1?1:x,pr=(t,a,d)=>ci((t-a)/d),mix=(a,b,k)=>a+(b-a)*k,sal=x=>1-(1-x)**4,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,suave=x=>x*x*(3-2*x);
+const S=(a,b)=>a.map((v,i)=>v+b[i]),R=(a,b)=>a.map((v,i)=>v-b[i]),E=(a,k)=>a.map(v=>v*k),P=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],U=a=>E(a,1/Math.hypot(...a)),L=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
+
+const FS=`#version 300 es
+precision highp float;out vec4 o;
+uniform vec2 uRes,uJit;uniform vec3 uCam;uniform mat3 uRot,uAR,uTR;uniform float uFov,uT,uOnda,uLuz;
+uniform vec4 uPt;uniform float uPtE;                 // el punto: centro, radio y brillo
+uniform vec3 uAc,uTc;uniform vec4 uA,uM;              // aro: radio, grosor, medio hueco, visible · marcas: voz, visible, ángulo del hueco
+uniform vec2 uTel;uniform sampler2D uTex,uGli;        // teléfono: luz, pantalla
+const float PI=3.14159265;const vec3 AMB=vec3(.887,.381,.102),CRE=vec3(.905,.880,.840);
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+// el estudio que se refleja en metal, vidrio y laca: un techo de luz y dos franjas altas
+vec3 est(vec3 d){float v=.010+.05*smoothstep(-.2,1.,d.y);v+=1.9*smoothstep(.52,.80,d.y)*smoothstep(.95,.25,abs(d.x));float a=atan(d.x,d.z);v+=1.5*(exp(-pow((a-1.25)/.13,2.))+.8*exp(-pow((a+1.45)/.09,2.)))*smoothstep(-.35,.05,d.y)*smoothstep(.95,.5,d.y);v+=.8*exp(-pow((abs(a)-2.7)/.16,2.))*smoothstep(-.1,.2,d.y);return v*vec3(1.,.965,.92);}
+float dA(vec3 p){float c=cos(uM.z),s=sin(uM.z);p.xy=vec2(p.x*c+p.y*s,-p.x*s+p.y*c);p.y=abs(p.y);   // hueco hacia +x
+  float g=uA.z;vec2 e=vec2(cos(g),sin(g));float k=(p.y*e.x<p.x*e.y)?dot(p.xy,e):length(p.xy);return sqrt(max(0.,dot(p,p)+uA.x*uA.x-2.*uA.x*k))-uA.y;}
+float dT(vec3 p){vec2 e=abs(p.xy)-vec2(.5,1.082)+.15;float r=length(max(e,0.))+min(max(e.x,e.y),0.)-.15;vec2 w=vec2(r+.030,abs(p.z)-.014);return min(max(w.x,w.y),0.)+length(max(w,0.))-.030;}
+float marcas(vec2 p){float a=mod(atan(p.y,p.x)-uM.z,2.*PI),h=uA.z*.55+.09,n=72.,st=2.*PI/n;float g=(floor(a/st)+.5)*st,u=(g-h)/(2.*PI-2.*h);if(u<0.||u>1.)return 0.;float e=pow(sin(PI*u),.6),v=uM.x*e*pow(abs(sin(u*17.+uT*6.)*.6+sin(u*41.-uT*9.)*.4),1.3);
+  float r=length(p),b=a-g;vec2 q=vec2(r*cos(b),r*sin(b));float r0=uA.y+uA.x*1.058,r1=r0+uA.x*(.019+.27*v);q.x-=clamp(q.x,r0,r1);float d=length(q),w=uA.x*.0105,s=max(uA.x*.004,.0012);return smoothstep(w+s,w-s,d)*mix(.22,1.,smoothstep(.02,.09,v));}
+vec3 pant(vec2 q,float lod){vec2 u=q/vec2(.478,1.0344)*.5+.5;vec3 k=lod<.5?textureGrad(uTex,u,vec2(.0009,0),vec2(0,.00042)).rgb:textureLod(uTex,u,lod).rgb;return pow(k,vec3(2.2));}
+vec3 medio(){return pow(textureLod(uTex,vec2(.5),10.).rgb,vec3(2.2))*uTel.y;}
+// teléfono, aro, punto y marcas. Devuelve color y distancia (1e9 si no toca nada)
+vec4 cosas(vec3 ro,vec3 rd,float tmx,float bor){float tm=tmx;int ob=0;vec3 c=vec3(0);
+  {vec3 q=ro-uPt.xyz;float b=dot(q,rd),k=b*b-dot(q,q)+uPt.w*uPt.w;if(uPt.w>0.&&k>0.){float t=-b-sqrt(k);if(t>0.&&t<tm){tm=t;ob=3;}}}
+  if(uA.w>0.){vec3 p=(ro-uAc)*uAR,d=rd*uAR;float B=uA.x+uA.y+.01,b=dot(p,d),k=b*b-dot(p,p)+B*B;if(k>0.){float t=max(0.,-b-sqrt(k)),f=min(tm,-b+sqrt(k));for(int i=0;i<64&&t<f;i++){float s=dA(p+d*t);if(s<.0007){tm=t;ob=1;break;}t+=s;}}}
+  if(uTel.x+uTel.y>0.){vec3 p=(ro-uTc)*uTR,d=rd*uTR;vec3 iv=1./d,n1=-iv*p,k1=abs(iv)*vec3(.505,1.087,.05),a=n1-k1,z=n1+k1;float t=max(max(a.x,a.y),max(a.z,0.)),f=min(min(z.x,z.y),min(z.z,tm));for(int i=0;i<60&&t<f;i++){float s=dT(p+d*t);if(s<.0005){tm=t;ob=2;break;}t+=s;}}
+  if(ob==1){vec3 p=(ro+rd*tm-uAc)*uAR;vec2 e=vec2(.0015,0);vec3 n=uAR*normalize(vec3(dA(p+e.xyy)-dA(p-e.xyy),dA(p+e.yxy)-dA(p-e.yxy),dA(p+e.yyx)-dA(p-e.yyx)));vec3 rf=reflect(rd,n);float fr=pow(1.-max(dot(n,-rd),0.),4.);
+    float lu=.30+.55*max(0.,dot(n,normalize(vec3(-.35,.75,.6))))+.12*n.y;vec3 lp=uPt.xyz-(ro+rd*tm);float dl=length(lp);c=CRE*lu*1.04+est(rf)*(.05+.35*fr)+AMB*uPtE*max(0.,dot(n,lp/dl)*.6+.4)*.30/(1.+30.*dl*dl);c=mix(c,CRE*1.0,uA.w<1.?1.-uA.w:0.);c*=min(1.,uLuz);}
+  else if(ob==3){vec3 n=(ro+rd*tm-uPt.xyz)/uPt.w;c=AMB*min(uPtE,1.12)*(.72+.40*max(0.,dot(n,normalize(vec3(-.35,.75,.6)))));}
+  else if(ob==2){vec3 p=(ro+rd*tm-uTc)*uTR,v=rd*uTR;vec2 e=vec2(.0008,0);vec3 nl=normalize(vec3(dT(p+e.xyy)-dT(p-e.xyy),dT(p+e.yxy)-dT(p-e.yxy),dT(p+e.yyx)-dT(p-e.yyx)));vec3 n=uTR*nl,rf=reflect(rd,n);float fr=pow(1.-max(dot(n,-rd),0.),5.);
+    vec2 w=abs(p.xy)-vec2(.478,1.0344)+.128;float m=length(max(w,0.))+min(max(w.x,w.y),0.)-.128;
+    if(abs(nl.z)>.96){c=est(rf)*(.014+.6*fr)*uTel.x+vec3(.002);
+      if(p.z>0.){float in_=smoothstep(.0015,-.0015,m);c+=pant(p.xy,bor)*uTel.y*in_;}
+      else{vec2 q=vec2(-p.x,p.y-.35)/.105;float a=atan(q.y,q.x)-PI*.25;a=abs(mod(a+PI,2.*PI)-PI);float r=length(q);float g=a>.79?abs(r-1.):min(length(q-vec2(cos(PI*.25+.79),sin(PI*.25+.79))),length(q-vec2(cos(PI*.25-.79),sin(PI*.25-.79))));c+=CRE*.75*smoothstep(.26,.22,g)*uTel.x;c+=AMB*1.1*smoothstep(.38,.34,length(q-1.512*vec2(.7071)))*uTel.x;c+=vec3(.012,.012,.014)*uTel.x;}}
+    else c=est(rf)*vec3(.62,.60,.57)*uTel.x+medio()*.10*max(0.,nl.z);}
+  if(uM.y>0.){vec3 p=(ro-uAc)*uAR,d=rd*uAR;float t=-p.z/d.z;if(t>0.&&t<tm){float m=marcas(p.xy+d.xy*t)*uM.y;if(m>0.){c=mix(ob==0?vec3(0):c,CRE*1.05,m);if(ob==0)return vec4(c,-t);}}}
+  return vec4(c,ob==0?1e9:tm);}
+// ── el campo de teclas: una caja por celda. s = cuánto se ha hundido y cerrado (1 = laca lisa) ──
+const float PI_=.30;const float AL=.13;
+void tecla(vec2 id,out float h,out float hw,out float s,out float lu){vec2 c=(id+.5)*PI_;float d=length(c);s=smoothstep(0.,1.,(uOnda-d)/.55);float q=uT/.3125,k=floor(q),f=fract(q);float um=mix(.985,.86,smoothstep(.5,7.,uT));um=mix(um,.66,smoothstep(1.3,.1,length(c-uPt.xz))*step(.25,uPt.y));
+  float a=step(um,h2(id+k*vec2(17.,31.)+3.)),b=step(um,h2(id+(k-1.)*vec2(17.,31.)+3.));lu=a*exp(-f*1.6)+b*exp(-(f+1.)*1.6);float pr=a*sin(min(1.,f*3.)*PI*.5)*exp(-max(0.,f-.33)*3.)+b*exp(-(f+.67)*3.);
+  float ola=exp(-pow((d-uOnda-.10)/.16,2.))*step(.01,uOnda);h=mix(AL-pr*.055+ola*.10,0.,s);hw=PI_*mix(.445,.5005,s);lu*=1.-s;}
+vec3 suelo(vec3 ro,vec3 rd,float t,vec3 n,float s){vec3 p=ro+rd*t;vec3 rf=reflect(rd,n);float fr=.05+.95*pow(1.-max(dot(n,-rd),0.),5.);vec4 k=cosas(p+n*.002,rf,1e8,4.6);vec3 c=(abs(k.w)<1e8?k.rgb:est(rf)*.10*min(1.,uLuz))*(fr*1.1+.10);
+  vec3 lp=uPt.xyz-p;float d2=dot(lp,lp);c+=AMB*uPtE*step(1e-4,uPt.w)*.050/(.05+d2*2.2)*max(.15,normalize(lp).y);vec2 q=p.xz-uTc.xz;c+=medio()*.050/(.16+dot(q,q)*1.2);return c;}
+void main(){vec2 u=(gl_FragCoord.xy+uJit-.5*uRes)/uRes.y*2.;vec3 rd=uRot*normalize(vec3(u*uFov,-1.)),ro=uCam;vec4 k=cosas(ro,rd,1e8,0.);float tm=abs(k.w);vec3 c=vec3(0);
+  if(k.w<0.||k.w>1e8||k.w>0.){}
+  bool toca=k.w>0.&&k.w<1e8;c=toca?k.rgb:vec3(0);
+  if(rd.y<0.){
+    if(uOnda>14.){float t=-ro.y/rd.y;if(t<tm){float ni=exp(-t*.11);c=suelo(ro,rd,t,vec3(0,1,0),1.)*ni;toca=true;tm=t;}}
+    else{float t0=max(0.,(AL+.11-ro.y)/rd.y),t=t0;vec2 id=floor((ro.xz+rd.xz*(t0+1e-4))/PI_),sg=sign(rd.xz),iv=1./rd.xz;bool hay=false;float h,hw,s,lu;vec3 n=vec3(0,1,0);vec2 cc;
+      for(int i=0;i<70;i++){tecla(id,h,hw,s,lu);cc=(id+.5)*PI_;vec3 a=(vec3(cc.x-hw,-2.,cc.y-hw)-ro)/rd,b=(vec3(cc.x+hw,h,cc.y+hw)-ro)/rd;vec3 mn=min(a,b),mx=max(a,b);float tn=max(max(mn.x,mn.y),mn.z),tf=min(min(mx.x,mx.y),mx.z);
+        if(tn<tf&&tf>0.){t=max(tn,0.);hay=true;n=mn.y>=tn?vec3(0,1,0):mn.x>=tn?vec3(-sg.x,0,0):vec3(0,0,-sg.y);break;}
+        vec2 tx=((id+max(sg,0.))*PI_-ro.xz)*iv;if(tx.x<tx.y)id.x+=sg.x;else id.y+=sg.y;if(min(tx.x,tx.y)>26.)break;}
+      if(hay&&t<tm){vec3 p=ro+rd*t;vec2 q=(p.xz-cc)/hw;float dura=1.-s;vec3 nn=n;
+        if(n.y>.5){vec2 b=smoothstep(.80,1.,abs(q))*sign(q);nn=normalize(vec3(0,1,0)+vec3(b.x,0,b.y)*1.1*dura-vec3(q.x,0,q.y)*.16*dura);}
+        else{float y=smoothstep(.045,0.,h-p.y);nn=normalize(n+vec3(0,y*1.1,0));}
+        vec3 al=vec3(.030,.030,.034);vec3 lp=uPt.xyz-p;float dl=length(lp);vec3 l=lp/dl;vec3 hv=normalize(l-rd);float at=uPtE/(.10+dl*dl*1.5);
+        vec3 f=est(reflect(rd,nn))*(.020+.20*pow(1.-max(dot(nn,-rd),0.),4.));vec3 kc=al*(.10+.5*max(0.,dot(nn,normalize(vec3(-.4,.7,-.6)))))+f;kc+=AMB*at*(al*1.6*max(0.,dot(nn,l))+.10*pow(max(0.,dot(nn,hv)),50.));
+        float ao=n.y>.5?1.:smoothstep(-.12,h,p.y);kc*=ao;
+        if(n.y>.5&&dura>.01){vec2 g=q*.62*.5+.5;float ix=floor(h2(id+41.)*64.);vec2 cel=vec2(mod(ix,8.),floor(ix/8.));float gli=textureGrad(uGli,(cel+vec2(g.x,g.y))/8.,vec2(.00022*t,0),vec2(0,.00022*t/max(.2,-rd.y))).r;kc+=gli*dura*(CRE*(.075+lu*1.15)+AMB*at*.10);kc+=CRE*lu*.018;}
+        if(s>.001)kc=mix(kc,suelo(ro,rd,t,nn,s),s);
+        vec2 bd=vec2(length(cc)-uOnda);kc+=AMB*.9*exp(-pow(bd.x/.14,2.))*step(.01,uOnda)*exp(-uOnda*.28)*(n.y>.5?.5:1.);
+        c=kc*exp(-max(0.,t-1.)*.16)*min(1.,uLuz);toca=true;tm=t;}}}
+  if(k.w<0.&&-k.w<=tm+1e-3){c=mix(c,CRE*1.05,min(1.,k.r/(CRE.r*1.05)));}
+  // aire: el resplandor de la pantalla y del punto
+  {vec3 q=uTc-ro;float b=dot(q,rd);vec3 m=ro+rd*b-uTc;m.y*=.62;float d=length(m);if(!toca||tm>b+1.2)c+=medio()*.16*exp(-max(0.,d-.35)*1.7)+CRE*.030*uTel.x*exp(-max(0.,d-.2)*1.5);}
+  if(uPt.w>0.){vec3 q=uPt.xyz-ro;float b=dot(q,rd),d=length(ro+rd*b-uPt.xyz);if(b<tm+uPt.w+.1)c+=AMB*uPtE*(.10*exp(-max(0.,d-uPt.w)*9.)+.022*exp(-d*2.2));}
+  o=vec4(min(c,vec3(40.)),1.);}`;
+const VS=`#version 300 es
+void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
+const FC=`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D uS;uniform vec2 uRes;uniform float uBl,uSem,uExp;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 bl(vec2 u){vec3 s=vec3(0);for(int l=2;l<9;l++){vec2 e=exp2(float(l))/uRes;float w=l<4?.9:l<7?.7:.55;for(int k=0;k<9;k++){vec2 v=vec2(k%3-1,k/3-1);s+=w*(2.-abs(v.x))*(2.-abs(v.y))/16.*textureLod(uS,u+e*v,float(l)).rgb;}}return s/4.6;}
+void main(){vec2 u=gl_FragCoord.xy/uRes,q=u-.5;vec3 c=texture(uS,u).rgb;c+=bl(u)*uBl;c*=uExp*(1.-.42*dot(q,q));
+  c=mix(c,.6+.4*(1.-exp(-(c-.6)/.4)),step(.6,c));c=pow(max(c,0.),vec3(1./2.2));c+=(h(gl_FragCoord.xy+uSem*vec2(37.,91.))-.5)*.020;o=vec4(c,1);}`;
+const cv=$('#gl'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false});gl.getExtension('EXT_color_buffer_float');gl.getExtension('OES_texture_float_linear');
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const c={};return{p,u:n=>c[n]??=gl.getUniformLocation(p,n)}};
+const G=prog(VS,FS),C=prog(VS,FC),va=gl.createVertexArray();gl.bindVertexArray(va);
+const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texStorage2D(gl.TEXTURE_2D,11,gl.RGBA16F,W,H);
+const filtro=()=>{gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};filtro();
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);
+const sube=(t,img)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);filtro()},texApp=gl.createTexture(),texGli=gl.createTexture();
+
+// ── guion ── compás de 2,5 s: 7,5 el golpe · 12,5 el punto encaja · 13,9 la app · 25, 30, 35 giros · 42,2 se apaga · 45 cierre
+const TOMAS=[[13.9,'mensaje',345],[25,'recordar',165],[30,'mirar',165],[35,'ayuda',225]];
+const curva=(ks,t)=>{t=Math.min(t,ks.at(-1)[0]);let i=0;while(i<ks.length-2&&t>=ks[i+1][0])i++;const a=ks[Math.max(0,i-1)],b=ks[i],c=ks[i+1],d=ks[Math.min(ks.length-1,i+2)],h=c[0]-b[0],k=ci((t-b[0])/h);return b[1].map((_,j)=>{const m0=i?(c[1][j]-a[1][j])/(c[0]-a[0])*h:0,m1=i+2<ks.length?(d[1][j]-b[1][j])/(d[0]-b[0])*h:0;return(2*k**3-3*k*k+1)*b[1][j]+(k**3-2*k*k+k)*m0+(-2*k**3+3*k*k)*c[1][j]+(k**3-k*k)*m1})};
+//            t      cámara              mira              fov
+const CAM=[[0,[.55,.40,9.25, .10,.10,7.7,.42]],[2.2,[.42,.62,7.7, 0,.12,5.3,.44]],[4.4,[-.25,1.0,5.9, .05,.12,2.6,.46]],[6.6,[0,2.9,6.0, 0,.45,0,.46]],[7.5,[0,3.1,6.1, 0,.40,0,.46]],[9.6,[0,2.4,6.0, 0,1.0,0,.42]],[12.1,[0,1.55,5.5, 0,1.42,0,.33]],[13.3,[0,1.46,5.33, 0,1.377,0,.30]],[14.8,[0,1.42,5.33, 0,1.377,0,.270]],[17.6,[0,1.42,5.33, 0,1.377,0,.262]],[19,[0,1.46,5.33, 0,1.377,0,.283]],[30,[0,1.52,5.33, 0,1.377,0,.283]],[35.6,[0,1.46,5.33, 0,1.377,0,.283]],[36.4,[0,1.42,5.33, 0,1.377,0,.280]],[41.9,[0,1.40,5.33, 0,1.377,0,.270]],[42.5,[0,1.40,5.33, 0,1.377,0,.30]],[52.5,[0,1.42,5.33, 0,1.377,0,.30]]];
+const PUNTO=[[0,[.05,.30,7.9]],[1.5,[.42,.36,6.5]],[3,[-.36,.32,4.8]],[4.5,[.30,.42,2.9]],[5.8,[.06,1.0,.85]],[6.9,[0,1.75,0]]];
+const PY=1.16,AY=1.40,RI=.60,UIY=PY+(.5-384/844)*2*1.0344,DI=1.512,rad=g=>g*Math.PI/180;
+const bulto=(t,a,d)=>t>a&&t<a+d?Math.sin(Math.PI*(t-a)/d)**.7:0;
+const VOZ=[[12.62,.42],[13.02,.55],[42.85,.38],[43.2,.30],[43.55,.42],[43.95,.34],[44.3,.50],[46.7,.30],[47.0,.45],[47.45,.28],[47.75,.62],[48.35,.40]];
+const voz=t=>Math.min(1,VOZ.reduce((s,[a,d],i)=>s+bulto(t,a,d)*(.75+.25*Math.sin(i*2.3)),0));
+const rotY=(y,x=0,z=0)=>{const a=Math.cos(y),b=Math.sin(y),c=Math.cos(x),d=Math.sin(x);return[a,0,-b,b*d,c,a*d,b*c,-d,a*c]};   // columnas
+function guion(t){const k=curva(CAM,t),g={cam:k.slice(0,3),mira:k.slice(3,6),fov:k[6],onda:t<7.5?0:t<12?.02+(t-7.5)*1.2+(t-7.5)**2*2.0:99,luz:1,tel:[0,0],telR:rotY(0),telC:[0,PY,0]};
+  // el aro: sube del suelo, se vuelve el de la app, y al final es el logo
+  let R_=RI,tu=7/29,hu=rad(33+2),di=DI,pr_=10.5/29,c=[0,mix(-1.0,AY,sal(pr(t,9.3,2.7))),0],yaw=(1-sal(pr(t,9.3,3.0)))*3.6,ver=t>9.2&&t<14.75?1:0,mar=suave(pr(t,12.5,.3)),ang=rad(45);
+  if(t>13.2&&t<16){const m=io(pr(t,13.2,1.35));R_=mix(RI,.3824,m);tu=mix(tu,8/156,m);hu=mix(hu,rad(9),m);di=mix(DI,159/156,m);pr_=mix(pr_,13/156,m);c=[0,mix(AY,UIY,m),.047*m];ang=rad(45-26*Math.max(0,t-13.9));}
+  if(t>42.4){const m=io(pr(t,44.55,1.0));ver=1;R_=mix(.50,.335,m);c=[0,mix(1.30,1.93,m),0];yaw=mix(-.62+.42*(t-42.4)/2,0,io(pr(t,44.2,1.35)))+.10*Math.sin((t-45.5)*.7)*pr(t,45.5,2);mar=suave(pr(t,42.8,.3))*(1-suave(pr(t,44.5,.5)))+suave(pr(t,46.4,.4))*(1-suave(pr(t,48.9,.7)));g.luz=suave(pr(t,42.45,.8));}
+  const AR=rotY(yaw),pt=v=>S(c,[AR[0]*v[0]+AR[3]*v[1],AR[1]*v[0]+AR[4]*v[1],AR[2]*v[0]+AR[5]*v[1]]),en=pt([Math.cos(ang)*R_*di,Math.sin(ang)*R_*di]);
+  g.aro=[R_,R_*tu,hu,ver];g.ac=c;g.ar=AR;g.mar=[voz(t),mar*ver,ang];
+  // el punto: vuela sobre las teclas, cae, rebota y encaja
+  let p,r=.085,e=1.5;if(t<6.9)p=curva(PUNTO,t);else if(t<7.5){const q=(t-6.9)/.6;p=[0,mix(1.75,.07,q*q*q),0];r=.085;}
+  else if(t<12.5){const s=sal(pr(t,7.5,2.6)),q=pr(t,11.75,.75);p=[.64*suave(pr(t,8.2,2.4)),mix(.07,5.2,s),0];const f=pt([Math.SQRT1_2*RI*DI,Math.SQRT1_2*RI*DI]);p=L(p,[f[0],f[1],f[2]],q*q*q);r=mix(.085,RI*10.5/29,suave(pr(t,8,3)));}
+  else{p=en;r=R_*pr_;const b=t-12.5;if(b<.6)p=S(p,E([1,1,0],-.05*Math.exp(-b*7)*Math.sin(b*24)));}
+  g.pt=[...p,t>14.75&&t<42.4?0:r];g.pe=mix(1.7,1.02,suave(pr(t,11.8,1)))*(1+1.6*Math.exp(-Math.max(0,t-7.5)*5)*(t>=7.5))*(1+.8*Math.exp(-Math.max(0,t-12.5)*6)*(t>=12.5));
+  if(t>42.4)g.pe=1.02*(.0+suave(pr(t,42.45,.5)));
+  // el teléfono: sale de la oscuridad alrededor del aro; entre tomas da una vuelta y enseña la espalda
+  if(t>13.5&&t<42.4){const a=1-suave(pr(t,41.95,.4)),lu=suave(pr(t,13.9,1.1))*a;let y=mix(0,.0,0);const gi=[25,30,35].reduce((s,x)=>s+io(pr(t,x-.42,.95)),0);
+    const der=curva([[13.5,[0,0]],[15.6,[0,0]],[18.6,[.20,.02]],[22,[-.16,0]],[24.6,[-.24,.01]],[25.5,[.20,.02]],[29.6,[.05,0]],[30.5,[-.24,.01]],[34.6,[-.05,0]],[35.5,[.14,0]],[36.6,[0,0]],[42,[0,0]]],t);
+    y=der[0]-gi*TAU;const lev=.018*Math.sin(t*1.3)*suave(pr(t,15,2)),alza=.10*[25,30,35].reduce((s,x)=>s+Math.sin(Math.PI*pr(t,x-.42,.95))**2,0);
+    g.telC=[0,PY+lev+alza,0];g.telR=rotY(y,der[1]);g.tel=[lu,suave(pr(t,14.4,.32))*(1-suave(pr(t,41.95,.28)))];}
+  return g}
+const J=[[-.125,-.375],[.375,-.125],[-.375,.125],[.125,.375]],RAPIDO=[[6.95,7.7],[11.9,12.5],[24.55,25.5],[29.55,30.5],[34.55,35.5]];
+function mundo(t){const N=RAPIDO.some(([a,b])=>t>a&&t<b)?16:4;gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.p);const u=G.u;gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE);gl.blendColor(0,0,0,1/N);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texGli);gl.uniform1i(u('uGli'),1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texApp);gl.uniform1i(u('uTex'),0);gl.uniform2f(u('uRes'),W,H);
+  for(let i=0;i<N;i++){const q=Math.max(0,t+i/N/60),g=guion(q),z=U(R(g.cam,g.mira)),x=U(X([0,1,0],z)),y=X(z,x);   // antialias y obturador a la vez
+    gl.uniform2f(u('uJit'),...J[i%4]);gl.uniform3f(u('uCam'),...g.cam);gl.uniformMatrix3fv(u('uRot'),false,[...x,...y,...z]);gl.uniform1f(u('uFov'),g.fov);gl.uniform1f(u('uT'),q);gl.uniform1f(u('uOnda'),g.onda);gl.uniform1f(u('uLuz'),g.luz);gl.uniform4f(u('uPt'),...g.pt);gl.uniform1f(u('uPtE'),g.pe);
+    gl.uniform3f(u('uAc'),...g.ac);gl.uniformMatrix3fv(u('uAR'),false,g.ar);gl.uniform4f(u('uA'),...g.aro);gl.uniform4f(u('uM'),...g.mar,0);gl.uniform3f(u('uTc'),...g.telC);gl.uniformMatrix3fv(u('uTR'),false,g.telR);gl.uniform2f(u('uTel'),...g.tel);gl.drawArrays(gl.TRIANGLES,0,3)}
+  gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(C.p);gl.bindTexture(gl.TEXTURE_2D,tx);gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(C.u('uS'),0);gl.uniform2f(C.u('uRes'),W,H);gl.uniform1f(C.u('uBl'),t<13.9||t>42?.30:mix(.30,.075,suave(pr(t,13.9,.8))));gl.uniform1f(C.u('uSem'),Math.round(t*30)%97);gl.uniform1f(C.u('uExp'),suave(pr(t,0,.9))*(1-suave(pr(t,51.7,.75))));gl.drawArrays(gl.TRIANGLES,0,3);gl.finish()}
+
+// ── textos ── *así* va en ámbar
+const TXT=[];function texto(o){const d=document.createElement('div');d.className='t '+(o.cls||'');d.style.cssText=`top:${o.y}px;font-size:${o.px}px`;
+  d.innerHTML=o.l.map(l=>`<span class="r">${l.split(/(\*[^*]+\*)/).filter(Boolean).map(s=>{const e=s[0]==='*';return s.replace(/\*/g,'').split(/(\s+)/).map(w=>w.trim()?`<span class="p">${e?`<em>${w}</em>`:w}</span>`:w).join('')}).join('')}</span>`).join('');$('#textos').append(d);o.el=d;o.ps=[...d.querySelectorAll('.p')];TXT.push(o)}
+texto({a:.7,b:3.3,y:300,px:104,l:['Durante años','aprendimos']});
+texto({a:3.75,b:6.7,y:300,px:104,l:['el idioma de','las máquinas.']});
+texto({a:8.6,b:11.7,y:250,px:104,l:['Hoy, una máquina','*aprendió el tuyo.*']});
+texto({a:14.7,b:18.2,y:176,px:112,l:['Tú lo dices.']});
+texto({a:18.55,b:20.85,y:236,px:112,l:['Te lo confirma.']});
+texto({a:21.2,b:24.45,y:236,px:112,l:['Nexa *lo hace.*']});
+texto({a:25.6,b:29.45,y:236,px:112,l:['Recuerda por ti.']});
+texto({a:30.6,b:32.35,y:236,px:112,l:['Mira por ti.']});
+texto({a:32.75,b:34.45,y:236,px:112,l:['Lee por ti.']});
+texto({a:35.6,b:38.0,y:236,px:104,l:['Si pides ayuda,']});
+texto({a:38.4,b:41.7,y:236,px:104,l:['llama a los tuyos.']});
+texto({a:42.8,b:44.75,y:230,px:104,l:['Todo, sin tocar','*un botón.*']});
+texto({a:45.5,b:99,y:925,px:210,l:['Nexa']});
+texto({a:46.6,b:99,y:1190,px:88,l:['El futuro *te escucha.*']});
+texto({a:48.4,b:99,y:1560,px:40,cls:'d',l:['Nexa para Android. De Lurveta.']});
+texto({a:18.6,b:24.45,y:1846,px:25,cls:'d',l:['Pantallas reales de la app con datos de ejemplo. Secuencias abreviadas.']});
+function textos(t){for(const o of TXT){const v=t>=o.a&&t<o.b+.36;o.el.style.display=v?'':'none';if(!v)continue;const x=pr(t,o.b,.34);o.el.style.opacity=(1-x)*(1-suave(pr(t,51.6,.7)));o.el.style.filter=x>0?`blur(${x*12}px)`:'none';
+    o.ps.forEach((p,i)=>{const k=sal(pr(t,o.a+i*(o.cls?.02:.085),.75));p.style.opacity=k;p.style.filter=k<1?`blur(${(1-k)*16}px)`:'none';p.style.transform=`translateY(${(1-k)*.22}em)`})}}
+
+let ult='';
+async function toma(t){const i=TOMAS.findLastIndex(x=>t>=x[0]);if(i<0||t>43)return;const[a,n,m]=TOMAS[i],f=`tomas/${n}/${String(Math.min(m-1,Math.floor((t-a)*30+.01))).padStart(5,'0')}.jpg`;if(f===ult)return;ult=f;const r=await fetch(f);if(!r.ok)throw new Error('Falta '+f+': corre antes node capturar.js');gl.activeTexture(gl.TEXTURE0);sube(texApp,await createImageBitmap(await r.blob(),{imageOrientation:'flipY'}))}
+window.render=async t=>{await toma(t);mundo(t);textos(t)};
+window.listo=(async()=>{await document.fonts.load('500 40px Outfit');const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,2048,2048);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 esc tab ctrl alt fn del F1 F2 F5 F12 OK { } < > / \\ = + # * % & @ ? ; |'.split(' ').slice(0,64).forEach((g,i)=>{x.font=`500 ${g.length>2?64:g.length>1?82:112}px Outfit`;x.fillText(g,i%8*256+128,(i>>3)*256+134)});
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);sube(texGli,c);const n=document.createElement('canvas');n.width=n.height=2;sube(texApp,n)})();
+await window.listo;if(Q.has('t'))await render(+Q.get('t'));
+</script></body></html>

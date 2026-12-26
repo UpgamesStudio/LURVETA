@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Lurveta · Un punto de luz</title>
+<!-- render(t) dibuja cada fotograma de forma exacta. ?v=1 → vertical 1080×1920 · ?t=12 → un instante · ?play → tiempo real -->
+<style>
+@font-face{font-family:LSerif;src:url(fuentes/InstrumentSerif.woff2)}
+@font-face{font-family:LSerif;font-style:italic;src:url(fuentes/InstrumentSerif-Italic.woff2)}
+@font-face{font-family:LSans;font-weight:400 600;src:url(fuentes/InterTight.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#film{position:relative;overflow:hidden;background:#07070A;color:#F4F1EC;font-family:LSans;-webkit-font-smoothing:antialiased}
+#film>*{position:absolute;inset:0}
+canvas{display:block}
+#luz{mix-blend-mode:screen}
+#vineta{background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(0,0,0,.5) 100%)}
+#grano{mix-blend-mode:overlay;opacity:.13;inset:-200px!important}
+#textos>div{position:absolute;will-change:transform}
+.s{font-family:LSerif;letter-spacing:-.018em;line-height:1.02}
+.s .r{display:block;white-space:nowrap}
+.s .p{display:inline-block;will-change:transform,opacity,filter}
+em{font-style:italic;color:#F2A65A}
+.k{font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#F2A65A;white-space:nowrap}
+.c{text-align:center}
+.n{color:#B8B1A8;line-height:1.45}
+.etq{color:#A39C93;white-space:nowrap;transform-origin:0 50%}
+#movil{perspective:2600px}
+.tel{position:absolute;border-radius:62px;padding:9px;background:linear-gradient(140deg,#4a443e,#17151a 22%,#0c0b0e 62%,#3a332c);will-change:transform}
+.tel .pan{position:relative;width:100%;height:100%;border-radius:54px;overflow:hidden;background:#07070A}
+.tel img{position:absolute;inset:0;width:100%;height:100%}
+.tel .bri{position:absolute;inset:0;background:linear-gradient(112deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.025) 26%,transparent 38%)}
+.tel i{position:absolute;width:2px;height:2px}
+.boton{display:inline-block;background:#F2A65A;color:#0B0A0C;font-weight:600;border-radius:999px;box-shadow:0 24px 70px -14px rgba(242,166,90,.55);white-space:nowrap}
+</style></head><body><div id="film">
+<canvas id="tres"></canvas><div id="movil"></div><div id="textos"></div><canvas id="luz"></canvas><div id="vineta"></div><canvas id="grano"></canvas></div>
+<script type="module">
+import * as T from '../lanzamiento/lib/three.module.min.js';
+const Q=new URLSearchParams(location.search),V=Q.get('v')==='1',W=V?1080:1920,H=V?1920:1080,CX=W/2,CY=H/2,$=s=>document.querySelector(s);
+const DUR=48,F=$('#film');F.style.width=W+'px';F.style.height=H+'px';
+const ci=x=>x<0?0:x>1?1:x,pr=(t,a,d)=>ci((t-a)/d),mix=(a,b,k)=>a+(b-a)*k;
+const sal=x=>1-Math.pow(1-x,4),io=x=>x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2,ent=x=>x*x*x,G=Math.PI/180;
+const az=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+// ── tiempos (80 BPM: pulso .75 s, compás 3 s) ──
+const A={disp:6,anillo:12,pub:18,blog:22.5,video:25.5,nexa:28.5,noventa:31.5,marca:39,cae:42};
+window.DURACION=DUR;
+
+// ── textos: cada línea entra palabra a palabra desde una sombra suave ──
+const TX=[];
+function texto(o){const d=document.createElement('div');d.className=(o.cls||'s')+(o.c?' c':'');d.style.fontSize=o.px+'px';
+  d.innerHTML=o.html??o.l.map(l=>`<span class="r">${l.split(/(\*[^*]+\*)/).filter(Boolean).map(s=>{const e=s[0]==='*';return s.replace(/\*/g,'').split(/(\s+)/).map(w=>w.trim()?`<span class="p">${e?`<em>${w}</em>`:w}</span>`:w).join('')}).join('')}</span>`).join('');
+  $('#textos').append(d);o.el=d;o.ps=[...d.querySelectorAll('.p')];TX.push(o);
+  if(o.c){d.style.width=(o.w||W)+'px';d.style.left=(o.x-(o.w||W)/2)+'px'}else{d.style.left=o.x+'px';if(o.w)d.style.width=o.w+'px'}
+  d.style.top=o.y+'px';return o}
+const S=V?{h:146,m:128,k:24,n:35}:{h:158,m:146,k:21,n:31};
+const IZ=V?CX:170,KT=V?232:330;   // columna de los capítulos
+texto({a:.25,b:5.5,cls:'k',px:S.k,html:'Para quienes crean',c:1,x:CX,y:V?560:300});
+texto({a:.7,b:5.6,px:S.h,c:1,x:CX,y:V?1130:650,l:V?['Toda gran obra','empieza como','*un punto de luz.*']:['Toda gran obra empieza','como *un punto de luz.*']});
+texto({a:6.5,b:11.1,px:V?134:S.h,c:1,x:CX,y:V?745:385,l:V?['Hasta que se dispersa','en *cinco sitios*','*distintos.*']:['Hasta que se dispersa','en *cinco sitios distintos.*']});
+texto({a:12.7,b:17.2,px:V?140:134,c:1,x:CX,y:V?748:338,l:['Todo lo que','creas, *en un*','*solo lugar.*']});
+const cap=(a,b,k,l,n)=>{texto({a:a+.15,b:b-.25,cls:'k',px:S.k,html:k,c:V,x:IZ,y:KT});texto({a:a+.25,b:b-.22,px:S.m,c:V,x:IZ-(V?0:4),y:KT+(V?48:50),l});texto({a:a+.6,b:b-.25,cls:'n',px:S.n,html:n,c:V,x:IZ,w:V?900:800,y:KT+(V?48:50)+S.m*1.02*l.length+(V?22:34)})};
+cap(A.pub,A.blog,'Publica',['Tu juego, tu mod,','*tu app.*'],'Con su propia ficha y su archivo alojado en Lurveta.');
+cap(A.blog,A.video,'Escribe',['Tu blog, con','*tu propio dominio.*'],'Editor por bloques y dirección gratis desde el primer día.');
+cap(A.video,A.nexa,'Muestra',['El proceso','*detrás de la obra.*'],'Tutoriales, gameplays y clips en el mismo perfil.');
+cap(A.nexa,A.noventa,'Mejora',['Con Nexa, la IA','*que te acompaña.*'],'Pregúntale cómo hacer que tu proyecto brille más.');
+// 90 %
+const NX=V?CX:530,NY=V?590:540,NR=V?330:330;
+const num=texto({a:31.9,b:38.7,px:V?330:320,c:1,w:700,x:NX+8,y:NY-(V?176:171),html:'<span id="num">90</span><span style="font-size:.5em;color:#F2A65A;margin-left:.06em;vertical-align:.42em">%</span>'});
+texto({a:33,b:38.6,px:S.m,c:V,x:V?CX:990,y:V?985:236,l:V?['de cada apoyo','de tu comunidad','*es para ti.*']:['de cada apoyo','de tu comunidad','*es para ti.*']});
+[['US$0','para empezar'],['US$10','retiro mínimo'],['PayPal','o Mercado Pago']].forEach(([x,y],i)=>texto({a:34.9+i*.22,b:38.6,cls:'d',px:V?25:22,c:V,w:V?300:240,x:V?CX+(i-1)*300:994+i*240,y:V?1435:748,html:`<div style="font:400 ${V?64:56}px/1 LSerif;color:#F4F1EC;margin-bottom:12px">${x}</div><span style="color:#A39C93">${y}</span>`}));
+texto({a:35.4,b:38.6,cls:'d',px:V?23:20,c:V,w:V?860:800,x:V?CX:996,y:V?1590:890,html:'<span style="color:#8E8880">Apoyos voluntarios con Lurs. Se aplican plazos de retención y condiciones.</span>'});
+texto({a:18.8,b:31.2,cls:'d',px:V?21:18,c:V,w:V?900:500,x:V?CX:IZ,y:V?1842:1000,html:'<span style="color:#736D66">Pantallas reales de la app con proyectos de ejemplo.</span>'});
+// cierre
+const FY=V?700:285,LW=V?620:560;   // altura del logotipo y su ancho
+texto({a:43,b:99,px:V?158:158,c:1,x:CX,y:V?900:424,l:V?['Tu obra merece','*un lugar propio.*']:['Tu obra merece *un lugar propio.*']});
+texto({a:44,b:99,cls:'d',px:V?40:32,c:1,x:CX,y:V?1290:655,html:`<span class="boton" style="padding:${V?'34px 62px':'27px 52px'}">Crea tu cuenta gratis</span>`});
+texto({a:44.4,b:99,cls:'d',px:V?42:34,c:1,x:CX,y:V?1450:788,html:'<span style="letter-spacing:.02em">lurveta.com</span>'});
+
+// ── etiquetas de los cinco fragmentos ──
+const FR=[['tu tienda',-.36,-.3],['tu blog',.33,-.36],['tus videos',.38,.27],['tu comunidad',-.31,.34],['tus cobros',.03,-.42]].map(([n,x,y],i)=>{const e=document.createElement('div');e.className='etq';e.textContent=n;e.style.fontSize=(V?35:31)+'px';$('#textos').append(e);
+  if(V){x=[-.3,.2,.16,-.33,-.02][i];y=[-.27,-.2,.22,.17,.32][i]}return{e,x:x*W,y:y*H,i}});
+
+// ── logotipo (SVG oficial) ──
+const logo=document.createElement('div');$('#textos').append(logo);
+
+// ── teléfonos ──
+const PW=V?524:438,PH=PW*844/390,PX=V?CX:1360,PY=V?1216:548,TEL=[];
+function tel(a,b,imgs,anclas){const e=document.createElement('div');e.className='tel';e.style.cssText=`width:${PW+18}px;height:${PH+18}px;left:${PX-PW/2-9}px;top:${PY-PH/2-9}px`;
+  e.innerHTML=`<div class="pan">${imgs.map(n=>`<img src="capturas/${n}.webp">`).join('')}<div class="bri"></div></div>`+anclas.map(([x,y])=>`<i style="left:${9+x*PW}px;top:${9+y*PH}px"></i>`).join('');
+  $('#movil').append(e);const o={a,b,e,im:[...e.querySelectorAll('img')],an:[...e.querySelectorAll('i')]};TEL.push(o);return o}
+const T1=tel(A.pub,A.blog,['publicar','ficha'],[[.2,.3125],[.618,.258]]),T2=tel(A.blog,A.video,['blog'],[[.544,.414]]),T3=tel(A.video,A.nexa,['video'],[[.603,.418]]),T4=tel(A.nexa,A.noventa,['nexa'],[[.082,.178]]);
+const ABRE=19.95;   // instante en que el toque abre la ficha
+function telefonos(t){for(const o of TEL){const e=sal(pr(t,o.a-.35,1.25)),x=ent(pr(t,o.b-.45,.6)),v=t>o.a-.36&&t<o.b+.16;o.e.style.visibility=v?'':'hidden';   // oculto, pero con posición: el punto aún sale de él
+  const d=(t-o.a)/(o.b-o.a),toque=o===T1?Math.sin(Math.PI*pr(t,ABRE-.12,.3))*-26:0;
+  o.e.style.transform=`translate3d(${mix(V?0:90,0,e)}px,${mix(H*.62,0,e)-x*150}px,${-x*900+toque}px) rotateX(${mix(24,3,e)}deg) rotateY(${mix(-34,-15,e)+d*8*(V?.8:1)}deg) rotateZ(${mix(4,.8,e)}deg)`;
+  o.e.style.opacity=(1-x)*ci(e*1.6);
+  if(o.im[1]){const k=io(pr(t,ABRE,.65));o.im[1].style.clipPath=`circle(${k*125}% at 20% 31%)`;o.im[0].style.transform=`scale(${1+k*.06})`}
+  const l=luzEn(t,o);o.e.style.boxShadow=`0 60px 140px -30px #000, ${(l.x-PX)*.06}px ${(l.y-PY)*.06}px 170px -20px rgba(242,140,60,.32)`}}
+const ancla=(o,i)=>()=>{const r=o.an[i].getBoundingClientRect(),f=F.getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top}};
+const luzEn=()=>({x:P.x,y:P.y});let P={x:CX,y:CY};
+
+// ── anillo: centro, radio, grosor, arco (grados) e inclinación en cada instante ──
+// Geometría oficial del logo: R=29, trazo 14, hueco de 66° centrado en 45°; punto a 1,512 R y radio ,362 R
+const LX=CX-LW/2;
+let L0={x:0,y:0,R:1};   // símbolo dentro del logotipo final, se calcula al cargar el SVG
+function anillo(t){
+  if(t<18.4){const e=pr(t,A.anillo,2.1),z=ent(pr(t,16.6,1.7)),R=V?455:405;
+    return{on:t>=A.anillo,x:CX,y:CY,R:R*(1+z*3.4),g:mix(.028,.05,z),arco:sal(e)*359.9,rx:mix(-62,-9,sal(pr(t,12,3.4)))+z*8,ry:mix(38,10,sal(pr(t,12,3.4)))-(t-12)*2,op:1-pr(t,17.5,.7),fin:12}}
+  const e=io(pr(t,A.noventa,2)),m=io(pr(t,A.marca,1.5)),l=io(pr(t,A.cae-1.35,1.35)),B=V?215:190;
+  const R=mix(mix(NR,B,m),L0.R,l),hue=mix(36,66,m);
+  return{on:t>A.noventa-.05,x:mix(mix(NX,CX,m),L0.x,l),y:mix(mix(NY,CY,m),L0.y,l),R,g:mix(.045,14/58,m),arco:mix(0,360-hue,e),fin:45-hue/2,rx:mix(-26,0,Math.max(sal(pr(t,A.noventa,3.2))*.7,m)),ry:mix(-34,0,Math.max(sal(pr(t,A.noventa,3.2))*.75,m)),op:1,pista:(1-m)*pr(t,A.noventa,.8),m}}
+const puntoAn=(o,ang,k=1)=>{const a=ang*G,v=new T.Vector3(Math.cos(a)*o.R*k,Math.sin(a)*o.R*k,0).applyEuler(new T.Euler(o.rx*G,o.ry*G,0));const s=CAM/(CAM-v.z);return{x:CX+(o.x-CX+v.x)*s,y:CY+(o.y-CY-v.y)*s,z:v.z}};
+
+// ── recorrido del punto de luz ──
+const CAM=2400,fijo=(x,y)=>()=>({x,y}),P0=fijo(CX,V?860:465);
+const punta=t=>()=>{const o=anillo(t);return puntoAn(o,o.fin-o.arco)};
+const fuera=t=>()=>{const o=anillo(t);return puntoAn(o,45,1.512)};
+function tramo(t){   // [desde, hasta, inicio, duración, curva]
+  const f=[[0,P0],[A.disp,P0,fijo(CX,CY-(V?330:300)),1.4],[11,fijo(CX,CY-(V?330:300)),punta(A.anillo+.001),1],[A.anillo,punta(t)],[16.7,punta(t),ancla(T1,0),1.7],[18.6,ancla(T1,0)],[ABRE+.1,ancla(T1,0),ancla(T1,1),.85],
+    [A.blog-.3,ancla(T1,1),ancla(T2,0),.95],[A.video-.3,ancla(T2,0),ancla(T3,0),.95],[A.nexa-.3,ancla(T3,0),ancla(T4,0),.95],[A.noventa-.55,ancla(T4,0),punta(A.noventa+.001),.65],[A.noventa,punta(t)],[A.marca+.1,punta(t),fuera(t),1.5]];
+  let k=0;while(k+1<f.length&&t>=f[k+1][0])k++;return f[k]}
+function luz(t){const[a,A0,B0,d]=tramo(t);const p=A0();if(!B0)return p;const q=B0(),k=io(pr(t,a,d)),c=Math.sin(Math.PI*k)*.16,dx=q.x-p.x,dy=q.y-p.y;return{x:mix(p.x,q.x,k)-dy*c,y:mix(p.y,q.y,k)+dx*c,z:mix(p.z||0,q.z||0,k)}}
+// tamaño del núcleo y fuerza del halo
+function brillo(t){let r=7,h=.75;const n=pr(t,0,1.1);h=mix(0,.85,sal(n))+.08*Math.sin(t*2.4);r*=mix(0,1.5,sal(n));
+  if(t>A.disp){r=mix(r,5,pr(t,A.disp,1));h=mix(h,.4,pr(t,A.disp,1))}
+  if(t>11.2){const k=pr(t,11.2,.8);r=mix(5,11,k);h=mix(.4,1.15,k)}
+  if(t>A.anillo+2){const k=pr(t,14,1.5);r=mix(11,8,k);h=mix(1.15,.8,k)}
+  for(const s of[ABRE+.95,A.blog+.65,A.video+.65])if(t>s-.3){const k=pr(t,s-.3,.35)*(1-pr(t,(s<21?A.blog:s<24?A.video:A.nexa)-.3,.3));r=mix(r,0,k);h=mix(h,.55,k)}
+  if(t>A.noventa-.5){r=9;h=.95}
+  if(t>A.marca){const o=anillo(t),k=io(pr(t,A.marca+.1,1.5));r=mix(9,o.R*.362,k);h=mix(.95,.6,k)+.9*Math.exp(-Math.max(0,t-A.cae)*2.2)*(t>=A.cae?1:0)}
+  return{r,h}}
+
+// ── escena 3D: el anillo y el polvo reciben la luz del punto ──
+const R3=new T.WebGLRenderer({canvas:$('#tres'),antialias:true,preserveDrawingBuffer:true});R3.setSize(W,H,false);R3.toneMapping=T.ACESFilmicToneMapping;R3.setClearColor(0x07070A);
+const E=new T.Scene(),C=new T.PerspectiveCamera(2*Math.atan(CY/CAM)/G,W/H,10,6000);C.position.z=CAM;
+const tinte=new T.Color('#F4F1EC'),mat=new T.MeshPhysicalMaterial({color:tinte,roughness:.32,metalness:.15,clearcoat:.6,clearcoatRoughness:.25,emissive:tinte,emissiveIntensity:0,transparent:true});
+const matP=new T.MeshBasicMaterial({color:0xF2A65A,transparent:true,opacity:.14});
+const gr=new T.Group();E.add(gr);let malla=null,pista=new T.Mesh(new T.TorusGeometry(1,.004,8,220),matP);gr.add(pista);
+const tapa=[0,1].map(()=>{const m=new T.Mesh(new T.SphereGeometry(1,40,28),mat);gr.add(m);return m});
+const pl=new T.PointLight(0xFFB067,1,0,1.35);E.add(pl);const borde=new T.DirectionalLight(0x9FA8FF,.35);borde.position.set(-1,1.2,.6);E.add(borde);const relleno=new T.DirectionalLight(0xFFE2C4,.22);relleno.position.set(.4,.6,1);E.add(relleno);
+const N=V?900:1100,pos=new Float32Array(N*3),col=new Float32Array(N*3);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(col,3));
+const disco=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+E.add(new T.Points(geo,new T.PointsMaterial({size:9,map:disco,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true})));
+function tres(t,p,b){
+  const o=anillo(t);gr.visible=o.on&&o.op>0;
+  if(gr.visible){gr.position.set(o.x-CX,CY-o.y,0);gr.rotation.set(o.rx*G,o.ry*G,0);gr.scale.setScalar(o.R);const ar=Math.max(.01,o.arco*G);
+    malla?.geometry.dispose();if(malla)gr.remove(malla);malla=new T.Mesh(new T.TorusGeometry(1,o.g,28,240,ar),mat);malla.rotation.z=(o.fin*G)-ar;gr.add(malla);
+    [o.fin*G,o.fin*G-ar].forEach((a,i)=>{tapa[i].visible=o.arco<358;tapa[i].position.set(Math.cos(a),Math.sin(a),0);tapa[i].scale.setScalar(o.g)});
+    mat.opacity=o.op;mat.emissiveIntensity=o.m?o.m*mix(.16,.6,pr(t,A.cae-1,1)):.03;pista.visible=!!o.pista;matP.opacity=.3*(o.pista||0)}
+  pl.position.set(p.x-CX,CY-p.y,(p.z||0)+90);pl.intensity=b.h*5200;
+  const viento=t*9;for(let i=0;i<N;i++){const z=-1100+az(i)*2500,s=(CAM-z)/CAM,x=((az(i+5e3)*W*1.3+viento*(.4+az(i+9e3)))%(W*1.3)-W*.65)*s,y=((az(i+2e4)*H*1.3+viento*.7*az(i+3e4)+Math.sin(t*.4+i)*14)%(H*1.3)-H*.65)*s;
+    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;const px=CX+x/s,py=CY-y/s,d=Math.hypot(px-p.x,py-p.y),k=(.035+b.h*.75*Math.exp(-d/(V?330:360)))*(.35+.65*az(i+4e4))*pr(t,.3,2);col[i*3]=k;col[i*3+1]=k*.66;col[i*3+2]=k*.38}
+  geo.attributes.position.needsUpdate=geo.attributes.color.needsUpdate=true;R3.render(E,C)}
+
+// ── luz: halo, estela y núcleo, por encima de todo ──
+const cl=$('#luz');cl.width=W;cl.height=H;const X=cl.getContext('2d');
+function halo(x,y,r,a,c='242,150,70'){if(r<=0||a<=0)return;const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(.18,`rgba(${c},${a*.42})`);g.addColorStop(.45,`rgba(${c},${a*.12})`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r)}
+function pintaLuz(t,p,b){X.globalCompositeOperation='source-over';X.clearRect(0,0,W,H);X.globalCompositeOperation='lighter';
+  halo(p.x,p.y,V?900:1000,b.h*.3,'190,92,34');halo(p.x,p.y,230,b.h*.42);halo(p.x,p.y,Math.max(46,b.r*3.2),b.h*.6,'255,190,120');
+  const i0=tramo(t)[0];let q=p;for(let i=1;i<=26;i++){const s=t-i*.011;if(s<i0)break;const w=luz(s),k=1-i/27;X.strokeStyle=`rgba(255,176,100,${k*k*.5*Math.min(1,b.h)})`;X.lineWidth=Math.min(b.r,12)*1.5*k;X.lineCap='butt';X.beginPath();X.moveTo(q.x,q.y);X.lineTo(w.x,w.y);X.stroke();q=w}
+  // núcleo: blanco cálido cuando viaja, ámbar plano cuando es el punto del logo
+  const m=io(pr(t,A.marca+.1,1.5));if(b.r>0){X.globalCompositeOperation='source-over';X.fillStyle=`rgb(${mix(255,242,m)},${mix(232,166,m)},${mix(200,90,m)})`;X.beginPath();X.arc(p.x,p.y,b.r,0,7);X.fill();X.globalCompositeOperation='lighter'}
+  // los cinco fragmentos
+  if(t>A.disp&&t<12.05){for(const f of FR){const s=sal(pr(t,A.disp+.15+f.i*.09,1.5)),j=ent(pr(t,10.9+f.i*.05,.9)),o=P0(),dr=(t-6)*7,x0=CX+f.x+Math.cos(f.i*2.1)*dr,y0=CY+f.y+Math.sin(f.i*2.1)*dr;
+      const x=mix(mix(o.x,x0,s),p.x,j),y=mix(mix(o.y,y0,s),p.y,j),tit=.7+.3*Math.sin(t*3+f.i*2);halo(x,y,130,.42*tit);X.fillStyle='rgb(240,190,140)';X.beginPath();X.arc(x,y,4.5,0,7);X.fill();
+      f.e.style.left=x+22+'px';f.e.style.top=y-(V?24:21)+'px';f.e.style.opacity=pr(t,7+f.i*.12,.7)*(1-pr(t,10.7,.35))}}
+  else FR.forEach(f=>f.e.style.opacity=0);
+  // destellos de los dos golpes (nace el anillo, encaja el punto)
+  for(const[s,g]of[[A.anillo,1],[A.cae,.8]])if(t>=s&&t<s+1.6){const k=t-s;halo(p.x,p.y,900,g*.75*Math.exp(-k*4.5),'255,170,95');X.strokeStyle=`rgba(255,190,120,${.4*g*Math.exp(-k*3.2)})`;X.lineWidth=1.6;X.beginPath();X.arc(p.x,p.y,40+sal(k/1.6)*620,0,7);X.stroke()}}
+
+// ── grano fijo por fotograma ──
+const gn=$('#grano');gn.width=W+400;gn.height=H+400;{const x=gn.getContext('2d'),d=x.createImageData(gn.width,gn.height);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=s&255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)}
+
+function textos(t){for(const o of TX){const v=t>=o.a&&t<o.b+.6;o.el.style.display=v?'':'none';if(!v)continue;const x=pr(t,o.b,.5);o.el.style.opacity=1-x;o.el.style.transform=`translateY(${-ent(x)*26-(t-o.a)*1.6}px)`;
+  if(o.ps.length)o.ps.forEach((p,i)=>{const k=sal(pr(t,o.a+i*.085,1.05));p.style.opacity=k;p.style.transform=`translateY(${(1-k)*.42}em)`;p.style.filter=k<.995?`blur(${(1-k)*14}px)`:'none'});
+  else{const k=sal(pr(t,o.a,.9));o.el.style.opacity=k*(1-x);if(o.cls==='k')o.el.style.letterSpacing=mix(.5,.26,k)+'em'}}
+  $('#num').textContent=Math.round(90*io(pr(t,A.noventa,2)));
+  const w=sal(pr(t,A.cae-.05,1.2));logo.style.display=t>A.cae?'':'none';logo.style.opacity=ci(w*1.4);{const c=window.__corte,z=c+w*(125-c);logo.style.maskImage=`linear-gradient(90deg,transparent ${c}%,#000 ${c}%,#000 ${Math.max(c,z-24)}%,transparent ${z}%)`};logo.style.transform=`translateX(${(1-w)*-30}px)`}
+window.render=t=>{telefonos(t);P=luz(t);const b=brillo(t);telefonos(t);tres(t,P,b);textos(t);pintaLuz(t,P,b);const f=Math.floor(t*30);gn.style.transform=`translate(${Math.floor(az(f)*190)}px,${Math.floor(az(f+77)*190)}px)`;
+  F.style.filter=t>DUR-.7?`brightness(${1-pr(t,DUR-.7,.65)})`:'none'};
+
+window.listo=(async()=>{
+  const svg=await(await fetch('../../public/icons/logo-lurveta.svg')).text();logo.innerHTML=svg;const s=logo.firstElementChild,vb=s.viewBox.baseVal,e=LW/vb.width;s.style.cssText=`display:block;width:${LW}px;height:${vb.height*e}px`;
+  logo.style.cssText+=`position:absolute;left:${LX}px;top:${FY-vb.height*e/2}px;width:${LW}px`;
+  L0={x:LX+(46-vb.x)*e,y:FY-vb.height*e/2+(56-vb.y)*e,R:29*e};window.__corte=(92-vb.x)/vb.width*100;   // el símbolo lo pone el anillo 3D: del SVG solo se ve la palabra
+  await document.fonts.load('40px LSerif');await document.fonts.load('italic 40px LSerif');await document.fonts.load('600 20px LSans');await Promise.all([...document.images].map(i=>i.decode()));window.render(0)})();
+await window.listo;if(Q.has('t'))render(+Q.get('t'));if(Q.has('play')){const z=performance.now();(function f(){render((performance.now()-z)/1000%DUR);requestAnimationFrame(f)})()}
+</script></body></html>

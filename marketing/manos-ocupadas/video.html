@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Nexa 0.7 · Las dos manos ocupadas</title>
+<!-- Montaje: las tomas de rodar.py, las pantallas de la app de capturar.js sobre el teléfono del tablero, los subtítulos, el túnel y el cierre. Tiempos en guion.json. -->
+<style>@font-face{font-family:Outfit;font-weight:400 700;src:url(../../apps/nexa-android/www/orbita/outfit.woff2)}
+*{margin:0;box-sizing:border-box}html,body{background:#000;overflow:hidden}#c{position:relative;width:100vw;height:100vh;overflow:hidden;font-family:Outfit;color:#fff}
+#c>*,#toma>*{position:absolute}#toma,#f,#g,#tab,#luz{inset:0;width:100%;height:100%}#g{mix-blend-mode:screen;filter:brightness(.62) contrast(2.7) blur(26px);opacity:.75}#toma.cab #f{filter:blur(5px)}#toma.cab #g{opacity:.35}
+#p{left:0;top:0;width:1014px;height:2194px;transform-origin:0 0}#luz{pointer-events:none}#vin{inset:0;background:radial-gradient(ellipse at 50% 48%,#0000 55%,#0009 120%)}
+#s{left:50%;transform-origin:50% 100%;text-align:center;font-weight:600;line-height:1.18;color:#fff;background:#0b1220e6;border-radius:32px;white-space:nowrap}
+#s i{font-style:normal;display:block}#s.n{background:#fffdf8f5;color:#12161f}#s svg{position:absolute;left:50%;top:0;transform:translate(-50%,-58%)}
+#q{display:flex;align-items:center;gap:26px;background:#0b0c10ee;border-radius:999px;padding:18px 48px 18px 20px;font-weight:600;font-size:46px;white-space:nowrap}#q b{position:relative;width:112px;height:112px;display:grid;place-items:center;font-size:54px}#q svg{position:absolute;inset:0}
+#k{left:0;top:0;width:1014px;height:2194px;border-radius:96px;overflow:hidden;box-shadow:0 0 0 14px #1a1d24,0 0 0 18px #4b515e,0 0 190px #7fc4f066}#k img{width:100%;height:100%;display:block}
+#t{font-weight:600;letter-spacing:-.02em;line-height:1.04;text-shadow:0 4px 40px #000c}#t i{font-style:normal;display:block}#z{font-weight:600;letter-spacing:-.02em;line-height:1.06;text-shadow:0 3px 44px #000b}#z .m{display:flex;align-items:center;letter-spacing:-.01em;gap:22px;line-height:1.14}#z .w{font-weight:500;color:#ffc58a}
+.v #s{bottom:400px;font-size:54px;padding:22px 40px 26px}.v #s.llegada{bottom:270px}.v #s.tab{font-size:47px;bottom:225px}.v #q{left:50%;top:210px;transform:translateX(-50%)}.v #t{left:0;right:0;top:190px;text-align:center;font-size:92px}.v #z{left:0;right:0;top:120px;bottom:0;text-align:center}.v #z .a{font-size:92px}.v #z .m{position:absolute;left:140px;right:140px;bottom:225px;padding:26px 0 30px;font-size:54px;justify-content:center;text-align:left;background:#0b1220e6;border-radius:40px}
+.h #s{bottom:58px;font-size:46px;padding:16px 36px 20px}.h #s.tab{left:18.4%;bottom:560px;font-size:33px;padding:16px 24px 20px}.h #q{right:80px;top:70px}.h #t{left:130px;top:50%;font-size:104px;transform:translateY(-50%)}.h #z{left:110px;top:110px}.h #z .a{font-size:88px}.h #z .m{font-size:48px;margin-top:34px;width:max-content;margin-left:-28px;padding:20px 40px 24px 28px;background:#0b1220e6;border-radius:36px}</style></head>
+<body><div id="c"><div id="toma"><img id="f"><img id="g"><img id="tab"><img id="p"></div><div id="luz"></div><div id="vin"></div><div id="q"><b><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="49" fill="none" stroke="#33363f" stroke-width="9"/><circle id="ar" cx="56" cy="56" r="49" fill="none" stroke="#f4f1ea" stroke-width="9" stroke-linecap="round" pathLength="100" transform="rotate(-90 56 56)"/></svg><span id="qn"></span></b><span id="qt"></span></div><div id="k"><img></div><div id="t"></div>
+<div id="s"></div><div id="z"><div class="a">Tus manos, en lo tuyo.</div><div class="a" style="color:#ffb060">El celular, con Nexa.</div><div class="m"><svg viewBox="0 0 48 48" width="1.7em"><path d="M34.5 9.1A18 18 0 1 0 41 19" fill="none" stroke="#f7f3ea" stroke-width="6" stroke-linecap="round"/><circle cx="40.6" cy="8.6" r="4.6" fill="#f0963c"/></svg><span>Nexa 0.7, la IA de Lurveta<br><span class="w">Muy pronto en lurveta.com</span></span></div></div></div>
+<script type="module">
+const $ = q => document.querySelector(q), V = new URLSearchParams(location.search).get('v') === '1', F = V ? 'v' : 'h', G = await (await fetch('guion.json')).json(), FD = 24; document.body.className = F;
+let a = 0; const PLAN = G.orden.map(e => { const r = { e, a, d: G.dur[e], n: Math.round(G.dur[e] * FD) }; a += r.d; return r; }); window.DURACION = a; window.FPS = FD;
+const en = Object.fromEntries(PLAN.map(p => [p.e, p])), PANT = await (await fetch(`cuadros/${F}/tablero/pantalla.json`)).json(), S = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+const VOZ = Object.entries(G.voz).map(([k, [e, t]]) => ({ k, a: en[e].a + t, b: en[e].a + t + G.largo[k] })), sal = (t, a, d) => { const x = Math.min(1, Math.max(0, (t - a) / d)); return 1 - (1 - x) ** 4; }, num = i => String(i).padStart(5, '0'), ver = (o, si) => { o.style.display = si ? '' : 'none'; };
+const pon = async (o, s) => { if (o.dataset.s === s) return; o.dataset.s = s; o.src = s; await o.decode(); };
+// Lo demás de la 0.7, cada pantalla con su frase
+const TUNEL = [['repite', 'Recuerda lo|que se repite'], ['solar', 'Hace páginas|y presentaciones'], ['encargo', 'Busca por ti con|el celular apagado'], ['rutina', 'Arranca tus|rutinas sola'], ['billete', 'Lee billetes|y papeles'], ['publica', 'Te ayuda a publicar|en Lurveta'], ['clara', 'Agranda la letra|si se lo pides'], ['ayuda', 'Pide ayuda|por ti']];
+const APP = { tablero1: t => `responde/${num(Math.min(100, Math.floor(t * FD)))}`, tablero2: () => 'lurveta/00000', tablero3: t => t < .72 ? 'lurveta/00000' : `nave/${num(Math.min(89, Math.floor((t - .72) * FD)))}` }, GOLPES = { misil: G.choque, roza: 1.35 };
+/** matrix3d que lleva la captura (w×h) a las cuatro esquinas de la pantalla. */
+function plano([p0, p1, p2, p3], w, h) {
+  const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], sx = p0[0] - p1[0] + p2[0] - p3[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], sy = p0[1] - p1[1] + p2[1] - p3[1], de = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / de, k = (dx1 * sy - sx * dy1) / de;
+  return `matrix3d(${[(p1[0] - p0[0] + g * p1[0]) / w, (p1[1] - p0[1] + g * p1[1]) / w, 0, g / w, (p3[0] - p0[0] + k * p3[0]) / h, (p3[1] - p0[1] + k * p3[1]) / h, 0, k / h, 0, 0, 1, 0, p0[0], p0[1], 0, 1].join()})`;
+}
+const ARO = '<svg viewBox="0 0 48 48" width="72"><circle cx="24" cy="24" r="24" fill="#0c0d10"/><path d="M29.6 14.3A11.2 11.2 0 1 0 34.6 20.4" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="13.8" r="3" fill="#f0a04b"/></svg>';
+window.render = async t => {
+  const p = PLAN.findLast(q => t >= q.a - 1e-6), u = t - p.a, i = Math.min(p.n - 1, Math.floor(u * FD + 1e-6)), W = innerWidth, H = innerHeight, cab = APP[p.e], fr = Math.round(t * FD);
+  const src = cab ? `cuadros/${F}/fondo/${num(fr % 72)}.jpg` : p.e === 'tunel' ? `cuadros/${F}/tunel/${num(i % 48)}.jpg` : `cuadros/${F}/${p.e}/${num(i)}.jpg`;
+  await Promise.all([pon($('#f'), src), pon($('#g'), src), cab && pon($('#tab'), `cuadros/${F}/tablero/00000.png`), cab && pon($('#p'), `cuadros/app/${cab(u)}.jpg`)]);
+  $('#toma').className = cab ? 'cab' : ''; ver($('#tab'), cab); ver($('#p'), cab); let luz = '', x = 0, y = 0, z = 1, r = 0;
+  $('#f').style.filter = p.e === 'canon' ? 'brightness(1.32) contrast(1.04)' : '';
+  if (cab) {
+    $('#p').style.transform = plano(PANT.map(([x, y]) => [x * W, y * H]), 1014, 2194); const al = [.35, 1.3, 2.3, 3.4, 4.6].map(q => u - q).filter(d => d >= 0 && d < .5).map(d => Math.exp(-d * 9)).reduce((a, b) => a + b, 0);
+    x = 5 * Math.sin(t * 19) + 9 * al * Math.sin(t * 71); y = 6 * Math.sin(t * 23 + 1) + 12 * al * Math.sin(t * 83); r = .5 * Math.sin(t * 2.1) + .5 * al * Math.sin(t * 60); z = 1.05 + .06 * u / p.d;
+    $('#f').style.transform = `rotate(${7 * Math.sin(t * 1.3)}deg) scale(1.28)`; $('#g').style.transform = $('#f').style.transform; if (al > .02) luz = `radial-gradient(circle at ${Math.floor(u) % 2 ? 85 : 15}% 12%,rgba(255,70,45,${.34 * Math.min(1, al)}),transparent 62%)`;
+  } else $('#f').style.transform = $('#g').style.transform = '';
+  $('#toma').style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${z})`;
+  const bl = p.e in GOLPES && u >= GOLPES[p.e] ? .75 * Math.exp(-(u - GOLPES[p.e]) * 13) : p.e === 'salto' ? S(2.05, 2.45, u) : p.e === 'tunel' ? Math.max(1 - S(0, .4, u), S(8.7, 9, u)) : p.e === 'llegada' ? 1 - S(0, .7, u) : 0;
+  if (bl > .005) luz = `linear-gradient(rgba(255,246,232,${bl}),rgba(255,246,232,${bl}))`; $('#luz').style.background = luz;
+  // la cuenta para enviar corre a la par del misil
+  const q = p.e === 'misil' && u < G.choque + 1.75; ver($('#q'), q); if (q) { const f = Math.max(0, G.choque - u); $('#qn').textContent = f > 0 ? Math.ceil(f) : '✓'; $('#qt').textContent = f > 0 ? `Sale en ${Math.ceil(f)} segundo${f > 1 ? 's' : ''}` : 'Enviado'; $('#ar').style.strokeDasharray = `${f > 0 ? f / G.choque * 100 : 100} 200`; $('#ar').style.stroke = f > 0 ? '#f4f1ea' : '#f0a04b'; $('#q').style.opacity = sal(u, 0, .25); }
+  const k = p.e === 'tunel'; ver($('#k'), k); ver($('#t'), k);
+  if (k) {
+    const L = p.d / TUNEL.length, j = Math.min(TUNEL.length - 1, Math.floor(u / L)), w = u - j * L, [f, tx] = TUNEL[j], e = sal(w, 0, .34), s = S(L - .20, L, w), al = V ? 1230 / 2194 : 940 / 2194, ec = al * (.12 + .88 * e + .05 * w + 1.5 * s * s), lado = j % 2 ? 1 : -1, cx = V ? W / 2 + lado * (1 - e) * 60 : W * .74, cy = V ? 1160 : H / 2;
+    await pon($('#k img'), `cuadros/app/${f}.jpg`); $('#k').style.transformOrigin = '50% 50%'; $('#k').style.transform = `translate(${cx - 507}px,${cy - 1097}px) perspective(2600px) scale(${ec}) rotateY(${lado * (16 - 9 * e)}deg) rotateZ(${lado * (1 - e) * -10}deg)`; $('#k').style.opacity = Math.min(1, w / .08) * (1 - s);
+    if ($('#t').dataset.f !== f) { $('#t').dataset.f = f; $('#t').innerHTML = tx.split('|').map(x => `<i>${x}</i>`).join(''); } [...$('#t').children].forEach((o, n) => { const g = sal(w, .06 + n * .07, .3); o.style.opacity = g * (1 - s); o.style.transform = `translateY(${(1 - g) * 50}px)`; });
+  }
+  const v = VOZ.find(o => t >= o.a - .05 && t < o.b + .3 && !(o.k === 'n3')), s = $('#s'); ver(s, v);
+  if (v) { const nx = v.k[0] === 'n'; s.className = (nx ? 'n ' : '') + (cab ? 'tab' : p.e); s.innerHTML = (nx ? ARO : '') + G.texto[v.k].split('|').map(x => `<i>${x}</i>`).join(''); const e = sal(t, v.a - .05, .25); s.style.paddingTop = nx ? '40px' : ''; s.style.opacity = e; s.style.transform = `translateX(-50%) scale(${.92 + .08 * e})`; }
+  const c = en.llegada.a + G.cierre; [...$('#z').children].forEach((o, j) => { const e = sal(t, c + [0, .9, 1.8][j], .6); o.style.opacity = e; o.style.transform = `translateY(${(1 - e) * 40}px)`; });
+};
+window.listo = document.fonts.load('600 50px Outfit').then(() => true);
+</script></body></html>

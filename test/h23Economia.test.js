@@ -89,8 +89,10 @@ async function servidor(uri, extra = {}) {
         assert.equal(r.s, 200);
         c = await u('creadora'); cerca(c.saldoRetenido, 2.52, 'pagado con ganados: retirable'); cerca(c.monedas, 54, 'sin Lurs no retirables');
         // Simultáneas con la misma clave (doble clic): un solo cobro y un solo abono
-        const res = await Promise.all(Array.from({ length: 6 }, () => apoyo(S, tm, 'apoyo-doble-001')));
-        assert.ok(res.every(x => x.s === 200));
+        // 409 = cobrado y aún sin registrar («Inténtalo de nuevo en un momento»): se insiste con la misma clave, como haría la persona
+        const insiste = async () => { for (let i = 0; ; i++) { const x = await apoyo(S, tm, 'apoyo-doble-001'); if (x.s !== 409 || i === 40) return x; await new Promise(r => setTimeout(r, 50)); } };
+        const res = await Promise.all(Array.from({ length: 6 }, insiste));
+        assert.ok(res.every(x => x.s === 200), JSON.stringify(res));
         assert.equal((await u('masiva')).monedas, 900, 'un solo cobro');
         c = await u('creadora'); cerca(c.monedas, 144, 'un solo abono no retirable'); cerca(c.saldoRetenido, 2.52, 'nada retirable de comprados');
         assert.equal(await T.countDocuments({ ref: 'apoyo:masiva:apoyo-doble-001' }), 1);
