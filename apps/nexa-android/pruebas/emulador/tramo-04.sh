@@ -511,7 +511,7 @@ guarda
 echo "--- FIN DEL BLOQUEO ---"
 # Los tiempos de dibujo que mide Android («Davey! duration=…», solo números de reloj) no son texto de la app: una de esas
 # cifras puede dar 1234 por casualidad
-echo "veces que el PIN quedo escrito por la app: $(grep -vE 'Davey! duration=[0-9]+ms; Flags=' "$CRUDO" | grep -cE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' || true)"
+echo "veces que el PIN quedo escrito por la app: $(grep -avE 'Davey! duration=[0-9]+ms; Flags=' "$CRUDO" | grep -acE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' || true)"
 echo "lineas revisadas: $(wc -l < "$CRUDO")"
 $ADB shell locksettings clear --old 1234 || true
 $ADB shell "$B --es pin_prueba 0" > /dev/null
