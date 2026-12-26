@@ -88,7 +88,9 @@ cambia: todo sigue siendo solo del dueño.
   `/nexus/chat` y quedaba 30 días en el historial).
 - **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
   guardar el historial.
-- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos y «Contesto por ti» de la cuenta.
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos y creaciones
+  de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
+  nueva que guarde algo se suma ahí.**
 - **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
   publicar. `GET /nexus/publica` da la página de descarga sin sesión.
 - **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
@@ -107,4 +109,7 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
+| `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
+| `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
+| `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
