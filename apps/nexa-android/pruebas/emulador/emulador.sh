@@ -19,7 +19,8 @@ pasada() {
 rm -f "$RUNNER_TEMP/vigia.txt"; pasada
 # El programa del emulador a veces se cae solo (falla de segmento suya, no de Nexa). Ese intento no dice nada de la app: se repite el tramo
 # entero, una vez, en un Android nuevo y sin las fotos del primero. Queda escrito en el resumen; si se cae otra vez, sale en rojo
-if [ -f "$RUNNER_TEMP/vigia.txt" ] && [ "$SECONDS" -lt 1000 ]; then
+# (si en ese intento también se cayó Nexa, no se repite: se queda en rojo con su caída)
+if [ -f "$RUNNER_TEMP/vigia.txt" ] && [ "$SECONDS" -lt 1000 ] && ! grep -q "com.lurveta.nexa" "$S/caidas$SUFIJO.txt" 2>/dev/null; then
   mv "$S/emulador$SUFIJO.txt" "$S/emulador$SUFIJO-intento1.txt"; { echo "PRIMER INTENTO, NO CUENTA. "; cat "$RUNNER_TEMP/vigia.txt"; echo "SE REPITIÓ EL TRAMO ENTERO"; } | tee "$S/repetido$SUFIJO.txt"
   pkill -f servidor-prueba.cjs; pkill -f "platform-tools/adb"; rm -f "$RUNNER_TEMP/vigia.txt" "$S"/*.png "$S/caidas$SUFIJO.txt"; sleep 5
   pasada
