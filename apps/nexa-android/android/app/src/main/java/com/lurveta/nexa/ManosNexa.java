@@ -657,7 +657,7 @@ public class ManosNexa extends AccessibilityService {
                 if (queda != null) { terminar(false, "BLOQUEADO", queda + " Cuando desbloquees, pídemelo otra vez.", hechos); return; }
             }
             Intento r = new Intento();
-            soloMirar = sinClave || !Cuidado.pideActuar(tarea);      // sin «nexa», al pensar pasos solo puede moverse y mirar
+            soloMirar = sinClave || !Cuidado.pideActuar(tarea) || PlanNo.hay(tarea);      // sin «nexa», al pensar pasos solo puede moverse y mirar
             freno = null; pensada = tarea;
             Registro.i(TAG, "tarea pensada: " + (soloMirar ? "solo moverse y mirar" : "puede enviar o cambiar cosas"));
             try {
@@ -1579,6 +1579,12 @@ public class ManosNexa extends AccessibilityService {
         empezar();
         trabajo.post(() -> {
             String frase = texto.trim();
+            // 0.7.0: «no apagues el wifi» no se manda a pensar: ahí no hay nada que hacer. Si pide que deje algo que ya hace («no contestes más por mí»), eso sí
+            if (anterior == null && PlanNo.pura(frase)) {
+                String quita = PlanNo.deja(frase), local = quita == null ? null : Ordenes.entender(quita);
+                if (local != null) { try { ejecutar(new JSONArray(local)); return; } catch (org.json.JSONException ignorada) { /* sigue */ } }
+                Registro.i(TAG, "plan: pide que no, no hago nada"); terminar(true, "NO_HACE", "Listo, no lo hago.", new JSONArray()); return;
+            }
             try {
                 if (SystemClock.uptimeMillis() >= sinPlanHasta) {
                     JSONObject contexto = new JSONObject().put("paquete", paqueteActivo()).put("sitio", sitioAbierto()).put("equipo", equipo());
@@ -1607,6 +1613,7 @@ public class ManosNexa extends AccessibilityService {
                         if (pasos != null && pasos.length() > 0) {
                             List<Map<String, String>> lista = planDe(pasos);
                             Plan.Resultado v = Plan.validar(lista, frase);
+                            String no = v.vale() ? PlanNo.choca(v.pasos, frase) : null; if (no != null) v.motivo = "la frase pide que no: " + no;
                             if (v.vale()) {
                                 JSONArray limpio = new JSONArray();
                                 for (int i = 0; i < v.pasos.size() && v.motivo == null; i++) {
@@ -1633,6 +1640,7 @@ public class ManosNexa extends AccessibilityService {
                             }
                             Registro.i(TAG, "plan: descartado, " + v.motivo);
                             // 0.6.11: quería apagar o cambiar algo que no nombraste: no se busca otro camino (ni la pantalla)
+                            if (no != null) { terminar(true, "NO_HACE", "Me dijiste que no, así que no hice nada.", new JSONArray()); return; }
                             if (v.motivo != null && v.motivo.contains("no lo nombra")) { terminar(false, "NO_NOMBRADO", "No hice nada: no me quedó claro qué querías.", new JSONArray()); return; }
                         } else if (!pregunta.isEmpty() && anterior != null) {
                             // 0.6.11: ya preguntó una vez por esto: no encadena otra pregunta

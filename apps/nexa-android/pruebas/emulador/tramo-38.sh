@@ -6,9 +6,6 @@ F='panel: se apagó|panel: a oscuras|panel: oye con|panel: escuchando|panel: dic
 prende() { $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; gancho "--es oido 'cállate'" 1; $ADB logcat -c || true; }
 # ¿Quedó oyendo? Lo dice el estado de la burbuja, pedido con la pantalla apagada
 oye_ahora() { gancho "--es horizonte estado" 1; $ADB logcat -d -s ManosNexa | grep -oE 'horizonte está «[a-z]+»' | tail -1; }
-# Apaga y se asegura: a veces el Android de prueba se queda prendido
-apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return ;; esac; done; echo "no se apagó"; }
-apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 vuelta() {   # vuelta N momento lugar
   local cual; if [ "$3" = otra ]; then $ADB shell am start -W -a android.settings.SETTINGS > /dev/null 2>&1 || true; else $ADB shell input keyevent 3; fi; sleep 1
   $ADB logcat -c || true; decir 'nexa apágalo' 0
