@@ -31,6 +31,8 @@ public final class ManoPrueba {
         for (int i = 0; i < 12; i++) q.llega(null, W, H, t += 33); es("si la mano se va, suelta sin elegir", l.l.get(l.l.size() - 1).equals("pierde") && !q.hay());
         l = new Libreta(); q = new Mano(l); for (int i = 0; i < 20; i++) q.llega(mano(.3, .3, i < 8 ? .8 : .1, .02), W, H, t += 33); es("una mano al fondo del cuarto no manda", l.l.isEmpty() && !q.hay());
         float[] nan = mano(.3, .3, .8, .2); nan[30] = Float.NaN; q.llega(nan, W, H, t += 33); q.llega(new float[9], W, H, t += 33); es("datos rotos: no se cae", !q.hay());
+        l = new Libreta(); q = new Mano(l); for (int k = 0; k < 24; k++) q.llega(mano(.3, .3, k < 14 || k > 15 ? .8 : .1, .2), W, H, t += 330); es("en un celular lento, con tres miradas por segundo, también elige", l.l.equals(List.of("toca")));
+        for (int i = 0; i < 6; i++) q.llega(null, W, H, t += 330); es("y si la mano se va, también lo nota", !q.hay());
         l = new Libreta(); q = new Mano(l); t += 5000; da(q, .3, .3, .8, 4); t += 2000; da(q, .7, .7, .8, 1); es("tras una pausa larga el cursor no se arrastra", Math.abs(q.x() - .7) < .001);
 
         Random r = new Random(4); q = new Mano(new Libreta()); double min = 9, max = -9; for (int i = 0; i < 90; i++) { q.llega(mano(.5 + r.nextGaussian() * .003, .5, .8, .2), W, H, t += 33); if (i > 20) { min = Math.min(min, q.x()); max = Math.max(max, q.x()); } } es("con la mano quieta el cursor casi no tiembla (" + Math.round((max - min) * 10000) / 100. + " % del ancho)", max - min < .009);

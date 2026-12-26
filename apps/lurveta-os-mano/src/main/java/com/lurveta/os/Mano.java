@@ -34,11 +34,12 @@ final class Mano {
      * t en milisegundos. p nulo = no se ve ninguna mano.
      */
     void llega(float[] p, int ancho, int alto, long t) {
+        if (ultimo >= 0 && t > ultimo) paso += .3 * (Math.min(t - ultimo, 600) - paso); ultimo = t;
         if (p == null || p.length < PUNTOS * 3) { sinMano(t); return; }
         for (float v : p) if (Float.isNaN(v) || Float.isInfinite(v)) { sinMano(t); return; }
         double palma = Math.max(lejos(p, MUNECA, MEDIO_BASE, ancho, alto), 1.35 * lejos(p, INDICE_BASE, MENIQUE_BASE, ancho, alto));
         if (palma < ancho * .03) { sinMano(t); return; }        // una mano al fondo del cuarto no manda
-        if (hay && t - visto > PIERDE) perder();
+        if (hay && t - visto > espera()) perder();
         double cx = (p[PULGAR * 3] + p[INDICE * 3]) / 2, cy = (p[PULGAR * 3 + 1] + p[INDICE * 3 + 1]) / 2;
         if (!hay) { fx.nuevo(); fy.nuevo(); n = 0; hay = true; firme = false; cambio = -1; }
         x = fx.pasa(cx, t); y = fy.pasa(cy, t); visto = t; medida = lejos(p, PULGAR, INDICE, ancho, alto) / palma;
@@ -56,7 +57,9 @@ final class Mano {
     private void abrir(long t) { cerrada = false; if (agarrando) { double[] b = hace(t - ATRAS); agarrando = false; oye.suelta(b[0], b[1], true); } else oye.toca(x0, y0); }
     private double[] hace(long t) { double[] m = null; for (int i = Math.max(0, n - antes.length); i < n; i++) { double[] a = antes[i % antes.length]; if (m == null || a[2] <= t) m = a; } return m.clone(); }
     /** Un cuadro sin mano no la da por perdida: el detector parpadea. */
-    void sinMano(long t) { if (hay && t - visto > PIERDE) perder(); }
+    private void sinMano(long t) { if (hay && t - visto > espera()) perder(); }
+    /** En un celular lento o caliente pasan más de 250 ms entre una mirada y otra: ahí la mano no se ha perdido, es que no se ha mirado. */
+    private long ultimo = -1; private double paso = 33; private long espera() { return Math.max(PIERDE, (long) Math.min(900, paso * 2.5)); }
     void perder() { boolean a = agarrando; hay = cerrada = agarrando = firme = false; cambio = -1; medida = 1; if (a) oye.suelta(x, y, false); }
 
     static double lejos(float[] p, int a, int b, int w, int h) { double dx = (p[a * 3] - p[b * 3]) * w, dy = (p[a * 3 + 1] - p[b * 3 + 1]) * h, dz = (p[a * 3 + 2] - p[b * 3 + 2]) * w; return Math.sqrt(dx * dx + dy * dy + dz * dz); }

@@ -60,7 +60,7 @@ final class Cuarto {
         if (v.id.equals("apps")) for (int i = 0; i < apps.size(); i++) zona("a:" + i, apps.get(i).nombre, x, y + 42 + i * 33, w, 33);
     }
     /** Qué renglón de «Apps» hay en ese punto; -1 si ninguno. */
-    int fila(Ventanas.V v, double a, double b) { if (!v.tiene(a, b) || ventanas.en(a, b) != v) return -1; int i = (int) Math.floor((b * H - v.y * H - 42) / 33); return i >= 0 && i < apps.size() ? i : -1; }
+    int fila(Ventanas.V v, double a, double b) { if (!v.tiene(a, b) || ventanas.en(a, b) != v) return -1; int i = (int) Math.floor((b * H - v.y * H - 42) / 33); return i < 0 ? -1 : Math.min(i, apps.size() - 1); }
 
     private void salir(double b) { d.caja(90, 775 + b, 210, 46, 23, SALIR); d.tx(W / 2, 787 + b, 16, "Salir", Inicio.CREMA, 500, 'c'); zona("salir", "Salir", 90, 768 + b, 210, 60); }
     boolean enSalir(double a, double b) { for (Inicio.Zona z : zonas) if (z.id.equals("salir")) return a * W >= z.x - 10 && a * W <= z.x + z.w + 10 && b * H >= z.y - 8 && b * H <= z.y + z.h + 20; return false; }
