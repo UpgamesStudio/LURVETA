@@ -62,8 +62,8 @@ let trabajo, chrome; const casa = {
 
     if (docker) {   // Dos personas a la vez, y cada una intenta llegar a la otra
         for (const x of navegadores) corre('docker', 'exec', x, 'bash', '-c', 'echo rastro > /tmp/rastro');
-        await control('lento=1500'); const [a, b] = [await encarga('compárame dos portátiles míos'), await encarga('busca qué dice el libro de beto', undefined, 'beto')];
-        const [ea, eb] = [await hasta(a.id, x => x.usado.consultas >= 3), await hasta(b.id, x => x.usado.consultas >= 2, 90, 'beto')]; nota(ea.estado === 'trabajando' && eb.estado === 'trabajando', 'dos personas a la vez, cada una en su carril', [ea, eb]);
+        await control('lento=5000'); const [a, b] = [await encarga('compárame dos portátiles míos'), await encarga('busca qué dice el libro de beto', undefined, 'beto')];
+        const van = x => x.estado === 'trabajando', [ea, eb] = await Promise.all([hasta(a.id, van), hasta(b.id, van, 90, 'beto')]); await espera(1500); nota(ea.estado === 'trabajando' && eb.estado === 'trabajando', 'dos personas a la vez, cada una en su carril', [ea, eb]);
         const lleva = obreros.map(x => corre('docker', 'exec', x, 'ls', '/encargos').split(/\s+/).filter(Boolean)); nota(lleva.every(x => x.length === 1) && lleva.flat().sort().join() === [a.id, b.id].sort().join(), 'cada carril tiene solo la carpeta del suyo', lleva);
         const ips = x => corre('docker', 'inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}', x).split(/\s+/).filter(Boolean), nodo = (x, ip) => corre('docker', 'exec', x, 'node', '-e', `const s=require('net').connect(9222,'${ip}');s.on('connect',()=>{console.log('SI');process.exit()});s.on('error',()=>process.exit());setTimeout(()=>process.exit(),3000)`), bash = (x, ip) => corre('docker', 'exec', x, 'bash', '-c', `timeout 3 bash -c '</dev/tcp/${ip}/9222' && echo SI || true`);
         const cruza = [], propio = []; for (const [k, o] of [[0, 1], [1, 0]]) { for (const ip of ips(navegadores[o])) cruza.push([k, ip, nodo(obreros[k], ip), bash(navegadores[k], ip)]); propio.push(ips(navegadores[k]).map(ip => nodo(obreros[k], ip)).join('')); }
