@@ -17,5 +17,7 @@
         <!-- El sencillo, por si el inicio falla dos veces: en otro proceso y sin depender de nada -->
         <activity android:name="com.lurveta.os.SeguroActivity" android:exported="false" android:process=":seguro" android:launchMode="singleTask" android:screenOrientation="portrait" android:excludeFromRecents="true" android:taskAffinity="com.lurveta.os.seguro" android:theme="@style/Lurveta.Inicio" android:label="Lurveta OS" />
         <service android:name="com.lurveta.os.PuenteInicio" android:exported="false" android:process=":inicio" />
+        <!-- En el proceso de Nexa: mientras el inicio está al frente, Android no la congela -->
+        <service android:name="com.lurveta.os.Ancla" android:exported="false" />
     </application>
 </manifest>
