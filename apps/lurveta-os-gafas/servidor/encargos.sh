@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # La parte de la casa que trabaja: el navegador y la fila de encargos. Va al lado de Android, no adentro.
-#   sudo bash encargos.sh instalar https://lurveta.com [carriles]     pide la clave de esta casa sin mostrarla
+#   sudo bash encargos.sh instalar https://api.lurveta.com [carriles]     pide la clave de esta casa sin mostrarla
 # Un carril hace un encargo a la vez, con su navegador, su carpeta y su red. Los carriles no se ven entre ellos.
 #   sudo bash encargos.sh estado | apagar | prender | carriles <n> | actualizar | clave | borrar
 set -euo pipefail; cd "$(dirname "$(readlink -f "$0")")"; D=/srv/nexa-encargos; NODO=node:22-alpine; MEMORIA="${NAVEGADOR_MEMORIA:-1500m}"
