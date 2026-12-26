@@ -14,6 +14,10 @@ jobs:
         with:
           ref: main
           path: .main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/panel-y-portada
+          path: .juntos
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
@@ -29,3 +33,4 @@ jobs:
       - run: node test/real/vista-iconos.js
         env:
           MAIN: ${{ github.workspace }}/.main
+          JUNTOS: ${{ github.workspace }}/.juntos

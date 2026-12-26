@@ -10,9 +10,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const foto = (n, b) => { const s = b.toString('base64'); for (let i = 0, k = 0; i < s.length; i += 3000, k++) console.log(`@@${n}@@${k}@@${s.slice(i, i + 3000)}`); };
 (async () => {
   const m = await MongoMemoryServer.create(), uri = m.getUri('upgames');
-  const pr = await servirRaiz(REPO), main = await servirRaiz(MAIN);
+  const pr = await servirRaiz(REPO), main = await servirRaiz(MAIN), juntos = await servirRaiz(process.env.JUNTOS);
   const PORT = await require('../puerto').puertoLibre(), A = `http://127.0.0.1:${PORT}`;
-  const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development', ADMIN_PIN: PIN, CORS_ORIGINS: `${pr.url},${main.url}` }, stdio: 'ignore' });
+  const srv = spawn('node', ['index.js'], { cwd: REPO, env: { ...process.env, MONGODB_URI: uri, JWT_SECRET: 's'.repeat(40), PORT: String(PORT), NODE_ENV: 'development', ADMIN_PIN: PIN, CORS_ORIGINS: `${pr.url},${main.url},${juntos.url}` }, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) { try { await fetch(A + '/salud'); break; } catch (_) { await espera(500); } }
   const cli = await MongoClient.connect(m.getUri()), db = cli.db('upgames');
   const hace = h => new Date(Date.now() - h * 3600e3), mes = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 7);
@@ -25,12 +25,12 @@ const foto = (n, b) => { const s = b.toString('base64'); for (let i = 0, k = 0; 
   const medir = p => p.evaluate(() => [...document.querySelectorAll('ion-icon')].filter(i => i.getAttribute('name') && i.getClientRects().length).map(i => {
     const r = i.getBoundingClientRect(), s = i.shadowRoot?.querySelector('svg'), g = s?.getBoundingClientRect(), trazo = s?.querySelector('path,rect,circle,ellipse,line,polyline,polygon'), c = getComputedStyle(i), t = trazo && getComputedStyle(trazo);
     return { n: i.getAttribute('name'), en: (i.closest('.view,#side,#bnav,.top,#nxDock')?.id || i.closest('.top')?.className || ''), x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(2), h: +r.height.toFixed(2), sw: +(g?.width || 0).toFixed(2), sh: +(g?.height || 0).toFixed(2), color: c.color, d: c.display, trazo: t ? `${t.stroke}|${t.fill}|${t.strokeWidth}` : 'NADA', dib: s?.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon').length || 0 }; }));
-  for (const [v, web, corta] of [['main', main.url, false], ['pr', pr.url, true], ['main-sin-unpkg', main.url, true]]) for (const tema of v === 'main-sin-unpkg' ? ['dark'] : ['dark', 'light']) {
+  for (const [v, web, corta] of [['main', main.url, false], ['pr', pr.url, true], ['main-sin-unpkg', main.url, true], ['juntos', juntos.url, true]]) for (const tema of v === 'main-sin-unpkg' ? ['dark'] : ['dark', 'light']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: tema, reducedMotion: 'reduce' });
     const pedidos = []; ctx.on('request', r => { if (/unpkg/.test(r.url())) pedidos.push(r.url()); });
     if (corta) await ctx.route(/unpkg\.com/, r => r.abort());
     const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-    await p.addInitScript(() => { try { sessionStorage.setItem('ug_tn_off', '1'); } catch (_) {} });
+    await p.addInitScript(modo => { try { localStorage.setItem('ug_modo', modo); sessionStorage.setItem('ug_tn_off', '1'); } catch (_) {} }, tema === 'light' ? 'claro' : 'oscuro');
     await p.goto(`${web}/admin/index.html?api=${encodeURIComponent(A)}`, { waitUntil: 'domcontentloaded' });
     await espera(1200);
     const paso = async (n, f = true) => { await p.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {}); await espera(500); medidas[`${v}/${tema}/${n}`] = await medir(p); if (f) foto(`${v}__${tema}__${n}`, await p.screenshot({ type: 'jpeg', quality: 72 })); };
@@ -47,8 +47,8 @@ const foto = (n, b) => { const s = b.toString('base64'); for (let i = 0, k = 0; 
     await ctx.close();
   }
   let total = 0, dif = 0;
-  for (const k of Object.keys(medidas).filter(k => k.startsWith('pr/'))) {
-    const P = medidas[k], M = medidas[k.replace('pr/', 'main/')] || [];
+  for (const k of Object.keys(medidas).filter(k => /^(pr|juntos)\//.test(k))) {
+    const P = medidas[k], M = medidas[k.replace(/^(pr|juntos)/, 'main')] || [];
     const vac = P.filter(i => !i.dib || !i.sw), vacM = M.filter(i => !i.dib || !i.sw), nm = l => l.map(i => i.n).join(',');
     const difs = []; if (nm(P) !== nm(M)) difs.push(`lista distinta: main ${M.length} / pr ${P.length}; solo main [${M.filter(i => !P.some(j => j.n === i.n)).map(i => i.n)}] solo pr [${P.filter(i => !M.some(j => j.n === i.n)).map(i => i.n)}]`);
     else P.forEach((a, i) => { const z = M[i]; for (const c of ['w', 'h', 'sw', 'sh', 'color', 'trazo', 'dib', 'x', 'y', 'd']) if (typeof a[c] === 'number' ? Math.abs(a[c] - z[c]) > 0.5 : a[c] !== z[c]) difs.push(`${a.n}[${a.en}].${c}: main ${z[c]} / pr ${a[c]}`); });
