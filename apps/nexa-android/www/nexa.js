@@ -1588,14 +1588,20 @@
     if (m.status === 401 && SESION_FIN.includes(m.d.code)) { cerrarSesion('Tu sesión terminó. Entra otra vez.'); return null; }
     if (!c.ok || !m.ok || !Array.isArray(c.d.planes)) { tostada((!c.ok ? c : m).d.error || 'No pude cargar los planes. Inténtalo otra vez.'); return null; }
     const precios = av => c.d.planes.filter(x => !!x.avanzado === av).sort((a, b) => a.dias - b.dias);
-    tienda = { mio: m.d.plan || 'gratis', hasta: m.d.hasta, funciones: m.d.funciones || [], premium: precios(false), avanzado: precios(true), metodos: c.d.metodos || {}, local: c.d.local || {}, nexa: c.d.nexaPremium || {} };
+    // Cuánto se puede usar, con los números del servidor y también el tope de la semana: quien paga lo sabe antes
+    const nx = c.d.nexaPremium || {}, miles = v => String(v).replace(/\B(?=(\d{3})+$)/g, '.'), usos = (m.d.funciones || []).flatMap(f => {
+      const de = f.id === 'uso_premium' ? nx : f.id === 'uso_avanzado' ? nx.avanzado : null; if (!de || !de.cada3h || !de.semana) return [f];
+      return f.id === 'uso_premium' ? [{ ...f, nombre: `Unos ${miles(de.cada3h)} mensajes cada 3 horas, hasta ${miles(de.semana)} por semana` }] : [{ ...f, nombre: `Unos ${miles(de.cada3h)} mensajes cada 3 horas` }, { ...f, id: 'uso_semana', nombre: `Hasta ${miles(de.semana)} mensajes por semana` }];
+    });
+    tienda = { mio: m.d.plan || 'gratis', hasta: m.d.hasta, funciones: usos, premium: precios(false), avanzado: precios(true), metodos: c.d.metodos || {}, local: c.d.local || {}, nexa: c.d.nexaPremium || {} };
     return tienda;
   }
   const conTienda = async fn => { callar(); dejaDeOir(); const aqui = escena.actual, d = await leerTienda(); if (d && escena.actual === aqui) fn(d); };
   const desde = l => (l.length ? 'desde US$' + Math.min(...l.map(x => x.usd)).toLocaleString('es-CO', { minimumFractionDigits: 2 }) : '');
+  const sinUso = d => d.funciones.filter(f => !/^uso_/.test(f.id));      // tener más mensajes no es una función aparte
   function verPlanes() { return conTienda(d => {
-    const hay = x => O.publica.trae(x, d.funciones).length;
-    const datos = { mio: d.mio, planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: `Toda la asistencia y ${d.nexa.gratis && d.nexa.gratis.cada3h ? `unos ${d.nexa.gratis.cada3h} mensajes cada 3 horas` : `${(S.cuota && S.cuota.gratisDia) || 10} mensajes al día`} para conversar` }, { id: 'premium', nombre: 'Premium', precio: desde(d.premium), nota: d.funciones.some(f => f.plan === 'premium' && !['conversar_mas', 'uso_premium'].includes(f.id)) ? 'Cosas que se hacen solas y más conversación' : 'Más conversación, con el modelo más potente' },
+    const hay = x => O.publica.trae(x, sinUso(d)).length;
+    const datos = { mio: d.mio, planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: `Toda la asistencia y ${d.nexa.gratis && d.nexa.gratis.cada3h ? `unos ${d.nexa.gratis.cada3h} mensajes cada 3 horas${d.nexa.gratis.semana ? `, hasta ${d.nexa.gratis.semana} por semana` : ' para conversar'}` : `${(S.cuota && S.cuota.gratisDia) || 10} mensajes al día para conversar`}` }, { id: 'premium', nombre: 'Premium', precio: desde(d.premium), nota: d.funciones.some(f => f.plan === 'premium' && !['conversar_mas', 'uso_premium'].includes(f.id)) ? 'Cosas que se hacen solas y más conversación' : 'Más conversación, con el modelo más potente' },
       { id: 'avanzado', nombre: 'Avanzado', precio: desde(d.avanzado), nota: hay('avanzado') ? 'Todo lo de Premium, a tu medida' : 'Todo lo de Premium y más espacio en Lurveta' }].filter(x => x.precio) };
     const p = P.planes(datos, { volver: verAjustes, comparar: () => pintaPlan('premium', d), elegir: x => (x.id === d.mio && x.id !== 'gratis' ? verMiPlan() : x.id === 'gratis' ? null : pintaPlan(x.id, d)) });
     ir(p, { de: null });
@@ -1605,7 +1611,7 @@
   function pintaPlan(cual, d) {
     callar(); dejaDeOir();
     const precios = d[cual], gb = (/(\d+) GB/.exec((precios[0] && precios[0].resumen) || '') || [])[1];
-    const extra = cual === 'avanzado' && !O.publica.trae('avanzado', d.funciones).length ? ['Todo lo de Premium', ...(gb ? [`${gb} GB para tus archivos en Lurveta`] : [])] : [];
+    const extra = cual === 'avanzado' && !O.publica.trae('avanzado', sinUso(d)).length ? ['Todo lo de Premium', ...(gb ? [`${gb} GB para tus archivos en Lurveta`] : [])] : [];
     if (!precios.length) return tostada('Ese plan no está a la venta ahora.');
     const p = P.plan({ plan: cual, precios, sel: Math.max(0, precios.findIndex(x => x.dias === 30)), funciones: d.funciones, extra }, { volver: verPlanes, pagar: x => verPagar(x, d), otro: () => pintaPlan(cual === 'avanzado' ? 'premium' : 'avanzado', d) });
     ir(p);
