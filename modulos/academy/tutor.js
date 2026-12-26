@@ -76,7 +76,7 @@ function crear({ llm, cuota, M, logger = console }) {
         try {
             const r = await llm.completar({
                 mensajes: [{ role: 'system', content: sistema({ curso: curso.p, modulo: modulo?.p, leccion: leccion, ejercicio, nivel, temario: modo === 'repaso' ? temario : '' }) }, { role: 'user', content: partes }],
-                maxTokens: 650, temperatura: 0.3, rapido: via.via !== 'premium', timeout: 25000,
+                maxTokens: 650, temperatura: 0.3, rapido: via.via !== 'premium' && !via.potente, timeout: 25000,
             });
             const texto = r?.mensaje?.content;
             if (!texto) throw new Error('sin respuesta');

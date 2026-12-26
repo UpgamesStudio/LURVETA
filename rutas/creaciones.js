@@ -2,7 +2,7 @@
  * creaciones.js — Nexa 0.7: páginas temporales, modelos 3D y documentos (Word, PDF, Excel y presentaciones), pedidos hablando.
  *
  * APAGADA mientras NEXA_CREACIONES no sea «1»: sin eso ninguna ruta existe. Quién puede lo dice planApp (paginas, modelos_3d y
- * documentos van con Avanzado; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
+ * documentos van con Avanzado, o con Premium si «Tu uso de Nexa» está encendido, y gastan de ahí; el dueño, en su versión de prueba, sin tope de plan). Ver y borrar lo propio siempre se puede.
  *
  * Todo el trabajo corre aquí, no en el celular: la persona pide y puede apagarlo. Lo pedido queda en la base como una fila; si el
  * servidor se reinicia, otro turno lo retoma, y si la IA está sin cupo se intenta más tarde, hasta INTENTOS veces.
@@ -19,7 +19,7 @@
  */
 'use strict';
 const crypto = require('node:crypto'), zlib = require('node:zlib');
-const PlanApp = require('../modulos/nexus/planApp'), Limites = require('../modulos/limites');
+const PlanApp = require('../modulos/nexus/planApp'), Limites = require('../modulos/limites'), Bolsa = require('../modulos/nexus/bolsa');
 const encendida = (env = process.env) => env.NEXA_CREACIONES === '1';
 const FUNCION = { pagina: 'paginas', modelo: 'modelos_3d', word: 'documentos', pdf: 'documentos', excel: 'documentos', presentacion: 'documentos' };
 const MES = Object.freeze({ pagina: 100, modelo: 30, documento: 100 });            // por persona, con Avanzado; ajustable cuando se mida el costo
@@ -34,7 +34,8 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
     if (!encendida(env)) return false;
     const G = require('../modulos/creaciones/guardado'), H = hacer || require('../modulos/creaciones/hacer'), V = require('../modulos/creaciones/vista');
     const R = repo || G.repoMongo(mongoose || require('mongoose')); R.indices().catch(e => logger.error(`[creaciones] índices: ${e.message}`));
-    const P = PlanApp.permisos({ logger, env, esDueno: esDueno || (u => require('../modulos/dueno').es(Usuario, u)), cuenta: cuenta || (u => Usuario.findOne({ usuario: u }).select(PlanApp.CAMPOS).lean()) });
+    const cuentaDe = cuenta || (u => Usuario.findOne({ usuario: u }).select(PlanApp.CAMPOS).lean());
+    const P = PlanApp.permisos({ logger, env, esDueno: esDueno || (u => require('../modulos/dueno').es(Usuario, u)), cuenta: cuentaDe });
     const puertas = { paginas: P.con('paginas'), modelos_3d: P.con('modelos_3d'), documentos: P.con('documentos') };
     /** Pasa por la misma puerta que las demás funciones del plan. → null si puede, o { status, …cuerpo } */
     const no = (req, clase) => new Promise(ok => puertas[FUNCION[clase]](req, { status: status => ({ json: cuerpo => ok({ status, ...cuerpo }) }) }, () => ok(null)));
@@ -50,6 +51,9 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
     const mia = async req => { const c = esId(req.params.id) ? await R.una(req.usuario, req.params.id) : null; if (!c) throw new Fallo(404, 'NO_ESTA', 'Esa ya no está. Se borran solas a los 7 días.'); return c; };
     const lista = c => { if (!c.json) throw new Fallo(409, 'NO_LISTA', 'Todavía no está lista.'); return c; };
     const gasto = async (req) => { if (!(await Limites.permitir(`creaciones:${req.usuario}`, [[60e3, 6], [DIA, AL_DIA]]))) throw new Fallo(429, 'MUCHAS_HOY', 'Por hoy ya van muchas. Mañana seguimos.'); };
+    // «Tu uso de Nexa»: se aparta al pedirla, al terminar se cobra lo que gastó y, si no salió, vuelve. El dueño en su versión de prueba no gasta
+    const aparta = async (req, clase, cambio) => { if (!Bolsa.activa() || req.nexa.sinLimites) return null; const id = await Bolsa.crear(req.usuario, await cuentaDe(req.usuario), grupo(clase), cambio); if (!id) throw new Fallo(402, 'IA_LIMITE', 'No te alcanza tu uso de Nexa para esto. Espera a que se renueve.', { uso: await Bolsa.estado(req.usuario, await cuentaDe(req.usuario)) }); return id; };
+    const cobra = (usuario, id, r, salio) => (id ? Promise.resolve(salio ? Bolsa.liquidar(usuario, id, { uso: r.uso }) : Bolsa.soltar(usuario, id)).catch(e => logger.error(`[creaciones] bolsa: ${e.message}`)) : null);
     const datos = r => ({ json: r.json, titulo: r.titulo, voz: r.voz, leer: r.leer, faltan: r.faltan || [], piezas: r.piezas || [], nombre: r.nombre || null, laminas: r.laminas, revisada: r.uso?.vueltas || 0, sinLograr: (r.fallas || []).slice(0, 3).map(x => x.que) });
     const anota = (que, clase, r, t0) => logger.info(`[creaciones] ${que} ${clase}: ${r.ok ? 'lista' : r.motivo} en ${Date.now() - t0} ms, ${r.uso?.vueltas || 0} vueltas, ${r.fallas?.length || 0} sin lograr, ${r.uso?.entrada || 0}+${r.uso?.salida || 0} tokens, US$${r.uso && H.usd ? H.usd(r.uso).toFixed(4) : '?'}`);   // nunca lo pedido ni lo creado
 
@@ -61,11 +65,14 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
         const pon = set => R.pon(c.usuario, c._id, { ...set, turno: null }, { turno: c.turno });   // si ya la tomó otro o la borraron, esto no escribe
         if (!r.ok && r.motivo === 'SIN_IA' && c.intentos < INTENTOS) return pon({ hasta: new Date(Date.now() + ESPERAS[c.intentos - 1]) });
         if (cambio) {
-            if (!r.ok) return pon({ estado: 'lista', trabajo: null, cambio: '', aviso: `${r.veto?.decir || (r.motivo === 'SIN_IA' ? FRASE.SIN_IA : 'No me salió ese cambio.')} La dejé como estaba.` });
-            const d = H.cambios(c.leer, r.leer); if (!d.quitadas.length && !d.puestas.length) return pon({ estado: 'lista', trabajo: null, cambio: '', aviso: 'No encontré qué cambiar. Dímelo con otras palabras.' });
-            return pon({ estado: 'lista', trabajo: null, version: (c.version || 1) + 1, ...datos(r), cambio: d.decir, aviso: '', hayAntes: true, antes: { json: c.json, titulo: c.titulo, voz: c.voz, leer: c.leer, faltan: c.faltan, piezas: c.piezas, nombre: c.nombre, laminas: c.laminas } });
+            const id = c.trabajo.bolsa, sin = set => pon(set).then(si => (si ? cobra(c.usuario, id, r, false) : null));
+            if (!r.ok) return sin({ estado: 'lista', trabajo: null, cambio: '', aviso: `${r.veto?.decir || (r.motivo === 'SIN_IA' ? FRASE.SIN_IA : 'No me salió ese cambio.')} La dejé como estaba.` });
+            const d = H.cambios(c.leer, r.leer); if (!d.quitadas.length && !d.puestas.length) return sin({ estado: 'lista', trabajo: null, cambio: '', aviso: 'No encontré qué cambiar. Dímelo con otras palabras.' });
+            return pon({ estado: 'lista', trabajo: null, version: (c.version || 1) + 1, ...datos(r), cambio: d.decir, aviso: '', hayAntes: true, antes: { json: c.json, titulo: c.titulo, voz: c.voz, leer: c.leer, faltan: c.faltan, piezas: c.piezas, nombre: c.nombre, laminas: c.laminas } }).then(si => (si ? cobra(c.usuario, id, r, true) : null));
         }
-        if (await pon(r.ok ? { estado: 'lista', trabajo: null, version: 1, ...datos(r) } : { estado: 'fallo', trabajo: null, error: r.veto?.decir || FRASE[r.motivo] || FRASE.NO_SALIO }) && !r.ok) await R.suma(c.usuario, grupo(c.clase), -1);   // la que no salió no se cuenta
+        const quedo = await pon(r.ok ? { estado: 'lista', trabajo: null, version: 1, ...datos(r) } : { estado: 'fallo', trabajo: null, error: r.veto?.decir || FRASE[r.motivo] || FRASE.NO_SALIO });
+        if (quedo) await cobra(c.usuario, c.bolsa, r, r.ok);
+        if (quedo && !r.ok) await R.suma(c.usuario, grupo(c.clase), -1);   // la que no salió no se cuenta
     }
     let activas = 0;
     async function mover() {
@@ -88,8 +95,8 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
         const x = await no(req, clase); if (x) { const { status, ...cuerpo } = x; return void res.status(status).json(cuerpo); }
         const veto = H.noVa(clase, pedido); if (veto) throw new Fallo(422, 'NO_VA', veto.decir);
         const g = grupo(clase), llevas = await R.cuenta(req.usuario); if (!req.nexa.sinLimites && (llevas[g] || 0) >= MES[g]) throw new Fallo(429, 'TOPE_MES', `Ya usaste ${g === 'modelo' ? 'tus 30 modelos' : g === 'pagina' ? 'tus 100 páginas' : 'tus 100 documentos'} de este mes.`);
-        const ahora = new Date(), { nueva, c } = await R.nueva({ _id: G.id(), usuario: req.usuario, pedidoId: id, clase, pedido, estado: 'creando', trabajo: { que: 'crear' }, hasta: ahora, intentos: 0, creado: ahora, cambiado: ahora, vence: G.dentro(G.DIAS) });
-        if (nueva) { try { await gasto(req); } catch (e) { await R.borra(req.usuario, c._id); throw e; } await R.suma(req.usuario, g, 1); mover(); }
+        const ahora = new Date(), { nueva, c } = await R.nueva({ _id: G.id(), usuario: req.usuario, pedidoId: id, clase, pedido, estado: 'creando', trabajo: { que: 'crear' }, hasta: Bolsa.activa() ? new Date(+ahora + 20e3) : ahora, intentos: 0, creado: ahora, cambiado: ahora, vence: G.dentro(G.DIAS) });
+        if (nueva) { try { await gasto(req); const b = await aparta(req, clase); if (Bolsa.activa()) await R.pon(req.usuario, c._id, { bolsa: b, hasta: new Date() }); } catch (e) { await R.borra(req.usuario, c._id); throw e; } await R.suma(req.usuario, g, 1); mover(); }
         return { creacion: publica(c, true) };
     }));
     app.delete('/creaciones', verificarToken, h(async req => ({ borradas: await R.borraTodo(req.usuario) })));
@@ -99,7 +106,8 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
         const c = lista(await mia(req)), cambio = typeof req.body?.cambio === 'string' ? req.body.cambio.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 600) : ''; if (cambio.length < 2) throw new Fallo(400, 'SIN_CAMBIO', '¿Qué le cambio?');
         const x = await no(req, c.clase); if (x) { const { status, ...cuerpo } = x; return void res.status(status).json(cuerpo); }
         const veto = H.noVa(c.clase, cambio); if (veto) throw new Fallo(422, 'NO_VA', veto.decir); if ((c.version || 1) > CAMBIOS) throw new Fallo(429, 'MUCHOS_CAMBIOS', 'Ya van muchos cambios en esta. Pídeme una nueva.');
-        await gasto(req); if (!(await R.pon(req.usuario, c._id, { estado: 'creando', trabajo: { que: 'cambiar', cambio }, hasta: new Date(), intentos: 0, cambio: '', aviso: '' }, { estado: 'lista' }))) throw new Fallo(409, 'OCUPADA', 'Todavía estoy con el cambio de antes.');
+        await gasto(req); const b = await aparta(req, c.clase, true);
+        if (!(await R.pon(req.usuario, c._id, { estado: 'creando', trabajo: { que: 'cambiar', cambio, ...(b ? { bolsa: b } : {}) }, hasta: new Date(), intentos: 0, cambio: '', aviso: '' }, { estado: 'lista' }))) { await cobra(req.usuario, b, {}, false); throw new Fallo(409, 'OCUPADA', 'Todavía estoy con el cambio de antes.'); }
         mover(); return { creacion: publica({ ...c, estado: 'creando', intentos: 0, cambio: '', aviso: '', cambiado: new Date() }, true) };
     }));
     app.post('/creaciones/:id/deshacer', verificarToken, h(async req => {
