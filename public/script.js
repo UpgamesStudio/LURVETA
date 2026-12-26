@@ -2173,7 +2173,7 @@ async function renderEconomia() {
       <div class="empty-state" style="padding:40px 20px">
         <ion-icon name="person-circle-outline"></ion-icon>
         <h3>Inicia sesión</h3>
-        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en Lurs (la moneda de Lurveta), y puedes hacerte Premium: 50 mensajes de Nexa cada 3 horas (hasta 700 por semana) y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
+        <p>Con una cuenta publicas tus creaciones, recibes regalos en tus lives y apoyos de la comunidad en Lurs (la moneda de Lurveta), y puedes hacerte Premium: más uso de Nexa y más visibilidad. Descargar es gratis y sin anuncios, con o sin cuenta.</p><a href="${ugUrlLogin(true)}" class="btn-login-action" style="margin-top:14px;display:inline-flex">Crear cuenta gratis</a><p style="margin-top:10px;font-size:.82rem"><a href="${ugUrlLogin(false)}" style="color:#32D583">Ya tengo cuenta</a></p>
       </div>`;
     return;
   }
@@ -5265,7 +5265,7 @@ function nxPintar(pensando = false) {
   let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Ver Premium</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;

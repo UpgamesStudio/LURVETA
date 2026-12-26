@@ -50,6 +50,13 @@ const groq = http.createServer((q, s) => { let c = ''; q.on('data', x => { c += 
     nota(['paginas', 'modelos_3d', 'documentos'].every(i => F.some(f => f.id === i && f.plan === 'premium' && !f.incluida) && trae('premium').includes(i) && trae('avanzada').includes(i)), 'páginas, modelos 3D y documentos: con Premium y con Avanzado', F);
     nota(!F.some(f => ['encargos', 'rutinas_solas', 'rutinas_libres', 'varios_equipos'].includes(f.id)), 'lo que sigue apagado no se anuncia');
 
+    const nombre = id => F.find(f => f.id === id)?.nombre; nota(nombre('uso_premium') === 'Unos 110 mensajes cada 3 horas, con el modelo más potente' && nombre('uso_avanzado') === 'Unos 330 mensajes cada 3 horas' && !nombre('conversar_mas'), 'los cupos nuevos, no los de «50 cada 3 horas»', F);
+    const T = require('../rutas/tienda'), D = require('../modulos/derechos'), sabe = require('../modulos/nexus/conocimiento').conocimiento({ config: deps.config, LINKS_PERMITIDOS: [] }), web = T.beneficios().join(' · ');
+    nota(/unos 110 mensajes de Nexa cada 3 horas \(hasta 700 por semana\)/.test(web) && /Nexa te hace páginas, modelos 3D y documentos/.test(web) && !/\b50 (?:mensajes|usos)/.test(web + D.nexaPremiumTexto()), 'los planes de la web dicen lo mismo', web);
+    nota(/se piden páginas, modelos 3D y documentos hablando/.test(sabe.premium) && !/\b50 (?:mensajes|usos)|\b10 mensajes/.test(Object.values(sabe).join(' ')), 'y lo que Nexa sabe de sí misma también', sabe.premium);
+    delete process.env.NEXA_PUBLICA; nota(!/Nexa te hace/.test(T.beneficios().join()), 'con la app cerrada, la web no ofrece crear'); process.env.NEXA_PUBLICA = '1';
+    process.env.NEXA_BOLSA = '0'; nota(P.publico({}).funciones.some(f => f.id === 'conversar_mas') && !P.publico({}).funciones.some(f => /^uso_/.test(f.id)), 'sin los cupos nuevos, vuelve la frase de antes'); process.env.NEXA_BOLSA = '1';
+
     console.log('\nQuién crea y qué gasta');
     let r = await crea('gratis'); nota(r.c === 402 && r.b.code === 'PLAN' && r.b.plan === 'premium' && !r.b.uso && !hechas.length && (await puntos('gratis')).usado === 0, 'Gratis no crea: le dice con qué plan viene, sin llamar a la IA ni gastar', r.b);
     r = await crea('vencida', 'word', 'una carta'); nota(r.c === 402 && r.b.plan === 'premium', 'con el plan vencido, igual que Gratis', r.b);
