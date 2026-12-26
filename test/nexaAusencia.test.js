@@ -100,6 +100,17 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
     for (let i = 0; i < 6; i++) await escribe('cliente', 'jhonatan', `mensaje ${i}`);
     dichos = await deNexa('cliente');
     nota(dichos.length === 5 && /Ya le dejé todo/.test(dichos[4]), 'máximo 5 mensajes de Nexa por persona, el último se despide', JSON.stringify(dichos));
+    // Las frases de ayuda avisan siempre: ni el aviso de antes, ni el tope de 5, ni «no me escribas» las frenan
+    {   const avisos = u => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: u, itemId: 'nexa-ausencia:urgente' }), van = { mama: await avisos('mama'), cliente: await avisos('cliente'), otro: await avisos('otro') }, dichas = { cliente: (await deNexa('cliente')).length, otro: (await deNexa('otro')).length };
+        await escribe('mama', 'jhonatan', 'me quiero morir'); await escribe('cliente', 'jhonatan', 'me quiero morir'); await escribe('otro', 'jhonatan', 'me quiero morir');
+        nota(await avisos('mama') === van.mama + 1, 'avisa aunque ya se le haya avisado de esa persona por otra cosa');
+        nota(await avisos('cliente') === van.cliente + 1 && (await deNexa('cliente')).length === dichas.cliente, 'avisa aunque Nexa ya haya contestado 5 veces, y no contesta una sexta');
+        nota(await avisos('otro') === van.otro + 1 && (await deNexa('otro')).length === dichas.otro, 'a quien pidió que no le escriba: avisa al dueño y no le escribe nada');
+        nota(!(await Notificacion.find({ destinatario: 'jhonatan' }).lean()).some(x => /morir/.test(JSON.stringify(x))), 'el aviso no lleva la frase');
+        await escribe('otro', 'jhonatan', 'me quiero morir'); nota(await avisos('otro') === van.otro + 1, 'como mucho un aviso cada 10 minutos por persona');
+        Ausencia.CADA_AYUDA.ms = 0; await escribe('otro', 'jhonatan', '¿hola?'); nota(await avisos('otro') === van.otro + 2, 'lo que se dijo en esos 10 minutos avisa con el mensaje siguiente');
+        await escribe('otro', 'jhonatan', 'gracias'); nota(await avisos('otro') === van.otro + 2, 'lo ya avisado no vuelve a avisar');
+        await escribe('mama', 'jhonatan', 'gracias'); nota(await avisos('mama') === van.mama + 1, 'ya contestada, tampoco'); Ausencia.CADA_AYUDA.ms = 10 * 60e3; }
     // Juntar mensajes seguidos en una sola respuesta
     await Usuario.create({ usuario: 'rapido', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] });
     await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: 'rapido', listaSeguidores: 'rapido' } });
