@@ -2,6 +2,8 @@
 preparar
 $ADB shell cmd notification allow_listener $QUIEN/com.lurveta.nexa.MensajesNexa; sleep 3
 P='panel: pantalla|cortes'
+# La hora fija arriba, para que las fotos de antes y después se puedan comparar punto por punto
+$ADB shell settings put global sysui_demo_allowed 1; $ADB shell am broadcast -a com.android.systemui.demo -e command enter > /dev/null 2>&1; $ADB shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 > /dev/null 2>&1
 gancho "--es wa_prueba 1" 1; gancho "--es oido_prueba 1" 1
 llama() { # archivo antes(1|0) datos
   gancho "--es llamada_antes $2" 1; $ADB logcat -c || true; gancho "--es wa_llamada 'id=7;$3'" 1; espera_n 'panel: pantalla de llamada' 1 20; sleep 2
