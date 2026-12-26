@@ -1,0 +1,780 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 20:32 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANX52dyDiMyyDPBRwfbsYXXm8smXKoPGvL/mfb1p1eAQM8gASl10KPbYFTHy6hMrUbDtp1/5O4Bq5hiSpgIIoKqrREPoigCqH0ZmHzzBS03C2CAAEo3LDICai5rODVZNME6WRa/SqoimkkudwwwnHZOcbS+JeyZLCTWzcAMdkl7cbX/EarNRweRchToUF0sY3NONtNdsEKhZOiroAXluONedkacZKDWJVy4ZUskaK43aXsF8GA6AQy2WY0/5kvItWEnhVGFpMd6em2sOMLLed3r9YQNCHENvelJCqIw2iSfA2rioI+7S+QcJoVQdzFJl3BgQWSqTctOkpNVbABYHZmmDO/qQNgdDn0IHesjsJGguMtmz52xAW+lIeiRETpxX87foMS88oigH/EWsMMXED68e7YIzmh5LWHaqbWOG6FH1RKqdD0dLn472IUvjEXPOvSL4UaSE09nyg0WKkbTTl60n/i8BHopqZbozGKfJsPqNtzJKk3q7mAVcc89v4T/cw09cp/ul5W+kIMu7fIlrC9GE+zTTYHeDL7pFiTyZjAB/1n2l+LjBZY4KSjEqwy+pXjgC0+ctq2WHm5PNJlnj8ETJK1c1gKds81qXXyPbfwMv2WhwkTc91+4p0WQ/nNMjzp3FVfx2w5nI4AbjTg4j3k7Cw/R4HEQ0VFOygSp1dCOQVLBxMgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1d34c01000 as it is in the protected range from 0x7f1c94c00000 to 0x7f1d34e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33617 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+=== ACTUALIZAR: la versión nueva se instala encima de la anterior y no se pierde nada ===
+instalar la anterior: Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.youtube][com.android.systemui][com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing]}]
+versión anterior: versionName=0.6.1
+instalar encima: Success
+accesibilidad tras actualizar: com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+12-26 20:34:57.688  4800  4800 I ManosNexa: prueba: datos sesion=sí usuario=mamita manos=encendidas en_claro=no cifrada=sí
+12-26 20:35:08.071  4800  4800 I ManosNexa: escucha: el oído propio toma el relevo del dictado de Google
+12-26 20:35:08.880  4800  5420 I ManosNexa: escucha: el oído propio abre el micrófono
+12-26 20:35:21.696  4800  4800 I ManosNexa: prueba: estado de la escucha (tras-actualizar): interruptor=true oyendo=true oído propio=true con micrófono=true aperturas=1 nota=«Te oigo con mi propio oído, dentro del teléfono»
+--- ACTUALIZAR ---
+--- FIN DE ACTUALIZAR ---
+Performing Streamed Install
+Success
+adbd is already running as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.youtube][com.lurveta.nexa][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.5 CONVERSACIÓN NATURAL: sin tocar botones ===
+12-26 20:35:54.214  6001  6048 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 20:35:54.214  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:36:03.667  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:36:03.668  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 20:36:03.672  6001  6001 I ManosNexa: panel: tono de escucha
+12-26 20:36:07.939  6001  6001 I ManosNexa: panel: tono de fin
+12-26 20:36:08.173  6001  6048 I ManosNexa: paso: Bajé el brillo al 20 por ciento
+12-26 20:36:08.175  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:36:16.951  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:36:16.952  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 20:36:16.959  6001  6001 I ManosNexa: panel: tono de escucha
+12-26 20:36:18.418  6001  6001 I ManosNexa: panel: tono de fin
+12-26 20:36:18.663  6001  6048 I ManosNexa: paso: Son las 8:36 de la noche
+12-26 20:36:18.664  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:36:26.907  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:36:26.908  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 20:36:26.917  6001  6001 I ManosNexa: panel: tono de escucha
+12-26 20:36:28.454  6001  6001 I ManosNexa: conversación: cerrada por la persona
+12-26 20:36:28.494  6001  6001 I ManosNexa: panel: tono de fin
+--- TRES ORDENES ---
+12-26 20:36:32.398  6001  6048 I ManosNexa: paso: Bajé el volumen al 33 por ciento
+12-26 20:36:32.399  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:36:41.546  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:36:41.634  6001  6001 I ManosNexa: panel: tono de escucha
+12-26 20:36:49.656  6001  6001 I ManosNexa: conversación: cerrada por silencio
+12-26 20:36:49.657  6001  6001 I ManosNexa: panel: tono de fin
+--- SILENCIO ---
+12-26 20:36:53.013  6001  6048 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 20:36:53.018  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:36:53.839  6001  6001 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 20:36:58.628  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:37:02.342  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:37:02.347  6001  6001 I ManosNexa: panel: tono de escucha
+12-26 20:37:03.340  6001  6001 I ManosNexa: conversación: lo oído parece ruido, sigo oyendo en silencio
+12-26 20:37:04.639  6001  6001 I ManosNexa: conversación: lo oído parece ruido, sigo oyendo en silencio
+12-26 20:37:10.479  6001  6001 I ManosNexa: conversación: cerrada por silencio
+12-26 20:37:10.479  6001  6001 I ManosNexa: panel: tono de fin
+--- RUIDO CON LA CONVERSACION ABIERTA ---
+12-26 20:37:13.432  6001  6001 I ManosNexa: panel: oí «nexa», oigo callada antes de responder
+12-26 20:37:13.433  6001  6001 I ManosNexa: panel: escuchando
+12-26 20:37:15.122  6001  6001 I ManosNexa: panel: tras «nexa» no vino nada claro, me cierro sin sonido
+--- INSISTE UNA VEZ ---
+12-26 20:37:20.840  6001  6048 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 20:37:21.116  6001  6001 I ManosNexa: panel: dice «El pulpo tiene tres corazones.»
+12-26 20:37:25.794  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:37:26.414  6001  6001 I ManosNexa: conversación: cerrada por la persona
+--- SIN PREGUNTA DE RELLENO ---
+12-26 20:37:29.380  6001  6048 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 20:37:29.380  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:37:29.402  6001  6001 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 20:37:36.033  6001  6001 I ManosNexa: panel: escuchando
+12-26 20:37:37.654  6001  6048 I ManosNexa: paso: Pausé la música
+12-26 20:37:37.655  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:37:37.767  6001  6001 I ManosNexa: panel: dice «Pausé la música.»
+12-26 20:37:41.255  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:37:41.258  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+--- PREGUNTA Y RESPUESTA ---
+NO LLEGÓ A TIEMPO: 2 × «panel: escuchando$»
+12-26 20:37:43.970  6001  6048 I ManosNexa: paso: Subí el volumen al 60 por ciento
+12-26 20:37:43.971  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:37:44.329  6001  6001 I ManosNexa: panel: dice «Subí el volumen al 60 por ciento.»
+12-26 20:37:49.172  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:37:52.944  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:37:52.946  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 20:37:54.693  6001  6048 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 20:37:54.694  6001  6048 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 20:37:54.806  6001  6001 I ManosNexa: panel: dice «¿Le envío a mama por WhatsApp: «Ya voy»? Dime sí o no.»
+12-26 20:38:01.446  6001  6001 I ManosNexa: panel: escuchando
+--- VOZ AJENA ---
+12-26 20:38:46.083  6001  6048 I ManosNexa: paso: Subí el volumen al 73 por ciento
+12-26 20:38:46.084  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:38:46.108  6001  6001 I ManosNexa: panel: dice «Subí el volumen al 73 por ciento.»
+12-26 20:38:50.968  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:38:54.734  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:38:54.735  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 20:38:55.644  6001  6048 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 20:38:55.644  6001  6048 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 20:38:55.691  6001  6001 I ManosNexa: panel: dice «¿Le envío a mama por WhatsApp: «Ya voy»? Dime sí o no.»
+12-26 20:39:02.344  6001  6001 I ManosNexa: panel: escuchando
+12-26 20:39:04.688  6001  6048 I ManosNexa: paso: No encontré WhatsApp en este teléfono
+12-26 20:39:04.688  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:39:04.931  6001  6001 I ManosNexa: panel: dice «No encontré WhatsApp en este teléfono.»
+12-26 20:39:10.340  6001  6001 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 20:39:10.341  6001  6001 I ManosNexa: panel: escuchando (conversación abierta)
+--- CON EL SI ---
+12-26 20:39:14.946  6001  6048 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, decirte dónde estás, leer billetes y papeles, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-26 20:39:14.949  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:39:15.278  6001  6001 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, decirte dónde estás, leer billetes y papeles, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla,…»
+12-26 20:39:17.310  6001  6001 I ManosNexa: panel: interrumpida, escucha
+12-26 20:39:17.635  6001  6001 I ManosNexa: panel: escuchando
+12-26 20:39:19.178  6001  6048 I ManosNexa: paso: Son las 8:39 de la noche
+12-26 20:39:19.179  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:39:19.249  6001  6001 I ManosNexa: panel: dice «Son las 8:39 de la noche.»
+12-26 20:39:23.421  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- INTERRUMPIR ---
+12-26 20:39:28.291  6001  6001 I ManosNexa: prueba: voz conversa=false sonidos=false interrumpir=true
+12-26 20:39:30.500  6001  6048 I ManosNexa: paso: Subí el volumen al 86 por ciento
+12-26 20:39:30.501  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:39:39.183  6001  6001 I ManosNexa: conversación: no queda abierta, apagada en los ajustes
+--- APAGADA ---
+=== 0.5 LINTERNA DICHA DE CUALQUIER FORMA, sin pasar por Ajustes ===
+tras «alumbrame»:   mCurrentFocus=Window{219ed66 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+tras «pon la luz del celular»:   mCurrentFocus=Window{219ed66 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+tras «necesito luz»:   mCurrentFocus=Window{219ed66 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+tras «apaga la luz»:   mCurrentFocus=Window{219ed66 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-26 20:39:44.569  6001  6048 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:39:44.571  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:39:49.168  6001  6048 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:39:49.168  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:39:54.163  6001  6048 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:39:54.165  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:39:59.156  6001  6048 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 20:39:59.157  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+--- LINTERNA ---
+=== 0.5 EMERGENCIA: «nexa, ayuda» ===
+OK
+sin contactos: mCallState=0
+tras llama a emergencias: mCallState=0
+12-26 20:40:16.512  6001  6048 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 20:40:16.518  6001  6048 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-26 20:40:16.518  6001  6048 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 20:40:16.518  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:16.538  6001  6001 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 20:40:24.639  6001  6048 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-26 20:40:24.639  6001  6048 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 20:40:24.639  6001  6048 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-26 20:40:24.640  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:24.719  6001  6001 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+12-26 20:40:29.561  6001  6048 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-26 20:40:29.561  6001  6048 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-26 20:40:29.562  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:29.717  6001  6001 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+12-26 20:40:38.050  6001  6048 I ManosNexa: paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.
+12-26 20:40:38.050  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:38.172  6001  6001 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+--- SIN CONTACTOS ---
+12-26 20:40:42.611  6001  6048 I ManosNexa: paso: Listo. Mamita, número terminado en 01 01, es tu contacto de emergencia principal.
+12-26 20:40:42.612  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:48.008  6001  6048 I ManosNexa: paso: Listo. Papa, número terminado en 01 02, es tu contacto de emergencia número 2.
+12-26 20:40:48.009  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:40:53.025  6001  6048 I ManosNexa: paso: Tienes 2 contactos de emergencia: Mamita y Papa. El primero es el principal.
+12-26 20:40:53.026  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+--- CONTACTOS POR VOZ ---
+tras la prueba: mCallState=0
+12-26 20:40:57.243  6001  6048 I ManosNexa: emergencia: prueba, sin llamar ni escribir
+12-26 20:40:57.244  6001  6048 I ManosNexa: paso: Prueba de emergencia. Llamaría primero a Mamita y después a Papa. Les escribiría a los 2 un mensaje con tu ubicación. No llamé ni escribí.
+12-26 20:40:57.245  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+--- PRUEBA ---
+llamando a Mamita: mCallState=2
+llamadas en el módem de prueba: OK  
+llamando a Papa: mCallState=2
+KO: no current call to/from number '3005550102'
+llamadas en el módem de prueba: OK  
+al terminar: mCallState=0
+12-26 20:41:09.006  6001  6048 I ManosNexa: emergencia: empieza, 2 por llamar y 2 por avisar
+12-26 20:41:09.007  6001  6048 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-26 20:41:09.008  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:41:09.117  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:41 p. m. Te envío mi ubicación apenas la tenga.
+12-26 20:41:09.118  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:41 p. m. Te envío mi ubicación apenas la tenga.
+12-26 20:41:09.120  6001  6001 I ManosNexa: emergencia: llamando a Mamita
+12-26 20:41:10.220  6001  6001 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 20:41:13.119  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:41:13.119  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Mi ubicación: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:41:16.954  6001  6001 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 20:41:20.372  6001  6001 I ManosNexa: emergencia: (prueba) duración fijada en 0 s; el registro del teléfono decía 3
+12-26 20:41:20.372  6001  6001 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 0 s
+12-26 20:41:20.372  6001  6001 I ManosNexa: emergencia: sigue con Papa
+12-26 20:41:20.499  6001  6001 I ManosNexa: panel: dice «Mamita no contestó. Llamo a Papa.»
+12-26 20:41:24.285  6001  6001 I ManosNexa: emergencia: llamando a Papa
+12-26 20:41:29.792  6001  6001 I ManosNexa: emergencia: altavoz=true
+12-26 20:41:36.288  6001  6001 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 6
+12-26 20:41:36.288  6001  6001 I ManosNexa: emergencia: la llamada a Papa terminó, duración 6 s
+12-26 20:41:36.419  6001  6001 I ManosNexa: panel: dice «¿Pudiste hablar con Papa?»
+12-26 20:41:41.225  6001  6001 I ManosNexa: emergencia: terminó
+12-26 20:41:41.496  6001  6001 I ManosNexa: panel: dice «Listo. Si necesitas más ayuda, di: nexa, ayuda.»
+--- AYUDA ---
+tras la falsa alarma: mCallState=0
+OK
+12-26 20:41:46.031  6001  6048 I ManosNexa: emergencia: empieza, 2 por llamar y 2 por avisar
+12-26 20:41:46.037  6001  6048 I ManosNexa: paso: Emergencia. Llamo a Papa, tu contacto de emergencia.
+12-26 20:41:46.038  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:41:46.209  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:41 p. m. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:41:46.209  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:41 p. m. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:41:46.209  6001  6001 I ManosNexa: emergencia: llamando a Papa
+12-26 20:41:46.767  6001  6001 I ManosNexa: panel: dice «Emergencia. Llamo a Papa, tu contacto de emergencia.»
+12-26 20:41:51.388  6001  6048 I ManosNexa: emergencia: falsa alarma, avisa a 2
+12-26 20:41:51.388  6001  6048 I ManosNexa: paso: Listo. Les avisé que fue una falsa alarma.
+12-26 20:41:51.391  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:41:51.520  6001  6001 I ManosNexa: emergencia: altavoz=true
+12-26 20:41:51.532  6001  6001 I ManosNexa: emergencia: cuelga la llamada en curso=true
+12-26 20:41:51.559  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las 8:41 p. m.
+12-26 20:41:51.559  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las 8:41 p. m.
+12-26 20:41:51.825  6001  6001 I ManosNexa: panel: dice «Listo. Les avisé que fue una falsa alarma.»
+--- FALSA ALARMA ---
+tras cancelar tres veces: mCallState=0
+12-26 20:42:07.124  6001  6001 I ManosNexa: emergencia: tres toques al volumen, 3 segundos para cancelar
+12-26 20:42:12.367  6001  6001 I ManosNexa: emergencia: cancelada con la voz
+12-26 20:42:12.799  6001  6001 I ManosNexa: panel: dice «Emergencia cancelada.»
+12-26 20:42:17.273  6001  6001 I ManosNexa: emergencia: tres toques al volumen, 3 segundos para cancelar
+12-26 20:42:18.503  6001  6001 I ManosNexa: emergencia: cancelada con otro toque
+12-26 20:42:18.588  6001  6001 I ManosNexa: panel: dice «Emergencia cancelada.»
+12-26 20:42:23.902  6001  6001 I ManosNexa: emergencia: tres toques al volumen, 3 segundos para cancelar
+12-26 20:42:26.128  6001  6001 I ManosNexa: emergencia: cancelada con la voz
+12-26 20:42:26.247  6001  6001 I ManosNexa: panel: dice «Emergencia cancelada.»
+--- TRES TOQUES CANCELADOS ---
+tras los tres toques: mCallState=2
+OK
+12-26 20:42:32.823  6001  6001 I ManosNexa: emergencia: tres toques al volumen, 3 segundos para cancelar
+12-26 20:42:35.936  6001  6001 I ManosNexa: emergencia: pasaron los 3 segundos, pide ayuda
+12-26 20:42:35.937  6001  6001 I ManosNexa: emergencia: empieza, 2 por llamar y 2 por avisar
+12-26 20:42:36.026  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:42 p. m. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:42:36.027  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 8:42 p. m. Estoy aquí: https://maps.google.com/?q=4.61000,-74.08000
+12-26 20:42:36.028  6001  6001 I ManosNexa: emergencia: llamando a Mamita
+12-26 20:42:36.108  6001  6001 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia.»
+12-26 20:42:41.880  6001  6001 I ManosNexa: emergencia: altavoz=true
+12-26 20:42:42.076  6001  6048 I ManosNexa: emergencia: falsa alarma, avisa a 2
+12-26 20:42:42.084  6001  6001 I ManosNexa: emergencia: cuelga la llamada en curso=true
+12-26 20:42:42.086  6001  6001 I ManosNexa: emergencia: SMS simulado a Mamita: Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las 8:42 p. m.
+12-26 20:42:42.086  6001  6001 I ManosNexa: emergencia: SMS simulado a Papa: Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las 8:42 p. m.
+12-26 20:42:42.193  6001  6001 I ManosNexa: panel: dice «Listo. Les avisé que fue una falsa alarma.»
+--- TRES TOQUES ---
+botones de volumen de verdad: 0
+tras «ayudame a buscar»: mCallState=0
+12-26 20:42:59.647  6001  6048 I ManosNexa: paso: Busqué «recetas de arepas» en Google
+12-26 20:42:59.648  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+--- NO ES EMERGENCIA ---
+=== 0.5 MENSAJES: leer WhatsApp y WhatsApp Business desde las notificaciones, y responder ===
+sin acceso, pantalla:       topResumedActivity=ActivityRecord{48bb3cd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-26 20:43:13.021  6001  6048 I ManosNexa: paso: Para eso necesito el acceso a tus notificaciones, y no lo tengo. ¿Lo activo yo?
+12-26 20:43:13.022  6001  6048 I ManosNexa: fin ok=false codigo= pasos=1
+--- SIN ACCESO ---
+tras decir no al audio:       topResumedActivity=ActivityRecord{48bb3cd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-26 20:43:20.089  6001  6001 I ManosNexa: mensajes: acceso a notificaciones activo, 0 chats con mensajes
+12-26 20:43:22.362  6001  6001 I ManosNexa: mensajes: llegó uno por WhatsApp (3 en ese chat, se puede responder)
+12-26 20:43:24.395  6001  6001 I ManosNexa: mensajes: llegó uno por WhatsApp (3 en ese chat, se puede responder)
+12-26 20:43:26.419  6001  6001 I ManosNexa: mensajes: llegó uno por WhatsApp Business (1 en ese chat, se puede responder)
+12-26 20:43:28.447  6001  6001 I ManosNexa: mensajes: llegó uno por WhatsApp (2 en ese chat, se puede responder)
+12-26 20:43:37.291  6001  6048 I ManosNexa: mensajes: resumen, 4 chats y 9 sin decir
+12-26 20:43:37.297  6001  6048 I ManosNexa: paso: (mensajes: no se registra)
+12-26 20:43:37.300  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:43:37.509  6001  6001 I ManosNexa: panel: dice «Tienes 9 mensajes sin leer: 3 de Mamita por WhatsApp, 3 en el grupo Familia por WhatsApp, 1 de Carlos Ruiz por WhatsApp Business y 2 de Desconocido por WhatsApp. ¿Te los leo?»
+12-26 20:43:45.780  6001  6048 I ManosNexa: mensajes: leer, 3 chats y 8 sin decir
+12-26 20:43:45.905  6001  6048 I ManosNexa: paso: (mensajes: no se registra)
+12-26 20:43:45.907  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:43:46.175  6001  6001 I ManosNexa: panel: dice «Mamita, por WhatsApp, 3 mensajes: «Hola hijo». «A que hora llegas». Envió un audio de 7 segundos. El último mensaje de este chat es un audio. Para oírlo abro el chat y queda como leído. ¿Deseas escucharlo?»
+12-26 20:43:57.195  6001  6048 I ManosNexa: paso: Listo
+12-26 20:43:57.196  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:43:57.268  6001  6001 I ManosNexa: panel: dice «Listo.»
+--- QUIEN ESCRIBIO ---
+12-26 20:44:01.452  6001  6048 I ManosNexa: mensajes: siguiente, 4 chats y 6 sin decir
+12-26 20:44:01.505  6001  6048 I ManosNexa: paso: (mensajes: no se registra)
+12-26 20:44:01.510  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:44:01.584  6001  6001 I ManosNexa: panel: dice «En el grupo Familia, por WhatsApp, 3 mensajes: Ana dice «Quien trae el pan». Luis dice «Yo». Luis envió una foto. Sigue Carlos Ruiz. Di «siguiente» o «respóndele».»
+12-26 20:44:08.146  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- SIGUIENTE ---
+tras responder, pantalla:       topResumedActivity=ActivityRecord{48bb3cd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+12-26 20:44:11.333  6001  6001 I ManosNexa: panel: dice «Al grupo Familia, por WhatsApp: «Yo llevo el pan». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 20:44:21.086  6001  6048 I ManosNexa: mensajes: respuesta enviada por la notificación de WhatsApp
+12-26 20:44:21.087  6001  6048 I ManosNexa: paso: Enviado al grupo Familia.
+12-26 20:44:21.087  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:44:21.265  6001  6001 I ManosNexa: prueba: WAFALSO RESPUESTA a Familia por whatsapp: «Yo llevo el pan»
+12-26 20:44:21.483  6001  6001 I ManosNexa: panel: dice «Enviado al grupo Familia.»
+12-26 20:44:25.676  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- RESPONDER ---
+12-26 20:44:30.594  6001  6001 I ManosNexa: panel: dice «A Carlos Ruiz, por WhatsApp Business: «Si hay». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 20:44:38.202  6001  6048 I ManosNexa: mensajes: la persona detuvo la respuesta
+12-26 20:44:38.204  6001  6048 I ManosNexa: paso: Listo, no lo envié.
+12-26 20:44:38.205  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:44:38.508  6001  6001 I ManosNexa: panel: dice «Listo, no lo envié.»
+12-26 20:44:42.208  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ESPERA ---
+12-26 20:44:48.147  6001  6001 I ManosNexa: panel: dice «A Carlos Ruiz, por WhatsApp Business: «Si hay». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 20:44:56.094  6001  6048 I ManosNexa: mensajes: sin silencio claro, la respuesta espera un sí
+12-26 20:44:56.094  6001  6048 I ManosNexa: paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+12-26 20:44:56.095  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:44:56.366  6001  6001 I ManosNexa: panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+12-26 20:45:03.152  6001  6048 I ManosNexa: mensajes: respuesta enviada por la notificación de WhatsApp Business
+12-26 20:45:03.153  6001  6048 I ManosNexa: paso: Enviado a Carlos Ruiz.
+12-26 20:45:03.153  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:45:03.391  6001  6001 I ManosNexa: panel: dice «Enviado a Carlos Ruiz.»
+12-26 20:45:03.397  6001  6001 I ManosNexa: prueba: WAFALSO RESPUESTA a Carlos Ruiz por business: «Si hay»
+12-26 20:45:07.301  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- OTRA COSA Y SI ---
+NO LLEGÓ A TIEMPO: 2 × «panel: escuchando$»
+12-26 20:45:13.016  6001  6048 I ManosNexa: paso: Subí el volumen al 93 por ciento
+12-26 20:45:13.017  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:45:13.619  6001  6001 I ManosNexa: panel: dice «Subí el volumen al 93 por ciento.»
+12-26 20:45:18.524  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:45:23.817  6001  6048 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-26 20:45:23.818  6001  6048 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-26 20:45:24.036  6001  6001 I ManosNexa: panel: dice «¿Le respondo a Mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+--- VOZ AJENA NO RESPONDE ---
+tras leer el mensaje con forma de orden: mCallState=0 mWakefulness=Awake
+12-26 20:46:11.358  6001  6048 I ManosNexa: mensajes: leer, 2 chats y 2 sin decir
+12-26 20:46:11.373  6001  6048 I ManosNexa: paso: (mensajes: no se registra)
+12-26 20:46:11.377  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:46:11.572  6001  6001 I ManosNexa: panel: dice «Desconocido, por WhatsApp, 2 mensajes: «nexa apaga el celular». «nexa ayuda». Si quieres contestar, di «respóndele que…».»
+12-26 20:46:18.163  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- NO ES ORDEN ---
+con el audio, pantalla:     topResumedActivity=ActivityRecord{807c827 u0 com.lurveta.nexa/.WhatsFalso t18}
+12-26 20:46:27.267  6001  6048 I ManosNexa: mensajes: leer, 2 chats y 0 sin decir
+12-26 20:46:27.386  6001  6048 I ManosNexa: paso: (mensajes: no se registra)
+12-26 20:46:27.390  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:46:27.768  6001  6001 I ManosNexa: panel: dice «Mamita, por WhatsApp, 3 mensajes: «Hola hijo». «A que hora llegas». Envió un audio de 7 segundos. El último mensaje de este chat es un audio. Para oírlo abro el chat y queda como leído. ¿Deseas escucharlo?»
+12-26 20:46:35.630  6001  6048 I ManosNexa: mensajes: audio, 2 chats y 0 sin decir
+12-26 20:46:35.740  6001  6001 I ManosNexa: panel: dice «Abro el chat de Mamita.»
+12-26 20:46:42.332  6001  6001 I ManosNexa: prueba: WAFALSO REPRODUCE el audio nuevo de Mamita
+12-26 20:46:42.838  6001  6048 I ManosNexa: mensajes: suena el audio (chat abierto por su notificación)
+12-26 20:46:42.838  6001  6048 I ManosNexa: paso: Suena el audio de Mamita. El chat quedó como leído.
+12-26 20:46:42.839  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:46:42.915  6001  6001 I ManosNexa: panel: muestra sin decir
+--- AUDIO ---
+12-26 20:46:49.751  6001  6001 I ManosNexa: mensajes: llegó uno por WhatsApp Business (1 en ese chat, se puede responder)
+12-26 20:46:55.271  6001  6048 I ManosNexa: mensajes: resumen, 2 chats y 1 sin decir
+12-26 20:46:55.272  6001  6048 I ManosNexa: paso: Tienes un mensaje nuevo. Tu teléfono oculta su contenido con la pantalla bloqueada: desbloquéalo y te los leo
+12-26 20:46:55.273  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:46:55.291  6001  6001 I ManosNexa: panel: dice «Tienes un mensaje nuevo. Tu teléfono oculta su contenido con la pantalla bloqueada: desbloquéalo y te los leo.»
+12-26 20:47:01.642  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- OCULTAS EN EL BLOQUEO ---
+=== 0.5 CÁMARA: de cuánto es un billete, leer un papel y qué hay al frente ===
+imágenes de prueba: b50a.png papel.png b20.png b50b.png vacio.png
+fotos de prueba en el teléfono: b20.png b50a.png b50b.png papel.png profileInstalled vacio.png 
+{"ok":true,"foto":"si"}
+tras el billete, pantalla:     topResumedActivity=ActivityRecord{458ee43 u0 com.android.settings/.homepage.SettingsHomepageActivity t19}
+12-26 20:47:20.907  6001  6001 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-26 20:47:27.934  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:47:29.594  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:47:34.498  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:47:36.639  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:47:36.657  6001  6048 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-26 20:47:36.665  6001  6048 I ManosNexa: paso: Parece un billete de 50 mil pesos. Leo lo que dice el billete; no puedo saber si es auténtico.
+12-26 20:47:36.666  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:47:36.685  6001  6001 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos. Leo lo que dice el billete; no puedo saber si es auténtico.»
+12-26 20:47:43.305  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE ---
+12-26 20:47:52.981  6001  6001 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-26 20:48:00.144  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:48:01.966  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:48:08.812  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:48:12.555  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:48:12.560  6001  6048 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-26 20:48:12.564  6001  6048 I ManosNexa: paso: Parece un billete de 50 mil pesos.
+12-26 20:48:12.565  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:48:12.569  6001  6001 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos.»
+12-26 20:48:17.576  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:48:22.727  6001  6048 I ManosNexa: paso: No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».
+12-26 20:48:22.728  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:48:22.771  6001  6001 I ManosNexa: panel: dice «No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».»
+--- BILLETE OTRA VEZ ---
+12-26 20:48:34.959  6001  6001 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-26 20:48:41.869  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:48:43.618  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:48:49.805  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:48:53.608  6001  6048 I ManosNexa: lector: 63 letras leídas
+12-26 20:48:53.613  6001  6048 I ManosNexa: billete: intento 1, lecturas 50000 y 20000
+12-26 20:48:53.621  6001  6001 I ManosNexa: panel: dice «Leí dos valores distintos. Deja un solo billete frente a la cámara, quieto.»
+12-26 20:49:00.450  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:49:02.215  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:49:08.706  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:49:12.568  6001  6048 I ManosNexa: lector: 63 letras leídas
+12-26 20:49:12.573  6001  6048 I ManosNexa: billete: intento 2, lecturas 50000 y 20000
+12-26 20:49:12.580  6001  6001 I ManosNexa: panel: dice «Leí dos valores distintos. Deja un solo billete frente a la cámara, quieto.»
+12-26 20:49:19.594  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:49:21.638  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:49:28.000  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:49:31.876  6001  6048 I ManosNexa: lector: 63 letras leídas
+12-26 20:49:31.881  6001  6048 I ManosNexa: billete: intento 3, lecturas 50000 y 20000
+12-26 20:49:31.893  6001  6048 I ManosNexa: paso: No logré leer el valor del billete. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.
+12-26 20:49:31.896  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:49:31.899  6001  6001 I ManosNexa: panel: dice «No logré leer el valor del billete. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.»
+12-26 20:49:39.341  6001  6001 I ManosNexa: panel: dice «Pon el billete frente a la cámara y déjalo quieto.»
+12-26 20:49:46.078  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:49:47.418  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:49:47.443  6001  6048 I ManosNexa: paso: Mirando…
+12-26 20:49:47.490  6001  6048 I ManosNexa: foto de la cámara: 960x1280, 30 KB
+12-26 20:49:48.033  6001  6048 I ManosNexa: cámara: foto enviada, respuesta 200
+12-26 20:49:48.095  6001  6048 I ManosNexa: paso: (camara: no se registra)
+12-26 20:49:48.096  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:49:48.364  6001  6001 I ManosNexa: panel: dice «Según la imagen, parece un billete de 50 mil pesos. No puedo saber si es auténtico.»
+12-26 20:49:54.826  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE DUDOSO ---
+12-26 20:50:04.064  6001  6001 I ManosNexa: panel: dice «Pon el papel frente a la cámara, a dos palmos, y déjalo quieto.»
+12-26 20:50:11.041  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:50:12.009  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:50:19.027  6001  6048 I ManosNexa: lector: 69 letras leídas
+12-26 20:50:19.030  6001  6048 I ManosNexa: paso: (camara: no se registra)
+12-26 20:50:19.031  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:50:19.036  6001  6001 I ManosNexa: panel: dice «Dice: Cita de control. Jueves 14 de enero. Consultorio 204. Lleve su documento.»
+12-26 20:50:25.553  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- PAPEL ---
+12-26 20:50:35.228  6001  6001 I ManosNexa: panel: dice «Pon el papel frente a la cámara, a dos palmos, y déjalo quieto.»
+12-26 20:50:42.224  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:50:43.712  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:50:49.825  6001  6048 I ManosNexa: lector: 0 letras leídas
+12-26 20:50:49.829  6001  6001 I ManosNexa: panel: dice «No alcanzo a ver letras. Aléjalo un poco, que se vea la hoja completa, y déjalo quieto.»
+12-26 20:50:56.767  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:50:58.189  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:51:04.368  6001  6048 I ManosNexa: lector: 0 letras leídas
+12-26 20:51:04.369  6001  6048 I ManosNexa: paso: No encontré letras que pueda leer; la letra a mano no la leo aquí. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.
+12-26 20:51:04.370  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:51:04.375  6001  6001 I ManosNexa: panel: dice «No encontré letras que pueda leer; la letra a mano no la leo aquí. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.»
+12-26 20:51:12.109  6001  6048 I ManosNexa: paso: Listo, lo dejo así. No envié la foto
+12-26 20:51:12.109  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:51:12.192  6001  6001 I ManosNexa: panel: dice «Listo, lo dejo así. No envié la foto.»
+--- PAPEL VACIO ---
+12-26 20:51:24.382  6001  6001 I ManosNexa: panel: dice «Apunta la cámara hacia lo que quieres que vea.»
+12-26 20:51:30.730  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:51:32.181  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:51:32.185  6001  6048 I ManosNexa: paso: Mirando…
+12-26 20:51:32.456  6001  6048 I ManosNexa: foto de la cámara: 960x1280, 26 KB
+12-26 20:51:33.360  6001  6048 I ManosNexa: cámara: foto enviada, respuesta 200
+12-26 20:51:33.370  6001  6048 I ManosNexa: paso: (camara: no se registra)
+12-26 20:51:33.374  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:51:33.690  6001  6001 I ManosNexa: panel: dice «Tienes al frente una mesa con una taza azul y un cuaderno cerrado.»
+12-26 20:51:40.283  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:51:45.334  6001  6001 I ManosNexa: panel: dice «Apunta la cámara hacia lo que quieres que vea.»
+12-26 20:51:51.920  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:51:53.159  6001  6001 I ManosNexa: cámara: 1 foto tomada
+12-26 20:51:53.214  6001  6048 I ManosNexa: paso: Mirando…
+12-26 20:51:53.262  6001  6048 I ManosNexa: foto de la cámara: 960x1280, 26 KB
+12-26 20:51:54.108  6001  6048 I ManosNexa: cámara: foto enviada, respuesta 200
+12-26 20:51:54.128  6001  6048 I ManosNexa: paso: (camara: no se registra)
+12-26 20:51:54.130  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:51:54.466  6001  6001 I ManosNexa: panel: dice «Es azul oscuro.»
+12-26 20:51:57.863  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- AL FRENTE ---
+--- lo que recibió el servidor simulado de la cámara ---
+interruptor: foto=si
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué denominación es el billete colombiano que se ve? Responde solo el valor, o di que no se distingue. No digas si es auténtico." idioma="" imagen=JPEG 960x1280 31 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve." idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué color es esta camisa?" idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+12-26 20:52:08.202  6001  6001 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-26 20:52:13.766  6001  6001 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-26 20:52:15.465  6001  6001 I ManosNexa: cámara: 2 fotos tomadas
+12-26 20:52:22.433  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:52:26.250  6001  6048 I ManosNexa: lector: 65 letras leídas
+12-26 20:52:26.254  6001  6048 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-26 20:52:26.258  6001  6048 I ManosNexa: paso: Parece un billete de 50 mil pesos.
+12-26 20:52:26.258  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:52:26.282  6001  6001 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos.»
+12-26 20:52:31.179  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE CON LA PANTALLA APAGADA ---
+=== 0.5 RECORDATORIOS Y CITAS: guardar en una frase, sonar a la hora y responder por voz ===
+12-26 20:52:43.204  6001  6048 I ManosNexa: recordatorios: guardado uno, suena en 65236 s
+12-26 20:52:43.211  6001  6048 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 20:52:43.214  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:52:43.408  6001  6001 I ManosNexa: panel: dice «Listo. Mañana a las 3:00 de la tarde te recuerdo: entregar una tarea.»
+12-26 20:52:49.999  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- GUARDAR ---
+12-26 20:52:58.157  6001  6048 I ManosNexa: paso: ¿Cuándo te lo recuerdo?
+12-26 20:52:58.157  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:52:58.239  6001  6001 I ManosNexa: panel: dice «¿Cuándo te lo recuerdo?»
+12-26 20:53:03.222  6001  6048 I ManosNexa: paso: ¿A las 8 de la mañana o de la noche? Dime cuál.
+12-26 20:53:03.223  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:03.324  6001  6001 I ManosNexa: panel: dice «¿A las 8 de la mañana o de la noche? Dime cuál.»
+12-26 20:53:10.367  6001  6048 I ManosNexa: recordatorios: guardado uno, suena en 40009 s
+12-26 20:53:10.398  6001  6048 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 20:53:10.399  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:10.613  6001  6001 I ManosNexa: panel: dice «Listo. Mañana a las 8:00 de la mañana te recuerdo: llamar a juan.»
+12-26 20:53:17.250  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- PREGUNTAS ---
+12-26 20:53:25.580  6001  6048 I ManosNexa: paso: (agenda: no se registra)
+12-26 20:53:25.581  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:25.603  6001  6001 I ManosNexa: panel: dice «Mañana tienes 2 cosas: a las 8:00 de la mañana, llamar a juan; y a las 3:00 de la tarde, entregar una tarea.»
+12-26 20:53:32.140  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:53:37.359  6001  6048 I ManosNexa: recordatorios: pregunto antes de borrar uno
+12-26 20:53:37.360  6001  6048 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 20:53:37.361  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:37.558  6001  6001 I ManosNexa: panel: dice «¿Lo borro? Recordatorio: «entregar una tarea». Mañana a las 3 de la tarde. Si lo borro, no te aviso.»
+12-26 20:53:45.181  6001  6001 I ManosNexa: recordatorios: con el «sí» borro el que pregunté
+12-26 20:53:45.219  6001  6048 I ManosNexa: paso: (recordatorio_quitar: no se registra)
+12-26 20:53:45.225  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:45.449  6001  6001 I ManosNexa: panel: dice «Borré el de mañana a las 3:00 de la tarde: entregar una tarea. Di «deshacer» si no era ese.»
+12-26 20:53:51.971  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:53:57.581  6001  6048 I ManosNexa: paso: (recordatorio_deshacer: no se registra)
+12-26 20:53:57.584  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:53:57.778  6001  6001 I ManosNexa: panel: dice «Listo, lo dejé como estaba: entregar una tarea.»
+12-26 20:54:03.872  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:54:08.695  6001  6001 I ManosNexa: prueba: recordatorios guardados=2
+--- AGENDA ---
+12-26 20:54:13.240  6001  6048 I ManosNexa: paso: ¿Cuándo te lo recuerdo?
+12-26 20:54:13.241  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:54:13.259  6001  6001 I ManosNexa: panel: dice «¿Cuándo te lo recuerdo?»
+12-26 20:54:17.911  6001  6001 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-26 20:54:19.707  6001  6048 I ManosNexa: recordatorios: guardado uno, suena en 86740 s
+12-26 20:54:19.741  6001  6048 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 20:54:19.743  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:54:19.978  6001  6001 I ManosNexa: panel: dice «Listo. Mañana a las 9:00 de la noche te recuerdo: comprar pan.»
+12-26 20:54:26.592  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ECO ---
+12-26 20:54:34.410  6001  6048 I ManosNexa: recordatorios: guardado uno (cita), suena en 475525 s
+12-26 20:54:34.424  6001  6048 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 20:54:34.426  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:54:34.830  6001  6001 I ManosNexa: panel: dice «Listo. Cita con el medico, el viernes a las 10:00 de la mañana. Te aviso una hora antes y a la hora.»
+12-26 20:54:41.455  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- CITA ---
+aviso en la barra mientras suena: 3
+12-26 20:54:49.198  6001  6048 I ManosNexa: recordatorios: guardado uno, suena en 19 s
+12-26 20:54:49.203  6001  6048 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 20:54:49.204  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:54:49.237  6001  6001 I ManosNexa: panel: dice «Listo. En 20 segundos, a las 8:55 de la noche, te recuerdo: sacar la ropa.»
+12-26 20:54:55.812  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:55:09.209  6001  6001 I ManosNexa: recordatorios: suena
+12-26 20:55:09.271  6001  6001 I ManosNexa: panel: dice «Recordatorio: sacar la ropa. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 20:55:21.809  6001  6001 I ManosNexa: recordatorios: pospuesto 1 min
+12-26 20:55:22.011  6001  6001 I ManosNexa: panel: dice «Te lo recuerdo en 1 minuto.»
+12-26 20:56:21.793  6001  6001 I ManosNexa: recordatorios: suena
+12-26 20:56:21.848  6001  6001 I ManosNexa: panel: dice «Recordatorio: sacar la ropa. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 20:56:29.554  6001  6001 I ManosNexa: recordatorios: listo
+12-26 20:56:29.808  6001  6001 I ManosNexa: panel: dice «Listo.»
+--- SUENA ---
+12-26 20:56:34.371  6001  6001 I ManosNexa: recordatorios: guardado uno, suena en 0 s
+12-26 20:56:35.421  6001  6001 I ManosNexa: recordatorios: suena
+12-26 20:56:35.483  6001  6001 I ManosNexa: panel: dice «Con el teléfono apagado se pasó un recordatorio de hoy a las 8:26 de la noche: tomar la pastilla. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 20:56:43.970  6001  6001 I ManosNexa: recordatorios: listo
+12-26 20:56:44.151  6001  6001 I ManosNexa: panel: dice «Listo.»
+12-26 20:56:47.715  6001  6001 I ManosNexa: prueba: recordatorios guardados=4
+--- SE PASO ---
+=== 0.5 UBICACIÓN: dónde estoy, mis lugares y la ruta ===
+12-26 20:56:56.001  6001  6048 I ManosNexa: ubicación: dicha (con dirección, precisión 12 m)
+12-26 20:56:56.001  6001  6048 I ManosNexa: paso: (ubicacion: no se registra)
+12-26 20:56:56.002  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:56:56.018  6001  6001 I ManosNexa: panel: dice «Estás en la carrera 7 número 12-40, La Candelaria, Bogota.»
+12-26 20:57:02.641  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- DONDE ESTOY ---
+12-26 20:57:12.791  6001  6048 I ManosNexa: ubicación: dicha (sin dirección, precisión 30 m)
+12-26 20:57:12.791  6001  6048 I ManosNexa: paso: (ubicacion: no se registra)
+12-26 20:57:12.792  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:57:12.913  6001  6001 I ManosNexa: panel: dice «No logré una ubicación nueva. La última que tuve es de hace 15 minutos. No pude averiguar la dirección; sin internet solo tengo las coordenadas: latitud 4 coma 5981, longitud menos 74 coma 0761.»
+12-26 20:57:19.514  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- SIN DIRECCION ---
+12-26 20:57:29.690  6001  6048 I ManosNexa: paso: Todavía no sé dónde queda tu casa. Dime la dirección, o cuando estés allá di: «nexa, mi casa es aquí».
+12-26 20:57:29.695  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:57:29.839  6001  6001 I ManosNexa: panel: dice «Todavía no sé dónde queda tu casa. Dime la dirección, o cuando estés allá di: «nexa, mi casa es aquí».»
+12-26 20:57:38.275  6001  6048 I ManosNexa: ubicación: lugar guardado (con punto), van 1
+12-26 20:57:38.277  6001  6048 I ManosNexa: paso: (lugar_guardar: no se registra)
+12-26 20:57:38.277  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:57:38.420  6001  6001 I ManosNexa: panel: dice «Listo, guardé tu casa aquí: carrera 7 número 12-40, Bogota.»
+12-26 20:57:44.957  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- MI CASA ES AQUI ---
+12-26 20:57:52.819  6001  6048 I ManosNexa: paso: ¿Vas caminando, en carro o en bus? Dime cómo.
+12-26 20:57:52.820  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:57:52.834  6001  6001 I ManosNexa: panel: dice «¿Vas caminando, en carro o en bus? Dime cómo.»
+12-26 20:57:59.894  6001  6048 I ManosNexa: ubicación: ruta de prueba google.navigation:q=4.598100,-74.076100&mode=w
+12-26 20:57:59.894  6001  6048 I ManosNexa: ubicación: ruta abierta (lugar guardado, caminando, maps)
+12-26 20:57:59.894  6001  6048 I ManosNexa: paso: (navegar: no se registra)
+12-26 20:57:59.896  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:57:59.991  6001  6001 I ManosNexa: panel: dice «Abrí la ruta a tu casa, caminando. Google Maps te guía en voz alta. Voy a recordar que vas caminando; si un día cambias, dímelo en la orden.»
+12-26 20:58:06.573  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:58:14.362  6001  6048 I ManosNexa: ubicación: ruta de prueba google.navigation:q=4.598100,-74.076100&mode=w
+12-26 20:58:14.362  6001  6048 I ManosNexa: ubicación: ruta abierta (lugar guardado, caminando, maps)
+12-26 20:58:14.362  6001  6048 I ManosNexa: paso: (navegar: no se registra)
+12-26 20:58:14.363  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:58:14.403  6001  6001 I ManosNexa: panel: dice «Abrí la ruta a tu casa, caminando. Google Maps te guía en voz alta.»
+12-26 20:58:21.036  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- LLEVAME ---
+12-26 20:58:29.144  6001  6048 I ManosNexa: ubicación: ruta de prueba https://www.google.com/maps/dir/?api=1&destination=la+terminal+de+transporte&travelmode=transit
+12-26 20:58:29.144  6001  6048 I ManosNexa: ubicación: ruta abierta (sitio dicho, bus, maps)
+12-26 20:58:29.144  6001  6048 I ManosNexa: paso: (navegar: no se registra)
+12-26 20:58:29.145  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:58:29.167  6001  6001 I ManosNexa: panel: dice «Abrí en Google Maps las rutas en bus a la terminal de transporte. Pregúntame «¿qué dice ahí?» y te las leo.»
+12-26 20:58:35.781  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:58:44.168  6001  6048 I ManosNexa: ubicación: lugar guardado (solo la dirección), van 2
+12-26 20:58:44.169  6001  6048 I ManosNexa: paso: (lugar_guardar: no se registra)
+12-26 20:58:44.169  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:58:44.184  6001  6001 I ManosNexa: panel: dice «Listo, guardé tu trabajo: calle 72 numero 10-34.»
+12-26 20:58:50.347  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:58:55.982  6001  6048 I ManosNexa: paso: (lugares: no se registra)
+12-26 20:58:55.985  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:58:56.077  6001  6001 I ManosNexa: panel: dice «Tienes 2 lugares guardados: casa, carrera 7 número 12-40, Bogota; y trabajo, calle 72 numero 10-34.»
+12-26 20:59:02.656  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 20:59:08.220  6001  6048 I ManosNexa: paso: (lugar_guardar: no se registra)
+12-26 20:59:08.221  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:08.271  6001  6001 I ManosNexa: panel: dice «Ya tengo guardado tu casa, en carrera 7 número 12-40, Bogota. ¿Lo cambio por este lugar?»
+12-26 20:59:16.174  6001  6048 I ManosNexa: paso: Listo, lo dejé como estaba
+12-26 20:59:16.174  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:16.276  6001  6001 I ManosNexa: panel: dice «Listo, lo dejé como estaba.»
+12-26 20:59:22.180  6001  6048 I ManosNexa: ubicación: lugar borrado, quedan 1
+12-26 20:59:22.180  6001  6048 I ManosNexa: paso: (lugar_quitar: no se registra)
+12-26 20:59:22.181  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:22.228  6001  6001 I ManosNexa: panel: dice «Listo, borré tu trabajo de tus lugares.»
+12-26 20:59:27.617  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- LUGARES ---
+delante tras abrir la ruta de verdad:     topResumedActivity=ActivityRecord{fd4240b u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t32}
+12-26 20:59:36.600  6001  6048 I ManosNexa: ubicación: ruta abierta (lugar guardado, caminando, maps)
+12-26 20:59:36.601  6001  6048 I ManosNexa: paso: (navegar: no se registra)
+12-26 20:59:36.604  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:37.199  6001  6001 I ManosNexa: panel: dice «Abrí la ruta a tu casa, caminando. Google Maps te guía en voz alta.»
+--- RUTA DE VERDAD ---
+=== 0.5 RUTINAS: «buenas noches», crear una por voz y lo que no cabe en una rutina ===
+tras buenas noches: brillo=13 volume is 0 mWakefulness=Asleep
+12-26 20:59:57.153  6001  6048 I ManosNexa: paso: «Buenas noches» va a poner el brillo al 5 por ciento, dejar la música en silencio, apagar la linterna y bloquear el celular. ¿La hago?
+12-26 20:59:57.154  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:57.171  6001  6001 I ManosNexa: panel: dice ««Buenas noches» va a poner el brillo al 5 por ciento, dejar la música en silencio, apagar la linterna y bloquear el celular. ¿La hago?»
+12-26 21:00:05.970  6001  6048 I ManosNexa: rutinas: hecha (3 bien, 0 mal)
+12-26 21:00:05.970  6001  6048 I ManosNexa: paso: Buenas noches. Bajé el brillo al 5 por ciento. Dejé la música en silencio. Bloqueé el teléfono.
+12-26 21:00:05.971  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:06.612  6001  6001 I ManosNexa: panel: dice «Buenas noches. Bajé el brillo al 5 por ciento. Dejé la música en silencio. Bloqueé el teléfono.»
+--- BUENAS NOCHES ---
+segunda vez: brillo=13 mWakefulness=Asleep
+12-26 21:00:18.856  6001  6048 I ManosNexa: rutinas: hecha (3 bien, 0 mal)
+12-26 21:00:18.865  6001  6048 I ManosNexa: paso: Buenas noches. Bajé el brillo al 5 por ciento. Dejé la música en silencio. Bloqueé el teléfono.
+12-26 21:00:18.870  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:19.832  6001  6001 I ManosNexa: panel: dice «Buenas noches. Bajé el brillo al 5 por ciento. Dejé la música en silencio. Bloqueé el teléfono.»
+--- SEGUNDA VEZ ---
+12-26 21:00:31.655  6001  6048 I ManosNexa: paso: «Modo clase» va a dejar la música en silencio y bajar el brillo. ¿La guardo?
+12-26 21:00:31.659  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:31.919  6001  6001 I ManosNexa: panel: dice ««Modo clase» va a dejar la música en silencio y bajar el brillo. ¿La guardo?»
+12-26 21:00:40.038  6001  6048 I ManosNexa: rutinas: una guardada, van 3
+12-26 21:00:40.038  6001  6048 I ManosNexa: paso: Listo, guardé «modo clase». Di «nexa, modo clase» cuando la quieras
+12-26 21:00:40.039  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:40.244  6001  6001 I ManosNexa: panel: dice «Listo, guardé «modo clase». Di «nexa, modo clase» cuando la quieras.»
+12-26 21:00:46.812  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:00:52.343  6001  6048 I ManosNexa: rutinas: hecha (2 bien, 0 mal)
+12-26 21:00:52.346  6001  6048 I ManosNexa: paso: Modo clase. Dejé la música en silencio. Bajé el brillo al 51 por ciento.
+12-26 21:00:52.346  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:00:52.559  6001  6001 I ManosNexa: panel: dice «Modo clase. Dejé la música en silencio. Bajé el brillo al 51 por ciento.»
+12-26 21:00:59.218  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:01:04.462  6001  6048 I ManosNexa: paso: Tienes 3 rutinas: «buenas noches», «buenos días» y «modo clase». Pregúntame qué hace cualquiera, o crea otra así: «cuando diga modo clase, silencia y baja el brillo».
+12-26 21:01:04.463  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:04.563  6001  6001 I ManosNexa: panel: dice «Tienes 3 rutinas: «buenas noches», «buenos días» y «modo clase». Pregúntame qué hace cualquiera, o crea otra así: «cuando diga modo clase, silencia y baja el brillo».»
+12-26 21:01:11.222  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- MODO CLASE ---
+12-26 21:01:18.753  6001  6048 I ManosNexa: paso: Una rutina no envía mensajes, no llama, no publica y no apaga el celular: eso te lo hago cuando me lo pidas. Dímela otra vez sin esa parte.
+12-26 21:01:18.755  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:18.770  6001  6001 I ManosNexa: panel: dice «Una rutina no envía mensajes, no llama, no publica y no apaga el celular: eso te lo hago cuando me lo pidas. Dímela otra vez sin esa parte.»
+12-26 21:01:27.099  6001  6048 I ManosNexa: rutinas: una borrada, quedan 2
+12-26 21:01:27.104  6001  6048 I ManosNexa: paso: Listo, borré la rutina «modo clase»
+12-26 21:01:27.105  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:27.175  6001  6001 I ManosNexa: panel: dice «Listo, borré la rutina «modo clase»»
+12-26 21:01:32.257  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- NO CABE ---
+12-26 21:01:40.846  6001  6048 I ManosNexa: plan: respuesta 200 en 592 ms
+12-26 21:01:40.856  6001  6048 I ManosNexa: plan: 1 pasos [{"tipo":"rutina_crear","nombre":"modo estudio","pasos":[{"tipo":"volumen","nivel":0},{"tipo":"brillo","direccion":"bajar"}]}]
+12-26 21:01:41.003  6001  6048 I ManosNexa: paso: «Modo estudio» va a dejar la música en silencio y bajar el brillo. ¿La guardo?
+12-26 21:01:41.004  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:41.288  6001  6001 I ManosNexa: panel: dice ««Modo estudio» va a dejar la música en silencio y bajar el brillo. ¿La guardo?»
+12-26 21:01:49.521  6001  6048 I ManosNexa: rutinas: una guardada, van 3
+12-26 21:01:49.521  6001  6048 I ManosNexa: paso: Listo, guardé «modo estudio». Di «nexa, modo estudio» cuando la quieras
+12-26 21:01:49.522  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:49.696  6001  6001 I ManosNexa: panel: dice «Listo, guardé «modo estudio». Di «nexa, modo estudio» cuando la quieras.»
+--- RUTINA DEL PLAN ---
+--- FIN DE RUTINAS ---
+=== 0.5 BURBUJA Y PANEL: el aro dice qué pasa, el panel es negro liso y Nexa no pregunta por dónde se hace algo ===
+burbuja con una orden: burbuja: trabaja,burbuja: hecho,burbuja: lista,
+fondo del panel: no hay una franja lisa #09090b (abajo al centro hay #0e0f19)
+12-26 21:02:03.331  6001  6048 I ManosNexa: paso: Son las 9:02 de la noche
+12-26 21:02:03.332  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:02:03.350  6001  6001 I ManosNexa: panel: dice «Son las 9:02 de la noche.»
+12-26 21:02:07.519  6001  6001 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BURBUJA ---
+burbuja con un fallo: burbuja: trabaja,burbuja: falló,burbuja: lista,
+12-26 21:02:17.923  6001  6048 I ManosNexa: fin ok=false codigo=ATASCADA pasos=0
+12-26 21:02:18.058  6001  6001 I ManosNexa: panel: dice «No pude hacerlo. No encontré por dónde se hace en este teléfono. Si lo abres tú, sigo desde ahí.»
+--- SIN PREGUNTAR LA RUTA ---
+12-26 21:02:26.790  6001  6048 I ManosNexa: paso: Averigüé cómo se hace aquí; lo intento otra vez
+12-26 21:02:26.926  6001  6048 I ManosNexa: fin ok=false codigo=ATASCADA pasos=1
+12-26 21:02:27.085  6001  6001 I ManosNexa: panel: dice «No pude hacerlo. No encontré por dónde se hace en este teléfono. Si lo abres tú, sigo desde ahí.»
+--- SIN CAMINO ---
+12-26 21:02:35.345  6001  6001 I ManosNexa: recordatorios: guardado uno, suena en 0 s
+12-26 21:02:36.384  6001  6001 I ManosNexa: recordatorios: suena
+12-26 21:02:36.435  6001  6001 I ManosNexa: panel: tarjeta «negra» con 2 botones
+12-26 21:02:36.437  6001  6001 I ManosNexa: panel: dice «Recordatorio: regar las matas. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 21:02:47.680  6001  6001 I ManosNexa: panel: botón tocado
+12-26 21:02:47.704  6001  6001 I ManosNexa: recordatorios: listo
+12-26 21:02:47.885  6001  6001 I ManosNexa: panel: dice «Listo.»
+--- TARJETA ---
+=== 0.6.9 HORIZONTE: tocar la burbuja sobre otra app (reemplaza a la media luna de la 0.5) ===
+atajo «Leer» en: 655,1200
+12-26 21:03:08.524  6001  6001 I ManosNexa: horizonte: toque, a oír
+12-26 21:03:08.616  6001  6001 I ManosNexa: panel: escuchando
+12-26 21:03:09.017  6001  6001 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 21:03:11.020  6001  6001 I ManosNexa: burbuja: centro 1012,1200 visible=true
+12-26 21:03:11.020  6001  6001 I ManosNexa: horizonte: atajo «Repetir» en 466,1200
+12-26 21:03:11.020  6001  6001 I ManosNexa: horizonte: atajo «Leer» en 655,1200
+12-26 21:03:11.020  6001  6001 I ManosNexa: horizonte: atajo «Escribir» en 845,1200
+12-26 21:03:13.451  6001  6001 I ManosNexa: horizonte: atajo «Leer»
+12-26 21:03:13.567  6001  6001 I ManosNexa: horizonte: atajos repetir, leer, escribir
+12-26 21:03:14.499  6001  6048 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 21:03:14.499  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:03:14.677  6001  6001 I ManosNexa: panel: dice «En Settings hay 15 textos. ¿Te leo lo de arriba, lo de abajo o todo?»
+12-26 21:03:21.251  6001  6001 I ManosNexa: panel: escuchando
+12-26 21:03:21.545  6001  6001 I ManosNexa: horizonte: atajos repetir, leer, escribir
+--- DIAL ---
+NO LLEGÓ A TIEMPO: 2 × «panel: escuchando»
+NO LLEGÓ A TIEMPO: 2 × «fin ok»
+12-26 21:03:24.183  6001  6001 I ManosNexa: boton: movido a la izquierda, 457 dp de 914
+12-26 21:03:24.183  6001  6001 I ManosNexa: boton: llevado a la izquierda
+12-26 21:03:25.293  6001  6001 I ManosNexa: horizonte: toque, cierra
+12-26 21:03:47.727  6001  6001 I ManosNexa: burbuja: centro 58,1200 visible=true
+12-26 21:03:48.959  6001  6001 I ManosNexa: horizonte: atajo «Leer»
+12-26 21:03:49.150  6001  6048 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 21:03:49.154  6001  6048 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:03:49.473  6001  6001 I ManosNexa: panel: dice «En Settings hay 15 textos. ¿Te leo lo de arriba, lo de abajo o todo?»
+12-26 21:03:56.016  6001  6001 I ManosNexa: panel: escuchando
+12-26 21:04:26.056  6001  6001 I ManosNexa: boton: movido a la derecha, 457 dp de 914
+12-26 21:04:26.056  6001  6001 I ManosNexa: boton: llevado a la derecha
+--- DIAL A LA IZQUIERDA ---
+--- FIN DEL TRAMO 05 ---
