@@ -38,7 +38,7 @@ La empresa completa en una pantalla. Código: `rutas/empresa.js` · pruebas: `te
 | Finanzas | Estado de resultados de 6 meses; **costos e ingresos reales** del mes (se agregan, editan ✏️ y quitan); balance de hoy; proyección al cierre; ventas por producto |
 | Operación | **Diagnóstico** real de cada servicio, **monitoreo en vivo** (disponibilidad, errores, tiempos de respuesta), servidor, errores, seguridad y fraude, trabajo pendiente, **respaldo** y cuánto se guarda cada dato |
 | Crecimiento | ARPU, ARPPU, conversión a pago, % Premium, churn de Premium, CAC, LTV, LTV ÷ CAC, usuarios y referidos |
-| Metas y parámetros | CPM que paga la red publicitaria, comisión de la pasarela, caja disponible y metas mensuales |
+| Metas y parámetros | Comisión de la pasarela, caja disponible y metas mensuales |
 
 El número rojo del menú cuenta las alertas urgentes.
 
@@ -47,11 +47,11 @@ El número rojo del menú cuenta las alertas urgentes.
 Todo es **devengado**: lo generado en el mes, aunque se cobre o pague después.
 
 - **Ventas con dinero:** `live_transacciones` (igual que Economía; sin las revertidas).
-- **Publicidad (histórico):** Lurveta ya no muestra anuncios; la línea queda para los meses anteriores al cambio y sale en 0 en adelante.
-- **Creadores:** su parte de las ventas y regalos (`creadorUsd`), el CPM que se les abona (`stats_items.g`) y lo de los blogs (`blogvistas.g` + `gd`).
-- **Comisiones de pasarela:** estimadas, % + fijo por venta.
+- **Publicidad (histórico):** Lurveta ya no muestra anuncios; la línea solo cuenta hasta el último día con anuncios (`ULTIMO_DIA` en `modulos/publicidad.js`, 18 de diciembre de 2026) y sale en 0 en adelante.
+- **Creadores:** su parte de las ventas y regalos (`creadorUsd`), el CPM que se les abonaba por anuncios (`stats_items.g`, hasta ese mismo día: después solo trae apoyos, que ya están en `creadorUsd`) y lo de los blogs (`blogvistas.g` + `gd`).
+- **Comisiones de pasarela:** estimadas, con la tarifa de cada una (Mercado Pago o PayPal, `modulos/recargo.js`). La de los parámetros solo se usa si la venta no tiene una.
 - **Montos:** se escriben como en Colombia: `12,50`, `1.500` (mil quinientos) o `1.234,56`. También vale `1,234.56`.
-- **Ingresos escritos a mano:** misma colección, `tipo: 'ingreso'`. Si el mes tiene un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM.
+- **Ingresos escritos a mano:** misma colección, `tipo: 'ingreso'`. Si el mes tiene un ingreso de «Publicidad (pago real de la red)», ese valor reemplaza la estimación por CPM (`cpmBrutoUsd`, que se conserva para los meses con anuncios y ya no se edita en el panel).
 - **Editar un movimiento:** cambia el valor en su mes. Si es un recurrente que empezó antes, se parte: el anterior termina el mes previo y el nuevo valor cuenta desde el mes que estás viendo.
 - **Costos fijos:** colección `empresa_costos`. «Cada mes» repite un costo hasta que se quita. Quitarlo en un mes posterior lo detiene desde ese mes y conserva el historial.
 - **Churn de Premium:** Premium que vencieron en el mes sin renovar ÷ (esos + los activos). Es aproximado.
@@ -93,7 +93,7 @@ mongoimport --uri "$MONGODB_URI" --collection usuarios --jsonArray --file usuari
 ```
 GET    /admin/empresa?mes=AAAA-MM[&formato=csv]
 PUT    /admin/empresa/config
-POST   /admin/empresa/costos            { tipo: costo|ingreso, mes, categoria, concepto, usd, recurrente }
+POST   /admin/empresa/costos            { tipo: costo|ingreso, mes, categoria, concepto, usd, recurrente, clave }   (clave: 24 hex; repetirla no duplica)
 PUT    /admin/empresa/costos/:id         { mes, categoria, concepto, usd, recurrente }   (editar)
 DELETE /admin/empresa/costos/:id?mes=AAAA-MM
 POST   /admin/empresa/diagnostico
@@ -108,9 +108,9 @@ La tarjeta **En vivo** de Inicio muestra las personas activas en los últimos 5 
 
 Reúne todo lo que pasó en un mes natural (hora de Colombia):
 
-- **Resumen** con comparación contra el mes anterior: visitantes, visitantes nuevos, cuentas, publicaciones, anuncios vistos, búsquedas, publicaciones abiertas, idas a descargar, comentarios, reportes y pagos completados.
+- **Resumen** con comparación contra el mes anterior: visitantes, visitantes nuevos, cuentas, publicaciones, descargas, búsquedas, publicaciones abiertas, idas a descargar, comentarios, reportes y pagos completados.
 - **Día a día**: una fila por día con las mismas cifras.
-- **Tops**: creadores y publicaciones con más anuncios vistos, categorías, lo más buscado y lo buscado sin resultado, reportes por motivo.
+- **Tops**: creadores y publicaciones con más descargas, categorías, lo más buscado y lo buscado sin resultado, reportes por motivo.
 - **Pagos a creadores** (resumen y detalle): solo con permiso de finanzas.
 - **Acciones del equipo** (por persona y detalle): solo el dueño.
 
@@ -138,7 +138,7 @@ Cabecera `x-admin-token` con la sesión del panel. El código está en `rutas/in
 |---|---|
 | Visitas diarias | 180 días |
 | Búsquedas | 120 días |
-| Estadísticas por publicación (anuncios vistos) | 400 días |
+| Estadísticas por publicación (descargas y vistas) | 400 días |
 | Auditoría del equipo | 180 días |
 | Cuentas, publicaciones, comentarios, pagos | siempre |
 

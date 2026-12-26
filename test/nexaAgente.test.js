@@ -197,6 +197,30 @@ A.Decision.create = async d => { const o = { ...d, _id: 'd' + guardadas.length }
     delete process.env.NEXA_AGENTE_ACCIONES;
     Object.assign(Jm, origJ);
 
+    console.log('\nNexa agente · archivo que falta');
+    const archivoDe = async (category, archivo) => { reset(); JUEGO.category = category; mongoose.models.Archivo = { findOne: () => cadena(archivo) }; return (await A.datosPublicacion(ID)).archivo_estado; };
+    nota(await archivoDe('Video', null) === 'no_aplica', 'un video no lleva archivo: «no_aplica»');
+    nota(await archivoDe('Mod', null) === 'sin_archivo' && await archivoDe('Juego', null) === 'sin_archivo' && await archivoDe(undefined, null) === 'sin_archivo', 'en un mod, un juego o sin categoría, que falte el archivo sigue siendo señal');
+    nota(await archivoDe('Juego', { estado: 'rechazado' }) === 'rechazado' && await archivoDe('Video', { estado: 'rechazado' }) === 'rechazado', 'un archivo rechazado se ve siempre, también si dicen que es un video');
+    delete mongoose.models.Archivo; reset();
+
+    console.log('\nNexa agente · lo pendiente se cierra al decidir');
+    const t0 = Date.now(), dec = (id, extra = {}) => ({ objetivo: { id }, fecha: new Date(t0), ...extra });
+    const [viva, decidida, borrada] = ['1', '2', '3'].map(x => x.repeat(24));
+    const findJ = Jm.find; Jm.find = () => cadena([{ _id: viva }, { _id: decidida, revisadoEn: new Date(t0 + 1000) }]);
+    const quedan = await A.sinAtender([dec(viva), dec(viva), dec(decidida), dec(borrada)]);
+    nota(quedan.length === 2 && quedan.every(x => x.objetivo.id === viva), 'no cuenta publicaciones borradas ni ya decididas', JSON.stringify(quedan));
+    const origD = { find: A.Decision.find, aggregate: A.Decision.aggregate, countDocuments: A.Decision.countDocuments, updateMany: A.Decision.updateMany }, origC = A.Correccion.countDocuments;
+    A.Decision.find = () => cadena([dec(viva, { escalada: true }), dec(viva), dec(decidida, { escalada: true })]); A.Decision.aggregate = async () => []; A.Decision.countDocuments = async () => 0; A.Correccion.countDocuments = async () => 0;
+    const rs = await A.resumen(7);
+    nota(rs.publicacionesPendientes === 1 && rs.publicacionesDudosas === 1 && rs.pendientes === 2, 'cuenta publicaciones, no veces que Nexa las miró', JSON.stringify(rs));
+    const cierres = []; A.Decision.updateMany = async (f, u) => { cierres.push([f, u.$set.revision]); };
+    await A.cerrar([viva], 'aprobar', 'ana');
+    nota(cierres.length === 2 && cierres[0][1].acuerdo === false && cierres[0][0].escalada.$ne === true && !('acuerdo' in cierres[1][1]) && cierres[1][1].automatica === true && cierres.every(([f]) => f['revision.fecha'] === null), 'aprobar cierra lo pendiente; solo cuenta como fallo si Nexa quería quitarla sin dudar', JSON.stringify(cierres));
+    cierres.length = 0; await A.cerrar([viva], 'otra', 'ana');
+    nota(cierres.length === 1 && !('acuerdo' in cierres[0][1]), 'otro cambio cierra sin calificar a Nexa');
+    Object.assign(A.Decision, origD); A.Correccion.countDocuments = origC; Jm.find = findJ;
+
     console.log(`\n  ${bien} bien, ${mal} mal\n`);
     setTimeout(() => process.exit(mal ? 1 : 0), 50);
 })().catch(e => { console.error(e); process.exit(1); });

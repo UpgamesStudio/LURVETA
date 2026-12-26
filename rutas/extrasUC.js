@@ -473,12 +473,10 @@ function registrar(app, deps) {
                 Juego.countDocuments({ ...ENREV, prioridadDesde: { $ne: null }, prioridadReembolso: { $ne: true } }),
                 require('mongoose').connection.collection('misiones_progreso').aggregate([{ $match: { semana: X.semana() } }, { $project: { r: { $size: { $ifNull: ['$reclamadas', []] } } } }, { $group: { _id: null, usuarios: { $sum: 1 }, reclamadas: { $sum: '$r' } } }]).toArray(),
             ]);
-            const porCosmetico = await LiveTx.aggregate([{ $match: { planId: /^cosmetico:/, estado: { $ne: 'revertida' } } }, { $group: { _id: '$planId', n: { $sum: 1 } } }]);
             const devolucionEstilo = await require('mongoose').connection.collection('config_extras').findOne({ _id: 'devolucionEstilo' }).catch(() => null);
-            ok(res, { config: c, tiposMision: X.TIPOS_MISION, stats: {
+            ok(res, { config: c, tiposMision: X.tiposVigentes(), stats: {
                 ventas30d: Object.fromEntries(ventas.map(v => [v._id, { n: v.n, uc: v.uc }])),
                 prioridadPendientes: prioridadPend, misionesSemana: misionesSem[0] || { usuarios: 0, reclamadas: 0 },
-                vendidosPorCosmetico: Object.fromEntries(porCosmetico.map(x => [x._id.split(':')[1], x.n])),
                 devolucionEstilo: devolucionEstilo ? { compras: devolucionEstilo.compras || 0, cuentas: devolucionEstilo.cuentas || 0, lurs: devolucionEstilo.lurs || 0, estilosQuitados: devolucionEstilo.estilosQuitados || 0, ultima: devolucionEstilo.ultima } : null,
             } });
         } catch (e) { logger.error(`[extras] admin: ${e.message}`); err(res, 500, 'No se pudo cargar'); }

@@ -91,6 +91,7 @@ function permisoRequerido(method, path) {
     if (/^\/admin\/academy/.test(path)) return ['academy'];
     if (/^\/admin\/nexus\/(briefing|chat)/.test(path)) return null;   // cada admin ve solo sus áreas
     if (/^\/admin\/nexus\/(buscar|buscador)/.test(path)) return ['revision', 'contenido', 'estadisticas'];   // descubrir contenido para la comunidad
+    if (/^\/admin\/nexa\/(agente|decisiones)/.test(path)) return ['revision', 'contenido'];   // Nexa · Agente; cambiar el reglamento lo limita la propia ruta al dueño
     if (/^\/admin\/sistema\/anuncio/.test(path)) return ['anuncios'];
     if (/^\/admin\/(sistema|cache)/.test(path)) return ['sistema'];
     if (/^\/admin\/informes/.test(path)) return ['estadisticas', 'finanzas'];   // el informe mensual (pagos y equipo solo salen con su permiso)
@@ -330,6 +331,8 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     if (mongoose.connection.readyState === 1) recargarSuspendidos();
     setInterval(recargarSuspendidos, 5 * 60 * 1000).unref();
 
+    // El detalle del error va al registro; al navegador, un mensaje que no describe el servidor por dentro
+    const fallo = (res, req, e) => { logger.error(`[admin] ${req.method} ${String(req.path).replace(/[\r\n\u2028\u2029]/g, '')}: ${String(e.message).replace(/[\r\n\u2028\u2029]/g, ' ')}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); };
     const infoAdmin = a => ({ usuario: a.usuario, email: a.email || '', rol: a.rol, rolNombre: a.rol === 'owner' ? 'Dueño' : (ROLES[a.rol]?.nombre || a.rol), permisos: a.permisos, hasta: a.hasta || null });
 
     // ══════════════ AUTH ══════════════
@@ -488,7 +491,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
                     };
                 }).sort((a, b) => (a.rol === 'owner' ? -1 : b.rol === 'owner' ? 1 : a.usuario.localeCompare(b.usuario))),
             });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // Asignar rol: { rol: <clave de ROLES>, permisos?: [...] (solo "personalizado"), hasta?: fecha ISO | null }
@@ -519,7 +522,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             Notificacion.create({ destinatario: u.usuario, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Equipo',
                 mensaje: escHtml(nuevo ? `🛡️ Ahora formas parte del equipo de Lurveta como ${rn}. Entra al panel con tu email y contraseña.` : `🛡️ Tu rol en el panel cambió a: ${rn}`) }).catch(() => {});
             res.json({ success: true, usuario: u.usuario, rol, rolNombre: rn, permisos, hasta });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // Pausar / reanudar sin perder la configuración
@@ -530,7 +533,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             u.adminPausado = !!req.body?.pausado;
             await u.save(); olvidarRol(u.usuario);
             res.json({ success: true, pausado: u.adminPausado });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // Cerrar todas las sesiones abiertas de un miembro (también las tuyas)
@@ -540,7 +543,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             if (!u) return res.status(404).json({ success: false, error: 'Usuario no encontrado' });
             olvidarRol(u.usuario);
             res.json({ success: true });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // Emergencia: pausa (o reanuda) a TODO el equipo y cierra sus sesiones
@@ -551,7 +554,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             const r = await Usuario.updateMany({ adminRol: { $nin: ['', null] }, email: { $nin: ownerEmails() } }, upd);
             cacheRol.clear();
             res.json({ success: true, afectados: r.modifiedCount || 0, pausado: pausar });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     app.delete('/admin/equipo/:usuario', verificarAdmin, async (req, res) => {
@@ -563,7 +566,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             await u.save();
             olvidarRol(u.usuario);
             res.json({ success: true });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // ══════════════ AUDITORÍA (solo dueño) ══════════════
@@ -576,7 +579,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             const limite = Math.min(parseInt(req.query.limite) || 100, 1000);
             const logs = await AdminLog.find(q).sort({ fecha: -1 }).limit(limite).lean();
             res.json({ success: true, logs });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // ══════════════ USUARIOS: suspender ══════════════
@@ -594,7 +597,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             if (s) suspendidos.add(u.usuario); else suspendidos.delete(u.usuario);
             olvidarRol(u.usuario);
             res.json({ success: true, suspendido: s });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // ══════════════ ANUNCIOS ══════════════
@@ -619,7 +622,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
             const docs = nombres.map(d => ({ destinatario: d, tipo: 'sistema', emisor: 'Lurveta', itemTitle: 'Anuncio', mensaje: texto, leida: false, fecha: new Date() }));
             for (let i = 0; i < docs.length; i += 1000) await Notificacion.insertMany(docs.slice(i, i + 1000), { ordered: false });
             res.json({ success: true, enviados: docs.length });
-        } catch (e) { res.status(500).json({ success: false, error: e.message }); }
+        } catch (e) { fallo(res, req, e); }
     });
 
     // ══════════════ DIAGNÓSTICO / API TEST ══════════════
