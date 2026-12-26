@@ -1,0 +1,12 @@
+apply plugin: 'com.android.application'
+
+// Una app vacía que lleva el inicio y hace de Nexa: sirve para probarlo solo, sin compilar Nexa. No se entrega
+android {
+    namespace = "com.lurveta.muestra"
+    compileSdk = 36
+    defaultConfig { applicationId "com.lurveta.muestra"; minSdkVersion 24; targetSdkVersion 36; versionCode 1; versionName "0" }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation project(':inicio') }

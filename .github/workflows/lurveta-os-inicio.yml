@@ -1,0 +1,150 @@
+# El inicio del celular de Lurveta OS, solo y dentro de una app vacía que hace de Nexa. No usa ningún secreto. Deja las capturas y el
+# resumen como artefactos y en la rama capturas-lurveta-os-inicio (solo resultados de prueba, nunca se fusiona).
+name: Lurveta OS inicio · prueba en Android
+
+on:
+  pull_request:
+    paths:
+      - 'apps/lurveta-os-inicio/**'
+      - '!apps/lurveta-os-inicio/LEEME.md'
+      - '.github/workflows/lurveta-os-inicio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lurveta-os-inicio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compila y pasa sin Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Dibujo y toques (sin Android)
+        working-directory: apps/lurveta-os-inicio
+        run: |
+          set -o pipefail; mkdir -p "$RUNNER_TEMP/salida"
+          javac -d "$RUNNER_TEMP/pc" src/main/java/com/lurveta/os/{Inicio,Emergencia}.java pruebas/com/lurveta/os/*.java
+          java -Djava.awt.headless=true -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/pc" com.lurveta.os.InicioPrueba src/main/assets/outfit-500.ttf | tee "$RUNNER_TEMP/salida/comprobaciones-inicio.txt"
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: APK
+        working-directory: apps/lurveta-os-inicio/proyecto
+        run: |
+          set -o pipefail; S="$RUNNER_TEMP/salida"
+          # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" :muestra:assembleDebug :muestra:assembleRelease --no-daemon 2>&1 | tee "$S/compilacion.txt" && break; echo "Intento $i fallido"; sleep 20; done
+          cp muestra/build/outputs/apk/debug/muestra-debug.apk "$S/muestra.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/muestra.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk" | tee "$S/apk.txt"
+          # El permiso de alarma es de la Nexa de mentira y solo va en la de pruebas. En la otra, que lleva el mismo inicio, ninguno
+          { grep "uses-permission" "$S/apk.txt" | grep -v USE_EXACT_ALARM; "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$(ls muestra/build/outputs/apk/release/*.apk)" | grep "uses-permission"; } > "$S/permisos.txt" || true
+          if [ -s "$S/permisos.txt" ]; then cat "$S/permisos.txt"; echo "El inicio no puede pedir permisos"; exit 1; fi
+          stat -c '%n %s bytes' muestra/build/outputs/apk/*/*.apk | sed 's#.*/##' | tee -a "$S/apk.txt"
+          # El revisor de la pública tiene que encontrarlo aquí, que sí está
+          if bash ../pruebas/no-en-la-publica.sh "$S/muestra.apk"; then echo "El revisor no lo ve"; exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: inicio-apk
+          path: ${{ runner.temp }}/salida
+          retention-days: 14
+
+  emulador:
+    name: Android ${{ matrix.version }} de prueba
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: 14, api: 34 }
+          - { version: 16, api: 36 }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: inicio-apk
+          path: ${{ runner.temp }}/salida
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 28
+        env:
+          API: ${{ matrix.api }}
+        run: bash apps/lurveta-os-inicio/pruebas/inicio-celular.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/inicio/android-${{ matrix.version }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: inicio-android-${{ matrix.version }}
+          path: ${{ runner.temp }}/inicio
+          retention-days: 14
+
+  # Un número de emergencia equivocado es un peligro: se mira con antena de Colombia y en modo avión. No llama a nadie
+  emergencia:
+    name: Número de emergencia
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: inicio-apk
+          path: ${{ runner.temp }}/salida
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 15
+        run: bash apps/lurveta-os-inicio/pruebas/emergencia.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/inicio/emergencia"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: inicio-android-emergencia
+          path: ${{ runner.temp }}/inicio
+          retention-days: 14
+
+  resultado:
+    name: Guardar resultados
+    needs: [apk, emulador, emergencia]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/salida
+          pattern: inicio-android-*
+          merge-multiple: true
+      # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
+      - name: Publicar los resultados en su propia rama
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          mkdir -p "$RUNNER_TEMP/salida"; cd "$RUNNER_TEMP/salida"; cat */resumen*.txt || true
+          git init -q && git checkout -q -b capturas-lurveta-os-inicio
+          git -c user.name=ci -c user.email=ci@lurveta.com add -A
+          git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS inicio: prueba ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-lurveta-os-inicio

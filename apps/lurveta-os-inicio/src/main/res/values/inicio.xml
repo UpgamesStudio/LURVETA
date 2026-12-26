@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lurveta_fondo">#09090B</color>
+    <style name="Lurveta.Inicio" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lurveta_fondo</item>
+        <item name="android:colorBackground">@color/lurveta_fondo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+        <item name="android:alertDialogTheme">@android:style/Theme.DeviceDefault.Dialog.Alert</item>
+    </style>
+</resources>
