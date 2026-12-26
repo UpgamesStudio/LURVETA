@@ -1,0 +1,12 @@
+✓ términos · sin aceptar, lo nativo no llama al servidor
+✓ términos · Nexa lo lee y solo después la tecla de volumen vale
+✓ términos · un toque corto solo cambia el volumen; 2 s y soltar no acepta
+✓ términos · tres toques siguen siendo la emergencia y no aceptan nada
+✓ términos · «nexa, acepta por mí» y «toca acepto» no aceptan
+✓ términos · mantener bajar 3 s es «Ahora no», y «Pedir ayuda» abre el marcador sin llamar
+✓ términos · el documento se abre dentro de la app
+✓ términos · sin internet y con error al guardar no queda aceptado
+✓ términos · mantener subir 3 s acepta, se guarda con la respuesta del servidor y lo nativo ya llama
+✓ términos · al cerrar del todo y actualizar la app sigue aceptada y no vuelve a preguntar
+✓ términos · otra sesión vuelve a preguntar
+TRAMO 41: 11 bien · 0 mal

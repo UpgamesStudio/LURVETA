@@ -1,0 +1,150 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 18:11 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEdzjQKJuYn/Z7JheKxHOkZGVSLhdaPzka2x+8NSdEsucXeB2sx/J4NzfYfTPvv3TiZmhmJRyI3K7tpRDCGGoiXdUGTMGki5M98mof7Y8C1aM4OSCdGWiNgP7rmnOsJ2vY4sNOkQkuZP4rTlyHSxTEcVJ/Zk1xPEfzRBAVGph65V1FZ34HCwlCnzm138gzl/YBV/fT8QzyxlNTa56rfUVEQsYbMpnQF+Pjlk+rOTHew2G1we3RRGUDnj2eKlV62af7GKXseZyELqf40umcWyLG8S56t9k2rlgoXW6IK9dJimfNi/7DOjJ5mcEq0EawI2RGiutSLjqP4Ll3JWQKIGH+skxZW9gtxniCGPZXwbtGw/wZKcE1eYqWba2i8IW4tLpAI7VTysMeOF0zgYlW/fSojMG1NkZVSw1i2+RS8Dl+N9WOn9gY0MbQ71uxw2qlRUv4m0wlyLbAk74I61zH5JPHRTbgNXpschtxD8RJeJ5fEAezMtxhLEIyYWDOXS7et2ZGyEoEN7fb7tpO09qOAHl/2N4ghP4P2cfkylTybPgdJdAQjHiUOIhWKsGCCUI6sfJtiYQEFjOn33eldAZt54cZdDXowEhjwfChov6cyNGZ4/eDYc0P4PyZJ0I+QtT2Tic1ICJs82Fml48kKdgPLx+B01A9UkOQ1EMgND5SzQ29ylY2UjkwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7d50201000 as it is in the protected range from 0x7f7cb0200000 to 0x7f7d50400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33555 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.youtube][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.youtube.music][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LOS TÉRMINOS (LÁMINA 9) ===
+plan en el servidor sin aceptar: 0
+12-26 18:13:15.964  4245  4245 I ManosNexa: términos: aceptados, T9.3-P4.8
+12-26 18:13:26.918  4245  4245 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:13:26.918  4245  4245 I ManosNexa: prueba: términos=
+12-26 18:13:28.301  4245  4245 I ManosNexa: prueba: términos guardados=«»
+12-26 18:13:30.496  4245  4290 I ManosNexa: términos: sin aceptar no llamo a /nexus/plan
+12-26 18:13:30.498  4245  4290 I ManosNexa: plan: respuesta 428 en 4 ms
+12-26 18:13:31.938  4245  4290 I ManosNexa: términos: sin aceptar no llamo a /nexus/chat
+--- SIN ACEPTAR NO SALE ---
+12-26 18:13:50.148  4245  4245 I ManosNexa: prueba: web dio "terminos primera"
+12-26 18:13:50.149  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:13:50.150  4245  5265 I ManosNexa: términos: la pantalla está al frente
+12-26 18:14:25.478  4245  5265 I ManosNexa: términos: la tecla de volumen acepta o dice que no al mantenerla 3 s
+--- LEE Y ARMA LA TECLA ---
+volumen: antes 7, después de un toque 8
+envíos tras soltar a los 2 s: 0
+12-26 18:14:25.903  4245  4245 I ManosNexa: términos: toque corto, solo cambia el volumen
+12-26 18:14:29.949  4245  4245 I ManosNexa: términos: soltó antes de 3 s (soltó), no pasa nada
+--- TOQUE Y DOS SEGUNDOS ---
+tres toques al volumen: 0
+envíos tras los tres toques: 0
+12-26 18:14:35.174  4245  4245 I ManosNexa: términos: toque corto, solo cambia el volumen
+12-26 18:14:35.341  4245  4245 I ManosNexa: términos: toque corto, solo cambia el volumen
+12-26 18:14:35.544  4245  4245 I ManosNexa: términos: toque corto, solo cambia el volumen
+12-26 18:14:37.735  4245  4290 I ManosNexa: paso: No hay ninguna emergencia en curso.
+--- TRES TOQUES ---
+envíos tras pedirle que acepte: 0
+12-26 18:14:47.034  4245  5265 I ManosNexa: términos: la tecla de volumen solo cambia el volumen
+12-26 18:14:47.040  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:14:47.202  4245  4245 I ManosNexa: prueba: web dio "terminos primera"
+12-26 18:15:22.350  4245  5265 I ManosNexa: términos: la tecla de volumen acepta o dice que no al mantenerla 3 s
+12-26 18:15:23.398  4245  4290 I ManosNexa: términos: sin aceptar no llamo a /nexus/plan
+12-26 18:15:23.398  4245  4290 I ManosNexa: plan: respuesta 428 en 1 ms
+12-26 18:15:23.606  4245  4290 I ManosNexa: plan: la frase no pide hacer nada, no toco la pantalla
+12-26 18:15:23.806  4245  4245 I ManosNexa: panel: dice «No te entendí bien, así que no hice nada.»
+12-26 18:15:37.522  4245  4290 I ManosNexa: paso: No encontré «acepto» en la pantalla
+12-26 18:15:37.654  4245  4245 I ManosNexa: panel: dice «No encontré «acepto» en la pantalla.»
+--- ACEPTA POR MI ---
+app delante tras pedir ayuda: 
+llamadas en curso: mCallState=0
+12-26 18:15:44.392  4245  5265 I ManosNexa: términos: la tecla de volumen solo cambia el volumen
+12-26 18:15:44.394  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:15:44.567  4245  4245 I ManosNexa: prueba: web dio "terminos primera"
+12-26 18:16:19.749  4245  5265 I ManosNexa: términos: la tecla de volumen acepta o dice que no al mantenerla 3 s
+12-26 18:16:23.529  4245  4245 I ManosNexa: términos: mantuvo «bajar volumen» 3 s
+12-26 18:16:33.561  4245  4245 I ManosNexa: términos: pedir ayuda abre el marcador con la línea de emergencias
+12-26 18:16:33.607  4245  4245 I ManosNexa: prueba: web dio "tocado"
+--- AHORA NO Y PEDIR AYUDA ---
+documento pedido: 1
+12-26 18:16:43.809  4245  4245 I ManosNexa: prueba: web dio "terminos primera"
+12-26 18:16:43.809  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:16:47.846  4245  4245 I ManosNexa: prueba: web dio "tocado"
+12-26 18:16:48.400  4245  6760 I ManosNexa: términos: documento «terminos», 6 párrafos
+12-26 18:16:57.894  4245  4245 I ManosNexa: prueba: web dio "Términos 9.4Términos y Condiciones (prueba)Versión de prueba del documento.1. Quién eresDebes tener 18 años o más.• Pued | clase  | ancho 412"
+12-26 18:16:59.929  4245  4245 I ManosNexa: prueba: web dio "tocado"
+--- DOCUMENTO ---
+NO LLEGÓ A TIEMPO: 2 × «términos: la tecla de volumen acepta»
+12-26 18:17:02.986  4245  4245 I ManosNexa: prueba: web dio "terminos sin-red"
+12-26 18:17:11.028  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:17:11.028  4245  4245 I ManosNexa: prueba: web dio "terminos 503"
+12-26 18:17:46.134  4245  5265 I ManosNexa: términos: la tecla de volumen acepta o dice que no al mantenerla 3 s
+12-26 18:18:16.228  4245  5265 I ManosNexa: términos: la tecla de volumen solo cambia el volumen
+12-26 18:18:16.230  4245  4245 I ManosNexa: prueba: web dio "tocado"
+12-26 18:18:24.282  4245  4245 I ManosNexa: prueba: términos guardados=«»
+--- SIN RED Y ERROR ---
+NO LLEGÓ A TIEMPO: 3 × «términos: la tecla de volumen acepta»
+envíos al aceptar: 1
+prueba: terminos GET modo=primera
+prueba: terminos POST {
+plan en el servidor ya aceptado: 1
+12-26 18:18:25.334  4245  5265 I ManosNexa: términos: sin aceptar en esta sesión
+12-26 18:18:25.334  4245  4245 I ManosNexa: prueba: web dio "terminos primera"
+12-26 18:19:00.370  4245  5265 I ManosNexa: términos: la tecla de volumen acepta o dice que no al mantenerla 3 s
+12-26 18:19:32.578  4245  4245 I ManosNexa: términos: mantuvo «subir volumen» 3 s
+12-26 18:19:32.585  4245  5265 I ManosNexa: términos: aceptados, T9.4-P4.9
+12-26 18:19:32.586  4245  5265 I ManosNexa: términos: la pantalla se fue
+12-26 18:19:43.649  4245  4245 I ManosNexa: prueba: términos guardados=«T9.4-P4.9»
+12-26 18:19:45.464  4245  4290 I ManosNexa: plan: respuesta 200 en 543 ms
+12-26 18:19:45.465  4245  4290 I ManosNexa: plan: a improvisar
+--- ACEPTA CON LA TECLA ---
+pantalla de Términos tras actualizar: 0
+12-26 18:20:11.183  7484  7484 I ManosNexa: prueba: términos guardados=«T9.4-P4.9»
+--- ACTUALIZA Y ABRE ---
+12-26 18:20:14.315  7484  7484 I ManosNexa: prueba: términos guardados=«»
+--- OTRA SESION ---

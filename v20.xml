@@ -1,0 +1,15 @@
+<node text="6:25 " content-desc="6:25 PM" bounds="[50,1][136,128]">
+<node text="" content-desc="Nexa notification: " bounds="[136,1][194,128]">
+<node text="" content-desc="Android System notification: " bounds="[194,1][252,128]">
+<node text="" content-desc="Wifi signal full." bounds="[892,44][931,83]">
+<node text="" content-desc="Phone signal full." bounds="[931,35][970,93]">
+<node text="" content-desc="Battery charging, 100 percent." bounds="[986,1][1006,128]">
+<node text="" content-desc="6:25, Sábado 26. Llamar al taller, 11:50 p. m." bounds="[55,271][597,758]">
+<node text="" content-desc="Apps" bounds="[625,415][1040,957]">
+<node text="" content-desc="Camera" bounds="[625,531][1040,622]">
+<node text="" content-desc="YouTube" bounds="[625,623][1040,714]">
+<node text="" content-desc="Photos" bounds="[625,714][1040,805]">
+<node text="" content-desc="Nexa: Tienes al frente una mesa con una taza azul y un cuaderno cerrado." bounds="[110,830][636,1245]">
+<node text="" content-desc="Atrapa" bounds="[625,805][1040,896]">
+<node text="" content-desc="Salir" bounds="[249,2153][830,2319]">
+fin 87616

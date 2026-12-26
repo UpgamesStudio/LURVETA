@@ -1,0 +1,197 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 18:27 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAP+rXwMBrO/e0XKTwHNkGTBcnHH9O3DuRktJvcFvWti9twF4WA3qZDpJEjv0/Sa1EfO+wv2dFHuQM0fEq2ckmlijrkw2ib6yHte963lWC5Z5fwLSmWcq4RUWGbL5eZBtutsY8iMS/o+qKBhmfPFeuzXebVtcSN92THfovFEDkN50Q83Stp2OgTFHimCmuv8S276BizhpE9hCAMdxv36d+u2hblDn3qeEBgqy3iV0HzpW8DX34y7xjqP+Yds7/B0HPOwTpRWNACxqwyR/PXO/jiSbKby7RFErE/HEDc87MJa4wMjsG19CNUQYIMPoLxD9sTZIZI5NyqxGI35XpP423OocgMCxNTNmIhG/lFHNDwwAyw4xUUb0DDsFj8XHlhvfY5PJUf/khc/378xjygvwi+zUTFIvFI3Hvxe2B/8aSx0XAsQ02sD6juPrrK2kmEswjes3R0GUxZaQH9QJ5usTrwUNQqOnHUcdyOOuOr9wvo0NVsYhnWYYa7Icm1nMCUk2ykOPPPio9f0n2+eaSTp8qrSXrVVpcH+0DVxj1Y/UrQvhP1Z/Cen8TxXBJ9qpIiye0d0/iAG0HkGTMNpCoBV8xCdz2ytVQi2NBKfOo8QkHyvw+JF8LaXNr+kQoNciS2ZL+VXi4S+5SjaFaLVhQbxdYvA13sxNxuQpCnyu2ba4q2BccoQsWgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f9cc9c01000 as it is in the protected range from 0x7f9c29c00000 to 0x7f9cc9e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32387 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.youtube][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Lock screen disabled set to true
+=== EL CANDADO DE OÍR A OSCURAS ===
+a los 2 segundos 1: horizonte está «hablando»
+vuelta 1 (inicio, medio, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 2: horizonte está «hablando»
+vuelta 2 (otra, medio, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 3: horizonte está «hablando»
+vuelta 3 (inicio, dice, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 4: horizonte está «hablando»
+vuelta 4 (otra, dice, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 5: horizonte está «reposo»
+vuelta 5 (inicio, oye, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 6: horizonte está «reposo»
+vuelta 6 (otra, oye, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 7: horizonte está «reposo»
+vuelta 7 (inicio, oyetarde, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 8: horizonte está «reposo»
+vuelta 8 (otra, oyetarde, sin llamada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+OK
+OK
+a los 2 segundos 9: horizonte está «hablando»
+vuelta 9 (otra, medio, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 10: horizonte está «hablando»
+vuelta 10 (inicio, medio, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 11: horizonte está «hablando»
+vuelta 11 (otra, dice, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 12: horizonte está «hablando»
+vuelta 12 (inicio, dice, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 13: horizonte está «reposo»
+vuelta 13 (otra, oye, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 14: horizonte está «reposo»
+vuelta 14 (inicio, oye, tras llamada sin contestar): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+OK
+OK
+a los 2 segundos 15: horizonte está «hablando»
+vuelta 15 (otra, medio, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 16: horizonte está «hablando»
+vuelta 16 (inicio, medio, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 17: horizonte está «hablando»
+vuelta 17 (otra, dice, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 18: horizonte está «hablando»
+vuelta 18 (inicio, dice, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 19: horizonte está «reposo»
+vuelta 19 (otra, oye, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+a los 2 segundos 20: horizonte está «reposo»
+vuelta 20 (inicio, oye, tras llamada contestada): mWakefulness=Asleep horizonte está «reposo» · motivo: 
+vueltas: 20
+--- LAS VUELTAS ---
+12-26 18:36:31.335  4275  4485 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 18:36:31.336  4275  4485 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:36:31.352  4275  4275 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 18:36:37.909  4275  4275 I ManosNexa: panel: escuchando
+12-26 18:36:38.800  4275  4275 I ManosNexa: panel: a oscuras y sin un motivo vigente, cierro el micrófono
+12-26 18:36:39.100  4275  4275 I ManosNexa: panel: lo oído llegó con la pantalla apagada y sin motivo, se descarta
+--- DICHO A OSCURAS ---
+antes de llamarla: mWakefulness=Asleep
+la llaman apagada: mWakefulness=Awake horizonte está «oyendo»
+la encendió y la apagó: mWakefulness=Asleep horizonte está «reposo»
+12-26 18:36:52.828  4275  4275 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 18:36:59.402  4275  4275 I ManosNexa: panel: escuchando
+12-26 18:37:04.773  4275  4275 I ManosNexa: prueba: horizonte está «oyendo», lado 1, altura 457 dp, puesta=true
+12-26 18:37:10.539  4275  4275 I ManosNexa: panel: a oscuras y sin un motivo vigente, cierro el micrófono
+12-26 18:37:15.258  4275  4275 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- LLAMADA A OSCURAS ---
+la línea, a los 6 segundos: mWakefulness=Asleep horizonte está «oyendo»
+la línea, vencida: mWakefulness=Asleep horizonte está «reposo»
+12-26 18:37:20.621  4275  4485 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 18:37:20.652  4275  4275 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 18:37:27.222  4275  4275 I ManosNexa: panel: escuchando
+12-26 18:37:34.431  4275  4275 I ManosNexa: prueba: horizonte está «oyendo», lado 1, altura 457 dp, puesta=true
+12-26 18:38:05.783  4275  4275 I ManosNexa: panel: a oscuras y sin un motivo vigente, cierro el micrófono
+12-26 18:38:25.509  4275  4275 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- LA LINEA VENCE ---
+tras cerrar la pregunta de ayuda: mWakefulness=Asleep horizonte está «reposo»
+12-26 18:38:29.808  4275  4485 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 18:38:29.824  4275  4275 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 18:38:36.416  4275  4275 I ManosNexa: panel: escuchando
+12-26 18:38:40.706  4275  4275 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 18:38:47.058  4275  4275 I ManosNexa: panel: se apagó la pantalla mientras hablaba, no abre el micrófono
+12-26 18:38:49.994  4275  4275 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- CERRADA LA BURBUJA ---
+ayuda en llamada, a los 17 segundos con plazo de 6: mWakefulness=Asleep a oscuras: apagada=true motivo=emergencia
+OK
+ayuda, pregunta si pudo hablar: mWakefulness=Asleep horizonte está «oyendo» a oscuras: apagada=true motivo=emergencia
+12-26 18:38:57.940  4275  4485 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 18:38:58.019  4275  4275 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 6:38 p. m.. No pude obtener mi ubicación.
+12-26 18:38:58.020  4275  4275 I ManosNexa: emergencia: llamando a Mamita
+12-26 18:38:58.087  4275  4275 I ManosNexa: panel: dice «Emergencia. Llamando a Mamita.»
+12-26 18:39:03.575  4275  4275 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 18:39:08.840  4275  4275 I ManosNexa: emergencia: altavoz=false
+12-26 18:39:16.387  4275  4275 I ManosNexa: prueba: a oscuras: apagada=true motivo=emergencia
+12-26 18:39:20.084  4275  4275 I ManosNexa: emergencia: (prueba) duración fijada en 6 s; el registro del teléfono decía 15
+12-26 18:39:20.084  4275  4275 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+12-26 18:39:20.093  4275  4275 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+12-26 18:39:24.238  4275  4275 I ManosNexa: panel: oye con la pantalla apagada: emergencia
+12-26 18:39:24.238  4275  4275 I ManosNexa: panel: escuchando (una respuesta)
+12-26 18:39:25.727  4275  4275 I ManosNexa: prueba: horizonte está «oyendo», lado 1, altura 457 dp, puesta=true
+12-26 18:39:26.239  4275  4275 I ManosNexa: panel: a oscuras y sin un motivo vigente, cierro el micrófono
+12-26 18:39:26.260  4275  4275 I ManosNexa: panel: dice «No te escuché. ¿Pongo el 911 en el marcador?»
+12-26 18:39:26.775  4275  4275 I ManosNexa: prueba: a oscuras: apagada=true motivo=emergencia
+12-26 18:39:31.850  4275  4275 I ManosNexa: panel: oye con la pantalla apagada: emergencia
+12-26 18:39:31.851  4275  4275 I ManosNexa: panel: escuchando (una respuesta)
+--- LA AYUDA NO VENCE ---
+sosteniéndola: horizonte está «oyendo»
+la soltó sin hablar, prendida: mWakefulness=Awake horizonte está «reposo»
+sosteniéndola a oscuras: mWakefulness=Asleep horizonte está «oyendo»
+la soltó sin hablar, apagada: mWakefulness=Asleep horizonte está «reposo»
+lo que dijo sosteniéndola a oscuras: mWakefulness=Asleep 1 vez
+y después: mWakefulness=Asleep horizonte está «reposo»
+12-26 18:40:08.487  4275  4275 I ManosNexa: burbuja: sostenida, escucho mientras la sostienes
+12-26 18:40:08.488  4275  4275 I ManosNexa: panel: escuchando
+12-26 18:40:12.875  4275  4275 I ManosNexa: burbuja: soltada, envío lo que oí
+12-26 18:40:13.015  4275  4485 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-26 18:40:13.016  4275  4485 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:40:13.041  4275  4275 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-26 18:40:17.697  4275  4275 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 18:40:21.247  4275  4275 I ManosNexa: conversación: no queda abierta, pantalla apagada
+12-26 18:40:31.029  4275  4275 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- SOSTENIDA Y SUELTA ---
+OK
+llamada sin respuesta: mCallState=1 horizonte está «reposo» · oyó 2 veces
+OK
+12-26 18:40:36.957  4275  4275 I ManosNexa: llamadas: entra una de un número que no tienes guardado, terminado en 0 1 0 1
+12-26 18:40:36.974  4275  4275 I ManosNexa: panel: dice «Te llama un número que no tienes guardado, terminado en 0 1 0 1. ¿Contestas?»
+12-26 18:40:44.236  4275  4275 I ManosNexa: panel: escuchando (una respuesta)
+12-26 18:40:46.001  4275  4275 I ManosNexa: llamadas: respuesta «»
+12-26 18:40:46.027  4275  4275 I ManosNexa: llamadas: entra una de un número que no tienes guardado, terminado en 0 1 0 1
+12-26 18:40:46.216  4275  4275 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 1 0 1? Di sí o no.»
+12-26 18:40:52.572  4275  4275 I ManosNexa: panel: escuchando (una respuesta)
+12-26 18:40:54.420  4275  4275 I ManosNexa: llamadas: respuesta «»
+12-26 18:40:54.675  4275  4275 I ManosNexa: panel: dice «La dejo sonando.»
+12-26 18:41:04.549  4275  4275 I ManosNexa: prueba: horizonte está «reposo», lado 1, altura 457 dp, puesta=true
+--- LA DEJA SONANDO ---

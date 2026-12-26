@@ -1,0 +1,14 @@
+✓ 20 vueltas apagando la pantalla en momentos distintos (inicio, otra app, tras llamada sin contestar y tras llamada contestada): ninguna queda oyendo
+✓ y a los 2 segundos de apagarla ya no oía, en ninguna de las 20
+✓ ninguna de esas vueltas encontró un motivo para oír a oscuras
+✗ si la llaman con la pantalla ya apagada, sí oye la respuesta
+✓ si después se enciende y se vuelve a apagar, deja de oír
+✓ la pregunta del 123 oye a oscuras, y a los 45 segundos el micrófono se cierra solo
+✓ cerrar la burbuja borra la espera del 123: la pregunta que sigue no oye a oscuras
+✓ la ayuda en marcha no vence por el reloj: en llamada sigue vigente pasado el plazo, y la pregunta de después oye a oscuras
+✓ quieta, sí vence: cierra el micrófono y la ayuda sigue con lo que toca, no se queda callada
+✓ una llamada que entra y nadie le contesta: pregunta dos veces, dice «La dejo sonando», la deja timbrar y no vuelve a oír
+✓ lo dicho ya a oscuras no se hace: se descarta y se cierra
+✓ soltar la burbuja cierra el micrófono, prendida y apagada
+✓ lo que dijo sosteniéndola a oscuras sí se hace, una vez, y después no queda oyendo
+TRAMO 39: 12 bien · 1 mal
