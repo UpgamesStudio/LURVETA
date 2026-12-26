@@ -38,7 +38,8 @@ jobs:
       - name: Herramientas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 ffmpeg > /dev/null
-          python -m pip install --quiet "openwakeword==0.6.0" onnxruntime numpy soundfile pyarrow huggingface_hub piper-tts
+          python -m pip install --quiet --no-deps "openwakeword==0.6.0"
+          python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
           python -c "import openwakeword.utils as u; u.download_models()" || true
       - name: El detector de la app
         run: |
