@@ -103,7 +103,7 @@ public class ManosNexa extends AccessibilityService {
     final CuidoNexa cuido = new CuidoNexa(this);
     final LurvetaNexa lurveta = new LurvetaNexa(this);
     final AutomaticasNexa solas = new AutomaticasNexa(this);        // 0.7: las rutinas que arrancan solas
-    private EmergenciaNexa emergencia;
+    EmergenciaNexa emergencia;
     volatile boolean paraPanel;                  // el pedido en curso vino del panel o de la voz: el resultado vuelve ahí
     private volatile boolean sinClave;           // el pedido en curso se oyó con la conversación abierta, sin «nexa»: un envío pide un «sí»
 
@@ -1418,6 +1418,7 @@ public class ManosNexa extends AccessibilityService {
                     if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|despues|ahora no|luego)\\b.*")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "Listo")).toString());
                     throw new IllegalStateException("pedido nuevo");
                 }
+                if (linea && emergencia != null) emergencia.lineaLista();
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
                 if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {

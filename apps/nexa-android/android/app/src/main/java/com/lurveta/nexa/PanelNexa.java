@@ -2000,7 +2000,7 @@ final class PanelNexa {
             // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin. Siguen lo que se empezó ya bloqueado (se oye con
             // tonos), una llamada (la pantalla se apaga al acercarla a la cara), una emergencia, y la burbuja que la persona está sosteniendo
             String e = hz == null ? "" : hz.estado(); if (SystemClock.uptimeMillis() - cerradoEn < 1500) return;      // Android lo avisa por dos lados: el fin suena una vez
-            if (("oyendo".equals(e) || "preguntando".equals(e)) && !oyeBloqueada && !sostenido && !EmergenciaNexa.enCurso && !enLlamada()) {
+            if (("oyendo".equals(e) || "preguntando".equals(e)) && !oyeBloqueada && !sostenido && !EmergenciaNexa.oyeAOscuras() && !enLlamada()) {
                 Registro.i(TAG, "panel: se apagó la pantalla, deja de oír"); tono(false, true); s.soltarEspera(); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(""); } cerrarLaPersona();
             }
             if (panel == null || tarjeta == null || !tarjeta.cuido) return;
@@ -2581,6 +2581,7 @@ final class PanelNexa {
         }
         cortado = null; trasCortado = null; cortadoPorToque = false;
         if (sinPermiso) { avisar("Android no me deja usar el micrófono desde aquí. Abre Nexa y permite el micrófono.", () -> ui.postDelayed(autoCierre, 8000)); return; }
+        if (s.emergencia != null && s.emergencia.insiste()) { s.soltarEspera(); return; }      // la línea de emergencias sí se pregunta otra vez
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
         fallos = Math.max(fallos + 1, 2);
@@ -2602,7 +2603,7 @@ final class PanelNexa {
         if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
         if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
-        if (seApago > 0 && !llamadaApagada && apagada() && !sostenido && !EmergenciaNexa.enCurso && !enLlamada()) {
+        if (seApago > 0 && !llamadaApagada && apagada() && !sostenido && !EmergenciaNexa.oyeAOscuras() && !enLlamada()) {
             seApago = 0; Registro.i(TAG, "panel: se apagó la pantalla mientras hablaba, no abre el micrófono"); s.soltarEspera(); if (alOir != null) { Oido o = alOir; alOir = null; sinTonoFin = false; o.dicho(""); } finCallado = false; tono(false, true); cerrarLaPersona(); return;
         }
         seApago = 0; oyeBloqueada = bloqueada() || apagada(); finCallado = false;

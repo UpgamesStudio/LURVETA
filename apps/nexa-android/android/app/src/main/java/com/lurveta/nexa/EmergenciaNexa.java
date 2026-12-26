@@ -53,6 +53,10 @@ final class EmergenciaNexa {
     private boolean activa, descolgado;
     /** 0.6.10: hay una emergencia en curso (o su cuenta atrás): ni una despedida, ni el ruido, ni hablarle encima la cortan. */
     static volatile boolean enCurso;
+    private static volatile long lineaHasta;       // ofreció la línea de emergencias y espera el «sí»
+    private boolean repetida;                      // ya preguntó dos veces
+    /** ¿Tiene que seguir oyendo aunque la pantalla se apague? Con la ayuda en marcha, y mientras espera el «sí» para la línea de emergencias. */
+    static boolean oyeAOscuras() { return enCurso || android.os.SystemClock.uptimeMillis() < lineaHasta; }
     private long llamadaDesde;
     // tres toques al volumen
     private int ultimaTecla, toques;
@@ -392,11 +396,13 @@ final class EmergenciaNexa {
 
     // Android no deja que una app marque sola a la línea de emergencias: Nexa pregunta y la deja en el marcador, a un toque
     String preguntaDeLinea(String antes) {
+        lineaHasta = android.os.SystemClock.uptimeMillis() + 45000; repetida = false;
         return (antes == null || antes.trim().isEmpty() ? "" : antes.trim() + " ") + "¿Pongo el " + numeroDeLinea() + " en el marcador?";
     }
 
     /** Deja la línea de emergencias en el marcador (nunca la marca sola). Devuelve lo que Nexa dice. */
     String marcador() {
+        lineaLista();
         final String linea = numeroDeLinea();
         if (simulada) Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
         else {
@@ -409,9 +415,30 @@ final class EmergenciaNexa {
     }
 
     // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
-    void ofrecerLinea(String antes) {
-        s.preguntarEnVoz(preguntaDeLinea(antes), dicho -> s.decirEnVoz(Limites.deVerdad(Parecido.llano(dicho)).matches(SI_MARCA) ? marcador() : "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda."));
+    void ofrecerLinea(String antes) { ofrecerLinea(antes, false); }
+
+    // Que nadie conteste no es un «no»: se pregunta otra vez en voz alta, una sola
+    private void ofrecerLinea(String antes, boolean otraVez) {
+        String pregunta = preguntaDeLinea(antes);
+        repetida = otraVez;
+        s.preguntarEnVoz(pregunta, dicho -> {
+            String l = Limites.deVerdad(Parecido.llano(dicho));
+            if (l.trim().isEmpty() && !otraVez) { Registro.i(TAG, "emergencia: nadie contestó, pregunta otra vez"); ofrecerLinea("No te oí.", true); return; }
+            lineaLista();
+            s.decirEnVoz(l.matches(SI_MARCA) ? marcador() : (l.trim().isEmpty() ? "No te oí, no marqué." : "Listo, no marco.") + " Si necesitas ayuda, di: nexa, ayuda.");
+        });
     }
+
+    /** Pidió ayuda por voz y no contestó si pone la línea: se le pregunta otra vez. false si no era eso o ya se repitió. */
+    boolean insiste() {
+        if (android.os.SystemClock.uptimeMillis() >= lineaHasta || repetida) return false;
+        Registro.i(TAG, "emergencia: nadie contestó, pregunta otra vez");
+        ofrecerLinea("No te oí.", true);
+        return true;
+    }
+
+    /** Ya contestó (sí o no): deja de contar como emergencia. */
+    void lineaLista() { lineaHasta = 0; }
 
     // La línea de emergencias del país de la SIM
     private String numeroDeLinea() {
