@@ -1,0 +1,3 @@
+✓ la primera vez pregunta el número
+✗ sin contestar el número, al pedirlas otra vez vuelve a preguntarlo
+TRAMO 73p: 1 bien · 1 mal
