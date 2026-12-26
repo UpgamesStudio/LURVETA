@@ -38,7 +38,7 @@ const nada = { info() {}, warn() {}, error() {} };
     } });
     await mp.verificar();
     const paypal = PayPal.crear({ PAYPAL_CLIENT_ID: 'i', PAYPAL_CLIENT_SECRET: 's', PAYPAL_MODE: 'sandbox' }, null, { transporte: async (met, ruta, cuerpo) => {
-        if (met === 'POST' && ruta === '/v2/checkout/orders') { const id = `ORDENPRUEBA${++n}`; ordenes.set(id, { id, status: 'CREATED', purchase_units: cuerpo.purchase_units }); return { status: 201, data: { id, links: [{ rel: 'approve', href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] } }; }
+        if (met === 'POST' && ruta === '/v2/checkout/orders') { const id = `ORDENPRUEBA${++n}`; ordenes.set(id, { id, status: 'CREATED', create_time: new Date().toISOString(), purchase_units: cuerpo.purchase_units }); return { status: 201, data: { id, links: [{ rel: 'approve', href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] } }; }
         const o = ordenes.get(ruta.split('/')[4]);
         if (!o) return { status: 404, data: {} };
         if (ruta.endsWith('/capture')) { o.status = 'COMPLETED'; o.purchase_units[0].payments = { captures: [{ id: 'CAP' + o.id, status: 'COMPLETED', amount: o.purchase_units[0].amount }] }; return { status: 201, data: o }; }
@@ -119,6 +119,32 @@ const nada = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await Usuario.findOne({ usuario: 'eva' }).lean()).monedas, 5000, 'no se gastaron Lurs');
             pagos.get(id).status = 'approved'; assert.strictEqual((await aviso(id)).c, 200);
             assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'eva')).b.compra.estado, 'aprobada'); assert.strictEqual(await LiveTx.countDocuments({ usuario: 'eva', tipo: 'plan' }), 1);
+        });
+        await test('cambia el precio con compras a medias: nadie paga otro del que vio y todos reciben lo que compraron', async () => {
+            const A = require('../modulos/archivos'), disponible = A.disponibilidad; A.disponibilidad = () => ({ subidas: true });   // Avanzado solo se vende con el alojamiento encendido
+            for (const u of ['gil', 'hugo', 'iris', 'juana', 'kira', 'leo']) await Usuario.create({ usuario: u, email: `${u}@example.com`, monedas: u === 'kira' ? 950 : 0 });
+            const cuenta = u => Usuario.findOne({ usuario: u }).lean(), cobrado = async u => (await LiveTx.findOne({ usuario: u, tipo: 'plan' }).lean())?.usd;
+            // Antes del cambio: una ventana de Mercado Pago, una de PayPal y un PSE en revisión, los tres de Avanzado
+            const g = await ir('POST', '/tienda/ventana', 'gil', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 18.99 }, APP), h = await ir('POST', '/tienda/ventana', 'hugo', { producto: 'plan:avanzado30', medio: 'paypal', visto: 18.99 }, APP), oh = [...ordenes.values()].pop();
+            assert.strictEqual(g.c + h.c, 400, JSON.stringify([g.b, h.b]));
+            pagos.set('77', { id: '77', status: 'in_process', status_detail: '', transaction_amount: 76000, currency_id: 'COP', external_reference: 'leo|plan:avanzado30|76000|18.99' });
+            oh.create_time = new Date(Date.now() - 10 * 60e3).toISOString(); process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 5 * 60e3).toISOString();
+            const cat = (await ir('GET', '/tienda/catalogo', '')).b; assert.deepStrictEqual(cat.planes.map(p => p.usd), [6.29, 14.29, 99.99, 19.99, 146.99]); assert.strictEqual(cat.local['plan:avanzado30'], 80000, 'dólares y pesos cambian juntos');
+            await aviso(pagar(g.b.compra)); let u = await cuenta('gil'); assert.ok(u.avanzadoHasta > new Date() && u.academyHasta > new Date(), 'pagó el precio anterior y recibe Avanzado con Academy'); assert.strictEqual(await cobrado('gil'), 18.99);
+            oh.status = 'APPROVED'; assert.strictEqual((await ir('GET', `/tienda/ventana/${h.b.compra.id}`, 'hugo')).b.compra.estado, 'aprobada'); assert.ok((await cuenta('hugo')).avanzadoHasta > new Date()); assert.strictEqual(await cobrado('hugo'), 18.99, 'queda registrado lo que pagó de verdad');
+            assert.strictEqual((await ir('POST', '/tienda/ventana', 'leo', { producto: 'plan:avanzado30', medio: 'paypal' }, APP)).b.code, 'PAGO_PENDIENTE', 'un pago en revisión con el precio anterior también se encuentra');
+            // Después: quien tenía la tienda abierta no paga un precio que no vio
+            let r = await ir('POST', '/tienda/ventana', 'iris', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 18.99 }, APP); assert.strictEqual(r.c, 409); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO');
+            for (const ruta of ['/tienda/paypal/orden', '/pagos/mp/pagar']) { r = await ir('POST', ruta, 'iris', { producto: 'plan:avanzado30', visto: 18.99, clave: 'clave-de-prueba' }); assert.strictEqual(r.c, 409, ruta); assert.match(r.b.error, /cambió/); }
+            r = await ir('POST', '/tienda/ventana', 'iris', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 19.99 }, APP); assert.strictEqual(r.b.compra.monto, 80000); await aviso(pagar(r.b.compra)); assert.ok((await cuenta('iris')).avanzadoHasta > new Date()); assert.strictEqual(await cobrado('iris'), 19.99);
+            // Una orden hecha después con el precio anterior no se cobra
+            r = await ir('POST', '/tienda/ventana', 'juana', { producto: 'plan:avanzado30', medio: 'paypal' }, APP); const oj = [...ordenes.values()].pop(); oj.purchase_units[0].amount.value = '18.99'; oj.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'juana'); assert.ok(!(await cuenta('juana')).planHasta); assert.strictEqual(oj.status, 'APPROVED', 'nadie la cobró');
+            // Con Lurs sigue el precio de hoy, y es el plan completo
+            r = await ir('POST', '/tienda/pagar', 'kira', { producto: 'plan:avanzado30', metodo: 'upcoins', clave: 'clave-de-kira', visto: 950 }); assert.strictEqual(r.c, 200, JSON.stringify(r.b)); assert.ok((await cuenta('kira')).avanzadoHasta > new Date());
+            // Renovar con el precio nuevo suma los días; reembolsar la compra vieja quita solo los suyos
+            r = await ir('POST', '/tienda/ventana', 'gil', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 19.99 }, APP); await aviso(pagar(r.b.compra)); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 60 * 864e5) < 60e3);
+            const vieja = await LiveTx.findOne({ usuario: 'gil', usd: 18.99 }).lean(); await tienda.revertir(vieja.captureId, 'reembolso de prueba', false); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 30 * 864e5) < 60e3, 'conserva la renovación'); assert.strictEqual(u.monedas, 190);
+            A.disponibilidad = disponible; delete process.env.PRECIOS_PLANES_DESDE; assert.strictEqual(tienda.PLANES.find(p => p.id === 'avanzado30').usd, 18.99, 'vaciar la variable devuelve los de hoy');
         });
         await test('la dirección de vuelta devuelve a la app y no cambia nada', async () => {
             const r = await ir('POST', '/tienda/ventana', 'beto', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}?status=approved&collection_status=approved`, '');

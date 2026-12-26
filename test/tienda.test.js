@@ -34,6 +34,14 @@ const yo = { 'GET /users/me': { status: 200, data: { site_id: 'MCO' } } };
     await test('parsear: productos inventados → null', () => {
         for (const p of ['', 'plan:gratis', 'monedas:p999', 'acceso:123', 'acceso:' + 'z'.repeat(24), 'plan:pase30;x', null]) assert.strictEqual(parsear(p), null, p);
     });
+    await test('precios nuevos: apagados sin fecha; con ella cambian todos en el mismo instante', () => {
+        const P = require('../modulos/preciosPlanes'), t = Date.parse('2027-01-10T05:00:00Z'), env = { PRECIOS_PLANES_DESDE: '2027-01-10T05:00:00Z' }, ver = (en, e) => Object.keys(P.HOY).map(id => P.de(id, en, e).usd);
+        const hoy = [5.99, 13.99, 99.99, 18.99, 139.99], nuevos = [6.29, 14.29, 99.99, 19.99, 146.99];
+        for (const e of [{}, { PRECIOS_PLANES_DESDE: '' }, { PRECIOS_PLANES_DESDE: 'mañana' }]) assert.deepStrictEqual(ver(t + 9e9, e), hoy);
+        assert.deepStrictEqual(ver(t - 1, env), hoy); assert.deepStrictEqual(ver(t, env), nuevos);
+        assert.strictEqual(P.minimo('avanzado30'), 18.99); assert.strictEqual(P.anterior('avanzado30', t + 1000, env), 18.99);
+        for (const [id, en] of [['pase365', t + 1000], ['avanzado30', t - 1], ['avanzado30', t + 8 * 864e5]]) assert.strictEqual(P.anterior(id, en, env), null);
+    });
     await test('precioUsd: acceso US$1, planes a su precio', () => {
         assert.strictEqual(precioUsd(parsear('acceso:' + 'b'.repeat(24)), 'tarjeta'), 1);
         for (const p of PLANES) assert.strictEqual(precioUsd(parsear(`plan:${p.id}`), 'tarjeta'), p.usd);

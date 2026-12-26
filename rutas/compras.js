@@ -1,7 +1,8 @@
 /**
  * rutas/compras.js — Comprar un plan en la ventana de Mercado Pago o PayPal (app de Nexa y web). La lógica: modulos/compras.js.
  *
- *   POST /tienda/ventana               { producto: 'plan:pase30', medio: 'mercadopago'|'paypal', canal? } → { compra, url }
+ *   POST /tienda/ventana               { producto: 'plan:pase30', medio: 'mercadopago'|'paypal', canal?, visto? } → { compra, url }
+ *        `visto`: el precio en dólares que mostró la pantalla; si ya cambió responde 409 PRECIO_CAMBIO y no cobra
  *   GET  /tienda/ventana               la compra viva de la cuenta, ya comprobada con el proveedor → { compra | null }
  *   GET  /tienda/ventana/:id           cómo va esa compra (pregunta al proveedor; si está pagada, entrega) → { compra }
  *   POST /tienda/ventana/:id/cancelar  la persona salió sin pagar → { compra }
@@ -19,7 +20,7 @@ const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 1
 function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, repo, urlApi, notificacionMP, logger, sinReloj = false }) {
     const C = Compras.crear({
         repo: repo || Compras.repoMongo(mongoose), mp: tienda.mp, paypal, logger,
-        parsear: tienda.parsear, precioUsd: tienda.precioUsd, descripcion: tienda.descripcion, validar: tienda.validarCompra, traducirRechazo: tienda.traducirRechazo,
+        parsear: tienda.parsear, precioUsd: tienda.precioUsd, precioAnterior: tienda.precioAnterior, cambioPrecio: tienda.cambioPrecio, descripcion: tienda.descripcion, validar: tienda.validarCompra, traducirRechazo: tienda.traducirRechazo,
         aplicarPagoMP: tienda.aplicarPagoMP, confirmarPayPal: tienda.confirmarPayPal, urlApi, notificacionMP,
         puedePagar: async usuario => { const u = await Usuario.findOne({ usuario }).select('email listaNegraAdmin').lean(); return !u || u.listaNegraAdmin ? null : u.email || ''; },
         alDoble: (c, ids) => {
@@ -42,7 +43,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
 
     app.post('/tienda/ventana', verificarToken, calma(6), envolver(async (req, res) => {
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
-        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal });
+        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal, visto: req.body?.visto });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });
     }));

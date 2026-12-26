@@ -123,8 +123,9 @@ function crear(d) {
     /** Un cobro con tarjeta en la web (formulario de Mercado Pago) que el banco sigue revisando. Su referencia no lleva id de compra. */
     async function tarjetaEnRevision(usuario, p) {
         if (!mp.activo()) return false;
-        const usd = d.precioUsd(p, 'tarjeta_mp'), l = await mp.buscarPorReferencia(`${usuario}|${p.id}|${mp.montoLocal(usd)}|${usd}`).catch(() => null);
-        return !!l && l.some(x => ['pending', 'in_process', 'authorized'].includes(x.status) && !(x.creado && +ahora() - +new Date(x.creado) > MAX_PENDIENTE));
+        // Recién cambiado el precio, también se busca con el anterior: ese pago puede seguir en revisión
+        const listas = await Promise.all([d.precioUsd(p, 'tarjeta_mp'), d.precioAnterior?.(p)].filter(Boolean).map(usd => mp.buscarPorReferencia(`${usuario}|${p.id}|${mp.montoLocal(usd)}|${usd}`).catch(() => null))), l = listas.flatMap(x => x || []);
+        return l.some(x => ['pending', 'in_process', 'authorized'].includes(x.status) && !(x.creado && +ahora() - +new Date(x.creado) > MAX_PENDIENTE));
     }
     const ESPERA = 'Tienes un pago en revisión. Espera a que lo aprueben para no pagar dos veces.';
 
@@ -145,10 +146,11 @@ function crear(d) {
         if (await tarjetaEnRevision(usuario, p)) throw fallo(409, 'PAGO_PENDIENTE', ESPERA);
     });
 
-    async function iniciar(usuario, { producto, medio, canal }) {
+    async function iniciar(usuario, { producto, medio, canal, visto }) {
         const metodo = Object.hasOwn(MEDIOS, medio) ? MEDIOS[medio] : null, p = d.parsear(producto);   // «constructor» no es un medio
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
         if (p?.tipo !== 'plan') throw fallo(400, 'PRODUCTO', 'Producto no válido');
+        const cambio = d.cambioPrecio?.(p, visto); if (cambio) throw fallo(409, 'PRECIO_CAMBIO', cambio);
         if (!(medio === 'paypal' ? paypal.activo() : mp.activo())) throw fallo(503, 'MEDIO_APAGADO', `${medio === 'paypal' ? 'PayPal' : 'Mercado Pago'} no está disponible en este momento. Prueba con el otro medio.`);
         return enTurno(usuario, async () => {
             const correo = await d.puedePagar(usuario);
