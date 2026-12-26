@@ -1,0 +1,3 @@
+rootProject.name = 'lurveta-os-inicio'
+include ':muestra'
+include ':inicio'; project(':inicio').projectDir = new File(rootDir, '..')
