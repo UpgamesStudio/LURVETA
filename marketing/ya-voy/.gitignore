@@ -1,0 +1,7 @@
+cuadros/
+previas/
+voces/
+papel/
+*.mp4
+*.wav
+__pycache__/

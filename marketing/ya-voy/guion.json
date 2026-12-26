@@ -1,0 +1,20 @@
+{
+ "orden": ["lee", "borroso", "pide", "oye", "claro", "calle", "paga", "cincuenta", "lleva", "puerta", "abrazo", "fiesta"],
+ "dur": {"lee": 4.75, "borroso": 2.0, "pide": 3.5, "oye": 4.5, "claro": 4.25, "calle": 3.5, "paga": 2.75, "cincuenta": 2.0, "lleva": 3.0, "puerta": 3.5, "abrazo": 3.5, "fiesta": 9.0},
+ "voz": {"e1": ["lee", 0.6], "e2": ["pide", 1.35], "n1": ["oye", 0.25], "e3": ["claro", 0.5], "n2": ["claro", 2.85], "e4": ["paga", 0.6], "n3": ["cincuenta", 0.45], "t1": ["lleva", 1.55], "l1": ["puerta", 0.95], "l2": ["puerta", 1.75], "e5": ["abrazo", 1.35]},
+ "largo": {"e1": 3.7, "e2": 1.81, "n1": 4.0, "e3": 1.95, "n2": 1.1, "e4": 1.95, "n3": 1.26, "t1": 0.93, "l1": 0.52, "l2": 0.56, "e5": 1.45},
+ "texto": {
+  "e1": "¡Ay, no! Estas letras|cada día son más chiquitas.",
+  "e2": "Nexa, léeme|los mensajes.",
+  "n1": "Lucía, por WhatsApp:|«Abuela, ¿vienes a mi cumpleaños?»",
+  "e3": "¡Claro que sí!|Dile que ya voy.",
+  "n2": "Enviado a Lucía.",
+  "e4": "Nexa, ¿de cuánto|es este billete?",
+  "n3": "50 mil pesos.",
+  "t1": "¡Que lo disfruten!",
+  "l1": "¡Abuela!",
+  "l2": "¡Viniste!",
+  "e5": "¿Y cómo me lo|iba a perder?"
+ },
+ "cierre": 4.3
+}
