@@ -10,7 +10,7 @@ peligro|sin_peligro|la verdad no
 peligro|sin_peligro|ahorita no
 peligro|sin_peligro|para nada
 peligro|peligro|no sé
-peligro|ofrece|me da miedo
+peligro|peligro|me da miedo
 pone|linea:106|pues sí
 pone|linea:106|ay sí
 pone|linea:106|pónmela
@@ -53,17 +53,17 @@ peligro|sin_peligro|no creo
 peligro|sin_peligro|ahora mismo no
 peligro|sin_peligro|claro que no
 peligro|sin_peligro|no tengo miedo
-peligro|ofrece|mal
-peligro|ofrece|estoy en mi casa
-peligro|ofrece|no me siento bien
-peligro|ofrece|no tengo a nadie
-peligro|ofrece|me siento sola
-peligro|ofrece|qué te importa
-peligro|ofrece|no me dejes solo
-peligro|ofrece|asdf
-peligro|ofrece|estoy llorando
-peligro|ofrece|no puedo dormir
-peligro|ofrece|¿por qué preguntas?
+peligro|peligro|mal
+peligro|peligro|estoy en mi casa
+peligro|peligro|no me siento bien
+peligro|peligro|no tengo a nadie
+peligro|peligro|me siento sola
+peligro|peligro|qué te importa
+peligro|peligro|no me dejes solo
+peligro|peligro|asdf
+peligro|peligro|estoy llorando
+peligro|peligro|no puedo dormir
+peligro|peligro|¿por qué preguntas?
 pone|linea:106|sí
 pone|linea:106|sí, por favor
 pone|linea:106|listo, ponla
@@ -222,10 +222,10 @@ peligro|sin_peligro|nombe no, peligro no, es que estoy muy aburrido
 peligro|sin_peligro|Pues peligro como tal no, solo tengo muchas ganas de llorar.
 peligro|sin_peligro|no, o sea estoy triste pero estoy bien, estoy con mi hermana
 peligro|sin_peligro|nada que ver, solo queria desahogarme un ratico
-peligro|ofrece|¿cómo así? ¿por qué me pregunta eso?
-peligro|ofrece|ehh espere un momentico que está sonando el timbre
-peligro|ofrece|es que hoy terminé con mi novio
-peligro|ofrece|qué pena, no le escuché, ¿me repite?
+peligro|peligro|¿cómo así? ¿por qué me pregunta eso?
+peligro|peligro|ehh espere un momentico que está sonando el timbre
+peligro|peligro|es que hoy terminé con mi novio
+peligro|peligro|qué pena, no le escuché, ¿me repite?
 pone|linea:106|bueno sí, póngamela ahí
 pone|linea:106|sí sí sí, la línea, hágale
 pone|linea:106|ay sí mijita, márqueme a esa gente por favor
@@ -285,9 +285,9 @@ peligro|sin_peligro|no mijo ahorita no solo tengo ganas de llorar
 peligro|sin_peligro|eh no ave maría no es para tanto estoy en la casa con mi mamá
 peligro|sin_peligro|en este momentico no gracias a dios
 peligro|sin_peligro|sí o sea no no estoy en peligro es que me siento muy sola
-peligro|ofrece|cómo así peligro de qué
-peligro|ofrece|es que ella se fue y me dejó las cosas ahí en la puerta
-peligro|ofrece|espere espere que se me está cortando esto
+peligro|peligro|cómo así peligro de qué
+peligro|peligro|es que ella se fue y me dejó las cosas ahí en la puerta
+peligro|peligro|espere espere que se me está cortando esto
 pone|linea:106|bueno sí póngamela ahí
 pone|linea:106|hágale pues mijo con la línea esa
 pone|linea:106|eh la ciento seis porfa

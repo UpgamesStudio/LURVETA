@@ -14,6 +14,10 @@ import java.util.regex.Pattern;
  * Los ejemplos con lo que se espera son los mismos allá y aquí: pruebas/apoyo/ayuda-respuestas.txt.
  */
 final class AyudaLee {
+    private static final Pattern NEXA = Pattern.compile("^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)");
+    /** Lo que contestó, como lo mira la regla: limpio igual que en Apoyo, pero seguido, sin separar las oraciones. */
+    static String norma(String s) { return NEXA.matcher(Apoyo.norma(s).replace('|', ' ').replaceAll(" +", " ").trim()).replaceFirst("").trim(); }
+
     private AyudaLee() {}
 
     /** tipo: si, no, nose, linea, persona, falla o duda. `quien`: a quién («» si no dijo a quién). `n`: qué número pidió. */
@@ -27,7 +31,7 @@ final class AyudaLee {
 
     /** Normaliza y quita lo que no cambia la respuesta: letras repetidas («siii»), palabras repetidas («sí sí»), diminutivos del sí. */
     static String llano(String t) {
-        String m = UN_NO.matcher(UN_SI.matcher(NOO.matcher(SII.matcher(Apoyo.norma(t)).replaceAll("si")).replaceAll("no")).replaceAll("si")).replaceAll("no");
+        String m = UN_NO.matcher(UN_SI.matcher(NOO.matcher(SII.matcher(norma(t)).replaceAll("si")).replaceAll("no")).replaceAll("si")).replaceAll("no");
         for (int i = 0; i < CIFRAS.length; i++) m = CIFRAS[i].matcher(m).replaceAll(CIFRA[i]);
         Matcher x = ICO.matcher(m); StringBuffer b = new StringBuffer();
         while (x.find()) x.appendReplacement(b, x.group(1).equals("ahorit") ? "ahorita" : x.group(1) + x.group(2));
@@ -53,7 +57,7 @@ final class AyudaLee {
     private static List<W> palabras(String dicho) {
         List<W> o = new ArrayList<>(); String[] l = dicho.split("\\s+");
         for (int i = 0; i < l.length; i++) {
-            String m = Apoyo.norma(l[i]); if (m.isEmpty() && l[i].equalsIgnoreCase("nexa")) m = "nexa";
+            String m = norma(l[i]); if (m.isEmpty() && l[i].equalsIgnoreCase("nexa")) m = "nexa";
             if (!m.isEmpty() && !m.contains(" ")) o.add(new W(l[i], m, i > 0 && es(MAYUS, l[i])));
         }
         return o;
@@ -94,7 +98,7 @@ final class AyudaLee {
     static String persona(String dicho, boolean pregunto) {
         if (es(PASADO, dicho)) return null;
         String sale = null; List<String> partes = trozos(dicho);
-        boolean nose = false; if (pregunto) for (String x : partes) nose |= es(NO_SE, pelar(Apoyo.norma(x)));
+        boolean nose = false; if (pregunto) for (String x : partes) nose |= es(NO_SE, pelar(norma(x)));
         for (String parte : partes) {
             List<W> w = palabras(RARO.matcher(parte).replaceAll(" ").trim()); int n = w.size();
             if (n == 0 || n < 7 && m(w, n - 1).equals("no") && n > 1) continue;      // «a mi mamá no»

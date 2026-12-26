@@ -61,7 +61,7 @@ final class AyudaCaso {
     private static String o(String a, String b) { return a != null ? a : b; }
 
     /** ¿Pide poner una línea, del país que sea? Solo para no preguntar el país con cada frase. */
-    static boolean pideAlgunaLinea(String dicho) { return es(PIDE_LINEA, numeros(Apoyo.norma(dicho))); }
+    static boolean pideAlgunaLinea(String dicho) { return es(PIDE_LINEA, numeros(AyudaLee.norma(dicho))); }
     /** Por voz los números llegan de varias formas: «uno cero seis», «1 0 6». */
     private static String numeros(String m) { for (int i = 0; i < CIFRAS.length; i++) m = CIFRAS[i].matcher(m).replaceAll(CIFRA[i]); return m.replaceAll("\\b(\\d) (\\d) (\\d)\\b", "$1$2$3"); }
 
@@ -70,7 +70,7 @@ final class AyudaCaso {
 
     private final Estado e; private final String dicho, caso, m, urgente, apoyo; private final Linea l; private final boolean hecho, herida, deOtra, dudosa;
     private AyudaCaso(Estado estado, String dicho, String caso, Linea l) {
-        this.dicho = dicho == null ? "" : dicho; this.caso = caso == null ? "" : caso; this.l = l; m = numeros(Apoyo.norma(this.dicho));
+        this.dicho = dicho == null ? "" : dicho; this.caso = caso == null ? "" : caso; this.l = l; m = numeros(AyudaLee.norma(this.dicho));
         e = estado == null ? new Estado("", null, false, false, 0) : estado; urgente = o(l.n, l.a); apoyo = o(l.a, l.n);
         hecho = !this.caso.isEmpty(); herida = this.caso.endsWith("+"); deOtra = this.caso.startsWith("otra"); dudosa = this.caso.equals("dudosa");
     }
@@ -80,9 +80,9 @@ final class AyudaCaso {
         return urgente == null ? new Paso((otra ? OTRA_PELIGRO_SIN : PELIGRO_SIN) + " " + OFRECE, new Estado("confianza", null, otra, true, 0))
             : new Paso(con(otra ? OTRA_PELIGRO : PELIGRO_DICE, tx(urgente)), new Estado("pone", urgente, otra, true, 0));
     }
-    private Paso sinPeligro(boolean otra, int dudas) {
+    private Paso sinPeligro(boolean otra) {
         return apoyo == null ? new Paso((otra ? OTRA_ESCUCHA : GRACIAS) + " " + OFRECE, new Estado("confianza", null, otra, false, 0))
-            : new Paso(l.co ? otra ? OTRA_SIN : SIN_PELIGRO_CO : con(otra ? OTRA_SIN_FUERA : SIN_PELIGRO_FUERA, tx(apoyo)), new Estado("pone", apoyo, otra, false, dudas));
+            : new Paso(l.co ? otra ? OTRA_SIN : SIN_PELIGRO_CO : con(otra ? OTRA_SIN_FUERA : SIN_PELIGRO_FUERA, tx(apoyo)), new Estado("pone", apoyo, otra, false, 0));
     }
     private static Paso abrir(boolean otra) { return new Paso(otra ? OTRA : PROPIA, new Estado("peligro", null, otra, false, 0)); }
     private Paso abierto(String texto) { return new Paso(texto, va("abierto", e.n, 0)); }
@@ -106,7 +106,7 @@ final class AyudaCaso {
     /** Si la misma frase pide llamar a alguien o a una línea («…, llama a mi mamá»), eso va primero. No cuenta «mi mamá me llama a cada rato». */
     private Paso llamada() {
         Matcher x = LLAMA_A.matcher(dicho); if (!x.find()) return null;
-        String a = CORTE.split(x.group(2), 2)[0].trim(), k = Apoyo.norma(a);
+        String a = CORTE.split(x.group(2), 2)[0].trim(), k = AyudaLee.norma(a);
         if (es(A_LINEA, k)) { String n = cifras(k); return pon(!n.isEmpty() && n.equals(cifras(l.a)) ? l.a : !n.isEmpty() && n.equals(cifras(l.n)) ? l.n : k.contains("linea") ? apoyo : urgente); }
         return persona(k.isEmpty() || es(A_ALGUIEN, k) ? "" : a);
     }
@@ -124,7 +124,7 @@ final class AyudaCaso {
         if (hecho && e.paso.equals("abierto")) return abrir(e.otra);
         if (es(BROMA, m) && !hecho && !e.peligro && !e.paso.equals("abierto")) return new Paso(BIEN_DICHO, null);
         AyudaLee.R r = AyudaLee.leer(dicho, l, e.paso);
-        if (e.paso.equals("peligro")) return r.tipo.equals("si") || r.tipo.equals("nose") ? enPeligro(e.otra) : sinPeligro(e.otra, r.tipo.equals("duda") ? 1 : 0);
+        if (e.paso.equals("peligro")) return r.tipo.equals("no") ? sinPeligro(e.otra) : enPeligro(e.otra);      // en la duda, primero el número de emergencias
         if (r.tipo.equals("persona")) return persona(r.quien);
         if (r.tipo.equals("linea")) return pon(o(o(r.n, e.n), e.peligro ? urgente : apoyo));
         if (e.paso.equals("puesto")) {

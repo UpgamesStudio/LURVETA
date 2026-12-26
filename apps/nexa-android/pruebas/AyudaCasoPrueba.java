@@ -39,7 +39,7 @@ public class AyudaCasoPrueba {
         son("no quiere la línea ni a nadie", hablar(CO, QUIERO, "no", "no", "no"), AyudaCaso.PROPIA, AyudaCaso.SIN_PELIGRO_CO, AyudaCaso.SIN_LINEA, AyudaCaso.CIERRE);
         son("en peligro y no quiere la línea", hablar(CO, QUIERO, "sí", "no"), AyudaCaso.PROPIA, con(AyudaCaso.PELIGRO_DICE, "123"), con(AyudaCaso.SIN_LINEA_PELIGRO, "123"));
         son("«no sé» se trata como peligro", hablar(CO, QUIERO, "no sé"), AyudaCaso.PROPIA, con(AyudaCaso.PELIGRO_DICE, "123"));
-        son("si no queda claro, no cierra ni repite: ofrece la línea y después a alguien", hablar(CO, QUIERO, "mm", "mm"), AyudaCaso.PROPIA, AyudaCaso.SIN_PELIGRO_CO, AyudaCaso.SIGO + " " + AyudaCaso.OFRECE);
+        son("si no queda claro, va primero el número de emergencias, y después ofrece a alguien", hablar(CO, QUIERO, "mm", "mm"), AyudaCaso.PROPIA, con(AyudaCaso.PELIGRO_DICE, "123"), AyudaCaso.SIGO + " " + AyudaCaso.OFRECE);
         l = hablar(CO, QUIERO, "mm", "mm", "mm", "mm"); boolean cierra = false; for (AyudaCaso.Paso p : l) cierra |= p != null && (p.texto.equals(AyudaCaso.CIERRE) || p.texto.equals(AyudaCaso.SIN_LINEA)); nota(!cierra, "por más que no se entienda, nunca lo toma como un no");
         son("otra persona, en peligro", hablar(CO, OTRO, "sí", "sí"), AyudaCaso.OTRA, con(AyudaCaso.OTRA_PELIGRO, "123"), con(AyudaCaso.YA, "123"));
         son("otra persona, sin peligro", hablar(CO, OTRO, "no", "sí"), AyudaCaso.OTRA, AyudaCaso.OTRA_SIN, YA106);
