@@ -9,4 +9,4 @@ ok "18 · la lee en voz alta" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' 
 ok "18 · se corrige hablando, dice qué cambió y se deshace" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'panel: dice «Listo, l[ao] cambié' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'quedó como estaba antes'"
 ok "18 · el enlace solo se crea con el «sí», y se puede cerrar" "t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'enlaces tras el no: 0\$' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'enlaces tras el sí: 1\$' && t '--- PAGINA LISTA AL ENCENDER ---' 'LA PAGINA' | grep -q 'cerré el enlace'"
 ok "si no le sale lo dice" "t '--- LA PAGINA ---' 'NO SALE' | grep -q 'No me salió la página'"
-ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"$E\""
+ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"emulador\$SUFIJO.txt\""

@@ -9,4 +9,4 @@ ok "20 · la presentación se ensaya lámina por lámina" "t '--- EL EXCEL ---' 
 ok "«¿qué tengo guardado?» las dice y abre la que se nombra" "t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q 'panel: dice «Tienes cuatro' && t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q 'Aquí está: gastos del mes'"
 ok "sin internet se abre la que ya estaba" "t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q 'lista: .*El ciclo del agua'"
 ok "borrar pregunta: con «no» queda, con «sí» se va" "t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q '¿Borro la página del ciclo del agua' && t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q 'después del no: 4\$' && t '--- LA PRESENTACION ---' 'LO GUARDADO' | grep -q 'después del sí: 3\$'"
-ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"$E\""
+ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"emulador\$SUFIJO.txt\""

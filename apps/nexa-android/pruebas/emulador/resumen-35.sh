@@ -7,4 +7,4 @@ ok "19 · «¿qué es el rotor?» lo señala y dice qué hace" "t '--- MODELO LI
 ok "19 · guarda el archivo para imprimir, entero y en milímetros" "t '--- MODELO LISTO AL ENCENDER ---' 'EL MODELO' | grep -qE 'STL: [1-9][0-9]+ triángulos, entero true, mide [1-9]'"
 ok "19 · guarda la foto" "t '--- MODELO LISTO AL ENCENDER ---' 'EL MODELO' | grep -q 'descargas:.*png'"
 ok "19 · armas no hace" "t '--- MODELO LISTO AL ENCENDER ---' 'EL MODELO' | grep -q 'No hago armas'"
-ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"$E\""
+ok "nada se quedó esperando ni contestó otra cosa" "! grep -q 'NO LLEGÓ A TIEMPO' \"emulador\$SUFIJO.txt\""

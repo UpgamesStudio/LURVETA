@@ -122,8 +122,9 @@ final class CreacionesNexa {
     private static void termino(Context c, JSONObject x) {
         final String id = x.optString("id"); boolean delante = CreacionActivity.mira(id); Registro.i(TAG, "creaciones: " + x.optString("clase") + " " + x.optString("estado") + (delante ? ", delante" : ", se avisa"));
         if (delante) CreacionActivity.llego(x); else notificar(c, x);
-        ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
-        if (m.cerrado()) { p(c).edit().putString("por_decir", id).apply(); return; }
+        // Recién encendido el celular puede terminar antes de que Nexa pueda hablar: queda por decir, y lo dice alVolver
+        ManosNexa m = ManosNexa.viva; if (m != null && m.callado()) return;
+        if (m == null || m.cerrado()) { Registro.i(TAG, "creaciones: queda por decir"); if (!delante) p(c).edit().putString("por_decir", id).putLong("por_decir_t", System.currentTimeMillis()).commit(); return; }
         decir(m, x, delante);
     }
     private static void decir(ManosNexa m, JSONObject x, boolean delante) {
@@ -143,8 +144,15 @@ final class CreacionesNexa {
 
     /** Al encender o desbloquear: si había una andando se pregunta ya, y lo que terminó mientras tanto se dice. */
     static void alVolver(final ManosNexa m) {
-        titulos(m); final String id = p(m).getString("por_decir", ""); final boolean hay = andando(m); if (id.isEmpty() && !hay) return; p(m).edit().remove("por_decir").apply();
-        new Thread(() -> { if (hay && mirar(m) && andando(m)) seguir(m); JSONObject x = id.isEmpty() ? null : una(m, id); if (x != null && !m.callado()) decir(m, x, CreacionActivity.mira(id)); }, "nexa-creaciones").start();
+        titulos(m); final boolean hay = andando(m);
+        new Thread(() -> {
+            if (hay && mirar(m) && andando(m)) seguir(m);
+            synchronized (CreacionesNexa.class) {   // después de mirar: otra pasada pudo dejarla por decir hace un instante
+                String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L;
+                if (id.isEmpty() || m.cerrado()) return; p(m).edit().remove("por_decir").commit();
+                JSONObject x = una(m, id); if (x != null && vale && !m.callado() && !CreacionActivity.mira(id)) decir(m, x, false);
+            }
+        }, "nexa-creaciones").start();
     }
 
     // ── Lo que se pide ──
