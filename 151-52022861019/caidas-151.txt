@@ -1,0 +1,36 @@
+--------- beginning of crash
+12-26 23:13:58.079 E/AndroidRuntime( 5156): FATAL EXCEPTION: UiAutomation
+12-26 23:13:58.079 E/AndroidRuntime( 5156): PID: 5156
+12-26 23:13:58.079 E/AndroidRuntime( 5156): java.lang.RuntimeException: Bad file descriptor
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.Looper.loop(Looper.java:294)
+12-26 23:13:58.079 E/AndroidRuntime( 5156): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): Error reporting crash
+12-26 23:13:58.081 E/AndroidRuntime( 5156): java.lang.RuntimeException: Bad file descriptor
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.util.Singleton.get(Singleton.java:43)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-26 23:13:58.081 E/AndroidRuntime( 5156): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)

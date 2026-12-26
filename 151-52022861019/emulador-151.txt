@@ -1,0 +1,71 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 23:10 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAL2xv5lr7t+axmzv4I7+gMKQkbNgAqr4ZMbcqeJyRG/g8E6HYpBQ1H1G+CeJi28awkvwuDXKK8FD6n4n0jcKN5jky35rqNlgA5rHXKWaZrKz1x5cBhB36rzPncbcy8I4uNBBY9rHQyXveWvkzgEeIF/nxv9qX0NJKDjX6S6s5acZluAz4CovIWC0/Ae7L2PEqWT+hnRjPQS0tDSNYC1mWOkqATlvAd0qGMyXMTdgRawv1RL1JNK8PYwFj//cfr2N0n6d5b7zkDrzBrW0OxD0mIserF+/dJ3udyy5qg2Tw6BX2WU8qZ3HW6DJ7y63FpmnbIYHidfitM4F4MIgHWfuvY/U2G3naTJ7o4S0Pdp/Hy1H1tQp/QGMlxKNQj4jHlqysJZPH1jOECTSG4PoRkyaslCFiMU5cgMOwDxfd6A4m0QLlkhxiQ9RWJNCV4xNnHESxn7EiWjmjXgc5P/z75mQW5sRBLR7YYOOnXnELQmbXs8f2r1wFkarV+LnentoCeuMGeghDjrIoW1nO7S+wixufs8wb6iWFGrssX6bPovN3jrlwWHs/W9lQ7BMHq4qHX5hhAsmHRk3mh0M7k9RbwGOuCj8ufj0IphHaYhsHBf5xRMDS+96pnDgGYTYsQtck6sYfpSGRug3+pboFeEUZEuYvy4/C5AMXV3W+BzQCfSwmCsDvrm22wEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f65d5c01000 as it is in the protected range from 0x7f6535c00000 to 0x7f65d5e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31936 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+@ sola: Success
+@ versión:  versionCode=20 minSdk=26 targetSdk=36 versionName=0.7.0 
+@ primera Status: ok LaunchState: COLD TotalTime: 3774 
+@ primera a los 5 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ primera a los 15 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ primera a los 30 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ primera a los 60 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ primera a los 90 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ encima: Success
+@ segunda Status: ok LaunchState: WARM TotalTime: 2002 
+@ segunda a los 5 s: proceso=si delante=1 cierres=0 textos: 
+@ segunda a los 15 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ segunda a los 30 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ segunda a los 60 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ segunda a los 90 s: proceso=si delante=1 cierres=0 textos: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
