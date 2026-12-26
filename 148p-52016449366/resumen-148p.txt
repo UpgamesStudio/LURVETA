@@ -1,0 +1,25 @@
+✓ con el caso abierto, «dile a Camila que ya voy» sale como mensaje y no llama (a)
+✓ …y «nexa, pon la línea» sigue (a)
+✓ con el caso abierto, «dile a Camila que ya voy» sale como mensaje y no llama (a-oido)
+✓ …y «nexa, pon la línea» sigue (a-oido)
+✓ con el caso abierto, «cuéntale a Camila que ya llegué» sale como mensaje y no llama (b)
+✓ …y «nexa, pon la línea» sigue (b)
+✓ con el caso abierto, «dile a Camila que ya voy» sale como mensaje y no llama (e)
+✓ …y «nexa, pon la línea» sigue (e)
+✗ con el caso abierto, «quiero que le avises a mi mamá que llego tarde» sale como mensaje y no llama (avises)
+✓ …y «nexa, pon la línea» sigue (avises)
+✓ «mándale a Luis que sí»: manda el mensaje, sin poner el número (c)
+✓ «qué hora es» dice la hora (d)
+✓ «qué hora es» dice la hora (d-puesto)
+✓ «llama a Camila» sí la llama
+✓ «a Camila» sí la llama
+✓ corriente: el mensaje sale, una vez
+✓ corriente: con la duda pregunta y el «sí» lo manda
+✓ corriente: «espera» a la pregunta no lo manda
+✓ corriente: al corregirlo no sale lo de antes
+✗ corriente: «¿A cuál?» y «¿Qué le escribo?» mandan lo suyo
+✓ corriente: «cancele» en los tres segundos lo frena
+✓ corriente: «llama a Luis» llama
+✓ corriente: «espera, no lo llames» la frena
+✓ llegó al final
+TRAMO 148p: 22 bien · 2 mal

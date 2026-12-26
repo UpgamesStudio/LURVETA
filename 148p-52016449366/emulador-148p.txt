@@ -1,0 +1,261 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 22:21 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAFmwhdEXaAH16Cu6OpAJcy4nLJedJfhjm1rwH9vBWMpLsa/NDI/Qs4GDAqwmBAgh/CwzRwxmV5ApeCnkmO59aYR/Z5HwZDYPkJouEJuHnlnJMkGF8uQohbBJbS/9ezoooUhV4W8YZZxW1S9OhHQr0ZCerl42H9ugCMqWf7CPQIDOTtAqQiqmGgKMbVzrFluBTDAZmfxi1rn7j7EV//919L/D6skP2Grxaj8XA2Day0CpSl1RrSm2Fuaa9EB3414ZD3RgRM+hVOfLUUEXlf4/gWFmP9PXDhbXvKXDGDwnzO7ZEWGyDILEtBrEXQAgZXqE8b076hORPnfY0hEpPb8nLiCfjw+xXZxTNjiwsMjvbymntMfv8gtOql/JMbxq+dSNRd1ZETxQ/jBreP2Gp73eZgcwAOripdUzvK8zUrA7TGJK78/0o8xSNg+7NVyMBofwB+YyLpnYZ+v/czlRFoM6Kfr9S8GFdpJKerOAfit5KGP9VsNMmPWoM3yeSzck0fn/APmLHo29qSQGaP3P2lpRDZEXUV2+W9OEsshGmNmHfbOqQqsWHL7Xa9fkhYv74VUbnlpPMbTfAOIxB59XdPUvFRxSHMa59XognN0t8mUdgjEJOaQJyjQ3jQpEXgFeYXFHEc+HOJIGNiPU7Gy1YhYoZAZhoRxiHPHYZrzNasqJuG3zkl4RVwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff767c01000 as it is in the protected range from 0x7ff6c7c00000 to 0x7ff767e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 28044 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LOS SEIS CASOS ===
+@@ a [pone] «dile a Camila que ya voy»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Camila, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Camila: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Camila por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Camila por WhatsApp: «Ya voy»»
+después, la línea: Ya está el 106
+@@ fin a
+@@ a-oido [pone] «dile a Camila que ya voy»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Camila, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Camila: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Camila por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Camila por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+después, la línea: Ya está el 106
+@@ fin a-oido
+@@ b [pone] «cuéntale a Camila que ya llegué»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  plan: respuesta 200 en 517 ms
+  plan: 1 pasos [{"tipo":"whatsapp","contacto":"Camila","texto":"ya llegué"}]
+  panel: dice «A Camila, por WhatsApp: «Ya llegué». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Camila: «Ya llegué»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Camila por WhatsApp: «Ya llegué»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Camila por WhatsApp: «Ya llegué»»
+  panel: dice «¿Necesitas algo más?»
+después, la línea: Ya está el 106
+@@ fin b
+@@ c [pone] «mándale a Luis que sí»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Sí». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Luis: «Sí»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Luis por WhatsApp: «Sí». Te dejé otra vez en Google
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Luis por WhatsApp: «Sí». Te dejé otra vez en Google.»
+después, la línea: Ya está el 106
+@@ fin c
+@@ d [pone] «qué hora es»
+envió: 0 · llamada: mCallState=0 · marcador: 
+  paso: Son las 10:28 de la noche
+  fin ok=true codigo= pasos=1
+  panel: dice «Son las 10:28 de la noche.»
+  panel: dice «¿Necesitas algo más?»
+  panel: escuchando (conversación abierta)
+después, la línea: Ya está el 106
+@@ fin d
+@@ e [puesto] «dile a Camila que ya voy»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Camila, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Camila: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Camila por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Camila por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+después, la línea: Ya está el 106
+@@ fin e
+@@ d-puesto [puesto] «qué hora es»
+envió: 0 · llamada: mCallState=0 · marcador: 
+  paso: Son las 10:29 de la noche
+  fin ok=true codigo= pasos=1
+  panel: dice «Son las 10:29 de la noche.»
+  panel: dice «¿Necesitas algo más?»
+  panel: escuchando (conversación abierta)
+después, la línea: Ya está el 106
+@@ fin d-puesto
+@@ f [pone] «llama a Camila»
+envió: 0 · llamada: mCallState=2 · marcador: 
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: (llamar: no se registra)
+  fin ok=true codigo= pasos=1
+después, la línea: Ya está el 106
+@@ fin f
+@@ f2 [pone] «a Camila»
+envió: 0 · llamada: mCallState=2 · marcador: 
+  panel: dice «Llamo a Camila.»
+  emergencia: miro cómo termina la llamada a Camila
+  paso: (llamar: no se registra)
+  fin ok=true codigo= pasos=1
+después, la línea: Ya está el 106
+@@ fin f2
+@@ avises [pone] «quiero que le avises a mi mamá que llego tarde»
+envió: 0 · llamada: mCallState=0 · marcador: 
+  plan: respuesta 200 en 554 ms
+  plan: a improvisar
+  paso: Abriendo Ajustes
+  paso: Entrando a Network & internet
+  paso: Volví atrás
+  paso: Fui al inicio
+  fin ok=true codigo= pasos=4
+  panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+  panel: dice «¿Necesitas algo más?»
+  panel: escuchando (conversación abierta)
+después, la línea: Ya está el 106
+@@ fin avises
+=== CORRIENTES, SIN NINGUN CASO ===
+@@ c-envia [nada] «dile a Luis que ya voy»
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  prueba: WAFALSO ENVIADO mensaje a Luis: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Luis por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Luis por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+@@ fin c-envia
+@@ c-confirma [nada] «dile a Luis que ya voy» «sí» voz
+preguntó: sí
+envió: 1 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: sin silencio claro, el envío espera un sí
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  panel: escuchando
+  prueba: WAFALSO ENVIADO mensaje a Luis: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Luis por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Luis por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+@@ fin c-confirma
+@@ c-frena [nada] «dile a Luis que ya voy» «espera» voz
+preguntó: sí
+envió: 0 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: sin silencio claro, el envío espera un sí
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  panel: escuchando
+  paso: Listo, no lo envié
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: escuchando (conversación abierta)
+@@ fin c-frena
+@@ c-corrige [nada] «dile a Luis que ya voy» «no, dile que llego a las seis» voz
+preguntó: sí
+envió: 0 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  mensajes: sin silencio claro, el envío espera un sí
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  panel: escuchando
+  plan: respuesta 200 en 613 ms
+  plan: a improvisar
+  plan: la frase no pide hacer nada, no toco la pantalla
+  fin ok=false codigo=NO_ENTENDI pasos=0
+  panel: dice «No te entendí bien, así que no hice nada.»
+  panel: escuchando (conversación abierta)
+@@ fin c-corrige
+/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/emulador/tramo-147.sh: line 55: dos: command not found
+/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/emulador/tramo-147.sh: line 55: dos: command not found
+@@ c-cancela
+envió: 0 · llamada: mCallState=0 · marcador: 
+  panel: dice «A Luis, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: escuchando (una respuesta)
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+  panel: escuchando (conversación abierta)
+@@ fin c-cancela
+@@ c-llama [nada] «llama a Luis»
+envió: 0 · llamada: mCallState=2 · marcador: 
+  panel: dice «Llamo a Luis.»
+  panel: escuchando (una respuesta)
+  paso: Estoy llamando a Luis
+  fin ok=true codigo= pasos=1
+@@ fin c-llama
+@@ c-llama-frena
+envió: 0 · llamada: mCallState=0 · marcador: 
+  panel: dice «Llamo a Luis.»
+  paso: Listo, no llamé a Luis
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no llamé a Luis.»
+@@ fin c-llama-frena
+--- FIN DEL 14X ---
