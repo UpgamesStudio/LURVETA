@@ -2,6 +2,7 @@
 # Quedan fijas: lo que ya se corrigió no se puede perder. Lo nuevo va en otro tramo, con otro Android recién arrancado.
 $ADB install -r "$S/Nexa-prueba.apk"
 $ADB logcat -c || true
+sin_bienvenida
 $ADB shell am start -W -n com.lurveta.nexa/.MainActivity
 sleep 35
 $ADB exec-out screencap -p > "$S/emulador-01-entrar.png"
