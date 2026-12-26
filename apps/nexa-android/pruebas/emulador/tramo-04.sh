@@ -149,7 +149,7 @@ $ADB shell "$B --es pedir 'apaga el wifi'"
 sleep 9
 $ADB exec-out screencap -p > "$S/emulador-13-wifi.png"
 echo "wifi tras apagar: $(wifi_ya 0)"
-espera_n 'fin ok' 1 20; $ADB logcat -c || true
+espera_n 'fin ok' 1 20; $ADB logcat -d -s ManosNexa | grep -E "paso:|fin ok|ajustes rápidos|panel del sistema" | tail -n 6; $ADB logcat -c || true
 $ADB shell "$B --es pedir 'activa el wifi'"
 sleep 9
 echo "wifi tras encender: $(wifi_ya 1)"
@@ -344,11 +344,9 @@ $ADB shell input keyevent 3
 sleep 2
 echo "--- wifi otra vez, con Ajustes abierto de fondo ---"
 $ADB shell "$B --es pedir 'apaga el wifi'"
-sleep 12
-echo "wifi tras apagar (2): $($ADB shell settings get global wifi_on)"
+sleep 9; echo "wifi tras apagar (2): $(wifi_ya 0)"; sleep 3
 $ADB shell "$B --es pedir 'activa el wifi'"
-sleep 12
-echo "wifi tras encender (2): $($ADB shell settings get global wifi_on)"
+sleep 9; echo "wifi tras encender (2): $(wifi_ya 1)"
 $ADB logcat -d -s ManosNexa | grep -E "paso:" | tail -n 3
 echo "=== 0.4 LA MISMA ORDEN DICHA DE OTRA FORMA ==="
 $ADB shell input keyevent 3; sleep 2
@@ -426,14 +424,15 @@ $ADB shell pm clear com.google.android.deskclock > /dev/null 2>&1 || true
 $ADB shell input keyevent 3; sleep 2
 echo "=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ==="
 $ADB logcat -c || true
-P() { $ADB shell "$B --es pedir '$1'" > /dev/null; sleep "${2:-9}"; }
+# Antes de mandar una imagen Nexa la revisa en el teléfono, y el Android de prueba tarda hasta 20 s en eso: cada orden espera a que termine la anterior
+FIN04=0; P() { $ADB shell "$B --es pedir '$1'" > /dev/null; sleep 3; FIN04=$((FIN04 + 1)); espera_n 'fin ok' "$FIN04" 45; sleep 2; }
 # Ajustes desde su primera página: una prueba de antes deja abierto su buscador, que casi no tiene texto
 $ADB shell am start -f 0x10008000 -a android.settings.SETTINGS; sleep 4
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=si"; echo
 $ADB shell "$B --es olvida 1" > /dev/null
 P 'que estoy viendo'
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=grande"; echo
-P 'describe lo que hay en mi pantalla' 13
+P 'describe lo que hay en mi pantalla'
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?foto=rapido"; echo
 P 'que hay aqui'
 P 'traduce esto al ingles'
