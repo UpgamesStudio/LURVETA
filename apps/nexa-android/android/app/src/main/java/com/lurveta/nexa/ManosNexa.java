@@ -5941,6 +5941,14 @@ public class ManosNexa extends AccessibilityService {
     // ── 0.6.7: actualizaciones ──────────────────────────────────────────────────────
     /** Lo dice en voz alta desde otro hilo (la descarga, el instalador). */
     void decirEnVozDesdeFuera(String t) { ui.post(() -> decirEnVoz(t)); }
+    /** 0.7: una noticia suya (terminó un encargo, quedó el plan) nunca corta a la persona: espera a que acaben de hablar, hasta cinco minutos. */
+    void decirCuandoPueda(final String t) { decirCuandoPueda(t, SystemClock.uptimeMillis() + 300_000); }
+    private void decirCuandoPueda(final String t, final long hasta) {
+        ui.post(() -> {
+            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) decirEnVoz(t); return; }
+            if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, hasta), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
+        });
+    }
 
     /** «Hay una versión nueva, ¿la instalo?»: en voz alta si se puede (no en llamada, silencio ni no molestar), y espera el sí. */
     void ofrecerActualizacion(final String dicho) {

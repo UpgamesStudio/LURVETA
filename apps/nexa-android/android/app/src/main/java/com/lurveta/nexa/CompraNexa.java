@@ -118,7 +118,7 @@ public class CompraNexa extends JobService {
         Registro.i(TAG, "compra: " + estado);
         notificar(c, t[0], t[1]);
         ManosNexa m = ManosNexa.viva;
-        if (m != null && abierta == 0) m.decirEnVozDesdeFuera(t[0] + ". " + t[1]);
+        if (m != null && abierta == 0) m.decirCuandoPueda(t[0] + ". " + t[1]);
     }
 
     private static void notificar(Context c, String titulo, String texto) {

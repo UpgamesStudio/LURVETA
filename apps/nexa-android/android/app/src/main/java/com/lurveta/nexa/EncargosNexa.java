@@ -111,7 +111,7 @@ public class EncargosNexa extends JobService {
         } catch (Exception x) { Registro.w(TAG, "encargos: no se pudo notificar", x); }
         ManosNexa m = ManosNexa.viva; if (m == null || m.callado()) return;
         if (m.cerrado()) { p(c).edit().putString("por_decir", e.optString("id")).apply(); return; }
-        m.decirEnVozDesdeFuera(dicho(e));
+        m.decirCuandoPueda(dicho(e));
     }
     private static String dicho(JSONObject e) { String[] t = anuncio(e); return t[0] + ": " + Encargos.minus(t[1]).replaceAll("[.]+$", "") + (es(e, "listo") ? ". Dime «léeme el encargo» y te lo cuento." : "."); }
     private static Notification.Builder nota(Context c, String titulo, String texto) {
@@ -129,7 +129,7 @@ public class EncargosNexa extends JobService {
         new Thread(() -> {
             if (hay) mirar(m);
             if (id.isEmpty()) return;
-            JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id) && !m.callado()) { m.decirEnVozDesdeFuera(dicho(l.optJSONObject(i))); return; }
+            JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id) && !m.callado()) { m.decirCuandoPueda(dicho(l.optJSONObject(i))); return; }
         }, "nexa-encargos").start();
     }
 
