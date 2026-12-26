@@ -1,0 +1,146 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 08:46 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPMdPMDFPGjwFYBfVihpamAGbS1jNUdbLhDfZZYC1zid4SBoEHFavkhord1/XqRU85m7hoB4WV5rhE5JiMNB+hRlfcl7F1oPlireU0usJ/PL/vnfrPRlWRJ7BRxd9LOkzPgBODMdYzQicRE7XHp3mZtLc6zBgaOG7e7zt9/qJ5oK1N3CIdVitqPI1KmOI9psDYBYH4ucWMRSsIuVKJS1qAoSP2+Y1sc0+FVfZoBc5ZdWuxFErMTVwGkSDXFLlozUeG0J+YDp5ZLP0G+eZX0UZFprL1H/BKOvNsme6auV4KlXHoLJhjJSVep5Jm18fcOVa7fiGL1Fg0twARZhedbTFODhxFatEOVNRBqx5h3Xcf33SkNOOwz+ecvmRwmldMz9mYS+GRBieOSpQlvsL5y4FfIlGxg2AwBOzcA8WrMZm3qvx/TQjtz6g4zubgDglyzrOAeTPb5ZSHK+mlPWeK9iRxcMVAQjvPueo6839hVkKsnjo+m1Ao3/pdk9JsuT96UpsdSRSdAcgVcoI4yivS5oLYYVhAwRfJGrO3FhMG3O1Sz1AUNi/CQyFo25wui53cYbo/VDvB/9ZuOQgTgdXXNr9v8oMS3Q8tLYwRTB9bPNQBPtXe1/8fNx4Kl4nbh+eZdZRYH02qNjkAEpHfRQUCYmoagO4Ht0IV5g3eKgvhGQRtYGLRpnJQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3a42c01000 as it is in the protected range from 0x7f39a2c00000 to 0x7f3a42e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32921 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.android.systemui][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+reloj: 05:00
+=== 0.7 CONTESTO CON HORARIO ===
+12-26 05:00:12.149  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:12.213  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:12.269  4450  4450 I ManosNexa: panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a sábado de 9 a. m. a 5 p. m., y al terminar te cuento. ¿Lo dejo así?»
+12-26 05:00:13.968  4450  4450 I ManosNexa: prueba: horario ninguno, encendida false, tratos 0
+12-26 05:00:18.659  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:19.116  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:19.120  4450  4450 I ManosNexa: panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a sábado de 8 a. m. a 6 p. m., y al terminar te cuento. ¿Lo dejo así?»
+12-26 05:00:20.416  4450  4560 I ManosNexa: contesto: horario puesto (63,480,1080,0,1)
+12-26 05:00:20.417  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:20.785  4450  4450 I ManosNexa: panel: dice «Listo. Di «ya volví» cuando quieras que pare.»
+12-26 05:00:21.988  4450  4450 I ManosNexa: prueba: horario 63,480,1080,0,1, encendida false, tratos 0
+--- HORARIO ---
+12-26 05:00:27.634  4450  4560 I ManosNexa: contesto: trato guardado, van 1
+12-26 05:00:27.644  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:27.903  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:27.910  4450  4450 I ManosNexa: panel: dice «Listo, a los clientes nuevos: de usted, corto y con el precio que diste. Si preguntan, digo tal cual: «el corte vale 20 mil».»
+12-26 05:00:31.794  4450  4560 I ManosNexa: contesto: trato guardado, van 2
+12-26 05:00:31.794  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:31.822  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:31.837  4450  4450 I ManosNexa: panel: dice «Listo, a Laura: de tú, con cariño.»
+12-26 05:00:36.532  4450  4560 I ManosNexa: contesto: trato guardado, van 3
+12-26 05:00:36.533  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:36.558  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:36.560  4450  4450 I ManosNexa: panel: dice «Listo, a los proveedores solo les recibo el recado.»
+12-26 05:00:41.310  4450  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:00:41.359  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:00:41.363  4450  4450 I ManosNexa: panel: dice «Contesto por ti de lunes a sábado de 8 a. m. a 6 p. m. Clientes nuevos: de usted, corto y con el precio que diste. Laura: de tú, con cariño. Proveedores: solo recibo el recado.»
+12-26 05:00:48.789  4450  4450 I ManosNexa: prueba: horario 63,480,1080,0,1, encendida false, tratos 3
+--- TRATO ---
+habló al empezar: 0
+12-26 05:00:49.859  4450  4450 I ManosNexa: contesto: empieza su horario
+12-26 05:00:49.860  4450  4450 I ManosNexa: prueba: horario 127,300,420,0,1, encendida false, tratos 3
+12-26 05:00:50.365  4450  5809 I ManosNexa: contesto: encendido (Business y Lurveta) por 1 hora y 59 minutos
+12-26 05:00:54.517  4450  4450 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 05:00:55.794  4450  4450 I ManosNexa: prueba: WAFALSO RESPUESTA a Carlos Ruiz por business: «Hola. Soy Nexa, la asistente de Daniel. Sobre eso me dejó dicho: el corte vale 20 mil.»
+12-26 05:00:55.812  4450  5810 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 05:00:57.286  4450  4450 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 05:00:58.499  4450  4450 I ManosNexa: prueba: WAFALSO RESPUESTA a Laura Gomez por business: «Hola, Laura. Soy Nexa, la asistente de Daniel. Ahorita está ocupado, pero me dejó pendiente de ti. ¿Le digo algo, o es urgente?»
+12-26 05:00:58.504  4450  5810 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 05:00:59.624  4450  4450 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 05:01:00.834  4450  4450 I ManosNexa: prueba: WAFALSO RESPUESTA a Proveedor Carnes por business: «Hola. Soy Nexa, la asistente de Daniel. Recibí tu mensaje y se lo paso.»
+12-26 05:01:00.840  4450  5810 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5); ese chat terminó
+12-26 05:01:01.665  4450  4450 I ManosNexa: contesto: no contesto: en WhatsApp normal no contesto
+--- A SU HORA ---
+POST /nexus/ausencia encendida=true business=true lurveta=true familia=[] minutos=-110 otros=fino,tratos
+   trato: {"usted":true,"corto":true,"carino":false,"recado":false,"dato":"el corte vale 20 mil"}
+   trato: {"usted":false,"corto":false,"carino":true,"recado":false,"dato":""}
+   trato: {"usted":false,"corto":false,"carino":false,"recado":true,"dato":""}
+--- LO QUE VIAJA ---
+resumen a la vista: 
+12-26 05:01:07.627  4450  4560 I ManosNexa: contesto: apagado; hablé con 4 personas
+12-26 05:01:07.633  4450  4560 I ManosNexa: contesto: te cuento con quién hablé (4)
+12-26 05:01:07.747  4450  4450 I ManosNexa: panel: página «mientras no estabas»
+12-26 05:01:07.750  4450  4450 I ManosNexa: panel: dice «Mientras no estabas, hablé con 4 personas. Carlos Ruiz, por Business: pregunta el precio. Le di el dato que dejaste dicho. Laura Gomez, por Business, escribió: «Hola, estás?». Le dije que te dejaba el mensaje. Proveedor Carnes, por Business, escribió: «Le llevo el pedido el martes». Le dije que te dejaba el mensaje. @laura, por Lurveta: quiere publicar su juego y tiene una duda. No le prometí nada…»
+12-26 05:01:18.987  4450  4450 I ManosNexa: prueba: horario 127,300,420,0,1, encendida false, tratos 3
+12-26 05:01:24.101  4450  4450 I ManosNexa: prueba: horario 127,300,420,0,1, encendida false, tratos 3
+--- YA VOLVI ---
+12-26 05:01:26.207  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:26.843  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:01:26.843  4450  4450 I ManosNexa: panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a sábado de 8 a. m. a 6 p. m., y al terminar te cuento. ¿Lo dejo así?»
+12-26 05:01:27.954  4450  6027 I ManosNexa: contesto: horario puesto (63,480,1080,0,1)
+12-26 05:01:27.955  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:28.333  4450  4450 I ManosNexa: panel: dice «Listo. Di «ya volví» cuando quieras que pare.»
+12-26 05:01:33.018  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:33.160  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:01:33.161  4450  4450 I ManosNexa: panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a viernes de 8 a. m. a 6 p. m., y al terminar te cuento. ¿Lo dejo así?»
+12-26 05:01:35.777  4450  6027 I ManosNexa: contesto: horario puesto (31,480,1080,0,1)
+12-26 05:01:35.780  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:36.431  4450  4450 I ManosNexa: panel: dice «Listo. Di «ya volví» cuando quieras que pare.»
+12-26 05:01:36.589  4450  4450 I ManosNexa: prueba: horario 31,480,1080,0,1, encendida false, tratos 3
+12-26 05:01:42.767  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:43.752  4450  4450 I ManosNexa: panel: página «contesto por ti, horario»
+12-26 05:01:43.753  4450  4450 I ManosNexa: panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, los domingos de 2 p. m. a 4 p. m., y al terminar te cuento. ¿Lo dejo así?»
+12-26 05:01:44.585  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:45.003  4450  4450 I ManosNexa: panel: dice «Listo, no lo puse.»
+12-26 05:01:46.073  4450  4450 I ManosNexa: prueba: horario 31,480,1080,0,1, encendida false, tratos 3
+12-26 05:01:50.740  4450  6027 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 05:01:51.123  4450  4450 I ManosNexa: panel: dice «Listo, quité el horario. Contesto por ti solo cuando me lo pidas.»
+12-26 05:01:52.105  4450  4450 I ManosNexa: prueba: horario ninguno, encendida false, tratos 3
+--- QUITAR ---
