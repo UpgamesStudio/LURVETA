@@ -1,0 +1,15 @@
+✓ junta el calendario, el recordatorio y el pendiente, y le busca hueco
+✓ sin el «sí» no guarda nada
+✓ suma lo que le dicen en la misma frase
+✓ «quita lavar el carro» lo quita y vuelve a preguntar
+✓ lo que es con otra persona no lo mueve
+✓ con el «sí» queda como recordatorio
+✓ antes de correrse: la reunión a las 9 y la portada a las 2 y media
+✓ si la reunión se corre y no choca con nada, no dice nada
+✓ si la reunión se corre, avisa de todo lo suyo que quedó dentro, en una sola pregunta
+✓ al preguntar, oye la respuesta sin que haya que decir «nexa»
+✓ con el «sí» pasa las dos, y avisó una sola vez
+✓ lo muestra ya con las horas nuevas y nada se cruza
+✓ «borra el plan de hoy» lo quita y lo devuelve a los pendientes
+✓ «¿dónde me cabe ir al banco?» le busca hueco
+TRAMO 26p: 14 bien · 0 mal
