@@ -92,7 +92,8 @@ async function interpretar(q, { conIA = true } = {}) {
     if (cache.has(k)) return cache.get(k);
     const reglas = porReglas(consulta);
     let r = { filtros: reglas, fuente: null };
-    if (conIA && esFrase(consulta) && llm.disponible()) {
+    const pide = conIA && esFrase(consulta) && llm.disponible(), tope = pide && await require('./topeDia').lleno();   // con el tope del día, las reglas
+    if (pide && !tope) {
         const ia = await llm.json(`Eres Nexa, el buscador de Lurveta (juegos, mods, apps, software, herramientas, optimizaciones y videos).
 Convierte lo que escribe el usuario en filtros. Devuelve SOLO JSON:
 {"categoria": ${JSON.stringify(CATEGORIAS)} o null, "plataforma": ${JSON.stringify(PLATAFORMAS)} o null, "terminos": ["..."], "ramMaxGB": número o null, "tamanoMaxGB": número o null, "orden": ${JSON.stringify(ORDENES)}, "explicacion": "frase corta de lo que entendiste"}
@@ -108,6 +109,7 @@ Reglas:
             r = { filtros: f, explicacion: String(ia.explicacion || '').slice(0, 160), fuente: ia._fuente };
         }
     }
+    if (tope) return r;   // no se recuerda: mañana vuelve la IA
     cache.set(k, r);
     if (cache.size > 2000) cache.delete(cache.keys().next().value);
     return r;

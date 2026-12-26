@@ -24,6 +24,7 @@ const Anuncios = require('../modulos/blogs/anuncios');
 const Escritor = require('../modulos/blogs/escritor');
 const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
+const TopeDia = require('../modulos/nexus/topeDia');
 
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const ACORTADORES = /^(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|shorturl\.at|rb\.gy|ow\.ly|acortar\.link|shre\.ink|ouo\.io|adf\.ly|linkvertise\.com)$/i;
@@ -683,6 +684,7 @@ function registrar(app, deps) {
     const PREMIUM = Derechos.NEXA_PREMIUM.map(v => [v.ms, v.max, v.desfase]), clavePremium = u => `nexa-premium:${u}`;
     const premiumQuedan = async u => Math.min(...(await Limites.consultar(clavePremium(u), PREMIUM)).map(e => e.quedan));
     async function cupoNexus(usuario, accion) {
+        if (await TopeDia.lleno()) return { ok: false, tope: true };
         const premium = await esPremium(usuario);
         // Con «Tu uso de Nexa» cada ayuda de Premium cuenta como un mensaje típico, y si no sale no gasta (gastarSiSale)
         if (premium && Bolsa.activa()) {
@@ -713,7 +715,7 @@ function registrar(app, deps) {
     }
     const cuentaNexa = usuario => Usuario.findOne({ usuario }).select('planHasta avanzadoHasta').lean();
     const usoNexa = async usuario => (await Bolsa.estado(usuario, await cuentaNexa(usuario))).limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio }));
-    const sinCupo = (res, cu) => res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
+    const sinCupo = (res, cu) => cu.tope ? res.status(429).json({ ...Agotada.cuerpo('tope'), success: false }) : res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
     app.get('/blogs/nexus/cupo', verificarToken, async (req, res) => {
         try {

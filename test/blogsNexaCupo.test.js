@@ -72,6 +72,12 @@ const prueba = async (nombre, fn) => { await fn(); n++; console.log('  ✓ ' + n
         const r = await mejorar('gratis');
         assert.ok(r.statusCode === 429 && await quedan('gratis') === 39, JSON.stringify(r.b));
     });
+    await prueba('con el tope del día de todas las cuentas: lo dice, no gasta y no ofrece Premium', async () => {
+        process.env.NEXA_TOPE_DIA_USD = '1'; llamadas = 0;
+        await mongoose.connection.collection('limites').insertOne({ _id: Limites.balde('nexa-gasto-dia', Limites.DIA, Date.now(), 5 * 3600e3).id, n: 1e6, expira: new Date(Date.now() + 2 * 864e5) });
+        for (const u of ['gratis', 'prem']) { const antes = await quedan(u), r = await mejorar(u); assert.deepStrictEqual([r.statusCode, r.b.code, r.b.limite, await quedan(u), llamadas], [429, 'IA_SIN_CUPO', 'tope', antes, 0]); assert.ok(/12 de la noche/.test(r.b.error) && !/premium|plan/i.test(r.b.error), r.b.error); }
+        delete process.env.NEXA_TOPE_DIA_USD;
+    });
 
     await mongoose.disconnect(); await m.stop();
     console.log(`\nNexa en Blogs: ${n} pruebas bien`);

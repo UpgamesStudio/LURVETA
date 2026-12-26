@@ -9,6 +9,8 @@ on:
       - 'test/creaciones*.test.js'
       - 'modulos/nexus/bolsa.js'
       - 'test/nexaBolsa.test.js'
+      - 'modulos/nexus/topeDia.js'
+      - 'test/nexaTopeDia.test.js'
       - '.github/workflows/creaciones-servidor.yml'
 permissions:
   contents: read
@@ -30,6 +32,7 @@ jobs:
       - run: node test/creaciones.mongo.test.js
       # «Tu uso de Nexa» encendida, y lo de siempre con ella apagada
       - run: node test/nexaBolsa.test.js
+      - run: node test/nexaTopeDia.test.js
       - run: node test/nexaPremium.test.js
       - run: node test/nexaPantalla.test.js
       - run: node test/nexaApp06.test.js

@@ -165,6 +165,9 @@ async function descubrir(key, vision = false) {
     return d.ids;
 }
 
+/** Suma lo que costó al tope del día entre todas las cuentas (topeDia.js). Sin el uso que informa el proveedor, un estimado. */
+const gastar = (modelo, uso, estimado) => { require('./topeDia').anotar(modelo, uso?.prompt_tokens || uso?.completion_tokens ? { entrada: uso.prompt_tokens || 0, salida: uso.completion_tokens || 0 } : { entrada: estimado, salida: 0 }); };
+
 const limpiar = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
 /**
@@ -241,7 +244,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 // Con esquema, el proveedor a veces rechaza un JSON bueno por un detalle (un «titulo» de más, probado el 26 dic 2026) y lo
                 // devuelve en failed_generation: se aprovecha, porque quien pide con esquema revisa y limpia cada dato por su cuenta.
                 const casi = esquema && r.status === 400 && casiBueno(entero);
-                if (casi) { salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0; return { mensaje: { role: 'assistant', content: casi }, modelo: model, tokens: 0, uso: { entrada: Math.ceil(JSON.stringify(mensajes).length / 3.6), salida: Math.ceil(casi.length / 2.6) }, rescatado: true }; }
+                if (casi) { gastar(model, null, estimado); salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0; return { mensaje: { role: 'assistant', content: casi }, modelo: model, tokens: 0, uso: { entrada: Math.ceil(JSON.stringify(mensajes).length / 3.6), salida: Math.ceil(casi.length / 2.6) }, rescatado: true }; }
                 const tipo = tipoHttp(r.status, cuerpo);
                 fallo(tipo, model, r.status, codigoSeguro(cuerpo));
                 if (tipo === 'autenticacion') { claveRechazadaHasta = Date.now() + 60e3; return null; }   // la clave falla igual en todos
@@ -258,6 +261,7 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
                 continue;
             }
             const j = enVivo && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerStream(r, alTexto) : await r.json();
+            gastar(model, j.usage, estimado);
             const mensaje = j.choices?.[0]?.message;
             const contenido = limpiar(mensaje?.content);
             if (!mensaje || (!contenido && !mensaje.tool_calls?.length)) { fallo('vacia', model, 200, ''); continue; }

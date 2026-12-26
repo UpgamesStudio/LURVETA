@@ -27,6 +27,7 @@ const Dueno = require('../modulos/dueno');
 const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
+const TopeDia = require('../modulos/nexus/topeDia');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
 const Hilo = require('../modulos/nexus/hilo');
@@ -226,8 +227,10 @@ function registrar(app, deps) {
         if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' });
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
-        let reserva;
-        try { reserva = await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
+        // Se acabó el gasto del día entre todas las cuentas: contesta lo que se pueda sin IA. Va antes del cupo: ni gasta ni ofrece planes
+        const tope = await TopeDia.lleno();
+        let reserva = tope ? { via: 'tope', devuelta: true } : null;
+        try { reserva ||= await consumir(usuario); } catch (e) { logger.error('[nexus/cuota] ' + e.message); return res.status(503).json({ ok: false, error: 'No se pudo comprobar tu cuota. Reintenta.' }); }
         if (reserva?.ocupado) return res.status(429).json({ ok: false, code: 'IA_EN_CURSO', error: 'Nexa todavía está respondiendo tu mensaje anterior. Espera a que termine.' });
         if (!reserva) return res.status(402).json(await sinCupo(usuario));
 
@@ -260,7 +263,7 @@ function registrar(app, deps) {
 
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
-            const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium' || !!reserva.potente, alTexto }, deps);
+            const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium' || !!reserva.potente, tope, alTexto }, deps);
             // Contestó el respaldo y no la IA (sin cupo del proveedor, caído, lento): no se gasta nada (Términos, 6.2)
             if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);

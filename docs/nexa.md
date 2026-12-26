@@ -76,7 +76,7 @@ Es el límite de la cuenta de Groq de Lurveta, no el de la persona (`llm.sinCupo
 
 - **Del minuto:** el modelo descansa lo que diga Groq, hasta 60 segundos. **Del día o corte por gasto:** 10 minutos, y se prueba
   otra vez. No se insiste en cadena, y al pasar la cuenta a un plan de pago vuelve sola, sin reiniciar ni cambiar nada.
-- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa` a
+- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa | tope` a
   `limitada: true`, no gasta el mensaje y el aviso no queda en la conversación.
 - `/nexus/plan`, `/manos`, `/asistir` y `/pantalla` responden 429 `{ code: 'IA_SIN_CUPO', limite, error }` y devuelven los topes
   del día. `/nexus/redactar` y «Contesto por ti» siguen con lo que ya sabían hacer sin IA.
@@ -138,9 +138,21 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
+| `NEXA_TOPE_DIA_USD` | Tope de gasto en IA al día, en dólares, sumando todas las cuentas (apagado). Ver abajo |
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
 | `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
 | `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
+
+## Tope diario de gasto entre todas las cuentas (NEXA_TOPE_DIA_USD)
+
+`modulos/nexus/topeDia.js`. Vacía, nada cambia. Con un valor (`5`, `2,50`), suma en `limites` lo que cuesta cada respuesta del proveedor.
+
+- **Al llegar** se pausan el chat, el tutor, las ayudas de Blogs, «Que Nexa la escriba» y la IA de las búsquedas, para todos los planes
+  y también con Lurs: no se gasta cupo ni se cobra. El chat contesta lo que sabe sin IA y, si no, lo dice (`sinCupo: 'tope'`).
+- **Nunca se pausan** la asistencia (pantalla, cámara, órdenes, manos, recados), «Contesto por ti» ni la moderación. Suman, así que el
+  gasto real puede pasar del tope. Las creaciones y los encargos tampoco se pausan; los encargos tienen `NEXA_CASA_TOPE_DIA`.
+- **Avisa** al 80 %, una vez al día, al correo de `modulos/alertas.js` (`ALERTAS_EMAIL` o `OWNER_EMAIL`), y sale en las alertas del panel.
+- **Vuelve a cero** a las 12 de la noche, hora de Colombia. Los precios son `PRECIOS` de `bolsa.js`.
 
 ## «Tu uso de Nexa» (NEXA_BOLSA)
 

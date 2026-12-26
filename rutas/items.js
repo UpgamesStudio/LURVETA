@@ -591,7 +591,7 @@ app.post('/items/describir', verificarToken, async (req, res) => {
         if (!(await Limites.permitir(`describir:${req.usuario}`, [[Limites.HORA, 10]]))) return res.status(429).json({ success: false, error: 'Ya pediste varias descripciones. Intenta en un rato.' });
         const base = Plantillas.plantilla(cat);
         const extras = Object.entries(req.body?.extras || {}).filter(([k, v]) => typeof v === 'string' && v.trim()).slice(0, 8).map(([k, v]) => `${k}: ${v.slice(0, 80)}`).join('\n');
-        const r = await nexusLLM.json(`Eres Nexa, el asistente de Lurveta. Escribe la descripción de una publicación de la categoría "${cat}" en español neutro, clara y útil.
+        const r = await require('../modulos/nexus/topeDia').lleno() ? null : await nexusLLM.json(`Eres Nexa, el asistente de Lurveta. Escribe la descripción de una publicación de la categoría "${cat}" en español neutro, clara y útil.
 Usa EXACTAMENTE esta estructura (mismos títulos con emoji y viñetas) y llénala:
 ${base}
 Reglas: no inventes requisitos, versiones, tamaños ni datos técnicos que no conozcas con certeza: en esos casos escribe "(complétalo)". No prometas nada ilegal ni "gratis/full/crack". Máximo 900 caracteres.
