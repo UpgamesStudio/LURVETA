@@ -214,7 +214,8 @@ final class PanelNexa {
             soltarOido();
             ui.removeCallbacks(autoCierre);
             final boolean[] ya = { false };
-            final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
+            final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; if (trasDecir != null) trasDecir = null; r.dicho(t); };
+            trasDecir = una;            // 0.6.11: lo que digan mientras todavía habla («espera») también es la respuesta
             // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
             tocarHoja = tj != null ? una : null;
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
@@ -369,6 +370,7 @@ final class PanelNexa {
     private volatile int vaEn;          // por dónde va diciendo (el motor de voz lo avisa palabra a palabra)
     private boolean cortadoPorToque;    // la cortaron tocándola: lo que diga después es lo que quiere, no se retoma
     private boolean callada;            // se cerró callada: hasta que vuelva a escuchar, lo que llegue tarde no cuenta
+    private Oido trasDecir;             // un «decir y oír» que todavía espera respuesta (aunque siga hablando)
 
     /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
     void callar(final String dicho) {
@@ -384,6 +386,7 @@ final class PanelNexa {
     /** Se cierra sin decir nada: solo el tono de fin, que suena aunque los tonos estén apagados (quien no ve la pantalla lo oye). */
     private void cerrarCallada() {
         vigilando = false; abierta = false; alOir = null; oyePregunta = false; faltaTexto = false; cortado = null; trasCortado = null; callada = true;
+        { Oido r = trasDecir; trasDecir = null; if (r != null) r.dicho("cancela"); }       // lo que esperaba un «espera» queda frenado
         if (trasCallar != null) { ui.removeCallbacks(trasCallar); trasCallar = null; }
         ui.removeCallbacks(finAbierta); ui.removeCallbacks(pronto); ui.removeCallbacks(finDeVoz); alCallar = null; resto = "";
         ui.removeCallbacks(soltarFoco); soltarFoco.run();
@@ -425,6 +428,15 @@ final class PanelNexa {
                 }
             }
             // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
+            // 0.6.11: le contestaron mientras todavía decía el aviso («Apago el wifi» … «espera»): eso es la respuesta
+            if (trasDecir != null && alOir == null && !t.isEmpty()) {
+                Oido r = trasDecir; trasDecir = null;
+                vigilando = false; ui.removeCallbacks(finDeVoz); alCallar = null; cortado = null; trasCortado = null;
+                if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+                Registro.i(TAG, "panel: contestaron mientras hablaba");
+                r.dicho(t);
+                return;
+            }
             if ((callada || (panel == null && !sostenido)) && alOir == null) { Registro.i(TAG, "panel: ya estaba callada, no tomo lo que llegó tarde"); return; }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir

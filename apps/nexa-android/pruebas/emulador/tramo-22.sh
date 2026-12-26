@@ -28,6 +28,7 @@ espera_n 'conversación: abierta' 1 30
 gancho "--es oido 'y entonces le dije que no fuera'" 1
 espera_n 'no es una orden clara' 1 20
 sleep 3
+foto e22-04-charla-sin-accion
 echo "wifi tras la charla: $(wifi)"
 marca 'CHARLA SIN NEXA' "$F" 30
 
@@ -38,8 +39,8 @@ espera_n 'fin ok' 1 30
 sleep 3
 echo "wifi tras el plan equivocado: $(wifi)"
 decir 'nexa ya ni se que decir' 1
-espera_n 'fin ok' 1 30
-sleep 3
+espera_n 'panel: dice «No hice nada: no me quedó claro' 2 30
+sleep 2
 marca 'PLAN QUE NO LO NOMBRA' "$F" 30
 
 # «cállate», «silencio», «apágate» y parecidas: la callan, sin decir nada, y nunca llegan al servidor ni a la pantalla
@@ -61,6 +62,7 @@ marca 'CALLAR MIENTRAS HABLA' "$F|panel: escuchando" 30
 # Un apagado que sí pidió: lo dice, deja 3 segundos para «espera» (sin preguntar nada) y con «espera» no apaga
 decir 'nexa apaga el wifi' 0
 espera_n 'panel: dice «Apago el wifi.»' 1 20
+foto e22-05-aviso-antes-de-apagar
 gancho "--es oido 'espera'" 1
 espera_n 'frenado con la voz antes de apagar' 1 15
 sleep 3
@@ -111,9 +113,12 @@ echo "=== 0.6.11 FILA 7: UNA SOLA PREGUNTA, DEJA CONTESTAR Y SE CALLA ==="
 decir 'nexa organiza lo de la preguntona' 1
 espera_n 'panel: dice «¿Para cuándo?»' 1 30
 espera_n 'panel: escuchando' 1 15
+foto e22-06-una-pregunta
 gancho "--es oido 'mañana'" 1
 espera_n 'ya pregunté una vez' 1 30
-sleep 6
+sleep 1
+foto e22-07-no-encadena
+sleep 5
 marca 'NO ENCADENA PREGUNTAS' "$F|panel: escuchando" 30
 # Pregunta y nadie contesta: se cierra callada, sin repetir la pregunta ni insistir
 decir 'nexa organiza lo de la preguntona' 1
@@ -121,7 +126,9 @@ espera_n 'panel: dice «¿Para cuándo?»' 1 30
 espera_n 'panel: escuchando' 1 15
 gancho "--es oido ''" 1
 espera_n 'tampoco oí nada' 1 20
-sleep 12
+sleep 1
+foto e22-08-se-cierra-callada
+sleep 11
 marca 'SIN RESPUESTA SE CALLA' "$F|panel: escuchando|tampoco oí" 30
 # Lo que quedó preguntado se olvida: lo siguiente con «nexa» es un pedido nuevo (no apaga nada por un «¿qué apago?» viejo)
 decir 'nexa apágalo' 1
