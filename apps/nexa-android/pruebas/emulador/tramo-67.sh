@@ -8,8 +8,8 @@ $ADB shell "date 122610002026.00" > /dev/null 2>&1; sleep 3; $ADB logcat -c || t
 echo "=== DOS A LA MISMA HORA ==="
 pide() { decir "nexa $1" 1; espera_n 'panel: dice «Listo' 1 30; gancho "--es oido 'gracias'" 3; marca "$2" "$P" 20; }
 suena_a() { $ADB shell "date $1" > /dev/null 2>&1; espera_n 'panel: dice «Recordatorio: ' 1 60; }
-# cuantos ETIQUETA: de los dos pagos, cuántos ya se cerraron alguna vez y cuántos esperan respuesta
-cuantos() { proximos; local l; l=$($ADB logcat -d -s ManosNexa | grep 'prueba: repite=mes' | tail -2); echo "$1: cerrados $(echo "$l" | grep -c 'hecho=true'), esperan $(echo "$l" | grep -c 'pendiente=true')"; }
+# cuantos ETIQUETA: de los dos pagos, cuántos se han cerrado alguna vez y cuántos siguen en la fecha de hoy, o sea que esperan respuesta
+cuantos() { proximos; local l; l=$($ADB logcat -d -s ManosNexa | grep 'prueba: repite=mes' | tail -2); echo "$1: cerrados $(echo "$l" | grep -c 'hecho=true'), esperan $(echo "$l" | grep -c "próxima=$($ADB shell date +%Y-%m-%d | tr -d '\r')")"; }
 responde() { espera_n 'panel: escuchando' "$2" 40; gancho "--es oido '$1'" 1; }
 
 # 1. Dos cosas que no son pagos: «listo» cierra las dos y dice cuáles
