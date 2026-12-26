@@ -79,7 +79,7 @@ function enTexto(p) {
     for (const x of b.barras || []) L.push(`${x.nombre}: ${cant(x.valor)} ${b.unidad}`);
     for (const x of b.cifras || []) L.push(`${x.valor}, ${x.que}`);
     if (b.tipo === 'formula') L.push(b.se_lee, b.explica);
-    if (b.tipo === 'cuentas') { for (const x of b.items) L.push(`${x.cantidad !== 1 ? cant(x.cantidad) + ' de ' : ''}${x.que}: ${plata(x.cantidad * x.precio, b.moneda)}`); L.push('Total: ' + plata(b.total, b.moneda), b.nota); }
+    if (b.tipo === 'cuentas') { for (const x of b.items) L.push(`${x.cantidad !== 1 ? cant(x.cantidad) + ' de ' : ''}${x.que}: ${plata(x.cantidad * x.precio, b.moneda)}`); if (b.dp || b.ip) L.push('Subtotal: ' + plata(b.sub, b.moneda)); if (b.dp) L.push(`Descuento del ${cant(b.dp)} %: ${plata(b.desc, b.moneda)}`); if (b.ip) L.push(`IVA del ${cant(b.ip)} %: ${plata(b.iva, b.moneda)}`); L.push('Total: ' + plata(b.total, b.moneda), b.nota); }
     for (const q of b.preguntas || []) L.push(q.pregunta + ' ' + q.opciones.join('; ') + '.');
     if (b.tipo === 'evento') L.push([b.fecha && dia(b.fecha), b.hora && hora(b.hora), b.lugar, b.nota].filter(Boolean).join(', '));
     if (b.cosas) L.push(...b.cosas);

@@ -331,4 +331,6 @@ function percentiles() { const o = [...tiempos].sort((a, b) => a - b); return o.
 
 /** Tokens por minuto que da la cuenta, según lo último que contestó el proveedor; null si aún no se sabe. */
 const cupoMinuto = () => salud.cupo?.tokensMin || null;
-module.exports = { cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
+/** Cuánto falta para que el modelo grande vuelva a recibir, por un alto del proveedor o por el cupo del minuto. 0 = ya. Para trabajos que pueden esperar. */
+const espera = (estimado = 6000, m = MODELOS[0]) => Math.max(0, saturados.has(m) ? (enfriando.get(m) || 0) - Date.now() : 0, cupo(m).visto ? faltaMs(m, estimado) : 0);
+module.exports = { espera, cupoMinuto, completar, leerStream, limpiar, texto, json, parsearJSON, disponible, estado, ping, usarLogger, codigoSeguro, MODELOS, MODELOS_RAPIDOS, MODELOS_VISION };
