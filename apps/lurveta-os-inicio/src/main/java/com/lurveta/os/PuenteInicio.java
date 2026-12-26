@@ -49,7 +49,7 @@ public class PuenteInicio extends Service {
     private static boolean oye; private static final List<String> OYENDO = Arrays.asList("abrio", "palabras", "nivel", "estado", "vetadas", "hoy", "mensajes");
     /** Lo que se guarda aunque el inicio no esté a la vista; lo demás es para dibujar ya. */
     private static void orden(Context c, Bundle b) {
-        String o = b.getString("op", ""); if (o.equals("oir")) oye = true; else if (!OYENDO.contains(o)) oye = false;
+        String op = b.getString("op", ""); if (op.equals("oir")) oye = true; else if (!OYENDO.contains(op)) oye = false;
         switch (b.getString("op", "")) {
             case "estado": InicioActivity.despierta = b.getBoolean("si"); InicioActivity.refresca(false); break;
             case "vetadas": { String[] p = b.getStringArray("paquetes"); if (p == null || p.length > 500) return; Apps.prefs(c).edit().putStringSet("vetadas", new HashSet<>(Arrays.asList(p))).apply(); InicioActivity.refresca(true); break; }
