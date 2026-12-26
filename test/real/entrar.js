@@ -38,7 +38,7 @@ const FUERA = ['https://malo.test/', '//malo.test', '/\\malo.test', 'javascript:
         temario: [{ clave: 'm01', titulo: 'Primeros pasos', sesiones: Array.from({ length: n }, (_, i) => ({ clave: 's' + i, titulo: 'Sesión ' + (i + 1), gratis: true })) }] }); }
       return json(r, 404, { success: false });
     });
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com/, r => process.env.FUENTES ? fetch(r.request().url(), { headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36' } }).then(async x => r.fulfill({ status: x.status, headers: { 'Content-Type': x.headers.get('content-type') || '', 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(await x.arrayBuffer()) })).catch(() => r.abort()) : r.abort());
+    await ctx.route(u => ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'].includes(u.hostname), r => process.env.FUENTES ? fetch(r.request().url(), { headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36' } }).then(async x => r.fulfill({ status: x.status, headers: { 'Content-Type': x.headers.get('content-type') || '', 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(await x.arrayBuffer()) })).catch(() => r.abort()) : r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
     if (Object.keys(sesion).length) { await p.goto(web.url + '/public/offline.html'); await p.evaluate(s => Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, v)), sesion); }
     const foto = async n => { if (CAPT) { await espera(1200); await p.screenshot({ path: path.join(CAPT, n + '.png') }); } };
