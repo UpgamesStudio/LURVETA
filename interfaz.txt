@@ -1,0 +1,271 @@
+
+Nexa para Android · interfaz Órbita (API, voz y teléfono simulados)
+
+Entrar
+  ✓ sin sesión se ve la pantalla de entrar
+  ✓ la letra del diseño (Outfit) va dentro de la app y carga
+  ✓ no deja entrar con los campos vacíos
+  ✓ contraseña incorrecta: muestra el mensaje del servidor
+  ✓ cuenta con 2FA: pide el código en su pantalla
+  ✓ el código 2FA viaja en el segundo intento
+  ✓ la sesión queda guardada en el teléfono (cifrada allá), no en la página, y la contraseña en ningún lado
+  ✓ el login no manda ninguna sesión anterior
+  ✓ el pedido lleva la versión de la app (?nexa_v=13), para que el servidor rechace las viejas
+
+Primeros pasos
+  ✓ recién entrado y sin accesibilidad: los permisos, uno a la vez
+  ✓ el botón abre la accesibilidad de Android
+  ✓ después pide contactos y llamadas
+
+Inicio y conversación
+  ✓ el inicio es el dial con las siete acciones
+  ✓ la campana avisa que hay algo sin leer
+  ✓ tocar el campo abre la escritura, con ejemplos
+  ✓ una pregunta va a Nexa con la sesión
+  ✓ la respuesta se ve como texto llano, con su lista
+  ✓ una respuesta larga deja la primera frase de titular y baja el resto a letra de lectura
+  ✓ recién instalada, la respuesta a lo escrito también se lee en voz alta
+  ✓ lo que Nexa propone sale como filas
+  ✓ «Buscar» usa el buscador del catálogo, no otro mensaje de Nexa
+  ✓ los resultados salen como tarjetas
+  ✓ las portadas se piden recortadas al tamaño de la tarjeta
+  ✓ una tarjeta abre su publicación en Lurveta
+
+Lo que llega del servidor es solo texto
+  ✓ ninguna etiqueta ni enlace de la respuesta se ejecuta
+  ✓ las etiquetas se ven como texto
+  ✓ sin errores de JavaScript ni de la política de contenido
+
+Hablar
+  ✓ el micrófono abre «Te escucho» y pide oír
+  ✓ lo que se va oyendo se ve separado en piezas
+  ✓ si va largo pasa al dictado largo
+  ✓ en el dictado largo una pausa no envía: sigue escuchando
+  ✓ cancelar no envía nada
+  ✓ lo que se pregunta por voz se contesta en voz alta, sin formato
+  ✓ mientras habla, la franja dice «Te hablo»
+  ✓ al terminar de hablar se queda escuchando sola
+  ✓ «gracias» cierra la escucha sin gastar otro mensaje
+
+Antes de enviar
+  ✓ dos personas con ese nombre: pregunta a cuál
+  ✓ «la primera» elige a esa persona y muestra a quién, por dónde y qué dice
+  ✓ primero lo lee en voz alta
+  ✓ mientras lee no cuenta ni envía
+  ✓ la cuenta de 3 segundos empieza cuando termina de leer
+  ✓ «espera» la detiene y ya no sale sola
+  ✓ lo confirma en voz alta
+  ✓ y sigue oyendo, para «envíalo» o un cambio, sin tocar nada
+  ✓ tocar «por dónde» cambia a WhatsApp Business y vuelve a leer
+  ✓ al terminar la cuenta sale sola, con lo que se vio
+  ✓ y muestra los pasos del envío
+  ✓ al terminar queda en «Hecho» y lo dice
+  ✓ sin voz no hay cuenta: espera a la persona
+  ✓ «Enviar ya» lo manda
+  ✓ si falla dice en qué paró y ofrece reintentar
+  ✓ si la persona no está en los contactos, no escribe ni envía
+
+Órdenes al teléfono
+  ✓ una orden directa va al teléfono y muestra sus pasos
+  ✓ lo que solo se contesta va a la conversación, sin pantalla de pasos
+  ✓ lo que no es una orden directa se le encarga al teléfono, que piensa los pasos
+  ✓ apagar el teléfono espera siempre un sí, en su pantalla
+  ✓ el botón contesta la pregunta del teléfono
+  ✓ «¿a cuál?» de una llamada: tocar a la persona contesta con su nombre
+  ✓ sin errores de JavaScript
+
+Recordatorios y citas
+  ✓ la lista de recordatorios sale por días
+  ✓ un recordatorio guardado se ve con su aro de reloj
+  ✓ borrar es inmediato y se puede deshacer
+  ✓ deshacer lo devuelve
+  ✓ si falta saber si es de mañana o de noche, lo pregunta con dos opciones
+  ✓ tocar una opción la contesta
+  ✓ si falta el día del mes, pregunta solo eso y ofrece los de siempre
+  ✓ lo que se repite dice cada cuánto y la hora que puso
+  ✓ «¿qué pagos tengo?» muestra los que quedan y los que no contó
+  ✓ «Ya lo pagué» lo pasa a pagados, sin pagar nada
+
+Lo que hago sola
+  ✓ una nueva muestra cuándo y qué hace, y pregunta si la guarda
+  ✓ al guardarla queda en la lista, con su interruptor
+  ✓ el interruptor la prende sin abrirla
+  ✓ tocar una dice qué hace y cómo borrarla hablando
+  ✓ borrarla la quita de la lista
+
+Tus encargos
+  ✓ un encargo se repite en piezas y dice el tope y cuántos lleva
+  ✓ el que va muestra el paso, el tope y cómo pararlo
+  ✓ «Pausar» pausa ese
+  ✓ en pausa dice por qué y ofrece seguir
+  ✓ al terminar sale la tabla con el precio de última y los demás debajo
+  ✓ «Abrir» muestra todas las columnas
+  ✓ un toque no borra lo que trajo
+  ✓ el segundo toque sí
+
+Páginas, modelos 3D y documentos
+  ✓ sin la accesibilidad encendida también crea, y no manda a los permisos
+  ✓ lo que Nexa responde sale en la conversación
+  ✓ en Ajustes se llega a lo guardado
+
+Contactos de emergencia
+  ✓ los contactos salen en el orden en que se llama
+  ✓ un toque no quita a nadie
+  ✓ la flecha sube a esa persona un puesto
+  ✓ «Agregar» abre la agenda del teléfono
+  ✓ antes de guardar pregunta si queda así
+  ✓ guarda en el puesto que se eligió
+  ✓ la prueba dice qué falta y no llama ni escribe
+
+Avisos, decisiones y ajustes
+  ✓ los avisos de Lurveta con las frases de la web, sin HTML
+  ✓ lo que espera una respuesta va arriba
+  ✓ verlos los marca como leídos
+  ✓ la decisión del agente con su motivo y qué tan segura está
+  ✓ «De acuerdo» se anota en el servidor
+  ✓ apagar «leer en voz alta» se guarda en el teléfono
+  ✓ y volver a encenderlo, también
+  ✓ cada ajuste pide su permiso al teléfono
+  ✓ ajustes (1-5): «Voz» con despertar, tonos y leer, y el último problema del oído
+  ✓ «Lectura» va de primera, apagada y con letra normal
+  ✓ al encender «Lectura clara» cambia al instante y sube a letra Grande
+  ✓ se elige otro tamaño con un toque, y el aro lo señala
+  ✓ si se cambia hablando, la pantalla abierta se pone al día sola
+  ✓ «Tu app con cada persona» (2-5): cada uno con su app
+  ✓ «Cambiar» pasa a la otra app y lo guarda en el teléfono
+  ✓ «Lo que aprendí de ti» (3-4): cada cosa con de dónde lo sabe
+  ✓ «Olvida esta» lo borra del teléfono y de la lista
+  ✓ «inicio en lista» cambia el dial por botones grandes
+  ✓ elegir «Llamar» y decir el nombre arma la orden
+  ✓ empezar de cero pide un segundo toque
+  ✓ al segundo toque borra lo que Nexa recuerda
+  ✓ cerrar sesión la borra aquí y en la parte nativa
+  ✓ sin errores de JavaScript ni de la política de contenido
+
+Cuando algo falla
+  ✓ sin internet lo dice y cuenta qué sigue haciendo
+  ✓ al llegar al límite ofrece las opciones de Lurveta
+  ✓ las opciones se abren en el navegador
+  ✓ si la sesión venció vuelve a entrar y lo explica
+  ✓ sin errores de JavaScript
+
+Historial guardado · navegador sin voz ni teléfono
+  ✓ fuera de la app instalada todo es conversación con Nexa
+  ✓ sin la voz del teléfono el micrófono lo explica y no se queda escuchando
+  ✓ y los ajustes no ofrecen lo que es del teléfono
+
+En un teléfono pequeño (360 × 640)
+  ✓ el inicio cabe
+  ✓ los ajustes caben y se pueden recorrer
+
+Los Términos (lámina 9)
+  ✓ en Entrar, «Pedir ayuda» funciona sin cuenta ni Términos
+  ✓ 9-1 la primera vez: dice para mayores de 18 y pregunta las dos cosas
+  ✓ antes de aceptar no pide ningún permiso
+  ✓ antes de aceptar no llama a nada fuera de la lista
+  ✓ «Acepto» y «Ahora no» pesan lo mismo y ninguno viene enfocado
+  ✓ Nexa lo lee sola al abrir, con la edad y la pregunta
+  ✓ la tecla de volumen no vale mientras lee
+  ✓ 9-1: «Pedir ayuda» arriba, antes de aceptar
+  ✓ la tecla vale después de leer la pregunta entera
+  ✓ con el volumen en cero no vibra si no hace falta
+  ✓ 9-3 al mantener: cuenta y dice qué va a aceptar
+  ✓ soltar antes de 3 s no acepta nada
+  ✓ 9-2 «Léemelo» lee el resumen del servidor y la pregunta
+  ✓ bajar y soltar antes tampoco hace nada
+  ✓ los Términos se abren dentro de la app
+  ✓ el documento se lee como texto
+  ✓ «sí» y «ok» no aceptan, y tras dos veces deja los botones
+  ✓ «acepto», «acepto los términos» o sin la edad no aceptan (y sí se oyeron)
+  ✓ «Nexa, acepta por mí»: eso lo aceptas tú
+  ✓ «no acepto» es «Ahora no»
+  ✓ 9-6 sin aceptar: dice qué sigue, qué espera y que no cambia nada suyo
+  ✓ «Pedir ayuda» funciona sin aceptar: abre el marcador
+  ✓ «Escribir a Lurveta» abre el correo del servidor
+  ✓ 9-6 trae «Usar solo lo del teléfono» y «Cerrar sesión»
+  ✓ la frase entera acepta: manda la versión recibida y acepto: true
+  ✓ guarda la versión solo después de la respuesta del servidor, y sigue al micrófono
+  ✓ dice que aceptó y dónde los encuentra
+  ✓ 500: «No pude guardarlo. No has aceptado todavía.» y no guarda nada
+  ✓ el foco vuelve al botón que falló
+  ✓ no lo vuelve a enviar solo
+  ✓ 409: avisa que cambiaron y los muestra otra vez, sin aceptar
+  ✓ 9-7 sin internet: «Todavía no has aceptado»
+  ✓ «Pedir ayuda» sin internet
+  ✓ sin aceptar, conversar no sale al servidor y dice que falta aceptar
+  ✓ ninguna llamada fuera de la lista sin aceptar
+  ✓ sin internet y con la aceptación guardada, entra normal
+  ✓ «Cerrar sesión» en la 9-6 cierra la sesión y olvida la aceptación
+  ✓ 9-4 quien ya aceptó otra versión: qué cambió, en tres puntos
+  ✓ y lo dice en voz alta
+  ✓ mantener subir volumen 3 s acepta, con la misma versión
+  ✓ la misma cuenta, ya aceptada, no la vuelve a ver
+  ✓ con TalkBack: no lee sola ni arma la tecla
+  ✓ con el volumen en cero: vibra y lo dice en la pantalla
+  ✓ el título recibe el foco al abrir
+  ✓ los Términos sin errores en la página
+
+La Nexa pública
+  ✓ la primera vez pregunta cuándo oír, sin elegir por nadie
+  ✓ hablando, un «no quiero que esté siempre encendido» lo deja apagado
+  ✓ «solo si toco» deja apagado el micrófono de siempre
+  ✓ no pide los cuatro permisos de una
+  ✓ cada petición dice que es la versión pública
+  ✓ al pedir algo del teléfono explica el permiso y quién da el toque
+  ✓ «Abrir Ajustes» solo abre la pantalla de Android
+  ✓ al volver con el permiso dado, sigue
+  ✓ los planes con los precios del servidor
+  ✓ no promete lo que aún no existe
+  ✓ Premium enseña solo lo que el servidor da por hecho
+  ✓ Avanzado dice lo que trae hoy
+  ✓ paga por el tiempo elegido, en pesos o en dólares
+  ✓ el botón dice lo que se cobra
+  ✓ abre la ventana del proveedor, encima de Nexa
+  ✓ al servidor solo le dice el plan y el medio
+  ✓ se enciende cuando lo confirma el servidor
+  ✓ y lo dice en voz alta
+  ✓ «mi plan»: días, cupo y que no se renueva solo
+  ✓ en Ajustes están el plan, el micrófono y los datos
+  ✓ borrar no hace nada sin el «sí»
+  ✓ hablando, «sí, pero espera» no borra
+  ✓ hablando, «ok, olvídalo» no borra
+  ✓ con el «sí», una sola vez
+  ✓ si la cuenta no se pudo borrar, lo dice
+  ✓ en revisión: que no pague otra vez
+  ✓ rechazado: dice por qué
+  ✓ «Otro medio» deja elegido el otro
+  ✓ cerró la ventana: no se cobró nada
+  ✓ si el pago entra tarde, lo corrige solo
+  ✓ salió, pero el pago sí había entrado: gana el pago
+  ✓ con un pago en revisión no abre otra ventana
+  ✓ la pregunta del servidor, con su texto y su botón
+  ✓ el lector de pantalla va al texto, y ningún botón viene marcado
+  ✓ el lector pasa por el plan y el precio antes de llegar al botón de comprar
+  ✓ y en voz alta dice el plan y el precio
+  ✓ la lee en voz alta
+  ✓ un «sí» suelto no compra
+  ✓ al girar o volver a la app sigue la pregunta y no se pide nada
+  ✓ con el sí se repite la misma petición, una vez, aunque se toque varias
+  ✓ un toque que venía de antes no contesta
+  ✓ con el no, no se compra
+  ✓ en voz alta nunca dice entera la frase que compra
+  ✓ el eco de lo que dijo no compra ni cuenta como una orden
+  ✓ ningún corte de su voz es la frase
+  ✓ con el lector de pantalla encendido, que lee el botón entero, por voz no se compra
+  ✓ y con el botón sí
+  ✓ la frase completa sí vale, y cada pregunta pide la suya
+  ✓ la frase de la pregunta anterior no contesta esta
+  ✓ lleva los dos sí
+  ✓ si pregunta otra vez lo mismo, no insiste
+  ✓ sin internet no se da por comprado ni se repite solo
+  ✓ cerró la ventana sin internet: sigue «Confirmando», ni pagado ni fallido
+  ✓ al volver el internet le pregunta sola al servidor y termina de confirmar
+  ✓ cerró la ventana apenas abrió: le pregunta al servidor y lo dice
+  ✓ PAGO_POR_CONFIRMAR (409, con la compra abierta): dice el texto y no ofrece ni intenta otro pago
+  ✓ PAGO_POR_CONFIRMAR (503): dice el texto y no ofrece ni intenta otro pago
+  ✓ PAGO_PENDIENTE (409): dice el texto y no ofrece ni intenta otro pago
+  ✓ «cuando diga nexa» enciende el micrófono de siempre
+  ✓ sin mensajes: dice qué sigue gratis
+  ✓ sin errores en la página
+
+231 bien · 0 mal
