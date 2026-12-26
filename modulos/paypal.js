@@ -66,16 +66,31 @@ function crear(config, getToken, { transporte } = {}) {
     }
 
     /** Crea una orden. Devuelve el orderID o lanza un error con .status. */
-    async function crearOrden({ usuario, referencia, usd, descripcion }) {
+    const crearOrden = async o => (await nuevaOrden(o)).id;
+    /** La misma orden, para abrirla en la ventana de PayPal y volver (app de Nexa). → { id, url } */
+    async function crearOrdenConVuelta(o) {
+        const r = await nuevaOrden(o), url = (r.links || []).find(l => l.rel === 'approve' || l.rel === 'payer-action')?.href || '';
+        if (!/^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//.test(url)) { const e = new Error('PayPal no pudo abrir la ventana de pago. Inténtalo de nuevo.'); e.status = 502; throw e; }
+        return { id: r.id, url };
+    }
+    async function nuevaOrden({ usuario, referencia, usd, descripcion, vuelta, cancelar }) {
         const r = await req('POST', '/v2/checkout/orders', {
             intent: 'CAPTURE',
             purchase_units: [{ reference_id: referencia, custom_id: usuario, description: descripcion.slice(0, 127), amount: { currency_code: 'USD', value: usd.toFixed(2) } }],
-            application_context: { brand_name: 'Lurveta', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' },
+            application_context: { brand_name: 'Lurveta', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW', ...(vuelta ? { return_url: vuelta, cancel_url: cancelar || vuelta } : {}) },
         }, { 'PayPal-Request-Id': `ug-${usuario}-${referencia}-${Date.now()}`.slice(0, 108) });
         if (r.status !== 201 || !r.data.id) {
             const e = new Error('PayPal no pudo crear la orden'); e.status = 502; e.detalle = JSON.stringify(r.data).slice(0, 300); throw e;
         }
-        return r.data.id;
+        return r.data;
+    }
+
+    /** Cómo va una orden, sin cobrar nada: { estado, captura } o null si PayPal no respondió. */
+    async function consultarOrden(orderID) {
+        if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
+        const r = await req('GET', `/v2/checkout/orders/${orderID}`);
+        if (r.status !== 200) return null;
+        return { estado: r.data?.status || '', captura: r.data?.purchase_units?.[0]?.payments?.captures?.[0]?.status || '' };
     }
 
     /**
@@ -153,7 +168,7 @@ function crear(config, getToken, { transporte } = {}) {
         return { estado: '', item: r.data?.transaction_status || '', itemId: r.data?.payout_item_id || itemId, error: '', procesado: r.data?.time_processed || '' };
     }
 
-    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
+    return { activo, configurado, verificar, estado: () => ({ ...estado }), req, crearOrden, crearOrdenConVuelta, consultarOrden, capturar, enviarPayout, consultarPayout, cancelarItemPayout };
 }
 
 module.exports = { crear };
