@@ -1,0 +1,253 @@
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+.....................10%.....................20%......................30%.....................40%......................50%.....................60%.....................70%......................80%.....................90%......................100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+WARNING: BuildType 'debug' is both debuggable and has 'isMinifyEnabled' set to true.
+All code optimizations and obfuscation are disabled for debuggable builds.
+WARNING: BuildType 'debug' is both debuggable and has 'isMinifyEnabled' set to true.
+All code optimizations and obfuscation are disabled for debuggable builds.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:prePruebaDebugBuild UP-TO-DATE
+> Task :app:mergePruebaDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generatePruebaDebugBuildConfig
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preDebugBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preDebugBuild UP-TO-DATE
+> Task :app:javaPreCompilePruebaDebug
+> Task :capacitor-android:writeDebugAarMetadata
+> Task :capacitor-cordova-android-plugins:writeDebugAarMetadata
+> Task :inicio:preBuild UP-TO-DATE
+> Task :inicio:preDebugBuild UP-TO-DATE
+> Task :inicio:writeDebugAarMetadata
+> Task :mano:modeloMano
+> Task :mano:preBuild
+> Task :mano:preDebugBuild
+> Task :mano:writeDebugAarMetadata
+> Task :capacitor-android:processDebugNavigationResources
+> Task :capacitor-cordova-android-plugins:processDebugNavigationResources
+> Task :app:checkPruebaDebugAarMetadata
+> Task :inicio:processDebugNavigationResources
+> Task :mano:processDebugNavigationResources
+> Task :app:processPruebaDebugNavigationResources
+> Task :app:generatePruebaDebugResValues
+> Task :capacitor-android:generateDebugResValues
+> Task :app:compilePruebaDebugNavigationResources
+> Task :capacitor-android:generateDebugResources
+> Task :capacitor-android:packageDebugResources
+> Task :capacitor-cordova-android-plugins:generateDebugResValues
+> Task :capacitor-cordova-android-plugins:generateDebugResources
+> Task :capacitor-cordova-android-plugins:packageDebugResources
+> Task :inicio:generateDebugResValues
+> Task :inicio:generateDebugResources
+> Task :inicio:packageDebugResources
+> Task :mano:generateDebugResValues
+> Task :mano:generateDebugResources
+> Task :mano:packageDebugResources
+> Task :app:mapPruebaDebugSourceSetPaths
+> Task :app:generatePruebaDebugResources
+> Task :app:packagePruebaDebugResources
+> Task :app:mergePruebaDebugResources
+> Task :app:createPruebaDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPruebaDebug
+> Task :capacitor-android:extractDeepLinksDebug
+> Task :capacitor-cordova-android-plugins:extractDeepLinksDebug
+> Task :inicio:extractDeepLinksDebug
+> Task :app:parsePruebaDebugLocalResources
+> Task :mano:extractDeepLinksDebug
+> Task :capacitor-android:processDebugManifest
+> Task :capacitor-cordova-android-plugins:processDebugManifest
+> Task :inicio:processDebugManifest
+
+> Task :mano:processDebugManifest
+/home/runner/work/LURVETA/LURVETA/apps/lurveta-os-mano/src/main/AndroidManifest.xml:10:9-131 Warning:
+	service#com.google.android.datatransport.runtime.backends.TransportBackendDiscovery was tagged at AndroidManifest.xml:10 to remove other declarations but no other declaration present
+
+> Task :capacitor-android:compileDebugLibraryResources
+> Task :app:processPruebaDebugMainManifest
+> Task :app:processPruebaDebugManifest
+> Task :app:processPruebaDebugManifestForPackage
+> Task :capacitor-cordova-android-plugins:compileDebugLibraryResources
+> Task :capacitor-android:parseDebugLocalResources
+> Task :inicio:compileDebugLibraryResources
+> Task :capacitor-cordova-android-plugins:parseDebugLocalResources
+> Task :inicio:parseDebugLocalResources
+> Task :mano:compileDebugLibraryResources
+> Task :capacitor-cordova-android-plugins:generateDebugRFile
+> Task :capacitor-android:generateDebugRFile
+> Task :capacitor-cordova-android-plugins:javaPreCompileDebug
+> Task :capacitor-android:javaPreCompileDebug
+> Task :inicio:generateDebugRFile
+> Task :mano:parseDebugLocalResources
+> Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
+> Task :mano:generateDebugRFile
+
+> Task :capacitor-android:compileDebugJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :inicio:javaPreCompileDebug
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
+> Task :capacitor-android:bundleLibCompileToJarDebug
+> Task :app:processPruebaDebugResources
+
+> Task :inicio:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :inicio:bundleLibCompileToJarDebug
+> Task :mano:javaPreCompileDebug
+> Task :app:mergePruebaDebugShaders
+
+> Task :mano:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :mano:bundleLibCompileToJarDebug
+> Task :app:compilePruebaDebugShaders NO-SOURCE
+
+> Task :app:compilePruebaDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:generatePruebaDebugAssets UP-TO-DATE
+> Task :capacitor-android:mergeDebugShaders
+> Task :capacitor-android:compileDebugShaders NO-SOURCE
+> Task :capacitor-android:generateDebugAssets UP-TO-DATE
+> Task :capacitor-android:mergeDebugAssets
+> Task :capacitor-cordova-android-plugins:mergeDebugShaders
+> Task :capacitor-cordova-android-plugins:compileDebugShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateDebugAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugAssets
+> Task :inicio:mergeDebugShaders
+> Task :inicio:compileDebugShaders NO-SOURCE
+> Task :inicio:generateDebugAssets UP-TO-DATE
+> Task :inicio:mergeDebugAssets
+> Task :mano:mergeDebugShaders
+> Task :mano:compileDebugShaders NO-SOURCE
+> Task :mano:generateDebugAssets UP-TO-DATE
+> Task :mano:mergeDebugAssets
+> Task :app:mergePruebaDebugAssets
+> Task :capacitor-android:mergeDebugGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
+> Task :mano:mergeDebugGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:exportDebugConsumerProguardFiles
+> Task :capacitor-android:exportDebugConsumerProguardFiles
+> Task :mano:exportDebugConsumerProguardFiles
+> Task :inicio:mergeDebugGeneratedProguardFiles
+> Task :inicio:exportDebugConsumerProguardFiles
+> Task :app:compressPruebaDebugAssets
+> Task :app:extractProguardFiles
+> Task :app:mergePruebaDebugGeneratedProguardFiles
+> Task :app:processPruebaDebugJavaRes NO-SOURCE
+> Task :app:checkPruebaDebugDuplicateClasses
+> Task :capacitor-android:processDebugJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
+> Task :inicio:processDebugJavaRes NO-SOURCE
+> Task :mano:processDebugJavaRes NO-SOURCE
+> Task :capacitor-android:bundleLibRuntimeToJarDebug
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
+> Task :inicio:bundleLibRuntimeToJarDebug
+> Task :mano:bundleLibRuntimeToJarDebug
+> Task :app:mergePruebaDebugJniLibFolders
+> Task :capacitor-android:mergeDebugJniLibFolders
+> Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-android:copyDebugJniLibsProjectOnly
+> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
+> Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectOnly
+> Task :inicio:mergeDebugJniLibFolders
+> Task :inicio:mergeDebugNativeLibs NO-SOURCE
+> Task :inicio:copyDebugJniLibsProjectOnly
+> Task :mano:mergeDebugJniLibFolders
+> Task :mano:mergeDebugNativeLibs NO-SOURCE
+> Task :mano:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningPruebaDebug
+> Task :app:writePruebaDebugAppMetadata
+> Task :app:writePruebaDebugSigningConfigVersions
+> Task :app:prePublicaDebugBuild UP-TO-DATE
+> Task :app:mergePublicaDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generatePublicaDebugBuildConfig
+> Task :app:javaPreCompilePublicaDebug
+> Task :app:mergePruebaDebugNativeLibs
+> Task :app:checkPublicaDebugAarMetadata
+> Task :app:processPublicaDebugNavigationResources
+> Task :app:compilePublicaDebugNavigationResources
+> Task :app:mergePruebaDebugJavaResource
+> Task :app:generatePublicaDebugResValues
+
+> Task :app:stripPruebaDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libmediapipe_tasks_jni.so, libmlkit_google_ocr_pipeline.so, libtensorflowlite_jni.so. Run with --info option to learn more.
+
+> Task :app:mapPublicaDebugSourceSetPaths
+> Task :app:generatePublicaDebugResources
+> Task :app:packagePublicaDebugResources
+> Task :app:createPublicaDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPublicaDebug
+> Task :app:parsePublicaDebugLocalResources
+> Task :app:processPublicaDebugMainManifest
+> Task :app:processPublicaDebugManifest
+> Task :app:mergePublicaDebugShaders
+> Task :app:processPublicaDebugManifestForPackage
+> Task :app:compilePublicaDebugShaders NO-SOURCE
+> Task :app:generatePublicaDebugAssets UP-TO-DATE
+> Task :app:mergePublicaDebugResources
+> Task :app:mergePublicaDebugAssets
+> Task :app:compressPublicaDebugAssets
+> Task :app:processPublicaDebugJavaRes NO-SOURCE
+> Task :app:checkPublicaDebugDuplicateClasses
+> Task :app:mergePublicaDebugJniLibFolders
+> Task :app:mergePublicaDebugNativeLibs
+> Task :app:processPublicaDebugResources
+
+> Task :app:stripPublicaDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libmlkit_google_ocr_pipeline.so, libtensorflowlite_jni.so. Run with --info option to learn more.
+
+> Task :app:mergePublicaDebugJavaResource
+
+> Task :app:compilePublicaDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergePublicaDebugGeneratedProguardFiles
+> Task :app:validateSigningPublicaDebug
+> Task :app:writePublicaDebugAppMetadata
+> Task :app:writePublicaDebugSigningConfigVersions
+> Task :app:minifyPruebaDebugWithR8
+> Task :app:packagePruebaDebug
+> Task :app:createPruebaDebugApkListingFileRedirect
+> Task :app:assemblePruebaDebug
+> Task :app:minifyPublicaDebugWithR8
+> Task :app:packagePublicaDebug
+> Task :app:createPublicaDebugApkListingFileRedirect
+> Task :app:assemblePublicaDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/LURVETA/LURVETA/apps/nexa-android/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 53s
+147 actionable tasks: 147 executed
+-rw-r--r-- 1 runner runner 86135092 Dec 26 11:38 /home/runner/work/_temp/salida/Nexa-prueba.apk

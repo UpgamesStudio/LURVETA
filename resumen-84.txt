@@ -1,0 +1,55 @@
+✓ n01 «dile que no voy» sale
+✓ n02 «dígale que no me espere» sale
+✓ n03 «escríbele que ya no hace falta» sale
+✓ n04 «dile que cancele la cita» sale
+✓ n05 «dígale que espere un momento» sale
+✓ n06 «dile que muchas gracias» sale
+✓ n07 «dile que llego en un momento» sale
+✓ n05 el mensaje va entero: «Espera un momento»
+✓ n06 el mensaje va entero: «Muchas gracias»
+✓ n07 el mensaje va entero: «Llego en un momento»
+✓ e04 el eco de «no puedo ir hoy», del mensaje, no lo cancela
+✗ e05 el eco de «que no canceles nada», del mensaje, no lo cancela
+✗ e06 el eco de «espera un momento», del mensaje, no lo cancela
+✓ e07 «no», aunque el mensaje lleve un «no»: no sale
+✓ e08 «espera», aunque el mensaje diga «espera»: no sale
+✓ e09 «no lo mande»: no sale
+✓ s08 «listo, no pasa nada» lo manda
+✓ s06 «sí, no, espera»: no sale
+✓ s09 «no hay problema pero espere»: no sale
+✗ s07 «no importa» solo: pregunta
+✓ e01 el eco de «di espera para detenerlo» no lo cancela
+✓ e02 el eco del «no» del mensaje no lo cancela
+✓ e03 el eco del aviso entero no lo cancela
+✓ s01 «sí, no hay problema» lo manda
+✓ s02 «dale, no importa» lo manda
+✓ s03 «cómo no» lo manda
+✓ s04 «mándelo», de usted, lo manda sin volver a preguntar
+✓ s05 «sí señor» lo manda
+✓ r01 un ruido sin «no» no lo cancela callada: lo manda o vuelve a preguntar
+✓ r02 con un ruido que trae un «no» dice que no lo envió, no se queda callada
+✓ c01 llamar a Nati y mientras lo dice: «» (-): sí llama
+✗ c02 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✓ c03 llamar a Nati y mientras lo dice: «mijo páseme la sal» (ruido): sí llama
+✗ c04 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✗ c05 llamar a Nati y mientras lo dice: «llamo a nati» (eco): sí llama
+✓ h01 conversando a los 2 segundos: «no»: no se corta
+✓ h02 conversando a los 4 segundos: «no, mañana mejor»: no se corta
+✓ h03 conversando a los 6 segundos: «espérame un momento»: no se corta
+✓ h04 conversando a los 10 segundos: «no, todavía no he salido»: no se corta
+✓ h05 conversando a los 3 segundos: «no la llames»: no se corta
+✗ h06 conversando a los 3 segundos: «cuelgue»: no se corta
+✓ h07 conversando a los 3 segundos: «nexa, espere»: no se corta
+✓ h08 conversando a los 3 segundos: «nexa, cuelga»: cuelga
+✓ h09 conversando a los 3 segundos: «nexa, no la llames»: cuelga
+✓ h10 conversando a los 3 segundos: «nexa, cancela»: cuelga
+✓ h11 conversando a los 30 segundos: «nexa, cuelga»: cuelga
+✓ p01 tras el silencio, encima de su voz: «no lo mande»: no sale
+✓ p01 y la orden que sigue la atiende
+✓ p02 tras el silencio, encima de su voz: «cállate»: no sale
+✓ p02 y la orden que sigue la atiende
+✓ p03 tras el silencio, encima de su voz: «nexa bórrelo»: no sale
+✓ p03 y la orden que sigue la atiende
+✓ p04 tras el silencio, encima de su voz: «nexa no lo mande»: no sale
+✓ p04 y la orden que sigue la atiende
+TRAMO 84: 47 bien · 7 mal

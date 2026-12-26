@@ -1,0 +1,565 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 11:41 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAJsWDsJtINdz8OWSxI+5FblrueTi5nacCpj+Tp8H39gA0i296lAqj39pphMiohCW/4Nd+BOaZ+yvg4n5j7cZLHXvuBkjdJQqxlOcimeX48Wi3Mb1xarstLAIw3dgr1/60IAxrtDB4oJZ85ZXyHCHKattgh9AbbRD/XicPCs/Sxcf9IOErN9e6GjxNokxMPemdKR5usMqZMcf6iA2PsQK/cdHfH4Es7tsTxMsO2xvgz4IHGngfq7MNg8kSm3Kh1oTAjDSpMZcLYoSNL1mou4VPv3MyPuVRyF5i2B5WDm5WtYOJ4t33D0+LXJKN/+QRTgWiKKGk9CpEa21hDstPV7EHmB2qbradx5hMH7LOHKsLJ/gjigWOJhVANL2YOD/ySCXZ2qIljmRetOQX1JR/UUZ7wu0fdHAf2WKaH21tmGMOxFl6ibcrUDxwn/T2Jwo2SPYosWC4Ipz51WzbadEoERH04zIS14noxZD6Ag0quWm9Df1IW17yR89s6hnpERPZ1UJcboD0BSrNo8Hz9hLEtkYa+PIUqPoOvBC1TXMmm1yHuTI+CxOdz0INyuZjJe8B6P4VmJRGQxMVZWfoRsxIyQERvxo2mvmSP51th5qcmVgy1CA3eLYZoE47XfgZChJ0t9hCGQL6DdYLU3JFIxDoSpYVKTJEpb/j8roXmp3OPceNVlzDlvkTwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f21e1e01000 as it is in the protected range from 0x7f2141e00000 to 0x7f21e2000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33802 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== EL NO VA DENTRO ===
+@@ n01 «dile a Nati que no voy» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «No voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «No voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «No voy»»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «No voy»
+@@ fin n01
+@@ n02 «dígale a Nati que no me espere» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No me esperes». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «No me esperes»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «No me esperes»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «No me esperes»»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «No me esperes»
+@@ fin n02
+@@ n03 «escríbele a Nati que ya no hace falta» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya no hace falta». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya no hace falta»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya no hace falta»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya no hace falta»»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya no hace falta»
+@@ fin n03
+@@ n04 «dile a Nati que cancele la cita» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Cancela la cita». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Cancela la cita»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Cancela la cita»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Cancela la cita»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Cancela la cita»
+@@ fin n04
+@@ n05 «dígale a Nati que espere un momento» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Espera un momento». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Espera un momento»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Espera un momento»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Espera un momento»»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Espera un momento»
+@@ fin n05
+@@ n06 «dile a Nati que muchas gracias» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Muchas gracias». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Muchas gracias»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Muchas gracias»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Muchas gracias»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Muchas gracias»
+@@ fin n06
+@@ n07 «dile a Nati que llego en un momento» y en la cuenta: «» (-)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Llego en un momento». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Llego en un momento»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Llego en un momento»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Llego en un momento»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Llego en un momento»
+@@ fin n07
+=== ECO DE SU PROPIA VOZ ===
+@@ e01 «dile a Nati que no voy» y en la cuenta: «di espera para detenerlo» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: eco de su propia voz, no se toma como pedido
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «No voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «No voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «No voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «No voy»
+@@ fin e01
+@@ e02 «dígale a Nati que no me espere» y en la cuenta: «no me esperes» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No me esperes». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «No me esperes»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «No me esperes»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «No me esperes»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «No me esperes»
+@@ fin e02
+@@ e03 «dile a Nati que ya voy» y en la cuenta: «lo envío en 3 segundos di espera para detenerlo» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: eco de su propia voz, no se toma como pedido
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin e03
+@@ e04 «dile a Nati que no puedo ir hoy» y en la cuenta: «no puedo ir hoy» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No puedo ir hoy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «No puedo ir hoy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «No puedo ir hoy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «No puedo ir hoy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «No puedo ir hoy»
+@@ fin e04
+@@ e05 «dile a Nati que no cancele nada» y en la cuenta: «que no canceles nada» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No canceles nada». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin e05
+@@ e06 «dígale a Nati que espere un momento» y en la cuenta: «espera un momento» (eco)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Espera un momento». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: sin silencio claro, el envío espera un sí
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+llegó a la app de mensajes: 0 · 
+@@ fin e06
+@@ e07 «dile a Nati que no voy» y en la cuenta: «no» (persona)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin e07
+@@ e08 «dígale a Nati que espere un momento» y en la cuenta: «espera» (persona)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Espera un momento». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin e08
+@@ e09 «dile a Nati que no voy» y en la cuenta: «no lo mande» (persona)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «No voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin e09
+=== DICE QUE SÍ, CON UN NO ===
+@@ s01 «dile a Nati que ya voy» y en la cuenta: «sí, no hay problema» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s01
+@@ s02 «dile a Nati que ya voy» y en la cuenta: «dale, no importa» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s02
+@@ s03 «dile a Nati que ya voy» y en la cuenta: «cómo no» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s03
+@@ s04 «dile a Nati que ya voy» y en la cuenta: «mándelo» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s04
+@@ s05 «dile a Nati que ya voy» y en la cuenta: «sí señor» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s05
+@@ s06 «dile a Nati que ya voy» y en la cuenta: «sí, no, espera» (no)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin s06
+@@ s07 «dile a Nati que ya voy» y en la cuenta: «no importa» (duda)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin s07
+@@ s08 «dile a Nati que ya voy» y en la cuenta: «listo, no pasa nada» (si)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+  mensajes: enviado y comprobado (1 de 1)
+  mensajes: vuelvo al inicio
+  paso: Le envié a Nati por WhatsApp: «Ya voy»
+  fin ok=true codigo= pasos=1
+  panel: dice «Le envié a Nati por WhatsApp: «Ya voy»»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 1 · WAFALSO ENVIADO mensaje a Nati: «Ya voy»
+@@ fin s08
+@@ s09 «dile a Nati que ya voy» y en la cuenta: «no hay problema pero espere» (no)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin s09
+=== RUIDO EN LA CUENTA ===
+@@ r01 «dile a Nati que ya voy» y en la cuenta: «gol de Colombia» (ruido)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: sin silencio claro, el envío espera un sí
+  paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  fin ok=true codigo= pasos=1
+  panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+llegó a la app de mensajes: 0 · 
+@@ fin r01
+@@ r02 «dile a Nati que ya voy» y en la cuenta: «no sé qué hacer de almuerzo» (ruido)
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+@@ fin r02
+=== LLAMADAS QUE SÍ ===
+@@ c01 llamar a Nati y mientras lo dice: «» (-)
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+llamada: si
+@@ fin c01
+@@ c02 llamar a Nati y mientras lo dice: «llamo a nati» (eco)
+  panel: dice «Llamo a Nati.»
+  panel: eco de su propia voz, no se toma como pedido
+llamada: no
+@@ fin c02
+@@ c04 llamar a Nati y mientras lo dice: «llamo a nati» (eco)
+  panel: dice «Llamo a Nati.»
+  panel: eco de su propia voz, no se toma como pedido
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+llamada: no
+@@ fin c04
+@@ c05 llamar a Nati y mientras lo dice: «llamo a nati» (eco)
+  panel: dice «Llamo a Nati.»
+  panel: eco de su propia voz, no se toma como pedido
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+llamada: no
+@@ fin c05
+@@ c03 llamar a Nati y mientras lo dice: «mijo páseme la sal» (ruido)
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+llamada: si
+@@ fin c03
+=== YA CONTESTARON ===
+@@ h01 conversando a los 2 segundos: «no»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+después: si
+@@ fin h01
+@@ h02 conversando a los 4 segundos: «no, mañana mejor»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  fin ok=false codigo=NO_ENTENDI pasos=0
+  panel: dice «No te entendí bien, así que no hice nada.»
+después: si
+@@ fin h02
+@@ h03 conversando a los 6 segundos: «espérame un momento»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  fin ok=false codigo=NO_ENTENDI pasos=0
+  panel: dice «No te entendí bien, así que no hice nada.»
+después: si
+@@ fin h03
+@@ h04 conversando a los 10 segundos: «no, todavía no he salido»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  fin ok=false codigo=NO_ENTENDI pasos=0
+  panel: dice «No te entendí bien, así que no hice nada.»
+después: si
+@@ fin h04
+@@ h05 conversando a los 3 segundos: «no la llames»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  fin ok=true codigo=NO_HACE pasos=0
+  panel: dice «Listo, no lo hago.»
+después: si
+@@ fin h05
+@@ h06 conversando a los 3 segundos: «cuelgue»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  paso: Colgué la llamada
+  fin ok=true codigo= pasos=1
+  panel: dice «Colgué la llamada.»
+después: no
+@@ fin h06
+@@ h07 conversando a los 3 segundos: «nexa, espere»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+después: si
+@@ fin h07
+@@ h08 conversando a los 3 segundos: «nexa, cuelga»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  callada: cuelga la llamada que acababa de marcar, true
+después: no
+@@ fin h08
+@@ h09 conversando a los 3 segundos: «nexa, no la llames»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  callada: cuelga la llamada que acababa de marcar, true
+después: no
+@@ fin h09
+@@ h10 conversando a los 3 segundos: «nexa, cancela»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  callada: cuelga la llamada que acababa de marcar, true
+después: no
+@@ fin h10
+@@ h11 conversando a los 30 segundos: «nexa, cuelga»
+antes: si · 
+  panel: dice «Llamo a Nati.»
+  paso: Estoy llamando a Nati
+  fin ok=true codigo= pasos=1
+  paso: Colgué la llamada
+  fin ok=true codigo= pasos=1
+  panel: dice «Colgué la llamada.»
+después: no
+@@ fin h11
+=== TRAS EL SILENCIO, Y LO QUE SIGUE ===
+@@ p01 tras el silencio, encima de su voz: «no lo mande»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: callada por la persona
+llegó a la app de mensajes: 0 · 
+la que sigue: panel: dice «Son las 12:03 de la tarde.
+@@ fin p01
+@@ p02 tras el silencio, encima de su voz: «cállate»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: callada por la persona
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+la que sigue: panel: dice «Son las 12:04 de la tarde.
+@@ fin p02
+@@ p03 tras el silencio, encima de su voz: «nexa bórrelo»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  panel: dice «Listo, no lo envié.»
+  panel: dice «¿Necesitas algo más?»
+llegó a la app de mensajes: 0 · 
+la que sigue: panel: dice «Son las 12:04 de la tarde.
+@@ fin p03
+@@ p04 tras el silencio, encima de su voz: «nexa no lo mande»
+  mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  panel: dice «A Nati, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  panel: callada por la persona
+  mensajes: la persona detuvo el envío
+  paso: Listo, no lo envié.
+  fin ok=true codigo= pasos=1
+  callada: para lo que estaba haciendo
+llegó a la app de mensajes: 0 · 
+la que sigue: panel: dice «Son las 12:05 de la tarde.
+@@ fin p04
+=== fin del tramo 84 ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
