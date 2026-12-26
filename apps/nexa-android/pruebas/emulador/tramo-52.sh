@@ -1,5 +1,5 @@
-# Tramo 47 (0.7): cuando Nexa pregunta sola (una rutina, o «¿es tu carro?»), muestra los botones y oye la respuesta sin que haya que decir «nexa».
-# Sin respuesta no hace nada, a oscuras no abre el micrófono, y un «sí» a otra cosa no cuenta. El 48 es este mismo en la versión pública.
+# Tramo 52 (0.7): cuando Nexa pregunta sola (una rutina, o «¿es tu carro?»), muestra los botones y oye la respuesta sin que haya que decir «nexa».
+# Sin respuesta no hace nada, a oscuras no abre el micrófono, y un «sí» a otra cosa no cuenta. El 53 es este mismo en la versión pública.
 PERMISOS="ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION"
 preparar
 P='paso:|fin ok|panel: dice|panel: hoja|panel: escuchando|panel: no contestó|automáticas:|programada:|prueba: automática'
@@ -16,11 +16,11 @@ $ADB shell input keyevent 3; sleep 2; rutina_carro
 echo "=== PREGUNTA SOLA ==="
 
 # 1. El carro: pregunta, se ven los botones, oye el «sí» y arranca lo que se le pidió
-bt 'Toyota Corolla' 1; oye_tras 'Se conectó «Toyota Corolla». ¿Es tu carro'; sleep 1; foto e47-1-carro
+bt 'Toyota Corolla' 1; oye_tras 'Se conectó «Toyota Corolla». ¿Es tu carro'; sleep 1; foto e52-1-carro
 gancho "--es oido 'sí'" 1; espera_n 'programada: la hago ahora' 1 45; sleep 3; echo "brillo: $($ADB shell settings get system screen_brightness | tr -d '\r')"
 marca 'EL SI' "$P" 40
 # 2. Nadie contesta: deja la hoja un rato, no oye más y no hace nada
-bt 'Toyota Corolla' 0; rutina_carro; bt 'Mazda Tres' 1; oye_tras 'Se conectó «Mazda Tres». ¿Es tu carro'; gancho "--es oido ''" 6; foto e47-2-sin-respuesta
+bt 'Toyota Corolla' 0; rutina_carro; bt 'Mazda Tres' 1; oye_tras 'Se conectó «Mazda Tres». ¿Es tu carro'; gancho "--es oido ''" 6; foto e52-2-sin-respuesta
 echo "sin respuesta: arrancó $(veces 'programada: la hago ahora'), micrófono $(veces 'panel: escuchando')"
 gancho "--es boton 'no'" 1; espera_n 'Listo, no es el carro' 1 20; calla; marca 'SIN RESPUESTA Y EL BOTON' "$P" 40
 # Ya dijo que no: no vuelve a preguntar por ese
@@ -42,7 +42,7 @@ $ADB shell cmd notification set_dnd off > /dev/null 2>&1; $ADB shell cmd audio s
 # 6. Una rutina que escribe: pregunta cada vez, oye sola, y sin un «sí» no sale nada
 gancho "--es auto_borrar 1" 1; gancho "--es ubica_prueba '4.598100,-74.076100,12'" 1; decir 'nexa mi casa es aqui' 5; calla
 decir 'nexa cada vez que salga de la casa escribele a Nati que ya voy' 1; espera_n '¿La guardo\|Te pregunto cada vez' 1 25; gancho "--es oido 'sí'" 1; espera_n 'la guardé' 1 25; calla; gancho "--es auto_lugar 1" 2; $ADB logcat -c || true
-gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1; oye_tras 'Saliste de la casa. ¿Le escribo a Nati'; sleep 1; foto e47-3-escribir
+gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1; oye_tras 'Saliste de la casa. ¿Le escribo a Nati'; sleep 1; foto e52-3-escribir
 gancho "--es oido ''" 6; echo "envíos sin respuesta: $(veces 'paso: whatsapp\|enviado y comprobado')"; gancho "--es boton 'hoy no'" 4; echo "envíos con hoy no: $(veces 'paso: whatsapp\|enviado y comprobado')"; calla
 marca 'ESCRIBIR' "$P" 40
 # 7. Con un «no» a secas no sale; con un «sí» a secas, sin decir «nexa», sale (la misma señal vuelve a contar pasado un minuto)
