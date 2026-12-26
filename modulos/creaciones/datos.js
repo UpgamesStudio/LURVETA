@@ -103,6 +103,29 @@ function choques(texto, hechos, pedido = '') {
     return r;
 }
 
+/** Nombres propios que no salen en lo consultado, y «el más», «el primero», «el único» que la fuente no dice. Son lo que más se inventa después de las cifras. */
+const SUPER = /\b(?:el|la|los|las) (?:mas|mayor(?:es)?|menor(?:es)?|unic[oa]s?|primer[oa]?s?|peor|mejor)\b/;
+function sinRespaldo(texto, fuente, sabe = '', { libre = () => false } = {}) {
+    const F = claves(fuente + ' ' + sabe), lf = ' ' + llano(fuente + ' ' + sabe) + ' ', O = frasesDe(fuente).map(x => ({ c: claves(x), s: SUPER.test(llano(x)) })), r = [];
+    for (const l of renglones(texto)) {
+        if (libre(l)) continue; const q = adorno(l).replace(/^[^:]{3,60}: /, x => x + '. ');
+        const nombres = [...q.matchAll(/(?<=[a-záéíóúñ,)] )(\p{Lu}[\p{Ll}]{3,}(?: (?:de(?: la| los| las)?|del|y) \p{Lu}[\p{Ll}]{3,}| \p{Lu}[\p{Ll}]{3,})*)/gu)].map(m => m[1]).filter(x => !/^(?:Paso|Lámina|Fuente|Wikipedia|Enero|Resumen)/.test(x));
+        const mal = nombres.find(x => x.split(/ (?:de(?: la| los| las)?|del|y) | /).some(w => { const c = [...claves(w)]; return c.length ? !F.has(c[0]) : !lf.includes(llano(w)); })); if (mal) { r.push({ cifra: mal, frase: l, nombre: true }); continue; }
+        const L = llano(q); if (SUPER.test(L)) { const c = [...claves(q)]; if (c.length > 2 && !O.some(o => o.s && c.filter(w => o.c.has(w)).length >= c.length * .5)) r.push({ cifra: SUPER.exec(L)[0], frase: l, nombre: true }); }
+    } return r;
+}
+/** Si el artículo del hecho mismo da la fecha, el código la pone: no hace falta volver a preguntarle a la IA. */
+function ponFecha(j, q, leer) {
+    const re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')}) (?:de|del) (\\d{4})`), a = re.exec(q.cifra), b = re.exec(llano(q.fuente || '')); if (!a || !b || a[3] !== b[3]) return null;
+    const busca = new RegExp(`(?<!\\d)${a[1]}(?:º|°|ro)? de ${a[2]} (?:de|del) ${a[3]}`, 'gi'); if ((llano(leer).match(busca) || []).length !== 1) return null; let n = 0;
+    const ve = v => typeof v === 'string' ? v.replace(busca, () => { n++; return `${b[1]} de ${b[2]} de ${b[3]}`; }) : Array.isArray(v) ? v.map(ve) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ve(x)])) : v; const r = ve(j); return n === 1 ? r : null;
+}
+/** De qué trataba lo que se quitó, para decirlo sin repetir el dato malo: «la fecha de Discurso de Angostura». */
+function deQue(q) {
+    const s = adorno(q.frase).replace(/\[\[|\]\]/g, ''), fecha = /\d{1,2} de |^1\d{3}$|^\d{4}$/.test(q.cifra || ''), resto = s.replace(/^\s*(?:\d{1,2} de \p{L}+(?: (?:de|del) \d{4})?|\d{3,4})\s*[:.–-]\s*/iu, ''); const pal = (resto.split(/[:.;]/)[0] || resto).trim().split(/\s+/).slice(0, 7).join(' ').replace(/[\s,]+(?:de|del|la|el|los|las|en|y|a|con|un|una|por|que|su|se)?$/i, '');
+    if (pal.length < 4 || /\d/.test(pal)) return ''; return q.nombre ? `«${pal}»` : `${fecha ? 'la fecha' : 'la cifra'} de «${pal}»`;
+}
+
 // ── Cuentas ──
 /** Las series que hay escritas: barras y tablas de dos columnas con números. */
 function series(j) {
@@ -159,4 +182,4 @@ function podar(j, frases) {
     if (r.bloques) r = { ...r, bloques: r.bloques.filter(b => !vacio(b)) }; if (r.laminas) r = { ...r, laminas: r.laminas.filter(l => l && !vacio(l.lamina)) };
     return { json: r, quite };
 }
-module.exports = { pideSuyo, confirma, choques, arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
+module.exports = { sinRespaldo, ponFecha, deQue, pideSuyo, confirma, choques, arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };
