@@ -1,7 +1,7 @@
 {
  "orden": ["asalto", "cabina", "atras", "tablero1", "misil", "canon", "tablero2", "pide", "roza", "tablero3", "escondite", "salto", "tunel", "llegada"],
- "dur": {"asalto": 3.5, "cabina": 3.0, "atras": 2.5, "tablero1": 4.5, "misil": 4.75, "canon": 3.0, "tablero2": 5.75, "pide": 2.5, "roza": 2.75, "tablero3": 3.75, "escondite": 7.5, "salto": 2.5, "tunel": 9.0, "llegada": 10.0},
- "voz": {"p0": ["asalto", 0.65], "n1": ["cabina", 0.45], "p1": ["atras", 0.35], "n2": ["tablero1", 0.12], "n3": ["misil", 3.3], "p2": ["canon", 0.35], "n4": ["tablero2", 0.2], "p3": ["pide", 0.12], "n5": ["roza", 0.25], "n6": ["tablero3", 0.2], "n7": ["escondite", 0.8], "p4": ["escondite", 2.75], "p5": ["salto", 0.1], "n8": ["llegada", 0.8], "p6": ["llegada", 3.75]},
+ "dur": {"asalto": 3.5, "cabina": 3.0, "atras": 2.5, "tablero1": 4.5, "misil": 3.875, "canon": 3.5, "tablero2": 5.75, "pide": 2.5, "roza": 2.75, "tablero3": 3.75, "escondite": 7.5, "salto": 2.5, "tunel": 9.0, "llegada": 10.0},
+ "voz": {"p0": ["asalto", 0.65], "n1": ["cabina", 0.45], "p1": ["atras", 0.35], "n2": ["tablero1", 0.12], "n3": ["misil", 3.3], "p2": ["canon", 0.95], "n4": ["tablero2", 0.2], "p3": ["pide", 0.12], "n5": ["roza", 0.25], "n6": ["tablero3", 0.2], "n7": ["escondite", 0.8], "p4": ["escondite", 2.75], "p5": ["salto", 0.1], "n8": ["llegada", 0.8], "p6": ["llegada", 3.75]},
  "largo": {"p0": 2.62, "n1": 1.74, "p1": 1.32, "n2": 4.2, "n3": 1.33, "p2": 2.5, "n4": 5.19, "p3": 2.26, "n5": 2.42, "n6": 1.76, "n7": 2.0, "p4": 1.61, "p5": 1.2, "n8": 2.67, "p6": 1.48},
  "texto": {
   "p0": "¡Nexa, tengo las|dos manos ocupadas!",
