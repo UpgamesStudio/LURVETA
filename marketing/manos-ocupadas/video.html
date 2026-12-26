@@ -22,7 +22,7 @@ const VOZ = Object.entries(G.voz).map(([k, [e, t]]) => ({ k, a: en[e].a + t, b: 
 const pon = async (o, s) => { if (o.dataset.s === s) return; o.dataset.s = s; o.src = s; await o.decode(); };
 // Lo demás de la 0.7, cada pantalla con su frase
 const TUNEL = [['repite', 'Recuerda lo|que se repite'], ['solar', 'Hace páginas|y presentaciones'], ['encargo', 'Busca por ti con|el celular apagado'], ['rutina', 'Arranca tus|rutinas sola'], ['billete', 'Lee billetes|y papeles'], ['publica', 'Te ayuda a publicar|en Lurveta'], ['clara', 'Agranda la letra|si se lo pides'], ['ayuda', 'Pide ayuda|por ti']];
-const APP = { tablero1: t => `responde/${num(Math.min(100, Math.floor(t * FD)))}`, tablero2: () => 'lurveta/00000', tablero3: t => `nave/${num(Math.min(89, Math.floor(t * FD)))}` }, GOLPES = { misil: G.choque, roza: 1.35 };
+const APP = { tablero1: t => `responde/${num(Math.min(100, Math.floor(t * FD)))}`, tablero2: () => 'lurveta/00000', tablero3: t => t < .72 ? 'lurveta/00000' : `nave/${num(Math.min(89, Math.floor((t - .72) * FD)))}` }, GOLPES = { misil: G.choque, roza: 1.35 };
 /** matrix3d que lleva la captura (w×h) a las cuatro esquinas de la pantalla. */
 function plano([p0, p1, p2, p3], w, h) {
   const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], sx = p0[0] - p1[0] + p2[0] - p3[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], sy = p0[1] - p1[1] + p2[1] - p3[1], de = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / de, k = (dx1 * sy - sx * dy1) / de;

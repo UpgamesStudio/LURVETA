@@ -29,7 +29,7 @@ def atras(V):      # 3 · detrás de la nave: su motor es el aro de Nexa; le sue
     estrellado(2.2); n = nave(); m = misil(); R = lambda t: Vector((5 * math.sin(1.7 * t), VEL * t, 2.5 * math.sin(1.3 * t + .6))); campo(190, ((-50, 50), (-10, 230), (-40, 40)), lejos_de(R, 6.5, 5.5), (.6, 8.5), 12); de = [lambda t: R(t) + Vector((5, -17, 6)), lambda t: R(t) + Vector((-6, -17, 4))]; fu = andanada(de, lambda t: R(t) + Vector((0, 12, 0)), 9, 0, 1.6, 8, 3.2)
     M = lambda t: R(t - .06) + Vector((mz(3.4, 1.2, S(1.0, 2.5, t)), mz(-22, -2.6, S(.95, 2.7, t)), mz(3.0, .9, S(1.0, 2.5, t))))
     def anima(t):
-        deriva(R, n, t, .95 * math.sin(1.7 * t + .4)); acelera(n, 1.25, t); fu(t); deriva(M, m, t, t * 5); r = R(t - .10); c = Vector((r.x * .8, R(t).y - 8.6, r.z * .8 + 2.5)) + tiembla(t, .06); camara(c, R(t) + Vector((0, 6, .2 if V else .6)), 27 if V else 28, V, -.16 * math.sin(1.7 * t))
+        deriva(R, n, t, .95 * math.sin(1.7 * t + .4)); acelera(n, 1.25, t); fu(t); deriva(M, m, t, t * 5); r = R(t - .10); c = Vector((r.x * .8, R(t).y - 8.6, r.z * .8 + 2.5)) + tiembla(t, .06); camara(c, R(t) + Vector((0, 6, .2 if V else -.6)), 27 if V else 23, V, -.16 * math.sin(1.7 * t))
     return anima
 
 def misil_(V):     # 5 · tonel, el misil sigue derecho y revienta contra la roca
@@ -78,7 +78,7 @@ def salto(V):      # 12 · acelera a fondo y las estrellas se estiran
     def anima(t):
         k = max(0, t - 1.15); y = 55 * k ** 2 * 3 + 900 * max(0, k - .45) ** 2.2; vuela(n, (.25 * math.sin(2 * t), y, .1 * math.sin(3 * t)), (0, 1, 0), .10 * math.sin(2 * t)); acelera(n, 1 + 2.4 * S(.3, 1.2, t), t); L_ = 1 + 1500 * S(.95, 2.3, t) ** 2
         for o, r in E: o.scale = (r, r * L_, r)
-        c = Vector((.6 * (1 - S(.2, 1.4, t)), -9 + 1.2 * S(.2, 1.1, t) + min(60, y * .25), mz(2.6, .9, S(.1, 1.3, t)))) + tiembla(t, .02 + .14 * S(.4, 1.3, t)); camara(c, (0, y + 8, .2), mz(30, 20, S(1.1, 2.3, t)), V)
+        c = Vector((.6 * (1 - S(.2, 1.4, t)), -9 + 1.2 * S(.2, 1.1, t) + min(60, y * .25), mz(2.6, .9, S(.1, 1.3, t)))) + tiembla(t, .02 + .14 * S(.4, 1.3, t)); camara(c, (0, y + 8, .2 if V else mz(-.8, .2, S(.6, 1.3, t))), mz(30 if V else 22, 20, S(1.1, 2.3, t)), V)
     return anima
 
 def tunel(V):      # 13 · el hiperespacio, en bucle de 2 s: detrás de las pantallas de la 0.7
@@ -95,7 +95,7 @@ def tunel(V):      # 13 · el hiperespacio, en bucle de 2 s: detrás de las pant
 def _planeta():
     h, w = 1024, 2048; y = np.linspace(0, 1, h)[:, None]; a = fbm(h, w, 1, 40, 31, 1.4); b = fbm(h, w, 3, 300, 32, 1.2); f = y * 9 + .55 * a + .14 * b; k = .5 + .5 * np.sin(f * 2.6) * np.sin(f * 1.1 + 1); c = np.array([[.12, .20, .27], [.30, .42, .46], [.80, .66, .50], [.93, .87, .76]]); q = np.clip(k * 3, 0, 2.999); i = q.astype(int); r = (q - i)[..., None]; return (c[i] * (1 - r) + c[np.minimum(3, i + 1)] * r) * (.72 + .4 * b[..., None])
 def llegada(V):    # 14 · el puerto de Lurveta: la marca, del tamaño de una ciudad
-    cielo(.05, 1.6, .9); sol((.55, .55, -.42), 6, 'ffe4c4', .5); sol((-.8, .3, .3), .7, '4fa3d8', 4); n = nave(); z = (0, 430, 34 if V else 26)
+    cielo(.05, 1.6, .9); sol((.55, .55, -.42), 6, 'ffe4c4', .5); sol((-.8, .3, .3), .7, '4fa3d8', 4); n = nave(); z = (0, 430, 34) if V else (85, 640, 20)   # acostado, la estación va a la derecha y más lejos: a la izquierda entra el texto
     m = bpy.data.materials.new('pl'); m.use_nodes = True; N_, L_ = m.node_tree.nodes, m.node_tree.links; b = N_['Principled BSDF']; t_ = N_.new('ShaderNodeTexImage'); t_.image = imagen('planeta', _planeta, False); t_.projection = 'SPHERE'; tc = N_.new('ShaderNodeTexCoord'); L_.new(tc.outputs['Object'], t_.inputs[0]); L_.new(t_.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 1
     w = N_.new('ShaderNodeLayerWeight'); w.inputs[0].default_value = .22; L_.new(w.outputs['Fresnel'], b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value = (*lin('5fc0e8'), 1); p = bola(m, (-520 if V else -900, 2300, -780 if V else -560), 900 if V else 820, rot=(.25, .35, 0), n=90)
     e = vacio(None, z); R = 62; h = casco('dcd8cf', .055, .1); k = casco('3a3f49', .09, .3); aro(R, 7.4, h, e, a0=78, a1=366, n=160); [aro(R + d, 1.1, k, e, (0, -5.6, 0), 80, 364, 160) for d in (-4, 4)]; aro(R, .55, brillo('fff0d8', 5), e, (0, -7.6, 0), 79, 365, 160); bola(mat('ff8a2a', 'luz', luz=.75), (R * .74, 0, R * .74), 12.5, e, n=48); g = random.Random(4); vt = brillo('ffd9a0', 9)
@@ -105,7 +105,7 @@ def llegada(V):    # 14 · el puerto de Lurveta: la marca, del tamaño de una ci
     def anima(t):
         y = 38 * t - 1.15 * t * t; vuela(n, (.9 * math.sin(.7 * t) + (0 if V else -1.5), y, .3 * math.sin(.9 * t)), (.05 * math.cos(.7 * t), 1, .05), .16 * math.sin(.7 * t + .4)); acelera(n, mz(1.5, .8, S(0, 3, t)), t); e.rotation_euler = (0, 0, math.radians(mz(-9, 3, S(0, 10, t))))
         for o, x, zz, yy, v in T_: vuela(o, (x + v * t, yy, zz), (v, 0, 0))
-        c = Vector((.4, y - mz(9.5, 15, S(0, 7, t)), mz(1.9, 2.7, S(0, 7, t)))) + tiembla(t, .30 * math.exp(-t * 2.2)); camara(c, (0, y + 60, 9.5 if V else 3.6), 26 if V else 27, V)
+        c = Vector((.4, y - mz(9.5, 15, S(0, 7, t)), mz(1.9, 2.7, S(0, 7, t)))) + tiembla(t, .30 * math.exp(-t * 2.2)); camara(c, (0, y + 60, 9.5 if V else -1.2), 26 if V else 22, V)
     return anima
 
 # ── adentro de la nave (metros; la piloto mira a +y) ──
@@ -153,8 +153,8 @@ def _dentro(V, pide):
         mira = S(.35, .7, t) * (1 - S(2.35, 2.7, t)) if not pide else S(.05, .3, t) * (1 - S(1.7, 2.0, t)); po(t, (-6 - 20 * mira + 2 * math.sin(9 * t), 7 * math.sin(1.7 * t), (10 if pide else -6) * (1 - mira) * math.sin(1.4 * t + 1)), .9 * math.sin((1.5 if pide else 1.7) * t + .5), (-2 + 2.5 * math.sin(3.1 * t), 5 * math.sin(1.7 * t)))
         d = max([math.exp(-((t - ts) / .07) ** 2) for ts, _, _ in F]); ro.data.energy = 26 * d
         for o, ts, s, z in Y: vuela(o, (s * 1.9, -34 + 210 * (t - ts + .14), 1.2 + z) if t > ts - .3 else (0, -5000, 0), (0, 1, 0))
-        if pide: camara(Vector((mz(-.62, -.52, S(0, 2.2, t)), .98, 1.17)) + q, (0, .08, 1.10 if V else 1.12), 40 if V else 36, V, .05 * math.sin(2 * t), (0, .12, 1.19), 2.4)
-        else: camara(Vector((.20, mz(1.50, 1.28, S(0, 3, t)), 1.26)) + q, (.0, 0, 1.06 if V else 1.09), 40 if V else 38, V, -.06 * math.sin(1.7 * t), (0, .12, 1.19), 2.4)
+        if pide: camara(Vector((mz(-.62, -.52, S(0, 2.2, t)), .98 if V else 1.12, 1.17)) + q, (0, .08, 1.10 if V else .98), 40 if V else 21, V, .05 * math.sin(2 * t), (0, .12, 1.19), 2.4)
+        else: camara(Vector((.20, mz(1.50, 1.28, S(0, 3, t)), 1.26)) + q, (.0, 0, 1.06 if V else 1.01), 40 if V else 25, V, -.06 * math.sin(1.7 * t), (0, .12, 1.19), 2.4)
     return anima
 def cabina(V): return _dentro(V, False)
 def pide(V): return _dentro(V, True)
