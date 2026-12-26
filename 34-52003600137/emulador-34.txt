@@ -1,0 +1,165 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:57 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAHG0tG5vc4fbvD4fWGxgW6ManiCpQtP7QHT/2bqVkYEAUNN4iBtRQZazYe+fbzEPKP4psbenTLNJW4O5Q9wzkw1BJbE2xhAZnsZ+UCNUb76xQTd6mBd/sLzQrJQ95espZeXoISeXysC0e0zxAoJsyktwMJeIgeJ39h6yI9YeFZ/iPnsueooJiDlPyL2fM/s0iz3pCdg3468lmjEyOlzx8N9kKQ+kfpek/kBgtef1DUgn50V4XmMs2rN6rQE55cKbYt6lFr2hB95duhefJWs2S1LPJpuzHmd62yXVjSHsDHCvsbwCMNkA+A2DjERbsgxaq870PlFmOrMyngt1VkA7TsNmE5TGZIZl0+RjzJ7Na5f1NS7H/mDXJhCvg1xy1oVOHAi9txe1I6jrSfQFmvGH4pcaDc4o0eoW62ba/13SeratkQg6bgqzLRu09GaYmsCL05U7S4AosbLoXwOVl+ZWT+yuAAZMbowlT1HoZmcSbQa+51+ThEV4y2rRUBQjfaGrvLBCWA7dRlSclaQTwhTb05H8OiAWgs0RAHhyv6yV81VHmOHNb1D0oXf6vn7i/PXHI+DYkcewrqzNToXJP3gmbag7I0haHEJuEWEWvTb6AW/82SONwEmil+E+XqDPF09YaifP36WjZdt+S3RZmK/H0Em2d1lUaSKq0P9Q8mRQ0bUluYV+sgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fd2af801000 as it is in the protected range from 0x7fd20f800000 to 0x7fd2afa00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 41293 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.youtube][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 PAGINAS ===
+12-26 22:00:10.232  3674  3837 I ManosNexa: creaciones: no empezó (404 )
+12-26 22:00:10.233  3674  3837 I ManosNexa: paso: Eso es una página. Todavía no puedo crear páginas, modelos ni archivos. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?
+12-26 22:00:10.234  3674  3837 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:00:10.290  3674  3674 I ManosNexa: panel: página «sin plan»
+12-26 22:00:10.292  3674  3674 I ManosNexa: panel: dice «Eso es una página. Todavía no puedo crear páginas, modelos ni archivos. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?»
+12-26 22:00:15.783  3674  3837 I ManosNexa: paso: Listo.
+12-26 22:00:15.784  3674  3837 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:00:16.433  3674  3674 I ManosNexa: panel: dice «Listo.»
+12-26 22:00:17.225  3674  3837 I ManosNexa: creaciones: no empezó (402 PLAN)
+12-26 22:00:17.333  3674  3837 I ManosNexa: paso: Eso es una página. Crear páginas, modelos y archivos viene con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?
+12-26 22:00:17.334  3674  3837 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:00:18.072  3674  3674 I ManosNexa: panel: página «sin plan»
+12-26 22:00:18.078  3674  3674 I ManosNexa: panel: dice «Eso es una página. Crear páginas, modelos y archivos viene con Avanzado. Ahora mismo te lo puedo explicar hablando, sin plan. ¿Te lo explico?»
+12-26 22:00:25.367  3674  3837 I ManosNexa: paso: Lurveta es una plataforma para **creadores independientes**.
+12-26 22:00:25.376  3674  3837 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:00:26.221  3674  3674 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+--- SIN PLAN ---
+12-26 22:00:33.030  3674  3837 I ManosNexa: creaciones: empezó pagina
+12-26 22:00:33.031  3674  3837 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 22:00:33.032  3674  3837 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:00:34.686  3674  3674 I ManosNexa: panel: página «haciendo»
+12-26 22:00:34.793  3674  3674 I ManosNexa: panel: dice «Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.»
+12-26 22:00:35.222  3674  3674 I ManosNexa: creaciones: pantalla haciendo
+--- SE PIDE LA PAGINA ---
+celular apagado: si
+celular encendido otra vez
+Nexa volvió tras 2 s, proceso 1466; colgadas: 0
+avisos de la página: 2
+12-26 22:01:27.685  1466  2363 I ManosNexa: creaciones: pagina lista, se avisa
+12-26 22:01:40.219  1466  1466 I ManosNexa: panel: dice «Listo, hice la página del ciclo del agua para tu hermanito. Explica cuatro etapas: evaporación, condensación, precipitación y recolección. Al final hay tres preguntas para que repase. No falta nada. Di «ábrela» y te la muestro.»
+--- PAGINA LISTA AL ENCENDER ---
+enlaces tras el no: 0
+enlaces tras el sí: 1
+12-26 22:01:45.627  1466  2077 I ManosNexa: paso: Aquí está: el ciclo del agua.
+12-26 22:01:45.633  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:01:45.958  1466  1466 I ManosNexa: panel: página «lista»
+12-26 22:01:45.963  1466  1466 I ManosNexa: panel: dice «Aquí está: el ciclo del agua.»
+12-26 22:01:46.052  1466  1466 I ManosNexa: creaciones: pantalla lista
+12-26 22:01:55.007  1466  1466 I ManosNexa: creaciones: se ve
+12-26 22:01:55.266  1466  1466 I ManosNexa: creaciones: pantalla lista
+12-26 22:01:59.425  1466  1466 I ManosNexa: creaciones: se ve
+12-26 22:02:01.784  1466  4210 I ManosNexa: prueba: creación lista: "El ciclo del agua · scripts con red: function · ancho true"
+12-26 22:02:05.040  1466  4286 I ManosNexa: prueba: creación lista: 1
+12-26 22:02:08.091  1466  4315 I ManosNexa: prueba: creación lista: "sin red"
+12-26 22:02:11.870  1466  2077 I ManosNexa: paso: creación leída
+12-26 22:02:11.892  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:12.109  1466  1466 I ManosNexa: panel: página «leer»
+12-26 22:02:12.111  1466  1466 I ManosNexa: panel: dice «El ciclo del agua. El viaje que hace el agua una y otra vez, explicado para quinto grado. ¿Qué es? El agua de la Tierra nunca se queda quieta. Sube al cielo, forma nubes, cae y vuelve a empezar. El Sol es el motor: su calor pone el agua en movimiento. Las etapas. Evaporación: El Sol calienta mares, ríos y lagos. El agua se vuelve vapor y sube. Condensación: Arriba hace frío. Di «sigue» para oír el…»
+12-26 22:02:20.224  1466  2077 I ManosNexa: paso: Ya la cambio.
+12-26 22:02:20.225  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:20.633  1466  1466 I ManosNexa: creaciones: pantalla haciendo
+12-26 22:02:20.696  1466  1466 I ManosNexa: panel: página «haciendo»
+12-26 22:02:20.698  1466  1466 I ManosNexa: panel: dice «Ya la cambio.»
+12-26 22:02:26.777  1466  4400 I ManosNexa: creaciones: pagina lista, delante
+12-26 22:02:26.904  1466  1466 I ManosNexa: creaciones: pantalla cambio
+12-26 22:02:27.149  1466  1466 I ManosNexa: panel: página «creación»
+12-26 22:02:27.149  1466  1466 I ManosNexa: panel: dice «Listo, la cambié. Agregué: Un ejemplo con el río Bogotá.»
+12-26 22:02:38.729  1466  2077 I ManosNexa: paso: Listo, quedó como estaba antes. Aquí está: el ciclo del agua.
+12-26 22:02:38.734  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:39.178  1466  1466 I ManosNexa: creaciones: pantalla lista
+12-26 22:02:39.565  1466  1466 I ManosNexa: panel: página «lista»
+12-26 22:02:39.567  1466  1466 I ManosNexa: panel: dice «Listo, quedó como estaba antes. Aquí está: el ciclo del agua.»
+12-26 22:02:40.599  1466  1466 I ManosNexa: creaciones: se ve
+12-26 22:02:44.232  1466  2077 I ManosNexa: paso: ¿Creo el enlace? Quien lo tenga puede ver tu página, aunque no use Nexa. Se borra el 2 de enero y tu nombre no sale.
+12-26 22:02:44.235  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:44.245  1466  1466 I ManosNexa: creaciones: pantalla compartir
+12-26 22:02:44.673  1466  1466 I ManosNexa: panel: página «compartir»
+12-26 22:02:44.700  1466  1466 I ManosNexa: panel: dice «¿Creo el enlace? Quien lo tenga puede ver tu página, aunque no use Nexa. Se borra el 2 de enero y tu nombre no sale.»
+12-26 22:02:48.996  1466  2077 I ManosNexa: paso: Listo, no hice nada.
+12-26 22:02:48.996  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:49.331  1466  1466 I ManosNexa: panel: dice «Listo, no hice nada.»
+12-26 22:02:52.896  1466  2077 I ManosNexa: paso: ¿Creo el enlace? Quien lo tenga puede ver tu página, aunque no use Nexa. Se borra el 2 de enero y tu nombre no sale.
+12-26 22:02:52.900  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:53.169  1466  1466 I ManosNexa: creaciones: pantalla compartir
+12-26 22:02:53.254  1466  1466 I ManosNexa: panel: página «compartir»
+12-26 22:02:53.256  1466  1466 I ManosNexa: panel: dice «¿Creo el enlace? Quien lo tenga puede ver tu página, aunque no use Nexa. Se borra el 2 de enero y tu nombre no sale.»
+12-26 22:02:55.781  1466  2077 I ManosNexa: paso: Listo, ya está el enlace y lo dejé copiado. ¿A quién se lo mando?
+12-26 22:02:55.782  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:02:55.937  1466  1466 I ManosNexa: creaciones: pantalla lista
+12-26 22:02:55.992  1466  1466 I ManosNexa: panel: página «lista»
+12-26 22:02:56.037  1466  1466 I ManosNexa: panel: dice «Listo, ya está el enlace y lo dejé copiado. ¿A quién se lo mando?»
+12-26 22:02:57.906  1466  1466 I ManosNexa: creaciones: se ve
+12-26 22:02:59.758  1466  2077 I ManosNexa: paso: Listo.
+12-26 22:02:59.764  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:03:00.564  1466  1466 I ManosNexa: panel: dice «Listo.»
+12-26 22:03:07.988  1466  2077 I ManosNexa: paso: Listo, cerré el enlace. Ya nadie la puede ver con él.
+12-26 22:03:08.019  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:03:08.533  1466  1466 I ManosNexa: panel: dice «Listo, cerré el enlace. Ya nadie la puede ver con él.»
+--- LA PAGINA ---
+12-26 22:03:18.831  1466  2077 I ManosNexa: creaciones: empezó pagina
+12-26 22:03:18.832  1466  2077 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 22:03:18.838  1466  2077 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 22:03:19.364  1466  1466 I ManosNexa: creaciones: pantalla haciendo
+12-26 22:03:20.073  1466  1466 I ManosNexa: panel: página «haciendo»
+12-26 22:03:20.091  1466  1466 I ManosNexa: panel: dice «Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.»
+12-26 22:03:21.198  1466  5035 I ManosNexa: creaciones: pagina fallo, delante
+12-26 22:03:21.671  1466  1466 I ManosNexa: creaciones: pantalla haciendo
+12-26 22:03:21.877  1466  1466 I ManosNexa: panel: página «creación»
+12-26 22:03:21.878  1466  1466 I ManosNexa: panel: dice «No me salió la página. No me quedó bien esta vez. Dímelo con otras palabras o más corto.»
+--- NO SALE ---
