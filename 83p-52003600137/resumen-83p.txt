@@ -1,0 +1,4 @@
+✓ propone el carro y la portada, cada uno en su hueco
+✓ con el «sí» guarda los dos
+✓ al mostrar el día aceptado salen el carro y la portada
+TRAMO 83p: 3 bien · 0 mal

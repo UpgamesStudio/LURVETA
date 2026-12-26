@@ -1,0 +1,132 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:55 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAH2O6psrJaqSZqoFDOSAdeacdSn3axElncidH7E5PcOOELNJuD+EFLTfkKRYFaBuhAJxaLEyC5JXOMgams9+Mg3M12xjV6Q2EgK2T8SYBzLF//XpHYs6h2Hyq14YLGTYeg3EbjOLPOuEAqp3pUBOe1yNrQIByd+zomKbH8+6jygkXsT4WzPzreaplEqyZylJ/VJGtJaUMRNKjNijXWIyMyRWFQU2akfvXyXJLOBuiEP6WcYrknlDjvRotf0pePhQIL/JSuYpswJg0oNv1aRC98wSZ4zat/nZLnebjZFLw9D4k0mcjU/J0TOUCQmMbqLJCMooA6CD+3Xyt6/K6zU5EqwCX/yqW7PzjoDqDdu0fGkp/Cfiukjsv1Thald8aTftkP7bozSXtsyJxUZ9klY1gnMRZ6Mhh78oGjzEeD/jPfhRwG0ysx6l+zxR/pC5OG9JbvPnDjxnasm9EUomDjQauLElQm6RzPya6IXx+DkDdiwUJNx9QRsGiOyqJnADTs/l4+VjT4D1YhZDLutWzWA9ChYDtO5EwG60fYVdx2GAsbrie6DpcHeKtmcDfIH7bFV6qOjl+lU5ZpT5Ze1a87FGFzxKEOkgJl5RG6Rm6NZdfV3KGwOGZy0dNd3ZLRb0yg69DLUKZmJMYhNcIroWLY8ZILpsbCTTHVM44kAbLt60QyZFCVCcFQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fbb94c01000 as it is in the protected range from 0x7fbaf4c00000 to 0x7fbb94e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31529 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: 'adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.as][com.google.android.apps.nexuslauncher][com.android.systemui][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+hora del celular: 07:57
+calendario 1, reunión 1
+=== 0.7 TU DIA ARMADO ===
+12-27 07:57:35.254  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:57:35.955  4248  4319 I ManosNexa: recordatorios: guardado uno, suena en 21744 s
+12-27 07:57:36.023  4248  4319 I ManosNexa: paso: (recordatorio: no se registra)
+12-27 07:57:36.123  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:57:37.327  4248  4248 I ManosNexa: panel: dice «Listo. Hoy a las 2:00 de la tarde te recuerdo: pagar la luz.»
+12-27 07:57:38.414  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:57:38.416  4248  4248 I ManosNexa: panel: tono de fin
+12-27 07:57:41.161  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:57:41.167  4248  4319 I ManosNexa: dia: pendientes, van 1
+12-27 07:57:41.167  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:57:41.171  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:57:41.553  4248  4248 I ManosNexa: panel: dice «Listo. Entregar la portada queda de pendiente. Di «organízame el día» y te busco hueco.»
+12-27 07:57:43.761  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:57:43.763  4248  4248 I ManosNexa: panel: tono de fin
+--- EMPIEZA ---
+12-27 07:57:49.487  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:57:50.504  4248  4319 I ManosNexa: dia: armado, 3 con hora, 2 en su hueco, 0 por fuera
+12-27 07:57:50.512  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:57:50.517  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:57:51.288  4248  4248 I ManosNexa: panel: página «tu día»
+12-27 07:57:51.315  4248  4248 I ManosNexa: panel: dice «Hoy tienes tres cosas y te caben dos más. A las 9 de la mañana, reunión con Laura. A las 10 y media de la mañana te propongo lavar el carro. A las 2 de la tarde, pagar la luz. A las 2 y media de la tarde te propongo entregar la portada. A las 5 de la tarde, recoger el paquete. ¿Lo dejo así?»
+12-27 07:57:56.406  4248  4248 I ManosNexa: panel: tono de fin
+12-27 07:57:56.930  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:57:56.935  4248  4319 I ManosNexa: recordatorios: guardado uno, suena en 9123 s
+12-27 07:57:57.150  4248  4319 I ManosNexa: recordatorios: guardado uno, suena en 23522 s
+12-27 07:57:57.246  4248  4319 I ManosNexa: dia: aceptado, 2 recordatorios nuevos y 0 movidos
+12-27 07:57:57.248  4248  4319 I ManosNexa: dia: miro si algo se corre
+12-27 07:57:57.248  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:57:57.249  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:57:57.770  4248  4248 I ManosNexa: panel: dice «Listo, te recuerdo cada cosa a su hora.»
+12-27 07:58:00.696  4248  4248 I ManosNexa: prueba: día pendientes 0, plan 2 cosas
+12-27 07:58:03.311  4248  4248 I ManosNexa: panel: pregunta si necesita algo más
+12-27 07:58:03.312  4248  4248 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 07:58:03.801  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:58:03.809  4248  4248 I ManosNexa: panel: tono de fin
+--- ACEPTA ---
+12-27 07:58:07.273  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:58:07.300  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:58:07.304  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:58:08.137  4248  4248 I ManosNexa: panel: página «tu día»
+12-27 07:58:08.249  4248  4248 I ManosNexa: panel: dice «Hoy tienes cinco cosas. A las 9 de la mañana, reunión con Laura. A las 10 y media de la mañana, lavar el carro. A las 2 de la tarde, pagar la luz. A las 2 y media de la tarde, entregar la portada. A las 5 de la tarde, recoger el paquete.»
+12-27 07:58:13.060  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:58:13.063  4248  4248 I ManosNexa: panel: tono de fin
+--- SIGUE EN LA LISTA ---
+12-27 07:58:16.375  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:58:16.396  4248  4319 I ManosNexa: dia: sacada una, quedan 1
+12-27 07:58:16.397  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:58:16.399  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:58:16.729  4248  4248 I ManosNexa: panel: dice «Listo, quité lavar el carro de tu día y su recordatorio.»
+12-27 07:58:20.028  4248  4248 I ManosNexa: panel: tono de fin
+12-27 07:58:20.649  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:58:20.650  4248  4319 I ManosNexa: paso: No te estaba preguntando nada. Dime qué hago.
+12-27 07:58:20.651  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:58:20.815  4248  4248 I ManosNexa: panel: dice «No te estaba preguntando nada. Dime qué hago.»
+12-27 07:58:23.265  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:58:23.275  4248  4248 I ManosNexa: panel: tono de fin
+12-27 07:58:26.469  4248  4248 I ManosNexa: panel: pedido aceptado
+12-27 07:58:26.499  4248  4319 I ManosNexa: paso: (dia: no se registra)
+12-27 07:58:26.501  4248  4319 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 07:58:26.754  4248  4248 I ManosNexa: panel: página «tu día»
+12-27 07:58:26.754  4248  4248 I ManosNexa: panel: dice «Hoy tienes cuatro cosas. A las 9 de la mañana, reunión con Laura. A las 2 de la tarde, pagar la luz. A las 2 y media de la tarde, entregar la portada. A las 5 de la tarde, recoger el paquete.»
+12-27 07:58:32.417  4248  4248 I ManosNexa: panel: callada por la persona
+12-27 07:58:32.419  4248  4248 I ManosNexa: panel: tono de fin
+12-27 07:58:35.367  4248  4248 I ManosNexa: prueba: día pendientes 0, plan 1 cosas
+--- SE QUITA ---
