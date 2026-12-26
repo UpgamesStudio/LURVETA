@@ -2,7 +2,7 @@
 # (láminas 13 y 15), pedidos como habla la gente. Los números del servidor de prueba son los mismos de las láminas.
 preparar
 P='paso:|fin ok|panel: dice|panel: página|creador:|prueba: día a las'
-creador() { curl -s "http://localhost:8787/prueba/creador?$1" > /dev/null; }
+creador() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/creador?$1"; echo; }
 gancho "--es oido_prueba 1" 1
 $ADB shell input keyevent 3; sleep 2
 $ADB logcat -c || true
@@ -65,7 +65,7 @@ creador plan=1
 marca 'SIN PLAN' "$P" 40; $ADB logcat -c || true
 
 # 7. Publicar a una hora (lámina 13-4): el borrador queda guardado, a su hora pregunta, y sin el «sí» no sube nada
-PL="$P|luego:|prueba: para más tarde"
+PL="$P|luego:|prueba: para más tarde|panel: hoja"
 $ADB shell appops set com.lurveta.nexa MANAGE_EXTERNAL_STORAGE allow || true
 $ADB shell "dd if=/dev/urandom of=/sdcard/Download/musica.apk bs=1024 count=300" || true
 SV="$S/servidor-prueba${SUFIJO}.txt"; subidas() { grep -c 'POST /items/add' "$SV" || true; }

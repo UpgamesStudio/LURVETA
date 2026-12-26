@@ -4,7 +4,7 @@ ok "en «Te escucho», «y ahora el otro» pone otro audio de Mamita (lo entiend
 ok "«y ella k dijo» (con el dictado mal) lee los mensajes de Mamita" "tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -q 'panel: dice «Mamita escribió'"
 ok "«y de nati» lee los de Nati, y «repítelo» lo repite" "[ \$(tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -c 'panel: dice «Nati escribió') -ge 2 ] && tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -q 'hilo: lo entendí con lo anterior (hilo)'"
 ok "«no a mamita» corrige la persona" "[ \$(tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -c 'panel: dice «Mamita escribió') -ge 2 ]"
-ok "toda esa conversación fue sin repetir «nexa»" "[ \$(tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -c 'conversación: abierta') -ge 6 ]"
+ok "toda esa conversación fue sin repetir «nexa»" "[ \$(tramo '$T0' 'AUDIOS Y MENSAJES ---' | grep -c 'seguía oyendo sin «nexa»: sí') -ge 7 ]"
 ok "cerrar el panel y volver poco después sigue el hilo («y ahora el otro» es otro audio)" "tramo 'AUDIOS Y MENSAJES ---' 'CERRAR Y VOLVER ---' | grep -q 'hilo: lo entendí con lo anterior (mensajes)' && tramo 'AUDIOS Y MENSAJES ---' 'CERRAR Y VOLVER ---' | grep -q 'WAREAL REPRODUCE'"
 ok "«más», «bájale», «un poco más» siguen con el volumen y el brillo" "[ \$(tramo 'CERRAR Y VOLVER ---' 'MEZCLA ---' | grep -c 'hilo: lo entendí con lo anterior (volumen)') -ge 2 ] && tramo 'CERRAR Y VOLVER ---' 'MEZCLA ---' | grep -q 'hilo: lo entendí con lo anterior (brillo)'"
 ok "la charla ya no lleva la instrucción de la voz en el mensaje, y sabe lo hecho en el teléfono" "grep 'a la charla:' $E | grep -q 'Antes, en el teléfono:' && ! grep 'a la charla:' $E | grep -q 'Responde en una o dos frases cortas'"

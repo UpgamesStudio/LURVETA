@@ -181,6 +181,13 @@ http.createServer((req, res) => {
       if (!ult || ult.quien !== 'ellos') return json(400, { ok: false });
       const r = (respuesta, extra = {}) => json(200, { ok: true, respuesta, urgente: false, motivo: '', resumen: texto.slice(0, 200), fin: false, aviso: false, ...extra });
       if (deNexa >= 5) return r(null, { fin: true });
+      // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
+      if (d.trato) {
+        const q = d.trato, hola = `Hola${q.carino && n ? `, ${n}` : ''}. Soy Nexa, la asistente de ${DUENO}.`; console.log('   trato:', JSON.stringify(q));
+        if (q.dato && /cu[aá]nto|precio/i.test(texto)) return r(`${ya ? '' : `${hola} `}Sobre eso ${ya ? `${DUENO} ` : ''}me dejó dicho: ${q.dato}.`, { motivo: 'pregunta el precio' });
+        if (q.recado) return r(`${hola} ${q.usted ? 'Recibí su mensaje' : 'Recibí tu mensaje'} y se lo paso.`, { fin: true, motivo: texto });
+        if (!ya) return r(q.usted ? `${hola} ¿Qué necesita? Se lo paso.` : `Hola, ${n}. Soy Nexa, la asistente de ${DUENO}. Ahorita está ocupado, pero me dejó pendiente de ti. ¿Le digo algo, o es urgente?`);
+      }
       if (/respuesta automatica|gracias por escribirnos/i.test(texto)) return r(null, { fin: true, motivo: 'respuesta automática' });
       if (deNexa >= 4) return r(fam ? `Ya le dejé todo dicho, ${n}. Él te escribe apenas pueda.` : `Ya le dejé todo a ${DUENO}. Él te escribe apenas pueda.`, { fin: true });
       if (/urgente|llaves/i.test(texto)) return r(fam ? `Le estoy avisando a ${DUENO} ahora mismo, ${n}. Si es una emergencia, llama también al 123.` : `Entiendo que es urgente. Le estoy avisando a ${DUENO} ahora mismo. Si es una emergencia, llama también al 123.`,

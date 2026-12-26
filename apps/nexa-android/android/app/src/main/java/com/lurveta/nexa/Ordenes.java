@@ -774,6 +774,9 @@ final class Ordenes {
         Matcher sos = SOS.matcher(todo);
         if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
         // 0.6, punto 41: «responde mis mensajes mientras estoy en el gym», «ya volví», «Nati es mi hermana». La frase va entera
+        // 0.7, lámina 13-5: el horario y el trato para cada quien
+        String trato = Trato.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
+        if (trato != null) return "[" + trato + "]";
         String ausencia = Ausencia.entender(todo, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
         if (ausencia != null) return "[" + ausencia + "]";
         // Recordatorios y citas: la frase va entera, porque trae comas e «y» que no son órdenes aparte («…, recuérdamelo»)

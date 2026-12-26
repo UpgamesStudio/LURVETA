@@ -116,10 +116,11 @@ final class LuegoNexa {
         return no("No pude hacer eso ahora.");
     }
     /** null si el plan lo trae; si no, lo que se dice. En la versión de prueba no hay planes. */
-    private static String sinPlan(ManosNexa m) {
+    private static String sinPlan(ManosNexa m) { return sinPlan(m, "publicar_luego", "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis: di «publícala».", "No pude mirar tu plan ahora. Si quieres, la publico de una vez."); }
+    static String sinPlan(ManosNexa m, String funcion, String falta, String fallo) {
         if (!BuildConfig.PUBLICA) return null;
-        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000); if (r.status != 200) return "No pude mirar tu plan ahora. Si quieres, la publico de una vez.";
-        JSONArray f = r.json.optJSONArray("funciones"); for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && "publicar_luego".equals(x.optString("id")) && x.optBoolean("incluida")) return null; }
-        return "Dejar una publicación para una hora viene con Avanzado. Publicarla ahora es gratis: di «publícala».";
+        Red.Respuesta r = Red.pedir(m, "GET", "/nexus/app/plan", null, 12000); if (r.status != 200) return fallo;
+        JSONArray f = r.json.optJSONArray("funciones"); for (int i = 0; f != null && i < f.length(); i++) { JSONObject x = f.optJSONObject(i); if (x != null && funcion.equals(x.optString("id")) && x.optBoolean("incluida")) return null; }
+        return falta;
     }
 }

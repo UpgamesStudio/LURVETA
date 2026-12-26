@@ -7,6 +7,8 @@ S="${SALIDA:-$RUNNER_TEMP/salida}"
 [ "$T" = "04" ] && SUFIJO="" || SUFIJO="-$T"
 cd "$S" || exit 1
 E="emulador$SUFIJO.txt"; touch "$E"
+# Lo que la prueba escribe cuando algo no llegó repite el texto que esperaba: no cuenta como dicho
+grep -v "NO LLEGÓ A TIEMPO" "$E" > "$RUNNER_TEMP/dicho$SUFIJO.txt" || true; E="$RUNNER_TEMP/dicho$SUFIJO.txt"
 bien=0; mal=0
 ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else echo "✗ $1"; mal=$((mal+1)); fi; }
 tramo() { sed -n "/$1/,/$2/p" "$E"; }

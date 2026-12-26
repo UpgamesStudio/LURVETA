@@ -128,7 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
-        EncargosNexa.programar(this); CreadorNexa.programar(this); LuegoNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this);
+        EncargosNexa.programar(this); CreadorNexa.programar(this); LuegoNexa.programar(this); TratoNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -1296,6 +1296,7 @@ public class ManosNexa extends AccessibilityService {
                     }
                     publicacion = null; throw new IllegalStateException("pedido nuevo");
                 }
+                if ("trato".equals(e.optString("tipo"))) { String sigue = TratoNexa.respuesta(this, e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 if ("creador".equals(e.optString("tipo"))) { String sigue = CreadorNexa.respuesta(e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 // 0.7, lámina 14: «¿lo empiezo?», «¿qué le cambio?», «¿te lo busco ahora?», «¿lo borro?»
                 if ("encargo".equals(e.optString("tipo"))) {
@@ -4036,6 +4037,7 @@ public class ManosNexa extends AccessibilityService {
         String accion = a.optString("accion");
         long ahora = ContestoNexa.ahora();
         Ausencia x = ContestoNexa.estado(this);
+        if (TratoNexa.es(accion)) return TratoNexa.hacer(this, a);
         switch (accion) {
             case "familia": {
                 String quien = ContestoNexa.nombre(Ausencia.clave(a.optString("quien")));
@@ -4078,7 +4080,7 @@ public class ManosNexa extends AccessibilityService {
                     if (ContestoNexa.resumenPendiente(this) != null) return resumenAusencia(false);
                     return new Hecho(tipo, true, "No estaba contestando por ti.");
                 }
-                ContestoNexa.terminar(this);
+                ContestoNexa.terminar(this); TratoNexa.salta(this);
                 return resumenAusencia(false);
             }
             case "resumen": return resumenAusencia(a.optBoolean("solo"));
@@ -4544,7 +4546,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     // Sin el acceso a notificaciones no hay nada que leer: se dice cómo darlo (y se abre esa pantalla si se puede)
-    private Hecho sinAccesoAMensajes(String tipo) {
+    Hecho sinAccesoAMensajes(String tipo) {
         if (MensajesNexa.permitido(this)) {
             if (MensajesNexa.viva != null) return null;
             try { if (Build.VERSION.SDK_INT >= 24) android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(this, MensajesNexa.class)); } catch (Exception ignorada) { /* se conectará sola */ }

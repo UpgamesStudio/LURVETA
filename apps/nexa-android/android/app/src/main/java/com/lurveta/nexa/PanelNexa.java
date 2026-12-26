@@ -427,6 +427,10 @@ final class PanelNexa {
                     return;
                 }
             }
+            // 0.7: «espera» (o «mándalo ya») dicho encima, mientras todavía avisa que lo va a enviar, vale como el botón de su hoja
+            if (alOir == null && tocarHoja != null && ManosNexa.norma(t).matches("(?:nexa )?(?:no|(?:no )*(?:espera|esperate|espere|esperame|cancela|cancelalo|cancelar|para|parale|detente|detenlo|alto|quieto|todavia no|aun no|no lo (?:envies|mandes|hagas)|cambialo|cambia)|(?:mandalo|envialo|hazlo)(?: ya)?|enviar ya|ya)(?: .{0,20})?")) {
+                Registro.i(TAG, "panel: lo dijo encima del aviso, cuenta desde ya"); cortado = null; trasCortado = null; tocado(t); return;
+            }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             // 0.6.11: le hablaron encima mientras decía algo y no era para ella (ruido, la tele, nada): sigue donde iba, sin tono
@@ -2396,7 +2400,7 @@ final class PanelNexa {
             ui.removeCallbacks(autoCierre);
             fallos = 0;
             // Lo que no se dice (ya está sonando el audio que la persona pidió oír): se muestra y nada más
-            if (r.optBoolean("mudo")) { if (pruebaOido) Registro.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); return; }
+            if (r.optBoolean("mudo")) { if (pruebaOido) Registro.i(TAG, "panel: muestra sin decir"); ui.postDelayed(autoCierre, 5000); if (frase(r).startsWith("Suena")) oirTrasAudio(++trasAudio, 0); return; }
             // Si Nexa preguntó algo («¿a cuál?», «dime qué le escribo»), vuelve a escuchar sola al terminar de hablar
             final boolean pregunta = r.optBoolean("espera");
             // Una pregunta con algo sonando en el teléfono: se pide que pare un momento, para que el «sí» sea de la persona y no del video
@@ -2410,6 +2414,16 @@ final class PanelNexa {
                 else if (!seguir()) ui.postDelayed(autoCierre, dial != null ? 12000 : 6000);
             });
         });
+    }
+
+    // 0.7: al acabarse el audio que pidió oír, vuelve a oír una vez, callada: «y ahora el otro» va sin repetir «nexa»
+    private int trasAudio;
+    private void oirTrasAudio(final int turno, final int vez) {
+        ui.postDelayed(() -> {
+            if (turno != trasAudio || vez > 300 || s.ocupado() || abierta || alOir != null || s.callado() || bloqueada() || enLlamada() || escribiendo) return;
+            if (vez < 4 || suenaAlgo()) { oirTrasAudio(turno, vez + 1); return; }
+            if (panel == null && !armar()) return; ui.removeCallbacks(autoCierre); seguir();
+        }, 1000);
     }
 
     static final String ALGO_MAS = "¿Necesitas algo más?";
