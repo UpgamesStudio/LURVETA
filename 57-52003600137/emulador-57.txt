@@ -1,0 +1,153 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:22 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAH2MlKors+U7kRuyqhTOWXRBKcfdobR5OhSfAtCikQUWsiQLil6usMNi4j8z3uVduj0wH6ZFbLuEjqY7l9E1/O0IBTjmWNlM0Ik5lL3v38a283Agu1iLl3d902gl7lrKT1TS8n+P5123us8Qg0MtbOK5eSYJy6bYXaoTsPb92nGpOGIa4Un+zy/zDHeYt2sQcSVppZLNamrEaQ98/owesKe7LuBOG8mzJmfeLk/c4LO47qNxfhcUNKvtH9O3UCnwS4BD7QZb85sCNa9NT4L7EMIp4qe/NznRJYbznwE0lI7KPJH1LVvcEfD0tJ7DnJwt0kFZUbtEyrt+TN+JQj9dpgzQEYLM+pYSACEEudVUFVVWw4TyWisJTtc654tI8WXVRhwmEUa6MUZViU5L6ZNZcYicg8LIqs5nm48Qp3nxRymXT9VMTKQoX2kxnxQ3H/YTBKTnesKL47y1AuSOQK2MjXACDwJMhlcqBIcQK4/FHo2XXWEEkDTqH02lBdB7W6GwkSbmZNaW+Cspnb1/uo8uoaMWezNM6bAAIEOvRFaisR3zqFk/OU0YJpqeGcPHOG7Oxq4wSG+Bi6IbjATAB4AXE61qi7JawAUN84DFjlrjBtCb/W+oYvH7EQj5bzK0ZvQcs5tGV/1VEcUVdOyWNCi0nbH95pe01BWSYp1MqNR/hIvAdQyaQgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fe53a401000 as it is in the protected range from 0x7fe49a400000 to 0x7fe53a600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31268 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.contacts][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LO QUE ESPERA NO SE PIERDE ===
+mientras habla: hechas 0, brillo 200
+al terminar: hechas 1, brillo 200
+12-26 21:25:16.822  4537  4560 I ManosNexa: paso: Son las 9:25 de la noche
+12-26 21:25:16.823  4537  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:25:16.842  4537  4537 I ManosNexa: panel: dice «Son las 9:25 de la noche.»
+12-26 21:25:18.598  4537  4537 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:25:22.298  4537  4537 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:25:22.696  4537  4537 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 21:25:33.031  4537  4560 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 21:25:33.031  4537  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:25:33.606  4537  4537 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- ESPERA ---
+ya no era así: hechas 0, brillo 200, avisos 3
+12-26 21:26:39.732  4537  4560 I ManosNexa: paso: Son las 9:26 de la noche
+12-26 21:26:39.732  4537  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:26:39.749  4537  4537 I ManosNexa: panel: dice «Son las 9:26 de la noche.»
+12-26 21:26:41.191  4537  4537 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:26:43.878  4537  4537 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:26:47.535  4537  4537 I ManosNexa: automáticas: no alcancé (con:audifonos, ya no era así), queda en la notificación
+--- YA NO ---
+mientras habla: dichas 0
+al terminar: dichas 1
+12-26 21:27:59.683  4537  4560 I ManosNexa: paso: Son las 9:27 de la noche
+12-26 21:27:59.684  4537  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:27:59.705  4537  4537 I ManosNexa: panel: dice «Son las 9:27 de la noche.»
+12-26 21:28:01.180  4537  4537 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:28:04.718  4537  4537 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 21:28:04.831  4537  4537 I ManosNexa: panel: dice «Conectaste los audífonos. Tomar agua.»
+12-26 21:28:08.047  4537  4537 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:28:14.779  4537  4537 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 21:28:14.804  4537  4537 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+--- RECUERDA ---
+tras cerrarse: dichas 1
+12-26 21:29:27.971  4537  4560 I ManosNexa: paso: Son las 9:29 de la noche
+12-26 21:29:27.972  4537  4560 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:29:28.015  4537  4537 I ManosNexa: panel: dice «Son las 9:29 de la noche.»
+12-26 21:29:29.503  4537  4537 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 21:29:32.183  4537  4537 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:29:40.002  6686  6686 I ManosNexa: automáticas: retomo la fila, van 2
+12-26 21:29:40.010  6686  6686 I ManosNexa: automáticas: no alcancé (con:audifonos, muy tarde), queda en la notificación
+12-26 21:29:40.012  6686  6686 I ManosNexa: automáticas: ahora no (encima de un banco), espero
+12-26 21:29:43.113  6686  6686 I ManosNexa: automáticas: retomo la fila, van 1
+12-26 21:29:43.118  6686  6686 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 21:29:43.186  6686  6686 I ManosNexa: panel: dice «Conectaste los audífonos. Cerrar la ventana.»
+--- SE CERRO ---
+en la conversación: dicho 1
+12-26 21:29:57.102  6686  6764 I ManosNexa: recordatorios: guardado uno, suena en 59 s
+12-26 21:29:57.116  6686  6764 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 21:29:57.116  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:29:57.190  6686  6686 I ManosNexa: panel: dice «Listo. En 1 minuto, a las 9:30 de la noche, te recuerdo: apagar el horno.»
+12-26 21:30:38.550  6686  6764 I ManosNexa: paso: Son las 9:30 de la noche
+12-26 21:30:38.550  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:38.564  6686  6686 I ManosNexa: panel: dice «Son las 9:30 de la noche.»
+12-26 21:30:42.959  6686  6686 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:30:44.229  6686  6764 I ManosNexa: paso: Son las 9:30 de la noche
+12-26 21:30:44.234  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:44.403  6686  6686 I ManosNexa: panel: dice «Son las 9:30 de la noche.»
+12-26 21:30:48.629  6686  6686 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:30:49.685  6686  6764 I ManosNexa: paso: Son las 9:30 de la noche
+12-26 21:30:49.685  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:49.778  6686  6686 I ManosNexa: panel: dice «Son las 9:30 de la noche.»
+12-26 21:30:53.997  6686  6686 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:30:55.256  6686  6764 I ManosNexa: paso: Son las 9:30 de la noche
+12-26 21:30:55.256  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:30:55.329  6686  6686 I ManosNexa: panel: dice «Son las 9:30 de la noche.»
+12-26 21:30:57.256  6686  6686 I ManosNexa: recordatorios: suena
+12-26 21:30:57.316  6686  6686 I ManosNexa: recordatorios: Nexa está hablando con la persona, espero
+12-26 21:30:59.772  6686  6686 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 21:31:05.195  6686  6686 I ManosNexa: panel: dice «Recordatorio: apagar el horno. Di «listo», o «en 10 minutos» para más tarde.»
+--- RECORDATORIO ---
+vencido: dichas 1, brillo 200
+12-26 21:32:20.952  6686  7074 I ManosNexa: automáticas: el plan ya no las trae, en pausa
+12-26 21:32:20.955  6686  6686 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 21:32:21.015  6686  6686 I ManosNexa: panel: dice «Conectaste los audífonos. Estirar la espalda.»
+12-26 21:32:31.296  6686  6686 I ManosNexa: panel: dice «Tu plan terminó, así que dejé en pausa tus rutinas. No borré ninguna: si lo renuevas, vuelven como estaban. Las que te leen o te avisan algo siguen igual.»
+--- VENCIDO ---
+--- FIN LO QUE ESPERA ---
+12-26 21:32:40.636  6686  6764 I ManosNexa: plan: el servidor aún no enciende rutinas_solas
+12-26 21:32:40.663  6686  6764 I ManosNexa: paso: Todavía no puedo hacer eso. Si me lo pides en el momento, lo hago siempre.
+12-26 21:32:40.664  6686  6764 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 21:32:41.224  6686  6686 I ManosNexa: panel: dice «Todavía no puedo hacer eso. Si me lo pides en el momento, lo hago siempre.»
+--- APAGADA SOLAS ---
+12-26 21:32:47.576  6686  6686 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 21:32:49.461  6686  6764 I ManosNexa: plan: el servidor aún no enciende varios_equipos
+12-26 21:32:49.465  6686  6764 I ManosNexa: paso: Todavía no puedo hacer eso. Si me pides algo en el momento, lo hago siempre.
+12-26 21:32:49.470  6686  6764 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:32:49.622  6686  6686 I ManosNexa: panel: dice «Todavía no puedo hacer eso. Si me pides algo en el momento, lo hago siempre.»
+--- APAGADA CELULARES ---
