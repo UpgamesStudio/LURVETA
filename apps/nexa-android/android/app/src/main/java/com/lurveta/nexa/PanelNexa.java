@@ -254,6 +254,17 @@ final class PanelNexa {
         });
     }
 
+    /** 0.7: una pregunta que ella empieza («la reunión se corrió, ¿la paso?»): la hace, y oye la respuesta sin que haya que decir «nexa». Si nadie contesta, no insiste ni suena: la hoja se queda un rato y el «nexa, sí» todavía vale. */
+    void anunciarPregunta(final String texto, final Tarjeta t) {
+        ui.post(() -> {
+            if (t == null || bloqueada()) { anunciar(texto, t); return; }
+            ui.removeCallbacks(autoCierre); soltarOido(); alOir = null; vestir(t); if (panel == null) armar();
+            callada = false; fallos = 0; quedaHoja = t.cuido ? 60000 : 20000;      // la habían callado antes: esta es otra conversación, y lo que contesten cuenta
+            avisar(texto, () -> { if (panel == null) return; oyePregunta = true; escuchar(); });
+        });
+    }
+    private int quedaHoja;
+
     /** 0.7: la página sola, sin voz: la app ya dijo la respuesta. */
     void ver(final Tarjeta t) { ui.post(() -> { if (bloqueada()) return; ui.removeCallbacks(autoCierre); vestir(t); if (panel == null) armar(); ui.postDelayed(autoCierre, 60000); }); }
 
@@ -808,6 +819,7 @@ final class PanelNexa {
 
     /** Cambia la forma del panel si hace falta: lo quita y el siguiente armar() lo pone con la nueva. */
     private void vestir(Tarjeta t) {
+        quedaHoja = 0;
         if (t != null && !t.simple) quitarDial();      // una pregunta con su tarjeta ocupa la pantalla: el dial se aparta
         if (t == tarjeta) return;
         if (panel != null) { quitar(panel); panel = null; estado = null; campo = null; escribiendo = false; teclado = false; }
@@ -2707,6 +2719,7 @@ final class PanelNexa {
         if (s.emergencia != null && s.emergencia.insiste(false)) { s.soltarEspera(); return; }      // la línea de emergencias sí se pregunta otra vez
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
+        if (quedaHoja > 0 && panel != null) { int q = quedaHoja; quedaHoja = 0; oyePregunta = false; Registro.i(TAG, "panel: no contestó, la hoja se queda un rato y no oigo más"); EscuchaNexa.pausa(false); ui.removeCallbacks(autoCierre); ui.postDelayed(autoCierre, q); return; }
         fallos = Math.max(fallos + 1, 2);
         finCallado = !pidieron && !oyePregunta && !hojaPorToque && !conTalkBack();
         oyePregunta = false; faltaTexto = false;
