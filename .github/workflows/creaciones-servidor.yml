@@ -7,6 +7,23 @@ on:
       - 'modulos/creaciones/**'
       - 'rutas/creaciones.js'
       - 'test/creaciones*.test.js'
+      - 'modulos/nexus/planApp.js'
+      - 'rutas/casa.js'
+      - 'rutas/nexaCreador.js'
+      - 'test/nexaPlanesReal.test.js'
+      - 'modulos/nexus/bolsa.js'
+      - 'test/nexaBolsa.test.js'
+      - 'test/nexaUso.test.js'
+      - 'modulos/nexus/topeDia.js'
+      - 'test/nexaTopeDia.test.js'
+      - 'modulos/nexus/grupos.js'
+      - 'test/nexaGrupos.test.js'
+      - 'modulos/nexus/ayuda.js'
+      - 'modulos/nexus/ayudaFrases.js'
+      - 'modulos/nexus/ayuda-frases.json'
+      - 'test/nexaAyuda.test.js'
+      - 'test/nexaAyudaTopes.test.js'
+      - 'test/nexaPausas.test.js'
       - '.github/workflows/creaciones-servidor.yml'
 permissions:
   contents: read
@@ -16,7 +33,7 @@ concurrency:
 jobs:
   creaciones:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -26,3 +43,34 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node test/creaciones.test.js
       - run: node test/creaciones.mongo.test.js
+      # «Tu uso de Nexa» encendida, y lo de siempre con ella apagada
+      - run: node test/nexaBolsa.test.js
+      # …y dicha en porcentaje: ningún número de mensajes en planes, avisos, web ni Términos
+      - run: node test/nexaUso.test.js
+      - run: node test/nexaTopeDia.test.js
+      - run: node test/nexaGrupos.test.js
+      - run: node test/nexaAyuda.test.js
+      - run: node test/nexaAyudaTopes.test.js
+      - run: node test/nexaPausas.test.js
+      - run: node test/nexaPremium.test.js
+      - run: node test/nexaPantalla.test.js
+      - run: node test/nexaApp06.test.js
+      # La app 0.6 con lo que se enciende el día de la salida
+      - run: node test/nexaApp06.test.js
+        env:
+          DIA_SALIDA: '1'
+      - run: node test/nexaCuenta.test.js
+      - run: node test/nexus.test.js
+      - run: node test/academy.test.js
+      - run: node test/blogs.test.js
+      - run: node test/casa.test.js
+      # Cada función de los planes contra el servidor entero, y las que miran quién puede usarla
+      - run: node test/nexaPlanesReal.test.js
+      - run: node test/nexaSalida.test.js
+      - run: node test/nexaPlanApp.test.js
+      - run: node test/nexaCreador.test.js
+      - run: node test/nexaVarios.test.js
+      - run: node test/nexaLurveta.test.js
+      - run: node test/nexaEncargos.test.js
+      - run: node test/nexaAtender.test.js
+      - run: node test/nexaAusencia.test.js

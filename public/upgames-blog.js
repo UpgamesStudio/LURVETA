@@ -68,18 +68,21 @@ async function ocupado(boton, tarea) {
 /** Error para el usuario; si es el límite del plan gratis de Nexa, ofrece Premium en vez de un aviso suelto. */
 function avisarError(e) {
   if (e.code !== 'LIMITE') return toast(e.message, true);
-  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> tienes 50 usos de Nexa cada 3 horas (hasta 700 por semana), temas exclusivos y tu blog sin la marca de Lurveta.</p>
+  hoja(`<h3>✦ Llegaste al límite de hoy</h3><p>${h(e.message)}</p><p style="color:var(--txt2)">Con <b>Premium</b> también tienes temas exclusivos y tu blog sin la marca de Lurveta.</p>
     <div class="fila"><button class="btn" data-no style="flex:1">Mañana sigo</button><a class="btn pri" style="flex:1" href="/?plan=1">${ico('star')} Ver Premium</a></div>`).querySelector('[data-no]').onclick = cerrarHoja;
 }
 // Cupo de Nexa (lo devuelve el servidor en cada respuesta de Nexa)
 let NX_CUPO = null;
-function nexusCupoVisto(c) { if (NX_CUPO && c.premium && c.quedan != null) { for (const k in NX_CUPO.acciones) NX_CUPO.acciones[k].quedan = c.quedan; (NX_CUPO.limites || []).forEach(x => { x.quedan = Math.max(0, x.quedan - 1); }); return; } if (NX_CUPO && !c.premium && c.quedan != null && NX_CUPO.ultima) NX_CUPO.acciones[NX_CUPO.ultima] = { ...NX_CUPO.acciones[NX_CUPO.ultima], quedan: c.quedan }; }
+function nexusCupoVisto(c) { if (NX_CUPO && c.uso) { NX_CUPO.uso = c.uso; for (const k in NX_CUPO.acciones) NX_CUPO.acciones[k].quedan = c.uso.queda; return; } if (NX_CUPO && c.premium && c.quedan != null) { for (const k in NX_CUPO.acciones) NX_CUPO.acciones[k].quedan = c.quedan; (NX_CUPO.limites || []).forEach(x => { x.quedan = Math.max(0, x.quedan - 1); }); return; } if (NX_CUPO && !c.premium && c.quedan != null && NX_CUPO.ultima) NX_CUPO.acciones[NX_CUPO.ultima] = { ...NX_CUPO.acciones[NX_CUPO.ultima], quedan: c.quedan }; }
 async function nexusCupo() { try { NX_CUPO = await api('/blogs/nexus/cupo'); } catch (_) {} return NX_CUPO; }
 function lineaCupo() {
   if (!NX_CUPO) return '';
   if (NX_CUPO.premium) {
     // Las dos ventanas de Premium (cada 3 horas y por semana): cuánto queda y cuándo se reinicia cada una
     const hora = d => new Date(d).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    // «Tu uso de Nexa»: el que se acaba primero, en porcentaje, y cuándo se renueva
+    const u = NX_CUPO.uso?.primero;
+    if (u) return `<p class="nx-cupo pro">${ico('star')} Tu uso de Nexa: te queda <b>${u.queda} %</b> de ${u.id === 'semana' ? 'esta semana' : 'estas 3 horas'}. Se renueva ${h(hora(u.reinicio))}. Es el mismo del chat y Academy.</p>`;
     const l = (NX_CUPO.limites || []).map(x => `<b>${x.quedan}</b> de ${x.max} ${h(x.nombre)} (se reinicia ${h(hora(x.reinicio))})`).join(' · ');
     return `<p class="nx-cupo pro">${ico('star')} Nexa Premium: ${l || 'te quedan ' + (Object.values(NX_CUPO.acciones || {})[0]?.quedan ?? '—') + ' usos'}. Se comparten con el chat y Academy.</p>`;
   }

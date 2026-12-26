@@ -137,6 +137,57 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `portada-${n}.png`), fullPage: n === 'móvil' });
       await ctx.close();
     }
+    // Lo borrado deja de ofrecerse aunque los archivos generados aún no se hayan rehecho (public/lurveta-vigentes.js y 404.html)
+    {
+      const id = n => String(n).padStart(24, 'a'), [MUERTA, VIVA, NUEVA] = [id(1), id(2), id(3)];
+      const it = (i, title) => ({ id: i, title, description: 'Publicación de prueba', category: 'Video', usuario: 'creador', fecha: '2026-12-01T00:00:00.000Z', image: '', images: [] });
+      const muerta = it(MUERTA, 'Video borrado'), viva = it(VIVA, 'Video vivo');
+      const bloque = Seo.enlacesPortada({ items: [muerta, viva], perfiles: [{ usuario: 'creador' }] }), cors = { 'Access-Control-Allow-Origin': '*' };
+      const nuevo = async (modo = 'bien') => {
+        const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+        await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => {
+          const u = new URL(r.request().url());
+          if (modo === 'caida') return r.abort();
+          if (u.pathname === '/seo/vigentes') return r.fulfill({ status: modo === 'viejo' ? 404 : 200, headers: cors, json: modo === 'vacio' ? { success: true, total: 0, vigentes: [], recientes: [] } : { success: true, total: 2, vigentes: u.searchParams.get('ids').split(',').filter(x => x === VIVA), recientes: [{ id: NUEVA, title: 'Recién <b>aprobada</b>' }, { id: VIVA, title: 'Video vivo' }] } });
+          if (u.pathname.startsWith('/items/')) return r.fulfill({ status: u.pathname.endsWith(MUERTA) ? 404 : 200, headers: cors, json: {} });
+          return r.abort();
+        });
+        const html404 = fs.readFileSync(path.join(REPO, '404.html'), 'utf8'), deHtml = (body, status = 200) => ({ status, contentType: 'text/html; charset=utf-8', body });
+        await ctx.route(web.url + '/', r => r.fulfill(deHtml(Seo.ponerEnlacesPortada(html, bloque))));
+        await ctx.route(web.url + '/public/p/viva.html', r => r.fulfill(deHtml(Seo.pagina(viva, null, { relacionados: [muerta] }))));
+        await ctx.route(web.url + '/public/p/muerta.html', r => r.fulfill(deHtml(Seo.pagina(muerta, null, { relacionados: [viva] }))));
+        await ctx.route(web.url + '/public/u/creador.html', r => r.fulfill(deHtml(Seo.paginaPerfil({ usuario: 'creador', items: [muerta, viva] }))));
+        await ctx.route(new RegExp('/public/p/retirada-[a-f0-9]{24}\\.html'), r => r.fulfill(deHtml(html404, 404)));
+        const p = await ctx.newPage(), err = []; p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
+        const abrir = async (ruta, foto) => { await p.goto(web.url + ruta, { waitUntil: 'load' }); await espera(600); if (CAPT && foto) await p.screenshot({ path: path.join(CAPT, `vigentes-${foto}.png`), fullPage: true }); };
+        const lista = () => p.evaluate(() => [...document.querySelectorAll('a[href*="/p/"], .lp-explora a[href^="/?id="]')].map(a => a.getAttribute('href') + '|' + a.textContent));
+        return { ctx, p, err, abrir, lista };
+      };
+      const x = await nuevo();
+      await x.abrir('/', 'portada');
+      let l = await x.lista();
+      C.prueba('portada: sale lo borrado, sigue lo vigente y entra lo recién aprobado (como texto, sin HTML)', l.length === 2 && l[0] === `/?id=${NUEVA}|Recién <b>aprobada</b>` && l[1].includes(VIVA) && !l.join().includes(MUERTA) && await x.p.locator('.lp-explora a[href="/public/u/creador.html"]').count() === 1, JSON.stringify(l));
+      if (CAPT) await x.p.locator('.v3l-pie').screenshot({ path: path.join(CAPT, 'vigentes-pie.png') });
+      await x.abrir('/public/p/viva.html', 'ficha-viva');
+      C.prueba('ficha vigente: igual que antes e indexable; la relacionada borrada y su título se quitan', await x.p.evaluate(() => document.querySelector('h1').textContent === 'Video vivo' && !!document.querySelector('a.btn[href*="?id="]') && !document.querySelector('meta[name="robots"]') && !document.querySelector('.rel') && ![...document.querySelectorAll('h2')].some(h => /interesar/.test(h.textContent))));
+      await x.abrir('/public/p/muerta.html', 'ficha-borrada');
+      C.prueba('ficha borrada: lo dice, no ofrece «Ver el video», pide noindex y conserva la relacionada vigente', await x.p.evaluate(() => /ya no está disponible/.test(document.querySelector('h1').textContent) && document.querySelector('meta[name="robots"]')?.content === 'noindex' && !document.querySelector('video, a[href*="?id="], script[type="application/ld+json"]') && document.querySelectorAll('.rel a').length === 1));
+      await x.abrir('/public/u/creador.html');
+      l = await x.lista(); C.prueba('perfil del creador: sin la borrada', l.length === 1 && l[0].includes(VIVA), JSON.stringify(l));
+      await x.abrir(`/public/p/retirada-${MUERTA}.html`, '404-borrada');
+      C.prueba('dirección ya retirada (404): lo explica y no rebota a la biblioteca', new URL(x.p.url()).pathname.includes('/p/retirada-') && await x.p.evaluate(() => /ya no está disponible/.test(document.querySelector('h1').textContent) && getComputedStyle(document.querySelector('h1')).visibility === 'visible'), x.p.url());
+      await x.p.goto(web.url + `/public/p/retirada-${VIVA}.html`).catch(() => {}); await espera(900);
+      C.prueba('dirección vieja de una que existe: abre la publicación como siempre', /[?&]id=a+2$/.test(x.p.url()), x.p.url());
+      C.prueba('sin errores de JavaScript', !x.err.filter(e => e !== 'undefined').length, x.err.join(' | '));
+      await x.ctx.close();
+      for (const [modo, n] of [['caida', 'sin servidor'], ['viejo', 'con un servidor anterior'], ['vacio', 'con un catálogo vacío inesperado']]) {
+        const y = await nuevo(modo);
+        await y.abrir('/'); l = await y.lista();
+        await y.abrir('/public/p/muerta.html');
+        C.prueba(`${n}: no cambia nada`, l.length === 2 && await y.p.evaluate(() => document.querySelector('h1').textContent === 'Video borrado' && !document.querySelector('meta[name="robots"]')), JSON.stringify(l));
+        await y.ctx.close();
+      }
+    }
     // Videos de presentación (bajo la portada y antes de «Para creadores»): no se descargan hasta que asoman, van en bucle y sin mandos; el sonido entra con el primer toque y sale con el video
     for (const [id, archivo] of [['lp-video', 'plataforma'], ['lp-video2', 'orbita']])
     for (const [disp, vp, reducedMotion] of [['móvil', { width: 390, height: 844 }, 'no-preference'], ['escritorio', { width: 1440, height: 900 }, 'no-preference'], ['móvil con reducir movimiento', { width: 390, height: 844 }, 'reduce']]) {
@@ -238,6 +289,21 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => x[1]);
     C.prueba('la portada es la primera URL del sitemap', locs[0] === 'https://lurveta.com/', locs.slice(0, 3).join(' · '));
     C.prueba('sin URLs no canónicas (?id=) ni el puente biblioteca.html en el sitemap', !locs.some(l => /\?id=|biblioteca\.html/.test(l)), locs.filter(l => /\?|biblioteca/.test(l)).join(' · '));
+    // Borrar y aprobar se notan al instante en /seo/vigentes y en lo que lee la acción, sin esperar a que caduque la caché
+    const { MongoClient, ObjectId } = requerir('mongodb'), jwt = requerir('jsonwebtoken'), cli = await MongoClient.connect(m.getUri());
+    try {
+      const db = cli.db('upg'), A = `http://127.0.0.1:${PORT}`, ahora = new Date(), [uno, dos, tres] = [new ObjectId(), new ObjectId(), new ObjectId()];
+      await db.collection('usuarios').insertOne({ usuario: 'seoqa', email: 'seoqa@t.test', password: 'x', emailVerificado: true, createdAt: ahora });
+      await db.collection('juegos').insertMany([[uno, 'aprobado'], [dos, 'aprobado'], [tres, 'pendiente']].map(([_id, status]) => ({ _id, usuario: 'seoqa', title: 'Mod ' + status, description: 'x', category: 'Mod', status, linkStatus: 'online', image: '', images: [], createdAt: ahora, updatedAt: ahora })));
+      const vigentes = async () => (await (await fetch(`${A}/seo/vigentes?ids=${[uno, dos, tres].join(',')}`)).json());
+      const v = await vigentes();
+      C.prueba('/seo/vigentes: solo lo aprobado, también en las recientes', v.success && v.total === 2 && v.vigentes.join() === [uno, dos].join() && v.recientes.length === 2, JSON.stringify(v));
+      const paginas = async () => (await (await fetch(A + '/seo/paginas.json')).json()).items.map(x => x.id);
+      await paginas();
+      const r = await fetch(`${A}/items/${uno}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + jwt.sign({ usuario: 'seoqa', email: 'seoqa@t.test', sv: 0 }, 's'.repeat(40), { expiresIn: '1h' }) } });
+      const tras = await vigentes(), pag = await paginas();
+      C.prueba('borrar una publicación la quita al instante de los dos', r.status === 200 && tras.vigentes.join() === String(dos) && pag.join() === String(dos), JSON.stringify({ s: r.status, tras, pag }));
+    } finally { await cli.close(); }
   } finally { srv.kill(); await m.stop(); }
   process.exit(C.fin() ? 1 : 0);
 })().catch(e => { console.error('FALLO', e); process.exit(1); });

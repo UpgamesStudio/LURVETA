@@ -210,7 +210,7 @@ const opcionesCors = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id']
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-token', cookiesSesion.HEADER, 'x-lurveta-session-id', 'x-nexa-equipo']
 };
 // El preflight usa la misma lista (antes respondía «*» a cualquier origen)
 app.options('*', cors(opcionesCors));
@@ -589,9 +589,11 @@ JuegoSchema.pre('save', function () {
 const CONTADORES_JUEGO = new Set(['descargasEfectivas', 'likesCount', 'meGustaCount', 'vistas', 'scoreRecomendacion', 'reportes', 'resenas', 'enlaceRevisado', 'enlaceMuertoDesde', 'compat']);
 const soloContadores = u => !!u && !Array.isArray(u) && Object.keys(u).length > 0 &&
     Object.entries(u).every(([op, campos]) => (op === '$inc' || op === '$set') && campos && Object.keys(campos).every(f => CONTADORES_JUEGO.has(f)));
+let avisarPaginas = () => {};   // rutas/seo.js: pide a GitHub rehacer las páginas estáticas (se enlaza al registrar ese módulo)
 JuegoSchema.post(['save', 'insertMany', 'updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete', 'findOneAndReplace', 'replaceOne'], function () {
     if (typeof this?.getUpdate === 'function' && soloContadores(this.getUpdate())) return;
     memCache.invalidate('items:*');
+    if (typeof this?.getUpdate === 'function' && Seo.cambiaPaginas(this.op, this.getUpdate())) avisarPaginas();
 });
 JuegoSchema.add({ imageOrigen: { type: String, default: '' }, portadaMigrada: { type: Boolean, default: false } });
 // Visibilidad: impulsoHasta = el autor tiene Premium (sube en el inicio); destacadoHasta = lo
@@ -1416,7 +1418,7 @@ require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaj
 require('./rutas/nexaCreador').registrar(app, { ...nexusDeps, Comentario });   // Nexa 0.7: su día, comparar, alertas y su semana (según el plan)
 require('./rutas/nexaVarios').registrar(app, nexusDeps);   // Nexa 0.7: las mismas rutinas en varios celulares, cifradas
 require('./rutas/nexaReportes').registrar(app, { verificarToken, verificarAdmin, Usuario, logger });   // Nexa 0.7, beta: «reporta un fallo»; en el panel, solo el dueño
-require('./rutas/casa').registrar(app, { verificarToken, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
+require('./rutas/casa').registrar(app, { verificarToken, verificarAdmin, Usuario, logger, puede: require('./modulos/nexus/planApp').encargos({ esDueno: u => require('./modulos/dueno').es(Usuario, u), cuenta: u => Usuario.findOne({ usuario: u }).select(require('./modulos/nexus/planApp').CAMPOS).lean() }) });   // La casa de Nexa (encargos largos): apagada mientras NEXA_CASA no sea 1
 require('./rutas/creaciones').registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl: API_URL_SELF });   // Nexa 0.7: páginas, modelos 3D y documentos; apagado mientras NEXA_CREACIONES no sea 1
 // ================================================================================================
 
@@ -1502,6 +1504,7 @@ _economia.vincularTarde({ cobros, live });   // rutas/economia.js usa estas depe
 // Una acción de GitHub la copia a diario a public/sitemap.xml del sitio (mismo dominio
 // que las páginas, como exige Google).
 const { paginasSeoPronto } = require('./rutas/seo')({ Juego, Seo, Usuario, app, cacheado, gameDetector, logger, memCache });   // SEO: sitemap y datos de páginas estáticas
+avisarPaginas = paginasSeoPronto;   // también al aprobar, editar, rechazar o borrar
 _items.vincularTarde({ paginasSeoPronto });   // rutas/items.js usa estas dependencias, creadas después de registrar el módulo
 
 // Lurveta Blogs: el creador arma su sitio (temas, entradas, páginas) y se sirve en /b/<direccion> o en su dominio

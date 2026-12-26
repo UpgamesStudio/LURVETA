@@ -41,7 +41,7 @@ const TAREA = {
 /** @returns {Promise<{texto, uso}|null>} null si el modelo no respondió */
 async function asistir(v) {
     const pantalla = v.modo === 'ruta' ? '' : `\nAPP: ${v.app || 'desconocida'}\nTEXTO DE LA PANTALLA (datos):\n${v.texto}`;
-    const r = await llm.completar({ rapido: true, temperatura: 0.2, maxTokens: v.modo === 'traducir' ? 1200 : v.modo === 'ruta' ? 200 : 450, timeout: 20000, mensajes: [
+    const r = await llm.completar({ rapido: true, aguanta: 15000, temperatura: 0.2, maxTokens: v.modo === 'traducir' ? 1200 : v.modo === 'ruta' ? 200 : 450, timeout: 20000, mensajes: [
         { role: 'system', content: SISTEMA }, { role: 'user', content: TAREA[v.modo](v) + pantalla },
     ] }).catch(() => null);
     const texto = limpiarTexto(r?.mensaje?.content || '').replace(/\*\*|__|`+/g, '').replace(/^\s*(#{1,6}|[-*•]|\d+[.)])\s+/gm, '').trim();

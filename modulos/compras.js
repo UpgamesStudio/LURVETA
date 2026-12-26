@@ -160,7 +160,7 @@ function crear(d) {
     function frena(c) {
         const compra = publico(c), libreEn = +new Date(c.creada) + MAX_PENDIENTE;
         if (c.estado === 'aprobada') throw fallo(409, 'YA_PAGADA', 'Ese pago ya pasó y tu plan está activo.', { compra });
-        if (c.estado === 'pendiente') throw fallo(409, 'PAGO_PENDIENTE', `Tienes un pago en revisión y no te cobramos otra vez. Puedes cerrar esta página: tu plan se enciende solo apenas lo aprueben. Si no responden, podrás volver a pagarlo desde el ${hora(libreEn)}.`, { compra });
+        if (c.estado === 'pendiente') throw fallo(409, 'PAGO_PENDIENTE', `Tienes un pago en revisión y no te cobramos otra vez. Puedes seguir con lo tuyo: tu plan se enciende solo apenas lo aprueben. Si no responden, podrás volver a pagarlo desde el ${hora(libreEn)}.`, { compra });
         if (c.sinSaber) throw Object.assign(porConfirmar('en_curso', Date.now() + Math.max(0, +new Date(c.duda) + DUDA - +ahora())), { extra: { compra } });
     }
     /** Las que se soltaron sin resolver y todavía impiden pagar lo mismo (las del panel ya no: ahí se pregunta). */
@@ -195,7 +195,7 @@ function crear(d) {
         return r;
     });
 
-    async function iniciar(usuario, { producto, medio, canal }) {
+    async function iniciar(usuario, { producto, medio, canal, visto }) {
         const metodo = Object.hasOwn(MEDIOS, medio) ? MEDIOS[medio] : null, p = d.parsear(producto);   // «constructor» no es un medio
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
         if (p?.tipo !== 'plan') throw fallo(400, 'PRODUCTO', 'Producto no válido');
@@ -208,6 +208,7 @@ function crear(d) {
             if (correo === null) throw fallo(403, 'CUENTA', 'Tu cuenta no puede hacer pagos');
             const problema = await d.validar(usuario, p, metodo);
             if (problema) throw fallo(409, 'NO_SE_PUEDE', problema);
+            const cambio = d.cambioPrecio?.(p, visto); if (cambio) throw cambio;   // junto al precio que se va a cobrar, sin esperas en medio
             const usd = d.precioUsd(p, metodo), monto = medio === 'paypal' ? usd : mp.montoLocal(usd), moneda = medio === 'paypal' ? 'USD' : mp.estado().moneda;
 
             for (let intento = 0; intento < 3; intento++) {

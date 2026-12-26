@@ -31,9 +31,9 @@ const hora = f => new Date(f).toLocaleString('es-CO', { timeZone: 'America/Bogot
 const faltan = f => { const m = Math.max(1, Math.ceil((+new Date(f) - Date.now()) / MIN)); return `${m} minuto${m === 1 ? '' : 's'}`; };
 /** Lo que se le dice a la persona. `libreEn`: desde cuándo podrá volver a pagar lo mismo si no se resuelve antes. */
 const FRASE = {
-    ahora: () => 'Estamos confirmando tu pago. No pagues otra vez: puedes cerrar esta página y, si pasó, te llega solo en unos minutos. Si no pasó, en unos 10 minutos podrás usar otro medio.',
-    en_curso: f => `Estamos confirmando tu pago anterior y no te cobramos otra vez. Puedes cerrar esta página: si pasó, te llega solo. Si no pasó, podrás usar otro medio en ${faltan(f)}.`,
-    pendiente: f => `Tu pago anterior de esto mismo sigue en revisión y no te cobramos otra vez. Puedes cerrar esta página: te llega solo apenas lo aprueben. Si no responden, podrás volver a pagarlo desde el ${hora(f)}.`,
+    ahora: () => 'Estamos confirmando tu pago. No pagues otra vez: puedes seguir con lo tuyo y, si pasó, te llega solo en unos minutos. Si no pasó, en unos 10 minutos podrás usar otro medio.',
+    en_curso: f => `Estamos confirmando tu pago anterior y no te cobramos otra vez. Puedes seguir con lo tuyo: si pasó, te llega solo. Si no pasó, podrás usar otro medio en ${faltan(f)}.`,
+    pendiente: f => `Tu pago anterior de esto mismo sigue en revisión y no te cobramos otra vez. Puedes seguir con lo tuyo: te llega solo apenas lo aprueben. Si no responden, podrás volver a pagarlo desde el ${hora(f)}.`,
     aprobada: () => 'Tu pago anterior sí pasó y ya lo tienes. No te cobramos otra vez. Si quieres comprar más, vuelve a tocar pagar.',
 };
 const fallo = (estado, libreEn) => Object.assign(new Error(FRASE[estado](libreEn)), { status: estado === 'ahora' ? 503 : 409, code: { ahora: 'PAGO_POR_CONFIRMAR', en_curso: 'PAGO_POR_CONFIRMAR', pendiente: 'PAGO_PENDIENTE', aprobada: 'YA_PAGADA' }[estado] });
@@ -61,7 +61,8 @@ function crear(d) {
         const o = await d.ordenPayPal(c.orden);
         if (!o) throw new Error('PayPal no respondió la consulta');
         if (o.captura === 'PENDING') return 'pendiente';
-        if (['DECLINED', 'FAILED'].includes(o.captura) || o.estado === 'VOIDED') return 'no';
+        if (['DECLINED', 'FAILED', 'REFUNDED'].includes(o.captura) || o.estado === 'VOIDED') return 'no';   // rechazado o ya devuelto: resuelto
+        if (o.captura === 'PARTIALLY_REFUNDED') return 'revision';   // como en Mercado Pago: no se entrega y queda en el panel
         if (o.estado !== 'COMPLETED') return 'nada';   // no se llegó a cobrar
         await d.completarPayPal(c.orden, c.titular);
         if (!(await d.entregado(`paypal:${c.orden}`))) throw new Error('pagado y sin entregar todavía');

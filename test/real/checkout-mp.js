@@ -64,7 +64,7 @@ const { servirRaiz, navegador } = require('./util');
     await boton.waitFor({ state: 'visible' }); await p.locator('#mp-test-number').waitFor({ state: 'visible' });
     assert.ok(/56\.000/.test(await boton.innerText()), 'el mismo precio que con tarjeta'); await foto('web-plan-pago');
     await Promise.all([p.waitForURL('https://www.mercadopago.com.co/**'), boton.click()]);
-    assert.deepEqual(ventana.pedidas.map(({ abierta, ...x }) => { assert.ok(Math.abs(abierta - cat.ahora) < 60000, 'la hora de apertura es la del servidor'); return x; }), [{ producto: 'plan:pase30', medio: 'mercadopago', canal: 'web', si: [] }]);
+    assert.deepEqual(ventana.pedidas.map(({ abierta, ...x }) => { assert.ok(Math.abs(abierta - cat.ahora) < 60000, 'la hora de apertura es la del servidor'); return x; }), [{ producto: 'plan:pase30', medio: 'mercadopago', canal: 'web', si: [], visto: cat.planes[0].usd }]);
     // De vuelta: aprobado, en revisión, rechazado y sin pagar. La dirección no decide nada: se le pregunta al servidor
     await p.goto(web.url + '/__checkout-test'); await p.evaluate(() => { document.body.style.background = '#0B0A0C'; });
     const volver = () => p.evaluate(id => window.UGPagos.vuelta(id, { cada: 40, veces: 6, alReintentar: () => { window.__reintento = 1; } }), ID);
@@ -104,6 +104,7 @@ const { servirRaiz, navegador } = require('./util');
     await p.keyboard.press('Enter'); await p.waitForTimeout(150);
     assert.equal(await texto.isVisible() && pedidos.length === 1, true, 'Enter no contesta por la persona');
     for (const x of [si, no]) { const k = await x.boundingBox(); assert.ok(k.height >= 48 && k.x >= 0 && k.x + k.width <= 390, 'el botón cabe y se puede tocar'); }
+    await foto('pregunta-otra-vez');
     await no.click(); await p.getByText('No se te cobró nada.').waitFor({ state: 'visible' }); assert.equal(pedidos.length, 1);
     await lurs.click(); await texto.waitFor({ state: 'visible' }); await si.click(); await p.getByText('¡Pago confirmado!').waitFor({ state: 'visible' });
     assert.deepEqual(pedidos.slice(1).map(x => x[1].si), [[], [Q.si]], 'el sí de una compra no viaja en la siguiente');
@@ -118,6 +119,13 @@ const { servirRaiz, navegador } = require('./util');
     assert.equal(await p.evaluate(() => window.__tocarPayPal()), 'abre ORDENPRUEBA1'); assert.equal(pedidos.length, 2);
     contestar = () => ({ status: 409, success: false, code: 'PAGO_PENDIENTE', error: 'Tu pago anterior de esto mismo sigue en revisión.' });
     assert.equal(await p.evaluate(() => window.__tocarPayPal()), 'no abre'); await p.getByText('sigue en revisión').waitFor({ state: 'visible' });
+    const Q2 = { texto: 'Tu pago de Premium 30 días sigue en revisión. Si se aprueba, tendrás los dos planes. ¿Quieres comprar también Premium 1 año?', boton: 'Sí, comprar también Premium 1 año', si: 'b'.repeat(32) };
+    contestar = () => ({ status: 409, success: false, code: 'OTRO_PLAN', error: 'No se te cobró nada ahora.', pregunta: Q2 });
+    // Pantalla nueva: en la de antes el botón de Lurs queda apagado porque ya se pagó con él
+    await p.evaluate(() => window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'plan:pase30', estado: { monedas: 5000 } }));
+    await lurs.click(); await p.getByText(Q2.texto).waitFor({ state: 'visible' });
+    const k2 = await p.getByRole('button', { name: Q2.boton }).boundingBox(); assert.ok(k2.x >= 0 && k2.x + k2.width <= 390, 'el botón largo cabe');
+    await foto('pregunta-otro-plan'); await no.click();
     console.log('Checkout MP: preguntas antes de cobrar (foco, Enter, sí, no y PayPal).');
     console.log('Checkout MP: CSP, error visible, PayPal independiente y recuperación (SDK simulado).');
   } finally { await ctx.close(); await b.close(); web.cerrar(); }

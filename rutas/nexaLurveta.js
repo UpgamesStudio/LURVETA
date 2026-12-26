@@ -110,7 +110,7 @@ function registrar(app, deps) {
         if (a.ultimos7dias.descargas) texto += ` En los últimos 7 días: ${plural(a.ultimos7dias.descargas, 'descarga', 'descargas')}.`;
         if (j.status !== 'aprobado') texto += ` Está ${ESTADO[j.status] || j.status}.`;
         if (b) texto += ` La anterior, «${corta(prev.title, 60)}», lleva ${plural(b.descargas, 'descarga', 'descargas')}${dif.descargas ? `: esta tiene ${mil(Math.abs(dif.descargas))} ${dif.descargas > 0 ? 'más' : 'menos'}` : ': las mismas'}.`;
-        res.json({ ok: true, publicacion: fichaDe(j), numeros: a, comparacion: b ? { publicacion: fichaDe(prev), numeros: b, diferencia: dif } : null, ...(conComparar ? {} : { comparar: 'premium' }), texto,
+        res.json({ ok: true, publicacion: fichaDe(j), numeros: a, comparacion: b ? { publicacion: fichaDe(prev), numeros: b, diferencia: dif } : null, ...(conComparar || !PlanApp.existe('comparar') ? {} : { comparar: 'premium' }), texto,
             nota: 'Solo cifras reales; Nexa no inventa por qué subió o bajó.' });
     });
 

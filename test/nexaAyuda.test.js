@@ -157,6 +157,12 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     const fuente = require('fs').readFileSync(require('path').join(__dirname, '../index.js'), 'utf8');
     nota(/req\.limitado && !Ayuda\.toca\(/.test(fuente) && /Ayuda\.toca\(req, usuarioOpcional\(req\)\) \? next\(\) : versionApp\.exigir/.test(fuente) && fuente.indexOf('req.limitado && !Ayuda') > fuente.indexOf('jsonNormal(req, res, next)'), 'index.js los pone en ese orden');
 
+    {   // Un mensaje largo y repetido se lee al instante
+        const { persona } = require('../modulos/nexus/ayudaRespuestas'), t0 = Date.now();
+        for (const x of ['sino', 'si no', 'mejor', 'y pero', 'a mi']) persona(`${x} `.repeat(100) + 'cosa a Camila', true);
+        nota(Date.now() - t0 < 1000, 'un mensaje largo y repetido se lee al instante', `${Date.now() - t0} ms`);
+    }
+
     console.log(`\nnexaAyuda: ${bien} bien · ${mal} mal`);
     process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

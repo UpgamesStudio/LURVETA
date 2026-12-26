@@ -15,7 +15,7 @@ function repoMongo(mongoose) {
         async nueva(d) { try { await C().insertOne(d); return { nueva: true, c: d }; } catch (e) { if (e.code !== 11000) throw e; return { nueva: false, c: await C().findOne({ usuario: d.usuario, pedidoId: d.pedidoId }) }; } },
         /** Mongo borra lo vencido cada minuto: lo que ya venció no se entrega aunque siga ahí. */
         una: (usuario, _id) => C().findOne({ _id, usuario, vence: { $gt: new Date() } }),
-        lista: usuario => C().find({ usuario, vence: { $gt: new Date() } }, { projection: { json: 0, antes: 0 } }).sort({ cambiado: -1 }).limit(60).toArray(),
+        lista: usuario => C().find({ usuario, vence: { $gt: new Date() } }, { projection: { json: 0, antes: 0, 'trabajo.sigue': 0 } }).sort({ cambiado: -1 }).limit(60).toArray(),
         /** Solo escribe si sigue como se esperaba: dos cambios a la vez no se pisan. */
         async pon(usuario, _id, set, si = {}) { const r = await C().updateOne({ _id, usuario, ...si }, { $set: { ...set, cambiado: new Date() } }); return r.matchedCount === 1; },
         /** El siguiente de la fila que no tenga nadie, prestado por `ms`. Dos servidores nunca toman el mismo. */

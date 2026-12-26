@@ -91,4 +91,4 @@ function crear({ cloudinary, logger }) {
     return { subir, copiarPortada, migrarPortadas, firmado, esCloudinary };
 }
 
-module.exports = { crear, esCloudinary, conTransformacion };
+module.exports = { crear, esCloudinary, conTransformacion, NUBE };

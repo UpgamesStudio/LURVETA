@@ -183,7 +183,7 @@ function nxPintar(pensando = false) {
   let html = '';
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
-    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
+    : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Ver Premium</button></div><div class="nx-upsell-pago"></div></div></div></div>`
     : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
@@ -263,6 +263,12 @@ function nxPintarCuota(c) {
   const lim = (c.premiumLimites || []).map(l => `${l.quedan}/${l.max} ${l.nombre}, se reinicia ${hora(l.reinicio)}`).join(' · ');
   // «Seguir con Lurs» activo: saldo disponible y cómo pausarlo
   const lurs = c.lurs?.activo ? ` · 🪙 con Lurs (<b>${c.lurs.disponibles}</b>) <button type="button" class="nx-cuota-pausa" onclick="nxPausarLurs()" title="Dejar de usar Lurs cuando se acabe el cupo">Pausar</button>` : '';
+  // «Tu uso de Nexa» (el servidor lo manda cuando está encendido): porcentaje y cuándo se renueva cada tope
+  if (c.uso) {
+    const det = c.uso.limites.map(l => `${l.queda} % ${l.nombre}, se renueva ${hora(l.reinicio)}`).join(' · ');
+    el.innerHTML = `<span title="${escH(det)}">${c.premium ? '⭐ ' : ''}<b>Tu uso de Nexa</b> · te queda <b>${c.uso.queda} %</b>, se renueva ${hora(c.uso.primero.reinicio)}${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><small class="nx-cuota-det">${escH(det)}</small>${c.premium ? '' : '<button type="button" onclick="nxIrPremium()">Nexa Premium</button>'}`;
+    return;
+  }
   el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}`
     : `<span><b>${c.restantesHoy}</b> de ${c.gratisDia} mensajes gratis hoy${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><button type="button" onclick="nxIrPremium()">Nexa Premium</button>`;
 }

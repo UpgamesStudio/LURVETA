@@ -1,15 +1,15 @@
 /**
  * Versión de los documentos legales que se acepta en la biblioteca.
  *
- * Es la misma versión que muestran los documentos («Versión 9.3» en los Términos y
- * «Versión 4.8» en la Privacidad). Al publicar una versión nueva de cualquiera de los
+ * Es la misma versión que muestran los documentos («Versión 9.4» en los Términos y
+ * «Versión 4.9» en la Privacidad). Al publicar una versión nueva de cualquiera de los
  * dos, cámbiala aquí, en public/js/11-bienvenida.js y en login.html (TERMINOS_VERSION): a todos se les
  * vuelve a pedir la aceptación. test/aceptacionLegal.test.js falla si no coinciden.
  */
 'use strict';
 
-const TERMINOS = '9.3';
-const PRIVACIDAD = '4.8';
+const TERMINOS = '9.4';
+const PRIVACIDAD = '4.9';
 
 // Los documentos completos, para abrirlos desde la app
 const DOCUMENTOS = Object.freeze([

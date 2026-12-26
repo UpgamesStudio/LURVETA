@@ -44,7 +44,7 @@ const encargo = new Schema({
     notas: { type: String, default: '' }, vistas: { type: [String], select: false, default: [] },
     topes: { minutos: Number, consultas: Number, centavos: Number }, maximos: { minutos: Number, consultas: Number, centavos: Number }, usado: { ms: { type: Number, default: 0 }, consultas: { type: Number, default: 0 }, microUsd: { type: Number, default: 0 } },
     resultado: { texto: String }, permiso: { type: Schema.Types.Mixed, default: null }, permisos: { type: [Schema.Types.Mixed], default: [] },
-    casa: Schema.Types.ObjectId, prestamo: { ficha: String, hasta: Date, senal: Date }, intentos: { type: Number, default: 0 },
+    casa: Schema.Types.ObjectId, contado: Boolean, prestamo: { ficha: String, hasta: Date, senal: Date }, intentos: { type: Number, default: 0 },
     creado: { type: Date, default: hoy }, cambiado: { type: Date, default: hoy }, terminado: Date, expira: { type: Date, default: () => new Date(Date.now() + OLVIDO_DIAS * 864e5) },   // uno olvidado en pausa tampoco se queda para siempre
 }, { collection: 'casa_encargos', versionKey: false });
 encargo.index({ usuario: 1 }, { unique: true, partialFilterExpression: { estado: 'trabajando' }, name: 'uno_a_la_vez' });
@@ -77,11 +77,12 @@ async function crearCasa(usuario, nombre) {
     const c = await Casa.create({ usuario, nombre: corta(nombre, 40) || 'Casa de Nexa', huella: sha(clave) });
     return { id: String(c._id), nombre: c.nombre, clave };   // la clave se muestra solo esta vez
 }
-/** Una casa para muchas personas: la crea solo el dueño. `ip`: si se da, la clave no sirve desde ninguna otra dirección. `carriles`: cuántos encargos a la vez. */
-async function crearComun({ nombre, ip, carriles } = {}) {
-    if (await Casa.countDocuments({ comun: true, anulada: null }) >= 20) throw new Fallo(409, 'MUCHAS_CASAS', 'Ya hay veinte casas comunes.');
+/** Una casa para muchas personas: la crea solo el dueño. `ip`: si se da, la clave no sirve desde ninguna otra dirección. `carriles`: cuántos encargos a la vez. `unica`: anula todas las comunes de antes. */
+async function crearComun({ nombre, ip, carriles, unica } = {}) {
+    if (unica !== true && await Casa.countDocuments({ comun: true, anulada: null }) >= 20) throw new Fallo(409, 'MUCHAS_CASAS', 'Ya hay veinte casas comunes.');
     if (ip != null && !require('node:net').isIP(String(ip))) throw new Fallo(400, 'DATOS', 'Esa dirección no es válida.');
     const clave = 'casa_' + crypto.randomBytes(32).toString('base64url'), c = await Casa.create({ comun: true, nombre: corta(nombre, 40) || 'Casa común', huella: sha(clave), ...(ip ? { ip: String(ip) } : {}), carriles: Math.max(1, Math.min(50, Math.round(Number(carriles)) || 1)) });
+    if (unica === true) for (const v of await Casa.find({ comun: true, anulada: null, _id: { $lt: c._id } }).select('_id').lean()) await anularCasa(null, v._id).catch(e => { if (!(e instanceof Fallo)) throw e; });   // solo las de antes: dos clics a la vez dejan viva la última
     return { id: String(c._id), nombre: c.nombre, carriles: c.carriles, clave };
 }
 const dir = ip => String(ip || '').replace(/^::ffff:/, '');
@@ -106,7 +107,7 @@ const topeDia = (env = process.env) => { const n = Number(env.NEXA_CASA_TOPE_DIA
 const gastoHoy = async () => (await Cuenta.findById(diaDe()).lean())?.microUsd || 0;
 async function contarMes(usuario, mes) {
     try { await Cuenta.updateOne({ _id: mesDe(usuario), n: { $lt: mes } }, { $inc: { n: 1 }, $setOnInsert: { expira: new Date(Date.now() + 70 * 864e5) } }, { upsert: true }); }
-    catch (e) { if (e.code === 11000) throw new Fallo(429, 'MES_LLENO', 'Ya usaste todos tus encargos de este mes.'); throw e; }
+    catch (e) { if (e.code === 11000) throw new Fallo(429, 'MES_LLENO', `Ya usaste tus ${mes} encargos de este mes. El otro mes vuelves a tener ${mes}.`); throw e; }
 }
 const devolverMes = (usuario, creado) => Cuenta.updateOne({ _id: mesDe(usuario, creado), n: { $gt: 0 } }, { $inc: { n: -1 } });
 const llevaMes = async usuario => (await Cuenta.findById(mesDe(usuario)).lean())?.n || 0;
@@ -129,7 +130,7 @@ async function encargar(usuario, { orden, pedido, topes } = {}, limites = {}) {
     if (await Encargo.countDocuments({ usuario, estado: { $in: VIVOS } }) >= (limites.espera > 0 ? limites.espera + 1 : MAX.activos)) throw new Fallo(409, 'FILA_LLENA', 'La fila está llena. Espera a que termine uno o quita alguno.');
     if (limites.mes > 0) await contarMes(usuario, limites.mes);
     const cada = f => Object.fromEntries(Object.keys(TOPES).map(k => [k, f(k)]));
-    try { return publico(await Encargo.create({ usuario, pedido, orden: o, topes: cada(k => tope(topes[k], TOPES[k], limites[k])), maximos: cada(k => Math.min(TOPES[k].max, limites[k] > 0 ? limites[k] : TOPES[k].max)) })); }
+    try { return publico(await Encargo.create({ usuario, pedido, orden: o, contado: limites.mes > 0, topes: cada(k => tope(topes[k], TOPES[k], limites[k])), maximos: cada(k => Math.min(TOPES[k].max, limites[k] > 0 ? limites[k] : TOPES[k].max)) })); }
     catch (e) { if (limites.mes > 0) await devolverMes(usuario); if (e.code === 11000) return publico(await Encargo.findOne({ usuario, pedido: { $eq: pedido } }).lean()); throw e; }
 }
 async function lista(usuario, desde) {
@@ -153,7 +154,7 @@ async function mover(usuario, id, que) {
     } else throw new Fallo(400, 'NO_SE_QUE', 'No conozco esa acción.');
     const r = await Encargo.findOneAndUpdate({ _id: id, usuario, estado: { $in: de } }, { $set: { ...a, cambiado: hoy() } }, { returnDocument: 'after' }).lean();
     if (!r) throw new Fallo(409, 'YA_CAMBIO', 'Ese encargo ya cambió.');
-    if (que === 'cancelar' && !r.casa) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta
+    if (que === 'cancelar' && !r.casa && r.contado) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta (si gastaba de la bolsa, tampoco se había contado)
     return publico(r);
 }
 async function borrar(usuario, id) { const r = await Encargo.deleteOne({ _id: id, usuario }); if (!r.deletedCount) throw new Fallo(404, 'NO_ESTA', 'Ese encargo no está.'); await Archivo.deleteMany({ encargo: id, usuario }); }
@@ -175,6 +176,7 @@ const caduca = () => new Date(Date.now() + GUARDA_DIAS * 864e5);
 async function tomar(casa, puede = async () => true) {
     if (await apagada(TODAS) || (!casa.comun && await apagada(casa.usuario))) return null;
     await recoger(casa.comun ? {} : { usuario: casa.usuario }); if (await gastoHoy() >= topeDia()) return null;
+    if (iaVuelve()) { await Encargo.updateMany({ estado: 'fila', motivo: { $in: [null, 'CASA_APAGADA', 'SE_CORTO'] } }, { $set: { motivo: 'TOPE_DIA', cambiado: hoy() } }); return null; }
     // El plan se mira otra vez aquí: pudo vencerse mientras esperaba. Vale para la casa propia y para la común
     const sinPlan = async usuario => { if (await puede(usuario)) return false; await Encargo.updateMany({ usuario, estado: 'fila' }, { $set: { estado: 'pausa', motivo: 'SIN_PLAN', cambiado: hoy() } }); return true; };
     if (!casa.comun) return await sinPlan(casa.usuario) ? null : prestar(casa, casa.usuario);
@@ -224,6 +226,14 @@ async function seguir(casa, id, ficha, uso = {}, { entrega = false } = {}) {
     if (motivo) throw new Fallo(409, motivo, 'Este encargo llegó a su tope.');
     return r;
 }
+// ── La IA sin cupo ── Lo que no da el proveedor hoy no se arregla insistiendo: el encargo vuelve a la fila donde iba, sin gastar minutos ni
+// intentos, y nadie toma otro hasta que toque probar. La app ya sabe decir ese motivo: «Hoy hay mucho trabajo. Mañana sigue solo.»
+let iaHasta = 0;
+const iaVuelve = () => iaHasta > Date.now() ? new Date(iaHasta) : null;
+async function sinIA(e, ms) {
+    iaHasta = Date.now() + ms; await detalle(e, 'Se acabó la IA por hoy. Sigo solo cuando vuelva.');
+    await Encargo.updateOne(mio(e), { $set: { estado: 'fila', motivo: 'TOPE_DIA', prestamo: null, cambiado: hoy() }, $inc: { intentos: -1 } });
+}
 const mio = e => ({ _id: e._id, estado: 'trabajando', 'prestamo.ficha': e.prestamo.ficha });
 async function cambiar(e, c) { const r = await Encargo.findOneAndUpdate(mio(e), { ...c, $set: { ...c.$set, cambiado: hoy() } }, { returnDocument: 'after' }).select('+vistas').lean(); if (!r) throw new Fallo(409, 'YA_NO_ES_TUYO', 'Este encargo ya no es de esta casa.'); return r; }
 /** Empieza un paso (y da por hecho el anterior). `fuera`: le llega a alguien; ese nunca se repite solo. */
@@ -264,6 +274,6 @@ async function terminar(e, { ok, texto, motivo }) {
 }
 
 /** Para el dueño: cuánto hay y cuánto va, sin nombres ni contenidos. */
-async function comoVa() { const n = Object.fromEntries((await Encargo.aggregate([{ $match: { estado: { $in: VIVOS } } }, { $group: { _id: '$estado', n: { $sum: 1 } } }])).map(x => [x._id, x.n])); return { apagada: await apagada(TODAS), encargos: n, hoy: { centavos: Math.round(await gastoHoy() / 1000) / 10, tope: topeDia() / 10_000 } }; }
+async function comoVa() { const n = Object.fromEntries((await Encargo.aggregate([{ $match: { estado: { $in: VIVOS } } }, { $group: { _id: '$estado', n: { $sum: 1 } } }])).map(x => [x._id, x.n])); return { apagada: await apagada(TODAS), iaVuelve: iaVuelve(), encargos: n, hoy: { centavos: Math.round(await gastoHoy() / 1000) / 10, tope: topeDia() / 10_000 } }; }
 
-module.exports = { Fallo, Casa, Encargo, Archivo, Cuenta, TODAS, indices, rechazo, crearCasa, crearComun, comoVa, llevaMes, olvidar, entrar, anularCasa, casas, apagada, apagar, encargar, lista, ver, mover, borrar, borrarTodo, responder, archivoDe, tomar, soltar, seguir, planear, faltan, paso, detalle, anotar, vio, guardar, pedir, gastar, terminar, publico, corta, sha, TOPES, MAX, CON_PERMISO, PRESTAMO };
+module.exports = { Fallo, Casa, Encargo, Archivo, Cuenta, TODAS, indices, rechazo, crearCasa, crearComun, comoVa, llevaMes, olvidar, entrar, anularCasa, casas, apagada, apagar, encargar, lista, ver, mover, borrar, borrarTodo, responder, archivoDe, tomar, soltar, sinIA, iaVuelve, seguir, planear, faltan, paso, detalle, anotar, vio, guardar, pedir, gastar, terminar, publico, corta, sha, TOPES, MAX, CON_PERMISO, PRESTAMO };

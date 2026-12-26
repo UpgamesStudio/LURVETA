@@ -105,15 +105,30 @@ function validar(a, e, v) {
 }
 const enOrden = (orden, u) => (String(orden).match(/(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"']*)?/gi) || []).some(x => { const d = direccion(/^https?:/i.test(x) ? x : 'https://' + x); return !!d && d.replace(/^http:|\/$|[.,;)]+$/g, '') === u.replace(/^http:|\/$/g, ''); });
 
+/**
+ * Groq rechaza un pedido si lo que se manda más lo que se le deja escribir pasa del cupo por minuto de la cuenta (8.000 tokens en el plan
+ * gratis). Se recorta lo que ve de la página, nunca la orden ni sus notas; con pago por uso el cupo es mucho mayor y no se recorta nada.
+ */
+function quepa(e, v, archivos) {
+    const cupo = llm.cupoMinuto?.() || 8000, mide = m => Math.ceil(m.reduce((a, x) => a + x.content.length, 0) / 3.2) + 50; let m = mensajes(e, v, archivos);
+    if (v) for (const [enlaces, texto] of [[40, 9000], [25, 7500], [20, 6000], [15, 4500], [10, 3000], [6, 1500]]) { if (mide(m) + 2000 <= cupo) break; m = mensajes(e, { ...v, enlaces: v.enlaces.slice(0, enlaces), texto: v.texto.length > texto ? v.texto.slice(0, texto) + '\n[aquí se recortó]' : v.texto }, archivos); }
+    return { m, maxTokens: Math.max(1000, Math.min(3500, cupo - mide(m))) };
+}
+/** Después de un null: ms que hay que esperar si se acabó el cupo del día (o la cuenta está cortada); 0 si es cosa de segundos u otro fallo. */
+function sinCupo() {
+    const que = llm.sinCupo?.(), falta = Math.min(...llm.MODELOS.map(m => llm.espera(6000, m))); if (que !== 'dia' && que !== 'pausa' && falta <= 90_000) return 0;
+    return Math.min(3600_000, Math.max(300_000, falta, (llm.vuelve?.() || 0) - Date.now()));
+}
+
 /** Pregunta al modelo hasta dos veces. → { accion, uso: { consultas, microUsd } }; accion null si el modelo no contesta. */
 async function pensar(e, v, archivos) {
-    const m = mensajes(e, v, archivos), uso = { consultas: 0, microUsd: 0 };
+    const { m, maxTokens } = quepa(e, v, archivos), uso = { consultas: 0, microUsd: 0 };
     for (let k = 0; k < 2; k++) {
-        const r = await llm.completar({ mensajes: m, json: true, maxTokens: 3500, temperatura: .2, timeout: 60_000, esfuerzo: 'low' }); if (!r) return { accion: null, uso };
+        const r = await llm.completar({ mensajes: m, json: true, maxTokens, temperatura: .2, timeout: 60_000, esfuerzo: 'low' }); if (!r) return { accion: null, uso };
         uso.consultas++; uso.microUsd += microUsd(r.modelo, r.uso);
         const a = validar(llm.parsearJSON(r.mensaje?.content || ''), e, v); if (!a.error) return { accion: a, uso };
         m.push({ role: 'assistant', content: String(r.mensaje?.content || '').slice(0, 600) }, { role: 'user', content: `No sirve: ${a.error}. Responde otra acción en JSON.` });
     }
     return { accion: { accion: 'nada' }, uso };
 }
-module.exports = { FUERA, pensar, validar, limpiarVista, direccion, microUsd, mensajes, TIPOS };
+module.exports = { FUERA, pensar, quepa, sinCupo, validar, limpiarVista, direccion, microUsd, mensajes, TIPOS };

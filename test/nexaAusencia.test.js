@@ -104,7 +104,7 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
     {   const avisos = u => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: u, itemId: 'nexa-ausencia:urgente' }), van = { mama: await avisos('mama'), cliente: await avisos('cliente'), otro: await avisos('otro') }, dichas = { cliente: (await deNexa('cliente')).length, otro: (await deNexa('otro')).length };
         await escribe('mama', 'jhonatan', 'me quiero morir'); await escribe('cliente', 'jhonatan', 'me quiero morir'); await escribe('otro', 'jhonatan', 'me quiero morir');
         nota(await avisos('mama') === van.mama + 1, 'avisa aunque ya se le haya avisado de esa persona por otra cosa');
-        nota(/^Siento mucho que estés pasando por esto\. .* Ya le avisé a Jhonatan\. Si estás en peligro, llama también al 123\.$/.test((await deNexa('mama')).at(-1)), 'le contesta el texto propuesto, con «ya le avisé» cuando el aviso quedó', (await deNexa('mama')).at(-1));
+        nota(/^Siento mucho que estés pasando por esto\. Gracias por decírmelo\. Le estoy avisando a Jhonatan ahora mismo\. Si estás en peligro, llama también al número de emergencias\.$/.test((await deNexa('mama')).at(-1)), 'le contesta el texto aprobado, igual cuando el aviso ya salió', (await deNexa('mama')).at(-1));
         nota(await avisos('cliente') === van.cliente + 1 && (await deNexa('cliente')).length === dichas.cliente, 'avisa aunque Nexa ya haya contestado 5 veces, y no contesta una sexta');
         nota(await avisos('otro') === van.otro + 1 && (await deNexa('otro')).length === dichas.otro, 'a quien pidió que no le escriba: avisa al dueño y no le escribe nada');
         nota(!(await Notificacion.find({ destinatario: 'jhonatan' }).lean()).some(x => /morir/.test(JSON.stringify(x))), 'el aviso no lleva la frase');
@@ -126,6 +126,24 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
         const retomados = await Ausencia.retomar(); await espera(200); await Ausencia.Pendiente().create({ _id: p._id, usuario: 'jhonatan', intentos: 1, vence: new Date(Date.now() + 60e3) }); await Ausencia.retomar(); await espera(200);
         nota(retomados === 1 && await urg() === 1 && await Ausencia.Pendiente().countDocuments({ vence: { $gt: new Date() } }) === 0, 'si el servidor se reinicia, el aviso pendiente sale una sola vez', `${retomados} ${await urg()}`);
         await escribe('junto', 'jhonatan', 'hola'); nota((await deNexa('junto')).length === 0, 'quien pidió que no le escriban no recibe nada, tampoco al «hola» siguiente', JSON.stringify(await deNexa('junto'))); }
+    // «Le estoy avisando a…» solo sale si el aviso ya quedó hecho: con el aviso bien, con error y con demora
+    {   const SIN = 'Siento mucho que estés pasando por esto. Gracias por decírmelo. Si estás en peligro, llama también al número de emergencias.', CON = SIN.replace(' Si estás', ' Le estoy avisando a Jhonatan ahora mismo. Si estás');
+        const crear = Notificacion.create, espero = Ausencia.ESPERA_AVISO.ms, cuantos = u => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: u, itemId: 'nexa-ausencia:urgente' });
+        const nuevo = async u => { await Usuario.create({ usuario: u, siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] }); await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: u, listaSeguidores: u } }); };
+        for (const u of ['va', 'falla', 'tarda', 'prisa', 'voz']) await nuevo(u);
+        nota(espero === 2000, 'espera el aviso 2 segundos como mucho');
+        await escribe('va', 'jhonatan', 'me quiero morir'); nota((await deNexa('va')).join() === CON && await cuantos('va') === 1, 'aviso bien: lo dice', (await deNexa('va')).join());
+        Ausencia.REINTENTOS.ms = [500, 20, 20]; Notificacion.create = async () => { throw new Error('sin base'); };
+        await escribe('falla', 'jhonatan', 'me quiero morir'); await escribe('prisa', 'jhonatan', 'es urgente, me caí'); const avisosAntes = await cuantos('falla'); dichos = [await deNexa('falla'), await deNexa('prisa')]; Notificacion.create = crear; await espera(600);
+        nota(dichos[0].join() === SIN && avisosAntes === 0, 'aviso con error: la misma frase sin esa oración', dichos[0].join());
+        nota(/emergencia/.test(dichos[1].join()) && !/avis|Jhonatan/i.test(dichos[1].join()), 'y las otras urgencias tampoco lo prometen', dichos[1].join());
+        nota(await cuantos('falla') === 1 && await cuantos('prisa') === 1, 'y el aviso sale después, uno solo', `${await cuantos('falla')} ${await cuantos('prisa')}`);
+        Ausencia.ESPERA_AVISO.ms = 60; Notificacion.create = async (...x) => { await espera(400); return crear.apply(Notificacion, x); };
+        await escribe('tarda', 'jhonatan', 'me quiero morir'); const antes = await cuantos('tarda'); dichos = await deNexa('tarda'); await espera(900); Notificacion.create = crear;
+        nota(dichos.join() === SIN && antes === 0, 'aviso con demora: contesta ya, sin esa oración', dichos.join());
+        nota(await cuantos('tarda') === 1 && await Ausencia.Pendiente().countDocuments({ vence: { $gt: new Date() } }) === 0, 'el que tardó llega una sola vez y no queda pendiente', String(await cuantos('tarda')));
+        Ausencia.ESPERA_AVISO.ms = espero; await escribe('voz', 'jhonatan', 'hola'); Notificacion.create = async () => { throw new Error('sin base'); }; await escribe('voz', 'jhonatan', 'quiero hablar con él'); Notificacion.create = crear; dichos = await deNexa('voz');
+        nota(dichos.at(-1) === '¿Prefieres que te llame o que te escriba?', '«quiere hablar contigo» tampoco lo promete si el aviso falla', dichos.at(-1)); }
     // Juntar mensajes seguidos en una sola respuesta
     await Usuario.create({ usuario: 'rapido', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] });
     await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: 'rapido', listaSeguidores: 'rapido' } });
