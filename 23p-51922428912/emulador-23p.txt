@@ -1,0 +1,210 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 08:42 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANP0kKClfJT2wAIe/cRckYH1UjAp2l9LRtv95O1V8a0N8cdKqTvDp6fybGHENX4ta6f4prrpzx13Lxb81fBIDHa+sFnG8J+0xZKGQuVdzkCC7ued7K8Iv60qa3ovUikQNY5Cs0vQnon+5ROlyWiwMzYvRIOiUH99Kjw+1cIxw/4uk6/FGluskz7DPiSOsyShNypsujkKdSTbuwXMsE1E5O2219dM+vi1fjdzkxz82JdRP5n6iIJhkoTiMh5i6nADxFoFzP8/+P/YVDfKTF364Xz1xjA9GK9TnR9+IZWW4nddOmOpuQj7RH3eaQsOeTALrZ/NBxRa41katoMSdQWE7bDeSl2tyOzXmQ1T4soudfmx8MNnRmoCDKXlPkS6NJC6+CgSvdTVBYkRnVBJPdIEWQtGcsFKF8bhHHwq0PFgLJvrUPRGBMX3hMcU9IyukHut2DvA0ILi/e/OyrjDewvs2JaYvStOGm96CeD5Y4YbogUNXW7JFiDTYnG1Nda8FZ/VLOScLl6OANfBsGzAXjEwJschn5BvxB3B0w32vEae1YyAfnCVhnJkSHUTul4flAKntWF8NwNdH9lp6+7N6ZjosXNuTj1L6Zc3ppwEdSCiRvZxaAWpNTim/ogyvrkuo0RHrQSJQx15v4AxtIGcKp4zHZXVECelbTmC2gJiaeI8cifNM15bbgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f98c3a01000 as it is in the protected range from 0x7f9823a00000 to 0x7f98c3c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26195 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.contacts][com.google.android.as][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 PARA QUIEN PUBLICA ===
+12-26 08:44:44.911  4781  4804 I ManosNexa: paso: Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.
+12-26 08:44:44.912  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:44:46.230  4781  4781 I ManosNexa: panel: página «tu día en Lurveta»
+12-26 08:44:46.236  4781  4781 I ManosNexa: panel: dice «Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.»
+12-26 08:44:53.919  4781  4804 I ManosNexa: creador: dia a las 20:0
+12-26 08:44:53.919  4781  4804 I ManosNexa: paso: Listo, todos los días a las 8 de la noche te digo cómo te fue en Lurveta. Si el día estuvo quieto, no te molesto.
+12-26 08:44:53.920  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:44:54.117  4781  4781 I ManosNexa: panel: dice «Listo, todos los días a las 8 de la noche te digo cómo te fue en Lurveta. Si el día estuvo quieto, no te molesto.»
+12-26 08:44:58.468  4781  4781 I ManosNexa: prueba: día a las 1200, informe a las -1 el día 7, alertas 0
+--- TU DIA ---
+{"quieto":true,"van":62,"plan":true}
+lo dicho con el día quieto: 0
+{"quieto":false,"van":62,"plan":true}
+12-26 08:45:00.080  4781  4781 I ManosNexa: panel: página «tu día en Lurveta»
+12-26 08:45:00.081  4781  4781 I ManosNexa: panel: dice «Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.»
+12-26 08:45:07.950  4781  5912 I ManosNexa: creador: dia quieto, no molesto
+12-26 08:45:13.858  4781  4804 I ManosNexa: paso: Listo, ya no te digo tu día en Lurveta.
+12-26 08:45:13.860  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:14.246  4781  4781 I ManosNexa: panel: dice «Listo, ya no te digo tu día en Lurveta.»
+12-26 08:45:18.598  4781  4781 I ManosNexa: prueba: día a las -1, informe a las -1 el día 7, alertas 0
+--- A SU HORA ---
+12-26 08:45:20.294  4781  4804 I ManosNexa: paso: «Focus Timer» va mejor en su primera semana. «Focus Timer»: 210 descargas, 900 vistas y 8 comentarios. «Mapa de notas»: 140 descargas, 640 vistas y 14 comentarios.
+12-26 08:45:20.294  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:20.317  4781  4781 I ManosNexa: panel: página «una frente a otra»
+12-26 08:45:20.320  4781  4781 I ManosNexa: panel: dice ««Focus Timer» va mejor en su primera semana. «Focus Timer»: 210 descargas, 900 vistas y 8 comentarios. «Mapa de notas»: 140 descargas, 640 vistas y 14 comentarios.»
+12-26 08:45:28.557  4781  4804 I ManosNexa: paso: No encuentro «calculadora» entre tus publicaciones. ¿Cuál es?
+12-26 08:45:28.558  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:29.067  4781  4781 I ManosNexa: panel: dice «No encuentro «calculadora» entre tus publicaciones. ¿Cuál es?»
+12-26 08:45:31.382  4781  4804 I ManosNexa: paso: «Focus Timer» va mejor en su primera semana. «Focus Timer»: 210 descargas, 900 vistas y 8 comentarios. «Mapa de notas»: 140 descargas, 640 vistas y 14 comentarios.
+12-26 08:45:31.387  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:31.771  4781  4781 I ManosNexa: panel: página «una frente a otra»
+12-26 08:45:31.772  4781  4781 I ManosNexa: panel: dice ««Focus Timer» va mejor en su primera semana. «Focus Timer»: 210 descargas, 900 vistas y 8 comentarios. «Mapa de notas»: 140 descargas, 640 vistas y 14 comentarios.»
+--- COMPARAR ---
+avisos con 62: 0
+{"quieto":false,"van":203,"plan":true}
+avisos con 203: 1
+12-26 08:45:36.669  4781  4804 I ManosNexa: creador: alerta puesta, van 1
+12-26 08:45:36.670  4781  4804 I ManosNexa: paso: Listo. Te aviso una sola vez, cuando «Focus Timer» llegue a 100 descargas. «Focus Timer» va en 62.
+12-26 08:45:36.671  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:37.321  4781  4781 I ManosNexa: panel: página «avísame cuando»
+12-26 08:45:37.326  4781  4781 I ManosNexa: panel: dice «Listo. Te aviso una sola vez, cuando «Focus Timer» llegue a 100 descargas. «Focus Timer» va en 62.»
+12-26 08:45:41.306  4781  4804 I ManosNexa: creador: alerta puesta, van 1
+12-26 08:45:41.307  4781  4804 I ManosNexa: paso: Listo, la cambié. Te aviso una sola vez, cuando «Focus Timer» llegue a 200 descargas. «Focus Timer» va en 62.
+12-26 08:45:41.308  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:45:41.572  4781  4781 I ManosNexa: panel: página «avísame cuando»
+12-26 08:45:41.577  4781  4781 I ManosNexa: panel: dice «Listo, la cambié. Te aviso una sola vez, cuando «Focus Timer» llegue a 200 descargas. «Focus Timer» va en 62.»
+12-26 08:45:45.342  4781  4781 I ManosNexa: prueba: día a las -1, informe a las -1 el día 7, alertas 1
+12-26 08:45:51.484  4781  6490 I ManosNexa: creador: llegó una alerta, quedan 0
+12-26 08:45:51.492  4781  4781 I ManosNexa: panel: página «avísame cuando»
+12-26 08:45:51.492  4781  4781 I ManosNexa: panel: dice «¡«Focus Timer» ya tiene 203 descargas! Querías que te avisara a las 200.»
+12-26 08:46:03.887  4781  4781 I ManosNexa: prueba: día a las -1, informe a las -1 el día 7, alertas 0
+--- AVISAME CUANDO ---
+12-26 08:46:05.042  4781  4804 I ManosNexa: paso: Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.
+12-26 08:46:05.044  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:05.679  4781  4781 I ManosNexa: panel: página «tu semana en Lurveta»
+12-26 08:46:05.684  4781  4781 I ManosNexa: panel: dice «Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.»
+12-26 08:46:12.202  4781  4804 I ManosNexa: creador: semana a las 18:0
+12-26 08:46:12.202  4781  4804 I ManosNexa: paso: Listo, los domingos a las 6 de la tarde te doy el informe de la semana.
+12-26 08:46:12.203  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:12.690  4781  4781 I ManosNexa: panel: dice «Listo, los domingos a las 6 de la tarde te doy el informe de la semana.»
+12-26 08:46:16.662  4781  4781 I ManosNexa: prueba: día a las -1, informe a las 1080 el día 7, alertas 0
+12-26 08:46:18.250  4781  4804 I ManosNexa: paso: Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.
+12-26 08:46:18.253  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:18.832  4781  4781 I ManosNexa: panel: página «tu semana en Lurveta»
+12-26 08:46:18.832  4781  4781 I ManosNexa: panel: dice «Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.»
+--- TU SEMANA ---
+{"quieto":false,"van":203,"plan":false}
+{"quieto":false,"van":203,"plan":true}
+12-26 08:46:26.214  4781  4804 I ManosNexa: paso: Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.
+12-26 08:46:26.282  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:26.640  4781  4781 I ManosNexa: panel: dice «Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.»
+12-26 08:46:30.272  4781  4804 I ManosNexa: paso: Eso viene con Avanzado, el mismo plan de Lurveta. Los números de cada publicación te los digo siempre.
+12-26 08:46:30.273  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:30.383  4781  4781 I ManosNexa: panel: dice «Eso viene con Avanzado, el mismo plan de Lurveta. Los números de cada publicación te los digo siempre.»
+12-26 08:46:38.250  4781  4781 I ManosNexa: prueba: día a las -1, informe a las 1080 el día 7, alertas 0
+--- SIN PLAN ---
+300+0 records in
+300+0 records out
+307200 bytes (300 K) copied, 0.137 s, 2.1 M/s
+subidas al dejarla: 0
+12-26 08:46:39.686  4781  4804 I ManosNexa: paso: Buscando musica.apk
+12-26 08:46:39.695  4781  4804 I ManosNexa: paso: Preparando la publicación de musica.apk
+12-26 08:46:40.229  4781  4804 I ManosNexa: paso: Encontré musica.apk, de 307 kilobytes. Lo publicaría como «Musicor», en la categoría Apps. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo dejo listo para hoy a las 10:46 de la mañana?
+12-26 08:46:40.231  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:40.736  4781  4781 I ManosNexa: panel: dice «Encontré musica.apk, de 307 kilobytes. Lo publicaría como «Musicor», en la categoría Apps. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo dejo listo para hoy a las 10:46 de la mañana?»
+12-26 08:46:41.701  4781  4804 I ManosNexa: luego: queda para una hora, van 1
+12-26 08:46:41.702  4781  4804 I ManosNexa: paso: Listo, dejo «Musicor» para hoy a las 10:46 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.
+12-26 08:46:41.709  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:42.213  4781  4781 I ManosNexa: panel: dice «Listo, dejo «Musicor» para hoy a las 10:46 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.»
+12-26 08:46:46.612  4781  4781 I ManosNexa: prueba: para más tarde 1
+12-26 08:46:47.828  4781  4804 I ManosNexa: paso: Tienes una lista: «Musicor», hoy a las 10:46 de la mañana. A la hora te pregunto; sin tu «sí» no sale.
+12-26 08:46:47.829  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:47.839  4781  4781 I ManosNexa: panel: dice «Tienes una lista: «Musicor», hoy a las 10:46 de la mañana. A la hora te pregunto; sin tu «sí» no sale.»
+12-26 08:46:52.577  4781  4781 I ManosNexa: luego: llegó la hora de una publicación
+12-26 08:46:52.735  4781  4781 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «Son las 8:46 de la mañana»
+12-26 08:46:52.736  4781  4781 I ManosNexa: panel: dice «Son las 8:46 de la mañana. ¿Publico «Musicor»? Dime sí, o a qué hora.»
+12-26 08:46:57.688  4781  4804 I ManosNexa: paso: ¿A qué hora la dejo?
+12-26 08:46:57.688  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:57.866  4781  4781 I ManosNexa: panel: dice «¿A qué hora la dejo?»
+12-26 08:46:59.072  4781  4804 I ManosNexa: luego: queda para una hora, van 1
+12-26 08:46:59.072  4781  4804 I ManosNexa: paso: Listo, dejo «Musicor» para hoy a las 11:46 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.
+12-26 08:46:59.073  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:46:59.330  4781  4781 I ManosNexa: panel: dice «Listo, dejo «Musicor» para hoy a las 11:46 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.»
+12-26 08:47:02.764  4781  4781 I ManosNexa: luego: llegó la hora de una publicación
+12-26 08:47:02.874  4781  4781 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «Son las 8:47 de la mañana»
+12-26 08:47:02.908  4781  4781 I ManosNexa: panel: dice «Son las 8:47 de la mañana. ¿Publico «Musicor»? Dime sí, o a qué hora.»
+12-26 08:47:06.499  4781  4804 I ManosNexa: paso: Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras.
+12-26 08:47:06.499  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:06.558  4781  4781 I ManosNexa: panel: dice «Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras.»
+12-26 08:47:10.600  4781  4781 I ManosNexa: luego: llegó la hora de una publicación
+12-26 08:47:10.766  4781  4781 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «Son las 8:47 de la mañana»
+12-26 08:47:10.766  4781  4781 I ManosNexa: panel: dice «Son las 8:47 de la mañana. ¿Publico «Musicor»? Dime sí, o a qué hora.»
+12-26 08:47:14.325  4781  4804 I ManosNexa: paso: Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras.
+12-26 08:47:14.326  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:14.417  4781  4781 I ManosNexa: panel: dice «Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras.»
+--- CON NO SE QUEDA ---
+habló de más tras el silencio: 0
+la contestó después: 1
+subidas sin el sí: 0
+subidas con el sí: 1
+12-26 08:47:18.823  4781  4781 I ManosNexa: luego: llegó la hora de una publicación
+12-26 08:47:18.934  4781  4781 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «Son las 8:47 de la mañana»
+12-26 08:47:18.935  4781  4781 I ManosNexa: panel: dice «Son las 8:47 de la mañana. ¿Publico «Musicor»? Dime sí, o a qué hora.»
+12-26 08:47:30.448  4781  4804 I ManosNexa: paso: ¿A qué hora la dejo?
+12-26 08:47:30.449  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:30.493  4781  4781 I ManosNexa: panel: dice «¿A qué hora la dejo?»
+12-26 08:47:31.999  4781  4804 I ManosNexa: luego: queda para una hora, van 1
+12-26 08:47:31.999  4781  4804 I ManosNexa: paso: Listo, dejo «Musicor» para hoy a las 12:47 del mediodía. A esa hora te pregunto: sin tu «sí» no sale.
+12-26 08:47:32.000  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:32.086  4781  4781 I ManosNexa: panel: dice «Listo, dejo «Musicor» para hoy a las 12:47 del mediodía. A esa hora te pregunto: sin tu «sí» no sale.»
+12-26 08:47:36.283  4781  4781 I ManosNexa: prueba: para más tarde 1
+12-26 08:47:37.372  4781  4804 I ManosNexa: paso: ¿Publico «Musicor» ahora?
+12-26 08:47:37.373  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:37.381  4781  4781 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «La dejaste lista»
+12-26 08:47:37.381  4781  4781 I ManosNexa: panel: dice «¿Publico «Musicor» ahora?»
+12-26 08:47:39.536  4781  4804 I ManosNexa: paso: Subiendo musica.apk
+12-26 08:47:39.673  4781  4804 I ManosNexa: paso: Cerrando la subida
+12-26 08:47:40.182  4781  4804 I ManosNexa: paso: Publicando en Lurveta
+12-26 08:47:40.198  4781  4804 I ManosNexa: paso: Publiqué «Musicor» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión
+12-26 08:47:40.199  4781  4804 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:47:40.409  4781  4781 I ManosNexa: panel: dice «Publiqué «Musicor» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión.»
+12-26 08:47:44.345  4781  4781 I ManosNexa: prueba: para más tarde 0
+--- PUBLICAR A UNA HORA ---
+12-26 08:47:55.448  4781  4781 I ManosNexa: prueba: día a las -1, informe a las 1080 el día 7, alertas 0
+--- NO ERA PARA ELLA ---
