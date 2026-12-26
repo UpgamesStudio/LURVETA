@@ -178,14 +178,36 @@ final class Dia {
 
     // ── Si algo se corre ─────────────────────────────────────────────────────────
     /** Un choque: lo suyo que quedó encima de `evento`, y a qué hora le cabe (-1 si hoy ya no). */
-    static final class Choque { C suya, evento; long cabe; boolean nuevo; }
-    /** Lo primero que choca entre lo suyo (`plan`) y el calendario de ahora. `antes`: cómo estaba el calendario cuando se armó. `dichos`: los que ya se avisaron. */
+    static final class Choque { C suya, evento; long cabe; boolean nuevo; final List<Choque> mas = new ArrayList<>(); 
+        /** Esta y las otras suyas que quedaron encima del mismo evento. */
+        List<Choque> todas() { List<Choque> l = new ArrayList<>(); l.add(this); l.addAll(mas); return l; }
+        /** Se puede hacer algo con ella: le cabe más tarde, o la puso Nexa y puede volver a los pendientes. */
+        boolean mueve() { return cabe >= 0 || suya.de.equals("pend"); } }
+    /** Lo que choca entre lo suyo y el calendario de ahora: lo del `plan` y también los recordatorios que ya tenía (`fijas`), menos los que se repiten, porque correrlos cambiaría todos los días.
+     *  Si son varias encima del mismo evento van juntas en `mas`: una sola pregunta. `antes`: cómo estaba el calendario cuando se armó. `dichos`: los que ya se avisaron. */
     static Choque choque(List<C> plan, List<C> calendario, List<C> antes, List<String> dichos, List<C> fijas, long ahora, TimeZone tz) {
-        for (C s : plan) { if (!s.suya() || s.fin <= ahora) continue; for (C e : calendario) {
-            if (!chocan(s.ini, s.fin, e.ini, e.fin) || dichos.contains(clave(s, e))) continue; C era = null; for (C x : antes) if (x.id.equals(e.id)) era = x; if (era != null && chocan(s.ini, s.fin, era.ini, era.fin)) continue;      // ya chocaban y así lo dejó
-            Choque k = new Choque(); k.suya = s; k.evento = e; k.nuevo = era == null; List<C> todo = new ArrayList<>(calendario); for (C x : fijas) if (!x.id.equals(s.id)) todo.add(x); for (C x : plan) if (x != s && !x.id.equals(s.id)) todo.add(x); k.cabe = hueco(todo, s.dura, Math.max(ahora + 10 * MIN, s.ini), dia0(s.ini, tz), tz); return k;
+        List<C> mias = new ArrayList<>(plan), puestas = new ArrayList<>(); for (C x : fijas) { boolean ya = !x.suya() || x.fija; for (C y : plan) ya |= y.id.equals(x.id); if (!ya) mias.add(x); } Choque k = null;
+        for (C s : mias) { if (!s.suya() || s.fin <= ahora) continue; for (C e : calendario) {
+            if (k != null && !k.evento.id.equals(e.id) || !chocan(s.ini, s.fin, e.ini, e.fin) || dichos.contains(clave(s, e))) continue; C era = null; for (C x : antes) if (x.id.equals(e.id)) era = x; if (era != null && chocan(s.ini, s.fin, era.ini, era.fin)) continue;      // ya chocaban y así lo dejó
+            Choque q = new Choque(); q.suya = s; q.evento = e; q.nuevo = era == null; List<C> todo = new ArrayList<>(calendario); todo.addAll(puestas); for (C x : fijas) if (!x.id.equals(s.id)) todo.add(x); for (C x : plan) if (x != s && !x.id.equals(s.id)) todo.add(x);
+            q.cabe = hueco(todo, s.dura, Math.max(ahora + 10 * MIN, s.ini), dia0(s.ini, tz), tz); if (q.cabe >= 0) puestas.add(new C(s.id + "+", s.que, s.de, q.cabe, q.cabe + s.dura * MIN)); if (k == null) k = q; else k.mas.add(q); break;
         } }
-        return null;
+        return k;
+    }
+    private static final Pattern PARTE = Pattern.compile("\\s*,\\s*(?:y\\s+|pero\\s+)?|\\s+(?:pero|mejor)\\s+|\\s+y\\s+(?!(?:media|cuarto|pico|cinco|diez|quince|veinte|veinticinco|treinta|cuarenta|\\d)\\b)");
+    /** Lo que contesta cuando chocaron varias. «0@0;1@173…»: esas pasan, a la hora que les cabe o a la que dijo. «»: ninguna. «-1»: esa se queda y falta decidir la otra. «?»: dio una hora sin decir cuál. null: no habla de esto. */
+    static String elige(Choque k, String dicho, long ahora, TimeZone tz) {
+        List<Choque> t = k.todas(); List<C> cs = new ArrayList<>(); for (Choque q : t) cs.add(q.suya); String l = llano(dicho).replaceAll("[ ,]+(?:no mas|nada mas|solamente|pues|si|gracias)$", "").trim(); if (l.isEmpty()) return null;
+        boolean todas = l.matches("(?:(?:si|claro|dale|hazlo|hagale|listo|ok|okay|bueno|de una|perfecto|esta bien|adelante|correcto|todas|todo)\\b).*"), queda = false; long[] h = new long[t.size()]; java.util.Arrays.fill(h, -2); int nombradas = 0;      // -2: no la nombró; -1: se queda
+        for (String x : PARTE.split(l)) { if (x.matches(".*\\b(?:no|deja\\w*|igual|sin|menos|excepto|salvo|quiet[ao]s?)\\b.*")) queda = true; else if (x.matches(".*\\b(?:si|pas[ae]\\w*|mueve\\w*|corre\\w*|pon\\w*|solo|cambia\\w*)\\b.*")) queda = false;
+            C c = cual(cs, x); if (c == null) continue; int i = cs.indexOf(c); nombradas++; long cu = queda ? 0 : Luego.hora(x, "", ahora, tz); h[i] = queda ? -1 : Math.max(0, cu); }
+        if (nombradas == 0) {
+            if (l.matches("(?:no|igual|ninguna|ninguno|nada|cancela|olvidalo|dejalo|deja(?:l[ao]s?|me)?(?: las dos| todo| todas)? (?:igual(?:es)?|asi|como estan?|ahi|quiet[ao]s?)|dejal[ao]s)(?:[ ,]+(?:las dejes?|las muevas|muevas nada|gracias|asi|igual|dejal[ao]s.{0,16}))?")) return "";
+            if (!l.matches("(?:(?:si|claro|dale|hazlo|hagale|listo|ok|okay|bueno|de una|perfecto|esta bien|adelante|correcto)[ ,]*)*(?:(?:a |pasa(?:me)?|mueve|corre|pasal[ao]s|muevel[ao]s|correl[ao]s|cambial[ao]s)?[ ,]*(?:las dos|los dos|ambas|ambos|todas|todo|las tres|esas|asi)?(?: por favor| de una| ya)?)")) return Luego.hora(l, "", ahora, tz) > 0 && Ordenes.entender(dicho) == null ? "?" : null;
+            StringBuilder b = new StringBuilder(); for (int i = 0; i < t.size(); i++) if (t.get(i).mueve()) b.append(b.length() == 0 ? "" : ";").append(i).append("@0"); return b.toString();
+        }
+        boolean pasa = false; for (long x : h) pasa |= x >= 0; StringBuilder b = new StringBuilder(); int faltan = 0, q = -1; for (int i = 0; i < h.length; i++) { if (h[i] == -1) q = i; if (h[i] == -2 && t.get(i).mueve()) faltan++; }
+        if (!pasa && faltan > 0 && !todas) return "-" + q; for (int i = 0; i < h.length; i++) if (h[i] >= 0 || !pasa && h[i] == -2 && t.get(i).mueve()) b.append(b.length() == 0 ? "" : ";").append(i).append("@").append(Math.max(0, h[i])); return b.toString();
     }
     static String clave(C s, C e) { return s.id + "|" + e.id + "|" + e.ini; }
 
@@ -202,9 +224,11 @@ final class Dia {
     /** El título en dos renglones: «Hoy tienes tres cosas» / «y te cabe una más.» */
     static String[] titulo(List<C> l, boolean manana) {
         int f = 0, n = 0; for (C c : l) if (c.propuesta) n++; else f++; String d = manana ? "Mañana" : "Hoy";
-        String a = f == 0 ? d + " no tienes nada fijo" : d + " tienes " + cuantas(f) + (f == 1 ? " cosa" : " cosas"), b = n == 0 ? f == 0 ? "y el día está libre." : "y el resto está libre." : "y te " + (n == 1 ? "cabe " : "caben ") + cuantas(n) + (f == 0 ? n == 1 ? " cosa." : " cosas." : " más.");
+        String a = f == 0 ? d + " no tienes nada fijo" : d + " tienes " + cuantas(f) + (f == 1 ? " cosa" : " cosas"), b = n == 0 ? f == 0 ? "y el día está libre." : cruce(l) != null ? "y dos se cruzan." : "y el resto está libre." : "y te " + (n == 1 ? "cabe " : "caben ") + cuantas(n) + (f == 0 ? n == 1 ? " cosa." : " cosas." : " más.");
         return new String[] { a, b };
     }
+    /** Lo suyo que cae dentro de algo del calendario: { lo suyo, el evento }. null si nada se cruza. */
+    static C[] cruce(List<C> l) { for (C s : l) if (s.suya() && s.ini > 0) for (C e : l) if (e.de.equals("cal") && e.fin - e.ini < 24 * 3600000L && chocan(s.ini, s.fin, e.ini, e.fin)) return new C[] { s, e }; return null; }
     /** Lo que dura dos horas o más dice hasta cuándo: si no, un choque con lo de la tarde no se entiende. */
     static boolean larga(C c) { return c.de.equals("cal") && c.ini >= 0 && c.fin - c.ini >= 2 * 3600000L && c.fin - c.ini < 24 * 3600000L; }
     static String sub(C c, TimeZone tz) { return c.de.equals("cal") ? "En tu calendario" + (larga(c) ? ", hasta las " + reloj(c.fin, tz) : "").replace("las 1:", "la 1:") : c.de.equals("rec") ? "Recordatorio de hoy" : c.propuesta ? "Pendiente. Aquí te cabe" : "Pendiente, a la hora que dijiste"; }
@@ -212,6 +236,7 @@ final class Dia {
     static String dicho(List<C> l, List<C> fuera, boolean manana, TimeZone tz) {
         String[] t = titulo(l, manana); StringBuilder b = new StringBuilder(t[0] + " " + t[1]);
         for (C c : l) { String h = hora(c.ini, tz); b.append(" A ").append(h).append(c.propuesta ? " te propongo " : ", ").append(baja(c.que)).append(larga(c) ? ", hasta " + hora(c.fin, tz).replaceFirst("^a ", "") : "").append("."); }
+        C[] x = cruce(l); if (x != null) b.append(" ").append(mayus(x[0].que)).append(" te cae en plena ").append(baja(x[1].que)).append(".");
         if (!fuera.isEmpty()) { b.append(" No me cupo "); for (int i = 0; i < fuera.size(); i++) b.append(i == 0 ? "" : i == fuera.size() - 1 ? " ni " : ", ").append(baja(fuera.get(i).que)); b.append(": queda de pendiente."); }
         return b.toString();
     }
@@ -224,9 +249,20 @@ final class Dia {
     /** «Entregar la portada» → «la portada»; «Ir al banco» → «ir al banco». */
     static String cosa(String que) { Matcher m = p("(?i)" + "(?:entregar|terminar|hacer|recoger|comprar|pagar|lavar|revisar|enviar|mandar|preparar|arreglar|acabar|escribir|leer|estudiar|limpiar|corregir|montar|diseñar|imprimir) ((?:el|la|los|las|mi|mis|un|una) .+)").matcher(que.trim()); return m.matches() ? baja(m.group(1)) : baja(que); }
     static String pregunta(Choque k, TimeZone tz) {
+        if (!k.mas.isEmpty()) return preguntas(k, tz); if (!k.mueve()) return "Ahora choca con " + baja(k.suya.que) + ", y más tarde hoy ya no cabe. Te lo recuerdo igual a " + corta(k.suya.ini, tz) + ".";
         String c = cosa(k.suya.que), choca = "Ahora choca con " + c + ".", la = c.matches("(?:la|una|mis?) .*") && !c.matches("mi .*o") ? "La" : c.matches("las .*") ? "Las" : c.matches("los .*") ? "Los" : c.matches("(?:el|un|mi) .*") ? "Lo" : "Lo";
         if (k.cabe < 0) return choca + " Hoy ya no cabe. ¿" + la + " dejo de pendiente?"; int m = minutos(k.cabe, tz); String h = Creador.horaDicha(m).replaceAll(" (?:de la mañana|del mediodía|de la tarde|de la noche)$", "").replaceFirst("^las (\\d+)$", "las $1");
         return choca + " ¿" + la + " paso para " + h + "?";
+    }
+    /** «las 3 y media», sin decir de la tarde. */
+    static String corta(long t, TimeZone tz) { return Creador.horaDicha(minutos(t, tz)).replaceAll(" (?:de la mañana|del mediodía|de la tarde|de la noche)$", "").replaceFirst("^a ", ""); }
+    private static String junta(List<String> l) { StringBuilder b = new StringBuilder(); for (int i = 0; i < l.size(); i++) b.append(i == 0 ? "" : i == l.size() - 1 ? " y " : ", ").append(l.get(i)); return b.toString(); }
+    /** Varias a la vez: se nombran todas, con su hora, y se pregunta una sola vez. */
+    private static String preguntas(Choque k, TimeZone tz) {
+        List<String> son = new ArrayList<>(), pasan = new ArrayList<>(), dejan = new ArrayList<>(), siguen = new ArrayList<>();
+        for (Choque q : k.todas()) { son.add(baja(q.suya.que) + " a " + corta(q.suya.ini, tz)); if (q.cabe >= 0) pasan.add(cosa(q.suya.que) + " para " + corta(q.cabe, tz)); else if (q.mueve()) dejan.add(cosa(q.suya.que)); else siguen.add(baja(q.suya.que)); }
+        String b = "Ahora choca con " + cuantas(son.size()) + " cosas tuyas: " + junta(son) + "."; if (!siguen.isEmpty()) b += " " + mayus(junta(siguen)) + (siguen.size() == 1 ? " hoy ya no cabe más tarde: te lo recuerdo a su hora." : " hoy ya no caben más tarde: te los recuerdo a su hora."); if (pasan.isEmpty() && dejan.isEmpty()) return b;
+        return b + " ¿" + (pasan.isEmpty() ? "Dejo " : "Paso " + junta(pasan) + (dejan.isEmpty() ? "" : " y dejo ")) + (dejan.isEmpty() ? "" : junta(dejan) + (dejan.size() == 1 ? " de pendiente" : " de pendientes")) + "?";
     }
     /** «Solo muevo lo tuyo. A Laura no le escribo.» */
     static String nota(Choque k) { Matcher m = p("(?:.* )?con (?:el |la |mi )?(\\p{Lu}[\\p{L}]+(?: \\p{Lu}[\\p{L}]+)?)\\b.*").matcher(k.evento.que); return "Solo muevo lo tuyo. A " + (m.matches() ? m.group(1) + " no" : "nadie") + " le escribo."; }

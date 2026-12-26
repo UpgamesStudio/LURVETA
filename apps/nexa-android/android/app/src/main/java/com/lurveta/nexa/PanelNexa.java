@@ -760,6 +760,8 @@ final class PanelNexa {
         }
         /** Lámina 11: «Ojo con este mensaje» (con sus señales) y «Te llegó un código» (con sus números, uno por casilla). */
         /** Lámina 13-4: la hoja con lo que está por hacerse en una fila (nombre, cómo está) y la pregunta más pequeña. */
+        final java.util.List<String[]> filas = new java.util.ArrayList<>();      // las que van debajo de la primera
+        Tarjeta fila(String nombre, String estado, String antes) { if (filaNombre.isEmpty()) { filaAntes = antes; return fila(nombre, estado); } filas.add(new String[] { nombre, estado, antes }); return this; }
         String filaNombre = "", filaEstado = "", filaAntes = "";      // lámina 15-2: la hora de antes, tachada, y la nueva en ámbar
         Tarjeta fila(String nombre, String estado) { filaNombre = nombre; filaEstado = estado; return this; }
         /** Lámina 16: «¿qué hago aquí?» y cada paso de la guía. */
@@ -994,13 +996,13 @@ final class PanelNexa {
                 lx.topMargin = px(titulo != null ? 18 : 17);
                 caja.addView(cx, lx);
             }
-            if (!t.filaNombre.isEmpty()) {
+            if (!t.filaNombre.isEmpty()) { java.util.List<String[]> fs = new java.util.ArrayList<>(t.filas); fs.add(0, new String[] { t.filaNombre, t.filaEstado, t.filaAntes }); for (String[] fi : fs) {
                 LinearLayout f = new LinearLayout(s); f.setGravity(Gravity.CENTER_VERTICAL); f.setBackground(fondo(CA, 24, 0)); f.setPadding(px(14), px(14), px(22), px(14)); f.setMinimumHeight(px(72));
-                LinearLayout cu = new LinearLayout(s); cu.setGravity(Gravity.CENTER); cu.setBackground(fondo(CA2, 12, 0)); View o = new View(s); GradientDrawable go = new GradientDrawable(); go.setShape(GradientDrawable.OVAL); go.setStroke(px(2.6f), AM); o.setBackground(go); cu.addView(o, new LinearLayout.LayoutParams(px(24), px(24))); if (t.filaAntes.isEmpty()) f.addView(cu, new LinearLayout.LayoutParams(px(44), px(44)));
-                LinearLayout tx = new LinearLayout(s); tx.setOrientation(LinearLayout.VERTICAL); TextView n1 = texto(t.filaNombre, 19, true, CR), n2 = texto(t.filaEstado, 15.5f, false, GR); if (!t.filaAntes.isEmpty()) { android.text.SpannableString ss = new android.text.SpannableString(t.filaAntes + "   " + t.filaEstado); ss.setSpan(new android.text.style.StrikethroughSpan(), 0, t.filaAntes.length(), 0); ss.setSpan(new android.text.style.ForegroundColorSpan(AM), t.filaAntes.length(), ss.length(), 0); n2.setText(ss); } n1.setIncludeFontPadding(false); n2.setIncludeFontPadding(false); n1.setMaxLines(1); n1.setEllipsize(TextUtils.TruncateAt.END);
-                tx.addView(n1); LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); l2.topMargin = px(4); tx.addView(n2, l2); LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); l3.leftMargin = px(t.filaAntes.isEmpty() ? 16 : 8); f.addView(tx, l3);
-                LinearLayout.LayoutParams lf2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf2.topMargin = px(16); caja.addView(f, lf2);
-            }
+                LinearLayout cu = new LinearLayout(s); cu.setGravity(Gravity.CENTER); cu.setBackground(fondo(CA2, 12, 0)); View o = new View(s); GradientDrawable go = new GradientDrawable(); go.setShape(GradientDrawable.OVAL); go.setStroke(px(2.6f), AM); o.setBackground(go); cu.addView(o, new LinearLayout.LayoutParams(px(24), px(24))); if (fi[2].isEmpty()) f.addView(cu, new LinearLayout.LayoutParams(px(44), px(44)));
+                LinearLayout tx = new LinearLayout(s); tx.setOrientation(LinearLayout.VERTICAL); TextView n1 = texto(fi[0], 19, true, CR), n2 = texto(fi[1], 15.5f, false, GR); if (!fi[2].isEmpty()) { android.text.SpannableString ss = new android.text.SpannableString(fi[2] + "   " + fi[1]); ss.setSpan(new android.text.style.StrikethroughSpan(), 0, fi[2].length(), 0); ss.setSpan(new android.text.style.ForegroundColorSpan(AM), fi[2].length(), ss.length(), 0); n2.setText(ss); } n1.setIncludeFontPadding(false); n2.setIncludeFontPadding(false); n1.setMaxLines(1); n1.setEllipsize(TextUtils.TruncateAt.END);
+                tx.addView(n1); LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); l2.topMargin = px(4); tx.addView(n2, l2); LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1); l3.leftMargin = px(fi[2].isEmpty() ? 16 : 8); f.addView(tx, l3);
+                LinearLayout.LayoutParams lf2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf2.topMargin = px(fi == fs.get(0) ? 16 : 8); caja.addView(f, lf2);
+            } }
             if (!t.nota.isEmpty() && !t.cuido && !t.guia) {
                 TextView n = texto(t.nota, t.filaNombre.isEmpty() ? 18 : 17, false, GR); n.setIncludeFontPadding(false); n.setLineSpacing(px(3), 1f);
                 LinearLayout.LayoutParams ln = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
