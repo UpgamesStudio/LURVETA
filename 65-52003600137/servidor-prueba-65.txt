@@ -1,0 +1,16 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/comparar con filtros
+interruptor: plan=avanzado
+interruptor: foto=no
+interruptor: el plan no contesta
+interruptor: foto=no
+interruptor: plan=gratis
+interruptor: el plan contesta
+interruptor: foto=no
+interruptor: plan=premium
+interruptor: foto=no
+interruptor: el plan tarda 7 s
+interruptor: foto=no
+interruptor: el plan tarda 0 s
+interruptor: foto=no

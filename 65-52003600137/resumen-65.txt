@@ -1,0 +1,11 @@
+✓ en una emergencia no se ofrece ningún plan, y sigue
+✓ leyendo un chat no se ofrece ningún plan
+✓ leyendo la pantalla no se ofrece ningún plan
+✓ con el plan al día la rutina arranca sola
+✓ si el servidor no contesta, sigue, y no dice que terminó
+✓ en la de él el plan no cuenta: la sigue haciendo y no avisa nada
+✓ la rutina sigue guardada
+✓ al renovar vuelve sola
+✓ con el servidor lento, la que le lee algo sale enseguida y una sola vez
+✓ y se hace una sola vez
+TRAMO 65: 10 bien · 0 mal
