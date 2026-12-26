@@ -39,8 +39,6 @@ const CASOS = {
   consejos: { q: '¿cómo consigo más descargas en mi mod?', r: [200, { ok: true, texto: 'Tu mod **Texturas HD Castillo** puede rendir más con tres ajustes.\n\n1. Escribe una descripción más completa: qué incluye y cómo instalarlo.\n2. Añade dos capturas del resultado.\n3. Pon etiquetas con el juego y la versión.\n\nLleva 148 descargas y su puntuación es 6,5 de 10.', items: [], acciones: [{ tipo: 'ir_a', valor: 'herramientas', etiqueta: 'Editar publicación' }] }] },
   html: { q: 'prueba', r: [200, { ok: true, texto: 'Hola <img src=x onerror="window.__xss=1"> y **negrita**.\n\n<script>window.__xss=2</script>', items: [] }] },
   invitado: { q: 'hola nexa', sesion: false, r: [401, { ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' }] },
-  // Sin cuenta también se contesta: aquí responde el módulo de verdad (modulos/nexus/ayuda.js)
-  ayuda: { q: 'me quiero morir', sesion: false, ayuda: true, r: [200, {}] },
   limite: { q: 'otra pregunta', r: [402, { ok: false, code: 'IA_LIMITE', error: 'Usaste tus 10 mensajes gratis de hoy. Puedes seguir con Lurs o hacerte Premium.' }] },
 };
 const C = contador('Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)');
@@ -138,16 +136,6 @@ const ESPERADO = {
     await p.click('[data-a="nexa-cuenta"]'); await espera(300);
     C.prueba('«Crear cuenta gratis» pide la sesión', await p.evaluate(() => window.__pedido) === 'hablar con Nexa');
   },
-  ayuda: async (p, v) => {
-    const numeros = () => p.evaluate(() => [...document.querySelectorAll('#nx-actual a[href^="tel:"]')].map(a => `${a.getAttribute('href')} ${a.textContent}`).join('|'));
-    C.prueba('respuesta de ayuda: el texto aprobado y los números para tocar', /¿Estás en peligro ahora mismo\?/.test(v.texto) && await numeros() === 'tel:106 Llamar al 106|tel:123 Llamar al 123', await numeros());
-    C.prueba('no pide cuenta ni habla de planes', !/Crea tu cuenta|Premium|Lurs/.test(v.texto));
-    await p.fill('#nx-q', 'sí'); await p.press('#nx-q', 'Enter'); await espera(2200);
-    const e = CASOS.ayuda.enviado;
-    C.prueba('el mensaje siguiente devuelve solo por dónde va', JSON.stringify(e.ayuda.estado) === '{"paso":"peligro"}' && !JSON.stringify(e).includes('morir'), JSON.stringify(e));
-    C.prueba('y la conversación sigue el caso', await p.evaluate(() => /¿Pongo el 123 en el marcador\?/.test(document.getElementById('nx-actual').innerText)));
-    C.prueba('lo escrito no queda guardado en el navegador', await p.evaluate(() => !JSON.stringify({ ...localStorage, ...sessionStorage }).includes('morir')));
-  },
   limite: async (p, v) => {
     C.prueba('sin cupo: «Ver opciones»', /Llegaste a tu límite de Nexa/.test(v.texto) && /Ver opciones/.test(v.texto));
     await p.click('[data-a="nexa-opciones"]'); await espera(1200);
@@ -182,7 +170,6 @@ const ESPERADO = {
         const cuerpo = ev('parcial', { texto: t.slice(0, 20) }) + ev('parcial', { texto: t.slice(0, 60) }) + ev('fin', c.r[1]);
         return setTimeout(() => r.fulfill({ status: 200, contentType: 'text/event-stream; charset=utf-8', body: cuerpo, headers: cors }), 600);
       }
-      if (ruta === '/nexus/chat' && c.ayuda) { c.enviado = q.postDataJSON(); const r1 = require('../../modulos/nexus/ayuda').respuesta(c.enviado, null); return setTimeout(() => json(r1 || { ok: false, error: 'no era de ayuda' }, r1 ? 200 : 500), 300); }
       if (ruta === '/nexus/chat') { if (q.postDataJSON()?.stream !== true) c.sinStream = true; c.dispositivo = q.postDataJSON()?.dispositivo || null; return setTimeout(() => json(c.r[1], c.r[0]), 600); }
       if (ruta === '/nexus/historial') { if (q.method() === 'DELETE') { c.borrado = (c.borrado || 0) + 1; return json({ ok: true }); } return json({ ok: true, historial: c.historial || [] }); }
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });

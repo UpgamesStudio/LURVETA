@@ -40,10 +40,11 @@
     "marcar": "106",
     "texto": "106",
     "servicio": "Ambulancia (SAMU)",
-    "cobertura": "Parcial: no todas las regiones.",
-    "fuente": "https://www.minsa.gob.pe/Recursos/OTRANS/04Personal/mope/RM_N944-2011-MINSA.PDF",
+    "cobertura": "Parcial: solo en las localidades donde opera.",
+    "fuente": "https://elperuano.pe/noticia/308318-viajas-al-peru-por-la-visita-del-papa-leon-xiv-revisa-la-cartilla-del-mincetur-para-una-estadia-segura",
     "leido": "2026-12-26",
-    "cita": "a través del número telefónico 106"
+    "cita": "106 (SAMU, en las localidades donde opera)",
+    "publicado": "2026-11-04"
    },
    "apoyo": {
     "marcar": "113",
@@ -51,15 +52,16 @@
     "nombre": "Línea 113 Salud, Ministerio de Salud",
     "horario": "24 horas",
     "gratis": true,
-    "fuente": "https://educacionteescucha.minedu.gob.pe/meephowi/2024/09/PAUTA-PARA-LA-PREVENCION-DEL-SUICIDIO-EN-MI-COMUNIDAD.pdf",
+    "fuente": "https://andina.pe/agencia/noticia-minsa-jovenes-promueven-campana-nacional-hablemos-a-tiempo-para-prevenir-suicidio-1090835.aspx",
     "leido": "2026-12-26",
-    "cita": "A través de ella recibirás apoyo y soporte emocional las 24 horas del día.",
-    "detalle": "Al contestar, opción 5"
+    "cita": "Línea 113 Salud, opción 5",
+    "detalle": "Al contestar, opción 5",
+    "publicado": "2026-09-08"
    },
    "tambien": [
     "105 es la policía; 116, los bomberos"
    ],
-   "nota": "Lo leído es de 2011 y de 2022 a 2024. Las páginas actuales de gob.pe (gob.pe/1013 y gob.pe/555) no se dejaron abrir: que alguien las mire en un navegador. El 911 todavía no funciona."
+   "nota": "Diario oficial El Peruano y agencia estatal Andina, de septiembre a noviembre de 2026. Las páginas de gob.pe no se dejaron abrir. El 911 todavía no funciona (El Peruano, 18 de septiembre de 2026)."
   },
   "CL": {
    "nombre": "Chile",
@@ -154,9 +156,21 @@
   },
   "BO": {
    "nombre": "Bolivia",
-   "emergencia": null,
+   "emergencia": {
+    "marcar": "110",
+    "texto": "110",
+    "servicio": "Policía Boliviana (Radio Patrullas)",
+    "cobertura": "Ninguna página dice «nacional».",
+    "fuente": "https://abi.bo/policia-emite-seis-recomendaciones-para-cuidar-de-la-familia-en-fiestas-de-navidad-y-ano-nuevo/",
+    "leido": "2026-12-26",
+    "cita": "Ante cualquier emergencia, comunícate con la Policía Boliviana a través de la línea 110.",
+    "publicado": "2026-12-25"
+   },
    "apoyo": null,
-   "nota": "Sin número nacional confirmado. El 168 se anunció en 2018 «de forma paulatina»; en la lista oficial de agosto de 2025 solo sale para Santa Cruz, Chuquisaca, Oruro, Potosí y Tarija. https://www.minsalud.gob.bo/8789-ministerio-de-salud-desplaza-personal-medico-y-ambulancias-para-las-elecciones-nacionales-2025"
+   "tambien": [
+    "119, los bomberos"
+   ],
+   "nota": "Es la policía: no hay un número de ambulancia confirmado para todo el país. También sale en https://www.policia.bo/ (septiembre de 2026). El 118 no sale. El 168 se anunció en 2018 «de forma paulatina»; en la lista oficial de agosto de 2025 solo sale para Santa Cruz, Chuquisaca, Oruro, Potosí y Tarija. https://www.minsalud.gob.bo/8789-ministerio-de-salud-desplaza-personal-medico-y-ambulancias-para-las-elecciones-nacionales-2025"
   },
   "PY": {
    "nombre": "Paraguay",
@@ -164,10 +178,11 @@
     "marcar": "141",
     "texto": "141",
     "servicio": "Ambulancia (SEME)",
-    "cobertura": "Servicio del ministerio, 24 horas; ninguna página reciente dice «nacional».",
+    "cobertura": "Servicio del ministerio, 24 horas, gratis desde línea baja o celular; ninguna página dice «nacional».",
     "fuente": "https://www.mspbs.gov.py/portal/35233/salud-activa-operativo-para-brindar-cobertura-sanitaria-durante-semana-santa-2026.html",
     "leido": "2026-12-26",
-    "cita": "141 – SEME"
+    "cita": "141 – SEME",
+    "publicado": "2026, Semana Santa"
    },
    "apoyo": {
     "marcar": "155",
@@ -182,7 +197,7 @@
    "tambien": [
     "911 es la Policía Nacional"
    ],
-   "nota": "Una página de 2015 ponía «021-141» desde celular; otra de 2013, 141 sin más. Falta comprobarlo."
+   "nota": "Desde celular es 141 sin el prefijo 021: lo dice el ministerio el 22 de mayo de 2023 (https://www.mspbs.gov.py/portal/27443/iquestcomo-se-derivan-pacientes-a-terapia-intensiva-de-sanatorios.html)."
   },
   "MX": {
    "nombre": "México",
@@ -325,10 +340,11 @@
     "cobertura": "Cerca del 94 % de la población (febrero de 2026).",
     "fuente": "https://minpre.gob.do/comunicacion/notas-de-prensa/gobierno-pone-en-funcionamiento-el-sistema-9-1-1-en-constanza-y-jima-abajo/",
     "leido": "2026-12-26",
-    "cita": "contará con 11 ambulancias equipadas para soporte vital básico"
+    "cita": "contará con 11 ambulancias equipadas para soporte vital básico",
+    "publicado": "2026-02-26"
    },
    "apoyo": null,
-   "apoyo_sin_usar": "El 809-200-1400 atiende de 8 a. m. a medianoche y el ministerio anunció que el 811 lo reemplaza en 2026; ninguna página confirma cuál contesta hoy. https://www.msp.gob.do/web/?p=20523"
+   "apoyo_sin_usar": "El 809-200-1400 atiende de 8 a. m. a medianoche y el ministerio anunció que el 811 lo reemplaza en 2026; el Servicio Nacional de Salud lo repite el 30 de marzo de 2026, pero ninguna página confirma cuál contesta hoy. https://www.msp.gob.do/web/?p=20523"
   },
   "UY": {
    "nombre": "Uruguay",
@@ -398,20 +414,18 @@
   "SV": {
    "nombre": "El Salvador",
    "emergencia": {
-    "marcar": "132",
-    "texto": "132",
-    "servicio": "Ambulancia (Sistema de Emergencias Médicas)",
-    "cobertura": "Recibe llamadas de todo el país.",
-    "fuente": "https://transparencia.gob.sv/institutions/minsal/documents/550391/download",
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Policía Nacional Civil",
+    "fuente": "https://lalibertadeste.gob.sv/contactenos/telefonos-de-emergencia",
     "leido": "2026-12-26",
-    "cita": "gestiona la recepción de llamadas a nivel nacional a través del número de emergencias 132"
+    "cita": "Centro de Atención de Denuncias | 2202-0000 / 911",
+    "publicado": "2026 (pie de página)"
    },
    "apoyo": null,
+   "emergencia_sin_usar": "132, ambulancia (Sistema de Emergencias Médicas): lo último que se dejó leer es de agosto de 2023 (Ministerio de Salud) y del 30 de noviembre de 2023 (Diario El Salvador). Hay un plan de Semana Santa 2026 del ministerio que no se dejó abrir: https://www.salud.gob.sv/wp-content/uploads/download-manager-files/Plan-de-Vacaciones-de-Semana-Santa-2026_v1.pdf",
    "apoyo_sin_usar": "7071-1302 (Te Escucho 24/7, del ISSS): la página oficial es de marzo de 2024. https://www.isss.gob.sv/isss-presenta-su-plan-atenciones-semana-santa-2024/",
-   "tambien": [
-    "911, de la policía, coordina con el 132"
-   ],
-   "nota": "El documento del 132 es de agosto de 2023."
+   "nota": "Es la policía. La página de la Policía Nacional Civil sobre el 911 no se dejó abrir (https://www.pnc.gob.sv/servicios/sistema-911/): lo confirma una alcaldía. El 132, de ambulancia, sería mejor: falta una página oficial vigente que se deje leer."
   },
   "HN": {
    "nombre": "Honduras",
@@ -433,10 +447,11 @@
     "marcar": "122",
     "texto": "122",
     "servicio": "Bomberos Voluntarios, que trasladan heridos",
-    "cobertura": "La página no dice si es nacional.",
+    "cobertura": "CONRED lo da entre los números «disponibles a nivel nacional» (17 de diciembre de 2025).",
     "fuente": "https://conred.gob.gt/numeros-de-emergencia/",
     "leido": "2026-12-26",
-    "cita": "122 - Bomberos Voluntarios - Emergencias"
+    "cita": "122 - Bomberos Voluntarios - Emergencias",
+    "publicado": "2026-01-13"
    },
    "apoyo": null,
    "tambien": [

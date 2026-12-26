@@ -13,6 +13,8 @@
  * - El mensaje se guarda en la conversación como cualquier otro (es la conversación entre las dos personas), marcado
  *   `deNexa: true`. Lo que Nexa procesa no se guarda: el resumen vive en memoria y se borra al entregarse. En la base solo
  *   queda el encendido (cuándo, hasta cuándo, la familia que él nombró, a quién no volver a escribir), que se borra al apagar.
+ *   Si un aviso urgente al dueño no se pudo crear, queda pendiente hasta que salga (6 horas como mucho): la cuenta, el tipo,
+ *   los intentos y cuándo vence. Ni quién escribió ni qué dijo.
  * - Nada de lo que dicen va a los registros.
  */
 'use strict';
@@ -47,21 +49,38 @@ const activas = new Map();             // dueño → hasta (ms); se llena desde 
 let cargadas = null;
 const resumenes = new Map();           // dueño → Map(persona → { canal, quien, quiso, lediji, urgente })
 const timers = new Map(), ocupados = new Map();
-// Si el aviso urgente al dueño no se pudo crear, se intenta otra vez, aunque la persona no escriba más. Un solo intento en marcha por persona
-const REINTENTOS = { ms: [5e3, 30e3, 2 * 60e3, 10 * 60e3, 30 * 60e3] }, pendientesAviso = new Map();
-function reintentar(k, avisar, yaSalio, i = 0) {
-    if (i === 0 && pendientesAviso.has(k)) return;
-    if (i >= REINTENTOS.ms.length) { pendientesAviso.delete(k); deps.logger?.error?.('[nexa ausencia] un aviso urgente no se pudo crear'); return; }
-    const t = setTimeout(async () => {
-        if (yaSalio()) { pendientesAviso.delete(k); return; }
-        try { await avisar(); pendientesAviso.delete(k); } catch (_) { reintentar(k, avisar, yaSalio, i + 1); }
-    }, REINTENTOS.ms[i]);
-    t.unref?.(); pendientesAviso.set(k, t);
+// Si el aviso urgente al dueño no se pudo crear, se intenta otra vez, aunque la persona no escriba más o el servidor se reinicie.
+// El pendiente y la notificación llevan el mismo _id: si dos servidores lo intentan a la vez, sale uno solo
+const EsquemaPendiente = new mongoose.Schema({ usuario: { type: String, required: true }, tipo: { type: String, default: 'urgente' }, intentos: { type: Number, default: 0 }, vence: { type: Date, required: true } },
+    { collection: 'nexa_avisos_pendientes', timestamps: false });
+EsquemaPendiente.index({ vence: 1 }, { expireAfterSeconds: 0 });
+const Pendiente = () => mongoose.models.NexaAvisoPendiente || mongoose.model('NexaAvisoPendiente', EsquemaPendiente);
+const REINTENTOS = { ms: [5e3, 30e3, 2 * 60e3, 10 * 60e3, 30 * 60e3], vence: 6 * 3600e3 }, enMarcha = new Set();   // un solo intento en marcha por persona
+const soloUno = p => p.catch(e => { if (e?.code !== 11000) throw e; });
+async function reintentar({ k, _id, usuario, avisar, yaSalio = () => false, i = 0, ya = false }) {
+    if (enMarcha.has(k)) return;
+    enMarcha.add(k);
+    if (!ya) await Pendiente().create({ _id, usuario, tipo: 'urgente', intentos: 0, vence: new Date(Date.now() + REINTENTOS.vence) }).catch(() => {});
+    const fin = () => { enMarcha.delete(k); return Pendiente().deleteOne({ _id }).catch(() => {}); };
+    const otra = (n, ms) => setTimeout(async () => {
+        if (yaSalio()) return fin();
+        try { await avisar(); return fin(); } catch (_) { /* sigue */ }
+        if (n + 1 >= REINTENTOS.ms.length) { deps.logger?.error?.('[nexa ausencia] un aviso urgente no se pudo crear'); return fin(); }
+        await Pendiente().updateOne({ _id }, { $set: { intentos: n + 1 } }).catch(() => {});
+        otra(n + 1, REINTENTOS.ms[n + 1]);
+    }, ms).unref?.();
+    otra(i, REINTENTOS.ms[ya ? 0 : i]);
+}
+/** Al arrancar: los avisos que quedaron pendientes. Ya no se sabe de quién eran, así que el aviso no lo dice. */
+async function retomar() {
+    const l = await Pendiente().find({ vence: { $gt: new Date() } }).lean().catch(() => []);
+    for (const { _id, usuario, intentos } of l) reintentar({ k: String(_id), _id, usuario, i: Math.min(intentos || 0, REINTENTOS.ms.length - 1), ya: true, avisar: () => soloUno(deps.Notificacion.create({ _id, destinatario: usuario, emisor: 'Lurveta', tipo: 'sistema', itemId: 'nexa-ausencia:urgente', itemTitle: 'Nexa: alguien dice que es urgente', mensaje: '' })) });
+    return l.length;
 }
 // Las frases de ayuda avisan siempre, como mucho una vez cada 10 minutos por persona. Solo en memoria: nada de esto va a la base
 const avisosAyuda = new Map(), CADA_AYUDA = { ms: 10 * 60e3 };   // «dueño|persona» → cuándo se avisó
 
-function configurar(d) { deps = d; }
+function configurar(d) { deps = d; setTimeout(retomar, 10e3).unref?.(); }
 async function cargar() {
     if (!cargadas) cargadas = NexaAusencia().find({ hasta: { $gt: new Date() }, 'canales.lurveta': true }).select('usuario hasta').lean()
         .then(l => l.forEach(a => activas.set(a.usuario, +new Date(a.hasta)))).catch(() => { cargadas = null; });
@@ -186,15 +205,15 @@ async function responder(dueno, persona) {
     const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
     if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !a.avisados.includes(persona)) {
-        const urgente = !!r.urgente;
+        const urgente = !!r.urgente, _id = new mongoose.Types.ObjectId();
         const avisar = async () => {
-            await Notificacion.create({ destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
-                itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' });
+            await soloUno(Notificacion.create({ _id, destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
+                itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' }));
             if (r.ayuda) { if (avisosAyuda.size > 5000) avisosAyuda.clear(); avisosAyuda.set(k, Date.now()); }
             await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } }).catch(() => {});
         };
         const creada = await avisar().then(() => true).catch(() => false);
-        if (!creada && urgente) reintentar(k, avisar, () => (avisosAyuda.get(k) || 0) > avisada);
+        if (!creada && urgente) reintentar({ k, _id, usuario: dueno, avisar, yaSalio: () => (avisosAyuda.get(k) || 0) > avisada });
         if (creada) {
             // «Ya le avisé» solo cuando el aviso quedó creado
             if (urgente && respuesta) respuesta = yaAvisado;
@@ -208,4 +227,4 @@ async function responder(dueno, persona) {
     anotar(dueno, persona, { quiso: r.motivo || r.resumen, lediji: respuesta || '', urgente: r.urgente });
 }
 
-module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, REINTENTOS, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };
+module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, REINTENTOS, retomar, Pendiente, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };

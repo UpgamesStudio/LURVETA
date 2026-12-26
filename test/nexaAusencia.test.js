@@ -115,8 +115,15 @@ llm.completar = async () => modelo === null ? null : { modelo: 'x', uso: {}, men
     {   await Usuario.create({ usuario: 'junto', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] }); await Usuario.updateOne({ usuario: 'jhonatan' }, { $addToSet: { siguiendo: 'junto', listaSeguidores: 'junto' } });
         const avisos = () => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: 'junto', itemId: 'nexa-ausencia:urgente' }), crear = Notificacion.create; let fallas = 2;
         Notificacion.create = async (...x) => { if (fallas-- > 0) throw new Error('sin base'); return crear.apply(Notificacion, x); }; Ausencia.REINTENTOS.ms = [400, 20, 20];
-        await escribe('junto', 'jhonatan', 'no me escribas más, me quiero morir'); const antes = await avisos(); await espera(600); Notificacion.create = crear;
+        await escribe('junto', 'jhonatan', 'no me escribas más, me quiero morir'); const antes = await avisos(), queda = await Ausencia.Pendiente().find({}).lean(); await espera(600); Notificacion.create = crear;
         nota(antes === 0 && await avisos() === 1, 'si el aviso al dueño falla, se intenta otra vez, y sale uno solo', `${antes} ${await avisos()} ${fallas}`);
+        nota(queda.length === 1 && Object.keys(queda[0]).filter(x => !/^__|^_id$/.test(x)).sort().join() === 'intentos,tipo,usuario,vence' && !/junto|morir/.test(JSON.stringify(queda)), 'mientras tanto queda pendiente, sin quién escribió ni qué dijo', JSON.stringify(queda));
+        nota(await Ausencia.Pendiente().countDocuments({}) === 0, 'y se borra al salir');
+        // El servidor se reinició con uno pendiente: sale una vez, aunque dos servidores lo retomen, y el vencido no sale
+        const urg = () => Notificacion.countDocuments({ destinatario: 'jhonatan', emisor: 'Lurveta', itemId: 'nexa-ausencia:urgente' }); Ausencia.REINTENTOS.ms = [20, 20, 20];
+        const p = await Ausencia.Pendiente().create({ usuario: 'jhonatan', intentos: 1, vence: new Date(Date.now() + 60e3) }); await Ausencia.Pendiente().create({ usuario: 'jhonatan', vence: new Date(Date.now() - 60e3) });
+        const retomados = await Ausencia.retomar(); await espera(200); await Ausencia.Pendiente().create({ _id: p._id, usuario: 'jhonatan', intentos: 1, vence: new Date(Date.now() + 60e3) }); await Ausencia.retomar(); await espera(200);
+        nota(retomados === 1 && await urg() === 1 && await Ausencia.Pendiente().countDocuments({ vence: { $gt: new Date() } }) === 0, 'si el servidor se reinicia, el aviso pendiente sale una sola vez', `${retomados} ${await urg()}`);
         await escribe('junto', 'jhonatan', 'hola'); nota((await deNexa('junto')).length === 0, 'quien pidió que no le escriban no recibe nada, tampoco al «hola» siguiente', JSON.stringify(await deNexa('junto'))); }
     // Juntar mensajes seguidos en una sola respuesta
     await Usuario.create({ usuario: 'rapido', siguiendo: ['jhonatan'], listaSeguidores: ['jhonatan'] });

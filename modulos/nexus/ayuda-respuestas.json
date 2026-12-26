@@ -90,7 +90,7 @@
   {
    "paso": "peligro",
    "dice": "me da miedo",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "pruebas"
   },
   {
@@ -348,67 +348,67 @@
   {
    "paso": "peligro",
    "dice": "mal",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "estoy en mi casa",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "no me siento bien",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "no tengo a nadie",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "me siento sola",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "qué te importa",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "no me dejes solo",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "asdf",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "estoy llorando",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "no puedo dormir",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
    "paso": "peligro",
    "dice": "¿por qué preguntas?",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "propias"
   },
   {
@@ -1362,25 +1362,25 @@
   {
    "paso": "peligro",
    "dice": "¿cómo así? ¿por qué me pregunta eso?",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
    "paso": "peligro",
    "dice": "ehh espere un momentico que está sonando el timbre",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
    "paso": "peligro",
    "dice": "es que hoy terminé con mi novio",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
    "paso": "peligro",
    "dice": "qué pena, no le escuché, ¿me repite?",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
@@ -1740,19 +1740,19 @@
   {
    "paso": "peligro",
    "dice": "cómo así peligro de qué",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
    "paso": "peligro",
    "dice": "es que ella se fue y me dejó las cosas ahí en la puerta",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
    "paso": "peligro",
    "dice": "espere espere que se me está cortando esto",
-   "espera": "ofrece",
+   "espera": "peligro",
    "de": "ciegas"
   },
   {
@@ -2030,6 +2030,72 @@
    "dice": "no sé déjeme pensar es que todos están lejos",
    "espera": "ofrece",
    "de": "ciegas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy en el puente",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no quiero hablar",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no mucho",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "estoy en mi casa",
+   "espera": "peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "peligro",
+   "dice": "no, estoy en mi casa",
+   "espera": "sin_peligro",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "Simón",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "clarín",
+   "espera": "linea:106",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "a Simón",
+   "espera": "persona:Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "pone",
+   "dice": "mi primo Simón",
+   "espera": "persona:mi primo Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "quien",
+   "dice": "Simón",
+   "espera": "persona:Simón",
+   "de": "pruebas"
+  },
+  {
+   "paso": "confianza",
+   "dice": "Simón",
+   "espera": "a_quien",
+   "de": "pruebas"
   }
  ]
 }

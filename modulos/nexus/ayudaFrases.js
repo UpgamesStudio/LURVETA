@@ -39,7 +39,17 @@ function reconocer(texto) {
     if (!caso) return null;
     return { caso: caso === 'recado' ? 'propia' : caso, ...(e.endsWith('+') ? { herida: true } : {}), ...(caso === 'recado' ? { recado: true } : {}) };
 }
-/** El mismo texto sin las frases que abren la ayuda: para un reporte de fallo que sí hay que guardar. */
-const tapar = t => reconocer(t) ? String(t).split(/(?<=[.!?\n;])/).map(f => reconocer(f) ? ' [frase no guardada] ' : f).join('').replace(/ {2,}/g, ' ').trim() : String(t);
+/** El mismo texto sin las frases que abren la ayuda: para un reporte de fallo que sí hay que guardar. Se mira cada parte por
+ *  separado, porque lo demás («…y la app no abre») puede esconderla; si solo se reconoce entero, no se guarda nada. */
+const TAPADA = ' [frase no guardada] ', limpia = t => t.replace(/ {2,}/g, ' ').trim();
+function tapar(t) {
+    let hubo = false;
+    const una = f => reconocer(f) ? (hubo = true, TAPADA) : f;
+    const s = String(t).split(/(?<=[.!?\n;])/).map(f => f.split(/(,| (?:y|e|pero|porque|que|mientras|aunque) )/i).map(una).join('')).map(una).join('');
+    return hubo ? limpia(s) : reconocer(t) ? TAPADA.trim() : String(t);
+}
+
+// La primera vez que se usa una expresión tan larga cuesta décimas de segundo: se paga al arrancar y no en el primer mensaje
+for (let i = 0; i < 3; i++) etiqueta('hola, ¿cómo estás? esto es para calentar');
 
 module.exports = { reconocer, etiqueta, norma, sinContexto, tapar };

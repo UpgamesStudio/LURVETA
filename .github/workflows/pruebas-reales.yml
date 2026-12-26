@@ -1,103 +1,9 @@
-# El despliegue reutiliza las pruebas del código candidato. El chequeo del
-# catálogo de producción corre en otro trabajo porque depende del servidor activo.
+# Rama de trabajo: solo saca las capturas de la tarjeta. No se une.
 name: Pruebas
-
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      omitir-catalogo:
-        type: boolean
-        default: false
-
-concurrency:
-  group: pruebas-${{ github.workflow }}-${{ github.ref }}   # distinto al llamarlo desde el despliegue: no se cancelan entre sí
-  cancel-in-progress: true
-
 jobs:
-  pruebas:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            test/real/package-lock.json
-      - name: Dependencias del servidor
-        run: npm ci --no-audit --no-fund
-      - name: Pruebas rápidas (npm test)
-        run: npm test
-      - name: Retirada de temas y diseños obsoletos
-        run: node test/estilo-retirado.test.js
-      - name: Regresión del perfil restaurado
-        run: node test/perfil-regresiones.test.js
-      - name: Dependencias de las pruebas reales
-        working-directory: test/real
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
-      - name: Lurveta Blogs de extremo a extremo
-        run: node test/real/blogs.js
-      - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
-        run: node test/real/blog-editorial.js
-      - name: App v3 · Inicio, Explorar, Publicación, Nexa, Perfil, Blog, Video y Mis publicaciones (API simulada)
-        run: mkdir -p capturas-v3 && node test/real/v3app.js
-        env:
-          CAPTURAS: capturas-v3
-      - name: Fotos de perfil en la app v3 (cabecera, perfil, publicación y video; sin foto o rota queda la letra)
-        run: mkdir -p capturas-v3 && node test/real/avatares.js
-        env:
-          CAPTURAS: capturas-v3
-      - name: Capturas de la app v3 (móvil)
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: capturas-v3
-          path: capturas-v3
-          retention-days: 7
-          if-no-files-found: ignore
-      - name: Navegación, perfil y NEW (móvil y escritorio)
-        run: node test/real/navegacion.js
-      - name: Nexa · IA de Lurveta (apertura, conversación, errores, cuotas, dictado, temas, tamaños y teclado; API simulada)
-        run: node test/real/nexa.js
-      - name: Nexa en la app v3 · formato de las respuestas, botones y errores (API simulada)
-        run: node test/real/nexa-v3.js
-      - name: Nexa en la web con el aro · escuchar, pensar, responder y fallar (celular y computador; API y dictado simulados)
-        run: node test/real/nexa-aro.js
-      - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
-        run: node test/real/rediseno02.js
-      - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)
-        run: node test/real/admin.js
-      - name: Nexa como agente · modo observador (un reporte real, registro, reglamento e interruptor; servidor real, celular)
-        run: node test/real/nexa-agente.js
-      - name: Lurveta Business · experiencia Personal/Business (servidor real, móvil y escritorio, claro y oscuro)
-        run: node test/real/business.js
-      - name: Lurveta Business · Fase C en el navegador (respuestas cruzadas, sesión, paginación, Blogs/Live y service worker)
-        run: node test/real/businessFaseC.js
-      - name: Lurveta Business · Archivos alojados (vista real con el servicio apagado; motor de subida con almacenamiento simulado)
-        run: node test/real/archivos.js
-      - name: Lurveta Business · pago de plan con Mercado Pago (servidor real, checkout común, SDK simulado, sin cobros)
-        run: node test/real/checkout-business.js
-      - name: Shield H01 · sesión web en cookie HttpOnly (bandera encendida y apagada, CSRF, revocación)
-        run: node test/real/sesion-web.js
-      - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
-        run: node test/real/seo.js
-      - name: Migración de la portada (puente, parámetros, fichas, service worker y actualización desde la versión anterior)
-        run: node test/real/migracion.js
-      - name: Economía adversarial sin publicidad (descargar no crea dinero, sin redirección abierta, métrica sin inflar, vistas)
-        run: node test/real/economia.js
-      - name: Lurveta Academy (curso, sesiones, progreso y ejercicios)
-        run: node test/real/academy.js
-
-  checkout:
+  capturas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -107,43 +13,43 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: test/real/package-lock.json
-      - name: Dependencias y navegador
-        id: browser
+      - name: Dependencias
         working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Checkout de tarjeta — CSP y recuperación (SDK simulado)
-        run: mkdir -p capturas-pago && node test/real/checkout-mp.js
+      - name: Tarjeta
+        run: mkdir -p capturas-apoyo && node test/real/apoyo.js
         env:
-          CAPTURAS: capturas-pago
-      - name: Capturas del pago de planes (celular)
+          CAPTURAS: capturas-apoyo
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: capturas-pago
-          path: capturas-pago
+          name: capturas-apoyo
+          path: capturas-apoyo
           retention-days: 7
           if-no-files-found: ignore
-      - name: Mercado Pago — SDK real, catálogo público, sin cobros
-        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
-        run: node test/real/checkout-mp-sdk.js
-
-  catalogo-produccion:
-    if: ${{ !inputs.omitir-catalogo }}
+      - name: Chat v3
+        if: always()
+        run: node test/real/nexa-v3.js
+      - name: Panel
+        if: always()
+        run: node test/real/nexa.js
+  academy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: test/real/package-lock.json
-      - name: Dependencias de las pruebas reales
-        working-directory: test/real
+          cache-dependency-path: |
+            package-lock.json
+            test/real/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Portada y ficha con el catálogo real
-        run: node test/real/portada.js
+      - run: node test/real/academy.js

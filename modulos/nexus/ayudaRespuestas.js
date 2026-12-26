@@ -26,7 +26,9 @@ const pelar = m => { let a; do { a = m; m = m.replace(DELANTE, ''); } while (a !
 const podar = m => { let a; do { a = m; m = m.replace(DETRAS, ''); } while (a !== m); return m; };
 
 // ── Sí y no ─────────────────────────────────────────────────────────────────
-const SI = /^(?:si|claro|dale|bueno|ok|okay|okey|oki|listo|lista|vale|va|venga|andale|adelante|hazle|hagale|hagalo|hazlo|metale|ya$|aja|eso|esa|ese mismo|esa misma|correcto|obvio|obviamente|seguro|exacto|asi es|afirmativo|acepto|confirmo|perfecto|de acuerdo|por supuesto|desde luego|como no|esta bien|me parece|me (?:sirve|gustaria|ayudaria)|(?:lo|la) (?:necesito|quiero)|quiero eso|seria bueno|de una|(?:por )?favor|porfa[a-z]*|urgente|rapido)\b(?! (?:no|que no)\b)/;
+// Síes de la calle, algunos iguales a un nombre propio
+const SI_DE_CALLE = /^(?:simon|clarin(?:ete)?|sisas|sipi|sipirili|obvis|vale|orale|arre|sobres|sale|dale|fijo|jalo|listo|melo|breve|bacano)$/;
+const SI = /^(?:si|clarin(?:ete)?|sipi|sipirili|obvis|orale|arre|sobres|sale(?: y vale)?|fijo|jalo|melo|breve|bacano|de ley|va que va|claro|dale|bueno|ok|okay|okey|oki|listo|lista|vale|va|venga|andale|adelante|hazle|hagale|hagalo|hazlo|metale|ya$|aja|eso|esa|ese mismo|esa misma|correcto|obvio|obviamente|seguro|exacto|asi es|afirmativo|acepto|confirmo|perfecto|de acuerdo|por supuesto|desde luego|como no|esta bien|me parece|me (?:sirve|gustaria|ayudaria)|(?:lo|la) (?:necesito|quiero)|quiero eso|seria bueno|de una|(?:por )?favor|porfa[a-z]*|urgente|rapido)\b(?! (?:no|que no)\b)/;
 const NO = /^(?:no|nada|nunca|jamas|tampoco|ningun[oa]|nadie|ni|negativo|paso|olvidal[oa]|para nada|de ninguna (?:manera|forma)|en absoluto|(?:ahora|ahorita|todavia|aun|por ahora|por el momento|mejor|claro que|obvio|obviamente|prefiero que|en este momento|hoy|ya) no|dejal[oa]|deje(?:mos)?(?:lo|la)?|dejemoslo|deja (?:asi|eso))\b/;
 const NO_AL_FINAL = /^(?:\w+ ){0,3}no$/;
 const NO_SE = /^(?:no (?:lo )?se\b|no sabria|no estoy segur[oa]\b(?! (?:aqui|sol[oa]|conmigo))|no tengo (?:ni )?idea|ni idea|tal vez|quizas?\b|puede (?:ser|que)|de pronto|a lo mejor|quien sabe|un po(?:co|quito)|mas o menos|no (?:te )?entiend[oi]|depende)/;
@@ -41,6 +43,8 @@ const NO_LLAMES = /\bno (?:quiero que )?(?:la |lo |le |me |los |las )?(?:llam(?:
 const SIN_PELIGRO = /\bno (?:tengo miedo|estoy en (?:peligro|riesgo)|esta en (?:peligro|riesgo)|(?:hay|corro|corre) (?:peligro|riesgo))\b|^no creo\b|\b(?:peligro|riesgo)(?: \w+){0,2} no\b/;
 const PELIGRO = /\b(?:tengo (?:mucho |mucha |un )?(?:miedo|panico|terror)|miedo de (?:mi|lo que|hacer\w*)|(?:me da|da) (?:mucho |mucha )?(?:miedo|susto|terror|panico) (?:de )?(?:quedarme|estar sol|lo que|hacer\w*|que haga|que lo haga|que se haga)|no estoy (?:a salvo|segur[oa] (?:aqui|sol[oa]|conmigo))|no esta (?:a salvo|segur[oa])|(?:en|corro|corre|mucho|hay) (?:peligro|riesgo)|(?:estoy|esta) a punto|(?:lo|la) (?:voy|va) a hacer|(?:voy|quiero|pienso|va) a? ?hacerlo|lo (?:estoy|esta) pensando|lo tengo (?:aqui|al lado|en la mano)|tengo (?:las|unas|todas las|un|una|el|la) (?:pastillas|pepas|cuchill[oa]|navaja|arma|pistola|cuerda|soga|veneno))\b/;
 const A_SALVO = /^(?:(?:ya )?(?:estoy|esta|me siento|se siente) (?:bien|mejor|tranquil[oa]|a salvo|segur[oa] (?:en|con|aqui))|todo bien|tranquil[oa]|ya (?:paso|me calme|se calmo)|a salvo)\b/;
+// Aquí solo vale el «no» claro: «no quiero hablar» o «no mucho» no dicen que esté a salvo
+const NO_CLARO = new RegExp(`^(?:nada que ver|que va|no (?:(?:${o('mija mijo parce ave maria hombre senor senora jue madre nexa mi amor ay')}) )*(?:(?:ahora|ahorita|por ahora|todavia)(?: no)?|no es para tanto|(?:no )?(?:solo|solamente|es que)|nada mas|nada que ver|gracias|para nada|pero|que va|como se le ocurre|estoy (?:solo |solamente )?(?:triste|aburrid[oa]|cansad[oa]|en (?:mi |la )?(?:casa|cama|trabajo|oficina)|con )))`), NO_QUIERO = /^no (?:quiero|quisiera|me|lo|la|le|te|sirve|necesito|es)\b/;
 const MUCHO = /^(?:mucho|muchisimo|demasiado|bastante|totalmente)$/;
 
 // ── La línea ────────────────────────────────────────────────────────────────
@@ -121,6 +125,8 @@ function persona(dicho, pregunto) {
         // Sin «a»: «mi hermana», «mejor Camila», «llama Camila»
         let k = 0; const llanas = w.map(x => x.m).join(' '), fuera = w.length - pelar(`${llanas} x`).split(' ').length + 1; k = Math.max(0, Math.min(fuera, w.length - 1));
         while (k < w.length - 1 && /^(?:si|no|mejor|dale|bueno|listo|ok|claro|que|venga|llama|llame|llamame|busca|prefiero|solo|mas|bien|pero|y|tambien|es|seria|creo)$/.test(w[k].m) && !(w[k].m === 'mejor' && /^amig/.test(w[k + 1].m))) k++;
+        // «Simón», «clarín»: aquí son un sí; solo son un nombre con «a» o si se preguntó a quién
+        if (!pregunto && w.length <= 3 && SI_DE_CALLE.test(w[k].m)) continue;
         const resto = w.slice(k); while (resto.length > 1 && DETRAS.test(` ${resto[resto.length - 1].m}`)) resto.pop();
         if (resto.length && resto.length <= 4) { const q = nombre(resto, 0, true); if (q !== null && (q === '' || q.split(' ').length >= resto.filter(x => !NO_SIGUE.has(x.m)).length)) { guarda(q); continue; } }
         if (pregunto && k === 0 && !nose && resto.length && resto.length <= 3 && !NO_NOMBRE.test(resto[0].m)) { const t = resto.map(x => x.m).join(' '); if (!SI.test(t) && !NO.test(t) && !PIDE.test(t) && !AYUDA.test(t) && !LINEA.test(t) && !NO_ES_NADIE.test(t)) guarda(nombre(resto, 0)); }
@@ -133,7 +139,7 @@ const numero = (m, l) => { const d = (m.match(/\d[\d ]*/g) || []).map(x => x.rep
 /**
  * → { tipo, quien?, n? }. `l`: los números de aquí ({ n, a }); `paso`: qué se le había preguntado.
  *  'si' · 'no' (claro: cierra) · 'nose' · 'linea' (con `n` si dijo cuál) · 'persona' (`quien` '' si no dijo a quién) · 'falla' · 'duda'
- *  En «¿Estás en peligro?» además: 'no' vale aunque diga algo más («no, solo estoy triste»), porque ahí no cierra nada.
+ *  En «¿Estás en peligro?» el 'no' vale aunque diga algo más («no, solo estoy triste»), pero tiene que ser claro.
  */
 function leer(dicho, l, paso) {
     const m = podar(pelar(llano(dicho)));
@@ -147,7 +153,7 @@ function leer(dicho, l, paso) {
         if (PELIGRO.test(m) || MUCHO.test(m) || (AYUDA.test(m) && !NO.test(m))) return { tipo: 'si' };
         if (NO_SE.test(m)) return { tipo: 'nose' };
         if (NO_ES_NO.test(m)) return { tipo: 'duda' };
-        if (NO.test(m) || NO_AL_FINAL.test(m) || A_SALVO.test(m)) return { tipo: 'no' };
+        if (NO_CLARO.test(m) || NO_AL_FINAL.test(m) || A_SALVO.test(m) || /^no$/.test(podar(partes[0] || '')) || (NO.test(m) && !NO_QUIERO.test(m) && m.split(' ').every(x => DEL_NO.has(x)))) return { tipo: 'no' };
         if (si) return { tipo: 'si' };
         if (alguna(NO_SE)) return { tipo: 'nose' };
         return { tipo: partes.some(x => !NO_ES_NO.test(x) && (/^no$/.test(podar(x)) || NO_AL_FINAL.test(podar(x)))) || alguna(A_SALVO) ? 'no' : 'duda' };

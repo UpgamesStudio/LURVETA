@@ -6,7 +6,7 @@
  * ni va a los registros: solo entra al aviso del modelo de esta petición.
  */
 const Ayuda = require('./ayuda');
-const MAX = 6, LARGO = 160;
+const MAX = 6, LARGO = 160, MIRA = 3000;   // MIRA: letras del hilo que se revisan, de lo último hacia atrás; una vuelta de voz tiene menos de 100
 const limpio = s => String(s ?? '').replace(/[\u0000-\u001f\u007f«»<>`]/g, ' ').replace(/\d{4,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, LARGO);
 
 function limpiarHilo(h) {
@@ -19,7 +19,14 @@ function limpiarHilo(h) {
         if (r) caso = r.estado; else if (v.dijo) caso = null;
         return !!r;
     };
-    return h.slice(-20).filter(v => v && typeof v === 'object' && !deAyuda(v)).slice(-MAX).map(v => ({ dijo: limpio(v.dijo), hizo: limpio(v.hizo) })).filter(v => v.dijo || v.hizo);
+    let letras = 0; const vueltas = [];
+    for (const v of h.slice(-20).reverse()) {
+        if (!v || typeof v !== 'object') continue;
+        letras += typeof v.dijo === 'string' ? Math.min(v.dijo.length, 1000) : 0;
+        if (letras > MIRA) break;   // lo que no se alcanza a revisar no pasa
+        vueltas.unshift(v);
+    }
+    return vueltas.filter(v => !deAyuda(v)).slice(-MAX).map(v => ({ dijo: limpio(v.dijo), hizo: limpio(v.hizo) })).filter(v => v.dijo || v.hizo);
 }
 
 /** Las vueltas como líneas para el aviso del modelo: «- dijo "…" → hice …». */
