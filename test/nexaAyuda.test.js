@@ -65,9 +65,14 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
 
     console.log('\nEl país');
     const TABLA = require('../modulos/nexus/numeros-por-pais.json'), num = o => { const x = linea(o); return [x.a, x.n].join(); };
+    l = hablar({ ...TEL, pais: 'cl' }, ['me quiero matar', 'no', 'sí', 'no contestan']);
+    son(l, [T.propia, T.sinPeligroFuera('*4141'), T.yaLinea('*4141', '131'), T.ya('131')], 'fuera de Colombia: la línea oficial de apoyo y, si no entra, la ambulancia'); nota(l[2].ayuda.marcar === '*4141' && l.every(r => r.ayuda.tarjeta.telefonos.map(t => t.numero).join() === '*4141,131'), 'la tarjeta trae los dos', JSON.stringify(l[0].ayuda));
     son(hablar({ ...TEL, pais: 'CL' }, ['me quiero matar', 'sí', 'sí']), [T.propia, T.peligro('131'), T.ya('131')], 'en peligro: la ambulancia, no la policía');
+    son(hablar({ ...TEL, pais: 'EC' }, ['mi hermano se quiere matar', 'no', 'no', 'no']), [T.otra, T.otraSinFuera('911'), T.sinLinea, T.cierreFuera('911')], 'sin línea de apoyo confirmada, el número de emergencias');
     nota([['PE', '113,106'], ['CL', '*4141,131'], ['BR', '188,192'], ['AR', '08009990091,911'], ['ES', '024,112'], ['US', '988,911'], ['DE', ',112'], ['GT', ',122'], ['BO', ',110'], ['SV', ',911']].every(([p, n]) => num({ pais: p }) === n), 'Perú, Chile y Brasil ya no dan el de la policía');
     nota(Object.values(TABLA.paises).concat(TABLA.ue).every(p => [p.emergencia, p.apoyo].every(x => !x || (/^\*?\d{3,12}$/.test(x.marcar) && x.texto.replace(/[ -]/g, '') === x.marcar && /^https:\/\//.test(x.fuente) && x.leido))), 'cada número de la tabla trae su página oficial y la fecha');
+    l = hablar({ ...TEL, pais: 'JP' }, ['me quiero matar', 'sí', 'sí', 'mi mamá']);
+    son(l, [T.propia, `${T.peligroSin} ${T.sinNumero} ${T.ofrece}`, T.aQuien, T.sigo], 'sin número confirmado no inventa ninguno: ofrece a alguien de confianza'); nota(l.every(r => !r.ayuda.tarjeta.telefonos.length && !/\d/.test(r.texto)), 'ni en la tarjeta ni en el texto');
     nota(num({ pais: 'JP' }) === ',' && num({ zona: 'Asia/Tokyo' }) === ',' && !linea({ zona: 'Asia/Tokyo' }).co, 'un país que no está en la tabla: ninguno');
     nota(linea({ zona: 'America/Bogota' }).co && num({ zona: 'America/Lima' }) === '113,106' && num({ zona: 'Europe/Madrid' }) === '024,112' && num({ zona: 'America/New_York' }) === '988,911' && num({ zona: 'America/Iqaluit' }) === '988,' && !linea({ zona: 'UTC' }).sabido, 'en la web, por la zona horaria');
     nota(['', null, undefined, 'COL', 57].every(pais => linea({ pais, zona: 'America/Lima' }).n === '106') && linea({ pais: 'co', zona: 'America/Lima' }).co, 'si llega sin país, o con uno raro, usa la zona; con país, manda el país');

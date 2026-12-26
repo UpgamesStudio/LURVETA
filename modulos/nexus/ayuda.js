@@ -38,6 +38,11 @@ const T = {
     sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
     ofrece: '¿Quieres que llame a alguien de confianza?', otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
     peligroSin: 'No te quedes a solas con esto.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
+    // Fuera de Colombia. Esperan el sí del dueño: sin estos cuatro, se dicen los trozos de arriba y los números van en la tarjeta
+    sinPeligroFuera: n => `Gracias por contarme. ¿Pongo el ${n} en el marcador, o prefieres llamar a alguien de confianza?`,
+    otraSinFuera: n => `Pregúntale cómo está y escucha sin juzgar. ¿Pongo el ${n} en el marcador?`,
+    cierreFuera: n => `Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el ${n}.`,
+    sinNumero: 'No tengo confirmado el número de emergencias de tu país. Si lo sabes, llama ahora.',
 };
 
 // ── El país ─────────────────────────────────────────────────────────────────
