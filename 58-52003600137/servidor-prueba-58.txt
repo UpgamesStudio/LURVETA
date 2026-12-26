@@ -1,0 +1,44 @@
+servidor de prueba en :8787
+interruptor: urgente de Lurveta=false
+interruptor: foto=no
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/ausencia encendida=true business=true lurveta=true familia=[] minutos=120 otros=ninguno
+POST /nexus/atender canal=business voz=clientes nombre="Nati" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+POST /nexus/atender canal=business voz=clientes nombre="Nati" turnos=3 deNexa=1 ultimo=ellos otros=ninguno
+POST /nexus/atender canal=business voz=clientes nombre="Carlos" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Carlos" turnos=3 deNexa=1 ultimo=ellos otros=ninguno
+interruptor: falla=corte
+interruptor: foto=no
+POST /nexus/atender → se corta la conexión
+GET /notificaciones/prueba → 1 aviso sin leer
+interruptor: falla=dia
+interruptor: foto=no
+POST /nexus/atender → falla=dia
+interruptor: falla=no
+interruptor: foto=no
+interruptor: urgente de Lurveta=true
+interruptor: foto=no
+GET /notificaciones/prueba → 2 avisos sin leer (uno urgente de Nexa)
+GET /notificaciones/prueba → 2 avisos sin leer (uno urgente de Nexa)
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/atender canal=business voz=clientes nombre="Nati" turnos=1 deNexa=2 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 2 avisos sin leer (uno urgente de Nexa)
+POST /nexus/atender canal=business voz=clientes nombre="Sofia" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /nexus/app/version versión="20" (nada)
+interruptor: urgente de Lurveta=false
+interruptor: foto=no
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Jorge" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /nexus/app/version versión="20" (nada)
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /nexus/ausencia/resumen → 0 de Lurveta
+POST /nexus/ausencia encendida=false otros=ninguno

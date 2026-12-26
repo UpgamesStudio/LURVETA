@@ -1,0 +1,183 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:41 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAC127IdbtmaRIbkkZrGJP3/TiiBq0xJT1EXmIFyp7N0ke5EpOG1Kes8ijZhX+f1VO+4N1+p40rA5uSpDZA+I8RmsXTK/JaChGpNmmBnpfleyRJnK3AvMi1pjjFALhWELnu4sBXVQ7H1EYX/soYPOmjR/cdhqMYfSpBksEX/oa+Xg5fcmTCar5zfeFrfDoEB5mpg154lfc21mXaA5ON+Y5RQElcAHq11jwOpW3sEJbjkQSelHfweIton8Bu4tY5xZGnYmOUGn1CwkGvrQqbbK67Nt1RS9EB2MzH71JUpsmSDb4qO803B1MSGOafmvhyaK3ZqclnmbODqN67k8meE0QHvdGc24GNyfhKrD5nTDFmUQs+NRu3yG9ldPfY94nOIK6mmo9g06+ettG0lrUWQDhkgJ0gnvydlwh/o08HfYycF78BQ7rqhRdJjWqbyh3dmUujjZvtpXE0lwwxTsYP7OkTDZ8Tl2mtr8wtz70ZXL0fjGyiuQDuwYWgCDavEsqWh4b97tkBIYFdVbYbUp5SYkXirjUNbDli7NcgJEkDVc2slrhcXH00wsG6BcyG8rdNtXct7aXQy3VpgK5qkvYVqa2RaEgc0xenv+NiEIzQeQ5s0moTId8SpitlHQmev8+TJL4y/wnwgKjPNZORM0G6uapWoU9SeMP7tfJD11w2U0+TNkvo1FTAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f767c201000 as it is in the protected range from 0x7f75dc200000 to 0x7f767c400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33759 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.youtube][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+frases para la prueba: 7
+=== EL AVISO URGENTE NO SE PIERDE ===
+alarma antes de encender: 0
+alarma encendido: 1
+12-26 21:43:43.092  4238  4238 I ManosNexa: panel: página «contesto por ti»
+12-26 21:43:51.593  4238  4436 I ManosNexa: contesto: encendido (Business y Lurveta) por 2 horas
+--- ENCENDIDO ---
+normal: android.text=String (Por WhatsApp Business. Nexa le está contestando por ti.)
+otra vez: avisos 1, callado por los diez minutos 1
+escrito en el celular: 0
+12-26 21:43:59.459  4238  4238 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:44:01.501  4238  4436 I ManosNexa: contesto: muestro lo urgente
+12-26 21:44:01.768  4238  4238 I ManosNexa: panel: página «es urgente»
+12-26 21:44:01.802  4238  5219 I ManosNexa: contesto: lo urgente ya te salió
+12-26 21:44:02.106  4238  5219 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 21:44:02.482  4238  4238 I ManosNexa: prueba: WAFALSO RESPUESTA a Nati por business: «Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias.»
+12-26 21:44:09.932  4238  4238 I ManosNexa: panel: página aparte «contesto por ti, en curso»
+12-26 21:44:20.421  4238  4238 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:44:22.417  4238  5219 I ManosNexa: contesto: lo urgente ya te había salido
+12-26 21:44:22.504  4238  5219 I ManosNexa: contesto: contesté por Business con la voz de clientes (2 de 5)
+12-26 21:44:22.603  4238  4238 I ManosNexa: prueba: WAFALSO RESPUESTA a Nati por business: «Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias.»
+--- NORMAL ---
+escribió el dueño: respuestas 1, avisos 0
+pide ayuda ahí: respuestas 1, android.text=String (Por WhatsApp Business. No le contesté: escríbele tú.)
+escrito en el celular: 0
+12-26 21:44:27.214  4238  4238 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:44:29.009  4238  5219 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 21:44:29.142  4238  4238 I ManosNexa: prueba: WAFALSO RESPUESTA a Carlos por business: «¡Hola! En este momento Daniel no está disponible. Soy Nexa, su asistente de Lurveta. Cuéntame el motivo de tu mensaje y se lo paso.»
+12-26 21:44:30.989  4238  4238 I ManosNexa: contesto: escribiste tú en ese chat; ahí ya no contesto
+12-26 21:44:35.239  4238  4238 I ManosNexa: contesto: no contesto: ese chat ya terminó
+12-26 21:44:45.187  4238  4238 I ManosNexa: contesto: no contesto: ese chat ya terminó
+12-26 21:44:45.962  4238  4436 I ManosNexa: contesto: muestro lo urgente
+12-26 21:44:46.262  4238  4238 I ManosNexa: panel: página «es urgente»
+12-26 21:44:46.264  4238  5219 I ManosNexa: contesto: lo urgente ya te salió
+--- ESCRIBIÓ EL DUEÑO ---
+sin conexión: respuestas 0, android.text=String (Por WhatsApp Business. Estoy sin conexión y no le contesté.)
+escrito en el celular: 0
+12-26 21:45:05.781  4238  4238 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:45:07.522  4238  5219 W ManosNexa: contesto: Lurveta no dio respuesta (0); no contesté
+12-26 21:45:07.540  4238  4436 I ManosNexa: contesto: muestro lo urgente
+12-26 21:45:07.748  4238  5219 I ManosNexa: contesto: lo urgente ya te salió
+12-26 21:45:07.806  4238  4238 I ManosNexa: panel: página «es urgente»
+--- SIN CONEXIÓN ---
+sin cupo: respuestas 0, android.text=String (Por WhatsApp Business. Me quedé sin inteligencia artificial y no le contesté.)
+escrito en el celular: 0
+12-26 21:45:26.326  4238  4238 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:45:28.007  4238  4436 I ManosNexa: contesto: muestro lo urgente
+12-26 21:45:28.360  4238  4238 I ManosNexa: panel: página «es urgente»
+12-26 21:45:28.448  4238  5219 I ManosNexa: contesto: lo urgente ya te salió
+--- SIN CUPO ---
+Lurveta, la primera vez: 1
+12-26 21:45:43.290  4238  5219 I ManosNexa: contesto: ronda
+12-26 21:45:44.028  4238  5219 I ManosNexa: contesto: aviso de Lurveta (urgente)
+12-26 21:45:44.087  4238  4436 I ManosNexa: contesto: muestro lo urgente
+12-26 21:45:44.674  4238  4238 I ManosNexa: panel: página «es urgente»
+--- LURVETA ---
+alarma tras cerrarla: 1
+Lurveta, tras cerrarla: 0
+Nati tras cerrarla: respuestas 1, confundida con el dueño 0, avisos 0, callado por los diez minutos 1
+escrito en el celular: 0
+12-26 21:45:52.240  6710  6710 I ManosNexa: mensajes: acceso a notificaciones activo, 0 chats con mensajes
+12-26 21:46:04.403  6710  6710 I ManosNexa: prueba: contesto a los 1500 ms
+12-26 21:46:15.853  6710  6710 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:46:17.394  6710  6738 I ManosNexa: contesto: lo urgente ya te había salido
+12-26 21:46:17.401  6710  6738 I ManosNexa: contesto: contesté por Business con la voz de clientes (3 de 5)
+12-26 21:46:17.402  6710  6710 I ManosNexa: prueba: WAFALSO RESPUESTA a Nati por business: «Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias.»
+12-26 21:46:17.451  6710  6710 I ManosNexa: panel: página aparte «contesto por ti, en curso»
+--- APP CERRADA ---
+a medias: avisos antes de volver 0
+a medias: android.text=String (Por WhatsApp Business. Nexa le está contestando por ti.)
+escrito en el celular: 0
+12-26 21:46:27.281  7053  7053 I ManosNexa: mensajes: acceso a notificaciones activo, 0 chats con mensajes
+12-26 21:46:39.415  7053  7053 I ManosNexa: prueba: contesto a los 1500 ms
+12-26 21:46:40.665  7053  7053 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:46:42.714  7053  7078 I ManosNexa: contesto: muestro lo urgente
+12-26 21:46:42.726  7053  7053 I ManosNexa: panel: página «es urgente»
+12-26 21:46:42.813  7053  7073 I ManosNexa: contesto: lo urgente ya te salió
+12-26 21:46:42.862  7053  7073 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 21:46:44.035  7053  7053 I ManosNexa: prueba: WAFALSO RESPUESTA a Sofia por business: «Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias.»
+--- A MEDIAS ---
+Battery stats reset.
+Now forced in to deep idle mode
+dormido, Business: 10 s, IDLE, android.text=String (Por WhatsApp Business. Nexa le está contestando por ti.)
+despierto mientras atiende: 0
+dormido, rondas: 2 en 1195 s, pedidos 2, IDLE
+entre rondas: 601 s 
+la siguiente quedó puesta: 1
+quedó despierto: 0
+      Wakeup alarm *walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE: 0 times
+      Wakeup alarm *walarm*:DeviceIdleController.motion: 0 times
+      Wakeup alarm *walarm*:ScheduleConditionProvider.EVALUATE: 0 times
+    Wake lock nexa:contesto-ronda realtime
+    Wake lock nexa:contesto-chat: 3s 329ms partial (1 times) max=6664 actual=6664 realtime
+      Wakeup alarm *walarm*:com.lurveta.nexa.CONTESTO_RONDA: 0 times
+Light state: ACTIVE, deep state: ACTIVE
+escrito en el celular: 0
+12-26 21:47:01.642  7053  7053 I ManosNexa: contesto: llegó un mensaje por Business; contesto en unos segundos
+12-26 21:47:09.053  7053  7078 I ManosNexa: contesto: muestro lo urgente
+12-26 21:47:09.945  7053  7053 I ManosNexa: panel: página «es urgente»
+12-26 21:47:10.031  7053  7073 I ManosNexa: contesto: lo urgente ya te salió
+12-26 21:47:10.255  7053  7073 I ManosNexa: contesto: contesté por Business con la voz de clientes (1 de 5)
+12-26 21:47:10.672  7053  7053 I ManosNexa: prueba: WAFALSO RESPUESTA a Jorge por business: «Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a Daniel ahora mismo. Si estás en peligro, llama también al número de emergencias.»
+12-26 21:56:53.592  7053  7073 I ManosNexa: contesto: ronda
+12-26 22:06:54.099  7053  7073 I ManosNexa: contesto: ronda
+--- DORMIDO ---
+con permiso: window=0
+tr: write error: Broken pipe
+sin permiso: window=+7m30s0ms, puestas 1, delante 0
+con permiso otra vez: window=0
+negado por Android: puestas 1, window=0
+alarma tras actualizar: 1
+alarma tras reiniciar: 1
+12-26 22:07:55.466  1475  1475 I ManosNexa: mensajes: acceso a notificaciones activo, 0 chats con mensajes
+--- TRAS REINICIAR ---
+alarma apagado: 0
+12-26 22:09:25.433  1475  2081 I ManosNexa: contesto: apagado; hablé con 6 personas
+12-26 22:09:25.468  1475  2081 I ManosNexa: contesto: te cuento con quién hablé (6)
+12-26 22:09:26.993  1475  1475 I ManosNexa: panel: página «mientras no estabas»
+--- APAGADO ---
