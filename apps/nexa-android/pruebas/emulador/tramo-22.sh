@@ -176,6 +176,14 @@ foto e22-03-escribiendo
 gancho "--es oido_estado 1" 1
 marca 'ESCRIBIR FIJO' 'horizonte:|panel: escribiendo|panel: no escucha|panel: escuchando|prueba: oído|atajo' 60
 $ADB shell input keyevent 4; sleep 2; $ADB shell input keyevent 4; sleep 2
+echo "=== UN SÍ QUE ES NO ==="
+# «Claro que no», «sí, espera» y «no, así está bien» no son permiso para nada: ni borrar, ni apagar, ni enviar (publicar: tramo 23; pagar: tramo 15)
+decir 'nexa recuerdame manana a las 3 de la tarde entregar la tarea de calculo' 1; espera_n 'fin ok' 1 25; gancho "--es oido 'gracias'" 3
+n=0; for t in 'claro que no' 'sí, espera' 'no, así está bien' 'ok, no lo borres'; do n=$((n+1)); decir 'nexa borra lo de la tarea de calculo' 1; espera_n 'hoja «¿Lo borro?»' $n 25; sleep 1; gancho "--es oido '$t'" 4; gancho "--es oido 'gracias'" 2; done
+$ADB logcat -c || true; decir 'nexa que recordatorios tengo' 1; espera_n 'panel: dice «' 1 20; echo "sigue el recordatorio: $($ADB logcat -d -s ManosNexa | grep 'panel: dice' | grep -c 'tarea de c')"; gancho "--es oido 'gracias'" 3
+marca 'NO BORRA' "$F" 60; $ADB logcat -c || true
+n=0; for t in 'claro que no' 'sí, espera' 'no, así está bien'; do n=$((n+1)); decir 'nexa apaga el celular' 1; espera_n 'panel: dice «' $n 25; sleep 1; gancho "--es oido '$t'" 5; gancho "--es oido 'cállate'" 2; $ADB logcat -d -s ManosNexa | grep -E 'paso:|panel: dice' ; $ADB logcat -c || true; n=0; done
+echo "sigue prendido: $($ADB shell getprop sys.boot_completed | tr -d '\r')"; marca 'NO APAGA' "$F" 30
 echo "=== NUNCA OYE SIN QUE SE VEA ==="
 reposo
 decir 'nexa apágalo' 1; espera_n 'panel: escuchando' 1 25; sleep 1

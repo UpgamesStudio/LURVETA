@@ -23,6 +23,9 @@ C='=== 0.6.11 FILA 8'
 ok "fila 8 · al tocar la burbuja salen sus atajos enseguida, con «Escribir»" "tramo '$C' 'ESCRIBIR FIJO ---' | grep -q 'horizonte: atajos' && [ -s e22-01-atajos-al-tocar.png ]"
 ok "fila 8 · con palabras y ruido, «Escribir» sigue a la vista" "! grep -q 'atajo «Escribir» tras oír palabras: no está' '$E' && [ -s e22-02-atajos-con-palabras.png ]"
 ok "fila 8 · tocar «Escribir» abre el panel para escribir y deja de oír" "tramo '$C' 'ESCRIBIR FIJO ---' | grep -q 'panel: escribiendo' && [ -s e22-03-escribiendo.png ]"
+# Un «sí» que es «no»
+ok "«claro que no», «sí, espera», «no, así está bien» y «ok, no lo borres»: no borra" "[ \$(tramo '=== UN SÍ QUE ES NO' 'NO BORRA ---' | grep -c '¿Lo borro?') -ge 4 ] && grep -q 'sigue el recordatorio: [1-9]' '$E'"
+ok "y tampoco apaga el celular" "[ \$(tramo 'NO BORRA ---' 'NO APAGA ---' | grep -c 'panel: dice «¿') -ge 3 ] && ! tramo 'NO BORRA ---' 'NO APAGA ---' | grep -qE 'paso: .*(Apag|Reinici)' && grep -q 'sigue prendido: 1' '$E'"
 # Nunca oye sin que se vea
 D='=== NUNCA OYE SIN QUE SE VEA'
 ok "al apagar la pantalla deja de oír, y suena el fin" "tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'se apagó la pantalla, deja de oír' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'suena el fin' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'horizonte está «reposo»'"

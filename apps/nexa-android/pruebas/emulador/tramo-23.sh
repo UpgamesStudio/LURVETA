@@ -77,6 +77,7 @@ decir 'nexa que tengo programado para publicar' 1; espera_n 'panel: dice «Tiene
 gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 1 30; sleep 2; foto e23-10-luego
 gancho "--es oido 'más tarde'" 1; espera_n 'panel: dice «¿A qué hora la dejo?' 1 25; gancho "--es oido 'en tres horas'" 1; espera_n 'panel: dice «Listo, dejo «Musicor» para' 2 25; gancho "--es oido 'gracias'" 3
 gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 2 30; sleep 2; gancho "--es oido 'claro que no'" 1; espera_n 'panel: dice «Listo, no la publico. Sigue guardada' 1 25; gancho "--es oido 'gracias'" 3
+gancho "--es luego_suena 1" 1; espera_n '¿Publico «Musicor»?' 3 30; sleep 2; gancho "--es oido 'sí, espera'" 1; espera_n 'panel: dice «Listo, no la publico. Sigue guardada' 2 25; gancho "--es oido 'gracias'" 3
 echo "subidas sin el sí: $(subidas)"; gancho "--es luego_estado 1" 1
 decir 'nexa publica la que tengo lista' 1; espera_n '¿Publico «Musicor» ahora' 1 25; gancho "--es oido 'sí, publícala'" 1; espera_n 'panel: dice «Publiqué «Musicor»' 1 60; gancho "--es oido 'gracias'" 3
 echo "subidas con el sí: $(subidas)"; gancho "--es luego_estado 1" 1

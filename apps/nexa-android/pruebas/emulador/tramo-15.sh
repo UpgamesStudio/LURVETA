@@ -34,6 +34,7 @@ gancho "--es peligro normal" 4
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; foto 40-publica-comprar
 gancho "--es oido 'no'" 5
 pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' 2 20; sleep 2; gancho "--es oido 'listo, olvídalo'" 5
+n=2; for t in 'claro que no' 'sí, espera' 'no, así está bien'; do n=$((n+1)); pedir 'toca comprar' 1; espera_n 'panel: dice «¿Toco «Comprar»' $n 20; sleep 2; gancho "--es oido '$t'" 5; done
 marca 'COMPRAR CON NO' "$P" 60
 gancho "--es peligro normal" 3
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'sí, dale'" 6
