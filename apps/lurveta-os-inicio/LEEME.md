@@ -72,7 +72,7 @@ que se quitó. En su lugar está el dedo quieto en el fondo.
 ## Probarlo
 
 ```
-javac -d /tmp/pc src/main/java/com/lurveta/os/Inicio.java pruebas/com/lurveta/os/*.java
+javac -d /tmp/pc src/main/java/com/lurveta/os/{Inicio,Emergencia}.java pruebas/com/lurveta/os/*.java
 java -cp /tmp/pc com.lurveta.os.InicioPrueba src/main/assets/outfit-500.ttf
 cd proyecto && ./gradlew :muestra:assembleDebug
 pruebas/inicio-celular.sh <apk de muestra> <carpeta>     # en un emulador

@@ -115,7 +115,7 @@ public class InicioActivity extends Activity implements Inicio.Oyente {
         new AlertDialog.Builder(this).setTitle(a.nombre).setItems(o, (d, k) -> { if (k == 0) { List<Inicio.App> l = new ArrayList<>(i.dial); if (si) { if (l.size() <= 3) { decir("Deja al menos tres en el dial."); return; } l.removeIf(x -> x.id.equals(a.id)); } else { if (l.size() >= 12) { decir("El dial ya tiene doce. Quita una primero."); return; } l.add(a); } i.dial = l; i.elegir(si ? Math.min(i.elegida(), l.size() - 1) : l.size() - 1); Apps.guardar(this, l); decir(a.nombre + (si ? " ya no está en el dial" : " está en el dial")); v.pinta(); } else ir(new Intent(k == 1 ? Settings.ACTION_APPLICATION_DETAILS_SETTINGS : Intent.ACTION_DELETE, Uri.parse("package:" + p))); }).show();
     }
     @Override public void llamar() { ir(new Intent(Intent.ACTION_DIAL)); }
-    @Override public void emergencia() { ir(SeguroActivity.paraEmergencia(SeguroActivity.emergencia(this))); }
+    @Override public void emergencia() { SeguroActivity.emergencia(this, SeguroActivity.emergencia(this)); }
     private void ir(Intent n) { try { startActivity(n); } catch (RuntimeException e) { Log.w(TAG, "inicio: no abrió: " + e); decir("No pude abrirla."); } }
     @Override public void toque() { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); }
 
