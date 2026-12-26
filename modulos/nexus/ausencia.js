@@ -47,6 +47,8 @@ const activas = new Map();             // dueño → hasta (ms); se llena desde 
 let cargadas = null;
 const resumenes = new Map();           // dueño → Map(persona → { canal, quien, quiso, lediji, urgente })
 const timers = new Map(), ocupados = new Map();
+// Las frases de ayuda avisan siempre, como mucho una vez cada 10 minutos por persona. Solo en memoria: nada de esto va a la base
+const avisosAyuda = new Map(), CADA_AYUDA = { ms: 10 * 60e3 };   // «dueño|persona» → cuándo se avisó
 
 function configurar(d) { deps = d; }
 async function cargar() {
@@ -143,7 +145,7 @@ async function responder(dueno, persona) {
     const { Mensaje, Notificacion, Cifra, relacion, enviarComoNexa } = deps;
     const a = await encendida(dueno, 'lurveta');
     if (!a) { activas.delete(dueno); return; }
-    if (a.callados.includes(persona)) return;
+    const callado = a.callados.includes(persona);
     const rel = await relacion(dueno, persona);
     if (!rel?.puedeChatear) return;                                   // bloqueos en cualquier sentido, o ya no se siguen
     if (await reportado(dueno, persona)) return;
@@ -157,21 +159,27 @@ async function responder(dueno, persona) {
     if (!ultimo || ultimo.de !== persona || new Date(ultimo.fecha) < desde) return;   // nunca empieza ni contesta lo viejo
     // Lo que Nexa dijo en otra ausencia no cuenta: cada vez se presenta de nuevo, para que sepan quién les contesta
     const conversacion = filas.filter(m => !m.deNexa || new Date(m.fecha) >= desde).map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
-        texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : '') }));
+        texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : ''), fecha: +new Date(m.fecha) }));
     const deNexa = await Mensaje.countDocuments({ de: dueno, para: persona, deNexa: true, fecha: { $gte: desde } });
     const fam = a.familia.find(f => f.usuario === persona);
     const trato = (a.tratos || []).find(x => x.usuario === persona) || (fam ? null : (a.tratos || []).find(x => x.usuario === '*')) || null;
     const v = Atender.validar({ trato, voz: fam ? 'familia' : 'clientes', nombre: fam ? (fam.nombre || persona) : trato && trato.usuario !== '*' ? (trato.nombre || '') : '', dueno: a.nombre, conversacion, deNexa, neutro: a.neutro === true });
     if (!v) return;
-    const r = await Atender.atender(v);
-    let respuesta = r.respuesta;
+    // Pidió que Nexa no le escriba: solo se mira si es una frase de ayuda, para avisarle al dueño. A esa persona no se le escribe
+    const k = `${dueno}|${persona}`, avisada = avisosAyuda.get(k) || 0;
+    // Ni la que ya se avisó ni una de antes de esta ausencia vuelven a contar
+    const ayuda = Atender.esAyuda(conversacion.filter(t => t.quien !== 'ellos' || (t.fecha > avisada && t.fecha >= +desde))) || null;
+    if (callado && !ayuda) return;
+    const r = await Atender.atender({ ...v, ayuda });
+    let respuesta = callado ? null : r.respuesta;
     const yaAvisado = `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
     if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
-    if (r.aviso && !a.avisados.includes(persona)) {
+    if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !a.avisados.includes(persona)) {
         const urgente = !!r.urgente;
         const creada = await Notificacion.create({ destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
             itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' }).then(() => true).catch(() => false);
         if (creada) {
+            if (r.ayuda) { if (avisosAyuda.size > 5000) avisosAyuda.clear(); avisosAyuda.set(k, Date.now()); }
             await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } });
             // «Ya le avisé» solo cuando el aviso quedó creado
             if (urgente && respuesta) respuesta = yaAvisado;
@@ -185,4 +193,4 @@ async function responder(dueno, persona) {
     anotar(dueno, persona, { quiso: r.motivo || r.resumen, lediji: respuesta || '', urgente: r.urgente });
 }
 
-module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };
+module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };

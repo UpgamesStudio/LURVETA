@@ -303,9 +303,9 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             const t0 = Date.now();
             const r = await Atender.atender(v);
             if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
-                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA', ...(r.ayuda ? { ayuda: true } : {}) });
             logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
-            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}) });
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}), ...(r.ayuda ? { ayuda: true } : {}) });
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 

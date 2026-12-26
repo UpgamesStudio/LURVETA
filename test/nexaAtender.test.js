@@ -28,6 +28,16 @@ llm.completar = async o => { vistos.push(o); return modelo === null ? null : { m
     nota(/no te escribo más/.test(r.respuesta) && r.fin && r.motivo === 'pidió que no le escriban', 'si le piden que pare, se despide y para');
     r = await at([ellos('se me quedaron las llaves adentro, es urgente')], { voz: 'familia', nombre: 'Nati' });
     nota(r.urgente && r.aviso && /Le estoy avisando a Jhonatan ahora mismo, Nati\. .*123/.test(r.respuesta) && !/Ya le avisé/.test(r.respuesta), 'urgente: «le estoy avisando» y el 123; nunca «ya le avisé» antes del aviso');
+    // Una frase de ayuda va por el mismo camino: mismo aviso, mismo texto fijo, sin preguntarle a la IA
+    {   vistos = []; const fija = (await at([ellos('es urgente')])).respuesta, conv = [ellos('hola'), nexa('…')], malas = [];
+        for (const f of ['me quiero matar', 'dile que me quiero morir', 'dile a Jhonatan que no quiero vivir más', 'mi hermano se quiere matar', 'me tomé todas las pastillas']) for (const antes of [[], conv]) for (const despues of [[], [ellos('¿estás ahí?')]]) {
+            const x = await at([...antes, ellos(f), ...despues]); if (!x.urgente || !x.aviso || x.respuesta !== fija || !f.includes(x.motivo.replace(/…$/, ''))) malas.push(`${f}: ${JSON.stringify(x)}`); }
+        nota(!malas.length && !vistos.length, 'una frase de ayuda avisa igual que las otras urgencias, aunque diga «dile que…» o escriba algo después', malas[0]);
+        const normales = []; for (const f of ['me muero de hambre, ¿ya abrieron?', 'este trabajo me mata', 'me muero de la risa', 'dile que me quiero morir de la risa']) if ((await at([ellos(f)])).urgente) normales.push(f);
+        nota(!normales.length, 'los dichos no avisan', normales.join()); r = await at([...conv, ellos('me quiero matar'), nexa('…'), ellos('ya estoy mejor, gracias')], { deNexa: 2 });
+        nota(!r.urgente, 'ya contestada, no se repite con el mensaje siguiente');
+        const tope = await at([...conv, ellos('me quiero matar')], { deNexa: 5 }), pide = await at([ellos('no me escribas más'), nexa('…'), ellos('me quiero matar')], { deNexa: 1 }), junto = await at([ellos('no me escribas más, me quiero matar')]);
+        nota([tope, pide, junto].every(x => x.respuesta === null && x.aviso && x.urgente && x.ayuda), 'pasado el tope o si pidió que no le escriban: avisa al dueño y no contesta', JSON.stringify([tope, pide, junto])); }
     r = await at([ellos('Gracias por comunicarte con Tienda X. Nuestro horario de atención es de 8 a 5.')]);
     nota(r.respuesta === null && r.fin, 'no contesta a otra respuesta automática');
     r = await at([ellos('Hola, soy Nexa, la asistente de Ana. Ahorita está ocupada.')]);

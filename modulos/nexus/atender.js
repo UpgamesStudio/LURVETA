@@ -11,6 +11,7 @@
  */
 'use strict';
 const llm = require('./llm');
+const Frases = require('./ayudaFrases');
 
 const TOPE_PERSONA = 5;          // mensajes de Nexa por persona en cada ausencia (el último es la despedida)
 const TURNOS = 10;               // últimos turnos que se leen de la conversación
@@ -105,6 +106,12 @@ const ES_PERSONA = /\b(eres|es|hablo con|estoy hablando con|esto es)\s+(un|una)?
 const PARAR = /\b(no me (escribas|vuelvas a escribir|mandes mas|contestes)|deja de (escribirme|escribir|mandarme)|no quiero (hablar con (un|una)? ?(bot|maquina|ia|robot)|que me escriba(s)?))\b/;
 const AUTOMATICO = /\b(respuesta automatica|mensaje automatico|auto[- ]?reply|autoresponder|fuera de la oficina|out of office|este es un mensaje automatico|gracias por (comunicarte|escribir)(te)? con|nuestro horario de atencion|en breve (te|le) (atenderemos|responderemos))\b|soy (nexa|un asistente virtual|una asistente virtual)/;
 const URGENTE = /\b(urgente|urgencia|emergencia|accidente|hospital|clinica|ambulancia|policia|incendio|me cai|se cayo|sangr|herid|infarto|no respira|desmay|ayuda por favor|auxilio|me robaron|me asaltaron|llamame ya|llama ya|es grave)\b/;
+/** Una frase de ayuda (modulos/nexus/ayudaFrases.js) es de las urgentes: mismo aviso al dueño y misma respuesta. «Dile que…» no la esconde. */
+const RECADO = /^\s*(?:nexa[,\s]+)?(?:por favor[,\s]+)?(?:d[ií]le|d[ií]gale|cu[eé]ntale|cu[eé]ntele|av[ií]sale|av[ií]sele)\s+(?:a\s+[\p{L} ]{1,30}?\s+)?que\s+/iu;
+const deAyuda = t => { const f = Frases.reconocer(String(t).replace(RECADO, '')); return !!f && f.caso !== 'dudosa'; };
+/** La frase de ayuda que escribió desde la última respuesta (aunque después haya mandado otro mensaje corto), o undefined. */
+const esAyuda = conversacion => conversacion.slice(conversacion.findLastIndex(t => t.quien !== 'ellos') + 1).map(t => t.texto).find(deAyuda);
+const nuncaEscribir = l => l.some(t => PARAR.test(normal(t)));
 const HABLAR = /\b(hablar con (el|jhonatan|tu jefe|el dueno)|que me llame|llamame|que me escriba|comunicarme con (el|jhonatan))\b/;
 
 // ── Lo que una respuesta del modelo nunca puede decir ──
@@ -151,9 +158,10 @@ function validar(b = {}, duenoDefecto = 'Jhonatan') {
 
 /**
  * La respuesta para este turno. Nunca lanza.
- * @returns {Promise<{ respuesta: string|null, urgente: boolean, motivo: string, resumen: string, fin: boolean, aviso: boolean }>}
+ * `ayuda: true`: es una frase de ayuda; el aviso al dueño va aunque ya se le haya avisado de esa persona (uno cada 10 minutos).
+ * @returns {Promise<{ respuesta: string|null, urgente: boolean, motivo: string, resumen: string, fin: boolean, aviso: boolean, ayuda?: true }>}
  */
-async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = false, trato = null }) {
+async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = false, trato = null, ayuda = esAyuda(conversacion) }) {
     if (trato?.carino) voz = 'familia';
     const textos = neutro ? TXT_NEUTRO : TXT, T = trato?.usted ? TXT_USTED(neutro) : textos[voz] || textos.clientes, n = voz === 'familia' ? nombre : '';
     const suyos = conversacion.filter(t => t.quien === 'ellos').map(t => t.texto);
@@ -161,8 +169,10 @@ async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = fals
     const yaSaludo = deNexa > 0 || conversacion.some(t => t.quien === 'nexa');
     const fuera = (respuesta, extra = {}) => ({ respuesta, urgente: false, motivo: '', resumen: '', fin: false, aviso: false, ...extra });
 
-    if (deNexa >= TOPE_PERSONA) return fuera(null, { fin: true, resumen: linea(suyos.join(' · '), 200) });
     if (AUTOMATICO.test(ultimo)) return fuera(null, { fin: true, motivo: 'respuesta automática', resumen: '' });   // nunca un bucle entre contestadores
+    // Eso avisa siempre, también pasado el tope de mensajes o si pidió que Nexa no le escriba: entonces avisa y no le escribe nada
+    if (ayuda) return fuera(deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) ? null : T.urgente(dueno, n), { ayuda: true, urgente: true, aviso: true, motivo: linea(ayuda, 140), resumen: linea(suyos.join(' · '), 200), fin: deNexa >= TOPE_PERSONA || nuncaEscribir(suyos) });
+    if (deNexa >= TOPE_PERSONA) return fuera(null, { fin: true, resumen: linea(suyos.join(' · '), 200) });
     if (PARAR.test(ultimo)) return fuera(T.parar(dueno, n), { fin: true, motivo: 'pidió que no le escriban', resumen: 'Pidió que Nexa no le escriba más.' });
     if (deNexa >= TOPE_PERSONA - 1) return fuera(T.tope(dueno, n), { fin: true, resumen: linea(suyos.join(' · '), 200), urgente: URGENTE.test(todo), aviso: URGENTE.test(todo) });
     if (ES_PERSONA.test(ultimo)) return fuera(T.persona(dueno, n), { motivo: '', resumen: '' });
@@ -197,4 +207,4 @@ async function atender({ voz, nombre, dueno, conversacion, deNexa, neutro = fals
     return { respuesta, urgente, motivo, resumen, fin: o ? o.fin === true : true, aviso: urgente, uso: r?.uso || null };
 }
 
-module.exports = { validar, atender, tratoLimpio, respuestaSegura, TXT, TXT_NEUTRO, AVISADO, emergenciaTxt, TOPE_PERSONA, TURNOS, normal, primero };
+module.exports = { validar, atender, esAyuda, tratoLimpio, respuestaSegura, TXT, TXT_NEUTRO, AVISADO, emergenciaTxt, TOPE_PERSONA, TURNOS, normal, primero };
