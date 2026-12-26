@@ -20,6 +20,10 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
 let AVISOS_LURVETA = [];
+let AVISOS_CON_HORA = [], PRECIOS = [5.99, 13.99, 99.99, 18.99, 139.99];
+const catalogo = () => { const id = ['pase7', 'pase30', 'pase365', 'avanzado30', 'avanzado365'], dias = [7, 30, 365, 30, 365];
+  return { success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: Object.fromEntries(id.map((x, i) => ['plan:' + x, Math.round(PRECIOS[i] * 4) * 1000])),
+    planes: id.map((x, i) => ({ id: x, nombre: (i > 2 ? 'Avanzado ' : 'Premium ') + dias[i] + ' días', dias: dias[i], usd: PRECIOS[i], monedasRegalo: 0, ...(i > 2 ? { avanzado: true } : {}) })) }; };
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
 let PLAN = process.env.NEXA_PLAN || '';
 const DE_PLAN = { recordatorios: 'gratis', rutinas_solas: 'premium', resumen_dia: 'premium', comparar: 'premium', estilos: 'premium', contesto: 'premium', rutinas_libres: 'avanzado', encargos: 'avanzado', dia_armado: 'avanzado', contesto_fino: 'avanzado', publicar_luego: 'avanzado', alertas: 'avanzado', informe: 'avanzado', varios_equipos: 'avanzado' };
@@ -113,6 +117,7 @@ http.createServer((req, res) => {
       }
       if (que === 'comentarios') { const l = q('id') && q('id') !== P(1) ? [] : com.filter(c => !(q('sinResponder') && c.respondido)); return json(200, { ok: true, comentarios: l, texto: 'x' }); }
       if (que === 'mensajes') return json(200, { ok: true, total: 2, personas: [{ quien: 'mama', sinLeer: 2, ultimo: { texto: 'Mijo, ¿ya comió?', deNexa: false } }], texto: 'Tienes 2 mensajes sin leer. @mama: Mijo, ¿ya comió?' });
+      if (que === 'avisos' && AVISOS_CON_HORA.length) { const d = Number(new URL(req.url, 'http://x').searchParams.get('desde')) || 0, l = AVISOS_CON_HORA.filter(x => x.en > d); console.log(`GET /nexus/lurveta/avisos desde ${d}: ${l.length}`); return json(200, { ok: true, avisos: l.map(({ en, ...x }) => x), cursor: Date.now() }); }
       if (que === 'avisos') { const l = AVISOS_LURVETA; AVISOS_LURVETA = []; return json(200, { ok: true, avisos: l, cursor: Date.now() }); }
       if (que === 'resumen') return json(200, { ok: true, texto: 'Hoy llevas 5 descargas; ayer fueron 3. Tienes 3 comentarios sin responder.' });
       if (que === 'novedades') return json(200, { ok: true, deQuienesSigues: [{ id: P(3), titulo: 'Ceniza Roja', autor: 'marea' }], loMasNuevo: [{ id: P(4), titulo: 'Notas', autor: 'ana' }], texto: 'De quienes sigues: @marea publicó «Ceniza Roja». Lo más nuevo en Lurveta: «Notas».' });
@@ -144,6 +149,10 @@ http.createServer((req, res) => {
       return json(404, { ok: false, error: 'No existe' });
     }
     if (ruta === '/prueba/creador') { const u = new URL(req.url, 'http://x').searchParams; if (u.has('van')) CREADOR.van = +u.get('van'); if (u.has('quieto')) CREADOR.quieto = u.get('quieto') === '1'; if (u.has('plan')) CREADOR.plan = u.get('plan') === '1'; return json(200, CREADOR); }
+    // Pruebas de la pública: los precios los pone la prueba con ?precios=, y la app tiene que mostrar esos. Uno que llega por su lado («?de=dani») se queda guardado con su hora, como en el servidor de verdad
+    if (ruta === '/tienda/catalogo') { console.log('GET /tienda/catalogo: ' + PRECIOS.join(', ')); return json(200, catalogo()); }
+    if (ruta === '/prueba/precios') { PRECIOS = new URL(req.url, 'http://x').searchParams.get('son').split(',').map(Number); console.log('interruptor: precios=' + PRECIOS.join(',')); return json(200, { ok: true }); }
+    if (ruta === '/prueba/aviso-de') { const de = new URL(req.url, 'http://x').searchParams.get('de'); AVISOS_CON_HORA.push({ en: Date.now(), tipo: 'comentario', titulo: 'Musicor', decir: `@${de} comentó en «Musicor».` }); console.log('aviso nuevo de @' + de); return json(200, { ok: true }); }
     if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }
     if (req.method === 'POST' && ruta === '/chat/enviar') { console.log('POST /chat/enviar', JSON.stringify(d)); return d.para === 'nadie' ? json(404, { success: false, error: 'Ese usuario no existe' }) : json(200, { success: true }); }

@@ -14,3 +14,17 @@ decir 'nexa cual va mejor focus timer o mapa de notas' 1; espera_n 'panel: dice 
 # con el dedo, en el botón de la hoja
 $ADB shell input keyevent 3; sleep 2; decir 'nexa como me organizo hoy' 1; espera_n 'panel: dice «Armarte el día viene con' 1 25; sleep 3; foto e74-02-antes-de-tocar
 $ADB shell input tap 290 2230; ve e74-03-tocado 'tocado'; gancho "--es oido 'gracias'" 2; marca 'TOCADO' "$P" 30
+
+# Los precios los manda el servidor: se ponen en el servidor de prueba, la app los pide al abrir los planes, y tiene que mostrar esos. Primero los
+# nuevos (6,29 y 19,99) y después unos inventados: si salen, no están escritos en la app. Solo se mira; no se abre ningún cobro
+precios() {      # NOMBRE LISTA
+  curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba/precios?son=$2" > /dev/null; $ADB shell input keyevent 3; sleep 1
+  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 5; gancho "--es web tienda" 1; gancho "--es precios 1" 2; $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true
+  decir 'nexa cual va mejor focus timer o mapa de notas' 1; espera_n 'panel: dice «.*Premium' 1 25; oye_ya 25; gancho "--es oido 'ver premium'" 1; espera_n 'Te muestro los planes' 1 20; sleep 10; gancho "--es oido 'gracias'" 1
+  gancho "--es web_texto 1" 2; webfoto "e74-$1-premium"; marca "PRECIOS $1 PREMIUM" 'panel: dice|prueba: web' 20
+  gancho "--es web 'toca:elegir'" 3; gancho "--es web_texto 1" 2; webfoto "e74-$1-pagar"; marca "PRECIOS $1 PAGAR" 'prueba: web' 20
+  gancho "--es web 'toca:volver'" 3; gancho "--es web 'toca:ver avanzado'" 3; gancho "--es web_texto 1" 2; webfoto "e74-$1-avanzado"; marca "PRECIOS $1 AVANZADO" 'prueba: web' 20
+}
+precios nuevos 6.29,14.29,99.99,19.99,146.99
+precios inventados 7.77,15.55,88.88,23.45,161.61
+grep -E 'tienda/catalogo|interruptor: precios' "$S/servidor-prueba${SUFIJO}.txt" | tail -8; echo "--- FIN PRECIOS ---"

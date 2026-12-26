@@ -100,6 +100,29 @@ public class PruebaOrden extends BroadcastReceiver {
                 return;
             }
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
+            // Pruebas de la pública. «navegador caso»: qué hay de verdad dentro de la página del navegador, sin contar su barra ni lo de Nexa
+            if (i.hasExtra("navegador")) {
+                final ManosNexa mm = ManosNexa.viva; if (mm == null) return; final String n = i.getStringExtra("navegador");
+                new Thread(() -> {
+                    int[] c = new int[2]; StringBuilder b = new StringBuilder();
+                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, c, b); }
+                    Log.i("NexaVe", "navegador " + n + ": páginas=" + c[0] + " textos=" + c[1] + " «" + b + "»");
+                }).start(); return;
+            }
+            // «precios 1», después de «web tienda»: el catálogo sale del servidor de prueba, no de los datos fijos. «web_texto 1»: todo lo que dice la pantalla de la app
+            if (i.hasExtra("precios") || i.hasExtra("web_texto")) {
+                final boolean precios = i.hasExtra("precios");
+                new Thread(() -> {
+                    final Red.Respuesta r = precios ? Red.pedir(app, "GET", "/tienda/catalogo", null, 8000) : null;
+                    final String js = precios ? "(function(){var C=" + r.json + ",o=window.fetch;window.fetch=function(u,x){return /\\/tienda\\/catalogo/.test(String(u&&u.url||u))?Promise.resolve(new Response(JSON.stringify(C),{status:200,headers:{'content-type':'application/json'}})):o.apply(this,arguments)};return 'catálogo del servidor, '+(C.planes||[]).length+' planes'})()"
+                        : "(function(){var p=" + V + ";return 'dice: '+(p?p.innerText.replace(/\\s+/g,' ').slice(0,1500):'sin pantalla')})()";
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        android.webkit.WebView w = null; for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
+                        if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
+                        w.evaluateJavascript(js, t -> Log.i("ManosNexa", "prueba: web " + t));
+                    });
+                }).start(); return;
+            }
             // Lo que hay en la pantalla, visto por Nexa. «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa
             if (i.hasExtra("que_se_ve")) {
                 final ManosNexa mm = ManosNexa.viva; if (mm == null) return;
@@ -729,6 +752,14 @@ public class PruebaOrden extends BroadcastReceiver {
             if (corta) mal.append('«').append(((android.widget.TextView) v).getText()).append("» ");
         }
         return n;
+    }
+    /** Cuenta las páginas del navegador (c[0]) y sus textos a la vista (c[1]), y guarda un poco de lo que dicen. */
+    private static void enPagina(android.view.accessibility.AccessibilityNodeInfo n, boolean dentro, int hondo, int[] c, StringBuilder b) {
+        if (n == null || hondo > 60 || c[1] > 60) return;
+        String t = (n.getText() == null ? "" : n.getText() + " ") + (n.getContentDescription() == null ? "" : n.getContentDescription()); t = t.replaceAll("\\s+", " ").trim();
+        if (dentro && n.isVisibleToUser() && t.length() > 1) { c[1]++; if (b.length() < 160) b.append(t, 0, Math.min(40, t.length())).append(" · "); }
+        boolean pagina = String.valueOf(n.getClassName()).endsWith("WebView"); if (pagina) c[0]++;
+        for (int i = 0; i < n.getChildCount(); i++) enPagina(n.getChild(i), dentro || pagina, hondo + 1, c, b);
     }
     private static void nodos(android.view.accessibility.AccessibilityNodeInfo n, int hondo) {
         if (n == null || hondo > 40) return; android.graphics.Rect r = new android.graphics.Rect(); n.getBoundsInScreen(r); String t = n.getText() == null ? "" : n.getText().toString(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString();

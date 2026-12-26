@@ -62,8 +62,9 @@ ayuda 'con el plan vencido' e71-09-emergencia-vencido; corta 'EMERGENCIA CON EL 
 # ── El plan vencido y las rutinas. Regla: si el servidor ya dijo que venció, se pausan sin borrarse; los 3 días valen solo si no se pudo consultar
 brillo() { $ADB shell settings get system screen_brightness | tr -d '\r'; }
 # suena_rutina NOMBRE: conecta los audífonos de mentira y mira si la rutina bajó el brillo
-suena_rutina() { sleep 64; $ADB shell "input keyevent 224; settings put system screen_brightness 200" > /dev/null 2>&1; $ADB logcat -c || true; gancho "--es auto_audio 'cable|Audifonos|0'" 2; gancho "--es auto_audio 'cable|Audifonos|1'" 14; echo "rutina, $1: brillo $(brillo), arrancó $($ADB logcat -d -s ManosNexa | grep -c 'paso: Bajé el brillo')"; [ -n "${2:-}" ] && foto "$2"; gancho "--es auto_estado 1" 1; echo "rutina, $1, guardadas: $($ADB logcat -d -s ManosNexa | grep -oE 'prueba: automáticas=[0-9]+' | tail -1 | grep -oE '[0-9]+$')"; marca "RUTINA $1" "$P" 30; }
+suena_rutina() { sleep 64; $ADB shell "input keyevent 224; settings put system screen_brightness 200" > /dev/null 2>&1; $ADB logcat -c || true; gancho "--es auto_audio 'cable|Audifonos|0'" 2; gancho "--es auto_audio 'cable|Audifonos|1'" 14; echo "rutina, $1: brillo $(brillo), arrancó $($ADB logcat -d -s ManosNexa | grep -c 'paso: Bajé el brillo'), dijo que terminó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Tu plan terminó')"; [ -n "${2:-}" ] && foto "$2"; gancho "--es auto_estado 1" 1; echo "rutina, $1, guardadas: $($ADB logcat -d -s ManosNexa | grep -oE 'prueba: automáticas=[0-9]+' | tail -1 | grep -oE '[0-9]+$')"; marca "RUTINA $1" "$P" 30; }
 suena_rutina 'el servidor ya dijo que venció' e71-10-vencido-rutina
+gancho "--es oido 'gracias'" 2; suena_rutina 'vencido, la segunda vez'
 plan avanzado; suena_rutina 'volvió el plan'
 # vence y nadie ha preguntado: la primera señal es la propia rutina, con internet
 plan gratis; suena_rutina 'venció y hay internet'
@@ -72,6 +73,9 @@ plan avanzado; suena_rutina 'volvió otra vez'
 plan gratis; $ADB shell "svc wifi disable; svc data disable" > /dev/null 2>&1; sleep 4; suena_rutina 'sin internet, el mismo día'
 $ADB shell settings put global auto_time 0; $ADB shell "date @$(( $($ADB shell date +%s | tr -d '\r') + 4*86400 ))" > /dev/null 2>&1; echo "reloj, cuatro días después: $($ADB shell date '+%d %H:%M' | tr -d '\r')"; suena_rutina 'sin internet, al cuarto día'
 $ADB shell "svc wifi enable; svc data enable" > /dev/null 2>&1; sleep 6; plan avanzado; suena_rutina 'volvió el plan al final'
+# La que le dice algo es de asistencia: sigue aunque el plan termine
+decir 'nexa cuando desconecte los audifonos dime la hora' 1; espera_n '¿La guardo' 1 25; gancho "--es oido 'sí'" 1; espera_n 'la guardé' 1 20; gancho "--es oido 'gracias'" 2; plan gratis; sleep 60; $ADB logcat -c || true; gancho "--es auto_audio 'cable|Audifonos|0'" 14
+echo "la que le dice la hora, vencido: salió $($ADB logcat -d -s ManosNexa | grep -c 'automáticas: toca ('), habló $($ADB logcat -d -s ManosNexa | grep -cE 'panel: dice «.*(Son las|Es la)')"; marca 'VENCIDO, LA HORA' "$P" 20
 plan gratis; gancho "--es estilo_estado 1" 1; marca 'VENCIDO, LA BURBUJA' "$P" 10
 
 # ── Ninguna oferta, ni dicha ni en pantalla, mientras pasa otra cosa, aunque ahí mismo pidan algo de plan

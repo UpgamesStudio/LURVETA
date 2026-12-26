@@ -24,11 +24,13 @@ marca 'NUMEROS' "$P" 40; $ADB logcat -c || true
 # 2. Los comentarios, de a tres. El que da una orden se lee como lo que es: un comentario
 decir 'nexa que me comentaron' 1
 espera_n 'panel: dice «Tienes 4 comentarios' 1 25
+for k in 1 2 3 4 5 6; do gancho "--es que_se_ve ana$k" 0.7; done
 gancho "--es oido 'léeme más'" 1
 espera_n 'panel: dice «4, @carlos' 1 25
 # 3. Responder por voz: lo lee, tres segundos, y sale. Con «espera» no sale
 gancho "--es oido 'respóndele al segundo que muy pronto sale para iPhone'" 1
 espera_n 'panel: dice «Le respondo a @ana_\?99' 1 25
+for k in 7 8 9; do gancho "--es que_se_ve ana$k" 0.5; done; foto e18-05-ana; echo "en la pantalla: $($ADB logcat -d -s NexaVe | grep -oiE '@?ana[ _]?99' | sort | uniq -c | tr -s ' \n' ' ')"
 # Un comentario lo ve todo el mundo: la pública no cuenta tres segundos, pregunta «¿Lo envío?» y espera el «sí»
 PUB=no; case "$QUIEN" in *.app) PUB=si; oye_ya 24; echo "antes del sí: $(grep -c 'POST /comentarios' "$SV") enviados"; gancho "--es oido 'sí, envíalo'" 1;; esac
 espera_n 'panel: dice «Enviado a @ana' 1 25
@@ -57,19 +59,42 @@ gancho "--es oido 'gracias'" 3
 marca 'MENSAJES LURVETA' "$P" 40; $ADB logcat -c || true
 grep "POST /chat/enviar" "$SV" | tail -n 2
 
-# 5. Buscar y abrir la segunda; resumen y novedades
-decir 'nexa busca juegos de carros en lurveta' 1
-espera_n 'panel: dice «Encontré 2' 1 25; oye_ya 24
-gancho "--es oido 'ábreme la segunda'" 1
-espera_n 'fin ok' 2 30; sleep 2
-foto e18-02-bienvenida
-echo "primera vez: $($ADB logcat -d -s ManosNexa | grep -c 'Abrí «Motor 3D»') dijo que la abrió, $($ADB logcat -d -s ManosNexa | grep -c 'todavía no veo la página') dijo que no la ve; a la vista: $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z.]*Activity' | tail -n 1)"
-# La primera vez Chrome recibe con su bienvenida y la página no se ve: ahí no puede decir «Abrí». Sin la bienvenida, la misma orden abre la página
-sin_bienvenida
-$ADB shell input keyevent 3; sleep 2
-decir 'nexa abreme la segunda' 1
-espera_n 'fin ok' 3 30; sleep 2
-foto e18-02-abrir
+# «Abrí» solo con la página cargada. Para quien no ve, tiene que ser verdad: apenas Nexa lo dice se mira qué tiene la página en ese instante,
+# por dentro (los textos a la vista dentro de ella, sin la barra del navegador ni lo de Nexa) y por fuera (cuánto hay pintado)
+hora() { $ADB shell date +%H:%M:%S.%3N | tr -d '\r'; }
+# corta / suelta: las páginas seguras (443) no salen del celular. El navegador queda en negro cargando; Nexa sí alcanza el servidor de prueba (8787)
+corta() { $ADB shell 'for t in iptables ip6tables; do for p in tcp udp; do $t -I OUTPUT -p $p --dport 443 -j DROP; done; done'; echo "página cortada a las $(hora)"; }
+suelta() { echo "paquetes que no salieron ($1): $($ADB shell 'iptables -L OUTPUT -v -n -x; ip6tables -L OUTPUT -v -n -x' | awk '/dpt:443/{s+=$1} END{print s+0}')"; $ADB shell 'for t in iptables ip6tables; do for p in tcp udp; do $t -D OUTPUT -p $p --dport 443 -j DROP; done; done'; echo "página suelta a las $(hora)"; }
+pagina_ve() { gancho "--es navegador '$1'" 0.3; for _ in 1 2 3 4 5 6; do V=$($ADB logcat -d -s NexaVe | grep "navegador $1:" | tail -n 1); [ -n "$V" ] && break; sleep 0.3; done; TX=$(echo "$V" | grep -o 'textos=[0-9]*' | tail -n 1 | cut -d= -f2); TX=${TX:-0}; }
+# % de la pantalla con algo pintado: se mira a la izquierda de la burbuja, sin la barra del navegador ni la franja de lo que dice Nexa
+pintado() { python3 - "$1" <<'PY'
+import struct,sys,collections
+b=open(sys.argv[1],'rb').read()
+if len(b)<100: print(0); sys.exit()
+w,h=struct.unpack('<II',b[:8]); o=len(b)-w*h*4; c=collections.Counter()
+for y in list(range(int(h*.14),int(h*.44),8))+list(range(int(h*.66),int(h*.93),8)):
+    for x in range(int(w*.05),int(w*.70),8): i=o+(y*w+x)*4; c[(b[i]>>4,b[i+1]>>4,b[i+2]>>4)]+=1
+print(100-100*c.most_common(1)[0][1]//sum(c.values()))
+PY
+}
+al_decirlo() {      # CASO [segundos]
+  local i L=''; for i in $(seq 1 $((${2:-30} * 2))); do L=$($ADB logcat -d -s ManosNexa | grep -E '(paso: |panel: dice «).*(Abrí|todavía|no salió|no carg|no ha cargado|cargando|no se ve)' | head -n 1); [ -n "$L" ] && break; sleep 0.3; done
+  $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw" & local F=$!; pagina_ve "$1"; wait $F; foto "e18-02-$1"
+  echo "AL DECIRLO, $1: [$(echo "$L" | sed 's/.*ManosNexa: //')] a las $(echo "$L" | awk '{print $2}'); textos=$TX pintado=$(pintado "$RUNNER_TEMP/ya.raw") delante=$($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z]*Activity' | tail -n 1); la página dice $(echo "$V" | grep -o '«.*' | cut -c1-140)"
+}
+pide_segunda() { $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; decir 'nexa busca juegos de carros en lurveta' 1; espera_n 'panel: dice «Encontré 2' 1 25; oye_ya 24; echo "pedida a las $(hora)"; gancho "--es oido 'ábreme la segunda'" 0.2; }
+
+# 5. Buscar y abrir la segunda; resumen y novedades. La primera vez Chrome recibe con sus avisos y la página no se ve
+pide_segunda; al_decirlo primera; espera_n 'fin ok' 2 20; marca 'ABRIR PRIMERA' "$P" 40
+$ADB shell pm clear com.android.chrome > /dev/null 2>&1; sin_bienvenida
+# La página no llega: el navegador está delante y su dirección a la vista, pero en negro. Y sigue sin decirlo mientras siga así
+corta; pide_segunda; al_decirlo cortada; sleep 12; echo "doce segundos después, aún cortada: $($ADB logcat -d -s ManosNexa | grep -cE 'dice «.*Abrí') veces dijo «Abrí»"; foto e18-02-cortada-despues; suelta cortada; marca 'ABRIR CORTADA' "$P" 40
+# Lenta: llega unos segundos tarde
+$ADB shell am force-stop com.android.chrome; $ADB shell pm clear com.android.chrome > /dev/null 2>&1; sin_bienvenida
+corta; pide_segunda; sleep 4; suelta lenta; al_decirlo lenta; marca 'ABRIR LENTA' "$P" 40
+# Y con la página ya cargada sí lo tiene que decir. Primero se espera a que cargue de verdad en este Android
+CARGA=no; for k in $(seq 1 30); do pagina_ve "espera$k"; [ "$TX" -ge 3 ] && { CARGA=si; break; }; sleep 2; done; echo "la página de Lurveta cargó en este Android: $CARGA (a las $(hora), textos=$TX)"
+for k in 1 2; do pide_segunda; al_decirlo "cargada$k"; marca "ABRIR CARGADA $k" "$P" 40; done
 echo "dirección a la vista: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9a-f]*') en $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o 'Chrome[A-Za-z]*Activity' | tail -n 1)"
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
