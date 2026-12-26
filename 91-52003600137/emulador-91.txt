@@ -1,0 +1,135 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:28 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAHPlaktFOEVG2CMeCnslvmO7xbgTdtphKbsW5e/0vXQmB23NyCSC3UqHT42CNu6XiruPE7kBrpylU9/yLw91v4IYDoJ/5W1H8jFqJ924/vL43n/m0LYg0aCK70O4WstCzKMS+LdFK5kMIXa65YgxJwgZCNw0nrlBr1Q7MBHfXAF5myhnsIrhTdJDHwNLmFF1uuy5Jxs2nyqZ9c5chayNS7FdknXKjIoBwuQdTw8RuooImTcKkgD5Efab7YCfgtgdZV6+xcS3w8Z4G8jnrGwakFDD7ikb0ktdd129Ts5gRuAO4AXn5AIgH06sEGA2bX9tkuLhb7yXC3DQVn3bO5KQenCpQGHmC+uHOjKXV1Y5OjB5beWYy1JyWLH5Cdqn1cJTBn9XrDdi0Wf51mmCCU3UbQA2PQ2qKu7jMrY/48h8TZzLSVvsTWPFT76d+/dJaTkxaGkCuI25EhVwnevEUF3T6lbS7fy8u6z6Lo2ZSyLZy72ir6J3JXAXDphAcLJ8o9Yx2ZIZ//6KUhsvu91weUtbYGZFR08adM8cCKXX/9JQFeN2OtflTTW/sYrbmNFKrLPueNvWJbQ9kNYH9Wa1bYCQcX/Rk1fVg6UXfdkAkAy8j07oTrzZicCftEalZin6INY2aHvPSzxCp8FNZZrNqc5Ps7srQH/wGj2AGggqoh3PgjhX9A/wbQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f99f2001000 as it is in the protected range from 0x7f9952000000 to 0x7f99f2200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33942 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+hora del celular: 2026-12-26 (estaba en «Etc/UTC»)
+=== LA RUTINA QUE TOCA MIENTRAS HABLA ===
+12-26 16:30:29.556  4398  4437 I ManosNexa: paso: Al conectar los audífonos voy a bajar el brillo. ¿La guardo?
+12-26 16:30:29.577  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:30:29.700  4398  4398 I ManosNexa: panel: dice «Al conectar los audífonos voy a bajar el brillo. ¿La guardo?»
+12-26 16:30:38.772  4398  4437 I ManosNexa: automáticas: guardada (con), van 1
+12-26 16:30:38.780  4398  4437 I ManosNexa: paso: Listo, la guardé. 
+12-26 16:30:38.798  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:30:39.456  4398  4398 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 16:30:46.207  4398  4398 I ManosNexa: prueba: automática con:audifonos activa=true una=false pide=false pasos=1
+12-26 16:30:46.207  4398  4398 I ManosNexa: prueba: automáticas=1
+--- LAS CREA ---
+audífonos, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+audífonos, al terminar: veces 1, brillo 149, avisos: 
+12-26 16:30:53.372  4398  4437 I ManosNexa: paso: (pantalla: no se registra)
+12-26 16:30:53.381  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:30:53.991  4398  4398 I ManosNexa: panel: dice «Instrucciones. Lee todo antes de empezar. Conecta el aparato a la corriente y espera a que la luz se ponga verde. Llena el tanque con agua limpia hasta la línea marcada. Pon el filtro en su lugar y ciérralo hasta que suene. Oprime el botón grande una sola vez para encenderlo. Espera cinco minutos mientras se calienta; no lo muevas. Si suena tres veces, revisa que el tanque tenga agua. Di «sigue» p…»
+12-26 16:30:55.770  4398  4398 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 16:31:40.965  4398  4437 I ManosNexa: paso: Listo
+12-26 16:31:40.967  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:31:41.032  4398  4398 I ManosNexa: panel: dice «Listo.»
+12-26 16:31:46.573  4398  4398 I ManosNexa: automáticas: toca (con:audifonos, 1 cosas)
+12-26 16:31:46.584  4398  4398 I ManosNexa: programada: aviso antes de hacerla
+12-26 16:31:46.928  4398  4398 I ManosNexa: panel: dice «Conectaste los audífonos: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 16:31:57.051  4398  4398 I ManosNexa: programada: la hago ahora
+12-26 16:31:57.110  4398  4437 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 16:31:57.114  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:31:57.491  4398  4398 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- AUDIFONOS EN MEDIO ---
+se los quitó, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+se los quitó, al terminar: brillo 200, avisos:  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+12-26 16:33:20.065  4398  4437 I ManosNexa: paso: (pantalla: no se registra)
+12-26 16:33:20.071  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:33:20.637  4398  4398 I ManosNexa: panel: dice «Instrucciones. Lee todo antes de empezar. Conecta el aparato a la corriente y espera a que la luz se ponga verde. Llena el tanque con agua limpia hasta la línea marcada. Pon el filtro en su lugar y ciérralo hasta que suene. Oprime el botón grande una sola vez para encenderlo. Espera cinco minutos mientras se calienta; no lo muevas. Si suena tres veces, revisa que el tanque tenga agua. Di «sigue» p…»
+12-26 16:33:21.562  4398  4398 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 16:34:07.121  4398  4437 I ManosNexa: paso: Listo
+12-26 16:34:07.121  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:34:07.237  4398  4398 I ManosNexa: panel: dice «Listo.»
+12-26 16:34:11.338  4398  4398 I ManosNexa: automáticas: no alcancé (con:audifonos, ya no era así), queda en la notificación
+--- SE LOS QUITO ---
+recuerda, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+recuerda, al terminar: veces 1, brillo 200, avisos:  android.title=String (Me pediste que te lo recordara)  android.text=String (Conectaste los audífonos. Tomar agua.)  android.bigText=String (Conectaste los audífonos. Tomar agua.)  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+12-26 16:36:00.069  4398  4437 I ManosNexa: paso: (pantalla: no se registra)
+12-26 16:36:00.074  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:36:00.425  4398  4398 I ManosNexa: panel: dice «Instrucciones. Lee todo antes de empezar. Conecta el aparato a la corriente y espera a que la luz se ponga verde. Llena el tanque con agua limpia hasta la línea marcada. Pon el filtro en su lugar y ciérralo hasta que suene. Oprime el botón grande una sola vez para encenderlo. Espera cinco minutos mientras se calienta; no lo muevas. Si suena tres veces, revisa que el tanque tenga agua. Di «sigue» p…»
+12-26 16:36:01.387  4398  4398 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 16:36:46.827  4398  4437 I ManosNexa: paso: Listo
+12-26 16:36:46.828  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 16:36:46.921  4398  4398 I ManosNexa: panel: dice «Listo.»
+12-26 16:36:51.145  4398  4398 I ManosNexa: automáticas: toca (con:audifonos, 0 cosas, un recordatorio)
+12-26 16:36:51.337  4398  4398 I ManosNexa: panel: dice «Conectaste los audífonos. Tomar agua.»
+--- LA QUE RECUERDA ---
+a una hora, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+reloj: 19:00:41
+a una hora, al terminar: veces 1, brillo 149, avisos:  android.title=String (Me pediste que te lo recordara)  android.text=String (Conectaste los audífonos. Tomar agua.)  android.bigText=String (Conectaste los audífonos. Tomar agua.)  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+12-26 18:58:18.653  4398  4437 I ManosNexa: paso: (pantalla: no se registra)
+12-26 18:58:18.670  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:58:18.839  4398  4398 I ManosNexa: panel: dice «Instrucciones. Lee todo antes de empezar. Conecta el aparato a la corriente y espera a que la luz se ponga verde. Llena el tanque con agua limpia hasta la línea marcada. Pon el filtro en su lugar y ciérralo hasta que suene. Oprime el botón grande una sola vez para encenderlo. Espera cinco minutos mientras se calienta; no lo muevas. Si suena tres veces, revisa que el tanque tenga agua. Di «sigue» p…»
+12-26 19:00:00.218  4398  4398 I ManosNexa: automáticas: ahora no (Nexa está hablando contigo), espero
+12-26 19:00:35.546  4398  4437 I ManosNexa: paso: Listo
+12-26 19:00:35.547  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 19:00:35.679  4398  4398 I ManosNexa: panel: dice «Listo.»
+12-26 19:00:40.695  4398  4398 I ManosNexa: automáticas: toca (hora, 1 cosas)
+12-26 19:00:40.699  4398  4398 I ManosNexa: programada: aviso antes de hacerla
+12-26 19:00:40.817  4398  4398 I ManosNexa: panel: dice «Son las 7:00 de la noche: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-26 19:00:50.703  4398  4398 I ManosNexa: programada: la hago ahora
+12-26 19:00:50.786  4398  4437 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-26 19:00:50.787  4398  4437 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 19:00:51.106  4398  4398 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- A UNA HORA ---
+=== fin del tramo 91 ===

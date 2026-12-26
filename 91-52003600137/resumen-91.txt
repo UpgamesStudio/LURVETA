@@ -1,0 +1,15 @@
+audífonos, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+audífonos, al terminar: veces 1, brillo 149, avisos: 
+se los quitó, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+se los quitó, al terminar: brillo 200, avisos:  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+recuerda, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+recuerda, al terminar: veces 1, brillo 200, avisos:  android.title=String (Me pediste que te lo recordara)  android.text=String (Conectaste los audífonos. Tomar agua.)  android.bigText=String (Conectaste los audífonos. Tomar agua.)  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+a una hora, ocupada: 45 s; durante ese rato, la rutina: hecha 0, brillo 200
+reloj: 19:00:41
+a una hora, al terminar: veces 1, brillo 149, avisos:  android.title=String (Me pediste que te lo recordara)  android.text=String (Conectaste los audífonos. Tomar agua.)  android.bigText=String (Conectaste los audífonos. Tomar agua.)  android.title=String (No alcancé a hacer tu rutina)  android.text=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.)  android.bigText=String (Conectaste los audífonos, pero cuando pude ya no era así. No alcancé a bajar el brillo.) 
+✓ Nexa estuvo ocupada de verdad más de 40 segundos en los cuatro casos, y la rutina no la interrumpió
+✓ los audífonos: al terminar baja el brillo una vez, o deja un aviso que dice qué faltó
+✓ se quitó los audífonos antes: no la hace callada
+✓ la que recuerda: al terminar lo dice una vez, o queda en un aviso
+✓ a una hora: al terminar baja el brillo una vez, o deja un aviso
+TRAMO 91: 5 bien · 0 mal
