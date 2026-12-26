@@ -67,7 +67,7 @@ Si Nexa no está, el micrófono abre su app y «Hoy» lo lee la voz del celular.
 - Desinstalar Nexa: Android vuelve solo al de siempre.
 
 **Cambio frente a la lámina:** decía que también se salía subiendo y bajando el volumen tres veces. Ese gesto ya es la emergencia de Nexa, así
-que se quitó. En su lugar está el dedo quieto en el fondo.
+que se quitó. En su lugar está el dedo quieto en el fondo. Decidido el 25 de diciembre de 2026.
 
 ## Probarlo
 
