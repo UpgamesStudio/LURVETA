@@ -1,0 +1,81 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:47 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPOPbcvFXhdJ/0G00vA8qqaSPLCRh5HpccnTUX5kkwlO+UO8OZk+mMQ+UoOefO+wSdn3BrIFHgSmOBATCkKAbOiM1thCqGY211VEqgNM4intCB8wSVlP05ynFMnNxd+Eba4cExGYdgIXrWyGVJs8lwF3IyYvXNHKmJ8rJlXsNvg2xxIKPlUUVwbmgw2xdJiUhUzSGPrhnIa6ufvO5YY/kRYwaCeV6O9OMyqLt2UgErTM37/NdqZK7Gt98oT9W3zOq/ZMe7qi+Uw6XMUlRP5XMwW5DVSEV0kJ5vyMU39p03jSVgICntB3DljkYWS+Xq8SHo2AL9l7u3ad+r8OuWTIe0cx9mTk+5HXpu3ZnDF8HYO1/54/7Vl+W9RsD0l3JCSZeZzHUgFXsEHANIQ1WQ3g7AyU7hYjvcbcB+ZTKyokuKODB+/xYA+onyuwkq8+bDF9hPmV3tdqi6XxCl59jMkUBvqkj4pyqEUId3XAa35+Uvpro2jjHMyCQD5oKsZlfuqmqsjlyYzHN68Q+2t2qEuoYM+Id0QAFjMuRDFW2UcHnIcoKGJqB/XPAWxLl66IEGnGs+KWj/jPe8wCnhBn6b/EC0o1iAnilyI+fXORgS+DGBM+A3RWsDilvMMlTPQ0PQsxeMLHLR1jUvfLmEJobUscE/qEuXq9wbKAcJVCDelAaDd3xhvEBAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff7d3801000 as it is in the protected range from 0x7ff733800000 to 0x7ff7d3a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33543 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== TRAER OTRA VEZ ===
+12-26 17:49:18.485  4155  4294 I ManosNexa: pase: pregunto el número
+12-26 17:49:18.497  4155  4294 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:49:19.540  4155  4155 I ManosNexa: panel: dice «¿Qué número te muestra tu otro celular?»
+12-26 17:49:30.977  4155  4294 I ManosNexa: pase: pregunto el número
+12-26 17:49:30.978  4155  4294 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:49:32.000  4155  4155 I ManosNexa: panel: dice «¿Qué número te muestra tu otro celular?»
+--- DOS VUELTAS ---
+POST /nexus/rutinas/pareja llega
+otro celular: número 372554
+POST /nexus/rutinas/pareja llega
+otro celular: número 231420
+--- EL SERVIDOR ---
+12-26 17:49:44.308  4155  4294 I ManosNexa: pase: pregunto el número
+12-26 17:49:44.309  4155  4294 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:49:44.901  4155  4155 I ManosNexa: panel: dice «¿Qué número te muestra tu otro celular?»
+--- TERCERA ---
