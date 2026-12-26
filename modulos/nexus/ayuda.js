@@ -59,7 +59,7 @@ function linea({ pais, zona } = {}) {
 const telefonos = l => [[l.a, l.aT], [l.n, l.nT]].filter((x, i, t) => x[0] && t.findIndex(y => y[0] === x[0]) === i).map(([numero, t]) => ({ numero, texto: `Llamar al ${t}` }));
 
 // ── Lo que contesta la persona ──────────────────────────────────────────────
-const { leer } = require('./ayudaRespuestas');
+const { leer, recado } = require('./ayudaRespuestas'), { esApp } = require('./versionApp');
 const SIN_COMPANIA = /\b(?:me siento|estoy|quede|quedo|ando)(?: (?:muy|tan|re|bien|super))? sol[oa]\b(?!.*\b(?:no (?:puedo|aguanto|doy) mas|ya no)\b)|\bnadie me (?:quiere|entiende|escucha|habla)\b/;
 const BROMA = /\b(?:broma|bromeando|jugando|mentiras?|charla|jaja\w*|jeje\w*|exager\w+|es un decir|era un decir)\b/;
 const BIEN = /\b(?:bien|mejor|tranquil[oa]|normal|content[oa]|ya paso)\b/, MAL = /\b(?:mal|peor|triste|fatal|horrible|no (?:muy |tan |estoy |me siento |ando )*(?:bien|mejor|tranquil[oa])|nada bien|solo|sola)\b/;
@@ -160,8 +160,13 @@ function respuesta(body, usuario) {
     const c = objeto(body.ayuda), l = linea(c || {}), v = !c && usuario ? viejos.get(usuario) : null;
     const estado = limpiar(c ? c.estado : v && v.hasta > Date.now() ? v.estado : null, l);
     const r = sigue(estado, dicho, l, c?.marcador === true);
-    return r && armar(r, c, l);
+    if (!r) return null;
+    const a = armar(r, c, l);
+    // Un recado para otra persona mientras se le ofrece algo: se hace como cualquiera y el caso sigue donde iba (la oferta vuelve una vez). Si dice que está en peligro, manda la ayuda
+    if (['pone', 'confianza', 'quien', 'puesto'].includes(estado?.paso) && !r.marcar && !r.llamarA && recado(dicho, estado.paso) && !Frases.reconocer(dicho)) aparte.set(a, { ...estado, ...(estado.paso === 'puesto' ? {} : { dudas: estado.dudas || 1 }) });
+    return a;
 }
+const aparte = new WeakMap();   // respuesta → el estado con que sigue el caso si el recado se hace
 function armar(r, c, l) {
     const { estado: nuevo, solo, marcar, llamarA } = r, conTarjeta = !(nuevo?.paso === 'como' || r.texto === T.bien);
     const tel = telefonos(l), enTexto = c?.tarjeta === true || !conTarjeta ? [] : solo ? tel.filter(t => t.numero === solo) : tel;
@@ -204,9 +209,19 @@ function abrir(body, usuario, otra) {
     return r;
 }
 
-/** Contesta si es de ayuda. → true si ya contestó. Sin registros a propósito: ni la frase ni que alguien la dijo. */
-function contestar(req, res, usuario) {
+/** El recado lo contesta el chat, y su respuesta lleva por dónde va el caso. Si el chat no puede (sin cuenta, sin cupo, sin IA), contesta la ayuda, como siempre. */
+function dejar(req, res, usuario, r) {
+    const json = res.json.bind(res), estado = aparte.get(r), queda = x => { recordar(req.body, usuario, x); return json(x); };
+    req.body.stream = false;   // entera, para poder añadirle el estado
+    res.set?.('Cache-Control', 'no-store');
+    res.json = b => b?.ayuda ? json(b) : !b?.ok || b.limitada ? (res.status(200), queda(r)) : queda({ ...b, ayuda: { estado, tarjeta: null } });
+    return false;
+}
+/** Contesta si es de ayuda. → true si ya contestó. Sin registros a propósito: ni la frase ni que alguien la dijo.
+ *  `chat`: quien llama puede hacer un recado. El teléfono los hace él mismo, y lo que pasó por encima de un límite solo recibe ayuda. */
+function contestar(req, res, usuario, { chat = false } = {}) {
     const r = mirar(req, usuario);
+    if (chat && aparte.has(r) && !req.limitado && !esApp(req)) return dejar(req, res, usuario, r);
     recordar(req.body, usuario, r);
     if (!r) return false;
     res.set?.('Cache-Control', 'no-store');

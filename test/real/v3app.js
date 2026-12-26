@@ -323,6 +323,11 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const lee = () => p.evaluate(() => document.querySelector('#v3app main')?.textContent || '');
     await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(2200); let t = await lee();
     C.prueba('Planes: el doble de uso con Premium y 6 veces el de Gratis con Avanzado', t.includes(nexaPremium.textos.premium) && t.includes(nexaPremium.textos.avanzado) && !NUM.test(t), t.slice(0, 900));
+    C.prueba('Planes: dice los Lurs de regalo, no el precio en Lurs', (t.match(/\+100 Lurs de regalo al pagar 30 días con dinero/g) || []).length === 2 && !/(?:700|950) Lurs/.test(t), t.slice(0, 900));
+    const chulos = await p.evaluate(() => [...document.querySelectorAll('#v3app .v3-hs svg[width="16"]')].map(x => Math.round(x.getBoundingClientRect().width)));
+    C.prueba('Planes: el chulito mide lo mismo en todas las líneas', chulos.length >= 8 && chulos.every(x => x === chulos[0]), chulos.join());
+    const orilla = await p.evaluate(() => ['h1', '.v3-hs > div'].map(x => Math.round(document.querySelector(`#v3app main ${x}`).getBoundingClientRect().left)));
+    C.prueba('Planes: al abrir, la primera tarjeta empieza donde el título', Math.abs(orilla[0] - orilla[1]) <= 1, orilla.join());
     if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-planes.png'), fullPage: true });
     await p.evaluate(() => document.querySelector('#v3app [data-a="eco2"][data-k="planes"]')?.click()); await espera(1800); t = await lee();
     C.prueba('Elige tu plan: qué incluye, sin números de mensajes', /Qué incluye/.test(t) && /El doble cada 3 horas/.test(t) && !NUM.test(t), t.slice(0, 900));

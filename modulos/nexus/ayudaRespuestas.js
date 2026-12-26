@@ -133,6 +133,25 @@ function persona(dicho, pregunto) {
     }
     return sale;
 }
+// ── Un recado u otra orden: «dile a Camila que ya voy» nombra a Camila y no pide llamarla. Lo mismo que AyudaLee.java en el teléfono ──
+const LE = '(?:dil|dig[ae]l|decil|escrib[ae]l|escribil|mand[ae]l|envi[ae]l|reenvi[ae]l|avis[ae]l|cuent[ae]l|contal|coment[ae]l|respond[ae]l|contest[ae]l|pregunt[ae]l|recuerd[ae]l|dej[ae]l)es?';
+const DILE = new RegExp(`\\b${LE}\\b|\\b(?:mand[ae]|envi[ae]|escrib[ae]|dej[ae]|mandar|enviar|escribir|dejar)(?:me|les?)? (?:(?:un|una|el|la|este|esta|otro|otra) )?(?:mensaj(?:e|ito)|recad(?:o|ito)|razon|audio|nota|whatsapp|texto|correo)\\b|\\bescrib[ae] a\\b`
+    + '|\\b(?:pued[eo]s?|podrias?|quiero|quisiera|necesito)(?: (?:que|me|hacer|el|favor|de))* (?:decir|escribir|mandar|enviar|avisar|contar|responder|contestar|preguntar)les?\\b.* (?:que|si)\\b|\\bles? (?:dig|avis|escrib|mand|cuent|pregunt|respond|contest)[ae]s? (?:a|al) .*\\b(?:que|si)\\b');
+const LLAMA = /(?<!\bno )(?<!\bno (?:la|lo|le|me) )\b(?:llam|marc|marqu|timbr|comuniq|comunic)[a-z]*\b/, DILE_A_ALGUIEN = /\b(?:a|al) (?:alguien|cualquiera|una persona|quien sea)\b/;
+const SIN_RECADO = /^(?:dil|dig[ae]l|avis[ae]l)e (?:a|al) (?!.*\b(?:que|si|dile|digale)\b)/;
+/** «Escríbele a mamá que llego tarde», «a Camila dile que ya voy»: es un mensaje. «Llama a mi mamá y dile que venga» es llamarla, y «avísale a mi mamá» contesta a «¿a quién llamo?». */
+function recado(dicho, paso) {
+    const m = pelar(norma(dicho)), x = DILE.exec(m);
+    if (!x || LLAMA.test(m.slice(0, x.index)) || DILE_A_ALGUIEN.test(m) || URGENCIAS.test(m) || LINEA.test(m)) return false;
+    return !((paso === 'quien' || paso === 'confianza') && SIN_RECADO.test(m.slice(x.index)));
+}
+// El teléfono lo sabe por su lista de órdenes; aquí, por el verbo o el sitio. «Busca a mi mamá» y «ponme a Camila» sí son a quién
+const ORDEN = /^(?:abr[ae](?:me)?|abrir|entr[ae]|prend[ae]|enciend[ae]|apag[ae]|le[ea]me|(?:re|a)cuerdame) /, EN_SITIO = /^(?:pon|busc)[a-z]* .* en (?:youtube|spotify|google|internet|tiktok|instagram|facebook|netflix|deezer)\b/, PON_A = /^pon(?:me|ga|game)? a /;
+function otraOrden(dicho, quien) {
+    const m = pelar(norma(dicho));
+    return ORDEN.test(m) || EN_SITIO.test(m) || (PON_A.test(m) && !norma(quien).split(' ').some(x => FAMILIA.test(x) || NOMBRES.has(x) || TITULO.test(x)));
+}
+
 /** El número que pidió, si es uno de los que se ofrecen aquí. */
 const numero = (m, l) => { const d = (m.match(/\d[\d ]*/g) || []).map(x => x.replace(/ /g, '')); return [l.a, l.n].find(x => x && d.includes(x.replace(/\D/g, ''))) || null; };
 
@@ -143,7 +162,7 @@ const numero = (m, l) => { const d = (m.match(/\d[\d ]*/g) || []).map(x => x.rep
  */
 function leer(dicho, l, paso) {
     const m = podar(pelar(llano(dicho)));
-    if (!m) return { tipo: 'duda' };
+    if (!m || recado(dicho, paso)) return { tipo: 'duda' };
     // Entera primero; si no se entiende, frase por frase: «no, peligro no, es que estoy aburrido»
     const partes = trozos(dicho).map(x => pelar(llano(x))).filter(Boolean), alguna = f => partes.some(x => f.test(x) || f.test(podar(x)));
     const si = SI.test(m) || SI.test(partes[0] || '') || (/ si$/.test(pelar(llano(dicho))) && m.split(' ').length < 5) || partes.some(x => /^si$/.test(podar(x)) && !NO.test(m));
@@ -160,7 +179,7 @@ function leer(dicho, l, paso) {
     }
     if (NO_LLAMES.test(m) && !partes.slice(1).some(x => persona(x))) return { tipo: 'no' };
     const quien = persona(dicho, paso === 'quien'), n = numero(m, l), pideLinea = x => LINEA.test(x) || PON_LINEA.test(x) || (PIDE.test(x) && !PASADO.test(dicho));
-    if (quien) return { tipo: 'persona', quien };
+    if (quien) return otraOrden(dicho, quien) ? { tipo: 'duda' } : { tipo: 'persona', quien };
     if (paso === 'puesto' && /\bno (?:me )?(?:entra|contestan?|sirve|funciona|sale|timbra|suena|responden?|cae)\b|\b(?:ocupad[oa]|error|se corta|se cayo la llamada|sin senal)\b/.test(m)) return { tipo: 'falla' };
     if (n && !NO.test(m)) return { tipo: 'linea', n };
     if (quien === '') return partes.some(x => pideLinea(podar(x))) ? { tipo: 'linea' } : { tipo: 'persona', quien: '' };
@@ -177,4 +196,4 @@ function leer(dicho, l, paso) {
     if (pideLinea(m) || AYUDA.test(m) || /\d{3}/.test(m) || partes.some(x => pideLinea(podar(x)))) return { tipo: 'linea' };
     return { tipo: si ? 'si' : 'duda' };
 }
-module.exports = { leer, persona };
+module.exports = { leer, persona, recado };

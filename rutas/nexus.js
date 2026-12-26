@@ -224,7 +224,7 @@ function registrar(app, deps) {
 
     app.post('/nexus/chat', async (req, res) => {
         const usuario = usuarioOpcional(req);
-        if (Ayuda.contestar(req, res, usuario)) return;   // respuesta de ayuda: antes del cupo, los límites, la IA y el historial
+        if (Ayuda.contestar(req, res, usuario, { chat: true })) return;   // respuesta de ayuda: antes del cupo, los límites, la IA y el historial
         const mensaje = String(req.body?.mensaje || '').trim();
         if (!mensaje) return res.status(400).json({ ok: false, error: 'Escribe un mensaje' });
         if (mensaje.length > 1500) return res.status(400).json({ ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
