@@ -1,0 +1,130 @@
+Kokoro-82M: 54 voces (licencia Apache 2.0 del modelo y sus voces, según su ficha)
+Piper es_MX-ald-medium · ficha: * License: http://unlicense.org | Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0), with MRD and SDP.
+Piper es_ES-davefx-medium · ficha: * License: CC0 | Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0), with MRD and SDP.
+Piper es_ES-sharvard-medium · ficha: * License: http://creativecommons.org/licenses/by/3.0/
+Piper es_ES-carlfm-x_low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2f7cfc-7e5dbb503c01d88446233e24;e9615f31-1d87-4c7a-8e3e-2c0218a35ce3)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_ES-mls_10246-low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2f7cfc-0675c4167f8f47142f60bc23;9dda185d-f78c-48df-80db-e0894bf70801)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_ES-mls_9972-low no cargó: RemoteEntryNotFoundError('404 Client Error. (Request ID: Root=1-6b2f7cfc-790b6d7846f12603756584e5;90c7c27e-6cd6-43c1-8bf7-df4e65e0e244)\n\nEntry Not Found for url: https://huggingface.co/rhasspy/piper
+Piper es_AR-daniela-high · ficha: * License: Attribution-ShareAlike 4.0 International
+Piper es_MX-claude-high · ficha: * License: apache-2.0
+openWakeWord ? · extractor de rasgos listo (código Apache 2.0; melspectrograma y embedding de Google, Apache 2.0)
+habla de fondo: 240 grabaciones (1 h)
+voces para entrenar: 189 · voces solo para la prueba: 3 (piper:es_AR-daniela-high:None, piper:es_MX-claude-high:None, kokoro:em_santa)
+
+1. Ejemplos para entrenar
+  voces de mujer para reforzar: 117
+  2520 ejemplos en 572 s
+  800 ejemplos en 614 s
+  210 ejemplos en 130 s
+  480 ejemplos en 374 s
+  llamadas 23001 · trampas 2520 · voz de Nexa 800 · frases comunes 210 · frases de libro 480
+
+2. Rasgos
+  MUSAN: bajando de https://www.openslr.org/resources/17/musan.tar.gz (solo unas horas por carpeta)
+  MUSAN: se cortó (<HTTPError 503: 'Service Unavailable'>); sigo con lo bajado
+  MUSAN: bajando de https://openslr.elda.org/resources/17/musan.tar.gz (solo unas horas por carpeta)
+  MUSAN: music/fma 2.0 h, music/fma-western-art 2.1 h, music/hd-classical 2.0 h, music/jamendo 2.1 h, music/rfm 2.0 h
+  música y ruido de casa de entrenamiento: 4.19 h
+  positivos (23001, 16, 96) · ventanas negativas 692035 (habla real de entrenamiento: 30.0 h)
+
+3. Entrenar el detector
+  paso 0 · pérdida 0.6500
+  paso 3000 · pérdida 0.0538
+  paso 6000 · pérdida 0.0508
+  paso 9000 · pérdida 0.0427
+  paso 12000 · pérdida 0.0330
+  detector guardado: 414291 bytes
+
+3b. Verificador: los falsos del detector en 4 h de habla que no vio
+  ventanas que lo engañaron: 148
+  paso 0 · pérdida 1.0994
+  paso 3000 · pérdida 0.0813
+  paso 6000 · pérdida 0.0623
+  paso 9000 · pérdida 0.0465
+  paso 12000 · pérdida 0.0414
+
+4. Prueba con voces y personas que no se usaron al entrenar ni al ajustar
+audio de prueba: 540 llamadas de 3 voces que no vio · 240 frases trampa y de Nexa · 8.0 h de habla continua de otras personas
+
+umbral · seguidos · verificador | «nexa» sola | «oye/hey/hola nexa» | «nexa + orden» | trampas | voz de Nexa | falsos en 8.0 h (por hora)
+0.20 · 1 · no | 55/72 (76%) | 107/108 (99%) | 352/360 (98%) | 21/168 | 1/72 | 116 (14.50)
+0.20 · 1 · 0.3 | 50/72 (69%) | 102/108 (94%) | 348/360 (97%) | 14/168 | 0/72 | 31 (3.87)
+0.20 · 1 · 0.5 | 48/72 (67%) | 99/108 (92%) | 348/360 (97%) | 12/168 | 0/72 | 24 (3.00)
+0.20 · 1 · 0.8 | 43/72 (60%) | 96/108 (89%) | 345/360 (96%) | 9/168 | 0/72 | 17 (2.12)
+0.20 · 2 · no | 42/72 (58%) | 101/108 (94%) | 347/360 (96%) | 8/168 | 0/72 | 57 (7.12)
+0.20 · 2 · 0.3 | 38/72 (53%) | 93/108 (86%) | 342/360 (95%) | 6/168 | 0/72 | 16 (2.00)
+0.20 · 2 · 0.5 | 37/72 (51%) | 93/108 (86%) | 337/360 (94%) | 5/168 | 0/72 | 10 (1.25)
+0.20 · 2 · 0.8 | 32/72 (44%) | 89/108 (82%) | 330/360 (92%) | 3/168 | 0/72 | 7 (0.87)
+0.20 · 3 · no | 27/72 (38%) | 90/108 (83%) | 339/360 (94%) | 4/168 | 0/72 | 20 (2.50)
+0.20 · 3 · 0.3 | 27/72 (38%) | 87/108 (81%) | 333/360 (92%) | 3/168 | 0/72 | 3 (0.37)
+0.20 · 3 · 0.5 | 26/72 (36%) | 82/108 (76%) | 331/360 (92%) | 2/168 | 0/72 | 3 (0.37)
+0.20 · 3 · 0.8 | 23/72 (32%) | 79/108 (73%) | 317/360 (88%) | 0/168 | 0/72 | 1 (0.12)
+0.30 · 1 · no | 55/72 (76%) | 107/108 (99%) | 351/360 (98%) | 18/168 | 1/72 | 99 (12.37)
+0.30 · 1 · 0.3 | 50/72 (69%) | 102/108 (94%) | 348/360 (97%) | 13/168 | 0/72 | 27 (3.37)
+0.30 · 1 · 0.5 | 48/72 (67%) | 99/108 (92%) | 348/360 (97%) | 12/168 | 0/72 | 22 (2.75)
+0.30 · 1 · 0.8 | 43/72 (60%) | 96/108 (89%) | 345/360 (96%) | 9/168 | 0/72 | 17 (2.12)
+0.30 · 2 · no | 39/72 (54%) | 99/108 (92%) | 345/360 (96%) | 8/168 | 0/72 | 46 (5.75)
+0.30 · 2 · 0.3 | 36/72 (50%) | 93/108 (86%) | 340/360 (94%) | 6/168 | 0/72 | 15 (1.87)
+0.30 · 2 · 0.5 | 36/72 (50%) | 93/108 (86%) | 336/360 (93%) | 5/168 | 0/72 | 10 (1.25)
+0.30 · 2 · 0.8 | 32/72 (44%) | 89/108 (82%) | 329/360 (91%) | 3/168 | 0/72 | 7 (0.87)
+0.30 · 3 · no | 27/72 (38%) | 90/108 (83%) | 334/360 (93%) | 4/168 | 0/72 | 19 (2.37)
+0.30 · 3 · 0.3 | 27/72 (38%) | 87/108 (81%) | 332/360 (92%) | 3/168 | 0/72 | 3 (0.37)
+0.30 · 3 · 0.5 | 26/72 (36%) | 82/108 (76%) | 330/360 (92%) | 2/168 | 0/72 | 3 (0.37)
+0.30 · 3 · 0.8 | 23/72 (32%) | 79/108 (73%) | 317/360 (88%) | 0/168 | 0/72 | 1 (0.12)
+0.50 · 1 · no | 53/72 (74%) | 104/108 (96%) | 350/360 (97%) | 17/168 | 1/72 | 79 (9.87)
+0.50 · 1 · 0.3 | 50/72 (69%) | 101/108 (94%) | 348/360 (97%) | 13/168 | 0/72 | 26 (3.25)
+0.50 · 1 · 0.5 | 48/72 (67%) | 98/108 (91%) | 347/360 (96%) | 12/168 | 0/72 | 21 (2.62)
+0.50 · 1 · 0.8 | 43/72 (60%) | 96/108 (89%) | 343/360 (95%) | 9/168 | 0/72 | 16 (2.00)
+0.50 · 2 · no | 37/72 (51%) | 98/108 (91%) | 342/360 (95%) | 7/168 | 0/72 | 34 (4.25)
+0.50 · 2 · 0.3 | 35/72 (49%) | 93/108 (86%) | 337/360 (94%) | 6/168 | 0/72 | 15 (1.87)
+0.50 · 2 · 0.5 | 35/72 (49%) | 93/108 (86%) | 334/360 (93%) | 5/168 | 0/72 | 10 (1.25)
+0.50 · 2 · 0.8 | 32/72 (44%) | 89/108 (82%) | 328/360 (91%) | 3/168 | 0/72 | 7 (0.87)
+0.50 · 3 · no | 27/72 (38%) | 89/108 (82%) | 330/360 (92%) | 3/168 | 0/72 | 16 (2.00)
+0.50 · 3 · 0.3 | 27/72 (38%) | 85/108 (79%) | 330/360 (92%) | 2/168 | 0/72 | 3 (0.37)
+0.50 · 3 · 0.5 | 26/72 (36%) | 80/108 (74%) | 328/360 (91%) | 1/168 | 0/72 | 3 (0.37)
+0.50 · 3 · 0.8 | 23/72 (32%) | 79/108 (73%) | 315/360 (88%) | 0/168 | 0/72 | 1 (0.12)
+0.70 · 1 · no | 50/72 (69%) | 101/108 (94%) | 347/360 (96%) | 9/168 | 0/72 | 58 (7.25)
+0.70 · 1 · 0.3 | 48/72 (67%) | 99/108 (92%) | 347/360 (96%) | 6/168 | 0/72 | 23 (2.87)
+0.70 · 1 · 0.5 | 46/72 (64%) | 98/108 (91%) | 346/360 (96%) | 6/168 | 0/72 | 18 (2.25)
+0.70 · 1 · 0.8 | 43/72 (60%) | 96/108 (89%) | 342/360 (95%) | 6/168 | 0/72 | 16 (2.00)
+0.70 · 2 · no | 35/72 (49%) | 95/108 (88%) | 340/360 (94%) | 5/168 | 0/72 | 22 (2.75)
+0.70 · 2 · 0.3 | 34/72 (47%) | 92/108 (85%) | 335/360 (93%) | 5/168 | 0/72 | 11 (1.37)
+0.70 · 2 · 0.5 | 34/72 (47%) | 92/108 (85%) | 332/360 (92%) | 4/168 | 0/72 | 8 (1.00)
+0.70 · 2 · 0.8 | 32/72 (44%) | 88/108 (81%) | 327/360 (91%) | 3/168 | 0/72 | 7 (0.87)
+0.70 · 3 · no | 23/72 (32%) | 83/108 (77%) | 327/360 (91%) | 2/168 | 0/72 | 9 (1.12)
+0.70 · 3 · 0.3 | 23/72 (32%) | 81/108 (75%) | 327/360 (91%) | 2/168 | 0/72 | 3 (0.37)
+0.70 · 3 · 0.5 | 23/72 (32%) | 78/108 (72%) | 325/360 (90%) | 1/168 | 0/72 | 3 (0.37)
+0.70 · 3 · 0.8 | 22/72 (31%) | 77/108 (71%) | 313/360 (87%) | 0/168 | 0/72 | 1 (0.12)
+0.85 · 1 · no | 45/72 (62%) | 98/108 (91%) | 341/360 (95%) | 7/168 | 0/72 | 31 (3.87)
+0.85 · 1 · 0.3 | 44/72 (61%) | 97/108 (90%) | 339/360 (94%) | 6/168 | 0/72 | 14 (1.75)
+0.85 · 1 · 0.5 | 44/72 (61%) | 96/108 (89%) | 339/360 (94%) | 6/168 | 0/72 | 12 (1.50)
+0.85 · 1 · 0.8 | 42/72 (58%) | 93/108 (86%) | 335/360 (93%) | 6/168 | 0/72 | 11 (1.37)
+0.85 · 2 · no | 31/72 (43%) | 90/108 (83%) | 332/360 (92%) | 3/168 | 0/72 | 12 (1.50)
+0.85 · 2 · 0.3 | 31/72 (43%) | 87/108 (81%) | 330/360 (92%) | 3/168 | 0/72 | 9 (1.12)
+0.85 · 2 · 0.5 | 31/72 (43%) | 87/108 (81%) | 328/360 (91%) | 2/168 | 0/72 | 8 (1.00)
+0.85 · 2 · 0.8 | 31/72 (43%) | 86/108 (80%) | 323/360 (90%) | 2/168 | 0/72 | 6 (0.75)
+0.85 · 3 · no | 22/72 (31%) | 79/108 (73%) | 315/360 (88%) | 0/168 | 0/72 | 5 (0.62)
+0.85 · 3 · 0.3 | 22/72 (31%) | 77/108 (71%) | 315/360 (88%) | 0/168 | 0/72 | 2 (0.25)
+0.85 · 3 · 0.5 | 22/72 (31%) | 77/108 (71%) | 313/360 (87%) | 0/168 | 0/72 | 2 (0.25)
+0.85 · 3 · 0.8 | 19/72 (26%) | 76/108 (70%) | 302/360 (84%) | 0/168 | 0/72 | 1 (0.12)
+
+meta (90% en «nexa» sola y en «oye/hey/hola nexa», y menos de un falso por hora en 8.0 h): no se llega
+nota: con 8.0 h de habla, aunque salgan 0 falsos solo se puede afirmar (con 95% de confianza) menos de 0.37 por hora; con -1 falsos, el número es una estimación.
+
+dónde falla con umbral 0.50 · 1 seguidos · verificador 0.5:
+  por condición: lejos 49/60 · limpio 51/60 · ruido 46/60
+  por voz: kokoro:em_santa 60/60 · piper:es_AR-daniela-high:None 32/60 · piper:es_MX-claude-high:None 54/60
+  por frase: «nexa» 5/9 · «nexa.» 8/9 · «¡nexa!» 5/9 · «nexa?» 6/9 · «nitza» 5/9 · «netza» 6/9 · «neksa» 7/9 · «alexa» 6/9 · «oye nexa» 9/9 · «hey nexa» 8/9 · «hola nexa» 9/9 · «oye, nexa» 9/9 · «hey, nexa» 9/9 · «hola, nexa» 9/9 · «ey nexa» 8/9 · «hello nexa» 8/9 · «oye nitza» 7/9 · «oye netza» 6/9 · «oye neksa» 8/9 · «oye alexa» 8/9
+  puntaje más alto en las que no oyó: limpio 0.02,0.05,0.06,0.50,0.68,0.82 · ruido 0.31,0.31,0.32,0.36,0.65,0.86 · lejos 0.68,0.79,0.83,0.84,0.89,0.94
+
+dónde falla con umbral 0.85 · 2 seguidos · verificador 0.3:
+  por condición: lejos 35/60 · limpio 43/60 · ruido 40/60
+  por voz: kokoro:em_santa 56/60 · piper:es_AR-daniela-high:None 18/60 · piper:es_MX-claude-high:None 44/60
+  por frase: «nexa» 3/9 · «nexa.» 6/9 · «¡nexa!» 5/9 · «nexa?» 2/9 · «nitza» 3/9 · «netza» 3/9 · «neksa» 4/9 · «alexa» 5/9 · «oye nexa» 8/9 · «hey nexa» 6/9 · «hola nexa» 9/9 · «oye, nexa» 8/9 · «hey, nexa» 8/9 · «hola, nexa» 9/9 · «ey nexa» 6/9 · «hello nexa» 6/9 · «oye nitza» 6/9 · «oye netza» 6/9 · «oye neksa» 8/9 · «oye alexa» 7/9
+  puntaje más alto en las que no oyó: limpio 0.93,0.93,0.94,0.94,0.95,0.95 · ruido 0.79,0.85,0.86,0.88,0.91,0.92 · lejos 0.92,0.93,0.93,0.93,0.94,0.94
+tiempo total: 231 min
+96fa0adccb6e8cf95cb14465409a1a2898ee4a96a85bb9ed3c7eb0e68bf163e8  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/openwakeword/resources/models/melspectrogram.tflite
+c0aea21eb84a4ce90a08c870da41b7a7173b45269e6a3207c71d67c40f3a59d8  /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/openwakeword/resources/models/embedding_model.tflite
+pesos en el onnx: {'red.1.weight': (64, 1536), 'red.1.bias': (64,), 'red.2.weight': (64,), 'red.2.bias': (64,), 'red.4.weight': (64, 64), 'red.4.bias': (64,), 'red.5.weight': (64,), 'red.5.bias': (64,), 'red.7.weight': (1, 64), 'red.7.bias': (1,)}
+nexa.bin: 411408 bytes (entrada 1536, ancho 64)
+teléfono contra medición: 48 audios · misma decisión en 48 · diferencia máxima del puntaje 0.027 · media 0.002
