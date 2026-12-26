@@ -83,9 +83,11 @@ const logger = { info() {}, warn() {}, error() {} };
     await servidor();
     const pedir = async (ruta, usuario, cuerpo) => { const r = await fetch(base + ruta, { method: 'POST', headers: { 'content-type': 'application/json', 'x-usuario': usuario }, body: JSON.stringify(cuerpo) }); return { c: r.status, d: await r.json().catch(() => ({})) }; };
     const clave = () => `clave-de-prueba-${++n}`;
-    const tarjeta = (u, producto, k = clave()) => pedir('/pagos/mp/pagar', u, { producto, clave: k, formData: { token: 't', payment_method_id: 'visa' } });
-    const conPayPal = async (u, producto) => { const o = await pedir('/tienda/paypal/orden', u, { producto }); return pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID }); };
-    const conLurs = (u, producto) => pedir('/tienda/pagar', u, { producto, metodo: 'upcoins', clave: clave() });
+    const tarjeta = (u, producto, k = clave(), extra = {}) => pedir('/pagos/mp/pagar', u, { producto, clave: k, ...extra, formData: { token: 't', payment_method_id: 'visa' } });
+    const conPayPal = async (u, producto, _, extra = {}) => { const o = await pedir('/tienda/paypal/orden', u, { producto, ...extra }); return o.c === 200 ? pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID, ...extra }) : o; };
+    const conLurs = (u, producto, k = clave(), extra = {}) => pedir('/tienda/pagar', u, { producto, metodo: 'upcoins', clave: k, ...extra });
+    /** Como la web: si el servidor pregunta, la persona dice que sí y se repite. Devuelve también lo que le preguntó. */
+    const diciendoSi = async (pagar, u, producto) => { const si = [], vio = []; for (;;) { const r = await pagar(u, producto, clave(), { si }); if (!r.d.pregunta) return { ...r, vio }; vio.push(r.d.pregunta.texto); assert.ok(vio.length < 4); si.push(r.d.pregunta.si); } };
     const aviso = id => fetch(`${base}/pagos/mercadopago/webhook?data.id=${id}&type=payment`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => r.status);
     const cuenta = async (monedas = 0) => { const usuario = `persona${++n}`; await Usuario.create({ usuario, email: `${usuario}@example.com`, monedas }); return usuario; };
     const entregas = u => LiveTx.countDocuments({ usuario: u, acreditada: { $ne: false } });
@@ -96,6 +98,8 @@ const logger = { info() {}, warn() {}, error() {} };
         for (const c of await PC.Modelo.find({}).lean()) { const f = {}; for (const k of ['creado', 'revisarEn', 'hasta']) if (c[k]) f[k] = new Date(+new Date(c[k]) - ms); await PC.Modelo.updateOne({ _id: c._id }, { $set: f }); }
         if (revisar) await tienda.revisarPagos();
     }
+    /** Lo que ya recibió, como si hubiera sido hace rato. */
+    const atras = async (u, ms) => { for (const x of await LiveTx.find({ usuario: u }).lean()) await LiveTx.updateOne({ _id: x._id }, { $set: { fecha: new Date(+new Date(x.fecha) - ms) } }); };
     const avisado = async u => (await PC.sinConfirmar(new Date(Date.now() - 365 * DIA))).some(x => x.usuario === u);
 
     console.log('\nPagos por confirmar (pasarelas simuladas)');
@@ -107,7 +111,7 @@ const logger = { info() {}, warn() {}, error() {} };
                     Object.assign(pas, estado);
                     const r = await pagar(u, producto);
                     assert.deepStrictEqual([r.c, r.d.code], [503, 'PAGO_POR_CONFIRMAR'], JSON.stringify(r));
-                    assert.match(r.d.error, /Estamos confirmando tu pago anterior/);
+                    assert.match(r.d.error, /Estamos confirmando tu pago\. No pagues otra vez.*te llega solo/);
                     pas.mp = pas.pp = 'aprobado';
                     if (como.startsWith('PayPal')) { const t = await tarjeta(u, producto); assert.deepStrictEqual([t.c, t.d.code], [409, 'PAGO_POR_CONFIRMAR']); }
                     else { const p = await conPayPal(u, producto), t = await tarjeta(u, producto); assert.deepStrictEqual([p.c, p.d.code, t.c, t.d.code], [409, 'PAGO_POR_CONFIRMAR', 409, 'PAGO_POR_CONFIRMAR']); }
@@ -127,11 +131,10 @@ const logger = { info() {}, warn() {}, error() {} };
                     Object.assign(pas, estado);
                     const r = await pagar(u, producto); assert.ok(r.d.estado === 'pendiente' || /pendiente/.test(r.d.error), JSON.stringify(r));
                     normal(); pas.mpConsulta = pas.ppConsulta = false;
-                    // PayPal caído del todo: ni se intenta cobrar; con la tarjeta, el pago anterior todavía manda
-                    const a = await otro(u, producto); assert.ok([409, 503].includes(a.c), JSON.stringify(a));
+                    const a = await otro(u, producto); assert.strictEqual(a.c, 409, JSON.stringify(a));
                     normal();
                     const b = await otro(u, producto);
-                    assert.deepStrictEqual([b.c, b.d.code], [409, 'PAGO_PENDIENTE']); assert.match(b.d.error, /sigue en revisión/);
+                    assert.deepStrictEqual([b.c, b.d.code], [409, 'PAGO_PENDIENTE']); assert.match(b.d.error, /sigue en revisión .*Puedes cerrar esta página.*podrás volver a pagarlo desde el \d+ de \w+/);
                     assert.deepStrictEqual([cobros(u), await entregas(u)], [1, 0]);
                     for (const p of pagos.values()) if (p.external_reference.startsWith(u + '|')) p.status = 'approved';
                     for (const o of ordenes.values()) if (o.purchase_units[0].custom_id === u && o.purchase_units[0].payments) o.purchase_units[0].payments.captures[0].status = 'COMPLETED';
@@ -153,7 +156,7 @@ const logger = { info() {}, warn() {}, error() {} };
             const u = await cuenta(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(u, 'monedas:p500'); normal();
             const r = await conPayPal(u, 'monedas:p500');
             assert.deepStrictEqual([r.c, r.d.code, cobros(u), await entregas(u)], [409, 'YA_PAGADA', 1, 1]);
-            assert.strictEqual((await conPayPal(u, 'monedas:p500')).c, 200);
+            assert.strictEqual((await diciendoSi(conPayPal, u, 'monedas:p500')).c, 200);
             assert.deepStrictEqual([cobros(u), await entregas(u)], [2, 2]);
         });
 
@@ -181,7 +184,8 @@ const logger = { info() {}, warn() {}, error() {} };
 
         await test('el pago nunca llegó a la pasarela: a los pocos minutos se puede volver a pagar', async () => {
             const u = await cuenta(); pas.mp = 'sin salir'; await tarjeta(u, 'plan:pase30'); normal();
-            assert.strictEqual((await conPayPal(u, 'plan:pase30')).d.code, 'PAGO_POR_CONFIRMAR');
+            const r = await conPayPal(u, 'plan:pase30'); assert.strictEqual(r.d.code, 'PAGO_POR_CONFIRMAR'); assert.match(r.d.error, /podrás usar otro medio en 10 minutos/);
+            await pasar(4 * MIN, false); assert.match((await conPayPal(u, 'plan:pase30')).d.error, /en 6 minutos/, 'dice cuánto falta');
             await pasar(PC.BUSCAR + MIN);
             assert.deepStrictEqual([(await conPayPal(u, 'plan:pase30')).c, cobros(u), await entregas(u), await avisado(u)], [200, 1, 1, false]);
         });
@@ -190,13 +194,14 @@ const logger = { info() {}, warn() {}, error() {} };
             const u = await cuenta(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(u, 'plan:pase30'); pas.mp = 'aprobado';
             await pasar(30 * MIN); assert.deepStrictEqual([(await conPayPal(u, 'plan:pase30')).d.code, await avisado(u)], ['PAGO_POR_CONFIRMAR', false]);
             await pasar(PC.TOPE.en_curso); assert.strictEqual(await avisado(u), true);
-            assert.strictEqual((await conPayPal(u, 'plan:pase30')).c, 200, 'nadie queda bloqueado');
+            const otra = await diciendoSi(conPayPal, u, 'plan:pase30'); assert.strictEqual(otra.c, 200, 'nadie queda bloqueado');
+            assert.deepStrictEqual(otra.vio, ['Tu pago anterior de Premium 30 días todavía no se resuelve. Si se aprueba, recibirás los dos. ¿Quieres pagarlo otra vez?']);
             await pasar(2 * DIA); assert.strictEqual(await avisado(u), true, 'sigue en el panel');
             normal(); await pasar(DIA);
             assert.strictEqual(await entregas(u), 2, 'los dos que pagó, entregados');
             const [x] = (await PC.sinConfirmar(new Date(0))).filter(c => c.usuario === u);
             assert.deepStrictEqual([x.doble, x.estado], [true, 'aprobada'], 'y el panel dice que pagó dos veces');
-            await pasar(HORA); assert.strictEqual((await conPayPal(u, 'plan:pase30')).c, 200, 'puede seguir comprando');
+            await pasar(HORA); assert.strictEqual((await diciendoSi(conPayPal, u, 'plan:pase30')).c, 200, 'puede seguir comprando');
             await pasar(40 * DIA); assert.strictEqual(await avisado(u), false, 'el aviso no se queda para siempre');
         });
 
@@ -256,14 +261,14 @@ const logger = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual([(await tarjeta(u, 'plan:pase30')).c, cobros(u), await entregas(u)], [200, 1, 1]);
         });
 
-        for (const producto of ['plan:pase30', 'monedas:p500']) await test(`${producto}: una orden de PayPal abierta antes de pagar con tarjeta no se cobra después; una nueva sí`, async () => {
+        for (const producto of ['plan:pase30', 'monedas:p500']) await test(`${producto}: una orden de PayPal abierta antes de pagar con tarjeta no se cobra después sin preguntar`, async () => {
             const u = await cuenta(), vieja = (await pedir('/tienda/paypal/orden', u, { producto })).d.orderID;
             await new Promise(r => setTimeout(r, 5));
             assert.strictEqual((await tarjeta(u, producto)).c, 200);
             const r = await pedir('/tienda/paypal/capturar', u, { orderID: vieja });
-            assert.deepStrictEqual([r.c, r.d.code, cobros(u), await entregas(u), (await registros(u)).length], [409, 'YA_PAGADA', 1, 1, 0]); assert.match(r.d.error, /no se cobró/);
-            await new Promise(r => setTimeout(r, 5));
-            assert.deepStrictEqual([(await conPayPal(u, producto)).c, cobros(u), await entregas(u)], [200, 2, 2]);
+            assert.deepStrictEqual([r.c, r.d.code, cobros(u), await entregas(u), (await registros(u)).length], [409, 'OTRA_VEZ', 1, 1, 0]); assert.match(r.d.error, /No se te cobró otra vez/);
+            const s = await pedir('/tienda/paypal/capturar', u, { orderID: vieja, si: [r.d.pregunta.si] });
+            assert.deepStrictEqual([s.c, cobros(u), await entregas(u)], [200, 2, 2], 'con un sí, esa misma orden se cobra');
         });
 
         await test('con la tarjeta en revisión, una orden de PayPal de antes y pagar con Lurs también esperan', async () => {
@@ -288,11 +293,57 @@ const logger = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual([(await pedir('/tienda/paypal/capturar', b, { orderID: o.d.orderID })).c, (await registros(b)).length, cobros(a)], [403, 0, 0]);
         });
 
+        console.log('  — preguntar antes de cobrar —');
+        const medios = { tarjeta, PayPal: conPayPal, Lurs: conLurs };
+        for (const [a, b] of [['tarjeta', 'tarjeta'], ['PayPal', 'tarjeta'], ['tarjeta', 'PayPal'], ['PayPal', 'Lurs'], ['Lurs', 'tarjeta']]) for (const producto of b === 'Lurs' || a === 'Lurs' ? ['plan:pase30'] : ['plan:pase30', 'monedas:p500'])
+            await test(`${producto} · ${a} y después ${b}, desde una pantalla abierta antes: pregunta, y solo cobra con un sí`, async () => {
+                const u = await cuenta(5000), abierta = (await (await fetch(base + '/tienda/catalogo')).json()).ahora - 3 * HORA;
+                assert.strictEqual((await medios[a](u, producto)).c, 200); await atras(u, 2 * HORA);
+                const antes = await entregas(u), r = await medios[b](u, producto, clave(), { abierta });
+                assert.deepStrictEqual([r.c, r.d.code, r.d.pregunta.texto, r.d.pregunta.boton, await entregas(u)], [409, 'OTRA_VEZ', 'Ya lo compraste hace 2 horas. ¿Quieres comprarlo otra vez?', 'Sí, comprarlo otra vez', antes]);
+                const si = [r.d.pregunta.si], s = await medios[b](u, producto, clave(), { abierta, si });
+                assert.deepStrictEqual([s.c, await entregas(u)], [200, 2], JSON.stringify(s));
+                const x = await medios[b](u, producto, clave(), { abierta, si }); assert.deepStrictEqual([x.c, x.d.code, await entregas(u)], [409, 'OTRA_VEZ', 2], 'ese sí ya no sirve para la siguiente');
+            });
+        await test('una pantalla nueva no pregunta por lo de hace rato; una web que no manda la hora solo espera un momento', async () => {
+            const u = await cuenta(); await tarjeta(u, 'monedas:p500'); await atras(u, 9 * MIN);
+            const r = await tarjeta(u, 'monedas:p500'); assert.deepStrictEqual([r.c, r.d.pregunta.texto], [409, 'Ya lo compraste hace 9 minutos. ¿Quieres comprarlo otra vez?']); assert.match(r.d.error, /recarga la página/);
+            await atras(u, 2 * MIN); assert.strictEqual((await tarjeta(u, 'monedas:p500')).c, 200);
+        });
+        await test('un sí inventado, de otra cuenta o de otro producto no cobra', async () => {
+            const [u, v] = [await cuenta(), await cuenta()]; for (const x of [u, v]) for (const p of ['plan:pase30', 'monedas:p500']) await tarjeta(x, p);
+            const deV = (await tarjeta(v, 'plan:pase30')).d.pregunta.si, otro = (await tarjeta(u, 'monedas:p500')).d.pregunta.si;
+            for (const si of [['true'], true, 'si', [deV], [otro], { length: 1 }]) assert.strictEqual((await tarjeta(u, 'plan:pase30', clave(), { si })).d.code, 'OTRA_VEZ');
+            assert.strictEqual(await entregas(u), 2);
+        });
+        await test('dos envíos a la vez con el mismo sí: uno cobra', async () => {
+            const u = await cuenta(); await tarjeta(u, 'plan:pase30'); const si = [(await tarjeta(u, 'plan:pase30')).d.pregunta.si];
+            const r = await Promise.all(Array.from({ length: 6 }, (_, i) => (i % 2 ? conPayPal : tarjeta)(u, 'plan:pase30', clave(), { si })));
+            assert.deepStrictEqual([r.filter(x => x.c === 200).length, r.filter(x => x.c === 409).length, cobros(u), await entregas(u)], [1, 5, 2, 2], JSON.stringify(r));
+        });
+        for (const [estado, frase] of [['revision', 'Tu pago de Premium 30 días sigue en revisión. Si se aprueba, tendrás los dos planes.'], ['sin respuesta', 'Todavía estamos confirmando si tu pago de Premium 30 días pasó. Si pasó, tendrás los dos planes.']])
+            await test(`otro plan con uno ${estado === 'revision' ? 'en revisión' : 'por confirmar'}: pregunta con su nombre, con un sí lo cobra y al final tiene los dos; Lurs, sin preguntar`, async () => {
+                const u = await cuenta(9000); Object.assign(pas, { mp: estado, mpConsulta: estado === 'revision' }); await tarjeta(u, 'plan:pase30'); pas.mp = 'aprobado';
+                assert.strictEqual((await conPayPal(u, 'monedas:p500')).c, 200);
+                for (const pagar of [tarjeta, conPayPal, conLurs]) { const r = await pagar(u, 'plan:pase365'); assert.deepStrictEqual([r.c, r.d.code, r.d.pregunta?.texto, r.d.pregunta?.boton], [409, 'OTRO_PLAN', `${frase} ¿Quieres comprar también Premium 1 año?`, 'Sí, comprar también Premium 1 año']); }
+                assert.strictEqual((await tarjeta(u, 'plan:pase30')).d.pregunta, undefined, 'el mismo plan sigue frenado, sin pregunta');
+                assert.strictEqual(await entregas(u), 1);
+                assert.strictEqual((await diciendoSi(conPayPal, u, 'plan:pase365')).c, 200);
+                normal(); for (const p of pagos.values()) if (p.external_reference.startsWith(u + '|')) p.status = 'approved';
+                await pasar(HORA); assert.strictEqual(await entregas(u), 3);
+                assert.ok((await LiveTx.find({ usuario: u, tipo: 'plan' }).lean()).map(x => x.planId).sort().join() === 'pase30,pase365');
+            });
+        await test('pasado el plazo del banco, pagar lo mismo pregunta antes, con cualquier medio, y el panel lo sigue mostrando', async () => {
+            const u = await cuenta(5000); pas.mp = 'revision'; await tarjeta(u, 'plan:pase30'); normal(); await pasar(3.5 * DIA);
+            for (const pagar of [tarjeta, conPayPal, conLurs]) assert.strictEqual((await pagar(u, 'plan:pase30')).d.code, 'SIN_RESOLVER');
+            assert.deepStrictEqual([await entregas(u), (await diciendoSi(tarjeta, u, 'plan:pase30')).c, await entregas(u), await avisado(u)], [0, 200, 1, true]);
+        });
+
         console.log('  — compras normales —');
         for (const [como, pagar] of [['tarjeta', tarjeta], ['PayPal', conPayPal]]) for (const producto of ['plan:pase30', 'monedas:p500']) {
             await test(`${producto} con ${como}: se cobra y se entrega; comprarlo otra vez a propósito también, ese día o al siguiente`, async () => {
                 const u = await cuenta();
-                for (const k of [1, 2, 3]) { if (k === 3) await pasar(DIA); const r = await pagar(u, producto); assert.strictEqual(r.c, 200, JSON.stringify(r)); assert.deepStrictEqual([cobros(u), await entregas(u), (await registros(u)).length], [k, k, 0]); }
+                for (const k of [1, 2, 3]) { if (k === 3) await atras(u, DIA); const r = k === 2 ? await diciendoSi(pagar, u, producto) : await pagar(u, producto); assert.strictEqual(r.c, 200, JSON.stringify(r)); assert.deepStrictEqual([cobros(u), await entregas(u), (await registros(u)).length], [k, k, 0]); }
             });
             await test(`${producto} con ${como}: rechazado, no queda nada anotado y se reintenta enseguida`, async () => {
                 const u = await cuenta(); pas.mp = pas.pp = 'rechazado';
@@ -308,7 +359,7 @@ const logger = { info() {}, warn() {}, error() {} };
         });
         await test('Premium con Lurs, dos veces', async () => {
             const u = await cuenta(1400);
-            for (const k of [1, 2]) { const r = await conLurs(u, 'plan:pase30'); assert.strictEqual(r.c, 200, JSON.stringify(r)); assert.strictEqual(await entregas(u), k); }
+            for (const k of [1, 2]) { const r = await diciendoSi(conLurs, u, 'plan:pase30'); assert.strictEqual(r.c, 200, JSON.stringify(r)); assert.strictEqual(await entregas(u), k); }
         });
         await test('con un pago sin confirmar, otro producto sí se puede comprar', async () => {
             const u = await cuenta(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(u, 'plan:pase30'); normal(); pas.mpConsulta = false;

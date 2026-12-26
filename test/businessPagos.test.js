@@ -76,7 +76,11 @@ const cerca = (a, b, ms = 5000, msg = '') => assert.ok(Math.abs(new Date(a) - ne
         const pedir = (ruta, usuario, cuerpo) => fetch(base + ruta, { method: cuerpo ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'x-usuario': usuario }, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
             .then(async r => ({ status: r.status, d: await r.json().catch(() => ({})) }));
         const tarjeta = { token: 'tok_prueba', payment_method_id: 'visa', transaction_amount: 1, payer: { email: 'x@example.com' } };
-        const pagar = (usuario, producto, extra = {}) => pedir('/pagos/mp/pagar', usuario, { producto, formData: tarjeta, clave: crypto.randomBytes(8).toString('hex'), ...extra });
+        // Comprar lo mismo otra vez a los pocos minutos pide un sí (rutas/tienda.js): se contesta como la web
+        const pagar = async (usuario, producto, extra = {}) => {
+            const enviar = si => pedir('/pagos/mp/pagar', usuario, { producto, formData: tarjeta, clave: crypto.randomBytes(8).toString('hex'), si, ...extra }), r = await enviar();
+            return r.d.pregunta ? enviar([r.d.pregunta.si]) : r;
+        };
         const webhook = id => {
             const ts = String(Math.floor(Date.now() / 1000)), requestId = 'aviso-' + crypto.randomBytes(4).toString('hex');
             const v1 = crypto.createHmac('sha256', mpEnv.MERCADOPAGO_WEBHOOK_SECRET).update(`id:${id};request-id:${requestId};ts:${ts};`).digest('hex');
