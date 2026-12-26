@@ -18,7 +18,7 @@ gancho "--es wa_prueba 1" 1
 gancho "--es wareal 1" 1
 gancho "--es oido_prueba 1" 1
 # ¿Quedó oyendo sola? Lo último que hizo es escuchar (tras una pregunta) o dejar la conversación abierta (tras contestar o tras el audio)
-oye() { local i u; for i in $(seq 1 25); do u="$($ADB logcat -d -s ManosNexa | grep -E 'panel: dice|WAREAL (REPRODUCE|TERMINA)|conversación: |panel: escuchando' | tail -1)"; echo "$u" | grep -qE 'conversación: abierta|panel: escuchando' && { echo "seguía oyendo sin «nexa»: sí"; return; }; sleep 1; done; echo "seguía oyendo sin «nexa»: no"; }
+oye() { local i u; for i in $(seq 1 25); do u="$($ADB logcat -d -s ManosNexa | grep -E 'panel: dice|WAREAL (REPRODUCE|TERMINA)|conversación: |panel: escuchando' | tail -1)"; echo "$u" | grep -qE 'conversación: abierta|panel: escuchando' && { echo "seguía oyendo sin «nexa»: sí"; return; }; echo "$u" | grep -q 'conversación: cerrada por silencio' && { echo "seguía oyendo sin «nexa»: sí, y se cerró sola por silencio"; return; }; sleep 1; done; echo "seguía oyendo sin «nexa»: no"; }
 $ADB logcat -c || true
 echo "=== 0.6.6 EL HILO DE LA CONVERSACION ==="
 
