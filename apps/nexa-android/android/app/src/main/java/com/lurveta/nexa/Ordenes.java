@@ -849,7 +849,8 @@ final class Ordenes {
         // Emergencia: la orden ENTERA es «ayuda», «auxilio», «socorro» o «emergencia», con o sin «llama a X».
         // «Ayúdame a buscar…» o «necesito ayuda con la tarea» son órdenes normales y no pasan por aquí.
         Matcher sos = SOS.matcher(todo);
-        if (sos.matches()) return "[" + (sos.group(1) == null ? paso("emergencia") : paso("emergencia", "contacto", original.substring(sos.start(1), sos.end(1)).trim())) + "]";
+        String aQuien = sos.matches() && sos.group(1) != null ? Varias.soloElNombre(original.substring(sos.start(1), sos.end(1)).trim()) : "";
+        if (sos.matches()) return "[" + (aQuien.isEmpty() ? paso("emergencia") : paso("emergencia", "contacto", aQuien)) + "]";
         // 0.6, punto 41: «responde mis mensajes mientras estoy en el gym», «ya volví», «Nati es mi hermana». La frase va entera
         // 0.7, lámina 13-5: el horario y el trato para cada quien
         String trato = Trato.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());
