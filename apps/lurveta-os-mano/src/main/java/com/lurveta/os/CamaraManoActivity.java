@@ -110,20 +110,23 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
     /** De la imagen a la pantalla: la imagen es más grande que la pantalla y está centrada. */
     private void llega(float[] p, long t) {
         if (p != null) { float w = capa.getWidth(), a = capa.getHeight(), vw = video.getWidth(), va = video.getHeight(); if (w == 0 || a == 0) return; for (int i = 0; i < p.length; i += 3) { p[i] = (p[i] * vw - (vw - w) / 2) / w; p[i + 1] = (p[i + 1] * va - (va - a) / 2) / a; p[i + 2] = p[i + 2] * vw / w; } }
-        mano.llega(p, Math.max(1, capa.getWidth()), Math.max(1, capa.getHeight()), t); capa.invalidate();
+        mano.llega(p, Math.max(1, capa.getWidth()), Math.max(1, capa.getHeight()), t); apunta(); capa.invalidate();
     }
+    private void apunta() { if (!mano.hay()) q.renglon = -1; else if (!mano.cerrada()) q.apunta(mano.x(), mano.y()); }
     /** Solo para las pruebas: una mano dibujada que junta los dedos en x,y y los separa en x2,y2 (fracciones de la pantalla). */
     void dedos(float x, float y, float x2, float y2) {
         if (!prueba || !andando) return; deMentira = true; final long t0 = SystemClock.uptimeMillis();
         for (int i = 0; i < 40; i++) { final int k = i; ui.postDelayed(() -> { if (!andando) return; float u = Math.max(0, Math.min(1, (k - 12) / 14f)), a = x + (x2 - x) * u, b = y + (y2 - y) * u, f = capa.getWidth() / (float) capa.getHeight(); boolean junta = k >= 8 && k < (x == x2 && y == y2 ? 13 : 32); float s = junta ? .02f : .16f; float[] p = new float[63]; for (int j = 0; j < 21; j++) { p[j * 3] = a + .02f; p[j * 3 + 1] = b + .18f * f; }
-            p[0] = a + .04f; p[1] = b + .3f * f; p[27] = a + .04f; p[28] = b + .1f * f; p[15] = a; p[16] = b + .1f * f; p[51] = a + .12f; p[52] = b + .12f * f; p[12] = a - s / 2; p[13] = b; p[24] = a + s / 2; p[25] = b; mano.llega(p, capa.getWidth(), capa.getHeight(), t0 + k * 33L); capa.invalidate(); if (k == 39) { deMentira = false; Log.i(TAG, "ra: dedos de prueba listos"); } }, i * 33L); }
+            p[0] = a + .04f; p[1] = b + .3f * f; p[27] = a + .04f; p[28] = b + .1f * f; p[15] = a; p[16] = b + .1f * f; p[51] = a + .12f; p[52] = b + .12f * f; p[12] = a - s / 2; p[13] = b; p[24] = a + s / 2; p[25] = b; mano.llega(p, capa.getWidth(), capa.getHeight(), t0 + k * 33L); apunta(); capa.invalidate(); if (k == 39) { deMentira = false; Log.i(TAG, "ra: dedos de prueba listos"); } }, i * 33L); }
     }
     private boolean deMentira;
+    /** Solo para las pruebas: con esos mismos dedos busca un punto del juego y lo lleva al aro, o lo suelta afuera. */
+    void atrapa(boolean dentro) { if (q.juego == null || q.juego.puntos.isEmpty()) return; Puntos.P p = q.juego.puntos.get(0); dedos((float) (p.x + p.vx * .3), (float) (p.y + p.vy * .3), .5f, dentro ? .35f : .8f); }
 
     // ── Lo que hace la mano (y el dedo en la pantalla, por el mismo camino) ──
     @Override public void toca(double x, double y) {
         capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (q.enSalir(x, y)) { salir(); return; } if (q.juego != null) { if (q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } return; }
-        Ventanas.V v = q.ventanas.en(x, y); Log.i(TAG, "mano: toca " + (v == null ? "nada" : v.id)); if (v == null) return; if (v.id.equals("nexa")) mira(); else if (v.id.equals("apps")) abre(q.fila(v, x, y));
+        Ventanas.V v = q.ventanas.en(x, y); Log.i(TAG, "mano: toca " + (v == null ? "nada" : v.id)); if (v == null) return; if (v.id.equals("nexa")) mira(); else if (v.id.equals("apps")) abre(q.elegido(v, x, y));
     }
     private void jugar() { q.juego = new Puntos(System.nanoTime(), q.H / Cuarto.W); q.pantalla = "juego"; Log.i(TAG, "juego: empieza"); capa.invalidate(); }
     private void abre(int k) {
