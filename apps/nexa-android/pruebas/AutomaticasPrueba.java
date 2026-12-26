@@ -132,6 +132,16 @@ public class AutomaticasPrueba {
             { "al dormir silencia el celular baja el brillo y revisa que haya alarma y que este cargando", "volumen|todo|brillo|alarma|carga" }, { "cuando conecte los audífonos pon mi música sube el volumen léeme los mensajes", "volumen|mensajes" } };
         for (String[] pg : pegadas) { String pp = Ordenes.entender(pg[0]); boolean si = pp != null; for (String q : pg[1].split("\\|")) si &= pp != null && pp.contains(q); ok("pegadas: «" + pg[0] + "»", si, pp); }
         for (String s : new String[] { "dile a Nati baja el volumen prende la linterna", "pon la canción sube el volumen", "cuando conecte los audífonos baja el brillo", "baja el brillo" }) ok("no se parte: " + s, Ordenes.pegadas(s).equals(s), Ordenes.pegadas(s));
+        // El plan terminó: se pausan sin borrarlas, se dice una vez y vuelven solas al renovar; las de asistencia siguen
+        java.util.List<Automaticas.A> hay = new java.util.ArrayList<>();
+        for (String s : new String[] { "volumen:0|brillo:20", "musica:mi lista", "lectura:grande", "mensajes:leer", "linterna:si|agenda:hoy" }) { String[] q = s.split("\\|"); StringBuilder b = new StringBuilder("["); for (String z : q) b.append(b.length() > 1 ? "," : "").append("{\"tipo\":\"").append(z.split(":")[0]).append("\",\"accion\":\"").append(z.split(":")[1]).append("\"}"); Automaticas.A x = new Automaticas.A(); x.pasos = b.append("]").toString(); hay.add(x); }
+        for (String p : new String[] { "premium", "avanzado" }) ok("con " + p + " van todas", Automaticas.van(hay, p).size() == 5 && !Automaticas.avisaPausa(p, false, false), "");
+        java.util.List<Automaticas.A> van = Automaticas.van(hay, "gratis");
+        ok("vencido: siguen las de asistencia y no las otras", van.size() == 3 && !van.contains(hay.get(0)) && !van.contains(hay.get(1)), van.size()); ok("vencido: no se borra ninguna", hay.size() == 5, "");
+        ok("al renovar vuelven", Automaticas.van(hay, "premium").equals(hay), "");
+        ok("vencido: se dice", Automaticas.avisaPausa("gratis", false, false), ""); ok("se dice una sola vez", !Automaticas.avisaPausa("gratis", true, false), "");
+        ok("no se dice en una emergencia ni en una llamada", !Automaticas.avisaPausa("gratis", false, true), ""); ok("sin saber el plan no se dice que terminó", !Automaticas.avisaPausa("", false, false) && Automaticas.van(hay, "").size() == 3, "");
+
         System.out.println("Rutinas que arrancan solas: " + bien + " bien, " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

@@ -100,9 +100,24 @@ public class CreadorNexa extends JobService {
     private static boolean contar(Context c, String cual) {
         Red.Respuesta r = Red.pedir(c, "GET", "/nexus/lurveta/" + cual, null, 15000); if (r.status == 0) return false;
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE); if (js != null) js.cancel(trabajo(cual));
-        if (r.status != 200) { Registro.i(TAG, "creador: " + cual + " sin respuesta (" + r.status + ")"); if (r.status == 402 || r.status == 403) { p(c).edit().putInt(cual, -1).apply(); programar(c); } return true; }
+        if (r.status != 200) { Registro.i(TAG, "creador: " + cual + " sin respuesta (" + r.status + ")"); if (r.status == 403) { p(c).edit().putInt(cual, -1).apply(); programar(c); } else if (r.status == 402) vencido(c, cual); return true; }
+        if (p(c).getBoolean(cual + "_vencido", false)) p(c).edit().remove(cual + "_vencido").apply();
         if (r.json.optBoolean("ninguna") || r.json.optBoolean("quieto")) { Registro.i(TAG, "creador: " + cual + " quieto, no molesto"); return true; }
         JSONObject d = r.json; avisar(c, cual, cual.equals("dia") ? "Tu día en Lurveta" : "Tu semana en Lurveta", d.optString("texto"), cual.equals("dia") ? paginaDia(d) : paginaSemana(d)); return true;
+    }
+
+    /** El plan terminó: se dice una vez y se deja puesto, para que vuelva solo al renovar. */
+    private static void vencido(Context c, String cual) {
+        ManosNexa m = ManosNexa.viva; if (p(c).getBoolean(cual + "_vencido", false) || m != null && OfertaNexa.callada(m)) return;
+        p(c).edit().putBoolean(cual + "_vencido", true).apply(); String t = "Tu plan terminó, así que dejé en pausa " + (cual.equals("dia") ? "tu día en Lurveta" : "el informe de la semana") + ". Si lo renuevas, vuelve solo. Si me preguntas cómo vas, te lo digo siempre.";
+        notificar(c, AVISO + (cual.equals("dia") ? 0 : 1), "Tu plan terminó", t); if (m != null && !m.callado() && !m.cerrado()) m.decirCuandoPueda(t);
+    }
+    /** Solo la notificación, en el canal de lo suyo. */
+    static void notificar(Context c, int id, String titulo, String texto) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Lo tuyo en Lurveta", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.notify(id, nota(c, titulo, texto).setAutoCancel(true).setContentIntent(PendingIntent.getActivity(c, id, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+        } catch (Exception x) { Registro.w(TAG, "creador: no se pudo notificar", x); }
     }
 
     private static void avisar(Context c, String cual, String titulo, String texto, PanelNexa.Tarjeta t) {

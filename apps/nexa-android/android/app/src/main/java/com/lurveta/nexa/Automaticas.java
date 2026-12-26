@@ -26,6 +26,15 @@ final class Automaticas {
         long ultima, t;                                          // t: cuándo cambió por última vez, para juntarla con la de otro celular
     }
 
+    static final String EN_PAUSA = "Tu plan terminó, así que dejé en pausa tus rutinas. No borré ninguna: si lo renuevas, vuelven como estaban. Las que te leen o te avisan algo siguen igual.";
+    static final String SIGUEN = " Tu plan terminó: siguen las que te leen o te avisan algo, y las demás están en pausa. Si lo renuevas, vuelven como estaban.";
+    /** Las que le leen, le ajustan la lectura o le avisan algo sirven de asistencia: no se pausan aunque el plan termine. Ante la duda, no se pausa. */
+    static boolean deAsistencia(String pasos) { for (Map<String, String> p : Rutinas.leer(pasos)) if (p.getOrDefault("tipo", "").matches("lectura|mensajes|agenda|info|ubicacion|alarma|revisar")) return true; return false; }
+    /** De las que tocan ahora, las que se hacen con ese plan. "" es que no se sabe: el servidor no contesta hace más de tres días. */
+    static List<A> van(List<A> tocan, String plan) { List<A> r = new ArrayList<>(); for (A x : tocan) if (!Limites.sinRutinas(plan) || deAsistencia(x.pasos)) r.add(x); return r; }
+    /** ¿Hay que decirle que quedaron en pausa? Una vez, solo si el servidor lo dijo, y nunca en algo que no se interrumpe. */
+    static boolean avisaPausa(String plan, boolean yaDicho, boolean callada) { return !plan.isEmpty() && Limites.sinRutinas(plan) && !yaDicho && !callada; }
+
     /** Las guardadas, a la mano para entender «borra la de los audífonos» y «me voy a dormir» (las pone AutomaticasNexa). */
     static volatile List<A> cargadas = new ArrayList<>();
     static A buscar(String cuando) { for (A a : cargadas) if (a.cuando.equals(cuando) || cuando.startsWith("hora:") && a.cuando.startsWith(cuando)) return a; return null; }
