@@ -1700,7 +1700,7 @@ function guardarSesion(token, admin, exp, rec, sesionId) {
 function leerSesion() { try { const v = JSON.parse(sessionStorage.getItem('ugAdmin') || localStorage.getItem('ugAdmin') || 'null'); if (v && v.e > Date.now() && (v.t !== COOKIE_ADMIN || v.i)) return v; } catch (_) {} return null; }
 
 async function logout(msg) {
-  if (S.cerrando) return; S.cerrando = true;
+  if (S.cerrando) return; S.cerrando = true; casaClave = CASA = null;
   if (S.token) {
     try {
       const r = await fetchAdmin(API + '/admin/auth/logout', { method: 'POST', headers: { 'x-admin-token': S.token }, keepalive: true, signal: AbortSignal.timeout(5000) });
@@ -2966,6 +2966,7 @@ function empOpe() {
     + empCard('📡 Monitoreo en vivo', 'Medido en cada petición real de los usuarios · barras rojas = errores o base de datos sin respuesta', mini + '<div style="margin-top:12px"></div>' + mon)
     + `<div class="grid2" style="margin-bottom:14px">${empCard('🖥️ Servidor', 'Estado ahora mismo', srv, ';margin-bottom:0')}${empCard('🐞 Errores', 'Servidor y navegador de los usuarios', errores, ';margin-bottom:0')}</div>`
     + `<div class="grid2" style="margin-bottom:14px">${empCard('🛡️ Seguridad y fraude', 'Lo que pone en riesgo a la comunidad y al dinero', seg, ';margin-bottom:0')}${empCard('📋 Trabajo pendiente', 'Toca un número para ir a la sección', pend, ';margin-bottom:0')}</div>`
+    + empCard('🏠 Computador de los encargos', 'Trabaja lo que se le encarga a Nexa aunque el celular esté apagado', `<div id="empCasa">${empCasaHtml()}</div>`)
     + `<div class="grid2">${empCard('💾 Respaldo de la base de datos', 'Una copia tuya, fuera del servidor, por si algo sale mal', resp, ';margin-bottom:0')}${empCard('🗂️ Cuánto se guarda cada dato', '', ret, ';margin-bottom:0')}</div>`;
 }
 
@@ -3029,6 +3030,39 @@ async function empDiagnosticar() {
     toast(f ? `⚠ ${f} servicio(s) con fallas` : '✓ Diagnóstico completo: todo funciona', f ? 'err' : 'ok');
     await loadEmp(true);
   } catch (e) { if (e.message !== '401') toast(e.message, 'err'); const b2 = $('empDgBtn'); if (b2) { b2.disabled = false; b2.innerHTML = '<ion-icon name="pulse-outline"></ion-icon> Probar ahora'; } }
+}
+// ── La clave del computador de los encargos ── Vive solo en esta ventana hasta «Ya la guardé»; Lurveta guarda nada más su huella.
+let CASA = null, casaClave = null, casaAt = 0;
+async function empCasaVer() {
+  casaAt = Date.now();
+  try { const { ok, d } = await api('/admin/empresa/casa'); CASA = ok && d.success ? d : { error: d?.error || 'No se pudo cargar' }; } catch (e) { if (e.message === '401') return; CASA = { error: e.message }; }
+  if ($('empCasa')) $('empCasa').innerHTML = empCasaHtml();
+}
+function empCasaHtml() {
+  if (Date.now() - casaAt > 60e3) setTimeout(empCasaVer, 0);
+  if (casaClave) return `<p style="margin:0 0 8px"><b>Cópiala ahora: no la volverás a ver.</b></p><div class="mono" id="casaClave" style="word-break:break-all;padding:10px 12px;border:1px dashed var(--bd);border-radius:10px">${esc(casaClave)}</div>
+    <p class="emp-hint" style="margin-top:8px">Pégala en Railway: proyecto de los encargos → trabajador → Variables → CLAVE_CASA. No la mandes por chat ni por correo.</p>
+    <div class="row" style="gap:6px;margin-top:12px"><button class="btn pri" onclick="cp(casaClave)"><ion-icon name="copy-outline"></ion-icon> Copiar</button><button class="btn" onclick="casaClave=null;empCasaVer()">Ya la guardé</button></div>`;
+  if (!CASA) return '<div class="skel"></div>';
+  if (CASA.error) return `<div class="empty" style="padding:16px">${esc(CASA.error)} <button class="btn sm" onclick="empCasaVer()">Reintentar</button></div>`;
+  if (!CASA.encendida) return '<p class="small muted" style="margin:0">Los encargos están apagados en el servidor. La clave se crea cuando se enciendan.</p>';
+  const c = CASA.casas[CASA.casas.length - 1], n = CASA.encargos || {};
+  return (c ? empDl([['Estado', c.enLinea ? '<span class="emp-pos">● conectado</span>' : `<span class="emp-neg">● sin señal</span> <span class="muted small">${c.vista ? `desde hace ${ago(c.vista)}` : 'nunca se ha conectado'}</span>`], ['Clave creada', fdate(c.creada)],
+      ['Encargos', `${num(n.trabajando || 0)} en curso · ${num(n.fila || 0)} en fila`], ['IA gastada hoy', `${String(CASA.hoy.centavos).replace('.', ',')} de ${num(CASA.hoy.tope)} centavos de dólar`],
+      ...(CASA.iaVuelve ? [['IA', '<span class="emp-neg">sin cupo</span>', `Los encargos esperan. Prueba otra vez a las ${new Date(CASA.iaVuelve).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}`]] : [])])
+    : '<p class="small" style="color:var(--warn);margin:0">Todavía no tiene clave: nadie está haciendo los encargos.</p>')
+    + `<div class="row" style="gap:6px;margin-top:12px"><button class="btn ${c ? '' : 'pri'}" id="casaBtn" onclick="empCasaCrear()"><ion-icon name="key-outline"></ion-icon> ${c ? 'Crear otra clave' : 'Crear clave'}</button>${c ? `<button class="btn bad" onclick="empCasaAnular('${esc(c.id)}')">Anular</button>` : ''}</div>`;
+}
+async function empCasaCrear() {
+  if (CASA?.casas?.length && !confirm('La clave de ahora deja de servir al instante, y los encargos se detienen hasta que pongas la nueva en Railway. ¿Crear otra?')) return;
+  const b = $('casaBtn'); if (b) b.disabled = true;
+  try { const { ok, d } = await api('/admin/empresa/casa', { method: 'POST' }); if (!ok || !d.success) throw new Error(d?.error || 'No se pudo crear'); casaClave = d.casa.clave; await empCasaVer(); }
+  catch (e) { if (e.message !== '401') toast(e.message, 'err'); if (b) b.disabled = false; }
+}
+async function empCasaAnular(id) {
+  if (!confirm('El computador de los encargos queda afuera al instante. Lo que esté haciendo vuelve a la fila. ¿Anular la clave?')) return;
+  try { const { ok, d } = await api('/admin/empresa/casa/' + encodeURIComponent(id), { method: 'DELETE' }); if (!ok || !d.success) throw new Error(d?.error || 'No se pudo anular'); toast('Clave anulada', 'ok'); } catch (e) { if (e.message !== '401') toast(e.message, 'err'); }
+  empCasaVer();
 }
 function empSetTipo(t) {
   if (empEdit || empTipo === t) return;

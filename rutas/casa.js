@@ -17,6 +17,9 @@
  *  El dueño, para la casa común (la que trabaja para muchas personas):
  *    GET    /casa/comunes                       { casas, apagada, encargos (cuántos), hoy: { centavos, tope } }, sin nombres ni contenidos
  *    POST   /casa/comunes { nombre, ip?, carriles } · DELETE /casa/comunes/:id · PUT /casa/comunes/interruptor { apagada }
+ *  El dueño, desde su panel (sesión de /admin, no la llave maestra):
+ *    GET    /admin/empresa/casa                 { encendida, casas, encargos, hoy, iaVuelve }
+ *    POST   /admin/empresa/casa                 crea la clave de la casa (se ve solo aquí) y anula las de antes · DELETE /admin/empresa/casa/:id la anula
  *  La casa, con «Authorization: Casa <clave>» (esa clave no sirve en ninguna ruta de arriba):
  *    POST   /casa/trabajo/tomar                 → { encargo | null, espera }
  *    POST   /casa/trabajo/direccion { url }     → { puede }: antes de seguir un desvío a otra web
@@ -33,8 +36,9 @@ const encendida = (env = process.env) => env.NEXA_CASA === '1';
 const cuentas = (env = process.env) => String(env.NEXA_CASA_CUENTAS || '').split(',').map(x => x.trim()).filter(Boolean);
 const DIA = 864e5, NUEVOS_DIA = 30;
 
-function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar = Buscador.buscarEnWeb }) {
-    if (!encendida()) return false;
+function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar = Buscador.buscarEnWeb, verificarAdmin = null }) {
+    // El panel (Empresa → Operación) también tiene que poder decir que está apagada
+    if (!encendida()) { if (verificarAdmin) app.get('/admin/empresa/casa', verificarAdmin, (req, res) => res.json({ success: true, encendida: false })); return false; }
     const F = require('../modulos/casa/fila'), C = require('../modulos/casa/cerebro');   // aquí y no arriba: apagada, ni sus colecciones se crean
     F.indices().catch(e => logger.error(`[casa] índices: ${e.message}`));
     const esDueno = async usuario => { const u = await Usuario.findOne({ usuario }).select('email').lean(); return !!u?.email && dueno.correos().includes(String(u.email).toLowerCase()); };
@@ -73,6 +77,14 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
     app.put('/casa/comunes/interruptor', ...jefe, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(F.TODAS, r.body.apagada); return { apagada: r.body.apagada }; }));
     app.delete('/casa/comunes/:id', ...jefe, h(async r => { await F.anularCasa(null, r.params.id); }));
 
+    // ── El dueño, desde el panel ── verificarAdmin ya exige que sea él (/admin/empresa); la llave maestra no es su sesión
+    if (verificarAdmin) {
+        const suya = [verificarAdmin, (req, res, next) => req.admin?.rol === 'owner' && req.admin.email ? next() : res.status(403).json({ success: false, error: 'Entra al panel con tu cuenta de dueño, no con la llave maestra.' })];
+        app.get('/admin/empresa/casa', ...suya, h(async () => ({ encendida: true, planes: process.env.NEXA_CASA_PLANES === '1', casas: await F.casas(null), ...await F.comoVa() })));
+        app.post('/admin/empresa/casa', ...suya, h(async (r, res) => { res.set('Cache-Control', 'no-store'); const c = await F.crearComun({ nombre: 'Casa de los encargos', carriles: 1, unica: true }); logger.info(`[casa] @${r.admin.usuario} creó una clave de la casa; las de antes quedaron anuladas`); return { casa: c }; }));
+        app.delete('/admin/empresa/casa/:id', ...suya, h(async r => { await F.anularCasa(null, r.params.id); logger.info(`[casa] @${r.admin.usuario} anuló una clave de la casa`); }));
+    }
+
     // ── La casa ──
     const tope = rateLimit({ windowMs: 60_000, max: 1500, standardHeaders: true, legacyHeaders: false, message: { success: false, code: 'DESPACIO', error: 'Demasiadas llamadas.' } });
     const casa = async (req, res, next) => {
@@ -80,7 +92,7 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
         catch (e) { logger.error(`[casa] entrar: ${e.message}`); res.status(500).json({ success: false, code: 'FALLO', error: 'No se pudo.' }); }
     };
     const deCasa = e => ({ id: String(e._id), ficha: e.prestamo?.ficha, orden: e.orden, pasos: e.pasos.map(p => ({ n: p.n, texto: p.texto, estado: p.estado })) });
-    app.post('/casa/trabajo/tomar', tope, casa, h(async r => { const e = await F.tomar(r.casa, derecho); return { encargo: e ? deCasa(e) : null, espera: 15 }; }));
+    app.post('/casa/trabajo/tomar', tope, casa, h(async r => { const e = await F.tomar(r.casa, derecho); return { encargo: e ? deCasa(e) : null, espera: F.iaVuelve() ? 60 : 15 }; }));
     app.post('/casa/trabajo/direccion', tope, casa, h(async r => ({ puede: !!C.direccion(r.body?.url) })));
     app.post('/casa/trabajo/:id/senal', tope, casa, h(async r => { await F.seguir(r.casa, r.params.id, r.body?.ficha); }));
     app.post('/casa/trabajo/:id/dejar', tope, casa, h(async r => { await F.soltar(await F.seguir(r.casa, r.params.id, r.body?.ficha), 'CASA_APAGADA'); }));
@@ -89,7 +101,7 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
         if (v) e = await F.vio(e, [v.url, ...v.enlaces.map(x => x.u)].filter(Boolean));
         const archivos = await F.Archivo.find({ encargo: e._id }).select('nombre').lean(), { accion: a, uso } = await C.pensar(e, v, archivos);
         e = await F.seguir(r.casa, r.params.id, r.body.ficha, uso, { entrega: ['fin', 'no_puedo'].includes(a?.accion) });   // lo gastado se cuenta aunque la acción no sirva
-        if (!a) return { sigue: true, espera: 20 };
+        if (!a) { const ms = C.sinCupo(); if (!ms) return { sigue: true, espera: 20 }; await F.sinIA(e, ms); throw new F.Fallo(409, 'SIN_IA', 'La IA no tiene cupo por ahora. El encargo sigue solo cuando vuelva.'); }
         switch (a.accion) {
             case 'plan': await F.planear(e, a.pasos); return { sigue: true };
             case 'paso': await F.paso(e, a.texto); return { sigue: true };
