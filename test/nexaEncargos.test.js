@@ -38,6 +38,15 @@ const publica = { headers: { 'x-nexa-canal': 'publica' } }, prueba = { headers: 
     await F.terminar(e, { ok: true, texto: 'Listo.' }); v = await F.ver('ana', e._id); nota(v.estado === 'listo' && v.pasos.every(p => p.estado === 'ok'), 'al terminar, todos hechos', v.pasos);
     await F.encargar('ana', { orden: 'averigua becas en Colombia', pedido: 'pedido-plan-2' }, P.ENCARGOS); e = await F.tomar(quien, async () => P.ENCARGOS); e = await F.planear(e, TRES); await F.terminar(e, { ok: true, texto: 'Terminé antes.' }); v = await F.ver('ana', e._id);
     nota(v.pasos.length === 1, 'si termina antes, no quedan pasos pendientes a la vista', v.pasos);
+
+    console.log('\nLo que lee el celular (EncargosNexa.java de la 0.7)');
+    await F.encargar('ana', { orden: 'compárame tres celulares y hazme una tabla', pedido: 'pedido-plan-3' }, P.ENCARGOS); e = await F.tomar(quien, async () => P.ENCARGOS); e = await F.planear(e, TRES); await F.guardar(e, { nombre: 'tabla.csv', tipo: 'text/csv', datos: Buffer.from('Modelo,Precio\nA,900000\n') });
+    const fecha = x => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x), junto = x => JSON.parse(JSON.stringify(x)); v = junto((await F.lista('ana')).find(x => x.estado === 'trabajando'));
+    nota(typeof v.id === 'string' && v.orden && v.motivo === null && v.topes.minutos === 30 && typeof v.usado.minutos === 'number' && v.resultado === null && fecha(v.creado) && fecha(v.cambiado) && v.pasos.every(p => p.texto && typeof p.detalle === 'string' && ['ok', 'va', 'falta'].includes(p.estado)), 'el que va, con los nombres y las fechas que espera', v);
+    await F.terminar(e, { ok: true, texto: 'El A es el más barato.' }); v = junto(await F.ver('ana', e._id)); nota(v.resultado.texto === 'El A es el más barato.' && fecha(v.terminado) && v.archivos.length === 1 && v.archivos[0].nombre.endsWith('.csv') && (await F.archivoDe('ana', v.archivos[0].id)).nombre === 'tabla.csv', 'el listo, con su texto y su tabla', v);
+    v = junto(await F.mover('ana', (await F.encargar('ana', { orden: 'busca cursos de inglés', pedido: 'pedido-plan-4' }, P.ENCARGOS)).id, 'pausar')); nota(v.estado === 'pausa' && v.motivo === 'PERSONA', 'el que pausó la persona, con su motivo', v);
+    const dice = ['PERSONA', 'TOPE_MINUTOS', 'TOPE_CONSULTAS', 'TOPE_CENTAVOS', 'TOPE_DIA', 'SIN_PLAN', 'PERMISO_VENCIDO', 'SE_CORTO_VARIAS', 'NO_SE_SI_SALIO'], hay = [...require('fs').readFileSync(require.resolve('../modulos/casa/fila'), 'utf8').matchAll(/estado: 'pausa', motivo: '([A-Z_]+)'/g)].map(x => x[1]);
+    nota(hay.length >= 4 && hay.every(x => dice.includes(x)), 'todo motivo de pausa tiene su frase en el celular', hay);
     await mongoose.disconnect(); await m.stop();
     console.log(`\n${bien} bien · ${mal} mal`); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
