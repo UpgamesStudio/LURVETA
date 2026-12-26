@@ -7,6 +7,8 @@
 #   compila la versión de publicación firmada; si no, una de prueba (instalable a mano igualmente).
 # - Si existe el secreto NEXA_FIRMA (una frase), la versión de prueba sale siempre con la misma firma
 #   (apps/nexa-android/herramientas/firma.py), y cada APK se instala encima de la anterior.
+# - La pública tiene su propia firma, de dos frases: los secretos NEXA_FIRMA_PUBLICA_1 y NEXA_FIRMA_PUBLICA_2. Sin las dos
+#   sale solo para probar, con la firma de esta máquina, nunca con la de la versión de prueba, y no se puede publicar.
 # - Publicar en Lurveta (para el botón Actualizar de la app) solo pasa si se lanza A MANO con publicar=true, después de
 #   que todas las pruebas pasaron y la APK salió con la firma fija. Usa el secreto NEXA_APP_PUBLICAR_CLAVE, que solo
 #   sirve para publicar (scripts/publicar-apk-nexa.js). No cambia la versión mínima: no bloquea ninguna versión anterior.
@@ -173,6 +175,15 @@ jobs:
           # La clave derivada se enmascara en los registros (la frase ya la enmascara GitHub por ser un secreto)
           if [ -f "$RUNNER_TEMP/firma/nexa-firma.clave" ]; then echo "::add-mask::$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; fi
 
+      - name: Firma de la versión pública (frases NEXA_FIRMA_PUBLICA_1 y NEXA_FIRMA_PUBLICA_2)
+        env:
+          NEXA_FIRMA_PUBLICA_1: ${{ secrets.NEXA_FIRMA_PUBLICA_1 }}
+          NEXA_FIRMA_PUBLICA_2: ${{ secrets.NEXA_FIRMA_PUBLICA_2 }}
+        run: |
+          # 3: falta alguna frase; se compila solo para probar. Cualquier otra falla para la compilación
+          python3 herramientas/firma.py --publica "$RUNNER_TEMP/firma-publica" || { E=$?; [ "$E" = 3 ] || exit "$E"; }
+          if [ -f "$RUNNER_TEMP/firma-publica/nexa-firma.clave" ]; then echo "::add-mask::$(cat "$RUNNER_TEMP/firma-publica/nexa-firma.clave")"; fi
+
       - name: Compilar APK
         env:
           KS: ${{ secrets.NEXA_KEYSTORE_BASE64 }}
@@ -193,28 +204,41 @@ jobs:
           fi
           O=app/build/outputs/apk
           if [ -n "${NEXA_KEYSTORE:-}" ]; then
-            # Las dos que se reparten: sin las piezas de prueba, no depurables y con la misma firma de siempre
-            compilar assemblePruebaRelease assemblePublicaRelease
-            cp $O/prueba/release/app-prueba-release.apk "$RUNNER_TEMP/Nexa.apk"; cp $O/publica/release/app-publica-release.apk "$RUNNER_TEMP/Nexa-publica.apk"
-            touch "$RUNNER_TEMP/firma-fija"
+            # La que se reparte: sin las piezas de prueba, no depurable y con la misma firma de siempre
+            compilar assemblePruebaRelease
+            cp $O/prueba/release/app-prueba-release.apk "$RUNNER_TEMP/Nexa.apk"; touch "$RUNNER_TEMP/firma-fija"
           else
-            compilar assemblePruebaDebug assemblePublicaDebug
-            cp $O/prueba/debug/app-prueba-debug.apk "$RUNNER_TEMP/Nexa.apk"; cp $O/publica/debug/app-publica-debug.apk "$RUNNER_TEMP/Nexa-publica.apk"
+            compilar assemblePruebaDebug; cp $O/prueba/debug/app-prueba-debug.apk "$RUNNER_TEMP/Nexa.apk"
+          fi
+          # La pública, aparte: aquí ya no queda nada de la firma de la de prueba
+          unset NEXA_KEYSTORE NEXA_KEYSTORE_PASSWORD NEXA_KEY_ALIAS NEXA_KEY_PASSWORD
+          if [ -f "$RUNNER_TEMP/firma-publica/nexa-firma.p12" ]; then
+            C="$(cat "$RUNNER_TEMP/firma-publica/nexa-firma.clave")"
+            export NEXA_KEYSTORE="$RUNNER_TEMP/firma-publica/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C"
+            compilar assemblePublicaRelease
+            cp $O/publica/release/app-publica-release.apk "$RUNNER_TEMP/Nexa-publica.apk"; touch "$RUNNER_TEMP/firma-publica-fija"
+            unset NEXA_KEYSTORE NEXA_KEYSTORE_PASSWORD NEXA_KEY_ALIAS NEXA_KEY_PASSWORD
+          else
+            compilar assemblePublicaDebug; cp $O/publica/debug/app-publica-debug.apk "$RUNNER_TEMP/Nexa-publica.apk"
           fi
           ls -la "$RUNNER_TEMP/Nexa.apk" "$RUNNER_TEMP/Nexa-publica.apk"
-          # La llave no sale de esta máquina: se borra apenas termina de compilar
-          rm -rf "$RUNNER_TEMP/firma" "$RUNNER_TEMP/nexa.keystore"
+          # Las llaves no salen de esta máquina: se borran apenas termina de compilar
+          rm -rf "$RUNNER_TEMP/firma" "$RUNNER_TEMP/firma-publica" "$RUNNER_TEMP/nexa.keystore"
 
       - name: Cada APK es la que dice ser
         working-directory: .
         run: |
           G=apps/nexa-android/android/app/build.gradle; T="$ANDROID_HOME/build-tools/36.0.0"
+          huella() { "$T/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256 digest' | sed 's/.*: //'; }
+          for a in Nexa.apk Nexa-publica.apk; do echo "$a: $(huella "$RUNNER_TEMP/$a")"; done
+          # La pública nunca lleva la firma de la de prueba
+          if [ "$(huella "$RUNNER_TEMP/Nexa.apk")" = "$(huella "$RUNNER_TEMP/Nexa-publica.apk")" ] && [ -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::La pública salió con la firma de la versión de prueba"; exit 1; fi
           if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "Sin firma fija: son de prueba y no se pueden publicar"; exit 0; fi
           node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa.apk" $G prueba
+          if [ ! -f "$RUNNER_TEMP/firma-publica-fija" ]; then echo "::notice::La pública es solo para probar: faltan sus dos frases y no se puede publicar"; exit 0; fi
           node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa-publica.apk" $G publica
           # Cruzadas tienen que rechazarse
           if node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa.apk" $G publica || node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa-publica.apk" $G prueba; then echo "::error::Una versión pasó por el canal de la otra"; exit 1; fi
-          for a in Nexa.apk Nexa-publica.apk; do echo "$a: $("$T/apksigner" verify --print-certs "$RUNNER_TEMP/$a" | grep -m1 'SHA-256 digest')"; done
           # El inicio de Lurveta OS y las piezas de prueba no van en la pública
           if "$T/aapt2" dump xmltree --file AndroidManifest.xml "$RUNNER_TEMP/Nexa-publica.apk" | grep -E "com\.lurveta\.os|PruebaOrden"; then echo "::error::La pública trae algo que es solo de la de prueba"; exit 1; fi
 
@@ -237,7 +261,7 @@ jobs:
           NEXA_CANAL: ${{ inputs.canal }}
           CAMBIOS: ${{ inputs.cambios }}
         run: |
-          # Solo con la firma fija: una APK con otra firma no se instala encima de la que ya tiene el teléfono
-          if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::Esta APK no salió con la firma fija (NEXA_FIRMA): no se publica"; exit 1; fi
-          case "$NEXA_CANAL" in prueba) A=Nexa.apk ;; publica) A=Nexa-publica.apk ;; *) echo "::error::Canal desconocido: no se publica"; exit 1 ;; esac
+          # Solo con su firma fija: una APK con otra firma no se instala encima de la que ya tiene el teléfono
+          case "$NEXA_CANAL" in prueba) A=Nexa.apk F=firma-fija ;; publica) A=Nexa-publica.apk F=firma-publica-fija ;; *) echo "::error::Canal desconocido: no se publica"; exit 1 ;; esac
+          if [ ! -f "$RUNNER_TEMP/$F" ]; then echo "::error::Esta APK no salió con su firma fija: no se publica"; exit 1; fi
           node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/$A" apps/nexa-android/android/app/build.gradle "$CAMBIOS"

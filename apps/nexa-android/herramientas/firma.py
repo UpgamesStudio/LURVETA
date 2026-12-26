@@ -13,6 +13,9 @@ Uso (dentro del flujo de GitHub):
     NEXA_FIRMA='la frase' python3 firma.py <carpeta>
         escribe <carpeta>/nexa-firma.p12 (alias «nexa») y <carpeta>/nexa-firma.clave, y muestra solo la huella
         del certificado, que es pública: va dentro de cada APK.
+    NEXA_FIRMA_PUBLICA_1='…' NEXA_FIRMA_PUBLICA_2='…' python3 firma.py --publica <carpeta>
+        lo mismo para la app pública, que tiene su propia firma: sale de dos frases, hacen falta las dos y nunca se usa
+        NEXA_FIRMA en su lugar. Si falta alguna, no escribe nada y termina con 3. Perderlas es no poder actualizarla nunca.
     python3 firma.py --autoprueba
         comprueba, con una frase de ejemplo, que la firma que sale es la de siempre.
 
@@ -26,14 +29,16 @@ import sys
 import tempfile
 
 SAL = b"lurveta-nexa-firma-de-prueba-v1"
+SAL_PUBLICA = b"lurveta-nexa-firma-publica-v1"
+NOMBRE, NOMBRE_PUBLICA = "Nexa, version de prueba", "Nexa"
 E = 65537
 PRIMOS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107,
           109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229]
 MINIMO = 16   # letras de la frase
 
 
-def semilla(frase):
-    return hashlib.scrypt(frase.encode("utf-8"), salt=SAL, n=2 ** 15, r=8, p=1, dklen=64, maxmem=2 ** 27)
+def semilla(frase, sal=SAL):
+    return hashlib.scrypt(frase.encode("utf-8"), salt=sal, n=2 ** 15, r=8, p=1, dklen=64, maxmem=2 ** 27)
 
 
 def chorro(sem, etiqueta, largo):
@@ -115,15 +120,15 @@ SHA256_RSA = sec(oid("1.2.840.113549.1.1.11"), NULO)
 SHA256_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
 
 
-def nombre():
+def nombre(comun):
     def parte(o, texto):
         return der(0x31, sec(oid(o), der(0x0C, texto.encode("utf-8"))))
-    return sec(parte("2.5.4.10", "Lurveta"), parte("2.5.4.3", "Nexa, version de prueba"))
+    return sec(parte("2.5.4.10", "Lurveta"), parte("2.5.4.3", comun))
 
 
-def generar(frase):
+def generar(frase, sal=SAL, comun=NOMBRE):
     """Devuelve (llave en DER PKCS#1, certificado en DER, clave para el almacén)."""
-    sem = semilla(frase)
+    sem = semilla(frase, sal)
     p, q = primo(sem, b"p"), primo(sem, b"q")
     if p < q:
         p, q = q, p
@@ -132,7 +137,7 @@ def generar(frase):
     llave = sec(entero(0), entero(n), entero(E), entero(d), entero(p), entero(q), entero(d % (p - 1)), entero(d % (q - 1)), entero(pow(q, -1, p)))
     publica = sec(RSA, der(0x03, b"\x00" + sec(entero(n), entero(E))))
     vigencia = sec(der(0x17, b"260101000000Z"), der(0x18, b"20560101000000Z"))   # 30 años, fechas fijas
-    cuerpo = sec(der(0xA0, entero(2)), entero(1), SHA256_RSA, nombre(), vigencia, nombre(), publica)
+    cuerpo = sec(der(0xA0, entero(2)), entero(1), SHA256_RSA, nombre(comun), vigencia, nombre(comun), publica)
     k = (n.bit_length() + 7) // 8
     t = SHA256_INFO + hashlib.sha256(cuerpo).digest()
     m = int.from_bytes(b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t, "big")
@@ -152,8 +157,13 @@ def huella(cert):
     return hashlib.sha256(cert).hexdigest()
 
 
-def escribir(frase, carpeta):
-    llave, cert, clave = generar(frase)
+def de_la_publica(una, dos):
+    """Las dos frases, en su orden y sin que se puedan confundir al juntarlas."""
+    return "%d|%s|%s" % (len(una), una, dos)
+
+
+def escribir(frase, carpeta, sal=SAL, comun=NOMBRE):
+    llave, cert, clave = generar(frase, sal, comun)
     os.makedirs(carpeta, exist_ok=True)
     viejo = os.umask(0o077)
     try:
@@ -176,6 +186,20 @@ def escribir(frase, carpeta):
 # habría que desinstalar la app para actualizarla: por eso la prueba la deja fija.
 FRASE_DE_EJEMPLO = "esta frase es solo de ejemplo y no firma nada"
 HUELLA_DE_EJEMPLO = "e749e16f83fc11f075901525350ac5e1c4f228342294c06f8ffb392a727f67a1"
+HUELLA_PUBLICA_DE_EJEMPLO = "deab12942849e35b26046a5b1a5177bed8c9f62e3af4e9f39ea28c2e76dde875"
+
+
+def publica(carpeta):
+    una, dos = (os.environ.get("NEXA_FIRMA_PUBLICA_%d" % i, "").strip() for i in (1, 2))
+    faltan = [n for n, f in (("NEXA_FIRMA_PUBLICA_1", una), ("NEXA_FIRMA_PUBLICA_2", dos)) if not f]
+    if faltan:
+        print("Falta " + " y ".join(faltan) + ": la pública no lleva su firma y no se puede publicar.")
+        return 3
+    if min(len(una), len(dos)) < MINIMO or una == dos:
+        print("Las dos frases de la firma pública tienen que ser distintas y de %d letras o más." % MINIMO)
+        return 1
+    print("Firma de la pública lista. Huella del certificado (pública): " + escribir(de_la_publica(una, dos), carpeta, SAL_PUBLICA, NOMBRE_PUBLICA))
+    return 0
 
 
 def main():
@@ -184,7 +208,13 @@ def main():
         otra = huella(generar(FRASE_DE_EJEMPLO + ".")[1])
         bien = h == HUELLA_DE_EJEMPLO and otra != h
         print(("✓" if bien else "✗") + " firma fija: la frase de ejemplo da la huella de siempre" + ("" if bien else " (salió " + h + ")"))
-        return 0 if bien else 1
+        p = huella(generar(de_la_publica(FRASE_DE_EJEMPLO, FRASE_DE_EJEMPLO + "."), SAL_PUBLICA, NOMBRE_PUBLICA)[1])
+        alreves = huella(generar(de_la_publica(FRASE_DE_EJEMPLO + ".", FRASE_DE_EJEMPLO), SAL_PUBLICA, NOMBRE_PUBLICA)[1])
+        suya = p == HUELLA_PUBLICA_DE_EJEMPLO and p not in (h, otra, alreves)
+        print(("✓" if suya else "✗") + " firma de la pública: la suya, siempre la misma y distinta de la de prueba" + ("" if suya else " (salió " + p + ")"))
+        return 0 if bien and suya else 1
+    if len(sys.argv) == 3 and sys.argv[1] == "--publica":
+        return publica(sys.argv[2])
     if len(sys.argv) != 2:
         print(__doc__)
         return 2

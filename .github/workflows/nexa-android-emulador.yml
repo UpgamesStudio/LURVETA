@@ -152,10 +152,12 @@ jobs:
           compilar() {
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
               C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
-              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug --no-daemon
             else
-              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug assemblePublicaDebug --no-daemon
-            fi
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug --no-daemon
+            fi || return 1
+            # La pública de las pruebas va con la firma de esta máquina, nunca con la de la versión de prueba
+            ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePublicaDebug --no-daemon
           }
           {
             for i in 1 2 3 4 5; do compilar && break; echo "Intento $i fallido"; sleep 60; done
