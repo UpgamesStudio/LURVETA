@@ -81,7 +81,7 @@ public class CreacionActivity extends Activity {
     private void js(String codigo, android.webkit.ValueCallback<String> al) { if (web == null) { if (al != null) al.onReceiveValue(null); return; } web.evaluateJavascript(codigo, al); }
     private static String orden(String como) {
         if (como.matches("pieza:\\d{1,3}")) return "window.nexa3d&&nexa3d.elegir(" + como.substring(6) + ")";
-        if (como.matches("lamina:\\d{1,3}")) return "(()=>{const l=document.querySelectorAll('.l')[" + como.substring(7) + "];l&&l.scrollIntoView({behavior:'smooth',block:'start'})})()";
+        if (como.matches("lamina:\\d{1,3}")) return "(()=>{const l=document.querySelectorAll('.l')[" + como.substring(7) + "];if(!l)return;document.querySelectorAll('.l.g').forEach(x=>x!==l&&x.querySelector('.am').click());l.classList.contains('g')||l.querySelector('.am').click();l.scrollIntoView({behavior:'smooth',block:'start'})})()";
         if (como.matches("abrir|cerrar")) return "(()=>{const s=document.getElementById('abrir');if(!s)return;const a=+s.value,b=" + (como.equals("abrir") ? 100 : 0) + ",t0=performance.now(),f=t=>{let k=Math.max(0,Math.min(1,(t-t0)/800));k=1-Math.pow(1-k,3);s.value=a+(b-a)*k;s.oninput({target:s});if(k<1)requestAnimationFrame(f);else{const n=document.getElementById('bnom');if(n&&(n.getAttribute('aria-pressed')==='true')!==(b>0))n.click()}};requestAnimationFrame(f)})()";   // lámina 19, «Por piezas»: abierto, con sus nombres
         switch (como) {
             case "arriba": return "nexa3d.vista(0,1,.02)"; case "abajo": return "nexa3d.vista(0,-1,.02)"; case "atras": return "nexa3d.vista(-.45,.35,-1)"; case "frente": return "nexa3d.vista(0,.25,1)";
@@ -201,12 +201,12 @@ public class CreacionActivity extends Activity {
     private void ponerWeb(PaginaNexa g) {
         File f = CreacionesNexa.vista(this, id); String cual = f.getName() + f.lastModified(); boolean doc = Creaciones.documento(x().optString("clase"));
         if (web == null) {
-            web = new WebView(this); WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setBlockNetworkLoads(true); s.setGeolocationEnabled(false); s.setSaveFormData(false); s.setJavaScriptCanOpenWindowsAutomatically(false); s.setCacheMode(WebSettings.LOAD_NO_CACHE); web.setBackgroundColor(BG); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            web = new WebView(this); WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setBlockNetworkLoads(true); s.setGeolocationEnabled(false); s.setSaveFormData(false); s.setJavaScriptCanOpenWindowsAutomatically(false); s.setCacheMode(WebSettings.LOAD_NO_CACHE); s.setMinimumFontSize(1); s.setMinimumLogicalFontSize(1); web.setBackgroundColor(BG); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
             web.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
                 @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { String e = r.getUrl().getScheme(); return "data".equals(e) || "blob".equals(e) || "about".equals(e) ? null : new WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0])); }
-                // «Descargar» ya está en los botones de Nexa
-                @Override public void onPageFinished(WebView v, String u) { v.evaluateJavascript("(()=>{const b=document.querySelector('.bajar');if(b){b.previousElementSibling.style.display='none';b.style.display='none'}return 1})()", r -> cargada = true); Registro.i(TAG, "creaciones: se ve"); }
+                // «Descargar» ya está en los botones de Nexa. Con la letra grande, la hoja y las láminas salen ya agrandadas
+                @Override public void onPageFinished(WebView v, String u) { v.evaluateJavascript("(()=>{const b=document.querySelector('.bajar');if(b){b.previousElementSibling.style.display='none';b.style.display='none'}" + (LecturaNexa.porcentaje(CreacionActivity.this) > 100 ? "document.querySelectorAll('.am').forEach(x=>x.click());" : "") + "return 1})()", r -> cargada = true); Registro.i(TAG, "creaciones: se ve"); }
                 @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) { Registro.w(TAG, "creaciones: se cerró el visor"); soltarWeb(); ui.post(CreacionActivity.this::pinta); return true; }
             });
             raiz.addView(web, 1);
