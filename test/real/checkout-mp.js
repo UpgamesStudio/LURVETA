@@ -54,7 +54,9 @@ const { servirRaiz, navegador } = require('./util');
     await p.evaluate(() => { localStorage.setItem('token', 'x'); window.__tocarPayPal = window.__mpOpt = null; return window.UGPagos.pagar(document.getElementById('checkout'), { producto: 'plan:pase30', estado: { monedas: 5000 } }); });
     const lurs = p.locator('[data-ugp="upcoins"]'), texto = p.getByText(Q.texto), si = p.getByRole('button', { name: Q.boton }), no = p.getByRole('button', { name: 'No, no cobrar' });
     const cerrarFiesta = () => p.getByRole('button', { name: '¡Genial!' }).click();
-    await p.waitForFunction(() => window.__tocarPayPal && window.__mpOpt); await p.locator('#mp-test-number').waitFor({ state: 'visible' });
+    // Sin page.waitForFunction: puede usar eval, y la CSP de esta página no lo deja
+    for (let i = 0; i < 60 && !(await p.evaluate(() => !!(window.__tocarPayPal && window.__mpOpt))); i++) await p.waitForTimeout(100);
+    await p.locator('#mp-test-number').waitFor({ state: 'visible' });
     await lurs.focus(); await p.keyboard.press('Enter'); await texto.waitFor({ state: 'visible' });
     assert.equal(await texto.evaluate(x => x === document.activeElement), true, 'el foco va a la pregunta');
     assert.equal(await p.getByRole('group', { name: Q.texto }).count(), 1, 'el lector anuncia la pregunta con sus botones');
