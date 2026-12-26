@@ -1198,6 +1198,7 @@ public class ManosNexa extends AccessibilityService {
         if (emergencia == null || EmergenciaNexa.enCurso) return false;
         AyudaCaso.Estado va = ayudaViva();
         String caso = Ayuda.caso(texto);
+        if (caso.startsWith("recado")) caso = "";      // lo dictado para otra persona se manda como siempre, sin frenarlo ni preguntar de más
         // «¿Qué le digo a mamá?»: lo que sigue es el mensaje para ella, no algo para Nexa
         if (va == null && espera != null && SystemClock.uptimeMillis() < esperaHasta && "texto".equals(espera.optString("falta"))) return false;
         if (va == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return false;

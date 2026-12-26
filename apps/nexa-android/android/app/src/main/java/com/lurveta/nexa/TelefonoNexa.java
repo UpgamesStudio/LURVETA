@@ -132,7 +132,8 @@ public class TelefonoNexa implements ManosNexa.Oyente {
         try {
             AyudaCaso.Estado e = null; JSONObject j = estado == null || estado.isEmpty() ? null : new JSONObject(estado);
             if (j != null) e = new AyudaCaso.Estado(j.optString("paso"), j.optString("n"), j.optBoolean("otra"), j.optBoolean("peligro"), j.optBoolean("vez"));
-            String caso = Ayuda.caso(texto); if (e == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return "";
+            String caso = Ayuda.caso(texto); if (caso.startsWith("recado")) caso = "";
+            if (e == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return "";
             String orden = caso.isEmpty() ? null : Ordenes.entender(texto);
             if (orden != null && orden.contains("\"tipo\":\"llamar\"")) return "";      // pide llamar a alguien: eso va primero, por el camino de siempre
             String[] l = EmergenciaNexa.lineaYPais(actividad);
