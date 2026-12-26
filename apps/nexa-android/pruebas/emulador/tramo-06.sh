@@ -271,7 +271,7 @@ decir 'nexa sera que le preguntas a mamita como sigue' 1
 espera_n 'mensajes: enviado y comprobado' 1 45
 sleep 4
 echo "plan del servidor con la versión de la app: $(grep -c 'POST /nexus/plan frase="sera que le preguntas a mamita como sigue" version="0.6.0"' "$S/servidor-prueba${SUFIJO}.txt" || true)"
-echo "pulidos pedidos al servidor: $(grep -cE 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si (almorzo|salio|llego)"' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vc 'otros=ninguno' || true)"
+echo "pulidos pedidos al servidor: $(grep -cE 'POST /nexus/redactar tipo="pregunta" trato="tu" dicho="si (almorzo|salio|llego)"' "$S/servidor-prueba${SUFIJO}.txt" || true) con otros campos: $(grep 'POST /nexus/redactar' "$S/servidor-prueba${SUFIJO}.txt" | grep -vcE 'otros=(ninguno|ayuda)$' || true)"
 marca 'PLAN CON MODO' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO|plan' 30
 gancho "--es oido 'gracias'" 3
 # 15. Su pedido del 23 de diciembre (punto 4): «pregúntale a Claude…» y que le lea la respuesta. Con un asistente de

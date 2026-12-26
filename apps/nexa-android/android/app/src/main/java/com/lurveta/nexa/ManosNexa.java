@@ -899,6 +899,7 @@ public class ManosNexa extends AccessibilityService {
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.preguntar(texto, alOir, t); }
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
     void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
+    void sueltaPregunta() { if (panel != null) panel.sueltaPregunta(); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
     // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
     private final List<Avisos.Llegada> llegadas = new ArrayList<>();
@@ -1268,7 +1269,7 @@ public class ManosNexa extends AccessibilityService {
     /** Lo contestó el servidor, que reconoció una frase que el teléfono no: sigue igual, y esa vuelta no queda en el hilo. */
     private Hecho ayudaDelServidor(JSONObject r) {
         AyudaCaso.Paso p = r == null || !"ayuda".equals(r.optString("fuente")) || EmergenciaNexa.enCurso || emergencia == null ? null : ApoyoNexa.delServidor(this, r.optJSONObject("ayuda"), r.optString("texto"));
-        if (p == null) return null; conversa.olvida(); ayudaPaso = p; return pasoDeAyuda();
+        if (p == null) return null; conversa.olvida(); ayudaPaso = p; emergencia.yaNoCuida(); return pasoDeAyuda();
     }
     // Lo que pide la tarjeta
     /** Escribió en la tarjeta. Lo que no es de ayuda («¿qué hora es?») sigue por donde siempre. */
@@ -1276,7 +1277,7 @@ public class ManosNexa extends AccessibilityService {
     /** Escrito: se contesta en la tarjeta, sin voz. false: no es de ayuda. */
     boolean apoyoContesta(String texto) {
         if (emergencia == null || EmergenciaNexa.enCurso) return false; String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) { trasRecado(caso); return false; }
-        AyudaCaso.Paso p = ApoyoNexa.oye(this, texto); if (p == null) return false; espera = null;
+        AyudaCaso.Paso p = ApoyoNexa.oye(this, texto); if (p == null) return false; espera = null; emergencia.yaNoCuida();
         ApoyoActivity.mostrar(this, p, true); if (p.marcar != null && !ApoyoActivity.marca(p.marcar)) emergencia.pon(p.marcar);
         if (p.llamarA != null) { paraPanel = true; yaMismo("[" + Ordenes.paso("llamar", "contacto", ApoyoNexa.aQuien(ApoyoNexa.soloElNombre(p.llamarA)), "peligro", "si") + "]"); }
         return true;
@@ -1608,7 +1609,7 @@ public class ManosNexa extends AccessibilityService {
                 }
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
                 if (linea && EmergenciaNexa.siMarca(l)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
-                if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
+                if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(linea && Socorro.duda(l)) && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
                     if (linea && emergencia != null) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", emergencia.sinLinea(t))).toString());
                     boolean guardada = publica && publicacion != null && publicacion.has("luego");
                     if (publica) publicacion = null;

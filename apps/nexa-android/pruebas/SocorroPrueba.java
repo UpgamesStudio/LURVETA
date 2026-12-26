@@ -23,6 +23,8 @@ String[][] donde = { { "co", "us", "America/New_York", "123" }, { "us", "co", "A
         // Un peligro de ahora tampoco hace fila, aunque no diga a quién llamar
         for (String c : new String[] { "no puedo respirar", "me caí y no puedo levantarme", "ay no, llame a la ambulancia", "se está quemando la casa" }) ok("«" + c + "» no espera", Socorro.urgente(c));
         for (String c : new String[] { "sí", "no", "apaga la linterna", "dile a mamita que no puedo respirar de la risa", "estoy ahogada en deudas", "llama a mamita" }) ok("«" + c + "» no es una emergencia", !Socorro.urgente(c));
+        for (String c : new String[] { "no se", "no lo se", "ay no se", "no se la verdad", "ya no se", "no se que hacer", "no se si", "no estoy seguro", "no estoy muy segura", "no tengo idea", "no te oigo", "no te entendi", "no entiendo", "no me acuerdo" }) ok("«" + c + "» no es un «no»", Socorro.duda(c));
+        for (String c : new String[] { "no", "no gracias", "ya no", "no lo pongas", "no se preocupe", "no la llames", "no estoy en peligro", "estoy bien", "no quiero", "si", "", "no se ponga asi", "no senor" }) ok("«" + c + "» sí contesta", !Socorro.duda(c));
         System.out.println("SOCORRO: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

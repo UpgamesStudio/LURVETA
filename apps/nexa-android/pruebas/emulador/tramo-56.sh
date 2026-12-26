@@ -19,7 +19,7 @@ echo "=== LO QUE ESPERA NO SE PIERDE ==="
 # 1. Conecta los audífonos mientras habla con Nexa: no la corta, y al terminar lo hace, una vez
 guarda 'baja el brillo'
 nuevo; hablando; cable 1 2; echo "mientras habla: hechas $(veces 'automáticas: toca ('), brillo $(brillo)"; calla
-espera_n 'automáticas: toca (' 1 30; sleep 8; echo "al terminar: hechas $(veces 'automáticas: toca ('), brillo $(brillo)"; foto e56-1-al-terminar; marca 'ESPERA' "$P" 40
+espera_n 'automáticas: toca (' 1 30; espera_n 'paso: Bajé el brillo' 1 30; sleep 8; echo "al terminar: hechas $(veces 'automáticas: toca ('), brillo $(brillo)"; foto e56-1-al-terminar; marca 'ESPERA' "$P" 40
 # 2. Se quita los audífonos antes de que se pueda: ya no se hace, y queda un aviso
 nuevo; hablando; cable 1 2; cable 0 1; calla; espera_n 'automáticas: no alcancé' 1 30; sleep 2; echo "ya no era así: hechas $(veces 'automáticas: toca ('), brillo $(brillo), avisos $(aviso 'No alcanc')"; marca 'YA NO' "$P" 40
 # 3. Lo que recuerda: sale entero al terminar, una vez

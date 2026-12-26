@@ -251,6 +251,9 @@ final class PanelNexa {
         });
     }
 
+    /** La pregunta suelta que esperaba respuesta ya no vale: lo próximo que se oiga no es para ella. */
+    void sueltaPregunta() { ui.post(() -> { if (alOir == null) return; Registro.i(TAG, "panel: suelta la pregunta de antes"); alOir = null; sinTonoFin = false; });  }
+
     /** Dice algo en voz alta (y lo muestra) sin esperar respuesta. */
     void anunciar(final String texto) { anunciar(texto, null); }
 

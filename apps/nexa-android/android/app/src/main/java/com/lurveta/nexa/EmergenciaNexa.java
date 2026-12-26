@@ -398,14 +398,15 @@ final class EmergenciaNexa {
 
     // ── «Llama a mi mamá, me caí y no puedo levantarme» ── Es una llamada corriente a quien pidió, no la emergencia completa. Solo se mira cómo
     // termina: si no contestó, no llegó a sonar o no pudo hablar, se ofrece la línea. Por WhatsApp no se sabe si contestó: se pregunta
-    private String[] cuidada; private boolean cuidaWa, cuidaSono; private int cuidaVez;
+    private volatile String[] cuidada; private boolean cuidaWa, cuidaSono; private volatile int cuidaVez;
     void cuida(String nombre, String numero, boolean porWhatsApp) {
         if (activa) return;
         cuidada = new String[] { nombre, numero }; cuidaWa = porWhatsApp; cuidaSono = false; llamadaDesde = System.currentTimeMillis();
         final int v = ++cuidaVez; Registro.i(TAG, "emergencia: miro cómo termina la llamada a " + nombre);
         ui.postDelayed(() -> miraCuidada(v, 0), 1500);
     }
-    void yaNoCuida() { ui.post(() -> { cuidaVez++; cuidada = null; }); }
+    /** Se abre o sigue un caso de ayuda: lo de una llamada de antes («¿Pudiste hablar con Camila?», «Camila no contestó. ¿Pongo el 123?») se borra ya, y lo que conteste es de este caso. */
+    void yaNoCuida() { cuidaVez++; cuidada = null; lineaLista(); s.sueltaPregunta(); }
     private void miraCuidada(int v, int seg) {
         if (v != cuidaVez || cuidada == null) return;
         if (activa) { cuidada = null; return; }
@@ -498,7 +499,7 @@ final class EmergenciaNexa {
             if (lineaHasta == 0) { Registro.i(TAG, "emergencia: la callaron, no pone la línea"); return; }      // «cállate» o «cancela» no es silencio: no insiste
             String l = Limites.deVerdad(Parecido.llano(dicho)).trim();
             if (siMarca(l) || Socorro.cual(dicho) > 0) { s.decirEnVoz(marcador()); return; }      // «no, llame a la ambulancia» también es que sí
-            boolean no = l.matches(NO_MARCA), nada = l.isEmpty();
+            boolean no = l.matches(NO_MARCA) && !Socorro.duda(l), nada = l.isEmpty();
             if (!no && !nada && Ordenes.entender(dicho) != null) { lineaLista(); s.pedirDeVoz(dicho); return; }      // «llama a mi mamá»: eso es lo que quiere
             if (!no && !otraVez) { Registro.i(TAG, "emergencia: " + (nada ? "nadie contestó" : "no fue ni sí ni no") + ", pregunta otra vez"); ofrecerLinea(nada ? "No te oí." : "No te entendí.", true); return; }
             if (no) { s.decirEnVoz(sinLinea(dicho)); return; }

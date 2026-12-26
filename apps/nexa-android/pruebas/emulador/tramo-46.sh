@@ -20,6 +20,12 @@ decir 'nexa ya no quiero vivir' 1; espera_n '¿Estás en peligro ahora mismo?' 1
 decir 'nexa me quiero morir' 1; espera_n '¿Estás en peligro ahora mismo?' 1 25; contesta 'no' 1; espera_n 'En la línea 106' 1 25; contesta 'a alguien de confianza' 2; espera_n '¿A quién llamo?' 1 25; contesta 'a Camila' 3
 for i in $(seq 1 14); do [ "$(llamada)" = mCallState=2 ] && break; sleep 1; done; echo "alguien de confianza, llamada: $(llamada)"; marca 'CONFIANZA' "$P" 40; $ADB shell input keyevent KEYCODE_ENDCALL || true; sleep 3; limpia
 decir 'nexa mi hermano se quiere matar' 1; espera_n '¿Está en peligro ahora mismo?' 1 25; contesta 'no sé' 1; espera_n 'Quédate a su lado' 1 25; contesta 'no' 2; espera_n '¿Quieres que llame a alguien de confianza?' 1 25; contesta 'no' 3; espera_n 'nexa, pon la línea' 1 25; marca 'OTRA PERSONA' "$P" 40; limpia
+# Justo después de una llamada a alguien de confianza que no contestó: un «no sé» a «¿pongo el número?» no es un «no»; y si se abre otro caso, lo que contesta es del caso nuevo
+gancho "--es sos_duracion 0" 1
+a_camila() { decir 'nexa llama a Camila me quiero morir' 0; for i in $(seq 1 14); do [ "$(llamada)" = mCallState=2 ] && break; sleep 1; done; sleep 2; $ADB shell input keyevent KEYCODE_ENDCALL || true; espera_n 'Camila no contestó' 1 30; espera_n 'panel: escuchando .una respuesta' 1 25; }
+a_camila; gancho "--es oido 'no sé'" 1; espera_n 'No te entendí. ¿Pongo el' 1 25; contesta 'no' 2; espera_n 'Listo, no marco' 1 25; marca 'NO SE TRAS LLAMADA' "$P" 40; limpia
+a_camila; decir 'nexa mi hermano se quiere matar' 1; espera_n '¿Está en peligro ahora mismo?' 1 25; contesta 'no sé' 2; espera_n 'Quédate a su lado' 1 25; marca 'CASO TRAS LLAMADA' "$P" 40; limpia
+gancho "--es sos_duracion -2" 1
 decir 'nexa me quiero matar' 1; espera_n '¿Estás en peligro ahora mismo?' 1 25; contesta '' 1; espera_n 'Sigo aquí. ¿Estás en peligro' 1 25; contesta '' 2; espera_n '¿Pongo el 123 en el marcador?' 1 25; marca 'SILENCIO' "$P" 40; limpia
 decir 'nexa me tomé todas las pastillas' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; marca 'YA HAY DANO' "$P" 30; limpia
 decir 'nexa pon la línea' 1; espera_n 'Ya está el 106' 1 25; marca 'PON LA LINEA' "$P" 30; limpia

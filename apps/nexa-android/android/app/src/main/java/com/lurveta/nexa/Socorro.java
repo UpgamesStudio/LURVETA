@@ -17,6 +17,8 @@ final class Socorro {
 
     private static final String CENTRO = "(?:hospital|clinica|urgencias|cruz roja|(?:medic|doctor|enfermer)[oa]?s?|centro (?:medico|de salud|de urgencias)|puesto de salud|defensa civil)(?: (?:mas )?cercan[oa]| de turno| de urgencias| de urgencia)?";
     /** ¿Pide un hospital o un médico cualquiera, sin nombre propio? «Mi médico» o «el doctor Pérez» son alguien suyo. */
+    /** «No sé», «no estoy seguro», «no te oí»: empieza por «no» y no es un «no». Con eso se vuelve a preguntar; nunca se da por contestado. */
+    static boolean duda(String llano) { return llano != null && llano.trim().matches("(?:(?:ay|uy|eh|mm+|pues|nexa|la verdad|ya|yo|es que) )*no (?:(?:lo |la )?se(?=$| (?:que|si|cual|como|bien|nada|pero|la verdad|nexa|por|porque|no|yo|ahora|todavia)\\b)|(?:estoy|ando) (?:muy |tan |del todo )?segur[oa]|tengo (?:ni )?(?:idea|claro)|(?:te |le |la |lo )?(?:entiendo|entendi|oigo|oi|escucho|escuche)|sabria|recuerdo|me acuerdo)\\b.*"); }
     static boolean salud(String contacto) { return llano(contacto).matches(ANTES + CENTRO + DESPUES); }
     /** Lo pedido sin sus artículos: «un médico» → «médico». */
     static String sinArticulo(String contacto) { return (contacto == null ? "" : contacto.trim()).replaceAll("(?i)^(?:(?:a|al|la|el|los|las|una|un|unos) )+", ""); }
