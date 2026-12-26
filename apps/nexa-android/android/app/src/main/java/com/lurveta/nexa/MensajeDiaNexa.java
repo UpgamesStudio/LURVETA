@@ -54,13 +54,14 @@ final class MensajeDiaNexa {
             // En las pruebas del emulador solo sale cuando la prueba finge la hora (para no cruzarse con las demás pruebas)
             if (PanelNexa.pruebaOido && pruebaHora < 0) return;
             SharedPreferences p = prefs(m);
+            if (p.getBoolean("apagado", false)) return;
             String hoy = hoy();
             if (!MensajeDia.toca(p.getString("dia", ""), hoy, hora())) return;
             String no = m.mensajeDiaEnContra();
             if (no != null) { Registro.i(TAG, "mensaje del día: ahora no (" + no + "); en el próximo desbloqueo"); return; }
             String[] nuevas = new String[1];
-            int i = MensajeDia.siguiente(p.getString("usadas", ""), System.nanoTime() ^ hoy.hashCode(), nuevas);
-            p.edit().putString("dia", hoy).putString("usadas", nuevas[0]).putInt("hoy", i).apply();
+            int i = MensajeDia.siguiente(p.getString("usadas", ""), System.nanoTime() ^ hoy.hashCode(), temas(m), nuevas);
+            p.edit().putString("dia", hoy).putString("usadas", nuevas[0]).putInt("hoy", i).remove("pedido").apply();
             Registro.i(TAG, "mensaje del día: sale la " + (i + 1) + " de " + MensajeDia.total() + (MensajeDia.deNexa(i) ? " (de Nexa)" : " (de autor)"));
             mostrar(m, i, true);
         } catch (Exception e) { Registro.w(TAG, "mensaje del día: no salió", e); }
@@ -73,12 +74,22 @@ final class MensajeDiaNexa {
         if (hoy().equals(p.getString("dia", "")) && p.getInt("hoy", -1) >= 0 && p.getInt("hoy", -1) < MensajeDia.total()) i = p.getInt("hoy", 0);
         else {
             String[] nuevas = new String[1];
-            i = MensajeDia.siguiente(p.getString("usadas", ""), System.nanoTime(), nuevas);
-            p.edit().putString("dia", hoy()).putString("usadas", nuevas[0]).putInt("hoy", i).apply();
+            i = MensajeDia.siguiente(p.getString("usadas", ""), System.nanoTime(), temas(m), nuevas);
+            p.edit().putString("dia", hoy()).putString("usadas", nuevas[0]).putInt("hoy", i).remove("pedido").apply();
         }
         Registro.i(TAG, "mensaje del día: lo repito (la " + (i + 1) + ")");
         mostrar(m, i, false);
         return MensajeDia.dicho(i);
+    }
+
+    // 0.7, lámina 17-2: los temas escogidos (los de siempre si no ha escogido) y si no quiere más mensajes
+    static String temas(Context c) { String t = prefs(c).getString("temas", ""); return t.isEmpty() ? MensajeDia.SIEMPRE : t; }
+    static void temas(Context c, java.util.Collection<String> t) { StringBuilder b = new StringBuilder(); for (String x : MensajeDia.TEMA) if (t.contains(x)) b.append(b.length() > 0 ? "," : "").append(x); prefs(c).edit().putString("temas", b.toString()).apply(); Registro.i(TAG, "mensaje del día: temas " + b); }
+    static void apagado(Context c, boolean si) { prefs(c).edit().putBoolean("apagado", si).apply(); if (si) Registro.i(TAG, "mensaje del día: apagado"); }
+    /** «Dime una» y «hoy háblame de ciencia»: una nueva ahora, sin cambiar lo escogido. Es también la de hoy, para no darle dos. */
+    static String otra(ManosNexa m, String tema) {
+        SharedPreferences p = prefs(m); String[] nuevas = new String[1]; int i = MensajeDia.siguiente(p.getString("usadas", ""), System.nanoTime(), tema.isEmpty() ? temas(m) : tema, nuevas);
+        p.edit().putString("dia", hoy()).putString("usadas", nuevas[0]).putInt("hoy", i).putString("pedido", tema).apply(); Registro.i(TAG, "mensaje del día: una de " + MensajeDia.temaDe(i, tema.isEmpty() ? temas(m) : tema)); mostrar(m, i, false); return MensajeDia.dicho(i);
     }
 
     /** hablar: si lo dice él mismo (al desbloquear). Al pedirlo, lo dice la respuesta normal de Nexa. */
@@ -135,7 +146,8 @@ final class MensajeDiaNexa {
     private static View armar(final ManosNexa m, int i, boolean seDice) {
         Context c = m;
         // Con el teléfono en oscuro, la tarjeta clara (para que se vea sobre apps oscuras); si no, la oscura de Nexa
-        boolean claro = oscuro(c);
+        // 0.7, lámina 17-3: con la burbuja Papel, la tarjeta también va clara
+        boolean claro = oscuro(c) || estilo == Estilo.PAPEL;
         int fondo = claro ? CR : BG, tinta = claro ? BG : CR, sub = claro ? (clara ? 0xFF3A352F : 0xFF5C564F) : GR, borde = claro ? (clara ? 0xFF6B6660 : 0xFFDDD7CE) : BD, sombra = claro ? 0xFF000000 : 0xFFC8C8C3;
         FrameLayout marco = new FrameLayout(c);
         GradientDrawable s = new GradientDrawable(); s.setCornerRadius(dp(c, 30));
@@ -166,6 +178,10 @@ final class MensajeDiaNexa {
         cabeza.addView(x, new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36)));
         caja.addView(cabeza);
         String fecha = new java.text.SimpleDateFormat("EEEE, d 'de' MMMM", new java.util.Locale("es", "CO")).format(new java.util.Date());
+        // Si escogió temas (o pidió uno), bajo el título va el tema; si no, la fecha de siempre
+        String pedido = hoy().equals(prefs(m).getString("dia", "")) && prefs(m).getInt("hoy", -1) == i ? prefs(m).getString("pedido", "") : "", escogidos = prefs(m).getString("temas", "");
+        if (!pedido.isEmpty() || !escogidos.isEmpty()) fecha = MensajeDia.nombreTema(MensajeDia.temaDe(i, pedido.isEmpty() ? escogidos : pedido));
+        Registro.i(TAG, "mensaje del día: bajo el título: " + (fecha.contains(",") ? "la fecha" : fecha) + (claro ? ", tarjeta clara" : ", tarjeta oscura"));
         TextView f = texto(c, fecha, 13, false, sub);
         LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT); lf.topMargin = -dp(c, 6); lf.leftMargin = dp(c, 26 + 8);
         caja.addView(f, lf);

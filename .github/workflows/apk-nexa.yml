@@ -52,7 +52,7 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba
@@ -75,6 +75,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LuegoPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DiaPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PasePrueba
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EstiloPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GuiaPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TratoPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DeUstedPrueba

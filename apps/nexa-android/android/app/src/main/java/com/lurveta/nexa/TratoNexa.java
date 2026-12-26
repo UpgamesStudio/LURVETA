@@ -124,7 +124,11 @@ final class TratoNexa {
         String falta = e.optString("falta"); if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no|asi no)\\b.{0,20}$")) return decir("si".equals(falta) ? "Listo, no lo puse." : "Listo, queda como estaba.");
         if ("si".equals(falta) && l.matches("^(?:si|claro|dale|hazlo|hagale|listo|ok|okay|bueno|de una|perfecto|esta bien|dejalo asi|asi esta bien|asi|correcto|adelante)\\b.{0,30}$")) return "[" + e.optString("texto") + "]";
         if (l.matches("^(?:cambiar algo|cambiarlo|cambialo|otra hora|otro horario|cambia algo)$")) return "[" + Ordenes.paso(TIPO, "accion", "horario", "que", "cual") + "]";
-        long ahora = System.currentTimeMillis(); String o = Trato.entender(t, ahora, tz()); if (o == null) { String q = l.replaceAll("^(?:mejor|que sea|ponlo|pon|entonces|si pero|no mejor) ", ""); if (Trato.rango(q) != null) o = Trato.entender("contesta por mí " + q, ahora, tz()); else if ("si".equals(falta) && Trato.dias(q) != 0) try { Trato.H h = Trato.H.leer(new JSONObject(e.optString("texto")).optString("h")); if (h != null) { h.dias = Trato.dias(q); h.unDia = 0; o = Ordenes.paso(TIPO, "accion", "horario", "que", "poner", "h", h.guardar(), "canales", ""); } } catch (Exception x) { /* un pedido nuevo */ } }
+        long ahora = System.currentTimeMillis(); String o = Trato.entender(t, ahora, tz()); if (o == null) { String q = l.replaceAll("^(?:mejor|que sea|ponlo|pon|entonces|si pero|no mejor) ", ""); if (Trato.rango(q) != null) {
+            o = Trato.entender("contesta por mí " + q, ahora, tz());
+            // «Mejor de 8 a 6»: cambia la hora, no los días que ya había dicho
+            if (o != null && "si".equals(falta) && Trato.dias(q) == 0) try { Trato.H antes = Trato.H.leer(new JSONObject(e.optString("texto")).optString("h")), h = Trato.H.leer(new JSONObject(o).optString("h")); if (antes != null && h != null && h.unDia == 0) { h.dias = antes.dias; h.unDia = antes.unDia; o = new JSONObject(o).put("h", h.guardar()).toString(); } } catch (Exception x) { /* queda como la dijo */ }
+        } else if ("si".equals(falta) && Trato.dias(q) != 0) try { Trato.H h = Trato.H.leer(new JSONObject(e.optString("texto")).optString("h")); if (h != null) { h.dias = Trato.dias(q); h.unDia = 0; o = Ordenes.paso(TIPO, "accion", "horario", "que", "poner", "h", h.guardar(), "canales", ""); } } catch (Exception x) { /* un pedido nuevo */ } }
         return o == null ? null : "[" + o + "]";
     }
     private static String decir(String t) { return "[" + Ordenes.paso("decir", "texto", t) + "]"; }

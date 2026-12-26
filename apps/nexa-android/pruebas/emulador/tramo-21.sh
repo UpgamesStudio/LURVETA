@@ -56,13 +56,14 @@ echo "versión para la pantalla bloqueada: $(grep -c 'Desbloquea para verlo\|pub
 echo "dicho con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Terminé un encargo')"
 abre_pin() {      # escribe el PIN en el teclado de Android hasta que el celular quede abierto de verdad
   for i in 1 2 3; do
-    $ADB shell input keyevent 224; sleep 1; $ADB shell input keyevent 82; sleep 2; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
+    # Si Nexa ya dejó el teclado del PIN delante, se escribe ahí; si no, se despierta y se abre
+    if [ "${puesto:-}" != si ] || [ $i -gt 1 ]; then $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 2; fi; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 3
     $ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true' || { echo "abierto al intento $i"; return; }
-  done; echo "no abrió"
+  done; echo "no abrió"; $ADB shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|isKeyguardShowing|mDreamingLockscreen" | head -4
 }
 abre_pin; espera_n 'panel: dice «Terminé un encargo' 1 30; sleep 2; gancho "--es oido 'gracias'" 3
 # Con el celular bloqueado se lo pide: no lo lee, pide el PIN, y si la persona lo pone ella misma, sigue y no insiste
-$ADB shell input keyevent 223; sleep 3; decir 'nexa leeme el encargo' 1; espera_n 'Dime tu PIN' 1 25; sleep 2
+$ADB shell input keyevent 223; sleep 3; decir 'nexa leeme el encargo' 1; espera_n 'Dime tu PIN' 1 25; espera_n 'No alcancé a oír el PIN' 1 25; sleep 2; puesto=si
 echo "leído con el celular bloqueado: $($ADB logcat -d -s ManosNexa | grep -c 'encargo leído\|Modelo C es el más')"
 abre_pin; espera_n 'encargo leído' 1 30; sleep 4; gancho "--es oido 'gracias'" 3
 echo "insistió en el PIN: $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Ese PIN no entró')"

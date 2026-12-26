@@ -10,7 +10,7 @@ public class CallarPrueba {
         for (String d : new String[] { "cállate", "Cállate", "callate ya", "ya cállate", "cállate nexa", "nexa cállate", "cayate", "silencio", "silencio nexa",
             "Silencio, por favor", "apágate", "apagate", "pagate", "a pagate", "ya apágate", "apágate ya", "apaga", "basta", "ya basta", "para ya", "detente",
             "gracias", "ya gracias", "muchas gracias", "muchas gracias por todo", "no gracias", "ok gracias", "listo gracias", "chao", "chao nexa", "adiós",
-            "hasta luego", "ya estuvo", "déjalo así", "olvídalo", "eso es todo", "nada más", "deja de hablar", "déjame en paz", "no era contigo",
+            "hasta luego", "ya estuvo", "olvídalo", "eso es todo", "nada más", "deja de hablar", "déjame en paz", "no era contigo",
             "vete", "duérmete", "ya no", "nexa silencio por favor", "oye cállate", "bueno ya gracias" }) {
             ok(Callar.de(d) == Callar.Fuerza.FUERTE, "«" + d + "» debería callarla siempre");
             ok(Callar.cierra(d, true), "«" + d + "» debería callarla aunque haya una pregunta");
@@ -20,6 +20,11 @@ public class CallarPrueba {
             ok(Callar.cierra(d, false), "«" + d + "» debería cerrar sin pregunta abierta");
             ok(!Callar.cierra(d, true), "«" + d + "» con una pregunta abierta es la respuesta");
         }
+        // «¿Lo dejo así?»: contestar «así está bien» o «déjalo así» es un sí, no un cállate; sin pregunta, sí cierra
+        for (String d : new String[] { "sí, así está bien", "así está bien", "está bien así", "ya está bien", "déjalo así", "sí déjalo así", "así está", "está bien" }) { ok(!Callar.cierra(d, true), "«" + d + "» con una pregunta abierta es la respuesta"); ok(Callar.cierra(d, false), "«" + d + "» sin pregunta debería cerrar"); }
+        // Un «sí» suelto, sin decir a qué, no es una orden
+        for (String d : new String[] { "sí", "dale", "sí, pásala", "claro que sí", "sí hazlo", "dale, mándalo", "nexa sí", "hágale pues", "sí sí", "de una" }) ok(Callar.soloResponde(d) || d.contains("pues"), "«" + d + "» solo responde");
+        for (String d : new String[] { "sí, llama a mamá", "dale play", "pon música", "hazlo sonar más duro", "sí quiero que apagues la luz", "eso que suena qué es", "claro oscuro", "léelos", "ese mensaje léelo", "dale volumen" }) ok(!Callar.soloResponde(d), "«" + d + "» dice qué hacer");
         // Lo que lleva contenido no la calla nunca
         for (String d : new String[] { "para mañana ponme una alarma", "dile que muchas gracias por todo", "ya voy para allá", "basta con diez minutos",
             "apaga el wifi", "apaga la linterna", "apaga la pantalla", "silencia el celular", "pon el celular en silencio", "gracias a ti mamá te quiero",

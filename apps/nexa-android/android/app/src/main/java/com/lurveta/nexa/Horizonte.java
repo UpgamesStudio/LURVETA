@@ -246,7 +246,7 @@ final class Horizonte {
         double top = H - kb.a - 72 - ("preguntando".equals(est) ? 36 + sep : 50);
         if (!arr) by.a = cl(kb.a > 0 ? Math.min(casaY, top) : casaY, 70, H - 70);
         String e = est; boolean activa = !("reposo".equals(e) || "banco".equals(e) || "sorda".equals(e) || "dia".equals(e)); act = activa; int L = lado;
-        oculta.a = "banco".equals(e) ? 1 : 0; boolean chica = lleva() && !activa && "reposo".equals(e) && t > asoma; mini.a = chica ? 1 : 0;
+        oculta.a = "banco".equals(e) ? 1 : 0; boolean chica = (lleva() || estilo == Estilo.HILO) && !activa && "reposo".equals(e) && t > asoma; mini.a = chica ? 1 : 0;
         rev.a = lin.a = activa || "dia".equals(e) ? 1 : 0;
         bb.a = activa ? 48 : "sorda".equals(e) ? 40 : 27; bs.a = activa ? 42 : "sorda".equals(e) ? 40 : 34; rx.a = activa ? 24 : "sorda".equals(e) ? 18 : 5;
         if ("reposo".equals(e) && d != null && d.en) { bb.a = 38; rx.a = 14; }
@@ -485,10 +485,10 @@ final class Horizonte {
         c.guardar();
         if (revx > .02) sombra(10, 0, .26 * revx);
         c.empezar(); c.rect(-40, -40, W + 80, HH + 40 + (kbx > 1 ? 0 : 40)); vuelta(N);
-        if (kbx > 1) { c.guardar(); c.recortar(true); c.empezar(); c.rect(-40, -40, W + 80, HH + 40); c.llenar(BG, false); c.restaurar(); }
-        else c.llenar(BG, true);
+        if (kbx > 1) { c.guardar(); c.recortar(true); c.empezar(); c.rect(-40, -40, W + 80, HH + 40); c.llenar(EF, false); c.restaurar(); }
+        else c.llenar(EF, true);
         c.sinSombra();
-        c.guardar(); c.recortarRect(0, 0, W, HH); c.empezar(); vuelta(N); c.trazo(BD, 1); c.restaurar();
+        c.guardar(); c.recortarRect(0, 0, W, HH); c.empezar(); vuelta(N); c.trazo(EB, 1); c.restaurar();
         c.restaurar();
         // La brasa: un hilo ámbar que asoma dentro de la ola cuando la voz la levanta
         if (olas > .03) {
@@ -507,41 +507,43 @@ final class Horizonte {
         // La línea viva
         double linx = lin.x;
         if (linx > .02) {
-            int col = mc(OS, CR, apaga.x); c.alfa(linx); tramo(N, -1, 0, col, 2.3);
-            if ("haciendo".equals(e)) { double hasta = cl(pr.x) * TL; tramo(N, 0, hasta, CR, 2.3); double[] q = en(hasta, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.6, AM); }
+            int col = mc(EG, EA, apaga.x); c.alfa(linx); tramo(N, -1, 0, col, 2.3);
+            if ("haciendo".equals(e)) { double hasta = cl(pr.x) * TL; tramo(N, 0, hasta, EA, 2.3); double[] q = en(hasta, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.6, EP); }
             if ("hecho".equals(e)) {
                 double u = quieto ? 1 : eo(te / .62), h2 = u * TL / 2, bri = 1 - .85 * ss(.75, 1.35, te);
-                tramo(N, 1, h2, mc(CR, AM, bri), 2.3);
-                if (u < .995) for (double l2 : new double[] { h2, -h2 }) { double[] q = en(l2, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, AM); }
+                tramo(N, 1, h2, mc(EA, EP, bri), 2.3);
+                if (u < .995) for (double l2 : new double[] { h2, -h2 }) { double[] q = en(l2, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, EP); }
             }
             boolean gira = "pensando".equals(e) || ("oyendo".equals(e) && !oyeDeVerdad);
             if (gira) {
                 for (int k = 44; k >= 0; k--) {
                     double u = 1 - k / 44.0, l2 = sp - k * 7; if (l2 < 0 && !quieto && !ligera) continue;
                     double[] a2 = en(l2, I0, TL, N), b2 = en(l2 - 7, I0, TL, N); if (a2[2] < .3) continue;
-                    c.alfa(u * linx); c.empezar(); c.mover(b2[0], b2[1]); c.linea(a2[0], a2[1]); c.trazo(mc(OS, AM, u * u), 1.2 + 3.4 * u);
+                    c.alfa(u * linx); c.empezar(); c.mover(b2[0], b2[1]); c.linea(a2[0], a2[1]); c.trazo(mc(EG, AM, u * u), 1.2 + 3.4 * u);
                 }
-                c.alfa(linx); double[] q = en(sp, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, AM);
+                c.alfa(linx); double[] q = en(sp, I0, TL, N); if (q[2] > .3) disco(q[0], q[1], 5.4, EP);
             }
-            if ("oyendo".equals(e) && oyeDeVerdad) { double[] q = en(-(78 + 26 * Math.sin(tt * 1.4)) * (L > 0 ? 1 : -1), I0, TL, N); disco(q[0], q[1], 4.2 + 2.4 * voz, AM); }
-            if ("fallo".equals(e)) { double k = quieto ? 1 : rebote(te / 1.05), ru = quieto ? 1 : eo((te - .35) / 1.1); disco(hor - L * mix(9, 70, ru), mix(by0 + 52, HH - 9, k), 5.4, AM); }
+            if ("oyendo".equals(e) && oyeDeVerdad) { double[] q = en(-(78 + 26 * Math.sin(tt * 1.4)) * (L > 0 ? 1 : -1), I0, TL, N); disco(q[0], q[1], 4.2 + 2.4 * voz, EP); }
+            if ("fallo".equals(e)) { double k = quieto ? 1 : rebote(te / 1.05), ru = quieto ? 1 : eo((te - .35) / 1.1); disco(hor - L * mix(9, 70, ru), mix(by0 + 52, HH - 9, k), 5.4, EP); }
             c.alfa(1);
         }
         // La burbuja, asomada
         double prx = presa.x, x = suelta > .5 ? hor - L * (30 + sxx) : hor - L * (rx.x - 34 * o);
-        if (suelta > .02) { sombra(16, 6, .3); disco(hor - L * (30 + sxx), by0, 27 * suelta, BG); c.sinSombra(); }
-        int col = mc(CR, OS, gris.x); double ga = gc.x * G, vb = 1 - minix;
+        if (suelta > .02) { sombra(16, 6, .3); disco(hor - L * (30 + sxx), by0, 27 * suelta, EF); c.sinSombra(); }
+        int col = mc(EA, EG, gris.x); double ga = gc.x * G, vb = 1 - minix;
         if (vb > .02) {
             c.alfa(vb); double ye = by0 + ("fallo".equals(e) ? -2 : 0);
             aro(x, ye, rr.x * prx, 5.2, gc.x, Math.max(0, gh.x), col);
-            if ("hecho".equals(e) || hablan && !"dia".equals(e)) disco(x, by0, "hecho".equals(e) ? 5.2 : 3.4 + 3 * voz, AM);
-            else if ("reposo".equals(e) || "banco".equals(e) || "preguntando".equals(e) || "dia".equals(e)) disco(x + rr.x * 1.42 * Math.cos(ga), by0 + rr.x * 1.42 * Math.sin(ga), 4.1, AM);
+            if ("hecho".equals(e) || hablan && !"dia".equals(e)) disco(x, by0, "hecho".equals(e) ? 5.2 : 3.4 + 3 * voz, EP);
+            else if ("reposo".equals(e) || "banco".equals(e) || "preguntando".equals(e) || "dia".equals(e)) disco(x + rr.x * 1.42 * Math.cos(ga), by0 + rr.x * 1.42 * Math.sin(ga), 4.1, EP);
             c.alfa(1);
         }
         if (minix > .02) {
-            c.alfa(minix * .85); double mx = hor - L * 4;
-            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 9); c.trazo(BG, 5.5);
-            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 2); c.trazo(CR, 2.6); disco(mx, by0 + 9, 2.2, AM); c.alfa(1);
+            // 0.7, lámina 17: «Hilo» es una rayita de 6 por 40, sin punto. Lo que se toca mide lo mismo que en las demás
+            boolean hilo = estilo == Estilo.HILO && !lleva(); c.alfa(minix * (hilo ? 1 : .85)); double mx = hor - L * (hilo ? 7 : 4);
+            if (hilo) { c.empezar(); c.mover(mx, by0 - 17); c.linea(mx, by0 + 17); c.trazo(EF, 8.4); c.empezar(); c.mover(mx, by0 - 17); c.linea(mx, by0 + 17); c.trazo(col, 6); c.alfa(1); } else {
+            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 9); c.trazo(EF, 5.5);
+            c.empezar(); c.mover(mx, by0 - 13); c.linea(mx, by0 + 2); c.trazo(EA, 2.6); disco(mx, by0 + 9, 2.2, EP); c.alfa(1); }
         }
         if (tacha.x > .02) {
             double k = 11.5 * tacha.x; c.empezar(); c.mover(x - k, by0 - k); c.linea(x + k, by0 + k); c.trazo(AM, 3.4);
@@ -556,16 +558,16 @@ final class Horizonte {
             if (visAcc != null) {
                 double X = xi + (L > 0 ? 20 : 22); zAcc = new double[visAcc.length][];
                 for (int i = 0; i < visAcc.length; i++) {
-                    c.alfa(al0); c.texto(nombreAcc(visAcc[i]), X, lyv + zAtajo * 5.6 / 16.5, zAtajo, CR, 'l');
+                    c.alfa(al0); c.texto(nombreAcc(visAcc[i]), X, lyv + zAtajo * 5.6 / 16.5, zAtajo, ET, 'l');
                     zAcc[i] = new double[] { X - 14, lyv - 27, wAcc[i] + 28, 54 }; X += wAcc[i] + 28;
-                    if (i < visAcc.length - 1) disco(X - 14, lyv, 1.7, OS);
+                    if (i < visAcc.length - 1) disco(X - 14, lyv, 1.7, EG);
                 }
             } else {
                 int k = 0;
                 for (int fi = 0; fi < visLs.size(); fi++) {
                     double X = xi + 20, Y = lyv + visZ * .34 + (fi - (visLs.size() - 1) / 2.0) * renglon;
                     for (String p : visLs.get(fi).split(" ")) {
-                        k++; int cc = visMio || k <= visN ? CR : APAGADA;
+                        k++; int cc = visMio || k <= visN ? ET : EN;
                         c.alfa(al0 * (visMio && k == visN ? nueva() : 1)); c.texto(p, X, Y, visZ, cc, 'l'); X += ancho(p + " ", visZ);
                     }
                 }
@@ -586,7 +588,7 @@ final class Horizonte {
                         c.cerrar(); c.recortar(false); c.rellenoRect(izq ? 0 : W - w * p, yo - hop / 2 - 2, w * p, hop + 4, AM); c.restaurar();
                     }
                 }
-                c.texto(ops[i], izq ? w / 2 - 3 : W - w / 2 + 3, yo + zOp * 6.2 / 18, zOp, p > .55 ? BG : CR, 'c');
+                c.texto(ops[i], izq ? w / 2 - 3 : W - w / 2 + 3, yo + zOp * 6.2 / 18, zOp, p > .55 ? 0xFF09090B : ET, 'c');
                 c.restaurar();
             }
         }

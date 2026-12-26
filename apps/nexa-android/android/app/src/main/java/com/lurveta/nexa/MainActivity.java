@@ -14,6 +14,13 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
         letra();
+        // Atrás: primero la página vuelve a su inicio; si ya está ahí, la app queda guardada, como hacen las demás
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (getBridge() == null) { moveTaskToBack(true); return; }
+                getBridge().getWebView().evaluateJavascript("!!(window.nexaAtras&&window.nexaAtras())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+            }
+        });
     }
 
     /** 0.6.10: el tamaño de la página es el de la letra del teléfono por el elegido en Ajustes. */

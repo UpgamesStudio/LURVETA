@@ -278,6 +278,8 @@
     return escena.ir(p, { foco });
   }
   window.addEventListener('popstate', () => { if (!fuera) return; fuera = false; callar(); dejaDeOir(); if (S.token) verInicio(); });
+  // El botón Atrás de Android lo pregunta la app: vale también cuando a la pantalla se llegó hablando, sin tocar nada (el navegador, sin un toque, se salta ese paso)
+  window.nexaAtras = () => { if (!fuera) return false; fuera = false; callar(); dejaDeOir(); if (S.token) verInicio(); return true; };
   /** Las acciones de la cabecera y del campo de abajo, iguales en todas las pantallas. */
   const base = () => ({
     pendientes: S.noLeidas > 0 || !!(S.agente && S.agente.pendientes.length),

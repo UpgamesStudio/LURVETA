@@ -38,7 +38,7 @@ echo "calendario sin tocar: $([ "$(eventos)" = "$A" ] && echo sí || echo no)"
 marca 'CON EL SI' "$P" 60
 
 # 4. La reunión se corre: avisa una vez, pregunta y con el «sí» pasa lo suyo (lámina 15-2)
-$ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 10) --bind dtend:l:$(ms 14 30)"
+$ADB shell "content update --uri content://com.android.calendar/events/$REU --bind dtstart:l:$(ms 10) --bind dtend:l:$(ms 15)"
 espera_n 'dia: algo se corrió' 1 40; espera_n 'panel: dice «La reunión se corrió' 1 30; sleep 3; foto e26-02-se-corrio
 gancho "--es oido 'sí, pásala'" 1; espera_n 'dia: movido' 1 20; gancho "--es oido 'gracias'" 3
 $ADB shell "content update --uri content://com.android.calendar/events/$REU --bind description:s:nota"; sleep 8

@@ -1446,10 +1446,14 @@ public class ManosNexa extends AccessibilityService {
                 }
                 }
             } catch (Exception ignorada) { /* sigue como un pedido nuevo */ }
+            // 0.7: si preguntó y le contestan solo «déjalo así» o «listo», se queda como estaba: no es un pedido nuevo
+            if (panel != null && Callar.cierra(texto, false)) { panel.callar(texto); return true; }
         }
         // Recién leído un chat: «siguiente», «repite» y «dile que…» hablan de esos mensajes
         String deLectura = deLaLectura(texto);
         if (deLectura != null) return ordenar(deLectura);
+        // 0.7: un «sí» o un «dale» sueltos, sin que ella haya preguntado nada, no son una orden: no van al servidor a que adivine qué hacer
+        if (Callar.soloResponde(texto) && (panel == null || !panel.acabaDePreguntar()) && Ordenes.entender(texto) == null) { Registro.i(TAG, "un «sí» sin pregunta: no hago nada"); try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", "No te estaba preguntando nada. Dime qué hago.")).toString()); } catch (Exception x) { return false; } }
         // 0.6.6: «y ahora el otro», «ese no», «no, a Nati», «súbele más», «¿y mañana?», «repítelo», «mándale eso a mamita»
         String delHilo = conversa.resolver(SystemClock.uptimeMillis(), texto, t2 -> Ordenes.entender(t2) != null);
         if (delHilo != null) {
@@ -2281,7 +2285,8 @@ public class ManosNexa extends AccessibilityService {
             case "emergencia_contacto": return contactoDeEmergencia(a.optString("accion"), a.optString("contacto"));
             case "recordatorio": return recordatorio(a);
             case "programar": return programar(a);
-            case "mensajedia": return new Hecho("mensajedia", true, MensajeDiaNexa.repetir(this));
+            case "mensajedia": return EstiloNexa.mensaje(this, a);
+            case "estilo": return EstiloNexa.hacer(this, a);
             case "actualizar": {
                 if (!ActualizarNexa.activa()) return new Hecho("actualizar", true, "Esta versión de Nexa se actualiza desde la tienda de aplicaciones.");
                 ActualizarNexa.actualizar(this, this::decirEnVozDesdeFuera);
@@ -2525,6 +2530,7 @@ public class ManosNexa extends AccessibilityService {
     void tarjetaCodigo(boolean enLlamada) { if (panel != null) panel.tarjetaCodigo(enLlamada); }
     Hecho faltaVerAvisos(String tipo) { Hecho h = sinAccesoAMensajes(tipo); return h != null ? h : new Hecho(tipo, false, "Todavía no pude ver tus notificaciones. Pídemelo otra vez en un momento."); }
     Mensajes.Chat chatEnLectura() { if (enLectura()) for (Mensajes.Chat c : MensajesNexa.pendientes()) if (c.clave.equals(lecturaClave)) return c; return null; }
+    void noEsperesDe(String tipo) { if (esperaDe(tipo)) espera = null; }
     boolean esperaDe(String tipo) { JSONObject e = espera; return e != null && tipo.equals(e.optString("tipo")) && SystemClock.uptimeMillis() < esperaHasta; }
     void enTrabajo(Runnable r) { if (trabajo != null) trabajo.post(r); }
     int altoDePantalla() { DisplayMetrics d = new DisplayMetrics(); ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(d); return d.heightPixels; }

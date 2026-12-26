@@ -375,12 +375,14 @@ final class PanelNexa {
     private boolean cortadoPorToque;    // la cortaron tocándola: lo que diga después es lo que quiere, no se retoma
 
     /** 0.6.11: callada por la persona. Nada de respuesta ni pregunta: el tono de fin (aunque los tonos estén apagados) y se cierra. */
+    /** ¿Lo último que dijo terminaba en pregunta? */
+    boolean acabaDePreguntar() { return ultimoDicho != null && ultimoDicho.trim().replaceAll("[»\"]+$", "").endsWith("?"); }
     void callar(final String dicho) {
         ui.post(() -> {
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
-            s.soltarEspera();
+            s.soltarEspera(); GuiaNexa.fin(s);
             cerrarCallada();
         });
     }
@@ -1654,7 +1656,14 @@ final class PanelNexa {
 
     /** Lo que se toca en el inicio de Lurveta OS (solo en la versión de prueba): lo mismo que en la burbuja. */
     private final class AlInicio implements InicioNexa.Quien {
-        @Override public void toque() { if (!vetado) toqueDeGafas(); }
+        // El micrófono del inicio nunca la apaga (para eso está «Cancelar»). Si ya estaba oyendo por otro camino, sigue oyendo y se dibuja:
+        // no puede oír sin que se vea. Con la conversación abierta sin tocarla, empieza a oírle a la persona desde ya
+        @Override public void toque() {
+            if (vetado) return; String e = hz == null ? "reposo" : hz.estado();
+            if ("oyendo".equals(e) && !(abierta && alOir == null)) { Registro.i(TAG, "inicio: ya estaba oyendo, sigue y se ve"); InicioNexa.di("oir"); return; }
+            if ("haciendo".equals(e) || "pensando".equals(e)) { toqueDeGafas(); return; }
+            if (abierta) { ui.removeCallbacks(finAbierta); abierta = false; } new AlHorizonte().hablarAhora();
+        }
         @Override public void cancelar() {
             String e = hz == null ? "reposo" : hz.estado(); AlHorizonte p = new AlHorizonte();
             if ("haciendo".equals(e) || "pensando".equals(e)) p.pararAhora(); else { if (hz != null) hz.cerrar(); p.cerrarAhora(); }

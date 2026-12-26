@@ -708,6 +708,10 @@ final class Ordenes {
         String casa = OrdenInicio.entender(Parecido.llano(original));
         if (casa != null) return "[" + casa + "]";
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
+        // 0.7, lámina 17: «ponte en ámbar», «hoy háblame de ciencia», «ya no más de ánimo»
+        String gusto = Estilo.entender(original);
+        if (gusto == null) gusto = MensajeDia.entender(original);
+        if (gusto != null) return gusto;
         // 0.6.11: volver a prender lo último que se apagó («vuelve a prenderlo», «déjalo como estaba»); «deshazlo» sigue siendo de los recordatorios
         if (Parecido.llano(original).matches("^(?:no )?(?:vuelve a (?:prender|encender|activar)(?:lo|la)?|"
             + "(?:prende|enciende|activa)(?:lo|la) otra vez|(?:ponlo|ponla|dejalo|dejala) como estaba|como estaba|arregla lo que apagaste|prende lo que apagaste)(?: (?:otra vez|de nuevo|ya|porfa|por favor))*$"))

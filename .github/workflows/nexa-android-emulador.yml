@@ -57,7 +57,7 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
@@ -80,6 +80,7 @@ jobs:
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LuegoPrueba 2>&1 | tee -a "$O" || echo "PUBLICAR LUEGO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DiaPrueba 2>&1 | tee -a "$O" || echo "DIA ARMADO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PasePrueba 2>&1 | tee -a "$O" || echo "PASE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EstiloPrueba 2>&1 | tee -a "$O" || echo "ESTILO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GuiaPrueba 2>&1 | tee -a "$O" || echo "GUÍA: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TratoPrueba 2>&1 | tee -a "$O" || echo "TRATO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DeUstedPrueba 2>&1 | tee -a "$O" || echo "DE USTED: FALLÓ" >> "$O"
@@ -262,7 +263,7 @@ jobs:
       # La 0.7 usa la mitad de las máquinas a la vez, para no hacer esperar a la versión que está por salir. Empieza por lo más nuevo
       max-parallel: ${{ startsWith(github.head_ref, 'claude/nexa-publica') && 8 || 16 }}
       matrix:
-        tramo: ['16', '18', '24', '25', '26', '27', '20', '22', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
+        tramo: ['16', '18', '24', '25', '26', '27', '28', '20', '22', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -299,6 +300,14 @@ jobs:
           name: nexa-tramo-${{ matrix.tramo }}
           path: ${{ runner.temp }}/salida
           retention-days: 7
+      # Una sola ✗ (o un tramo sin resumen) pone el trabajo en rojo, para que nadie lo dé por bueno sin leerlo
+      - name: Veredicto del tramo ${{ matrix.tramo }}
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/salida"; F="resumen-${{ matrix.tramo }}.txt"; [ "${{ matrix.tramo }}" = "04" ] && F="resumen.txt"
+          [ -s "$F" ] || { echo "El tramo no dejó resumen"; exit 1; }
+          if grep '^✗' "$F"; then echo "Hay comprobaciones en rojo"; exit 1; fi
+          grep -q '^✓' "$F" || { echo "No se comprobó nada"; exit 1; }
 
   resultado:
     name: Resultado
@@ -317,10 +326,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27; do
+            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

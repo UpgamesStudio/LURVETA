@@ -32,7 +32,7 @@ final class LecturaNexa {
     static boolean clara(Context c) { String v = Ajustes.lecturaClara(c); return v.isEmpty() ? altoContraste(c) : "si".equals(v); }
     static int tamano(Context c) { return Lectura.tamano(clara(c), Ajustes.tamanoLetra(c)); }
 
-    static void cargar(Context c) { boolean si = clara(c); Tema.poner(si, Lectura.FACTOR[Lectura.tamano(si, Ajustes.tamanoLetra(c))]); }
+    static void cargar(Context c) { boolean si = clara(c); Tema.poner(si, Lectura.FACTOR[Lectura.tamano(si, Ajustes.tamanoLetra(c))]); EstiloNexa.cargar(c); }
 
     static void clara(Context c, boolean si) { guardar(c, si ? "si" : "no", Lectura.alEncender(si, Ajustes.tamanoLetra(c))); }
     static void tamano(Context c, int i) { guardar(c, null, Math.max(0, Math.min(Lectura.TAMANOS.length - 1, i))); }

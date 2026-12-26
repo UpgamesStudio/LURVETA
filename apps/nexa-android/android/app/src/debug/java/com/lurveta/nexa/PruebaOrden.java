@@ -202,6 +202,7 @@ public class PruebaOrden extends BroadcastReceiver {
                 if ("reiniciar".equals(q)) { MensajeDiaNexa.reiniciar(app); Log.i("ManosNexa", "prueba: mensaje del día olvidado"); }
                 else if (q != null && q.startsWith("hora:")) { MensajeDiaNexa.pruebaHora = Integer.parseInt(q.substring(5)); Log.i("ManosNexa", "prueba: hora fingida " + MensajeDiaNexa.pruebaHora); }
                 else if ("desbloqueo".equals(q) && ManosNexa.viva != null) { Log.i("ManosNexa", "prueba: desbloqueo"); ManosNexa.viva.alDesbloquear(); }
+                else if ("olvida_hoy".equals(q)) app.getSharedPreferences("nexa_mensaje_dia", 0).edit().remove("dia").apply();
                 else if ("cerrar".equals(q) && ManosNexa.viva != null) MensajeDiaNexa.quitar(ManosNexa.viva, true);
                 else if ("estado".equals(q)) Log.i("ManosNexa", "prueba: mensaje del día visible=" + MensajeDiaNexa.visible() + " dia=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("dia", "") + " usadas=" + app.getSharedPreferences("nexa_mensaje_dia", 0).getString("usadas", "").split(",").length);
                 return;
@@ -307,6 +308,8 @@ public class PruebaOrden extends BroadcastReceiver {
             // 0.7: «Tu día» y el informe a su hora, y una pasada por las alertas, sin esperar
             if (i.hasExtra("creador_suena")) { CreadorNexa.alSonar(app, i.getStringExtra("creador_suena"), System.currentTimeMillis()); return; }
             // La hora de la primera que quedó para más tarde, ya
+            if (i.hasExtra("estilo_borrar")) { EstiloNexa.borrar(app); return; }
+            if (i.hasExtra("estilo_estado")) { Log.i("ManosNexa", "prueba: estilo guardado " + Estilo.ID[EstiloNexa.guardado(app)] + ", se ve " + Estilo.ID[Tema.estilo] + ", temas " + MensajeDiaNexa.temas(app)); return; }
             if (i.hasExtra("captura_prueba")) { PanelNexa.capturaDePrueba = i.getStringExtra("captura_prueba").equals("si"); return; }
             if (i.hasExtra("auto_borrar")) { AutomaticasNexa.olvidar(app); return; }
             if (i.hasExtra("pase_borrar")) { PaseNexa.borrar(app); return; }

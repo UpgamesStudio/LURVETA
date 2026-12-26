@@ -316,6 +316,8 @@ final class PaginaNexa extends View {
 
     /** Un marco sin relleno, como el celular de la lámina 15-4. */
     PaginaNexa marco(float x, float y, float w, float h, float r, int color, float ancho) { pinceles.add(c -> { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(ancho * k); p.setColor(color); c.drawRoundRect(new RectF(x(x), y(y), x(x + w), y(y + h)), r * k, r * k, p); }); return this; }
+    /** Un recuadro que se toca entero, como los estilos de la lámina 17-1. */
+    PaginaNexa toca(float x, float y, float w, float h, float r, int color, String d) { R(x, y, w, h, r, color); zona(x, y, w, h, d); return this; }
     /** Una fila con su nombre y un renglón gris, que se puede tocar. */
     PaginaNexa fila(float y, String nombre, String sub, String d) { R(24, y, 342, 72, 24, CA); T(46, y + 32, nombre, true, 19, CR, 'l', 304); T(46, y + 55, sub, false, 15.5f, GR, 'l', 304); zona(24, y, 342, 72, d); return this; }
     /** El interruptor de las láminas 12, 13-5 y 15-4 (50 × 30): encendido en crema, con la bolita oscura y su punto ámbar. */

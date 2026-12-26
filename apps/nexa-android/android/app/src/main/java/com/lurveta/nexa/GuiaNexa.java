@@ -38,7 +38,7 @@ final class GuiaNexa {
 
     static boolean activa() { G x = g; return x != null && SystemClock.uptimeMillis() < x.hasta; }
     /** Se acabó: sin marca y sin mirar los toques. */
-    static void fin(ManosNexa m) { if (g == null) return; g = null; Registro.i(TAG, "guía: termina"); m.ui.post(() -> marcar(m, null)); oir(m, false); }
+    static void fin(ManosNexa m) { if (g == null) return; g = null; m.noEsperesDe(ESPERA); Registro.i(TAG, "guía: termina"); m.ui.post(() -> marcar(m, null)); oir(m, false); }
 
     // ── Lo que se pide ───────────────────────────────────────────────────────────
     private static ManosNexa.Hecho si(String t) { return new ManosNexa.Hecho(TIPO, true, t); }
@@ -172,7 +172,8 @@ final class GuiaNexa {
         final int mio = ++turno[0]; m.ui.postDelayed(() -> { if (mio == turno[0] && g == x && x.espera) m.enTrabajo(() -> mirar(m, x)); }, en);
     }
     private static void mirar(ManosNexa m, G x) {
-        if (g != x || !x.espera || m.ocupado()) return; if (m.vetadaDelante()) { fin(m); return; }
+        if (g != x || !x.espera) return; if (m.ocupado()) { revisar(m, x, 700); return; }      // estaba en algo: el toque no se pierde, se mira apenas termine
+        if (m.vetadaDelante()) { fin(m); return; }
         List<ManosNexa.Nodo> l = m.leer(); if (l.isEmpty()) return; boolean cambio = ManosNexa.huella(l) != x.huella, esta = false; if (!cambio && !x.tocado) return;
         for (ManosNexa.Nodo n : l) if (n.r.equals(x.r) || !x.nombre.isEmpty() && Parecido.llano(nombre(n, l)).equals(Parecido.llano(x.nombre))) esta = true;
         // Un reloj que avanza o un anuncio que cambia no es que la persona lo haya hecho: lo que hay que tocar sigue ahí

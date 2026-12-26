@@ -25,6 +25,7 @@ final class Capacidades {
         new C("cuido", "notificaciones", "leerte códigos y notar estafas", "Leerte los códigos que te mandan, solo con el celular desbloqueado, y decirte si un mensaje tiene señales de estafa", "¿qué código me llegó? · ¿esto es una estafa?"),
         new C("recordatorios", "", "recordarte cosas y citas", "Guardar recordatorios y citas, avisarte a su hora y decirte qué tienes pendiente", "mañana a las 3 tengo que entregar una tarea, recuérdamelo · el 24 de cada mes recuérdame pagar la luz · ya la pagué · ¿qué tengo mañana?"),
         new C("dia", "", "armarte el día", "Armarte el día: junto lo que ya tiene hora y le busco hueco a tus pendientes, sin mover nada hasta que digas «sí»", "¿cómo me organizo hoy? · anota de pendiente entregar la portada · ¿dónde me cabe ir al banco?"),
+        new C("gusto", "", "", "Cambiar cómo me veo y de qué te hablo en el mensaje del día: filosofía, ánimo, naturaleza o ciencia", "ponte en ámbar · ponte como siempre · hoy háblame de ciencia · ya no más de ánimo"),
         new C("rutinas", "", "hacer rutinas", "Hacer varias cosas con una frase, como «buenas noches», o yo sola cuando pase algo: al despertar, con los audífonos, en el carro, al llegar a un lugar o a una hora", "buenas noches · cuando diga modo clase, silencia y baja el brillo · cuando conecte los audífonos, pon mi música · ¿qué rutinas tengo?"),
         new C("ubicacion", "ubicacion", "decirte dónde estás", "Decirte dónde estás, guardar tus lugares y abrir la ruta a un sitio", "¿dónde estoy? · mi casa es aquí · llévame a la casa"),
         new C("camara", "camara", "leer billetes y papeles", "Decirte de cuánto es un billete, leerte un papel y contarte qué tienes al frente", "¿de cuánto es este billete? · léeme este papel · ¿qué tengo al frente?"),
@@ -65,7 +66,7 @@ final class Capacidades {
     /** Lo que se dice en voz alta: una frase, solo con lo que está activo. `faltan`: permisos que no están dados. */
     static String dicho(Collection<String> faltan) {
         List<String> si = new ArrayList<>(), no = new ArrayList<>();
-        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) si.add(c.voz); else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
+        for (C c : TODAS) if (c.requiere.isEmpty() || !faltan.contains(c.requiere)) { if (!c.voz.isEmpty()) si.add(c.voz); } else if (!no.contains(nombre(c.requiere))) no.add(nombre(c.requiere));
         return "En tu celular puedo " + junta(si) + "." + (no.isEmpty() ? "" : " Haría más cosas si me permites " + junta(no) + ".") + " Di «ejemplos» y te digo cómo pedirlo.";
     }
 

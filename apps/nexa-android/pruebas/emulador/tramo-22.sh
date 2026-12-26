@@ -23,10 +23,12 @@ echo "=== 0.6.11 FILA 6: NO HACE NADA SIN UNA ORDEN CLARA ==="
 # Con Ajustes de wifi delante (un interruptor que apaga algo, como el control de la tele), lo que oye sin «nexa» no hace nada
 $ADB shell am start -W -a android.settings.WIFI_SETTINGS > /dev/null 2>&1 || true; sleep 3
 echo "wifi al empezar: $(wifi)"
-decir 'nexa sube el volumen' 1
-espera_n 'conversación: abierta' 1 30
-gancho "--es oido 'y entonces le dije que no fuera'" 1
-espera_n 'no es una orden clara' 1 20
+# Si el emulador se demora y la conversación se cierra por silencio antes de la frase, se abre otra vez (hasta 3 veces)
+for i in 1 2 3; do
+  decir 'nexa sube el volumen' 1; espera_n 'conversación: abierta' $i 30
+  gancho "--es oido 'y entonces le dije que no fuera'" 1; espera_n 'no es una orden clara' 1 8
+  $ADB logcat -d -s ManosNexa | grep -q 'no es una orden clara' && break
+done
 sleep 3
 echo "wifi tras la charla: $(wifi)"
 marca 'CHARLA SIN NEXA' "$F" 30
@@ -34,11 +36,11 @@ marca 'CHARLA SIN NEXA' "$F" 30
 # Con «nexa» delante y una frase que no es una orden, el servidor (que aquí se equivoca a propósito) quiere apagar el wifi:
 # la app no lo apaga, no busca otro camino por la pantalla y lo dice
 decir 'nexa que partido tan bueno' 1
-espera_n 'fin ok' 1 30
+espera_n 'No hice nada' 1 30
 sleep 3
 echo "wifi tras el plan equivocado: $(wifi)"
 decir 'nexa ya ni se que decir' 1
-espera_n 'fin ok' 1 30
+espera_n 'No hice nada' 2 30
 sleep 3
 marca 'PLAN QUE NO LO NOMBRA' "$F" 30
 

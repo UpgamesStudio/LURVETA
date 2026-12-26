@@ -73,11 +73,11 @@ final class AroBurbuja extends View {
         final float w = Math.min(getWidth(), getHeight()), cx = getWidth() / 2f, cy = getHeight() / 2f, u = w / 56f;
         final long t = SystemClock.uptimeMillis() - desde;
         if (!suelto) {
-            punto(c, cx, cy, w / 2f - u, BG);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(BD);
+            punto(c, cx, cy, w / 2f - u, EF);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, u)); p.setColor(EB);
             c.drawCircle(cx, cy, w / 2f - u, p);
         }
-        final int CREMA = tinta == 0 ? CR : tinta, AMBAR = punto == 0 ? AM : punto;      // en una tarjeta ámbar el aro va en negro y el punto en crema
+        final int CREMA = tinta == 0 ? suelto ? CR : EA : tinta, AMBAR = punto == 0 ? suelto ? AM : EP : punto;      // en una tarjeta ámbar el aro va en negro y el punto en crema
         final float k = suelto ? 1.55f : 1f;         // suelto, el dibujo llena la vista
         switch (estado) {
             case OYE: {

@@ -14,7 +14,19 @@ final class Tema {
     /** Cuánto suma el tamaño elegido en Ajustes a la letra del teléfono (1 = nada). */
     static volatile float factor = 1f;
 
+    /** 0.7, lámina 17: el estilo de la burbuja (Estilo.java) y sus colores: relleno, borde, aro, punto, letra, apagado y lo que falta por decir. */
+    static volatile int estilo; static volatile int EF, EB, EA, EP, ET, EG, EN;
+
     static { poner(false, 1f); }
+
+    /** { relleno, aro, punto, borde } de un estilo, para la burbuja y para su muestra en la lámina 17-1. */
+    static int[] colores(int e) {
+        return e == Estilo.PAPEL ? new int[] { CR, BG, clara ? 0xFF9A4E00 : AM, clara ? 0xFF5C564F : 0xFFC9C4BB } : e == Estilo.BRASA ? new int[] { BG, AM, CR, BD } : new int[] { BG, CR, AM, BD };
+    }
+    static synchronized void estilo(int e) {
+        int[] c = colores(estilo = e); boolean papel = e == Estilo.PAPEL; EF = c[0]; EA = c[1]; EP = c[2]; EB = c[3];
+        ET = papel ? BG : CR; EG = papel ? (clara ? 0xFF5C564F : 0xFF8B857C) : OS; EN = papel ? (clara ? 0xFF4A453F : 0xFF6A655E) : APAGADA;
+    }
 
     static synchronized void poner(boolean si, float f) {
         clara = si; factor = f;
@@ -23,6 +35,7 @@ final class Tema {
         CARRIL = si ? 0xFF8F8980 : 0xFF232227; ASA = si ? 0xFF8F8980 : 0xFF3A3940; APAGADA = si ? 0xFFA8A299 : 0xFF8F8980; NOTA = si ? 0xFFDCD6CC : 0xFFA8A299;
         AM2 = si ? 0xFFFFBC73 : 0xFFDB9049; TN = si ? 0xFF1C1004 : 0xFF5A3A18; FONDO_LLAMADA = si ? 0xFF000000 : 0xFF101014;
         VELO = si ? 0xF5000000 : 0xE017161A;
+        estilo(estilo);
     }
 
     /** Con Lectura clara ninguna letra es menor de 18, contando el tamaño elegido. En sp. */

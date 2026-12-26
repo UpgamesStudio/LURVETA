@@ -2,7 +2,7 @@
 R0='=== 0.7 CONTESTO CON HORARIO'
 ok "dice el horario entero y pregunta antes de ponerlo" "tramo '$R0' '--- HORARIO ---' | grep -q 'panel: dice «Contesto por ti en WhatsApp Business y en Lurveta, de lunes a sábado de 9 a. m. a 5 p. m., y al terminar te cuento. ¿Lo dejo así?' && tramo '$R0' '--- HORARIO ---' | grep -q 'prueba: horario ninguno'"
 ok "«mejor de 8 a 6» lo corrige y vuelve a preguntar" "tramo '$R0' '--- HORARIO ---' | grep -q 'de 8 a. m. a 6 p. m.*¿Lo dejo así?'"
-ok "con el «sí» queda" "tramo '$R0' '--- HORARIO ---' | grep -q 'prueba: horario .*,480,1080,0,1'"
+ok "con el «sí» queda" "tramo '$R0' '--- HORARIO ---' | grep -q 'prueba: horario 63,480,1080,0,1'"
 ok "guarda el trato de cada quien y lo repite" "tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'digo tal cual: «el corte vale 20 mil»' && tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'tratos 3\$'"
 ok "«¿cómo le hablas a cada quien?» lo muestra y lo dice" "tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'panel: página «contesto por ti, horario»' && tramo '--- HORARIO ---' '--- TRATO ---' | grep -q 'Laura: de tú, con cariño.*Proveedores: solo recibo el recado'"
 ok "a su hora empieza sola y sin hablar" "tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'contesto: empieza su horario' && tramo '--- TRATO ---' '--- A SU HORA ---' | grep -q 'habló al empezar: 0\$'"

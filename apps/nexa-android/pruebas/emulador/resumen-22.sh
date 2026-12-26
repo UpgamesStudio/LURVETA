@@ -10,7 +10,7 @@ ok "fila 6 · antes de apagar el wifi lo dice y da 3 segundos: con «espera» no
 ok "fila 6 · sin «espera» lo apaga, y «vuelve a prenderlo» lo deshace" "grep -q 'wifi tras apagar: 0' '$E' && grep -q 'wifi tras deshacer: 1' '$E'"
 ok "fila 6 · 18 frases de charla de fondo (su nombre dentro de una frase, la tele, «cállate tú», «apaga eso») con Ajustes del wifi delante: cero acciones" "grep -q 'frases de charla de fondo: 18' '$E' && grep -q 'wifi tras la charla de fondo: 1' '$E' && ! tramo 'APAGAR Y DESHACER ---' 'CHARLA DE FONDO ---' | grep -qE 'paso:|plan:|fin ok|ajuste:'"
 T22="tramo 'CHARLA DE FONDO ---' 'CHARLA CON LA CONVERSACION ABIERTA ---'"
-ok "fila 6 · y con la conversación abierta tras una orden, la charla tampoco hace nada" "[ \$($T22 | grep -cE 'paso: (Subí|El volumen)') -eq 4 ] && [ \$($T22 | grep -c 'no es una orden clara') -eq 4 ] && ! $T22 | grep 'paso:' | grep -vq 'paso: Subí\|paso: El volumen' && ! $T22 | grep -qE 'plan:|ajuste:' && grep -q 'wifi tras la charla abierta: 1' '$E'"
+ok "fila 6 · y con la conversación abierta tras una orden, la charla tampoco hace nada" "[ \$($T22 | grep -cE 'paso: (Subí|El volumen)') -eq 4 ] && [ \$($T22 | grep -c 'no es una orden clara') -eq 4 ] && ! $T22 | grep 'paso:' | grep -vq 'paso: Subí\|paso: El volumen\|paso: No me dijiste qué apagar' && ! $T22 | grep -qE 'plan:|ajuste:' && grep -q 'wifi tras la charla abierta: 1' '$E'"
 ok "fila 6 · «nexa, apaga eso»: como no dijo qué, lo dice y no toca nada" "$T22 | grep -q 'panel: dice «No me dijiste qué apagar'"
 # Fila 7: una sola pregunta, deja contestar y se calla
 B='=== 0.6.11 FILA 7'

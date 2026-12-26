@@ -275,7 +275,7 @@ public class CreadorNexa extends JobService {
             float y = 396; renglon(g, y, "Descargas", "La semana anterior fueron " + Creador.mil(d.optLong("antes")), Creador.mil(total)); y += 80;
             if (gusto != null) { renglon(g, y, "Lo que más gustó", "«" + gusto.optString("titulo") + "»", Creador.mil(gusto.optLong("cuantas"))); y += 80; }
             renglon(g, y, falta == 0 ? "Todo respondido" : "Sin responder", falta == 0 ? "No quedan comentarios" : "Comentarios de esa semana", falta == 0 ? "" : Creador.mil(falta)); y += 80;
-            int min = p(c).getInt("semana", -1); g.P(24, y + 30, (min < 0 ? "Di «los domingos a las 6 dame el informe» y te lo digo sola. " : "Los " + Creador.DIAS_DICHOS[Math.max(0, p(c).getInt("semana_dia", 7) - 1)] + " a " + Creador.horaDicha(min) + ". ") + (min < 0 ? "" : "Son tus números de Lurveta, sin adivinar por qué cambiaron."), false, 16, GR, 342, 23, 'l');
+            int min = p(c).getInt("semana", -1); g.P(24, y + 30, (min < 0 ? "Di «los domingos a las 6 dame el informe» y te lo digo sola. " : "Los " + Creador.DIAS_DICHOS[Math.max(0, p(c).getInt("semana_dia", 7) - 1)] + " a " + Creador.horaDicha(min) + ". ") + (min < 0 ? "" : "Son tus números, sin adivinar el porqué."), false, 16, GR, 342, 23, 'l');
             g.dos(744, "Léemelo", falta > 0 ? "Responder" : "Listo", 68, "dame el informe semanal", falta > 0 ? "léeme los comentarios sin responder" : "listo"); return g;
         }).enApp();
     }
