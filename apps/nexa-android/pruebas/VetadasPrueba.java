@@ -23,7 +23,7 @@ public class VetadasPrueba {
             "com.bbva.netcash", "com.mercadopago.wallet", "com.paypal.android.p2pmobile", "com.binance.dev", "io.metamask", "com.coinbase.android",
             "com.nu.production", "com.rappi.rappipay", "com.google.android.apps.walletnfcrel", "com.bitwarden.x", "com.agilebits.onepassword",
             "com.google.android.apps.authenticator2", "com.azure.authenticator", "com.lulobank.app", "co.movii.app", "com.itau.empresas", "com.bancodebogota.bancamovil" })
-            ok("vetado " + p, p.equals("com.todo1.mobile") || Vetadas.paquete(p));
+            ok("vetado " + p, Vetadas.paquete(p));
         // Apps de dinero por su paquete exacto, también con mayúsculas
         for (String p : new String[] { "com.bcs.retail", "com.avalsolucionesdigitalessa.dale_app_embedded", "com.movilred.subscriber", "com.co.app.unica.latam", "co.com.tuya.app",
             "com.ProteccionApp", "co.com.porvenir.appmobile", "com.bcp.innovacxion.yapeapp", "com.transferwise.android", "com.westernunion.android.mtapp", "com.payoneer.android",
@@ -55,12 +55,25 @@ public class VetadasPrueba {
             ok("web vetada " + d, Vetadas.direccion(d));
         for (String d : new String[] { "https://lurveta.com", "youtube.com/watch?v=1", "es.wikipedia.org/wiki/Banco", "busca el banco de la esquina", "google.com/search?q=bancolombia", "", null })
             ok("web libre " + d, !Vetadas.direccion(d));
+        // Las webs de la lista: ese dominio y sus subdominios
+        for (String d : new String[] { "westernunion.com", "https://www.westernunion.com/co/es/home.html", "yape.com.pe", "wise.com/co", "HTTPS://WISE.COM", "www.bancocajasocial.com", "dale.com.co",
+            "bancoomeva.com.co", "www.tuya.com.co/tarjetas", "co.addi.com", "mapapap.efecty.com.co/personas", "supergiros.com.co", "www.global66.com/co", "banco.itau.co", "www.avvillas.com.co:443/x",
+            "bold.co", "pichincha.com?x=1" })
+            ok("web de la lista " + d, Vetadas.direccion(d));
+        for (String d : new String[] { "yapear.com", "yapear.com.pe", "tuyaescuela.com", "tuya.com", "smart.tuya.com", "dale.com", "otherwise.com", "likewise.com", "mibold.co", "bold.com", "proteccioncivil.gov.co",
+            "yape.com.pe.ejemplo.com", "wise.com.ejemplo.co", "westernunion.ejemplo.com", "dale.com.co.ejemplo.net", "ejemplo.com/wise.com", "com.co", "com", "gov.co", "wikipedia.org", "exito.com",
+            "mercadolibre.com.co", "tigo.com.co", "interrapidisimo.com", "wise words", "yape" })
+            ok("web libre " + d, !Vetadas.direccion(d));
+        for (String d : lista("apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/Vetadas.java", "DOMINIOS")) {
+            ok("web y subdominio " + d, Vetadas.direccion(d) && Vetadas.direccion("https://www." + d + "/inicio"));
+            ok("pegado a otra palabra " + d, !Vetadas.sitio("x" + d) && !Vetadas.sitio(d + ".ejemplo.com") && !Vetadas.sitio(d.substring(d.indexOf('.') + 1)));
+        }
         // Las tres copias (la app, el inicio de Lurveta OS y el servidor) llevan las mismas listas. Se corre desde la raíz del repositorio
         String[] copias = { "apps/nexa-android/android/app/src/main/java/com/lurveta/nexa/Vetadas.java", "apps/lurveta-os-inicio/src/main/java/com/lurveta/os/Vetadas.java", "modulos/nexus/vetadas.js" };
-        for (String l : new String[] { "PAQUETES", "LIBRES", "TRAMOS", "NOMBRES_ENTEROS" }) {
+        for (String l : new String[] { "PAQUETES", "LIBRES", "TRAMOS", "NOMBRES_ENTEROS", "DOMINIOS" }) {
             java.util.Set<String> una = lista(copias[0], l);
             ok("la lista " + l + " no está vacía", una.size() > 5);
-            for (int i = 1; i < copias.length; i++) if (i != 1 || !l.equals("NOMBRES_ENTEROS")) ok("la misma lista " + l + " en " + copias[i], una.equals(lista(copias[i], l)));
+            for (int i = 1; i < copias.length; i++) if (i != 1 || !l.matches("NOMBRES_ENTEROS|DOMINIOS")) ok("la misma lista " + l + " en " + copias[i], una.equals(lista(copias[i], l)));
         }
         for (String p : lista(copias[0], "PAQUETES")) ok("vetado " + p, Vetadas.paquete(p));
         for (String p : lista(copias[0], "LIBRES")) ok("libre " + p, !Vetadas.paquete(p));
