@@ -164,7 +164,8 @@ final class PaseNexa {
             if (!mal.equals("soltado")) { m.proxima = pagina(m, false); return mal.isEmpty() ? si("Ya están aquí. " + resumen(m)) : no("Ya están aquí, pero no pude mirar si hay cambios. Mira el internet."); } }
         Red.Respuesta r = Red.pedir(m, "GET", PAREJA, null, 12000); byte[] comp = de64(r.txt("compromiso"));
         if (r.status != 200 || comp.length != 32 || !r.txt("pubB").isEmpty()) return si("Primero, en el celular que las tiene, di «pasa mis rutinas a mi otro celular». Después dime aquí otra vez «trae mis rutinas».");
-        cerrar(m); final Pareja q = new Pareja(); q.mia = Pase.par(); q.pubB = Pase.publica(q.mia); q.azarB = Pase.azar(16); pareja = q; if (Red.pedir(m, "POST", PAREJA, new JSONObject().put("paso", "llega").put("pub", b64(q.pubB)).put("azar", b64(q.azarB)), 12000).status != 200) { pareja = null; return no("No pude conectarme con tu otro celular. Inténtalo otra vez."); }
+        // Si aquí había quedado un número sin contestar, se olvida sin avisarle al servidor: lo que hay allá ya es el intento nuevo del otro celular
+        olvida(); final Pareja q = new Pareja(); q.mia = Pase.par(); q.pubB = Pase.publica(q.mia); q.azarB = Pase.azar(16); pareja = q; if (Red.pedir(m, "POST", PAREJA, new JSONObject().put("paso", "llega").put("pub", b64(q.pubB)).put("azar", b64(q.azarB)), 12000).status != 200) { pareja = null; return no("No pude conectarme con tu otro celular. Inténtalo otra vez."); }
         long hasta = System.currentTimeMillis() + 25000; while (System.currentTimeMillis() < hasta) { Red.Respuesta x = Red.pedir(m, "GET", PAREJA, null, 8000); byte[] pa = de64(x.txt("pubA")), na = de64(x.txt("azarA")); if (pa.length == 65 && na.length == 16) { q.pubA = pa; q.azarA = na; break; } dormir(1200); }
         if (q.pubA == null) { cerrar(m); return no("Tu otro celular no contestó. Déjalo con la pantalla prendida y empezamos otra vez."); }
         if (!Pase.iguales(comp, Pase.compromiso(q.pubA, q.azarA))) { cerrar(m); Registro.w(TAG, "pase: lo que mostró no es lo que había prometido, no sigo"); return no("Algo no cuadra entre los dos celulares. No pasé nada. Empieza otra vez."); }
@@ -187,7 +188,8 @@ final class PaseNexa {
         new Thread(() -> { long hasta = System.currentTimeMillis() + cuanto; while (System.currentTimeMillis() < hasta && !q.fin && pareja == q) { Red.Respuesta x = Red.pedir(m, "GET", PAREJA, null, 8000); try { if (x.status == 200 && f.ve(x.json)) return; } catch (Exception e) { Registro.w(TAG, "pase: el otro celular mandó algo que no sirve, no sigo", e); q.fin = true; if (pareja == q) pareja = null; Red.pedir(m, "POST", PAREJA, cierra(), 8000); m.decirCuandoPueda("Algo no cuadra con el otro celular. No pasé nada."); return; } dormir(2000); } if (pareja == q && !q.fin) { q.fin = true; pareja = null; Registro.i(TAG, "pase: el otro celular no llegó"); } }).start();
     }
     private static JSONObject cierra() { try { return new JSONObject().put("paso", "cierra"); } catch (Exception e) { return new JSONObject(); } }
-    private static void cerrar(Context c) { Pareja q = pareja; pareja = null; if (q == null) return; q.fin = true; Red.pedir(c, "POST", PAREJA, cierra(), 8000); }
+    private static Pareja olvida() { Pareja q = pareja; pareja = null; if (q != null) q.fin = true; return q; }
+    private static void cerrar(Context c) { if (olvida() == null) return; Red.pedir(c, "POST", PAREJA, cierra(), 8000); }
     private static void dormir(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
     private static ManosNexa.Hecho suenan(ManosNexa m, String id) {
