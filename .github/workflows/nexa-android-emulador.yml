@@ -222,7 +222,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 2
       matrix:
-        tramo: ['66', '65', '71g', '70g', '61', '64']
+        tramo: ['67', '68', '62', '64', '61', '63', '16', '16p', '23p', '66', '65', '71g', '70g']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -292,10 +292,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 66 65 71g 70g 61 64; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 67 68 62 64 61 63 16 16p 23p 66 65 71g 70g; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 66 65 71g 70g 61 64; do
+            for t in 67 68 62 64 61 63 16 16p 23p 66 65 71g 70g; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done

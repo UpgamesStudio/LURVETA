@@ -23,7 +23,7 @@ espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 80; echo "dijo lo
 espera_n 'panel: escuchando' 1 30; gancho "--es oido 'en dos horas'" 1; espera_n 'recordatorios: pospuesto 120' 1 15
 marca 'ENCIENDE EL 28' "$P" 40; listo61
 espera_hora 0228085955; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-2-a-su-hora
-espera_n 'panel: escuchando' 1 30; gancho "--es oido 'ya lo pagué'" 1; espera_n 'recordatorios: listo' 1 15; sleep 3
+espera_n 'panel: escuchando' 1 30; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 1 15; sleep 3
 gancho "--es rec_proximos 1" 1; marca 'EL DE HOY A LAS 9' "$P" 40
 # 2. A las dos horas vuelve la pastilla, que era lo aplazado; lo que ya pagó no revive
 $ADB shell "date 022810562027.40" > /dev/null 2>&1; echo "reloj en: $(fecha)"
@@ -34,7 +34,7 @@ gancho "--es rec_proximos 1" 1; marca 'DOS HORAS DESPUES' "$P" 40
 $ADB shell "date 043008592027.10" > /dev/null 2>&1; echo "reloj en: $(fecha)"
 espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 60; echo "dijo los pasados: $(fecha)"; gancho "--es oido ''" 1
 espera_hora 0430085958; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-4-abril
-gancho "--es oido ''" 1; espera_n 'recordatorios: suena' 4 340; echo "insistió: $(fecha)"; gancho "--es oido 'ya lo pagué'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
+gancho "--es oido ''" 1; espera_n 'recordatorios: suena' 4 340; echo "insistió: $(fecha)"; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
 gancho "--es rec_proximos 1" 1; marca 'ABRIL SIN CONTESTAR' "$P" 60
 # 4. El aparato se reinicia de verdad (vuelve con la fecha de la máquina): los tres siguen guardados
 reinicia; listo61; gancho "--es rec_proximos 1" 1; marca 'TRAS REINICIAR' "$P" 20
