@@ -1,0 +1,5 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/comparar con filtros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+GET /nexus/app/version versión="20" (nada)

@@ -1,0 +1,81 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 12:44 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAABPjxRbloLCSC5/RCKgAFnjg1udkg44c6FPGmWEXem+Hb5YbK+j6Nr2GtTaSB2ygO2LiC0TOHA0ns7Efu18FTDdzP0XhAFVXJ70Ugg0maltwcrVMrjYHIHdsXUCF8NLMYCBJXHSIax3/BTgYX5I5KedKxIG2e1f8ygE3CMFTnx3AU99z9IBvIeuZIP9z9yNL0nSUis60ZJ9pB6n9qaPgP9JXR6ADlIl4ex5/jPqfBWZ2nWjdlqc3CLS0rMGtAxxlfsr7UZZKlBJSHGh9LiJWIgMsIzpKOpeJJZKKZkEytcJlDuZ2T24j/aCLkd1H8xvqcKXhwnZStwnTyBaocFaqEmHbnN205BtvYWYFn2LaUpZK1cCYgOm1k3+CNwXhvUBZ1Ms031GmMbkN1JzYyJtTVt5dPVCzYVcCdOQpyUrgsRYSn+Ni05+ONChHQq+oruWkYpWhI/TPX0MuNUZZ3Js2j52854nCHQr4iP/6hQon91KHYT9fmk2YsPd4mjCLrFXRX1Dpaw0lusaIvSvf/ITwdqWBc80UUIFIhYv3Lqh3y0JOwOb+oVdz+lBmI5+WT5+7wTmzgCPTdOMUJ3d0SjK1bdwEPUk8sWufgmEXxFBgUSVvDkqZfC5v+STtoJZlByd7L9SbV4DyXRHA/SHyKz4pPP442VVLbRG0+cBqdsOZoSDL7RMkhQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f2806001000 as it is in the protected range from 0x7f2766000000 to 0x7f2806200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 25687 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.youtube][com.android.systemui][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== VER LOS PLANES ===
+dicho, delante: mCurrentFocus=Window{2a6e46c u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 12:46:51.419  4805  4805 I ManosNexa: panel: hoja «» bajo «Eso viene con Premium»
+12-26 12:46:51.420  4805  4805 I ManosNexa: panel: dice «Eso viene con Premium, el mismo plan de Lurveta. Los números de cada publicación te los digo siempre.»
+12-26 12:46:54.161  4805  4805 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 12:46:58.235  4805  4805 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 12:47:06.937  4805  4805 I ManosNexa: prueba: web dio "LlamarEscribirBuscarAbrirLeerTraducirPublicarpor WhatsApp o SMSMNexaGira el dial o di «Nexa»Escribe una orden | clase  | ancho 412"
+12-26 12:47:09.220  4805  4805 I ManosNexa: prueba: web, foto lista
+--- DICHO ---
+tocado, delante: mCurrentFocus=Window{2a6e46c u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+12-26 12:47:18.381  4805  4805 I ManosNexa: panel: hoja «» bajo «Eso viene con Avanzado»
+12-26 12:47:18.381  4805  4805 I ManosNexa: panel: dice «Armarte el día viene con Avanzado. Decirte qué tienes hoy es gratis: di «¿qué tengo hoy?».»
+12-26 12:47:24.581  4805  4805 I ManosNexa: panel: dice «Te muestro los planes.»
+12-26 12:47:28.480  4805  4805 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 12:47:36.494  4805  4805 I ManosNexa: prueba: web dio "LlamarEscribirBuscarAbrirLeerTraducirPublicarpor WhatsApp o SMSMNexaGira el dial o di «Nexa»Escribe una orden | clase  | ancho 412"
+12-26 12:47:38.681  4805  4805 I ManosNexa: prueba: web, foto lista
+--- TOCADO ---
