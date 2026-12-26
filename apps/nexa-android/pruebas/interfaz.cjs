@@ -282,7 +282,7 @@ const RESPUESTAS = {
     await foto(p, 'tm-9-1-primera-vez');
     await p.locator('.ob-pantalla:not([inert]) [aria-label="Pedir ayuda"]').click();
     c.prueba('9-1: «Pedir ayuda» arriba, antes de aceptar', (await tel(p)).some(x => x[0] === 'pedirAyuda') && (await cual(p)) === 'terminos');
-    await terminaVoz(p); await p.waitForTimeout(200);
+    await p.waitForTimeout(700); await terminaVoz(p); await p.waitForTimeout(200);     // pedir ayuda cortó la lectura: vuelve a leer la pregunta y solo después vale la tecla
     c.prueba('la tecla vale después de leer la pregunta entera', (await tel(p)).filter(x => x[0] === 'terminosTecla').pop()?.[1] === true);
     c.prueba('con el volumen en cero no vibra si no hace falta', !(await tel(p)).some(x => x[0] === 'terminosVibra'));
 
@@ -313,15 +313,20 @@ const RESPUESTAS = {
     await foto(p, 'tm-doc-terminos');
     await boton(p, 'Volver').click(); await llega(p, 'terminos');
 
-    // 9-5: la voz. Solo la frase entera, con la edad. Lo demás no acepta
-    await boton(p, 'Decirlo').click(); await llega(p, 'terminos-voz'); await foto(p, 'tm-9-5-por-voz');
+    // 9-5: la voz. Solo la frase entera, con la edad. Lo demás no acepta. Tras dos intentos deja los botones: se vuelve a empezar desde la 9-1
+    const nuevaVoz = async () => {
+      if ((await cual(p)) === 'terminos-voz') { await boton(p, 'Ahora no').click(); await llega(p, 'terminos-no'); await boton(p, 'Ver los Términos').click(); await llega(p, 'terminos'); }
+      await boton(p, 'Decirlo').click(); await llega(p, 'terminos-voz');
+    };
+    await nuevaVoz(); await foto(p, 'tm-9-5-por-voz');
     for (const t of ['Sí', 'ok']) await oir(p, t);
     c.prueba('«sí» y «ok» no aceptan, y tras dos veces deja los botones', !posts().length && (await dichos(p)).some(x => /No te entendí\. No has aceptado nada/.test(x)), JSON.stringify((await dichos(p)).slice(-2)));
-    for (const t of ['acepto', 'acepto los términos', 'Sí, acepto los términos y la privacidad']) { await boton(p, 'Decirlo').click().catch(() => {}); await llega(p, 'terminos-voz').catch(() => {}); await oir(p, t); }
-    c.prueba('«acepto», «acepto los términos» o sin la edad no aceptan', !posts().length);
-    await oir(p, 'Nexa, acepta por mí');
-    c.prueba('«Nexa, acepta por mí»: eso lo aceptas tú', !posts().length && (await dichos(p)).some(x => /^Esto lo aceptas tú/.test(x)));
-    await oir(p, 'no acepto'); await llega(p, 'terminos-no');
+    const oyo = () => p.evaluate(() => window.__voz.filter(x => x[0] === 'escuchar').length);
+    let antes = await oyo(); await nuevaVoz(); for (const t of ['acepto', 'acepto los términos']) await oir(p, t);
+    await nuevaVoz(); for (const t of ['Sí, acepto los términos y la privacidad', 'Nexa, acepta por mí']) await oir(p, t);
+    c.prueba('«acepto», «acepto los términos» o sin la edad no aceptan (y sí se oyeron)', !posts().length && (await oyo()) - antes >= 4, String((await oyo()) - antes));
+    c.prueba('«Nexa, acepta por mí»: eso lo aceptas tú', !posts().length && (await dichos(p)).some(x => /^Esto lo aceptas tú/.test(x)), JSON.stringify((await dichos(p)).slice(-3)));
+    await nuevaVoz(); await oir(p, 'no acepto'); await llega(p, 'terminos-no');
     c.prueba('«no acepto» es «Ahora no»', !posts().length);
     c.prueba('9-6 sin aceptar: dice qué sigue, qué espera y que no cambia nada suyo', /Esto sigue funcionando/.test(await texto(p)) && /Esperan a que aceptes/.test(await texto(p)) && /Tu cuenta, tus Lurs, tu saldo y tu plan/.test(await texto(p)), await texto(p));
     await foto(p, 'tm-9-6-sin-aceptar');
