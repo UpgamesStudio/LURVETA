@@ -25,6 +25,7 @@ async function abrir(b, web, { celular = false, vp, dsf, letra = 1, zona = 'Amer
     ...(celular ? { isMobile: true, hasTouch: true, userAgent: UA } : {}), permissions: sinPortapapeles ? [] : ['clipboard-read', 'clipboard-write'] });
   await ctx.addInitScript(([letra, panel, contactos, sinPortapapeles]) => {
     try { localStorage.setItem('lv3app', panel ? '0' : '1'); for (const k of ['upgames_tutorial_done', 'ug_onb_hecho']) localStorage.setItem(k, '1'); localStorage.setItem('lv_banner_planes', String(Date.now())); localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() })); } catch (_) {}
+    if (panel) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); }   // el panel de siempre pide la cuenta para abrirse
     if (letra !== 1) addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${letra * 100}%`; });
     Object.defineProperty(navigator, 'contacts', { configurable: true, value: contactos ? { select: async () => contactos } : undefined });
     if (sinPortapapeles) { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('no')) } }); document.execCommand = () => false; }

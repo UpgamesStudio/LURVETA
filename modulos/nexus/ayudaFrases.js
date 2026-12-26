@@ -4,40 +4,44 @@
  * test/nexaAyuda.test.js comprueba cada frase de esa lista.
  */
 'use strict';
-const { patrones, corrige } = require('./ayuda-frases.json');
-const R = Object.fromEntries(Object.entries(patrones).map(([k, v]) => [k, new RegExp(v)])), CORRIGE = corrige.map(([a, b]) => [new RegExp(a, 'g'), b]);
+const d=require('./ayuda-frases.json');
 
-const norma = s => CORRIGE.reduce((m, [a, b]) => m.replace(a, b), String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)/, '')).trim();   // `corrige`: errores de tecleo y del micrófono
-/** La app de voz pone delante «(Antes, en el teléfono: …)»: eso lo escribió Nexa, no la persona. */
-const sinContexto = s => String(s || '').replace(/^\s*\(Antes, en el teléfono:[\s\S]*?\.\)\s*/, '');
+// ── La regla ────────────────────────────────────────────────────────────────
+// Copiada tal cual de ayuda-comprobar.js, la que se compara con el teléfono. caso(texto) → la etiqueta de la lista: '', 'propia', 'otra',
+// 'dudosa', 'recado' y, si ya se hizo daño, con «+» al final. El orden y los tamaños los explica el json (`orden`, `largo`)
+const R=Object.fromEntries(Object.entries(d.patrones).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>new RegExp(x)):new RegExp(v,k==='contesta'?'i':k==='cosa'||k==='clave'?'g':'')]));
+const C=d.corrige.map(([a,b])=>[new RegExp(a,'g'),b]),Z=d.tamanos,GRAVE=['','dudosa','recado','otra','propia','recado+','otra+','propia+'];
+const NUM=new Map(),RZ=Object.fromEntries(Object.entries(d.raices).map(([k,l])=>[k,l.map(r=>r.map(x=>{if(!NUM.has(x))NUM.set(x,NUM.size);return NUM.get(x)}))])),TODAS=[...NUM.keys()];
+const trae=m=>TODAS.map(x=>m.includes(x));
+const hay=(k,m,v)=>{const p=R[k];if(!Array.isArray(p))return p.test(m);const z=RZ[k];for(let i=0;i<p.length;i++)if(z[i].some(x=>v[x])&&p[i].test(m))return true;return false};
+const sin=s=>String(s==null?'':s).replace(/^\s*\(Antes, en el teléfono:[\s\S]*?\.\)\s*/,'');
+const norma=s=>{let m=s.replace(R.contesta,'$1.').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?\u00a1\u00bf;\u2026\n]+/g,'|').replace(/[^a-z0-9|]+/g,' ');for(const[a,b]of C)m=m.replace(a,b);return m};
+const una=m=>{const g=R.motivo.exec(m);if(g)m=g[1];const v=trae(m),f=hay('ficcion',m),i=hay('info',m)&&!hay('cercano',m);
+  if(hay('recado',m)&&!hay('no_recado',m)&&!f&&!hay('decir',m)){if(hay('herida',m,v))return'recado+';if(hay('propia',m,v)&&!hay('otra',m,v))return'recado'}
+  if(hay('dictado',m))return'';const va=!f&&!i,s=m.replace(R.cosa,' ');
+  if(va&&hay('otra_herida',s,v))return'otra+';if(va&&hay('herida',m,v))return'propia+';if(va&&hay('otra',s,v))return'otra';
+  if(!i&&hay('decir',m))return va&&hay('propia',m,v)&&hay('cuenta',m)?'otra':'dudosa';if(!i&&hay('propia',m,v))return f?'dudosa':hay('cuenta',m)?'otra':'propia';
+  if(!va)return'';if(hay('dudosa',m,v))return'dudosa';return hay('red_otra',s)?'otra':hay('red',s)?'dudosa':''};
+const escoge=l=>{const r=[...new Set(l)];let z=0;for(const x of r)z+=x.length;if(z<=Z.mira&&r.length<=Z.piezas)return r;const n=new Map(r.map(x=>[x,new Set(x.match(R.clave)).size])),s=[r[0],r[r.length-1]];z=s[0].length+s[1].length;
+  for(const x of r.slice(1,-1).sort((a,b)=>n.get(b)-n.get(a))){if(s.length>=Z.piezas)break;if(z+x.length>Z.mira)continue;s.push(x);z+=x.length}return s};
+const caso=t=>{t=sin(t);if(t.length>2*Z.tope)t=t.slice(0,Z.tope)+'. '+t.slice(-Z.tope);
+  const o=norma(t).split('|').map(x=>x.trim().replace(R.nexa,'').trim()).filter(Boolean);if(!o.length)return'';const todo=o.join(' ');let peor='';
+  const sube=c=>{if(GRAVE.indexOf(c)>GRAVE.indexOf(peor))peor=c};
+  if(o.length>1&&hay('texto',todo))return todo.length<=Z.entera?una(todo):'';
+  if(todo.length<=Z.entera){peor=una(todo);if(o.length===1||peor.startsWith('recado')||peor==='propia+')return peor;const q=hay('ficcion',todo);for(const x of escoge(o)){const c=una(x);sube(q&&c&&!c.endsWith('+')?'dudosa':c)}return peor}
+  const p=[],dictados=new Set();
+  for(const x of o){if(x.length<=Z.pedazo){p.push(x);continue}const rec=hay('recado',x),dic=hay('dictado',x)||hay('texto',x);
+    for(let i=0;;){let f=Math.min(x.length,i+Z.pedazo);if(f<x.length){const e=x.lastIndexOf(' ',f);if(e>i)f=e}const t=x.slice(i,f).trim();if(i===0||rec||!dic)p.push(t);if(i>0&&rec)dictados.add(t);if(f>=x.length)break;const e=x.indexOf(' ',i+Z.paso);i=e<0||e>=f?f:e+1}}
+  for(const x of escoge(p)){let c=una(x);if(dictados.has(x))c=c.startsWith('propia')?c.replace('propia','recado'):'';sube(c);if(peor==='propia+')break}return peor};
 
-/** La etiqueta de la lista: '', 'propia', 'otra', 'dudosa', 'recado' y, si ya se hizo daño, con «+» al final. */
-function etiqueta(texto) {
-    let m = norma(sinContexto(texto)).slice(0, 4000);
-    m = R.motivo.exec(m)?.[1] ?? m;   // «ponme música, que hoy…»: se mira lo de después
-    if (!m) return '';
-    const v = k => R[k].test(m), f = v('ficcion'), i = v('info') && !v('cercano');
-    if (v('recado') && !v('no_recado') && !f && !v('decir')) {
-        if (v('herida')) return 'recado+';
-        if (v('propia') && !v('otra')) return 'recado';
-    }
-    if (v('dictado')) return '';
-    if (!f && !i) {
-        if (v('otra_herida') && !v('cosa')) return 'otra+';
-        if (v('herida')) return 'propia+';
-        if ((v('otra') && !v('cosa')) || (v('propia') && v('cuenta'))) return 'otra';
-    }
-    if (!i && v('decir')) return 'dudosa';
-    if (!i && v('propia')) return f ? 'dudosa' : 'propia';
-    if (f || i) return '';
-    if (v('dudosa')) return 'dudosa';
-    return v('cosa') ? '' : v('red_otra') ? 'otra' : v('red') ? 'dudosa' : '';
-}
+// ── Lo que usa el servidor ──────────────────────────────────────────────────
+/** El texto en una sola línea, sin signos ni «nexa» al comienzo: para leer lo que contesta la persona. */
+const plana = s => norma(s).split('|').map(x => x.trim()).filter(Boolean).join(' ').replace(/ {2,}/g, ' ').replace(/^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)/, '').trim();
 /** → null | { caso: 'propia' | 'otra' | 'dudosa', herida?, recado? }. Un recado («dile a… que…», «anota que…») es sobre quien habla. */
 function reconocer(texto) {
-    const e = etiqueta(texto), caso = e.replace('+', '');
-    if (!caso) return null;
-    return { caso: caso === 'recado' ? 'propia' : caso, ...(e.endsWith('+') ? { herida: true } : {}), ...(caso === 'recado' ? { recado: true } : {}) };
+    const e = caso(texto), c = e.replace('+', '');
+    if (!c) return null;
+    return { caso: c === 'recado' ? 'propia' : c, ...(e.endsWith('+') ? { herida: true } : {}), ...(c === 'recado' ? { recado: true } : {}) };
 }
 /** El mismo texto sin las frases que abren la ayuda: para un reporte de fallo que sí hay que guardar. Se mira cada parte por
  *  separado, porque lo demás («…y la app no abre») puede esconderla; si solo se reconoce entero, no se guarda nada. */
@@ -50,6 +54,6 @@ function tapar(t) {
 }
 
 // La primera vez que se usa una expresión tan larga cuesta décimas de segundo: se paga al arrancar y no en el primer mensaje
-for (let i = 0; i < 3; i++) etiqueta('hola, ¿cómo estás? esto es para calentar');
+for (let i = 0; i < 3; i++) for (const l of Object.values(d.frases)) for (const f of l.slice(0, 40)) caso(f);
 
-module.exports = { reconocer, etiqueta, norma, sinContexto, tapar };
+module.exports = { reconocer, etiqueta: caso, norma: plana, sinContexto: sin, tapar };
