@@ -31,7 +31,7 @@ final class Socorro {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"contacto\":\"([^\"]*)\"").matcher(pasos); return m.find() && servicio(m.group(1)) ? 2 : 0;
     }
     private static final java.util.regex.Pattern NOMBRA = java.util.regex.Pattern.compile("bulan|poli[cs]ia|bo[mn]bero|patrulla|paramedic|emergencia|123|911|112|1 2 3|uno dos tres|nueve (?:uno|once)");
-    static int cual(String texto) { return NOMBRA.matcher(llano(texto)).find() ? cual(texto, Ordenes.entender(texto)) : 0; }      // casi ninguna frase lo nombra: no se entiende dos veces
+    static int cual(String texto) { return NOMBRA.matcher(llano(texto)).find() || texto != null && Varias.peligro(texto) != null ? cual(texto, Ordenes.entender(texto)) : 0; }      // casi ninguna frase lo nombra: no se entiende dos veces
     /** Lo que no espera: pedir ayuda o pedir la línea de emergencias. */
     static boolean urgente(String texto) { return Ordenes.esEmergencia(texto) || cual(texto) > 0; }
 

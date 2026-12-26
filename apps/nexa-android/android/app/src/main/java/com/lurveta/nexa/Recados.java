@@ -35,7 +35,8 @@ final class Recados {
     static String entender(String original) {
         String o = original == null ? "" : original.trim().replaceAll("[.]+$", "").trim();
         String antes;
-        do { antes = o; o = o.replaceAll("(?i)^(?:porfa|por favor|oye|mira|a ver|bueno|listo|ahora|entonces|y)[ ,]+", "").replaceAll("(?i)(?<!muchas|mil|que|las|dar)[ ,]+(?:por favor|porfa|porfis|gracias)$", "").trim(); } while (!o.equals(antes));
+        // «Dile que muchas gracias»: esas gracias son el mensaje; las de «dile que ya voy, gracias» son para Nexa
+        do { antes = o; o = o.replaceAll("(?i)^(?:porfa|por favor|oye|mira|a ver|bueno|listo|ahora|entonces|y)[ ,]+", "").replaceAll("(?i)(?<!\\b(?:muchas|muchísimas|muchisimas|mil|tantas|que|las|dar|doy|no|sí|si))[ ,]+(?:por favor|porfa|porfis|gracias)$", "").trim(); } while (!o.equals(antes));
         String l = Ordenes.llano(o);
         if (l.length() != o.length() || l.isEmpty()) return null;
         Matcher x;

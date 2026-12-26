@@ -20,6 +20,9 @@ String[][] donde = { { "co", "us", "America/New_York", "123" }, { "us", "co", "A
         for (String c : new String[] { "hospital", "el hospital", "un hospital", "la cruz roja", "un médico", "una doctora", "un doctor", "urgencias", "a urgencias", "la clínica", "un enfermero", "centro de salud", "el centro médico", "la defensa civil", "un médico por favor", "hospital más cercano", "un médico urgente" }) ok("«" + c + "» es un servicio de salud cualquiera", Socorro.salud(c) && !Socorro.servicio(c));
         for (String c : new String[] { "mi médico", "doctor Pérez", "la doctora Ana", "Hospital San José", "Clínica del Norte", "Mamita", "Medicina legal", "el doctor de mi mamá", "enfermera Luz", "" }) ok("«" + c + "» es alguien suyo", !Socorro.salud(c));
         ok("sin artículo", Socorro.sinArticulo("un médico").equals("médico") && Socorro.sinArticulo("a la cruz roja").equals("cruz roja") && Socorro.sinArticulo("Ana").equals("Ana"));
+        // Un peligro de ahora tampoco hace fila, aunque no diga a quién llamar
+        for (String c : new String[] { "no puedo respirar", "me caí y no puedo levantarme", "ay no, llame a la ambulancia", "se está quemando la casa" }) ok("«" + c + "» no espera", Socorro.urgente(c));
+        for (String c : new String[] { "sí", "no", "apaga la linterna", "dile a mamita que no puedo respirar de la risa", "estoy ahogada en deudas", "llama a mamita" }) ok("«" + c + "» no es una emergencia", !Socorro.urgente(c));
         System.out.println("SOCORRO: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }
