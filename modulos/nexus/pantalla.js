@@ -18,8 +18,10 @@ const MODOS = ['describir', 'traducir', 'preguntar'];
 
 /** → { ok:true, dataUrl, bytes, tipo } o { ok:false, status, code, error } */
 function validarImagen(imagen) {
-    const m = typeof imagen === 'string' && imagen.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!m) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'Manda la captura como imagen JPEG, PNG o WebP.' };
+    // Primero el comienzo y después las letras, buscando una que no sirva: así una foto muy grande no llena la pila de la expresión
+    const c = typeof imagen === 'string' && imagen.slice(0, 40).match(/^data:(image\/(?:jpeg|png|webp));base64,(?=[A-Za-z0-9+/])/);
+    const m = c && [c[0], c[1], imagen.slice(c[0].length)], cola = m ? m[2].slice(-2) : '';
+    if (!m || /[^A-Za-z0-9+/]/.test(m[2].slice(0, m[2].length - (cola === '==' ? 2 : cola.endsWith('=') ? 1 : 0)))) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'Manda la captura como imagen JPEG, PNG o WebP.' };
     const bytes = Math.floor(m[2].length * 3 / 4) - (m[2].endsWith('==') ? 2 : m[2].endsWith('=') ? 1 : 0);
     if (bytes > MAX_BYTES) return { ok: false, status: 413, code: 'IMAGEN_GRANDE', error: 'La captura pesa demasiado (máximo 3 MB). Bájale la calidad e inténtalo de nuevo.' };
     if (bytes < 100) return { ok: false, status: 400, code: 'IMAGEN_INVALIDA', error: 'La captura llegó vacía.' };
