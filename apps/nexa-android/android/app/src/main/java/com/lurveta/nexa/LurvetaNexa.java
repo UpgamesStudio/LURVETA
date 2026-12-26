@@ -36,6 +36,8 @@ final class LurvetaNexa {
     private volatile int leidos;                              // hasta cuál comentario o mensaje se leyó
     private volatile JSONObject porEnviar;                    // { ruta, cuerpo, a } mientras espera el «sí»
     private volatile JSONObject guia;                         // lo que lleva la publicación que se arma hablando
+    private final AvisosLurveta quedan = new AvisosLurveta();  // qué hacer con los avisos que faltan por decir
+    private volatile String contados = "";
 
     LurvetaNexa(ManosNexa m) { this.m = m; }
 
@@ -134,13 +136,15 @@ final class LurvetaNexa {
         if (leidos >= comentarios.length()) return di("No hay más comentarios.");
         List<String[]> l = new ArrayList<>();
         int desde = leidos;
-        for (; leidos < Math.min(desde + 3, comentarios.length()); leidos++) { JSONObject c = comentarios.optJSONObject(leidos); l.add(new String[] { c.optString("quien"), c.optString("publicacion"), c.optString("texto") }); }
+        for (; leidos < Math.min(desde + 3, comentarios.length()); leidos++) { JSONObject c = comentarios.optJSONObject(leidos); l.add(new String[] { c.optString("quien"), c.optString("publicacion"), c.optString("texto") }); quedan.oyo(c.optString("quien"), c.optString("itemId"), c.optString("fecha")); }
         return di(EnLurveta.leidos(l, desde, comentarios.length(), primero)).reservado("leí " + l.size() + " comentario(s) de Lurveta");
     }
     private ManosNexa.Hecho mensajes(JSONObject a) throws Exception {
         JSONObject r = pedir("GET", "/nexus/lurveta/mensajes", null);
         personas = r.optJSONArray("personas") == null ? new JSONArray() : r.optJSONArray("personas");
         hablamosDe("mensajes");
+        // El servidor dice el último mensaje de los cuatro primeros
+        for (int i = 0; i < Math.min(4, personas.length()); i++) { JSONObject x = personas.getJSONObject(i), u = x.optJSONObject("ultimo"); if (u != null) quedan.oyo(x.optString("quien"), "", u.optString("fecha")); }
         return di(r.optString("texto")).reservado("leí los mensajes de Lurveta: " + r.optInt("total"));
     }
 
@@ -238,51 +242,99 @@ final class LurvetaNexa {
 
     // ── Avisos en voz alta ──────────────────────────────────────────────────────
     private ManosNexa.Hecho avisos(String modo) throws Exception {
-        if (modo.equals("apagar")) { Ajustes.lurvetaVoz(m, false); ui.removeCallbacks(sondeo); return di("Listo, ya no te digo los avisos de Lurveta."); }
+        cuenta();      // si acaba de entrar otra, lo que pida es para la suya
+        if (modo.equals("apagar")) { Ajustes.lurvetaVoz(m, false); return di("Listo, ya no te digo los avisos de Lurveta."); }
         if (modo.equals("prender")) {
             Ajustes.lurvetaVoz(m, true); Ajustes.lurvetaCursor(m, System.currentTimeMillis());
             programar(CADA);
             return di("Listo, te digo en voz alta los comentarios, mensajes, seguidores y descargas de Lurveta. Reviso cada dos minutos, hasta que me digas «ya no me avises de Lurveta».");
         }
-        JSONArray l = pedir("GET", "/nexus/lurveta/avisos", null).optJSONArray("avisos");
-        String t = EnLurveta.junta(nuevos(l, true));
+        // Lo que faltaba por decir también va aquí, aunque sea de antes: al pedirlos, se dan por dichos
+        boolean voz = Ajustes.lurvetaVoz(m);
+        long desde = Ajustes.lurvetaCursor(m);
+        boolean viejo = voz && desde > 0 && desde < System.currentTimeMillis() - 24 * 3600_000L;
+        JSONObject r = pedir("GET", "/nexus/lurveta/avisos" + (viejo ? "?desde=" + desde : ""), null);
+        String t = EnLurveta.junta(nuevos(r.optJSONArray("avisos"), false));
+        synchronized (quedan) { long c = r.optLong("cursor"); if (voz && c > Ajustes.lurvetaCursor(m)) Ajustes.lurvetaCursor(m, c); }
         return di(t.isEmpty() ? "No tienes avisos nuevos en Lurveta." : t);
     }
-    private static List<String[]> nuevos(JSONArray l, boolean sinVer) {
+    /** Los que la persona no ha leído. solos: los va a decir Nexa por su cuenta, y entonces tampoco van los que ya le leyó. */
+    private List<String[]> nuevos(JSONArray l, boolean solos) {
         List<String[]> s = new ArrayList<>();
-        for (int i = 0; l != null && i < l.length(); i++) { JSONObject x = l.optJSONObject(i); if (x != null && !(sinVer && x.optBoolean("leida"))) s.add(new String[] { x.optString("tipo"), x.optString("titulo"), x.optString("decir"), x.optBoolean("urgente") ? "1" : "" }); }
+        for (int i = 0; l != null && i < l.length(); i++) {
+            JSONObject x = l.optJSONObject(i);
+            if (x == null || x.optBoolean("leida") || solos && !quedan.falta(false, x.optString("tipo"), x.optString("titulo"), x.optString("quien"), x.optString("itemId"), x.optString("fecha"))) continue;
+            s.add(new String[] { x.optString("tipo"), x.optString("titulo"), x.optString("decir"), x.optBoolean("urgente") ? "1" : "" });
+        }
         return s;
     }
     /** Al arrancar el servicio: si estaban encendidos, siguen. */
-    void arrancar() { if (Ajustes.lurvetaVoz(m)) programar(20000); }
+    void arrancar() { cuenta(); programar(20000); }
     void parar() { ui.removeCallbacks(sondeo); }
     private void programar(long ms) { ui.removeCallbacks(sondeo); ui.postDelayed(sondeo, ms); }
+    private String cuenta() { return cuenta(m, quedan); }
+    /** Lo llama Ajustes.sesion antes de guardar otra: así se sabe si al actualizar había una sesión abierta, aunque entren enseguida. */
+    static void antesDeEntrar(android.content.Context c) { cuenta(c, new AvisosLurveta()); }
+    /**
+     * La huella de la cuenta abierta. Si entró otra, los avisos quedan como ella los tenía (apagados si es nueva) y se cuentan desde ahora: ni lo que
+     * faltaba de la anterior, ni de golpe todo lo que le llegó a esta mientras no estaba. Cerrar la sesión borra el usuario y la sesión; una sesión
+     * que no se pudo leer un momento conserva el usuario, y esa no cuenta como cerrada.
+     */
+    private static synchronized String cuenta(final android.content.Context c, AvisosLurveta quedan) {
+        final android.content.SharedPreferences p = c.getApplicationContext().getSharedPreferences("nexa_lurveta", android.content.Context.MODE_PRIVATE);
+        String u = Ajustes.usuario(c).trim().toLowerCase(java.util.Locale.ROOT), de = u.isEmpty() ? "" : Integer.toHexString(("lurveta|" + u).hashCode());
+        boolean antes = Ajustes.lurvetaVoz(c);
+        Boolean voz = quedan.entra(de, antes, new AvisosLurveta.Guardado() {
+            @Override public String lee(String que) { return p.getString(que, ""); }
+            @Override public void pon(String que, String vale) { p.edit().putString(que, vale).apply(); }
+        });
+        if (voz != null) {
+            Ajustes.lurvetaVoz(c, voz); Ajustes.lurvetaCursor(c, System.currentTimeMillis());
+            if (!de.isEmpty() || antes) Registro.i(TAG, de.isEmpty() ? "lurveta: no hay sesión abierta; los avisos quedan apagados" : "lurveta: entró otra cuenta; sus avisos " + (voz ? "siguen prendidos" : "están apagados"));
+        }
+        return de;
+    }
     private final Runnable sondeo = new Runnable() {
         @Override public void run() {
-            if (!Ajustes.lurvetaVoz(m) || Ajustes.token(m).isEmpty()) return;
+            programar(CADA);
+            final String de = cuenta();
+            if (Ajustes.token(m).isEmpty() || !Ajustes.lurvetaVoz(m)) return;
+            final long desde = Ajustes.lurvetaCursor(m), pedido = SystemClock.elapsedRealtime();
             new Thread(() -> {
                 try {
-                    JSONObject r = pedir("GET", "/nexus/lurveta/avisos?desde=" + Ajustes.lurvetaCursor(m), null);
+                    JSONObject r = pedir("GET", "/nexus/lurveta/avisos?desde=" + desde, null);
                     final List<String[]> l = nuevos(r.optJSONArray("avisos"), true);
-                    long c = r.optLong("cursor");
-                    if (c > 0) Ajustes.lurvetaCursor(m, c);
-                    if (!l.isEmpty()) {
-                        Registro.i(TAG, "lurveta: " + l.size() + " aviso(s) para decir");
-                        final String t = EnLurveta.junta(l);
-                        m.cuido.cuandoPueda(() -> {
-                            if (m.enUnaLlamada()) return false;
-                            if (m.bloqueado()) { m.decirEnVoz("Te llegó algo de Lurveta. Desbloquea y te lo digo."); return false; }
-                            hablamosDe(EnLurveta.temaDe(l));
-                            comentarios = new JSONArray(); personas = new JSONArray();
-                            m.decirEnVoz(t);
-                            return true;
-                        }, "lurveta");
+                    final long hasta = r.optLong("cursor");
+                    if (l.isEmpty()) {      // nada por decir: lo que venía ya lo leyó. Si mientras tanto se dijeron, el cursor ya es otro
+                        if (hasta > 0 && vigente(de)) synchronized (quedan) { if (Ajustes.lurvetaCursor(m) == desde) Ajustes.lurvetaCursor(m, hasta); }
+                        return;
                     }
+                    String van = desde + "|" + hasta + "|" + l.size();
+                    if (!van.equals(contados)) { contados = van; Registro.i(TAG, "lurveta: " + l.size() + " aviso(s) para decir"); }
+                    // El cursor no se mueve todavía. En silencio no se dicen; la próxima consulta los vuelve a traer
+                    if (!m.callado()) m.cuido.cuandoPueda(() -> decirQuedan(l, desde, hasta, pedido, de), "lurveta");
                 } catch (Exception ignorada) { /* sin red o sin sesión: se mira en la próxima */ }
-                programar(CADA);
             }).start();
         }
     };
+    private boolean vigente(String de) { return !Ajustes.token(m).isEmpty() && de.equals(cuenta()) && Ajustes.lurvetaVoz(m); }
+    /** true si ya no hay nada que esperar con este grupo. */
+    private boolean decirQuedan(List<String[]> l, long desde, long hasta, long pedido, String de) {
+        boolean sigue = vigente(de);           // antes de tomar `quedan`: por dentro toma otra llave. Si la cuenta cambia, cambia el cursor
+        synchronized (quedan) {
+            switch (quedan.paso(desde, Ajustes.lurvetaCursor(m), sigue, m.enUnaLlamada(), m.bloqueado(), SystemClock.elapsedRealtime() - pedido)) {
+                case SOLTAR: return true;
+                case ESPERAR: return false;
+                case AVISAR: m.decirEnVoz("Te llegó algo de Lurveta. Desbloquea y te lo digo."); return false;
+                case MIRAR: programar(0); return true;
+                default: Ajustes.lurvetaCursor(m, hasta);      // desde aquí cuentan como dichos: otra consulta no los repite
+            }
+        }
+        hablamosDe(EnLurveta.temaDe(l));
+        comentarios = new JSONArray(); personas = new JSONArray();
+        m.decirEnVoz(EnLurveta.junta(l));
+        return true;
+    }
     /** Pruebas: mira ya. */
     void sondearYa() { programar(0); }
 
