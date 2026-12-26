@@ -7,7 +7,10 @@ APK="$1"; FOTOS="$2"; S="$3"; mkdir -p "$S"; R="$S/resumen-mano.txt"; : > "$R"; 
 . "$(dirname "$0")/../../lurveta-os-inicio/pruebas/android.sh"
 no() { [ "$1" = 0 ] && echo 1 || echo 0; }
 ojo() { adb shell am broadcast -n $P/com.lurveta.os.ManoReceiver "$@" > /dev/null; }
-adb root > /dev/null 2>&1; sleep 3; adb wait-for-device; adb install -r -g "$APK" | tail -1
+adb root > /dev/null 2>&1; sleep 3; adb wait-for-device; 
+# El inicio del propio emulador a veces no responde al arrancar y su aviso tapa la pantalla. Se ocultan los avisos; si la que se traba es la nuestra, se mira al final
+adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell input keyevent 3; sleep 5
+adb install -r -g "$APK" | tail -1
 for f in "$FOTOS"/*.jpg; do n=$(basename "$f"); adb push "$f" /data/local/tmp/ > /dev/null; adb shell "chmod 644 /data/local/tmp/$n; run-as $P sh -c 'mkdir -p files; cat /data/local/tmp/$n > files/$n'"; done
 L="$(cd "$FOTOS"; ls *.jpg | tr '\n' ',' | sed 's/,$//')"; adb logcat -c; ojo --es que ojo --es fotos "$L"; espera BANCO 'ojo: (fin|falla)' 90 > /dev/null; adb logcat -d -s BANCO | grep 'ojo:' | tee "$S/ojo.txt"
 v() { grep -oE "ojo: $1.jpg mano [0-9.]+" "$S/ojo.txt" | grep -oE '[0-9.]+$'; }
@@ -37,4 +40,5 @@ if [ -f "$FOTOS/mano.mp4" ]; then
 fi
 es "no guardó ninguna imagen" "$(no "$(adb shell run-as $P find . -newer files/marca -type f 2>/dev/null | grep -v 'mano.mp4' | grep -ciE '\.(jpg|png|mp4|webp)')")"
 adb logcat -d -b crash > "$S/caidas-mano.txt"; es "ninguna caída" "$(no "$(grep -c "$P" "$S/caidas-mano.txt")")"
+adb shell dumpsys dropbox --print data_app_anr 2>/dev/null | grep -a "Process: $P" > "$S/trabada-mano.txt"; es "nunca se trabó" "$(no "$(grep -c . "$S/trabada-mano.txt")")"
 B=$(grep -c '^✓' "$R"); M=$(grep -c '^✗' "$R"); echo "CÁMARA CON LA MANO: $B bien · $M mal" | tee -a "$R"; [ "$M" = 0 ]
