@@ -1,0 +1,10 @@
+✓ con antena de Estados Unidos, 911: el número sale del país del celular simulado
+✓ con antena de Colombia, 123
+✓ y queda marcado el 123, sin llamar
+✓ en modo avión, Android se queda sin SIM lista y sin país
+✓ en modo avión no adivina un número
+✓ en modo avión abre el teclado de emergencia de Android
+✓ en modo avión, la segunda vez, no adivina un número
+✓ en modo avión, la segunda vez, abre el teclado de emergencia de Android
+✓ no quedó ninguna llamada hecha
+EMERGENCIA: 9 bien · 0 mal

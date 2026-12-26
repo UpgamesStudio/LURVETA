@@ -1,0 +1,49 @@
+✓ abre como cualquier app
+✓ encuentra las apps
+✓ no es tu inicio hasta que tú digas
+✓ todo tiene nombre para TalkBack
+✓ quieto no se redibuja sin parar
+✓ en frío abre donde se le pidió: «Tu inicio»
+✓ ya abierto, también: «Todas»
+✓ en frío, «Hoy»
+✓ una pantalla que no existe lo deja en el dial
+✓ mantener la hora abre «Tu inicio»
+✓ el botón de inicio trae Lurveta OS
+✓ subir el dedo muestra todas las apps
+✓ inicio otra vez vuelve al dial
+✓ buscar y dar Enter abre la app
+✓ el teléfono abre para llamar
+✓ una llamada que entra se ve encima
+✓ dice la próxima alarma
+✓ la alarma suena con Lurveta OS de inicio
+✓ sin Nexa no ofrece «di nexa»
+✓ Nexa se conecta
+✓ y sabe que el inicio está al frente
+✓ con Nexa oyendo, lo ofrece
+✓ «Hoy» muestra los mensajes
+✓ y se los pide leer a Nexa
+✓ el micrófono le avisa a Nexa, aunque lleve rato quieta
+✓ lo que Nexa pregunta se ve en el inicio
+✓ y la respuesta le llega
+✓ dice lo que sigue hoy
+✓ (el recordatorio también suena como alarma)
+✓ y «Hoy» muestra las tres cosas, sin repetir el recordatorio
+✓ si Nexa se cae, el inicio sigue
+✓ letra grande
+✓ el dedo quieto en el fondo abre «Tu inicio»
+✓ y el botón devuelve tu inicio
+✓ y se queda así
+✓ y Nexa, por voz
+✓ también con otra app abierta
+✓ si falla dos veces, abre el inicio sencillo
+✓ y el botón de inicio lo mantiene
+✓ desde ahí se puede llamar
+✓ la emergencia deja marcado el número del país
+✓ y abrir las apps
+✓ «intentar otra vez» vuelve a Lurveta OS
+✓ y desde el sencillo se vuelve al de siempre
+✓ bloqueado, Android deja la emergencia
+✓ al reiniciar el celular, arranca en Lurveta OS
+✓ al desinstalarlo vuelve el de siempre
+✓ ninguna caída que no fuera la prueba
+INICIO DEL CELULAR: 48 bien · 0 mal

@@ -1,0 +1,2 @@
+12-25 15:50:31.171  7080  7080 E LurvetaOS: inicio: se cayó: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.lurveta.muestra/com.lurveta.os.InicioActivity}: java.lang.IllegalStateException: caída de prueba
+12-25 15:50:31.276  7101  7101 E LurvetaOS: inicio: se cayó: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.lurveta.muestra/com.lurveta.os.InicioActivity}: java.lang.IllegalStateException: caída de prueba

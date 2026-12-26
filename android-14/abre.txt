@@ -1,0 +1,8 @@
+Starting: Intent { cmp=com.lurveta.muestra/com.lurveta.os.InicioActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.lurveta.muestra/com.lurveta.os.InicioActivity
+TotalTime: 489
+WaitTime: 586
+Complete
