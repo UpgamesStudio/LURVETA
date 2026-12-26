@@ -103,7 +103,7 @@ const nada = { info() {}, warn() {}, error() {} };
                 await require('../modulos/nexus/cuentaNexa').renombrar('gina', 'gina2', s);
                 await require('../modulos/nombresReservados').reservar('gina', (await Usuario.findOne({ usuario: 'gina2' }).session(s).lean())._id, { session: s });
             });
-            const x = await ir('POST', '/tienda/paypal/orden', 'gina2', { producto: 'plan:pase30' }); assert.strictEqual(x.c, 409, JSON.stringify(x.b));
+            const x = await ir('POST', '/tienda/paypal/orden', 'gina2', { producto: 'plan:pase30', abierta: Date.now() }); assert.strictEqual(x.c, 409, JSON.stringify(x.b));
             pagos.get(id).status = 'approved'; assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'gina2')).b.compra.estado, 'aprobada');
             assert.ok((await Usuario.findOne({ usuario: 'gina2' }).lean()).planHasta > new Date());
         });
@@ -116,7 +116,7 @@ const nada = { info() {}, warn() {}, error() {} };
             assert.strictEqual((await ir('GET', '/tienda/catalogo', '')).b.metodos.ventana, true);
             const r = await ir('POST', '/tienda/ventana', 'eva', { producto: 'plan:pase30', medio: 'mercadopago', canal: 'web' }); const id = pagar(r.b.compra, 'pending');
             const v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}`, ''); assert.strictEqual(v.h.get('location'), `https://lurveta.com/public/biblioteca.html?compra=${r.b.compra.id}`);
-            for (const [ruta, cuerpo] of [['/pagos/mp/pagar', { producto: 'plan:pase30', clave: 'clave-0001', formData: {} }], ['/tienda/paypal/orden', { producto: 'plan:pase30' }], ['/tienda/pagar', { producto: 'plan:pase30', metodo: 'upcoins', clave: 'clave-0002' }]]) {
+            for (const [ruta, cuerpo] of [['/pagos/mp/pagar', { producto: 'plan:pase30', clave: 'clave-0001', formData: {} }], ['/tienda/paypal/orden', { producto: 'plan:pase30', abierta: Date.now() }], ['/tienda/pagar', { producto: 'plan:pase30', metodo: 'upcoins', clave: 'clave-0002' }]]) {
                 const x = await ir('POST', ruta, 'eva', cuerpo); assert.strictEqual(x.c, 409, ruta); assert.ok(/en revisión/.test(x.b.error), ruta);
             }
             assert.strictEqual((await ir('POST', '/tienda/paypal/orden', 'eva', { producto: `monedas:${(await ir('GET', '/tienda/catalogo', '')).b.paquetes[0].id}` })).c, 200);
@@ -143,7 +143,10 @@ const nada = { info() {}, warn() {}, error() {} };
             const otra = (visto, si) => ir('POST', '/tienda/ventana', 'irene', { producto: 'plan:avanzado30', medio: 'mercadopago', visto, si }, APP);
             r = await otra(18.99); assert.deepStrictEqual([r.c, r.b.code, r.b.pregunta, r.b.url], [409, 'PRECIO_CAMBIO', undefined, undefined]);
             r = await otra(19.99); assert.deepStrictEqual([r.c, r.b.code, !!r.b.pregunta], [409, 'OTRA_VEZ', true]);
-            const di = [r.b.pregunta.si]; r = await otra(18.99, di); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO', 'un sí no vale por un precio que no vio');
+            const deHilda = (medio, si) => ir('POST', '/tienda/ventana', 'hilda', { producto: 'plan:avanzado30', medio, visto: 19.99, si }, APP), dePP = (await deHilda('paypal')).b.pregunta.si;
+            assert.strictEqual((await deHilda('mercadopago', [dePP])).b.code, 'OTRA_VEZ', 'el sí para PayPal no abre la de Mercado Pago');
+            const di = [r.b.pregunta.si]; assert.strictEqual((await ir('POST', '/pagos/mp/pagar', 'irene', { producto: 'plan:avanzado30', visto: 19.99, clave: 'clave-de-prueba', si: di })).b.code, 'OTRA_VEZ', 'ni el de la ventana paga con tarjeta');
+            r = await otra(18.99, di); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO', 'un sí no vale por un precio que no vio');
             r = await otra(19.99, di); assert.deepStrictEqual([r.c, r.b.compra?.monto], [200, 80000]); await ir('POST', `/tienda/ventana/${r.b.compra.id}/cancelar`, 'irene', {});
             // Una orden hecha después con el precio anterior no se cobra
             r = await ir('POST', '/tienda/ventana', 'juana', { producto: 'plan:avanzado30', medio: 'paypal', visto: 19.99 }, APP); const oj = [...ordenes.values()].pop(); oj.purchase_units[0].amount.value = '18.99'; oj.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'juana'); assert.ok(!(await cuenta('juana')).planHasta); assert.strictEqual(oj.status, 'APPROVED', 'nadie la cobró');
@@ -177,8 +180,8 @@ const nada = { info() {}, warn() {}, error() {} };
         // Con `si: true`, contesta que sí a lo que pregunte el servidor, como la web; con `abierta`, la hora del servidor en que abrió la pantalla
         const conSi = async (si, pedir) => { const r = await pedir([]); return si && r.b.pregunta ? pedir([r.b.pregunta.si]) : r; };
         const tarjeta = (quien, { abierta, si } = {}, producto = 'plan:pase30') => conSi(si, s => ir('POST', '/pagos/mp/pagar', quien, { producto, clave: `clave-${++n}`, formData: { token: 'tok_prueba', payment_method_id: 'visa', installments: 1 }, abierta, si: s }));
-        const ordenWeb = async (quien, { abierta, si } = {}) => { const r = await conSi(si, s => ir('POST', '/tienda/paypal/orden', quien, { ...P30, abierta, si: s })); if (r.c === 200) ordenes.get(r.b.orderID).status = 'APPROVED'; await pausa(15); return r; };
-        const capturar = (quien, r) => ir('POST', '/tienda/paypal/capturar', quien, { orderID: r.b.orderID });
+        const ordenWeb = async (quien, { abierta = Date.now(), si } = {}) => { const r = await conSi(si, s => ir('POST', '/tienda/paypal/orden', quien, { ...P30, abierta, si: s })); if (r.c === 200) ordenes.get(r.b.orderID).status = 'APPROVED'; await pausa(15); return r; };
+        const capturar = (quien, r) => ir('POST', '/tienda/paypal/capturar', quien, { orderID: r.b.orderID, abierta: Date.now() });
         const dias = async quien => Math.round(((await Usuario.findOne({ usuario: quien }).lean()).planHasta - Date.now()) / 864e5), cuantos = quien => LiveTx.countDocuments({ usuario: quien, tipo: 'plan' });
         const persona = (usuario, extra = {}) => Usuario.create({ usuario, email: `${usuario}@example.com`, ...extra }), cobradosMP = () => pagos.size;
         await test('tarjeta primero: la orden de PayPal del mismo intento no se cobra, y el plan llega una vez', async () => {
@@ -204,6 +207,14 @@ const nada = { info() {}, warn() {}, error() {} };
             assert.strictEqual(await LiveTx.countDocuments({ usuario: 'iris', dobleDe: { $exists: true } }), 0, 'nada de eso es un pago doble');
             await capturar('hugo', await ordenWeb('hugo', { si: true })); assert.strictEqual(await dias('hugo'), 60);
             const o = await ordenWeb('hugo', { si: true }); assert.strictEqual((await tarjeta('hugo', {}, 'plan:pase7')).c, 200); assert.strictEqual((await capturar('hugo', o)).c, 200, 'otro plan no es la misma compra');
+        });
+        await test('la app no manda la hora: pregunta por lo de los últimos 10 minutos, nunca pide recargar, y el sí es de un solo medio', async () => {
+            await Usuario.create({ usuario: 'nora7', email: 'nora7@example.com' }); assert.strictEqual((await tarjeta('nora7')).c, 200);
+            const hace = min => LiveTx.updateOne({ usuario: 'nora7' }, { $set: { fecha: new Date(Date.now() - min * 60e3) } }), abrir = (medio, si) => ir('POST', '/tienda/ventana', 'nora7', { ...P30, medio, si }, APP);
+            await hace(9); const r = await abrir('paypal'); assert.deepStrictEqual([r.c, r.b.code, r.b.pregunta.boton], [409, 'OTRA_VEZ', 'Sí, comprarlo otra vez']); assert.ok(!/recarga/.test(r.b.error + r.b.pregunta.texto), r.b.error);
+            assert.strictEqual((await abrir('mercadopago', [r.b.pregunta.si])).b.code, 'OTRA_VEZ', 'el sí de PayPal no abre la de Mercado Pago');
+            const x = await abrir('paypal', [r.b.pregunta.si]); assert.strictEqual(x.c, 200, JSON.stringify(x.b)); await ir('POST', `/tienda/ventana/${x.b.compra.id}/cancelar`, 'nora7', {});
+            await hace(11); const y = await abrir('paypal'); assert.strictEqual(y.c, 200, JSON.stringify(y.b)); await ir('POST', `/tienda/ventana/${y.b.compra.id}/cancelar`, 'nora7', {});
         });
         await test('tarjeta y PayPal en el mismo instante: solo se cobra uno', async () => {
             await persona('juan'); const o = await ordenWeb('juan'), k = cobradosMP(); lento = 300;
@@ -245,7 +256,7 @@ const nada = { info() {}, warn() {}, error() {} };
             const v = await abrir('plan:pase365', 'mercadopago', [q.b.pregunta.si]); assert.strictEqual(v.c, 200, JSON.stringify(v.b)); const id = pagar(v.b.compra, 'pending'); await ir('GET', `/tienda/ventana/${v.b.compra.id}`, 'raul');
             // Ahora hay dos planes en revisión: los dos frenan lo suyo y un tercero pregunta por cada uno
             for (const p of ['plan:pase30', 'plan:pase365']) assert.strictEqual((await tarjeta('raul', {}, p)).b.code, 'PAGO_PENDIENTE', p);
-            const si = [], vio = []; for (let i = 0; i < 3; i++) { const x = await ir('POST', '/tienda/paypal/orden', 'raul', { producto: 'plan:pase7', si }); if (!x.b.pregunta) { assert.strictEqual(x.c, 200); break; } vio.push(x.b.pregunta.texto.match(/Premium (30 días|1 año) sigue/)[1]); si.push(x.b.pregunta.si); }
+            const si = [], vio = []; for (let i = 0; i < 3; i++) { const x = await ir('POST', '/tienda/paypal/orden', 'raul', { producto: 'plan:pase7', abierta: Date.now(), si }); if (!x.b.pregunta) { assert.strictEqual(x.c, 200); break; } vio.push(x.b.pregunta.texto.match(/Premium (30 días|1 año) sigue/)[1]); si.push(x.b.pregunta.si); }
             assert.deepStrictEqual(vio, ['30 días', '1 año']);
             for (const p of pagos.values()) if (p.status !== 'approved' && p.external_reference.startsWith('raul|')) p.status = 'approved';
             assert.strictEqual((await ir('GET', `/tienda/ventana/${v.b.compra.id}`, 'raul')).b.compra.estado, 'aprobada'); await Por.Modelo.updateMany({ usuario: 'raul' }, { $set: { revisarEn: new Date(0) } }); await tienda.revisarPagos();

@@ -84,7 +84,7 @@ const logger = { info() {}, warn() {}, error() {} };
     const pedir = async (ruta, usuario, cuerpo) => { const r = await fetch(base + ruta, { method: 'POST', headers: { 'content-type': 'application/json', 'x-usuario': usuario }, body: JSON.stringify(cuerpo) }); return { c: r.status, d: await r.json().catch(() => ({})) }; };
     const clave = () => `clave-de-prueba-${++n}`;
     const tarjeta = (u, producto, k = clave(), extra = {}) => pedir('/pagos/mp/pagar', u, { producto, clave: k, ...extra, formData: { token: 't', payment_method_id: 'visa' } });
-    const conPayPal = async (u, producto, _, extra = {}) => { const o = await pedir('/tienda/paypal/orden', u, { producto, ...extra }); return o.c === 200 ? pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID, ...extra }) : o; };
+    const conPayPal = async (u, producto, _, mas = {}) => { const extra = { abierta: Date.now(), ...mas }, o = await pedir('/tienda/paypal/orden', u, { producto, ...extra }); return o.c === 200 ? pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID, ...extra }) : o; };
     const conLurs = (u, producto, k = clave(), extra = {}) => pedir('/tienda/pagar', u, { producto, metodo: 'upcoins', clave: k, ...extra });
     /** Como la web: si el servidor pregunta, la persona dice que sí y se repite. Devuelve también lo que le preguntó. */
     const diciendoSi = async (pagar, u, producto) => { const si = [], vio = []; for (;;) { const r = await pagar(u, producto, clave(), { si }); if (!r.d.pregunta) return { ...r, vio }; vio.push(r.d.pregunta.texto); assert.ok(vio.length < 4); si.push(r.d.pregunta.si); } };
@@ -134,7 +134,7 @@ const logger = { info() {}, warn() {}, error() {} };
                     const a = await otro(u, producto); assert.strictEqual(a.c, 409, JSON.stringify(a));
                     normal();
                     const b = await otro(u, producto);
-                    assert.deepStrictEqual([b.c, b.d.code], [409, 'PAGO_PENDIENTE']); assert.match(b.d.error, /sigue en revisión .*Puedes cerrar esta página.*podrás volver a pagarlo desde el \d+ de \w+/);
+                    assert.deepStrictEqual([b.c, b.d.code], [409, 'PAGO_PENDIENTE']); assert.match(b.d.error, /sigue en revisión .*Puedes seguir con lo tuyo.*podrás volver a pagarlo desde el \d+ de \w+/);
                     assert.deepStrictEqual([cobros(u), await entregas(u)], [1, 0]);
                     for (const p of pagos.values()) if (p.external_reference.startsWith(u + '|')) p.status = 'approved';
                     for (const o of ordenes.values()) if (o.purchase_units[0].custom_id === u && o.purchase_units[0].payments) o.purchase_units[0].payments.captures[0].status = 'COMPLETED';
@@ -174,6 +174,13 @@ const logger = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual([r.c, r.d.estado, cobros(u), await entregas(u), (await registros(u)).length], [200, 'aprobado', 1, 1, 0]);
         });
 
+        for (const [estado, panel] of [['REFUNDED', false], ['PARTIALLY_REFUNDED', true]]) await test(`PayPal cobró, se cortó y ${panel ? 'devolvió una parte: queda en el panel' : 'devolvió la plata: queda resuelto'}, sin entregar ni volver a preguntar por él`, async () => {
+            const u = await cuenta(); pas.pp = 'sin respuesta'; await conPayPal(u, 'plan:pase30'); normal();
+            [...ordenes.values()].find(o => o.purchase_units[0].custom_id === u).purchase_units[0].payments.captures[0].status = estado;
+            await pasar(DIA);
+            assert.deepStrictEqual([await entregas(u), await avisado(u), (await registros(u)).length], [0, panel, panel ? 1 : 0]);
+            for (const p of ['plan:pase30', 'plan:pase365']) assert.strictEqual((await tarjeta(u, p)).c, 200, 'se compra sin preguntas');
+        });
         await test('repetir un pago en duda y que ahora conteste que no: el primero se sigue revisando', async () => {
             const u = await cuenta(), k = clave(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(u, 'plan:pase30', k);
             pas.mp = 'datos vencidos';
@@ -305,16 +312,44 @@ const logger = { info() {}, warn() {}, error() {} };
                 assert.deepStrictEqual([s.c, await entregas(u)], [200, 2], JSON.stringify(s));
                 const x = await medios[b](u, producto, clave(), { abierta, si }); assert.deepStrictEqual([x.c, x.d.code, await entregas(u)], [409, 'OTRA_VEZ', 2], 'ese sí ya no sirve para la siguiente');
             });
-        await test('una pantalla nueva no pregunta por lo de hace rato; una web que no manda la hora solo espera un momento', async () => {
+        await test('una pantalla nueva no pregunta por lo de hace rato; una página que no manda la hora mira el último día y pide recargar', async () => {
             const u = await cuenta(); await tarjeta(u, 'monedas:p500'); await atras(u, 9 * MIN);
             const r = await tarjeta(u, 'monedas:p500'); assert.deepStrictEqual([r.c, r.d.pregunta.texto], [409, 'Ya lo compraste hace 9 minutos. ¿Quieres comprarlo otra vez?']); assert.match(r.d.error, /recarga la página/);
-            await atras(u, 2 * MIN); assert.strictEqual((await tarjeta(u, 'monedas:p500')).c, 200);
+            await atras(u, 2 * MIN); const v = await tarjeta(u, 'monedas:p500'); assert.deepStrictEqual([v.c, v.d.code], [409, 'OTRA_VEZ']); assert.match(v.d.error, /No se te cobró otra vez\. Para comprarlo de nuevo, recarga la página/);
+            assert.strictEqual((await tarjeta(u, 'monedas:p500', clave(), { abierta: Date.now() })).c, 200);
         });
         await test('un sí inventado, de otra cuenta o de otro producto no cobra', async () => {
             const [u, v] = [await cuenta(), await cuenta()]; for (const x of [u, v]) for (const p of ['plan:pase30', 'monedas:p500']) await tarjeta(x, p);
             const deV = (await tarjeta(v, 'plan:pase30')).d.pregunta.si, otro = (await tarjeta(u, 'monedas:p500')).d.pregunta.si;
             for (const si of [['true'], true, 'si', [deV], [otro], { length: 1 }]) assert.strictEqual((await tarjeta(u, 'plan:pase30', clave(), { si })).d.code, 'OTRA_VEZ');
             assert.strictEqual(await entregas(u), 2);
+        });
+        await test('el sí vale solo para ese medio de pago y vence a los pocos minutos: después vuelve a preguntar', async () => {
+            const u = await cuenta(5000); await tarjeta(u, 'plan:pase30'); const si = [(await tarjeta(u, 'plan:pase30')).d.pregunta.si];
+            for (const otro of [conPayPal, conLurs]) assert.strictEqual((await otro(u, 'plan:pase30', clave(), { si })).d.code, 'OTRA_VEZ');
+            const hora = Date.now; let r;
+            try {
+                Date.now = () => hora() + 6 * MIN; r = await tarjeta(u, 'plan:pase30', clave(), { si }); assert.strictEqual(r.d.code, 'OTRA_VEZ'); assert.notStrictEqual(r.d.pregunta.si, si[0]);
+                Date.now = () => hora() - 2 * MIN; assert.strictEqual((await tarjeta(u, 'plan:pase30', clave(), { si })).d.code, 'OTRA_VEZ', 'ni uno con hora de después');
+                Date.now = () => hora() + 7 * MIN; assert.strictEqual(await entregas(u), 1);
+                assert.strictEqual((await tarjeta(u, 'plan:pase30', clave(), { si: ['a', 'b', 'c', 'd', ...si, r.d.pregunta.si] })).c, 200, 'el más nuevo sirve aunque lleve los vencidos');
+            } finally { Date.now = hora; }
+            assert.strictEqual(await entregas(u), 2);
+        });
+        await test('página abierta desde antes, con PayPal: deja abrir la orden, no cobra y dice por qué al confirmar', async () => {
+            const vieja = async (u, producto) => { const o = await pedir('/tienda/paypal/orden', u, { producto }); assert.strictEqual(o.c, 200, JSON.stringify(o)); return pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID }); };
+            for (const producto of ['plan:pase30', 'monedas:p500']) {
+                const u = await cuenta(); await tarjeta(u, producto); await atras(u, 9 * MIN);
+                const r = await vieja(u, producto); assert.deepStrictEqual([r.c, r.d.code, cobros(u), await entregas(u), (await registros(u)).length], [409, 'OTRA_VEZ', 1, 1, 0]); assert.match(r.d.error, /No se te cobró otra vez\. Para comprarlo de nuevo, recarga la página/);
+                await atras(u, 23 * HORA); assert.strictEqual((await vieja(u, producto)).d.code, 'OTRA_VEZ', 'mira el último día');
+                await atras(u, HORA); assert.strictEqual((await vieja(u, producto)).c, 200, 'comprarlo otra vez más tarde sigue funcionando');
+                const v = await cuenta(); Object.assign(pas, { mp: 'sin respuesta', mpConsulta: false }); await tarjeta(v, producto); pas.mp = 'aprobado';
+                const x = await vieja(v, producto); normal(); assert.deepStrictEqual([x.c, x.d.code, cobros(v)], [409, 'PAGO_POR_CONFIRMAR', 1]); assert.match(x.d.error, /Estamos confirmando tu pago anterior/);
+            }
+            // La orden quedó abierta un buen rato y mientras tanto pagó con tarjeta
+            const u = await cuenta(), o = (await pedir('/tienda/paypal/orden', u, { producto: 'plan:pase30' })).d.orderID; ordenes.get(o).create_time = new Date(Date.now() - 2 * HORA).toISOString();
+            await tarjeta(u, 'plan:pase30'); await atras(u, HORA);
+            assert.deepStrictEqual([(await pedir('/tienda/paypal/capturar', u, { orderID: o })).d.code, await entregas(u)], ['OTRA_VEZ', 1]);
         });
         await test('dos envíos a la vez con el mismo sí: uno cobra', async () => {
             const u = await cuenta(); await tarjeta(u, 'plan:pase30'); const si = [(await tarjeta(u, 'plan:pase30')).d.pregunta.si];
@@ -397,6 +432,44 @@ const logger = { info() {}, warn() {}, error() {} };
                 cambiar(); for (const [pagar, visto] of [[tarjeta, 14.29], [conPayPal, 14.29], [conLurs, 700], [tarjeta, 13.99]]) assert.strictEqual((await pagar(u, 'plan:pase30', clave(), { visto })).d.code, 'PAGO_PENDIENTE');
                 for (const p of pagos.values()) if (p.external_reference.startsWith(u + '|')) p.status = 'approved'; await pasar(HORA); assert.deepStrictEqual(await pagado(u), [13.99]);
             } finally { volver(); }
+        });
+
+        console.log('  — un sí vale para un medio, un precio y 5 minutos —');
+        const reloj = Date.now, despues = ms => { Date.now = () => reloj() + ms; }, enHora = () => { Date.now = reloj; };
+        /** Alguien que ya compró el plan hace 2 horas, desde una pantalla abierta antes: siempre hay algo que preguntarle. */
+        const yaCompro = async () => { const u = await cuenta(5000), abierta = Date.now() - 3 * HORA; assert.strictEqual((await tarjeta(u, 'plan:pase30')).c, 200); await atras(u, 2 * HORA); return { u, abierta }; };
+        await test('el sí dado con un medio no sirve con otro', async () => {
+            const { u, abierta } = await yaCompro(), todos = { tarjeta, PayPal: conPayPal, Lurs: conLurs }, sies = {};
+            for (const [k, pagar] of Object.entries(todos)) sies[k] = (await pagar(u, 'plan:pase30', clave(), { abierta })).d.pregunta.si;
+            assert.strictEqual(new Set(Object.values(sies)).size, 3);
+            for (const [k, pagar] of Object.entries(todos)) { const si = Object.entries(sies).filter(([x]) => x !== k).map(([, x]) => x); assert.deepStrictEqual([(await pagar(u, 'plan:pase30', clave(), { abierta, si })).d.code, await entregas(u)], ['OTRA_VEZ', 1], k); }
+            assert.strictEqual((await conLurs(u, 'plan:pase30', clave(), { abierta, si: Object.values(sies) })).c, 200, 'el suyo sí sirve, aunque vengan otros');
+        });
+        for (const [como, pagar] of Object.entries({ tarjeta, PayPal: conPayPal, Lurs: conLurs })) await test(`${como}: el sí vale 5 minutos; después pregunta otra vez y no cobra`, async () => {
+            const { u, abierta } = await yaCompro(), si = [(await pagar(u, 'plan:pase30', clave(), { abierta })).d.pregunta.si];
+            try {
+                despues(5 * MIN); let r = await pagar(u, 'plan:pase30', clave(), { abierta, si }); assert.deepStrictEqual([r.c, r.d.code, await entregas(u)], [409, 'OTRA_VEZ', 1]); assert.notStrictEqual(r.d.pregunta.si, si[0]);
+                si.push(r.d.pregunta.si); despues(9.5 * MIN); r = await pagar(u, 'plan:pase30', clave(), { abierta, si }); assert.deepStrictEqual([r.c, await entregas(u)], [200, 2], JSON.stringify(r));
+            } finally { enHora(); }
+        });
+        await test('un sí con la hora cambiada, sin hora o de más adelante no cobra', async () => {
+            const { u, abierta } = await yaCompro(), [h, x] = (await tarjeta(u, 'plan:pase30', clave(), { abierta })).d.pregunta.si.split('.');
+            for (const s of [x, `.${x}`, `${+h + 1}.${x}`, `${+h + DIA}.${x}`, `${h}.`, `NaN.${x}`]) assert.strictEqual((await tarjeta(u, 'plan:pase30', clave(), { abierta, si: [s] })).d.code, 'OTRA_VEZ', s);
+            assert.strictEqual(await entregas(u), 1);
+        });
+        for (const [como, pagar] of [['tarjeta', tarjeta], ['PayPal', conPayPal]]) await test(`${como}: una página que no dice qué precio vio; cambia entre la pregunta y el sí: ese sí ya no vale`, async () => {
+            const u = await cuenta(5000), abierta = Date.now() - 3 * HORA; await tarjeta(u, 'plan:pase30'); await atras(u, 2 * HORA);
+            const si = [(await pagar(u, 'plan:pase30', clave(), { abierta })).d.pregunta.si];
+            try {
+                cambiar(); assert.strictEqual((await pagar(u, 'plan:pase30', clave(), { abierta, si })).d.code, 'PRECIO_NUEVO', 'primero se entera del precio'); await new Promise(k => setTimeout(k, 4100));
+                const r = await pagar(u, 'plan:pase30', clave(), { abierta, si }); assert.deepStrictEqual([r.d.code, cobros(u), await entregas(u)], ['OTRA_VEZ', 1, 1]);
+                assert.strictEqual((await pagar(u, 'plan:pase30', clave(), { abierta, si: [r.d.pregunta.si] })).c, 200); assert.deepStrictEqual(await pagado(u), [13.99, 14.29]);
+            } finally { volver(); }
+        });
+        await test('PayPal: el sí que dio al crear la orden sirve al capturarla, aunque el precio cambie en medio, y paga el de la orden', async () => {
+            const u = await cuenta(5000), abierta = Date.now(); pas.mp = 'revision'; await tarjeta(u, 'plan:pase365'); normal();
+            const pide = si => pedir('/tienda/paypal/orden', u, { producto: 'plan:pase30', visto: 13.99, abierta, si }), si = [(await pide([])).d.pregunta.si], o = await pide(si); assert.strictEqual(o.c, 200, JSON.stringify(o));
+            try { cambiar(); const r = await pedir('/tienda/paypal/capturar', u, { orderID: o.d.orderID, abierta, si }); assert.deepStrictEqual([r.c, await pagado(u)], [200, [13.99]], JSON.stringify(r)); } finally { volver(); }
         });
 
         console.log('  — compras normales —');

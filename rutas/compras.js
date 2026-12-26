@@ -58,8 +58,9 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
         const p = tienda.parsear(req.body?.producto);
         // Primero otro pago sin resolver, después el precio y al final las preguntas: quien contesta ya vio el precio de hoy
-        if (p) { await tienda.libre(req.usuario, p.id); const cambio = tienda.cambioPrecio(p, req.body?.visto); if (cambio) throw cambio; await tienda.avisarPrecio(req.usuario, p, req.body?.visto, req.body?.medio); await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
-        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal, visto: req.body?.visto });
+        const precio = p?.tipo === 'plan' ? tienda.precioUsd(p) : undefined;
+        if (p) { await tienda.libre(req.usuario, p.id); const cambio = tienda.cambioPrecio(p, req.body?.visto); if (cambio) throw cambio; await tienda.avisarPrecio(req.usuario, p, req.body?.visto, req.body?.medio); await tienda.preguntar(req.usuario, p, req.body, { medio: `ventana:${req.body?.medio}`, precio }); }   // otro pago sin resolver, o ya lo tiene
+        const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal, visto: req.body?.visto ?? precio });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });
     }));

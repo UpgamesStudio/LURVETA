@@ -126,7 +126,7 @@ cambia: todo sigue siendo solo del dueño.
   dueño. Lo ya empezado termina y se entrega aunque se apague.
   Antes de cobrar algo que la cuenta acaba de recibir, o un plan cuando hay otro sin resolver, el servidor pregunta (`preguntar` en
   `rutas/tienda.js`): responde 409 con `pregunta: { texto, boton, si }` y solo cobra si la misma petición se repite con ese valor en
-  `si: [...]`. La web y la app muestran el texto y dos botones; `POST /tienda/ventana` también lo hace. Al quedar pagado un plan, la
+  `si: [...]`. El sí vale para ese aviso, ese medio de pago y ese precio durante 5 minutos; después vuelve a preguntar. La web y la app muestran el texto y dos botones; `POST /tienda/ventana` también lo hace. Al quedar pagado un plan, la
   ventana que estuviera abierta para él se cierra o no se cobra. Si aun así
   entran dos pagos, se entregan los dos y Empresa lo avisa en el panel (`LiveTx.dobleDe`) con las referencias; nada se devuelve solo.
 

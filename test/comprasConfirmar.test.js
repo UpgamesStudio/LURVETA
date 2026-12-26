@@ -124,7 +124,7 @@ const falla = async (p, code) => { try { await p; } catch (e) { assert.strictEqu
   await test('sin respuesta hay tope: pasada una hora se puede volver a pagar, sale en el panel una vez y se entrega si aparece', async () => {
     const w = await mundo(), c = await w.C.iniciar('ana', P30); w.pagar(c); w.sinBuscar(true); await w.C.estado('ana', c.id);
     for (let i = 0; i < 10; i++) { w.pasar(5 * 60e3); await w.C.revisar(); }
-    const e = await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'PAGO_POR_CONFIRMAR'); assert.match(e.message, /Puedes cerrar esta página.*otro medio en \d+ minuto/); assert.strictEqual(e.status, 409);
+    const e = await falla(w.C.antesDePagar('ana', 'plan:pase30'), 'PAGO_POR_CONFIRMAR'); assert.match(e.message, /Puedes seguir con lo tuyo.*otro medio en \d+ minuto/); assert.strictEqual(e.status, 409);
     for (let i = 0; i < 5; i++) { w.pasar(5 * 60e3); await w.C.revisar(); }
     await w.C.antesDePagar('ana', 'plan:pase30'); assert.deepStrictEqual(w.panel, [c.id]);
     assert.deepStrictEqual((await w.C.dudas('ana', ['plan:pase30'], 'plan:pase30')).map(x => x._id), [c.id], 'antes de cobrar otra vez, la tienda pregunta');
