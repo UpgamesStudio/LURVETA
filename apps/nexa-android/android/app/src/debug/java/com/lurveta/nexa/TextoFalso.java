@@ -89,16 +89,23 @@ public class TextoFalso extends Activity {
                 s.post(() -> { CharSequence c = s.getText(); if (c instanceof Spannable) { Selection.setSelection((Spannable) c, 0, 47); s.requestFocus(); Log.i("ManosNexa", "prueba: TEXTOFALSO texto seleccionado"); } });
                 break;
             }
+            case "fotoclave":       // la foto de un papel con un código: no hay texto en la pantalla, solo el dibujo
             case "foto": {
                 Bitmap bm = Bitmap.createBitmap(800, 400, Bitmap.Config.ARGB_8888);
                 Canvas c = new Canvas(bm);
                 c.drawColor(Color.WHITE);
                 Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
                 p.setColor(Color.BLACK); p.setTextSize(120);
-                c.drawText("PARE", 230, 250, p);
+                if (modo.equals("fotoclave")) { p.setTextSize(48); c.drawText("Tu código de verificación", 60, 150, p); c.drawText("es 483920", 60, 240, p); } else c.drawText("PARE", 230, 250, p);
                 ImageView iv = new ImageView(this);
                 iv.setImageBitmap(bm);
                 raiz.addView(iv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(260)));
+                break;
+            }
+            case "pinfalso": {      // una app con su propio teclado de números, encima del bloqueo
+                if (android.os.Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true);
+                raiz.addView(t("Escribe tu clave", 20));
+                for (int i = 0; i < 10; i++) { final int n = i; Button x = new Button(this); x.setText(String.valueOf(i)); x.setOnClickListener(v -> Log.i("ManosNexa", "prueba: PINFALSO recibió un número")); raiz.addView(x); }
                 break;
             }
             default: {

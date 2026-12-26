@@ -67,6 +67,8 @@ public class CallarPrueba {
         for (String d : new String[] { "espera", "no", "no lo mandes", "no, no lo mande", "cancele", "después", "espere un momento", "mejor no me esperes no lo mandes" }) ok(Callar.para(d, av), "«" + d + "» sí es la persona");
         // Ya marcando: solo cuelga una orden clara de colgar
         for (String d : new String[] { "cuelga", "cuelgue", "cuélgale", "cuelga ya", "cuelgue la llamada", "corta la llamada", "corte", "córtala", "cancela", "cancele la llamada", "no la llames", "no la llame", "no la llamés", "no llames a Nati", "mejor no la llame", "no la llame todavía", "termina la llamada", "nexa cuelga por favor", "colgá" }) ok(Callar.cuelga(d), "«" + d + "» cuelga");
+        for (String d : new String[] { "cuelga", "cuelgue", "corta la llamada", "cancela la llamada" }) ok(Callar.nombraLlamada(d), "«" + d + "» nombra la llamada");
+        for (String d : new String[] { "cancela", "no la llames", "cancélalo" }) ok(!Callar.nombraLlamada(d), "«" + d + "» no nombra la llamada");
         for (String d : new String[] { "no", "espere", "espérame un momento", "espera", "un momento", "déjelo así", "mejor no", "todavía no", "no cuelgues", "no cuelgue", "aguanta", "nada", "cállate", "gracias", "chao", "olvídalo", "ya no", "no señora", "para", "quieta", "corta el pan", "no me llames", "no corte" }) ok(!Callar.cuelga(d), "«" + d + "» no cuelga una llamada");
         for (String d : new String[] { "", "sí", "dale", "mándalo ya", "mándelo", "envíalo", "hágale", "de una", "ya", "gracias", "listo", "ok", "sí señora", "claro que sí", "correcto" }) ok(!Callar.para(d), "«" + d + "» no para la cuenta atrás");
         // …y mientras trabaja, la frase entera de cancelar, también de usted y de vos
