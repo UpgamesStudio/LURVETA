@@ -1,0 +1,19 @@
+✓ Horizonte está puesta en la orilla derecha
+✓ en reposo no se mueve (no gasta batería)
+✓ tocarla es hablar: oye enseguida, sin «Dime»
+✓ …sin la hoja «Te escucho» y sin el dial
+✓ se mueve desde el primer instante al tocarla
+✓ las dos notas suenan cuando el micrófono se abre
+✓ salen los atajos debajo de la burbuja
+✓ lo que oye lo hace y lo dice
+✓ antes de abrirse el micrófono gira, no se queda quieta
+✓ …y no suenan las notas de «te oigo» hasta que se abre
+✓ en silencio, con el micrófono abierto, sigue moviéndose
+✓ con voz, la ola se mueve
+✓ piensa, hace y termina con su sonido, y vuelve al reposo
+✓ habla, pregunta con dos respuestas y falla con su sonido
+✓ sin oído suena distinto; a la izquierda y en claro también oye y se mueve
+✓ encima de un banco se esconde con su sonido, y al salir vuelve
+✓ la voz: Nexa elige una voz en español del teléfono
+✓ la voz: quedan las dos muestras, antes y después
+TRAMO 14: 18 bien · 0 mal
