@@ -11,10 +11,6 @@
 name: APK Nexa
 
 on:
-  push:
-    paths:
-      - 'apps/nexa-android/**'
-      - '.github/workflows/apk-nexa.yml'
   workflow_dispatch:
     inputs:
       publicar:

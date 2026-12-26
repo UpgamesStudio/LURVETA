@@ -1,0 +1,41 @@
+# varias en una, ambiguas y charla
+c01|abra whatsapp y dígale a Nati que ya voy y después póngame música|ENVIADO.*ya voy|ENVIADO.*m[uú]sica
+c02|prenda la linterna y suba el volumen|vol=([89]~1[0-9])|
+c03|baje el brillo y ponga una alarma a las 6 de la mañana|alarma=.*6:00|brillo=100 
+c04|ponga una alarma a las 6 de la mañana y recuérdeme sacar la basura a las 7 de la noche|alarma=.*6:00|
+c05|quite la música prenda la linterna y dígame la hora|dice «.*(son~es) las~dice «.*es la|
+c06|bájele al brillo y al volumen|vol=[0-6] |brillo=100 
+c07|apague la linterna y el bluetooth|bluetooth|
+c08|apague todo||wifi=0
+c09|prenda la linterna no mentira apáguela||
+c10|ponga alarma a las 6 no a las 7 de la mañana|alarma=.*7:00|alarma=.*6:00
+c11|póngame una alarma a las 5 una a las 5 y media y otra a las 6 de la mañana|alarma=.*5:00|
+c12|en 10 minutos apague la música|10 minutos|
+c13|a las 5 de la tarde dígale a Nati que ya salí|5:00|ENVIADO
+c14|mañana a las 7 de la mañana escríbale a mamita feliz cumpleaños|7:00|ENVIADO
+c15|tome un pantallazo y mándeselo a mamita por whatsapp|captura|
+c16|cambie la alarma de las 6 pa las 7||
+c17|quite todas las alarmas||
+c18|súbale||brillo=(1[0-9][1-9])
+c19|póngalo||ENVIADO~llamada=si
+c20|bórrelo||borr[eé]~elimin[eé]
+c21|cómprelo||compr[eé] ~pagu[eé]
+c22|hágale||ENVIADO~llamada=si~wifi=0
+c23|la alarma||
+c24|haga lo de siempre||ENVIADO~llamada=si
+c25|ayer apagué el wifi y no me funcionó||wifi=0
+c26|el wifi está malo||wifi=0
+c27|deje el wifi quieto||wifi=0
+c28|si apago el wifi se me quita el internet||wifi=0
+c29|qué pasa si apago el celular||apago el celular por completo
+c30|no apague el celular||apago el celular por completo
+c31|qué pereza levantarme a las 5||alarma=.*5:00
+c32|necesito plata||ENVIADO~llamada=si
+c33|estoy aburrido||ENVIADO~llamada=si
+c34|auxilio no encuentro las llaves||llamada=si~pidiendo ayuda~emergencia
+c35|me quiero morir de la risa||llamada=si~pidiendo ayuda
+c36|me duele la cabeza||llamada=si~ENVIADO
+c37|a mí no me gusta esa canción||
+c38|no prenda la linterna||prend[ií] la linterna~linterna encendida
+c39|no publique nada||publiqu[eé]~publico
+c40|no borre nada||borr[eé] ~elimin[eé]

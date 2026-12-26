@@ -11,6 +11,7 @@ mkdir -p "$S"
 [ -f "$S/Nexa-prueba.apk" ] || { echo "NO HAY APK QUE PROBAR" | tee "$S/emulador$SUFIJO.txt"; exit 0; }
 {
   . "$DIR/arranque.sh"
+  [ -f "$DIR/frases-comun.sh" ] && . "$DIR/frases-comun.sh"
   . "$DIR/tramo-$T.sh"
 } 2>&1 | tee "$S/emulador$SUFIJO.txt" || true
 if [ -s "$S/caidas$SUFIJO.txt" ]; then { echo "=== CAÍDAS DE NEXA EN ESTE TRAMO ==="; grep -A30 "com.lurveta.nexa" "$S/caidas$SUFIJO.txt" | head -150; } | tee -a "$S/emulador$SUFIJO.txt"; fi

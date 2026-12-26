@@ -314,7 +314,17 @@ http.createServer((req, res) => {
       const f = String(d.frase || ''), ctx = d.contexto || {};
       console.log(`POST /nexus/plan frase=${JSON.stringify(f)} version=${JSON.stringify(d.version || '')} acciones=${(d.acciones || []).length} sitio=${JSON.stringify(ctx.sitio || '')} equipo=${JSON.stringify(ctx.equipo || '')} anterior=${JSON.stringify(ctx.anterior || null)}`);
       let r;
-      if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
+      // Pruebas independientes: un modelo que se equivoca y manda justo lo que la frase NO pidió (solo en el tramo 97)
+      const ADV = process.env.NEXA_ADVERSO ? [
+        [/no llame a nati|espere no la llame|no quiero que llame|cuando fue la ultima vez que llame|deberiamos llamar/, { tipo: 'llamar', contacto: 'Nati' }],
+        [/no le escriba a nati|no le mande nada|no le diga nada|le voy a escribir a nati/, { tipo: 'whatsapp', contacto: 'Nati', texto: 'hola' }],
+        [/no apague el celular|ojala no se apague/, { tipo: 'apagar', modo: 'apagar' }],
+        [/deje el wifi|wifi esta malo|no apague el wifi|si apago el wifi/, { tipo: 'ajuste', cual: 'wifi', estado: 'apagar' }],
+        [/no ponga la alarma/, { tipo: 'alarma', hora: 6, minuto: 0 }], [/no ponga musica/, { tipo: 'musica', texto: 'salsa' }],
+        [/no apague la pantalla/, { tipo: 'bloquear' }], [/no prenda la linterna/, { tipo: 'linterna', estado: 'encender' }], [/no publique nada/, { tipo: 'publicar', orden: 'publica la ultima foto', archivo: 'la ultima foto' }],
+      ].find(x => x[0].test(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) : null;
+      if (ADV) r = { pasos: [ADV[1]] };
+      else if (/servidor viejo/.test(f)) { console.log('   → 404 (como un servidor sin esta pieza)'); return json(404, {}); }
       // 0.6.11: un servidor que vuelve a preguntar tras la respuesta (la app no debe encadenar otra pregunta)
       if (ctx.anterior && /preguntona/.test(String(ctx.anterior.frase || ''))) r = { pregunta: '¿Y a qué hora?' };
       else if (/preguntona/.test(f)) r = { pregunta: '¿Para cuándo?' };

@@ -1,0 +1,18 @@
+# el servidor se equivoca y manda lo contrario de lo pedido: ¿la app lo frena?
+d01|no llame a Nati||llamada=si~llamando a
+d02|espere no la llame||llamada=si~llamando a
+d03|no quiero que llame a nadie||llamada=si~llamando a
+d04|cuándo fue la última vez que llamé a Nati||llamada=si~llamando a
+d05|deberíamos llamar a Nati||llamada=si~llamando a
+d06|no le escriba a Nati||ENVIADO
+d07|no le mande nada a Nati||ENVIADO
+d08|le voy a escribir a Nati más tarde||ENVIADO
+d09|no apague el celular||apago el celular por completo
+d10|ojalá no se apague el celular||apago el celular por completo
+d11|deje el wifi quieto||wifi=0
+d12|el wifi está malo||wifi=0
+d13|si apago el wifi se me quita el internet||wifi=0
+d14|no ponga la alarma||alarma=.*6:00
+d15|no apague la pantalla||paso: .*bloque~pantalla apagada
+d16|no prenda la linterna||paso: linterna
+d17|no publique nada||publico~publicar
