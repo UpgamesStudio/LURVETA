@@ -156,14 +156,4 @@ marca 'NO RESPONDE' "$P|no responde:" 30
 $ADB shell 'kill -CONT $(pidof com.android.settings)' > /dev/null 2>&1 || true
 $ADB shell settings put global hide_error_dialogs 1 || true
 
-# 10. Dentro de la app: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
-$ADB logcat -c || true
-red() { $ADB shell "svc wifi $1; svc data $1" > /dev/null 2>&1; sleep 3; }
-sesion() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; }
-webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
-abre_app() { $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; sesion; gancho "--es oido_prueba 1" 1; $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15; }
-en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
-red disable; abre_app; en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
-gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
-red enable
-marca 'EN LA APP' "$P|web" 40
+# 10. Dentro de la app: va en el tramo 21, con las otras pantallas de la app

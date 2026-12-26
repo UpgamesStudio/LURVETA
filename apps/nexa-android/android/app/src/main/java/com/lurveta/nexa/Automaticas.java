@@ -151,7 +151,7 @@ final class Automaticas {
     }
     // La acción entera, y si así no se entiende, por partes: «léeme la agenda y los mensajes» (el segundo hereda el verbo)
     private static String todo(String t) {
-        String p = Ordenes.entender(t);
+        String p = Ordenes.entender(t); if (p == null) p = Ordenes.entender("nexa " + t);      // «cuando llegue me pone música»: aquí sí se lo piden
         if (cabe(p) || p != null && p.contains("\"tipo\":\"whatsapp\"")) return p;
         String[] partes = t.split("(?i)\\s*,\\s*(?:y |e |luego |despu[eé]s )?|\\s+(?:y|e|luego|despu[eé]s)\\s+(?:de (?:eso|una) )?");
         if (partes.length < 2 || partes.length > Rutinas.MAX_PASOS) return p;

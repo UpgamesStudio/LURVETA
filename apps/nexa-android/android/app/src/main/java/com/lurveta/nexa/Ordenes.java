@@ -667,6 +667,8 @@ final class Ordenes {
         // «Cancele la alarma» es una orden de usted; «cancelé la factura» es un cuento, y ese sí se queda
         if (texto != null) texto = texto.replaceFirst("(?i)^((?:nexa,? )?(?:por favor,? )?)cancele(?= (?:la|el|las|los|mi|mis|ese|esa|eso|todo|todas|todos)(?: (?:alarmas?|citas?|recordatorios?|temporizador|rutinas?|reuni[oó]n|evento|encargos?|mensaje|env[ií]o))?(?: |$))(?! (?:la|el|las|los|mi|mis) (?!alarma|cita|recordatorio|temporizador|rutina|reuni|evento|encargo|mensaje|env))", "$1cancela");
         String p = entiende(texto);
+        // «Apagué el wifi», «me apaga el wifi», «pon la mesa»: se cuenta o va para otra persona. Lo ya hecho de un recordatorio sí se anota
+        if (Charla.cuento(texto) && (p == null || !p.matches("(?s)\\[\\{\"tipo\":\"(?:recordatorio_hecho|emergencia|gafas|inicio_os)\".*"))) return null;
         // De usted o con cortesía: la misma orden, de tú. Solo si así como la dijo no se entendió
         if (p == null && texto != null) { String tu = DeUsted.aTu(texto); if (!tu.isEmpty() && !tu.equalsIgnoreCase(texto.trim())) { p = entiende(tu); if (p != null) texto = tu; }
             // «…que estoy en misa», «…que me voy a dormir»: el motivo no cambia la orden. Solo en ajustes del celular, nunca en un recado

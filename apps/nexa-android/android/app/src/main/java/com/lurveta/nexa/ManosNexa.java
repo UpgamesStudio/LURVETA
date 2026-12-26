@@ -1395,6 +1395,9 @@ public class ManosNexa extends AccessibilityService {
         }
         // «llama a mamá, no, mejor a papá»: una corrección a mitad la entiende mejor el servidor, cuando lo tiene
         String pasos = Ordenes.entender(texto);
+        if (pasos == null && !sinClave) pasos = Ordenes.entender("nexa " + texto);      // la llamaron: «me prende la linterna» es un pedido
+        // Lo que solo se cuenta no llega al plan, que podría tocar algo: a lo sumo se conversa
+        if (pasos == null && Charla.cuento(texto) && !Ordenes.esPregunta(texto)) { Registro.i(TAG, "charla: no es una orden, no toco nada"); return conversar(texto); }
         // «Y ahora», «y este» sin la cámara de por medio: no es mirar; lo resuelve el plan como antes
         if (pasos != null && pasos.startsWith("[{\"tipo\":\"mirar\",\"modo\":\"otra\"") && !camaraReciente()) return planear(texto, null);
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);

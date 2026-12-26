@@ -30,6 +30,8 @@ final class DeUsted {
     /** Un verbo de orden, de tú o de usted y con lo que se le pega («préndame», «avísele»). Sin los que también nombran sitios. */
     static final String ORDEN;
     static { java.util.Set<String> s = new java.util.TreeSet<>(V.keySet()); s.addAll(V.values()); s.removeAll(java.util.Arrays.asList("calle", "calla", "para", "pare", "suba", "da", "de", "di")); ORDEN = "(?:" + String.join("|", s) + ")(?:mel[ao]s?|sel[ao]s?|me|le|les|lo|la|los|las)?|(?:suba|de|di|da|pare|calle)(?:me|le|les|lo|la|los|las)"; }
+    /** ¿Es la forma de usted de un verbo en -ar? Con tilde («apagué») es el pasado. */
+    static boolean enAr(String usted) { String tu = V.get(usted); if (tu != null) for (Map.Entry<String, String> e : INF.entrySet()) if (e.getValue().equals(tu)) return e.getKey().endsWith("ar"); return false; }
     private static String una(Map<String, String> m) { return String.join("|", m.keySet()); }
     private static final String CLI = "me|le|les|lo|la|los|las|se|mela|melo|melas|melos|sela|selo";
     private static final Pattern CORTES = Pattern.compile("^(?:(?:oiga|oye|vea|parce|parcero|mano|hermano|mija|ya|bueno|listo|a ver|entonces|pues|nexa|por favor|porfa|porfavor|porfis)[ ,]+)*(?:(?:(?:hagame|hazme|haceme|me hace|me haces|me hiciera|me hicieras|me podria hacer|me puede hacer)(?: el| un)? (?:favor|favorcito|bien)(?:(?: y| de|,)(?= )|(?= ))|(?:seria|serias|eres|es) tan (?:amable|formal|gentil) (?:de|y)|(?:tenga|ten) la (?:amabilidad|bondad) de|si (?:es|fuera) tan amable(?: y|,)?|por favor|porfa)[ ,]+)?");
@@ -43,23 +45,26 @@ final class DeUsted {
     /** La misma frase de tú, o igual si no había nada que cambiar. */
     static String aTu(String t0) {
         String t = t0 == null ? "" : t0.replaceAll("[¿?¡!]", "").replaceAll("\\s+", " ").trim(), l = Encargos.igual(t);
+        // «Me prende la linterna» puede ser un pedido o un cuento: solo cuenta si la llamaron, lo piden por favor o es una pregunta
+        pide.set(Charla.favor(t0 == null ? "" : t0) || l.startsWith("nexa "));
         Matcher m = CORTES.matcher(l); if (m.find() && m.end() > 0 && m.end() < l.length()) { t = t.substring(m.end()); l = l.substring(m.end()); }
         String r = una(t);
         // Más de una cosa: «y me sube el volumen». Si la primera es un recado, una nota o una búsqueda, lo demás es parte de ella
         if (!Pattern.compile("^(?:di|dile|escribe|escribele|manda|mandale|envia|enviale|recuerda|recuerdame|busca|buscame|avisa|agenda|publica|traduce|responde|contesta|contestale)\\b").matcher(Encargos.igual(r)).find()) {
-            String[] p = r.split("(?i) y (?=(?:me |nos )?[a-zñáéíóú]+)"); if (p.length > 1 && p.length <= 5) { StringBuilder b = new StringBuilder(p[0]); for (int i = 1; i < p.length; i++) b.append(" y ").append(una(p[i])); r = b.toString(); }
+            String[] p = r.split("(?i) y (?=(?:me |nos )?[a-zñáéíóú]+)"); if (p.length > 1 && p.length <= 5) { StringBuilder b = new StringBuilder(p[0]); for (int i = 1; i < p.length; i++) { pide.set(true); b.append(" y ").append(una(p[i])); } r = b.toString(); }
         }
         return r.trim();
     }
     private static final Pattern MOTIVO = Pattern.compile("^(.{4,}?),? (?:que|porque|es que|pues)(?: es que)? (?:me voy|me acuesto|nos vamos|voy a|vamos a|estoy|estamos|ando|esta muy|ya (?:me|voy|esta|es|no|vi|termine|acabe|sali|llegue)|tengo|hay|no (?:se )?(?:oigo|oye|veo|ve|me deja|quiero|puedo)|me (?:duele|molesta|lastima)|(?:el|la) (?:nino|nina|bebe|gente|profe|jefe)) ?.*$");
     /** La orden sin el porqué («apágame el teléfono que me voy a dormir»), o null si no traía uno. */
     static String sinMotivo(String t) { Matcher m = MOTIVO.matcher(Encargos.igual(t)); return m.find() ? t.substring(0, m.end(1)).trim() : null; }
+    private static final ThreadLocal<Boolean> pide = new ThreadLocal<>(); private static boolean pide() { return Boolean.TRUE.equals(pide.get()); }
     private static String una(String t) {
         String l = Encargos.igual(t); Matcher m;
-        if ((m = PUEDE.matcher(l)).find() || (m = INFI.matcher(l)).find()) return arma(INF.get(m.group(1)), m.group(2), t.substring(m.end()));
+        if ((m = PUEDE.matcher(l)).find() || pide() && (m = INFI.matcher(l)).find()) return arma(INF.get(m.group(1)), m.group(2), t.substring(m.end()));
         if ((m = MANDA.matcher(l)).find()) return arma(V.get(m.group(1)), m.group(2), t.substring(m.end()));
         if ((m = DOBLE.matcher(l)).find()) return arma(m.group(1), m.group(2), t.substring(m.end()));
-        if ((m = TUYO.matcher(l)).find()) {
+        if (pide() && (m = TUYO.matcher(l)).find()) {
             String v = m.group(1), q = t.substring(m.end()), ql = Encargos.igual(q);
             // «Me llama la atención», «me pone triste», «me escribe Nati», «me recuerda a mi mamá»: es un cuento, no una orden
             if (v.equals("llama") && !ql.startsWith(" a ") || v.matches("abre|cierra") && ql.matches(" (?:(?:el|la|los|las) )?(?:ojos|apetito|corazon|mente|hambre|puertas?|camino)\\b.*") || v.equals("pone") && !ql.matches(" (?:(?:la|el|una?|otra|mi|mis|algo de|esa|ese) )?(?:musica|cancion|alarma|volumen|brillo|temporizador|cronometro|video|playlist|recordatorio|modo|pausa|salsa|vallenato|reggaeton|rancheras?)\\b.*") || v.matches("escribe|manda|envia|contesta|responde") && !ql.matches(" (?:a|un|una|le) .*") || v.equals("recuerda") && ql.matches(" (?:a|al|mucho|tanto|cuando)\\b.*") || v.equals("dice") && !ql.matches(" (?:la hora|que (?:hora|tengo|dia|dice)|como|cuant.*|la fecha|el clima)\\b.*")) return t;
@@ -84,7 +89,7 @@ final class DeUsted {
         if (l.matches("(?:baja|bajale) a (?:eso|esto|esa vaina|esa cosa|esa bulla)\\b.*") || l.matches("(?:baja|bajale) que (?:esta|suena) muy (?:duro|alto|fuerte).*")) return "baja el volumen";
         if (l.matches("(?:para|pausa|quita|detiene)(?:la|lo)? ?(?:(?:esa|la|esta) (?:cancion|musica|bulla|vaina))?") && !l.equals("para") && !l.equals("quita") && !l.equals("pausa")) return "pausa la música";
         if (l.matches("(?:pasa|cambia)(?:la|lo)|(?:pasa|cambia)(?:la|le)? (?:esa|la|de|a otra|esa) ?cancion|pon(?:me)? otra(?: cancion)?")) return "siguiente canción";
-        Matcher p = Pattern.compile("(?:(?:es que )?(?:esa|la|esta|mi) )?pantalla (?:esta|se ve|la veo) (?:muy|demasiado|toda) (clar|brillante|fuerte|encandilad|oscur|apagad|opac)[ao]?(?: (?:baja|sube)(?:le|la|me)?(?: .*)?)?").matcher(l);
+        Matcher p = Pattern.compile("(?:(?:es que )?(?:esa|la|esta|mi) )?pantalla (?:esta|se ve|la veo) (?:muy|demasiado|toda) (clar|brillante|fuerte|encandilad|oscur|apagad|opac)[ao]?,? (?:baja|sube)(?:le|la|me)?(?: .*)?").matcher(l);
         if (p.matches()) return p.group(1).matches("oscur|apagad|opac") ? "sube el brillo" : "baja el brillo";
         if (l.matches("da(?:me)? (?:la )?(?:hora|fecha)")) return l.endsWith("hora") ? "qué hora es" : "qué fecha es hoy";
         if (l.matches("(?:sigue|sigue con) (?:la|esa) (?:cancion|musica)")) return "sigue la música";

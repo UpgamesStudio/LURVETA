@@ -86,6 +86,10 @@ webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lur
 en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
 $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
 $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 15
+# Primero «Lo que hago sola»: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
+en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
+gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
+marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
 en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
 gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
 casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo

@@ -17,4 +17,3 @@ ok "las cuenta, y la que se borra ya no arranca" "tramo '--- A UNA HORA ---' '--
 ok "ni el lugar ni lo que recuerda quedan en el registro" "! sed -n '/$A/,\$p' $E | grep 'automáticas:' | grep -qi 'casa\|basura\|4\\.5981'"
 ok "una app congelada: dice cuál y pregunta si la cierra" "tramo 'CONTAR Y BORRAR ---' 'NO RESPONDE ---' | grep -q 'ManosNexa: panel: dice «.* no responde. ¿La cierro'"
 ok "con «ciérrala» la cierra" "tramo 'CONTAR Y BORRAR ---' 'NO RESPONDE ---' | grep -q 'no responde: cerrar$'"
-ok "en la app: la nueva pregunta con sus piezas y la lista sale con su interruptor" "tramo 'NO RESPONDE ---' 'EN LA APP ---' | grep -q 'Una nueva¿La guardo' && tramo 'NO RESPONDE ---' 'EN LA APP ---' | grep -q 'Lo que hago sola.*Al conectar los aud'"
