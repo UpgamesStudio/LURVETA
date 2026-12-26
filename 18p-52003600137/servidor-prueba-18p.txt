@@ -1,0 +1,44 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/numeros
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/numeros con filtros
+GET /nexus/lurveta/comentarios con filtros
+POST /nexus/lurveta/responder {"comentarioId":"666666666666666666666666","dicho":"Muy pronto sale para iPhone"}
+POST /comentarios {"itemId":"111111111111111111111111","texto":"@ana_99 Muy pronto sale para iPhone"}
+POST /nexus/lurveta/responder {"comentarioId":"888888888888888888888888","dicho":"Ya lo estoy arreglando"}
+GET /nexus/lurveta/mensajes
+POST /chat/enviar {"para":"mama","texto":"Ya comí y te quiero mucho"}
+interruptor: buscar=real
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-1 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-2 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+interruptor: buscar=de mentira
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/dia
+GET /nexus/lurveta/novedades
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321779094: 3
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321844612: 0
+POST /nexus/lurveta/publicar/guia {"archivo":false,"titulo":"","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":""}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":"un reproductor de música para celulares viejos"}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor","categoria":"app","descripcion":"un reproductor de música para celulares viejos","portada":true}
+POST /nexus/lurveta/publicar/guia {"archivo":true,"titulo":"Musicor dos","categoria":"Apps","descripcion":"un reproductor de música para celulares viejos","portada":true}
+POST portada 66804 bytes sin sesión (bien) sin datos de la cámara (bien)
+GET /business/me
+POST /business/ws/ws_aaaaaaaaaaaaaaaaaaaaaaaa/archivos {"nombre":"musica.apk","bytes":1331200,"tipo":"application/vnd.android.package-archive","idem":"nexamy4ydriw136jydsw0c1mg"} → arc_00000000000001a2b4555f46, 2 partes
+PUT /r2/arc_00000000000001a2b4555f46/1 1048576 bytes sin sesión (bien)
+PUT /r2/arc_00000000000001a2b4555f46/2 282624 bytes sin sesión (bien)
+POST completar arc_00000000000001a2b4555f46: 1331200 bytes de 1331200, sha256=2d553e23d886d82ee81e33668a824b43d3fe24bb133b50129a8944fb2cf6e3c8
+POST /items/add {"title":"Musicor dos","category":"Apps","description":"un reproductor de música para celulares viejos","tags":[],"guiaInstalacion":"","archivoId":"arc_00000000000001a2b4555f46","image":"https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg"}
