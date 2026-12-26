@@ -1,4 +1,4 @@
-# Tramo 58 (0.7): los avisos de Lurveta que llegan cuando Nexa no puede hablar. No se pierden, salen juntos y ninguno se dice dos veces. El 59 es este
+# Tramo 60 (0.7): los avisos de Lurveta que llegan cuando Nexa no puede hablar. No se pierden, salen juntos y ninguno se dice dos veces. El 69 es este
 # mismo en la versión pública. La consulta de cada dos minutos se adelanta con «lurveta_sondeo»; lo demás corre como en el celular de una persona.
 preparar
 P='paso:|fin ok|panel: dice|lurveta:|cuido: lurveta|prueba: estado'
@@ -27,13 +27,18 @@ silencio; lurveta llega=eva; mira 5; sonido; decir 'nexa que avisos tengo en lur
 silencio; lurveta llega=fabio; mira 5; lurveta leidos=1; sonido; mira 10; echo "leído en la app: $(veces '@fabio comentó')"; marca 'LO LEYO' "$P" 40
 # 5. La app se cierra antes de decirlo: sigue ahí al volver
 silencio; lurveta llega=gina; mira 5; $ADB shell am force-stop $QUIEN; sleep 2
+# Sin lo que esta versión anota de las cuentas, como recién actualizada desde una anterior: los avisos siguen prendidos
+$ADB shell run-as $QUIEN rm -f shared_prefs/nexa_lurveta.xml; echo "como recién actualizada: $($ADB shell run-as $QUIEN ls shared_prefs | grep -c nexa_lurveta)"
 for i in 1 2 3; do $ADB shell settings put secure enabled_accessibility_services '""'; sleep 1; encender_manos > /dev/null; sleep 3; $ADB shell dumpsys accessibility | grep -q 'Bound services:{Service\[label=Nexa' && break; done
 gancho "--es oido_prueba 1" 2; $ADB logcat -c || true; sonido; mira 1; espera_n 'panel: dice «@gina comentó' 1 40; sleep 3; calla; marca 'SE CERRO' "$P" 40
 # 6. Apaga los avisos con uno pendiente: se olvida, y al prenderlos de nuevo solo cuenta lo nuevo
 silencio; lurveta llega=hugo; mira 5; sonido; decir 'nexa ya no me avises de lurveta' 1; espera_n 'panel: dice «Listo, ya no te digo los avisos' 1 25; calla; mira 6
 decir 'nexa avisame si me comentan en lurveta' 1; espera_n 'panel: dice «Listo, te digo en voz alta' 1 25; calla; mira 8; lurveta llega=ines; mira 1; espera_n 'panel: dice «@ines comentó' 1 20; sleep 3; calla
 echo "apagados: hugo $(veces '@hugo comentó')"; marca 'APAGADOS' "$P" 60
-# 7. Entra otra cuenta con uno pendiente: lo de la anterior no se le dice
-silencio; lurveta llega=julio; mira 5; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba2 --es usuario otra_persona" > /dev/null 2>&1; sleep 2; sonido; mira 8; echo "otra cuenta: julio $(veces '@julio comentó')"
-marca 'OTRA CUENTA' "$P" 40
+# 7. Entra otra persona con uno pendiente: para ella empiezan apagados y no oye lo de la anterior. Cuando vuelve la primera los conserva, sin que le
+#    suelte lo viejo. La sesión del servidor de mentira es la misma: lo que cambia es de quién es la cuenta
+entra() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario $1" > /dev/null 2>&1; sleep 2; }
+silencio; lurveta llega=julio; mira 5; entra otra_persona; sonido; mira 8; lurveta llega=karen; mira 10; echo "otra persona: $(veces 'panel: dice «.*Musicor')"
+entra prueba; mira 10; echo "al volver: $(veces 'panel: dice «.*Musicor')"; lurveta llega=lina; mira 1; espera_n 'panel: dice «@lina comentó' 1 20; sleep 3; calla
+marca 'OTRA CUENTA' "$P" 60
 echo "--- FIN AVISOS QUE ESPERAN ---"

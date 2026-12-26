@@ -50,6 +50,23 @@ final class AvisosLurveta {
     }
     synchronized void otraCuenta() { avisado = Long.MIN_VALUE; oidos.clear(); }
 
+    /** Lo que queda en el celular sobre las cuentas: la huella de la última y si cada una tenía los avisos prendidos. Nunca el usuario. */
+    interface Guardado { String lee(String que); void pon(String que, String vale); }
+    /**
+     * La cuenta abierta, por su huella. null si es la misma de antes. Si entró otra: si para ella van prendidos los avisos, que es como los dejó la
+     * última vez que estuvo aquí, o apagados si es nueva. `prendidos`: cómo están ahora, que es de la anterior. La primera vez que se mira (se acaba de
+     * actualizar a esta versión) no hay anterior: la que está sigue como estaba.
+     */
+    synchronized Boolean entra(String de, boolean prendidos, Guardado g) {
+        String antes = g.lee("de");
+        if (de.equals(antes)) return null;
+        if (!antes.isEmpty()) g.pon("voz_" + antes, prendidos ? "1" : "");
+        g.pon("de", de);
+        if (antes.isEmpty()) return null;
+        otraCuenta();
+        return "1".equals(g.lee("voz_" + de));
+    }
+
     private static String clave(String quien, String donde) { return quien.toLowerCase(java.util.Locale.ROOT) + "|" + (donde == null ? "" : donde); }
     /** «2026-12-26T17:32:26.123Z» en milisegundos; 0 si no es una fecha. */
     static long ms(String iso) {

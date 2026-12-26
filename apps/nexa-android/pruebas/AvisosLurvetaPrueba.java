@@ -46,7 +46,12 @@ public class AvisosLurvetaPrueba {
         }
         /** Se reinicia: solo queda lo guardado, que es el cursor. */
         void reinicia() { q = new AvisosLurveta(); espera = null; consulta = ahora + 20000; }
-        void otra(String c) { cuenta = c; cursor = ahora; q.otraCuenta(); }
+        final java.util.Map<String, String> guardado = new java.util.HashMap<>();
+        void otra(String c) {
+            cuenta = c;
+            Boolean v = q.entra(c, voz, new AvisosLurveta.Guardado() { public String lee(String k) { return guardado.getOrDefault(k, ""); } public void pon(String k, String x) { guardado.put(k, x); } });
+            if (v != null) { voz = v; cursor = ahora; }
+        }
         String todo() { return String.join(" / ", dicho); }
     }
     static void es(String que, Celular c, String espero) { ok(que, c.todo().equals(espero), c.todo()); }
@@ -69,7 +74,13 @@ public class AvisosLurvetaPrueba {
         c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.cursor = c.servidor.get(0).t; c.bloqueado = false; c.pasan(400); es("los pidió hablando mientras esperaban: no se repiten", c, "algo");
         c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.voz = false; c.bloqueado = false; c.pasan(400); es("apagó los avisos: lo pendiente se olvida", c, "algo");
         c.voz = true; c.cursor = c.ahora; c.pasan(400); es("y al prenderlos otra vez no vuelve", c, "algo"); c.llega("carla"); c.pasan(200); es("lo nuevo sí", c, "algo / carla");
-        c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.servidor.clear(); c.otra("luis"); c.bloqueado = false; c.pasan(400); es("cambió de cuenta: lo de la otra se olvida", c, "algo");
+        c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.otra("ana"); c.otra("luis"); c.bloqueado = false; c.pasan(400); es("cambió de cuenta: lo de la otra se olvida", c, "algo");
+        ok("la otra persona empieza con los avisos apagados", !c.voz, ""); c.llega("carla"); c.pasan(400); es("y no oye nada", c, "algo"); c.voz = true; c.cursor = c.ahora; c.llega("dora"); c.pasan(200); es("si los prende, solo lo de ahí en adelante", c, "algo / dora");
+        c.llega("eva"); c.silencio = true; c.pasan(200); c.otra("ana"); c.silencio = false; ok("vuelve la primera: los conserva prendidos", c.voz, ""); c.pasan(300); es("sin soltarle de golpe lo viejo", c, "algo / dora"); c.llega("fabio"); c.pasan(200); es("y oye lo nuevo", c, "algo / dora / fabio");
+        c.voz = false; c.otra("luis"); ok("la segunda también conserva el suyo", c.voz, ""); c.otra("ana"); ok("y si la primera los apagó, siguen apagados", !c.voz, "");
+        ok("guarda huellas y ajustes, nada más", c.guardado.keySet().equals(new java.util.HashSet<>(java.util.Arrays.asList("de", "voz_ana", "voz_luis"))), c.guardado);
+        c = new Celular(); c.silencio = true; c.llega("beto"); c.pasan(300); c.otra("ana"); ok("actualiza a la 0.7 con los avisos prendidos: siguen", c.voz, ""); c.silencio = false; c.pasan(200); es("y no pierde lo pendiente", c, "beto");
+        c = new Celular(); c.voz = false; c.otra("ana"); ok("actualiza con los avisos apagados: siguen apagados", !c.voz, "");
         c = new Celular(); c.sinRed = true; c.llega("beto"); c.pasan(600); c.sinRed = false; c.pasan(125); es("sin internet un rato", c, "beto");
         c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.sinRed = true; c.bloqueado = false; c.pasan(300); es("al desbloquear no hay internet: no dice algo viejo", c, "algo"); c.sinRed = false; c.pasan(125); es("y lo dice cuando vuelve", c, "algo / beto");
 

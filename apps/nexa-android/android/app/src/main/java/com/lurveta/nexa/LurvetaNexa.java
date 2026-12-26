@@ -242,6 +242,7 @@ final class LurvetaNexa {
 
     // ── Avisos en voz alta ──────────────────────────────────────────────────────
     private ManosNexa.Hecho avisos(String modo) throws Exception {
+        cuenta();      // si acaba de entrar otra, lo que pida es para la suya
         if (modo.equals("apagar")) { Ajustes.lurvetaVoz(m, false); return di("Listo, ya no te digo los avisos de Lurveta."); }
         if (modo.equals("prender")) {
             Ajustes.lurvetaVoz(m, true); Ajustes.lurvetaCursor(m, System.currentTimeMillis());
@@ -271,13 +272,21 @@ final class LurvetaNexa {
     void arrancar() { programar(20000); }
     void parar() { ui.removeCallbacks(sondeo); }
     private void programar(long ms) { ui.removeCallbacks(sondeo); ui.postDelayed(sondeo, ms); }
-    /** ¿La sesión es de la misma cuenta de la última vez? Si es otra, lo que faltaba por decir se olvida. Se guarda una huella, no el usuario. */
+    /**
+     * La huella de la cuenta abierta. Si entró otra, los avisos quedan como ella los tenía (apagados si es nueva) y se cuentan desde ahora: ni lo que
+     * faltaba de la anterior, ni de golpe todo lo que le llegó a esta mientras no estaba.
+     */
     private String cuenta() {
-        android.content.SharedPreferences p = m.getSharedPreferences("nexa_lurveta", android.content.Context.MODE_PRIVATE);
-        String de = Integer.toHexString(("lurveta|" + Ajustes.usuario(m).toLowerCase(java.util.Locale.ROOT)).hashCode()), antes = p.getString("de", "");
-        if (!de.equals(antes)) {
-            synchronized (quedan) { if (!antes.isEmpty()) { Ajustes.lurvetaCursor(m, System.currentTimeMillis()); quedan.otraCuenta(); } }
-            p.edit().putString("de", de).apply();
+        final android.content.SharedPreferences p = m.getSharedPreferences("nexa_lurveta", android.content.Context.MODE_PRIVATE);
+        String u = Ajustes.usuario(m).trim().toLowerCase(java.util.Locale.ROOT);
+        if (u.isEmpty()) return p.getString("de", "");
+        String de = Integer.toHexString(("lurveta|" + u).hashCode());
+        synchronized (quedan) {
+            Boolean voz = quedan.entra(de, Ajustes.lurvetaVoz(m), new AvisosLurveta.Guardado() {
+                @Override public String lee(String que) { return p.getString(que, ""); }
+                @Override public void pon(String que, String vale) { p.edit().putString(que, vale).apply(); }
+            });
+            if (voz != null) { Ajustes.lurvetaVoz(m, voz); Ajustes.lurvetaCursor(m, System.currentTimeMillis()); Registro.i(TAG, "lurveta: entró otra cuenta; sus avisos " + (voz ? "siguen prendidos" : "están apagados")); }
         }
         return de;
     }
@@ -305,7 +314,7 @@ final class LurvetaNexa {
             }).start();
         }
     };
-    private boolean vigente(String de) { return Ajustes.lurvetaVoz(m) && !Ajustes.token(m).isEmpty() && de.equals(cuenta()); }
+    private boolean vigente(String de) { return !Ajustes.token(m).isEmpty() && de.equals(cuenta()) && Ajustes.lurvetaVoz(m); }
     /** true si ya no hay nada que esperar con este grupo. */
     private boolean decirQuedan(List<String[]> l, long desde, long hasta, long pedido, String de) {
         synchronized (quedan) {
