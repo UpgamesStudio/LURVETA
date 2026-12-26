@@ -332,7 +332,7 @@ function registrar(app, { Usuario, Juego, Comentario, Notificacion, Pago, JWT_SE
     setInterval(recargarSuspendidos, 5 * 60 * 1000).unref();
 
     // El detalle del error va al registro; al navegador, un mensaje que no describe el servidor por dentro
-    const fallo = (res, req, e) => { logger.error(`[admin] ${req.method} ${req.path}: ${e.message}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); };
+    const fallo = (res, req, e) => { logger.error(`[admin] ${req.method} ${String(req.path).replace(/[\r\n\u2028\u2029]/g, '')}: ${String(e.message).replace(/[\r\n\u2028\u2029]/g, ' ')}`); res.status(500).json({ success: false, error: 'No se pudo completar. Inténtalo de nuevo.' }); };
     const infoAdmin = a => ({ usuario: a.usuario, email: a.email || '', rol: a.rol, rolNombre: a.rol === 'owner' ? 'Dueño' : (ROLES[a.rol]?.nombre || a.rol), permisos: a.permisos, hasta: a.hasta || null });
 
     // ══════════════ AUTH ══════════════
