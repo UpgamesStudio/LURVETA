@@ -18,7 +18,7 @@ apagado_hasta 122710452026.00; listo62; sleep 20
 gancho "--es creador_horas 1" 1; echo "vigilancia tras reiniciar: $(trabajo)"; echo "avisos tras reiniciar con 62: $(veces 'ya tiene')"; marca 'ALERTA TRAS REINICIAR' "$P" 20
 # Pasa de 100 y nadie toca nada: la siguiente mirada la decide Android (cada media hora). Se adelanta el reloj del aparato y se reinicia otra vez
 creador van=103; apagado_hasta 122711302026.00
-espera_n 'panel: dice «¡«Focus Timer» ya tiene 103 descargas' 1 240; echo "avisó: $(fecha)"; sleep 1; foto e62-1-alerta
+espera_n 'panel: dice «¡«Focus Timer» ya tiene 103 descargas' 1 240; echo "avisó: $(fecha)"; sleep 4; foto e62-1-alerta
 gancho "--es oido 'gracias'" 3; listo62; $ADB shell input keyevent 223; sleep 3; $ADB shell input keyevent 224; $ADB shell input keyevent 82; sleep 8
 echo "avisos con 103: $(veces 'panel: dice «¡«Focus Timer» ya tiene')"; gancho "--es creador_horas 1" 1; echo "vigilancia sin alertas: $(trabajo)"
 marca 'LLEGO A 103' "$P" 30
