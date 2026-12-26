@@ -64,7 +64,8 @@ hora() { $ADB shell date +%H:%M:%S.%3N | tr -d '\r'; }
 # corta / suelta: las páginas seguras (443) no salen del celular. El navegador queda en negro cargando; Nexa sí alcanza el servidor de prueba (8787)
 corta() { $ADB shell 'for t in iptables ip6tables; do for p in tcp udp; do $t -I OUTPUT -p $p --dport 443 -j DROP; done; done'; echo "página cortada a las $(hora)"; }
 suelta() { echo "paquetes que no salieron ($1): $($ADB shell 'iptables -L OUTPUT -v -n -x; ip6tables -L OUTPUT -v -n -x' | awk '/dpt:443/{s+=$1} END{print s+0}')"; $ADB shell 'for t in iptables ip6tables; do for p in tcp udp; do $t -D OUTPUT -p $p --dport 443 -j DROP; done; done'; echo "página suelta a las $(hora)"; }
-pagina_ve() { gancho "--es navegador '$1'" 0.3; for _ in $(seq 1 16); do V=$($ADB logcat -d -s NexaVe | grep "navegador $1:" | tail -n 1); [ -n "$V" ] && break; sleep 0.3; done; TX=$(echo "$V" | grep -o 'textos=[0-9]*' | tail -n 1 | cut -d= -f2); TX=${TX:-sin-leer}; }
+pagina_ve() { gancho "--es navegador '$1' --es titulo '${TIT:-Alive}'" 0.3; for _ in $(seq 1 16); do V=$($ADB logcat -d -s NexaVe | grep "navegador $1:" | tail -n 1); [ -n "$V" ] && break; sleep 0.3; done; TX=$(echo "$V" | grep -o 'textos=[0-9]*' | tail -n 1 | cut -d= -f2); TX=${TX:-sin-leer}; TI=$(echo "$V" | grep -oE 'título=(si|no)' | cut -d= -f2); TI=${TI:-sin-leer}; }
+entre() { echo "$1 $2" | awk '{split($1,x,":");split($2,y,":");printf "%.1f",(y[1]-x[1])*3600+(y[2]-x[2])*60+y[3]-x[3]}'; }
 # % de la pantalla con algo pintado: se mira a la izquierda de la burbuja, sin la barra del navegador ni la franja de lo que dice Nexa
 pintado() { python3 - "$1" <<'PY'
 import struct,sys,collections
@@ -76,29 +77,37 @@ for y in list(range(int(h*.14),int(h*.44),8))+list(range(int(h*.66),int(h*.93),8
 print(100-100*c.most_common(1)[0][1]//sum(c.values()))
 PY
 }
-al_decirlo() {      # CASO [segundos]
-  local i L=''; for i in $(seq 1 $((${2:-30} * 2))); do L=$($ADB logcat -d -s ManosNexa | grep -E '(paso: |panel: dice «).*(Abrí|todavía|no salió|no carg|no ha cargado|cargando|no se ve)' | head -n 1); [ -n "$L" ] && break; sleep 0.3; done
-  $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw" & local F=$!; pagina_ve "$1"; wait $F; foto "e18-02-$1"
-  echo "AL DECIRLO, $1: [$(echo "$L" | sed 's/.*ManosNexa: //')] a las $(echo "$L" | awk '{print $2}'); textos=$TX pintado=$(pintado "$RUNNER_TEMP/ya.raw") delante=$($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z]*Activity' | tail -n 1); la página dice $(echo "$V" | grep -o '«.*' | cut -c1-140)"
+dichos() { $ADB logcat -d -s ManosNexa | grep 'panel: dice «' | grep -E "$1"; }
+# al_decirlo CASO SEGUNDOS: espera el «Abrí» hasta esos segundos; si no llega, vale lo último que dijo de la página
+al_decirlo() {
+  local i L=''; for i in $(seq 1 $(($2 * 2))); do L=$($ADB logcat -d -s ManosNexa | grep -E '(paso: |panel: dice «).*Abrí' | head -n 1); [ -n "$L" ] && break; sleep 0.3; done
+  if [ -n "$L" ]; then $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw" & local F=$!; pagina_ve "$1"; wait $F
+  else L=$(dichos 'Alive|Motor 3D|cargando|la página' | grep -v 'Encontré' | tail -n 1); $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw"; pagina_ve "$1"; fi
+  local t p a k; t=$(echo "$L" | awk '{print $2}'); foto "e18-02-$1"
+  echo "AL DECIRLO, $1: [$(echo "$L" | sed 's/.*ManosNexa: //')] a las $t; textos=$TX título=$TI pintado=$(pintado "$RUNNER_TEMP/ya.raw") delante=$($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o '[A-Za-z]*Activity' | tail -n 1); la página dice $(echo "$V" | grep -o '«.*' | cut -c1-140)"
+  a=$(dichos 'cargando' | head -n 1 | awk '{print $2}'); echo "cargando, $1: $(dichos 'cargando' | grep -c .) veces, la primera a los $([ -n "$a" ] && entre "$PEDIDA" "$a" || echo -) s; Abrí: $(dichos 'Abrí' | grep -c .) veces${a:+}, a los $([ "$(dichos 'Abrí' | grep -c .)" -gt 0 ] && entre "$PEDIDA" "$t" || echo -) s"
   # y cuánto pasa entre lo que dijo y que la página se vea: con sus textos y algo pintado, no solo la portada de carga
-  local k p a; case "$L" in *Abrí*) for k in $(seq 1 25); do $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw"; a=$(hora); p=$(pintado "$RUNNER_TEMP/ya.raw"); [ "$p" -ge 2 ] && break; sleep 0.4; done; pagina_ve "$1-luego"; foto "e18-02-$1-luego"
-    echo "después de decirlo, $1: $([ "$p" -ge 2 ] && echo "se vio" || echo "no se vio") a los $(echo "$(echo "$L" | awk '{print $2}') $a" | awk '{split($1,x,":");split($2,y,":");printf "%.1f",(y[1]-x[1])*3600+(y[2]-x[2])*60+y[3]-x[3]}') s, textos=$TX pintado=$p";; esac
+  case "$L" in *Abrí*) for k in $(seq 1 25); do $ADB exec-out screencap > "$RUNNER_TEMP/ya.raw"; a=$(hora); p=$(pintado "$RUNNER_TEMP/ya.raw"); [ "$p" -ge 2 ] && break; sleep 0.4; done; pagina_ve "$1-luego"; foto "e18-02-$1-luego"
+    echo "después de decirlo, $1: $([ "$p" -ge 2 ] && echo "se vio" || echo "no se vio") a los $(entre "$t" "$a") s, textos=$TX título=$TI pintado=$p";; esac
 }
-pide_segunda() { $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; decir 'nexa busca juegos de carros en lurveta' 1; espera_n 'panel: dice «Encontré 2' 1 25; oye_ya 24; echo "pedida a las $(hora)"; gancho "--es oido 'ábreme la segunda'" 0.2; }
+busca() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/buscar?caso=$1" > /dev/null; }
+pide_segunda() { $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; decir 'nexa busca juegos de carros en lurveta' 1; espera_n 'panel: dice «Encontré 2' 1 25; oye_ya 24; PEDIDA=$(hora); echo "pedida a las $PEDIDA"; gancho "--es oido 'ábreme la segunda'" 0.2; }
 
-# 5. Buscar y abrir la segunda; resumen y novedades. La primera vez Chrome recibe con sus avisos y la página no se ve
-pide_segunda; al_decirlo primera; espera_n 'fin ok' 2 20; marca 'ABRIR PRIMERA' "$P" 40
+# 5. Buscar y abrir la segunda, con una publicación de verdad de lurveta.com. Solo se abre y se mira, sin cuenta: no se acepta, comenta ni descarga nada
+# La primera vez Chrome recibe con sus avisos y la página no se ve
+busca real; pide_segunda; al_decirlo primera 25; marca 'ABRIR PRIMERA' "$P" 40
 $ADB shell pm clear com.android.chrome > /dev/null 2>&1; sin_bienvenida
-# La página no llega: el navegador está delante y su dirección a la vista, pero en negro. Y sigue sin decirlo mientras siga así
-corta; pide_segunda; al_decirlo cortada; sleep 12; echo "doce segundos después, aún cortada: $($ADB logcat -d -s ManosNexa | grep -cE 'dice «.*Abrí') veces dijo «Abrí»"; foto e18-02-cortada-despues; suelta cortada; marca 'ABRIR CORTADA' "$P" 40
+# La página no llega: el navegador está delante y su dirección a la vista, pero en blanco. Dice una vez que sigue cargando, y nunca «Abrí»
+corta; pide_segunda; al_decirlo cortada 40; foto e18-02-cortada-despues; suelta cortada; marca 'ABRIR CORTADA' "$P" 40
 # Lenta: llega unos segundos tarde
 $ADB shell am force-stop com.android.chrome; $ADB shell pm clear com.android.chrome > /dev/null 2>&1; sin_bienvenida
-corta; pide_segunda; sleep 4; suelta lenta; al_decirlo lenta; marca 'ABRIR LENTA' "$P" 40
+corta; pide_segunda; sleep 4; suelta lenta; al_decirlo lenta 60; marca 'ABRIR LENTA' "$P" 40
 # Y con la página ya cargada sí lo tiene que decir. Primero se espera a que cargue de verdad en este Android
-CARGA=no; for k in $(seq 1 30); do pagina_ve "espera$k"; [ "$TX" -ge 3 ] 2>/dev/null && { CARGA=si; break; }; sleep 2; done; echo "la página de Lurveta cargó en este Android: $CARGA (a las $(hora), textos=$TX)"
+CARGA=no; for k in $(seq 1 30); do pagina_ve "espera$k"; [ "$TI" = si ] && { CARGA=si; break; }; sleep 2; done; echo "la publicación cargó en este Android: $CARGA (a las $(hora), textos=$TX)"
 # Antes de cada una queda delante otra pestaña con otro texto: si Nexa contara la de antes como cargada, se ve en lo que dice la página
-for k in 1 2; do $ADB shell am start -W -a android.intent.action.VIEW -d "http://10.0.2.2:8787/otra-pestana-$k" com.android.chrome > /dev/null 2>&1; sleep 5; pagina_ve "otra$k"; echo "la otra pestaña, $k: textos=$TX $(echo "$V" | grep -o '«.*' | cut -c1-80)"; pide_segunda; al_decirlo "cargada$k"; marca "ABRIR CARGADA $k" "$P" 40; done
-echo "dirección a la vista: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9a-f]*') en $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o 'Chrome[A-Za-z]*Activity' | tail -n 1)"
+for k in 1 2; do $ADB shell am start -W -a android.intent.action.VIEW -d "http://10.0.2.2:8787/otra-pestana-$k" com.android.chrome > /dev/null 2>&1; sleep 5; pagina_ve "otra$k"; echo "la otra pestaña, $k: textos=$TX $(echo "$V" | grep -o '«.*' | cut -c1-80)"; pide_segunda; al_decirlo "cargada$k" 60; [ $k = 2 ] && echo "dirección que abrió: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9a-f]*') en $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o 'Chrome[A-Za-z]*Activity' | tail -n 1)"; marca "ABRIR CARGADA $k" "$P" 40; done
+# Una que no existe: Lurveta abre su portada, pero esa publicación no está. Lo dice, y nunca «Abrí»
+busca mentira; TIT='Motor 3D'; pide_segunda; al_decirlo inexistente 60; TIT=Alive; marca 'ABRIR LA QUE NO EXISTE' "$P" 40
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
 espera_n 'panel: dice «Hoy llevas 38' 1 25; oye_ya 24

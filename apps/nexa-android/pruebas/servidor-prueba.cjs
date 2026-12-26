@@ -20,7 +20,7 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
 let AVISOS_LURVETA = [];
-let AVISOS_CON_HORA = [], PRECIOS = [5.99, 13.99, 99.99, 18.99, 139.99];
+let BUSCA_REAL = false, AVISOS_CON_HORA = [], PRECIOS = [5.99, 13.99, 99.99, 18.99, 139.99];
 const catalogo = () => { const id = ['pase7', 'pase30', 'pase365', 'avanzado30', 'avanzado365'], dias = [7, 30, 365, 30, 365];
   return { success: true, metodos: { mercadopago: { moneda: 'COP' }, paypal: true, ventana: true }, local: Object.fromEntries(id.map((x, i) => ['plan:' + x, Math.round(PRECIOS[i] * 4) * 1000])),
     planes: id.map((x, i) => ({ id: x, nombre: (i > 2 ? 'Avanzado ' : 'Premium ') + dias[i] + ' días', dias: dias[i], usd: PRECIOS[i], monedasRegalo: 0, ...(i > 2 ? { avanzado: true } : {}) })) }; };
@@ -145,6 +145,8 @@ http.createServer((req, res) => {
         return json(200, { ok: true, dias, desde: '2026-12-14', hasta: '2026-12-20', mejor: dias[3], total: 210, antes: 160, gusto: { ...mias[0], cuantas: 134 }, sinResponder: 3,
           texto: 'Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.' });
       }
+      // Una publicación de verdad de lurveta.com, para abrirla y mirar que se vea su título («/prueba/buscar?caso=real»). «Motor 3D» no existe allá
+      if (que === 'buscar' && BUSCA_REAL) return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: '699768c930ddf46b1304e6fc', titulo: "I'M Alive" }], texto: "Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive»." });
       if (que === 'buscar' || que === 'recomendar') return json(200, { ok: true, resultados: [{ posicion: 1, id: P(8), titulo: 'Pista Veloz' }, { posicion: 2, id: P(9), titulo: 'Motor 3D' }], texto: 'Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D».' });
       if (que === 'responder') { const c = com.find(x => x.id === d.comentarioId); return c ? json(200, { ok: true, borrador: {}, leer: 'x', confirmar: { metodo: 'POST', ruta: '/comentarios', cuerpo: { itemId: c.itemId, texto: `@${c.quien} ${d.dicho[0].toUpperCase()}${d.dicho.slice(1)}` } } }) : json(404, { ok: false, error: 'Ese comentario no está en una publicación tuya.' }); }
       if (que === 'publicar/guia') {
@@ -159,6 +161,7 @@ http.createServer((req, res) => {
     // Pruebas de la pública: los precios los pone la prueba con ?precios=, y la app tiene que mostrar esos. Uno que llega por su lado («?de=dani») se queda guardado con su hora, como en el servidor de verdad
     if (ruta === '/tienda/catalogo') { console.log('GET /tienda/catalogo: ' + PRECIOS.join(', ')); return json(200, catalogo()); }
     if (ruta === '/prueba/precios') { PRECIOS = new URL(req.url, 'http://x').searchParams.get('son').split(',').map(Number); console.log('interruptor: precios=' + PRECIOS.join(',')); return json(200, { ok: true }); }
+    if (ruta === '/prueba/buscar') { BUSCA_REAL = new URL(req.url, 'http://x').searchParams.get('caso') === 'real'; console.log('interruptor: buscar=' + (BUSCA_REAL ? 'real' : 'de mentira')); return json(200, { ok: true }); }
     if (ruta === '/prueba/aviso-de') { const de = new URL(req.url, 'http://x').searchParams.get('de'); AVISOS_CON_HORA.push({ en: Date.now(), tipo: 'comentario', titulo: 'Musicor', decir: `@${de} comentó en «Musicor».` }); console.log('aviso nuevo de @' + de); return json(200, { ok: true }); }
     if (ruta === '/prueba/avisos-lurveta') { AVISOS_LURVETA = [{ tipo: 'comentario', titulo: 'Musicor', decir: '@beto comentó en «Musicor».' }, { tipo: 'seguidor', titulo: '', decir: '@carla empezó a seguirte.' }, { tipo: 'comentario', titulo: 'Musicor', decir: '@ana_99 comentó en «Musicor».', leida: true }]; return json(200, { ok: true }); }
     if (req.method === 'POST' && ruta === '/comentarios') { console.log('POST /comentarios', JSON.stringify(d)); return json(201, { success: true }); }

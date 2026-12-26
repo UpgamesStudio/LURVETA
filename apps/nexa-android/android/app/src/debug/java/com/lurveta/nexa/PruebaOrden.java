@@ -102,11 +102,11 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
             // Pruebas de la pública. «navegador caso»: qué hay de verdad dentro de la página del navegador, sin contar su barra ni lo de Nexa
             if (i.hasExtra("navegador")) {
-                final ManosNexa mm = ManosNexa.viva; if (mm == null) return; final String n = i.getStringExtra("navegador");
+                final ManosNexa mm = ManosNexa.viva; if (mm == null) return; final String n = i.getStringExtra("navegador"), tit = i.hasExtra("titulo") ? i.getStringExtra("titulo").toLowerCase(java.util.Locale.ROOT) : null;
                 new Thread(() -> {
-                    int[] va = new int[2]; StringBuilder b = new StringBuilder();
-                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, va, b); }
-                    Log.i("NexaVe", "navegador " + n + ": páginas=" + va[0] + " textos=" + va[1] + " «" + b + "»");
+                    int[] va = new int[3]; StringBuilder b = new StringBuilder();
+                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, va, b, tit); }
+                    Log.i("NexaVe", "navegador " + n + ": páginas=" + va[0] + " textos=" + va[1] + (tit == null ? "" : " título=" + (va[2] > 0 ? "si" : "no")) + " «" + b + "»");
                 }).start(); return;
             }
             // «precios 1», después de «web tienda»: el catálogo sale del servidor de prueba, no de los datos fijos. «web_texto 1»: todo lo que dice la pantalla de la app
@@ -808,13 +808,13 @@ public class PruebaOrden extends BroadcastReceiver {
         }
         return n;
     }
-    /** Cuenta las páginas del navegador (c[0]) y sus textos a la vista (c[1]), y guarda un poco de lo que dicen. */
-    private static void enPagina(android.view.accessibility.AccessibilityNodeInfo n, boolean dentro, int hondo, int[] c, StringBuilder b) {
-        if (n == null || hondo > 60 || c[1] > 60) return;
+    /** Cuenta las páginas del navegador (c[0]), sus textos a la vista (c[1]) y los que traen el título (c[2]), y guarda un poco de lo que dicen. */
+    private static void enPagina(android.view.accessibility.AccessibilityNodeInfo n, boolean dentro, int hondo, int[] c, StringBuilder b, String tit) {
+        if (n == null || hondo > 60 || c[1] > 400) return;
         String t = (n.getText() == null ? "" : n.getText() + " ") + (n.getContentDescription() == null ? "" : n.getContentDescription()); t = t.replaceAll("\\s+", " ").trim();
-        if (dentro && n.isVisibleToUser() && t.length() > 1) { c[1]++; if (b.length() < 160) b.append(t, 0, Math.min(40, t.length())).append(" · "); }
+        if (dentro && n.isVisibleToUser() && t.length() > 1) { c[1]++; if (tit != null && t.toLowerCase(java.util.Locale.ROOT).contains(tit)) c[2]++; if (b.length() < 160) b.append(t, 0, Math.min(40, t.length())).append(" · "); }
         boolean pagina = String.valueOf(n.getClassName()).endsWith("WebView"); if (pagina) c[0]++;
-        for (int i = 0; i < n.getChildCount(); i++) enPagina(n.getChild(i), dentro || pagina, hondo + 1, c, b);
+        for (int i = 0; i < n.getChildCount(); i++) enPagina(n.getChild(i), dentro || pagina, hondo + 1, c, b, tit);
     }
     private static void nodos(android.view.accessibility.AccessibilityNodeInfo n, int hondo) {
         if (n == null || hondo > 40) return; android.graphics.Rect r = new android.graphics.Rect(); n.getBoundsInScreen(r); String t = n.getText() == null ? "" : n.getText().toString(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString();
