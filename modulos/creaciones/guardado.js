@@ -13,13 +13,14 @@ function repoMongo(mongoose) {
         async indices() { await Promise.all([C().createIndex({ vence: 1 }, { expireAfterSeconds: 0 }), C().createIndex({ usuario: 1, pedidoId: 1 }, { unique: true }), C().createIndex({ usuario: 1, cambiado: -1 }), C().createIndex({ estado: 1, hasta: 1 }), C().createIndex({ 'compartida.token': 1 }, { unique: true, partialFilterExpression: { 'compartida.token': { $type: 'string' } } }), N().createIndex({ expira: 1 }, { expireAfterSeconds: 0 })]); },
         /** La guarda, o devuelve la que ya había con ese número de pedido (el celular reintentó). */
         async nueva(d) { try { await C().insertOne(d); return { nueva: true, c: d }; } catch (e) { if (e.code !== 11000) throw e; return { nueva: false, c: await C().findOne({ usuario: d.usuario, pedidoId: d.pedidoId }) }; } },
-        una: (usuario, _id) => C().findOne({ _id, usuario }),
-        lista: usuario => C().find({ usuario }, { projection: { json: 0, antes: 0 } }).sort({ cambiado: -1 }).limit(60).toArray(),
+        /** Mongo borra lo vencido cada minuto: lo que ya venció no se entrega aunque siga ahí. */
+        una: (usuario, _id) => C().findOne({ _id, usuario, vence: { $gt: new Date() } }),
+        lista: usuario => C().find({ usuario, vence: { $gt: new Date() } }, { projection: { json: 0, antes: 0 } }).sort({ cambiado: -1 }).limit(60).toArray(),
         /** Solo escribe si sigue como se esperaba: dos cambios a la vez no se pisan. */
         async pon(usuario, _id, set, si = {}) { const r = await C().updateOne({ _id, usuario, ...si }, { $set: { ...set, cambiado: new Date() } }); return r.matchedCount === 1; },
         /** El siguiente de la fila que no tenga nadie, prestado por `ms`. Dos servidores nunca toman el mismo. */
-        toma: ms => C().findOneAndUpdate({ estado: 'creando', hasta: { $lte: new Date() } }, { $set: { hasta: new Date(Date.now() + ms), turno: id() }, $inc: { intentos: 1 } }, { sort: { hasta: 1 }, returnDocument: 'after' }).then(r => (r && r.value !== undefined ? r.value : r)),
-        porToken: token => C().findOne({ 'compartida.token': token }),
+        toma: ms => C().findOneAndUpdate({ estado: 'creando', hasta: { $lte: new Date() }, vence: { $gt: new Date() } }, { $set: { hasta: new Date(Date.now() + ms), turno: id() }, $inc: { intentos: 1 } }, { sort: { hasta: 1 }, returnDocument: 'after' }).then(r => (r && r.value !== undefined ? r.value : r)),
+        porToken: token => C().findOne({ 'compartida.token': token, vence: { $gt: new Date() } }),
         async reporta(_id, quien) { await C().updateOne({ _id }, { $addToSet: { reportes: quien } }); const c = await C().findOne({ _id }, { projection: { reportes: 1 } }); return c?.reportes?.length || 0; },
         async borra(usuario, _id) { return (await C().deleteOne({ _id, usuario })).deletedCount === 1; },
         async borraTodo(usuario) { return (await C().deleteMany({ usuario })).deletedCount; },
