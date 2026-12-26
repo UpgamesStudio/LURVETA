@@ -1,5 +1,5 @@
-# Tramo 40 (0.7, láminas 12 y 14): «Lo que hago sola» y los encargos dentro de la app. Era el final del tramo 21; al ir en su propio Android,
-# recién encendido, no se lleva por delante lo demás cuando el de prueba se cae pintando la página (pasó dos veces, siempre ahí).
+# Tramo 40 (0.7, láminas 12 y 14): «Lo que hago sola» y los encargos dentro de la app. Era el final del tramo 21; va en su propio Android,
+# recién encendido, para no llevarse por delante lo demás. El tramo 45 lo repite en la versión pública.
 preparar
 P='paso:|fin ok|panel: dice|panel: página|encargos:|privado:'
 casa() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?$1" > /dev/null; }
@@ -10,24 +10,43 @@ echo "--- BORRAR ---"
 # 8. Dentro de la app. La página habla con Lurveta de verdad y esta sesión es de mentira: sin nombres de internet no la alcanza, y el
 # servidor de la prueba, que va por número, sí
 $ADB shell settings put global private_dns_mode hostname; $ADB shell settings put global private_dns_specifier sin-nombres.invalid; sleep 3
-webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
-en_la_app() { gancho "--es web 'escribe:$1'" 8; gancho "--es web pantalla" 1; }
-# Tres veces el Android de prueba se cayó (falla de memoria del dibujo del emulador, no de Nexa) al volver atrás dentro de la página: cada parte
-# empieza con la app recién abierta, sin ese paso
+PUB=""; [ "$QUIEN" = com.lurveta.nexa ] || PUB="-publica"      # para que las fotos de las dos versiones no se pisen
+webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/$QUIEN/files/$1.png" "$S/$1$PUB.png" > /dev/null 2>&1 || echo "sin foto de la página: $1$PUB"; }
+en_la_app() { gancho "--es web 'escribe:$1'" 6; }
+# espera_web 'texto' [veces]: mira la página de verdad hasta que lo diga. La lista de encargos le pregunta al servidor cada 15 segundos
+espera_web() {
+  local i
+  for i in $(seq 1 "${2:-20}"); do
+    gancho "--es web pantalla" 1; timeout 10 $ADB logcat -d -s ManosNexa | grep 'prueba: web dio' | tail -n 1 | grep -q "$1" && return 0; sleep 1
+  done
+  echo "NO LLEGÓ A TIEMPO: en la página, «$1»"
+}
+# La tarjeta gráfica simulada del emulador se cae (falla de segmento de su proceso, no de Nexa) mientras pinta esta página: seis veces, siempre
+# aquí. Apenas hay página se le pide a Android que la pinte por programa: es la misma página, y no pasa por esa pieza
+sin_tarjeta() { local i; for i in $(seq 1 20); do gancho "--es web suave" 1; $ADB logcat -d -s ManosNexa | grep -q 'web, pintada sin la tarjeta' && return 0; done; echo "la página sigue con la tarjeta gráfica del emulador"; }
 abre_app() {
-  $ADB shell am force-stop com.lurveta.nexa > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
-  $ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 4; gancho "--es web suave" 1; sleep 10
+  $ADB shell am force-stop $QUIEN > /dev/null 2>&1; sleep 2; encender_manos; $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 2; gancho "--es oido_prueba 1" 1
+  $ADB logcat -c || true; $ADB shell am start -W -n $QUIEN/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sin_tarjeta; sleep 10
 }
 abre_app
+# La pública pregunta primero cuándo te oye (lámina 7-1): se elige como lo haría la persona
+if [ -n "$PUB" ]; then espera_web 'Cuándo quieres que te oiga' 10; webfoto e40-01-micro; gancho "--es web 'toca:Solo si toco'" 1; gancho "--es web 'toca:Seguir'" 4; fi
 # Primero «Lo que hago sola»: crear una, guardarla y verla en la lista (láminas 12-1 y 12-2)
-en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; webfoto e19-15-app-nueva
-gancho "--es web 'toca:Guárdala'" 6; gancho "--es web pantalla" 1; webfoto e19-16-app-lista
-marca 'LO QUE HAGO SOLA' "$P|web" 40; $ADB logcat -c || true
-# Los encargos, con la app recién abierta en su inicio
+en_la_app 'cuando conecte los audifonos pon mi musica y leeme los mensajes'; espera_web 'La guardo'; webfoto e19-15-app-nueva
+gancho "--es web 'toca:Guárdala'" 4; espera_web 'Lo que hago sola'; webfoto e19-16-app-lista
+marca 'LO QUE HAGO SOLA' "$P|web" 120; $ADB logcat -c || true
+# Los encargos, con la app recién abierta en su inicio. El que va se actualiza solo en la página, sin tocar nada
 abre_app
-en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; webfoto e21-11-app-encarga
-gancho "--es web 'toca:Sí, empieza'" 7; casa 'encargo=avanza'; en_la_app 'como va el encargo'; webfoto e21-12-app-voy
-casa 'encargo=termina'; en_la_app 'muestrame mis encargos'; webfoto e21-13-app-listo
-gancho "--es web 'toca:Abrir'" 4; gancho "--es web pantalla" 1; webfoto e21-14-app-abierto
+en_la_app 'buscame tres portatiles de menos de dos millones y medio y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-11-app-encarga
+gancho "--es web 'toca:Sí, empieza'" 5; casa 'encargo=avanza'; espera_web 'Sigo con tu encargo'; webfoto e21-12-app-voy
+marca 'EL QUE VA' "$P|web" 120
+# Termina con la app cerrada; al abrirla y pedirlos, ahí está lo que trajo
+$ADB shell am force-stop $QUIEN > /dev/null 2>&1; casa 'encargo=termina'; abre_app
+en_la_app 'muestrame mis encargos'; espera_web 'Tu tabla está lista'; webfoto e21-13-app-listo
+gancho "--es web 'toca:Abrir'" 3; espera_web 'Terminé a las'; webfoto e21-14-app-abierto
+marca 'EN LA APP' "$P|web" 120
+# Si el servidor no dice cuántos encargos trae el mes, la hoja no inventa la cuenta
+casa 'mes=no'; abre_app
+en_la_app 'buscame dos bicicletas de menos de un millon y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-15-app-sin-mes
 $ADB shell settings put global private_dns_mode off
-marca 'EN LA APP' "$P|web" 60
+marca 'SIN CUENTA DEL MES' "$P|web" 60
