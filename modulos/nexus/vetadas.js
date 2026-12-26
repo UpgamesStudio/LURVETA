@@ -13,18 +13,56 @@ const normal = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0
 const TROZOS = /banc[ao]|bank|wallet|billetera|nequi|daviplata|davivienda|bbva|colpatria|paypal|mercadopago|rappipay|binance|coinbase|metamask|crypto|cripto|bitcoin|trading|broker|invest(?!iga)|inversion|finance|finanz|fintech|credito|authenticator|onepassword|1password|bitwarden|lastpass|dashlane|keepass|passwordmanager/;
 // Nombres cortos: solo si son un tramo entero (com.nu.production, nu.com.co), para no confundirlos con otras palabras
 const TRAMOS = new Set(['nu', 'itau', 'uala', 'movii', 'tpaga', 'powwi', 'spay', 'spaylite', 'paisa', 'lulo']);
+// Apps de dinero por su paquete exacto, el de su ficha en Google Play
+const PAQUETES = new Set([
+    'ai.powerup.stori', 'air.prex', 'air.prexargentina', 'app.confiar.com.co', 'ar.com.bna.digital', 'ar.com.personalpay', 'bcr.movil',
+    'bnb.com.bo.bnbmovil', 'bo.tigo.mfsapp', 'br.com.bb.android', 'br.com.bradesco.next', 'br.com.intermedium', 'br.com.neon', 'br.com.uol.ps.myaccount',
+    'br.gov.caixa.superapp', 'br.gov.caixa.tem', 'cl.android', 'cl.bci.app.personas', 'cl.bci.sismo.mach', 'cl.coopeuchdale', 'cl.santander.smartphone',
+    'co.bold', 'co.com.ath.bbog.icbs', 'co.com.ath.bocc.qa.icbs', 'co.com.bmm', 'co.com.jfk.app', 'co.com.porvenir.appmobile', 'co.com.tuya.app',
+    'co.littio.app', 'co.rapicredit', 'com.addimobile', 'com.airtm.android', 'com.applemoncash', 'com.appmovil.app', 'com.areamovil.cfa',
+    'com.artech.infocorp_bhd.bhd', 'com.astropaycard.android', 'com.avalsolucionesdigitalessa.dale_app_embedded',
+    'com.banesco.banescomovilpa.tcmbpa.android', 'com.banregio.hey', 'com.bcp.innovacxion.yapeapp', 'com.bcs.retail', 'com.belo.android', 'com.bgeneral',
+    'com.bitso.alpha', 'com.bradesco', 'com.bybit.app', 'com.citibanamex.banamexmobile', 'com.cloudsourceit.banregio', 'com.co.app.pj.latam',
+    'com.co.app.unica.latam', 'com.coink.app', 'com.cotrafa.sirius.svp', 'com.crezcamos.users', 'com.dolarapp', 'com.finandina.softotp',
+    'com.global66.cards', 'com.gnbsudmov', 'com.grupoavalav.icbs', 'com.ibm.fna.movil', 'com.inbursa.client', 'com.ionicframework.myapp686494',
+    'com.ionicframework.tabs842240', 'com.jepmovil', 'com.krealo.tenpo', 'com.kubo.efecty', 'com.kueski.os', 'com.mgi.moneygram',
+    'com.moneybookers.skrillpayments', 'com.mooveit.bcpb', 'com.movilred.merchant', 'com.movilred.subscriber', 'com.oldmutual.mobileapp',
+    'com.pacifico.movilmatico', 'com.pagopopmobile', 'com.payoneer.android', 'com.pdp.bim', 'com.picpay', 'com.playdigital.modo',
+    'com.popular.app.android', 'com.proteccionapp', 'com.remitly.androidapp', 'com.santander.app', 'com.solventa.app', 'com.supervielle',
+    'com.taptapsend', 'com.tarjetanaranja.ncuenta', 'com.tpago.movil', 'com.transferwise.android', 'com.triico.app', 'com.tyba.app',
+    'com.uobapp.bdbcorporate', 'com.visionamos.app', 'com.wenia.exchange.app', 'com.westernunion.android.mtapp',
+    'com.westernunion.moneytransferr3app.co', 'com.xoom.android.app', 'com.yappy', 'com.yellowpepper.pichincha', 'cr.fi.bncr.bnmovil.bncr',
+    'dif.tech.plata', 'gt.com.bi.bienlinea', 'gt.com.bi.zigi', 'mx.com.miapp', 'mx.hsbc.hsbcmexico', 'mx.klar.app', 'net.bac.sbe.android',
+    'net.veritran.becl.prod', 'org.contactar.app', 'org.microemu.android.model.common.vtuserapplicationbnrtmb', 'pe.com.tarjetasperuanasprepago.tppapp',
+    'pe.pichincha.bm', 'py.com.familiar.app', 'py.com.sudameris', 'py.gov.bnf.app', 'se.accumulate.me.core.androidclient.csb', 'supergiros.app.com.co',
+    'uy.brou', 'uy.com.brou.token', 'uy.com.oca.ocatarjetas'
+]);
+// Apps que no son de dinero aunque su paquete se parezca
+const LIBRES = new Set([
+    'com.apphorizon.bloodbank', 'com.bdenney.cryptogram', 'com.cryptogram.word.brain.puzzle', 'com.cryptogram.word.logic.puzzle',
+    'com.hammertank.cryptogram.puzzle', 'com.info.bloodbank', 'com.jmsc.cryptogram', 'com.razzlepuzzles.cryptograms', 'com.sandhani.badhan.bloodbankbd',
+    'in.playsimple.cryptogram', 'in22labs.bloodbank', 'nl.sanomamedia.android.nu', 'qbase.blodbanken'
+]);
 // El nombre que se ve bajo el icono o que dice la persona
 const NOMBRES = /\b(?:bancos?|banca|bancolombia|[a-z]*bank[a-z]*|wallet|billetera|nequi|daviplata|davivienda|bbva|colpatria|paypal|mercado ?pago|rappi ?pay|google pay|gpay|samsung pay|binance|coinbase|metamask|crypto|criptomonedas?|bitcoin|trading|broker|authenticator|1password|bitwarden|lastpass|dashlane|keepass[a-z0-9]*)\b/;
-const NOMBRES_ENTEROS = new Set(['nu', 'itau', 'uala', 'movii', 'tpaga', 'powwi', 'lulo']);
+const NOMBRES_ENTEROS = new Set(['nu', 'itau', 'uala', 'movii', 'tpaga', 'powwi', 'lulo',
+    'caja social', 'bancoomeva', 'gnb sudameris', 'serfinanza', 'finandina', 'moviired', 'global66', 'littio', 'coink', 'tyba', 'addi', 'rapicredit',
+    'supergiros', 'efecty', 'wenia', 'cotrafa', 'coopcentral', 'fincomercio', 'skandia', 'solventa', 'yape', 'plin', 'wise', 'western union',
+    'moneygram', 'remitly', 'payoneer', 'skrill', 'tenpo', 'machbank', 'bancoestado', 'banorte', 'banamex', 'citibanamex', 'hsbc', 'bancoppel',
+    'inbursa', 'spin by oxxo', 'klar', 'stori', 'naranja x', 'lemon cash', 'bna', 'personal pay', 'picpay', 'pagbank', 'caixa tem', 'bradesco',
+    'tigo money', 'yappy', 'bac credomatic']);
 
 /** ¿Este paquete de Android (o dominio) es de una app vetada? */
 function paqueteVetado(paquete) {
     const p = normal(paquete);
+    if (PAQUETES.has(p)) return true;
+    if (LIBRES.has(p)) return false;
     return !!p && (TROZOS.test(p) || p.split(/[._-]+/).some(t => TRAMOS.has(t)));
 }
 /** ¿Este nombre de app («Nequi», «Banco de Bogotá») es de una app vetada? */
 function nombreVetado(nombre) {
     const n = normal(nombre).replace(/\s+/g, ' ');
+    if (n === 'dale!') return true;      // con su signo; «dale» a secas es otra cosa
     return !!n && (NOMBRES.test(n) || NOMBRES_ENTEROS.has(n));
 }
 
