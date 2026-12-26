@@ -1,0 +1,210 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 11:28 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIMH5ofVQGmdrTGi8gFRKAh0HE2EBeBc7cBWZLiScx53AIZusmzyEggMEy9PN5/9YkiaVUKqUu3+WHyGVrfBAnY8Qm/GmfJt/D84A6no/xFcY2UQ0ZvYyXYU0LLSZX70OrhzwO7OdOX+O9UPsckPXfNKlNNqJEsU4nkELFkEDqHoYjNzgMc8lIcF46a7qYKhzPrUuHuZSD13n5uILwCcmUU+v+WYMv6H6m6GwQ2r1xsxL2je5ehoARPhoRlYEeNsYIBVXwHghtFe9et8A7MzNSZEAhVMk9IzDdlvxgIb7JhcIsyaMn9ZJHu7YdLcZc4hxyqgz0MgrqEi6BcegylBLCsdPvHGfeWt7LbVQcIN6mKZuiPfqSj2HFyzNwd1aAqejLTXMSToRHQ61LQwEto2X2/W9Dd9MNOnlyKHMFl/Qi3ovDlv5b2OYPXdtedFwZ8V4LDgH2YANXm38h+O1R2lSWgpV0OXf+P1p8ZtwYMjDvPMLtGcLNA9UjcVw+K3l2uDuB9vrNgum0UypevSl3IRimPFHHhG/rCE7Va7Qu/zYTwIrSuO+Vndrv7eK8duijvyKjLiqvTX7figlboC3iFV/vzG5VsvFsGQqsZ/mTyUtuXt95UXcHEbyfAu9fZ7iBbbIRmP3CZ6LbpQG9cRpWqxU4KVf4ZdHX3ibCFShzrnPK/BNtWRWAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f9a7da01000 as it is in the protected range from 0x7f99dda00000 to 0x7f9a7dc00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38750 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.lurveta.nexa.app][com.google.android.as][com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.contacts][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 LO QUE SE REPITE ===
+12-26 11:30:41.099  3976  4134 I ManosNexa: recordatorios: guardado uno que se repite, suena en 2496558 s
+12-26 11:30:41.105  3976  4134 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 11:30:41.109  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:30:43.676  3976  3976 I ManosNexa: panel: dice «Listo. Cada mes, el 24, a las 9:00 de la mañana te recuerdo: pagar railway. No me dijiste la hora, si quieres otra dímela. El próximo es el 24 de enero.»
+12-26 11:30:50.807  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:30:59.983  3976  3976 I ManosNexa: prueba: repite=mes:24 próxima=2027-01-24 09:00 pendiente=false hecho=false
+12-26 11:31:02.116  3976  4134 I ManosNexa: recordatorios: uno cambiado de hora
+12-26 11:31:02.119  3976  4134 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 11:31:02.121  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:31:02.608  3976  3976 I ManosNexa: panel: dice «Listo. Cada mes, el 24, a las 8:00 de la mañana te recuerdo: pagar railway. El próximo es el 24 de enero.»
+12-26 11:31:09.261  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:31:27.337  3976  3976 I ManosNexa: prueba: repite=mes:24 próxima=2027-01-24 08:00 pendiente=false hecho=false
+--- CADA MES ---
+12-26 11:31:32.475  3976  4134 I ManosNexa: paso: ¿Qué día del mes?
+12-26 11:31:32.481  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:31:32.844  3976  3976 I ManosNexa: panel: dice «¿Qué día del mes?»
+12-26 11:31:39.937  3976  4134 I ManosNexa: recordatorios: guardado uno que se repite, suena en 422900 s
+12-26 11:31:40.220  3976  4134 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 11:31:40.222  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:31:40.785  3976  3976 I ManosNexa: panel: dice «Listo. Cada mes, el último día, a las 9:00 de la mañana te recuerdo: pagar la luz. No me dijiste la hora, si quieres otra dímela. El próximo es el jueves.»
+12-26 11:31:47.381  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:31:53.120  3976  4134 I ManosNexa: recordatorios: ese ya estaba
+12-26 11:31:53.121  3976  4134 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 11:31:53.122  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:31:53.437  3976  3976 I ManosNexa: panel: dice «Ese ya lo tenías. Cada mes, el último día, a las 9:00 de la mañana te recuerdo: pagar la luz. El próximo es el jueves.»
+12-26 11:32:00.052  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:32:05.164  3976  3976 I ManosNexa: prueba: recordatorios guardados=2
+12-26 11:32:06.373  3976  3976 I ManosNexa: prueba: repite=mes:24 próxima=2027-01-24 08:00 pendiente=false hecho=false
+12-26 11:32:06.374  3976  3976 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+--- FALTA EL DIA ---
+12-26 11:32:11.151  3976  3976 I ManosNexa: prueba: recordatorios en cero
+12-26 11:32:12.232  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 8 s
+12-26 11:32:20.278  3976  3976 I ManosNexa: recordatorios: suena
+12-26 11:32:20.409  3976  3976 I ManosNexa: panel: página «ya es la hora»
+12-26 11:32:20.410  3976  3976 I ManosNexa: panel: dice «Recordatorio: pagar el arriendo. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+12-26 11:32:32.899  3976  3976 I ManosNexa: recordatorios: listo, y queda para la próxima
+12-26 11:32:33.744  3976  3976 I ManosNexa: panel: dice «Listo. Te lo vuelvo a recordar pasado mañana.»
+12-26 11:32:37.919  3976  3976 I ManosNexa: prueba: repite=semana:lunes,jueves próxima=2026-12-28 11:32 pendiente=false hecho=true
+--- YA LO PAGUE ---
+12-26 11:32:39.260  3976  3976 I ManosNexa: prueba: recordatorios en cero
+12-26 11:32:40.390  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 0 s
+12-26 11:32:42.103  3976  3976 I ManosNexa: recordatorios: suena
+12-26 11:32:42.154  3976  3976 I ManosNexa: panel: página «ya es la hora»
+12-26 11:32:42.155  3976  3976 I ManosNexa: panel: dice «Con el teléfono apagado se pasó un recordatorio del 4 de diciembre a las 11:46 de la mañana: pagar el arriendo. Di «listo», o «en 10 minutos» para más tarde.»
+12-26 11:32:55.841  3976  3976 I ManosNexa: prueba: repite=dias:7 próxima=2026-12-04 11:46 pendiente=false hecho=false
+--- APAGADO VARIAS ---
+días: 27 y 28
+12-26 11:32:56.966  3976  3976 I ManosNexa: prueba: recordatorios en cero
+12-26 11:32:58.119  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 86399 s
+12-26 11:32:59.226  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 172799 s
+12-26 11:33:00.488  3976  4134 I ManosNexa: paso: (agenda: no se registra)
+12-26 11:33:00.489  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:00.989  3976  3976 I ManosNexa: panel: dice «Este mes te quedan 2 pagos: mañana, arriendo; y pasado mañana, internet.»
+12-26 11:33:07.607  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:33:19.123  3976  4134 I ManosNexa: recordatorios: cerrado con «ya lo pagué» (hecho)
+12-26 11:33:19.232  3976  4134 I ManosNexa: paso: (recordatorio_hecho: no se registra)
+12-26 11:33:19.235  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:19.684  3976  3976 I ManosNexa: panel: dice «Listo, pagar el arriendo ya quedó. Te lo vuelvo a recordar el 27 de enero.»
+12-26 11:33:26.288  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:33:32.071  3976  4134 I ManosNexa: paso: (agenda: no se registra)
+12-26 11:33:32.072  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:32.355  3976  3976 I ManosNexa: panel: dice «Este mes te queda un pago: pasado mañana, internet. Ya pagaste: arriendo.»
+12-26 11:33:38.924  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:33:48.991  3976  4134 I ManosNexa: paso: (recordatorio_hecho: no se registra)
+12-26 11:33:48.993  3976  4134 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:33:49.115  3976  3976 I ManosNexa: panel: dice «Listo. No encontré uno solo que se llame así entre tus recordatorios, así que no cambié nada. Dime «qué pagos tengo» y te los leo.»
+12-26 11:33:55.738  3976  3976 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 11:34:00.534  3976  3976 I ManosNexa: prueba: repite=mes:27 próxima=2027-01-27 11:32 pendiente=false hecho=true
+12-26 11:34:00.535  3976  3976 I ManosNexa: prueba: repite=mes:28 próxima=2026-12-28 11:32 pendiente=false hecho=false
+--- QUE PAGOS ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.as][com.google.android.youtube][com.google.android.apps.youtube.music][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.contacts][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.contacts][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+12-26 11:34:03.441  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 86399 s
+12-26 11:34:04.739  3976  3976 I ManosNexa: recordatorios: guardado uno que se repite, suena en 172799 s
+12-26 11:34:42.218  7084  7084 I ManosNexa: prueba: web, foto lista
+12-26 11:34:46.119  7084  7084 I ManosNexa: prueba: web dio "sin botón de escribir"
+12-26 11:34:54.149  7084  7084 I ManosNexa: prueba: web dio "Tu micrófono¿Cuándo quieres que te oiga?Cuando diga «nexa»El micrófono queda encendido. Verás un aviso fijo mientras tan | clase  | ancho 412"
+12-26 11:34:55.302  7084  7084 I ManosNexa: prueba: web, foto lista
+12-26 11:35:30.866  7386  7386 I ManosNexa: prueba: web dio "sin botón de escribir"
+12-26 11:35:38.913  7386  7386 I ManosNexa: prueba: web dio "Tu micrófono¿Cuándo quieres que te oiga?Cuando diga «nexa»El micrófono queda encendido. Verás un aviso fijo mientras tan | clase  | ancho 412"
+12-26 11:35:40.073  7386  7386 I ManosNexa: prueba: web, foto lista
+--- EN LA APP ---
+=== 0.7 TE CUIDO ===
+hoja al apagar: 1
+12-26 11:36:06.308  7386  7386 I ManosNexa: cuido: llegó un código para un pago; no queda escrito
+12-26 11:36:07.023  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:36:07.023  7386  7386 I ManosNexa: panel: dice «Te llegó un código de Bancolombia, por mensaje de texto: 4, 8, 2, 9, 1, 3. Es para autorizar un pago de $120.000: si tú no lo hiciste, no lo uses. No se lo dictes a nadie, ni al banco.»
+12-26 11:36:15.537  7386  7409 I ManosNexa: paso: dije un código, que no queda escrito
+12-26 11:36:15.582  7386  7409 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:15.998  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:36:15.999  7386  7386 I ManosNexa: panel: dice «4, 8, 2, 9, 1, 3. Otra vez: 4, 8, 2, 9, 1, 3.»
+--- CODIGO ---
+--- NO ES CODIGO ---
+sin pedirlo: 0
+12-26 11:36:31.605  7386  7409 I ManosNexa: paso: Listo, ya no te leo los códigos solos. Si necesitas uno, dime «léeme el código».
+12-26 11:36:31.607  7386  7409 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:31.638  7386  7386 I ManosNexa: panel: dice «Listo, ya no te leo los códigos solos. Si necesitas uno, dime «léeme el código».»
+12-26 11:36:43.214  7386  7409 I ManosNexa: paso: dije un código, que no queda escrito
+12-26 11:36:43.217  7386  7409 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:43.348  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:36:43.349  7386  7386 I ManosNexa: panel: dice «Te llegó un código de Google, por correo: 5, 0, 9, 3, 1, 8. No se lo dictes a nadie, ni al banco.»
+12-26 11:36:54.724  7386  7409 I ManosNexa: cuido: bajé las notificaciones para leer el código: sí
+12-26 11:36:54.725  7386  7409 I ManosNexa: paso: dije un código, que no queda escrito
+12-26 11:36:54.727  7386  7409 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:36:55.291  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:36:55.292  7386  7386 I ManosNexa: panel: dice «Te llegó un código: 6, 6, 0, 1, 7, 4. No se lo dictes a nadie, ni al banco.»
+--- CODIGO PEDIDO ---
+OK
+12-26 11:37:06.220  7386  7386 I ManosNexa: panel: dice «Te llama un número que no tienes guardado, terminado en 0 1 9 9. ¿Contestas?»
+12-26 11:37:08.443  7386  7386 I ManosNexa: panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+12-26 11:37:11.694  7386  7386 I ManosNexa: cuido: llegó un código; no queda escrito
+12-26 11:37:12.507  7386  7386 I ManosNexa: panel: muestra «Te llegó un código» en la llamada
+12-26 11:37:12.550  7386  7386 I ManosNexa: panel: dice «Te llegó un código. No se lo dictes a quien te llama. Te lo leo cuando cuelgues.»
+--- CODIGO EN LLAMADA ---
+OK
+12-26 11:37:22.283  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:37:22.428  7386  7386 I ManosNexa: panel: dice «Te llegó un código de Nequi, por mensaje de texto: 7, 3, 1, 8, 4, 6. No se lo dictes a nadie, ni al banco.»
+--- CODIGO AL COLGAR ---
+12-26 11:37:31.788  7386  7386 I ManosNexa: cuido: un mensaje con 5 señales de estafa
+12-26 11:37:32.542  7386  7386 I ManosNexa: panel: hoja «» bajo «Ojo con este mensaje»
+12-26 11:37:32.543  7386  7386 I ManosNexa: panel: dice «Ojo con el mensaje de un número que no tienes guardado, por WhatsApp. Dice ser tu hijo, pero ese número no lo tienes guardado. Dice que cambió de número. Pide plata y con afán. Trae un enlace que no conozco. Puede ser verdad: llama al número de siempre antes de responder.»
+--- ESTAFA ---
+--- MAMITA NO ES ESTAFA ---
+12-26 11:38:00.386  7386  7409 I ManosNexa: paso: miré si hay señales de estafa (aviso): 2
+12-26 11:38:00.389  7386  7409 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 11:38:00.510  7386  7386 I ManosNexa: panel: hoja «» bajo «Ojo con este mensaje»
+12-26 11:38:00.535  7386  7386 I ManosNexa: panel: dice «Miré el último mensaje que te llegó. Tiene varias señales de estafa. Habla de un paquete, una multa o una deuda por pagar. Trae un enlace que imita a Servientrega y no es el suyo. No abrí nada. Si crees que es cierto, entra tú a la página o la app de siempre, no por el mensaje.»
+--- ES ESTAFA ---
+Lock screen disabled set to false
+Pin set to '1234'
+aviso en la pantalla bloqueada: lock_screen_allow_private_notifications=1
+12-26 11:38:17.723  7386  7386 I ManosNexa: cuido: llegó un código; no queda escrito
+12-26 11:38:18.526  7386  7386 I ManosNexa: panel: muestra «Te llegó un código» sobre el bloqueo
+12-26 11:38:18.527  7386  7386 I ManosNexa: panel: dice «Te llegó un código. Desbloquea y te lo digo.»
+--- CODIGO BLOQUEADO ---
+12-26 11:38:43.784  7386  7386 I ManosNexa: panel: hoja «» bajo «Te llegó un código»
+12-26 11:38:43.786  7386  7386 I ManosNexa: panel: dice «Te llegó un código de Nequi, por mensaje de texto: 9, 0, 5, 5, 2, 7. No se lo dictes a nadie, ni al banco.»
+--- CODIGO DESBLOQUEADO ---
+Lock credential cleared
+Lock screen disabled set to true
