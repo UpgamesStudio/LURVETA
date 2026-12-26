@@ -21,7 +21,7 @@ const M = mongoose.models.PagoPorConfirmar || mongoose.model('PagoPorConfirmar',
     _id: String,                                       // mp:<intento> | paypal:<orden>
     usuario: String, titular: String,                  // `usuario` sigue a la cuenta si cambia de nombre; `titular` es el que conoce la pasarela
     producto: String, usd: Number, via: String, referencia: String, orden: String,
-    estado: { type: String, default: 'en_curso' }, bloquea: { type: Boolean }, avisar: { type: Boolean },
+    estado: { type: String, default: 'en_curso' }, bloquea: { type: Boolean }, avisar: { type: Boolean }, doble: { type: Boolean },
     creado: Date, revisarEn: Date, hasta: Date,
 }, { collection: 'pagos_por_confirmar', versionKey: false })
     .index({ usuario: 1, producto: 1 }, { unique: true, partialFilterExpression: { bloquea: true } })
@@ -36,11 +36,12 @@ const fallo = (estado, status = 409) => Object.assign(new Error(FRASE[estado]), 
 
 /**
  * @param {object} d { buscarMP(referencia) → pagos|null, aplicarPagoMP(pago) → { estado }, ordenPayPal(id) → { estado, captura }|null,
- *   completarPayPal(id, titular), entregado(ref) → boolean, evento(tipo, usuario, detalle), logger, ahora? }
+ *   completarPayPal(id, titular), entregado(ref) → boolean, veces(usuario, producto, desde) → cuántas entregas, evento(tipo, usuario, detalle), logger, ahora? }
  */
 function crear(d) {
     const ahora = d.ahora || (() => new Date());
-    let listo = null; const indices = () => (listo = listo || M.init().catch(e => { listo = null; throw e; }));
+    // El candado es el índice único de la base, no este proceso. Sin él no se cobra: se intenta crear otra vez en cada pago
+    let listo = null; const indices = () => (listo = listo || M.createIndexes().catch(e => { listo = null; d.logger.error(`[pagos] sin el índice de pagos_por_confirmar no se cobra: ${e.message}`); throw e; }));
     const cerrar = id => M.deleteOne({ _id: id });
     const poner = (id, set, quitar = []) => M.updateOne({ _id: id }, { $set: set, ...(quitar.length ? { $unset: Object.fromEntries(quitar.map(k => [k, 1])) } : {}) });
 
@@ -68,11 +69,12 @@ function crear(d) {
         const t = +ahora(), edad = t - +new Date(c.creado);
         if (c.estado === 'aprobada') { if (t > +new Date(c.hasta)) { await cerrar(c._id); return { ...c, estado: 'no', bloquea: false }; } return c; }
         let r = null;
-        try { r = c.via === 'mp' ? await verMP(c) : await verPayPal(c); }
+        try { r = c.via === 'lurs' ? 'nada' : c.via === 'mp' ? await verMP(c) : await verPayPal(c); }   // los Lurs a medias los resuelve modulos/upcoins.js
         catch (e) { d.logger.warn(`[pagos] ${c._id}: sin confirmar todavía (${e.message}); se vuelve a preguntar`); }
         if (r === 'aprobada') {
-            const hasta = new Date(t + DECIR);
-            await poner(c._id, { estado: 'aprobada', hasta, revisarEn: new Date(t + DECIR + MIN) }, ['avisar']);
+            // Ya se le había dejado pagar otra vez y lo hizo: recibe los dos, y el panel lo dice por si pide devolución
+            const doble = !!c.avisar && await d.veces(c.usuario, c.producto, c.creado) > 1, hasta = new Date(t + (doble ? FIN : DECIR));
+            await poner(c._id, { estado: 'aprobada', hasta, revisarEn: new Date(+hasta + MIN), ...(doble ? { doble } : {}) }, doble ? [] : ['avisar']);
             d.logger.info(`[pagos] ${c._id}: confirmado y entregado sin esperar el aviso`);
             return { ...c, estado: 'aprobada', hasta };
         }
@@ -120,7 +122,7 @@ function crear(d) {
     return { abrir, cerrar, pendiente, libre, conciliar, revisar };
 }
 
-/** Para el panel: pagos que la pasarela no confirmó a tiempo. */
+/** Para el panel: pagos que la pasarela no confirmó a tiempo, y los que al final pasaron cuando la persona ya había pagado otra vez (`doble`). */
 const sinConfirmar = (desde = new Date(Date.now() - 90 * DIA)) => M.find({ avisar: true, creado: { $gte: desde } }).sort({ creado: -1 }).limit(20).lean();
 
 module.exports = { crear, sinConfirmar, fallo, Modelo: M, TOPE, BUSCAR, DECIR };

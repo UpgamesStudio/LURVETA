@@ -462,6 +462,7 @@ function registrar(app, deps) {
         }
     }
     app.post('/tienda/pagar', verificarToken, async (req, res) => {
+        let intento = '';
         try {
             const p = parsear(req.body?.producto);
             // 'saldo' y 'monedas' son nombres antiguos: ahora todo es Lurs (comprados + ganados)
@@ -480,12 +481,15 @@ function registrar(app, deps) {
                 const dest = /^[a-z0-9_.-]{3,20}$/.test(para) ? await Usuario.findOne({ usuario: para }).select('suspendido').lean() : null;
                 if (!dest || dest.suspendido) return err(res, 404, `No encontramos a @${para}`);
             }
-            if (!para && p.tipo !== 'monedas') await PC.libre(req.usuario, p.id);   // si lo mismo está por confirmarse con dinero, no gasta Lurs
+            // Lo mismo por confirmarse con dinero: no gasta Lurs. Y mientras se cobra con Lurs, no se cobra con dinero en otra pantalla
+            if (!para && p.tipo === 'plan') { intento = `lurs:${req.usuario}:${clave}`; await PC.abrir({ id: intento, usuario: req.usuario, producto: p.id, usd: 0, via: 'lurs' }); }
             const k = `${req.usuario}:${clave}`;
             if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para).finally(() => enCurso.delete(k)));
             const [code, body] = await enCurso.get(k);
+            if (intento) await PC.cerrar(intento);
             code === 200 ? ok(res, body) : err(res, code, body.error);
-        } catch (e) { logger.error(`[tienda] pagar: ${e.message}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo completar el pago'); }
+        } catch (e) { logger.error(`[tienda] pagar: ${e.message}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo completar el pago', e.code && e.status ? { code: e.code } : undefined); }
+        finally { if (intento) await PC.cerrar(intento).catch(() => {}); }
     });
 
     // ── PayPal (cualquier producto) ─────────────────────────────────────────
@@ -513,6 +517,8 @@ function registrar(app, deps) {
             const o = await paypal.consultarOrden(orderID).catch(() => null), po = parsear(o?.referencia);
             if (!o && /^[A-Z0-9]{10,30}$/.test(orderID)) return err(res, 503, 'PayPal no respondió y no se te cobró nada. Inténtalo en un momento.');
             if (po && po.tipo !== 'business' && o.usuario === req.usuario && o.estado !== 'COMPLETED') { nuevo = await PC.abrir({ id: ref, usuario: req.usuario, producto: po.id, usd: precioUsd(po, 'paypal'), via: 'paypal', orden: orderID }); intento = ref; }
+            // La orden es de antes de otro pago de lo mismo, que ya se entregó: no se cobra también esta
+            if (intento && nuevo && o.creada && await veces(req.usuario, po, o.creada)) throw Object.assign(new Error('Ya pagaste esto por otro medio y ya lo tienes. Este pago de PayPal no se cobró. Si quieres comprar más, empieza de nuevo.'), { status: 409, code: 'YA_PAGADA' });
             const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
             const p = parsear(referencia), entrega = await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
             await PC.cerrar(ref);
@@ -670,9 +676,15 @@ function registrar(app, deps) {
     setInterval(recuperarCobros, 60000).unref();
     setTimeout(recuperarCobros, 5000).unref();
     // Cobros con dinero que la pasarela dejó sin responder: se le pregunta de nuevo y, si pasaron, se entregan
-    const PC = PagosPC.crear({ buscarMP: r => mp.buscarPorReferencia(r), aplicarPagoMP, ordenPayPal: id => paypal.consultarOrden(id), completarPayPal, logger,
+    const PC = PagosPC.crear({ buscarMP: r => mp.buscarPorReferencia(r), aplicarPagoMP, ordenPayPal: id => paypal.consultarOrden(id), completarPayPal, logger, veces: (u, producto, desde) => veces(u, parsear(producto), desde),
         entregado: async ref => !!(await LiveTx.exists({ ref, acreditada: { $ne: false } })),
         evento: (tipo, u, detalle) => require('../modulos/shield/auditoria').evento(tipo, u, '', detalle, 409) });
+    /** Cuántas veces recibió esto la cuenta desde esa hora, por cualquier medio (sin regalos ni devueltas). */
+    function veces(usuario, p, desde) {
+        const que = p?.tipo === 'plan' ? { tipo: 'plan', planId: p.plan.id, destinatario: { $in: ['', null] } } : p?.tipo === 'business' ? { tipo: 'business', planId: p.id }
+            : p?.tipo === 'monedas' ? { tipo: 'compra', planId: { $in: ['', null] }, monedas: p.paquete.monedas } : null;
+        return que ? LiveTx.countDocuments({ ...que, usuario, estado: { $ne: 'revertida' }, fecha: { $gt: new Date(desde) } }) : 0;
+    }
     /** Un error al cobrar: ¿quedó la duda de si se cobró? Si la hay, el pago sigue anotado; si no, se borra. */
     async function sinSaber(intento, nuevo, e) {
         if (e.detalle === 'PENDING') { await PC.pendiente(intento); return false; }   // PayPal lo está revisando: se dice como siempre

@@ -110,6 +110,7 @@ test('alertas por urgencia', () => {
     const pago = E.generarAlertas({ pagos: {}, fraude: {}, metas: [], cfg: {}, sinConfirmar: [{ usuario: 'ana', producto: 'plan:pase30', usd: 13.99, creado: new Date('2026-12-26T10:00:00Z'), via: 'paypal', orden: 'ORDEN123456' }] })
         .find(x => /no confirmó un pago/.test(x.texto || x.msg || JSON.stringify(x)));
     assert.ok(pago && /@ana/.test(JSON.stringify(pago)) && /ORDEN123456/.test(JSON.stringify(pago)), 'un pago que la pasarela no confirmó sale en el panel, con qué buscar');
+    assert.ok(E.generarAlertas({ pagos: {}, fraude: {}, metas: [], cfg: {}, sinConfirmar: [{ usuario: 'ana', producto: 'plan:pase30', usd: 13.99, creado: new Date(), via: 'mp', referencia: 'ana|x', doble: true }] }).some(x => /pagó dos veces/.test(JSON.stringify(x))));
     const limpio = E.generarAlertas({ pagos: {}, fraude: {}, runwayMeses: null, pyg: { ingresos: { total: 10 }, ganancia: 5 }, metas: [],
         respaldo: { fecha: new Date() }, cfg: E.configCompleta({ cpmBrutoUsd: 2, cajaUsd: 100 }), costosMesN: 3 });
     assert.deepStrictEqual(limpio, []);

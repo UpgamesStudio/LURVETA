@@ -78,14 +78,14 @@ function crear(config, getToken, { transporte } = {}) {
         return r.data.id;
     }
 
-    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, usuario } o null si PayPal no respondió. */
+    /** Cómo va una orden, sin cobrar nada: { estado, captura, referencia, usuario, creada } o null si PayPal no respondió. */
     async function consultarOrden(orderID) {
         if (!/^[A-Z0-9]{10,30}$/.test(String(orderID || ''))) return null;
         const r = await req('GET', `/v2/checkout/orders/${orderID}`);
-        if (r.status === 404) return { estado: 'VOIDED', captura: '', referencia: '', usuario: '' };   // PayPal borra las que nadie cobró
+        if (r.status === 404) return { estado: 'VOIDED', captura: '', referencia: '', usuario: '', creada: null };   // PayPal borra las que nadie cobró
         if (r.status !== 200) return null;
         const pu = r.data?.purchase_units?.[0];
-        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', usuario: pu?.custom_id || '' };
+        return { estado: r.data?.status || '', captura: pu?.payments?.captures?.[0]?.status || '', referencia: pu?.reference_id || '', usuario: pu?.custom_id || '', creada: r.data?.create_time || null };
     }
 
     /**
