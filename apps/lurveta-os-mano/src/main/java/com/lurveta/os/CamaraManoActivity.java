@@ -61,7 +61,7 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
         f.setOnApplyWindowInsetsListener((x, w) -> { int arr, aba; if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets s = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()); arr = s.top; aba = s.bottom; } else { arr = w.getSystemWindowInsetTop(); aba = w.getSystemWindowInsetBottom(); } capa.bordes(arr, aba); return w; });
         // Las tres primeras de su dial, y el juego
         new Thread(() -> { List<Inicio.App> d = Apps.dial(c, Apps.leer(c, new java.util.ArrayList<>(), s -> false)); ui.post(() -> { q.apps.clear(); for (Inicio.App a : d) if (q.apps.size() < 3 && a.id.contains("/")) q.apps.add(new Cuarto.Fila(a.nombre, a.id)); q.apps.add(new Cuarto.Fila("Atrapa", null)); capa.invalidate(); }); }, "apps").start();
-        enlazado = bindService(new Intent(this, PuenteInicio.class), enlace, BIND_AUTO_CREATE); if (prueba && getIntent().getBooleanExtra("empezar", false)) empezar();
+        enlazado = bindService(new Intent(this, PuenteInicio.class), enlace, BIND_AUTO_CREATE); if (prueba && getIntent().getBooleanExtra("empezar", false)) { empezar(); if (getIntent().getBooleanExtra("juego", false)) ui.postDelayed(this::jugar, 6000); }
     }
 
     // ── Nexa: por el mismo puente del inicio ──
@@ -125,8 +125,9 @@ public class CamaraManoActivity extends Activity implements TextureView.SurfaceT
         capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (q.enSalir(x, y)) { salir(); return; } if (q.juego != null) { if (q.juego.acabo()) { q.juego = null; q.pantalla = "cuarto"; capa.invalidate(); } return; }
         Ventanas.V v = q.ventanas.en(x, y); Log.i(TAG, "mano: toca " + (v == null ? "nada" : v.id)); if (v == null) return; if (v.id.equals("nexa")) mira(); else if (v.id.equals("apps")) abre(q.fila(v, x, y));
     }
+    private void jugar() { q.juego = new Puntos(System.nanoTime(), q.H / Cuarto.W); q.pantalla = "juego"; Log.i(TAG, "juego: empieza"); capa.invalidate(); }
     private void abre(int k) {
-        if (k < 0) return; Object id = q.apps.get(k).dato; if (id == null) { q.juego = new Puntos(System.nanoTime(), q.H / Cuarto.W); q.pantalla = "juego"; Log.i(TAG, "juego: empieza"); capa.invalidate(); return; }
+        if (k < 0) return; Object id = q.apps.get(k).dato; if (id == null) { jugar(); return; }
         Log.i(TAG, "mano: abre " + id); try { startActivity(Apps.abrir((String) id)); } catch (RuntimeException e) { Log.w(TAG, "mano: no abrió " + e); }
     }
     @Override public void agarra(double x, double y) { boolean si = q.juego != null ? q.juego.agarra(x, y) : q.ventanas.agarra(x, y); if (si) capa.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); Log.i(TAG, "mano: agarra " + (q.juego != null ? "punto " + si : si ? q.ventanas.agarrada().id : "nada")); }

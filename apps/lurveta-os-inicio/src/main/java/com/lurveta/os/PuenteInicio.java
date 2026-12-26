@@ -38,7 +38,7 @@ public class PuenteInicio extends Service {
             else if (x.what == HOLA) { nexa = x.replyTo; Log.i(InicioActivity.TAG, "puente: Nexa conectada"); if (nexa != null) try { final Messenger esta = nexa; esta.getBinder().linkToDeath(() -> post(() -> { if (nexa == esta) suelta(); }), 0); } catch (RemoteException e) { suelta(); } Bundle b = new Bundle(); b.putBoolean("si", InicioActivity.abierta != null); aNexa("inicio", b); }
             // «Cámara con la mano» es otro módulo y otro proceso: lo suyo pasa por aquí, para que Nexa tenga un solo puente
             else if (x.what == CAMARA) { camara = x.replyTo; sigueHoy(); }
-            else if (x.what == A_NEXA) { Bundle b = x.getData(); if (!aNexa(b.getString("op", ""), b)) { Bundle no = new Bundle(); no.putString("op", "sinnexa"); aCamara(no); } }
+            else if (x.what == A_NEXA) { Bundle b = x.getData(); boolean si = aNexa(b.getString("op", ""), b); Log.i(InicioActivity.TAG, "puente: la cámara le dice a Nexa " + b.getString("op") + (si ? "" : ", que no está")); if (!si) { Bundle no = new Bundle(); no.putString("op", "sinnexa"); aCamara(no); } }
             else if (x.what == ORDEN) try { orden(c, x.getData()); } catch (RuntimeException e) { Log.w(InicioActivity.TAG, "puente: orden mala: " + e); }
         }
     }

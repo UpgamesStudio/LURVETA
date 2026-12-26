@@ -77,10 +77,10 @@ jobs:
       - name: Manos de verdad
         run: |
           mkdir -p "$RUNNER_TEMP/manos"; cd "$RUNNER_TEMP/manos"; for f in fist pointing_up thumb_up victory right_hands; do curl -sSf --retry 3 -O "https://storage.googleapis.com/mediapipe-assets/$f.jpg"; done
-          for f in OK_Hand_Gesture.jpg OK_Sign.jpg; do curl -sSfL --retry 2 -A "LurvetaOS-pruebas/1.0" -o pellizco.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/$f?width=960" && file pellizco.jpg | grep -q JPEG && break || rm -f pellizco.jpg; done; ls -l
-          [ -f pellizco.jpg ] || exit 0; sudo apt-get install -yq ffmpeg > /dev/null
-          parte() { ffmpeg -v error -y -f lavfi -i "color=c=gray:s=720x1280:r=30:d=$3" -loop 1 -t "$3" -i "$1" -filter_complex "[1]scale=620:-2[m];[0][m]overlay=x='50+$4*t':y='(H-h)/2':shortest=1,format=yuv420p" -c:v libx264 "$2"; }
-          parte pointing_up.jpg a.mp4 1.6 0; parte pellizco.jpg b.mp4 1.4 40; printf "file a.mp4\nfile b.mp4\n" > l.txt; ffmpeg -v error -y -f concat -i l.txt -c copy mano.mp4; ls -l mano.mp4
+          python3 "$GITHUB_WORKSPACE/apps/lurveta-os-mano/pruebas/fotos-libres.py" . || rm -f CREDITOS.txt; ls -l
+          [ -f pellizco.jpg ] || exit 0; ABIERTA=abierta.jpg; [ -f CREDITOS.txt ] || ABIERTA=pointing_up.jpg; sudo apt-get install -yq ffmpeg > /dev/null
+          parte() { ffmpeg -v error -y -f lavfi -i "color=c=gray:s=720x1280:r=30:d=$3" -loop 1 -t "$3" -i "$1" -filter_complex "[1]scale=440:-2[m];[0][m]overlay=x='120+$4*t':y='330+$4*t':shortest=1,format=yuv420p" -c:v libx264 "$2"; }
+          parte $ABIERTA a.mp4 1.6 0; parte pellizco.jpg b.mp4 2.4 60; printf "file a.mp4\nfile b.mp4\n" > l.txt; ffmpeg -v error -y -f concat -i l.txt -c copy mano.mp4; ls -l mano.mp4
       - name: KVM para el emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -95,6 +95,35 @@ jobs:
           name: mano-android
           path: ${{ runner.temp }}/mano
           retention-days: 14
+
+  repite:
+    name: La foto a Nexa, muchas veces (${{ matrix.tanda }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tanda: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mano-apk
+          path: ${{ runner.temp }}/salida
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulador
+        timeout-minutes: 24
+        run: bash apps/lurveta-os-mano/pruebas/repite.sh "$RUNNER_TEMP/salida/muestra.apk" "$RUNNER_TEMP/repite" 36
+      - name: Si falló, qué había
+        if: failure()
+        run: tail -c 60000 "$RUNNER_TEMP/repite/que-pasa-repite.txt" || true
 
   resultado:
     name: Guardar resultados (cámara con la mano)
@@ -113,7 +142,7 @@ jobs:
       - name: Publicar los resultados en su propia rama
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          cd "$RUNNER_TEMP/salida"; rm -f ra-9-video.png; cat resumen*.txt || true
+          cd "$RUNNER_TEMP/salida"; [ -f CREDITOS.txt ] || rm -f ra-9-*; cat resumen*.txt || true
           git init -q && git checkout -q -b capturas-lurveta-os-mano
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Lurveta OS cámara con la mano: prueba ${GITHUB_SHA::7}"
