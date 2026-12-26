@@ -1,0 +1,140 @@
+/**
+ * creaciones/datos.js — Los datos los comprueba el código, no la IA. Regla del 26 dic 2026: nada falso dicho como cierto.
+ *  · Fechas: «ayer» o «el viernes» los resuelve el sistema, la fecha de una carta es la de hoy y el día de la semana tiene que cuadrar.
+ *  · Cuentas: cada porcentaje y cada «el mejor» o «el peor» se vuelve a sacar con los números que hay escritos.
+ *  · Lo que es de la persona: ninguna cifra ni promesa que no haya dicho.
+ *  · Lo de cultura general: ninguna cifra ni fecha que no esté en la fuente que se consultó (fuentes.js).
+ * Lo que después de corregir sigue sin sustento, se quita (podar).
+ */
+'use strict';
+const MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), DIA = 'domingo lunes martes miercoles jueves viernes sabado'.split(' '), CON = { miercoles: 'miércoles', sabado: 'sábado' };
+const llano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/n\u0303/g, 'ñ').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u2010-\u2015\u2212]/g, '-');
+const f = (que, peso, frase) => ({ que, peso, ...(frase ? { frase } : {}) });
+
+// ── Fechas ──
+/** Hoy en Bogotá, a mediodía UTC para poder sumar días sin sustos. */
+function hoy(ahora = new Date()) { const [a, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(ahora).split('-').map(Number); return new Date(Date.UTC(a, m - 1, d, 12)); }
+const mas = (d, n) => new Date(d.getTime() + n * 864e5), diaDe = d => { const x = DIA[d.getUTCDay()]; return CON[x] || x; };
+const larga = d => `${d.getUTCDate()} de ${MES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`, completa = d => `${diaDe(d)} ${larga(d)}`;
+/** Las fechas que la persona dijo de palabra, ya resueltas, para que la IA no las cuente. */
+function resueltas(pedido, H = hoy()) {
+    const t = llano(pedido), r = [`hoy = ${completa(H)}`], pon = (k, d) => r.push(`${k} = ${completa(d)}`);
+    if (/\bantier|antes de ayer|anteayer\b/.test(t)) pon('antier', mas(H, -2)); if (/(?<!antes de )\bayer\b/.test(t)) pon('ayer', mas(H, -1)); if (/pasado mañana/.test(t)) pon('pasado mañana', mas(H, 2)); if (/(?<!pasado |la |de la |por la )\bmañana\b/.test(t)) pon('mañana', mas(H, 1));
+    for (let k = 0; k < 7; k++) { if (!new RegExp(`\\b${DIA[k]}\\b`).test(t)) continue; const num = new RegExp(`\\b${DIA[k]}\\s+(\\d{1,2})(?:\\s+de\\s+(${MES.join('|')}))?`).exec(t), atras = new RegExp(`\\b${DIA[k]} pasado\\b`).test(t); let d; if (num) { for (let i = 0; i < 400 && !d; i++) { const x = mas(H, i); if (x.getUTCDate() === +num[1] && (!num[2] || MES[x.getUTCMonth()] === num[2]) && x.getUTCDay() === k) d = x; } if (!d) continue; } else { const s = (k - H.getUTCDay() + 7) % 7 || 7; d = mas(H, atras ? s - 7 || -7 : s); } pon(`el ${CON[DIA[k]] || DIA[k]}${atras ? ' pasado' : ''}`, d); }
+    return r;
+}
+/** «jueves 8 de enero de 2027» cuando ese día es viernes. Sin año, vale el más cercano a hoy. */
+function diasMal(texto, H = hoy()) {
+    const r = []; for (const m of llano(texto).matchAll(new RegExp(`\\b(${DIA.join('|')}),? (\\d{1,2}) de (${MES.join('|')})(?: (?:de|del) (\\d{4}))?`, 'g'))) {
+        const mm = MES.indexOf(m[3]), an = m[4] ? [+m[4]] : [0, 1, -1].map(k => H.getUTCFullYear() + k), ok = an.some(a => { const d = new Date(Date.UTC(a, mm, +m[2], 12)); return d.getUTCDate() === +m[2] && DIA[d.getUTCDay()] === m[1]; });
+        if (!ok) { const d = new Date(Date.UTC(an[0], mm, +m[2], 12)); r.push(f(`El ${m[2]} de ${m[3]}${m[4] ? ' de ' + m[4] : ''} es ${diaDe(d)}, no ${CON[m[1]] || m[1]}.`, 3, m[0])); }
+    } return r;
+}
+/** La fecha de una carta la pone el sistema: la del día en que se escribe. */
+function fechaDeCarta(clase, j, pedido, H = hoy()) {
+    if (!['word', 'pdf'].includes(clase) || j?.clase !== 'carta') return j; const v = String(j.lugar_y_fecha || ''), re = new RegExp(`(?:(?:${DIA.map(d => CON[d] || d).concat(DIA).join('|')}),?\\s+)?\\d{1,2}\\s+de\\s+(?:${MES.join('|')})(?:\\s+(?:de|del)\\s+\\d{4})?`, 'i');
+    if (/\bcon fecha\b|\bfechad[ao]\b/.test(llano(pedido))) return j; const lugar = v.replace(re, '').replace(/[,\s]+$/, '').trim() || '[[ciudad]]';
+    return { ...j, lugar_y_fecha: `${/^(ciudad|lugar)$/i.test(lugar) ? '[[ciudad]]' : lugar}, ${larga(H)}` };
+}
+
+/** Lo que no hace falta pedirle a la IA dos veces: el día del evento que se dijo, el IVA que se pidió, los nombres de mentira y el total dicho en voz. */
+function arreglar(clase, j, pedido, H = hoy()) {
+    if (!j || ['modelo', 'excel'].includes(clase)) return j; const p = llano(pedido), dias = resueltas(pedido, H).slice(1), iva = /\biva\b/.test(p) && !/\bsin (?:el )?iva\b|iva incluido|con iva ya/.test(p);
+    const unDia = dias.length === 1 ? new RegExp(`(\\d+) de (${MES.join('|')}) de (\\d{4})`).exec(dias[0]) : null, iso = unDia && `${unDia[3]}-${String(MES.indexOf(unDia[2]) + 1).padStart(2, '0')}-${unDia[1].padStart(2, '0')}`;
+    const falso = /\s*[«"“]?\b(?:XYZ|ABC)\b[»"”]?/g, limpia = v => typeof v === 'string' ? (falso.test(v) ? v.replace(falso, clase === 'pagina' ? '' : ' [[nombre]]').trim() : v) : Array.isArray(v) ? v.map(limpia) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpia(x)])) : v;
+    const r = limpia(j); if (Array.isArray(r.bloques)) r.bloques = r.bloques.map(b => b?.tipo === 'evento' && iso && b.fecha ? { ...b, fecha: iso } : b?.tipo === 'cuentas' && iva && !b.iva_pct ? { ...b, iva_pct: 19, nota: /iva/i.test(b.nota || '') ? null : b.nota ?? null } : b); return r;
+}
+/** El total que se dice en voz es el que sacó el código. */
+const totalDicho = (voz, totales) => totales.length !== 1 ? voz : String(voz || '').replace(/(\btotal\b[^.\d]{0,24}?)(\d{1,3}(?:[.,]\d{3})+|\d{4,})/i, (_, a) => a + corta(totales[0]));
+
+// ── Cifras ──
+/** Los números de un texto: «139 822», «1.460.000», «57,9», «-55». */
+function numeros(t) {
+    const r = []; for (const m of String(t).replace(/[\u00a0\u202f\u2009]/g, ' ').replace(/[\u2010-\u2015\u2212]/g, '-').matchAll(/(?<![\p{L}\d.,])(-(?=\d))?(\d{1,3}(?:[ .,]\d{3})+(?![\d])|\d+)(?:[.,](\d+))?(?=(\s*%|\s*[°º]|\s?(?:km|m|cm|mm|kg|g|millones|mil|años|días|dias|horas|minutos|litros)\b)?)/gu)) {
+        const e = m[2].replace(/[ .,]/g, ''), v = +((m[1] ? '-' : '') + e + (m[3] ? '.' + m[3] : '')); if (Number.isFinite(v)) r.push({ v, texto: m[0], unidad: (m[4] || '').trim(), i: m.index });
+    } return r;
+}
+// Dictado llega con palabras: «quinientos mil», «doscientos veinte», «tres millones»
+const UNO = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
+/** Todos los números que dijo la persona, con cifras o con palabras. «trescientos» al lado de «quinientos mil» vale también como 300.000. */
+function dichos(pedido) {
+    const r = numeros(pedido).map(x => x.v), w = llano(pedido).replace(/[,;:.](?!\d)/g, ' | ').split(/[^a-zñ0-9.|]+/); let a = 0, t = 0, hay = false; const fin = () => { if (hay) r.push(t + a); a = t = 0; hay = false; };
+    for (const [i, x] of w.entries()) { if (UNO[x] != null) { a += UNO[x]; hay = true; } else if (x === 'mil' && !/\d/.test(w[i - 1] || '')) { t += (a || 1) * 1000; a = 0; hay = true; } else if (/^millon(?:es)?$/.test(x) && hay) { t = (t + a) * 1e6; a = 0; } else if (x !== 'y' || !(a % 100 >= 30 && a % 10 === 0)) fin(); } fin(); return r;
+}
+const cerca = (a, b) => a === b || (Math.abs(a) >= 10 && !Number.isInteger(a) || Math.abs(a) > 3000 ? Math.abs(a - b) <= Math.abs(b) * .006 : Math.abs(a - b) < 1e-9);
+/** ¿Está ese número en lo que se sabe? Un año, exacto; lo demás puede venir en miles o en millones. */
+const esta = (x, hay) => { const v = Math.abs(x.v), an = Number.isInteger(v) && v >= 1000 && v <= 2100 && !x.unidad; return hay.some(h => an ? h === v : [1, 1e3, 1e6, 1e-3, 1e-6].some(k => cerca(v, h * k))); };
+const renglones = t => String(t).split('\n').map(x => x.trim()).filter(Boolean);
+// Lo que no es un dato: el número de una lámina, de un paso o de una lista, y los números chicos que solo cuentan
+const adorno = l => l.replace(/^(?:Lámina|Paso|Hoja)\s+\d+:?/i, '').replace(/^\d{1,2}[.)]\s/, '');
+/**
+ * Las cifras escritas que no salen ni de lo que dijo la persona ni de la fuente. `libre`: líneas que no se miran (ejercicios de un quiz).
+ */
+function sinSustento(texto, sabe, { libre = () => false, mas = [] } = {}) {
+    const hay = [...numeros(sabe).map(x => Math.abs(x.v)), ...mas], H = hoy(), cal = [H.getUTCFullYear(), H.getUTCFullYear() + 1], r = [];
+    for (const l of renglones(texto)) { if (libre(l)) continue; const q = adorno(l); for (const x of numeros(q)) { const v = Math.abs(x.v); if (!x.unidad && Number.isInteger(v) && v <= 12 || cal.includes(v) || esta(x, hay)) continue; if (/\d/.test(q[x.i - 1] || '') || new RegExp(`${x.texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} de (?:${MES.join('|')})`).test(llano(q)) && hay.includes(v)) continue; r.push({ cifra: (x.texto + (x.unidad ? ' ' + x.unidad : '')).trim(), frase: l }); break; } }
+    return r;
+}
+
+// Palabras que dicen de qué se habla, a cinco letras: «independencia» e «independentista» son lo mismo
+const VACIAS = new Set('sobre entre desde hasta donde cuando durante despues antes fecha fechas importante importantes oficial primer primera segundo grandes parte'.split(' ').map(w => w.slice(0, 5)));
+const claves = t => new Set(llano(t).replace(new RegExp(`\\b(?:${MES.join('|')})\\b`, 'g'), ' ').split(/[^a-zñ]+/).filter(w => w.length > 4).map(w => w.slice(0, 5)).filter(w => !VACIAS.has(w)));
+const frasesDe = t => String(t).split(/\n+|(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ«¿¡\d])/).map(x => x.trim()).filter(Boolean);
+/** Una fecha exacta tiene que estar en la fuente, y la fuente tiene que hablar de lo mismo ese día. `tema`: palabras que están en todo. */
+function fechasSinFuente(texto, fuente, tema = '', pedido = '') {
+    const F = frasesDe(fuente).map(x => ({ x, l: llano(x) })), T = claves(tema), r = [], re = new RegExp(`(\\d{1,2})(?:º|°|ro)? de (${MES.join('|')})(?:,? (?:de|del) (\\d{4}))?`, 'g'), dicho = llano(pedido);
+    for (const l of renglones(texto)) for (const m of llano(l).matchAll(re)) {
+        if (dicho.includes(`${m[1]} de ${m[2]}`)) continue; const an = +m[3] || 0; if (an && an >= hoy().getUTCFullYear()) continue;
+        const dia = F.map((q, k) => ({ ...q, k })).filter(q => new RegExp(`(?<!\\d)${m[1]}(?:º|°|ro)? de ${m[2]}`).test(q.l) && (!an || !/\b1\d{3}\b|\b20\d\d\b/.test(q.l) || q.l.includes(String(an))));
+        const mio = [...claves(l)].filter(w => !T.has(w)), igual = dia.some(q => { const s = claves(q.x); return !mio.length || mio.some(w => s.has(w)); });
+        if (!dia.length || !igual) { r.push({ cifra: `${m[1]} de ${m[2]}${m[3] ? ' de ' + m[3] : ''}`, frase: l, ...(dia[0] ? { fuente: dia[0].x.slice(0, 300) } : {}) }); break; }
+    } return r;
+}
+
+// ── Cuentas ──
+/** Las series que hay escritas: barras y tablas de dos columnas con números. */
+function series(j) {
+    const r = [], n = v => { const x = numeros(v); return x.length === 1 ? x[0].v : null; };
+    (function ve(v) { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) return v.forEach(ve); if (Array.isArray(v.barras)) r.push(v.barras.map(b => ({ nombre: String(b?.nombre ?? ''), valor: +b?.valor }))); if (Array.isArray(v.filas) && Array.isArray(v.columnas) && v.columnas.length === 2) { const s = v.filas.map(q => ({ nombre: String(q?.[0] ?? ''), valor: n(q?.[1]) })); if (s.every(x => x.valor != null)) r.push(s); } Object.values(v).forEach(ve); })(j);
+    return r.filter(s => s.length > 1 && s.every(x => x.nombre && Number.isFinite(x.valor)));
+}
+const corta = v => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(v), nom = s => llano(s).replace(/[^a-z0-9ñ]+/g, ' ').trim();
+function cuentas(j, texto, pedido) {
+    const S = series(j); if (!S.length) return []; const r = [], dichos = numeros(pedido).filter(x => /%/.test(x.unidad)).map(x => Math.abs(x.v)), pct = [];
+    for (const s of S) { const tot = s.reduce((a, x) => a + x.valor, 0); for (const a of s) { pct.push(a.valor / tot * 100); for (const b of s) if (a !== b && a.valor) pct.push(Math.abs((b.valor - a.valor) / a.valor * 100), b.valor / a.valor * 100); } }
+    for (const l of renglones(texto)) {
+        for (const x of numeros(l)) if (/%/.test(x.unidad) && !dichos.includes(Math.abs(x.v)) && !pct.some(p => Math.abs(p - Math.abs(x.v)) <= 1)) { r.push(f(`El porcentaje «${x.texto} %» no sale de los números que hay. Vuelve a sacarlo o quita esa frase.`, 3, l)); break; }
+        const q = ` ${nom(l)} `, alto = /\b(?:mejor|mayor|mas alt[oa]|maximo|lider|mas vend\w+)\b/.test(q), bajo = /\b(?:peor|menor|mas baj[oa]|minimo|mas flojo)\b/.test(q); if (alto === bajo) continue;
+        for (const s of S) { const n = s.filter(x => nom(x.nombre).length > 1 && q.includes(` ${nom(x.nombre)} `)); if (n.length !== 1) continue; const v = s.map(x => x.valor), m = alto ? Math.max(...v) : Math.min(...v); if (n[0].valor !== m) { const w = s.find(x => x.valor === m); r.push(f(`${alto ? 'El más alto' : 'El más bajo'} es ${w.nombre}, con ${corta(m)}; no ${n[0].nombre}.`, 3, l)); break; } }
+    } return r;
+}
+
+// ── Lo que es de la persona ──
+const SUYO = /\b(?:hoja de vida|curricul\w*|cotizacion|presupuesto|invitacion|cuenta de cobro|mi|mis|nuestr[oa]s?|vendo|vendi|vendimos|arreglo|ofrezco|hago|alquilo|presto|cobro|trabaje|estudie)\b/, PERSONAL = ['carta', 'hoja_de_vida', 'cotizacion', 'acta'];
+/** ¿Trata de la persona y sus cosas (lo sabe ella) o de algo que se puede consultar? */
+function esSuyo(clase, j, pedido) {
+    if (clase === 'excel' || PERSONAL.includes(j?.clase)) return true; if (clase === 'pagina' && (j?.bloques || []).every(b => ['evento', 'cuentas', 'marcar', 'nota'].includes(b?.tipo) || b?.tipo === 'texto') && (j?.bloques || []).some(b => ['evento', 'cuentas'].includes(b?.tipo))) return true;
+    return SUYO.test(llano(pedido).replace(/\b(?:para|pa|a|de|con) (?:mi|mis) (?:hij|herman|sobrin|prim|ti|abuel|mama|papa|profe|jefe|soci|novi|espos|amig|clase|cole|tarea|expo|trabajo)\w*/g, ''));
+}
+const PROMESAS = [[/garant[ií]a\w*|garantizad\w+/i, /garant/], [/(?:en )?menos de (?:una|\d+) (?:hora|minuto|d[ií]a)s?/i, /menos de/], [/24 ?horas|24\/7|todos los d[ií]as/i, /24|todos los dias/], [/env[ií]o gratis|domicilio gratis|sin costo|gratis/i, /gratis|sin costo/], [/certificad[oa]s?/i, /certific/], [/precios? (?:justos?|transparentes?|bajos?|econ[oó]micos?)/i, /preci|econom|barat/], [/repuestos? originales?/i, /original/], [/clientes satisfechos|miles de clientes/i, /clientes/], [/licenciad[oa]s?|titulad[oa]s?/i, /licencia|titul/], [/entrega (?:inmediata|el mismo d[ií]a)/i, /entrega|mismo dia/]];
+function promesas(texto, pedido) { const p = llano(pedido), r = []; for (const l of renglones(texto)) for (const [ve, dijo] of PROMESAS) { const m = ve.exec(l); if (m && !dijo.test(p)) { r.push(f(`La persona no dijo «${m[0]}». Quítalo: no le inventes promesas a su negocio.`, 2, l)); break; } } return r; }
+
+// ── Quitar lo que quedó sin sustento ──
+const junta = s => llano(s).replace(/\[\[|\]\]/g, '').replace(/[^a-z0-9ñ%]+/g, ' ').trim();
+/** Saca del JSON las frases, puntos, fechas o filas donde sale cada texto. Una frase dentro de un párrafo se va sola; un renglón, entero. */
+function podar(j, frases) {
+    const F = frases.map(x => ({ n: numeros(adorno(x.frase)).filter(y => !x.cifra || x.cifra.startsWith(y.texto.trim())).map(y => y.v), t: junta(adorno(x.frase)) })).filter(x => x.t); let quite = 0;
+    const toca = s => { const q = junta(s); return q.length > 3 && F.some(x => (x.t === q || x.t.includes(q) && q.length > 14 || q.includes(x.t)) && (!x.n.length || numeros(s).some(y => x.n.includes(y.v)))); };
+    const frasesDe = s => { if (!toca(s)) return s; const p = s.split(/(?<=[.!?])\s+/), k = p.filter(q => !(F.some(x => x.n.length ? numeros(q).some(y => x.n.includes(y.v)) : junta(q).includes(x.t) || x.t.includes(junta(q))))); if (k.length === p.length) return s; quite++; return k.join(' '); };
+    const texto = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(texto).join('. ') : o && typeof o === 'object' ? Object.entries(o).filter(([k]) => !['tipo', 'porque'].includes(k)).map(([, v]) => texto(v)).filter(Boolean).join(': ') : o == null ? '' : String(o);
+    const fila = o => { const t = junta(texto(o)); return F.some(x => x.n.length && x.n.some(v => numeros(texto(o)).some(y => y.v === v)) && (x.t.split(' ').filter(w => w.length > 3 && t.includes(w)).length >= 1)); };
+    const ve = (v, k) => {
+        if (Array.isArray(v)) { if (['momentos', 'filas', 'barras', 'cifras', 'puntos', 'etapas', 'datos', 'pasos'].includes(k)) { const q = v.filter(x => typeof x === 'string' ? !toca(x) : !fila(x)); quite += v.length - q.length; return q; } return v.map(x => ve(x, k)).filter(x => x !== ''); }
+        if (v && typeof v === 'object') { if (v.lamina) { const l = v.lamina; if (l.tipo === 'cifra' && fila({ v: l.valor, e: l.explica })) { quite++; return ''; } return { ...v, lamina: ve(l, ''), para_decir: frasesDe(String(v.para_decir ?? '')) }; } return Object.fromEntries(Object.entries(v).map(([q, x]) => [q, ve(x, q)])); }
+        return typeof v === 'string' && !['tipo', 'color', 'clase', 'titulo', 'cuando', 'nombre', 'formula'].includes(k) ? frasesDe(v) : v;
+    };
+    let r = ve(j, ''); const vacio = b => ['momentos', 'filas', 'barras', 'cifras', 'puntos', 'etapas', 'pasos', 'parrafos'].some(k => Array.isArray(b?.[k]) && !b[k].length);
+    if (r.bloques) r = { ...r, bloques: r.bloques.filter(b => !vacio(b)) }; if (r.laminas) r = { ...r, laminas: r.laminas.filter(l => l && !vacio(l.lamina)) };
+    return { json: r, quite };
+}
+module.exports = { arreglar, totalDicho, adorno, dichos, hoy, larga, completa, resueltas, diasMal, fechaDeCarta, numeros, sinSustento, fechasSinFuente, claves, frasesDe, renglones, series, cuentas, esSuyo, promesas, podar, llano };

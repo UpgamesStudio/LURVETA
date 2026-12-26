@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const Pagina = require('./nucleo/pagina'), { ESQUEMA } = require('./nucleo/esquema-pagina'), { ESQUEMA3D } = require('./nucleo/esquema-3d'), { ESQUEMA_DOC, ESQUEMA_HOJA, ESQUEMA_PRES } = require('./nucleo/esquema-doc');
-const { revisar } = require('./nucleo/filtro'), { ordenar } = require('./nucleo/ordenar');
+const { revisar } = require('./nucleo/filtro'), { ordenar } = require('./nucleo/ordenar'), Datos = require('./datos'), Fuentes = require('./fuentes');
 const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOCUMENTOS = ['word', 'pdf', 'excel', 'presentacion'];
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
 const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') }, REPASO = texto('repaso.txt');
@@ -33,7 +33,7 @@ function deModelo(j) {
 
 /** Un JSON de la IA, revisado y contado. No arma el archivo de los documentos: eso se hace al descargarlo. */
 async function leido(clase, j) {
-    if (clase === 'pagina') { const r = Pagina.crear(j); return r.ok ? { ok: true, titulo: r.pagina.titulo, voz: r.pagina.voz, leer: Pagina.enTexto(r.pagina), faltan: r.pagina.faltan, avisos: r.problemas } : { ok: false, veto: r.veto }; }
+    if (clase === 'pagina') { const r = Pagina.crear(j); return r.ok ? { ok: true, titulo: r.pagina.titulo, voz: Datos.totalDicho(r.pagina.voz, r.pagina.bloques.filter(b => b.tipo === 'cuentas').map(b => b.total)), leer: Pagina.enTexto(r.pagina), faltan: r.pagina.faltan, avisos: r.problemas } : { ok: false, veto: r.veto }; }
     if (clase === 'modelo') { const r = deModelo(j), veto = revisar(r.leer, { modelo: true }); if (veto) return { ok: false, veto }; return r.n ? { ok: true, ...r, faltan: [], sueltas: r.avisos.filter(a => /^(suelta|dos piezas|pieza sin|«)/.test(a)) } : { ok: false }; }
     const r = await documentos().documento(clase, j); if (!r.ok) return { ok: false, veto: r.veto };
     return { ok: true, titulo: r.limpio.titulo.replace(/\[\[|\]\]/g, ''), voz: r.voz, leer: r.leer, faltan: r.faltan, nombre: r.nombre, laminas: r.limpio.laminas ? r.limpio.laminas.length + 1 : undefined, decir: r.limpio.laminas ? r.limpio.laminas.map(l => l.decir).join('\n') : '' };
@@ -47,14 +47,20 @@ function noVa(clase, pedido) { return clase === 'modelo' ? revisar(pedido, { ped
 const REVISION = Object.freeze({ vueltas: 20, sinMejora: 3, ms: 10 * 60e3, usd: { pagina: 0.02, modelo: 0.05, documento: 0.02 } });
 const PRECIO = { entrada: 0.33e-6, salida: 0.71e-6 }, usd = u => u.entrada * PRECIO.entrada + u.salida * PRECIO.salida;   // el modelo grande, en dólares por token
 const HOY = () => new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(new Date()).replace(',', '');
+// De dónde salieron los datos: lo pone el código al final, y se quita antes de que la IA vuelva a tocar la creación
+const NOTA = /^(?:Fuente: Wikipedia|No encontré dónde comprobar)/;
+const sinNota = j => !j ? j : { ...j, ...(Array.isArray(j.bloques) ? { bloques: j.bloques.filter(b => !(b?.tipo === 'nota' && NOTA.test(b.texto))) } : {}), ...(Array.isArray(j.laminas) ? { laminas: j.laminas.filter(l => !(l?.lamina?.tipo === 'puntos' && NOTA.test(l.lamina.puntos?.[0]))) } : {}) };
+const conNota = (clase, j, texto) => clase === 'presentacion' ? { ...j, laminas: [...(j.laminas || []), { lamina: { tipo: 'puntos', titulo: 'De dónde salen los datos', puntos: [texto] }, para_decir: texto }] } : { ...j, bloques: (b => { let k = b.length; while (k && b[k - 1]?.tipo === 'firmas') k--; return [...b.slice(0, k), { tipo: 'nota', titulo: null, texto }, ...b.slice(k)]; })(j.bloques || []) };
 /**
  * → { ok, json, ...leido, uso, fallas } o { ok:false, veto?, motivo }. Con `anterior` y `cambio`, corrige lo que ya había.
  * `fallas` es lo que no logró después de revisarse: [] quiere decir que pasó todas las comprobaciones. `alVivir(vuelta)` se llama en
  * cada vuelta, para renovar el turno y mostrar en cuál va.
  */
-async function hacer({ clase, pedido, anterior = null, cambio = '', llm = require('../nexus/llm'), alVivir = async () => {}, topes = REVISION }) {
+async function hacer({ clase, pedido, anterior = null, cambio = '', llm = require('../nexus/llm'), buscar = Fuentes.buscar, alVivir = async () => {}, topes = REVISION }) {
     const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0 }, tope = topes.usd[esDoc ? 'documento' : clase];
-    const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido;
+    const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, dijo = Datos.resueltas([pedido, cambio].filter(Boolean).join('. ')),
+        quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido + (clase === 'modelo' ? '' : `\n\nFechas ya resueltas por el sistema, úsalas tal cual: ${dijo.join('; ')}.`);
+    anterior = sinNota(anterior);
     let pide = anterior ? `Esto es lo que ya hay:\n${JSON.stringify(anterior)}\n\nLa persona pide este cambio: ${cambio}\n\nDevuelve todo completo con SOLO ese cambio. Lo demás queda idéntico, palabra por palabra, menos una frase que con el cambio ya sería falsa.` : quiere;
     // Groq rechaza un pedido si lo que se manda más lo que se le deja escribir pasa del cupo por minuto de la cuenta (8.000 en el plan
     // gratis, probado el 26 dic 2026): se le deja escribir lo que quepa. Con pago por uso el cupo es mucho mayor y manda TOPE.
@@ -62,7 +68,40 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
     let mejor = null, sinMejora = 0; const peso = l => l.reduce((a, x) => a + x.peso, 0);
     const pedirle = async (pide, esfuerzo) => { const r = await llm.completar({ mensajes: [sistema, { role: 'user', content: pide }], esquema: { nombre: clase, forma: ESQ[clase] }, maxTokens: cabe(pide), temperatura: 0.3, esfuerzo, timeout: 75_000 }); if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; } return r; };
     // Un dato roto no tumba nada: se intenta otra vez
-    const mirar = async r => { const j = ordenar(clase, require('../nexus/llm').parsearJSON(r.mensaje?.content)); if (!j) return {}; try { const x = await leido(clase, j); return { x, j, fallas: x.ok ? await comprobar(clase, j, x, pedido, { doc: esDoc ? documentos() : null, vivo: !anterior }) : null }; } catch (_) { return {}; } };
+    const mirar = async r => { let j = ordenar(clase, require('../nexus/llm').parsearJSON(r.mensaje?.content)); if (!j) return {}; return medir(sinNota(anterior ? j : Datos.arreglar(clase, Datos.fechaDeCarta(clase, j, pedido), pedido))); };
+    const medir = async j => { try { const x = await leido(clase, j); return { x, j, fallas: x.ok ? await comprobar(clase, j, x, pedido, { doc: esDoc ? documentos() : null, vivo: !anterior, cambio }) : null }; } catch (_) { return {}; } };
+    /**
+     * Nada falso dicho como cierto. Las cifras y fechas las compara el código con la fuente; el resto lo busca ella leyéndolo como si fuera
+     * de otra persona, con la fuente al lado. Primero solo buscar y después corregir: pedirle las dos cosas juntas arregló 1 de 4 errores en la
+     * prueba real (26 dic 2026). Lo que al final siga sin sustento se quita, y si no hubo fuente se dice.
+     */
+    async function verificar(m) {
+        const cabeOtra = () => uso.vueltas < topes.vueltas && Date.now() - t0 <= topes.ms && usd(uso) < tope, suyo = Datos.esSuyo(clase, m.json, pedido), fuentes = suyo ? [] : await buscar(m.titulo).catch(() => []), F = fuentes.map(q => q.texto).join('\n'), persona = [pedido, cambio].filter(Boolean).join('. ');
+        const dudas = q => { if (!F) return []; const todo = q.leer + (q.decir ? '\n' + q.decir : ''), quiz = new Set((q.json.bloques || []).flatMap(b => b?.preguntas || []).map(p => Datos.llano(p?.pregunta).slice(0, 60))), libre = l => [...quiz].some(p => p && Datos.llano(l).startsWith(p)); return [...Datos.sinSustento(todo, [persona, ...dijo, F].join('\n'), { libre, mas: Datos.dichos(persona) }), ...Datos.fechasSinFuente(todo, F, `${q.titulo} ${fuentes.map(x => x.titulo).join(' ')}`, [persona, ...dijo].join('. '))]; };
+        const apoyo = n => F ? `\n\nLa fuente que consultó Lurveta (úsala para los datos; no la copies):\n${Fuentes.pedazos(fuentes, m.leer, n)}` : '';
+        let errores = dudas(m).slice(0, 8).map(q => ({ dice: q.frase, problema: `«${q.cifra}» no está en la fuente${q.fuente ? ` así: la fuente dice «${q.fuente}»` : ''}.`, correccion: q.fuente ? 'lo que dice la fuente' : 'el dato de la fuente, o la frase sin esa cifra' }));
+        if (cabeOtra()) {
+            await alVivir(uso.vueltas + 1);
+            const claves = (Array.isArray(m.json.bloques) ? m.json.bloques : []).flatMap(b => b?.preguntas || []).map(p => `Respuesta que dice ser correcta de «${p?.pregunta}»: ${p?.opciones?.[p?.correcta]}`);
+            const lee = REPASO.replace('{HOY}', () => HOY()).replace('{PIDE}', () => `Lo que se pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}`).replace('{TEXTO}', () => [...(m.leer + (m.decir ? '\nLo que se dice en cada lámina:\n' + m.decir : '')).split('\n').filter(Boolean), ...claves].map((l, k) => `${k + 1}. ${l}`).join('\n').slice(0, 6000) + apoyo(4500));
+            const r = await llm.completar({ mensajes: [{ role: 'user', content: lee }], esquema: { nombre: 'errores', forma: ERRORES }, maxTokens: Math.max(1200, Math.min(3000, (llm.cupoMinuto?.() || 8000) - Math.ceil(lee.length / 3.2) - 200)), temperatura: 0.2, esfuerzo: 'medium', timeout: 75_000 });
+            if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; errores.push(...(require('../nexus/llm').parsearJSON(r.mensaje?.content)?.errores || []).filter(e => e?.dice && e.correccion && e.dice !== e.correccion && !errores.some(q => q.dice === e.dice)).slice(0, 6)); m = { ...m, releida: true }; }
+        }
+        const peor = q => peso(q.fallas) + dudas(q).length * 2;
+        if (errores.length && cabeOtra()) {
+            await alVivir(uso.vueltas + 1);
+            const c = await pedirle(`La persona pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}\n\nEsto es lo que hiciste:\n${JSON.stringify(m.json)}\n\nAl comprobarlo salieron estos errores:\n${errores.map(e => `- Dice «${String(e.dice).slice(0, 240)}». ${String(e.problema || '').slice(0, 340)} Debe quedar: ${String(e.correccion).slice(0, 300)}`).join('\n')}${apoyo(2500)}\n\nCorrige esos errores en todas las partes donde salgan, también en lo que dices en voz, y devuélvelo completo. Lo demás queda idéntico.`, 'low'), q = c ? await mirar(c) : {};
+            if (q.x?.ok && q.fallas) { const n = { ...m, ...q.x, json: q.j, uso, fallas: q.fallas, corrigio: errores.length }; if (peor(n) <= peor(m)) m = n; }
+        }
+        // Lo que sigue sin sustento se va. Si al quitarlo se cae la creación, queda con el aviso
+        const sobra = [...m.fallas.filter(q => q.frase), ...dudas(m)];
+        if (sobra.length) { const { json: j, quite } = Datos.podar(m.json, sobra), q = quite ? await medir(j) : {}; if (q.x?.ok && q.fallas && peor({ ...q.x, json: j, fallas: q.fallas }) < peor(m)) m = { ...m, ...q.x, json: j, fallas: q.fallas, quitados: quite }; }
+        const sin = !suyo && !F && m.leer.split('\n').slice(1).some(l => Datos.numeros(Datos.adorno(l)).some(x => x.v > 12 || x.unidad)), queda = dudas(m).length > 0;
+        const nota = F ? `Fuente: Wikipedia en español, «${fuentes.map(q => q.titulo).join('», «')}».${queda ? ' Hay datos que no salen ahí: compruébalos.' : ''}` : sin ? 'No encontré dónde comprobar estos datos. Revísalos antes de usarlos.' : '';
+        if (nota) { const j = conNota(clase, m.json, nota), q = await medir(j); if (q.x?.ok) m = { ...m, ...q.x, json: j, fallas: q.fallas || m.fallas }; }
+        const aviso = [m.quitados ? `Quité ${m.quitados === 1 ? (suyo ? 'una frase' : 'un dato') : m.quitados + (suyo ? ' frases' : ' datos')} que ${suyo ? 'no me dijiste o que no cuadraba' + (m.quitados > 1 ? 'n' : '') : 'no pude comprobar'}.` : '', sin || queda ? 'Hay datos que no pude comprobar: revísalos.' : ''].filter(Boolean).join(' ');
+        return { ...m, voz: [m.voz, aviso].filter(Boolean).join(' '), fuente: fuentes.map(q => q.titulo).join(', '), comprobada: suyo || !!F };
+    }
     for (let v = 1; v <= topes.vueltas; v++) {
         await alVivir(v);
         const r = await pedirle(pide, clase === 'modelo' && (v === 1 || mejor) ? 'medium' : 'low');
@@ -73,20 +112,7 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
         if (mejor && !mejor.fallas.length || sinMejora >= topes.sinMejora || Date.now() - t0 > topes.ms || usd(uso) >= tope) break;
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
-    // Lo que el código no puede saber (un dato falso, un invento, un porcentaje viejo, unos pasos en mal orden) lo busca ella, leyéndolo como
-    // si fuera de otra persona. Primero solo buscar y después corregir: pedirle las dos cosas juntas no sirvió en la prueba real (26 dic 2026).
-    // En Excel los números los saca el código, y en 3D no hay datos que releer.
-    if (mejor && !['modelo', 'excel'].includes(clase) && uso.vueltas + 1 < topes.vueltas && Date.now() - t0 <= topes.ms && usd(uso) < tope) {
-        await alVivir(uso.vueltas + 1); let errores = [];
-        const lee = REPASO.replace('{HOY}', HOY()).replace('{PIDE}', () => `Lo que se pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}`).replace('{TEXTO}', () => (mejor.leer + (mejor.decir ? '\nLo que se dice en cada lámina:\n' + mejor.decir : '')).split('\n').filter(Boolean).map((l, k) => `${k + 1}. ${l}`).join('\n').slice(0, 7000));
-        const r = await llm.completar({ mensajes: [{ role: 'user', content: lee }], esquema: { nombre: 'errores', forma: ERRORES }, maxTokens: 3000, temperatura: 0.2, esfuerzo: 'high', timeout: 75_000 });
-        if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; errores = (require('../nexus/llm').parsearJSON(r.mensaje?.content)?.errores || []).filter(e => e?.dice && e.correccion && e.dice !== e.correccion).slice(0, 6); mejor.releida = true; }
-        if (errores.length) {
-            await alVivir(uso.vueltas + 1);
-            const c = await pedirle(`La persona pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nUn profesor lo revisó y encontró estos errores:\n${errores.map(e => `- Dice «${String(e.dice).slice(0, 240)}». ${String(e.problema || '').slice(0, 240)} Debe quedar: ${String(e.correccion).slice(0, 300)}`).join('\n')}\n\nCorrige esos errores en todas las partes donde salgan, también en lo que dices en voz, y devuélvelo completo. Lo demás queda idéntico.`, 'low'), q = c ? await mirar(c) : {};
-            if (q.x?.ok && q.fallas && peso(q.fallas) <= peso(mejor.fallas)) mejor = { ...q.x, json: q.j, uso, fallas: q.fallas, releida: true, corrigio: errores.length };
-        }
-    }
+    if (mejor && !['modelo', 'excel'].includes(clase)) mejor = await verificar(mejor);
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }
 /** Qué cambió de verdad, comparando lo que se lee de los dos. */

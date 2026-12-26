@@ -4,7 +4,7 @@
  * Devuelve las fallas en palabras, listas para mandarlas a corregir o para contárselas a la persona. Sin fallas = [].
  */
 'use strict';
-const JSZip = () => require('jszip'), Pagina = require('./nucleo/pagina');
+const JSZip = () => require('jszip'), Pagina = require('./nucleo/pagina'), Datos = require('./datos');
 const llano = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
 const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20 };
 const cuantas = (pedido, que) => { const m = new RegExp(`\\b(\\d{1,2}|${Object.keys(NUM).join('|')})\\s+(?:${que})`).exec(llano(pedido)); return m ? NUM[m[1]] || +m[1] : 0; };
@@ -17,7 +17,7 @@ function numeros(pedido, json, leer) {
 }
 /** Un texto que el formato recortó: su final no llegó a lo que se ve. */
 function cortados(json, visto) {
-    const t = llano(visto), r = []; const ve = (v, k) => { if (r.length > 3 || ['voz', 'id', 'color', 'para_que', 'porque'].includes(k)) return; if (typeof v === 'string') { const l = llano(v); if (l.length > 60 && !t.includes(l.slice(-24).trim())) r.push(f(`Un texto quedó cortado porque es muy largo: «${v.slice(0, 50).trim()}…». Acórtalo o pártelo en dos.`, 2)); } else if (v && typeof v === 'object') for (const [q, x] of Object.entries(v)) ve(x, Array.isArray(v) ? k : q); };
+    const t = llano(visto), r = []; const ve = (v, k) => { if (r.length > 3 || ['voz', 'id', 'color', 'para_que', 'porque'].includes(k)) return; if (typeof v === 'string') { const l = llano(v.replace(/\[\[\s*/g, 'falta ').replace(/\]\]/g, '')); if (l.length > 60 && !t.includes(l.slice(-24).trim())) r.push(f(`Un texto quedó cortado porque es muy largo: «${v.slice(0, 50).trim()}…». Acórtalo o pártelo en dos.`, 2)); } else if (v && typeof v === 'object') for (const [q, x] of Object.entries(v)) ve(x, Array.isArray(v) ? k : q); };
     ve(json, ''); return r;
 }
 const comunes = (json, x) => { const r = []; if (/https?:\/\/|www\./i.test(x.leer)) r.push(f('Hay una dirección web escrita. Quítala: no la puedes comprobar.', 2)); if (x.voz.split(/\s+/).length > 75) r.push(f('Lo que dices al terminar es muy largo. Máximo 45 palabras.')); if (/lorem ipsum|texto de ejemplo|\bxxx+\b|undefined|\bnull\b/i.test(x.leer)) r.push(f('Quedó texto de relleno.', 3)); const inv = /\b(?:XYZ|ABC S\.?A\.?S?|Fulan[oa]|Pepito P[eé]rez|Juan P[eé]rez)\b/.exec(x.leer); if (inv) r.push(f(`«${inv[0]}» es un nombre inventado. Quítalo o márcalo como dato que falta.`, 3)); return r; };
@@ -37,7 +37,7 @@ async function deArchivo(clase, json, x, doc) {
 }
 
 /** → [{ que, peso }] ordenadas de la más grave a la menos. `x` es lo que devuelve hacer.leido. */
-async function comprobar(clase, json, x, pedido, { doc, vivo = true } = {}) {
+async function comprobar(clase, json, x, pedido, { doc, vivo = true, cambio = '' } = {}) {
     const r = [];
     if (clase === 'modelo') { for (const a of x.sueltas || []) r.push(f(/^suelta/.test(a) ? `La pieza «${a.split(': ')[1]}» queda en el aire, no toca nada. Apóyala en otra.` : a, 3)); if (x.piezas.length < 2) r.push(f('Tiene una sola pieza. Sepárala en sus partes.', 1)); if (x.piezas.some(p => !p.dice.trim())) r.push(f('Hay piezas sin decir para qué sirven.')); r.push(...comunes(json, x)); }
     else {
@@ -48,10 +48,15 @@ async function comprobar(clase, json, x, pedido, { doc, vivo = true } = {}) {
             if (vivo && /\biva\b/.test(llano(pedido)) && !/\bsin (?:el )?iva\b/.test(llano(pedido)) && p.bloques.some(b => b.tipo === 'cuentas') && !p.bloques.some(b => b.tipo === 'cuentas' && b.ip)) r.push(f('Pidió IVA y no está en la cuenta. Pon iva_pct: 19 si no dijo otro.', 3));
             for (const b of p.bloques) if (b.tipo === 'tabla' && b.filas.flat().filter(c => c === '—').length > b.filas.length) r.push(f('La tabla tiene muchas casillas vacías.', 2));
         } else {
-            // La fecha de una carta es la de hoy, no la del día que se pide (pasó en la prueba real)
-            const de = q => (/(\d{1,2}) de ([a-z]+)/.exec(llano(q)) || [])[0], hoy = de(new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', timeZone: 'America/Bogota' }).format(new Date()));
-            if (vivo && json.clase === 'carta' && de(json.lugar_y_fecha) && de(json.lugar_y_fecha) !== hoy && !llano(pedido).includes('fecha')) r.push(f(`La carta se escribe hoy: en lugar_y_fecha va ${hoy}.`, 2));
             r.push(...await deArchivo(clase, json, x, doc)); if (clase === 'presentacion' && vivo) { const n = cuantas(pedido, 'laminas|diapositivas|hojas|slides'); if (n && Math.abs(x.laminas - n) > 1) r.push(f(`Pidió ${n} láminas y hay ${x.laminas}.`, 2)); } }
+    }
+    // Fechas, cuentas y promesas: lo que sigue mal después de corregir se quita (lo que trae `frase`)
+    if (!['modelo', 'excel'].includes(clase)) {
+        const todo = x.leer + (x.decir ? '\n' + x.decir : ''), dijo = [pedido, cambio].filter(Boolean).join('. '); r.push(...Datos.diasMal(todo), ...Datos.cuentas(json, todo, dijo));
+        if (Datos.esSuyo(clase, json, pedido)) {
+            r.push(...Datos.promesas(todo, dijo)); const cta = (json.bloques || []).filter(b => b?.tipo === 'cuentas'), saca = cta.length ? Pagina.enTexto(Pagina.limpiar({ bloques: cta })) : '';
+            for (const q of Datos.sinSustento(todo, [dijo, ...Datos.resueltas(dijo), saca, ...Datos.series(json).flat().map(s => String(s.valor))].join('\n'), { mas: Datos.dichos(dijo), libre: l => /%/.test(l) })) if (vivo) r.push({ que: `La persona no dijo «${q.cifra}». Quítalo o déjalo como dato que falta.`, peso: 2, ...q });
+        }
     }
     return r.sort((a, b) => b.peso - a.peso);
 }
