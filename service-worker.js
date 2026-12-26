@@ -37,7 +37,7 @@ const PRECACHE_URLS = [
     '/public/lurveta-v3app.css?v=10',
     '/public/lurveta-nexa-aro.js?v=1',
     '/public/lurveta-avatares.js?v=1',
-    '/public/lurveta-v3app.js?v=52',
+    '/public/lurveta-v3app.js?v=53',
     '/public/upgames-app.css',
     '/public/upgames-estilo.css',
     '/public/lurveta-glass-base.css',

@@ -25,7 +25,7 @@ const modelo = (n, e) => mongoose.models[n] || mongoose.model(n, e);
 const Bloque = modelo('NexaRutinas', new Schema({ _id: String, version: { type: Number, required: true }, bloque: { type: String, required: true, maxlength: MAX }, expira: { type: Date, index: { expireAfterSeconds: 0 } } }, { collection: 'nexa_rutinas', versionKey: false }));
 const Pareja = modelo('NexaPareja', new Schema({ _id: String, compromiso: String, pubB: String, azarB: String, pubA: String, azarA: String, envuelta: String, expira: { type: Date, index: { expireAfterSeconds: 0 } } }, { collection: 'nexa_parejas', versionKey: false }));
 
-const b64 = (v, bytes) => typeof v === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(v) && v.length % 4 === 0 && (Array.isArray(bytes) ? (n => n >= bytes[0] && n <= bytes[1])(Buffer.from(v, 'base64').length) : Buffer.from(v, 'base64').length === bytes);
+const b64 = (v, bytes) => typeof v === 'string' && v.length <= MAX && /^[A-Za-z0-9+/]+={0,2}$/.test(v) && v.length % 4 === 0 && (Array.isArray(bytes) ? (n => n >= bytes[0] && n <= bytes[1])(Buffer.from(v, 'base64').length) : Buffer.from(v, 'base64').length === bytes);
 /** Todo lo de esas cuentas: al cerrarlas o purgarlas. */
 const olvidar = usuarios => Promise.all([Bloque, Pareja].map(m => m.deleteMany({ _id: { $in: [].concat(usuarios).map(String) } })));
 

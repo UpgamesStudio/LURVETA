@@ -64,7 +64,7 @@ function crear({ llm, cuota, M, logger = console }) {
         if (await TopeDia.lleno()) throw falla(429, Agotada.texto('tope'), Agotada.CODE);   // el gasto del día de todas las cuentas: no gasta cupo
         const via = await cuota.consumir(usuario);
         if (via?.ocupado) throw falla(429, 'Nexa todavía está respondiendo tu pregunta anterior. Espera a que termine.', 'IA_EN_CURSO');
-        if (!via) throw falla(402, (await cuota.aviso?.(usuario).catch(() => null)) || 'Usaste tus mensajes gratis de Nexa por hoy. Puedes seguir con Lurs o con Premium.', 'IA_LIMITE');
+        if (!via) throw falla(402, (await cuota.aviso?.(usuario).catch(() => null)) || 'Se acabó tu uso de Nexa por ahora. Puedes seguir con Lurs o con Premium.', 'IA_LIMITE');
 
         const ejercicio = ejercicioId ? (leccion?.bloques || []).find(b => b.tipo === 'ejercicio' && b.id === ejercicioId) : null;
         const hechas = Object.values(progreso?.lecciones || {}).filter(x => x?.completadaEn).length;

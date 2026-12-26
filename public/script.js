@@ -5348,7 +5348,7 @@ function nxPintarCuota(c) {
   // «Tu uso de Nexa» (el servidor lo manda cuando está encendido): porcentaje y cuándo se renueva cada tope
   if (c.uso) {
     const det = c.uso.limites.map(l => `${l.queda} % ${l.nombre}, se renueva ${hora(l.reinicio)}`).join(' · ');
-    el.innerHTML = `<span title="${escH(det)}">${c.premium ? '⭐ ' : ''}<b>Tu uso de Nexa</b> · te queda <b>${c.uso.queda} %</b>${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><small class="nx-cuota-det">${escH(det)}</small>${c.premium ? '' : '<button type="button" onclick="nxIrPremium()">Nexa Premium</button>'}`;
+    el.innerHTML = `<span title="${escH(det)}">${c.premium ? '⭐ ' : ''}<b>Tu uso de Nexa</b> · te queda <b>${c.uso.queda} %</b>, se renueva ${hora(c.uso.primero.reinicio)}${c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}</span><small class="nx-cuota-det">${escH(det)}</small>${c.premium ? '' : '<button type="button" onclick="nxIrPremium()">Nexa Premium</button>'}`;
     return;
   }
   el.innerHTML = c.premium ? `<span title="${lim ? escH(lim) : 'Nexa Premium'}">⭐ <b>Nexa Premium</b>${c.premiumLimites ? ` · te quedan <b>${c.premiumQuedan}</b>` : ''}</span>${lim ? `<small class="nx-cuota-det">${escH(lim)}</small>` : ''}${c.premiumQuedan === 0 && c.creditos ? ` · <b>${c.creditos}</b> extra` : ''}${lurs}`
@@ -6456,7 +6456,7 @@ let _ugPagosJs = null;
 const ugPagosListo = () => (_ugPagosJs = _ugPagosJs || new Promise((ok, ko) => {
   if (window.UGPagos) return ok();
   const s = document.createElement('script');
-  s.src = './upgames-pagos.js?v=20261226b'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
+  s.src = './upgames-pagos.js?v=20261226c'; s.onload = ok; s.onerror = () => { _ugPagosJs = null; ko(); };
   document.head.appendChild(s);
 }));
 function ecoAbrirTienda() {

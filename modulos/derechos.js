@@ -24,8 +24,8 @@ const NEXA_PREMIUM = Object.freeze([
     Object.freeze({ id: 'semana', nombre: 'por semana', ms: 7 * 864e5, max: ent(process.env.IA_PREMIUM_SEMANA, 700, 20), desfase: 4 * 864e5 + BOGOTA }),
 ]);
 const bolsa = () => { const B = require('./nexus/bolsa'); return B.activa() ? B : null; };   // «Tu uso de Nexa» (NEXA_BOLSA=1); aquí y no arriba: se necesitan entre los dos
-const nexaPremiumTexto = () => bolsa()?.texto() || `${NEXA_PREMIUM[0].max} mensajes de Nexa cada 3 horas (hasta ${NEXA_PREMIUM[1].max} por semana)`;
-const nexaPremiumPublico = () => { const B = bolsa(); if (!B) return deAntes(); const p = B.ajustes().planes, de = l => ({ cada3h: l.ventana / 100, semana: l.semana / 100 }); return { ...de(p.premium), texto: B.texto(), bolsa: true, gratis: de(p.gratis), avanzado: de(p.avanzado) }; };
+const nexaPremiumTexto = plan => bolsa()?.texto(plan) || `${NEXA_PREMIUM[0].max} mensajes de Nexa cada 3 horas (hasta ${NEXA_PREMIUM[1].max} por semana)`;
+const nexaPremiumPublico = () => { const B = bolsa(); if (!B) return deAntes(); const cada = f => ({ gratis: f('gratis'), premium: f('premium'), avanzado: f('avanzado') }); return { bolsa: true, texto: B.texto(), textos: cada(B.renglon), veces: cada(B.veces) }; };   // sin números de mensajes: el uso se mide por consumo
 const deAntes = () => ({ cada3h: NEXA_PREMIUM[0].max, semana: NEXA_PREMIUM[1].max, texto: nexaPremiumTexto() });
 
 module.exports = { vigente, premium, academy, avanzado, premiumHasta, NEXA_PREMIUM, nexaPremiumTexto, nexaPremiumPublico };

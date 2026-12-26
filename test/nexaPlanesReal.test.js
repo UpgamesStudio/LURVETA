@@ -96,7 +96,7 @@ async function servidor(uri, extra) {
     const lista = async (u, op) => { const r = await pide(u, 'GET', '/nexus/app/plan', null, op); return { ...r.b, c: r.c, tiene: Object.fromEntries((r.b?.funciones || []).map(f => [f.id, f.incluida])) }; };
     const SIEMPRE = ['estafas', 'conversar_mas', 'contesto', 'resumen_dia', 'comparar', 'estilos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe'];
     const CREAN = ['paginas', 'modelos_3d', 'documentos'], CERRADAS = ['lurveta_voz', 'rutinas_solas', 'rutinas_libres', 'varios_equipos', 'primero'];
-    const PLANDE = { estafas: 0, conversar_mas: 1, contesto: 1, resumen_dia: 1, comparar: 1, estilos: 1, paginas: 1, modelos_3d: 1, documentos: 1, dia_armado: 2, contesto_fino: 2, publicar_luego: 2, alertas: 2, informe: 2, encargos: 2, uso_premium: 1, uso_avanzado: 2 };
+    const PLANDE = { estafas: 0, conversar_mas: 1, contesto: 1, resumen_dia: 1, comparar: 1, estilos: 1, paginas: 1, modelos_3d: 1, documentos: 1, dia_armado: 2, contesto_fino: 2, publicar_luego: 2, alertas: 2, informe: 2, encargos: 2, uso_gratis: 0, uso_premium: 1, uso_avanzado: 2 };
     async function anuncia(titulo, abiertas, cerradas) {
         for (const u of GENTE) { const l = await lista(u);
             nota(l.c === 200 && l.plan === ['gratis', 'premium', 'avanzado'][NIVEL[u]] && abiertas.every(id => l.tiene[id] === (NIVEL[u] >= PLANDE[id])) && cerradas.every(id => !(id in l.tiene)), `${titulo}: ${u} ve ${l.plan}, con lo suyo incluido y sin nada de lo apagado`, l); }
@@ -157,8 +157,8 @@ async function servidor(uri, extra) {
         // ═════ 2. Con páginas, modelos 3D, documentos y encargos abiertos ═════
         console.log('\nCon páginas, modelos 3D, documentos y encargos abiertos a los planes');
         S = await servidor(uri, { NEXA_PUBLICA: '1', NEXA_CREACIONES: '1', NEXA_CREACIONES_PLANES: '1', NEXA_CASA: '1', NEXA_CASA_PLANES: '1', NEXA_BOLSA: '1' });   // y con los cupos nuevos, como sale la 0.7.0
-        await anuncia('lista', [...SIEMPRE.filter(x => x !== 'conversar_mas'), 'uso_premium', 'uso_avanzado', ...CREAN, 'encargos'], [...CERRADAS, 'conversar_mas']);
-        { const c = {}; for (const u of ['gratis', 'premium', 'avanzada']) c[u] = (await pide(u, 'GET', '/nexus/cuota')).b?.uso?.limites?.map(x => x.deMensajes).join(); nota(c.gratis === '55,350' && c.premium === '110,700' && c.avanzada === '330,1200', 'cupos cada 3 horas y por semana: 55 y 350, 110 y 700, 330 y 1.200', c); }
+        await anuncia('lista', [...SIEMPRE.filter(x => x !== 'conversar_mas'), 'uso_gratis', 'uso_premium', 'uso_avanzado', ...CREAN, 'encargos'], [...CERRADAS, 'conversar_mas']);
+        { const c = {}; for (const u of ['gratis', 'premium', 'avanzada']) c[u] = (await pide(u, 'GET', '/nexus/cuota')).b; nota(Object.values(c).every(x => x?.uso?.primero && x.uso.limites.length === 2 && x.uso.limites.every(l => l.queda >= 0 && l.queda <= 100 && !('deMensajes' in l))) && c.gratis.gratisDia === 55 && c.premium.premiumLimites?.map(l => l.max).join() === '110,700' && c.avanzada.premiumLimites?.map(l => l.max).join() === '330,1200', 'cupos cada 3 horas y por semana: 55 y 350, 110 y 700, 330 y 1.200', c); }
         for (const [clase, id, pedido] of COSAS) {
             const sin = llamadas.length, hay = await guardado(), no = {}; for (const u of ['gratis', 'vencida', 'duena']) no[u] = await crea(u, clase, pedido);
             nota(Object.values(no).every(x => x.c === 402 && x.b?.funcion === id && x.b.plan === 'premium'), `${id}: 402 para gratis, vencida y la dueña en la app pública`, no);

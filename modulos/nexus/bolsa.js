@@ -7,6 +7,8 @@
  *  - Se cuenta en puntos: 100 = un mensaje típico con el modelo del plan. Un saludo gasta menos y un trabajo largo, más. No son Lurs:
  *    no se compran, no se retiran y no se acumulan.
  *  - Dos topes a la vez: 55 mensajes típicos cada 3 horas y 350 por semana en Gratis; 110 y 700 en Premium; 330 y 1.200 en Avanzado.
+ *  - Esos números son solo de aquí: a la persona se le dice qué porcentaje le queda y cuándo se renueva, nunca cuántos mensajes
+ *    (test/nexaUso.test.js lo vigila).
  *  - Páginas, modelos y documentos: lo que gasten, mínimo 150. Preguntar por lo que se ve: 170. Mano y cámara: 50 cada 10 minutos
  *    (Gratis: 10 minutos al día y ya).
  *  - La asistencia gasta la mitad y nunca más de media bolsa, para que quede con qué conversar. Cuando ya no cabe en la bolsa sigue
@@ -193,15 +195,41 @@ async function mano(usuario, u, { minutos, id, asistencia = false }) {
     });
 }
 
-/** Lo que ve la persona: «te queda 70 %», cuándo se renueva y, si aplica, los mensajes de antes que conserva. */
+/** Porcentaje que queda: nunca 0 si todavía hay algo, ni 100 si ya gastó. */
+const parte = (hay, max) => (hay <= 0 ? 0 : Math.max(1, Math.min(100, Math.floor(100 * hay / max))));
+/** El que se acaba primero: al que le queda menos, contado en lo mismo. Si empatan, el que tarda más en renovarse. */
+const elPrimero = l => l.reduce((a, b) => (b.hay < a.hay || (b.hay === a.hay && b.reinicio > a.reinicio) ? b : a));
+/** Todo lo de una persona, con los números de adentro (`mensajes`, `deMensajes`, `conserva.quedan`). Para mostrar, `publico`. */
 async function estado(usuario, u) {
     const plan = PlanApp.planDe(u), a = ajustes(), l = a.planes[plan], e = alDia(await R().lee(usuario), ahora());
-    const limite = (w, x, max) => ({ id: w.id, nombre: w.nombre, queda: Math.max(0, Math.min(100, Math.floor(100 * (max - x.p) / max))), mensajes: Math.max(0, Math.ceil((max - x.p) / 100)), deMensajes: Math.round(max / 100), reinicio: finDe(w, x.k) });
+    const limite = (w, x, max) => ({ id: w.id, nombre: w.nombre, queda: parte(max - x.p, max), hay: Math.max(0, max - x.p), mensajes: Math.max(0, Math.ceil((max - x.p) / 100)), deMensajes: Math.round(max / 100), reinicio: finDe(w, x.k) });
     const limites = [limite(V3, e.v, l.ventana), limite(SEM, e.s, l.semana)], h = plan === 'gratis' ? 0 : await conserva(usuario, u);
-    return { nombre: 'Tu uso de Nexa', plan, queda: Math.min(...limites.map(x => x.queda)), limites,
+    // Quien ya había pagado y gastó lo nuevo sigue con lo que compró: mientras le quede, eso es lo que se muestra
+    const antes = h ? [[V3, e.v], [SEM, e.s]].map(([w, x]) => ({ id: w.id, hay: Math.max(0, w.max - x.m), queda: parte(w.max - x.m, w.max), reinicio: finDe(w, x.k) })) : null;
+    const uno = limites.some(x => !x.hay) && antes?.every(x => x.hay) ? elPrimero(antes) : elPrimero(limites), primero = { id: uno.id, queda: uno.queda, reinicio: uno.reinicio };
+    return { nombre: 'Tu uso de Nexa', plan, queda: primero.queda, primero, limites,
         mano: plan === 'gratis' ? { minutosDia: a.manoGratis, quedan: Math.max(0, a.manoGratis - e.d.mano) } : { puntosCada10: a.mano },
         ...(h ? { conserva: { hasta: new Date(h), quedan: Math.max(0, Math.min(V3.max - e.v.m, SEM.max - e.s.m)) } } : {}) };
 }
+
+/** Lo que sale del servidor: porcentajes y horas, sin ningún número de mensajes. `primero` es el que se acaba antes. */
+const publico = s => ({ nombre: s.nombre, plan: s.plan, queda: s.queda, primero: s.primero, limites: s.limites.map(({ id, nombre, queda, reinicio }) => ({ id, nombre, queda, reinicio })),
+    mano: s.plan === 'gratis' ? s.mano : {}, ...(s.conserva ? { conserva: { hasta: s.conserva.hasta } } : {}) });
+/** «hoy a las 3:00 p. m.», «mañana a las 12:00 a. m.», «el lunes a las 12:00 a. m.», en hora de Colombia. */
+function cuando(d, desde = ahora()) {
+    const de = x => cual(DIA, +x), n = de(d) - de(desde), hora = new Date(d).toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' });
+    return `${n <= 0 ? 'hoy' : n === 1 ? 'mañana' : 'el ' + new Date(d).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', weekday: 'long' })} a la${/^1:/.test(hora) ? '' : 's'} ${hora}`;
+}
+/** Lo que Nexa contesta cuando le preguntan cuánto queda. */
+function frase({ primero: p }) {
+    const de = p.id === 'semana' ? 'esta semana' : 'estas 3 horas';
+    return `${p.queda ? `Te queda ${p.queda} % de` : 'Se acabó'} tu uso de Nexa de ${de}. Se renueva ${cuando(p.reinicio)}.`;
+}
+/** ¿Está preguntando cuánto le queda de su uso de Nexa? Solo si no puede ser otra cosa: «cuánto me queda de batería» no entra. */
+const COSA = '(?:uso|cupo|limite|consumo|cuota)', NEXA = '(?: (?:de|en|con|contigo|para) ?nexa| contigo)?', FIN = '(?: (?:hoy|ahora|para hoy|esta semana|de la semana|por favor|todavia|disponibles?|gratis|por usar))*$';
+const PIDE = [`cuant[oa]s? (?:${COSA}|mensajes|preguntas|consultas)${NEXA} (?:me quedan?|nos quedan?|tengo|puedo (?:usar|hacer|mandar))${NEXA}`, `cuant[oa]s? (?:me|nos) quedan? (?:de |del )?(?:mi |el )?(?:${COSA}${NEXA}|nexa)`, `(?:que|cual) (?:porcentaje|porciento)(?: de)?(?: mi)?(?: ${COSA})?${NEXA} (?:me queda|tengo)${NEXA}`,
+    `(?:cuando|a que hora) (?:se )?(?:me )?(?:renueva|reinicia|vuelve|recarga)n? (?:(?:mi|el|tu) )?(?:${COSA}|mensajes)${NEXA}`, `(?:como va|cual es|dime|muestrame|ver) (?:mi|el) (?:${COSA})(?: de| en) nexa`].map(p => new RegExp(`^(?:(?:oye|hola|nexa|y|dime|sabes) )*${p}${FIN}`));
+const pregunta = t => { const q = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/ +/g, ' ').trim(); return q.length < 90 && PIDE.some(p => p.test(q)); };
 
 /** Lo que hay que saber antes de pagar un plan mayor: lo gastado esta semana también cuenta en él. → { premium?, avanzado? }, o null. */
 async function alSubir(usuario, u) {
@@ -210,8 +238,7 @@ async function alSubir(usuario, u) {
         const plan = PlanApp.planDe(u), a = ajustes().planes, usado = alDia(await R().lee(usuario), ahora()).s.p, r = {};
         if (usado < 100) return null;
         for (const [p, nombre] of [['premium', 'Premium'], ['avanzado', 'Avanzado']]) {
-            const n = x => Math.max(0, Math.floor(x / 100)).toLocaleString('es-CO');
-            if (PlanApp.PLANES.indexOf(p) > PlanApp.PLANES.indexOf(plan)) r[p] = `Lo que ya usaste de Nexa esta semana también cuenta en ${nombre}: te quedarán unos ${n(a[p].semana - usado)} mensajes, y el lunes vuelves a tener ${n(a[p].semana)}.`;
+            if (PlanApp.PLANES.indexOf(p) > PlanApp.PLANES.indexOf(plan)) r[p] = `Lo que ya usaste de Nexa esta semana también cuenta en ${nombre}: te quedará el ${parte(a[p].semana - usado, a[p].semana)} % de la semana, y el lunes vuelve a estar completo.`;
         }
         return Object.keys(r).length ? r : null;
     } catch (_) { return null; }   // si no se puede leer, el pago no se frena por esto
@@ -230,6 +257,15 @@ async function cerrar(req, logger) {
 }
 
 /** Cómo se cuenta en los textos (planes, avisos y lo que Nexa sabe de sí misma). */
-function texto(plan = 'premium') { const l = ajustes().planes[plan]; return `unos ${l.ventana / 100} mensajes de Nexa cada 3 horas (hasta ${(l.semana / 100).toLocaleString('es-CO')} por semana)`; }
+/** Cuántas veces el uso de Gratis trae un plan: { ventana, semana }. El 6 de Avanzado es solo cada 3 horas. */
+const veces = plan => { const { planes } = ajustes(), r = k => Math.round(10 * planes[plan][k] / planes.gratis[k]) / 10; return { ventana: r('ventana'), semana: r('semana') }; };
+/** El renglón de cada plan, con las palabras del dueño (26 dic 2026). Se mide por consumo: no hay un número de mensajes que decir. */
+function renglon(plan) {
+    if (plan === 'gratis') return 'Uso de Nexa para conversar. Se renueva cada 3 horas, con límite semanal';
+    const v = veces(plan).ventana, n = v.toLocaleString('es-CO');
+    return plan === 'premium' ? `${v === 2 ? 'El doble de uso' : `${n} veces el uso`} de Nexa cada 3 horas, con límite semanal` : `${n} veces el uso de Gratis cada 3 horas, con límite semanal`;
+}
+/** Lo mismo, dentro de una frase. */
+const texto = (plan = 'premium') => (plan === 'gratis' ? 'un uso de Nexa que se renueva cada 3 horas, con límite semanal' : renglon(plan).replace(/^E/, 'e'));
 
-module.exports = { vuelve, activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };
+module.exports = { publico, cuando, frase, pregunta, veces, renglon, vuelve, activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };

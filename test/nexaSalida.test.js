@@ -14,13 +14,16 @@ const deVerdad = Date.now; let salto = 0; Date.now = () => deVerdad() + salto;  
 
 // ── El Groq de mentira ──
 const PAGINA = { titulo: 'Cumpleaños de Samuel', bajada: 'Te invitamos a celebrar con nosotros.', color: 'azul', voz: 'Listo, hice la invitación.', faltan: [], bloques: [{ tipo: 'texto', titulo: 'La fiesta', parrafos: ['Va a haber torta, música y juegos para todos.'] }, { tipo: 'puntos', titulo: 'Qué traer', puntos: [{ nombre: 'Ropa cómoda', detalle: 'Vamos a jugar en el patio.' }, { nombre: 'Muchas ganas', detalle: 'De bailar y de comer torta.' }] }] };
-let sinCupo = null, hechas = [];
+let sinCupo = null, hechas = [], recibe = [];   // recibe: todo lo que le llega a la IA
 const groq = http.createServer((q, s) => { let c = ''; q.on('data', x => { c += x; }); q.on('end', () => {
     if (!q.url.endsWith('/chat/completions')) return s.end('{"data":[]}');
     const b = JSON.parse(c), forma = b.response_format?.json_schema?.name || 'chat';
     const cab = { 'content-type': 'application/json', 'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '7900', 'x-ratelimit-reset-tokens': '1s' };
     if (sinCupo) { hechas.push('429'); const d = sinCupo === 'dia'; s.writeHead(429, { ...cab, 'retry-after': d ? '1500' : '2' }); return s.end(JSON.stringify({ error: { message: d ? 'Rate limit reached on tokens per day (TPD)' : 'Rate limit reached on tokens per minute (TPM)', code: 'rate_limit_exceeded' } })); }
-    hechas.push(forma); const dice = forma === 'plan' ? { tema: '', articulos: [], no_puede_faltar: [] } : forma === 'pagina' ? PAGINA : forma === 'chat' ? null : {};
+    recibe.push(c); hechas.push(forma);
+    // «¿Qué trae Premium?»: la IA consulta la regla oficial, como hace la de verdad
+    if (/qué trae premium/i.test(b.messages?.findLast?.(x => x.role === 'user')?.content || '') && b.tools?.length && !b.messages.some(x => x.role === 'tool')) { s.writeHead(200, cab); return s.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: null, tool_calls: ['premium', 'academy', 'blogs', 'pagos'].map((t, i) => ({ id: 't' + i, type: 'function', function: { name: 'reglas_upgames', arguments: JSON.stringify({ tema: t }) } })) } }], usage: { prompt_tokens: 3000, completion_tokens: 50, total_tokens: 3050 } })); }
+    const dice = forma === 'plan' ? { tema: '', articulos: [], no_puede_faltar: [] } : forma === 'pagina' ? PAGINA : forma === 'chat' ? null : {};
     s.writeHead(200, cab); s.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: dice ? JSON.stringify(dice) : 'Hola, cuéntame.' } }], usage: { prompt_tokens: 3000, completion_tokens: 900, total_tokens: 3900 } }));
 }); });
 
@@ -50,9 +53,9 @@ const groq = http.createServer((q, s) => { let c = ''; q.on('data', x => { c += 
     nota(['paginas', 'modelos_3d', 'documentos'].every(i => F.some(f => f.id === i && f.plan === 'premium' && !f.incluida) && trae('premium').includes(i) && trae('avanzada').includes(i)), 'páginas, modelos 3D y documentos: con Premium y con Avanzado', F);
     nota(!F.some(f => ['encargos', 'rutinas_solas', 'rutinas_libres', 'varios_equipos'].includes(f.id)), 'lo que sigue apagado no se anuncia');
 
-    const nombre = id => F.find(f => f.id === id)?.nombre; nota(nombre('uso_premium') === 'Unos 110 mensajes cada 3 horas, con el modelo más potente' && nombre('uso_avanzado') === 'Unos 330 mensajes cada 3 horas' && !nombre('conversar_mas'), 'los cupos nuevos, no los de «50 cada 3 horas»', F);
+    const nombre = id => F.find(f => f.id === id)?.nombre; nota(nombre('uso_gratis') === 'Uso de Nexa para conversar. Se renueva cada 3 horas, con límite semanal' && nombre('uso_premium') === 'El doble de uso de Nexa cada 3 horas, con límite semanal' && nombre('uso_avanzado') === '6 veces el uso de Gratis cada 3 horas, con límite semanal' && !nombre('conversar_mas'), 'los cupos nuevos, no los de «50 cada 3 horas»', F);
     const T = require('../rutas/tienda'), D = require('../modulos/derechos'), sabe = require('../modulos/nexus/conocimiento').conocimiento({ config: deps.config, LINKS_PERMITIDOS: [] }), web = T.beneficios().join(' · ');
-    nota(/unos 110 mensajes de Nexa cada 3 horas \(hasta 700 por semana\)/.test(web) && /Nexa te hace páginas, modelos 3D y documentos/.test(web) && !/\b50 (?:mensajes|usos)/.test(web + D.nexaPremiumTexto()), 'los planes de la web dicen lo mismo', web);
+    nota(/El doble de uso de Nexa cada 3 horas, con límite semanal/.test(web) && /Nexa te hace páginas, modelos 3D y documentos/.test(web) && !/\b50 (?:mensajes|usos)/.test(web + D.nexaPremiumTexto()), 'los planes de la web dicen lo mismo', web);
     nota(/se piden páginas, modelos 3D y documentos hablando/.test(sabe.premium) && !/\b50 (?:mensajes|usos)|\b10 mensajes/.test(Object.values(sabe).join(' ')), 'y lo que Nexa sabe de sí misma también', sabe.premium);
     delete process.env.NEXA_PUBLICA; nota(!/Nexa te hace/.test(T.beneficios().join()), 'con la app cerrada, la web no ofrece crear'); process.env.NEXA_PUBLICA = '1';
     process.env.NEXA_BOLSA = '0'; nota(P.publico({}).funciones.some(f => f.id === 'conversar_mas') && !P.publico({}).funciones.some(f => /^uso_/.test(f.id)), 'sin los cupos nuevos, vuelve la frase de antes'); process.env.NEXA_BOLSA = '1';
@@ -110,10 +113,17 @@ const groq = http.createServer((q, s) => { let c = ''; q.on('data', x => { c += 
     falla = async () => ({ ok: false, motivo: 'SIN_IA' }); await pide('cambia', 'post /creaciones/:id/cambiar', { cambio: 'más azul' }, r.b.creacion.id); await dormir(60); for (const ms of C.ESPERAS) await vuelta(ms + 1000); await dormir(60); c = await una('cambia', r.b.creacion.id); g = await puntos('cambia');
     nota(c.estado === 'lista' && /La dejé como estaba/.test(c.aviso) && !g.apartado && g.usado <= tenia.usado, 'un cambio que no se pudo hacer deja la de antes y no cobra', [c, tenia, g]); falla = null;
 
+    console.log('\nEl uso se dice en porcentaje, nunca en mensajes');
+    salto += 4 * HORA; sinCupo = null; const NUM = /\b(?:55|110|330|350|700|1[.,]?200)\s+(?:mensajes|usos|preguntas)|\d+\s+(?:mensajes|usos)[^.»"]{0,40}(?:cada 3 horas|por semana|a la semana|al día)|mensajes? típic/i;
+    await lleva('avanzada', 9900, 20000); hechas = []; r = await pide('avanzada', 'post /nexus/chat', { mensaje: '¿Cuánto me queda de mi uso de Nexa?' }); nota(r.c === 200 && /^Te queda 70 % de tu uso de Nexa de estas 3 horas\. Se renueva (?:hoy|mañana) a las? \d{1,2}:00 .*\.$/.test(r.b.texto) && !hechas.length && r.b.cuota.uso.queda === 70, 'si le preguntan cuánto queda: el porcentaje y la hora, sin IA y sin gastar', r.b);
+    await lleva('gratis', 5500, 5500); r = await pide('gratis', 'post /nexus/chat', { mensaje: 'cuántos mensajes me quedan' }); nota(r.c === 200 && /^Se acabó tu uso de Nexa de estas 3 horas\. Se renueva/.test(r.b.texto) && !NUM.test(r.b.texto), 'también cuando ya no queda nada', r.b);
+    await lleva('premium', 100, 100); recibe = []; r = await pide('premium', 'post /nexus/chat', { mensaje: '¿Qué trae Premium?' }); const todo = recibe.join('\n'); nota(r.c === 200 && /El uso se mide por el trabajo de cada respuesta/.test(todo) && /el doble de uso de Nexa cada 3 horas/.test(todo) && !NUM.test(todo), '«¿qué trae Premium?»: a la IA no le llega ningún número de mensajes', NUM.exec(todo)?.[0] || recibe.length);
+    sinCupo = 'dia'; r = await pide('premium', 'post /nexus/chat', { mensaje: '¿Qué trae Premium?' }); nota(r.c === 200 && /el doble de uso de Nexa cada 3 horas, con límite semanal/.test(r.b.texto) && !NUM.test(r.b.texto), 'y sin IA contesta lo mismo, sin números', r.b.texto); sinCupo = null;
+
     console.log('\nAl encender los cupos nuevos');
     await Usuario.create([{ usuario: 'usó-hoy', iaCreditos: 0, iaUso: { dia: new Date(Date.now() - 5 * HORA).toISOString().slice(0, 10), usados: 10 } }, { usuario: 'pagó', ...PLAN.premium, planHasta: new Date(Date.now() + 9 * DIA), iaCreditos: 0 }]); salto += 11 * 60e3;
-    r = await pide('usó-hoy', 'post /nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && r.b.cuota.uso.limites[0].mensajes === 54 && r.b.cuota.uso.limites[1].mensajes >= 348, 'quien había gastado sus 10 de hoy puede seguir con los nuevos', r.b.cuota);
-    r = await pide('pagó', 'get /nexus/cuota'); nota(r.b.uso.conserva?.quedan === 50 && r.b.premiumLimites[0].max === 110, 'quien ya había pagado tiene los nuevos y conserva los 50 de antes hasta que venza', r.b.uso);
+    r = await pide('usó-hoy', 'post /nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && r.b.cuota.uso.limites[0].queda >= 96 && r.b.cuota.uso.limites[1].queda >= 98 && r.b.cuota.restantesHoy === 54, 'quien había gastado sus 10 de hoy puede seguir con los nuevos', r.b.cuota);
+    r = await pide('pagó', 'get /nexus/cuota'); nota(r.b.uso.conserva?.hasta && !('quedan' in r.b.uso.conserva) && (await B.estado('pagó', PLAN.premium)).conserva.quedan === 50 && r.b.premiumLimites[0].max === 110, 'quien ya había pagado tiene los nuevos y conserva los 50 de antes hasta que venza', r.b.uso);
     r = await pide('premium', 'get /creaciones'); nota(r.b.puede.pagina && r.b.puede.modelo && r.b.puede.documento && r.b.topes.pagina === 100, 'la app ve que puede crear, y los topes del mes', r.b.puede);
     nota(!errores.some(e => /TypeError|ReferenceError|bolsa:/.test(e)), 'sin errores en el registro', errores.slice(0, 5));
     console.log(`\nCupos y creaciones juntos: ${bien} bien, ${mal} mal`); groq.close(); await mongoose.disconnect(); await m.stop(); process.exit(mal ? 1 : 0);

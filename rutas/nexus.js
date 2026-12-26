@@ -98,7 +98,8 @@ function registrar(app, deps) {
             lurs: { activo: !!u?.iaPagoLurs, disponibles: Math.max(0, Math.floor(Tarifa.disponible(u || {}))), ...Tarifa.publico() } };
         if (Bolsa.activa()) {
             // `uso` es lo que se muestra; los campos de siempre van en mensajes típicos para las versiones de la app que solo conocen esos
-            const x = c.uso = await Bolsa.estado(usuario, u), quedan = Math.min(...x.limites.map(l => l.mensajes)), [v] = x.limites;
+            const x = await Bolsa.estado(usuario, u), quedan = Math.min(...x.limites.map(l => l.mensajes)), [v] = x.limites;
+            c.uso = Bolsa.publico(x);
             Object.assign(c, { gratisDia: v.deMensajes, usadosHoy: v.deMensajes - Math.min(quedan, v.deMensajes), restantesHoy: premium ? null : quedan });
             if (premium) { c.premiumLimites = x.limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio })); c.premiumQuedan = Math.max(quedan, x.conserva?.quedan || 0); }
             return c;
@@ -113,7 +114,7 @@ function registrar(app, deps) {
     // Texto para cuando no queda cupo (lo usan el chat y el tutor de Academy)
     function aviso(c) {
         if (c?.uso) {
-            const lleno = c.uso.limites.filter(l => l.mensajes <= 0).sort((a, b) => b.reinicio - a.reinicio)[0], mas = c.uso.plan === 'gratis' ? `, o hacerte Premium: ${Derechos.nexaPremiumTexto()}` : '';
+            const lleno = c.uso.limites.filter(l => !l.queda).sort((a, b) => b.reinicio - a.reinicio)[0], mas = c.uso.plan === 'gratis' ? `, o hacerte Premium: ${Derechos.nexaPremiumTexto()}` : '';
             return `Se acabó tu uso de Nexa ${lleno?.id === 'semana' ? 'de esta semana' : 'de estas 3 horas'}.${lleno ? ` Se renueva el ${fechaCo(lleno.reinicio)} (hora de Colombia).` : ''} Leerte la pantalla, llamar y ayudarte con el teléfono sigue funcionando. Para seguir conversando puedes usar Lurs (${conLurs()})${mas}.`;
         }
         if (c?.premium) {
@@ -230,6 +231,11 @@ function registrar(app, deps) {
         if (!usuario) return res.status(401).json({ ok: false, code: 'IA_LOGIN', error: 'Crea tu cuenta gratis para hablar con Nexa.' });
         const lim = limUsuario(usuario);
         if (lim) return res.status(429).json({ ok: false, error: lim });
+        // «¿Cuánto me queda?»: lo sabe el servidor. Se contesta aunque no quede nada, sin IA y sin gastar
+        if (Bolsa.activa() && Bolsa.pregunta(mensaje)) {
+            try { const q = await cuota(usuario); return res.json({ ok: true, texto: Bolsa.frase(q.uso), items: [], acciones: [], fuente: 'Nexa', limitada: false, cuota: q }); }
+            catch (e) { logger.warn(`[nexus/cuota] ${e.message}`); }   // si no se pudo leer, que conteste como siempre
+        }
         // Se acabó el gasto del día entre todas las cuentas: contesta lo que se pueda sin IA. Va antes del cupo: ni gasta ni ofrece planes
         const tope = await TopeDia.lleno() ? 'tope' : await Grupos.frena(req, usuario, { Usuario, logger }) ? 'cuentas' : null;   // o muchas cuentas nuevas de una misma persona
         let reserva = tope ? { via: 'tope', devuelta: true } : null;

@@ -125,7 +125,7 @@ async function mirar({ imagen, modo = 'describir', pregunta = '', idioma = 'espa
     if (!ORIGENES.includes(origen)) origen = 'pantalla';
     const tarea = origen === 'camara' ? TAREA_CAMARA : TAREA;
     pregunta = String(pregunta || '').replace(/[\u0000-\u001f«»]+/g, ' ').trim().slice(0, 300);
-    idioma = String(idioma || 'español').replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español';
+    idioma = String(idioma || 'español').slice(0, 200).replace(/[^\p{L} ]+/gu, '').trim().slice(0, 30) || 'español';
     if (modo === 'preguntar' && !pregunta) modo = 'describir';
     const instruccion = modo === 'traducir' ? tarea.traducir(idioma) : modo === 'preguntar' ? tarea.preguntar(pregunta) : tarea.describir;
     const r = await llm.completar({ vision: true, maxTokens: modo === 'traducir' ? 900 : 500, temperatura: 0.2, timeout: 25000, aguanta: 15000, mensajes: [

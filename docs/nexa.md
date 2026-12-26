@@ -194,4 +194,8 @@ sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la vari
 - **Mano y cámara.** `POST /nexus/uso/mano { id, minutos, asistencia? }` al empezar cada tramo → `{ puede, quedan? }`.
 - **Devolución.** Cada reserva guarda su ventana y su semana, y vuelve ahí una sola vez. Las que nadie cerró se devuelven solas.
 - **Quien ya había pagado** conserva los topes por mensaje de antes si le convienen más, hasta donde ya tenía pagado.
-- **Lo que ve la app.** `GET /nexus/cuota` trae `uso` (porcentajes y renovación) y mantiene los campos anteriores en mensajes típicos.
+- **Lo que se muestra.** Porcentajes y horas, nunca cuántos mensajes (`test/nexaUso.test.js` falla si vuelve a salir uno). `GET /nexus/cuota` trae
+  `uso.primero: { id: '3h' | 'semana', queda, reinicio }`, el tope que se acaba antes, y los dos en `uso.limites[]`. `queda` va de 0 a 100, y solo es 0 si
+  no queda nada. `gratisDia`, `restantesHoy` y `premiumLimites` siguen en mensajes típicos solo para la app 0.6.
+- **Los planes.** Los renglones salen de `Bolsa.renglon(plan)`: van en la app (`uso_gratis`, `uso_premium`, `uso_avanzado`) y en la web (`nexaPremium.textos`).
+- **«¿Cuánto me queda?»** en `/nexus/chat` lo contesta el servidor, sin IA y sin gastar, aunque ya no quede nada.

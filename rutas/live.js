@@ -494,7 +494,7 @@ function registrar(app, server, deps) {
     app.post('/live/muestra', verificarToken, async (req, res) => {
         try {
             const img = String(req.body?.img || '');
-            if (!/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 400000) return err(res, 400, 'Imagen no válida');
+            if (img.length > 400000 || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(img)) return err(res, 400, 'Imagen no válida');
             const l = await Live.findOne({ creador: req.usuario, estado: 'en_vivo' }).select('_id titulo').lean();
             if (!l) return ok(res, { revisado: false });
             if (!(await Limites.permitir(`muestra:${l._id}`, [[60000, 1]]))) return ok(res, { revisado: false });

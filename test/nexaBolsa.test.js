@@ -83,7 +83,7 @@ async function reglas(guarda, titulo) {
     nota(!B.activa({}) && !B.activa({ NEXA_BOLSA: '0' }) && B.activa({ NEXA_BOLSA: '1' }), 'solo con NEXA_BOLSA=1');
     nota(D.nexaPremiumTexto() === '50 mensajes de Nexa cada 3 horas (hasta 700 por semana)' && P.puede({ planHasta: new Date(Date.now() + DIA) }, 'paginas').status === 404, 'apagada, los textos y los planes son los de hoy');
     process.env.NEXA_BOLSA = '1';
-    nota(D.nexaPremiumTexto() === 'unos 110 mensajes de Nexa cada 3 horas (hasta 700 por semana)' && D.nexaPremiumPublico().avanzado.semana === 1200, 'encendida, dicen lo nuevo', D.nexaPremiumPublico());
+    nota(D.nexaPremiumTexto() === 'el doble de uso de Nexa cada 3 horas, con límite semanal' && D.nexaPremiumPublico().textos.avanzado === '6 veces el uso de Gratis cada 3 horas, con límite semanal' && D.nexaPremiumPublico().veces.avanzado.semana === 3.4, 'encendida, dicen lo nuevo', D.nexaPremiumPublico());
     const a = B.ajustes({ NEXA_BOLSA_GRATIS_3H: '60', NEXA_BOLSA_AVANZADO_SEMANA: '1050', NEXA_BOLSA_ASISTENCIA_USD: '0.4', NEXA_BOLSA_MANO: '0', NEXA_BOLSA_CREAR_MIN: 'x', NEXA_BOLSA_PREMIUM_3H: '-5' });
     nota(a.planes.gratis.ventana === 6000 && a.planes.avanzado.semana === 105000 && a.asistenciaDia === 400000 && a.mano === 0 && a.crear === 150 && a.planes.premium.ventana === 11000, 'cada número se ajusta; uno mal escrito deja el de siempre', a);
     await reglas(B.repoMemoria(), 'Simulada');
@@ -94,7 +94,7 @@ async function reglas(guarda, titulo) {
     await reglas(B.repoMongo(mongoose), 'Mongo');
     const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, planHasta: Date, iaCreditos: Number, iaUso: Object, iaReservas: { type: Array, select: false } }, { strict: false })), LiveTx = mongoose.model('LiveTx', new mongoose.Schema({ usuario: String, destinatario: String, fecha: Date }, { strict: false }));
     const ya = Date.now(), gris = {}, prem = { planHasta: new Date(ya + 9 * 864e5) }, conGasto = p => B.usar({ repo: { lee: async () => ({ s: { k: Math.floor((ya - (4 * 864e5 + 5 * 3600e3)) / (7 * 864e5)), p, a: 0, m: 0 } }) }, ahora: () => ya });
-    conGasto(35000); let sube = await B.alSubir('x', gris); nota(sube.premium === 'Lo que ya usaste de Nexa esta semana también cuenta en Premium: te quedarán unos 350 mensajes, y el lunes vuelves a tener 700.' && /en Avanzado: te quedarán unos 850 mensajes.*1[.]?200/.test(sube.avanzado), 'antes de subir de plan se dice cuánto queda esta semana', sube);
+    conGasto(35000); let sube = await B.alSubir('x', gris); nota(sube.premium === 'Lo que ya usaste de Nexa esta semana también cuenta en Premium: te quedará el 50 % de la semana, y el lunes vuelve a estar completo.' && /en Avanzado: te quedará el 70 % de la semana/.test(sube.avanzado), 'antes de subir de plan se dice cuánto queda esta semana', sube);
     sube = await B.alSubir('x', prem); nota(!sube.premium && /Avanzado/.test(sube.avanzado), 'a quien ya tiene Premium, solo lo de Avanzado', sube);
     conGasto(50); nota(await B.alSubir('x', gris) === null, 'si casi no ha usado, no se dice nada'); conGasto(35000); process.env.NEXA_BOLSA = '0'; nota(await B.alSubir('x', gris) === null, 'apagada, tampoco'); process.env.NEXA_BOLSA = '1';
     B.usar(); const base = B.repoMongo(mongoose), hoy = Date.now();
@@ -116,7 +116,7 @@ async function reglas(guarda, titulo) {
     let r = await pide('gina', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && await puntos('gina') === 100 && potente === false && r.b.cuota.uso.queda === 98 && r.b.cuota.restantesHoy === 54, 'chat: gasta un mensaje típico y la respuesta trae lo que queda', r.b);
     await pide('pre', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(potente === true, 'Premium responde con el modelo potente');
     limitada = true; r = await pide('gina', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && r.b.limitada && await puntos('gina') === 100, 'si la IA no contestó y salió el respaldo, no gasta', await puntos('gina')); limitada = false;
-    await lleno('gina', 5500); r = await pide('gina', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && r.b.puedeLurs && /Se acabó tu uso de Nexa de estas 3 horas\. Se renueva el .*sigue funcionando.*Lurs.*unos 110 mensajes/.test(r.b.error), 'sin bolsa: lo dice, con cuándo se renueva', r.b);
+    await lleno('gina', 5500); r = await pide('gina', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && r.b.puedeLurs && /Se acabó tu uso de Nexa de estas 3 horas\. Se renueva el .*sigue funcionando.*Lurs.*Premium: el doble de uso de Nexa/.test(r.b.error), 'sin bolsa: lo dice, con cuándo se renueva', r.b);
     dice = { pasos: [{ tipo: 'brillo', direccion: 'bajar' }] }; r = await pide('gina', 'POST', '/nexus/plan', { frase: 'bájale el brillo', acciones: ['brillo'], version: 3 }); nota(r.c === 200 && r.b.pasos[0]?.tipo === 'brillo', 'y aun así sigue ayudándole con el teléfono', r.b);
     await pide('cred', 'POST', '/nexus/chat', { mensaje: 'hola' }); await lleno('cred', 5500); r = await pide('cred', 'POST', '/nexus/chat', { mensaje: 'hola' }); nota(r.c === 200 && (await Usuario.findOne({ usuario: 'cred' }).lean()).iaCreditos === 0, 'los créditos comprados antes se siguen usando después');
     const an = await puntos('pre'); r = await pide('pre', 'POST', '/nexus/plan', { frase: 'bájale el brillo', acciones: ['brillo'], version: 3 }); nota(await puntos('pre') === an + 17, 'una orden: la mitad', await puntos('pre') - an);
@@ -147,7 +147,7 @@ async function reglas(guarda, titulo) {
     sale = { ...sale, uso: { entrada: 1500, salida: 300, vueltas: 1 } }; await crea('pau', 'modelo'); nota(await puntos('pau') === 483, 'o el mínimo, 150', await puntos('pau'));
     r = await pideC('pau', 'POST', '/creaciones/:id/cambiar', { cambio: 'más azul' }, cId); nota(r.c === 200 && await puntos('pau') === 532, 'un cambio: lo que gastó', [r.b, await puntos('pau')]);
     sale = { ok: false, motivo: 'NO_SALIO', uso: { entrada: 9000, salida: 900 } }; await crea('pau'); await pideC('pau', 'POST', '/creaciones/:id/cambiar', { cambio: 'más rojo' }, cId); nota(await puntos('pau') === 532 && !(await base.lee('pau')).r.length, 'lo que no salió no se cobra', await puntos('pau'));
-    await lleno('pau', 10900); r = await crea('pau'); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && r.b.uso.queda === 0 && (await repoC.lista('pau')).length === 3, 'si no alcanza, lo dice y no deja nada a medias', r.b);
+    await lleno('pau', 10900); r = await crea('pau'); nota(r.c === 402 && r.b.code === 'IA_LIMITE' && r.b.uso.queda === 1 && !('mensajes' in r.b.uso.limites[0]) && (await repoC.lista('pau')).length === 3, 'si no alcanza, lo dice y no deja nada a medias', r.b);
     await crea('jefe'); nota(await puntos('jefe') === 0, 'el dueño, en su versión de prueba, no gasta');
     nota(P.publico(cuentas.pau).plan === 'premium' && !P.publico(cuentas.pau).funciones.some(f => f.id === 'paginas'), 'y la app todavía no los muestra');
 
@@ -158,7 +158,7 @@ async function reglas(guarda, titulo) {
     const ayuda = u => pide(u, 'POST', '/blogs/nexus/ayuda', { accion: 'texto', modo: Object.keys(Escritor.ACCIONES_TEXTO)[0], texto: 'Este es un texto para mejorar.' }).then(async x => { await new Promise(k => setTimeout(k, 40)); return x; }), propio = () => Limites.leer('blog-nexus-texto:blas', Limites.DIA);
     llm.json = async () => null; r = await ayuda('bea'); nota(r.c === 502 && await puntos('bea') === 0 && !(await base.lee('bea')).r.length, 'Premium: si la IA falla, vuelve a la bolsa', [r.b, await puntos('bea')]);
     r = await ayuda('blas'); nota(r.c === 502 && await propio() === 0, 'Gratis: vuelve a su cupo del editor', [r.b, await propio()]);
-    llm.json = async () => ({ texto: 'Este texto quedó mejor.' }); r = await ayuda('bea'); nota(r.c === 200 && await puntos('bea') === 100 && r.b.cupo.quedan === 109, 'si sale, un mensaje típico', r.b);
+    llm.json = async () => ({ texto: 'Este texto quedó mejor.' }); r = await ayuda('bea'); nota(r.c === 200 && await puntos('bea') === 100 && r.b.cupo.uso.queda === 99 && !('quedan' in r.b.cupo), 'si sale, gasta uno y dice el porcentaje que queda', r.b);
     r = await ayuda('blas'); nota(r.c === 200 && await propio() === 1 && !(await base.lee('blas')), 'y en Gratis, uno de su cupo del editor, sin tocar la bolsa');
     process.env.NEXA_BOLSA = '0'; llm.json = async () => null; await ayuda('bea'); nota(await puntos('bea') === 100, 'apagada, el editor no toca la bolsa'); process.env.NEXA_BOLSA = '1';
     await mongoose.disconnect(); await m.stop();

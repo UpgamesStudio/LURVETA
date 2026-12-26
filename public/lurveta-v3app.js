@@ -163,7 +163,7 @@ ${micro()}
 <button data-a="banner-cerrar" aria-label="Cerrar" style="${BTN};position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#C9C2B8">${ic('M6 6l12 12M18 6L6 18', 16)}</button>
 <span style="position:relative;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:${A}">PREMIUM</span>
 <span style="position:relative;display:block;margin-top:8px;padding-right:30px;${SERIF};font-size:27px;line-height:1">Saca más de <em style="color:${A}">Lurveta.</em></span>
-<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más mensajes de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
+<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más uso de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
 <button class="v3-press" data-a="ir" data-s="economy" style="${BTN};position:relative;margin-top:14px;height:40px;padding:0 18px;border-radius:20px;background:${A};color:#0B0A0C;font-size:13.5px;font-weight:600">Ver planes</button>
 </div>`;
   function decidirBanner() {
@@ -730,7 +730,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     // La respuesta de ayuda sale en su tarjeta, a pantalla completa. Lo que escribió no queda en la conversación ni en la pantalla
     if (r && r.ok && j.ok && j.ayuda && j.ayuda.tarjeta && window.LurvetaApoyo) return tarjetaApoyo(j);
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
-      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabó tu uso de Nexa por ahora.', code: j.code };
     } else if (r && (r.status === 401 || r.status === 429)) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || (r.status === 401 ? 'Crea tu cuenta gratis para hablar con Nexa.' : 'Espera unos segundos y vuelve a preguntar.'), code: r.status === 401 ? 'IA_LOGIN' : (j.code || 'IA_EN_CURSO') };
     } else if (!r || !r.ok || !j.ok) {
@@ -2171,7 +2171,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   function eco2Pagina(pg) {
     const D2 = pg.datos, f = pg.f || {};
-    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
+    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Tu uso', 'de Nexa.'] }[pg.tipo];
     let h = h1V3(cab[0], cab[1]);
     if (!D2) return h + pNota('Cargando…');
     if (D2.error) return h + pNota(esc(D2.error));
@@ -2180,7 +2180,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
       const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
       h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
-      return h + kpisV3([c.uso ? ['Tu uso de Nexa', `${c.uso.queda} %`, `te queda · se renueva ${new Date(c.uso.limites[0].reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}`, 1] : ['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+      return h + kpisV3([c.uso ? ['Tu uso de Nexa', `${c.uso.queda} %`, `te queda · se renueva ${new Date(c.uso.primero.reinicio).toLocaleString('es-CO', { ...(c.uso.primero.id === 'semana' ? { weekday: 'long' } : {}), hour: 'numeric', minute: '2-digit' })}`, 1] : ['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
         + botonesPub(pl.dias ? `Renovar (+${pl.dias} días)` : 'Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
     }
@@ -2193,7 +2193,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
       return h + pasos3(0, L3)
         + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
-        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', D2.nexa && D2.nexa.bolsa ? `${D2.nexa.gratis.cada3h} cada 3 h` : '10 al día', D2.nexa && D2.nexa.bolsa ? `${D2.nexa.cada3h} cada 3 h · Avanzado ${D2.nexa.avanzado.cada3h}` : D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ...(D2.nexa && D2.nexa.crea ? [['Crear con Nexa', 'No', esc(D2.nexa.crea[0].toUpperCase() + D2.nexa.crea.slice(1))]] : []), ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', D2.nexa && D2.nexa.bolsa ? 'Se renueva cada 3 horas' : '10 al día', D2.nexa && D2.nexa.bolsa ? 'El doble cada 3 horas. Con Avanzado, 6 veces' : D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ...(D2.nexa && D2.nexa.crea ? [['Crear con Nexa', 'No', esc(D2.nexa.crea[0].toUpperCase() + D2.nexa.crea.slice(1))]] : []), ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
         + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
         + botonesPub('Continuar al pago', 'pl-pagar');
     }
@@ -2502,8 +2502,8 @@ ${cuenta}
     const nx = c.nexaPremium?.bolsa ? c.nexaPremium : null, crea = c.nexaPremium?.crea ? [`Nexa te hace ${c.nexaPremium.crea}`] : [];
     const curId = mp?.plan?.id || '', curPrem = !!curId && !/^avanzado/.test(curId), curAv = /^avanzado/.test(curId);
     const L = [];
-    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, nx ? `Unos ${nx.cada3h} mensajes de Nexa cada 3 horas` : 'Más mensajes de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
-    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, nx ? `Unos ${nx.avanzado.cada3h} mensajes de Nexa cada 3 horas` : 'Más mensajes de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
+    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, nx ? nx.textos.premium : 'Más uso de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
+    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, nx ? nx.textos.avanzado : 'Más uso de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
     return L;
   }
   function economia() {
@@ -2521,7 +2521,7 @@ ${cuenta}
       { a: 'eco2', data: ' data-k="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
       { a: 'eco2', data: ' data-k="regalar-premium"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
       { a: 'eco2', data: ' data-k="referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
-      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
+      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Tu uso de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('PLANES')}

@@ -17,6 +17,7 @@ const Derechos = require('../modulos/derechos');
 const Bolsa = require('../modulos/nexus/bolsa');
 const crypto = require('crypto');
 const V = require('../modulos/blogs/validar');
+const sinEtiquetas = require('../modulos/sinEtiquetas');
 const R = require('../modulos/blogs/render');
 const Temas = require('../modulos/blogs/temas');
 const Editorial = require('../modulos/blogs/editorial');
@@ -693,7 +694,7 @@ function registrar(app, deps) {
         if (premium && Bolsa.activa()) {
             const b = await Bolsa.conversar(usuario, await cuentaNexa(usuario)); if (!b) return { ok: false, premium, error: 'Se acabó tu uso de Nexa por ahora. Mira en el editor cuándo se renueva.' };
             if (!(await Limites.permitir('blog-nexus-global', [[Limites.MIN, 40]]))) { await Bolsa.soltar(usuario, b.id); return { ok: false, premium, error: 'Nexa está atendiendo a muchos creadores. Inténtalo en un minuto.' }; }
-            return { ok: true, premium, bolsa: b.id, devolver: () => Bolsa.soltar(usuario, b.id), quedan: Math.min(...(await usoNexa(usuario)).map(l => l.quedan)) };
+            return { ok: true, premium, bolsa: b.id, devolver: () => Bolsa.soltar(usuario, b.id), uso: () => usoNexa(usuario) };
         }
         const c = CUPO_NEXUS[accion], clave = premium ? clavePremium(usuario) : `blog-nexus-${accion}:${usuario}`;
         const reglas = premium ? PREMIUM : [[Limites.HORA, c.hora], [Limites.DIA, c.dia]], en = Date.now();
@@ -710,23 +711,23 @@ function registrar(app, deps) {
         const json = res.json.bind(res);
         res.json = async o => {
             const cobra = () => cu.bolsa && Bolsa.liquidar(usuario, cu.bolsa);   // con «Tu uso de Nexa», un mensaje típico
-            if (o?.success) { try { await cobra(); } catch (e) { logger.error(`[nexa bolsa] ${e.message}`); } return json({ ...o, cupo: { premium: cu.premium, quedan: cu.quedan } }); }
+            if (o?.success) { try { await cobra(); } catch (e) { logger.error(`[nexa bolsa] ${e.message}`); } const uso = await cu.uso?.().catch(() => null); return json({ ...o, cupo: { premium: cu.premium, ...(cu.uso ? { uso } : { quedan: cu.quedan }) } }); }
             try { if (res.statusCode < 500 || o?.code === Agotada.CODE || await Limites.permitir(`blog-nexus-devueltos:${usuario}`, [[Limites.DIA, 30]])) await cu.devolver(); else await cobra(); }
             catch (e) { logger.warn(`[blogs] nexus devolver: ${e.message}`); }
             return json(o);
         };
     }
     const cuentaNexa = usuario => Usuario.findOne({ usuario }).select('planHasta avanzadoHasta').lean();
-    const usoNexa = async usuario => (await Bolsa.estado(usuario, await cuentaNexa(usuario))).limites.map(l => ({ id: l.id, nombre: l.nombre, max: l.deMensajes, usados: l.deMensajes - l.mensajes, quedan: l.mensajes, reinicio: l.reinicio }));
+    const usoNexa = async usuario => Bolsa.publico(await Bolsa.estado(usuario, await cuentaNexa(usuario)));   // porcentajes y horas, sin números de mensajes
     const sinCupo = (res, cu) => cu.tope ? res.status(429).json({ ...Agotada.cuerpo(cu.tope), success: false }) : res.status(429).json({ success: false, code: cu.premium ? 'RAPIDO' : 'LIMITE', error: cu.error });
     // Cuántos usos le quedan hoy (para mostrarlo en el editor)
     app.get('/blogs/nexus/cupo', verificarToken, async (req, res) => {
         try {
             const premium = await esPremium(req.usuario);
-            const acciones = {}, limites = premium && Bolsa.activa() ? await usoNexa(req.usuario) : premium ? (await Limites.consultar(clavePremium(req.usuario), PREMIUM)).map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e })) : null;
+            const acciones = {}, uso = premium && Bolsa.activa() ? await usoNexa(req.usuario) : null, limites = premium && !uso ? (await Limites.consultar(clavePremium(req.usuario), PREMIUM)).map((e, i) => ({ id: Derechos.NEXA_PREMIUM[i].id, nombre: Derechos.NEXA_PREMIUM[i].nombre, ...e })) : null;
             const quedanP = limites && Math.min(...limites.map(l => l.quedan));
-            for (const [a, c] of Object.entries(CUPO_NEXUS)) acciones[a] = premium ? { max: limites[0].max, quedan: quedanP } : { max: c.dia, quedan: Math.max(0, c.dia - await Limites.leer(`blog-nexus-${a}:${req.usuario}`, Limites.DIA)) };
-            res.json({ success: true, premium, disponible: llm.disponible(), acciones, limites });
+            for (const [a, c] of Object.entries(CUPO_NEXUS)) acciones[a] = uso ? { max: 100, quedan: uso.queda } : premium ? { max: limites[0].max, quedan: quedanP } : { max: c.dia, quedan: Math.max(0, c.dia - await Limites.leer(`blog-nexus-${a}:${req.usuario}`, Limites.DIA)) };
+            res.json({ success: true, premium, disponible: llm.disponible(), acciones, limites, ...(uso ? { uso } : {}) });
         } catch (e) { fallo(res, e, 'nexus cupo'); }
     });
     app.post('/blogs/nexus/ayuda', verificarToken, async (req, res) => {
@@ -919,7 +920,7 @@ Estilo editorial: ${V.linea(sitio.ajustes?.estiloEditorial, 200)}`;
         try {
             const c = await entradaComentable(req.params.eid, req.usuario || req.sesion?.datos?.usuario);
             if (!c) return res.status(404).json({ success: false, error: 'Esa entrada ya no está disponible.' });
-            const texto = String(req.body?.texto || '').replace(/<[^>]*>/g, '').trim().slice(0, 500);
+            const texto = sinEtiquetas(String(req.body?.texto || '')).trim().slice(0, 500);
             if (!texto) return res.status(400).json({ success: false, error: 'El comentario está vacío' });
             if (await CeroTolerancia.restringido(req.usuario)) return res.status(403).json({ success: false, code: 'RESTRINGIDO', error: 'Tu cuenta está restringida mientras el equipo de seguridad revisa un reporte.' });
             const mod = Moderacion.reglas(texto, 'comentario');

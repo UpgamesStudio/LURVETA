@@ -247,7 +247,7 @@
     const recibes = biz ? `<b>Lurveta Business · ${esc(cot.nombre)}</b> durante 1 ${esc(cot.periodo)} para este espacio: sus límites y funciones (Academy para el equipo si el plan la incluye) se activan al aprobarse el pago. Si ya tienes este plan, el periodo se suma al actual; si cambias desde otro plan pagado, el tiempo que te queda se convierte según lo que pagaste.`
       : plan ? `<b>${esc(plan.nombre)}</b> durante ${plan.dias} días: ${UGPAGOS_NEXA()}, más visibilidad para tus publicaciones e insignia ⭐ en los lives. <b>Pagando con dinero</b> recibes además 🪙 ${fmt(plan.monedasRegalo || 0)} Lurs de regalo. Los días se suman si ya eres Premium.`
       : paq ? `<b>🪙 ${fmt(paq.monedas)} Lurs</b>${est?.plan && (paq.bonoPase ?? 0) > 0 ? ` + ${fmt(paq.bonoPase)} extra por ser Premium` : ''}, para regalos en lives, Nexa, Premium, accesos directos o destacar tus publicaciones. No vencen.`
-      : pIA ? `<b>${pIA.mensajes} mensajes de Nexa</b> para usar cuando se acaben tus mensajes gratis del día. No vencen.`
+      : pIA ? `<b>${pIA.mensajes} mensajes de Nexa</b> para usar cuando se acabe tu uso de Nexa. No vencen.`
       : producto.startsWith('impulso:') ? (() => {
           const [, , dias = '1', nivel = 'estandar'] = producto.split(':');
           const R = window.UGRank, uc = ucDe(c, producto) || 0;

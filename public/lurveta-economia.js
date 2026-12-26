@@ -74,8 +74,11 @@
   const conAcademy = () => !!E.c?.planes?.some(p => p.academy);
   // Nexa con Premium: dos límites (sale del servidor: /tienda/catalogo → nexaPremium)
   const nx3h = () => Number(E.c?.nexaPremium?.cada3h) || 50, nxSem = () => Number(E.c?.nexaPremium?.semana) || 700;
-  const nxTexto = () => (E.c?.nexaPremium?.bolsa && E.c.nexaPremium.texto) || `${nx3h()} mensajes de Nexa cada 3 horas (hasta ${nxSem()} por semana)`;
-  const nxGratis = () => (E.c?.nexaPremium?.bolsa ? `unos ${E.c.nexaPremium.gratis.cada3h} mensajes cada 3 horas` : '10 mensajes al día');
+  // Con «Tu uso de Nexa» el servidor manda los renglones ya escritos, sin números de mensajes: { textos: { gratis, premium, avanzado } }
+  const nxUso = () => (E.c?.nexaPremium?.bolsa ? E.c.nexaPremium.textos : null);
+  const nxPlan = () => nxUso()?.premium || nxTexto();
+  const nxTexto = () => (nxUso() && E.c.nexaPremium.texto) || `${nx3h()} mensajes de Nexa cada 3 horas (hasta ${nxSem()} por semana)`;
+  const nxGratis = () => (nxUso()?.gratis || '10 mensajes al día');
   const corto = p => { const n = { 7: 'Semanal', 30: 'Mensual', 365: 'Anual' }[p.dias] || p.nombre.replace(/^Premium\s*/, '') || p.nombre; return p.avanzado ? `Avanzado ${n.toLowerCase()}` : n; };
   const mejorValorDe = planes => mejorValor(planes.filter(p => !p.avanzado));
   const yLista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || '');
@@ -87,7 +90,7 @@
 <span class="f">print</span>(<span class="s">f"{nombre}: {horas * 60:.0f} min"</span>)</pre></div>`;
     const lecciones = temas.length ? `<div class="lve-plate lve-p-les"><p>${esc((E.ac?.titulo || 'Lurveta Academy').split(':')[0])} · aprenderás</p><ul>${temas.slice(0, 3).map((t, i) => `<li><span>${i + 1}</span><i>${esc(t)}</i></li>`).join('')}</ul></div>` : '';
     const enlace = `<div class="lve-plate lve-p-link"><span class="lve-p-bolt">${ic('flash')}</span><span><b>Enlace directo</b><small>Sin los 30 s de espera</small></span></div>`;
-    const nexus = `<div class="lve-plate lve-p-nx"><span class="lve-p-bolt alt">${ic('sparkles')}</span><span><b>Nexa</b><small>${nx3h()} cada 3 h · ${nxSem()}/semana</small></span></div>`;
+    const nexus = `<div class="lve-plate lve-p-nx"><span class="lve-p-bolt alt">${ic('sparkles')}</span><span><b>Nexa</b><small>${nxUso() ? 'El doble de uso' : `${nx3h()} cada 3 h · ${nxSem()}/semana`}</small></span></div>`;
     const curso = conAcademy() && E.ac ? `<div class="lve-plate lve-p-course"><span class="lve-p-cic">${ic('logo-python')}</span><span><b>${esc((E.ac.titulo || '').split(':')[0])}</b><small>${nf(E.ac.modulos)} módulos · ${nf(E.ac.sesiones)} sesiones${E.ac.gratis ? ` · ${nf(E.ac.gratis)} gratis` : ''}</small></span></div>` : '';
     const monedas = `<img class="lve-p-coin c1" src="/public/icons/upcoin.svg" alt=""><img class="lve-p-coin c2" src="/public/icons/upcoin.svg" alt="">`;
     return `<div class="lve-scene${grande ? ' grande' : ''}${conAcademy() ? ' academy' : ''}" aria-hidden="true"><div class="lve-orb"></div><div class="lve-grid-fx"></div>${conAcademy() ? codigo + (grande && curso ? curso : lecciones) : nexus}${enlace}${grande ? monedas : ''}</div>`;
@@ -113,7 +116,7 @@
           <div class="lve-prog" role="img" aria-label="Quedan ${p.diasRestantes} de ${p.dias || p.diasRestantes} días"><i style="width:${pct}%"></i></div>
           <ul class="lve-ticks">
             <li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>
-            <li>${ic('sparkles')}${nxTexto()}</li>
+            <li>${ic('sparkles')}${nxPlan()}</li>
             ${d.academy?.activo ? `<li>${ic('school')}Lurveta Academy hasta el ${fecha(d.academy.hasta)}</li>` : ''}
           </ul>
           <div class="lve-acts"><button type="button" class="lve-btn lve-btn-p" data-lve-ir="premium">Gestionar mi Premium</button><span class="lve-note on-dark">Sin cobros automáticos</span></div>
@@ -131,7 +134,7 @@
         <h2 class="lve-stage-h">${ac ? 'Más posibilidades.<br>Nuevas habilidades.' : 'Más Nexa. Más visibilidad.'}</h2>
         <ul class="lve-ticks">
           <li>${ic('gift')}Lurs de regalo al pagar con dinero</li>
-          <li>${ic('sparkles')}${nxTexto()}</li>
+          <li>${ic('sparkles')}${nxPlan()}</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Lurveta Academy')} incluido en ${esc(yLista(planesAc))}</li>` : `<li>${ic('trending-up')}Más visibilidad para tus publicaciones</li>`}
         </ul>
         <div class="lve-acts">
@@ -211,8 +214,8 @@
           <h3>${esc(g.t)}</h3>
           <ul>${g.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
           ${g.id === 'ia' ? `<div class="lve-meter" aria-label="Sin Premium: ${nxGratis()}. Con Premium: ${nxTexto()}.">
-            <div><span>Gratis</span><span class="lve-pips">${'<i></i>'.repeat(10)}</span><b>${E.c?.nexaPremium?.bolsa ? `${E.c.nexaPremium.gratis.cada3h} cada 3 h` : '10 al día'}</b></div>
-            <div><span>Premium</span><span class="lve-inf">${ic('flash')}</span><b>${nx3h()} cada 3 h</b></div></div>` : ''}
+            <div><span>Gratis</span><span class="lve-pips">${'<i></i>'.repeat(10)}</span><b>${nxUso() ? 'Se renueva cada 3 h' : '10 al día'}</b></div>
+            <div><span>Premium</span><span class="lve-inf">${ic('flash')}</span><b>${nxUso() ? 'El doble cada 3 h' : `${nx3h()} cada 3 h`}</b></div></div>` : ''}
           ${g.id === 'uc' ? `<img class="lve-ben-art" src="/public/icons/upcoin-pila.svg" alt="" aria-hidden="true">` : ''}
           ${g.id === 'cr' ? `<div class="lve-chatmock" aria-hidden="true"><span class="av">${esc((yo() || 'tú')[0].toUpperCase())}</span><span><b>@${esc(yo() || 'tu_usuario')}</b><em><img src="/public/icons/premium-crest.svg" alt="">Premium</em><small>¡Qué buen directo!</small></span></div>` : ''}
         </article>`).join('')}
@@ -610,10 +613,10 @@
       <div class="lve-camp-b">
         <p class="lve-kicker">${ac ? 'Nuevo · Lurveta Premium × Academy' : 'Lurveta Premium'}</p>
         <h2 class="lve-display" id="lve-camp-t">${ac ? 'Más posibilidades.<br><span>Nuevas habilidades.</span>' : 'Más Nexa.<br><span>Más visibilidad.</span>'}</h2>
-        <p class="lve-lead">${ac ? `Premium te da ${nxTexto()} y más visibilidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : `${nxTexto()}, más visibilidad para lo que publicas y Lurs de regalo al pagar con dinero.`}</p>
+        <p class="lve-lead">${ac ? `Premium te da ${nxTexto()} y más visibilidad. Con el plan ${esc(oLista(planesAc))}, además aprendes Python en Lurveta Academy.` : `${nxPlan()}, más visibilidad para lo que publicas y Lurs de regalo al pagar con dinero.`}</p>
         <ul class="lve-ticks">
           <li>${ic('gift')}Lurs de regalo al pagar con dinero</li>
-          <li>${ic('sparkles')}${nxTexto()}</li>
+          <li>${ic('sparkles')}${nxPlan()}</li>
           ${ac ? `<li>${ic('school')}${esc(E.ac?.titulo?.split(':')[0] || 'Python Professional')} en Lurveta Academy${E.ac?.gratis ? ` · ${E.ac.gratis} sesiones gratis` : ''}</li>` : `<li>${ic('trending-up')}Más visibilidad en el inicio</li>`}
         </ul>
         ${ref ? `<p class="lve-camp-price"><b>${usd(ref.usd)}</b><span>Plan ${esc(corto(ref))} · ${ref.dias} días${ref.academy ? ' con Academy' : ''}<br><small>Prepago · sin renovación automática</small></span></p>` : ''}

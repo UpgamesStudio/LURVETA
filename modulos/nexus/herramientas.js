@@ -15,6 +15,7 @@
 'use strict';
 
 const Derechos = require('../derechos');
+const Bolsa = require('./bolsa');
 const mongoose = require('mongoose');
 const { conocimiento, TEMAS, CATEGORIAS, h23 } = require('./conocimiento');
 const PESTANAS = { inicio: 'main', favoritos: 'favs', economia: 'economia', planes: 'economia', perfil: 'profile', blogs: 'new' };
@@ -72,7 +73,7 @@ const DEFINICIONES = [
     { type: 'function', function: { name: 'tendencias', description: 'Lo más popular o lo más nuevo ahora mismo, opcionalmente de una categoría.', parameters: { type: 'object', properties: {
         tipo: { type: 'string', enum: ['popular', 'nuevo'] }, categoria: { type: 'string', enum: CATEGORIAS }, limite: { type: 'integer', minimum: 1, maximum: 10 } } } } },
     { type: 'function', function: { name: 'recomendar_para_mi', description: 'Recomendaciones personalizadas según los gustos del usuario (favoritos, creadores que sigue, lo que mira).', parameters: { type: 'object', properties: { categoria: { type: 'string', enum: CATEGORIAS }, limite: { type: 'integer', minimum: 1, maximum: 10 } } } } },
-    { type: 'function', function: { name: 'mi_cuenta', description: 'Saldo, descargas, verificación, si puede retirar y qué le falta, seguidores y estado de sus publicaciones. Solo para el usuario que pregunta.', parameters: { type: 'object', properties: {} } } },
+    { type: 'function', function: { name: 'mi_cuenta', description: 'Saldo, cuánto le queda de su uso de Nexa, descargas, verificación, si puede retirar y qué le falta, seguidores y estado de sus publicaciones. Solo para el usuario que pregunta.', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'mis_publicaciones', description: 'Lista las publicaciones del usuario con su estado (aprobada, pendiente, rechazada y motivo), descargas y likes.', parameters: { type: 'object', properties: { estado: { type: 'string', enum: ['todas', 'aprobado', 'pendiente', 'rechazado'] } } } } },
     { type: 'function', function: { name: 'mi_almacenamiento', description: 'Espacio de archivos de quien pregunta: usado, límite y últimos archivos con su estado y motivo de rechazo.', parameters: { type: 'object', properties: {} } } },
     { type: 'function', function: { name: 'buscar_blogs', description: 'Busca entradas públicas de los Blogs de Lurveta por tema.', parameters: { type: 'object', properties: { consulta: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['consulta'] } } },
@@ -149,7 +150,7 @@ function crear(deps, ctx) {
         },
         async mi_cuenta() {
             if (!ctx.usuario) return sinSesion;
-            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo cobro.esperaHasta solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta iaCreditos').lean();
+            const u = await Usuario.findOne({ usuario: ctx.usuario }).select('usuario saldo saldoRetenido monedas descargasTotales isVerificado verificadoNivel paypalEmail cobro.tipo cobro.esperaHasta solicitudPagoPendiente listaSeguidores siguiendo fecha listaNegraAdmin emailVerificado planId planHasta avanzadoHasta iaCreditos').lean();
             if (!u) return { error: 'Cuenta no encontrada' };
             const [porEstado, conDescargas] = await Promise.all([
                 Juego.aggregate([{ $match: { usuario: ctx.usuario } }, { $group: { _id: '$status', n: { $sum: 1 }, d: { $sum: '$descargasEfectivas' } } }]),
@@ -176,7 +177,7 @@ function crear(deps, ctx) {
                 puede_retirar: !falta.length, le_falta: falta, seguidores: (u.listaSeguidores || []).length, siguiendo: (u.siguiendo || []).length,
                 miembro_desde: u.fecha ? new Date(u.fecha).toISOString().slice(0, 10) : null,
                 en_revision: !!u.listaNegraAdmin, publicaciones: est,
-                premium_hasta: Derechos.premium(u) ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0,
+                premium_hasta: Derechos.premium(u) ? new Date(u.planHasta).toISOString().slice(0, 10) : null, creditos_nexus: u.iaCreditos || 0, ...(Bolsa.activa() ? { uso_de_nexa: Bolsa.frase(await Bolsa.estado(ctx.usuario, u)) } : {}),
                 ...(h23().nota && { regla_retiro: h23().nota.trim() }),
             };
         },

@@ -22,10 +22,11 @@
 'use strict';
 
 const mongoose = require('mongoose');
+const sinEtiquetas = require('../modulos/sinEtiquetas');
 
 const MAX_COLECCIONES = 30, MAX_ITEMS = 100;
 const esId = s => /^[a-f\d]{24}$/i.test(String(s || ''));
-const limpio = (s, max) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const limpio = (s, max) => sinEtiquetas(String(s ?? '')).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const ResenaSchema = new mongoose.Schema({
     itemId:    { type: String, required: true, index: true },

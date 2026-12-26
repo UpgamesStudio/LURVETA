@@ -13,6 +13,7 @@ on:
       - 'test/nexaPlanesReal.test.js'
       - 'modulos/nexus/bolsa.js'
       - 'test/nexaBolsa.test.js'
+      - 'test/nexaUso.test.js'
       - 'modulos/nexus/topeDia.js'
       - 'test/nexaTopeDia.test.js'
       - 'modulos/nexus/grupos.js'
@@ -44,6 +45,8 @@ jobs:
       - run: node test/creaciones.mongo.test.js
       # «Tu uso de Nexa» encendida, y lo de siempre con ella apagada
       - run: node test/nexaBolsa.test.js
+      # …y dicha en porcentaje: ningún número de mensajes en planes, avisos, web ni Términos
+      - run: node test/nexaUso.test.js
       - run: node test/nexaTopeDia.test.js
       - run: node test/nexaGrupos.test.js
       - run: node test/nexaAyuda.test.js

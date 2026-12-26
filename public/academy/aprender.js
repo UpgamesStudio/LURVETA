@@ -942,7 +942,7 @@
         if (r.ayuda?.tarjeta && window.LurvetaApoyo) { [...conAyuda, mio, esperando].forEach(x => x.remove()); conAyuda = []; ayuda = null; return apoyo(r, mandar); }
         ayuda = r.ayuda?.estado || null; if (r.ayuda) conAyuda.push(mio, esperando);
         esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.ayuda ? 'Nexa' : r.fuente || 'Nexa')}</small>`;
-        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.uso ? `Tu uso de Nexa: te queda ${r.cuota.uso.queda} %.` : r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
+        if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.uso ? `Tu uso de Nexa: te queda ${r.cuota.uso.queda} %. Se renueva ${new Date(r.cuota.uso.primero.reinicio).toLocaleString('es-CO', { weekday: 'long', hour: 'numeric', minute: '2-digit' })}.` : r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
     }

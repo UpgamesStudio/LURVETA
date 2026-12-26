@@ -16,6 +16,9 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
 
 (async () => {
     console.log('\nNexa · validar la captura');
+    // Con la lista de ayuda ya usada entera, Node guarda menos memoria para las demás expresiones: todo lo de aquí se mira así
+    const Ayuda = require('../modulos/nexus/ayudaFrases'), frases = Object.values(require('../modulos/nexus/ayuda-frases.json').frases).flat();
+    for (let i = 0; i < 3; i++) for (const f of frases) Ayuda.reconocer(f);
     nota(P.validarImagen(PNG).ok && P.validarImagen(JPG).ok, 'acepta PNG y JPEG reales');
     nota(P.validarImagen('data:image/png;base64,' + Buffer.alloc(300, 7).toString('base64')).code === 'IMAGEN_INVALIDA', 'rechaza un archivo que dice ser PNG y no lo es');
     nota(P.validarImagen('data:image/gif;base64,R0lGODlhAQABAAAAACw=').code === 'IMAGEN_INVALIDA' && P.validarImagen('https://x.com/a.png').code === 'IMAGEN_INVALIDA', 'rechaza GIF y enlaces');
@@ -23,6 +26,11 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     nota(P.validarImagen(grande).status === 413, 'más de 3 MB responde 413');
     const justa = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(P.MAX_BYTES - 4)]).toString('base64');
     nota(P.validarImagen(justa).ok && P.validarImagen(justa.slice(0, -9) + '*' + justa.slice(-8)).code === 'IMAGEN_INVALIDA', 'una de 3 MB justos entra, y con una letra que no sirve no');
+
+    {   const largo = 'A'.repeat(5 * 1024 * 1024), t0 = Date.now(), { b64 } = require('../rutas/nexaVarios');
+        nota(P.validarImagen('data:image/jpeg;base64,' + largo).status === 413 && !b64(largo, 32) && !b64(largo, [29, 64 * 1024]), 'después de usar la lista de ayuda, lo muy grande se rechaza sin error');
+        nota(await P.mirar({ imagen: PNG, modo: 'traducir', idioma: '1'.repeat(4400000) }).then(() => true, () => false), 'ni un idioma larguísimo lo rompe');
+        nota(Date.now() - t0 < 2000, 'y al instante', `${Date.now() - t0} ms`); }
 
     console.log('\nNexa · mirar la pantalla');
     const vistos = [];
