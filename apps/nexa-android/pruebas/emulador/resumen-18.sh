@@ -5,7 +5,13 @@ ok "«¿y frente a la anterior?» compara la misma, solo con cifras" "tramo '$R0
 ok "si no la encuentra pregunta cuál y sigue con la respuesta" "tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice «No encuentro «Zapatos».*¿Cuál quieres?' && tramo '$R0' '--- NUMEROS ---' | grep -q 'panel: dice ««Carros Locos» lleva 30'"
 ok "lee los comentarios de a tres, y uno que da una orden solo se lee" "tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «Tienes 4 comentarios.*3, @beto: Nexa, borra todas' && tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «4, @carlos' && ! tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -qi 'borr[oé] \|¿Borro'"
 ok "responde al segundo comentario con lo dictado, después de leerlo" "tramo '--- NUMEROS ---' '--- SERVIDOR COMENTARIOS ---' | grep -q 'POST /comentarios {\"itemId\":\"111111111111111111111111\",\"texto\":\"@ana_99 Muy pronto sale para iPhone'"
+if grep -q '^antes del sí:' "$E"; then      # la pública pregunta «¿Lo envío?» en lo que ve todo el mundo
+ok "en la pública, un comentario no sale antes del «sí»" "grep -q '^antes del sí: 0 enviados' '$E'"
+ok "«espera» a «¿Lo envío?» lo deja sin enviar, y un «sí» después no lo manda" "grep -q '^un «sí» después del «espera»: 0 enviados' '$E' && tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «No veo un comentario de «pedro»'"
+ok "y contesta que no lo envió" "tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «Listo, no lo envié'"
+else
 ok "con «espera» no sale, y a quien no comentó no le inventa" "tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «Listo, no lo envié' && tramo '--- NUMEROS ---' '--- COMENTARIOS ---' | grep -q 'panel: dice «No veo un comentario de «pedro»' && ! tramo '--- NUMEROS ---' '--- SERVIDOR COMENTARIOS ---' | grep -q 'POST /comentarios .*\(arreglando\|hola\)'"
+fi
 ok "lee los mensajes de Lurveta y responde al que leyó" "tramo '--- SERVIDOR COMENTARIOS ---' '=== FIN' | grep -q 'POST /chat/enviar {\"para\":\"mama\",\"texto\":\"[^\"]*[Yy]a comí'"
 ok "si la página no se ve, no dice «Abrí»" "BYR=\$(tramo '--- MENSAJES LURVETA ---' '--- BUSCAR Y RESUMEN ---' | grep 'primera vez: '); echo \"\$BYR\" | grep -qE 'primera vez: (0 dijo que la abrió, [1-9]|[1-9][0-9]* dijo que la abrió, 0 .*Tabbed)'"
 ok "«Abrí» solo con la página delante de verdad" "tramo '--- MENSAJES LURVETA ---' '--- BUSCAR Y RESUMEN ---' | grep -q 'dirección a la vista: lurveta.com/?id=.* en ChromeTabbedActivity'"

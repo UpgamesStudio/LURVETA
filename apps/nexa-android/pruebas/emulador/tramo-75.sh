@@ -5,7 +5,8 @@ preparar
 P='paso:|fin ok|panel: dice|panel: página|panel: hoja|panel: callada|conversación: cerrada|encargos:|privado:|desbloqueo:'
 casa() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?$1" > /dev/null; }
 servidor() { curl -s -H 'Authorization: Bearer prueba' http://localhost:8787/casa/encargos | grep -oE '"(id|estado)":"[a-z0-9_]+"' | tr '\n' ' '; }
-avisos() { $ADB shell dumpsys notification --noredact 2>/dev/null | grep -c 'Terminé un encargo'; }
+# por registro y no por líneas: el título va también en la versión para la pantalla bloqueada (función de «pruebas»)
+avisos() { $ADB shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' | awk '/NotificationRecord\(/{k=""; if(index($0,"pkg=com.lurveta.nexa ")){match($0,/id=[0-9]+/); k=substr($0,RSTART,RLENGTH)}} k!=""&&/android.title=/&&/Terminé un encargo/{v[k]=1} END{c=0; for(x in v)c++; print c}'; }
 gancho "--es oido_prueba 1" 1; $ADB shell pm grant com.lurveta.nexa android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== 0.7 ENCARGO CON EL CELULAR APAGADO ==="

@@ -6,6 +6,8 @@ P='panel: dice|panel: hoja|prueba: web'
 $ADB shell settings put global private_dns_mode hostname; $ADB shell settings put global private_dns_specifier sin-nombres.invalid; sleep 3
 webfoto() { gancho "--es web_foto $1" 4; $ADB pull "/sdcard/Android/data/com.lurveta.nexa/files/$1.png" "$S/$1.png" > /dev/null 2>&1 || echo "sin foto de la página: $1"; }
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
+# La página pide los precios al Lurveta de verdad, que aquí no existe: se los da el gancho «tienda» (los mismos datos del tramo 15), con la app abierta
+$ADB shell am start -W -n com.lurveta.nexa/.MainActivity > /dev/null 2>&1; sleep 8; gancho "--es web tienda" 2; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== VER LOS PLANES ==="
 ve() { sleep 12; echo "$2, delante: $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | tr -d '\r')"; gancho "--es web pantalla" 2; webfoto "$1"; foto "$1-captura"; }
 decir 'nexa cual va mejor focus timer o mapa de notas' 1; espera_n 'panel: dice «.*viene con Premium' 1 25; sleep 1; gancho "--es oido 'ver premium'" 1; espera_n 'Te muestro los planes' 1 20; ve e74-01-dicho 'dicho'; gancho "--es oido 'gracias'" 2; marca 'DICHO' "$P" 30

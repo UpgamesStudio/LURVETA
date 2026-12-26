@@ -28,13 +28,19 @@ gancho "--es oido 'léeme más'" 1
 espera_n 'panel: dice «4, @carlos' 1 25
 # 3. Responder por voz: lo lee, tres segundos, y sale. Con «espera» no sale
 gancho "--es oido 'respóndele al segundo que muy pronto sale para iPhone'" 1
-espera_n 'panel: dice «Le respondo a @ana_99' 1 25
+espera_n 'panel: dice «Le respondo a @ana_\?99' 1 25
+# Un comentario lo ve todo el mundo: la pública no cuenta tres segundos, pregunta «¿Lo envío?» y espera el «sí»
+PUB=no; case "$QUIEN" in *.app) PUB=si; oye_ya 24; echo "antes del sí: $(grep -c 'POST /comentarios' "$SV") enviados"; gancho "--es oido 'sí, envíalo'" 1;; esac
 espera_n 'panel: dice «Enviado a @ana' 1 25
 gancho "--es oido 'respóndele a carlos que ya lo estoy arreglando'" 1
 espera_n 'panel: dice «Le respondo a @carlos' 1 25
+[ $PUB = si ] && oye_ya 24
 gancho "--es oido 'espera'" 1
-espera_n 'panel: dice «Listo, no lo envié' 1 25
-gancho "--es oido 'respóndele a pedro que hola'" 1
+if [ $PUB = si ]; then
+  espera_n 'panel: dice «Listo, no lo envié\|panel: dice «Esperé un momento' 1 15; oye_ya 20; foto e18-04-espera
+  gancho "--es oido 'sí'" 5; echo "un «sí» después del «espera»: $(grep -c 'POST /comentarios.*arreglando' "$SV") enviados"
+else espera_n 'panel: dice «Listo, no lo envié' 1 25; fi
+decir 'nexa respondele a pedro que hola' 1
 espera_n 'panel: dice «No veo un comentario' 1 25
 gancho "--es oido 'gracias'" 3
 marca 'COMENTARIOS' "$P" 40; $ADB logcat -c || true
@@ -44,7 +50,7 @@ echo "--- SERVIDOR COMENTARIOS ---"
 # 4. Mensajes de Lurveta, y escribirle a alguien
 decir 'nexa quien me escribio en lurveta' 1
 espera_n 'panel: dice «Tienes 2 mensajes' 1 25
-gancho "--es oido 'respóndele que ya comí y que la quiero mucho'" 1
+oye_ya 24; gancho "--es oido 'respóndele que ya comí y que la quiero mucho'" 1
 espera_n 'panel: dice «A @mama en Lurveta' 1 25
 espera_n 'panel: dice «Enviado a @mama' 1 25
 gancho "--es oido 'gracias'" 3
@@ -53,7 +59,7 @@ grep "POST /chat/enviar" "$SV" | tail -n 2
 
 # 5. Buscar y abrir la segunda; resumen y novedades
 decir 'nexa busca juegos de carros en lurveta' 1
-espera_n 'panel: dice «Encontré 2' 1 25
+espera_n 'panel: dice «Encontré 2' 1 25; oye_ya 24
 gancho "--es oido 'ábreme la segunda'" 1
 espera_n 'fin ok' 2 30; sleep 2
 foto e18-02-bienvenida
@@ -61,13 +67,13 @@ echo "primera vez: $($ADB logcat -d -s ManosNexa | grep -c 'Abrí «Motor 3D»')
 # La primera vez Chrome recibe con su bienvenida y la página no se ve: ahí no puede decir «Abrí». Sin la bienvenida, la misma orden abre la página
 sin_bienvenida
 $ADB shell input keyevent 3; sleep 2
-gancho "--es oido 'ábreme la segunda'" 1
+decir 'nexa abreme la segunda' 1
 espera_n 'fin ok' 3 30; sleep 2
 foto e18-02-abrir
 echo "dirección a la vista: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9a-f]*') en $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o 'Chrome[A-Za-z]*Activity' | tail -n 1)"
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
-espera_n 'panel: dice «Hoy llevas 38' 1 25
+espera_n 'panel: dice «Hoy llevas 38' 1 25; oye_ya 24
 gancho "--es oido 'qué hay de nuevo en Lurveta'" 1
 espera_n 'panel: dice «De quienes sigues' 1 25
 gancho "--es oido 'gracias'" 3
