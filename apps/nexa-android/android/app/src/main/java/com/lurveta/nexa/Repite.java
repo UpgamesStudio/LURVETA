@@ -297,7 +297,7 @@ final class Repite {
         if (n < 1) return -1;
         Calendar c = (Calendar) b.clone();
         long faltan = despues - c.getTimeInMillis();
-        if (faltan > 0) { c.add(Calendar.DAY_OF_MONTH, (int) (faltan / 86400000L / n) * n); while (c.getTimeInMillis() <= despues) c.add(Calendar.DAY_OF_MONTH, n); }
+        if (faltan >= 0) { c.add(Calendar.DAY_OF_MONTH, (int) (faltan / 86400000L / n) * n); while (c.getTimeInMillis() <= despues) c.add(Calendar.DAY_OF_MONTH, n); }
         return c.getTimeInMillis();
     }
 
@@ -317,23 +317,35 @@ final class Repite {
     // ── Cerrar una vez, y pasar a la siguiente ──────────────────────────────────
     private static void limpia(Recordatorios.R r) { r.sigue = 0; r.veces = 0; r.previoDado = false; }
 
+    /** Los que tocan con segundos de diferencia suenan juntos. */
+    static final long JUNTO = 15000;
+
+    /** «En 10 minutos». Si ya se había pasado a la próxima, se aplaza la que quedó sin respuesta; una ya contestada no revive. */
+    static void posponer(Recordatorios.R r, int minutos, long ahora) {
+        if (!r.repite.isEmpty() && r.cuando > ahora + JUNTO) { if (r.pendiente <= 0) return; r.cuando = r.pendiente; r.pendiente = 0; }
+        r.sigue = ahora + Math.max(1, minutos) * 60000L; r.veces = 0;
+    }
+
     /**
      * «Listo», «ya lo pagué»: cierra la vez que toca y deja el recordatorio en la próxima. Si lo dicen antes de tiempo, cierra
      * la que viene solo si ya está cerca; si la acababan de cerrar, no se salta un mes. Devuelve «hecho» o «ya».
      */
     static String cerrar(Recordatorios.R r, long ahora, TimeZone tz) {
         String como = "hecho";
-        if (r.cuando <= ahora) { r.hecho = r.cuando; r.pendiente = 0; r.cuando = proxima(r.repite, r.cuando, Math.max(ahora, r.cuando), tz); }
+        if (r.cuando <= ahora + JUNTO) { r.hecho = r.cuando; r.pendiente = 0; r.cuando = proxima(r.repite, r.cuando, Math.max(ahora, r.cuando), tz); }
         else if (r.pendiente > 0) { r.hecho = r.pendiente; r.pendiente = 0; }
         else {
             long luego = proxima(r.repite, r.cuando, r.cuando, tz);
-            // Falta menos de media vuelta: lo hizo antes de la fecha. Si falta más, esa vez ya estaba cerrada
-            if (r.cuando - ahora < (luego - r.cuando) / 2) { r.hecho = r.cuando; r.cuando = luego; }
+            // Falta menos de media vuelta: lo hizo antes de la fecha. Si falta más, esa vez ya estaba cerrada. Lo de cada día se
+            // cierra solo el mismo día: «ya me la tomé», dicho por la noche, no calla la pastilla de mañana
+            if (r.cuando - ahora < (luego - r.cuando) / 2 && (luego - r.cuando > 4 * 86400000L || mismoDia(ahora, r.cuando, tz))) { r.hecho = r.cuando; r.cuando = luego; }
             else como = r.hecho > 0 ? "ya" : "hecho";
         }
         limpia(r);
         return como;
     }
+
+    private static boolean mismoDia(long a, long b, TimeZone tz) { Calendar x = cal(a, tz), y = cal(b, tz); return x.get(Calendar.YEAR) == y.get(Calendar.YEAR) && x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR); }
 
     /** Sonó las veces que tocaba y nadie contestó: queda pendiente y se pasa a la próxima, para que esa también suene. */
     static void vencer(Recordatorios.R r, long ahora, TimeZone tz) {
@@ -341,9 +353,9 @@ final class Repite {
         limpia(r);
     }
 
-    /** El teléfono estuvo apagado varias vueltas: solo se dice la última que se pasó. */
+    /** El teléfono estuvo apagado varias vueltas: solo se dice la última que se pasó. La que ya sonó y nadie contestó queda pendiente. */
     static void alDia(Recordatorios.R r, long ahora, TimeZone tz) {
-        for (int i = 0; i < 5000; i++) { long n = proxima(r.repite, r.cuando, r.cuando, tz); if (n < 0 || n > ahora) return; r.cuando = n; limpia(r); }
+        for (int i = 0; i < 5000; i++) { long n = proxima(r.repite, r.cuando, r.cuando, tz); if (n < 0 || n > ahora) return; if (r.veces > 0 || r.sigue > 0) r.pendiente = r.cuando; r.cuando = n; limpia(r); }
     }
 
     // ── Decirlo ─────────────────────────────────────────────────────────────────

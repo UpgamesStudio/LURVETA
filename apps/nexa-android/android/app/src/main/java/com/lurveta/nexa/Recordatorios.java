@@ -38,7 +38,8 @@ final class Recordatorios {
 
         /** La próxima vez que este recordatorio debe sonar. */
         long proximo() {
-            if (sigue > 0) return sigue;
+            // Lo que se repite: insistir en uno, o aplazarlo, no tapa ni corre el siguiente, que suena a su hora
+            if (sigue > 0) { long n = repite.isEmpty() ? -1 : Repite.proxima(repite, cuando, cuando, TimeZone.getDefault()); return n > 0 ? Math.min(sigue, n) : sigue; }
             if (cita && antes > 0 && !previoDado) return cuando - antes * 60000L;
             return cuando;
         }
@@ -47,6 +48,14 @@ final class Recordatorios {
     static final int REPITE_MIN = 5, LUEGO_MIN = 10, VECES = 3;
     /** `sigue` de uno que ya sonó las veces que tocaban sin respuesta: no vuelve a sonar solo, pero sigue ahí por si dicen «en 10 minutos». */
     static final long NUNCA = Long.MAX_VALUE;
+
+    /** Acaba de sonar a su hora: sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación). */
+    static void sono(R r, long ahora, TimeZone tz) {
+        r.previoDado = true;
+        r.veces++;
+        if (r.veces >= VECES && !r.repite.isEmpty()) Repite.vencer(r, ahora, tz);     // y la próxima vez también suena
+        else r.sigue = r.veces >= VECES ? NUNCA : ahora + REPITE_MIN * 60000L;
+    }
 
     // ── Entender la frase ───────────────────────────────────────────────────────
     private static final String N = "(?:\\d{1,2}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti[a-z]+"

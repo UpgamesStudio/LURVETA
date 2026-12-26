@@ -170,11 +170,11 @@ final class RecordatoriosNexa {
             List<Recordatorios.R> l = leer(c);
             boolean cambio = false;
             for (Recordatorios.R r : new ArrayList<>(l)) {
-                if (r.proximo() > ahora + 15000) continue;
+                if (r.proximo() > ahora + Repite.JUNTO) continue;
                 cambio = true;
                 if (!r.repite.isEmpty()) {
                     // 0.7: con el teléfono apagado varias vueltas solo se dice la última; «cada 8 horas» ya pasadas no se dicen
-                    if (r.cuando <= ahora) Repite.alDia(r, ahora, tz);
+                    if (r.cuando <= ahora) Repite.alDia(r, ahora + Repite.JUNTO, tz);
                     if (r.repite.startsWith("min:") && r.sigue == 0 && ahora - r.cuando > 10 * 60000L) { Repite.vencer(r, ahora, tz); r.pendiente = 0; continue; }
                 }
                 // 0.6.7: una acción programada no se repite ni se pospone: se hace una vez (o se pregunta si se pasó la hora)
@@ -189,15 +189,11 @@ final class RecordatoriosNexa {
                     continue;
                 }
                 boolean sePaso = r.veces == 0 && r.sigue == 0 && ahora - r.cuando > 10 * 60000L;
-                r.previoDado = true;
-                r.veces++;
                 dicho.append(sePaso ? Recordatorios.paso(r, ahora, tz) + " Di «listo», o «en " + Recordatorios.LUEGO_MIN + " minutos» para más tarde." : Recordatorios.suena(r, ahora, tz, false));
                 if (ids.length() > 0) ids.append(',');
                 ids.append(r.id);
                 pregunta = true;
-                // Sin respuesta se repite a los 5 minutos; a la tercera se deja de insistir (queda la notificación)
-                if (r.veces >= Recordatorios.VECES && !r.repite.isEmpty()) Repite.vencer(r, ahora, tz);     // y la próxima vez también suena
-                else r.sigue = r.veces >= Recordatorios.VECES ? Recordatorios.NUNCA : ahora + Recordatorios.REPITE_MIN * 60000L;
+                Recordatorios.sono(r, ahora, tz);
             }
             // Los que nadie atendió se sueltan al día siguiente
             for (Recordatorios.R r : new ArrayList<>(l)) if (r.sigue == Recordatorios.NUNCA && ahora - r.cuando > 86400000L) { l.remove(r); cambio = true; }
@@ -255,10 +251,9 @@ final class RecordatoriosNexa {
 
     /** «En 10 minutos»: vuelven a sonar entonces, y la cuenta de repeticiones empieza de nuevo. */
     static void posponer(Context c, String ids, int minutos) {
-        long cuando = System.currentTimeMillis() + Math.max(1, minutos) * 60000L;
         synchronized (candado) {
             List<Recordatorios.R> l = leer(c);
-            for (Recordatorios.R r : l) for (String id : ids.split(",")) if (r.id.equals(id)) { r.sigue = cuando; r.veces = 0; }
+            for (Recordatorios.R r : l) for (String id : ids.split(",")) if (r.id.equals(id)) Repite.posponer(r, minutos, System.currentTimeMillis());
             escribir(c, l);
         }
         cerrarAviso(c);
