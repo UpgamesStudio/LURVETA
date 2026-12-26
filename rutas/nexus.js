@@ -3,7 +3,7 @@
  *  rutas/nexus.js — API de Nexa (nativa de Lurveta)
  *
  *  GET    /nexus/status        ¿la IA está lista?
- *  POST   /nexus/chat          { mensaje, historial?, contexto?, stream? } → respuesta
+ *  POST   /nexus/chat          { mensaje, historial?, contexto?, stream?, ayuda? } → respuesta (ayuda: modulos/nexus/ayuda.js)
  *                              (stream: true y NEXA_STREAM=1 → SSE: «parcial» mientras escribe y «fin»)
  *                              Con sesión: recuerda la conversación. Invitado:
  *                              el historial lo manda su navegador.
@@ -28,6 +28,7 @@ const llm = require('../modulos/nexus/llm');
 const Agotada = require('../modulos/nexus/iaAgotada');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
+const Ayuda = require('../modulos/nexus/ayuda');
 const Hilo = require('../modulos/nexus/hilo');
 const { CATEGORIAS, VISIBLE } = require('../modulos/nexus/herramientas');
 const filtrosNexus = require('../modulos/nexus/filtros');
@@ -197,6 +198,7 @@ function registrar(app, deps) {
 
     app.post('/nexus/chat', async (req, res) => {
         const usuario = usuarioOpcional(req);
+        if (Ayuda.contestar(req, res, usuario)) return;   // respuesta de ayuda: antes del cupo, los límites, la IA y el historial
         const mensaje = String(req.body?.mensaje || '').trim();
         if (!mensaje) return res.status(400).json({ ok: false, error: 'Escribe un mensaje' });
         if (mensaje.length > 1500) return res.status(400).json({ ok: false, error: 'Mensaje demasiado largo (máx. 1500 caracteres)' });
@@ -238,6 +240,13 @@ function registrar(app, deps) {
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
             const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium', alTexto }, deps);
+            // La IA entendió que alguien no está bien: contesta la ayuda de siempre. No gasta, no se guarda y no aprende gustos
+            if (r.ayuda) {
+                await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
+                const a = Ayuda.abrir(req.body, usuario, r.ayuda === 'otra');
+                if (enVivo) { clearTimeout(temporizador); evento('fin', a); return res.end(); }
+                return res.json(a);
+            }
             // Contestó el respaldo y no la IA (sin cupo del proveedor, caído, lento): no se gasta nada (Términos, 6.2)
             if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);

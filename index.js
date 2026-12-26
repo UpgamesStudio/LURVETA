@@ -252,6 +252,8 @@ function limpiarPublico(v, yo, prof) {
 // fichas, ajustes de cuenta…) lo agotaba, y también varias personas tras la misma IP (datos móviles).
 // A partir de ahí TODO respondía 429 hasta reiniciar el servidor (el contador vive en memoria): parecía
 // que producción se había caído. Ahora el tope es amplio y, con sesión, se cuenta por usuario y no por IP.
+const Ayuda = require('./modulos/nexus/ayuda');   // la respuesta de ayuda de Nexa pasa aunque haya un límite o la app sea vieja
+const DEMASIADAS = { success: false, error: "Demasiadas peticiones seguidas. Espera un momento e inténtalo de nuevo.", code: 'RATE_LIMIT' };
 const generalLimiter = rateLimit({
     windowMs: config.RATE_LIMIT.GENERAL.windowMs,
     max: config.RATE_LIMIT.GENERAL.max,
@@ -260,7 +262,12 @@ const generalLimiter = rateLimit({
         if (t && t.length > 20) { try { return 'u:' + jwt.verify(t, JWT_SECRET).usuario; } catch (_) {} }
         return req.ip;
     },
-    message: { success: false, error: "Demasiadas peticiones seguidas. Espera un momento e inténtalo de nuevo.", code: 'RATE_LIMIT' },
+    // Un mensaje corto al chat de Nexa o al tutor de Academy se lee antes de rechazarlo: si es de ayuda, se contesta (ver «req.limitado»)
+    handler: (req, res, next) => {
+        const largo = Number(req.headers['content-length']);
+        if (req.method === 'POST' && /^\/(?:nexus\/chat|academy\/tutor)\/?$/i.test(req.path) && largo > 0 && largo <= 16384) { req.limitado = true; return next(); }
+        res.status(429).json(DEMASIADAS);
+    },
     standardHeaders: true,
     legacyHeaders: false,
     skip: req => config.NODE_ENV === 'development' || req.path === '/salud'
@@ -351,6 +358,7 @@ app.use((req, res, next) => {
     return limiteCarga(req, res, () => carga[2](req, res, next));
 });
 app.use(express.urlencoded({ extended: true, limit: '128kb' }));
+app.use((req, res, next) => req.limitado && !Ayuda.toca(req, usuarioOpcional(req)) ? res.status(429).json(DEMASIADAS) : next());
 app.use((req, res, next) => {
     if ((req.method === 'POST' || req.method === 'PUT') && /^\/(admin\/)?items(\/|$)/.test(req.path) && req.body && esCategoriaRom(req.body.category))
         return res.status(400).json({ success: false, error: 'Esa categoría ya no existe en Lurveta. Elige otra categoría.', code: 'SIN_ROMS' });
@@ -1401,7 +1409,7 @@ const nexusDeps = {
 const VersionApp = require('./modulos/nexus/versionApp');
 let almacenApp = null;
 const versionApp = VersionApp.crear({ repo: VersionApp.repoMongo(mongoose), almacen: () => (almacenApp = almacenApp || require('./modulos/almacenamiento').crear()), logger });
-app.use(VersionApp.RUTAS_APP, versionApp.exigir);
+app.use(VersionApp.RUTAS_APP, (req, res, next) => Ayuda.toca(req, usuarioOpcional(req)) ? next() : versionApp.exigir(req, res, next));
 const nexusRutas = require('./rutas/nexus').registrar(app, nexusDeps);
 require('./rutas/nexusManos').registrar(app, { verificarToken, Usuario, logger, versionApp });   // app Android de Nexa: manos y órdenes al agente (solo el dueño en la fase de prueba)
 require('./rutas/nexaLurveta').registrar(app, { ...nexusDeps, Comentario, Mensaje, Notificacion });   // Nexa 0.7: asistente dentro de Lurveta (solo la cuenta que pregunta)

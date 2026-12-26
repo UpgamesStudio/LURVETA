@@ -21,6 +21,8 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     nota(P.validarImagen('data:image/gif;base64,R0lGODlhAQABAAAAACw=').code === 'IMAGEN_INVALIDA' && P.validarImagen('https://x.com/a.png').code === 'IMAGEN_INVALIDA', 'rechaza GIF y enlaces');
     const grande = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(P.MAX_BYTES + 10)]).toString('base64');
     nota(P.validarImagen(grande).status === 413, 'más de 3 MB responde 413');
+    const justa = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(P.MAX_BYTES - 4)]).toString('base64');
+    nota(P.validarImagen(justa).ok && P.validarImagen(justa.slice(0, -9) + '*' + justa.slice(-8)).code === 'IMAGEN_INVALIDA', 'una de 3 MB justos entra, y con una letra que no sirve no');
 
     console.log('\nNexa · mirar la pantalla');
     const vistos = [];

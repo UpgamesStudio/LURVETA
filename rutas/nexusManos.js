@@ -40,6 +40,9 @@ const Limites = require('../modulos/limites');
 const Vetadas = require('../modulos/nexus/vetadas');
 const PlanApp = require('../modulos/nexus/planApp');
 const Secretos = require('../modulos/nexus/secretos');
+const Frases = require('../modulos/nexus/ayudaFrases'), Ayuda = require('../modulos/nexus/ayuda');
+/** Un recado sobre quien habla se manda igual, nunca se frena: la respuesta de siempre lleva además la tarjeta. */
+const conTarjeta = (req, res) => { const json = res.json.bind(res), ayuda = Ayuda.soloTarjeta(req.body); res.json = b => json({ ...b, ayuda }); };
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
@@ -226,6 +229,10 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
     app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
+            // La respuesta de ayuda no se piensa con IA ni gasta: la app sigue por /nexus/chat, que la contesta
+            const ayuda = Frases.reconocer(req.body?.frase);
+            if (ayuda?.recado) conTarjeta(req, res);
+            else if (ayuda) return res.json({ ok: true, pasos: [], pregunta: null, charla: true, improvisar: false, ms: 0 });
             if (await sinCupo(req, res)) return;
             const b = req.body || {};
             const frase = corta(b.frase, 500);
@@ -245,6 +252,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
     app.post('/nexus/redactar', verificarToken, permisos.app(), async (req, res) => {
         try {
+            if (Frases.reconocer(req.body?.dicho)?.caso === 'propia') conTarjeta(req, res);
             if (await sinCupo(req, res)) return;
             const v = Redactar.validar(req.body || {});
             if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
@@ -300,9 +308,9 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             const t0 = Date.now();
             const r = await Atender.atender(v);
             if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
-                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA', ...(r.ayuda ? { ayuda: true } : {}) });
             logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
-            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}) });
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}), ...(r.ayuda ? { ayuda: true } : {}) });
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 

@@ -923,18 +923,25 @@
       <p class="ac-nexus-pie" id="ac-nx-cuota">Usa tu cuota de Nexa (Premium: 50 mensajes cada 3 horas, hasta 700 por semana).</p></div>`;
     const msgs = host.querySelector('.ac-nexus-msgs'), q = host.querySelector('textarea');
     const poner = (html, quien, pie) => { const d = document.createElement('div'); d.className = `m ${quien}`; d.innerHTML = html + (pie ? `<small>${esc(pie)}</small>` : ''); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
-    const nivel = {};
+    const nivel = {}; let ayuda = null, conAyuda = [];   // ayuda: por dónde va la respuesta de ayuda, sin lo que se escribió
+    const zona = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })();
+    const apoyo = (respuesta, enviar) => window.LurvetaApoyo.abrir({ respuesta, enviar,
+      alSalir: (r, dicho) => { if (r) { poner(esc(dicho), 'yo'); poner(T.markdown(r.texto), 'nx', r.fuente || 'Nexa'); } } });   // ya habla de otra cosa: sigue en el tutor
     async function pedir(modo, pregunta) {
       if (!sesion) { location.href = App().loginURL(); return; }
       const ej = E.ejActivo, cod = E.editor?.valor() || '';
       if (modo === 'error' && !E.ultimoError) { poner('Ejecuta tu código primero: cuando haya un error, te ayudo a entenderlo.', 'nx'); return; }
       if (modo === 'pista') nivel[ej?.id || '_'] = Math.min(3, (nivel[ej?.id || '_'] || 0) + 1);
       const etiquetas = { alternativa: 'Explícamelo de otra forma', explicar: 'Explícame esta sesión', pista: `Pista ${nivel[ej?.id || '_'] || 1}${ej ? ` para «${ej.titulo || 'el ejercicio'}»` : ''}`, error: 'Analiza mi error', codigo: 'Explica mi código', ejercicio: 'Propón más ejercicios', repaso: '¿Qué debería repasar?' };
-      poner(esc(pregunta || etiquetas[modo]), 'yo');
+      const mio = poner(esc(pregunta || etiquetas[modo]), 'yo');
       const esperando = poner('<span class="ac-muted">Nexa está pensando…</span>', 'nx');
       try {
-        const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno() } });
-        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
+        const mandar = (pregunta, ayuda) => App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno(), ayuda: { estado: ayuda, zona, tarjeta: true } } });
+        const r = await mandar(pregunta, ayuda);
+        // La respuesta de ayuda sale en su tarjeta, a pantalla completa; aquí no queda nada de lo que escribió
+        if (r.ayuda?.tarjeta && window.LurvetaApoyo) { [...conAyuda, mio, esperando].forEach(x => x.remove()); conAyuda = []; ayuda = null; return apoyo(r, mandar); }
+        ayuda = r.ayuda?.estado || null; if (r.ayuda) conAyuda.push(mio, esperando);
+        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.ayuda ? 'Nexa' : r.fuente || 'Nexa')}</small>`;
         if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
