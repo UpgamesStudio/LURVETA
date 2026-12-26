@@ -21,17 +21,28 @@
   // ── Los planes ────────────────────────────────────────────────────────────────────────────────
   // Lo que se dice de cada función, con las palabras de la lámina y en su orden. Solo sale si el servidor dice que ya existe.
   const CREAR = [['paginas+modelos_3d+documentos', 'Páginas, modelos 3D, Word, Excel, PDF y presentaciones, pedidos hablando'], ['paginas', 'Páginas para explicar o resolver algo, pedidas hablando'], ['modelos_3d', 'Modelos 3D que se abren por piezas'], ['documentos', 'Word, Excel, PDF y presentaciones, pedidos hablando']];
+  // «Tu uso de Nexa»: nunca un número de mensajes, ni en los planes, ni al acabarse, ni por voz. Cuánto da cada plan sale del servidor
+  // (nexaPremium de /tienda/catalogo) y se compara con Gratis cada 3 horas; por semana la cuenta es otra, por eso siempre dice «cada 3 horas»
+  const VECES = { 2: 'El doble de', 3: 'El triple de' };
+  function uso(plan, nx = {}) {
+    const de = l => (l && l.cada3h > 0 ? l.cada3h : 0), g = de(nx.gratis), v = g ? de(plan === 'avanzado' ? nx.avanzado : nx) / g : 0;
+    if (plan === 'gratis') return g ? 'Toda la asistencia y uso de Nexa cada 3 horas, con límite semanal' : 'Toda la asistencia y uso de Nexa para conversar cada día';
+    if (!(v > 1)) return plan === 'avanzado' ? 'Más uso de Nexa que en Premium' : 'Más uso de Nexa, con el modelo más potente';
+    const n = Math.floor(v + .001);
+    return n < 2 ? 'Más uso de Nexa cada 3 horas, con límite semanal' : plan === 'avanzado' ? `${n} veces el uso de Gratis cada 3 horas, con límite semanal` : `${VECES[n] || n + ' veces el'} uso de Nexa cada 3 horas, con límite semanal`;
+  }
+  /** El mismo renglón para cualquiera que sea el nombre que traiga el servidor. */
+  const conUso = (funciones, nx) => funciones.map(f => (/^(?:uso_\w+|conversar_mas)$/.test(f.id) ? { ...f, nombre: uso(f.plan, nx) } : f));
   const DICHO = {
     premium: [['rutinas_solas', 'Hasta 10 rutinas que arrancan solas'], ['contesto', '«Contesto por ti» en WhatsApp Business y en Lurveta'], ['resumen_dia+comparar', 'Tu día en Lurveta resumido y tus publicaciones comparadas'], ['resumen_dia', 'Tu día en Lurveta, resumido sin pedirlo'], ['comparar', 'Tus publicaciones comparadas'],
-      ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D y documentos, pedidos hablando'], ['uso_premium'], ['conversar_mas', '50 mensajes cada 3 horas, con el modelo más potente'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día'], ...CREAR],
-    avanzado: [['rutinas_libres', 'Rutinas sin tope, inventadas por ti'], ['encargos', 'Encargos largos: busca y compara'], ...CREAR, ['dia_armado', 'Tu día armado, con un orden propuesto'], ['contesto_fino', '«Contesto por ti» con horario y tono'], ['publicar_luego', 'Publicaciones programadas en Lurveta'], ['alertas', 'Alertas a tu medida'], ['informe', 'Informe semanal para creadores'], ['varios_equipos', 'Tus rutinas en varios celulares'], ['uso_avanzado'], ['uso_semana'], ['primero', 'Las comodidades nuevas, primero']],
+      ['paginas+modelos_3d+documentos', 'Páginas, modelos 3D y documentos, pedidos hablando'], ['uso_premium'], ['conversar_mas'], ['estilos', 'Estilos de burbuja y temas para tu mensaje del día'], ...CREAR],
+    avanzado: [['rutinas_libres', 'Rutinas sin tope, inventadas por ti'], ['encargos', 'Encargos largos: busca y compara'], ...CREAR, ['dia_armado', 'Tu día armado, con un orden propuesto'], ['contesto_fino', '«Contesto por ti» con horario y tono'], ['publicar_luego', 'Publicaciones programadas en Lurveta'], ['alertas', 'Alertas a tu medida'], ['informe', 'Informe semanal para creadores'], ['varios_equipos', 'Tus rutinas en varios celulares'], ['uso_avanzado'], ['primero', 'Las comodidades nuevas, primero']],
   };
-  // Un renglón sin frase aquí usa la del servidor (los cupos cambian allá).
   /** Los renglones de un plan con las funciones que el servidor da por hechas: [{ id, nombre, plan }] */
   function trae(plan, funciones) {
     const hay = new Map(funciones.filter(f => f.plan === plan).map(f => [f.id, f.nombre])), dichos = new Set(), out = [];
     for (const [ids, txt] of DICHO[plan] || []) { const l = ids.split('+'); if (l.every(i => hay.has(i) && !dichos.has(i))) { l.forEach(i => dichos.add(i)); out.push(txt || l.map(i => hay.get(i)).join('. ')); } }
-    for (const [id, nombre] of hay) if (!dichos.has(id)) out.push(nombre);     // una nueva que esta versión de la app aún no conoce
+    for (const [id, nombre] of hay) if (!dichos.has(id) && !/\d\s*mensajes/i.test(nombre)) out.push(nombre);     // una nueva que esta versión de la app aún no conoce
     return out;
   }
   const dolar = v => Number(v || 0).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -54,10 +65,11 @@
   P.plan = function ({ plan, precios, sel = 0, funciones = [], extra = [] }, ac = {}) {
     const av = plan === 'avanzado', l = [...trae(plan, funciones), ...extra], y0 = av ? 226 : 186, renglon = av ? 24 : 46, aire = av ? 24 : 18, alto = av ? 88 : 104;
     // Con más renglones que en la lámina se juntan un poco; si ni así caben, los precios bajan y la pantalla se desliza. Nunca se tapan
-    const yd = av ? 574 : 492, paso = Math.max(renglon + 5, Math.min(av ? 38 : 58, Math.floor((yd - aire + 18 - renglon - y0) / Math.max(1, l.length - 1)))), yp = Math.max(yd, y0 + (l.length - 1) * paso - 18 + renglon + aire), baja = yp - yd;
+    const doble = t => av && t.length > 40, dobles = i => l.slice(0, i).filter(doble).length, mas = 22 * dobles(l.length);      // en Avanzado van de un renglón, menos el largo
+    const yd = av ? 574 : 492, paso = Math.max(renglon + 5, Math.min(av ? 38 : 58, Math.floor((yd - aire + 18 - renglon - y0 - mas) / Math.max(1, l.length - 1)))), yp = Math.max(yd, y0 + (l.length - 1) * paso - 18 + renglon + mas + aire), baja = yp - yd;
     const fichas = precios.map((x, i) => { const b = h('button', { type: 'button', role: 'radio', class: 'ob-pu-precio', 'aria-checked': String(i === sel), 'aria-label': `${tiempo(x.dias)}, ${dolar(x.usd)} dólares`, onclick: () => { sel = i; fichas.forEach((f, k) => f.setAttribute('aria-checked', String(k === i))); } }, span(17, tiempo(x.dias), { p: 500 }), av ? span(23, 'US$' + dolar(x.usd), { p: 500 }) : span(25, dolar(x.usd), { p: 500 }), av ? null : span(13, 'US$')); return b; });
     const grupo = h('div', { class: 'ob-pu-precios', role: 'radiogroup', 'aria-label': 'Por cuánto tiempo' }, fichas); grupo.style.minHeight = alto + 'px';
-    return { nodo: pantalla(plan, { cab: cabMenu(av ? 'Avanzado' : 'Premium', ac.volver), cuerpo: [av ? T(136, 30, 'Todo lo de Premium, y a tu medida', { p: 500, lh: 37, n: 2, tag: 'h2' }) : T(136, 32, 'Que se haga solo', { p: 500, lh: 38, tag: 'h2' }), ...marcas(y0, l, paso, av ? 17 : 18, false, renglon), N(yp, alto, grupo),
+    return { nodo: pantalla(plan, { cab: cabMenu(av ? 'Avanzado' : 'Premium', ac.volver), cuerpo: [av ? T(136, 30, 'Todo lo de Premium, y a tu medida', { p: 500, lh: 37, n: 2, tag: 'h2' }) : T(136, 32, 'Que se haga solo', { p: 500, lh: 38, tag: 'h2' }), ...l.flatMap((t, i) => marcas(y0 + i * paso + 22 * dobles(i), [t], paso, av ? 17 : 18, false, renglon + (doble(t) ? 22 : 0))), N(yp, alto, grupo),
       av ? null : T(632 + baja, 17, 'No se renueva solo. Al vencer, tu asistencia sigue igual.', { c: 'gris', lh: 24, n: 2 })],
       pie: [boton(692 + baja, 64, 'Elegir cómo pagar', () => (ac.pagar || nada)(precios[sel]), { tono: 'claro' }), enlace(770 + baja, av ? 'Volver a Premium' : 'Ver Avanzado', ac.otro)] }), get sel() { return sel; } };
   };
@@ -68,10 +80,10 @@
       ...filas.map(([a, b], i) => N(418 + i * 72, 62, h('div', { class: 'ob-pu-dato' }, span(18, a, { p: 500 }), span(16, b, { c: 'gris' })))), T(664, 17, 'No se renueva solo. Te aviso dos días antes, una sola vez.', { c: 'gris', lh: 24, n: 2 })],
       pie: [dos(756, 64, { txt: 'Renovar', al: ac.renovar }, { txt: 'Listo', al: ac.listo || ac.volver })] }) };
   };
-  /** 6-6. Se acabaron los mensajes para conversar: lo demás sigue. */
-  P.cupo = function ({ total = 10, lleno = null }, ac = {}) {
-    return { nodo: pantalla('cupo', { cab: cabMenu('Conversar', ac.volver), cuerpo: [centrado(236, R, cuenta(0), linea(64, '0', { p: 500, centro: true, lh: 62 }), linea(16, lleno ? 'mensajes' : 'mensajes hoy', { c: 'gris', centro: true })), T(392, 29, lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}` : `Ya usaste tus ${total} mensajes para conversar`, { p: 500, lh: 36, n: 2, tag: 'h2' }),
-      T(482, 18, lleno ? `Se renueva ${lleno.cuando}. Esto sigue funcionando:` : 'Vuelven mañana. Lo demás sigue igual y no gasta mensajes:', { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36)],
+  /** 6-6. Se acabó el uso para conversar: lo demás sigue. Dice cuál se acabó y cuándo vuelve. */
+  P.cupo = function ({ lleno = null }, ac = {}) {
+    return { nodo: pantalla('cupo', { cab: cabMenu('Conversar', ac.volver), cuerpo: [centrado(236, R, cuenta(0), linea(52, '0 %', { p: 500, centro: true, lh: 54 }), linea(16, 'de tu uso', { c: 'gris', centro: true })), T(392, 29, `Se acabó tu uso de Nexa de ${lleno ? (lleno.semana ? 'esta semana' : 'estas 3 horas') : 'hoy'}`, { p: 500, lh: 36, n: 2, tag: 'h2' }),
+      T(482, 18, `Se renueva ${lleno ? lleno.cuando : 'mañana'}. Esto sigue funcionando:`, { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36)],
       pie: [dos(744, 68, { txt: lleno ? 'Ver Premium' : 'Seguir hoy', al: ac.seguir }, { txt: lleno ? 'Ahora no' : 'Hasta mañana', al: ac.no })] }) };
   };
 
@@ -174,7 +186,7 @@
 
   /** Lo que Nexa dice en voz alta en cada una: lo mismo que se lee, para quien no mira la pantalla. */
   O.publica = {
-    trae, plata, dia, tiempo, MEDIO,
+    trae, plata, dia, tiempo, MEDIO, uso, conUso,
     di: {
       planes: ({ planes, mio }) => `La asistencia es gratis, siempre. ${planes.map(x => `${x.nombre}, ${x.id === mio ? 'que es tu plan' : x.precio.replace(/US\$([\d.,]+)/, '$1 dólares')}: ${x.nota}`).join('. ')}.`,
       plan: ({ plan, precios, funciones, extra = [] }) => `${plan === 'avanzado' ? 'Avanzado trae todo lo de Premium y además' : 'Premium trae'}: ${[...trae(plan, funciones), ...extra].join('; ')}. Cuesta ${precios.map(x => `${dolar(x.usd)} dólares por ${tiempo(x.dias)}`).join(', o ')}. No se renueva solo.`,

@@ -19,16 +19,17 @@
   const TODAS = [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'conversar_mas', 'estilos'].map(id => ({ id, plan: 'premium', nombre: id })), ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos', 'primero'].map(id => ({ id, plan: 'avanzado', nombre: id }))];
   const PRE = [{ id: 'pase7', dias: 7, usd: 5.99 }, { id: 'pase30', dias: 30, usd: 13.99 }, { id: 'pase365', dias: 365, usd: 99.99 }], AVA = [{ id: 'avanzado30', dias: 30, usd: 18.99 }, { id: 'avanzado365', dias: 365, usd: 139.99 }];
   // Lo que manda el servidor: las creaciones van en Premium. Y sueltas, sin juntarse, que es como más ocupan
-  const LLENO = [...TODAS, ...['paginas', 'modelos_3d', 'documentos'].map(id => ({ id, plan: 'premium', nombre: id })), { id: 'uso_premium', plan: 'premium', nombre: 'Unos 110 mensajes cada 3 horas, hasta 700 por semana' }, { id: 'uso_avanzado', plan: 'avanzado', nombre: 'Unos 330 mensajes cada 3 horas' }, { id: 'uso_semana', plan: 'avanzado', nombre: 'Hasta 1.200 mensajes por semana' }], SUELTO = LLENO.map(f => ({ ...f, id: 'x_' + f.id, nombre: 'Una función con un nombre largo que ocupa dos renglones' }));
+  const LLENO = [...TODAS, ...['paginas', 'modelos_3d', 'documentos'].map(id => ({ id, plan: 'premium', nombre: id })), { id: 'uso_premium', plan: 'premium', nombre: 'El doble de uso de Nexa cada 3 horas, con límite semanal' }, { id: 'uso_avanzado', plan: 'avanzado', nombre: '6 veces el uso de Gratis cada 3 horas, con límite semanal' }], SUELTO = LLENO.map(f => ({ ...f, id: 'x_' + f.id, nombre: 'Una función con un nombre largo que ocupa dos renglones' }));
   const EN24 = new Date(new Date().getFullYear() + (new Date().getMonth() > 0 ? 1 : 0), 0, 24, 12), MEDIOS = [{ id: 'mercadopago', monto: 56000, moneda: 'COP' }, { id: 'paypal', monto: 13.99, moneda: 'USD' }];
+  const NX = { cada3h: 110, semana: 700, gratis: { cada3h: 55, semana: 350 }, avanzado: { cada3h: 330, semana: 1200 } };
   const M = {
-    planes: () => P.planes({ mio: 'gratis', planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: 'Toda la asistencia y 10 mensajes al día para conversar' }, { id: 'premium', nombre: 'Premium', precio: 'desde US$5,99', nota: 'Cosas que se hacen solas y más conversación' }, { id: 'avanzado', nombre: 'Avanzado', precio: 'desde US$18,99', nota: 'Todo lo de Premium, a tu medida' }] }),
+    planes: () => P.planes({ mio: 'gratis', planes: [{ id: 'gratis', nombre: 'Gratis', precio: 'US$0', nota: window.Orbita.publica.uso('gratis', NX) }, { id: 'premium', nombre: 'Premium', precio: 'desde US$5,99', nota: 'Cosas que se hacen solas y más conversación' }, { id: 'avanzado', nombre: 'Avanzado', precio: 'desde US$18,99', nota: 'Todo lo de Premium, a tu medida' }] }),
     premium: () => P.plan({ plan: 'premium', precios: PRE, sel: 1, funciones: TODAS }),
     'premium-lleno': () => P.plan({ plan: 'premium', precios: PRE, sel: 1, funciones: LLENO }), 'avanzado-lleno': () => P.plan({ plan: 'avanzado', precios: AVA, funciones: LLENO }),
     'premium-suelto': () => P.plan({ plan: 'premium', precios: PRE, sel: 1, funciones: SUELTO }), 'avanzado-suelto': () => P.plan({ plan: 'avanzado', precios: AVA, funciones: SUELTO }),
     avanzado: () => P.plan({ plan: 'avanzado', precios: AVA, funciones: TODAS }),
-    'mi-plan': () => P.miPlan({ nombre: 'Premium', hasta: EN24, dias: 23, filas: [['Conversar', '38 de 50 hasta las 3 p. m.'], ['Rutinas', '4 de 10'], ['Asistencia', 'Gratis, con o sin plan']] }),
-    cupo: () => P.cupo({ total: 10 }),
+    'mi-plan': () => P.miPlan({ nombre: 'Premium', hasta: EN24, dias: 23, filas: [['Tu uso de Nexa', 'Te queda 76 % hasta las 3 p. m.'], ['Rutinas', '4 de 10'], ['Asistencia', 'Gratis, con o sin plan']] }),
+    cupo: () => P.cupo({}),
     'cupo-nuevo': () => P.cupo({ lleno: { semana: true, cuando: 'el miércoles a las 12:30 p. m' } }),
     micro: () => P.micro({ siempre: true }),
     permiso: () => P.permiso({ titulo: 'Leerte los mensajes', pide: 'Para esto necesito ver tus notificaciones', hago: ['Te digo quién escribió y te lo leo', 'Respondo solo lo que me dictes'], nohago: ['No guardo los mensajes que te leo', 'No entro a la app de tu banco'], toque: 'Te abro la pantalla de Android. Busca Nexa y enciéndelo. Yo no lo toco por ti.' }),

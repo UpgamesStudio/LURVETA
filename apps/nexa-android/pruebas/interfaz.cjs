@@ -463,7 +463,7 @@ const RESPUESTAS = {
     await boton(p, 'Empezar').click(); await llega(p, 'inicio');
     cuota = { ok: true, premium: true, gratisDia: 10, restantesHoy: null, premiumLimites: [{ id: '3h', max: 50, usados: 12, quedan: 38, reinicio: Date.now() + 36e5 }] };
     await escribe(p, 'cuál es mi plan'); await llega(p, 'mi-plan');
-    c.prueba('«mi plan»: días, cupo y que no se renueva solo', /30\s*días/.test(await texto(p)) && /38 de 50 hasta las/.test(await texto(p)) && /No se renueva solo/.test(await texto(p)) && !/Rutinas/.test(await texto(p)), await texto(p)); await foto(p, 'pub-09-mi-plan');
+    c.prueba('«mi plan»: días, cupo y que no se renueva solo', /30\s*días/.test(await texto(p)) && /Te queda 76 % hasta las/.test(await texto(p)) && !/\d+ de \d+/.test(await texto(p)) && /No se renueva solo/.test(await texto(p)) && !/Rutinas/.test(await texto(p)), await texto(p)); await foto(p, 'pub-09-mi-plan');
     await boton(p, 'Listo').click(); await llega(p, 'ajustes');
     c.prueba('en Ajustes están el plan, el micrófono y los datos', /Tu plan/.test(await texto(p)) && /Tu micrófono/.test(await texto(p)) && /Tus datos/.test(await texto(p)));
     await fila(p, 'Tus datos').click(); await llega(p, 'datos'); await foto(p, 'pub-10-datos'); await boton(p, 'Borrar todo').click(); await llega(p, 'borrar'); await foto(p, 'pub-11-borrar');
@@ -590,16 +590,16 @@ const RESPUESTAS = {
     }
     compra = { medio: 'mercadopago', estados: ['abierta'] }; estadoChat = 402; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 0 };
     [ctx, p] = await abre(); await llega(p, 'micro'); await chip('Cuando diga').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio'); c.prueba('«cuando diga nexa» enciende el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",true]');
-    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin mensajes: dice qué sigue gratis', /no gasta mensajes/.test(await texto(p)) && /Recordatorios y emergencia/.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
+    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin uso: dice cuándo vuelve y qué sigue, sin números de mensajes', /uso de Nexa de hoy/.test(await texto(p)) && /Se renueva mañana/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)) && /Recordatorios y emergencia/.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
     // Con los cupos nuevos, el servidor dice cuál se acabó y cuándo vuelve
-    cuota = { ...cuota, uso: { limites: [{ id: '3h', mensajes: 0, deMensajes: 55, reinicio: Date.now() + 36e5 }, { id: 'semana', mensajes: 120, deMensajes: 350, reinicio: Date.now() + 3 * 864e5 }] } };
-    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('con los cupos nuevos: cuándo se renueva y nada de «mañana»', /Se acabó tu uso de Nexa de estas 3 horas/.test(await texto(p)) && /Se renueva .*a las? \d/.test(await texto(p)) && !/mañana|mensajes hoy|\.\./i.test(await texto(p)), await texto(p)); await foto(p, 'pub-15b-cupo-nuevo'); await boton(p, 'Ahora no').click(); await llega(p, 'inicio');
+    cuota = { ...cuota, uso: { limites: [{ id: '3h', queda: 0, mensajes: 0, deMensajes: 55, reinicio: Date.now() + 36e5 }, { id: 'semana', queda: 34, mensajes: 120, deMensajes: 350, reinicio: Date.now() + 3 * 864e5 }] } };
+    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('con los cupos nuevos: cuándo se renueva y nada de «mañana»', /Se acabó tu uso de Nexa de estas 3 horas/.test(await texto(p)) && /Se renueva .*a las? \d/.test(await texto(p)) && /0 %\s*de tu uso/.test(await texto(p)) && !/mañana|mensajes hoy|\d\s*mensajes|\.\./i.test(await texto(p)), await texto(p)); await foto(p, 'pub-15b-cupo-nuevo'); await boton(p, 'Ahora no').click(); await llega(p, 'inicio');
     // Los planes con todo encendido, como el día de la salida: nada se tapa
     estadoChat = 200; plan = { plan: 'gratis', hasta: null, funciones: [...['rutinas_solas', 'contesto', 'resumen_dia', 'comparar', 'estilos', 'paginas', 'modelos_3d', 'documentos'].map(id => ({ id, plan: 'premium', nombre: id })), { id: 'uso_premium', plan: 'premium', nombre: 'Unos 110 mensajes cada 3 horas, con el modelo más potente' }, { id: 'uso_avanzado', plan: 'avanzado', nombre: 'Unos 330 mensajes cada 3 horas' },
       ...['rutinas_libres', 'encargos', 'dia_armado', 'contesto_fino', 'publicar_luego', 'alertas', 'informe', 'varios_equipos'].map(id => ({ id, plan: 'avanzado', nombre: id }))] }; CATALOGO.nexaPremium = { cada3h: 110, semana: 700, bolsa: true, gratis: { cada3h: 55, semana: 350 }, avanzado: { cada3h: 330, semana: 1200 } };
-    await escribe(p, 'qué planes hay'); await llega(p, 'planes'); c.prueba('con los cupos nuevos, Gratis dice cuánto hay cada 3 horas y por semana', /unos 55 mensajes cada 3 horas, hasta 350 por semana/.test(await texto(p)), await texto(p)); await foto(p, 'pub-18-planes');
-    await boton(p, 'Comparar planes').click(); await llega(p, 'premium'); c.prueba('Premium: las creaciones y el uso que dice el servidor', /Páginas, modelos 3D y documentos/.test(await texto(p)) && /Unos 110 mensajes cada 3 horas, hasta 700 por semana/.test(await texto(p)), await texto(p)); await foto(p, 'pub-19-premium');
-    await boton(p, 'Ver Avanzado').click(); await llega(p, 'avanzado'); c.prueba('Avanzado: sus mensajes y el tope de la semana', /Unos 330 mensajes cada 3 horas/.test(await texto(p)) && /Hasta 1\.200 mensajes por semana/.test(await texto(p)), await texto(p)); await foto(p, 'pub-20-avanzado'); delete CATALOGO.nexaPremium; await ctx.close();
+    await escribe(p, 'qué planes hay'); await llega(p, 'planes'); c.prueba('los planes no dicen números de mensajes', /uso de Nexa cada 3 horas, con límite semanal/.test(await texto(p)) && !/\d\s*mensajes/i.test(await texto(p)), await texto(p)); await foto(p, 'pub-18-planes');
+    await boton(p, 'Comparar planes').click(); await llega(p, 'premium'); c.prueba('Premium: las creaciones y más uso, sin números de mensajes', /Páginas, modelos 3D y documentos/.test(await texto(p)) && /El doble de uso de Nexa cada 3 horas, con límite semanal/.test(await texto(p)) && !/\d\s*mensajes/i.test(await texto(p)), await texto(p)); await foto(p, 'pub-19-premium');
+    await boton(p, 'Ver Avanzado').click(); await llega(p, 'avanzado'); c.prueba('Avanzado: su uso, sin números de mensajes', /6 veces el uso de Gratis cada 3 horas, con límite semanal/.test(await texto(p)) && !/\d\s*mensajes/i.test(await texto(p)), await texto(p)); await foto(p, 'pub-20-avanzado'); delete CATALOGO.nexaPremium; await ctx.close();
     c.prueba('sin errores en la página', !errores.length, errores.join(' · '));
   }
   try {
@@ -1134,7 +1134,7 @@ const RESPUESTAS = {
     estadoChat = 402;
     await escribe(p, 'hola');
     await llega(p, 'limite');
-    c.prueba('al llegar al límite ofrece las opciones de Lurveta', /mensajes gratis de hoy/.test(await texto(p)));
+    c.prueba('al llegar al límite ofrece las opciones de Lurveta', /uso de Nexa de hoy/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)));
     await foto(p, '31-limite');
     await boton(p, 'Ver opciones en Lurveta').click();
     c.prueba('las opciones se abren en el navegador', (await voz(p)).some(v => v[0] === 'abrir' && v[1] === 'https://lurveta.com/'));

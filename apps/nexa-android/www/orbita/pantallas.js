@@ -269,9 +269,9 @@
   P.sinRed = function ({ puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {
     return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2' }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
   };
-  P.limite = function ({ total = 10 }, ac = {}) {
+  P.limite = function ({ lleno = null }, ac = {}) {
     const aro = O.aroCuenta({ r: 96, w: 16, p: 0, pr: 13 });
-    return { nodo: pantalla('limite', { cab: cabecera('Nexa', ac), cuerpo: [centrado(250, 96, aro, linea(56, '0', { p: 500, centro: true, lh: 56 }), linea(18, 'mensajes hoy', { c: 'gris', centro: true })), T(420, 30, `Usaste los ${total} mensajes gratis de hoy`, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(512, 19, 'Puedes seguir con Lurs o hacerte Premium. Llamar, abrir apps o subir el brillo no gasta mensajes.', { c: 'gris', lh: 27, n: 3 })], pie: [boton(664, 68, 'Ver opciones en Lurveta', ac.opciones, { tono: 'claro' }), boton(744, 68, 'Ahora no', ac.no, { tono: 'oscuro' })] }) };
+    return { nodo: pantalla('limite', { cab: cabecera('Nexa', ac), cuerpo: [centrado(250, 96, aro, linea(50, '0 %', { p: 500, centro: true, lh: 52 }), linea(18, 'de tu uso', { c: 'gris', centro: true })), T(420, 30, `Se acabó tu uso de Nexa de ${lleno ? (lleno.semana ? 'esta semana' : 'estas 3 horas') : 'hoy'}`, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(512, 19, 'Puedes seguir con Lurs o hacerte Premium. Llamar, abrir apps o subir el brillo no gasta tu uso.', { c: 'gris', lh: 27, n: 3 })], pie: [boton(664, 68, 'Ver opciones en Lurveta', ac.opciones, { tono: 'claro' }), boton(744, 68, 'Ahora no', ac.no, { tono: 'oscuro' })] }) };
   };
 
   // ── Avisos, resultados, decisiones ────────────────────────────────────────────────────────────
