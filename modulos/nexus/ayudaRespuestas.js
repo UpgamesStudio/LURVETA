@@ -118,7 +118,7 @@ function persona(dicho, pregunto) {
             let v = i - 1; while (v >= 0 && !VERBO.test(w[v].m) && ENLACE.test(w[v].m)) v--;
             if (v >= 0 && VERBO.test(w[v].m)) { let f = v - 1; while (f >= 0 && ENLACE.test(w[f].m)) f--; if (f >= 0 && FRENO.test(w[f].m) && !(w[f].m === 'si' || (w[f].m === 'no' && f === v - 1 && !ENLACE.test(w[v].m) && /^(?:llam|marc|marqu|busc|avis|dil|timbr)/.test(w[v].m)))) continue; }
             else if (i > 0 && /^(?:miedo|pena|verguenza|puedo|hable|llame|hablar|voy|gusta|soy|estoy|vivo|peleo?|pelee)$/.test(w[i - 1].m)) continue;
-            else if (i > 0 && !pelar(`${w.slice(0, i).map(x => x.m).join(' ')} x`).match(/^(?:(?:si|no|mejor|dale|bueno|listo|ok|claro|mas|bien|solo|sino|tambien|tal|vez|creo|y|pero|primero|hagale|x) ?)+$/)) continue;
+            else if (i > 0 && !pelar(`${w.slice(0, i).map(x => x.m).join(' ')} x`).match(/^(?:(?:si|no|mejor|dale|bueno|listo|ok|claro|mas|bien|solo|sino|tambien|tal|vez|creo|y|pero|primero|hagale|x)(?: |$))+$/)) continue;
             const q = nombre(w, i + 1); hubo = hubo || q !== null; guarda(q);
         }
         if (hubo) continue;
