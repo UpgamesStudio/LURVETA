@@ -45,7 +45,7 @@ final class Automaticas {
         { "sin:cargador", AL + " (?:lo |la )?(?:desconecte|quite|saque|desenchufe) (?:del |de |el celular del |el celular de )?" + CARGADOR + "|al (?:quitar|desconectar) " + CARGADOR },
         { "con:cargador", AL + " (?:lo |la )?(?:ponga|pongo|conecte|enchufe|deje)(?: el celular| el telefono)? (?:a cargar|cargando|a " + CARGADOR + "|en " + CARGADOR + "|" + CARGADOR + ")(?: el celular| el telefono)?|al (?:ponerlo|poner el celular|conectar)(?: a| en)? ?(?:cargar|" + CARGADOR + ")" },
     };
-    private static final String LUGAR = "(?<q>(?:la |el |mi |los |las )?[a-zñ0-9]+(?: (?!(?:" + "pon|ponme|ponte|ponlo|pone|cuentame|leas|pongas|hazme|dame|deja|dejalo|reproduce|marca|revisa|mira|fijate|acuerdate|contesta|silenciate|lee|leeme|recuerdame|acuerdame|avisa|avisame|avisale|dime|dile|prende|apaga|baja|sube|abre|silencia|escribele|llama|quita|activa|desactiva|manda|mandale|que|me|haz|busca|preguntale|enciende|ve|di" + ")\\b)[a-zñ0-9]+){0,3})";
+    private static final String LUGAR = "(?<q>(?:la |el |mi |los |las )?[a-zñ0-9]+(?: (?!(?:" + "pon|ponme|ponte|ponlo|pone|cuentame|leas|pongas|hazme|dame|deja|dejalo|reproduce|marca|revisa|mira|fijate|acuerdate|contesta|silenciate|lee|leeme|recuerdame|acuerdame|avisa|avisame|avisale|dime|dile|prende|apaga|baja|sube|abre|silencia|escribele|llama|quita|activa|desactiva|manda|mandale|que|me|haz|busca|preguntale|enciende|ve|di|le|les|nos|" + DeUsted.ORDEN + ")\\b)[a-zñ0-9]+){0,3})";
     private static final Pattern LLEGA = Pattern.compile("(?:" + AL + " (?:llegue|llego|este llegando|entre|entro|este|pase) (?:a|al|en|por)|al (?:llegar|entrar) (?:a|al|en)) " + LUGAR);
     private static final Pattern SALE = Pattern.compile("(?:" + AL + " (?:salga|salgo|me vaya|me voy|este saliendo) (?:de|del)|al (?:salir|irme) (?:de|del)) " + LUGAR);
 
@@ -84,7 +84,7 @@ final class Automaticas {
         if (cuando.isEmpty()) {
             Matcher m = LLEGA.matcher(l); String t = "llega:";
             if (!m.find()) { m = SALE.matcher(l); t = "sale:"; if (!m.find()) m = null; }
-            if (m != null && !m.group("q").matches(".*\\d.*|(?:un|una) .*|acuerdo|tiempo|mi limite")) { a = m.start(); b = m.end(); cuando = t + lugar(o.substring(m.start("q"), m.end("q"))); }
+            if (m != null && !m.group("q").matches("(?!(?:la |el )?(?:calle|carrera|cra|diagonal|transversal|avenida|av|autopista|portal|torre|bloque) \\d{1,3}\\b).*\\d.*|(?:un|una) .*|acuerdo|tiempo|mi limite")) { a = m.start(); b = m.end(); cuando = t + lugar(o.substring(m.start("q"), m.end("q"))); }
         }
         if (cuando.isEmpty()) {
             if (!repite || !hora) return null;

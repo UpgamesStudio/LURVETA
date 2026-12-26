@@ -27,6 +27,9 @@ final class DeUsted {
             + "bloquea bloquee bloquear|desbloquea desbloquee desbloquear|reproduce reproduzca reproducir|toca toque tocar|coloca coloque colocar|da de dar|haz haga hacer|describe describa describir|traduce traduzca traducir|graba grabe grabar|cuelga cuelgue colgar|publica publique publicar|revisa revise revisar|mira mire mirar|ayuda ayude ayudar|adelanta adelante adelantar|agenda agende agendar|guarda guarde guardar|avisa avise avisar|lleva lleve llevar").split("\\|");
         for (String x : l) { String[] v = x.split(" "); V.put(v[1], v[0]); INF.put(v[2], v[0]); }
     }
+    /** Un verbo de orden, de tú o de usted y con lo que se le pega («préndame», «avísele»). Sin los que también nombran sitios. */
+    static final String ORDEN;
+    static { java.util.Set<String> s = new java.util.TreeSet<>(V.keySet()); s.addAll(V.values()); s.removeAll(java.util.Arrays.asList("calle", "calla", "para", "pare", "suba", "da", "de", "di")); ORDEN = "(?:" + String.join("|", s) + ")(?:mel[ao]s?|sel[ao]s?|me|le|les|lo|la|los|las)?|(?:suba|de|di|da|pare|calle)(?:me|le|les|lo|la|los|las)"; }
     private static String una(Map<String, String> m) { return String.join("|", m.keySet()); }
     private static final String CLI = "me|le|les|lo|la|los|las|se|mela|melo|melas|melos|sela|selo";
     private static final Pattern CORTES = Pattern.compile("^(?:(?:oiga|oye|vea|parce|parcero|mano|hermano|mija|ya|bueno|listo|a ver|entonces|pues|nexa|por favor|porfa|porfavor|porfis)[ ,]+)*(?:(?:(?:hagame|hazme|haceme|me hace|me haces|me hiciera|me hicieras|me podria hacer|me puede hacer)(?: el| un)? (?:favor|favorcito|bien)(?:(?: y| de|,)(?= )|(?= ))|(?:seria|serias|eres|es) tan (?:amable|formal|gentil) (?:de|y)|(?:tenga|ten) la (?:amabilidad|bondad) de|si (?:es|fuera) tan amable(?: y|,)?|por favor|porfa)[ ,]+)?");
