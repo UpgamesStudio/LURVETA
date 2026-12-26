@@ -13,7 +13,7 @@ espera_n 'panel: dice «Listo, un reloj automático' 1 90
 marca 'MODELO LISTO AL ENCENDER' "$P" 40; $ADB logcat -c || true
 gancho "--es oido 'ábrelo'" 1; espera_n 'creaciones: se ve' 1 30; sleep 6; foto e25-12-modelo
 js 'document.title + " · piezas " + nexa3d.M.piezas.length + " · triángulos " + nexa3d.tri() + " · abierto " + document.getElementById("abrir").value'
-decir 'nexa abrelo' 4; js '"abierto " + document.getElementById("abrir").value'; foto e25-13-abierto
+decir 'nexa abrelo' 4; js '"abierto " + document.getElementById("abrir").value + " con " + document.getElementById("bnom").getAttribute("aria-pressed") + " nombres"'; foto e25-13-abierto
 decir 'nexa que es el rotor' 1; espera_n 'panel: dice «Rotor' 1 25; js '"ficha " + document.getElementById("fnombre").textContent'; foto e25-15-pieza
 decir 'nexa miralo por detras' 3; decir 'nexa cierralo' 4; js '"cerrado " + document.getElementById("abrir").value'
 decir 'nexa guardalo' 1; espera_n 'panel: dice «¿Para qué lo quieres' 1 25; sleep 1; foto e25-14-guardar

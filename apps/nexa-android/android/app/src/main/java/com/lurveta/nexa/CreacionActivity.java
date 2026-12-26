@@ -82,7 +82,7 @@ public class CreacionActivity extends Activity {
     private static String orden(String como) {
         if (como.matches("pieza:\\d{1,3}")) return "window.nexa3d&&nexa3d.elegir(" + como.substring(6) + ")";
         if (como.matches("lamina:\\d{1,3}")) return "(()=>{const l=document.querySelectorAll('.l')[" + como.substring(7) + "];l&&l.scrollIntoView({behavior:'smooth',block:'start'})})()";
-        if (como.matches("abrir|cerrar")) return "(()=>{const s=document.getElementById('abrir');if(!s)return;const a=+s.value,b=" + (como.equals("abrir") ? 100 : 0) + ",t0=performance.now(),f=t=>{let k=Math.max(0,Math.min(1,(t-t0)/800));k=1-Math.pow(1-k,3);s.value=a+(b-a)*k;s.oninput({target:s});if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})()";
+        if (como.matches("abrir|cerrar")) return "(()=>{const s=document.getElementById('abrir');if(!s)return;const a=+s.value,b=" + (como.equals("abrir") ? 100 : 0) + ",t0=performance.now(),f=t=>{let k=Math.max(0,Math.min(1,(t-t0)/800));k=1-Math.pow(1-k,3);s.value=a+(b-a)*k;s.oninput({target:s});if(k<1)requestAnimationFrame(f);else{const n=document.getElementById('bnom');if(n&&(n.getAttribute('aria-pressed')==='true')!==(b>0))n.click()}};requestAnimationFrame(f)})()";   // lámina 19, «Por piezas»: abierto, con sus nombres
         switch (como) {
             case "arriba": return "nexa3d.vista(0,1,.02)"; case "abajo": return "nexa3d.vista(0,-1,.02)"; case "atras": return "nexa3d.vista(-.45,.35,-1)"; case "frente": return "nexa3d.vista(0,.25,1)";
             case "izquierda": case "derecha": return "(()=>{const c=document.querySelector('#escena canvas');let n=0;const f=()=>{c.dispatchEvent(new KeyboardEvent('keydown',{key:'" + (como.equals("izquierda") ? "ArrowLeft" : "ArrowRight") + "',bubbles:true}));if(++n<9)requestAnimationFrame(f)};f()})()";
@@ -185,7 +185,7 @@ public class CreacionActivity extends Activity {
     }
     // 20-3
     private void cambio(PaginaNexa g) {
-        JSONObject x = x(); String clase = x.optString("clase"), dicho = CreacionesNexa.dicho(this, id); boolean doc = Creaciones.documento(clase); g.cabCampana("Tu " + Creaciones.cosa(clase, x.optString("pedido"))).aro(84, 184, 50, 11, -45, 16, CR, AM, 9); g.T(24, 290, "Listo, " + Creaciones.la(clase) + " cambié", true, 30, CR, 'l'); float y = 346;
+        JSONObject x = x(); String clase = x.optString("clase"), dicho = CreacionesNexa.dicho(this, id); boolean doc = Creaciones.documento(clase); g.abajo(700).cabCampana("Tu " + Creaciones.cosa(clase, x.optString("pedido"))).aro(84, 184, 50, 11, -45, 16, CR, AM, 9); g.T(24, 290, "Listo, " + Creaciones.la(clase) + " cambié", true, 30, CR, 'l'); float y = 346;
         if (!dicho.isEmpty()) { g.T(24, y, "Me dijiste", true, 17, AM, 'l'); y = g.P(24, y + 30, g.renglones("«" + dicho + "»", 19, 330, 3), false, 19, GR, 342, 27, 'l') + 16; }
         // Lo que cuenta el servidor comparando las dos versiones: «Agregué: …», «Quité: …», «Ahora dice: …»
         String[] partes = paraVer(x.optString("cambio")).split("(?<=\\S)\\s+(?=(?:Agregué|Quité|Ahora dice|Y ahora|Cambié)\\b)"); int n = Math.min(partes.length, 2), max = n == 2 ? 2 : 4; float alto = 24; String[][] q = new String[n][]; for (int i = 0; i < n; i++) { int k = partes[i].indexOf(": "); String cab = k > 0 && k < 40 ? partes[i].substring(0, k) : "Cambié", cu = k > 0 && k < 40 ? partes[i].substring(k + 2) : partes[i]; q[i] = new String[] { cab, g.renglones(cu, 20, 292, max) }; alto += (q[i][1].startsWith("Total") ? 14 : 36) + g.cuantos(q[i][1], true, 20, 298) * 28 + 10; }
