@@ -1,0 +1,6 @@
+✓ con el día aceptado, «mis pendientes» nombra el carro y la portada
+✓ «borra el recordatorio de lavar el carro» quita solo ese
+✗ tras reiniciar el celular, el día armado sigue
+✓ a su hora de verdad suena el recordatorio que ya era suyo
+✓ a su hora de verdad suena el pendiente que tomó el hueco
+TRAMO 72p: 4 bien · 1 mal
