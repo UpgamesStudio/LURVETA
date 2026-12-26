@@ -38,25 +38,27 @@ $ADB shell input keyevent 82 || true
 $ADB shell settings put global hide_error_dialogs 1 || true
 
 # --- Ayudas para los tramos nuevos (el tramo 04 trae sus propios pasos, tal como pasaron en la 0.4) ---
-B="am broadcast -n com.lurveta.nexa/.PruebaOrden"
+# Los tramos corren en la versión de prueba (la del dueño). El 32 repite el 22 en la pública: cambia QUIEN y CUAL antes de preparar
+QUIEN=com.lurveta.nexa; CUAL=Nexa-prueba.apk
+B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden"
 # Deja la app instalada, con la accesibilidad encendida, los permisos dados y apuntando al servidor simulado
 preparar() {
-  $ADB install -r "$S/Nexa-prueba.apk"
+  $ADB install -r "$S/$CUAL"
   $ADB logcat -c || true
-  NEXA_APK="$S/Nexa-prueba.apk" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
+  NEXA_APK="$S/$CUAL" node apps/nexa-android/pruebas/servidor-prueba.cjs > "$S/servidor-prueba${SUFIJO}.txt" 2>&1 &
   $ADB root || true
   sleep 6
   timeout 60 $ADB wait-for-device || true
   encender_manos
-  for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG $PERMISOS; do $ADB shell pm grant com.lurveta.nexa android.permission.$p > /dev/null 2>&1 || true; done
+  for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG $PERMISOS; do $ADB shell pm grant $QUIEN android.permission.$p > /dev/null 2>&1 || true; done
   $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba"
   sleep 4
 }
 encender_manos() {
   # «Modificar ajustes del sistema» (brillo): a veces el primer intento no queda; se repite y se dice cómo quedó
-  for k in 1 2 3; do $ADB shell appops set com.lurveta.nexa WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
-  echo "permiso del brillo: $($ADB shell appops get com.lurveta.nexa WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
-  $ADB shell settings put secure enabled_accessibility_services com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+  for k in 1 2 3; do $ADB shell appops set $QUIEN WRITE_SETTINGS allow > /dev/null 2>&1 || true; $ADB shell appops get $QUIEN WRITE_SETTINGS 2>/dev/null | grep -q allow && break; sleep 1; done
+  echo "permiso del brillo: $($ADB shell appops get $QUIEN WRITE_SETTINGS 2>/dev/null | tr -d '\r' | head -1)"
+  $ADB shell settings put secure enabled_accessibility_services $QUIEN/com.lurveta.nexa.ManosNexa
   $ADB shell settings put secure accessibility_enabled 1
   sleep 8
   $ADB shell dumpsys accessibility | grep -iE "Bound services|lurveta" | head -n 4 || true

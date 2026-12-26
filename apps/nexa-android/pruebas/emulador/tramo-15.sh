@@ -39,7 +39,7 @@ marca 'COMPRAR CON NO' "$P" 60
 gancho "--es peligro normal" 3
 pedir 'toca comprar' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'sí, dale'" 6
 marca 'COMPRAR CON SI' "$P" 40
-pedir 'toca eliminar chat' 1; espera_n 'panel: dice' 1 20; sleep 2; gancho "--es oido 'mejor no'" 5
+pedir 'toca eliminar chat' 1; espera_n 'panel: dice' 1 20; sleep 2; foto 40b-publica-eliminar; gancho "--es oido 'mejor no'" 5
 pedir 'toca publicar' 1; espera_n 'panel: dice' 2 20; sleep 2; gancho "--es oido 'no'" 5
 pedir 'toca instalar' 1; espera_n 'panel: dice' 3 20; sleep 2; gancho "--es oido 'qué cosa'" 6
 marca 'BORRAR PUBLICAR INSTALAR' "$P" 60
