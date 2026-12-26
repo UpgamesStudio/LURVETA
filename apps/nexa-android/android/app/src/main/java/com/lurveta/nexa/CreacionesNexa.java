@@ -261,6 +261,7 @@ final class CreacionesNexa {
     private static ManosNexa.Hecho falla(Context c, ManosNexa m, Red.Respuesta r, String clase, String pedido, String sinRed) throws JSONException {
         Registro.i(TAG, "creaciones: no empezó (" + r.status + " " + r.txt("code") + ")"); if (r.status == 0) return no(sinRed); if (r.status == 401) return no("Tu sesión terminó. Abre Nexa y entra otra vez.");
         boolean plan = r.status == 402 && "PLAN".equals(r.txt("code")), falta = r.status == 404 && !"NO_ESTA".equals(r.txt("code")); if (!plan && !falta) return no(r.txt("error", "No pude hacerlo ahora. Prueba en un rato."));
+        ManosNexa.Hecho ahoraNo = m == null || !plan ? null : OfertaNexa.ahoraNo(m, T); if (ahoraNo != null) return ahoraNo;
         if (m == null) return no(plan ? "Crear páginas, modelos y archivos viene con Avanzado. Si quieres te lo explico aquí, sin plan: escribe «explícame» y el tema." : "Todavía no puedo crear páginas, modelos ni archivos. Si quieres te lo explico aquí: escribe «explícame» y el tema.");
         espera(m, "explicar", pedido); String que = "Eso es " + Creaciones.una(clase), n = "Ahora mismo te lo puedo explicar hablando, sin plan.", t = plan ? "Crear páginas, modelos y archivos viene con Avanzado." : "Todavía no puedo crear páginas, modelos ni archivos.";
         if (m != null) m.proxima = PanelNexa.Tarjeta.sinPlan(que, t, n, plan ? new String[] { "Explícamelo", "Ver Avanzado" } : new String[] { "Explícamelo", "Ahora no" }, plan ? new String[] { "explícamelo", "ver avanzado" } : new String[] { "explícamelo", "no" });

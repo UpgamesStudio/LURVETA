@@ -114,8 +114,7 @@ final class PaseNexa {
             if (que.matches("sitio")) return si("Cuando estés allá, dime «mi " + a.optString("nombre") + " es aquí». O dime la dirección: «mi " + a.optString("nombre") + " queda en la calle 80 con 20».");
             if (que.equals("quien")) { m.esperarDe(TIPO, "quien", a.optString("nombre")); return si("¿Cómo tienes a " + a.optString("nombre") + " en los contactos de este celular?"); }
             if (que.equals("aqui") && (!unido(m) || !aqui(m))) return suenan(m, yo(m));      // que suenen aquí nunca depende del plan
-            String falta = LuegoNexa.sinPlan(m, "varios_equipos", "Tener tus rutinas en varios celulares viene con Avanzado. Las de este celular siguen igual.", "No pude mirar tu plan ahora. Inténtalo en un momento.");
-            if (falta != null) { if (falta.contains("Avanzado")) m.proxima = PanelNexa.Tarjeta.hoja("Eso viene con Avanzado", "", "", "", "Tener tus rutinas en varios celulares viene con Avanzado.", "Las de este celular siguen igual.", new String[] { "Ver Avanzado", "Ahora no" }, new String[] { "ver avanzado", "no" }, 54); return si(falta); }
+            ManosNexa.Hecho falta = OfertaNexa.falta(m, TIPO, "varios_equipos"); if (falta != null) return falta;
             switch (que) {
                 case "pasar": return pasar(m);
                 case "traer": return traer(m);

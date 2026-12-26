@@ -114,7 +114,7 @@ final class AutomaticasNexa {
         if (!x.una && !x.pide) for (Automaticas.A y : l) if (y.cuando.equals(x.cuando) && !y.una && !y.pide) ya = y;
         if (ya == null) {
             String tope = tope(l);
-            if (tope != null) return no(tope);
+            if (tope != null) { ManosNexa.Hecho ahoraNo = OfertaNexa.ahoraNo(m, TIPO); return ahoraNo != null ? ahoraNo : tope.isEmpty() ? OfertaNexa.dar(m, TIPO, "rutinas_solas") : no(tope); }
         }
         if (!a.optBoolean("confirmada")) {
             String antes = "";
@@ -150,14 +150,14 @@ final class AutomaticasNexa {
         return "";
     }
 
-    /** null si cabe otra; si no, por qué, dicho para la persona. En la de prueba no hay tope. */
+    /** null si cabe otra; si no, por qué, dicho para la persona, o "" si su plan no las trae. En la de prueba no hay tope. */
     private String tope(List<Automaticas.A> l) {
         if (!BuildConfig.PUBLICA) return null;
         String plan = plan(true);
         if (plan.equals("avanzado")) return null;
         if (plan.equals("premium")) return l.size() < TOPE_PREMIUM ? null : "Ya tienes " + TOPE_PREMIUM + ", el tope de Premium. Borra una, o con Avanzado no hay tope.";
         if (plan.isEmpty()) return "No pude revisar tu plan. Mira el internet y pídemelo otra vez.";
-        return "Las rutinas que arrancan solas vienen con Premium, el mismo plan de Lurveta. Si me lo pides en el momento, lo hago siempre.";
+        return "";
     }
     /** El plan de la cuenta: lo dice el servidor. Sin internet vale el último que dijo, hasta tres días. "" si no se sabe. */
     private String plan(boolean preguntar) {

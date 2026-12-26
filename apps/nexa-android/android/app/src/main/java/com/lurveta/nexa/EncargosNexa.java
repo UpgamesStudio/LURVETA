@@ -194,6 +194,7 @@ public class EncargosNexa extends JobService {
         boolean hay = r.status == 200; p(m).edit().putBoolean("hay", hay).apply();
         if (!hay) { m.esperarDe("encargo", "ahora", orden); return si("Todavía no puedo seguir con el celular apagado. ¿Te lo busco ahora mismo?"); }
         if (!r.json.optBoolean("puede")) {
+            ManosNexa.Hecho ahoraNo = OfertaNexa.ahoraNo(m, "encargo"); if (ahoraNo != null) return ahoraNo;
             m.esperarDe("encargo", "ahora", orden);
             m.proxima = PanelNexa.Tarjeta.hoja("Eso es un encargo largo", "", "Seguir con el celular apagado viene con Avanzado.", "", "", "Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar.", new String[] { "Búscalo ahora", "Ver Avanzado" }, new String[] { "búscalo ahora", "ver avanzado" }, 40);
             return si("Eso es un encargo largo. Seguir con el celular apagado viene con Avanzado. Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar. ¿Lo busco?");
