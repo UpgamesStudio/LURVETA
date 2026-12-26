@@ -67,6 +67,16 @@ const FALLA = /\bno (?:entra|contestan?|sirve|funciona|sale|timbra|suena|respond
 /** «Pon la línea» o «pon el 123», en cualquier momento: la frase entera, nada más. */
 const PIDE = /^(?:(?:por favor|quiero que) )?(?:pon(?:me|ga|game)?|marca(?:me)?|llama(?:r)?) (?:a |al |el |la )*(?:linea(?: de (?:ayuda|vida))?|linea 106|\d{3})(?: por favor)?$/;
 
+// Si la misma frase pide llamar a alguien o a una línea («…, llama a mi mamá»), eso va primero. No cuenta «mi mamá me llama a cada rato».
+const LLAMA_A = /(?<!(?<!\p{L})(?:me|te|se|le|lo|la|nos|no|que|quien|quién)\s+)(?<!\p{L})(?:ll[aá]m(?:a|e|ale|ele|ame|eme)|m[aá]rc(?:a|ale)|m[aá]rque(?:le)?)\s+(?:por favor\s+)?(a|al)\s+([^,.;:!?\n]{2,60})/iu;
+function llamada(dicho, l) {
+    const x = LLAMA_A.exec(dicho);
+    if (!x) return null;
+    const a = x[2].split(/\s+(?:que|porque|y|pero|por favor|ya|ahora|r[aá]pido|me quiero|no quiero)(?=\s|$)/i)[0].trim(), m = Frases.norma(a);
+    if (/^(?:la )?(?:linea|106|123|\d{3}|emergencias?|(?:una |la )?(?:ambulancia|policia)|bomberos)\b/.test(m)) return { n: l.co && /linea|106/.test(m) ? '106' : l.n };
+    return !m || /^(?:alguien|una persona|cualquiera|que|quien)\b/.test(m) ? { quien: '' } : { quien: a };
+}
+
 const PASOS = ['peligro', 'como', 'pone', 'puesto', 'confianza', 'quien'];
 /** El estado que devuelve el cliente: solo lo conocido, nada más entra. */
 function limpiar(e, l) {
@@ -92,6 +102,8 @@ function sigue(estado, dicho, l, marcador) {
     const numero = () => { const n = (m.match(/\b\d{3}\b/) || [])[0]; return n === l.n || (l.co && n === '106') ? n : /\blinea\b/.test(m) ? (l.co ? '106' : l.n) : e.n || l.n; };
 
     // Lo más grave manda, en cualquier punto del caso
+    const pide = hecho && !hecho.recado && marcador ? llamada(dicho, l) : null;
+    if (pide) return pide.n ? pon(pide.n) : pide.quien ? llamar(pide.quien) : { texto: T.aQuien, estado: { paso: 'quien' } };
     if (hecho?.herida) return enPeligro(hecho.caso === 'otra');
     if (PIDE.test(m) && (l.co ? /linea|106|123/ : new RegExp(`linea|${l.n}`)).test(m)) return pon(numero());
     if (!e.paso) return hecho ? hecho.caso === 'dudosa' ? { texto: T.dudosa, estado: { paso: 'como' } } : abrir(hecho.caso === 'otra') : null;
@@ -154,7 +166,10 @@ function contestar(req, res, usuario) {
     return true;
 }
 
+/** La tarjeta sola, para añadirla a otra respuesta sin cambiarle el texto (un recado que se manda igual). */
+const soloTarjeta = body => ({ estado: null, tarjeta: { telefonos: telefonos(linea(objeto(body?.ayuda) || {})), confianza: true } });
+
 /** ¿Es una petición al chat que hay que dejar pasar aunque la app sea vieja o haya un límite? */
 const toca = (req, usuario) => req.method === 'POST' && /^\/nexus\/chat\/?$/i.test(String(req.originalUrl || req.path || '').split('?')[0]) && !!respuesta(req.body, usuario);
 
-module.exports = { respuesta, contestar, toca, linea, T, LINEAS };
+module.exports = { respuesta, contestar, toca, soloTarjeta, linea, T, LINEAS };

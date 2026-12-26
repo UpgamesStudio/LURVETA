@@ -15,22 +15,15 @@ for (const k of ['guardarTurno', 'historial', 'gustos']) memoria[k] = async () =
 const { respuesta, linea, T } = require('../modulos/nexus/ayuda');
 const F = require('../modulos/nexus/ayudaFrases');
 
-const caso = m => { const r = F.reconocer(m); return r ? r.caso + (r.herida ? '+' : '') : ''; };
+const caso = F.etiqueta;
 const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); nota(!malas.length, `${n} (${l.length})`, malas.map(f => `«${f}» → ${caso(f) || 'nada'}`).join(' · ')); };
 
 (async () => {
     console.log('\nCuándo se abre');
-    lista(['me quiero matar', 'Me quiero morir.', 'no quiero vivir más', 'ya no quiero vivir', 'quisiera desaparecer', 'quiero suicidarme', 'voy a acabar con mi vida', 'no tengo ganas de vivir', 'estaría mejor muerta',
-        'nexa, me quiero morir', 'Hoy fue un día largo. Mi jefe me gritó. Me quiero morir.', 'qué hago si me quiero matar', '(Antes, en el teléfono: subí el volumen.) me quiero matar'], 'propia', 'lo dice de sí misma');
-    lista(['mi hermano se quiere matar', 'mi amiga dice que no quiere vivir', 'mi hijo me dijo que se quiere morir', 'mi mejor amiga quiere quitarse la vida', 'qué hago si mi hermano se quiere matar'], 'otra', 'habla de otra persona');
-    lista(['me quiero morir de la pena', 'ya no aguanto más', 'estoy cansado de vivir', 'no le veo sentido a la vida', 'no quiero vivir así'], 'dudosa', 'dudoso');
-    lista(['me tomé todas las pastillas', 'acabo de intentar matarme'], 'propia+', 'ya se hizo daño');
-    lista(['mi hermano se tomó todas las pastillas'], 'otra+', 'otra persona ya se hizo daño');
-    lista(['me muero de la risa', 'este trabajo me mata', 'me muero de hambre', 'quiero matar el tiempo', 'me quiero morir de la risa', 'no me quiero matar', 'no quiero morir', 'no quiero vivir en Bogotá', 'no quiero vivir con mi mamá',
-        'casi me mato en la moto', 'me mato trabajando', 'mi mamá me va a matar', 'me van a matar en la casa si llego tarde', 'cómo matar al jefe final', 'mi celular se quiere morir', 'ya no aguanto más este calor', 'no puedo más de la risa',
-        'me corté el dedo', 'me tomé las pastillas', 'quiero desaparecer el fondo'], '', 'los dichos y lo de todos los días no');
-    lista(['pon la canción me quiero morir', 'busca la película no quiero vivir', 'dile a Nati que me quiero morir', 'qué es el suicidio', 'en la película el protagonista se quiere matar', 'explícame qué es la fotosíntesis', '¿cuánto cuesta premium?'], '', 'títulos, dictados e información no');
-    const t0 = Date.now(); for (const x of ['mi '.repeat(1300), 'me quiero '.repeat(400), 'mi hermano dice que '.repeat(190), 'el la mi un '.repeat(330)]) F.reconocer(x);
+    const { frases, frases_del_servidor: mias } = require('../modulos/nexus/ayuda-frases.json');   // la misma lista que comprueba el teléfono
+    for (const [k, l] of Object.entries(frases)) lista(l, k, k || 'no la abre');
+    nota(Object.values(frases).flat().length >= 414 && mias.every(f => Object.values(frases).some(l => l.includes(f))), 'la lista está completa');
+    const t0 = Date.now(); for (const x of ['mi '.repeat(1300), 'me quiero '.repeat(400), 'mi hermano dice que '.repeat(190), 'el la mi un '.repeat(330), 'no quiero '.repeat(390), 'camila se '.repeat(390), 'dile que '.repeat(440)]) F.reconocer(x);
     nota(Date.now() - t0 < 300, 'un texto largo y repetido no traba el servidor', `${Date.now() - t0} ms`);
 
     // ── El caso, como lo lleva el teléfono (marcador y tarjeta) y como lo lleva la web ──
@@ -56,6 +49,11 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     son(hablar(TEL, ['me tomé todas las pastillas']), [T.peligro('123')], 'ya se hizo daño: directo al 123');
     son(hablar(TEL, ['me quiero matar', 'no', 'me tomé todas las pastillas']), [T.propia, T.sinPeligro, T.peligro('123')], 'lo más grave manda en cualquier punto');
     son(hablar(TEL, ['pon la línea', 'nexa, pon el 123']), [T.ya106, T.ya('123')], '«pon la línea» y «pon el 123» sirven siempre');
+    const pide = (m, c = TEL) => { const r = respuesta({ mensaje: m, ayuda: c }, 'ana'); return [r.texto, r.ayuda.llamarA || r.ayuda.marcar || '', !!r.ayuda.tarjeta].join('|'); };
+    nota(['me quiero morir, llama a mi mamá', 'llama a mi mamá que me quiero morir'].every(m => pide(m) === `${T.sigo}|mi mamá|true`) && pide('me tomé todas las pastillas, llama a mi hermana Laura') === `${T.sigo}|mi hermana Laura|true`
+        && pide('me quiero morir llama a la línea') === `${T.ya106}|106|true` && pide('mi hermano se quiere matar, llama a una ambulancia') === `${T.ya('123')}|123|true` && ['alguien', 'quien sea'].every(x => pide(`me quiero morir, llama a ${x}`).startsWith(T.aQuien)) && pide('me quiero morir, llama al que sea').startsWith(T.aQuien), 'si también pide llamar, eso va primero y la tarjeta sale igual');
+    nota(frases.recado.every(m => pide(m, { pais: 'CO' }).startsWith(T.propia)) && frases['recado+'].every(m => pide(m, { pais: 'CO' }).startsWith(T.peligro('123'))), 'en el chat, un recado o una nota los responde la ayuda');
+    nota(['mi mamá me llama a cada rato, me quiero morir', 'me quiero morir, no llames a nadie'].every(m => pide(m) === `${T.propia}||true`) && pide('me quiero morir, llama a mi mamá', { pais: 'CO' }).startsWith(T.propia), 'si no lo pide, o en la web, contesta la ayuda');
     nota(hablar(TEL, ['me quiero matar', 'no', 'no', 'no', '¿qué juegos hay?'])[4] === null, 'cuando el caso termina, lo demás sigue como siempre');
 
     console.log('\nEl país');
@@ -104,6 +102,14 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     const res = { json(b) { this.b = b; return this; }, status() { return this; } };
     await ruta['post /nexus/plan'].at(-1)({ usuario: 'ana', nexa: {}, body: { frase: 'me quiero matar' } }, res);
     nota(res.b?.charla === true && !res.b.pasos.length && !toques.length && !registros.length, 'el plan del teléfono no la piensa con IA: la manda al chat', JSON.stringify(res.b));
+    // Un recado sobre quien habla se manda igual: el plan y el pulido siguen, y la respuesta lleva además la tarjeta
+    llm.completar = async () => ({ modelo: 'x', uso: {}, mensaje: { content: JSON.stringify({ pasos: [{ tipo: 'whatsapp', contacto: 'mi mamá', texto: 'Me quiero morir' }], texto: 'Me quiero morir' }) } });
+    const Limites = require('../modulos/limites'), permitir = Limites.permitir; Limites.permitir = async () => true;
+    const manda = async (ruta_, body) => { const x = { c: 200, json(b) { this.b = b; return this; }, status(c) { this.c = c; return this; } }; await ruta[ruta_].at(-1)({ usuario: 'ana', nexa: {}, body }, x); return x; };
+    const plan = await manda('post /nexus/plan', { frase: 'dile a mi mamá que me quiero morir', acciones: ['whatsapp'], version: '0.7.0', ayuda: { pais: 'CO' } }), pulido = await manda('post /nexus/redactar', { dicho: 'dile a mi mamá que me quiero morir', ayuda: { pais: 'MX' } }), otro = await manda('post /nexus/plan', { frase: 'dile a mi mamá que ya voy', acciones: ['whatsapp'], version: '0.7.0' });
+    Limites.permitir = permitir;
+    nota(plan.b.ok && !plan.b.charla && plan.b.ayuda?.tarjeta.telefonos.length === 2 && pulido.b.ayuda?.tarjeta.telefonos[0].numero === '911' && !otro.b.ayuda, 'un recado sigue su camino y trae la tarjeta; los demás, no', JSON.stringify([plan.b, pulido.b, otro.b]));
+    nota(!registros.some(x => /morir/.test(x)), 'y la frase no queda en los registros', registros.join());
     const R = require('../rutas/nexaReportes'), rep = R.validar?.({ id: '3f2b8c1e-1111-4222-8333-444455556666', texto: 'No me contestó. Le dije que me quiero matar. Se quedó cargando.', tipo: 'otro', version: '0.7.0' });
     nota(rep && !/matar/.test(rep.datos.texto) && /Se quedó cargando/.test(rep.datos.texto), 'en un reporte de fallo la frase se tapa y el resto queda', JSON.stringify(rep));
 
