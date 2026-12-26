@@ -380,5 +380,9 @@ span.ob-t { display: block; }
 .ob-tm-ayuda { background: var(--ambar); color: #000; gap: 12px; }
 .ob-tm-texto { overflow-y: auto; height: 620px; max-height: calc(100vh - 240px); padding-right: 4px; display: flex; flex-direction: column; gap: 12px; }
 .ob-tm-apila { grid-template-columns: 1fr; }
+.ob-tm-sos { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; background: var(--ambar); color: #000; }
+.ob-tm-cab .ob-tm-sos { margin-right: 14px; } .ob-tm-beta + .ob-tm-sos, h1 + .ob-tm-sos { margin-left: auto; }
+.ob-tm-entrar-sos { position: absolute; z-index: 3; top: max(calc(42px * var(--k)), calc(var(--ar) + 6px)); right: 24px; }
+.ob-tm-enlaces { gap: 8px; } .ob-tm-enlace { min-height: 40px; color: var(--gris); text-decoration: underline; text-decoration-thickness: 1.2px; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) { .ob-escena *, .ob-escena *::after { animation: none !important; transition: none !important; } }

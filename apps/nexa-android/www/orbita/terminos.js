@@ -13,10 +13,13 @@
   const FRASE = 'Tengo 18 años o más y acepto los Términos y la Privacidad';
 
   /** Cabecera de la lámina 9: logo, título y, la primera vez, la cápsula «Beta». Sin avisos ni menú. */
-  function cab(titulo, beta) {
+  function cab(titulo, beta, ayuda) {
     const cap = beta ? h('span', { class: 'ob-tm-beta', 'aria-hidden': 'true' }, 'Beta') : null;
-    return h('header', { class: 'ob-cab ob-tm-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo, beta ? h('span', { class: 'ob-solo-voz' }, ', versión beta') : null), cap);
+    return h('header', { class: 'ob-cab ob-tm-cab' }, O.logo(26), h('h1', { tabindex: -1, 'data-titulo': '' }, titulo, beta ? h('span', { class: 'ob-solo-voz' }, ', versión beta') : null), cap, ayuda ? botonAyuda(ayuda) : null);
   }
+  /** «Pedir ayuda» chico, arriba a la derecha: funciona antes de entrar y de aceptar. */
+  function botonAyuda(al) { return h('button', { type: 'button', class: 'ob-tm-sos', 'aria-label': 'Pedir ayuda', onclick: al }, icono('tel', 22, 2.2)); }
+  O.ayudaChica = botonAyuda;
   /** Las dos salidas: mismo tamaño, mismo fondo, mismo borde, misma letra. Con letra grande, una debajo de la otra. */
   function par(y, ac, grande) {
     const txtA = 'Acepto', txtB = 'Ahora no';
@@ -60,11 +63,11 @@
       const puntos = [['Nexa, en beta', 'Se agregan sus reglas: puede fallar y se puede cerrar.'], ['Precios nuevos de los planes', 'En dólares. No cambian tus Lurs ni tu saldo.'], ['Lo que conversas con Nexa', 'Lo procesa Groq, ya no Anthropic. Queda en tu cuenta hasta 30 días.']];
       const items = puntos.map(([a, b], i) => N(182 + i * 88, 76, h('div', { class: 'ob-tm-punto' }, h('i', { 'aria-hidden': 'true' }), h('span', {}, span(18, a, { p: 500 }), span(16, b, { c: 'gris', lh: 21 })))));
       const abajo = estado(717, 15.5, 'O con el botón de volumen, 3 segundos.', 1), p = par(744, ac, grande);
-      return devuelve('terminos', { cab: cab('Términos nuevos'), cuerpo: [T(124, 28, 'Cambiaron los Términos y la Privacidad', { p: 500, lh: 34, n: 2, tag: 'h2' }), ...items, docs(452, documentos, ac), oir(596, ac),
+      return devuelve('terminos', { cab: cab('Términos nuevos', false, ac.ayuda), cuerpo: [T(124, 28, 'Cambiaron los Términos y la Privacidad', { p: 500, lh: 34, n: 2, tag: 'h2' }), ...items, docs(452, documentos, ac), oir(596, ac),
         T(670, 17, PREG, { p: 500, lh: 22, n: 2 }), abajo], pie: [p] }, abajo, p);
     }
     const abajo = estado(690, 15.5, 'O mantén oprimido 3 segundos el botón de subir volumen para aceptar, o el de bajar para no.', 2), p = par(744, ac, grande);
-    return devuelve('terminos', { cab: cab('Antes de empezar', true), cuerpo: [T(124, 28, 'Te ayudo a usar tu celular hablando', { p: 500, lh: 34, n: 2, tag: 'h2' }),
+    return devuelve('terminos', { cab: cab('Antes de empezar', true, ac.ayuda), cuerpo: [T(124, 28, 'Te ayudo a usar tu celular hablando', { p: 500, lh: 34, n: 2, tag: 'h2' }),
       ...marcas(196, ['Hago solo lo que me pides', 'Te leo un mensaje antes de enviarlo', 'Es una beta: puedo fallar'], 34, 17.5),
       T(304, 16, 'Lo que conversas lo procesa Groq, una empresa de inteligencia artificial, y queda en tu cuenta hasta 30 días. No guardo tu voz.', { c: 'gris', lh: 22, n: 3 }),
       docs(366, documentos, ac), oir(510, ac), edad(572), T(643, 17, PREG, { p: 500, lh: 22, n: 2 }), abajo], pie: [p] }, abajo, p);
@@ -110,11 +113,12 @@
   /** 9-6. Si no acepta. */
   P.terminosNo = function (_, ac = {}) {
     const caja = (y, t, n) => N(y, 128, h('div', { class: 'ob-pu-caja ob-tm-caja' }, span(18, t, { p: 500 }), span(16, n, { c: 'gris', lh: 22 })));
-    const chico = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-boton ob-tarjeta', onclick: al || nada }, h('span', {}, txt)); b.style.minHeight = '52px'; letra(b, 15.5); return b; };
+    const chico = (txt, al, alto = 48, z = 15.5) => { const b = h('button', { type: 'button', class: 'ob-boton ob-tarjeta', onclick: al || nada }, h('span', {}, txt)); b.style.minHeight = alto + 'px'; letra(b, z); return b; };
+    const enlace = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-enlace ob-tm-enlace', onclick: al || nada }, txt); letra(b, 15); return b; };
     return { nodo: pantalla('terminos-no', { cab: cab('Sin aceptar'), cuerpo: [T(124, 28, 'Esto sigue funcionando', { p: 500, tag: 'h2' }), ...marcas(168, ['Pedir ayuda, con tus contactos', 'Llamar y abrir tus apps', 'Recordatorios y alarmas'], 36, 17),
       caja(276, 'Esperan a que aceptes', 'Conversar, y todo lo que usa internet o tu cuenta desde Nexa.'), caja(416, 'No cambia nada de lo tuyo', 'Tu cuenta, tus Lurs, tu saldo y tu plan. Para pedir tus datos, tu saldo o el cierre, escríbenos.'),
-      N(560, 52, h('div', { class: 'ob-dos' }, chico('Escribir a Lurveta', ac.escribir), chico('Ver los Términos', ac.ver)))],
-    pie: [ayuda(628, 104, 28, ac.ayuda), boton(744, 68, 'Seguir así', ac.seguir, { tono: 'oscuro' })] }) };
+      N(556, 48, h('div', { class: 'ob-dos' }, chico('Escribir a Lurveta', ac.escribir), chico('Ver los Términos', ac.ver)))],
+    pie: [ayuda(616, 84, 26, ac.ayuda), N(708, 40, h('div', { class: 'ob-dos ob-tm-enlaces' }, enlace('Usar solo lo del teléfono', ac.solo || ac.seguir), enlace('Cerrar sesión', ac.salir))), boton(760, 68, 'Seguir así', ac.seguir, { tono: 'oscuro' })] }) };
   };
 
   /** 9-7. Sin internet: no se guarda ni se da por aceptado. */
@@ -148,9 +152,9 @@
     const l = llano(t).replace(/\bdieciocho\b/g, '18');
     if (!l) return null;
     if (/^(?:(?:no|nexa) )*(?:lee(?:me)?lo|leemelos|leelos|lee(?:me)? los terminos|otra vez|repite(?:lo)?|repitelo)(?: otra vez)?$/.test(l)) return 'leer';
-    if (/\b(?:acepta(?:lo|los)?|aceptalos|toca|toques|oprime|presiona|dale)\b.*\b(?:por mi|acepto|tu|tú)\b|\bpor mi\b/.test(l) && !/^(?:(?:si|nexa|yo) )*tengo 18/.test(l)) return 'tuya';   // «Nexa, acepta por mí»: eso lo decide la persona
+    if (/\b(?:acepta(?:lo|los)?|aceptalos|toca|toques|oprime|presiona|dale)\b.*\b(?:por mi|acepto|tu|tú)\b|\bpor mi\b/.test(l) && !/^(?:(?:si|nexa|yo) )*(?:tengo 18|acepto los terminos y la privacidad y tengo 18)/.test(l)) return 'tuya';   // «Nexa, acepta por mí»: eso lo decide la persona
     if (/\b(?:no|nunca|tampoco|todavia|despues|cancela|cancelar)\b/.test(l)) return 'no';      // primero la negación: «ahora no», «no acepto»
-    if (/^(?:(?:si|nexa|yo) )*tengo 18 anos o mas y acepto los terminos y la privacidad$/.test(l)) return 'acepto';
+    if (/^(?:(?:si|nexa|yo) )*(?:tengo 18 anos o mas y acepto los terminos y la privacidad|acepto los terminos y la privacidad y tengo 18 anos o mas)$/.test(l)) return 'acepto';   // los dos órdenes, nunca a medias
     return null;
   }
   const lista = l => l.map(x => x.replace(/^[#•] /, '')).join('. ').replace(/\.\./g, '.');

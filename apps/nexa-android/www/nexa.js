@@ -155,7 +155,7 @@
     // Cerrarla de verdad: el servidor deja de aceptar ese pase. En el teléfono lo avisa la parte nativa; sin ella, desde aquí.
     if (S.token && !T && !mensaje) api('/auth/logout', { metodo: 'POST', ms: 8000 }).catch(() => {});
     S.token = ''; S.turnos = []; S.viejos = []; S.cuota = null; S.noLeidas = 0; S.agente = null;
-    guardado.poner('nexa_token', ''); guardado.poner('nexa_terminos', ''); terminosYa = false; tm = null; terminosTecla(false);
+    guardado.poner('nexa_token', ''); guardado.poner('nexa_terminos', ''); terminosYa = false; tm = null; terminosTecla(false); tmPantalla(false);
     // «Tu sesión terminó» que llega de otro servidor (solo en la versión de prueba) no borra la sesión del teléfono
     if (T && (!mensaje || typeof T.mismoServidor !== 'function' || T.mismoServidor() !== false)) T.cerrarSesion();
     verEntrar(mensaje || '');
@@ -332,7 +332,7 @@
   function verEntrar(mensaje) {
     let ocupado = false;
     const p = P.entrar({ usuario: S.usuario, error: mensaje || '' }, {
-      crear: () => abrirWeb('/login.html'),
+      crear: () => abrirWeb('/login.html'), ayuda: PUB ? () => pedirAyudaSinAceptar() : null,
       entrar: async ({ usuario, clave }) => {
         if (ocupado) return;
         if (!usuario || !clave) return p.error('Escribe tu usuario o correo y tu contraseña.');
@@ -1305,6 +1305,7 @@
   const terminosHechos = () => !PUB || !!(T && typeof T.terminos === 'function' ? T.terminos() : guardado.leer('nexa_terminos'));
   const terminosGuarda = v => { if (T && typeof T.terminosGuardar === 'function') T.terminosGuardar(v || ''); else guardado.poner('nexa_terminos', v || ''); };
   const terminosTecla = si => { if (T && typeof T.terminosTecla === 'function') T.terminosTecla(!!si); if (tm) tm.tecla = !!si; };
+  const tmPantalla = si => { if (T && typeof T.terminosPantalla === 'function') T.terminosPantalla(!!si); };
   const terminosEstado = () => json(T && typeof T.terminosEstado === 'function' && T.terminosEstado(), {});
   /** Lo que se puede pedir al servidor sin haber aceptado: entrar, aceptar, actualizar y borrar lo suyo. */
   const rutaLibre = (ruta, metodo) => { const r = String(ruta).split('?')[0]; return /^\/(?:auth\/|legal\/aceptacion$|nexus\/app\/version$|nexus\/app\/apk\/)/.test(r) || metodo === 'DELETE' && /^\/(?:nexus\/(?:datos|historial)$|(?:nexus\/)?(?:casa|creaciones)(?:\/|$))/.test(r); };
@@ -1333,10 +1334,10 @@
   }
   const docsDe = () => (tm && tm.info && Array.isArray(tm.info.documentos) ? tm.info.documentos : []).filter(d => d && /^(?:terminos|privacidad)$/.test(d.id));
   function mostrarTerminos(leer) {
-    callar(); dejaDeOir(); terminosTecla(false);
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
     const e = terminosEstado();
     const p = P.terminos({ modo: tm.modo, documentos: docsDe(), grande: letraGrande() }, {
-      acepto: () => aceptar(), no: () => noAcepta(), doc: id => verDocTerminos(id), leer: () => leerTerminos(), decir: () => decirTerminos(),
+      acepto: () => aceptar(), no: () => noAcepta(), doc: id => verDocTerminos(id), leer: () => leerTerminos(), decir: () => decirTerminos(), ayuda: () => pedirAyudaSinAceptar(),
     });
     tm.p = p; tm.pantalla = 'terminos';
     ir(p, { casa: true });
@@ -1352,7 +1353,7 @@
   }
   /** 9-2: «Léemelo». El resumen del servidor (manda sobre la pantalla), la pregunta y cómo contestar. */
   async function leerTerminos() {
-    callar(); dejaDeOir(); terminosTecla(false);
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
     const resumen = TM.di.resumen(tm.info.resumen);
     const p = P.terminosLee({ cambio: tm.modo === 'cambio', grande: letraGrande() }, { acepto: () => aceptar(), no: () => noAcepta() });
     tm.p = p; tm.pantalla = 'lee';
@@ -1419,7 +1420,7 @@
     const r = await api('/legal/aceptacion', { metodo: 'POST', cuerpo: { version: tm.info.version, acepto: true }, ms: 20000 });
     tm.guardando = false;
     if (r.ok && r.d && r.d.success !== false && r.d.version === tm.info.version) {
-      terminosGuarda(r.d.version);
+      terminosGuarda(r.d.version); tmPantalla(false);
       const sigue = tm.despues; tm = null;
       tostada(TM.di.listo); di(TM.di.listo);
       return sigue();
@@ -1436,13 +1437,15 @@
   /** Ahora no (9-6): lo de siempre sigue; lo que usa el servidor espera. */
   function noAcepta() {
     if (!tm || tm.guardando) return;
-    callar(); dejaDeOir(); terminosTecla(false);
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
     const t = tm;
     const p = P.terminosNo({}, {
       escribir: () => { if (!(T && typeof T.terminosCorreo === 'function' && T.terminosCorreo(String(t.info.contacto || '')))) tostada(`Escríbenos a ${t.info.contacto || 'Lurveta'}.`); },
       ver: () => { tm = t; mostrarTerminos(true); },
       ayuda: () => pedirAyudaSinAceptar(),
-      seguir: () => { callar(); tm = null; t.despues(); },
+      seguir: () => { callar(); tm = null; tmPantalla(false); t.despues(); },
+      solo: () => { callar(); tm = null; tmPantalla(false); t.despues(); },
+      salir: () => { callar(); tm = null; tmPantalla(false); cerrarSesion(); },
     });
     tm.p = p; tm.pantalla = 'no';
     ir(p, { casa: true });
@@ -1450,8 +1453,8 @@
   }
   /** 9-7: sin internet no se guarda ni se da por aceptado. */
   function verTerminosSinRed(despues) {
-    callar(); dejaDeOir(); terminosTecla(false);
-    const p = P.terminosSinRed({}, { ayuda: () => pedirAyudaSinAceptar(), otra: () => verTerminos(despues), seguir: () => { callar(); tm = null; despues(); } });
+    callar(); dejaDeOir(); terminosTecla(false); tmPantalla(true);
+    const p = P.terminosSinRed({}, { ayuda: () => pedirAyudaSinAceptar(), otra: () => verTerminos(despues), seguir: () => { callar(); tm = null; tmPantalla(false); despues(); } });
     if (tm) { tm.p = p; tm.pantalla = 'sin-red'; }
     ir(p, { casa: true });
     if (!terminosEstado().lector) di(TM.di.sinRed);

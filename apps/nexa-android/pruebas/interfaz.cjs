@@ -262,6 +262,12 @@ const RESPUESTAS = {
     const posts = () => pedidos.filter(x => x.m === 'POST' && x.ruta.startsWith('/legal/aceptacion'));
     const oir = async (p2, t) => { await p2.waitForTimeout(150); await terminaVoz(p2); await p2.waitForTimeout(900); await aviso(p2, 'oido-final', { texto: t }); await p2.waitForTimeout(250); };
 
+    // Antes de entrar ya se puede pedir ayuda (pública)
+    { const x = await contexto({ conTelefono: true, publica: true }), q = await x.newPage(); q.on('pageerror', e => errores.push(e.message)); await q.goto(srv.url + '/'); await llega(q, 'entrar');
+      await q.locator('.ob-pantalla:not([inert]) [aria-label="Pedir ayuda"]').click();
+      c.prueba('en Entrar, «Pedir ayuda» funciona sin cuenta ni Términos', await q.evaluate(() => window.__tel.llamadas.some(x => x[0] === 'pedirAyuda')));
+      await foto(q, 'tm-entrar'); await x.close(); }
+
     // La primera vez: va antes del micrófono y de cualquier permiso, y no sale nada más al servidor
     legal = { aceptada: false, anterior: null, post: 200, get: 200 }; pedidos.length = 0;
     [ctx, p] = await abre();
@@ -274,6 +280,8 @@ const RESPUESTAS = {
     c.prueba('Nexa lo lee sola al abrir, con la edad y la pregunta', (await dichos(p)).some(x => /Es para mayores de 18 años/.test(x) && /¿Tienes 18 años o más/.test(x) && /subir volumen por 3 segundos/.test(x)), JSON.stringify(await dichos(p)));
     c.prueba('la tecla de volumen no vale mientras lee', !(await tel(p)).some(x => x[0] === 'terminosTecla' && x[1] === true));
     await foto(p, 'tm-9-1-primera-vez');
+    await p.locator('.ob-pantalla:not([inert]) [aria-label="Pedir ayuda"]').click();
+    c.prueba('9-1: «Pedir ayuda» arriba, antes de aceptar', (await tel(p)).some(x => x[0] === 'pedirAyuda') && (await cual(p)) === 'terminos');
     await terminaVoz(p); await p.waitForTimeout(200);
     c.prueba('la tecla vale después de leer la pregunta entera', (await tel(p)).filter(x => x[0] === 'terminosTecla').pop()?.[1] === true);
     c.prueba('con el volumen en cero no vibra si no hace falta', !(await tel(p)).some(x => x[0] === 'terminosVibra'));
@@ -321,6 +329,7 @@ const RESPUESTAS = {
     c.prueba('«Pedir ayuda» funciona sin aceptar: abre el marcador', (await tel(p)).some(x => x[0] === 'pedirAyuda'));
     await boton(p, 'Escribir a Lurveta').click();
     c.prueba('«Escribir a Lurveta» abre el correo del servidor', (await tel(p)).some(x => x[0] === 'terminosCorreo' && x[1] === 'contacto@ejemplo.com'));
+    c.prueba('9-6 trae «Usar solo lo del teléfono» y «Cerrar sesión»', await boton(p, 'Usar solo lo del teléfono').count() === 1 && await boton(p, 'Cerrar sesión').count() === 1);
     await boton(p, 'Ver los Términos').click(); await llega(p, 'terminos');
     await boton(p, 'Decirlo').click(); await llega(p, 'terminos-voz');
     await oir(p, 'Sí, tengo 18 años o más y acepto los términos y la privacidad'); await llega(p, 'micro');
@@ -360,6 +369,13 @@ const RESPUESTAS = {
     legal = { aceptada: true, anterior: null, post: 200, get: 0 };
     [ctx, p] = await abre({ terminos: 'T9.4-P4.9' }); await llega(p, 'micro');
     c.prueba('sin internet y con la aceptación guardada, entra normal', true);
+    await ctx.close();
+
+    // «Cerrar sesión» desde la 9-6 cierra de verdad y vuelve a Entrar
+    legal = { aceptada: false, anterior: null, post: 200, get: 200 };
+    [ctx, p] = await abre(); await llega(p, 'terminos'); await terminaVoz(p); await boton(p, 'Ahora no').click(); await llega(p, 'terminos-no');
+    await boton(p, 'Cerrar sesión').click(); await llega(p, 'entrar');
+    c.prueba('«Cerrar sesión» en la 9-6 cierra la sesión y olvida la aceptación', (await tel(p)).some(x => x[0] === 'cerrarSesion') && (await tel(p)).some(x => x[0] === 'terminosPantalla' && x[1] === false));
     await ctx.close();
 
     // Quien ya tiene cuenta (9-4)

@@ -138,9 +138,9 @@ prueba('se contesta como se habla', () => {
   for (const k in O.conversa.PREGUNTAN) assert.ok(O.conversa.PREGUNTAN[k].di.length <= 34, k);
 });
 prueba('lámina 9: solo la frase entera, con la edad, acepta; la negación va primero y nadie acepta por la persona', () => {
-  const e = O.terminos.entiende, ok = ['Tengo 18 años o más y acepto los Términos y la Privacidad', 'Sí, tengo dieciocho años o más y acepto los términos y la privacidad.', 'nexa tengo 18 años o mas y acepto los terminos y la privacidad'];
+  const e = O.terminos.entiende, ok = ['Tengo 18 años o más y acepto los Términos y la Privacidad', 'Sí, tengo dieciocho años o más y acepto los términos y la privacidad.', 'nexa tengo 18 años o mas y acepto los terminos y la privacidad', 'Acepto los Términos y la Privacidad y tengo 18 años o más'];
   for (const t of ok) assert.strictEqual(e(t), 'acepto', t);
-  for (const t of ['sí', 'ok', 'dale', 'acepto', 'acepto los términos', 'Sí, acepto los términos y la privacidad', 'tengo 18 años', 'di tengo 18 años o más y acepto los términos y la privacidad', 'tengo 18 años o más y acepto los términos y la privacidad, qué pasa', '']) assert.ok(e(t) !== 'acepto', t);
+  for (const t of ['sí', 'ok', 'dale', 'acepto', 'acepto los términos', 'Sí, acepto los términos y la privacidad', 'tengo 18 años', 'acepto los términos y la privacidad y tengo 18', 'di tengo 18 años o más y acepto los términos y la privacidad', 'tengo 18 años o más y acepto los términos y la privacidad, qué pasa', '']) assert.ok(e(t) !== 'acepto', t);
   for (const t of ['no acepto', 'ahora no', 'después', 'todavía no', 'no tengo 18 años o más y acepto los términos y la privacidad', 'cancela']) assert.strictEqual(e(t), 'no', t);
   for (const t of ['Nexa, acepta por mí', 'toca acepto', 'acéptalos tú']) assert.strictEqual(e(t), 'tuya', t);
   assert.strictEqual(e('léemelo'), 'leer');

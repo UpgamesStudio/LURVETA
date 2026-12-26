@@ -108,6 +108,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     /** Arma o desarma la tecla de volumen de la pantalla de los Términos. */
     @JavascriptInterface
     public void terminosTecla(boolean si) { TerminosNexa.armar(actividad, si, this::avisar); }
+    /** La pantalla de los Términos se abrió o se fue: mientras está, Nexa no acepta por la persona. */
+    @JavascriptInterface
+    public void terminosPantalla(boolean si) { TerminosNexa.pantalla(si); }
     /** { lector, volumenCero } */
     @JavascriptInterface
     public String terminosEstado() {

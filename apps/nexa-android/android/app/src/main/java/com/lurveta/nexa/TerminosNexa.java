@@ -58,6 +58,17 @@ final class TerminosNexa {
         return si;
     }
 
+    // ── La pantalla al frente: ManosNexa no acepta por la persona ────────────────────────────────────────
+    private static volatile boolean enPantalla;
+    static void pantalla(boolean si) { if (enPantalla != si) Registro.i("ManosNexa", "términos: la pantalla " + (si ? "está al frente" : "se fue")); enPantalla = si; }
+    /** ¿La pantalla de los Términos está abierta? (la página lo dice al mostrarla y al irse) */
+    static boolean enPantalla() { return enPantalla; }
+    /** ¿La orden pide aceptar, o tocar algo de los Términos? Eso lo decide la persona en la pantalla, nunca Nexa. */
+    static boolean pideAceptar(String t) {
+        String l = Codigos.llano(t == null ? "" : t);
+        return l.matches(".*\\b(?:acept\\w*|terminos|privacidad|ahora no|mayor de edad|18 a[nñ]os|dieciocho a[nñ]os)\\b.*");
+    }
+
     // ── La tecla de volumen ──────────────────────────────────────────────────────────────────────────────
     interface Aviso { void a(String evento, JSONObject d); }
     private static volatile Aviso aviso;
