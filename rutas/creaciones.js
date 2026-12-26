@@ -148,4 +148,4 @@ function registrar(app, { verificarToken, Usuario, logger, mongoose, baseUrl = '
 /** Lo que dice al avisar. Nunca «perfecto»: o pasó la revisión, o qué no logró. */
 const vozDe = c => { const v = c.voz || '', m = c.sinLograr || []; if (!m.length) return v; const q = m[0].replace(/\s*(Apóyala|Acórtal[ao]|Llénala|Quítala|Usa los|Desarróllala|Sepárala|Máximo)[^]*$/, '').trim(); return `${v} La revisé ${c.revisada} ${c.revisada === 1 ? 'vez' : 'veces'} y algo no me quedó bien: ${q[0].toLowerCase()}${q.slice(1)}`.trim(); };
 const fecha = d => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', timeZone: 'America/Bogota' }).format(new Date(d));
-module.exports = { registrar, encendida, MES };
+module.exports = { registrar, encendida, MES, ESPERAS };

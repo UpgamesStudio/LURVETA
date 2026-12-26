@@ -59,6 +59,9 @@ async function reglas(guarda, titulo) {
     t += DIA; nota(await ayudas('s1', gratis, 1, 3500, true) === 1, 'al otro día vuelve');
     id = await B.ayudar('s3', premium, true); await B.soltar('s3', id); e = await repo.lee('s3'); nota(!e.v.p && !e.v.a && !e.d.u && !e.r.length, 'una ayuda que no salió no deja rastro', e);
 
+    const fila = require('../rutas/creaciones').ESPERAS, t1 = t; id = await B.crear('cola', premium, 'pagina'); t += fila.reduce((x, y) => x + y, 0) + (fila.length + 1) * 10 * 60e3;
+    r = await B.liquidar('cola', id, { uso: { entrada: 20000, salida: 6000 } }); e = await repo.lee('cola'); nota(r && r.puntos > 700 && e.s.p === r.puntos, 'una creación que esperó en la fila hasta el final paga lo que gastó de verdad', { r, s: e?.s }); t = t1;
+
     console.log(`\n${titulo}: mano y cámara`);
     nota((await B.mano('m1', gratis, { id: 'tramo-01', minutos: 5 })).quedan === 5 && (await B.mano('m1', gratis, { id: 'tramo-01', minutos: 5 })).quedan === 5, 'el mismo tramo no se cuenta dos veces');
     r = await B.mano('m1', gratis, { id: 'tramo-02', minutos: 5 }); nota(r.puede && r.quedan === 0 && !(await B.mano('m1', gratis, { id: 'tramo-03', minutos: 5 })).puede && (await uso('m1')).join() === '0,0', 'Gratis: 10 minutos al día y sin tocar lo de conversar', r);

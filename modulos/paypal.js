@@ -96,7 +96,8 @@ function crear(config, getToken, { transporte } = {}) {
 
     /**
      * Verifica dueño, producto y monto de la orden y la captura (idempotente si
-     * ya estaba capturada). Devuelve { captura, referencia, creada }.
+     * ya estaba capturada). Devuelve { captura, referencia, creada, monto }.
+     * `usd`: el precio, o una función (referencia, cuándo se creó la orden) → el precio o los que valían entonces.
      * `validarRef(ref)` decide si la referencia corresponde a lo que se compra.
      * `antesDeCobrar({ referencia, creada })` corre solo si todavía no se ha cobrado; si lanza, no se cobra.
      */
@@ -107,8 +108,8 @@ function crear(config, getToken, { transporte } = {}) {
         if (o.status !== 200) throw fallo(404, 'PayPal no encontró la orden');
         const pu = o.data.purchase_units?.[0] || {};
         if (pu.custom_id !== usuario || !validarRef(pu.reference_id)) throw fallo(403, 'Esta orden no es tuya');
-        const monto = typeof usd === 'function' ? usd(pu.reference_id) : usd;
-        if (pu.amount?.currency_code !== 'USD' || Math.abs(parseFloat(pu.amount?.value) - monto) > 0.001) throw fallo(400, 'El monto de la orden no coincide');
+        const validos = [].concat(typeof usd === 'function' ? usd(pu.reference_id, o.data.create_time) : usd), monto = validos.find(v => Math.abs(parseFloat(pu.amount?.value) - v) <= 0.001);
+        if (pu.amount?.currency_code !== 'USD' || monto == null) throw fallo(400, 'El monto de la orden no coincide');
 
         let captura = pu.payments?.captures?.[0];
         if (o.data.status !== 'COMPLETED') {
@@ -122,7 +123,7 @@ function crear(config, getToken, { transporte } = {}) {
         }
         if (!captura || captura.status !== 'COMPLETED' || Math.abs(parseFloat(captura.amount?.value) - monto) > 0.001)
             throw fallo(402, 'El pago quedó pendiente en PayPal. Se acreditará cuando se confirme.', { detalle: captura?.status });
-        return { captura, referencia: pu.reference_id, creada: o.data.create_time || null };
+        return { captura, referencia: pu.reference_id, creada: o.data.create_time || null, monto };
     }
 
     /**

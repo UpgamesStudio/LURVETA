@@ -229,6 +229,7 @@
     // La comisión de la pasarela la paga quien compra (Términos v8.7): se muestra aparte, antes de pagar
     const neto = biz ? (cot.neto ?? cot.usd) : paq ? paq.usd : usd;
     const comision = (u, metodo) => u > neto + 0.004 ? `<small class="ugp-com">Incluye US$${(u - neto).toFixed(2)} de comisión de ${metodo}: la paga quien compra, no el creador</small>` : '';
+    const visto = plan ? usd : undefined;   // el precio que se leyó: si cambió con la tienda abierta, el servidor avisa en vez de cobrar otro
     const usdPP = paq ? usdDe(c, producto, 'paypal') : usd;
     const localP = biz ? cot.local : localDe(c, producto);
 
@@ -259,7 +260,7 @@
     let claveUC = uid();
     if (bUC) bUC.onclick = async () => {
       bUC.disabled = true;
-      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC, hace: hace() } })); claveUC = uid(); }
+      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC, hace: hace(), visto: plan ? precioUC : undefined } })); claveUC = uid(); }
       catch (e) { if (definitivo(e)) claveUC = uid(); aviso(e.message); bUC.disabled = false; }
     };
     const bRec = el.querySelector('[data-ugp="recargar"]');
@@ -271,7 +272,7 @@
     if (bV) bV.onclick = async () => {
       if (!token()) return aviso('Inicia sesión para pagar.');
       bV.disabled = true; bV.setAttribute('aria-busy', 'true');
-      try { const d = await api('/tienda/ventana', { method: 'POST', body: { producto, medio: 'mercadopago', canal: 'web', hace: hace() } });
+      try { const d = await api('/tienda/ventana', { method: 'POST', body: { producto, medio: 'mercadopago', canal: 'web', hace: hace(), visto } });
         if (!/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//.test(d.url || '')) throw new Error('No se pudo abrir Mercado Pago. Inténtalo en un momento.');
         location.assign(d.url); setTimeout(() => { bV.disabled = false; bV.removeAttribute('aria-busy'); }, 6000); }
       catch (e) { bV.disabled = false; bV.removeAttribute('aria-busy');
@@ -328,7 +329,7 @@
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
-                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP, hace: hace() } })
+                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP, hace: hace(), visto } })
                   .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else { claveMP = uid(); exito(d); } })
                   .catch(e => { if (definitivo(e)) claveMP = uid(); aviso(e.message); throw e; });
               },
@@ -353,7 +354,7 @@
         if (!vigente()) return;
         ppCaja.innerHTML = '';
         const comunes = {
-          createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto, hace: hace() } })).orderID,
+          createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto, hace: hace(), visto } })).orderID,
           onApprove: async (data, actions) => {
             try { exito(await api('/tienda/paypal/capturar', { method: 'POST', body: { orderID: data.orderID } })); }
             catch (e) { if (e.data?.reintentar) return actions.restart(); aviso(e.message); }

@@ -51,7 +51,7 @@ const puntosDe = (micro, plan) => Math.max(1, Math.ceil(micro / microUsd(modeloD
 // ── Las ventanas: las mismas de antes, en hora de Colombia (derechos.js) ──
 const [V3, SEM] = Derechos.NEXA_PREMIUM, DIA = { ms: 864e5, desfase: V3.desfase };
 const cual = (w, t) => Math.floor((t - w.desfase) / w.ms), finDe = (w, k) => new Date((k + 1) * w.ms + w.desfase);
-const EXPIRA = { chat: 15 * 60e3, mirar: 15 * 60e3, ayuda: 15 * 60e3, imagen: 15 * 60e3, crear: 3 * 3600e3, cambio: 3 * 3600e3 };   // una reserva que nadie cerró (el servidor se cayó) se devuelve sola
+const EXPIRA = { chat: 15 * 60e3, mirar: 15 * 60e3, ayuda: 15 * 60e3, imagen: 15 * 60e3, crear: 8 * 3600e3, cambio: 8 * 3600e3 };   // una reserva que nadie cerró (el servidor se cayó) se devuelve sola. Una creación sin cupo de IA espera en la fila más de 3 horas (ESPERAS en rutas/creaciones.js): si venciera antes, saldría gratis
 const APARTA = { chat: 100, pagina: 310, modelo: 160, documento: 225 };   // lo que suele gastar cada cosa; al terminar se ajusta a lo real
 
 /** El documento puesto al día: ventanas nuevas en cero y reservas olvidadas devueltas. */
