@@ -1,0 +1,107 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 20:56 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAALljQqJ3Tc3A9mv/uJ+7RBjVQkgZqh6NypvrsHZKxfOR+voIA4ucAaHjDxev7eZN9I/VhjIcezQcb+mHSUhPjq/iQ+sXgok50xsctGtGGyDowg6vUs5cpumcUyQuT3trkbNNoO4CuGf23kulqfliKzy0i9EIMglLzyimBuIj9DIRxtXUXUoEI+6KasLNPdzLT1Tl6e8+xcGt6+ugYXU1tVXsSuUUv6GHKq4WZAV8UtqQ2824rpn6AexUvF+KEO/qAH1mY92L95Zcw6lssRuYt5aSyDs2Pm3JKUKJT4zaAxxsDWLidDjAvbkwIikPhesSC3SHDJPuBrR0pVN1ogPmCy6GTRThMj0Z6NLd3uPV+jHu8fojKWRVMkQ55sUnnSxVktzXyT9XeHrsTphPOlrL6mrsm318mQDcq5U9TfksLGfluofJEkw1iFGQ4s4b2CAeXEtvEyG7r4+w2fnxL8fMCOV4/7aZs3X3WdwyQkwVLC+U3dhRUUS4cSnzcN8nJwPQIpVGYmvOfF9ejDg7zw4U4+BsrWgF4gx+sEIUiOstqGT/KQa8eLY30OlNA3ZHqhXi+MFx8oAyWQjnjdvecFsDePYq4yUHUc4KsSdRJHhnIUqr97H0rewjrnE6lV8RXhh2BGhOwPo9Ne1Pef3trRCUyqQ5eWufYSczYDS74oKbUVr109naQwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7598e01000 as it is in the protected range from 0x7f74f8e00000 to 0x7f7599000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26777 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.as][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== CUIDADOS ===
+con clave dibujada, imágenes enviadas: 0
+12-26 20:58:49.600  4537  4563 I ManosNexa: paso: Mirando tu pantalla…
+12-26 20:59:09.667  4537  4563 I ManosNexa: lector: todavía cargando, espero otro poco
+12-26 20:59:15.392  4537  4563 I ManosNexa: lector: 40 letras leídas
+12-26 20:59:15.410  4537  4563 I ManosNexa: mirar: la imagen trae un código o una clave; no la mando
+12-26 20:59:15.411  4537  4563 I ManosNexa: paso: En la imagen hay un código o una clave, así que no la mandé. No encuentro texto en esta pantalla de Nexa. Si es una foto o un video, ahora no pude mirarlos
+12-26 20:59:15.412  4537  4563 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 20:59:15.656  4537  4537 I ManosNexa: panel: dice «En la imagen hay un código o una clave, así que no la mandé. No encuentro texto en esta pantalla de Nexa. Si es una foto o un video, ahora no pude mirarlos.»
+--- CLAVE DIBUJADA ---
+sin clave, imágenes enviadas: 1
+12-26 20:59:27.335  4537  4563 I ManosNexa: paso: Mirando tu pantalla…
+12-26 20:59:45.414  4537  4563 I ManosNexa: lector: 9 letras leídas
+12-26 20:59:45.682  4537  4563 I ManosNexa: mirar: describir, respuesta 200
+12-26 20:59:45.684  4537  4563 I ManosNexa: paso: Veo los ajustes del teléfono, con íconos de colores.
+12-26 20:59:45.685  4537  4563 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 20:59:45.837  4537  4537 I ManosNexa: panel: dice «Veo los ajustes del teléfono, con íconos de colores.
+--- SIN CLAVE ---
+teclado del celular: teclas del bloqueo 10
+teclado de una app: teclas del bloqueo 0
+sobre el bloqueo: 1
+12-26 21:00:20.833  4537  6500 I ManosNexa: prueba: teclas del bloqueo 0
+--- PIN ---
+llamada andando: mCallState=2
+ocupada, «nexa, cancela»: mCallState=2
+ocupada, «nexa, cuelga»: mCallState=0, salió 0
+12-26 21:00:37.570  4537  4537 I ManosNexa: panel: dice «Llamo a Nati.»
+12-26 21:00:41.709  4537  4563 I ManosNexa: paso: Estoy llamando a Nati
+12-26 21:00:41.713  4537  4563 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:03.981  4537  4563 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:01:04.365  4537  4537 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:01:05.160  4537  4563 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:01:05.160  4537  4563 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:01:05.161  4537  4563 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 21:01:05.297  4537  4537 I ManosNexa: panel: dice «Listo, no lo envié.»
+12-26 21:01:08.903  4537  4537 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 21:01:11.913  4537  4563 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-26 21:01:12.124  4537  4537 I ManosNexa: panel: dice «A Mamita, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 21:01:13.091  4537  4537 I ManosNexa: llamada: «cuelga» con Nexa ocupada, corta lo anterior
+12-26 21:01:13.313  4537  4563 I ManosNexa: mensajes: la persona detuvo el envío
+12-26 21:01:13.313  4537  4563 I ManosNexa: paso: Listo, no lo envié.
+12-26 21:01:13.314  4537  4563 I ManosNexa: fin ok=true codigo= pasos=1
+--- CUELGA OCUPADA ---

@@ -1,0 +1,5 @@
+servidor de prueba en :8787
+interruptor: foto=si
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/pantalla modo=describir pregunta="" idioma="" imagen=JPEG 576x1280 12 KB otros=ninguno paquete="com.lurveta.nexa"
+interruptor: foto=no

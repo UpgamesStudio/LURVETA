@@ -1,0 +1,7 @@
+✓ una clave dibujada en una imagen no sale del celular, y Nexa lo dice
+✓ una imagen sin claves sí se mira
+✓ el teclado del bloqueo del celular lo reconoce
+✓ el teclado de una app encima del bloqueo no cuenta como el del bloqueo
+✓ ocupada, «nexa, cancela» para lo que hace y no toca la llamada
+✓ ocupada, «nexa, cuelga» corta lo que hace y cuelga
+TRAMO 47: 6 bien · 0 mal
