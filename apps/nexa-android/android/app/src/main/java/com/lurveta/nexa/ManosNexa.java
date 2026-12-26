@@ -1466,6 +1466,8 @@ public class ManosNexa extends AccessibilityService {
             Registro.i(TAG, "sin «nexa»: no es una orden clara, no hago nada");
             return false;
         }
+        // 0.7: «apaga eso»: no dijo qué. No se va a buscar por los Ajustes algo que apagar: lo dice y ya
+        if (pasos == null && Ordenes.sinDecirQue(texto)) return ordenar("[" + Ordenes.paso("decir", "texto", Ordenes.norma0(texto).contains("prend") || Ordenes.norma0(texto).contains("enciend") ? "No me dijiste qué prender. Dime, por ejemplo, «prende la linterna»." : "No me dijiste qué apagar. Dime, por ejemplo, «apaga la linterna».") + "]");
         if (pasos != null && !(Ordenes.dudosa(texto) && SystemClock.uptimeMillis() >= sinPlanHasta && !Ajustes.token(this).isEmpty())) return ordenar(pasos);
         return planear(texto, null);
     }

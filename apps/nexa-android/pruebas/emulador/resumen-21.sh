@@ -2,7 +2,7 @@
 A='=== 0.7 TUS ENCARGOS'
 ok "sin la casa encendida no promete: ofrece buscarlo en el momento" "tramo '$A' '--- SIN LA CASA ---' | grep -q 'Todavía no puedo seguir con el celular apagado' && ! tramo '$A' '--- SIN LA CASA ---' | grep -q 'encargos: empezó'"
 ok "sin Avanzado lo dice una vez y lo busca ya" "tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'panel: hoja «Seguir con el celular apagado\|panel: hoja «' && tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'panel: dice «Lurveta es una plataforma'"
-ok "«gracias» la calla sin gastar una pregunta" "tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'conversación: cerrada por la persona'"
+ok "«gracias» la calla sin gastar una pregunta" "tramo '--- SIN LA CASA ---' '--- SIN PLAN ---' | grep -q 'conversación: cerrada por la persona\|panel: callada por la persona'"
 ok "con Avanzado lo repite, se corrige hablando y empieza con el «sí»" "tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'de menos de \$2.500.000' && tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'encargos: empezó uno'"
 ok "un «no» no deja ninguno: hay uno solo en el servidor" "tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'encargos en el servidor: 1\$'"
 ok "mientras hay uno andando, pregunta sola si terminó" "! tramo '--- SIN PLAN ---' '--- SE ENCARGA ---' | grep -q 'trabajo programado: 0\$'"

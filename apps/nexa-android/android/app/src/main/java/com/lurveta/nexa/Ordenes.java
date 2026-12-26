@@ -534,6 +534,11 @@ final class Ordenes {
     }
 
     /** ¿Es una pregunta o charla (va a /nexus/chat) y no algo que hacer en el teléfono? */
+    static String norma0(String t) { return Parecido.llano(t == null ? "" : t); }
+    /** «Apaga eso que no deja dormir», «prende esa vaina»: pide apagar o prender algo que no nombra. */
+    static boolean sinDecirQue(String texto) {
+        return norma0(texto).matches("(?:(?:nexa|oye|hey|por favor|porfa|ya|pues|bueno) )*(?:apaga|apague|apagame|apagues|desactiva|desactivame|prende|prenda|prendeme|enciende|enciendeme|activa|activame) (?:eso|esto|aquello|esa (?:cosa|vaina|joda|mierda)|ese (?:coso|aparato|chismoso))(?: (?:que|ya|porfa|por favor|de una|ahi|alla|un rato|pues)\\b.*)?");
+    }
     static boolean esPregunta(String texto) {
         String l = llano(texto).trim();
         return l.startsWith("¿") || l.endsWith("?") || l.matches("^(?:que|como|cual|cuales|cuanto|cuantos|cuanta|cuantas|quien|quienes|donde|cuando|por que|para que|dime|explicame|cuentame|recomiendame|sabes|puedes decirme|hola|gracias|buenos dias|buenas)\\b.*") || l.contains("lurveta");

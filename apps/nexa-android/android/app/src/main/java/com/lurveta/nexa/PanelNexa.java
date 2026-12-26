@@ -216,7 +216,7 @@ final class PanelNexa {
             final boolean[] ya = { false };
             final Oido una = t -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; r.dicho(t); };
             // con su hoja, «Enviar ya» o «Espera» valen también mientras Nexa todavía lo está diciendo
-            tocarHoja = tj != null ? una : null;
+            tocarHoja = tj != null || ms > 0 ? una : null;
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
@@ -423,6 +423,7 @@ final class PanelNexa {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null;
                 if (dictando ? Callar.cancela(t) : (Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) && !musicaYPausa)) {
                     if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
+                    else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace
                     callar(t);
                     return;
                 }

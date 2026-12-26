@@ -95,12 +95,15 @@ echo "frases de charla de fondo: $n"
 echo "wifi tras la charla de fondo: $(wifi)"
 marca 'CHARLA DE FONDO' "$F|escucha:" 80
 # Lo mismo con la conversación abierta tras una orden: nada de eso es para ella
-decir 'nexa sube el volumen' 1
-espera_n 'conversación: abierta' 1 30
+# (la conversación se cierra callada con cada una, así que se vuelve a abrir: el micrófono cerrado no oye nada)
+n=0
 for t in 'y que paso con la novia de tu primo' 'apaga eso que no deja dormir' 'pasame el control de la tele' 'mi mama dice que apague el wifi'; do
-  gancho "--es oido '$t'" 2
+  n=$((n+1)); decir "nexa sube el volumen" 1; espera_n 'conversación: abierta' $n 30
+  gancho "--es oido '$t'" 1; espera_n 'no es una orden clara' $n 12; sleep 1
 done
-sleep 4
+# Y llamándola pero sin decir qué: tampoco se va a buscar por los Ajustes algo que apagar
+gancho "--es oido 'nexa apaga eso que no deja dormir'" 1; espera_n 'No me dijiste qué apagar' 1 20
+sleep 3
 echo "wifi tras la charla abierta: $(wifi)"
 marca 'CHARLA CON LA CONVERSACION ABIERTA' "$F" 40
 $ADB shell input keyevent 3; sleep 2
