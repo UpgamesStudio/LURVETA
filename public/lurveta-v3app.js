@@ -2501,9 +2501,11 @@ ${cuenta}
     const gbPrem = gb((c.beneficios || []).join(' ')), gbAv = gb(a30?.resumen) || (mp?.avanzado?.gb ?? null);
     const nx = c.nexaPremium?.bolsa ? c.nexaPremium : null, crea = c.nexaPremium?.crea ? [`Nexa te hace ${c.nexaPremium.crea}`] : [];
     const curId = mp?.plan?.id || '', curPrem = !!curId && !/^avanzado/.test(curId), curAv = /^avanzado/.test(curId);
+    // `monedas` es el precio en Lurs; lo que se recibe es `monedasRegalo`, y solo pagando con dinero
+    const regalo = x => +x.monedasRegalo > 0 ? [`+${lurs(x.monedasRegalo)} Lurs de regalo al pagar ${x.dias || 30} días con dinero`] : [];
     const L = [];
-    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, nx ? nx.textos.premium : 'Más uso de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
-    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, nx ? nx.textos.avanzado : 'Más uso de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
+    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', ...regalo(p30), nx ? nx.textos.premium : 'Más uso de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
+    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', ...regalo(a30), nx ? nx.textos.avanzado : 'Más uso de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
     return L;
   }
   function economia() {
@@ -2512,7 +2514,7 @@ ${cuenta}
     const dias = E.retencionDias || 7;
     const planes = planesEco();
     const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
-    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
+    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
     const filas = [
       { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'metodo-cobro', data: '', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },

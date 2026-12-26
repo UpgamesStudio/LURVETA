@@ -121,9 +121,9 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
   const toca = async (p, k) => { await p.evaluate(x => document.querySelector(`#v3app [data-a="eco2"][data-k="${x}"]`)?.click(), k); await espera(2000); };
   await una(844, async (p, foto) => {
     await foto('1-tarjeta-premium');
+    console.log('CHULOS', await p.evaluate(() => [...document.querySelectorAll('#v3app .v3-hs svg[width="16"]')].map(x => Math.round(x.getBoundingClientRect().width)).join()));
+    console.log('REGALO', (await p.evaluate(() => document.querySelector('#v3app main').textContent)).match(/\+\d+ Lurs de regalo al pagar 30 días con dinero/g).join(' | '));
     await p.evaluate(() => { const e = document.querySelector('#v3app .v3-hs'); e.scrollLeft = e.scrollWidth; }); await espera(700); await foto('2-tarjeta-avanzado');
   });
-  await una(1400, async (p, foto) => { await toca(p, 'planes'); await foto('3-elige-tu-plan-y-que-incluye'); });
-  await una(844, async (p, foto) => { await toca(p, 'nexa-mensajes'); await foto('4-tu-uso-de-nexa'); });
   await b.close(); web.cerrar();
 })().catch(e => { console.error(e); process.exit(1); });
