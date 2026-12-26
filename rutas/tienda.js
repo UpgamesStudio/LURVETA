@@ -298,6 +298,7 @@ function registrar(app, deps) {
             const r = await Usuario.updateOne({ _id: u._id, planHasta: u.planHasta || null, academyHasta: u.academyHasta || null, avanzadoHasta: u.avanzadoHasta || null, planId: u.planId || '', planesRevertidos: { $ne: marca } }, [{ $set: {
                 planHasta: v.planHasta, academyHasta: v.academyHasta, avanzadoHasta: v.avanzadoHasta, planId: v.planId || '',
                 monedas: { $max: [0, { $subtract: [{ $ifNull: ['$monedas', 0] }, tx.bonoMonedas || 0] }] },
+                ...(tx.bonoMonedas > 0 ? { ucPromo: { $max: [0, { $subtract: [{ $ifNull: ['$ucPromo', 0] }, tx.bonoMonedas] }] } } : {}),   // el regalo se va con su marca: no se la deja a los Lurs comprados
                 paseFondoUsd: { $max: [0, { $subtract: [{ $ifNull: ['$paseFondoUsd', 0] }, tx.creadorUsd || 0] }] },
                 planesRevertidos: { $concatArrays: [{ $ifNull: ['$planesRevertidos', []] }, [marca]] }
             } }], { updatePipeline: true });
@@ -308,7 +309,8 @@ function registrar(app, deps) {
         if (Juego) await Juego.updateMany({ usuario }, { $set: { impulsoHasta: u?.planHasta || null } });
         olvidarPerfil(usuario); limpiarCache?.();
         if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de plan`, fechaListaNegra: new Date() } });
-        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        const fin = await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        if (fin.modifiedCount && !sancionar) avisar(tx.usuario, 'Devolución', `↩️ Se devolvió tu pago de ${nombrePlan(tx.planId)}. Los días que compraste con él${tx.bonoMonedas > 0 ? ` y los ${tx.bonoMonedas.toLocaleString('es-CO')} Lurs de regalo` : ''} ya no están en tu cuenta.`);
         return true;
     }
 
@@ -354,7 +356,8 @@ function registrar(app, deps) {
             if (!(e instanceof B.ErrorNegocio && e.code === 'NO_ENCONTRADO')) throw e;
             if (tx.acreditada !== false) await P.reembolsoSinEspacio(p.wsId, tx.ref, { usd: tx.usd, planId: p.planId, motivo });
         }
-        await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        const fin = await LiveTx.updateOne({ _id: tx._id, estado: { $ne: 'revertida' } }, { $set: { estado: 'revertida', reversionPendiente: false } });
+        if (fin.modifiedCount && !sancionar) avisar(tx.usuario, 'Devolución', '↩️ Se devolvió el pago de tu plan Business. El tiempo que compraste con él ya no está en tu espacio.');
         if (sancionar) await Usuario.updateOne({ usuario: tx.usuario }, { $set: { listaNegraAdmin: true, notasAdmin: `Contracargo (${motivo}) de plan Business`, fechaListaNegra: new Date() } });
         logger.warn(`[tienda] ${enLog(motivo)}: plan Business de @${enLog(tx.usuario)} revertido (${enLog(tx.captureId)})`);
         return true;
@@ -364,8 +367,9 @@ function registrar(app, deps) {
     async function revertirCompra(tx, motivo, sancionar) {
         // Lurveta Academy: cursos pagados con esos Lurs pasan a revisión
         // F3 antifraude: con la bandera, también los contracargos de Mercado Pago revierten lo que esos Lurs abonaron a creadores
-        await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: Antifraude.activo() || !String(tx.captureId).startsWith('mp:'),
+        const fin = await UC.revertirCompra(Usuario, LiveTx, tx, { motivo, sancionar, cascada: Antifraude.activo() || !String(tx.captureId).startsWith('mp:'),
             despues: () => alRevertirCompra?.(tx).catch(e => logger.error(`[tienda] academy al revertir: ${e.message}`)) });
+        if (fin.primera && !sancionar) avisar(tx.usuario, 'Devolución', `↩️ Se devolvió tu pago de ${(tx.monedas || 0).toLocaleString('es-CO')} Lurs. Ya no están en tu cuenta.`);
         logger.warn(`[tienda] ${enLog(motivo)}: compra de @${enLog(tx.usuario)} revertida (${enLog(tx.captureId)})`);
         return true;
     }

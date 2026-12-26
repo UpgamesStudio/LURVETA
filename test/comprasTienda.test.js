@@ -43,6 +43,7 @@ const nada = { info() {}, warn() {}, error() {} };
     await mp.verificar();
     const paypal = PayPal.crear({ PAYPAL_CLIENT_ID: 'i', PAYPAL_CLIENT_SECRET: 's', PAYPAL_MODE: 'sandbox' }, null, { transporte: async (met, ruta, cuerpo) => {
         if (met === 'POST' && ruta === '/v2/checkout/orders') { const id = `ORDENPRUEBA${++n}`; ordenes.set(id, { id, status: 'CREATED', create_time: new Date().toISOString(), purchase_units: cuerpo.purchase_units }); return { status: 201, data: { id, links: [{ rel: 'approve', href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] } }; }
+        if (ruta === '/v1/notifications/verify-webhook-signature') return { status: 200, data: { verification_status: cuerpo.transmission_sig === 'buena' && cuerpo.webhook_id === 'WH-PRUEBA' ? 'SUCCESS' : 'FAILURE' } };
         const o = ordenes.get(ruta.split('/')[4]);
         if (!o) return { status: 404, data: {} };
         if (ruta.endsWith('/capture')) { o.status = 'COMPLETED'; o.purchase_units[0].payments = { captures: [{ id: 'CAP' + o.id, status: 'COMPLETED', amount: o.purchase_units[0].amount }] }; if (modo.pp !== 'bien') { modo.pp = 'bien'; throw new Error('sin respuesta'); } return { status: 201, data: o }; }
@@ -51,9 +52,13 @@ const nada = { info() {}, warn() {}, error() {} };
     await paypal.verificar();
     const app = express(); app.use(express.json());
     const verificarToken = (req, res, next) => { req.usuario = String(req.headers['x-usuario'] || ''); req.usuario ? next() : res.status(401).end(); };
-    const tienda = require('../rutas/tienda').registrar(app, { verificarToken, Usuario, LiveTx, Notificacion: null, paypal, acceso: {}, logger: nada, apiUrlSelf: 'https://api.prueba', Juego, mp });
+    const tienda = require('../rutas/tienda').registrar(app, { verificarToken, Usuario, LiveTx, Notificacion: { create: async d => { avisos.push(d); } }, paypal, acceso: { Acceso: { countDocuments: async () => 0 } }, logger: nada, apiUrlSelf: 'https://api.prueba', Juego, mp }), avisos = [];
     const C = require('../rutas/compras').registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, urlApi: () => 'https://api.prueba', notificacionMP: tienda.notificacionMP, logger: nada, sinReloj: true });
     await Compras.repoMongo(mongoose).listo();
+    // El aviso de PayPal vive en rutas/live.js: se conecta a la tienda como en index.js
+    process.env.PAYPAL_WEBHOOK_ID = 'WH-PRUEBA'; const revisados = []; tienda.vincular({ alRevertirCompra: async tx => { revisados.push(tx.ref); } });
+    const live = require('../rutas/live').registrar(app, require('http').createServer(), { verificarToken, verificarAdmin: (req, res) => res.sendStatus(403), Usuario, Notificacion: null, logger: nada, config: { ALLOWED_ORIGINS: [] }, validarSesion: async () => ({}), usuarioOpcional: () => null, estaSuspendido: () => false, paypal });
+    live.alRevertir((captura, sancionar) => tienda.revertir(captura, 'PayPal', sancionar));
     const srv = await new Promise(r => { const s = app.listen(0, '127.0.0.1', () => r(s)); }), base = `http://127.0.0.1:${srv.address().port}`;
     const ir = async (met, ruta, quien, cuerpo, extra = {}) => { const r = await fetch(base + ruta, { method: met, redirect: 'manual', headers: { 'Content-Type': 'application/json', ...(quien ? { 'x-usuario': quien } : {}), ...extra }, body: cuerpo ? JSON.stringify(cuerpo) : undefined }); const t = await r.text(); let b; try { b = JSON.parse(t); } catch { b = t; } return { c: r.status, b, h: r.headers }; };
     const pagar = (compra, status = 'approved') => { const pref = [...prefs.values()].find(p => p.external_reference.endsWith(compra.id)), id = String(++n) + '00'; pagos.set(id, { id, status, status_detail: 'accredited', transaction_amount: pref.items[0].unit_price, currency_id: 'COP', external_reference: pref.external_reference }); return id; };
@@ -309,6 +314,27 @@ const nada = { info() {}, warn() {}, error() {} };
                 assert.ok(vencidas.has([...prefs].find(([, p]) => p.external_reference.endsWith(a.compra.id))[0]), 'la ventana se cierra también en Mercado Pago');
             });
         }
+
+        // ── Devolver el dinero desde el panel de cada pasarela ──
+        const avisoPP = (tipo, captura, usd, firma = 'buena') => ir('POST', '/monedas/paypal-webhook', '', { event_type: tipo, resource: { id: 'DEV1', amount: { value: String(usd), currency_code: 'USD' }, links: [{ rel: 'up', href: `https://api.paypal.com/v2/payments/captures/${captura}` }] } }, { 'paypal-transmission-sig': firma });
+        for (const medio of ['mercadopago', 'paypal']) await test(`${medio}: al devolver el pago se van el plan y los Lurs de regalo, una sola vez, sin castigar la cuenta y con aviso`, async () => {
+            const q = `devuelve${medio}`; await persona(q); await Usuario.updateOne({ usuario: q }, { $set: { monedas: 500, ucPromo: 20 } });
+            const r = await ir('POST', '/tienda/ventana', q, { producto: 'plan:pase7', medio }, APP); let devolver;
+            if (medio === 'mercadopago') { const id = pagar(r.b.compra); assert.strictEqual((await aviso(id)).c, 200); devolver = async () => { pagos.get(id).status = 'refunded'; return (await aviso(id)).c; }; }
+            else { const o = [...ordenes.values()].pop(); o.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, q); devolver = async () => (await avisoPP('PAYMENT.CAPTURE.REFUNDED', 'CAP' + o.id, o.purchase_units[0].amount.value)).c;
+                assert.strictEqual((await avisoPP('PAYMENT.CAPTURE.REFUNDED', 'CAP' + o.id, 5.99, 'mala')).c, 400); assert.strictEqual((await avisoPP('PAYMENT.CAPTURE.REFUNDED', 'CAP' + o.id, 1)).c, 200); assert.strictEqual(await dias(q), 7, 'ni una firma falsa ni una parte devuelta quitan el plan'); }
+            let u = await Usuario.findOne({ usuario: q }).lean(); assert.deepStrictEqual([await dias(q), u.monedas, u.ucPromo], [7, 575, 95]);
+            avisos.length = 0; assert.deepStrictEqual(await Promise.all([devolver(), devolver()]), [200, 200]); assert.strictEqual(await devolver(), 200);
+            u = await Usuario.findOne({ usuario: q }).lean(); assert.ok(!u.planHasta || u.planHasta <= new Date(), 'el plan terminó'); assert.deepStrictEqual([u.monedas, u.ucPromo], [500, 20], 'solo se va el regalo'); assert.ok(!u.listaNegraAdmin);
+            assert.deepStrictEqual(avisos.filter(a => a.destinatario === q && a.itemTitle === 'Devolución').map(a => a.mensaje), ['↩️ Se devolvió tu pago de Premium 7 días. Los días que compraste con él y los 75 Lurs de regalo ya no están en tu cuenta.']);
+            assert.strictEqual((await ir('GET', '/tienda/mi-plan', q)).b.plan, null, 'app y web lo ven sin plan');
+        });
+        await test('PayPal: al devolver un paquete se van esos Lurs y los cursos pagados con ellos quedan en revisión; una disputa sí frena la cuenta', async () => {
+            await persona('paca'); const comprar = ref => tienda.entregar('paca', tienda.parsear('monedas:p500'), { ref: `paypal:${ref}`, captureId: `CAP${ref}`, metodo: 'paypal', usd: 5.61 });
+            await comprar('PACA1'); await comprar('PACA2'); avisos.length = 0; assert.strictEqual((await avisoPP('PAYMENT.CAPTURE.REFUNDED', 'CAPPACA1', 5.61)).c, 200);
+            let u = await Usuario.findOne({ usuario: 'paca' }).lean(); assert.strictEqual(u.monedas, 250); assert.ok(!u.listaNegraAdmin); assert.ok(revisados.includes('paypal:PACA1')); assert.strictEqual(avisos.length, 1);
+            assert.strictEqual((await avisoPP('PAYMENT.CAPTURE.REVERSED', 'CAPPACA2', 5.61)).c, 200); u = await Usuario.findOne({ usuario: 'paca' }).lean(); assert.strictEqual(u.monedas, 0); assert.strictEqual(u.listaNegraAdmin, true);
+        });
 
         // ── El interruptor de PSE y saldo de Mercado Pago ──
         await test('sin TIENDA_PSE: no se ofrece ni se abre; lo ya empezado termina y se entrega; el dueño puede probar', async () => {
