@@ -19,7 +19,7 @@ const SIN_CUPO = { minuto: 'Hay mucha gente hablando conmigo ahora mismo. Prueba
 // 0.6, punto 41 («Contesto por ti»): el estado de la ausencia, el urgente de Lurveta que la prueba enciende y el resumen
 let AUS = { encendida: false, canales: {}, familia: [], hasta: 0 }, URGENTE_LURVETA = false, RESUMEN_LURVETA = true;
 const DUENO = 'Daniel';
-const APOYO = new Set(require('fs').readFileSync(require('path').join(__dirname, 'apoyo/apoyo-frases.txt'), 'utf8').split('\n').map(l => l.split('\t')).filter(p => p.length > 1 && p[0] && p[0][0] !== '#').map(p => p[1].trim()));
+const APOYO = new Map(require('fs').readFileSync(require('path').join(__dirname, 'apoyo/apoyo-frases.txt'), 'utf8').split('\n').map(l => l.split('\t')).filter(p => p.length > 1 && p[0] && p[0][0] !== '#').map(p => [p[1].trim(), p[0]]));
 let AVISOS_LURVETA = [], DESDE_LURVETA = 0;      // como en Lurveta: siguen ahí, y se entregan los de después del cursor que manda la app
 // Pruebas de la pública: el plan de la cuenta y qué función trae cada uno (lo mismo que modulos/nexus/planApp.js). Vacío: el Gratis corto de siempre
 let PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
@@ -237,7 +237,7 @@ http.createServer((req, res) => {
       // 0.7: la respuesta de ayuda, con las mismas frases de pruebas/apoyo. Pasados los cinco mensajes no se escribe, pero se avisa
       const auxilio = APOYO.has(texto.trim()) ? { ayuda: true, urgente: true, aviso: true } : {};
       if (deNexa >= 5) return r(null, { fin: true, ...auxilio });
-      if (auxilio.ayuda) return r(`Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a ${DUENO} ahora mismo. Si estás en peligro, llama también al número de emergencias.`, auxilio);
+      if (auxilio.ayuda) return r(APOYO.get(texto.trim()).startsWith('otra') ? `Qué duro. Hiciste bien en decirlo. Le estoy avisando a ${DUENO} ahora mismo. Si está en peligro, llama también al número de emergencias.` : `Siento mucho que estés pasando por esto. Gracias por decírmelo. Le estoy avisando a ${DUENO} ahora mismo. Si estás en peligro, llama también al número de emergencias.`, auxilio);
       // 0.7, lámina 13-5: el trato que mandó la app, con los textos del servidor de verdad (modulos/nexus/atender.js)
       if (d.trato) {
         const q = d.trato, hola = `Hola${q.carino && n ? `, ${n}` : ''}. Soy Nexa, la asistente de ${DUENO}.`; console.log('   trato:', JSON.stringify(q));

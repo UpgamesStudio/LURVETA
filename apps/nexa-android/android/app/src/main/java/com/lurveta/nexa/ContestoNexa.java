@@ -321,7 +321,7 @@ final class ContestoNexa {
             Registro.i(TAG, "contesto: aviso de Lurveta (" + (urgente ? "urgente" : "quiere hablar") + ")");
             ManosNexa mm = ManosNexa.viva;
             if (urgente) {
-                boolean salio = notificar(c, 41100 + (quien.hashCode() & 0xff), quien.equals(Ausencia.ALGUIEN) ? Ausencia.tituloUrgente(quien) : quien + " te escribió algo urgente por Lurveta", quien.equals(Ausencia.ALGUIEN) ? "Te escribió por Lurveta mientras estabas ocupado." : "Nexa le está contestando por ti.", true);
+                boolean salio = notificar(c, 41100 + (quien.hashCode() & 0xff), quien.equals(Ausencia.ALGUIEN) ? "Nexa: alguien dice que es urgente" : quien + " te escribió algo urgente por Lurveta", quien.equals(Ausencia.ALGUIEN) ? "Te escribió por Lurveta mientras estabas ocupado." : "Nexa le está contestando por ti.", true);
                 if (mm != null) mm.urgenteDeContesto(quien, "Lurveta", "", null);
                 else if (!salio) { Registro.w(TAG, "contesto: el aviso urgente de Lurveta no se pudo mostrar"); synchronized (ContestoNexa.class) { avisosVistos.remove(id); vistos(c); } }
             } else notificar(c, 41200 + (quien.hashCode() & 0xff), quien + " quiere hablar contigo", "Te escribió por Lurveta mientras estabas ocupado.", false);
