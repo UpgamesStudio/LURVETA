@@ -22,7 +22,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 3
       matrix:
-        tramo: ['70g', '71g', '24p', '16p', '22p', '19p', '27p', '17p', '18p', '21p', '40p', '37', '42']
+        tramo: ['27p', '73p', '19p', '72p', '22p', '74g', '18p', '21p', '37', '42', '17p', '16p', '40p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5

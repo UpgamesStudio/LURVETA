@@ -36,9 +36,10 @@ marca 'SE CREA HABLANDO' "$P" 40; $ADB logcat -c || true
 
 # 2. Se conectan: lo dice, y con «espera» no lo hace. La siguiente vez sí
 antes="$($ADB shell settings get system screen_brightness | tr -d '\r')"
+espera_n 'conversación: cerrada' 1 20; sleep 2      # con la charla anterior abierta Nexa lo deja para después, y está bien
 gancho "--es auto_audio 'cable|Audifonos|1'" 1
-espera_n 'panel: dice «Conectaste los audífonos: voy a bajar el brillo' 1 25
-gancho "--es oido 'espera'" 6
+espera_n 'panel: dice «Conectaste los audífonos: voy a bajar el brillo' 1 30; oye_ya 24
+echo "digo espera: $($ADB shell date +%H:%M:%S | tr -d '\r')"; gancho "--es oido 'espera'" 8
 echo "brillo con espera: $antes $($ADB shell settings get system screen_brightness | tr -d '\r')"
 gancho "--es oido 'gracias'" 2
 marca 'ESPERA' "$P" 30; $ADB logcat -c || true
@@ -75,9 +76,12 @@ gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé' 1 25
 gancho "--es oido 'gracias'" 3
 gancho "--es ubica_prueba '4.638100,-74.076100,12'" 1; gancho "--es auto_lugar 1" 1
-espera_n 'panel: dice «Saliste de la casa. ¿Le escribo a Nati' 1 25; sleep 1; foto e19-12-pregunta; sleep 5
+espera_n 'panel: dice «Saliste de la casa. ¿Le escribo a Nati' 1 25; sleep 1; foto e19-12-pregunta; oye_ya 16
 echo "envíos sin contestar: $($ADB logcat -d -s ManosNexa | grep -c 'paso: whatsapp\|enviado y comprobado')"
 gancho "--es oido 'no'" 5
+echo "a secas, tomó el no: $($ADB logcat -d -s ManosNexa | grep -c 'Listo, esta vez no')"
+if ! $ADB logcat -d -s ManosNexa | grep -q 'Listo, esta vez no'; then decir 'nexa no' 5; echo "con nexa delante, tomó el no: $($ADB logcat -d -s ManosNexa | grep -c 'Listo, esta vez no')"; fi
+timeout 20 $ADB logcat -d -s ManosNexa | grep -iE 'panel:|conversación' | tail -n 14 || true
 echo "envíos con no: $($ADB logcat -d -s ManosNexa | grep -c 'paso: whatsapp\|enviado y comprobado')"
 gancho "--es oido 'gracias'" 2
 marca 'PREGUNTA SIEMPRE' "$P" 50; $ADB logcat -c || true
@@ -89,8 +93,12 @@ gancho "--es oido 'sí'" 1
 espera_n 'panel: dice «Listo, la guardé. La próxima vez que se conecte al bluetooth del carro' 1 25
 gancho "--es oido 'gracias'" 3
 gancho "--es auto_audio 'bluetooth|Toyota Corolla|1'" 1
-espera_n 'panel: dice «Se conectó «Toyota Corolla». ¿Es tu carro' 1 25
-gancho "--es oido 'sí'" 1
+espera_n 'panel: dice «Se conectó «Toyota Corolla». ¿Es tu carro' 1 25; sleep 1; foto e19-14-es-tu-carro; oye_ya 16
+echo "carro, digo sí a secas: $($ADB shell date +%H:%M:%S | tr -d '\r')"; gancho "--es oido 'sí'" 4; foto e19-15-tras-el-si
+echo "carro, lo tomó a secas: $($ADB logcat -d -s ManosNexa | grep -c 'paso: Listo, ya lo conozco')"
+if ! $ADB logcat -d -s ManosNexa | grep -q 'paso: Listo, ya lo conozco'; then echo "carro, digo nexa sí"; decir 'nexa sí' 4; fi
+echo "carro, lo tomó al final: $($ADB logcat -d -s ManosNexa | grep -c 'paso: Listo, ya lo conozco')"
+timeout 20 $ADB logcat -d -s ManosNexa | grep -iE 'panel:|conversación|automáticas' | tail -n 25 || true
 espera_n 'panel: dice «Estás en el carro: voy a subir el brillo' 1 40
 espera_n 'programada: la hago ahora' 1 30; sleep 3
 gancho "--es auto_audio 'bluetooth|Toyota Corolla|0'" 3

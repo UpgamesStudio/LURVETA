@@ -30,8 +30,8 @@ marca 'AL DIA' "$P" 60
 gancho "--es pase_borrar 1" 1; gancho "--es auto_borrar 1" 1
 decir 'nexa trae mis rutinas' 1; espera_n 'Primero, en el celular que las tiene' 1 25; gancho "--es oido 'gracias'" 3
 curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba/otro?haz=tiene&tramposo=1" > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n 'Algo no cuadra' 1 40; gancho "--es oido 'gracias'" 3
-otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; gancho "--es oido 'uno uno uno uno uno uno'" 3; gancho "--es oido 'dos dos dos dos dos dos'" 3; gancho "--es pase_estado 1" 1; gancho "--es oido 'gracias'" 2
-otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; N=$(num); gancho "--es oido '$N'" 1; espera_n 'pase: el número coincide' 1 20; otro pasarlas > /dev/null
+otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 1 40; oye_ya 20; gancho "--es oido 'uno uno uno uno uno uno'" 1; espera_n 'Ese no es. Mira' 1 15; oye_ya 24; gancho "--es oido 'dos dos dos dos dos dos'" 3; gancho "--es pase_estado 1" 1; gancho "--es oido 'gracias'" 2
+otro tiene > /dev/null; decir 'nexa trae mis rutinas' 1; espera_n '¿Qué número te muestra' 2 40; oye_ya 20; N=$(num); gancho "--es oido '$N'" 1; espera_n 'pase: el número coincide' 1 20; otro pasarlas > /dev/null
 espera_n 'panel: dice «Listo. Tienes 2 rutinas' 1 60; sleep 3; foto e27-05-nuevo; gancho "--es pase_estado 1" 1; gancho "--es oido 'listo'" 2
 marca 'LAS TRAE' "$P" 60
 echo "lo que el servidor alcanzó a leer: $(grep -c 'se lee algo: sí' "$S/servidor-prueba${SUFIJO}.txt") de $(grep -c 'PUT /nexus/rutinas' "$S/servidor-prueba${SUFIJO}.txt")"; echo "en el registro: $($ADB logcat -d -s ManosNexa | grep 'pase:' | grep -ciE "nati|casa|$N")"

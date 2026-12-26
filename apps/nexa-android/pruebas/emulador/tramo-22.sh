@@ -56,7 +56,8 @@ marca 'CALLAR CON NEXA' "$F" 40
 # Con la conversación abierta, a mitad de lo que dice: «cállate» la calla en seco y no se vuelve a abrir sola
 decir 'nexa cuentame un dato curioso' 1
 espera_n 'panel: dice «El pulpo' 1 40
-gancho "--es oido 'cállate'" 1
+# mientras habla el micrófono de las órdenes está cerrado: en el celular le llega por «nexa, cállate»
+decir 'nexa cállate' 1
 espera_n 'panel: callada por la persona' 1 15
 sleep 10
 marca 'CALLAR MIENTRAS HABLA' "$F|panel: escuchando" 30
@@ -114,13 +115,13 @@ marca 'CHARLA DE FONDO' "$F|escucha:" 80
 n=0
 for t in 'y que paso con la novia de tu primo' 'apaga eso que no deja dormir' 'pasame el control de la tele' 'mi mama dice que apague el wifi'; do
   n=$((n+1)); decir "nexa sube el volumen" 1; espera_n 'conversación: abierta' $n 30
-  gancho "--es oido '$t'" 1; espera_n 'no es una orden clara' $n 12; sleep 1
+  sleep 1; echo "digo: $t $($ADB shell date +%H:%M:%S | tr -d '\r')"; gancho "--es oido '$t'" 1; espera_n 'no es una orden clara' $n 12; sleep 1
 done
 # Y llamándola pero sin decir qué: tampoco se va a buscar por los Ajustes algo que apagar
-gancho "--es oido 'nexa apaga eso que no deja dormir'" 1; espera_n 'No me dijiste qué apagar' 1 20
+decir 'nexa apaga eso que no deja dormir' 1; espera_n 'No me dijiste qué apagar' 1 20
 sleep 3
 echo "wifi tras la charla abierta: $(wifi)"
-marca 'CHARLA CON LA CONVERSACION ABIERTA' "$F" 40
+marca 'CHARLA CON LA CONVERSACION ABIERTA' "$F|panel: llegó|panel: eco|digo:" 50
 $ADB shell input keyevent 3; sleep 2
 reposo
 

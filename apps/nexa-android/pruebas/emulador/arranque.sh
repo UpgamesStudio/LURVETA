@@ -77,6 +77,17 @@ marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|pr
 apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return 0 ;; esac; done; echo "la pantalla no se apagó"; }
 foto() { timeout 15 $ADB exec-out screencap -p > "$S/$1.png" || true; }
+# oye_ya [segundos]: espera a que Nexa termine de hablar y abra el micrófono. Desde a772360 lo que llegue antes no se toma (en un
+# celular tampoco lo oiría). Si no lo abre, lo dice: hizo una pregunta y no se quedó oyendo.
+oye_ya() {
+  local i
+  for i in $(seq 1 "${1:-15}"); do
+    timeout 10 $ADB logcat -d -s ManosNexa | awk '/panel: dice/{o=0} /panel: escuchando/{o=1} END{exit !o}' && return 0
+    sleep 0.5
+  done
+  echo "NO ABRIÓ EL MICRÓFONO tras: $(timeout 10 $ADB logcat -d -s ManosNexa | grep -o 'panel: dice.*' | tail -1)"
+  return 0
+}
 # espera_n 'patrón' N [segundos]: espera a que el registro de Nexa tenga N líneas con ese patrón (sin adivinar tiempos)
 espera_n() {
   local i

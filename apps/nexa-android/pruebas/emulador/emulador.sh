@@ -17,6 +17,17 @@ mkdir -p "$S"
     # «70g» es lo mismo con la cuenta Gratis
     *[pg]) QUIEN=com.lurveta.nexa.app; CUAL=Nexa-publica.apk; B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden"; export NEXA_PLAN=avanzado; case "$T" in *g) NEXA_PLAN=gratis;; esac
         perl -pe 's#com\.lurveta\.nexa/\.#com.lurveta.nexa/com.lurveta.nexa.#g; s/com\.lurveta\.nexa(?![.\w])/com.lurveta.nexa.app/g; s#com\.lurveta\.nexa\.app/\.MainActivity#com.lurveta.nexa.app/com.lurveta.nexa.MainActivity#g' "$DIR/tramo-${T%[pg]}.sh" > "$RUNNER_TEMP/tramo-$T.sh"
+        # La pública, la primera vez que se abre, pregunta «¿Cuándo quieres que te oiga?» y no deja pasar sin escoger. En los tramos que miran
+        # la app por dentro se escoge antes «Solo si toco la burbuja», como lo haría la persona (sin red, para que el sitio no saque la sesión de prueba)
+        case "$T" in 16p|17p|40p|74g)
+          eval "$(declare -f preparar | sed '1s/preparar/preparar_base/')"
+          preparar() {
+            preparar_base; $ADB shell "svc wifi disable; svc data disable" > /dev/null 2>&1; sleep 3
+            $ADB shell am start -W -n $QUIEN/com.lurveta.nexa.MainActivity > /dev/null 2>&1; sleep 18; foto "$T-micro"; gancho "--es web 'toca:solo si toco'" 1; gancho "--es web toca:seguir" 5; foto "$T-tras-escoger"
+            $ADB shell input keyevent 3; $ADB shell "svc wifi enable; svc data enable" > /dev/null 2>&1; sleep 5
+            $ADB shell "$B --es api http://10.0.2.2:8787 --es token prueba --es usuario prueba" > /dev/null 2>&1; sleep 3; $ADB logcat -c || true
+          };;
+        esac
         # Chrome sin su bienvenida, para ver la página que Nexa abre
         $ADB shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome' || true
         . "$RUNNER_TEMP/tramo-$T.sh";;

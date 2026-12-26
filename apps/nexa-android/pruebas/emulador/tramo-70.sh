@@ -10,12 +10,16 @@ $ADB shell appops set com.lurveta.nexa MANAGE_EXTERNAL_STORAGE allow || true; $A
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 curl -s -H 'Authorization: Bearer prueba' http://localhost:8787/nexus/app/plan | grep -oE '"plan":"[a-z]+","hasta"|"incluida":(true|false)' | sort | uniq -c
 echo "=== CUENTA GRATIS ==="
-# oferta NOMBRE 'frase' foto 'gancho de estado' ['respuesta previa' 'lo que se espera antes de ella']
+# oferta NOMBRE 'frase' foto 'gancho de estado' ['respuesta previa' 'lo que preguntaría antes de decir el plan']
 oferta() {
   $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; decir "nexa $2" 1
-  [ -n "${5:-}" ] && { espera_n "$6" 1 30; gancho "--es oido '$5'" 1; }
+  # Si dice el plan de una vez, no se le contesta nada; si primero prepara y pregunta, se le contesta y queda anotado
+  [ -n "${5:-}" ] && { espera_n "$6\|panel: dice «.*\($OF\)" 1 30; $ADB logcat -d -s ManosNexa | grep -q "panel: dice «.*\($OF\)" || { echo "$1, preparó y preguntó antes de decir el plan"; espera_n "$6" 1 10; gancho "--es oido '$5'" 1; }; }
   espera_n "panel: dice «.*\($OF\)" 1 25; sleep 2; foto "$3"
   echo "$1, lo dijo: $($ADB logcat -d -s ManosNexa | grep -c "panel: dice «.*\($OF\)")"
+  # ¿Hay botón para ver el plan? Lo que Android ve en todas las ventanas, y si salió hoja
+  $ADB shell "uiautomator dump --windows /sdcard/o.xml" > /dev/null 2>&1 || true
+  echo "$1, botón: $($ADB shell cat /sdcard/o.xml 2> /dev/null | grep -ciE 'ver (premium|avanzado)'), hoja: $($ADB logcat -d -s ManosNexa | grep -cE "panel: hoja .*(viene con|encargo largo)|panel: página «sin plan»")"; $ADB shell rm -f /sdcard/o.xml
   gancho "--es oido 'no'" 3; [ -n "$4" ] && gancho "--es $4 1" 1; gancho "--es oido 'gracias'" 2
   echo "$1, tras el «no» insistió: $(( $($ADB logcat -d -s ManosNexa | grep -c "panel: dice «.*\($OF\)") - 1 ))"
   marca "$1" "$P" 40
