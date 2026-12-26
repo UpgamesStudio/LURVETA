@@ -1,0 +1,42 @@
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+aviso de @beto: lo dijo sola a los 107 s
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 46 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+miradas al servidor antes de tocar nada: 1
+aviso de @carla: lo dijo sola a los 2 s
+bloqueado: avisó 1, contó de quién 0
+llegó el segundo, aún bloqueado: miradas con aviso 2
+al desbloquear: dani 0, eva 0, juntos 0
+timbre: Ringer mode:  - mode (internal) = NORMAL - mode (external) = NORMAL 
+en silencio, @fabio: en voz 1, notificaciones 0
+al quitar el silencio, @fabio: en voz 1, notificaciones 0
+empieza a esperar bloqueado: 17:00:00
+ya pasó: 17:11:00, notificaciones 0
+tras once minutos bloqueado, @gina: en voz 1
+otra cuenta: oyó lo de la primera 1, dijo avisos sin haberlos prendido 0, miradas al servidor 0
+aviso de @julia: no lo dijo en 190 s
+vuelve la primera cuenta: en voz 0, la que esperaba de antes 0
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 46 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+aviso de @elena: no lo dijo en 200 s
+miradas al servidor con los avisos apagados: 0
+antes de actualizar, sesión cerrada: avisos en voz true 
+archivo de las cuentas: 0
+aviso de @kevin: no lo dijo en 190 s
+actualizó con la sesión cerrada: en voz 0, miradas al servidor 0, ajuste false 
+✓ sin forzar nada, dice el aviso sola en menos de tres minutos, y una vez
+✓ el celular se reinició de verdad, y Nexa volvió encendida
+✓ tras reiniciar, sin abrir la app, sigue avisando
+✓ tras reiniciar no repite el de antes
+✓ bloqueado: avisa que hay algo, sin decir de quién
+✗ al desbloquear dice los dos que esperaban, cada uno una sola vez
+✗ en silencio no lo dice en voz alta
+✓ un aviso que llegó en silencio no se pierde: queda en una notificación o lo dice después
+✓ un aviso que espera más de diez minutos con el celular bloqueado no se pierde
+✗ si entra otra cuenta, no oye lo de la anterior
+✓ si entra otra cuenta, los avisos en voz no vienen prendidos
+✓ apagados, tras reiniciar siguen apagados
+✗ al volver la primera cuenta, sus avisos siguen prendidos
+✓ la prueba de actualizar partió bien: avisos prendidos, sesión cerrada y sin el archivo de las cuentas
+✓ actualizar con la sesión cerrada: quien entra encuentra los avisos apagados
+TRAMO 76p: 11 bien · 4 mal

@@ -1,0 +1,52 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+aviso nuevo de @beto
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321425797: 1
+aviso nuevo de @carla
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321441621: 1
+aviso nuevo de @dani
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321611514: 1
+aviso nuevo de @eva
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321611514: 2
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321611514: 2
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321611514: 2
+aviso nuevo de @fabio
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798321737820: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 0
+aviso nuevo de @gina
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322043912: 1
+aviso nuevo de @hugo
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798322305788: 1
+aviso nuevo de @ines
+aviso nuevo de @julia
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798323543399: 0
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798323543399: 0
+aviso nuevo de @elena
+GET /nexus/app/version versión="20" (nada)
+aviso nuevo de @kevin
+GET /nexus/app/version versión="20" (nada)
