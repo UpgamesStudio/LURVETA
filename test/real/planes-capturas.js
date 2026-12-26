@@ -31,7 +31,7 @@ const BLOG = (i) => ({ id: `e${i}`, blogId: `b${i}`, titulo: `Guía ${i}`, resum
 
 async function abrir(b, web, vp, o = {}) {
   const op = { sesion: false, chat: () => [200, { ok: true, texto: 'Encontré tres juegos que funcionan sin conexión. Empieza por el primero.', items: [{ id: ID(1) }, { id: ID(2) }, { id: ID(8) }] }], items: ITEMS, ...o };
-  const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', ...(vp.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
+  const ctx = await b.newContext({ viewport: vp, serviceWorkers: 'block', deviceScaleFactor: 2, locale: 'es-CO', timezoneId: 'America/Bogota', ...(vp.width < 600 ? { isMobile: true, hasTouch: true } : {}) });
   await ctx.addInitScript(([s]) => {
     try {
       localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
@@ -50,6 +50,7 @@ async function abrir(b, web, vp, o = {}) {
     if (U.hostname === 'res.cloudinary.com') return r.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS' };
     const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
+    if (['fonts.googleapis.com', 'fonts.gstatic.com'].includes(U.hostname)) return r.continue();
     if (api === null) return r.abort();
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     const p = api.split('?')[0];
@@ -106,22 +107,23 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
   const beneficios = [pub.textos.premium, 'Nexa con el modelo más potente', ...(crea ? [`Nexa te hace ${crea} en su app para Android. Gastan de tu uso de Nexa`] : []), ...trozo('const BENEFICIOS_PASE = ', '\n]')];
   console.log(JSON.stringify({ planes, beneficios })); console.log(JSON.stringify(nexaPremium));
   const catalogo = { success: true, paquetes: [], nexaPremium, nexaTarifa: tarifa, beneficios, planes };
-  const en = h => new Date(Date.now() + h * 36e5).toISOString(), uso = { nombre: 'Tu uso de Nexa', plan: 'premium', queda: 64, primero: { id: '3h', queda: 64, reinicio: en(2) }, limites: [{ id: '3h', nombre: 'de estas 3 horas', queda: 64, reinicio: en(2) }, { id: 'semana', nombre: 'de esta semana', queda: 82, reinicio: en(60) }], mano: {} };
+  const H = 36e5, bog = Date.now() - 5 * H, v3 = new Date((Math.floor(bog / (3 * H)) + 1) * 3 * H + 5 * H).toISOString(), lunes = (() => { const d = new Date(bog); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7)); return new Date(+d + 5 * H).toISOString(); })();
+  const uso = { nombre: 'Tu uso de Nexa', plan: 'premium', queda: 64, primero: { id: '3h', queda: 64, reinicio: v3 }, limites: [{ id: '3h', nombre: 'de estas 3 horas', queda: 64, reinicio: v3 }, { id: 'semana', nombre: 'de esta semana', queda: 82, reinicio: lunes }], mano: {} };
   const cuota = { ok: true, premium: true, uso, lurs: { ...tarifa, activo: false, disponibles: 2480 } };
-  const miPlan = { success: true, plan: { id: 'pase30', nombre: 'Premium 30 días', dias: 30, diasRestantes: 21, hasta: en(21 * 24) }, academy: { activo: true }, recordatorio: true };
   const dir = CAPT; fs.mkdirSync(dir, { recursive: true });
-  for (const [nom, alto] of [['', 844], ['-entera', 2600]]) {
+  const una = async (alto, f) => {
     const { ctx, p } = await abrir(b, web, { width: 390, height: alto }, { sesion: true, catalogo, cuota });
-    await p.addStyleTag({ content: '*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}' });
-    const foto = async n => p.screenshot({ path: path.join(dir, n + nom + '.png'), fullPage: true });
-    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(2200); await foto('1-planes');
-    await p.evaluate(() => document.querySelector('#v3app [data-a="eco2"][data-k="planes"]')?.click()); await espera(1800); await foto('2-elige-tu-plan');
-    await p.evaluate(() => { const x = [...document.querySelectorAll('#v3app main *')].find(e => !e.children.length && /^Qué incluye$/.test(e.textContent.trim())); x?.scrollIntoView({ block: 'start' }); }); await espera(500); await p.screenshot({ path: path.join(dir, '3-que-incluye' + nom + '.png') });
-    console.log(await p.evaluate(() => document.querySelector('#v3app main')?.innerText.slice(0, 1500)));
-    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(1500);
-    await p.evaluate(() => document.querySelector('#v3app [data-a="eco2"][data-k="nexa-mensajes"]')?.click()); await espera(1800); await foto('4-tu-uso-de-nexa');
-    console.log(await p.evaluate(() => document.querySelector('#v3app main')?.innerText.slice(0, 900)));
+    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(2200); await p.evaluate(() => document.fonts.ready); await espera(600);
+    await f(p, n => p.screenshot({ path: path.join(dir, n + '.png') }));
+    console.log('LETRA', await p.evaluate(() => [...document.fonts].filter(x => x.status === 'loaded').map(x => x.family).join()));
     await ctx.close();
-  }
+  };
+  const toca = async (p, k) => { await p.evaluate(x => document.querySelector(`#v3app [data-a="eco2"][data-k="${x}"]`)?.click(), k); await espera(2000); };
+  await una(844, async (p, foto) => {
+    await foto('1-tarjeta-premium');
+    await p.evaluate(() => { const e = document.querySelector('#v3app .v3-hs'); e.scrollLeft = e.scrollWidth; }); await espera(700); await foto('2-tarjeta-avanzado');
+  });
+  await una(1400, async (p, foto) => { await toca(p, 'planes'); await foto('3-elige-tu-plan-y-que-incluye'); });
+  await una(844, async (p, foto) => { await toca(p, 'nexa-mensajes'); await foto('4-tu-uso-de-nexa'); });
   await b.close(); web.cerrar();
 })().catch(e => { console.error(e); process.exit(1); });
