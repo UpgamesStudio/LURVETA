@@ -28,6 +28,7 @@ const rateLimit = require('express-rate-limit');
 const Buscador = require('../modulos/nexus/buscador');
 const Limites = require('../modulos/limites');
 const dueno = require('../modulos/dueno');
+const Bolsa = require('../modulos/nexus/bolsa'), PlanApp = require('../modulos/nexus/planApp');
 
 const encendida = (env = process.env) => env.NEXA_CASA === '1';
 const cuentas = (env = process.env) => String(env.NEXA_CASA_CUENTAS || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -47,19 +48,27 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
         logger.error(`[casa] ${req.method} ${req.route?.path}: ${e.message}`); res.status(500).json({ success: false, code: 'FALLO', error: 'No se pudo. Inténtalo otra vez.' }); } };
     const yo = [verificarToken], paga = [verificarToken, conPlan], jefe = [verificarToken, soloDueno], U = req => req.usuario;
 
+    // «Tu uso de Nexa»: para empezar tiene que quedar algo; lo que gasta cada paso se suma mientras trabaja y nunca lo corta a la mitad.
+    // `mes` lo traen los límites de un plan: el dueño, en su versión de prueba, no gasta.
+    const cuentaDe = usuario => Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean();
+    const conUso = async (req, res, next) => {
+        try { if (!Bolsa.activa() || !(req.limites?.mes > 0) || await Bolsa.hayUso(req.usuario, await cuentaDe(req.usuario))) return next(); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); return res.status(503).json({ success: false, code: 'FALLO', error: 'No se pudo. Inténtalo otra vez.' }); }
+        res.status(402).json({ success: false, code: 'IA_LIMITE', error: 'Se acabó tu uso de Nexa por ahora. Espera a que se renueve para este encargo.' });
+    };
+    const gasta = async (usuario, micro) => { if (!Bolsa.activa() || !(micro > 0)) return; try { if ((await derecho(usuario))?.mes > 0) await Bolsa.gastar(usuario, await cuentaDe(usuario), micro); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); } };
     app.get('/casa', ...yo, h(async r => { const l = await derecho(U(r), r); return { puede: !!l, limites: l, llevas: await F.llevaMes(U(r)), apagada: await F.apagada(U(r)) || await F.apagada(F.TODAS), casas: await F.casas(U(r)), topes: F.TOPES }; }));
     app.delete('/casa', ...yo, h(async r => { await F.borrarTodo(U(r)); }));
     app.put('/casa/interruptor', ...yo, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(U(r), r.body.apagada); return { apagada: r.body.apagada }; }));
     app.post('/casa/equipos', ...paga, h(async r => ({ casa: await F.crearCasa(U(r), r.body?.nombre) })));
     app.delete('/casa/equipos/:id', ...yo, h(async r => { await F.anularCasa(U(r), r.params.id); }));
-    app.post('/casa/encargos', ...paga, h(async r => {
+    app.post('/casa/encargos', ...paga, conUso, h(async r => {
         if (!(await Limites.permitir(`casa:nuevos:${U(r)}`, [[DIA, NUEVOS_DIA]]))) throw new F.Fallo(429, 'MUCHOS_HOY', 'Por hoy ya van muchos encargos. Mañana seguimos.');
         return { encargo: await F.encargar(U(r), r.body || {}, r.limites) };
     }));
     app.get('/casa/encargos', ...yo, h(async r => ({ ahora: new Date(), encargos: await F.lista(U(r), typeof r.query.desde === 'string' ? r.query.desde : null) })));
     app.get('/casa/encargos/:id', ...yo, h(async r => ({ encargo: await F.ver(U(r), r.params.id) })));
     app.delete('/casa/encargos/:id', ...yo, h(async r => { await F.borrar(U(r), r.params.id); }));
-    for (const que of ['pausar', 'seguir', 'cancelar']) app.post(`/casa/encargos/:id/${que}`, ...(que === 'seguir' ? paga : yo), h(async r => ({ encargo: await F.mover(U(r), r.params.id, que) })));
+    for (const que of ['pausar', 'seguir', 'cancelar']) app.post(`/casa/encargos/:id/${que}`, ...(que === 'seguir' ? [...paga, conUso] : yo), h(async r => ({ encargo: await F.mover(U(r), r.params.id, que) })));
     app.post('/casa/encargos/:id/permiso', ...paga, h(async r => ({ encargo: await F.responder(U(r), r.params.id, r.body || {}) })));
     app.get('/casa/archivos/:id', ...yo, h(async (r, res) => {
         const a = await F.archivoDe(U(r), r.params.id);
@@ -88,6 +97,7 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
         let e = await F.seguir(r.casa, r.params.id, r.body?.ficha); const v = C.limpiarVista(r.body?.vista);
         if (v) e = await F.vio(e, [v.url, ...v.enlaces.map(x => x.u)].filter(Boolean));
         const archivos = await F.Archivo.find({ encargo: e._id }).select('nombre').lean(), { accion: a, uso } = await C.pensar(e, v, archivos);
+        await gasta(e.usuario, uso.microUsd);
         e = await F.seguir(r.casa, r.params.id, r.body.ficha, uso, { entrega: ['fin', 'no_puedo'].includes(a?.accion) });   // lo gastado se cuenta aunque la acción no sirva
         if (!a) return { sigue: true, espera: 20 };
         switch (a.accion) {

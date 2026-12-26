@@ -119,3 +119,20 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
 | `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
 | `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
+
+## «Tu uso de Nexa» (NEXA_BOLSA)
+
+Un solo cupo por persona, contado por lo que cuesta cada respuesta (`modulos/nexus/bolsa.js`). Apagado mientras `NEXA_BOLSA` no sea `1`:
+sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la variable; no hay datos que migrar.
+
+- **Puntos.** 100 = un mensaje típico (3.700 tokens de entrada y 350 de salida) con el modelo del plan. No son Lurs. Tipos de modelo y
+  precios: `PRECIOS` en el mismo archivo; hay que revisarlos si cambia la tarifa del proveedor.
+- **Topes.** Cada 3 horas y por semana, en las mismas ventanas de `Derechos.NEXA_PREMIUM`. Después siguen los créditos comprados y los Lurs.
+- **Asistencia.** Gasta la mitad y como mucho media bolsa; lo que no cabe se cuenta en dinero, hasta `NEXA_BOLSA_ASISTENCIA_USD` al día. Si la
+  base falla, la ayuda sigue sin contarse. La versión de prueba del dueño conserva los topes de antes.
+- **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Con la bolsa, páginas,
+  modelos y documentos pasan a Premium (siguen con `existe: false`). Un encargo empezado no se corta si la bolsa se acaba.
+- **Mano y cámara.** `POST /nexus/uso/mano { id, minutos, asistencia? }` al empezar cada tramo → `{ puede, quedan? }`.
+- **Devolución.** Cada reserva guarda su ventana y su semana, y vuelve ahí una sola vez. Las que nadie cerró se devuelven solas.
+- **Quien ya había pagado** conserva los topes por mensaje de antes si le convienen más, hasta donde ya tenía pagado.
+- **Lo que ve la app.** `GET /nexus/cuota` trae `uso` (porcentajes y renovación) y mantiene los campos anteriores en mensajes típicos.

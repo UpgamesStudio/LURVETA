@@ -74,7 +74,7 @@
   const conAcademy = () => !!E.c?.planes?.some(p => p.academy);
   // Nexa con Premium: dos límites (sale del servidor: /tienda/catalogo → nexaPremium)
   const nx3h = () => Number(E.c?.nexaPremium?.cada3h) || 50, nxSem = () => Number(E.c?.nexaPremium?.semana) || 700;
-  const nxTexto = () => `${nx3h()} mensajes de Nexa cada 3 horas (hasta ${nxSem()} por semana)`;
+  const nxTexto = () => (E.c?.nexaPremium?.bolsa && E.c.nexaPremium.texto) || `${nx3h()} mensajes de Nexa cada 3 horas (hasta ${nxSem()} por semana)`;
   const corto = p => { const n = { 7: 'Semanal', 30: 'Mensual', 365: 'Anual' }[p.dias] || p.nombre.replace(/^Premium\s*/, '') || p.nombre; return p.avanzado ? `Avanzado ${n.toLowerCase()}` : n; };
   const mejorValorDe = planes => mejorValor(planes.filter(p => !p.avanzado));
   const yLista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || '');

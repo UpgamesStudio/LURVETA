@@ -23,7 +23,9 @@ const NEXA_PREMIUM = Object.freeze([
     // 1970-01-05 era lunes: + desfase de Colombia → la semana empieza el lunes a las 00:00 (hora de Colombia)
     Object.freeze({ id: 'semana', nombre: 'por semana', ms: 7 * 864e5, max: ent(process.env.IA_PREMIUM_SEMANA, 700, 20), desfase: 4 * 864e5 + BOGOTA }),
 ]);
-const nexaPremiumTexto = () => `${NEXA_PREMIUM[0].max} mensajes de Nexa cada 3 horas (hasta ${NEXA_PREMIUM[1].max} por semana)`;
-const nexaPremiumPublico = () => ({ cada3h: NEXA_PREMIUM[0].max, semana: NEXA_PREMIUM[1].max, texto: nexaPremiumTexto() });
+const bolsa = () => { const B = require('./nexus/bolsa'); return B.activa() ? B : null; };   // «Tu uso de Nexa» (NEXA_BOLSA=1); aquí y no arriba: se necesitan entre los dos
+const nexaPremiumTexto = () => bolsa()?.texto() || `${NEXA_PREMIUM[0].max} mensajes de Nexa cada 3 horas (hasta ${NEXA_PREMIUM[1].max} por semana)`;
+const nexaPremiumPublico = () => { const B = bolsa(); if (!B) return deAntes(); const p = B.ajustes().planes, de = l => ({ cada3h: l.ventana / 100, semana: l.semana / 100 }); return { ...de(p.premium), texto: B.texto(), bolsa: true, gratis: de(p.gratis), avanzado: de(p.avanzado) }; };
+const deAntes = () => ({ cada3h: NEXA_PREMIUM[0].max, semana: NEXA_PREMIUM[1].max, texto: nexaPremiumTexto() });
 
 module.exports = { vigente, premium, academy, avanzado, premiumHasta, NEXA_PREMIUM, nexaPremiumTexto, nexaPremiumPublico };
