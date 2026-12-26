@@ -52,7 +52,7 @@ final class DatosNexa {
         ContestoNexa.releer();
         RecordatoriosNexa.programar(c);
         AutomaticasNexa.releer(c);
-        EncargosNexa.programar(c); CreadorNexa.programar(c);
+        EncargosNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c);
         ManosNexa v = ManosNexa.viva;
         if (v != null) v.olvidarMemoria();
         Registro.i("ManosNexa", "datos: cambió la cuenta; cada una con lo suyo");
@@ -66,7 +66,7 @@ final class DatosNexa {
         ContestoNexa.releer();
         RecordatoriosNexa.programar(c);
         AutomaticasNexa.releer(c);
-        EncargosNexa.programar(c); CreadorNexa.programar(c);
+        EncargosNexa.programar(c); CreadorNexa.programar(c); LuegoNexa.programar(c);
     }
 
     private static void vaciar(Context c) {

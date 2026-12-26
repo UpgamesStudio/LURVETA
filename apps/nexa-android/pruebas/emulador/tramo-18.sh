@@ -60,7 +60,7 @@ foto e18-02-abrir
 echo "delante: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9]*')"
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
-espera_n 'panel: dice «Hoy llevas 5' 1 25
+espera_n 'panel: dice «Hoy llevas 38' 1 25
 gancho "--es oido 'qué hay de nuevo en Lurveta'" 1
 espera_n 'panel: dice «De quienes sigues' 1 25
 gancho "--es oido 'gracias'" 3

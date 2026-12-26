@@ -128,7 +128,7 @@ public class ManosNexa extends AccessibilityService {
         if (ActualizarNexa.activa()) ui.postDelayed(revisarVersion, 20000);
         lurveta.arrancar();
         solas.arrancar();
-        EncargosNexa.programar(this); CreadorNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this);
+        EncargosNexa.programar(this); CreadorNexa.programar(this); LuegoNexa.programar(this); EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this);
         if (Ajustes.flotante(this)) panel.boton(true);
         llamadas = new LlamadasNexa(this);
         llamadas.revisar();
@@ -1102,6 +1102,14 @@ public class ManosNexa extends AccessibilityService {
         } catch (Exception e) { espera = null; }
     }
 
+    /** Con el borrador leído: «déjala para las 6», «más tarde». El paso que sigue, o null si no habla de otra hora. */
+    private String aOtraHora(String t) {
+        String[] dia = new String[1]; long h = Luego.enVezDeSi(t, System.currentTimeMillis(), java.util.TimeZone.getDefault(), dia);
+        if (h > 0) return "[" + Ordenes.paso("luego_dejar", "cuando", String.valueOf(h)) + "]";
+        if (h != -2) return null;
+        esperar("luego", "hora", null, null, dia[0]); return "[" + Ordenes.paso("decir", "texto", "¿A qué hora la dejo?") + "]";
+    }
+
     /** Lo que la persona pide, escrito o dicho: orden directa, pregunta para Nexa o tarea que Nexa piensa. */
     boolean pedir(String texto) { return pedir(texto, false); }
 
@@ -1197,6 +1205,7 @@ public class ManosNexa extends AccessibilityService {
                         return ordenar(new JSONArray().put(p).toString());
                     }
                     if (falta.equals("confirmar")) {
+                        if (Luego.enVezDeSi(t, System.currentTimeMillis(), java.util.TimeZone.getDefault(), new String[1]) != 0) { publicacion = lurveta.entregarGuia(); if (publicacion != null) return ordenar(aOtraHora(t)); }
                         String cambia = EnLurveta.cambia(l);
                         if (!cambia.isEmpty()) { esperar("guia", cambia, null, null, ""); return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", cambia.equals("titulo") ? "¿Cuál título le pongo?" : cambia.equals("categoria") ? "¿Qué es: juego, mod, app, software, ajustes, optimización o video?" : cambia.equals("archivo") ? "¿Qué archivo publico?" : cambia.equals("portada") ? "¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada»." : "¿Qué descripción le pongo?")).toString()); }
                         if (Limites.siClaro("publicar", l) || l.matches("(?:asi )?esta bien|publica(?: ya| asi)?")) {
@@ -1271,6 +1280,18 @@ public class ManosNexa extends AccessibilityService {
                     throw new IllegalStateException("pedido nuevo");
                 }
                 // 0.7, láminas 13 y 15: «¿cuál es?», «mejor 200»
+                if ("luego".equals(e.optString("tipo"))) {
+                    String falta = e.optString("falta");
+                    if (l.matches("^(?:no|nada|cancela|cancelar|olvidalo|dejalo|ya no|mejor no)\\b.{0,25}$")) { publicacion = null; return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", falta.equals("cual") ? "Listo." : "Listo, no la publico.")).toString()); }
+                    if (falta.equals("cual")) { if (Ordenes.entender(t) != null) throw new IllegalStateException("pedido nuevo"); return ordenar(new JSONArray().put(new JSONObject(e.optString("texto")).put("de", t.replaceAll("(?i)^(?:la de |la |el |de )+", ""))).toString()); }
+                    if (publicacion != null) {
+                        if (falta.equals("si") && l.matches("^(?:si|claro|dale|hazlo|hagale|listo|ok|okay|bueno|de una|perfecto|esta bien|dejal[oa]|asi)\\b.{0,30}$")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "luego_dejar").put("cuando", Long.parseLong(e.optString("texto")))).toString());
+                        if (falta.equals("si") && l.matches("^(?:publical[oa] ya|publica ya|mejor ya|de una vez|ahora mismo|ya mismo)\\b.{0,20}$")) { esperar("publicar", "confirmar", null, null, ""); return ordenar("[{\"tipo\":\"decir\",\"texto\":\"¿La publico ahora?\"}]"); }
+                        if (falta.equals("hora")) { long h = Luego.hora(t, e.optString("texto"), System.currentTimeMillis(), java.util.TimeZone.getDefault()); if (h > 0) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "luego_dejar").put("cuando", h)).toString()); }
+                        String k = aOtraHora(t); if (k != null) return ordenar(k);
+                    }
+                    publicacion = null; throw new IllegalStateException("pedido nuevo");
+                }
                 if ("creador".equals(e.optString("tipo"))) { String sigue = CreadorNexa.respuesta(e, t, l); if (sigue != null) return ordenar(sigue); throw new IllegalStateException("pedido nuevo"); }
                 // 0.7, lámina 14: «¿lo empiezo?», «¿qué le cambio?», «¿te lo busco ahora?», «¿lo borro?»
                 if ("encargo".equals(e.optString("tipo"))) {
@@ -1371,8 +1392,9 @@ public class ManosNexa extends AccessibilityService {
                 // La línea de emergencias: con el «sí» queda en el marcador; pedir ayuda otra vez es un pedido nuevo
                 if (linea && l.matches(EmergenciaNexa.SI_MARCA)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
                 if (l.matches("^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no)\\b.*") && !(apaga && l.matches(".*\\b(?:pantalla|musica|linterna)\\b.*"))) {
+                    boolean guardada = publica && publicacion != null && publicacion.has("luego");
                     if (publica) publicacion = null;
-                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
+                    return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", guardada ? "Listo, no la publico. Sigue guardada; di «publica la que tengo lista» cuando quieras." : publica ? "Listo, no publico nada" : apaga ? "Listo, no apago nada" : linea ? "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda" : "mirar".equals(e.optString("falta")) ? "Listo, lo dejo así. No envié la foto" : "Listo, no envío nada")).toString());
                 }
                 if (linea) throw new IllegalStateException("pedido nuevo");      // ni sí ni no: lo que dijo se toma como un pedido nuevo
                 if ("confirmar".equals(e.optString("tipo"))) {
@@ -1395,7 +1417,8 @@ public class ManosNexa extends AccessibilityService {
                     String falta = e.optString("falta");
                     // Un «sí» corto. «Publica otra cosa…» es un pedido nuevo, no la confirmación de este borrador
                     boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto|declaro|lo declaro)\\b.{0,40}$") || l.matches("^publica(?: ya| eso| ahora)?$");
-                    if (falta.equals("archivo")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar").put("orden", e.optString("texto")).put("archivo", t)).toString());
+                    if (falta.equals("archivo")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar").put("orden", e.optString("texto")).put("archivo", t).put("cuando", e.optString("app").isEmpty() ? 0 : Long.parseLong(e.optString("app")))).toString());
+                    if (falta.equals("confirmar") && publicacion != null) { String k = aOtraHora(t); if (k != null) return ordenar(k); }
                     if (si && publicacion != null) {
                         if (falta.equals("confirmar") && publicacion.optBoolean("requiereDeclaracion")) {
                             esperar("publicar", "declarar", null, null, null);
@@ -2175,7 +2198,7 @@ public class ManosNexa extends AccessibilityService {
                 return new Hecho(tipo, true, (subir ? "Subí el volumen" : "Bajé el volumen") + (queda >= 0 ? " al " + queda + " por ciento" : ""));
             }
             case "brillo": return brillo(a);
-            case "publicar": return publicar(a.optString("orden"), a.optString("archivo"));
+            case "publicar": return publicar(a.optString("orden"), a.optString("archivo"), a.optLong("cuando"));
             case "publicar_subir": return publicarSubir(a.optBoolean("declara"));
             case "video": return video(texto, a.optString("app"));
             case "bloquear":
@@ -2261,6 +2284,8 @@ public class ManosNexa extends AccessibilityService {
             }
             case "encargo": return EncargosNexa.hacer(this, a);
             case "creador": return CreadorNexa.hacer(this, a);
+            case "luego": return LuegoNexa.hacer(this, a);
+            case "luego_dejar": { JSONObject g = publicacion; publicacion = null; if (g == null) return new Hecho("luego", false, "Ya no tengo ese borrador. Pídemelo otra vez."); Hecho h = LuegoNexa.dejar(this, g, a.optLong("cuando")); if (!h.ok) { publicacion = g; esperar("luego", "hora", null, null, ""); } return h; }
             case "auto_crear": return solas.crear(a);
             case "auto_lista": return solas.lista();
             case "auto_cambia": return solas.cambia(a.optString("modo"), a.optString("cuando"));
@@ -2470,7 +2495,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.6, punto 24 (lo decidió él): esto no necesita la pantalla, pero es privado. Con el celular bloqueado pide desbloquear,
     // salvo que la persona haya encendido el interruptor (y ese solo se enciende con el celular desbloqueado).
     // Emergencia, linterna, hora, alarmas y el aviso de un recordatorio que suena quedan libres.
-    private static final String PRIVADO = "creador|encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
+    private static final String PRIVADO = "creador|luego|luego_dejar|encargo|mensajes|responder|camara|foto|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|ubicacion|lugares|lugar_guardar|lugar_quitar|emergencia_contacto|codigo|estafa|lurveta"
         // En la pública, oír, crear o borrar rutinas también: dicen a quién le escribes y dónde vives. Hacer una («buenas noches») sigue libre
         + (BuildConfig.PUBLICA ? "|rutinas|rutina_que|rutina_crear|rutina_agregar|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|aprendido|olvidar" : "");
 
@@ -2494,7 +2519,7 @@ public class ManosNexa extends AccessibilityService {
         if (oido != null && lo.matches(".*\\b(?:espera|esperate|espere|esperame|no|cancela|cancelalo|cancelar|para|detente|alto|todavia no|aun no|cambia|cambialo|borralo|quieto)\\b.*")) return -1;
         return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO)) ? -2 : 1;
     }
-    Hecho pideArchivos() { return publicar("", ""); }
+    Hecho pideArchivos() { return publicar("", "", 0); }
     /** Un paso que nace de un «sí» a algo que Nexa ofreció. */
     void ordenDeCuido(String paso) { paraPanel = true; if (!ordenar("[" + paso + "]")) paraPanel = false; }
     /** El texto de la app de delante, sin lo de Nexa, el inicio ni una app vetada (de esa no se lee nada). */
@@ -2559,7 +2584,7 @@ public class ManosNexa extends AccessibilityService {
         return new Hecho("privado", true, "Listo. Desde ahora te leo mensajes y uso agenda, cámara y ubicación aunque el celular esté bloqueado. Para quitarlo, di: «nexa, pide desbloquear»");
     }
 
-    private static final String SIN_DESBLOQUEAR = "creador|encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
+    private static final String SIN_DESBLOQUEAR = "creador|luego|encargo|lectura|noche|avisos|privado|info|volumen|brillo|media|linterna|bloquear|colgar|decir|capacidades|ajuste|emergencia|emergencia_contacto|mensajes|responder|camara|recordatorio|recordatorio_respuesta|agenda|recordatorio_quitar|recordatorio_deshacer|recordatorio_hecho|codigo|estafa|lurveta|ubicacion|lugar_guardar|lugar_quitar|lugares|rutina|rutina_crear|rutina_agregar|rutinas|rutina_que|rutina_borrar|rutinas_restaurar|auto_crear|auto_lista|auto_cambia|auto_carro|auto_ya|revisar";
 
     private boolean pantallaLista() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -2581,7 +2606,7 @@ public class ManosNexa extends AccessibilityService {
         // insistir en el PIN, y lo demás que había para contar espera a que acabe
         if (abriendo) { Registro.i(TAG, "desbloqueo: lo abrió la persona"); java.util.concurrent.CountDownLatch l = oyendoSecreto; if (l != null) l.countDown(); ui.postDelayed(() -> { if (pantallaLista()) alDesbloquear(); }, 15000); return; }
         solas.desbloqueo();
-        EncargosNexa.alVolver(this); CreadorNexa.alVolver(this);
+        EncargosNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
         if (u != null) { urgenteEspera = null; if (panel != null) panel.sinAparte(); ui.postDelayed(() -> { if (!ordenar(u)) urgenteEspera = u; }, 1200); return; }
@@ -6492,7 +6517,18 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** Busca el archivo, le pide el borrador a Nexa y lo lee en voz alta. No publica hasta que la persona diga que sí. */
-    private Hecho publicar(String orden, String archivo) {
+    /** Una que quedó para más tarde (LuegoNexa), otra vez a la espera de su «sí». */
+    void publicarGuardada(JSONObject g) { publicacion = g; esperar("publicar", "confirmar", null, null, "luego"); }
+    /** La pregunta que llega a su hora: espera a que terminen de hablar y entonces queda lista para el «sí». */
+    void preguntarCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final JSONObject g) { preguntarCuandoPueda(t, tj, g, SystemClock.uptimeMillis() + 300_000); }
+    private void preguntarCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final JSONObject g, final long hasta) {
+        ui.post(() -> {
+            if (ocupadaConVoz() || enLlamada()) { if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> preguntarCuandoPueda(t, tj, g, hasta), 3000); return; }
+            if (callado()) return;
+            publicarGuardada(g); proxima = tj; decirEnVoz(t);
+        });
+    }
+    private Hecho publicar(String orden, String archivo, long cuando) {
         publicacion = null;
         if (!veArchivos() && Build.VERSION.SDK_INT >= 30) {
             // Para encontrar un archivo por su nombre hace falta «Acceso a todos los archivos»: se abre su pantalla y se enciende
@@ -6510,14 +6546,14 @@ public class ManosNexa extends AccessibilityService {
         }
         if (!veArchivos()) return new Hecho("publicar", false, "Para buscar el archivo en tu teléfono, Android pide darle a Nexa «Acceso a todos los archivos». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez");
         String nombre = archivo == null ? "" : archivo.trim();
-        if (nombre.isEmpty()) { esperar("publicar", "archivo", null, null, orden); return new Hecho("publicar", false, "¿Qué archivo publico? Dime su nombre"); }
+        if (nombre.isEmpty()) { esperar("publicar", "archivo", null, cuando > 0 ? String.valueOf(cuando) : null, orden); return new Hecho("publicar", false, "¿Qué archivo publico? Dime su nombre"); }
         burbuja("Buscando " + corto(nombre));
         List<java.io.File> hallados = Publicar.buscar(nombre);
         if (hallados.isEmpty()) return new Hecho("publicar", false, "No encontré ningún archivo parecido a «" + corto(nombre) + "» en tu teléfono. Busqué en Descargas, Documentos y las demás carpetas");
         if (hallados.size() > 1) {
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < Math.min(3, hallados.size()); i++) b.append(i == 0 ? "" : ", ").append(hallados.get(i).getName());
-            esperar("publicar", "archivo", null, null, orden);
+            esperar("publicar", "archivo", null, cuando > 0 ? String.valueOf(cuando) : null, orden);
             return new Hecho("publicar", false, "Hay " + hallados.size() + " archivos que coinciden con «" + corto(nombre) + "»: " + b + ". ¿Cuál? Dime el nombre completo");
         }
         java.io.File f = hallados.get(0);
@@ -6534,6 +6570,8 @@ public class ManosNexa extends AccessibilityService {
         if (pr != null) t.append(" La saqué del PR número ").append(pr.optInt("numero")).append(" de ").append(fuente.optString("repo")).append(".");
         JSONArray avisos = r.optJSONArray("avisos");
         for (int i = 0; avisos != null && i < Math.min(2, avisos.length()); i++) t.append(" Aviso: ").append(avisos.optString(i)).append(avisos.optString(i).endsWith(".") ? "" : ".");
+        // «Publica musicor.apk a las 6»: con el borrador leído, el «sí» lo deja para esa hora; allá se pregunta otra vez
+        if (cuando > System.currentTimeMillis()) { t.append(" Va sin portada. ¿Lo dejo listo para ").append(Luego.dicho(cuando, System.currentTimeMillis(), java.util.TimeZone.getDefault())).append("?"); esperar("luego", "si", null, null, String.valueOf(cuando)); return new Hecho("publicar", true, t.toString()); }
         t.append(" Va sin portada. ¿Lo publico?");
         esperar("publicar", "confirmar", null, null, orden);
         return new Hecho("publicar", true, t.toString());
@@ -6554,6 +6592,7 @@ public class ManosNexa extends AccessibilityService {
                 @Override public boolean parar() { return parar; }
             });
             String titulo = p.optJSONObject("borrador").optString("title");
+            LuegoNexa.salio(this, p.optString("luego"));
             return new Hecho("publicar", true, "Publiqué «" + titulo + "» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión"
                 + (r.optJSONObject("sospecha") != null ? ". Lurveta lo marcó como parecido a un juego comercial, así que sus ganancias quedan en pausa" : ""));
         } catch (Publicar.Fallo e) {

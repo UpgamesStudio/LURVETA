@@ -299,6 +299,9 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("auto_audio")) { String[] x = i.getStringExtra("auto_audio").split("\\|"); new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (ManosNexa.viva != null) ManosNexa.viva.solas.conectado(x[0], x[1], x[2].equals("1")); }); return; }
             // 0.7: «Tu día» y el informe a su hora, y una pasada por las alertas, sin esperar
             if (i.hasExtra("creador_suena")) { CreadorNexa.alSonar(app, i.getStringExtra("creador_suena"), System.currentTimeMillis()); return; }
+            // La hora de la primera que quedó para más tarde, ya
+            if (i.hasExtra("luego_suena")) { LuegoNexa.pruebaYa(app); return; }
+            if (i.hasExtra("luego_estado")) { Log.i("ManosNexa", "prueba: para más tarde " + LuegoNexa.leer(app).size()); return; }
             if (i.hasExtra("creador_mira")) { new Thread(() -> CreadorNexa.mirar(app)).start(); return; }
             if (i.hasExtra("creador_horas")) { android.content.SharedPreferences pc = app.getSharedPreferences(CreadorNexa.ARCHIVO, 0); Log.i("ManosNexa", "prueba: día a las " + pc.getInt("dia", -1) + ", informe a las " + pc.getInt("semana", -1) + " el día " + pc.getInt("semana_dia", 0) + ", alertas " + Creador.leer(pc.getString("alertas", "")).size()); return; }
             if (i.hasExtra("auto_hora")) { AutomaticasNexa.pruebaHora = Integer.parseInt(i.getStringExtra("auto_hora")); return; }
