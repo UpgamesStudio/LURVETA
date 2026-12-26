@@ -7,10 +7,12 @@
 module.exports = function admin({ Comentario, DescargaIP, Juego, Notificacion, Pago, Usuario, app, body, gameDetector, logger, param, series, validationResult, verificarAdmin }) {
 // Creadas en index.js después de registrar este módulo: llegan con vincularTarde()
 let errorLinkPublicacion;
+// Al decidir una publicación se cierra lo que Nexa había dejado pendiente de ella. Si falla, la decisión de la persona ya quedó
+const cerrarNexa = (ids, resultado, req) => require('../modulos/nexus/agente').cerrar(ids, resultado, req.admin?.usuario || 'admin').catch(e => logger.warn(`[nexa agente] cerrar: ${e.message}`));
 app.get('/admin/stats/dashboard', verificarAdmin, async (req, res) => {
     try {
         const ahora = new Date();
-        const hoy   = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+        const hoy   = require('./informes').inicioDia(ahora);   // Colombia, igual que el resto del panel
         const semana = new Date(ahora.getTime() - 7 * 24 * 60 * 60 * 1000);
 
         const [
@@ -43,7 +45,7 @@ app.get('/admin/stats/dashboard', verificarAdmin, async (req, res) => {
                 { $limit: 5 }
             ]),
             Usuario.countDocuments({ listaNegraAdmin: true }),
-            Juego.find({ status: 'aprobado' }).sort({ likesCount: -1 }).limit(5).select('title usuario likesCount descargasEfectivas').lean()
+            Juego.find({ status: 'aprobado' }).sort({ descargasEfectivas: -1, likesCount: -1 }).limit(5).select('title usuario likesCount descargasEfectivas').lean()
         ]);
 
         res.json({ success: true, dashboard: {
@@ -97,6 +99,7 @@ app.put('/admin/items/bulk-action', verificarAdmin, [body('ids').isArray({ min: 
         else if (action === 'online') resultado = await Juego.updateMany(filtro, { $set: { linkStatus: 'online' } });
         else if (action === 'caido')  resultado = await Juego.updateMany({ _id: { $in: ids } }, { $set: { linkStatus: 'caido' } });
         const afectados = resultado?.modifiedCount || resultado?.deletedCount || 0;
+        if (!sensibles || resultado?.matchedCount === new Set(ids).size) await cerrarNexa(ids, action === 'aprobar' ? 'aprobar' : action === 'rechazar' ? 'rechazar' : 'otra', req);
         logger.info(`ADMIN BULK: ${action} en ${afectados} items`);
         res.json({ success: true, afectados, action, omitidos: sensibles ? Math.max(0, new Set(ids).size - (resultado?.matchedCount || 0)) : 0 });
     } catch (error) {
@@ -265,6 +268,8 @@ app.put("/admin/items/:id", verificarAdmin, [
             Notificacion.create({ destinatario: item.usuario, tipo: 'sistema', emisor: 'Lurveta', itemId: item._id.toString(), itemTitle: 'Revisión',
                 mensaje: `❌ Tu publicación “${String(item.title).replace(/[<>&"']/g, '')}” no fue aprobada${motivo.replace(/[<>&"']/g, '')}` }).catch(() => {});
         }
+        if (['aprobado', 'rechazado'].includes(updates.status) || ['online', 'caido'].includes(updates.linkStatus))
+            await cerrarNexa([item._id], updates.status === 'aprobado' ? 'aprobar' : updates.status === 'rechazado' ? 'rechazar' : 'otra', req);
         logger.info(`ADMIN: Item ${item._id} actualizado`);
         res.json({ success: true, item });
     } catch (error) {
@@ -306,6 +311,7 @@ app.put("/admin/items/:id/reset-reports", verificarAdmin, [param('id').isMongoId
         const item = await Juego.findOneAndUpdate(filtro, { $set: { reportes: 0, linkStatus: 'online',
             revisionReportes: { estado: 'resuelta', accion: 'online', por: req.admin?.usuario || 'admin', en: new Date(), reportes: 0, malware, previos: antes.reportes || 0 } } }, { returnDocument: 'after' });
         if (!item) return res.status(409).json({ success: false, code: 'CONFLICTO', error: 'Llegaron reportes nuevos u otro administrador ya la revisó. Se actualizó la tarea.' });
+        await cerrarNexa([item._id], 'aprobar', req);
         logger.info(`ADMIN: Reportes reseteados para ${item.title}`);
         res.json({ success: true, item });
     } catch (error) {
@@ -319,6 +325,7 @@ app.put("/admin/items/:id/link-status", verificarAdmin, [param('id').isMongoId()
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: "Estado inválido" });
         const item = await Juego.findOneAndUpdate({ _id: req.params.id, ...(req.body.linkStatus === 'online' ? sinMalwarePendiente() : {}) }, { $set: { linkStatus: req.body.linkStatus } }, { returnDocument: 'after' });
         if (!item) return (await Juego.exists({ _id: req.params.id })) ? res.status(422).json({ success: false, code: 'MALWARE_SIN_REVISAR', error: 'Revisa los reportes de malware antes de marcar online.' }) : res.status(404).json({ success: false, error: "Item no encontrado" });
+        if (req.body.linkStatus !== 'revision') await cerrarNexa([item._id], 'otra', req);
         logger.info(`ADMIN: Link status → ${req.body.linkStatus} para ${item.title}`);
         res.json({ success: true, item });
     } catch (error) {

@@ -136,7 +136,7 @@ async function itemsTimeSeries(dias = 30, granularidad = 'dia') {
             { $match: { createdAt: { $gte: desde } } },
             {
                 $group: {
-                    _id: { $dateToString: { format: formato, date: '$createdAt' } },
+                    _id: { $dateToString: { format: formato, date: '$createdAt', timezone: '-05:00' } },   // días de Colombia
                     count: { $sum: 1 }
                 }
             },
@@ -159,7 +159,7 @@ async function usuariosTimeSeries(dias = 30) {
             { $match: { createdAt: { $gte: desde } } },
             {
                 $group: {
-                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: '-05:00' } },
                     count: { $sum: 1 }
                 }
             },

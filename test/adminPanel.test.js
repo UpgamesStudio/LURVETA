@@ -65,6 +65,12 @@ test('todas las plantillas usan permisos existentes', () => {
     for (const [k, r] of Object.entries(ROLES)) if (r.permisos) r.permisos.forEach(p => assert.ok(PERMISOS[p], `${k}: ${p}`));
 });
 
+test('Nexa · Agente: quien revisa publicaciones entra; un técnico, no', () => {
+    for (const [m, p] of [['GET', '/admin/nexa/agente'], ['GET', '/admin/nexa/decisiones'], ['POST', '/admin/nexa/decisiones/1/revisar'], ['PUT', '/admin/nexa/agente']])
+        assert.deepStrictEqual(permisoRequerido(m, p), ['revision', 'contenido']);
+    assert.deepStrictEqual(permisoRequerido('GET', '/admin/nexa/otra-cosa'), ['sistema']);   // lo que no se conoce sigue cerrado
+});
+
 console.log('limiteRevision');
 const rq = (method, path, body) => ({ method, path, body });
 test('revisor puede cambiar estado', () => assert.strictEqual(limiteRevision(rq('PUT', '/admin/items/1', { status: 'aprobado', linkStatus: 'online', reportes: 0 })), null));
@@ -85,3 +91,7 @@ test('permisos v2 se respetan tal cual', () => assert.deepStrictEqual(normalizar
 test('descarta permisos desconocidos', () => assert.deepStrictEqual(normalizarPermisos({ adminPermisos: ['finanzas', 'hack'], adminPermisosV: 2 }), ['finanzas']));
 
 console.log(`\n${passed} pruebas OK`);
+
+// Otras pruebas del panel (van aquí para no alargar el comando de package.json)
+require('./iconosPanel.test');
+require('./adminNexus.test');

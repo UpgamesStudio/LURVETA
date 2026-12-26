@@ -515,8 +515,8 @@ const silencio = { info() {}, warn() {}, error() {} };
         });
         await test('Shield D-07 · Mercado Pago: una clave de idempotencia reutilizada no entrega otro producto ni duplica la entrega', async () => {
             await Usuario.create({ usuario: 'idem', email: 'idem@ejemplo.test', monedas: 0, saldo: 0 });
-            const pagar = (producto, clave) => fetch(`${base}/pagos/mp/pagar`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-usuario': 'idem' },
-                body: JSON.stringify({ producto, clave, formData: { token: 'tok-de-prueba', payment_method_id: 'visa' } }) }).then(async r => ({ s: r.status, d: await r.json() }));
+            const pagar = (producto, clave, si) => fetch(`${base}/pagos/mp/pagar`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-usuario': 'idem' },
+                body: JSON.stringify({ producto, clave, si, formData: { token: 'tok-de-prueba', payment_method_id: 'visa' } }) }).then(async r => ({ s: r.status, d: await r.json() }));
             const monedas = async () => (await Usuario.findOne({ usuario: 'idem' }).lean()).monedas;
             const barato = Tienda.parsear('monedas:p500').paquete.monedas, antes = mpCobros;
             // 1. pago aprobado del paquete barato
@@ -534,8 +534,10 @@ const silencio = { info() {}, warn() {}, error() {} };
             assert.deepStrictEqual(await Promise.all([webhook(id), webhook(id)]), [200, 200]);
             assert.strictEqual(await monedas(), barato);
             assert.strictEqual(await LiveTx.countDocuments({ usuario: 'idem', tipo: 'compra' }), 1, 'un solo registro de compra');
-            // 5. una clave NUEVA sí es otra compra
+            // 5. una clave NUEVA sí es otra compra; tan seguida, con el sí de quien compra
             r = await pagar('monedas:p500', 'clave-idem-0002');
+            assert.deepStrictEqual([r.s, r.d.code, await monedas()], [409, 'OTRA_VEZ', barato]);
+            r = await pagar('monedas:p500', 'clave-idem-0002', [r.d.pregunta.si]);
             assert.strictEqual(r.s, 200); assert.strictEqual(await monedas(), barato * 2);
         });
         await test('Mercado Pago: un Premium iniciado con el catálogo anterior (US$4,99) y aprobado después da Premium sin Academy; a US$9,99 incluye Academy', async () => {
