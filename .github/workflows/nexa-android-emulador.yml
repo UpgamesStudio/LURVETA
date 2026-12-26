@@ -9,7 +9,7 @@ name: Nexa Android · prueba en Android
 
 on:
   push:
-    branches: ['claude/nexa-pruebas-publica']
+    branches: ['claude/nexa-pruebas-hora']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: capturas-nexa-pruebas-publica
+  RAMA_CAPTURAS: capturas-nexa-pruebas-hora
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -219,7 +219,7 @@ jobs:
       # La 0.7 es la próxima que sale: usa casi todas las máquinas, y deja unas para las demás ramas. Empieza por lo más nuevo
       max-parallel: 10
       matrix:
-        tramo: ['16p', '17p', '18p', '19p', '23p', '24p', '25p', '26p', '27p', '28p']
+        tramo: ['98', '98p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -282,10 +282,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 16p 17p 18p 19p 23p 24p 25p 26p 27p 28p; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 98 98p; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 16p 17p 18p 19p 23p 24p 25p 26p 27p 28p; do
+            for t in 98 98p; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done
