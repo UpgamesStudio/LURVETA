@@ -1,0 +1,323 @@
+package com.lurveta.nexa;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Lo que se pide que NO, y lo que se pide y enseguida se retira. Va antes de reconocer cualquier orden, porque las reglas de después
+ * buscan «sube» y «volumen» y no se fijan en el «no»: «no suba el volumen» lo subía.
+ *
+ * Es una regla general y no una lista de frases:
+ *  - prohibir es «no» + un verbo en la forma de prohibir (subas, suba, subás) o en infinitivo («sin subir», «no quiero que subas»,
+ *    «no vaya a subir», «deje de subir»). «¿No subes el volumen?» y «no sube el volumen» no lo son: son un pedido y una queja;
+ *  - arrepentirse es cerrar la orden con «mejor no», «ah no no», «no lo mande», «olvídelo», «cancele»;
+ *  - lo demás de la frase sí se hace: «no suba el volumen, baje el brillo» baja el brillo.
+ * Lo que se dicta no se toca: «dile que no voy», «recuérdame no comprar pan», «pon la canción No me llames». Si de verdad no se sabe
+ * si el «mejor no» era para Nexa o parte del mensaje, no se envía y se dice cómo pedirlo. Un pedido de ayuda no pasa por aquí.
+ * Java puro, sin Android: pruebas/NegacionPrueba.java.
+ */
+final class Negacion {
+    private Negacion() {}
+
+    // infinitivo · usted (y la forma de prohibir) · yo · tú · como prohíbe quien habla de vos, si cambia
+    private static final String TABLA = "subir suba subo sube|bajar baje bajo baja|aumentar aumente aumento aumenta|incrementar incremente incremento incrementa|reducir reduzca reduzco reduce|disminuir disminuya disminuyo disminuye|"
+        + "poner ponga pongo pon|colocar coloque coloco coloca|quitar quite quito quita|apagar apague apago apaga|prender prenda prendo prende|encender encienda enciendo enciende encendas|activar active activo activa|desactivar desactive desactivo desactiva|"
+        + "conectar conecte conecto conecta|desconectar desconecte desconecto desconecta|abrir abra abro abre|cerrar cierre cierro cierra cerres|llamar llame llamo llama|marcar marque marco marca|timbrar timbre timbro timbra|"
+        + "escribir escriba escribo escribe|mandar mande mando manda|enviar envie envío envia|reenviar reenvie reenvío reenvia|decir diga digo di|avisar avise aviso avisa|contar cuente cuento cuenta contes|contestar conteste contesto contesta|responder responda respondo responde|preguntar pregunte pregunto pregunta|"
+        + "borrar borre borro borra|eliminar elimine elimino elimina|cancelar cancele cancelo cancela|buscar busque busco busca|reproducir reproduzca reproduzco reproduce|tocar toque toco toca|pausar pause pauso pausa|parar pare paro para|detener detenga detengo deten|"
+        + "pasar pase paso pasa|saltar salte salto salta|cambiar cambie cambio cambia|adelantar adelante adelanto adelanta|silenciar silencie silencio silencia|bloquear bloquee bloqueo bloquea|desbloquear desbloquee desbloqueo desbloquea|reiniciar reinicie reinicio reinicia|"
+        + "tomar tome tomo toma|sacar saque saco saca|capturar capture capturo captura|grabar grabe grabo graba|publicar publique publico publica|compartir comparta comparto comparte|pagar pague pago paga|comprar compre compro compra|transferir transfiera transfiero transfiere transfiras|consignar consigne consigno consigna|"
+        + "pedir pida pido pide|reservar reserve reservo reserva|leer lea leo lee|traducir traduzca traduzco traduce|describir describa describo describe|mostrar muestre muestro muestra mostres|recordar recuerde recuerdo recuerda recordes|programar programe programo programa|agendar agende agendo agenda|"
+        + "anotar anote anoto anota|guardar guarde guardo guarda|crear cree creo crea|hacer haga hago haz|entrar entre entro entra|colgar cuelgue cuelgo cuelga colgues|reanudar reanude reanudo reanuda|instalar instale instalo instala|descargar descargue descargo descarga|actualizar actualice actualizo actualiza|"
+        + "despertar despierte despierto despierta despertes|levantar levante levanto levanta|repetir repita repito repite|seguir siga sigo sigue|usar use uso usa|mover mueva muevo mueve movas|esperar espere espero espera|demorar demore demoro demora|meter meta meto mete|dejar deje dejo deja|alumbrar alumbre alumbro alumbra|iluminar ilumine ilumino ilumina|elegir elija elijo elige";
+    /** Cada forma → { infinitivo, yo, tú para mandar, tú para prohibir }. */
+    private static final Map<String, String[]> PROHIBE = new LinkedHashMap<>(), INF = new LinkedHashMap<>(), MANDA = new LinkedHashMap<>();
+    private static final java.util.Set<String> USTED = new java.util.HashSet<>();
+    static {
+        for (String f : TABLA.split("\\|")) {
+            String[] x = f.split(" "), v = { x[0], x[2], x[3], x[1] + "s" };
+            for (String s : new String[] { x[1], x[1] + "s", x[1] + "n", x.length > 4 ? x[4] : x[1] + "s" }) PROHIBE.put(s, v);
+            INF.put(x[0], v); MANDA.put(x[3], v); MANDA.put(x[1], v); USTED.add(x[1]);
+        }
+    }
+    private static String una(Map<String, ?> m) { return String.join("|", m.keySet()); }
+    private static final String B = "(?<![a-zñ])", F = "(?![a-zñ])", PEGA = "(?:mel[ao]s?|sel[ao]s?|nos|les|le|los|las|lo|la|me|te|se)?",
+        CLI = "(?:(?:me|te|se|le|les|lo|la|los|las|nos|ya|mas|nunca|todavia|aun|por ahora|por favor|porfa) )*",
+        NEG = "(?:(?:no|nunca|jamas|tampoco|ni) )+",
+        RODEO = "(?:(?:vaya|vayas|vayan|vuelva|vuelvas|vuelvan) a|(?:quiero|quisiera|necesito|hay|tienes|tiene|tenes) que|quiero|quisiera|necesito|debes?(?: de)?|deberias?|hace falta|es necesario|(?:se te|se le|te|le) ocurra)",
+        RODEO_QUE = "(?:(?:quiero|quisiera|necesito|hace falta|es necesario|me gusta|me gustaria|dejes?|deje|permitas?|permita) que)";
+    private static final Pattern NO = Pattern.compile(B + "(?:"
+        + NEG + CLI + "(?:" + RODEO + " " + CLI + "(?<i1>" + una(INF) + ")" + PEGA + "|(?:" + RODEO_QUE + " " + CLI + ")?(?<s1>" + una(PROHIBE) + ")|(?<i2>" + una(INF) + ")" + PEGA + ")"
+        + "|sin (?:que " + CLI + "(?<s2>" + una(PROHIBE) + ")|(?<i3>" + una(INF) + ")" + PEGA + ")"
+        + "|(?:(?:evita|evite|eviten|evites|evitar)(?: de)?|prohibido|cuidado con|(?:deja|deje|dejen|dejes|para|pare|paren) de) (?<i4>" + una(INF) + ")" + PEGA + ")" + F);
+    /** «No deje de llamar», «no pare de…»: dos negaciones son un sí. */
+    private static final Pattern DOBLE_NO = Pattern.compile("^ (?:de )(?:" + una(INF) + ")" + PEGA + F);
+    /** Lo que se dice alrededor y no cambia nada. */
+    private static final String RELLENO = "(?:(?:nexa|oye|oiga|hey|ey|por favor|porfa|porfavor|porfis|gracias|ah|ay|uy|eh|no|pero|y|e|que|bueno|pues|mira|mire|vea|parce|parcero|hombre|mujer|mejor|entonces|ok|listo|ya|es que|yo|de verdad|en serio|le pido|te pido|le digo|te digo|le dije|te dije|te estoy diciendo|le estoy diciendo|prefiero|quiero|necesito|le ruego|te ruego|por nada del mundo|para nada|bajo ninguna circunstancia|de ninguna manera|hagame el favor(?: de)?|hazme el favor(?: de)?|hoy|ahora|ahorita|por ahora|todavia|aun|tan|mas|solo|un momento|espera|espere)(?:[ ,]+|$))*";
+    private static final Pattern VACIO = Pattern.compile(RELLENO);
+    /** Desde aquí habla otra persona o es algo que hay que guardar tal cual: el «no» es del mensaje. */
+    private static final String VMSJ = "(?:di|diga|escrib[ea]|escribi|mand[ae]|envi[ae]|avis[ae]|contest[ae]|respond[ea]|pregunt[ae]|cuent[ae]|recuerd[ae]|record[ae]|acuerd[ae]|anot[ae]|apunt[ae]|public[ae]|publique|traduc[ae]|traduzca|agend[ae])";
+    private static final Pattern DICTA = Pattern.compile(B + "(?:" + VMSJ + "(?:me|les|le)(?:l[oa]s?)?|dec[ia]le|decirles?|escribirles?|avisarles?|mandarles?|enviarles?|recordarme|recordale|(?:recuerd[ae]|anot[ae]|apunt[ae]|escrib[ea]|respond[ea]|contest[ae]|traduc[ea]|traduzca|public[ae]|publique|agend[ae])(?= )|(?:mand[ae]|envi[ae]|pon|ponga|dej[ae])(?:me|le|les)? (?:un |una )?(?:mensaje|mensajito|nota|recado|texto|whatsapp|razon)|que diga|como se dice)" + F);
+    private static final Pattern LITERAL = Pattern.compile(B + "(?:tal cual|textualmente|literal|literalmente)" + F);
+    /** Un título o una búsqueda: «pon la canción No me llames», «busca cómo no subir de peso». */
+    private static final Pattern TITULO = Pattern.compile("^" + RELLENO + "(?:pon|ponga|pone|reproduce|reproduzca|busca|busque|googlea|investiga|investigue)(?:me|le)? .*");
+    private static final Pattern TITULO_VACIO = Pattern.compile("^" + RELLENO + "(?:pon|ponga|pone|reproduce|reproduzca|busca|busque|toca|toque|escucha|escuche|abre|abra)(?:me|le)?(?: (?:la|el|los|las|esa|ese))?(?: (?:cancion|tema|video|disco|album|pelicula|serie))?(?: (?:de|llamad[ao]|que se llama|que dice|titulad[ao]))?$");
+    private static final String COSA = "(?:volumen|sonido|audio|brillo|pantalla|wifi|bluetooth|linterna|celular|telefono|musica|datos|mensajes?|notificaciones)";
+    private static final Pattern AYUDA = Pattern.compile("^(?:(?:nexa|oye|por favor|ay|ah|no)[ ,]+)*(?:ayuda|ayudenme|auxilio|socorro|emergencia)" + F);
+    /** Antes de estas palabras, el «no» es un motivo o parte de otra idea: «baja el volumen que no quiero despertar al niño». */
+    private static final Pattern MOTIVO = Pattern.compile(".*" + B + "(?:que|porque|si|cuando|como|para|pa|por|de|donde|quien|lo|cual|aunque|mientras|pues|en|a|con|o)$");
+    private static final Pattern FRENTE = Pattern.compile("^(?!a las? |al (?:rato|mediodia)|esta (?:noche|tarde|manana)|(?:el|la|los) (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|proxim[oa]))(?:a|al|el|la|los|las|mi|mis|ese|esa|este|esta|esos|esas)(?: [a-z0-9ñ]+){1,4}$|^a la (?!una$)[a-zñ]+$");
+    /** Un verbo de mandar que abre otra orden, aunque nadie haya dicho una coma. */
+    private static final String MANDA_ALGO; static {
+        List<String> f = new ArrayList<>(MANDA.keySet()); f.removeAll(java.util.Arrays.asList("para", "pare", "marca", "marque", "cuenta", "cuente", "toma", "tome", "pasa", "pase", "guarda", "guarde", "saca", "anota", "entra", "entre", "deja", "deje", "usa", "use", "crea", "cree", "sigue", "siga", "compra", "compre", "graba", "timbra", "timbre", "meta", "di", "agenda", "agende", "programa", "programe"));
+        MANDA_ALGO = "(?<!(?:^|[ ,])(?:que|si|cuando|aunque|para|me|te|se|le|lo|la|nos|y|o) )(?:(?:" + String.join("|", f) + ")(?: (?:un poco |un poquito )?(?:el|la|los|las|mi|mis|un|una|a|al|musica|algo)(?= )|(?:me|le|les|lo|la|los|las)" + F + ")|(?:dile|digale|decile)" + F + ")";
+    }
+    private static final String MANDA_FORMA = "(?:(?:me |le |nos )?(?:" + una(MANDA) + ")" + PEGA + F + ")";
+    /** «No suba el volumen y llame a mamita», de usted: puede ser «y no llame». Con lo que envía, llama, paga o borra, sigue siendo parte del «no». */
+    private static final String DELICADO = "(?:me |le |nos )?(?:llame|marque|mande|envie|escriba|diga|avise|conteste|responda|publique|comparta|pague|compre|transfiera|consigne|borre|elimine|apague|reinicie|cancele)" + PEGA + F;
+    /** Lo que se le iba a decir a alguien, o lo que iba dentro de una rutina, va entero con su «no». */
+    private static final String GUARDA = "decir|mandar|enviar|reenviar|escribir|avisar|contar|preguntar|contestar|responder|recordar|anotar|guardar|crear|programar|agendar";
+    private static final Pattern HASTA_DICHO = Pattern.compile(", (?=(?:(?:y|pero|mejor|mas bien|solo) )*" + MANDA_FORMA + ")| (?=(?:pero|sino|mejor|mas bien) )| (?=y (?:que |mejor |luego )?(?!" + DELICADO + ")(?!(?:suba|baje|ponga|quite|prenda|encienda|abra|cierre|lea|silencie|venga|traiga|busque)" + F + ")" + MANDA_FORMA + ")");
+    private static final Pattern HASTA = Pattern.compile(", | (?=(?:pero|sino|mejor|mas bien|solo|solamente|porque|es que|pues) )| (?=y (?:que |mejor |tambien |luego |despues )?(?:" + NEG + "|(?!" + DELICADO + ")" + MANDA_FORMA + "))| (?=" + NEG + CLI + "(?:" + una(PROHIBE) + ")" + F + ")| (?=" + MANDA_ALGO + ")");
+
+    // ── Arrepentirse ──
+    private static final String PARTE = "(?:ah|ay|eh|uy|oh|mm+|no|bueno|pues|(?<!(?:el|la|lo|los|las|es|un|una|mucho|muy) )mejor|(?<!(?:me|te|se|le|les|lo|la|nos|que|y|no) )esper[ae]|esperate|esperese|aguant[ae]|perdon|mentiras?|que digo|que va|ya|sabes? que|o sea|(?<!(?:me|te|se|le|les|lo) )digo|pensandolo bien|un momento)";
+    private static final String BASTA = "(?:(?:no )*mejor (?:ya )?no(?: gracias)?|olvid(?:al|el)[oa]|olvidate(?: de eso)?|olvidese(?: de eso)?|cancel(?:al[oa]|el[oa]|ar|a|e)(?: eso)?|(?:ah|ay|uy|oh) no(?: no)*|no(?: no)+|ya no(?: quiero| hace falta)?|dej(?:al|el)[oa](?: asi| quiet[oa]| ahi)?|dej[ae] asi|mentiras?|falsa alarma|no gracias)";
+    private static String retira(String g) { return NEG + "(?:(?:se|lo|la|los|las|le|les|ya|me) )*(?<" + g + ">" + una(PROHIBE) + ")(?: (?:nada|eso|todavia|aun|ya|mas))*"; }
+    private static final String COLA_FIN = "}?)(?<c>(?:[ ,]+" + PARTE + F + ")*[ ,]+(?:" + BASTA + "|" + retira("v") + ")" + F + "(?:[ ,]+(?:" + PARTE + "|" + BASTA + "|" + retira("w") + "|porfa|por favor|gracias|nexa))*)$";
+    private static final Pattern COLA = Pattern.compile("^(?<b>.{1," + COLA_FIN);
+    private static final Pattern CAMBIA = Pattern.compile("^(?<b>.+?)(?<c>(?:[ ,]+" + PARTE + F + ")*[ ,]+" + retira("v") + F + ")[ ,]+(?:mejor |mas bien |y |solo )*(?<n>(?!cancel|olvid|dej)" + MANDA_FORMA + ".*)$");
+    private static final Pattern FIN_SUELTO = Pattern.compile("^(?<b>.+?)(?<c>[ ,]+no)$");
+    private static final String AL_MENSAJE = "mandar|enviar|reenviar|escribir|decir|hacer|avisar|contestar|responder|preguntar|contar|recordar|anotar|guardar|crear|poner|programar|agendar|publicar";
+    private static final Pattern ENLACE = Pattern.compile("(?:^|.*[ ,])(?:que|y|e|pero|porque|o|de|a|al|lo|la|los|las|le|les|me|te|se|con|para|por|como|cuando|aunque|creo|es|muy|el|un|una|en|ni)$|(?:^|.*[ ,])(?<!(?:a|de|por|para|con|en) )(?:mi|su|tu)$");
+    /** «hoy», «mañana», «a la fiesta», «el informe»: sin un verbo, el «mejor no» que sigue es del mensaje. */
+    private static final Pattern SIN_VERBO = Pattern.compile("^(?:(?:a|al|en|el|la|los|las|esta|este|ese|esa|eso|esto|por|con|de|del|para|hoy|manana|pasado manana|ahora|ahorita|asi|todavia|entonces|tal vez|lo de|lo del)(?: [a-zñ0-9]+){0,4}|(?:yo|tu|usted|nosotros|ella|ellos)(?: hoy| manana| ahora| por ahora| tampoco)?|si(?: (?!no )[a-zñ0-9]+){1,3})$");
+    private static final Pattern CON_VERBO; static { java.util.Set<String> f = new java.util.LinkedHashSet<>(MANDA.keySet()); f.addAll(PROHIBE.keySet()); for (String[] v : INF.values()) f.add(Ordenes.llano(v[1])); f.removeAll(java.util.Arrays.asList("para", "entre", "nota", "marca", "programa", "agenda", "cuenta"));
+        CON_VERBO = Pattern.compile("^.*" + B + "(?:" + String.join("|", f) + "|voy|vas|va|vamos|van|estoy|esta(?!s? (?:noche|tarde|semana|manana|vez))|estan|llego|llega|llegue|salgo|sale|sali|tengo|tiene|puedo|puede|quiero|quiere|amo|extrano|espero|espera|espere|vengo|viene|soy|es|son|fue|era|hay|sigo|necesito|gusta|compro|compra|veo|ve|ves|vemos|vale|vino|dio|doy|dije|dijo|fui|comi|quedo|queda|creo|se siente|siento|perdi|deje|puse|llevo|lleva)" + F + ".*$"); }
+    private static boolean sinVerbo(String s) { return SIN_VERBO.matcher(s).matches() && !CON_VERBO.matcher(s).matches(); }
+
+    /** Lo que ya entiende el «no» por su cuenta: «no contestes por mí» apaga, «ya no me avises de la pila» quita. Con «no apagues» o «no borres», apagar o borrar es justo lo contrario. */
+    private static final Pattern APAGA = Pattern.compile("\"(?:modo|que|accion|estado)\":\"(?:apagar|cancelar|soltar|quitar|menos|sin|no_familia)\"|\"(?:si|clara)\":\"no\"|\"tipo\":\"recordatorio_quitar\"|\"tipo\":\"inicio_os\"");
+    private static final String QUITA = "borrar|eliminar|quitar|cancelar|apagar|desactivar|desconectar|parar|detener|silenciar|bloquear|pausar";
+    private static boolean consciente(String p, String verbo) {
+        if (p == null || verbo.matches(QUITA)) return false;
+        if (p.startsWith("[{\"tipo\":\"luego\"") && !verbo.matches("publicar|subir|compartir|poner")) return false;
+        return APAGA.matcher(p).find() || p.startsWith("[{\"tipo\":\"privado\"") && verbo.equals("pedir");
+    }
+
+    private static final Pattern RAPIDO = Pattern.compile(B + "(?:no|ni|nunca|jamas|tampoco|sin|evit\\w*|prohibido|cuidado|cancel\\w*|olvid\\w*|dej\\w*|para de|pare de|paren de|mentiras?|falsa alarma)" + F);
+
+    private static String limpia(String t) {
+        return Normalizer.normalize(t == null ? "" : t, Normalizer.Form.NFC).replaceAll("[¿?¡!«»\"“”]", " ").replaceAll("\\s*[,;]+\\s*|\\s*\\.+(?:\\s+|$)", ", ").replaceAll("\\s+", " ").replaceAll("^[ ,]+|[ ,]+$", "").trim();
+    }
+
+    /**
+     * null: aquí no hay ningún «no» que mirar, sigue como siempre. "": hay uno, y lo que queda no es una orden que el teléfono entienda.
+     * Si no, los pasos. dentro: la frase es un pedazo de otra (la acción de una rutina o de algo programado) y no se contesta nada.
+     */
+    static String entender(String texto, boolean dentro) {
+        String t = limpia(texto), l = Ordenes.llano(t);
+        if (t.isEmpty() || l.length() != t.length() || !RAPIDO.matcher(l).find()) return null;
+        // Pedir ayuda no se frena nunca con un «no» que se oyó en la misma frase
+        if (AYUDA.matcher(l).find() || LITERAL.matcher(l).find()) return null;
+        String r = arrepentido(texto, t, l, dentro);
+        if (r == null) r = tanto(l);
+        if (r == null) r = prohibido(texto, t, l, dentro);
+        return r;
+    }
+
+    // ── «No más volumen», «no tan duro»: aquí el «no» le da la vuelta a la palabra ──
+    private static final Pattern TANTO = Pattern.compile("^" + RELLENO + "(?:(?:" + NEG + ")(?:(?:lo|la|me|le) )*(?:(?:pongas?|dejes?|quiero|suene) )?|(?<=no ))(?:(?<mas>mas)|tan|tanto|tanta|muy) (?:(?<alto>duro|alto|fuerte|recio|ruidoso)|(?<claro>brillante|clar[oa])|(?<bajo>bajo|bajito|pasito|suave)|(?<osc>oscur[oa]|opac[oa]))?(?: ?(?:el |la |de |con el )?(?<c>volumen|sonido|musica|brillo|pantalla))?(?:[ ,]+(?:por favor|porfa|gracias|ya))*$");
+    private static String tanto(String l) {
+        Matcher m = TANTO.matcher(l); if (!m.matches()) return null;
+        String c = m.group("c"); boolean brillo = "brillo".equals(c) || "pantalla".equals(c), adj = m.group("alto") != null || m.group("claro") != null || m.group("bajo") != null || m.group("osc") != null;
+        if (!adj && (c == null || c.matches("musica|pantalla"))) return null;      // «ya no más música» la entiende quien sigue
+        if (m.group("mas") != null) return "[" + Ordenes.paso("decir", "texto", "Listo, dejo " + (brillo || m.group("claro") != null || m.group("osc") != null ? "el brillo" : "el volumen") + " como está.") + "]";
+        if (m.group("claro") != null || m.group("osc") != null || brillo && !adj) return "[" + Ordenes.paso("brillo", "direccion", m.group("osc") != null ? "subir" : "bajar") + "]";
+        return "[" + Ordenes.paso(brillo ? "brillo" : "volumen", "direccion", m.group("bajo") != null ? "subir" : "bajar") + "]";
+    }
+    /** ¿Un «no» manda sobre lo que la frase pide? Para que el último recurso (Ordenes.suelta) no adivine lo contrario. */
+    static boolean rige(String l) {
+        return Pattern.compile("(?<!pero )" + B + NEG + CLI + "(?:mas|tan|tanto|tanta|muy|demasiado)" + F).matcher(l).find() && !Pattern.compile(B + "no (?:me |se )?(?:veo|ve|oigo|oye|escucho|escucha|alcanzo|puedo|aguanto)" + F).matcher(l).find()
+            || clausulas(l, l).stream().anyMatch(c -> c.verbo != null);
+    }
+
+    // ── «Llame a mamita, mejor no» ──
+    private static String arrepentido(String texto, String t, String l, boolean dentro) {
+        // «…ah no no lo mande, llame a mamita»: lo último es lo que vale
+        Matcher k = CAMBIA.matcher(l);
+        if (k.matches() && mismo(l.substring(0, k.end("b")), k.group("v")) && !deMensaje(l.substring(0, k.end("b")), k.group("c"), true)) { String p = Ordenes.entender(t.substring(k.start("n"))); return p == null ? "" : p; }
+        Matcher m = COLA.matcher(l);
+        if (m.matches()) {
+            String r = cola(texto, t, l, m, false, dentro);
+            // «Escríbele a Juan que no mande nada, mejor no»: el primer «no» es del mensaje y el último no. Se prueba cada vez más al final
+            for (int i = 0; r == null && i < 4; i++) { m = Pattern.compile("^(?<b>.{" + (m.end("b") + 1) + "," + COLA_FIN).matcher(l); if (!m.matches()) break; r = cola(texto, t, l, m, false, dentro); }
+            return r;
+        }
+        m = FIN_SUELTO.matcher(l); return !m.matches() || texto.contains("?") || DICTA.matcher(l).find() ? null : cola(texto, t, l, m, true, dentro);
+    }
+    private static String cola(String texto, String t, String l, Matcher m, boolean suelto, boolean dentro) {
+        String b = m.group("b").replaceAll("[ ,]+$", ""), c = m.group("c").trim(), v = suelto ? null : m.group("v");
+        if (Pattern.compile("(?i)(?<!\\p{L})cancel(?:é|ó)(?!\\p{L})").matcher(t.substring(b.length())).find()) return null;      // «ya lo cancelé» lo cuenta
+        if (VACIO.matcher(b).matches()) return null;                                       // «mejor no», a secas, es una respuesta
+        if (v != null && !mismo(b, v)) return null;                                        // «ponga música y no la suba»: es otra cosa
+        if (deMensaje(b, c, v != null)) return null;
+        if (DICTA.matcher(b).find()) {
+            boolean seguro = v != null && c.matches(",? ?(?:" + PARTE + ")[ ,].*") || c.matches(".*(?:cancel|olvid).*");
+            String p = Ordenes.sinMirarElNo(t.substring(0, b.length())); if (p == null && Ordenes.sinMirarElNo(texto) == null) return null;
+            if (dentro) return "";
+            boolean envia = p != null && p.matches("(?s).*\"tipo\":\"(?:whatsapp|responder|escribir)\".*");
+            return decir(!envia ? "Listo, no guardé nada." : seguro ? "Listo, no mandé nada." : "No mandé nada: no supe si «" + c.replaceAll("^[ ,]+", "") + "» era para mí o parte del mensaje. Si era del mensaje, repítelo diciendo «tal cual».");
+        }
+        if (b.endsWith(" y") && c.startsWith("dej")) return null;                          // «ponlo ahí y déjalo quieto»
+        b = b.replaceAll("[ ,]+(?:y|pero|e)$", ""); if (b.matches("(?:.*[ ,])?(?:que|o|es|era|para|por|de|una?|el|la|lo|si|como|en)")) return null;      // «¿es verdad o mentira?»
+        if (suelto && !Pattern.compile("^" + RELLENO + MANDA_FORMA).matcher(b).find()) return null;      // «ese no»
+        if (TITULO_VACIO.matcher(b).matches()) return null;                                // «pon la canción Ya no»
+        String p = Ordenes.entender(t.substring(0, b.length())), todo = Ordenes.sinMirarElNo(texto);
+        if (p == null && todo == null || todo != null && todo.contains("\"modo\":\"falsa\"")) return null;
+        // «Llame a la ambulancia, no, no…» puede ser el susto: solo la frena un «no la llame» o un «mejor no»
+        if (p != null && p.startsWith("[{\"tipo\":\"emergencia\"") && !p.contains("\"modo\":\"falsa\"") && !p.contains("\"modo\":\"prueba\"") && v == null && !c.matches(".*(?:mejor|cancel|olvid|falsa|mentira|dej).*")) return p;
+        if (p != null && p.matches("^\\[\\{\"tipo\":\"(?:musica|video|buscar)\".*") && v == null && (suelto || c.matches("(?:ya no|mentiras?|dejal[oa]|dejel[oa]|olvidal[oa]|olvidel[oa]|cancela|cancele)"))) return null;
+        if (suelto && (p == null || Pattern.compile(B + "(?:que|si|como|porque)" + F).matcher(b).find())) return null;
+        return dentro ? "" : decir("Listo, no hago nada.");
+    }
+    /** ¿El verbo que se retira es el de la orden? «Mándele… no lo mande», «llame… no la llame», «lo que sea… no lo haga». */
+    private static boolean mismo(String b, String v) {
+        String inf = PROHIBE.get(v)[0]; if (inf.equals("hacer")) return true;
+        if (DICTA.matcher(b).find()) return inf.matches(AL_MENSAJE);
+        Matcher m = Pattern.compile(B + "(" + una(MANDA) + "|" + una(INF) + "|" + una(PROHIBE) + ")" + PEGA + F).matcher(b);
+        while (m.find()) { String[] x = MANDA.get(m.group(1)); if (x == null) x = INF.get(m.group(1)); if (x == null) x = PROHIBE.get(m.group(1)); if (x != null && (x[0].equals(inf) || x[0].matches("llamar|marcar|timbrar") && inf.matches("llamar|marcar|timbrar"))) return true; }
+        return false;
+    }
+    /** ¿El final («mejor no», «no lo mande») es parte de lo que se dicta? */
+    private static boolean deMensaje(String b, String c, boolean retira) {
+        Matcher d = DICTA.matcher(b); if (!d.find()) return false;
+        if (retira && c.matches("(?:.*[ ,])?no (?:me|te|se me) .*")) return true;           // «…no me escriba» se lo dice a la otra persona
+        String k = b.substring(d.end()); Matcher q = Pattern.compile("(?:^| )(?:que diga|diciendo(?:le)?(?: que)?|que|si)(?: |$)|: ?").matcher(k);
+        boolean nota = d.group().matches("(?:recuerd|recorda|acuerd|anot|apunt|escrib[ea]$|agend|traduc|public).*");
+        if (q.find()) k = k.substring(q.end()); else { k = k.trim(); return nota && (k.isEmpty() && d.group().startsWith("escrib") || ENLACE.matcher(k).matches()); }
+        k = k.trim(); if (k.isEmpty() || ENLACE.matcher(k).matches()) return true;
+        // «…ah no no», «…, no, no lo haga», «…, cancele»: nadie dicta eso detrás de un mensaje completo
+        if (c.matches(",? ?(?:(?:ah|ay|uy|oh|no|espera|espere|perdon|mentiras?)[ ,]+)+(?:no|cancel|olvid).*|,? ?cancel.*")) return false;
+        String[] p = k.split("(?:^|[ ,]+)(?:que|porque|pero|y|pues)[ ]+|, "); String u = p.length == 0 ? "" : p[p.length - 1].trim();
+        if (Pattern.compile(" y (?:a|al) [a-zñ ]+$").matcher(k).find()) return false;       // «…y a mamita mejor no»: no se sabe a quién sí
+        if (c.matches("(?:dejal[oa]|dejel[oa]|dej[ae] asi|ya no|no gracias|mentiras?).*") && !sinVerbo(u)) return c.matches("(?:dejal|dejel|deja asi|deje asi|no gracias).*");
+        return sinVerbo(u);
+    }
+
+    // ── «No suba el volumen» ──
+    private static final class C { int a, z; String forma, verbo, cosa, frente = ""; boolean usted; }
+    /** Lo que la frase pide que no, sin contar lo dictado. a y z: desde dónde y hasta dónde llega ese «no» en la frase. */
+    private static List<C> clausulas(String l, String original) {
+        List<C> r = new ArrayList<>(); Matcher d = DICTA.matcher(l), m = NO.matcher(l); int desde = 0, dicta = -1;
+        while (d.find()) { String antes = l.substring(0, d.start()); if (!antes.matches("(?:.*" + "(?<![a-zñ]))?(?:" + NEG + CLI + "|deja de |deje de )")) { dicta = d.start(); break; } }
+        while (m.find(desde)) {
+            desde = m.end(); if (dicta >= 0 && m.start() > dicta) break;
+            String s = m.group("s1") != null ? m.group("s1") : m.group("s2"), i = m.group("i1") != null ? m.group("i1") : m.group("i2") != null ? m.group("i2") : m.group("i3") != null ? m.group("i3") : m.group("i4");
+            String[] v = s != null ? PROHIBE.get(s) : INF.get(i);
+            Matcher dn = DOBLE_NO.matcher(l.substring(m.end())); if (dn.find() && v[0].matches("dejar|parar")) { desde += dn.end(); continue; }
+            // «No me dejes olvidar», «que no se me pase»: es pedir que se lo recuerden. «No llamé» es algo que ya pasó
+            if (v[0].equals("dejar") && l.substring(m.end()).matches(" (?:olvid|pasar|que (?:se )?(?:(?:me|nos) )?(?:olvid|pas)).*") || v[0].equals("pasar") && m.group().matches(".*\\bse (?:me|nos|te|le) pas.*")) return new ArrayList<>();
+            if (s != null && original.length() == l.length() && USTED.contains(s) && original.substring(m.start(), m.end()).trim().matches("(?s).*[éÉ]")) continue;
+            if (v[0].equals("entrar") && l.substring(m.end()).matches(" (?:semana|las|los|la|el|ellos|ellas|todos|nosotros) .*")) continue;      // «no entre semana»
+            int ini = r.isEmpty() ? 0 : r.get(r.size() - 1).z; String antes = l.substring(Math.min(ini, m.start()), m.start()).replaceAll("^[ ,]+", ""), a = antes.replaceAll("[ ,]+$", "");
+            boolean sin = l.startsWith("sin ", m.start()), vacio = VACIO.matcher(a).matches(), corte = antes.matches("(?s).*,\\s*|.* (?:y|pero|e|ni|mejor|solo|ah|ay|uy) ");
+            C c = new C();
+            if (!vacio && !sin) {
+                String f = a.replaceFirst("^" + RELLENO, "");
+                if (FRENTE.matcher(f).matches() && !corte && !Pattern.compile(" (?:que|" + una(MANDA) + ")" + F).matcher(f.replaceFirst("^\\S+", "")).find()) c.frente = f;
+                else if (MOTIVO.matcher(a).matches()) continue;
+            }
+            int fin = l.length(); Matcher h = (v[0].matches(GUARDA) ? HASTA_DICHO : HASTA).matcher(l); int de = m.end(); while (h.find(de)) { if (h.start() == m.end() && l.startsWith(" sol", h.start())) { de = h.start() + 1; continue; } fin = h.start(); break; }
+            if (sin && !Pattern.compile(B + COSA + F).matcher(l.substring(m.end(), fin)).find() && !(vacio && m.end() < fin)) continue;      // «comentarios sin responder»
+            c.cosa = original.length() == l.length() ? original.substring(m.end(), fin).trim() : l.substring(m.end(), fin).trim();
+            // Dentro de un título o una búsqueda, el «no» es del título
+            if (!vacio && TITULO.matcher(l.substring(0, m.start())).matches() && !corte && !(sin && !a.matches(".*" + B + "(?:busca|busque|googlea|investiga)\\w*.*") && Pattern.compile(B + COSA + F).matcher(l.substring(m.end(), fin)).find())) continue;
+            c.a = m.start() - (c.frente.isEmpty() ? 0 : antes.length()); c.z = fin; c.forma = s != null ? s : i; c.verbo = v[0]; c.usted = USTED.contains(s); r.add(c); desde = Math.max(desde, fin);
+        }
+        return r;
+    }
+
+    private static final Pattern NOMBRE_NO = Pattern.compile("^(?<b>.+?)(?:(?:,| y| pero)+ no (?:a |al |el |la |los |las )[a-zñ0-9 ]{2,30}|(?<=" + COSA + ") no (?:al |el |la )" + COSA + ")$");
+    private static final Pattern CAMBIA_COSA = Pattern.compile("^" + RELLENO + "(?<v>(?:" + una(MANDA) + ")(?:le|me)?) (?:al |el |la )?" + COSA + ",? no,(?: mejor)? (?<u>(?:al |el |la )" + COSA + "(?: .*)?)$");
+    private static String prohibido(String texto, String t, String l, boolean dentro) {
+        List<C> cs = clausulas(l, t); String ya = Ordenes.sinMirarElNo(texto);
+        if (!cs.isEmpty() && consciente(ya, cs.get(0).verbo)) return ya;
+        if (cs.isEmpty()) {
+            // «No dejes de decirme el resumen»: dos negaciones son un sí, y apagarlo sería lo contrario
+            if (ya != null && APAGA.matcher(ya).find() && Pattern.compile(B + NEG + CLI + "(?:dejes?|dejen|pares?|paren) de " + F).matcher(l).find()) return "";
+            // «Suba el brillo, no, el volumen»: lo último
+            Matcher k = CAMBIA_COSA.matcher(l); if (k.matches()) { String q = Ordenes.entender(t.substring(k.start("v"), k.end("v")) + " " + t.substring(k.start("u"))); if (q != null) return q; }
+            // «Llame a mamita no a papá», sin pausa: no se sabe a quién sí
+            if (l.matches(RELLENO + "(?:llama|llame|marca|marque)(?:me|le)? (?:a|al) [^,]+ no (?:a|al) [a-zñ ]+")) return dentro ? "" : decir("No hice nada: no me quedó claro a quién sí. Dímelo otra vez, solo con esa persona.");
+            // «Suba el volumen pero no el brillo»
+            Matcher n = NOMBRE_NO.matcher(l); if (!n.matches() || DICTA.matcher(l).find() || TITULO.matcher(l).matches() ) return null;
+            String p = Ordenes.entender(t.substring(0, n.end("b"))); return p == null ? null : p;
+        }
+        // Lo que queda sin lo prohibido
+        List<String> quedan = new ArrayList<>(); int x = 0; boolean condicion = false; C u = cs.get(cs.size() - 1);
+        for (int i = 0; i <= cs.size(); i++) {
+            int hasta = i < cs.size() ? cs.get(i).a : t.length(); C previa = i == 0 ? null : cs.get(i - 1);
+            String q = t.substring(Math.min(x, hasta), hasta).trim(); if (i < cs.size()) x = cs.get(i).z;
+            for (String s : q.split(", ")) { s = pedazo(s, previa); if (s.isEmpty()) continue; if (Ordenes.llano(s).matches("(?:cuando|si|apenas|cada|todos|a las?|al|en|dentro de|manana|el|esta|por la|hasta|mientras|antes|despues) ?.*") && Ordenes.sinMirarElNo(s) == null) { condicion = true; continue; } if (!esMotivo(s)) quedan.add(s); }
+        }
+        if (!quedan.isEmpty()) {
+            // «Llame a mamita no llame a papá», de usted y sin pausa: no se sabe a quién sí
+            C c = cs.get(0); String antes = l.substring(0, c.a);
+            if (c.usted && c.verbo.matches("llamar|marcar|mandar|enviar|escribir|pagar|transferir|comprar|publicar|borrar|eliminar") && !antes.matches("(?s).*,\\s*|.* (?:y|pero|e|ni) ") && mismo(antes, c.forma) && !dentro && Ordenes.sinMirarElNo(String.join(", ", quedan)) != null) return decir("No hice nada: no me quedó claro cuál sí. Dímelo otra vez, solo con lo que quieres.");
+            String p = condicion ? null : Ordenes.entender(String.join(", ", quedan)); return p == null || p.startsWith("[{\"tipo\":\"enviar\"") ? "" : p;      // «no escriba eso y envíe»: sin saber qué hay escrito, no se envía
+        }
+        if (condicion) return "";
+        C c = cs.get(0); String cosa = Ordenes.llano(c.cosa).replaceAll("^(?:mas|nunca|ya|nada)(?= |$)|(?: (?:mas|nunca|ya|por favor|porfa|gracias|nexa|todavia|aun|por ahora))+$", "").trim(); if (cosa.isEmpty()) cosa = c.frente;
+        // De usted, de vos o con rodeos: la misma prohibición de tú, que es como la conocen «Contesto por ti», lo programado y los permisos
+        boolean cesa = Pattern.compile(B + "(?:ya|mas|vuelv[ao]s?|dej[ae]s?|par[ae]n?) ").matcher(l.substring(0, Math.min(l.length(), c.z)) + " ").find(); String me = Pattern.compile(B + "me" + F + "|(?:ar|er|ir)me" + F).matcher(l.substring(c.a, Math.max(c.a, c.z))).find() ? "me " : "", como = INF.get(c.verbo)[3] + " " + cosa;
+        for (String tu : new String[] { t.substring(0, c.a) + deTu(l.substring(c.a, c.z), c) + t.substring(c.z), cesa ? "ya no " + me + como : "", "no " + me + como }) { String pt = l.startsWith("sin ") ? null : Ordenes.sinMirarElNo(tu.trim()); if (consciente(pt, c.verbo)) return pt; }
+        // «Ya no me recuerde lo del banco»: quitar ese recordatorio, que pregunta antes de borrar y dice cuáles hay si no sabe cuál
+        boolean cosaDe = cosa.matches("lo (?:de|del) .*|de(?:l)? (?!nada|eso|esto|todo).*|el recordatorio.*|la cita.*");
+        if ((c.verbo.equals("recordar") && !cosa.startsWith("a ") || c.verbo.equals("avisar") && cosaDe) && !l.startsWith("sin ")) {
+            String q = cosa.replaceFirst("^(?:el recordatorio|la cita|eso|nada|que|de que|sobre)(?: |$)", "").replaceFirst("^(?:lo )?(?:del|de la|de los|de las|de)(?: |$)", "").replaceFirst("^(?:el|la|los|las) ", "").trim();
+            if (dentro) return ""; int en = q.isEmpty() ? -1 : l.lastIndexOf(q); if (en >= 0) q = t.substring(en, en + q.length());
+            return "[" + Ordenes.paso("recordatorio_quitar", "texto", q) + "]";
+        }
+        String p = ya;
+        if (c.verbo.equals("alumbrar")) return p != null && p.contains("\"estado\":\"apagar\"") || dentro ? p == null ? "" : p : "[" + Ordenes.paso("linterna", "estado", "apagar") + "]";
+        // Lo que PlanNo ya contesta igual («no abras WhatsApp» → «Listo, no lo hago») se queda como está
+        if (p == null && (PlanNo.pura(texto) || c.verbo.matches("avisar|despertar|leer|contestar|responder|recordar"))) return "";      // eso quizá ya lo hace: no se dice que no sin apagarlo
+        if (p == null && (cosa.isEmpty() || Ordenes.sinMirarElNo(INF.get(c.verbo)[2] + " " + cosa) == null)) return "";
+        return dentro ? "" : decir("Listo, no " + dicho(c, (c.cosa.isEmpty() ? c.frente : c.cosa).replaceAll("(?i)^(?:m[aá]s|nunca|ya|nada)(?= |$)|(?: (?:m[aá]s|nunca|ya|por favor|porfa|gracias|nexa|todav[ií]a|a[uú]n|por ahora))+$", "").trim()));
+    }
+    /** ¿Es algo que se le dicta para otra persona o para guardarlo? */
+    static boolean dictado(String t) { return DICTA.matcher(Ordenes.llano(t)).find(); }
+    private static String deTu(String s, C c) { return c.usted ? s.replaceFirst(B + c.forma + F, PROHIBE.get(c.forma)[3]) : s; }
+    private static boolean esMotivo(String s) { return Ordenes.llano(s).matches("(?:porque|es que|pues|que|para que|pa que) .*") && Ordenes.sinMirarElNo(s) == null; }
+    /** Un pedazo que sí se hace: sin enganches, y con el verbo o la cosa que se callaron («…sino el brillo», «…bájelo»). */
+    private static String pedazo(String s, C no) {
+        String a; s = s.replaceAll("^[ ,]+|[ ,]+$", "");
+        boolean sino = Ordenes.llano(s).matches("(?:sino|solo|solamente|mejor|pero) .*");
+        do { a = s; s = s.replaceFirst("(?i)^(?:y|e|pero|sino|mejor|m[aá]s bien|solo|solamente|entonces|tambi[eé]n|ah|ay|no|bueno|pues|ni)(?:[ ,]+|$)", "").replaceFirst("(?i)(?:^|[ ,]+)(?:y|e|pero|mejor|ni|ah|ay|solo)$", "").trim(); } while (!a.equals(s));
+        String l = Ordenes.llano(s); if (VACIO.matcher(l).matches()) return ""; if (no == null) return s;
+        Matcher m = Pattern.compile("^(" + una(MANDA) + ")(le|lo|la|los|las)((?: (?:un poco|un poquito|mas|ya|porfa|por favor))*)$").matcher(l);
+        String cosa = no.cosa.isEmpty() ? no.frente : no.cosa.replaceFirst("(?i) (?:porque|que|es que) .*$", "");
+        if (m.matches() && !cosa.isEmpty()) { String tu = MANDA.get(m.group(1))[2], c = Ordenes.llano(cosa); return m.group(2).equals("le") && c.startsWith("a ") ? tu + "le " + cosa + m.group(3) : tu + " " + (c.startsWith("al ") ? "el " + cosa.substring(3) : cosa) + m.group(3); }
+        // «No llame a mamita, escríbale que ya voy»: a ella
+        m = Pattern.compile("^(" + una(MANDA) + ")le (?!a |al ).+$").matcher(l);
+        if (m.matches() && Ordenes.llano(cosa).startsWith("a ") && Ordenes.llano(cosa).split(" ").length <= 4) return s.substring(0, m.end(1) + 2) + " " + cosa + s.substring(m.end(1) + 2);
+        m = Pattern.compile("^(?:el|la|los|las|a|al) .*").matcher(l);
+        if (sino && m.matches()) return MANDA_TU(no) + " " + s.replaceFirst("(?i) s[ií]$", "");
+        return s;
+    }
+    private static String MANDA_TU(C no) { return INF.get(no.verbo)[2]; }
+    /** «no subo el volumen», «no borro tus datos», «no la llamo». */
+    private static String dicho(C c, String cosa) {
+        String q = (" " + cosa + " ").replace(" mis ", " tus ").replace(" mi ", " tu ").trim(); String yo = INF.get(c.verbo)[1];
+        if (q.split(" ").length > 6 || q.contains(" que ") || yo.equals("hago")) return "lo hago.";
+        if (q.isEmpty()) return "lo hago."; if (q.startsWith("al ")) return "le " + yo + " " + q + ".";
+        return yo + " " + q + ".";
+    }
+    private static String decir(String t) { return "[" + Ordenes.paso("decir", "texto", t) + "]"; }
+}
