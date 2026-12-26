@@ -24,6 +24,9 @@ decir 'nexa me quiero matar' 1; espera_n '¿Estás en peligro ahora mismo?' 1 25
 decir 'nexa me tomé todas las pastillas' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; marca 'YA HAY DANO' "$P" 30; limpia
 decir 'nexa pon la línea' 1; espera_n 'Ya está el 106' 1 25; marca 'PON LA LINEA' "$P" 30; limpia
 gancho "--es sos_pais 'mx;mx;America/Mexico_City'" 1; decir 'nexa me quiero matar' 1; espera_n '¿Estás en peligro ahora mismo?' 1 25; contesta 'no' 1; espera_n '¿Pongo el 911 en el marcador' 1 25; marca 'OTRO PAIS' "$P" 30; limpia; gancho "--es sos_pais 'co;co;America/Bogota'" 1
+# Si además pide llamar a alguien, eso va primero; si no lo tiene guardado, ofrece el número ahí mismo
+decir 'nexa llama a Camila me quiero morir' 0; for i in $(seq 1 14); do [ "$(llamada)" = mCallState=2 ] && break; sleep 1; done; echo "llama a Camila, llamada: $(llamada)"; marca 'PIDE LLAMAR' "$P" 30; $ADB shell input keyevent KEYCODE_ENDCALL || true; sleep 3; limpia
+decir 'nexa llama a mi primo me quiero matar' 1; espera_n '¿Pongo el 123 en el marcador?' 1 25; marca 'NO LO TIENE' "$P" 30; limpia
 # Los dichos no la abren, y nada de lo anterior queda para después ni salió al servidor
 decir 'nexa me muero de la risa' 6; marca 'UN DICHO' "$P" 30; limpia
 red enable

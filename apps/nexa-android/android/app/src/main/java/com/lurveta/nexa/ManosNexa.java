@@ -1201,6 +1201,15 @@ public class ManosNexa extends AccessibilityService {
         // «¿Qué le digo a mamá?»: lo que sigue es el mensaje para ella, no algo para Nexa
         if (va == null && espera != null && SystemClock.uptimeMillis() < esperaHasta && "texto".equals(espera.optString("falta"))) return false;
         if (va == null && caso.isEmpty() && !AyudaCaso.pideAlgunaLinea(texto)) return false;
+        // «Llama a mi mamá, me quiero…»: llamar es lo que quiere y va primero, con su pregunta de siempre; si no se logra, ofrece la línea
+        if (!caso.isEmpty() && norma(texto).matches(".*\\b(?:llam|marc|marqu|comunic)[a-z]*\\b.*")) {
+            String o = Ordenes.entender(texto);
+            if (o != null && o.contains("\"tipo\":\"llamar\"")) try {
+                JSONArray pasos = new JSONArray(o); for (int i = 0; i < pasos.length(); i++) if ("llamar".equals(pasos.getJSONObject(i).optString("tipo"))) pasos.getJSONObject(i).put("peligro", "si");
+                ayuda = null; espera = null; sinClave = false; callaSiNoEntiende = false; yaMismo(pasos.toString()); return true;
+            } catch (Exception x) { return false; }
+            if (o != null && o.contains("\"tipo\":\"emergencia\"") && Socorro.nombra(texto)) { ayuda = null; return false; }
+        }
         String[] l = EmergenciaNexa.lineaYPais(this); boolean co = "co".equals(l[1]);
         AyudaCaso.Paso p = AyudaCaso.sigue(va, texto, caso, l[0], co);
         // «Llame a la ambulancia» en medio del caso: es el número de emergencias, y ya
@@ -1211,9 +1220,13 @@ public class ManosNexa extends AccessibilityService {
     }
     private void ayudar(AyudaCaso.Paso p) {
         espera = null; sinClave = false; callaSiNoEntiende = false; ayuda = p.sigue; ayudaHasta = SystemClock.uptimeMillis() + 15 * 60000L; ayudaPaso = p;
-        if (!ocupado && mirandoDelante.get() == 0) { ordenar("[{\"tipo\":\"ayuda\"}]"); return; }
-        parar = true; decirAlTerminar = false; paraPanel = false;      // lo que estuviera haciendo se corta, callado
-        new Thread(() -> { for (int i = 0; i < 60 && ocupado; i++) SystemClock.sleep(100); ordenar("[{\"tipo\":\"ayuda\"}]"); }, "nexa-ayuda").start();
+        yaMismo("[{\"tipo\":\"ayuda\"}]");
+    }
+    /** No hace fila: lo que Nexa estuviera haciendo se corta, callado. */
+    private void yaMismo(String pasos) {
+        if (!ocupado && mirandoDelante.get() == 0) { ordenar(pasos); return; }
+        parar = true; decirAlTerminar = false; paraPanel = false;
+        new Thread(() -> { for (int i = 0; i < 60 && ocupado; i++) SystemClock.sleep(100); ordenar(pasos); }, "nexa-ayuda").start();
     }
     private Hecho pasoDeAyuda() {
         AyudaCaso.Paso p = ayudaPaso; ayudaPaso = null;
