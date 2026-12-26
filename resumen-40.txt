@@ -1,0 +1,3 @@
+✗ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✗ en la app: el nuevo, el que va y lo que trajo
+TRAMO 40: 0 bien · 2 mal

@@ -1,0 +1,16 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/ausencia encendida=true business=true lurveta=true familia=[] minutos=120 otros=fino,tratos
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Carlos Ruiz" turnos=1 deNexa=0 ultimo=ellos otros=trato
+   trato: {"usted":true,"corto":true,"carino":false,"recado":false,"dato":"el corte vale 20 mil"}
+POST /nexus/atender canal=business voz=clientes nombre="Laura Gomez" turnos=1 deNexa=0 ultimo=ellos otros=trato
+   trato: {"usted":false,"corto":false,"carino":true,"recado":false,"dato":""}
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Proveedor Carnes" turnos=1 deNexa=0 ultimo=ellos otros=trato
+   trato: {"usted":false,"corto":false,"carino":false,"recado":true,"dato":""}
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /nexus/ausencia/resumen → 1 de Lurveta
+POST /nexus/ausencia encendida=false otros=ninguno

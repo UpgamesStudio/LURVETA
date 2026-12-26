@@ -1,0 +1,173 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:50 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAE1BF397IFIRvDghu02WRl6olFJoEQmKTszz/7dtJNVCQzAs6YRJeq0nKkKbqWivyqphY5RDl78iQluKrDE4rMM/lOKQvNDF3yJlD6MJDfUahfsJK8NfYXg3yyU2il0h5BWvXOHoWJllUMagsljnRI6K3nqtAe4nfJEbRrPeJiariq3vqpZOQG+WGjZ6lwMfh97KKZnqgD0QRXZ1oS0yffIf42RTQrUttX1GnT/6qTMfC0e//K/7Jgvt8MwoIRHrKMxBMCU9o8SIgrChOPTr6dbP1Hu/X6cygKnDiG4hXWwMqtZ4G9+isktvhHegUsQv74Tf1ZVpoqmaoAFFtutXA8p3U4q76cFN5yuBrVtAL1B1xoLoSZ9bqnRO7OUq8JLPcPmQs9gUaXRTjMx3Gzw7uX/sthx0sifdYRU5k37i+c8Cl2CygyiTSQp9ImGxfMvcItAXwKayyVDij5/p6KTX968wHSoEW1kvK8kf8SNPDQZdG16bae8UdDM+2O2+3bakJrlNvHdQZtYrOoRiZmZe7hm9Xt3kyedpAnQG7nCTt8RP1unHCJwUA7hJcrA+LAsvmGKjf+gKILIMVC/IkULG1vrRlC6y60+1q2hOLdiLytf8CmkNkaOMol8n7rFMMEtCzJeVz+WY5efCx7TWWl9jOK7jUdDzJCLn0amb9VN4sCwwzsU6QwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7faa00001000 as it is in the protected range from 0x7fa960000000 to 0x7faa00200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38756 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.android.systemui][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 DOCUMENTOS ===
+12-26 17:53:00.846  3827  4004 I ManosNexa: creaciones: empezó word
+12-26 17:53:00.851  3827  4004 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 17:53:00.860  3827  4004 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:53:03.329  3827  3827 I ManosNexa: creaciones: pantalla haciendo
+12-26 17:53:03.592  3827  3827 I ManosNexa: panel: página «haciendo»
+12-26 17:53:03.595  3827  3827 I ManosNexa: panel: dice «Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.»
+--- SE PIDE LA CARTA ---
+celular apagado: si
+celular encendido otra vez
+Nexa volvió tras 2 s, proceso 1511; colgadas: 0
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Te hice la carta»
+12-26 17:53:47.635  1511  2378 I ManosNexa: creaciones: word lista, se avisa
+--- CARTA LISTA AL ENCENDER ---
+NO LLEGÓ A TIEMPO: 1 × «creaciones: se ve»
+NO LLEGÓ A TIEMPO: 1 × «La envío así»
+enviados tras el no: 0
+NO LLEGÓ A TIEMPO: 2 × «La envío así»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, le envié a Laura»
+12-26 17:56:06.884  3010  3308 I ManosNexa: paso: No encontré resultados en la pantalla para abrir el primero
+12-26 17:56:06.910  3010  3308 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:56:20.207  3010  3010 I ManosNexa: conversación: cerrada por silencio
+12-26 17:56:41.502  3010  3308 I ManosNexa: paso: ¿Qué le escribo a Laura?
+12-26 17:56:41.503  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:57:17.786  3010  3308 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-26 17:57:20.269  3010  3308 I ManosNexa: paso: ¿Qué le escribo a Laura?
+12-26 17:57:20.270  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:57:54.007  3010  3308 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-26 17:58:06.384  3010  3010 I ManosNexa: conversación: cerrada por silencio
+--- LA CARTA ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] estoy haciendo»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] cambio»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] cambié»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] guardé en Descargas»
+XLSX: fórmulas 1 · 1460000 True
+12-26 17:58:42.815  3010  3308 I ManosNexa: creaciones: empezó excel
+12-26 17:58:42.816  3010  3308 I ManosNexa: paso: Ya lo estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 17:58:42.820  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:58:43.498  3010  3010 I ManosNexa: panel: página «haciendo»
+12-26 17:58:43.785  3010  3010 I ManosNexa: creaciones: pantalla haciendo
+12-26 17:59:12.479  3010  6408 I ManosNexa: creaciones: excel lista, delante
+12-26 17:59:12.482  3010  3010 I ManosNexa: creaciones: pantalla lista
+12-26 17:59:12.569  3010  3010 I ManosNexa: panel: página «creación»
+12-26 17:59:15.468  3010  3010 I ManosNexa: creaciones: se ve
+12-26 17:59:21.621  3010  3308 I ManosNexa: paso: Ya lo cambio.
+12-26 17:59:21.621  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:59:21.702  3010  3010 I ManosNexa: creaciones: pantalla haciendo
+12-26 17:59:21.936  3010  3010 I ManosNexa: panel: página «haciendo»
+12-26 17:59:50.483  3010  6682 I ManosNexa: creaciones: excel lista, delante
+12-26 17:59:50.488  3010  3010 I ManosNexa: creaciones: pantalla cambio
+12-26 17:59:50.535  3010  3010 I ManosNexa: panel: página «creación»
+12-26 18:00:17.504  3010  3308 I ManosNexa: paso: Listo, así queda.
+12-26 18:00:17.505  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:00:17.507  3010  3010 I ManosNexa: creaciones: pantalla lista
+12-26 18:00:18.842  3010  3010 I ManosNexa: creaciones: se ve
+12-26 18:00:22.022  3010  3308 I ManosNexa: paso: Listo, lo guardé en Descargas como «Gastos del mes.xlsx». Si quieres que lo mande, dime a quién.
+12-26 18:00:22.024  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:00:22.223  3010  3010 I ManosNexa: panel: página «guardar»
+12-26 18:00:26.322  3010  3010 I ManosNexa: panel: se cierra con algo pendiente (por tiempo, iba a seguir tras hablar)
+--- EL EXCEL ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Ya l[ao] estoy haciendo»
+12-26 18:00:56.737  3010  3308 I ManosNexa: creaciones: empezó presentacion
+12-26 18:00:56.737  3010  3308 I ManosNexa: paso: Ya la estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 18:00:56.739  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:00:57.456  3010  3010 I ManosNexa: creaciones: pantalla haciendo
+12-26 18:00:57.537  3010  3010 I ManosNexa: panel: página «haciendo»
+12-26 18:01:25.766  3010  7173 I ManosNexa: creaciones: presentacion lista, delante
+12-26 18:01:25.769  3010  3010 I ManosNexa: creaciones: pantalla lista
+12-26 18:01:25.819  3010  3010 I ManosNexa: panel: página «creación»
+12-26 18:01:27.240  3010  3010 I ManosNexa: creaciones: se ve
+12-26 18:01:33.153  3010  3308 I ManosNexa: paso: ensayo
+12-26 18:01:33.156  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:01:33.438  3010  3010 I ManosNexa: panel: página «ensayo»
+12-26 18:01:39.340  3010  3308 I ManosNexa: paso: ensayo
+12-26 18:01:39.342  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:01:39.497  3010  3010 I ManosNexa: panel: página «ensayo»
+--- LA PRESENTACION ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Tienes cuatro»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Aquí está: gastos del mes»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Aquí está: el ciclo del agua»
+NO LLEGÓ A TIEMPO: 2 × «panel: dice «Aquí está: el ciclo del agua»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «¿Borro la página»
+después del no: 4
+NO LLEGÓ A TIEMPO: 2 × «panel: dice «¿Borro la página»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, l[ao] borré»
+después del sí: 4
+12-26 18:01:49.488  3010  3308 I ManosNexa: paso: Tienes cuatro: la página «El ciclo del agua», la presentación «El sistema solar», el Excel «Gastos del mes», el Word «Solicitud de permiso laboral». Dime cuál abro.
+12-26 18:01:49.495  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:01:49.753  3010  3010 I ManosNexa: creaciones: pantalla mias
+12-26 18:01:49.769  3010  3010 I ManosNexa: panel: página «mias»
+12-26 18:02:19.347  3010  3308 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-26 18:02:31.459  3010  3010 I ManosNexa: conversación: cerrada por silencio
+12-26 18:02:47.254  3010  3308 I ManosNexa: paso: Aquí está: el ciclo del agua.
+12-26 18:02:47.256  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:47.378  3010  3010 I ManosNexa: creaciones: pantalla lista
+12-26 18:02:47.473  3010  3010 I ManosNexa: panel: página «lista»
+12-26 18:02:48.336  3010  3010 I ManosNexa: creaciones: se ve
+12-26 18:03:36.681  3010  3308 I ManosNexa: paso: Aquí está: el ciclo del agua.
+12-26 18:03:36.681  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:03:36.999  3010  3010 I ManosNexa: creaciones: pantalla lista
+12-26 18:03:37.029  3010  3010 I ManosNexa: panel: página «lista»
+12-26 18:04:23.052  3010  7999 I ManosNexa: prueba: creación lista: "El ciclo del agua"
+12-26 18:04:32.189  3010  3308 I ManosNexa: paso: ¿Borro la página del ciclo del agua?
+12-26 18:04:32.191  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:03.340  3010  3308 I ManosNexa: paso: ¿Borro la página del ciclo del agua?
+12-26 18:05:03.340  3010  3308 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:32.785  3010  3308 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-26 18:05:44.949  3010  3010 I ManosNexa: conversación: cerrada por silencio
+--- LO GUARDADO ---

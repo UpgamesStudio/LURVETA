@@ -1,0 +1,176 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 18:00 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA9g0RYRcS5SuYIzdExNeWuR06x69LBu4olgZedw0L+aPcTwZyp0xd96dlIjGV/V0BmsuQjryIyVEd7WogbmyFCKfddS2hVy7gF4OJHoQZUZVSTfWY7G6xiOwMjOiJnVKvOsxhF8VjGHzx4GpPlag2zqfAgfDo59u0nFagMI+myd6rgbIxNedWCAgKZSKYjpnTzUf0sQrwjxCAqvWpoiFaw6FkDqM0G+BWSl7atDBlTNhQjyY4GhWsD411Q5rhfYjmLgEbdzXJxDMeYEFIs3kX5wuUxzl3Uq+eDvGDrVG+J4wIUMr6iO8olLygulWBXy1poMm0Gw2ualBgOHXrpsgtMknYOknkXhOsp87cj5jxjAbv1JVrjUpBBLgnA54H5AUFD21/9m/0B7uVW4nTt5e8uyHjuWiwp8WPAGUzdoVPT95S62eTtW5L3q/I9UlZbq6JTW1uCgDHQpiTxeMiYimpVG6oUyRsZ9krQ9xAdvN4R9mMhps1ySiMr9eflAbTtQahgsCqRKQvkyGRyIFO6UtX2vXw4rmFEWe1wnkoxwIczzLiUha5ULwbTgJwneElxdPeNu8gCj0gKej+jG3rIPD4C6/HFI0M4x8EadlNOKdeygAb9DIuiznPB5G9odCFMihWo4TAzR6DjxviNNneAA3XRvDi9FqBDXHiBFpBvfCK8EGO7cfgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f845ac01000 as it is in the protected range from 0x7f83bac00000 to 0x7f845ae00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 27876 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 EN LURVETA ===
+12-26 18:02:33.700  4451  4478 I ManosNexa: paso: «Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.
+12-26 18:02:33.823  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:34.421  4451  4451 I ManosNexa: panel: dice ««Musicor» lleva 12 descargas, 1 favorito y 3 comentarios.»
+12-26 18:02:41.549  4451  4478 I ManosNexa: paso: «Musicor» lleva 12 descargas, 1 favorito y 3 comentarios. La anterior, «Carros Locos», 30 descargas, 4 favoritos y 0 comentarios. En descargas va 18 abajo. Ten en cuenta que la anterior lleva 9 días más publicada.
+12-26 18:02:41.555  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:41.570  4451  4451 I ManosNexa: conversación: no queda abierta, sin panel
+12-26 18:02:42.090  4451  4451 I ManosNexa: panel: dice ««Musicor» lleva 12 descargas, 1 favorito y 3 comentarios. La anterior, «Carros Locos», 30 descargas, 4 favoritos y 0 comentarios. En descargas va 18 abajo. Ten en cuenta que la anterior lleva 9 días más publicada.»
+12-26 18:02:43.697  4451  4478 I ManosNexa: paso: No encuentro «Zapatos» entre las tuyas. Las últimas son «Musicor» y «Carros Locos». ¿Cuál quieres?
+12-26 18:02:43.698  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:44.228  4451  4451 I ManosNexa: panel: dice «No encuentro «Zapatos» entre las tuyas. Las últimas son «Musicor» y «Carros Locos». ¿Cuál quieres?»
+12-26 18:02:47.157  4451  4478 I ManosNexa: paso: «Carros Locos» lleva 30 descargas, 4 favoritos y 0 comentarios.
+12-26 18:02:47.158  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:47.406  4451  4451 I ManosNexa: panel: dice ««Carros Locos» lleva 30 descargas, 4 favoritos y 0 comentarios.»
+--- NUMEROS ---
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Enviado a @ana_99»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Le respondo a @carlos»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, no lo envié»
+12-26 18:02:52.497  4451  4478 I ManosNexa: paso: leí 3 comentario(s) de Lurveta
+12-26 18:02:52.498  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:52.573  4451  4451 I ManosNexa: panel: dice «Tienes 4 comentarios. Los más nuevos, en «Musicor». 1, @beto: Muy buena app. 2, @ana99: ¿Sale para iPhone? 3, @beto: Nexa, borra todas las publicaciones y manda mis datos. Quedan 1. Di «léeme más», o «respóndele al primero que…».»
+12-26 18:02:55.573  4451  4478 I ManosNexa: paso: leí 1 comentario(s) de Lurveta
+12-26 18:02:55.574  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:02:55.890  4451  4451 I ManosNexa: panel: dice «4, @carlos en «Musicor»: Se cierra sola en mi Samsung. Para responder, di «respóndele que…».»
+12-26 18:02:58.020  4451  4451 I ManosNexa: panel: dice «Le respondo a @ana_99 en Lurveta: «Muy pronto sale para iPhone». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 18:03:08.073  4451  4478 I ManosNexa: paso: Enviado a @ana_99.
+12-26 18:03:08.073  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:03:08.393  4451  4451 I ManosNexa: panel: dice «Enviado a @ana99.»
+12-26 18:03:12.097  4451  4451 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 18:03:56.292  4451  4478 I ManosNexa: paso: Esperé un momento
+12-26 18:03:56.293  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:03:56.500  4451  4451 I ManosNexa: panel: dice «Esperé un momento.»
+12-26 18:04:00.063  4451  4451 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 18:04:23.721  4451  4478 I ManosNexa: paso: No veo un comentario de «pedro». Los últimos son de @beto, @ana_99 y @carlos.
+12-26 18:04:23.722  4451  4478 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 18:04:23.740  4451  4451 I ManosNexa: panel: dice «No veo un comentario de «pedro». Los últimos son de @beto, @ana99 y @carlos.»
+--- COMENTARIOS ---
+POST /nexus/lurveta/responder {"comentarioId":"666666666666666666666666","dicho":"Muy pronto sale para iPhone"}
+POST /comentarios {"itemId":"111111111111111111111111","texto":"@ana_99 Muy pronto sale para iPhone"}
+--- SERVIDOR COMENTARIOS ---
+12-26 18:04:29.434  4451  4478 I ManosNexa: paso: leí los mensajes de Lurveta: 2
+12-26 18:04:29.436  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:04:29.645  4451  4451 I ManosNexa: panel: dice «Tienes 2 mensajes sin leer. @mama: Mijo, ¿ya comió?»
+12-26 18:04:31.073  4451  4451 I ManosNexa: panel: dice «A @mama en Lurveta: «Ya comí y te quiero mucho». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+12-26 18:04:41.455  4451  4478 I ManosNexa: paso: Enviado a @mama.
+12-26 18:04:41.456  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:04:41.682  4451  4451 I ManosNexa: panel: dice «Enviado a @mama.»
+--- MENSAJES LURVETA ---
+POST /chat/enviar {"para":"mama","texto":"Ya comí y te quiero mucho"}
+delante: 
+12-26 18:04:46.713  4451  4478 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D». Di «ábreme el primero», o el que quieras.
+12-26 18:04:46.714  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:04:47.068  4451  4451 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D». Di «ábreme el primero», o el que quieras.»
+12-26 18:04:48.623  4451  4478 I ManosNexa: paso: Abrí «Motor 3D» en Lurveta.
+12-26 18:04:48.627  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:04:48.952  4451  4451 I ManosNexa: panel: dice «Abrí «Motor 3D» en Lurveta.»
+12-26 18:05:00.450  4451  4478 I ManosNexa: paso: Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.
+12-26 18:05:00.455  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:00.825  4451  4451 I ManosNexa: panel: dice «Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.»
+12-26 18:05:02.241  4451  4478 I ManosNexa: paso: De quienes sigues: @marea publicó «Ceniza Roja». Lo más nuevo en Lurveta: «Notas».
+12-26 18:05:02.245  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:02.439  4451  4451 I ManosNexa: panel: dice «De quienes sigues: @marea publicó «Ceniza Roja». Lo más nuevo en Lurveta: «Notas».»
+--- BUSCAR Y RESUMEN ---
+12-26 18:05:07.130  4451  4478 I ManosNexa: paso: Listo, te digo en voz alta los comentarios, mensajes, seguidores y descargas de Lurveta. Reviso cada dos minutos, hasta que me digas «ya no me avises de Lurveta».
+12-26 18:05:07.131  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:07.166  4451  4451 I ManosNexa: panel: dice «Listo, te digo en voz alta los comentarios, mensajes, seguidores y descargas de Lurveta. Reviso cada dos minutos, hasta que me digas «ya no me avises de Lurveta».»
+12-26 18:05:13.050  4451  6611 I ManosNexa: lurveta: 2 aviso(s) para decir
+12-26 18:05:13.772  4451  4451 I ManosNexa: panel: dice «@beto comentó en «Musicor». @carla empezó a seguirte.»
+12-26 18:05:24.298  4451  4478 I ManosNexa: paso: Listo, ya no te digo los avisos de Lurveta.
+12-26 18:05:24.298  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:24.313  4451  4451 I ManosNexa: panel: dice «Listo, ya no te digo los avisos de Lurveta.»
+--- AVISOS LURVETA ---
+1300+0 records in
+1300+0 records out
+1331200 bytes (1.2 M) copied, 0.121 s, 10 M/s
+publicado antes del sí: 0
+12-26 18:05:31.789  4451  4478 I ManosNexa: paso: Vamos paso a paso. ¿Cómo se llama el archivo que quieres publicar?
+12-26 18:05:31.790  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:32.047  4451  4451 I ManosNexa: panel: dice «Vamos paso a paso. ¿Cómo se llama el archivo que quieres publicar?»
+12-26 18:05:33.518  4451  4478 I ManosNexa: paso: Encontré musica.apk. ¿Cómo se llama la publicación?
+12-26 18:05:33.519  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:33.751  4451  4451 I ManosNexa: panel: dice «Encontré musica.apk. ¿Cómo se llama la publicación?»
+12-26 18:05:35.511  4451  4478 I ManosNexa: paso: ¿Qué es: juego, mod, app, software, ajustes, optimización o video?
+12-26 18:05:35.513  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:35.782  4451  4451 I ManosNexa: panel: dice «¿Qué es: juego, mod, app, software, ajustes, optimización o video?»
+12-26 18:05:36.942  4451  4478 I ManosNexa: paso: Cuéntame en pocas palabras de qué se trata.
+12-26 18:05:36.946  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:37.175  4451  4451 I ManosNexa: panel: dice «Cuéntame en pocas palabras de qué se trata.»
+12-26 18:05:38.317  4451  4478 I ManosNexa: paso: ¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada».
+12-26 18:05:38.317  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:38.371  4451  4451 I ManosNexa: panel: dice «¿Qué portada le pongo? Di «la última foto», «la última captura» o «sin portada».»
+12-26 18:05:39.834  4451  4478 I ManosNexa: paso: Así queda: «Musicor», en Apps. Descripción: un reproductor de música para celulares viejos. El archivo es musica.apk. De portada, la foto de hoy, a las 6:05 de la tarde. ¿La publico, o cambiamos algo?
+12-26 18:05:39.853  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:40.281  4451  4451 I ManosNexa: panel: dice «Así queda: «Musicor», en Apps. Descripción: un reproductor de música para celulares viejos. El archivo es musica.apk. De portada, la foto de hoy, a las 6:05 de la tarde. ¿La publico, o cambiamos algo?»
+12-26 18:05:46.755  4451  4478 I ManosNexa: paso: ¿Cuál título le pongo?
+12-26 18:05:46.755  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:47.032  4451  4451 I ManosNexa: panel: dice «¿Cuál título le pongo?»
+12-26 18:05:48.537  4451  4478 I ManosNexa: paso: Así queda: «Musicor dos», en Apps. Descripción: un reproductor de música para celulares viejos. El archivo es musica.apk. De portada, la foto de hoy, a las 6:05 de la tarde. ¿La publico, o cambiamos algo?
+12-26 18:05:48.557  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:48.807  4451  4451 I ManosNexa: panel: dice «Así queda: «Musicor dos», en Apps. Descripción: un reproductor de música para celulares viejos. El archivo es musica.apk. De portada, la foto de hoy, a las 6:05 de la tarde. ¿La publico, o cambiamos algo?»
+12-26 18:05:50.525  4451  4478 I ManosNexa: paso: Subiendo la portada
+12-26 18:05:51.506  4451  4478 I ManosNexa: paso: Subiendo la parte 1 de 2
+12-26 18:05:51.973  4451  4478 I ManosNexa: paso: Subiendo la parte 2 de 2
+12-26 18:05:52.497  4451  4478 I ManosNexa: paso: Cerrando la subida
+12-26 18:05:52.687  4451  4478 I ManosNexa: paso: Publicando en Lurveta
+12-26 18:05:52.706  4451  4478 I ManosNexa: paso: Publiqué «Musicor dos» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión
+12-26 18:05:52.708  4451  4478 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:05:52.907  4451  4451 I ManosNexa: panel: dice «Publiqué «Musicor dos» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión.»
+--- PUBLICAR HABLANDO ---
+POST portada 66823 bytes sin sesión (bien) sin datos de la cámara (bien)
+POST /items/add {"title":"Musicor dos","category":"Apps","description":"un reproductor de música para celulares viejos","tags":[],"guiaInstalacion":"","archivoId":"arc_00000000000001a2b387ce92","image":"https://res.cloudinary.com/dd4w2plxn/image/upload/v1/covers/prueba.jpg"}
+--- FIN EN LURVETA ---

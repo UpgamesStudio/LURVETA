@@ -1,0 +1,63 @@
+✓ pruebas sin Android (órdenes, nombres, cuidado, capacidades, plan)
+✓ frases de habla real (sin servidor)
+✓ interfaz de la app
+✓ abrir una app y moverse por ella
+✓ buscar
+✓ batería, hora y fecha
+✓ brillo
+✓ volumen
+✓ wifi
+✓ alarma y temporizador
+✓ bloquear el teléfono
+✓ llamar a un contacto
+✓ dos contactos parecidos: pregunta antes de llamar
+✓ contestar una llamada por voz
+✓ rechazar una llamada por voz
+✓ publicar un archivo, con el sí
+✓ un juego sin declaración no se publica
+✓ Nexa piensa los pasos (cerebro simulado)
+✓ sticker: «entra al chat» abre el chat y no envía nada
+✓ sticker: en el estado, ni botón, ni figura, ni tecla, ni enviar
+✓ sticker: cuando sí se pide, se envía
+✓ describir la pantalla
+✓ «¿qué estoy viendo?», «¿qué puedo tocar aquí?» y «¿qué dice el aviso?»
+✓ leer la pantalla
+✓ traducir la pantalla
+✓ mover la burbuja y que recuerde el sitio
+✓ tocar la burbuja es hablar: oye sin abrir el panel, y «Escribir» abre el panel (0.6.9, Horizonte)
+✓ la burbuja sigue dentro al girar la pantalla
+✓ al escribir, la escucha se pausa
+✓ el panel sube sobre el teclado
+✓ al cerrar el teclado, la escucha vuelve sola
+✓ brillo dicho de otras formas, sin pasar por Ajustes
+✓ volumen dicho de otras formas
+✓ «apaga la pantalla del celular nada más» solo bloquea
+✓ «abre Lurveta» abre lurveta.com
+✓ «abre Lurveta en Google» busca Lurveta
+✓ «¿qué puedes hacer?» cuenta lo del teléfono
+✓ «el primero» abre lo que ya está en pantalla
+✓ la foto de la pantalla queda lista
+✓ plan del servidor: varias acciones de una frase
+✓ plan del servidor: una sola pregunta y su respuesta
+✓ plan del servidor: charla, plan inválido y servidor sin plan
+✓ pensar pasos: si no avanza, para y lo dice
+✓ pensar pasos: no abre Ajustes para el brillo
+✓ pensar pasos: no apaga el celular sin confirmación
+✓ Nexa no ve ni toca su propio panel
+✓ «programa una alarma a las 6 am» y «avísame cuando pase una hora»
+✓ «¿qué estoy viendo?» manda una captura y dice lo que respondió el servidor
+✓ captura muy pesada: una vez más y más pequeña
+✓ si el servidor frena las capturas, dice el error tal cual
+✓ traducir usa el texto de la pantalla, que es exacto, y no la captura
+✓ al pensar pasos, el servidor puede pedir una acción directa
+✓ «prende el celular y abre…» con la pantalla apagada, sin PIN
+✓ con el celular bloqueado, la hora se dice sin desbloquear
+✓ PIN dictado: lo marca y sigue con la orden
+✓ PIN errado: un reintento, se detiene y sigue cuando desbloqueas tú
+✓ una orden nueva reemplaza la que quedó pendiente por el PIN
+✓ bloqueo de deslizar, sin PIN: lo quita y sigue con la orden
+✓ el PIN no queda escrito en el registro de la app
+✓ apagar el celular pide confirmación y con «no» no apaga
+✓ apagar el teléfono, con el sí
+✓ sin cierres inesperados
+TRAMO 04: 62 bien · 0 mal

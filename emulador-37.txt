@@ -1,0 +1,231 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:43 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEX2WMVzU/0TTxDKxNsTwETkBmda29xbg9hh7RWmwUMRFPncnPHhtvIxoHMfzPeQEqeJfq++U7Fn7BFeOD4s5adYJLD9xrc6pPID5hQH6i0pKs/r6ODzGo2sBRTPgjyRq4m2XbnwWhcD9qD+6AsPmLsnE9T6u0mCTMyqTdQJS2CgFQwjXM1ZL8FYD0ER14I08hhfGKBBKYqx99tuoKe44jn2aUsu3vQ9EHukPU53xcGJg2XcwbBgpuMMRnlZUMg2KAa3foqXRsTIe3i+J9QxoB7Z6JIMEuFWbViA/2wePAHQW5+KwKtxVZXJx7go1n9O5vkjy2T0WnaISXx6fUwp9xnjyeXGYtNZGXDqYy+aUnxqg/GQ+c35ieSY56H1jKt1oVuXG7AwbnbqQWf/+z8OGDcnpySllmx40Ujxa7gmcZMLbM1YORnOQW8Akq0ORyuLsVAxEg11ArZWWqh2YD5OTkUSvIq0ZjMdG0vzGDtyOKHVpD5Ep2DAsXjgx9nBCCQ/kUYW7mxYTnMl/s0yvAqyTYM2E7CoQ7prEAeP4ydqBlHRw9pgSEFYj7xm32UkEoN/bMi3CrwrQDMD46SyG0Hn4a1PoXXu31wN1hGG7YgJPVBQSrJIANT/n46w+w9K5cdUCOy+roH0lIaG2HRswLy9EKkuKyvuO5YK4kXC7wNSPape1oiOGQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fab9b401000 as it is in the protected range from 0x7faafb400000 to 0x7fab9b600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.lurveta.nexa.app][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LA LÍNEA DE EMERGENCIAS A OSCURAS ===
+SIN BLOQUEO, se apaga mientras pregunta: mWakefulness=Asleep
+12-26 17:45:51.427  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:45:51.438  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:45:51.834  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:45:58.196  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:46:00.846  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:46:00.901  3318  3533 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:46:00.902  3318  3533 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-26 17:46:00.927  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN BLOQUEO MIENTRAS PREGUNTA ---
+SIN BLOQUEO, se apaga mientras oye: mWakefulness=Asleep
+12-26 17:46:16.112  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:46:16.113  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:46:17.351  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:46:23.708  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:46:28.916  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:46:29.037  3318  3533 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:46:29.039  3318  3533 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-26 17:46:29.125  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN BLOQUEO MIENTRAS OYE ---
+12-26 17:46:40.881  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:46:40.882  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:46:40.980  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:46:47.873  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:46:51.281  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:46:51.301  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:46:56.471  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:46:57.312  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:46:57.313  3318  3318 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:46:57.339  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN BLOQUEO REPITE Y SI ---
+12-26 17:47:10.682  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:47:10.683  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:47:10.725  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:47:17.603  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:47:20.887  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:47:20.898  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:47:26.063  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:47:26.295  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:47:26.299  3318  3318 I ManosNexa: panel: dice «No te oí, no marqué. Si necesitas ayuda, di: nexa, ayuda.»
+--- SIN BLOQUEO NADIE CONTESTA ---
+SIN BLOQUEO, nadie contestó las llamadas: mWakefulness=Asleep mCallState=0
+12-26 17:47:46.389  3318  3533 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:47:46.389  3318  3533 I ManosNexa: paso: Emergencia. Llamando a Mamita.
+12-26 17:47:46.503  3318  3318 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:47 p. m.. Te envío mi ubicación apenas la tenga.
+12-26 17:47:46.510  3318  3318 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:47:47.059  3318  3318 I ManosNexa: panel: dice «Emergencia. Llamando a Mamita.»
+12-26 17:47:51.057  3318  3318 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:47:52.316  3318  3318 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-26 17:47:56.176  3318  3318 I ManosNexa: emergencia: (prueba) duración fijada en 0 s; el registro del teléfono decía 0
+12-26 17:47:56.177  3318  3318 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 0 s
+12-26 17:47:56.278  3318  3318 I ManosNexa: panel: dice «Mamita no contestó. ¿Pongo el 911 en el marcador?»
+12-26 17:48:02.297  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:48:04.780  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:48:04.781  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:48:04.783  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:48:09.950  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:48:10.040  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:48:10.042  3318  3318 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:48:10.055  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN BLOQUEO YA LLAMO A TODOS ---
+12-26 17:48:23.044  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:48:23.045  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:48:23.072  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:48:29.821  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:48:31.314  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:48:31.680  3318  3533 I ManosNexa: paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda
+12-26 17:48:31.741  3318  3318 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+--- DIJO QUE NO ---
+12-26 17:48:42.219  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:48:42.220  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:48:42.274  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:48:48.935  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:48:50.437  3318  3318 I ManosNexa: panel: callada por la persona
+12-26 17:48:50.445  3318  3318 I ManosNexa: panel: tono de fin
+--- LA CALLO ---
+12-26 17:49:04.626  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:49:04.627  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:49:04.657  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:49:11.306  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:49:12.290  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:49:12.761  3318  3318 I ManosNexa: emergencia: no fue ni sí ni no, pregunta otra vez
+12-26 17:49:12.831  3318  3318 I ManosNexa: panel: dice «No te entendí. ¿Pongo el 911 en el marcador?»
+12-26 17:49:18.766  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:49:19.423  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:49:19.533  3318  3318 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+--- NI SI NI NO ---
+12-26 17:49:30.308  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:49:30.308  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:49:30.331  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:49:36.966  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:49:38.560  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:49:38.958  3318  3533 I ManosNexa: paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda
+12-26 17:49:39.221  3318  3318 I ManosNexa: panel: dice «Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.»
+12-26 17:49:44.050  3318  3533 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 17:49:44.142  3318  3318 I ManosNexa: panel: dice «¿Qué apago: la pantalla, la música, la linterna o el celular?»
+12-26 17:49:50.493  3318  3318 I ManosNexa: panel: se apagó la pantalla mientras hablaba, no abre el micrófono
+12-26 17:49:50.493  3318  3318 I ManosNexa: panel: tono de fin
+--- DESPUES YA NO OYE A OSCURAS ---
+Lock screen disabled set to false
+Pin set to '1234'
+con PIN: mDreamingLockscreen=false
+CON PIN, se apaga mientras pregunta: mWakefulness=Asleep
+12-26 17:50:08.560  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:50:08.561  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:50:08.599  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:50:14.951  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:50:17.378  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:50:17.429  3318  3533 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:50:17.430  3318  3533 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-26 17:50:17.449  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- CON PIN MIENTRAS PREGUNTA ---
+CON PIN, se apaga mientras oye: mWakefulness=Asleep
+12-26 17:50:27.880  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:50:27.880  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:50:27.906  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:50:34.590  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:50:39.856  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:50:39.901  3318  3533 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:50:39.901  3318  3533 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-26 17:50:39.918  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- CON PIN MIENTRAS OYE ---
+12-26 17:50:50.345  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:50:50.345  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:50:50.372  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:50:57.064  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:51:00.488  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:51:00.491  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:51:05.658  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:51:05.706  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:51:05.708  3318  3318 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:51:05.713  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- CON PIN REPITE Y SI ---
+12-26 17:51:16.509  3318  3533 I ManosNexa: emergencia: sin contactos de emergencia
+12-26 17:51:16.509  3318  3533 I ManosNexa: paso: No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?
+12-26 17:51:16.536  3318  3318 I ManosNexa: panel: dice «No tienes contactos de emergencia guardados. ¿Pongo el 911 en el marcador?»
+12-26 17:51:23.250  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:51:26.867  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:51:26.870  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:51:32.037  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:51:32.109  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:51:32.115  3318  3318 I ManosNexa: panel: dice «No te oí, no marqué. Si necesitas ayuda, di: nexa, ayuda.»
+--- CON PIN NADIE CONTESTA ---
+CON PIN, nadie contestó las llamadas: mWakefulness=Asleep mCallState=0
+12-26 17:51:51.651  3318  3533 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-26 17:51:51.651  3318  3533 I ManosNexa: paso: Emergencia. Llamando a Mamita.
+12-26 17:51:51.656  3318  3318 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 5:51 p. m.. Te envío mi ubicación apenas la tenga.
+12-26 17:51:51.661  3318  3318 I ManosNexa: emergencia: llamando a Mamita
+12-26 17:51:51.894  3318  3318 I ManosNexa: panel: dice «Emergencia. Llamando a Mamita.»
+12-26 17:51:57.464  3318  3318 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-26 17:52:00.624  3318  3318 I ManosNexa: emergencia: (prueba) duración fijada en 0 s; el registro del teléfono decía 1
+12-26 17:52:00.625  3318  3318 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 0 s
+12-26 17:52:01.540  3318  3318 I ManosNexa: panel: dice «Mamita no contestó. ¿Pongo el 911 en el marcador?»
+12-26 17:52:07.557  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:52:10.340  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:52:10.342  3318  3318 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-26 17:52:10.343  3318  3318 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-26 17:52:15.510  3318  3318 I ManosNexa: panel: tono de escucha
+12-26 17:52:15.577  3318  3318 I ManosNexa: panel: tono de fin
+12-26 17:52:15.578  3318  3318 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-26 17:52:15.587  3318  3318 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- CON PIN YA LLAMO A TODOS ---
+Lock credential cleared
+Lock screen disabled set to true

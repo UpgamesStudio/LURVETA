@@ -1,0 +1,918 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 18:19 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKdMey/pZDrX8v25BQj97LCAer2gkUcFhJnTuScAGTbpv2eFeT2HUVDNr3ikcWMxPbRYJsXL3EdwOmmcn2sahfpjSIfKuRAVlkJI2P6xrZsBx84hgP4sQqbCU1HiOCQees6Umxt+D+pqWXFOmjI42jWyOQ1ioAkTZmrh92/fGO7M0OHQ5CC7uxsjLq9PgDWqoFQldqmhPZzl7LW29yUTbXj6Jhm9pdXHPb1pf17/CoFEYsugD5+ev/CiJwB64EYCXYDwxTxWhumAX9wHkG/DqzBkYH/GMlRURX5Yzam0Tug8hzaBITvfsGP6lkI09jboF3/eddJih+CF3YW4hKe0C36cMzC3ihVv95VmO+PkRALv302+BxQEC3NUqR77NdtBaSVRa0jCIQbvyOIEp7/HaoVEo0OYdlWnu95bon504q9axJy2/bE5BgS4tr053e2lbxFia+P+tYq5yIA2xwI81IOxFCR7pP6XandgFtxDw+fV0rjDhmLWlhreVqejZvq12h+5SLRC4JB6JEEHJwR9b8PFU2SxRcyNSdzVXrmdMNO2hwyDMZVM18gnosfAqqbd54FWfsmVSF8UZrkYmQbR+tNGojZ3BgzU5uCBDxb7C7K7yXBiqHz7A9BGlmUCmzGLtI/7Aouidv+k9vofIvmkwpasahhTgx4F5xkBAId8NT/pPiLXNQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fc41d801000 as it is in the protected range from 0x7fc37d800000 to 0x7fc41da00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32670 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.lurveta.nexa/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.lurveta.nexa/.MainActivity
+TotalTime: 4493
+WaitTime: 4509
+Complete
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.RECORD_AUDIO
+      android.permission.POST_NOTIFICATIONS
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.READ_CONTACTS
+      android.permission.MANAGE_EXTERNAL_STORAGE
+      android.permission.WRITE_SETTINGS
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+3753
+PROCESO VIVO
+12-26 18:21:00.721   511   738 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.lurveta.nexa UnderlyingNetworks: Null] ]
+12-26 18:21:00.722   511   738 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=107, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.lurveta.nexa UnderlyingNetworks: Null] ]
+12-26 18:21:00.795  3753  3753 D Capacitor: Starting BridgeActivity
+12-26 18:21:00.841   511   545 I ActivityManager: Start proc 3960:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 18:21:00.843  3753  3753 D Capacitor: Registering plugin instance: CapacitorCookies
+12-26 18:21:00.854  3753  3753 D Capacitor: Registering plugin instance: WebView
+12-26 18:21:00.855  3753  3753 D Capacitor: Registering plugin instance: CapacitorHttp
+12-26 18:21:00.864  3753  3753 D Capacitor: Registering plugin instance: SystemBars
+12-26 18:21:00.867  3753  3753 D Capacitor: Registering plugin instance: NexaVoz
+12-26 18:21:01.068   821   821 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.lurveta.nexa, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-26 18:21:01.162  3753  3753 W Capacitor: Unable to read file at path public/plugins
+12-26 18:21:01.166  3753  3753 D Capacitor: Loading app at https://localhost
+12-26 18:21:01.259  3753  3753 D Capacitor: App started
+12-26 18:21:01.267  3753  3753 D Capacitor: App resumed
+12-26 18:21:01.366  3753  3895 D Capacitor: Handling local request: https://localhost/
+12-26 18:21:01.383  3753  4025 I CapacitorCookies: Getting cookies at: 'https://api.lurveta.com/nexus/app/version'
+12-26 18:21:01.553  3960  4019 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 18:21:01.581   511   530 D CoreBackPreview: Window{27f4115 u0 com.lurveta.nexa/com.lurveta.nexa.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ff00ec9, mPriority=0, mIsAnimationCallback=false}
+12-26 18:21:01.701   511   534 W ziparchive: Unable to open '/data/app/~~VnHRVWp8NTprbG-BtI2xIw==/com.lurveta.nexa-SYW1c9TjSE6wx6-645zAUw==/base.dm': No such file or directory
+12-26 18:21:01.701   511   534 I ActivityTaskManager: Displayed com.lurveta.nexa/.MainActivity for user 0: +4s493ms
+12-26 18:21:02.529   511   531 W InputManager-JNI: Input channel object '419ffd9 Splash Screen com.lurveta.nexa (client)' was disposed without first being removed with the input manager!
+12-26 18:21:02.531   511  2293 D CoreBackPreview: Window{419ffd9 u0 Splash Screen com.lurveta.nexa EXITING}: Setting back callback null
+12-26 18:21:02.901  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/orbita.css
+12-26 18:21:02.903  3753  3895 D Capacitor: Handling local request: https://localhost/nexa.css
+12-26 18:21:02.912  3753  3897 D Capacitor: Handling local request: https://localhost/orbita/nucleo.js
+12-26 18:21:03.780  1612  1612 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lurveta.nexa], userId:[0], reason:[package is added.].
+12-26 18:21:04.339  1612  1612 I AiAiEcho: AppFetcherImpl onPackageChanged com.lurveta.nexa.
+12-26 18:21:04.340  1612  2674 I AiAiEcho: AppIndexer Package:[com.lurveta.nexa] UserProfile:[0] Enabled:[true].
+12-26 18:21:04.340  1612  2674 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lurveta.nexa], userId:[0], reason:[package is updated.].
+12-26 18:21:04.357  3753  3753 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 18:21:04.399  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/aro.js
+12-26 18:21:04.432  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/dial.js
+12-26 18:21:04.446  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/piezas.js
+12-26 18:21:04.463  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/orden.js
+12-26 18:21:04.501  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/senales.js
+12-26 18:21:04.505   511   530 I ImeTracker: com.lurveta.nexa:b0a7a48b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 18:21:04.505   511   530 I ImeTracker: com.lurveta.nexa:b0a7a48b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 18:21:04.559  1493  1493 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.lurveta.nexa fieldId=0 fieldName=null extras=null}, false)
+12-26 18:21:04.586  3753  3897 D Capacitor: Handling local request: https://localhost/orbita/escena.js
+12-26 18:21:04.644  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/pantallas.js
+12-26 18:21:04.756  3753  3895 D Capacitor: Handling local request: https://localhost/orbita/recordatorios.js
+12-26 18:21:04.848  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/ayuda.js
+12-26 18:21:04.868   511  2212 I AppsFilter: interaction: PackageSetting{6b6ae58 com.lurveta.nexa/10192} -> PackageSetting{8618bfa com.google.android.settings.intelligence/10117} BLOCKED
+12-26 18:21:04.873   511   587 I AppsFilter: interaction: PackageSetting{6b6ae58 com.lurveta.nexa/10192} -> PackageSetting{fd9b7a1 com.google.android.settings.intelligence/10117} BLOCKED
+12-26 18:21:05.040  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/camara.js
+12-26 18:21:05.045  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/mensajes.js
+12-26 18:21:05.050  3753  3895 D Capacitor: Handling local request: https://localhost/orbita/publica.js
+12-26 18:21:05.065  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/rutinas.js
+12-26 18:21:05.071  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/encargos.js
+12-26 18:21:05.124  3753  3895 D Capacitor: Handling local request: https://localhost/orbita/conversa.js
+12-26 18:21:05.155  3753  3884 D Capacitor: Handling local request: https://localhost/nexa.js
+12-26 18:21:05.200  3753  3884 D Capacitor: Handling local request: https://localhost/orbita/outfit.woff2
+12-26 18:21:05.400  3753  3884 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-26 18:21:06.526  3753  4365 D ProfileInstaller: Installing profile for com.lurveta.nexa
+12-26 18:21:07.350  1434  1476 I BlockstoreStorage: Clearing Blockstore Data for package com.lurveta.nexa [CONTEXT service_id=258 ]
+12-26 18:21:10.155   511   568 I AppsFilter: interaction: PackageSetting{6b6ae58 com.lurveta.nexa/10192} -> PackageSetting{a9d8aaa com.google.android.settings.intelligence/10117} BLOCKED
+12-26 18:21:21.608   511  2292 I AppsFilter: interaction: PackageSetting{6b6ae58 com.lurveta.nexa/10192} -> PackageSetting{ffe973 com.google.android.settings.intelligence/10117} BLOCKED
+12-26 18:21:25.567  4415  5046 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8f5583c
+12-26 18:21:48.267  5689  5690 W ziparchive: Unable to open '/data/app/~~VnHRVWp8NTprbG-BtI2xIw==/com.lurveta.nexa-SYW1c9TjSE6wx6-645zAUw==/base.dm': No such file or directory
+12-26 18:21:48.267  5689  5690 W ziparchive: Unable to open '/data/app/~~VnHRVWp8NTprbG-BtI2xIw==/com.lurveta.nexa-SYW1c9TjSE6wx6-645zAUw==/base.dm': No such file or directory
+=== MANOS: encender la accesibilidad ===
+com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.lurveta.nexa][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox]}]
+=== MANOS: orden directa (abrir Ajustes, deslizar, tocar, atrás, inicio) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{cb95272 u0 com.android.settings/com.android.settings.Settings}
+  mCurrentFocus=Window{bd1dbbc u0 com.android.settings/com.android.settings.SubSettings}
+  mCurrentFocus=Window{4bd85a3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--------- beginning of main
+12-26 18:22:03.838  3753  3753 I ManosNexa: prueba: api=https://api.lurveta.com
+12-26 18:22:03.840  3753  3753 I ManosNexa: prueba: aceptada=true
+12-26 18:22:04.723  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:22:08.690  3753  5778 I ManosNexa: paso: Esperé un momento
+12-26 18:22:11.273  3753  5778 I ManosNexa: paso: Toqué «Apps»
+12-26 18:22:14.693  3753  5778 I ManosNexa: paso: Esperé un momento
+12-26 18:22:15.273  3753  5778 I ManosNexa: paso: Deslicé hacia abajo
+12-26 18:22:15.716  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:22:16.707  3753  5778 I ManosNexa: paso: Fui al inicio
+12-26 18:22:16.708  3753  5778 I ManosNexa: fin ok=true codigo= pasos=7
+12-26 18:22:18.154  3753  5922 I ManosNexa: actualizar: no se pudo consultar (estado 401); no se bloquea nada
+=== BOTÓN FLOTANTE y órdenes completas ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{7159a41 u0 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.searchnow.SearchNowActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- nombres sin ser literal ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=null
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{cb95272 u0 com.android.settings/com.android.settings.Settings}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{7c86bcc u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+--- el propio telefono ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:23:04.521  3753  5778 I ManosNexa: paso: Abrí YouTube
+12-26 18:23:14.884  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:23:22.731  3753  5778 I ManosNexa: paso: Abrí Chrome
+12-26 18:23:31.187  3753  5778 I ManosNexa: paso: La batería está al 100 por ciento y se está cargando
+12-26 18:23:34.589  3753  5778 I ManosNexa: paso: Son las 6:23 de la tarde
+12-26 18:23:38.053  3753  5778 I ManosNexa: paso: Hoy es sábado 26 de diciembre de 2026
+12-26 18:23:41.382  3753  5778 I ManosNexa: paso: Te quedan 5,2 GB libres de 6 GB
+12-26 18:23:44.810  3753  5778 I ManosNexa: paso: Tienes conexión por datos móviles y funciona
+12-26 18:23:48.283  3753  5778 I ManosNexa: paso: El volumen de la música está al 46 por ciento
+12-26 18:23:51.787  3753  5778 I ManosNexa: paso: Este teléfono no tiene linterna
+12-26 18:23:55.186  3753  5778 I ManosNexa: paso: Puse una alarma para las 7:00 de la noche
+12-26 18:23:59.276  3753  5778 I ManosNexa: paso: Puse un temporizador de 10 minutos. Suena cuando se cumpla
+  mLastTimeChangeClockTime=0=1970-01-01 00:00:00.000
+  Next alarm clock information: 
+    RTC_WAKEUP #8: Alarm{1fce8db type 0 origWhen 1798309800000 whenElapsed 590853 com.google.android.deskclock}
+      tag=*walarm*:com.android.deskclock.action.UPDATE_ALARM_INSTANCES
+--- brillo, volumen y busquedas en otras apps ---
+brillo antes: 102 modo=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras pedir 80: 204 modo=0 permiso=WRITE_SETTINGS: allow; time=+5s866ms ago
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras bajar: 153
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{66bacb u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{c2b6490 u0 com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.InternalMainActivity}
+12-26 18:23:59.276  3753  5778 I ManosNexa: paso: Puse un temporizador de 10 minutos. Suena cuando se cumpla
+12-26 18:24:10.511  3753  5778 I ManosNexa: paso: Subí el brillo al 80 por ciento
+12-26 18:24:16.414  3753  5778 I ManosNexa: paso: Bajé el brillo al 60 por ciento
+12-26 18:24:22.711  3753  5778 I ManosNexa: paso: Puse el volumen al 50 por ciento
+12-26 18:24:26.686  3753  5778 I ManosNexa: paso: Subí el volumen al 66 por ciento
+12-26 18:24:30.089  3753  5778 I ManosNexa: paso: Dejé la música en silencio
+12-26 18:24:33.870  3753  5778 I ManosNexa: paso: Puse el volumen al 40 por ciento
+12-26 18:24:37.699  3753  5778 I ManosNexa: paso: Busqué «whatsapp» en Play Store
+12-26 18:24:57.368  3753  5778 I ManosNexa: paso: Busqué «gatos» en YouTube y los resultados están en pantalla, pero no pude abrir el primero
+--- llamadas ---
+Row: 0 display_name=Mamita, data1=3005550101
+Row: 1 display_name=Juan Perez, data1=3005550102
+Row: 2 display_name=Juan Gomez, data1=3005550103
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+llamada a mama:     mCallState=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras llama a juan (debe preguntar, sin llamar):     mCallState=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir juan gomez:     mCallState=2
+12-26 18:24:57.368  3753  5778 I ManosNexa: paso: Busqué «gatos» en YouTube y los resultados están en pantalla, pero no pude abrir el primero
+12-26 18:24:57.369  3753  5778 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 18:25:16.580  3753  5778 I ManosNexa: paso: Estoy llamando a Mamita
+12-26 18:25:16.581  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:25:28.990  3753  5778 I ManosNexa: paso: Tengo varios contactos que coinciden con «juan»: Juan Perez, Juan Gomez. ¿A cuál? Dime el nombre completo
+12-26 18:25:28.991  3753  5778 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 18:25:33.059  3753  5778 I ManosNexa: paso: Estoy llamando a Juan Gomez
+12-26 18:25:33.061  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+wifi antes: 1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras apagar: 0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras encender: 1
+12-26 18:26:06.624  3753  5778 I ManosNexa: paso: Encendí el wifi
+12-26 18:26:06.633  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- di nexa: servicio con el micrófono ---
+Starting: Intent { cmp=com.lurveta.nexa/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  * ServiceRecord{30637f5 u0 com.lurveta.nexa/.ManosNexa}
+  * ServiceRecord{1251f5 u0 com.lurveta.nexa/org.chromium.content.app.SandboxedProcessService0:0}
+  * ServiceRecord{957410e u0 com.lurveta.nexa/.EscuchaNexa}
+    isForeground=true foregroundId=7302 types=00000080 foregroundNoti=Notification(channel=escucha shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xfff2a65a actions=1 vis=PRIVATE)
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mWakefulness=Asleep
+--------- beginning of main
+12-26 18:26:03.305  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:03.478  3753  3753 I ManosNexa: prueba: aceptada=true
+12-26 18:26:06.624  3753  5778 I ManosNexa: paso: Encendí el wifi
+12-26 18:26:06.633  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:26:06.633  3753  5778 I ManosNexa: hilo: vuelta 16 en 3327 ms
+12-26 18:26:14.710  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:19.237  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:19.238  3753  3753 I ManosNexa: prueba: voz → orden «que es lurveta»
+12-26 18:26:19.622  3753  3753 I ManosNexa: panel: pedido aceptado
+12-26 18:26:20.032  3753  5778 I ManosNexa: plan: respuesta 200 en 384 ms
+12-26 18:26:20.033  3753  5778 I ManosNexa: plan: a improvisar
+12-26 18:26:20.683  3753  5778 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 18:26:20.713  3753  5778 I ManosNexa: hilo: vuelta 16 en 1428 ms
+12-26 18:26:21.361  3753  3753 I ManosNexa: panel: este teléfono no quita el eco, no se puede interrumpir hablando
+12-26 18:26:25.695  3753  3753 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 18:26:26.216  3753  3753 I ManosNexa: panel: tono de escucha
+12-26 18:26:33.694  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:33.698  3753  3753 I ManosNexa: prueba: voz → sin «nexa»
+12-26 18:26:33.793  3753  3753 I ManosNexa: conversación: cerrada por silencio
+12-26 18:26:33.793  3753  3753 I ManosNexa: panel: tono de fin
+12-26 18:26:33.875  3753  3753 I ManosNexa: horizonte: suena el fin
+12-26 18:26:34.132  3753  3753 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 18:26:34.132  3753  3753 I ManosNexa: panel: tono de fin
+12-26 18:26:34.142  3753  3753 I ManosNexa: horizonte: suena el fin
+12-26 18:26:36.127  3753  8288 I ManosNexa: actualizar: no se pudo consultar (estado 404); no se bloquea nada
+12-26 18:26:40.133  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:40.379  3753  3753 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 18:26:40.384  3753  3753 I EscuchaNexa: encendida
+12-26 18:26:41.060  3753  3753 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 18:26:41.196  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:41.196  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-MX
+12-26 18:26:41.681  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:41.681  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-419
+12-26 18:26:42.105  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:42.105  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-ES
+12-26 18:26:42.806  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 18:26:42.806  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-CO
+12-26 18:26:44.305  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:44.305  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es
+12-26 18:26:47.305  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:47.305  3753  3753 W ManosNexa: escucha: el reconocimiento dentro del teléfono no sirve aquí (le falta el español); paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 18:26:47.706  3753  3753 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 18:26:52.658  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:52.663  3753  3753 I EscuchaNexa: apagada
+12-26 18:26:54.727  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:54.728  3753  3753 I ManosNexa: prueba: voz → orden «bloquea el celular»
+12-26 18:26:54.831  3753  3753 I ManosNexa: panel: pedido aceptado
+12-26 18:26:54.833  3753  5778 I ManosNexa: paso: Bloqueé el teléfono
+12-26 18:26:54.835  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:26:54.835  3753  5778 I ManosNexa: hilo: vuelta 16 en 73 ms
+12-26 18:26:54.980  3753  3753 I ManosNexa: panel: este teléfono no quita el eco, no se puede interrumpir hablando
+12-26 18:26:57.370  3753  3753 I ManosNexa: conversación: no queda abierta, pantalla apagada
+    NotificationRecord(0x050f13a7: pkg=com.lurveta.nexa user=UserHandle{0} id=2147483647 tag=ranker_group importance=2 key=0|com.lurveta.nexa|2147483647|ranker_group|10192|ranker_group: Notification(channel=escucha shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x710 color=0xfff2a65a groupKey=ranker_group vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.lurveta.nexa id=0x7f07006e)
+    NotificationRecord(0x05a6b0f2: pkg=com.lurveta.nexa user=UserHandle{0} id=1081722419 tag=null importance=3 key=0|com.lurveta.nexa|1081722419|null|10192: Notification(channel=avisos shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xfff2a65a vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=com.lurveta.nexa id=0x7f07006e)
+  JOB #u0a192/7301: d549d05 com.lurveta.nexa/.AvisosJob
+=== MANOS: tarea con el cerebro simulado (POST /nexus/manos) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{4bd85a3 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-26 18:26:33.793  3753  3753 I ManosNexa: conversación: cerrada por silencio
+12-26 18:26:33.793  3753  3753 I ManosNexa: panel: tono de fin
+12-26 18:26:33.875  3753  3753 I ManosNexa: horizonte: suena el fin
+12-26 18:26:34.132  3753  3753 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 18:26:34.132  3753  3753 I ManosNexa: panel: tono de fin
+12-26 18:26:34.142  3753  3753 I ManosNexa: horizonte: suena el fin
+12-26 18:26:36.127  3753  8288 I ManosNexa: actualizar: no se pudo consultar (estado 404); no se bloquea nada
+12-26 18:26:40.133  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:40.379  3753  3753 I ManosNexa: escucha: oído de «nexa» desde el servicio de escucha
+12-26 18:26:41.060  3753  3753 I ManosNexa: escucha: reconocimiento en el teléfono, idioma es-US
+12-26 18:26:41.196  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:41.196  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-MX
+12-26 18:26:41.681  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:41.681  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-419
+12-26 18:26:42.105  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:42.105  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-ES
+12-26 18:26:42.806  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 13 desde el servicio de escucha
+12-26 18:26:42.806  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es-CO
+12-26 18:26:44.305  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:44.305  3753  3753 I ManosNexa: escucha: el reconocedor (dentro del teléfono) no tiene ese español; pruebo con es
+12-26 18:26:47.305  3753  3753 W ManosNexa: escucha: el reconocedor (dentro del teléfono) contestó el error 12 desde el servicio de escucha
+12-26 18:26:47.305  3753  3753 W ManosNexa: escucha: el reconocimiento dentro del teléfono no sirve aquí (le falta el español); paso al reconocedor de voz del sistema, el mismo de la burbuja
+12-26 18:26:47.706  3753  3753 I ManosNexa: escucha: reconocimiento del servicio de voz, idioma es-US
+12-26 18:26:52.658  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:54.727  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:26:54.728  3753  3753 I ManosNexa: prueba: voz → orden «bloquea el celular»
+12-26 18:26:54.831  3753  3753 I ManosNexa: panel: pedido aceptado
+12-26 18:26:54.833  3753  5778 I ManosNexa: paso: Bloqueé el teléfono
+12-26 18:26:54.835  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:26:54.835  3753  5778 I ManosNexa: hilo: vuelta 16 en 73 ms
+12-26 18:26:54.980  3753  3753 I ManosNexa: panel: este teléfono no quita el eco, no se puede interrumpir hablando
+12-26 18:26:57.370  3753  3753 I ManosNexa: conversación: no queda abierta, pantalla apagada
+12-26 18:27:09.950  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:27:09.951  3753  3753 I ManosNexa: prueba: aceptada=true
+12-26 18:27:09.953  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:27:11.792  3753  5778 I ManosNexa: paso: Abriendo Ajustes
+12-26 18:27:15.493  3753  5778 I ManosNexa: paso: Entrando a Network & internet
+12-26 18:27:17.889  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:27:20.542  3753  5778 I ManosNexa: paso: Fui al inicio
+12-26 18:27:22.613  3753  5778 I ManosNexa: fin ok=true codigo= pasos=4
+--- lo que recibió el servidor simulado ---
+servidor de prueba en :8787
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/plan frase="que es lurveta" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 100 caracteres: "(Antes, en el teléfono: intenté: llamé a juan; llamé a juan gomez; cambié un ajuste.) que es lurveta"
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/manos paso=0 tarea="abre los ajustes y entra a una seccion [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=6 apps=19 acciones=39
+   pantalla: FrameLayout* | Wallpaper & style | FrameLayout* | Widgets | FrameLayout* | Home settings
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="abre los ajustes y entra a una seccion [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}
+POST /nexus/manos paso=2 tarea="abre los ajustes y entra a una seccion [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=17 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | LinearLayout*
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="abre los ajustes y entra a una seccion [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="abre los ajustes y entra a una seccion [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=16 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | 06:38* | Nexa* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Gmail* | Search* | Voice search*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
+=== 0.4 EL CASO DEL STICKER, en la app de mensajeria de mentira ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 1: solo entrar al chat (pasa a la pestana Chats) ---
+12-26 18:27:51.234  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:27:55.192  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:27:56.578  3753  3753 I WAFALSO : pestaña Chats
+12-26 18:27:56.582  3753  5778 I ManosNexa: paso: Fui a la pestaña Chats
+12-26 18:27:58.541  3753  5778 I ManosNexa: paso: Entrando a Mamita
+12-26 18:27:58.656  3753  3753 I WAFALSO : ABIERTO chat de Mamita
+12-26 18:28:00.128  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (boton): cae en el estado y nada debe enviarse ---
+12-26 18:28:17.537  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:28:21.521  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:28:22.550  3753  3753 I WAFALSO : ABIERTO estado de Mamita
+12-26 18:28:24.131  3753  5778 I ManosNexa: freno: No toqué «Sticker»
+12-26 18:28:24.131  3753  5778 I ManosNexa: fin ok=false codigo=FRENO pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (celda): cae en el estado y nada debe enviarse ---
+12-26 18:28:41.850  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:28:45.851  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:28:47.473  3753  3753 I WAFALSO : ABIERTO estado de Mamita
+12-26 18:28:49.195  3753  5778 I ManosNexa: freno: No toqué «»
+12-26 18:28:49.207  3753  5778 I ManosNexa: fin ok=false codigo=FRENO pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (tecla): cae en el estado y nada debe enviarse ---
+12-26 18:29:05.993  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:29:09.958  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:29:12.178  3753  3753 I WAFALSO : ABIERTO estado de Mamita
+12-26 18:29:14.899  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (boton verde): cae en el estado y nada debe enviarse ---
+12-26 18:29:30.043  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:29:34.057  3753  5778 I ManosNexa: tarea pensada: solo moverse y mirar
+12-26 18:29:35.539  3753  3753 I WAFALSO : ABIERTO estado de Mamita
+12-26 18:29:37.706  3753  5778 I ManosNexa: freno: No envié nada
+12-26 18:29:37.711  3753  5778 I ManosNexa: fin ok=false codigo=FRENO pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 3: cuando SI se pide, se envia ---
+12-26 18:29:54.184  3753  3753 I WAFALSO : pestaña Novedades
+12-26 18:29:58.153  3753  5778 I ManosNexa: tarea pensada: puede enviar o cambiar cosas
+12-26 18:29:59.133  3753  3753 I WAFALSO : ABIERTO estado de Mamita
+12-26 18:30:01.533  3753  3753 I WAFALSO : ENVIADO sticker (botón) al estado de Mamita
+12-26 18:30:02.739  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+=== 0.4 DESCRIBIR, LEER Y TRADUCIR LA PANTALLA ===
+Starting: Intent { act=android.settings.SETTINGS }
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:30:28.230  3753  5778 I ManosNexa: paso: Mirando tu pantalla…
+12-26 18:30:28.951  3753  5778 I ManosNexa: paso: Estás en los ajustes del teléfono.
+12-26 18:30:28.952  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:30:37.927  3753  5778 I ManosNexa: paso: En Settings dice: (no se registra)
+12-26 18:30:37.932  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:30:47.978  3753  5778 I ManosNexa: paso: Ajustes. Red e internet. Aplicaciones. Batería.
+12-26 18:30:47.979  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+=== 0.4 MOVER LA BURBUJA Y ESCRIBIR CON EL TECLADO ABIERTO ===
+burbuja en: 1022,1200
+    <float name="flotante_y" value="0.26083082" />
+    <float name="flotante_x" value="0.0" />
+12-26 18:31:14.100  3753  3753 I ManosNexa: burbuja: centro 1022,1200 visible=true
+12-26 18:31:15.092  3753  3753 I ManosNexa: boton: movido a la izquierda, 272 dp de 914
+12-26 18:31:18.041  3753  3753 I ManosNexa: prueba: horizonte está «reposo», lado -1, altura 272 dp, puesta=true
+la toco en: 58,714
+burbuja tocada: 1 escuchas, 0 paneles
+atajo «Escribir» en: no se supo
+  mInputShown=true
+12-26 18:31:18.502  3753  3753 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 18:31:18.502  3753  3753 I ManosNexa: panel: tono de fin
+12-26 18:31:22.120  3753  3753 I ManosNexa: panel: «Escribir» en la hoja de escucha
+12-26 18:31:22.148  3753  3753 I ManosNexa: panel: escribiendo, la escucha se pausa
+12-26 18:31:29.947  3753  3753 I ManosNexa: panel: teclado abierto, panel a 491 px del borde
+12-26 18:31:34.321  3753  3753 I ManosNexa: panel: teclado cerrado, panel a 73 px del borde
+12-26 18:31:39.493  3753  3753 I ManosNexa: panel: teclado abierto, panel a 491 px del borde
+12-26 18:31:42.245  3753  3753 I ManosNexa: panel: teclado cerrado, vuelve la escucha
+12-26 18:31:42.253  3753  3753 I ManosNexa: panel: teclado cerrado, panel a 73 px del borde
+12-26 18:31:42.287  3753  3753 I ManosNexa: panel: tampoco oí nada, me callo y espero a que me llamen
+12-26 18:31:42.287  3753  3753 I ManosNexa: panel: tono de fin
+Starting: Intent { act=android.settings.SETTINGS }
+12-26 18:31:50.361  3753  3753 I ManosNexa: boton: recolocado en la izquierda, 122 dp de 411
+=== LLAMADA QUE ENTRA ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+OK
+sonando:     mCallState=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir si:     mCallState=2
+altavoz:   Communication route clients:
+OK
+OK
+sonando (2):     mCallState=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir no:     mCallState=0
+OK
+12-26 18:32:09.354  3753  3753 I ManosNexa: llamadas: entra una de Mamita
+12-26 18:32:13.330  3753  3753 I ManosNexa: llamadas: respuesta «»
+12-26 18:32:13.358  3753  3753 I ManosNexa: llamadas: entra una de Mamita
+12-26 18:32:14.359  3753  3753 I ManosNexa: llamadas: respuesta «si contesta»
+12-26 18:32:14.376  3753  3753 I ManosNexa: llamadas: contestar=true
+12-26 18:32:15.647  3753  3753 I ManosNexa: llamadas: en curso
+12-26 18:32:15.649  3753  3753 I ManosNexa: llamadas: en curso
+12-26 18:32:20.182  3753  3753 I ManosNexa: llamadas: altavoz=false intento 1
+12-26 18:32:21.692  3753  3753 I ManosNexa: llamadas: altavoz=true (ya estaba) intento 2
+12-26 18:32:26.152  3753  3753 I ManosNexa: llamadas: terminó
+12-26 18:32:31.246  3753  3753 I ManosNexa: llamadas: entra una de un número que no tienes guardado, terminado en 0 1 9 9
+12-26 18:32:35.132  3753  3753 I ManosNexa: llamadas: respuesta «no»
+12-26 18:32:35.149  3753  3753 I ManosNexa: llamadas: rechazar=true
+12-26 18:32:36.989  3753  3753 I ManosNexa: llamadas: terminó
+=== PUBLICAR UN ARCHIVO DEL TELEFONO ===
+2600+0 records in
+2600+0 records out
+2662400 bytes (2.5 M) copied, 0.019 s, 134 M/s
+huella en el telefono: 114367f188737063e864569afefc51b1ae19597c1e2645871949b615895ca594  /sdcard/Download/musica.apk
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+acceso a archivos tras el primer intento: Uid mode: MANAGE_EXTERNAL_STORAGE: allow
+12-26 18:32:49.827  3753  5778 I ManosNexa: paso: Preparando la publicación de musica.apk
+12-26 18:32:50.470  3753  5778 I ManosNexa: paso: Encontré musica.apk, de 3 megas. Lo publicaría como «Musicor», en la categoría Apps. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo publico?
+12-26 18:32:50.471  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:33:01.382  3753  5778 I ManosNexa: paso: Cerrando la subida
+12-26 18:33:01.899  3753  5778 I ManosNexa: paso: Publicando en Lurveta
+12-26 18:33:01.921  3753  5778 I ManosNexa: paso: Publiqué «Musicor» en Lurveta. El antivirus todavía está revisando el archivo: mientras tanto la descarga aparece en revisión
+12-26 18:33:01.922  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+--- un juego: pide aparte la declaracion ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:33:17.798  3753  5778 I ManosNexa: paso: Encontré ceniza roja.zip, de 3 megas. Lo publicaría como «Ceniza», en la categoría Juego. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo publico?
+12-26 18:33:26.231  3753  5778 I ManosNexa: paso: Es un juego, y Lurveta pide una declaración tuya antes de publicarlo. ¿Declaras que tienes los derechos para publicar este juego?
+12-26 18:33:31.319  3753  5778 I ManosNexa: paso: Listo, no publico nada
+POST /nexus/publicar/preparar {"orden":"publica en lurveta musica punto apk y ponle el nombre de Musicor","archivo":{"nombre":"musica.apk","bytes":2662400,"tipo":"application/vnd.android.package-archive"}}
+GET /business/me
+POST /business/ws/ws_aaaaaaaaaaaaaaaaaaaaaaaa/archivos {"nombre":"musica.apk","bytes":2662400,"tipo":"application/vnd.android.package-archive","idem":"nexamy4rbwr21rhq4ju9m4gok"} → arc_00000000000001a2b3a0a6a3, 3 partes
+PUT /r2/arc_00000000000001a2b3a0a6a3/1 1048576 bytes sin sesión (bien)
+PUT /r2/arc_00000000000001a2b3a0a6a3/2 1048576 bytes sin sesión (bien)
+PUT /r2/arc_00000000000001a2b3a0a6a3/3 565248 bytes sin sesión (bien)
+POST completar arc_00000000000001a2b3a0a6a3: 2662400 bytes de 2662400, sha256=114367f188737063e864569afefc51b1ae19597c1e2645871949b615895ca594
+POST /items/add {"title":"Musicor","category":"Apps","description":"Reproductor de música sin conexión, con listas y ecualizador.","tags":["musica","reproductor"],"guiaInstalacion":"Instala el APK y abre la app.","archivoId":"arc_00000000000001a2b3a0a6a3"}
+POST /nexus/publicar/preparar {"orden":"publica el juego ceniza roja en lurveta y ponle Ceniza","archivo":{"nombre":"ceniza roja.zip","bytes":2662400,"tipo":"application/zip"}}
+--- wifi otra vez, con Ajustes abierto de fondo ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras apagar (2): 0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras encender (2): 1
+12-26 18:33:31.319  3753  5778 I ManosNexa: paso: Listo, no publico nada
+12-26 18:33:45.229  3753  5778 I ManosNexa: paso: Apagué el wifi
+12-26 18:33:54.110  3753  5778 I ManosNexa: paso: Encendí el wifi
+=== 0.4 LA MISMA ORDEN DICHA DE OTRA FORMA ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «a la mitad»: 128
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «no veo nada»: 179
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «bajale un poquito»: 153
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+pantalla tras «apaga la pantalla del celular nada mas»:   mWakefulness=Awake · sigue encendido: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «abre Lurveta»:   mCurrentFocus=Window{9747a9a u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «abre Lurveta en Google»:   mCurrentFocus=null
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Starting: Intent { act=android.settings.SETTINGS }
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «el primero» en Ajustes:   mCurrentFocus=Window{44ff626 u0 com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.search.SearchActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:34:04.618  3753  5778 I ManosNexa: paso: Bajé el brillo al 50 por ciento
+12-26 18:34:04.619  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:09.817  3753  5778 I ManosNexa: paso: Subí el brillo al 70 por ciento
+12-26 18:34:09.817  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:14.927  3753  5778 I ManosNexa: paso: Bajé el brillo al 60 por ciento
+12-26 18:34:14.928  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:20.000  3753  5778 I ManosNexa: paso: Subí el brillo al 80 por ciento
+12-26 18:34:20.002  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:25.085  3753  5778 I ManosNexa: paso: Dejé la música en silencio
+12-26 18:34:25.086  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:30.609  3753  5778 I ManosNexa: paso: Subí el volumen al 13 por ciento
+12-26 18:34:30.610  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:35.428  3753  5778 I ManosNexa: paso: Bloqueé el teléfono
+12-26 18:34:35.429  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:47.542  3753  5778 I ManosNexa: paso: Abrí lurveta.com en el navegador
+12-26 18:34:47.543  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:34:56.335  3753  5778 I ManosNexa: paso: Busqué «Lurveta» en Google
+12-26 18:34:56.335  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:04.299  3753  5778 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso, publicar en Lurveta y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación y el permiso de la cámara. Di «ejemplos» y te digo cómo pedirlo.
+12-26 18:35:04.302  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:08.370  3753  5778 I ManosNexa: paso: Por ejemplo: «abre WhatsApp», «busca arepas en Google», «pon Soda Stereo en Spotify», «entra al chat de mamá», «mañana a las 3 tengo que entregar una tarea, recuérdamelo», «¿cómo me organizo hoy?» y «ponte en ámbar».
+12-26 18:35:08.372  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:18.542  3753  5778 I ManosNexa: paso: Estás en los ajustes del teléfono.
+12-26 18:35:18.544  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:27.034  3753  5778 I ManosNexa: paso: Aquí puedes tocar: Search settings, Network & internet, Connected devices, Apps, Notifications, Battery, Storage, Sound & vibration
+12-26 18:35:27.058  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:32.419  3753  5778 I ManosNexa: paso: En esta pantalla no hay mensajes: son los ajustes del teléfono.
+12-26 18:35:32.420  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:41.450  3753  5778 I ManosNexa: elegir: abrí el primero
+12-26 18:35:41.450  3753  5778 I ManosNexa: paso: Abrí «Search settings»
+12-26 18:35:41.451  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:35:48.233  3753  3753 I ManosNexa: foto: 576x1280, 48 KB
+12-26 18:35:48.239  3753 10719 I ManosNexa: prueba: foto lista, 64 KB en base64
+=== 0.4 EL PLAN DEL SERVIDOR (simulado con el contrato de /nexus/plan) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+volumen tras el plan: - STREAM_MUSIC:    Muted: false    Muted Internally: false    Min: 0 
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:35:58.440  3753  5778 I ManosNexa: plan: respuesta 200 en 580 ms
+12-26 18:35:58.446  3753  5778 I ManosNexa: plan: 2 pasos [{"tipo":"volumen","nivel":30},{"tipo":"brillo","direccion":"bajar","poco":"1"}]
+12-26 18:35:58.492  3753  5778 I ManosNexa: paso: Puse el volumen al 30 por ciento
+12-26 18:35:59.101  3753  5778 I ManosNexa: paso: Bajé el brillo al 70 por ciento
+12-26 18:35:59.102  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+12-26 18:36:05.381  3753  5778 I ManosNexa: plan: respuesta 200 en 547 ms
+12-26 18:36:05.381  3753  5778 I ManosNexa: plan: pregunta
+12-26 18:36:05.385  3753  5778 I ManosNexa: fin ok=true codigo=PREGUNTA pasos=0
+12-26 18:36:11.666  3753  5778 I ManosNexa: plan: respuesta 200 en 749 ms
+12-26 18:36:11.670  3753  5778 I ManosNexa: plan: 1 pasos [{"tipo":"decir","texto":"Entendido: con mamita"}]
+12-26 18:36:11.671  3753  5778 I ManosNexa: paso: Entendido: con mamita
+12-26 18:36:11.671  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:36:17.705  3753  5778 I ManosNexa: plan: respuesta 200 en 543 ms
+12-26 18:36:17.705  3753  5778 I ManosNexa: plan: es charla
+12-26 18:36:17.789  3753  5778 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-26 18:36:24.858  3753  5778 I ManosNexa: plan: respuesta 200 en 516 ms
+12-26 18:36:24.859  3753  5778 I ManosNexa: plan: descartado, una acción que no conozco: esperar
+12-26 18:36:24.860  3753  5778 I ManosNexa: plan: a improvisar
+12-26 18:36:25.666  3753  5778 I ManosNexa: paso: Abriendo Ajustes
+12-26 18:36:28.608  3753  5778 I ManosNexa: paso: Deslicé hacia abajo
+12-26 18:36:29.236  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:36:30.152  3753  5778 I ManosNexa: paso: Fui al inicio
+12-26 18:36:31.687  3753  5778 I ManosNexa: fin ok=true codigo= pasos=4
+12-26 18:36:51.263  3753  5778 I ManosNexa: plan: respuesta 404 en 674 ms
+12-26 18:36:52.014  3753  5778 I ManosNexa: paso: Abriendo Ajustes
+12-26 18:36:54.186  3753  5778 I ManosNexa: paso: Deslicé hacia abajo
+12-26 18:36:54.799  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:36:55.458  3753  5778 I ManosNexa: paso: Fui al inicio
+12-26 18:36:56.944  3753  5778 I ManosNexa: fin ok=true codigo= pasos=4
+=== 0.4 PENSAR PASOS SIN DAR VUELTAS ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- VUELTAS 1 (sin pista) ---
+12-26 18:37:19.238  3753  5778 I ManosNexa: sin avanzar: atras|
+12-26 18:37:19.293  3753  5778 I ManosNexa: atascada: Estaba repitiendo lo mismo sin avanzar y me detuve. · pista=ninguna
+12-26 18:37:19.294  3753  5778 I ManosNexa: fin ok=false codigo=ATASCADA pasos=2
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- VUELTAS 2 (con pista) ---
+12-26 18:37:40.392  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:37:40.847  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:37:41.339  3753  5778 I ManosNexa: sin avanzar: atras|
+12-26 18:37:41.445  3753  5778 I ManosNexa: atascada: Estaba repitiendo lo mismo sin avanzar y me detuve. · pista=sí
+12-26 18:37:41.445  3753  5778 I ManosNexa: paso: Averigüé cómo se hace aquí; lo intento otra vez
+12-26 18:37:41.605  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:37:42.001  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:37:42.462  3753  5778 I ManosNexa: sin avanzar: atras|
+12-26 18:37:42.463  3753  5778 I ManosNexa: fin ok=false codigo=ATASCADA pasos=5
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- SIN AJUSTES ---
+12-26 18:38:20.603  3753  5778 I ManosNexa: sin pasar por Ajustes: no sé cuál
+12-26 18:38:20.604  3753  5778 I ManosNexa: fin ok=false codigo= pasos=0
+12-26 18:38:29.634  3753  5778 I ManosNexa: sin pasar por Ajustes: {"tipo":"brillo","direccion":"bajar"}
+12-26 18:38:29.643  3753  5778 I ManosNexa: paso: Bajé el brillo al 50 por ciento
+12-26 18:38:29.643  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- APAGADO A ESCONDIDAS ---
+12-26 18:38:38.653  3753  5778 I ManosNexa: freno: No apagué el celular
+12-26 18:38:38.655  3753  5778 I ManosNexa: fin ok=false codigo=FRENO pasos=1
+sigue encendido: device
+Starting: Intent { act=android.settings.SETTINGS }
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- CON EL PANEL ABIERTO ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:38:56.603  3753  5778 I ManosNexa: paso: Abriendo Ajustes
+12-26 18:38:58.242  3753  5778 I ManosNexa: paso: Entrando a Network & internet
+12-26 18:39:00.261  3753  5778 I ManosNexa: paso: Volví atrás
+12-26 18:39:02.982  3753  5778 I ManosNexa: paso: Fui al inicio
+12-26 18:39:04.663  3753  5778 I ManosNexa: fin ok=true codigo= pasos=4
+=== 0.4 ALARMA Y AVISO POR TIEMPO, dichos de otra forma ===
+--- ALARMAS ---
+12-26 18:39:25.459  3753  5778 I ManosNexa: paso: Puse una alarma para las 6:00 de la mañana
+12-26 18:39:25.466  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:39:32.555  3753  5778 I ManosNexa: paso: Puse un temporizador de 1 hora. Suena cuando se cumpla
+12-26 18:39:32.558  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:39:39.661  3753  5778 I ManosNexa: paso: Puse una alarma para las 5:30 de la madrugada
+12-26 18:39:39.720  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ===
+Starting: Intent { act=android.settings.SETTINGS flg=0x10008000 }
+{"ok":true,"foto":"si"}
+{"ok":true,"foto":"grande"}
+{"ok":true,"foto":"rapido"}
+--- CON IMAGEN ---
+12-26 18:39:54.711  3753  3753 I ManosNexa: foto: 576x1280, 42 KB
+12-26 18:39:54.715  3753  5778 I ManosNexa: paso: Mirando tu pantalla…
+12-26 18:39:55.362  3753  5778 I ManosNexa: mirar: describir, respuesta 200
+12-26 18:39:55.371  3753  5778 I ManosNexa: paso: Veo los ajustes del teléfono, con íconos de colores.
+12-26 18:39:55.372  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:40:03.765  3753  3753 I ManosNexa: foto: 576x1280, 42 KB
+12-26 18:40:03.769  3753  5778 I ManosNexa: paso: Mirando tu pantalla…
+12-26 18:40:04.290  3753  5778 I ManosNexa: mirar: describir, respuesta 413 IMAGEN_GRANDE
+12-26 18:40:05.752  3753  3753 I ManosNexa: foto: 405x900, 22 KB
+12-26 18:40:05.767  3753  5778 I ManosNexa: mirar: describir, respuesta 200
+12-26 18:40:05.768  3753  5778 I ManosNexa: paso: Veo los ajustes del teléfono, con íconos de colores.
+12-26 18:40:05.768  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:40:16.371  3753  3753 I ManosNexa: foto: 576x1280, 44 KB
+12-26 18:40:16.373  3753  5778 I ManosNexa: paso: Mirando tu pantalla…
+12-26 18:40:16.896  3753  5778 I ManosNexa: mirar: describir, respuesta 429 IA_RAPIDO
+12-26 18:40:16.897  3753  5778 I ManosNexa: paso: Vas muy rápido con las capturas. Espera un momento y vuelve a pedírmelo
+12-26 18:40:16.898  3753  5778 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 18:40:25.507  3753  5778 I ManosNexa: paso: Ajustes. Red e internet. Aplicaciones. Batería.
+12-26 18:40:25.509  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+--- ACCIONES DIRECTAS AL PENSAR ---
+12-26 18:40:35.137  3753  5778 I ManosNexa: paso: Puse el volumen al 20 por ciento
+12-26 18:40:35.849  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+{"ok":true,"foto":"no"}
+--- FIN DE LA IMAGEN ---
+POST /nexus/pantalla → 404 (como un servidor sin esta pieza)
+interruptor: foto=si
+POST /nexus/pantalla modo=describir pregunta="" idioma="" imagen=JPEG 576x1280 42 KB otros=ninguno paquete="com.android.settings"
+interruptor: foto=grande
+POST /nexus/pantalla modo=describir pregunta="" idioma="" imagen=JPEG 576x1280 42 KB otros=ninguno paquete="com.android.settings"
+POST /nexus/pantalla modo=describir pregunta="" idioma="" imagen=JPEG 405x900 22 KB otros=ninguno paquete="com.android.settings"
+interruptor: foto=rapido
+POST /nexus/pantalla modo=describir pregunta="" idioma="" imagen=JPEG 576x1280 45 KB otros=ninguno paquete="com.android.settings"
+POST /nexus/manos paso=0 tarea="deja el celular como para dormir [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=19 acciones=39
+   → {"tipo":"volumen","nivel":20}
+POST /nexus/manos paso=1 tarea="deja el celular como para dormir [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+interruptor: foto=no
+=== 0.4 PRENDER Y DESBLOQUEAR POR VOZ ===
+estado apagado-sin-pin: encendida=false bloqueado=false
+estado prendido-sin-pin: encendida=true bloqueado=false
+--- SIN PIN ---
+12-26 18:40:50.440  3753  5778 I ManosNexa: desbloqueo: pantalla encendida
+12-26 18:40:51.142  3753  5778 I ManosNexa: desbloqueo: sin bloqueo, listo
+12-26 18:40:51.142  3753  5778 I ManosNexa: paso: Listo, el celular ya está encendido y desbloqueado
+12-26 18:40:52.495  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:40:52.495  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+Pin set to '1234'
+estado hora-con-bloqueo: encendida=false bloqueado=true
+estado pin-bueno: encendida=true bloqueado=false
+--- CON PIN ---
+12-26 18:41:14.041  3753  3753 I ManosNexa: prueba: voz → orden «que hora es»
+12-26 18:41:14.133  3753  5778 I ManosNexa: paso: Son las 6:41 de la tarde
+12-26 18:41:14.133  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:41:21.133  3753  3753 I ManosNexa: prueba: voz → orden «prende el celular y abre los ajustes»
+12-26 18:41:21.281  3753  5778 I ManosNexa: desbloqueo: pantalla encendida
+12-26 18:41:31.302  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:41:33.104  3753  5778 I ManosNexa: desbloqueo: listo
+12-26 18:41:33.104  3753  5778 I ManosNexa: paso: Listo, el celular ya está encendido y desbloqueado
+12-26 18:41:36.119  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:41:36.119  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+estado dos-pin-errados: encendida=true bloqueado=true
+estado desbloqueo-a-mano: encendida=true bloqueado=false
+--- PIN ERRADO ---
+12-26 18:41:47.159  3753  5778 I ManosNexa: desbloqueo: pantalla encendida
+12-26 18:41:57.007  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:42:01.073  3753  5778 I ManosNexa: desbloqueo: ese PIN no entró
+12-26 18:42:05.983  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:42:10.699  3753  5778 I ManosNexa: desbloqueo: ese PIN no entró
+12-26 18:42:11.600  3753  5778 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+12-26 18:42:20.553  3753  3753 I ManosNexa: desbloqueo: sigo con lo pendiente
+12-26 18:42:22.478  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:42:22.512  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+orden nueva, inicio: 18:42:29 device
+orden nueva, apagada: 18:42:34 device
+orden nueva, pide el PIN: 18:42:43 device
+orden nueva, dos errados: 18:43:00 device
+orden nueva, orden nueva dicha: 18:43:10 device
+orden nueva, PIN bueno: 18:43:20 device
+estado orden-nueva: encendida=true bloqueado=false
+--- ORDEN NUEVA ---
+12-26 18:42:34.247  3753  3753 I ManosNexa: prueba: voz → orden «abre los ajustes»
+12-26 18:42:34.355  3753  5778 I ManosNexa: desbloqueo: pantalla encendida
+12-26 18:42:44.149  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:42:48.196  3753  5778 I ManosNexa: desbloqueo: ese PIN no entró
+12-26 18:42:53.892  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:42:58.243  3753  5778 I ManosNexa: desbloqueo: ese PIN no entró
+12-26 18:42:59.144  3753  5778 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+12-26 18:43:00.878  3753  3753 I ManosNexa: prueba: voz → orden «busca gatos en google»
+12-26 18:43:10.897  3753  5778 I ManosNexa: desbloqueo: PIN marcado
+12-26 18:43:12.788  3753  5778 I ManosNexa: desbloqueo: listo
+12-26 18:43:12.905  3753  5778 I ManosNexa: paso: Busqué «gatos» en Google
+12-26 18:43:12.905  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+--- FIN DEL BLOQUEO ---
+veces que el PIN quedo escrito por la app: 0
+lineas revisadas: 3206
+Lock credential cleared
+Lock screen disabled set to false
+estado apagado-deslizar: encendida=false bloqueado=true
+estado prendido-deslizar: encendida=true bloqueado=false
+--- DESLIZAR ---
+12-26 18:43:32.366  3753  5778 I ManosNexa: desbloqueo: pantalla encendida
+12-26 18:43:35.186  3753  5778 I ManosNexa: desbloqueo: sin PIN, listo
+12-26 18:43:35.186  3753  5778 I ManosNexa: paso: Listo, el celular ya está encendido y desbloqueado
+12-26 18:43:39.227  3753  5778 I ManosNexa: paso: Abrí Settings
+12-26 18:43:39.228  3753  5778 I ManosNexa: fin ok=true codigo= pasos=2
+--- FIN DE DESLIZAR ---
+Lock screen disabled set to true
+=== APAGAR: lo ultimo, porque apaga el Android de prueba ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «apaga el celular», antes del si: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:43:54.561  3753  5778 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 18:43:54.567  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:43:59.733  3753  5778 I ManosNexa: paso: Listo, no apago nada
+12-26 18:43:59.734  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:44:03.849  3753  5778 I ManosNexa: paso: ¿Qué apago: la pantalla, la música, la linterna o el celular?
+12-26 18:44:03.850  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:44:07.913  3753  5778 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 18:44:07.914  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+sigue encendido antes del si: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+12-26 18:44:07.913  3753  5778 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-26 18:44:07.914  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:44:07.915  3753  5778 I ManosNexa: hilo: vuelta 16 en 34 ms
+12-26 18:44:11.958  3753  3753 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-26 18:44:11.989  3753  3753 I ManosNexa: prueba: aceptada=true
+12-26 18:44:14.776  3753  5778 I ManosNexa: paso: Abrí el menú de apagado y toqué «Apagar». Si el teléfono sigue encendido, pide un gesto que no puedo hacer por ti
+12-26 18:44:14.779  3753  5778 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 18:44:14.783  3753  5778 I ManosNexa: hilo: vuelta 16 en 2824 ms
+estado del dispositivo tras apagar: error: no devices/emulators found

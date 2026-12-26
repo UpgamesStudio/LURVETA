@@ -1,0 +1,9 @@
+✓ 19 · «un reloj por dentro» empieza, se apaga el celular y al encenderlo está listo
+✓ 19 · el modelo se dibuja en el celular
+✓ 19 · «ábrelo» lo abre por piezas y «ciérralo» lo cierra
+✓ 19 · «¿qué es el rotor?» lo señala y dice qué hace
+✓ 19 · guarda el archivo para imprimir, entero y en milímetros
+✓ 19 · guarda la foto
+✓ 19 · armas no hace
+✓ nada se quedó esperando ni contestó otra cosa
+TRAMO 35: 8 bien · 0 mal

@@ -1,0 +1,16 @@
+✓ dice en qué pantalla está y qué se puede tocar
+✓ preguntar no toca nada
+✓ dice qué tocar y dónde está
+✓ lo marca en la pantalla
+✓ espera a la persona: ella sola no toca
+✓ «otra vez» repite el mismo paso, sin avanzar
+✓ ve que lo tocó la persona y sigue con el siguiente
+✓ «tócalo tú»: lo toca ella y sigue
+✓ la clave es de la persona: lo dice
+✓ aunque le pidan tocar la clave, no la toca
+✓ un botón sin nombre: dice que no está segura y no lo toca
+✓ «salir» la termina
+✓ «enséñame a cambiar la foto» empieza de una vez
+✓ «cállate» la cierra y no sigue sola
+✓ otra orden la suelta y se cumple
+TRAMO 24: 15 bien · 0 mal

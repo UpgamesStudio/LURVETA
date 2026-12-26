@@ -1,0 +1,37 @@
+servidor de prueba en :8787
+interruptor: crea=si
+interruptor: foto=no
+POST /creaciones {"clase":"word","pedido":"hazme una carta para mi jefe pidiendo permiso el viernes","id":"c712b478-f510-4bff-9931-9ddeee599ac8"}
+GET /nexus/app/version versión="20" (nada)
+interruptor: creacion=termina (word), hay 1
+interruptor: foto=no
+GET /creaciones/e83edc69974c3aa32ee4c047/vista 
+GET /creaciones/e83edc69974c3aa32ee4c047/archivo 
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/plan frase="todavía no" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/plan frase="sí, envíala" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /creaciones {"clase":"excel","pedido":"mis gastos del mes en excel y que me sume","id":"72e90f4a-c4e4-4ef2-bb17-389971fdbf15"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/4021f5a50da7972872e86099/vista 
+GET /creaciones/4021f5a50da7972872e86099/archivo 
+POST /creaciones/4021f5a50da7972872e86099/cambiar {"cambio":"agregale una fila que me falto, el celular, 45 mil"}
+interruptor: creacion=termina (excel), hay 2
+interruptor: foto=no
+GET /creaciones/4021f5a50da7972872e86099/vista 
+GET /creaciones/4021f5a50da7972872e86099/archivo 
+POST /creaciones {"clase":"presentacion","pedido":"hazme una presentacion del sistema solar","id":"e42420b7-424a-4625-9b92-f02744f963c8"}
+interruptor: creacion=termina (presentacion), hay 3
+interruptor: foto=no
+GET /creaciones/c9a2685100d9365fbceb7fec/vista 
+GET /creaciones/c9a2685100d9365fbceb7fec/archivo 
+POST /creaciones {"clase":"pagina","pedido":"una pagina del ciclo del agua"}
+interruptor: creacion=termina (pagina), hay 4
+interruptor: foto=no
+POST /nexus/plan frase="la de los gastos" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+GET /creaciones/c45bad9d0aae186589303e39/vista 
+POST /nexus/plan frase="sí" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}

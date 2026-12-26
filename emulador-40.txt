@@ -1,0 +1,101 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:56 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKEROK2f7fuZat3l/gsEuZS/6PXpxOya7wdRqthg7rsD/+gqfpflFF/0BfcVLPCYtgLqGUS/OBzEgD70po9BsJLHXjLjuAfjVkqSjmaAtn6dlYkl1ywivRdg/p8GgPLr33MUi0YHf46GINI/vq2MJr8xgvpAbPWfroOhmxuwSVue3M5s+HepvT1Z30LC3s7kXbHXyrG33Mj5L1BB3VjDSLtl3WJsMK0FssqnQ4CRxwhkRVKWz7hFcqW7bUhV5gUMjzD7zMI42VIoO0+tK3UbdmuCAwcL8B16XOd3sHFLIeMgBUEZRO7BDtlOzsZbGmbhjWBUFoGHPxKuJ2s/mlh5w1Lx+JvJN1zq27x3aOATazUITrw4AOYSQdke2P1rgDgKk1km77TnVs+MUd+e842tTQxMnDmZ9b1jonD89jn1tkuhcYn0nyTe1+M02+Vj+Ap87SfMJ+8qB9tFQxSQu/lB3WZ11txkhIwoeTnMQKnO95gHljvWxYCmp9XeuX4S9ooIKdjbQfHe/qJdGY1YKm7wUGNIt4ueVntRWZR/0tuX9RGBSwuNqIMhAnPLKJt+ahWbAk+OoOPk1Xshcf2/F7vrQ2BRdOGlXy7i65ijXot+Bu02rhsfZqPm5g+T2aD4Zql0vaIiiqdTZ1jPyC1nlZiAnGZG/2Osdn9/jDcprZqJNDwY0di4PQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fc584a01000 as it is in the protected range from 0x7fc4e4a00000 to 0x7fc584c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26838 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.contacts][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.lurveta.nexa]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.as][com.lurveta.nexa][com.google.android.contacts][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox]}]
+sin foto de la página: e19-15-app-nueva
+sin foto de la página: e19-16-app-lista
+12-26 17:58:57.079  6059  6059 I ManosNexa: prueba: web sin página
+12-26 17:59:05.100  6059  6059 I ManosNexa: prueba: web sin página
+12-26 17:59:06.120  6059  6059 I ManosNexa: prueba: web sin página
+12-26 17:59:10.145  6059  6059 I ManosNexa: prueba: web sin página
+12-26 17:59:16.165  6059  6059 I ManosNexa: prueba: web sin página
+12-26 17:59:17.186  6059  6059 I ManosNexa: prueba: web sin página
+--- LO QUE HAGO SOLA ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.as][com.lurveta.nexa][com.google.android.contacts][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox]}]
+sin foto de la página: e21-11-app-encarga
+sin foto de la página: e21-12-app-voy
+sin foto de la página: e21-13-app-listo
+sin foto de la página: e21-14-app-abierto
+12-26 17:59:50.530  6483  6483 I ManosNexa: prueba: web sin página
+12-26 17:59:58.551  6483  6483 I ManosNexa: prueba: web sin página
+12-26 17:59:59.574  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:03.598  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:10.626  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:18.647  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:19.668  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:23.700  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:31.723  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:32.746  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:36.831  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:40.859  6483  6483 I ManosNexa: prueba: web sin página
+12-26 18:00:41.886  6483  6483 I ManosNexa: prueba: web sin página
+--- EN LA APP ---
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

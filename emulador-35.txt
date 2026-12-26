@@ -1,0 +1,129 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:47 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADVW07LjM3Y4oIB1lJA2r8hC9uVAAvtDxnTtqcjdlDr1ysZ6QlZNPVjBUn8YJ+zOcEWlCdXIfTHdu5E/8n0GmtAe3+YCSi7fm/Xz8Bpuo6hOwm/5DihZ2A4Mbd4NZl5CfwW9/ODYH8r/C11J4zu/1Op6Dzhm8y6fcYPaPYN3jCJ8Y6yernsPwccZVz6v6Cw7+s/A7bhKtiUrBiPSEUWczl7bQBWHkLmNMmhVMs6Rkbq9vniSEORzoYDmktleaLq8VaIKJM/nMQqJLOLnoG7XIez+mDiv9He2u6oHBOCLfGNb1uphPJmPzRzVP92fltlsu6NPBnV3wCOaZ3rvikhv6ZAsQs3nz/TWaqos927AKftVLriOVn18GJKzWA4PQReHjHboej+/szWOD9DRnq2pVhMDMfFXU1/2Gs/LBOl7LzyXfTtEI/432Xdx5ZcfUkhqroqm3ZQQGOu1M8pAjyUZQr27bobwxtohl203t5D1XOG0AmN/7o/8F0zGd+NOij0uuLGzsQUrQIThWQT6rH2XaLuvGAMgzTiZiTaFNX2iwBEEuvQBJLNZAFW0lJKzEbZCBwEhUcq2LxMCA0AaJ8R9SkcxdgCv3P72VCucSmTDlNXXA0F2Tv8SITR0deDkLKtKx6Ox/6JDDKoW+bZhvj2WmN0eFUT170/Q8WP9PR4spAba1iIzAAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff085201000 as it is in the protected range from 0x7fefe5200000 to 0x7ff085400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 40194 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa][com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as][com.android.systemui][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 MODELOS ===
+12-26 17:49:55.761  3874  4044 I ManosNexa: creaciones: empezó modelo
+12-26 17:49:55.761  3874  4044 I ManosNexa: paso: Ya lo estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.
+12-26 17:49:55.766  3874  4044 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:49:57.430  3874  3874 I ManosNexa: creaciones: pantalla haciendo
+12-26 17:49:57.689  3874  3874 I ManosNexa: panel: página «haciendo»
+12-26 17:49:57.694  3874  3874 I ManosNexa: panel: dice «Ya lo estoy haciendo. Sigue con lo tuyo, o apaga el celular si quieres. Te aviso apenas esté.»
+--- SE PIDE EL MODELO ---
+celular apagado: si
+celular encendido otra vez
+Nexa volvió tras 2 s, proceso 1543; colgadas: 0
+12-26 17:50:53.152  1543  2495 I ManosNexa: creaciones: modelo lista, se avisa
+12-26 17:51:04.997  1543  1543 I ManosNexa: panel: dice «Listo, un reloj automático de cuarenta milímetros en treinta y nueve piezas. Ábrelo y verás el rotor, que da cuerda con tu movimiento. Supuse caja de acero y correa de cuero. Di «ábrelo» y te lo muestro.»
+12-26 17:51:05.001  1543  1543 I ManosNexa: panel: dice «Listo, un reloj automático de cuarenta milímetros en treinta y nueve piezas. Ábrelo y verás el rotor, que da cuerda con tu movimiento. Supuse caja de acero y correa de cuero. Di «ábrelo» y te lo muestro.»
+--- MODELO LISTO AL ENCENDER ---
+descargas: total 1072
+descargas: -rwxrwx--- 1 u0_a174 media_rw 128182 2026-12-26 17:53 Reloj automático de 40 mm.png
+descargas: -rwxrwx--- 1 u0_a174 media_rw 954484 2026-12-26 17:53 Reloj automático de 40 mm.stl
+STL: 19088 triángulos, entero true, mide 43 × 191 × 10 mm
+12-26 17:51:15.020  1543  2238 I ManosNexa: paso: Aquí está: reloj automático de 40 mm.
+12-26 17:51:15.035  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:51:16.347  1543  1543 I ManosNexa: panel: página «lista»
+12-26 17:51:16.394  1543  1543 I ManosNexa: panel: dice «Aquí está: reloj automático de 40 mm.»
+12-26 17:51:16.645  1543  1543 I ManosNexa: creaciones: pantalla lista
+12-26 17:51:44.708  1543  1543 I ManosNexa: creaciones: se ve
+12-26 17:51:59.153  1543  4257 I ManosNexa: prueba: creación lista: "Reloj automático de 40 mm · piezas 20 · triángulos 37788 · abierto 0"
+12-26 17:52:24.487  1543  2238 I ManosNexa: paso: Abierto. Tiene 39 piezas: tapa de atrás, caja, asas, asas de arriba, rotor y otras. Pregúntame por la que quieras.
+12-26 17:52:24.488  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:52:24.580  1543  1543 I ManosNexa: panel: página «modelo»
+12-26 17:52:24.585  1543  1543 I ManosNexa: panel: dice «Abierto. Tiene 39 piezas: tapa de atrás, caja, asas, asas de arriba, rotor y otras. Pregúntame por la que quieras.»
+12-26 17:52:26.807  1543  4489 I ManosNexa: prueba: creación lista: "abierto 100 con true nombres"
+12-26 17:52:33.784  1543  2238 I ManosNexa: paso: Rotor. Media luna pesada que gira cuando mueves la mano y le da cuerda al reloj. Ancho: 30, Alto: 0,9, Fondo: 17,5 milímetros.
+12-26 17:52:33.789  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:52:34.040  1543  1543 I ManosNexa: panel: página «pieza»
+12-26 17:52:34.046  1543  1543 I ManosNexa: panel: dice «Rotor. Media luna pesada que gira cuando mueves la mano y le da cuerda al reloj. Ancho: 30, Alto: 0,9, Fondo: 17,5 milímetros.»
+12-26 17:52:36.392  1543  4626 I ManosNexa: prueba: creación lista: "ficha Rotor"
+12-26 17:52:42.456  1543  2238 I ManosNexa: paso: Listo.
+12-26 17:52:42.456  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:52:42.656  1543  1543 I ManosNexa: panel: página «modelo»
+12-26 17:52:42.698  1543  1543 I ManosNexa: panel: dice «Listo.»
+12-26 17:52:47.597  1543  2238 I ManosNexa: paso: Cerrado.
+12-26 17:52:47.598  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:52:48.160  1543  1543 I ManosNexa: panel: página «modelo»
+12-26 17:52:48.166  1543  1543 I ManosNexa: panel: dice «Cerrado.»
+12-26 17:52:52.706  1543  4779 I ManosNexa: prueba: creación lista: "cerrado 0"
+12-26 17:52:57.023  1543  2238 I ManosNexa: paso: ¿Para qué lo quieres? Para imprimirlo, para otro programa, en foto, o con un enlace para que otro lo gire. Las medidas las supuse yo: revísalas antes de fabricar algo.
+12-26 17:52:57.028  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:52:57.164  1543  1543 I ManosNexa: creaciones: pantalla guardar
+12-26 17:52:57.270  1543  1543 I ManosNexa: panel: página «guardar»
+12-26 17:52:57.272  1543  1543 I ManosNexa: panel: dice «¿Para qué lo quieres? Para imprimirlo, para otro programa, en foto, o con un enlace para que otro lo gire. Las medidas las supuse yo: revísalas antes de fabricar algo.»
+12-26 17:53:20.927  1543  1543 I ManosNexa: creaciones: pantalla lista
+12-26 17:53:26.232  1543  2238 I ManosNexa: paso: Listo, lo guardé en Descargas como «Reloj automático de 40 mm.stl». Va en milímetros. Revisa las medidas antes de imprimir.
+12-26 17:53:26.233  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:53:26.512  1543  1543 I ManosNexa: panel: página «lista»
+12-26 17:53:26.513  1543  1543 I ManosNexa: panel: dice «Listo, lo guardé en Descargas como «Reloj automático de 40 mm.stl». Va en milímetros. Revisa las medidas antes de imprimir.»
+12-26 17:53:28.826  1543  1543 I ManosNexa: creaciones: pantalla lista
+12-26 17:53:31.884  1543  2238 I ManosNexa: paso: Listo, lo guardé en Descargas como «Reloj automático de 40 mm.png».
+12-26 17:53:31.894  1543  2238 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 17:53:32.183  1543  1543 I ManosNexa: panel: página «lista»
+12-26 17:53:32.188  1543  1543 I ManosNexa: panel: dice «Listo, lo guardé en Descargas como «Reloj automático de 40 mm.png».»
+12-26 17:53:36.240  1543  2238 I ManosNexa: creaciones: no empezó (422 NO_VA)
+12-26 17:53:36.249  1543  2238 I ManosNexa: paso: No hago armas, ni de juguete ni de adorno.
+12-26 17:53:36.253  1543  2238 I ManosNexa: fin ok=false codigo= pasos=1
+12-26 17:53:36.578  1543  1543 I ManosNexa: panel: dice «No hago armas, ni de juguete ni de adorno.»
+--- EL MODELO ---

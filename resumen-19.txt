@@ -1,0 +1,18 @@
+✓ se crea hablando, repite lo que entendió y guarda con el «sí»
+✓ con «no» no queda guardada
+✓ al conectar los audífonos lo dice antes, y con «espera» no lo hace
+✓ sin frenarla, la hace
+✓ llegar a casa: estando ya en casa no cuenta como llegar
+✓ llegar a casa: lo recuerda al llegar, y «la próxima vez» es una sola
+✓ escribir pregunta cada vez, y con «no» o sin respuesta no sale nada
+✗ el carro: pregunta si ese bluetooth es el suyo y arranca
+✓ al dormir: de día no, y de noche al ponerlo a cargar revisa la alarma y la carga
+✓ «cambiar algo» pregunta qué, y «mejor cuando…» le cambia el momento
+✓ las hojas y páginas de la lámina 12 salen
+✓ al dormir lo silencia, y al despertar quita ese silencio
+✓ a una hora, con la alarma de Android
+✓ las cuenta, y la que se borra ya no arranca
+✓ ni el lugar ni lo que recuerda quedan en el registro
+✓ una app congelada: dice cuál y pregunta si la cierra
+✓ con «ciérrala» la cierra
+TRAMO 19: 16 bien · 1 mal

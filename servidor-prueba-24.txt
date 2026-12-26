@@ -1,0 +1,26 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/manos paso=0 tarea="cambiar la foto" paquete=com.lurveta.nexa nodos=7 apps=19 acciones=0
+   pantalla: Tu perfil | Editar* | Tu foto* | Daniel | Nombre* | Correo* | Teléfono*
+   historial: []
+   (guía) → {"tipo":"tocar","i":1}
+POST /nexus/manos paso=1 tarea="cambiar la foto" paquete=com.lurveta.nexa nodos=7 apps=0 acciones=0
+   pantalla: Editar perfil | Guardar* | Tu foto* | Daniel | Nombre* | EditText* | TextView*
+   historial: [{"accion":"tocar","ok":true,"texto":"La pantalla cambió"}]
+   (guía) → {"tipo":"tocar","i":2}
+POST /nexus/manos paso=2 tarea="cambiar la foto" paquete=com.lurveta.nexa nodos=7 apps=0 acciones=0
+   pantalla: Editar perfil | Guardar* | Tu foto* | Daniel | Nombre* | EditText* | TextView*
+   historial: [{"accion":"tocar","ok":true,"texto":"La pantalla cambió"},{"accion":"tocar","ok":true,"texto":"Toqué «Tu foto»"}]
+   (guía) → {"tipo":"tocar","i":5}
+POST /nexus/manos paso=3 tarea="cambiar la foto" paquete=com.lurveta.nexa nodos=7 apps=0 acciones=0
+   pantalla: Editar perfil | Guardar* | Tu foto* | Daniel | Nombre* | EditText* | TextView*
+   historial: [{"accion":"tocar","ok":true,"texto":"Toqué «Tu foto»"},{"accion":"tocar","ok":true,"texto":"La persona lo hizo: puso su clave"}]
+   (guía) → {"tipo":"tocar","i":6}
+POST /nexus/manos paso=0 tarea="cambiar la foto de perfil" paquete=com.lurveta.nexa nodos=7 apps=19 acciones=0
+   pantalla: Tu perfil | Editar* | Tu foto* | Daniel | Nombre* | Correo* | Teléfono*
+   historial: []
+   (guía) → {"tipo":"tocar","i":1}
+POST /nexus/manos paso=0 tarea="cambiar la foto de perfil" paquete=com.lurveta.nexa nodos=7 apps=19 acciones=0
+   pantalla: Tu perfil | Editar* | Tu foto* | Daniel | Nombre* | Correo* | Teléfono*
+   historial: []
+   (guía) → {"tipo":"tocar","i":1}

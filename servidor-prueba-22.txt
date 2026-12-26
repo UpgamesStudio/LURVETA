@@ -1,0 +1,42 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+POST /nexus/plan frase="que partido tan bueno" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"ajuste","cual":"wifi","estado":"apagar"}]}
+POST /nexus/plan frase="ya ni se que decir" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"tocar","texto":"Apagar"}]}
+POST /nexus/plan frase="cuentame un dato curioso" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 24 caracteres: "cuentame un dato curioso"
+POST /nexus/plan frase="organiza lo de la preguntona" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pregunta":"¿Para cuándo?"}
+POST /nexus/plan frase="mañana" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior={"frase":"organiza lo de la preguntona","pregunta":"¿Para cuándo?"}
+   → {"pregunta":"¿Y a qué hora?"}
+POST /nexus/plan frase="organiza lo de la preguntona" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pregunta":"¿Para cuándo?"}
+POST /nexus/plan frase="la tele" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/plan frase="cuentame un dato curioso" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/chat 24 caracteres: "cuentame un dato curioso"
+POST /nexus/plan frase="abre esa cosa de los ajustes rapidos de arriba" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"notificaciones"},{"tipo":"esperar"}]}
+POST /nexus/manos paso=0 tarea="abre esa cosa de los ajustes rapidos de arriba [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/plan frase="abre esa cosa de los ajustes rapidos de arriba" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"notificaciones"},{"tipo":"esperar"}]}
+POST /nexus/manos paso=0 tarea="abre esa cosa de los ajustes rapidos de arriba [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/plan frase="abre esa cosa de los ajustes rapidos de arriba" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"notificaciones"},{"tipo":"esperar"}]}
+POST /nexus/manos paso=0 tarea="abre esa cosa de los ajustes rapidos de arriba [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="abre esa cosa de los ajustes rapidos de arriba [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}

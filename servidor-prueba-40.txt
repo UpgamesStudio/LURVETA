@@ -1,0 +1,9 @@
+servidor de prueba en :8787
+interruptor: casa=si
+interruptor: foto=no
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/version versión="20" (nada)
+interruptor: encargo=avanza, quedan 0
+interruptor: foto=no
+interruptor: encargo=termina, quedan 0
+interruptor: foto=no

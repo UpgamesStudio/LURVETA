@@ -1,0 +1,35 @@
+✓ fila 6 · con la conversación abierta, una charla sin «nexa» no hace nada ni va al servidor
+✓ fila 6 · un plan del servidor que quiere apagar el wifi sin que la frase lo nombre no se hace, y no busca otro camino
+✓ fila 6 · tampoco toca «Apagar» en la pantalla por una frase que no lo pide
+✓ fila 6 · «cállate», «silencio», «apágate», «pagate», «ya basta», «gracias» y «chao» la callan sin decir nada y sin ir al servidor
+✓ fila 6 · «cállate» mientras habla la calla en seco, y no se vuelve a abrir sola
+✓ fila 6 · antes de apagar el wifi lo dice y da 3 segundos: con «espera» no lo apaga, y no pregunta nada
+✓ fila 6 · sin «espera» lo apaga, y «vuelve a prenderlo» lo deshace
+✓ fila 6 · 18 frases de charla de fondo (su nombre dentro de una frase, la tele, «cállate tú», «apaga eso») con Ajustes del wifi delante: cero acciones
+✓ fila 6 · y con la conversación abierta tras una orden, la charla tampoco hace nada
+✓ fila 6 · «nexa, apaga eso»: como no dijo qué, lo dice y no toca nada
+✓ fila 7 · pregunta una vez, espera la respuesta y no encadena otra pregunta
+✓ fila 7 · si nadie contesta, se cierra callada: ni repite la pregunta ni insiste
+✓ fila 7 · lo que quedó preguntado se olvida: lo siguiente es un pedido nuevo y no apaga nada
+✓ fila 6 · «nexa, la tele» sin decir qué hacer no se le pasa a quien toca la pantalla
+✓ fila 7 · si le hablan encima y era un ruido, retoma donde iba; con «ya cállate», se calla
+✓ fila 8 · al tocar la burbuja salen sus atajos enseguida, con «Escribir»
+✓ fila 8 · con palabras y ruido, «Escribir» sigue a la vista
+✓ fila 8 · tocar «Escribir» abre el panel para escribir y deja de oír
+✓ «cállate» justo cuando termina de hablar: no sale con «¿Necesitas algo más?» ni vuelve a oír
+✓ «cállate», «para» y «apágate» a mitad de una tarea: la deja ahí y no toca nada más
+✓ «claro que no», «sí, espera», «no, así está bien» y «ok, no lo borres»: no borra
+✓ y tampoco apaga el celular
+✓ al apagar la pantalla deja de oír, y suena el fin
+✓ con la pantalla ya apagada, si la llaman contesta y oye
+✓ si la pantalla se apaga mientras habla, al terminar no abre el micrófono (3 veces)
+✗ si pregunta con el celular apagado y nadie contesta, el fin sí suena
+✓ si la despiertan y nadie pide nada, se cierra sin sonar
+✓ fila 5 · 90 segundos de música con percusión y una voz que canta: ningún despertar
+✓ fila 5 · «nexa», «oye nexa» y «nexa, pon música» la despiertan, una vez cada una
+✓ fila 5 · «conexión, anexo y nexo» y «pásame el control de la tele» no la despiertan
+✗ fila 5 · en 4 despertares falsos (charla, un gol, «apaga eso», un ruido tras «nexa») no dice nada, no suena, no hace nada y se cierra
+✓ fila 5 · si tras «nexa» hay silencio dice «Dime» y hace lo que le pidan
+✓ fila 6 · «claro que no», «sí, espera» y «no, así está bien» en esos 3 segundos también frenan el apagado del wifi
+✓ «no apagues el wifi» y «no llames a mamá» no hacen nada
+TRAMO 22: 32 bien · 2 mal

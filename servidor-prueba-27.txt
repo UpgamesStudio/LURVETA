@@ -1,0 +1,25 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+PUT /nexus/rutinas versión 1, se lee algo: no
+POST /nexus/rutinas/pareja abre
+POST /nexus/rutinas/pareja muestra
+otro celular: número 973366
+node:internal/crypto/keys:684
+    throw new ERR_INVALID_ARG_TYPE(
+          ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "key" argument must be of type string or an instance of ArrayBuffer, Buffer, TypedArray, DataView, KeyObject, or CryptoKey. Received null
+    at prepareSecretKey (node:internal/crypto/keys:684:11)
+    at Decipheriv.createCipherWithIV (node:internal/crypto/cipher:131:9)
+    at new Decipheriv (node:internal/crypto/cipher:278:3)
+    at Object.createDecipheriv (node:crypto:147:10)
+    at abrir (/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/servidor-prueba.cjs:432:51)
+    at lee (/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/servidor-prueba.cjs:449:99)
+    at OTRO (/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/servidor-prueba.cjs:452:37)
+    at IncomingMessage.<anonymous> (/home/runner/work/LURVETA/LURVETA/apps/nexa-android/pruebas/servidor-prueba.cjs:310:78)
+    at IncomingMessage.emit (node:events:519:28)
+    at endReadableNT (node:internal/streams/readable:1698:12) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v22.24.0

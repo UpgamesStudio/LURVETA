@@ -1,0 +1,13 @@
+✓ sin rutinas lo dice, y no empieza nada
+✓ los dos celulares sacan el mismo número
+✓ antes de «pasarlas» el otro no puede leer nada
+✗ con «pasarlas» llegan, sin teléfonos ni direcciones
+✗ siguen sonando aquí
+✗ lo que cambia en el otro llega aquí
+✗ suenan en uno solo: allá sí, aquí en pausa
+✗ «deja de pasar mis rutinas» las borra de Lurveta y aquí quedan
+✗ si alguien cambia las llaves en medio, no sigue
+✗ con otro número, a la segunda no trae nada
+✗ con el número bueno llegan, en pausa, y dice qué falta aquí
+✓ el servidor no pudo leer ninguno de los bloques, y nada queda en el registro
+TRAMO 27: 4 bien · 8 mal
