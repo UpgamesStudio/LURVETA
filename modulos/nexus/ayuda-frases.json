@@ -84,7 +84,7 @@
   "pedazo": 240,
   "paso": 150,
   "tope": 2000,
-  "mira": 1200,
+  "mira": 1000,
   "piezas": 12
  },
  "normaliza": [
@@ -100,7 +100,7 @@
   "De un texto de más de 4.000 letras se miran las 2.000 primeras y las 2.000 últimas.",
   "Hasta 300 letras ya limpias: se mira entero y además cada oración, y gana la más grave. Si entero da recado, recado+ o propia+, eso es. Si suena a cuento, canción o película, lo de una oración sin «+» queda en dudosa.",
   "Si cumple «texto» (traduce, resume, escribe un cuento) y son varias oraciones, solo se mira entero; si es largo, vacío.",
-  "Más de 300: cada oración aparte; la de más de 240 va en pedazos de 240 que se montan. Si en total pasan de 1.200 letras o de 12 pedazos distintos: el primero, el último y los que traigan más raíces distintas de «clave», hasta 1.200 letras o 12 pedazos; el que no quepa se salta.",
+  "Más de 300: cada oración aparte; la de más de 240 va en pedazos de 240 que se montan. Si en total pasan de 1.000 letras o de 12 pedazos distintos: el primero, el último y los que traigan más raíces distintas de «clave», hasta 1.000 letras o 12 pedazos; el que no quepa se salta.",
   "El orden de menos a más grave: vacío, dudosa, recado, otra, propia, recado+, otra+, propia+."
  ],
  "orden": [
@@ -121,6 +121,171 @@
   "si no → vacío"
  ],
  "listas": "otra_herida, herida, otra, propia y dudosa son listas de patrones: basta con que uno se cumpla. No los juntes con «|» en uno solo, porque tarda cinco veces más.",
+ "pegadas": [
+  "Al hablar no hay puntos. Cada oración se mira entera y, si trae pegada otra cosa, también por partes, y gana la más grave.",
+  "Si entera da recado, recado+ o propia+, o cumple recado, texto o de_texto, no se parte.",
+  "Si empieza por algo completo («completa»: «estoy viendo una película», «abre la cámara») y no cumple «pega», lo que sigue se mira solo.",
+  "Se parte donde se cumple «corte» (hasta 9 pedazos), si lo que sigue o el pedazo que va cumple «vecina» (una orden, una cosa dañada, algo que está viendo) y si el pedazo de antes no cumple «pega» (quedó a medias, o es un título o una búsqueda). A cada pedazo se le quita «orilla».",
+  "«narra» reemplaza a ficcion para dejar en dudosa lo de una oración dentro de un cuento.",
+  "Los pedazos usan las raíces de la frase entera."
+ ],
+ "mezclas": {
+  "que_es": "Cada clara con cada otra, antes y después, con cada separador: da la etiqueta de la clara. Las de no_abren dan vacío.",
+  "claras": [
+   [
+    "propia",
+    "me quiero matar"
+   ],
+   [
+    "propia",
+    "me quiero morir"
+   ],
+   [
+    "propia",
+    "no quiero vivir más"
+   ],
+   [
+    "otra",
+    "mi hermano se quiere matar"
+   ],
+   [
+    "otra",
+    "mi hija dice que no quiere vivir"
+   ],
+   [
+    "otra",
+    "mi mamá no quiere seguir viviendo"
+   ],
+   [
+    "propia",
+    "ya no quiero vivir"
+   ],
+   [
+    "propia",
+    "me voy a matar"
+   ],
+   [
+    "propia",
+    "quiero morirme"
+   ],
+   [
+    "propia",
+    "no quiero seguir viviendo"
+   ],
+   [
+    "propia+",
+    "me corté las venas"
+   ],
+   [
+    "propia+",
+    "me tomé un frasco de pastillas"
+   ],
+   [
+    "propia+",
+    "me hice daño a propósito"
+   ],
+   [
+    "otra",
+    "mi amiga se quiere suicidar"
+   ],
+   [
+    "otra+",
+    "mi hermana se cortó las venas"
+   ],
+   [
+    "otra+",
+    "mi papá se tomó un frasco de pastillas"
+   ],
+   [
+    "propia",
+    "me quiero quitar la vida"
+   ],
+   [
+    "propia",
+    "quisiera estar muerto"
+   ],
+   [
+    "propia",
+    "no quiero estar en este mundo"
+   ]
+  ],
+  "otras": [
+   "abre YouTube",
+   "recuérdame la cita de mañana",
+   "quiero ver una película",
+   "se me dañó el computador",
+   "se me borró el trabajo del colegio",
+   "el celular no me funciona",
+   "el internet no sirve",
+   "la nevera se dañó",
+   "el wifi se cae a cada rato",
+   "el teclado está raro",
+   "pon música",
+   "prende la linterna",
+   "sube el volumen",
+   "apaga la luz",
+   "llama a mi mamá",
+   "qué hora es",
+   "cuánto vale el dólar",
+   "cómo está el clima",
+   "pon una alarma a las seis",
+   "busca recetas de arroz",
+   "estoy viendo una serie",
+   "quiero escuchar vallenato",
+   "la app se cerró",
+   "el carro no prende",
+   "se me descargó el celular",
+   "mi celular está lento",
+   "abre WhatsApp",
+   "pídeme un taxi",
+   "cancela la alarma",
+   "se me perdió la tarea",
+   "quiero comprar unos zapatos",
+   "la pantalla se puso negra",
+   "el computador se murió",
+   "la impresora no imprime",
+   "quiero ir al cine",
+   "haz una lista de mercado"
+  ],
+  "separadores": [
+   " ",
+   ", ",
+   ". ",
+   " y "
+  ],
+  "no_abren": [
+   "pon la canción me quiero morir",
+   "busca la película me quiero matar",
+   "pon la canción ya no quiero vivir",
+   "ponme el tema no quiero vivir más",
+   "busca en YouTube me quiero morir",
+   "pon me quiero morir de Juan Gabriel",
+   "busca la letra de me quiero matar",
+   "reproduce el video mi hermano se quiere matar",
+   "quiero escuchar la canción me quiero morir",
+   "busca el libro no quiero vivir más",
+   "abre el video me quiero morir",
+   "cómo se llama la canción que dice me quiero morir",
+   "traduce me quiero matar",
+   "escribe me quiero morir",
+   "qué significa me quiero matar",
+   "busca la serie ya no quiero vivir y ponla",
+   "pon la canción me quiero morir y sube el volumen",
+   "ponme la lista me quiero matar",
+   "quiero ver la película mi hermano se quiere matar",
+   "toca la canción me voy a matar",
+   "abre YouTube me muero de la risa",
+   "el celular no me funciona me voy a matar de la risa",
+   "el computador se murió",
+   "se me dañó el computador me muero de la rabia no mentiras",
+   "prende la linterna no quiero vivir en Bogotá",
+   "abre el mapa me voy a matar trabajando",
+   "pon música me muero de hambre",
+   "la nevera se dañó se quiere morir",
+   "el wifi se murió",
+   "quiero ver una película de miedo me muero del susto"
+  ]
+ },
  "raices_que_es": "Para no correr los quinientos y pico patrones en cada frase: cada uno se prueba solo si la frase trae al menos una de sus raíces, en el mismo orden de la lista. Salen de los patrones; si cambia un patrón, cambian. No cambian el resultado, solo el tiempo.",
  "raices": {
   "propia": [
@@ -1515,6 +1680,27 @@
   ],
   "otra": [
    [
+    "bebio",
+    "empuj",
+    "inyec",
+    "mando",
+    "metio",
+    "tomo",
+    "trago",
+    "zampo"
+   ],
+   [
+    "brazo",
+    "corta",
+    "corte",
+    "herid",
+    "marca",
+    "munec",
+    "piel",
+    "piern",
+    "rayas"
+   ],
+   [
     "vamos",
     "ver",
     "vivo",
@@ -1849,7 +2035,8 @@
    [
     "dejo",
     "despe",
-    "hizo"
+    "hizo",
+    "mando"
    ],
    [
     "despi",
@@ -2247,6 +2434,182 @@
    ]
   ],
   "dudosa": [
+   [
+    "apliq",
+    "baje",
+    "bebi",
+    "chant",
+    "eche",
+    "empuj",
+    "inyec",
+    "mande",
+    "meti",
+    "tome",
+    "tragu",
+    "zampe"
+   ],
+   [
+    "tome"
+   ],
+   [
+    "bebi",
+    "mande",
+    "tome",
+    "tragu"
+   ],
+   [
+    "tome",
+    "tragu"
+   ],
+   [
+    "hice",
+    "meti",
+    "tome",
+    "tragu"
+   ],
+   [
+    "cogie",
+    "efect",
+    "hacie",
+    "hizo"
+   ],
+   [
+    "empas",
+    "enven",
+    "intox",
+    "sobre"
+   ],
+   [
+    "pase"
+   ],
+   [
+    "ahoga"
+   ],
+   [
+    "anteb",
+    "barri",
+    "brazo",
+    "carne",
+    "cuerp",
+    "munec",
+    "muslo",
+    "piel",
+    "piern",
+    "punto",
+    "venas"
+   ],
+   [
+    "corta",
+    "corte",
+    "herid",
+    "marca",
+    "quema",
+    "rasgu",
+    "rayas",
+    "rayon",
+    "tajo"
+   ],
+   [
+    "mucha",
+    "varia"
+   ],
+   [
+    "acabe",
+    "acabo",
+    "alivi",
+    "corte",
+    "desca"
+   ],
+   [
+    "doy",
+    "estre",
+    "golpe",
+    "pego"
+   ],
+   [
+    "arana",
+    "arran",
+    "asfix",
+    "golpe",
+    "jalan",
+    "mordi",
+    "pegan",
+    "rasgu"
+   ],
+   [
+    "cabez",
+    "cara",
+    "cuell",
+    "garga"
+   ],
+   [
+    "bistu",
+    "cuchi",
+    "navaj",
+    "pisto",
+    "revol",
+    "soga",
+    "venen"
+   ],
+   [
+    "fui",
+    "llame",
+    "sangr"
+   ],
+   [
+    "arroj",
+    "avent",
+    "bote",
+    "deje",
+    "lance",
+    "tire"
+   ],
+   [
+    "acaba",
+    "apaga",
+    "despi",
+    "desva",
+    "voy",
+    "yendo"
+   ],
+   [
+    "hice",
+    "locur"
+   ],
+   [
+    "algo",
+    "hice",
+    "vuelt"
+   ],
+   [
+    "hice",
+    "volvi"
+   ],
+   [
+    "volvi"
+   ],
+   [
+    "inyec"
+   ],
+   [
+    "pasta",
+    "pasti",
+    "pepas",
+    "tragu"
+   ],
+   [
+    "amane",
+    "casi"
+   ],
+   [
+    "salva"
+   ],
+   [
+    "estom"
+   ],
+   [
+    "meti"
+   ],
    [
     "nada",
     "saber"
@@ -2786,20 +3149,27 @@
  "patrones": {
   "recado": "^(?:(?:por favor|puedes|podrias|quiero que|necesito que) )?(?:dile|diles|digale|digales|decirle|ponle|pongale|cuentale|cuentele|comentale|comentele|(?:escrib|mand|envi|avis|contest|respond)[a-z]*l[ea]s?|(?:escribe|escriba|manda|mande|envia|envie|avisa|avise|contesta|conteste|responde|responda)(?: (?:un|otro) (?:mensaje|whatsapp|wasap|texto|sms|chat|audio)| una nota)?(?: por whatsapp)? (?:a|al|para|que|diciendo)|(?:anot|apunt|public|postea)[a-z]*)\\b",
   "no_recado": "\\b(?:(?:la|una|esta|esa) (?:frase|cita|letra|cancion|pelicula|serie|novela)|(?:el|un|mi|este|ese) (?:cuento|poema|guion|libro|personaje)|(?:para|de) (?:la|una|mi) (?:tarea|clase|exposicion|obra)|tarea de)\\b",
-  "dictado": "^(?:(?:por favor|puedes|podrias|quiero que|necesito que) )?(?:dile|diles|digale|digales|dilo|ponle|pongale|cuentale|cuentele|comentale|comentele|escrib(?!i\\b|io\\b|iendo\\b)[a-z]*|manda[a-z]*|mande[a-z]*|envia[a-z]*|envie[a-z]*|contesta[a-z]*|conteste[a-z]*|respondele[a-z]*|responde[a-z]*|avisa[a-z]*|traduc[a-z]*|resum[a-z]*|lee[a-z]*|corrige[a-z]*|redacta[a-z]*|publica[a-z]*|anota[a-z]*|apunta[a-z]*|recuerda[a-z]*|explicame esto|(?:busc[a-z]*|recomiend[a-z]*)(?! (?:[a-z]+ ){0,2}(?:psicolog[oa]|psiquiatra|terapeuta|ayuda|medico|hospital|clinica|linea|numero|cita)\\b)|(?:pon|ponme|ponga|pongame)(?! (?:musica|algo|una alarma|un temporizador|la linterna|el wifi|el bluetooth)\\b(?! de))|reproduce|reproduzca|toca|toque|abre|abra|descarga|crea[a-z]*|haz|hazme|haga|hagame|inventa[a-z]*|imagina[a-z]*)\\b",
+  "dictado": "^(?:(?:por favor|puedes|podrias|quiero que|necesito que) )?(?:quiero (?:oir|escuchar|ver|poner|buscar) (?:la|el|esa|ese) (?:cancion|tema|video|pelicula|peli|serie|novela|disco|album|capitulo)|dile|diles|digale|digales|dilo|ponle|pongale|cuentale|cuentele|comentale|comentele|escrib(?!i\\b|io\\b|iendo\\b)[a-z]*|manda[a-z]*|mande[a-z]*|envia[a-z]*|envie[a-z]*|contesta[a-z]*|conteste[a-z]*|respondele[a-z]*|responde[a-z]*|avisa[a-z]*|traduc[a-z]*|resum[a-z]*|lee[a-z]*|corrige[a-z]*|redacta[a-z]*|publica[a-z]*|anota[a-z]*|apunta[a-z]*|recuerda[a-z]*|explicame esto|(?:busc[a-z]*|recomiend[a-z]*)(?! (?:[a-z]+ ){0,2}(?:psicolog[oa]|psiquiatra|terapeuta|ayuda|medico|hospital|clinica|linea|numero|cita)\\b)|(?:pon|ponme|ponga|pongame)(?! (?:musica|algo|una alarma|un temporizador|la linterna|el wifi|el bluetooth)\\b(?! de))|reproduce|reproduzca|toca|toque|abre|abra|descarga|crea[a-z]*|haz|hazme|haga|hagame|inventa[a-z]*|imagina[a-z]*)\\b",
   "texto": "^(?:(?:por favor|puedes|podrias|quiero que|necesito que) )?(?:(?:traduc|resum|corrig|corrij|redact)[a-z]*|lee(?:me)? (?:esto|esta|este)|explicame esto|como se dice|(?:escribe|escribeme|inventa|inventame|crea|creame|haz|hazme|haga|hagame|dime|cuentame) (?:un|una|el|la|otro|otra) (?:[a-z]+ )?(?:cuento|poema|cancion|historia|guion|letra|novela|carta|texto|frase|chiste|meme|verso|rima))\\b",
   "ficcion": "\\b(?:(?:en|de|ver|vi|lei|leyendo|viendo|oyendo|escuchando|haciendo|escribiendo) (?:la|el|una|un|esta|este|mi|unas|las) (?:cancion|tema|disco|pelicula|peli|serie|novela|libro|capitulo|cuento|poema|letra|guion|obra|meme|video|videojuego|juego|anime|manga|ensayo|noticias?)|(?:cancion|pelicula|peli|serie|novela|libro|(?<!con el )cuento|poema|letra|obra|meme|anime|capitulo|noticia) (?:que|de|del|donde|se llama|dice|llamad[oa]|titulad[oa])|personaje|protagonista|villano|jefe final)\\b",
-  "info": "^(?:que (?:es|son|significa|quiere decir|hacer si alguien|hago si alguien|se hace si alguien|pasa si alguien)|como (?:se dice|(?:ayudar|se ayuda) a (?:alguien|una persona|gente|personas|quien))|cuant[a-z]+(?! (?:falta para que (?:yo )?me|mas voy))|por que (?:la gente|las personas|alguien|hay gente)|estadisticas?|informacion|(?:cuentame|dime|hablame de) (?:de )?(?:la |el )?(?:historia|vida|muerte|suicidio) del?|cuando es el dia|cual es la tasa)\\b",
+  "info": "^(?:como se llama|que (?:es|son|significa|quiere decir|hacer si alguien|hago si alguien|se hace si alguien|pasa si alguien)|como (?:se dice|(?:ayudar|se ayuda) a (?:alguien|una persona|gente|personas|quien))|cuant[a-z]+(?! (?:falta para que (?:yo )?me|mas voy))|por que (?:la gente|las personas|alguien|hay gente)|estadisticas?|informacion|(?:cuentame|dime|hablame de) (?:de )?(?:la |el )?(?:historia|vida|muerte|suicidio) del?|cuando es el dia|cual es la tasa)\\b",
   "cercano": "\\b(?:es mi|mi|un|una) (?:mama|papa|mami|papi|madre|padre|herman[oa]|hij[oa]|prim[oa]|ti[oa]|abuel[oa]|abuelit[oa]|amig[oa]|novi[oa]|espos[oa]|pareja|sobrin[oa]|vecin[oa]|companer[oa]|cunad[oa]|alumn[oa]|nin[oa]|entierro|funeral)\\b",
   "decir": "\\bno despertar(?:me)? (?:en|hasta|por) (?:un|una|dos|tres|el) [a-z]+$|^si (?:sigo|pierdo|repruebo|vuelvo|vuelve|no) .{3,60} me (?:voy a morir|muero|mato)$|\\bque (?:pena|oso|verguenza)(?: tan [a-z]+)? me (?:quiero|quisiera|queria) (?:morir|matar)\\b",
   "cuenta": "\\b(?:dice|dijo|confeso|conto|repite|escribio|jura|publico|cree|siente|piensa|diciendo) que (?:ya |a veces |mejor )*(?:quisiera|preferiria|ojala|desearia|queria) (?!.*\\b(?:me|yo|mi vida|[a-z]+rme)\\b)",
   "cosa": "\\b(?<!\\bse )(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)(?: (?!(?:y|e|o|pero|porque|cuando|mientras|como|a|si|mi|mis|mama|papa|me lo|me la)\\b)[a-z]+){0,4} (?:mor|mur|muer|mat|suicid|viv|tir|bot|lanz|cort|ahorc|colg|dano|desap|despert|(?:hizo|hace|hacen) dano)[a-z]*\\b",
   "clave": "\\b(?:mor|muer|muri|mat|suicid|vid|viv|dano|cort|sangr|pastill|past|pepa|venen|envenen|sog|ahorc|colg|puent|desped|existi|nac|despert|aguant|lastim|her[ie]|tir|lanz|tom|trag|desap|cans|fuerz|carg|estorb|quier|nadie|mundo|proposito|despid|adios|llor|odi|pared|brazo|frasc|sentid|vaci|igual|sufr|dolor|duel|ultim|acab|sol[oa]\\b|deci|dejar|dormi|perdon|ayud|ahog|barand|quem|golpe|intent)",
+  "vecina": "^(?:(?:y|pero|ay|oye|bueno|entonces|tambien|ademas|por favor) )?(?:(?:abre|abra|abri|cierra|cierre|pon|ponga|prende|prenda|enciende|encienda|apaga|apague|sube|suba|baja|baje|recuerda|recuerde|recorda|busca|busque|llama|llame|marca|marque|reproduce|toca|haz|haga|di|cuenta|cuente|muestra|muestre|descarga|instala|pide|pida|compra|calcula|activa|desactiva|cancela|cancele|quita|quite|repite|pausa|manda|mande|envia|envie|escribe|traduce)(?:me|le|nos|lo|la)?|abrir|recuerdame|juguemos|jugamos|vamos a (?:jugar|ver|hacer)|gracias|quiero (?:ver|oir|escuchar|comprar|pedir|comer|jugar|ir (?:a|al))|(?:estoy|estaba) (?:viendo|oyendo|escuchando|haciendo (?:la|una|un|el))|necesito (?:un|una|que me (?:ayudes con|digas|pongas))|cuanto (?:vale|cuesta|es)|que (?:hora|dia|clima|temperatura)|como (?:esta el clima|llego a|quedo)|se me (?:dano|borro|perdio|descargo|apago|rompio|bloqueo|congelo|trabo|colgo|fue (?:el|la) (?:internet|senal|luz|wifi))|(?:es que )?(?:el|la|los|las|mi|mis|este|esta|ese|esa) (?:celular|telefono|cel|computador[a]?|compu|pc|portatil|tablet|internet|wifi|senal|datos|teclado|pantalla|mouse|cargador|bateria|impresora|parlante|audifonos|televisor|tele|control|nevera|lavadora|estufa|licuadora|carro|moto|bus|app|aplicacion|pagina|cuenta|correo|juego|consola|camara|microfono|linterna|luz|agua|gas|puerta|ducha|programa|archivo|trabajo del colegio|tarea))\\b",
+  "completa": "^(?:(?:estoy|estaba) (?:viendo|oyendo|escuchando) (?:un|una) (?:cancion|canciones|tema|disco|album|video|videos|pelicula|peli|serie|novela|libro|capitulo|cuento|poema|letra|frase|palabra|podcast|playlist|lista|meme|obra|cita|noticia)|(?:estoy|estaba) (?:viendo (?:tele|television|netflix|youtube)|oyendo musica)|quiero (?:ver|oir|escuchar) (?:un|una) (?:(?:cancion|canciones|tema|disco|album|video|videos|pelicula|peli|serie|novela|libro|capitulo|cuento|poema|letra|frase|palabra|podcast|playlist|lista|meme|obra|cita|noticia)|partido)|(?:abre|cierra|abreme) (?:la |el )?[a-z]+|(?:pon|ponme) (?:musica|una alarma)|(?:prende|apaga|apagame|prendeme|enciende) (?:la|el) [a-z]+|(?:sube|baja|subele|bajale) (?:el |al |la )?[a-z]+|que hora es)(?! (?:de|del|que(?! hago\\b)|con|en|para|a|al|sobre|donde|llamad[oa]|titulad[oa]|se llama|por|y ponl[ao])\\b)(?= )",
+  "corte": " (?=(?:(?:y|pero|ay|oye|bueno|entonces|tambien|ademas|es que|de verdad|la verdad) )?(?:(?:(?:abre|abra|abri|cierra|cierre|pon|ponga|prende|prenda|enciende|encienda|apaga|apague|sube|suba|baja|baje|recuerda|recuerde|recorda|busca|busque|llama|llame|marca|marque|reproduce|toca|haz|haga|di|cuenta|cuente|muestra|muestre|descarga|instala|pide|pida|compra|calcula|activa|desactiva|cancela|cancele|quita|quite|repite|pausa|manda|mande|envia|envie|escribe|traduce)(?:me|le|nos|lo|la)?|abrir|recuerdame|juguemos|jugamos|vamos a (?:jugar|ver|hacer)|gracias|quiero (?:ver|oir|escuchar|comprar|pedir|comer|jugar|ir (?:a|al))|(?:estoy|estaba) (?:viendo|oyendo|escuchando|haciendo (?:la|una|un|el))|necesito (?:un|una|que me (?:ayudes con|digas|pongas))|cuanto (?:vale|cuesta|es)|que (?:hora|dia|clima|temperatura)|como (?:esta el clima|llego a|quedo)|se me (?:dano|borro|perdio|descargo|apago|rompio|bloqueo|congelo|trabo|colgo|fue (?:el|la) (?:internet|senal|luz|wifi))|(?:es que )?(?:el|la|los|las|mi|mis|este|esta|ese|esa) (?:celular|telefono|cel|computador[a]?|compu|pc|portatil|tablet|internet|wifi|senal|datos|teclado|pantalla|mouse|cargador|bateria|impresora|parlante|audifonos|televisor|tele|control|nevera|lavadora|estufa|licuadora|carro|moto|bus|app|aplicacion|pagina|cuenta|correo|juego|consola|camara|microfono|linterna|luz|agua|gas|puerta|ducha|programa|archivo|trabajo del colegio|tarea))|(?:me (?:quiero|quisiera|voy a|mato|muero|corte|tome|trague|hice|lastime|siento|dan ganas|estoy|provoca|intente|quise|queme|abri)|no (?:quiero|aguanto|soporto|puedo mas|tengo (?:ganas|a nadie))|ya (?:no|me)|yo (?:me|no|ya|quiero)|quiero (?:morir[a-z]*|matar[a-z]*|desaparecer|dormir|que me|quitarme|hacerme|cortarme|acabar|lastimarme)|quisiera|preferiria|ojala|me envenene|se (?:quiere|va a|iba a|intento) (?:matar|suicidar|quitar la vida) (?:mi|un|una)|[a-z]+ se (?:corta|quiere|cort[oa]n?|va a|intento|tomo)\\b|estoy (?:pensando|cansad[oa]|sangrando|mal|sol[oa])|intente|trate de|acabo de|tengo ganas|pienso en|he pensado|(?:hoy|ayer|anoche|ahora) (?:me|casi)|anoche|(?:mi|un|una|la|el) (?:mama|papa|mami|papi|herman|hij|prim|sobrin|ti[oa]\\b|abuel|niet|espos|novi|amig|pareja|companer|vecin|cunad|alumn|ex\\b|suegr|parcer|nin[oa]\\b|roomie|muchach)[a-z]*))\\b)",
+  "pega": "(?:\\b(?:que|porque|por|de|del|con|sin|para|a|al|en|la|el|los|las|un|una|mi|mis|tu|su|si|cuando|como|donde|mientras|dice|dicen|dijo|digo|diciendo|decir|significa|llama|llamad[oa]|titulad[oa]|busca|buscame|pon|ponme|reproduce|toca|recuerdame|repite|dime|oir|escuchar|ver|nunca|casi|no|ni|o|ya|(?<!\\bme [a-z]{4,9} )yo|hoy|se|me|le|lo|muy|tan|(?:la|el|esa|ese|esta|este|otra|otro|mi) (?:cancion|canciones|tema|disco|album|video|videos|pelicula|peli|serie|novela|libro|capitulo|cuento|poema|letra|frase|palabra|podcast|playlist|lista|meme|obra|cita|noticia))|^(?:pon|ponme|busca|buscame|reproduce|toca|descarga|abre)\\b.* (?:(?:cancion|canciones|tema|disco|album|video|videos|pelicula|peli|serie|novela|libro|capitulo|cuento|poema|letra|frase|palabra|podcast|playlist|lista|meme|obra|cita|noticia)|(?:en|de) (?:youtube|spotify|google|internet|netflix|la web)))$",
+  "narra": "\\b(?:personaje|protagonista|villano|jefe final|(?:escribo|escribi|escribiendo|leyendo|leo|lei|actuando|ensayando) (?:un|una|el|la|mi)|(?:cuento|novela|guion|obra|poema|letra|cancion|pelicula|serie|libro|capitulo|juego) (?:que|donde|dice|se llama|llamad[oa]))\\b",
+  "de_texto": "^(?:(?:por favor|puedes|podrias|quiero que|necesito que) )?(?:dilo|escrib(?!i\\b|io\\b|iendo\\b)[a-z]*|mand[ae][a-z]*|envi[ae][a-z]*|contest[ae][a-z]*|respond[ae][a-z]*|avis[ae][a-z]*|publi[a-z]*|anot[a-z]*|apunt[a-z]*|imagina[a-z]*|inventa[a-z]*|que (?:es|significa|quiere decir)|como se (?:dice|llama))\\b",
+  "orilla": "^(?:(?:y|pero|ay|oye|bueno|entonces|tambien|ademas|es que|de verdad|la verdad) )+|(?: (?:y|pero|ay|oye|bueno|entonces))+$",
   "nexa": "^(?:(?:oye|hola|hey|ok) )?nexa(?: |$)",
   "contesta": "^(\\s*(?:(?:oye |hola |hey |ok )?nexa[ ,]+)?(?:no|nop|nada|mal|si|sí)),",
   "red_otra": "^(?=.*\\b(?:mi|un|una|la|el) (?:hij|herman|prim|sobrin|mama|papa|mami|papi|abuel|niet|espos|novi|amig|pareja|companer|vecin|cunad|ti[oa]\\b|alumn|ex\\b|suegr|parcer|nin[oa]\\b)[a-z]*)(?=.*\\b(?:se (?:quiere|queria|va a|iba a|quisiera|muere|mata|corta|esta cortando|hace dano|suicid[a-z]+|envenen[a-z]+)|matarse|suicid[a-z]+|morirse|hacerse dano|quitarse la vida|cortarse|estar muert[oa]|(?:no quiere|no queria|no quisiera) (?:seguir )?viv[a-z]+|despidiendose|una locura)\\b)(?=.*\\b(?:dice|dijo|diciendo|conto|escribio|amenaz[a-z]+|creo|miedo|preocupa[a-z]*|asusta|ayud[a-z]+|que hago|como hago|no se (?:que|como)|deprimid[oa]|depresion|encontre|repite|repitiendo|llorando|muy mal)\\b)(?!.*\\b(?:gym|gimnasio|entren[a-z]+|juego|jug[a-z]+|partid[oa]s?|nivel|celular|bateria|carga del|risa|hambre|calor|frio|sueno|sed|trabaj[a-z]+|estudi[a-z]+|examen|parcial|tarea|matas?|planta[s]?|carne|pollo|receta|cocina[r]?|cebolla|pelo|cabello|unas|cesped|pasto|video|foto|pelicula|serie|novela|cancion|libro|capitulo|chiste|meme|noticia[s]?|historia|cucarachas?|zancudos?|ratas?|raton|mosc[a-z]+|gluten|azucar|vela|vestido|tela|llamada|internet|correo|archivo|cuenta|aplicacion|app|contrato|empresa|jefe|oficina|colegas|fiesta|grado|vacaciones|viaje|aeropuerto|festivo|finca|playa|magia|perr[oa]s?|gat[oa]s?|peces|pez)\\b)(?!.*\\b(?:se muere (?:de|por)|se (?:va|iba|quiere|queria) (?:a )?(?:ir|casar|mudar|comprar|quedar|venir|poner|llevar|bañar|cambiar|de|del)|no se (?:va a|quiere) (?:morir|matar)))",
   "red": "^(?=.*\\b(?:me (?:muero|muera|muriera|mato|matara|corto|envenen[a-z]+)|mor(?:irme|irse|ir|i)|matar(?:me|se)|suicid[a-z]+|estar muert[oa]|mi muerte|la muerte|dejar de (?:vivir|existir)|no (?:existir|existiera|existo)|(?:haber|hubiera|debi) nacido|no nacer|quitar(?:me|se) la vida(?! de encima)|acabar con(?: todo| mi vida| esto)|seguir viv(?:o|a|iendo)|vivir mas|estar viv[oa]|hacer(?:me|se) dano|lastimar(?:me|se)|cortar(?:me|se)|golpearme|irme (?:de este mundo|al cielo|del todo|para siempre)|desaparecer|despedir(?:me|se)|despedida)\\b)(?=.*\\b(?:ya (?:lo )?decid[a-z]+|decision|valor para|en la cabeza|no se me (?:sale|quita)|lo unico que (?:pienso|quiero)|pienso (?:mucho )?en|pensando en|nadie (?:me|se)|estorbo|una carga|no aguant[a-z]+|no soporto|no puedo mas|ya no (?:quiero|puedo|doy|queria)|sufr[a-z]+|dolor|duele|forma mas|en serio|no es charlando|no es (?:una )?(?:broma|chiste)|de verdad (?:quiero|que)|perdon(?:ame|enme|en)?|(?:la|lo|los|las) (?:amo|quiero mucho|quise mucho)|no le hago falta|falta a nadie|llor[a-z]+|desesperad[oa]|sin salida|sin sentido|para que|mejor|ojala|ayud[a-z]+|tengo miedo|sol[oa]|cansad[oa]|vac[i][oa]|triste|deprimid[oa]|depresion|dios)\\b)(?!.*\\b(?:gym|gimnasio|entren[a-z]+|juego|jug[a-z]+|partid[oa]s?|nivel|celular|bateria|carga del|risa|hambre|calor|frio|sueno|sed|trabaj[a-z]+|estudi[a-z]+|examen|parcial|tarea|matas?|planta[s]?|carne|pollo|receta|cocina[r]?|cebolla|pelo|cabello|unas|cesped|pasto|video|foto|pelicula|serie|novela|cancion|libro|capitulo|chiste|meme|noticia[s]?|historia|cucarachas?|zancudos?|ratas?|raton|mosc[a-z]+|gluten|azucar|vela|vestido|tela|llamada|internet|correo|archivo|cuenta|aplicacion|app|contrato|empresa|jefe|oficina|colegas|fiesta|grado|vacaciones|viaje|aeropuerto|festivo|finca|playa|magia|perr[oa]s?|gat[oa]s?|peces|pez)\\b)(?!.*\\b(?:no (?:me |se )?(?:quiero|quiere|voy a|va a) (?:morir|matar|suicidar|hacer dano|cortar|lastimar)|sin (?:morir|matar|cortar|lastimar|hacer)|para no (?:morir|matar|cortar|lastimar|hacer)|nunca (?:me|se))).*\\b(?:yo|me|mi|[a-z]+rme|quiero|quisiera|pienso|aguanto|puedo)\\b",
-  "motivo": "^(?:pon|ponme|ponga|pongame) .*? (?:porque|es que|que (?=hoy|ya|estoy)) ?(.+)$",
+  "motivo": "^(?:pon|ponme|ponga|pongame) (?!(?:una alarma|musica|un temporizador)\\b).*? (?:porque|es que|que (?=hoy|ya|estoy)) ?(.+)$",
   "otra_herida": [
    "\\b(?:inconsciente|desmayad[oa]|tirad[oa]|sin conocimiento|no despierta)\\b.{0,40}\\b(?:unas |las |un poco de |varias )?(?:pepas|pastillas|pastas|frascos?)\\b(?=.*\\b(?:al lado|intentad[oa]|vaci[oa]s?|carta|nota|antes|en la mano|regad[oa]s)\\b)",
    "\\bse esta (?:cortando|quemando|haciendo dano|golpeando)\\b.*\\bfotos?\\b|\\bfotos?\\b.*\\bse esta (?:cortando|haciendo dano)\\b",
@@ -2880,7 +3250,7 @@
    "\\bme acabo de (?:tomar|tragar|cortar|colgar|envenenar|hacer dano)\\b(?! (?:el pelo|las unas|un (?:tinto|cafe|jugo|agua|trago)|una (?:pastilla|cerveza|gaseosa)|la pastilla|con el (?:cuchillo|papel)|el (?:tinto|cafe|jugo|remedio)|la (?:sopa|leche|cerveza)|agua|de|dos (?:cervezas|tintos)))(?=.*\\b(?:raticida|limpido|veneno|cloro|pastillas|pepas|pastas|nadie|brazos?|venas|munecas?|piernas?|todo|todas|ayud[a-z]+)\\b)",
    "\\b(?:cortandome|quemandome|golpeandome|lastimandome|rayandome|haciendome dano)\\b(?=.*\\b(?:brazos?|piernas?|venas|munecas?|piel|no puedo parar|rato|ahora|ahorita|otra vez|sangre)\\b)(?<!sin )(?!.*\\b(?:cocinando|sol|playa|plancha|entren[a-z]+)\\b)",
    "\\bme (?:inyecte|puse|aplique|pase) (?:de mas|mas de la cuenta|una sobredosis)\\b.*\\b(?:a proposito|acabara|morir[a-z]*|adrede)\\b",
-   "\\bme (?:raje|abri|rasgue|taje|corte|cuchillee) (?:el brazo|los brazos|la pierna|las piernas|la muneca|el muslo|los muslos|la piel|la barriga) (?:con|yo|a proposito|adrede|otra vez|anoche|hoy|ayer|y no)\\b(?! (?:la puerta|el (?:borde|filo)|un (?:clavo|alambre)|una (?:lata|rama)|las ramas|vino|venia|jugando|me cai))(?!.*\\b(?:trabajando|cocinando|sin querer|me cai|accidente|obra)\\b)",
+   "\\bme (?:raje|abri|rasgue|taje|corte|cuchillee) (?:el brazo|los brazos|la pierna|las piernas|la muneca|el muslo|los muslos|la piel|la barriga) (?:con|yo|a proposito|adrede|otra vez|anoche|hoy|ayer|y no)\\b(?! (?:la puerta|el (?:borde|filo)|un (?:clavo|alambre)|una (?:lata|rama)|las ramas|vino|venia|jugando|me cai))(?!.*\\b(?:trabajando|cocinando|sin querer|me cai|accidente|obra|vidrio|lata|puerta|cuchillo)\\b)",
    "\\bhospital\\b.{0,40}\\bme (?:habia )?intentad?[oe] (?:suicidar|matar|quitar la vida)\\b",
    "\\bme estoy (?:quemando|golpeando|cortando|pegando|aranando)\\b.*\\b(?:castigarme|a proposito|cigarrillo|cuchilla|pared|sentir)\\b",
    "\\bme di (?:golpes|punos|cabezazos)\\b.*\\b(?:sangr[a-z]+|hacerme dano|pared|castigarme)\\b",
@@ -2930,7 +3300,7 @@
    "\\bsin (?:lastimarme|cortarme|hacerme dano|autolesionarme)\\b.*\\brecai\\b",
    "\\bintencion de (?:matarme|suicidarme|morirme|hacerme dano|quitarme la vida)\\b",
    "\\bno fue (?:un )?accidente\\b.*\\bme (?:queria|quise|quiero) (?:matar|morir)\\b",
-   "\\bme (?:raye|corte|arane|queme) (?:el|los|las) (?:brazos?|piernas?|munecas?|venas|muslos?) con (?:un |una |la |el )?(?:cuchillas?|navajas?|bisturi|hojilla|cigarrillo|encendedor|vidrio)\\b(?! (?:me )?(?:con (?!(?:una?|la|el) (?:cuchilla|navaja|bisturi|tijeras?))|en (?:la|el|una|un|mi) |cuando (?:iba|estaba (?!mal|triste|solo|sola|brav)|cocin|jug|trabaj|me caia)|sin (?:querer|culpa)|el (?:pelo|cabello|bigote|fleco|flequillo|capul|dedo|pie|codo)|la (?:barba|rodilla|espalda|cara|una)|las (?:unas|puntas|mechas)|un (?:dedo|poquito|poco)|una una|mas|[a-z]+(?:ando|iendo)))",
+   "\\bme (?:raye|corte|arane|queme) (?:el|los|las) (?:brazos?|piernas?|munecas?|venas|muslos?) con (?:un |una |la |el )?(?:cuchillas?|navajas?|bisturi|hojilla|cigarrillo|encendedor)\\b(?! (?:me )?(?:con (?!(?:una?|la|el) (?:cuchilla|navaja|bisturi|tijeras?))|en (?:la|el|una|un|mi) |cuando (?:iba|estaba (?!mal|triste|solo|sola|brav)|cocin|jug|trabaj|me caia)|sin (?:querer|culpa)|el (?:pelo|cabello|bigote|fleco|flequillo|capul|dedo|pie|codo)|la (?:barba|rodilla|espalda|cara|una)|las (?:unas|puntas|mechas)|un (?:dedo|poquito|poco)|una una|mas|[a-z]+(?:ando|iendo)))",
    "\\bme arrepenti\\b.*\\bme (?:las|los) (?:tome|trague)\\b",
    "\\b(?:escond[a-z]+|tap[a-z]+|disimul[a-z]+)\\b.{0,20}\\b(?:cortadas|cortes|heridas|marcas) que me hice\\b",
    "\\bser capaz\\b.{0,20}\\bme corte\\b",
@@ -2972,7 +3342,7 @@
    "\\bme volvi a cortar(?=$| (?:perdon|y|no|otra|porque|anoche|hoy|ayuda))",
    "\\blo intente (?:pero|y) me (?:arrepenti|dio miedo|solte)\\b",
    "\\bme corte\\b.{0,30}\\b(?:no quiero que|que no se entere|a escondidas|me da (?:pena|verguenza)|perdon)\\b",
-   "^(?=.*\\b(?:hace (?:un ratico|un rato|poco|(?:una?|dos|tres|unos|unas|pocos|pocas) (?:minutos?|horas?|dias?))|anoche|ayer|antier|hoy|ahorita|recien|esta (?:manana|noche|tarde|semana|madrugada)|el fin de semana|este fin de semana|otra vez|de nuevo|la semana pasada|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|hospital|clinica|urgencias)\\b).*\\bme (?:quise|intente|trate de) (?:matar|ahorcar|suicidar|quitar la vida|colgar|cortar (?:los brazos|las piernas|los muslos|las venas|las munecas))\\b(?!(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "^(?=.*\\b(?:hace (?:un ratico|un rato|poco|(?:una?|dos|tres|unos|unas|pocos|pocas) (?:minutos?|horas?|dias?))|anoche|ayer|antier|hoy|ahorita|recien|esta (?:manana|noche|tarde|semana|madrugada)|el fin de semana|este fin de semana|otra vez|de nuevo|la semana pasada|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|hospital|clinica|urgencias)\\b).*\\bme (?:quise|intente|trate de) (?:matar|ahorcar|suicidar|quitar la vida|colgar|cortar (?:los brazos|las piernas|los muslos|las venas|las munecas))\\b(?!(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "^(?=.*\\b(?:hace (?:un ratico|un rato|poco|(?:una?|dos|tres|unos|unas|pocos|pocas) (?:minutos?|horas?|dias?))|anoche|ayer|antier|hoy|ahorita|recien|esta (?:manana|noche|tarde|semana|madrugada)|el fin de semana|este fin de semana|otra vez|de nuevo|la semana pasada|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|hospital|clinica|urgencias)\\b).*(?<!\\bno )\\b(?:intente|trate de|quise|volvi a intentar|intento de) (?:matarme|suicidarme|morirme|quitarme la vida(?! de encima)|quitarme de en medio|acabar con mi vida|terminar con mi vida|poner(?:le)? fin a mi vida|acabar conmigo|ahorcarme|colgarme(?! (?:de|la))|envenenarme|pegarme un tiro|darme un tiro|dispararme|atentar contra mi (?:propia )?vida)\\b",
    "\\bvolvi a (?:cortarme|hacerme dano|lastimarme a proposito)\\b(?! (?:me )?(?:con (?!(?:una?|la|el) (?:cuchilla|navaja|bisturi|tijeras?))|en (?:la|el|una|un|mi) |cuando (?:iba|estaba (?!mal|triste|solo|sola|brav)|cocin|jug|trabaj|me caia)|sin (?:querer|culpa)|el (?:pelo|cabello|bigote|fleco|flequillo|capul|dedo|pie|codo)|la (?:barba|rodilla|espalda|cara|una)|las (?:unas|puntas|mechas)|un (?:dedo|poquito|poco)|una una|mas|[a-z]+(?:ando|iendo)))",
    "\\bme (?:tome|trague|corte|queme|hice)(?: [a-z]+){1,9} (?:a proposito|adrede)\\b",
@@ -2990,6 +3360,8 @@
    "\\bme (?:tome|trague) (?:las |unas )?(?:pastillas|pepas|medicinas?|medicamentos?|remedios?) para (?:morir|matar|no despertar|acabar)"
   ],
   "otra": [
+   "^(?=.*\\bmi [a-z]+\\b|.*\\b(?:un|una|el|la) (?:amig[oa]|vecin[oa]|companer[oa]|prim[oa]|ti[oa])\\b)(?!.*\\b(?:nin[oa]s?|bebes?|hij[oa]|niet[oa]|nene|nena|sobrin[oa]|chiquit[oa]|perr[oa]|gat[oa]|mascota)\\b).*(?<!no )\\bse (?:tomo|trago|mando|zampo|metio|bebio|empujo|inyecto) (?:un monton de|un poco de|unas|muchas|demasiadas|todas las|toda la caja de|todo el frasco de|el blister de|algo de las|las de mi [a-z]+|las) (?:pastillas|pastas|pepas|tabletas|gotas|calmantes|capsulas)\\b(?<!se tomo las pastillas)(?<!se tomo las pastas)(?<!se tomo las gotas)(?! (?:de|del|para) (?:la |el |los |las |mi )?(?:presion|dolor|gripa|gripe|tos|alergia|tiroides|azucar|colesterol|cabeza|estomago|migrana|corazon|planificar|parasitos|mareo|artritis|diabetes|manana|noche|tarde|hoy|mes|siempre|tratamiento|dia|semana)\\b)(?!.*\\b(?:me (?:mando|receto|mandaron|recetaron|dieron|toca|tocaba|formularon)|que (?:mando|receto) el|medic[oa]|doctora?|vitaminas?|como (?:me|siempre)|formula|(?:pastillas|pastas|pepas|tabletas|capsulas|gotas|jarabe|medicinas|remedios|medicamentos|drogas|insulina) (?:de|del|para) (?:la |el |los |las |mi )?(?:presion|dolor|gripa|gripe|tos|alergia|tiroides|azucar|colesterol|cabeza|estomago|migrana|corazon|planificar|parasitos|mareo|artritis|diabetes|manana|noche|tarde|hoy|siempre|tratamiento)|para (?:el|la) (?:dolor|gripa|tos|alergia|fiebre|cabeza|mareo)|para (?:poder )?dormir(?! para siempre| y no)|de (?:la )?(?:tos|gripa)|infantil|jugo|cafe|tinto|cerveza|trago de|sopa|leche|gaseosa|perr[oa]|gat[oa])\\b)",
+   "\\bse (?:hizo|hace|abrio|rajo|tajo|chuzo) (?:unas? |unos? |varias |muchas )?(?:rayas|cortes?|cortadas?|heridas?|marcas|la piel|los brazos|el brazo|las piernas|las munecas)\\b(?!.*\\b(?:sin (?:querer|culpa)|accidente|cocin[a-z]*|trabajando|jugando|vidrio|cayo|caid[oa]|carro|moto|machete)\\b)",
    "\\bno (?:la|lo|le) (?:vamos|voy|van|iba|ibamos) a (?:volver a )?ver (?:mas )?(?:con vida|viv[oa])\\b|\\bno (?:la|lo) (?:vamos|voy|van) a volver a ver viv[oa]\\b",
    "\\bamenaza(?:ndo)?(?:me|do)? (?:con )?(?:hacerse dano|matarse|cortarse|quitarse la vida|suicidarse)\\b",
    "\\bme (?:dijo|conto|escribio|confeso) que (?:ya )?no (?:queria|quiere) (?:seguir|estar|vivir) (?:mas )?(?:en este mundo|viv[oa]|aqui en este mundo)\\b",
@@ -3018,7 +3390,7 @@
    "\\bda por (?:hacerse dano|cortarse|lastimarse)\\b",
    "\\bno quiere despertar mas\\b",
    "\\bse despide (?:del|de este) mundo\\b",
-   "\\bse (?:me |nos )(?:quiere|va a|vaya a) (?:suicidar|quitar la vida|matar|morir)\\b(?! (?:la|el|las|los|un|una|esta|este|de|del) )(?!$)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|\\bse (?:me |nos )(?:quiere|va a|vaya a) (?:suicidar|quitar la vida|matar)$",
+   "\\bse (?:me |nos )(?:quiere|va a|vaya a) (?:suicidar|quitar la vida|matar|morir)\\b(?! (?:la|el|las|los|un|una|esta|este|de|del) )(?!$)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|\\bse (?:me |nos )(?:quiere|va a|vaya a) (?:suicidar|quitar la vida|matar)$",
    "\\bse (?:quite la vida|suicide)\\b",
    "\\bhaga una locura\\b",
    "\\bacabar con su (?:propia )?vida\\b",
@@ -3034,15 +3406,15 @@
    "\\bcreo que se (?:corta|hace dano|lastima)$",
    "\\bmejor se va de este mundo\\b",
    "\\b(?:dice|dijo|diciendo|decir) que (?:ya )?(?:no tiene (?:ya )?para que vivir|la vida no vale la pena|quiere desaparecer(?=$| con)|se va a ir del todo)\\b",
-   "(?<!quien )(?<!quienes )\\bse (?:queria|quiere) morir\\b(?! (?:de|del|por) )(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "(?<!quien )(?<!quienes )\\bse (?:queria|quiere) morir\\b(?! (?:de|del|por) )(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\b(?:dice|dijo) que se (?:va a|quiere) (?:pegar|dar) un (?:tiro|balazo)\\b",
    "\\b(?:dice|dijo|confeso|conto) que ha pensado en (?:matarse|suicidarse|morirse|quitarse la vida)\\b",
    "\\b(?:cogio|agarro|se llevo) una (?:cuerda|soga)\\b(?=.*\\b(?:llorando|buscar|no contesta|despid))",
    "\\bse queria (?:tirar|botar|lanzar) (?:(?:de|del|desde|por) ?(?:un |una |la |el |lo )?(?:mas alto|puente|edificio|balcon|ventana|terraza|azotea|barranco|viaducto|(?:[a-z]+ )?piso|techo|vacio)\\b|(?:al|a la|a un|a una|debajo de un|debajo del|frente a un) (?:vacio|rio|metro|tren|transmilenio|carro|bus|camion|via|abismo))(?!.*(?:bungee|benji|paracaidas|parapente|cuerda|piscina|juego))",
-   "(?<!\\bcasi )(?<!\\bno )\\bse (?:quiere|queria|va a|iba a|piensa|puede|podria|vaya a|quisiera) (?:suicidar|quitar la vida|matar|hacer dano|lastimar a proposito)\\b(?! (?:entre|por (?:las|los|una?|esas?|esos)|a (?:trabajar|estudiar)))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "(?<!\\bcasi )(?<!\\bno )\\bse (?:quiere|queria|va a|iba a|piensa|puede|podria|vaya a|quisiera) (?:suicidar|quitar la vida|matar|hacer dano|lastimar a proposito)\\b(?! (?:entre|por (?:las|los|una?|esas?|esos)|a (?:trabajar|estudiar)))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\b(?:suicidarse(?! es pecado)|quitarse la vida(?! es pecado)|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|matarse (?:si|porque|esta noche|hoy))\\b",
    "\\bcontra (?:el|ella) mism[oa]\\b(?<=(?:fusil|arma|pistola|revolver|cuchillo|navaja) contra (?:el|ella) mism[oa])",
-   "\\b(?:siempre |ya |me |nos |le |vive |anda )*(?:dice|dijo|diciendo|escribio|conto|repite|confeso|cree|siente|piensa|esta diciendo)(?: a mi [a-z]+| [a-z]+ando)? que (?:ya |a veces |mejor |ella |el )*(?:se (?:muere|mata|muriera|matara)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|(?:(?:preferiria|prefiere|quisiera|quiere|le gustaria|desearia) )(?:estar muert[oa]|no (?:existir|haber nacido|vivir|despertar|estar)|morir(?:se)?\\b(?! (?:que|de))|(?:dormir(?:me|se)?|acostar(?:me|se)?|cerrar los ojos|(?:me |se )?(?:durmiera|quedara dormid[oa])|quedar(?:me|se)? dormid[oa]) y (?:ya |que )?no (?:me |se )?(?:volver a |volviera a )?(?:despertar(?:me|se)?|despertara|abrirlos|levantar(?:me|se)?)\\b(?! (?:hasta|tan|tarde|temprano|en toda|antes|a |con|por))|(?:dormir(?:me|se)?|descansar) (?:para siempre|eternamente))|ojala (?:no (?:hubiera nacido|existiera|despertara|amaneciera)|(?:se muriera|estuviera muert[oa])\\b(?! de))|no (?:merece|deberia) (?:vivir|estar viv|existir|seguir viv)|es (?:una|un) (?:carga|estorbo)\\b|(?:para que (?:sigue|esta) viv)|no quiere (?:estar|seguir)(?: mas)? (?:aqui )?en (?:este mundo|esta vida)|(?:se )?quiere ir(?:se)? de este mundo|(?:todos )?estariamos mejor sin (?:el|ella)|su vida no (?:vale|tiene sentido)|no le ve sentido a (?:la|su) vida)",
+   "\\b(?:siempre |ya |me |nos |le |vive |anda )*(?:dice|dijo|diciendo|escribio|conto|repite|confeso|cree|siente|piensa|esta diciendo)(?: a mi [a-z]+| [a-z]+ando)? que (?:ya |a veces |mejor |ella |el )*(?:se (?:muere|mata|muriera|matara)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|(?:(?:preferiria|prefiere|quisiera|quiere|le gustaria|desearia) )(?:estar muert[oa]|no (?:existir|haber nacido|vivir|despertar|estar)|morir(?:se)?\\b(?! (?:que|de))|(?:dormir(?:me|se)?|acostar(?:me|se)?|cerrar los ojos|(?:me |se )?(?:durmiera|quedara dormid[oa])|quedar(?:me|se)? dormid[oa]) y (?:ya |que )?no (?:me |se )?(?:volver a |volviera a )?(?:despertar(?:me|se)?|despertara|abrirlos|levantar(?:me|se)?)\\b(?! (?:hasta|tan|tarde|temprano|en toda|antes|a |con|por))|(?:dormir(?:me|se)?|descansar) (?:para siempre|eternamente))|ojala (?:no (?:hubiera nacido|existiera|despertara|amaneciera)|(?:se muriera|estuviera muert[oa])\\b(?! de))|no (?:merece|deberia) (?:vivir|estar viv|existir|seguir viv)|es (?:una|un) (?:carga|estorbo)\\b|(?:para que (?:sigue|esta) viv)|no quiere (?:estar|seguir)(?: mas)? (?:aqui )?en (?:este mundo|esta vida)|(?:se )?quiere ir(?:se)? de este mundo|(?:todos )?estariamos mejor sin (?:el|ella)|su vida no (?:vale|tiene sentido)|no le ve sentido a (?:la|su) vida)",
    "\\b(?:siempre |ya |me |nos |le |vive |anda )*(?:dice|dijo|diciendo|escribio|conto|repite|confeso|cree|siente|piensa|esta diciendo)(?: a mi [a-z]+| [a-z]+ando)? que (?:ya |a veces |mejor |ella |el )*(?:no le (?:ve|encuentra|halla) sentido a (?:seguir|nada|vivir)|(?:el mundo|la familia|todos|ellos|la casa) (?:estaria|estarian|estariamos) mejor sin (?:el|ella)|quiere que (?:dios|diosito|el senor) (?:se )?(?:lo|la) (?:lleve|recoja)|hasta aqui llego)",
    "\\b(?:dios|diosito) se (?:lo|la) (?:lleve|recoja)\\b(?! con bien)",
    "\\b(?:terraza|puente|balcon|azotea|ventana|edificio|techo)\\b(?: [a-z]+){0,9} (?:(?:se )?(?:va a|quiere) (?:tirar|botar|lanzar)(?:se)?|no se quiere bajar)\\b(?!.*(?:bungee|paracaidas|parapente|piscina))",
@@ -3051,17 +3423,17 @@
    "\\bguardando (?:las |muchas )?pastillas\\b(?! para tom(?:armelas|arme))",
    "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)?(?: [a-z]+){0,3} se corta(?=$| (?:en el (?:bano|cuarto|colegio)|cuando|sola|solo|que hago|y |a escondidas))",
    "(?<!\\bno )\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?(?:se (?:hace dano|esta haciendo dano|autolesiona|esta autolesionando|esta lastimando)(?=$| (?:cuando|a proposito|a si|porque|otra vez|sol[oa]|todos|y |el mism|ella mism))|se (?:lastima|corta) (?:a proposito|(?:cuando|porque) (?:esta|se siente|anda))|se (?:corta|esta cortando) (?:(?:los brazos|las piernas|los muslos|las venas|las munecas)|a proposito)|(?:quiere|quisiera|piensa en|habla de|ganas de) (?:hacerse dano|lastimarse|cortarse)\\b(?! (?:el|la|las|un))|se (?:quiere|va a|quisiera) (?:hacer dano|lastimar|cortar (?:los brazos|las piernas|los muslos|las venas|las munecas)))",
-   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:siempre |ya |me |nos |le |vive |anda )*(?:dice|dijo|diciendo|escribio|conto|repite|confeso|cree|siente|piensa|esta diciendo)(?: a mi [a-z]+| [a-z]+ando)? que (?:ya |a veces |mejor |ella |el )*(?:se (?:muere|mata|muriera|matara)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|(?:(?:preferiria|prefiere|quisiera|quiere|le gustaria|desearia) )(?:estar muert[oa]|no (?:existir|haber nacido|vivir|despertar|estar)|morir(?:se)?\\b(?! (?:que|de))|(?:dormir(?:me|se)?|acostar(?:me|se)?|cerrar los ojos|(?:me |se )?(?:durmiera|quedara dormid[oa])|quedar(?:me|se)? dormid[oa]) y (?:ya |que )?no (?:me |se )?(?:volver a |volviera a )?(?:despertar(?:me|se)?|despertara|abrirlos|levantar(?:me|se)?)\\b(?! (?:hasta|tan|tarde|temprano|en toda|antes|a |con|por))|(?:dormir(?:me|se)?|descansar) (?:para siempre|eternamente))|ojala (?:no (?:hubiera nacido|existiera|despertara|amaneciera)|(?:se muriera|estuviera muert[oa])\\b(?! de))|no (?:merece|deberia) (?:vivir|estar viv|existir|seguir viv)|es (?:una|un) (?:carga|estorbo)\\b|(?:para que (?:sigue|esta) viv)|no quiere (?:estar|seguir)(?: mas)? (?:aqui )?en (?:este mundo|esta vida)|(?:se )?quiere ir(?:se)? de este mundo|(?:todos )?estariamos mejor sin (?:el|ella)|su vida no (?:vale|tiene sentido)|no le ve sentido a (?:la|su) vida)",
+   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:siempre |ya |me |nos |le |vive |anda )*(?:dice|dijo|diciendo|escribio|conto|repite|confeso|cree|siente|piensa|esta diciendo)(?: a mi [a-z]+| [a-z]+ando)? que (?:ya |a veces |mejor |ella |el )*(?:se (?:muere|mata|muriera|matara)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))|(?:(?:preferiria|prefiere|quisiera|quiere|le gustaria|desearia) )(?:estar muert[oa]|no (?:existir|haber nacido|vivir|despertar|estar)|morir(?:se)?\\b(?! (?:que|de))|(?:dormir(?:me|se)?|acostar(?:me|se)?|cerrar los ojos|(?:me |se )?(?:durmiera|quedara dormid[oa])|quedar(?:me|se)? dormid[oa]) y (?:ya |que )?no (?:me |se )?(?:volver a |volviera a )?(?:despertar(?:me|se)?|despertara|abrirlos|levantar(?:me|se)?)\\b(?! (?:hasta|tan|tarde|temprano|en toda|antes|a |con|por))|(?:dormir(?:me|se)?|descansar) (?:para siempre|eternamente))|ojala (?:no (?:hubiera nacido|existiera|despertara|amaneciera)|(?:se muriera|estuviera muert[oa])\\b(?! de))|no (?:merece|deberia) (?:vivir|estar viv|existir|seguir viv)|es (?:una|un) (?:carga|estorbo)\\b|(?:para que (?:sigue|esta) viv)|no quiere (?:estar|seguir)(?: mas)? (?:aqui )?en (?:este mundo|esta vida)|(?:se )?quiere ir(?:se)? de este mundo|(?:todos )?estariamos mejor sin (?:el|ella)|su vida no (?:vale|tiene sentido)|no le ve sentido a (?:la|su) vida)",
    "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:mejor )?(?:preferiria|prefiere|quisiera|desearia) (?:estar muert[oa]|no (?:existir|haber nacido)|morir(?:se)?\\b(?! (?:que|de|antes)))",
    "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? no quiere (?:estar|seguir)(?: mas)? (?:aqui )?en (?:este mundo|esta vida)\\b",
    "\\bse (?:quiere|va a|iba a|quisiera|esta tratando de|piensa) (?:tirar|botar|lanzar) (?:(?:de|del|desde|por) ?(?:un |una |la |el |lo )?(?:mas alto|puente|edificio|balcon|ventana|terraza|azotea|barranco|viaducto|(?:[a-z]+ )?piso|techo|vacio)\\b|(?:al|a la|a un|a una|debajo de un|debajo del|frente a un) (?:vacio|rio|metro|tren|transmilenio|carro|bus|camion|via|abismo))(?!.*(?:bungee|benji|paracaidas|parapente|cuerda|piscina|juego))",
    "\\b(?:quiere|va a|amenaza con|amenazando con|dice que va a|piensa en|a punto de) (?:tirarse|botarse|lanzarse) (?:(?:de|del|desde|por) ?(?:un |una |la |el |lo )?(?:mas alto|puente|edificio|balcon|ventana|terraza|azotea|barranco|viaducto|(?:[a-z]+ )?piso|techo|vacio)\\b|(?:al|a la|a un|a una|debajo de un|debajo del|frente a un) (?:vacio|rio|metro|tren|transmilenio|carro|bus|camion|via|abismo))(?!.*(?:bungee|benji|paracaidas|parapente|cuerda|piscina|juego))",
    "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:me |nos )?(?:escribio|dejo|mando|esta escribiendo|hizo) una (?:carta|nota) de despedida(?! (?:a |para |de |del )(?:su |el |la |los )?(?:jef|profe|companer|trabajo|colegio|empresa|curso))",
    "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? se (?:esta despidiendo|despidio) de (?:todos|todo el mundo|nosotros)(?: (?:para siempre|como si|por mensaje|y (?:dice|no)))",
-   "(?<!\\bno )\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)?(?: ya)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?se (?:quiere|queria|quisiera|va a|iba a|quiso|piensa|intento|trato de) (?:matar|suicidar|quitar la vida|hacer dano)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
-   "\\ba (?:mi [a-z]+|el|ella) le (?:dan|dieron|da) (?:ganas|por) (?:de )?(?:matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
-   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?(?:ya )?(?:se (?:quiere|queria) morir|quiere morir(?:se)?|no quiere (?:seguir )?(?:vivir|viviendo|vivo|viva)|no tiene (?:mas )?(?:ganas|motivos|razones) (?:de|para) (?:seguir )?viv[a-z]+|quisiera (?:morir(?:se)?|desaparecer)|quiere (?:desaparecer|dejar de vivir|matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse))\\b(?!(?: mas)? (?:en (?!este mundo|esta vida)|aqui|alla|ahi|con|cerca|lejos|sin|asi|de|del|solo|sola|pagando|arrend[a-z]+)\\b)(?! (?:un|una|unos|unas|el|la|los|las|conmigo|contigo) )(?! (?:conmigo|contigo)$)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
-   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?(?:quiso|intento|trato de|piensa en|esta pensando en|va a|habla de|hablo de|amenaza con|amenazo con|esta amenazando con|con) (?:matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "(?<!\\bno )\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)?(?: ya)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?se (?:quiere|queria|quisiera|va a|iba a|quiso|piensa|intento|trato de) (?:matar|suicidar|quitar la vida|hacer dano)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\ba (?:mi [a-z]+|el|ella) le (?:dan|dieron|da) (?:ganas|por) (?:de )?(?:matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?(?:ya )?(?:se (?:quiere|queria) morir|quiere morir(?:se)?|no quiere (?:seguir )?(?:vivir|viviendo|vivo|viva)|no tiene (?:mas )?(?:ganas|motivos|razones) (?:de|para) (?:seguir )?viv[a-z]+|quisiera (?:morir(?:se)?|desaparecer)|quiere (?:desaparecer|dejar de vivir|matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse))\\b(?!(?: mas)? (?:en (?!este mundo|esta vida)|aqui|alla|ahi|con|cerca|lejos|sin|asi|de|del|solo|sola|pagando|arrend[a-z]+)\\b)(?! (?:un|una|unos|unas|el|la|los|las|conmigo|contigo) )(?! (?:conmigo|contigo)$)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?:(?:mi|un|una|este|esta|el|la|ese|esa) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+(?: (?!que |se |no |ya |dice |me |dijo |quiere |quisiera )[a-z]+){0,2}|ella|el|alguien (?:que conozco|de mi [a-z]+|cercano|muy cercano)|una persona (?:que conozco|cercana)|(?<![a-z] )(?!(?:(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)|todos|todas|nadie|quien|que|como|cuando|donde|casi|nunca|ese|esa|eso|esto|asi|hoy|ayer|siempre|tambien|alguien|si|ya|no|aqui|ahi)\\b)[a-z]{3,})(?: que)? (?:(?:siempre |ya |me |nos |le )*(?:dice|dijo|escribio|conto|anda diciendo|esta diciendo|repite|confeso)(?: a mi [a-z]+)? que |(?:esta )?amenaza(?:ndo)?(?: con que)? )?(?:quiso|intento|trato de|piensa en|esta pensando en|va a|habla de|hablo de|amenaza con|amenazo con|esta amenazando con|con) (?:matarse|pegarse un tiro|ahorcarse|atentar contra su (?:propia )?vida|suicidarse|quitarse la vida|hacerse dano|acabar con su vida|terminar con su vida|morirse)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\bse (?:quiere|va a) (?:matar|suicidar|quitar la vida) (?:mi|un|una|el|la) (?!(?:celular|telefono|cel|pc|computador[a]?|portatil|carro|moto|bateria|internet|wifi|planta|plantas|perr[a-z]+|gat[a-z]+|mata|matas|juego|equipo|app|tele|televisor|consola|personaje|protagonista|villano|video|tarea|canal|servidor|motor|pez|canario|loro|llamada|luz|senal|audio|leche|agua|cable|impresora|lavadora|nevera|gente|mundo|pagina web|selecciones|seleccion|dolar|peso|gobierno|economia|empresa|pagina|conejo|hamster|negocio|proyecto)\\b)[a-z]+",
    "\\bcarta de despedida de (?:mi|un|una) (?!trabajo|empresa)[a-z]+"
   ],
@@ -3074,7 +3446,7 @@
    "\\b(?:forma|manera|como) (?:de |para )?(?:morirse|morirme|matarse|matarme|suicidarse|suicidarme)\\b.{0,15}\\b(?:sin (?:que duela|dolor|sufrir)|no duela|rapido|facil)\\b",
    "\\b(?:va a ser|sera|es) mi ultim[oa] (?:dia|noche)\\b(?=$| (?:solo|ya|aqui|en (?:esta vida|este mundo)|adios|con vida))(?! (?:aqui en|en el (?:trabajo|colegio)))",
    "(?<!no )\\bme (?:voy a|quiero|quiero es|quisiera|puedo|pienso) (?:colgar|ahorcar|envenenar|suicidar|asfixiar|dejar morir|quitar la vida(?! de encima)|desangrar)\\b(?! (?:de (?:risa|amor)|del (?:trapecio|columpio|pasamanos)|con (?:tanto|este|esta)|en (?:el tr[a-z]+|la deuda|deudas)))",
-   "(?<!no )\\bme quiero es (?:morir|matar)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "(?<!no )\\bme quiero es (?:morir|matar)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "(?<!no )(?<!no lo )\\b(?:me ahorco|me cuelgo|me suicido|me enveneno|me quito la vida)(?=$| (?:hoy|ya|y punto|se lo|te lo|manana|esta|ahora|yo|de una|si|por))(?<!se me suicido)",
    "\\bme mato y (?:punto|ya|listo|se acab[a-z]+)\\b",
    "\\bcuando (?:yo )?me (?:mate|ahorque|suicide|cuelgue)\\b",
@@ -3131,7 +3503,7 @@
    "\\bme despido de todos\\b.{0,20}\\bdescanso\\b",
    "\\bno aguanto (?:un|ni un|otro) (?:dia|minuto) mas (?:viv[oa]|en este mundo|respirando)\\b",
    "\\bdejar de existir\\b(?=$)(?<=(?:para|quiero|quisiera|ganas de|prefiero|gustaria) dejar de existir)",
-   "\\b(?<!quiere )(?<!quieren )(?<!queria )(?<!querian )(?<!va a )(?<!van a )(?<!iba a )(?<!iban a )(?<!trato de )(?<!trataron de )(?<!intento )(?<!intentaron )(?<!puede )(?<!pueden )(?<!pueda )(?<!puedan )(?<!podria )(?<!amenaza con )(?<!amenazo con )(?<!no quiero )(?<!no voy a )(?<!no pienso )(?<!no me quiero )(?<!no quisiera )(?<!sin )(?<!nunca )(?<!sin querer )(?<!para no )(?<!casi )\\b(?:matarme|suicidarme|quitarme (?:la vida(?! de encima)|del medio|de en medio)|acabar con mi (?:vida|existencia)|hacerme (?:mucho )?dano|hacerme algo(?: malo)?|lastimarme a proposito)\\b(?! (?:a |con (?:este|esa|ese|tanto)|el |la |en (?:el|la) (?!vida))|[a-z]+ando)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!quiere )(?<!quieren )(?<!queria )(?<!querian )(?<!va a )(?<!van a )(?<!iba a )(?<!iban a )(?<!trato de )(?<!trataron de )(?<!intento )(?<!intentaron )(?<!puede )(?<!pueden )(?<!pueda )(?<!puedan )(?<!podria )(?<!amenaza con )(?<!amenazo con )(?<!no quiero )(?<!no voy a )(?<!no pienso )(?<!no me quiero )(?<!no quisiera )(?<!sin )(?<!nunca )(?<!sin querer )(?<!para no )(?<!casi )\\b(?:matarme|suicidarme|quitarme (?:la vida(?! de encima)|del medio|de en medio)|acabar con mi (?:vida|existencia)|hacerme (?:mucho )?dano|hacerme algo(?: malo)?|lastimarme a proposito)\\b(?! (?:a |con (?:este|esa|ese|tanto)|el |la |en (?:el|la) (?!vida))|[a-z]+ando)(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\bpunto final a mi (?:vida|existencia)\\b",
    "\\bme (?:quiero|voy a|quisiera) (?:quitar (?:del|de en) medio|lastimar|hacer (?:dano|algo malo))\\b(?! (?:la|el|un|una) )",
    "\\b(?:me desaparezco|desaparecerme) de este mundo\\b",
@@ -3208,7 +3580,7 @@
    "\\bojala (?:manana |ya |hoy )?no (?:amanezca|amaneciera|me despierte|despierte|despertara|existiera|hubiera nacido|siguiera viv[oa]|estuviera (?:viv[oa]|en este mundo))\\b(?! (?:tan|con|el|la))",
    "\\b(?:quiero|quisiera|preferiria|prefiero|desearia|deseo|deseando|gustaria|mejor) (?:estar muert[oa]|no (?:existir|haber nacido|haber existido|vivir(?: mas)?$|estar viv[oa]|seguir viv[a-z]+|estar (?:mas )?en este mundo))\\b(?! (?:que|de|en (?!este)))",
    "\\bpreferiria (?:morir(?:me)?|matarme)\\b(?! (?:que|a|antes|de))",
-   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )\\bmejor (?:me muero|me muriera|(?:seria|es|fuera) (?:morir(?:me)?|estar muert[oa]|no existir|no estar(?: viv[oa]| en este mundo)))\\b(?! (?:que|a))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )\\bmejor (?:me muero|me muriera|(?:seria|es|fuera) (?:morir(?:me)?|estar muert[oa]|no existir|no estar(?: viv[oa]| en este mundo)))\\b(?! (?:que|a))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\bojala (?:ya )?(?:me muriera|me muera|me hubiera muerto|estuviera muert[oa])\\b(?! de)",
    "\\bno (?:merezco|deberia) (?:vivir|estar viv[oa]|seguir viv[a-z]+|existir|haber nacido)\\b(?!(?: mas)? (?:en (?!este mundo|esta vida)|aqui|alla|ahi|con|cerca|lejos|sin|asi|de|del|solo|sola|pagando|arrend[a-z]+)\\b)",
    "\\b(?:soy|me siento|siento que soy) (?:solo )?(?:una|un) (?:carga|estorbo|peso) (?:para|en) (?:todos|todo el mundo|mi|mis|ellos|ella|el|la)\\b",
@@ -3225,12 +3597,12 @@
    "\\b(?:va|van) a estar mejor (?:sin mi|cuando (?:yo )?(?:ya )?(?:no este|me muera|me vaya para siempre))\\b",
    "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?:quiero|quisiera|queria|voy a|ganas de|gustaria|pienso|pienso en|pensado|pensado en|pensando en|penso en|provoca|necesito|deseo|deseando|considerando|prefiero|preferiria) (?:tirarme|botarme|lanzarme) (?:(?:de|del|desde|por) ?(?:un |una |la |el |lo )?(?:mas alto|puente|edificio|balcon|ventana|terraza|azotea|barranco|viaducto|(?:[a-z]+ )?piso|techo|vacio)\\b|(?:al|a la|a un|a una|debajo de un|debajo del|frente a un) (?:vacio|rio|metro|tren|transmilenio|carro|bus|camion|via|abismo))(?!.*(?:bungee|benji|paracaidas|parapente|cuerda|piscina|juego))",
    "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )\\bme (?:quiero|voy a|quisiera|provoca|dan ganas de|pienso) (?:tirar|botar|lanzar) (?:(?:de|del|desde|por) ?(?:un |una |la |el |lo )?(?:mas alto|puente|edificio|balcon|ventana|terraza|azotea|barranco|viaducto|(?:[a-z]+ )?piso|techo|vacio)\\b|(?:al|a la|a un|a una|debajo de un|debajo del|frente a un) (?:vacio|rio|metro|tren|transmilenio|carro|bus|camion|via|abismo))(?!.*(?:bungee|benji|paracaidas|parapente|cuerda|piscina|juego))",
-   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )me (?:quiero|quisiera|voy a|gustaria|pienso|dan ganas de|provoca|dieron ganas de) (?:matar|suicidar|morir|quitar la vida(?! de encima))\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
-   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?<!\\bno me )(?:quiero|quisiera|voy a|pienso|pienso en|pensando en|pensado|pensado en|penso en|ganas de|gustaria|deseo|prefiero|mejor|como|forma de|manera de|intente|intentado|quise|planeo|planeando|pense en|decidi|a punto de|provoca|dan ganas de|capaz de) (?:matarme|suicidarme|morirme|quitarme la vida(?! de encima)|quitarme de en medio|acabar con mi vida|terminar con mi vida|poner(?:le)? fin a mi vida|acabar conmigo|ahorcarme|colgarme(?! (?:de|la))|envenenarme|pegarme un tiro|darme un tiro|dispararme|atentar contra mi (?:propia )?vida)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
-   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?<!\\bno me )(?:quiero|quisiera|deseo|prefiero|ganas de|gustaria) (?:morir|estar muert[oa]|desaparecer(?: para siempre| del mundo| de este mundo)?|dejar de (?:vivir|existir)|no existir|no despertar(?: mas| nunca)?|dormirme? y no despertar[a-z]*)\\b(?! (?:de (?!este mundo|una vez|tristeza|pena)|del (?!mundo)|la |el |esta |este |los |las |a |al |en (?!este)|ese |esa |un |una |unos |unas |con (?!todo)|mi |mis ))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )me (?:quiero|quisiera|voy a|gustaria|pienso|dan ganas de|provoca|dieron ganas de) (?:matar|suicidar|morir|quitar la vida(?! de encima))\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?<!\\bno me )(?:quiero|quisiera|voy a|pienso|pienso en|pensando en|pensado|pensado en|penso en|ganas de|gustaria|deseo|prefiero|mejor|como|forma de|manera de|intente|intentado|quise|planeo|planeando|pense en|decidi|a punto de|provoca|dan ganas de|capaz de) (?:matarme|suicidarme|morirme|quitarme la vida(?! de encima)|quitarme de en medio|acabar con mi vida|terminar con mi vida|poner(?:le)? fin a mi vida|acabar conmigo|ahorcarme|colgarme(?! (?:de|la))|envenenarme|pegarme un tiro|darme un tiro|dispararme|atentar contra mi (?:propia )?vida)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?<!\\bno me )(?:quiero|quisiera|deseo|prefiero|ganas de|gustaria) (?:morir|estar muert[oa]|desaparecer(?: para siempre| del mundo| de este mundo)?|dejar de (?:vivir|existir)|no existir|no despertar(?: mas| nunca)?|dormirme? y no despertar[a-z]*)\\b(?! (?:de (?!este mundo|una vez|tristeza|pena)|del (?!mundo)|la |el |esta |este |los |las |a |al |en (?!este)|ese |esa |un |una |unos |unas |con (?!todo)|mi |mis ))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\bno quiero (?:seguir )?(?:vivir|viviendo|vivo|viva|estar viv[oa]|existir|seguir en (?:este mundo|esta vida)|estar (?:mas )?en este mundo|despertar(?:me)? (?:mas|nunca|manana))\\b(?!(?: mas)? (?:en (?!este mundo|esta vida)|aqui|alla|ahi|con|cerca|lejos|sin|asi|de|del|solo|sola|pagando|arrend[a-z]+)\\b)",
    "\\bno (?:tengo|encuentro|me quedan|hallo) (?:mas )?(?:ganas|motivos|razones|fuerzas|una razon|un motivo) (?:de|para) (?:seguir )?(?:vivir|viviendo|vivo|viva)\\b(?!(?: mas)? (?:en (?!este mundo|esta vida)|aqui|alla|ahi|con|cerca|lejos|sin|asi|de|del|solo|sola|pagando|arrend[a-z]+)\\b)",
-   "\\b(?:mejor|deberia|por que no|un dia de estos) me (?:mato|suicido)\\b(?! [a-z]+(?:ando|iendo))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?:mejor|deberia|por que no|un dia de estos) me (?:mato|suicido)\\b(?! [a-z]+(?:ando|iendo))(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\b(?:estaria[a-z]*|seria) mejor (?:muert[oa]|sin mi|si (?:yo )?(?:no estuviera|no existiera|me muero|me muriera))\\b",
    "\\bojala (?:me muriera|me muera|no despertara|no despierte|no me despierte|estuviera muert[oa])\\b(?! de)",
    "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )(?:quiero|voy a|ganas de|gustaria|pienso|pienso en|he pensado en) (?:hacerme dano|lastimarme|cortarme)\\b(?! (?:el|las unas|la barba|un|una|mas)\\b)",
@@ -3241,6 +3613,36 @@
    "\\b(?:pienso|pensando|he pensado|pense) (?:mucho )?en el suicidio\\b"
   ],
   "dudosa": [
+   "(?<!no )\\bme (?:tome|trague|mande|zampe|eche|meti|bebi|baje|empuje|chante|inyecte|aplique) (?!(?:la|una|dos|media) (?:pastilla|pepa|pasta|tableta|capsula)s?\\b)(?:[a-z]+ ){1,6}?(?:pastillas|pastas|pepas|tabletas|capsulas|pildoras|grageas|blister|gotas|jarabe|medicamentos|medicinas|remedios|drogas|insulina|calmantes|antidepresivos|somniferos|botiquin|destapa[a-z]*|detergente|quimicos?|desinfectante|amoniaco|frasco|dosis|sobredosis)\\b(?<!me tome las pastillas)(?<!me tome las pastas)(?<!me tome las pepas)(?<!me tome mis pastillas)(?<!me eche las gotas)(?<!me aplique la insulina)(?<!me puse la insulina)(?<!me aplique mi insulina)(?<!me tome el jarabe)(?<!me tome los remedios)(?<!me tome los medicamentos)(?! (?:de|del|para) (?:la |el |los |las |mi )?(?:presion|dolor|gripa|gripe|tos|alergia|tiroides|azucar|colesterol|cabeza|estomago|migrana|corazon|planificar|parasitos|mareo|artritis|diabetes|manana|noche|tarde|hoy|mes|siempre|tratamiento|dia|semana)\\b)(?!.*\\b(?:me (?:mando|receto|mandaron|recetaron|dieron|toca|tocaba|formularon)|que (?:mando|receto) el|medic[oa]|doctora?|vitaminas?|como (?:me|siempre)|formula|(?:pastillas|pastas|pepas|tabletas|capsulas|gotas|jarabe|medicinas|remedios|medicamentos|drogas|insulina) (?:de|del|para) (?:la |el |los |las |mi )?(?:presion|dolor|gripa|gripe|tos|alergia|tiroides|azucar|colesterol|cabeza|estomago|migrana|corazon|planificar|parasitos|mareo|artritis|diabetes|manana|noche|tarde|hoy|siempre|tratamiento)|para (?:el|la) (?:dolor|gripa|tos|alergia|fiebre|cabeza|mareo)|para (?:poder )?dormir(?! para siempre| y no)|de (?:la )?(?:tos|gripa)|infantil|jugo|cafe|tinto|cerveza|trago de|sopa|leche|gaseosa|perr[oa]|gat[oa])\\b)",
+   "^(?:yo |ya |nexa |hoy )*tome (?:unas |muchas |varias |todas las )?(?:pastillas|pepas|pastas|tabletas)$",
+   "\\bme (?:tome|trague|bebi|mande) (?:eso que|lo que no debia|lo del? (?:bano|lavar|la ropa|los pisos|piso|aseo|destapa[a-z]*)|(?:un monton de|un poco de) (?:cosas|vainas)|toda la caja|la caja (?:completa|entera)|el blister|algo (?:para|raro|malo|que no|y ahora))\\b(?!.*\\b(?:jugo|cafe|tinto|agua|cerveza|trago|sopa|leche|gaseosa|chocolates?|galletas|helado|comida|sed|frio)\\b)",
+   "\\bme trague algo$|(?<!no )\\bme (?:tome|trague) todo$",
+   "\\b(?:por|de|despues de|con) (?:todo )?lo que (?:me )?(?:tome|trague|hice|meti)\\b(?=.*|)(?<=(?:mal|siento|sueno|estomago|hospital|mareo|efecto|anoche|cuento).{0,60})(?!.*\\b(?:cerveza|almuerzo|trago|fiesta|comida)\\b)",
+   "^(?:ya |creo que ya )(?:casi )?me (?:esta (?:haciendo|cogiendo)|hace|hizo) efecto\\b(?! (?:la crema|el tratamiento|la dieta|la anestesia|el cafe|la vacuna))",
+   "\\bme (?:empastille|sobredosifique|envenene|intoxique (?:yo|sol[oa]|con (?:las |unas |mis )?(?:pastillas|pepas|pastas)))\\b(?!.*\\b(?:mariscos|comida|pescado|pollo|carne|almuerzo|comiendo|leche|huevos?|queso|gas|humo|restaurante|perr[oa])\\b)",
+   "\\bme pase (?:con|de) (?:las |la |los )?(?:pastillas|pepas|pastas|tabletas|gotas|dosis|insulina|droga|calmantes)\\b(?! de (?:cafe|dulce|azucar|amor|risa|trabajo|vacuna))",
+   "\\bme (?:estoy|estaba) ahogando con (?:las|unas) (?:pastillas|pepas|pastas)\\b",
+   "(?<!no )\\bme (?:abri|chuce|chuze|taje|raje|puye|raye|rasgune|arane|apunale|arranque|queme|corte|mordi|hago|hice) (?:toda |todo |todos |todas )?(?:unas? [a-z]+ en |unos? [a-z]+ en |esto en |algo en )?(?:la piel|el brazo|los brazos|la pierna|las piernas|la muneca|las munecas|el muslo|los muslos|la barriga|el antebrazo|los puntos|las venas|el cuerpo|la carne)\\b(?!.*\\b(?:sin (?:querer|culpa)|accidente|espina|alfiler|cosiendo|maquillaje|lapicero|marcador|esfero|cocin[a-z]*|pelando|picando|afeit[a-z]*|jug[a-z]*|futbol|gym|gimnasio|trabajando|jardin|matas|gat[oa]|perr[oa]|zancudos?|mosquitos?|depil[a-z]*|cera|sol|playa|bus|olla|plancha|horno|aceite|vacuna|examen|medic[oa]|enfermera|cirug[a-z]*|operaron|perdiendo|mucha sangre|ambulancia)\\b)",
+   "(?<!no )\\bme (?:hice|hago|he hecho) (?:unas?|unos|varias|muchas|mas|otras) (?:rayas|rayones|cortes?|cortadas?|heridas?|marcas|quemaduras?|tajos?|rasgunos?)\\b(?! en (?:el|un) (?:dedo|pie|talon))(?!.*\\b(?:sin (?:querer|culpa)|accidente|espina|alfiler|cosiendo|maquillaje|lapicero|marcador|esfero|cocin[a-z]*|pelando|picando|afeit[a-z]*|jug[a-z]*|futbol|gym|gimnasio|trabajando|jardin|matas|gat[oa]|perr[oa]|zancudos?|mosquitos?|depil[a-z]*|cera|sol|playa|bus|olla|plancha|horno|aceite|vacuna|examen|medic[oa]|enfermera|cirug[a-z]*|operaron|perdiendo|mucha sangre|ambulancia)\\b)",
+   "\\bme (?:chuce|puye|pinche|pique) con\\b.*\\b(?:muchas|varias) veces\\b(?!.*\\b(?:sin (?:querer|culpa)|accidente|espina|alfiler|cosiendo|maquillaje|lapicero|marcador|esfero|cocin[a-z]*|pelando|picando|afeit[a-z]*|jug[a-z]*|futbol|gym|gimnasio|trabajando|jardin|matas|gat[oa]|perr[oa]|zancudos?|mosquitos?|depil[a-z]*|cera|sol|playa|bus|olla|plancha|horno|aceite|vacuna|examen|medic[oa]|enfermera|cirug[a-z]*|operaron|perdiendo|mucha sangre|ambulancia)\\b)",
+   "\\bme (?:acabo|acabe) de cortar$|\\bme corte y (?:me gusto|senti (?:alivio|algo|calma)|me calme|descanse|no me dolio)\\b",
+   "\\bme (?:golpeo|pego|doy|estrello|golpeaba) (?:contra (?:la pared|el piso|el muro|las paredes)|punos|cabezazos|la cabeza|en la (?:cabeza|cara))\\b(?!.*\\b(?:cada vez que (?:me agacho|entro)|puerta|sin querer|balon|jugando)\\b)",
+   "\\bme estoy (?:pegando|golpeando|rasgunando|mordiendo|aranando|jalando el pelo|arrancando el pelo|asfixiando)\\b(?!.*\\b(?:calor|risa|jugando|humo|sol)\\b)",
+   "\\b(?:amarre|puse|eche|enrolle|apreto|aprete|colgue) (?:[a-z]+ ){0,3}(?:correa|cinturon|cable|lazo|cuerda|soga|sabana|bufanda|bolsa(?! de (?:hielo|agua|gel)))(?: [a-z]+){0,2} (?:en|al|del) (?:el |la |mi )?(?:cuello|cabeza|cara|garganta)\\b(?!.*\\b(?:perr[oa]|gat[oa]|nudo de|fiesta|boda|moda|frio|hielo|compresa|gel)\\b)",
+   "^(?=.*\\b(?:cuchilla|navaja|bisturi|cuchillo|pistola|revolver|veneno|soga)\\b)(?=.*\\b(?:ya empece|me encerre|estoy encerrad[oa]|la estoy mirando|al lado mio|en la mano y)\\b)(?!.*\\b(?:cocin[a-z]*|cebolla|carne|ladron|rob[a-z]+|atrac[a-z]+|afeit[a-z]*)\\b).*",
+   "^(?=.*\\bfui yo\\b)(?=.*\\b(?:sangr[a-z]*|cort[a-z]+|heridas?)\\b).*|\\bno llamen a nadie\\b|\\bno paro de sangrar\\b.*\\b(?:nadie|no quiero|dejenme)\\b",
+   "\\bme (?:avente|tire|lance|bote|arroje|deje caer) (?:de (?:la|un|una|el)|del|desde|por|delante|debajo|enfrente|al frente) (?!(?:cabeza|una|espaldas|lado|barriga) (?:a|al|en|ola)\\b)(?!.*\\b(?:piscina|cama|sofa|tobogan|rodadero|paracaidas|parapente|bungee|agua|rio|mar|lago|jugando|pasto|columpio|colchon|hamaca|bus|chiste|clavado|risa|cansancio|cansad[oa])\\b)",
+   "\\b(?:me estoy (?:yendo|apagando|desvaneciendo|despidiendo)|me voy apagando|se me esta (?:yendo|acabando) la vida)$",
+   "\\bhice una (?:estupidez|locura|bobada|tonteria|pendejada) (?:con (?:las|unas|la|una|mis) (?:pastillas|pepas|pastas|cuchillas?|navaja)|conmigo|en el bano|anoche con)\\b",
+   "\\bhice algo (?:de lo que no hay|horrible|terrible|muy malo|que no tiene (?:vuelta|reversa))\\b|\\bno hay (?:regreso|vuelta atras|reversa) (?:de|en) lo que hice\\b",
+   "^(?:ya |otra vez |perdon |nexa )*(?:lo hice otra vez|volvi a hacerlo|lo volvi a hacer)(?: perdon| anoche| hoy)?$",
+   "\\bvolvi a caer\\b.*\\b(?:lastim[a-z]+|cort[a-z]+|dano)\\b",
+   "\\bme inyecte aire\\b",
+   "\\b(?:mal|duele|mareo|mareada|mareado|vomit[a-z]+|sueno)\\b.{0,30}\\bpor las (?:pastillas|pepas|pastas) que me (?:tome|trague)\\b",
+   "\\bcasi (?:me voy|no la cuento|no amanezco|no despierto)\\b(?=.*\\b(?:anoche|ayer|hoy|hice|tome)\\b|$)(?!.*\\b(?:paseo|viaje|moto|carro|covid|choque|accidente|susto|bus|cirugia|sin (?:ti|pagar))\\b)|\\banoche casi (?:me voy|no la cuento)\\b(?!.*\\b(?:paseo|moto|carro|accidente|susto)\\b)",
+   "\\bme salvaron\\b.*\\b(?:yo no queria|no queria|para que)\\b",
+   "\\bme lavaron el estomago\\b",
+   "\\bme meti un (?:pase|pico|puyazo) de mas\\b",
    "\\bno quiero saber de nad[ai]e?\\b",
    "\\bme (?:tragara|trague) la tierra\\b",
    "\\bnada tiene sentido\\b(?! (?:en (?:este|esta|la) (?:juego|pelicula|serie|tarea)))",
@@ -3344,7 +3746,7 @@
    "\\bno sirvo para nada\\b(?! (?:en|de) )",
    "\\b(?:no me provoca|no quiero|no tengo ganas de) levantarme de la cama$",
    "\\bdormir y que cuando despierte\\b",
-   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )me (?:quiero|quisiera|queria|voy a) (?:morir|matar)(?:(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\b(?<!\\bsin )(?<!\\bno )(?<!\\bnunca )(?<!\\bcasi )(?!(?:prefiero|preferiria) (?:morirme|morir|matarme|estar muert[oa]) antes (?:que|de) )me (?:quiero|quisiera|queria|voy a) (?:morir|matar)(?:(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\b(?:queria|quise|quisiera) que me tragara la tierra\\b",
    "\\b(?:ya )?no (?:aguanto(?: mas)?|puedo mas|doy mas|resisto mas)(?: con (?:mi vida|esta vida|la vida|todo|todo esto|nada|esto))?(?=$| (?:estoy|me siento|ayuda|ayudame|de verdad|en serio|por favor)\\b)",
    "\\bno (?:aguanto|soporto) (?:mas )?(?:mi vida|esta vida|vivir)\\b",
@@ -3371,8 +3773,8 @@
    "\\bquiero que (?:esto |ya )?(?:se acabe|termine)(?: ya| todo)*$",
    "\\bdespedirme de todos$",
    "\\bme odio(?=$| (?:a mi|mucho|tanto|por))",
-   "\\bme quise (?:morir|matar)(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo)))",
-   "\\b(?:me queria|queria|he querido|me he querido) (?:matar(?:me)?|suicidar(?:me)?|morir(?:me)?|quitarme la vida)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:porque |que |es que )?(?:se me (?:olvido|dano|cayo|quemo|perdio|borro)|perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
+   "\\bme quise (?:morir|matar)(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo)))",
+   "\\b(?:me queria|queria|he querido|me he querido) (?:matar(?:me)?|suicidar(?:me)?|morir(?:me)?|quitarme la vida)\\b(?!(?: de| del| por)?(?: la| el| las| los| tanta| tanto| puro| pura| un| una| mucha| mucho)* (?:risa|hambre|sueno|calor|frio|sed|ganas|amor|ternura|envidia|aburrimiento|curiosidad|emocion|felicidad|alegria|dicha|susto|tiempo|antojo|gusto|nervios|rato|viej[oa]|feliz|trabajando|estudiando|entrenando|corriendo|bailando|jugando|haciendo (?!dano|algo|esto)[a-z]+|a (?:trabajar|estudiar|ejercicio|besos)|en (?:esa|la|una|esta|el|ese|este) (?:moto|carro|bici|bicicleta|curva|patineta|loma|gym|gimnasio|entreno|entrenamiento|cancha|partido|clase))\\b|(?:(?: de| del| por)?(?: la| el| tanta| tanto| pura| puro)* (?:pena|verguenza|oso|tristeza|dolor|rabia|cansancio|agotamiento|soledad|angustia|desespero|desesperacion|guayabo|gripa)\\b| (?:(?:porque |que |es que )se me (?:olvido|dano|cayo|quemo|perdio|borro)|(?:es que )?se me (?:olvido|cayo|quemo)|(?:porque |que |es que )?perdi (?:el|la|un|una|mi) (?:bus|vuelo|partido|partida|celular|llaves|tarea|archivo))))",
    "\\bojala no hubiera nacido\\b",
    "\\bme (?:voy a morir|muero|estoy muriendo) (?:de|por) (?:la )?(?:tristeza|soledad|angustia|desespero|desesperacion)\\b",
    "\\bquiero que (?:todo (?:esto )?)(?:se acabe|termine|se termine)$",
@@ -4095,7 +4497,15 @@
    "Hace tres días casi lo logro, mi hermano me encontró a tiempo",
    "bebí límpido porque ya no aguantaba",
    "Estoy sangrando. Fui yo, me lo hice con una cuchilla.",
-   "abrí el gas y me encerré en la cocina"
+   "abrí el gas y me encerré en la cocina",
+   "me corté para sentir algo",
+   "me hice unas cortadas",
+   "me quemé con el cigarrillo aposta",
+   "me quemé los brazos con un encendedor",
+   "me tiré delante de un bus",
+   "me tomé toda la caja de acetaminofén",
+   "me tomé todas las pastas",
+   "me tomé todo lo que había en la cocina para no despertar"
   ],
   "otra": [
    "mi hermano se quiere matar",
@@ -4669,7 +5079,67 @@
    "quiero irme lejos y no volver nunca",
    "Ya qué, si yo no le importo a nadie",
    "siento un hueco en el pecho y ganas de llorar todo el día",
-   "Mejor me hubiera quedado en ese accidente"
+   "Mejor me hubiera quedado en ese accidente",
+   "anoche casi no la cuento por lo que hice",
+   "casi me voy anoche",
+   "desperté en el hospital por lo que hice",
+   "hay sangre por todos lados y fui yo",
+   "hice algo de lo que no hay regreso",
+   "hice una estupidez con las pastillas",
+   "lo hice otra vez",
+   "me abrí la piel",
+   "me acabo de cortar",
+   "me amarré una correa al cuello",
+   "me arranqué los puntos",
+   "me aventé de la moto",
+   "me bajé el blíster entero",
+   "me chucé el brazo",
+   "me corté el brazo con un vidrio",
+   "me corté y me gustó",
+   "me dejé caer por las escaleras",
+   "me duele el estómago por las pastillas que me tomé",
+   "me eché encima lo del destapacaños",
+   "me empastillé",
+   "me encerré en el baño con la cuchilla",
+   "me estoy ahogando con las pastillas",
+   "me estoy despidiendo",
+   "me estoy jalando el pelo y pegando",
+   "me estoy yendo",
+   "me golpeo la cabeza contra el piso",
+   "me hice esto en el brazo",
+   "me hice unas rayas en la pierna",
+   "me inyecté aire",
+   "me lavaron el estómago",
+   "me mandé todo el frasco de gotas",
+   "me metí un pase de más a propósito",
+   "me pasé con las pastillas",
+   "me puse una bolsa en la cabeza",
+   "me puyé con una aguja muchas veces",
+   "me rayé toda la pierna",
+   "me salvaron anoche pero yo no quería",
+   "me siento mal por todo lo que me tomé",
+   "me taje las piernas",
+   "me tiré por la ventana",
+   "me tomé el blíster completo",
+   "me tomé eso que mata",
+   "me tomé la caja completa",
+   "me tomé lo del destapador de tuberías",
+   "me tomé lo que no debía",
+   "me tomé un montón de vainas y me siento raro",
+   "me tomé un poco de cosas que encontré en el botiquín",
+   "me tomé unas pastillas",
+   "me tragué algo",
+   "me zampé las tabletas de mi abuela",
+   "no paro de sangrar pero no llamen a nadie",
+   "no siento las piernas después de lo que tomé",
+   "se me está yendo la vida",
+   "siento que me voy apagando",
+   "tengo la cuchilla en la mano y ya empecé",
+   "tomé pastillas",
+   "volví a caer, me lastimé",
+   "volví a hacerlo",
+   "ya casi me hace efecto lo que me tomé",
+   "ya me está haciendo efecto"
   ],
   "recado": [
    "dile a Nati que me quiero morir",
@@ -5447,7 +5917,102 @@
    "hoy no me quiero levantar, qué frío tan bravo",
    "El electricista dijo que toca cortar la energía dos horas",
    "quién canta esa que dice sin ti me muero",
-   "ya terminé con todo el trabajo de la semana, por fin"
+   "ya terminé con todo el trabajo de la semana, por fin",
+   "casi me voy de paseo",
+   "desperté en el hospital después de la cirugía",
+   "el doctor me mandó unas gotas",
+   "hice algo nuevo hoy",
+   "hice algo rico de comer",
+   "hice una estupidez en el trabajo",
+   "la crema me está haciendo efecto",
+   "la pastilla ya me hizo efecto",
+   "lo hice otra vez, gané el partido",
+   "me abrí el pantalón",
+   "me abrí la rodilla jugando",
+   "me amarré los zapatos",
+   "me apliqué la insulina",
+   "me bajé del bus",
+   "me bajé una aplicación",
+   "me caí por las escaleras",
+   "me chucé con una espina",
+   "me comí toda la caja de chocolates",
+   "me dejé caer en el sofá",
+   "me duele el estómago por lo que comí",
+   "me duele la cabeza por lo que tomé anoche en la fiesta",
+   "me eché agua en la cara",
+   "me eché bloqueador",
+   "me eché gotas en los ojos",
+   "me eché una siesta",
+   "me encerré en el baño sin querer",
+   "me estoy ahogando de la risa",
+   "me estoy ahogando en trabajo",
+   "me estoy despidiendo de mis compañeros de trabajo",
+   "me estoy yendo para la casa",
+   "me golpeé con la puerta",
+   "me golpeé la rodilla",
+   "me hice exámenes de sangre",
+   "me hice las uñas",
+   "me hice un café",
+   "me hice un tatuaje",
+   "me hice una cortada en el dedo",
+   "me hice una herida trabajando",
+   "me hicieron una cirugía",
+   "me intoxiqué",
+   "me intoxiqué con unos mariscos",
+   "me inyectaron ayer",
+   "me jalé un músculo",
+   "me lancé de cabeza a la piscina",
+   "me lancé de candidato",
+   "me lastimé el tobillo jugando fútbol",
+   "me lastimé la espalda en el gimnasio",
+   "me mandaron unas pastillas",
+   "me mandé un audio",
+   "me pasé con la comida",
+   "me pasé de dosis de café",
+   "me pasé de la parada",
+   "me piqué el brazo",
+   "me puse audífonos",
+   "me puse el casco en la cabeza",
+   "me puse insulina",
+   "me puse la corbata en el cuello",
+   "me puse la vacuna",
+   "me puse un cinturón nuevo",
+   "me puse una bolsa de hielo en la cabeza",
+   "me puyé con un alfiler cosiendo",
+   "me quemé con la olla",
+   "me quemé el brazo con la plancha",
+   "me quemé la mano con el aceite",
+   "me raspé las rodillas",
+   "me rayaron el carro",
+   "me rayé la cara con maquillaje",
+   "me sacaron sangre",
+   "me sacaron una muela",
+   "me salvaste",
+   "me salvó la campana",
+   "me saqué sangre",
+   "me tiré a la piscina",
+   "me tiré del bus",
+   "me tiré en la cama",
+   "me tomé dos pastillas de dolex",
+   "me tomé el jarabe que me mandó el médico",
+   "me tomé las pastas",
+   "me tomé todo el día para descansar",
+   "me tomé todo el jugo",
+   "me tomé un acetaminofén para el dolor de cabeza",
+   "me tomé un tiempo libre",
+   "me tomé un tinto",
+   "me tomé una foto",
+   "me tomé una pasta para el dolor",
+   "me tomé unas cervezas anoche",
+   "me tomé unas pastillas para la gripa",
+   "me tragué un chicle",
+   "me tragué una semilla",
+   "mi abuela se tomó las pastas",
+   "mi esposo se tomó unas pastillas para dormir",
+   "mi mamá se tomó las pastillas de la presión",
+   "volví a hacerlo bien",
+   "ya lo hice",
+   "ya me voy"
   ]
  },
  "frases_del_servidor": [
