@@ -461,6 +461,7 @@ final class Ordenes {
     static String suelta(String frase) {
         String l = dictado(frase);
         if (l.split(" ").length > 12 || l.matches("^(?:como|por que|porque|cual|que es|donde|cuando|quien)\\b.*")) return null;
+        if (Negacion.rige(l)) return null;            // «no suba el volumen», «el brillo no lo baje»: nunca lo contrario
         String que = l.matches(".*\\bbrillo\\b.*") ? "brillo" : l.matches(".*\\b(?:volumen|sonido)\\b.*") ? "volumen" : null;
         if (que != null) {
             Matcher n = Pattern.compile("\\b(\\d{1,3})\\b").matcher(l);
@@ -598,7 +599,8 @@ final class Ordenes {
 
     /** ¿La frase trae una corrección a mitad («no, mejor…»)? Esas las entiende mejor el servidor cuando está. */
     static boolean dudosa(String texto) {
-        return Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find();
+        if (!Pattern.compile("(?i)" + CORRIGE).matcher(" " + (texto == null ? "" : texto)).find()) return false;
+        String p = Negacion.entender(texto, false); return p == null || !p.isEmpty() && !p.contains("\"tipo\":\"decir\"");      // lo que se retiró no va a que lo adivinen
     }
 
     // «ábrame», «búsqueme», «márquele», «llévame», «páramela»: el verbo con su «me», «le», «la» pegado
@@ -660,6 +662,8 @@ final class Ordenes {
     /** Pasos en JSON ([{"tipo":…}, …]) o null si alguna parte no es una orden directa. */
     private static final Pattern SOS = Pattern.compile("^(?:ayuda|auxilio|socorro|emergencia)(?:[ ,]+(?:urgente|rapido|ya))*(?:[ ,]+(?:y )?(?:llama|llamale|llame|llamen|marca|marcale|marque)(?: a| al)?(?: mi)? (.+))?$");
 
+    static boolean pideAyuda(String l) { return SOS.matcher(l.replaceFirst("^(?:nexa|oye)[ ,]+", "").replaceAll("[ ,]+", " ")).matches(); }
+
     /** ¿La frase es un pedido de ayuda de emergencia? (lo usa el servicio para atenderlo aunque esté ocupado) */
     static boolean esEmergencia(String texto) {
         String p = entender(texto);
@@ -695,7 +699,22 @@ final class Ordenes {
         }
         return t;
     }
+    private static final ThreadLocal<Integer> HONDO = new ThreadLocal<>();
+    /** Los pasos de la frase, o null si no es una orden directa. Lo primero es el «no»: qué se pide que no se haga y qué se pidió y se retiró. */
     static String entender(String texto) {
+        if (texto == null) return null;
+        int hondo = HONDO.get() == null ? 0 : HONDO.get(); HONDO.set(hondo + 1);
+        try {
+            String ya = hondo == 0 && texto != null ? Varias.linea(texto) : null; if (ya != null) return ya;
+            texto = Varias.comun(Varias.despertador(texto));
+            String p = Varias.silencio(texto);
+            if (p == null) p = Negacion.entender(texto, hondo > 0);
+            if (p == null) p = Varias.entender(texto);
+            return Varias.sinCola(p == null ? sinMirarElNo(texto) : p.isEmpty() ? null : p, texto);
+        } finally { if (hondo == 0) HONDO.remove(); else HONDO.set(hondo); }
+    }
+    /** Lo mismo sin mirar si la frase lo niega o se arrepiente: solo para Negacion y Varias. */
+    static String sinMirarElNo(String texto) {
         // «Cancele la alarma» es una orden de usted; «cancelé la factura» es un cuento, y ese sí se queda
         if (texto != null) texto = texto.replaceFirst("(?i)^((?:nexa,? )?(?:por favor,? )?)cancele(?= (?:la|el|las|los|mi|mis|ese|esa|eso|todo|todas|todos)(?: (?:alarmas?|citas?|recordatorios?|temporizador|rutinas?|reuni[oó]n|evento|encargos?|mensaje|env[ií]o))?(?: |$))(?! (?:la|el|las|los|mi|mis) (?!alarma|cita|recordatorio|temporizador|rutina|reuni|evento|encargo|mensaje|env))", "$1cancela");
         if (texto != null) { String c = DeUsted.comun(texto); if (!c.equals(texto)) { String q = entiende(c); if (q != null) texto = c; } }
@@ -729,7 +748,7 @@ final class Ordenes {
         original = original.replaceAll("(?i)^(?:(?:oye|hey|ok|hola)[ ,]+)?nexa[ ,:]+", "").replaceAll("(?i)[ ,]+por favor$", "").replaceAll("(?i)^por favor[ ,]+", "").trim();
         original = pegadas(original);
         // 0.7: «borra todo lo que sabes de mí». Pregunta antes de borrar
-        if (Limites.pideBorrarLoMio(original)) return "[{\"tipo\":\"borrar_datos\"}]";
+        if (Limites.pideBorrarLoMio(original) && !Negacion.dictado(original)) return "[{\"tipo\":\"borrar_datos\"}]";
         String planes = Compra.pide(original);
         if (!planes.isEmpty()) return "[{\"tipo\":\"planes\",\"cual\":\"" + planes + "\"}]";
         // Rutinas: «buenas noches», «cuando diga modo clase, silencia y baja el brillo». Van antes de quitar saludos y
