@@ -1,0 +1,121 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 21:24 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMGMuz6//IQAWfBWlb02KbUq9ZJnqp+I8chkiZ+suk0iHBZ9QZZuaa/JWQJP6fXF+WNCOwLTSI8UuPXRpgmPd8lPt/gPYGqMoP5N/El1QR6vWr2nxg2kG4gmFaaB4mHIt3dlFYdEDTKE8w/cM4nHG5G1afoFtNkReztCHZ4/sI14ucruzQyW+v9vvV7MwJqFjlW/HDQkWZ76h0xpDjM6+gvJqBHAodWKPqYmSl7YNYyjNoWJRL243IztctLowaBPfadlsEd5Dr1/XJBfiMxTg7gO+SWRS+N6NqtrD7shUtFkr7wyurjnNo4hGItl2q+vuEbbBF6lW2+tOyFziNefL8EHTpbBmpl2FfIVqkt/ge1dj++yJMU7CCGqTAR/jvWkOM9V0NCxjOKNg8xfeTJYxKboeETdoKZmM/EHCQV2xIwX7hKNT1er4iLtleehaXEoscmV0fHa2EfYyI2d1AIge2/9BA6LwOBXOLcpegkyzOfhlglyDWY6Rex/j3Yu8zRybRoJpsWAQEDOxFF58cMsCsPVvhfGBF6aePV3XFCNjA7wC1GXwhAG5vg7JoS1w31Q5MtW0+wZdEJKGgqEEcqozvLAvk+hhzTbecvhE7xhYLMW1AgAF6RSYO/A1UfaREhpBt6UAdVjYtILFSwgLUoBV9Z6LlaPhBAIR/qWKf8eYKje9XO6mQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f7b7a401000 as it is in the protected range from 0x7f7ada400000 to 0x7f7b7a600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 28188 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tal como viene el Android de prueba:
+Android cree: SIM [us] · red [/us] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are []] · avión 0
+@@ 01 «SIM y red de Colombia, español de Colombia»
+Android cree: SIM [co] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-CO]] · avión 0
+ofrece: 123
+@@ fin 01
+@@ 02 «SIM y red de Colombia, español de Estados Unidos»
+Android cree: SIM [co] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-US]] · avión 0
+ofrece: 123
+@@ fin 02
+@@ 03 «SIM y red de Colombia, español de España»
+Android cree: SIM [co] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-ES]] · avión 0
+ofrece: 123
+@@ fin 03
+@@ 04 «SIM de Colombia, de viaje en Estados Unidos»
+Android cree: SIM [co] · red [/us] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-CO]] · avión 0
+ofrece: 911
+@@ fin 04
+@@ 05 «SIM de Estados Unidos, de visita en Colombia»
+Android cree: SIM [us] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [en-US]] · avión 0
+ofrece: 123
+@@ fin 05
+@@ 06 «SIM de España, de visita en Colombia»
+Android cree: SIM [es] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-ES]] · avión 0
+ofrece: 123
+@@ fin 06
+@@ 07 «sin SIM, con red de Colombia, español de Estados Unidos»
+Android cree: SIM [] · red [/co] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-US]] · avión 0
+ofrece: 123
+@@ fin 07
+zona del celular: America/Bogota
+@@ 08 «sin SIM ni red, español de Colombia»
+Android cree: SIM [] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-CO]] · avión 1
+ofrece: 123
+@@ fin 08
+@@ 09 «sin SIM ni red, español de Estados Unidos»
+Android cree: SIM [] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-US]] · avión 1
+ofrece: 123
+@@ fin 09
+@@ 10 «sin SIM ni red, español de España»
+Android cree: SIM [] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-ES]] · avión 1
+ofrece: 123
+@@ fin 10
+@@ 11 «sin SIM ni red, español de Latinoamérica»
+Android cree: SIM [] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-419]] · avión 1
+ofrece: 123
+@@ fin 11
+@@ 12 «sin SIM ni red, español sin país»
+Android cree: SIM [] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es]] · avión 1
+ofrece: 123
+@@ fin 12
+@@ 13 «modo avión, SIM de Colombia, español de Estados Unidos»
+Android cree: SIM [co] · red [/] · idioma de Nexa [Locales for com.lurveta.nexa for user 0 are [es-US]] · avión 1
+ofrece: 123
+@@ fin 13
+=== fin del tramo 172 ===
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
