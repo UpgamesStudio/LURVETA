@@ -616,7 +616,7 @@
         return;
       }
       if (PUB && r.d.code === 'IA_LIMITE' && !(r.d.cuota && r.d.cuota.premium)) {
-        const lleno = cupoLleno(r.d.cuota);
+        const lleno = cupoLleno(r.d.cuota); if (lleno) lleno.cuando = lleno.cuando.replace(/\.$/, '');   // «p. m.» ya trae su punto
         ir(P.cupo({ total: (r.d.cuota && r.d.cuota.gratisDia) || 10, lleno }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
         if (porVoz || S.leer) di(lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.` : `Ya usaste tus ${(r.d.cuota && r.d.cuota.gratisDia) || 10} mensajes para conversar. Vuelven mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen igual y no gastan mensajes.`);
         return;
