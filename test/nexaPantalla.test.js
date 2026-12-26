@@ -78,12 +78,13 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     await mongoose.connect(m.getUri('nexapantalla'));
     const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, iaCreditos: Number, iaUso: Object, iaReservas: { type: Array, select: false } }, { strict: false }));
     const rutas = {}, registros = [];
-    const app = { get() {}, delete() {}, put() {}, post(r, ...f) { rutas[r] = f; } };
+    const app = { get() {}, delete(r, ...f) { rutas['DELETE ' + r] = f; }, put() {}, post(r, ...f) { rutas[r] = f; } };
     const nada = () => {};
     require('../rutas/nexus').registrar(app, { verificarToken: (q, s, n) => n(), usuarioOpcional: nada, Juego: null, Usuario, logger: { info: nada, warn: x => registros.push(x), error: x => registros.push(x) } });
-    const llamar = async (usuario, body) => {
+    process.env.NEXA_PUBLICA = '1';
+    const llamar = async (usuario, body, ruta = '/nexus/pantalla', headers = { 'x-nexa-canal': 'publica' }) => {
         const res = { c: 200, b: null, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; } };
-        const f = rutas['/nexus/pantalla']; const req = { usuario, body };
+        const f = rutas[ruta]; const req = { usuario, body, headers };
         let i = 0; const next = async () => { const fn = f[++i]; if (fn) await fn(req, res, next); };
         await f[0](req, res, next); return res;
     };
@@ -92,21 +93,38 @@ const JPG = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from('ffd8ffe0', '
     r = await llamar('ana', { imagen: PNG });
     const u1 = await Usuario.findOne({ usuario: 'ana' }).select('+iaReservas').lean();
     nota(r.c === 200 && r.b.texto === respuesta && r.b.modo === 'describir' && r.b.origen === 'pantalla', 'describe la pantalla', JSON.stringify(r.b));
-    nota(u1.iaUso?.usados === 1 && !(u1.iaReservas || []).length, 'gasta un mensaje del cupo de Nexa y cierra la reserva');
+    const Limites = require('../modulos/limites'), cuentaHoy = k => Limites.leer(`${k}:ana`, Limites.DIA, 5 * 3600e3);
+    nota(!u1.iaUso?.usados && !(u1.iaReservas || []).length && await cuentaHoy('nexa-mirar') === 1 && await cuentaHoy('nexa-asistencia') === 1, 'es asistencia: no gasta los mensajes de conversar, solo cuenta para el tope contra abusos');
     respuesta = null;
     r = await llamar('ana', { imagen: PNG, modo: 'traducir', idioma: 'inglés' });
     const u2 = await Usuario.findOne({ usuario: 'ana' }).lean();
-    nota(r.c === 503 && u2.iaUso.usados === 1, 'si el modelo no responde, devuelve el mensaje (503)', JSON.stringify({ c: r.c, u: u2.iaUso }));
+    nota(r.c === 503 && !u2.iaUso?.usados && await cuentaHoy('nexa-mirar') === 1, 'si el modelo no responde, no cuenta (503)', JSON.stringify({ c: r.c, u: u2.iaUso }));
     r = await llamar('ana', { imagen: 'data:image/png;base64,AAAA' });
     nota(r.c === 400 && r.b.code === 'IMAGEN_INVALIDA', 'una imagen inválida responde 400 sin gastar cupo');
     r = await llamar('ana', { imagen: PNG, paquete: 'com.nequi.MobileApp' });
-    nota(r.c === 403 && r.b.code === 'APP_VETADA' && (await Usuario.findOne({ usuario: 'ana' }).lean()).iaUso.usados === 1, 'no mira la pantalla de un banco ni la cobra');
+    nota(r.c === 403 && r.b.code === 'APP_VETADA' && await cuentaHoy('nexa-mirar') === 1, 'no mira la pantalla de un banco ni la cuenta');
     await Usuario.updateOne({ usuario: 'ana' }, { $set: { 'iaUso.usados': 999 } });
     respuesta = 'x';
     r = await llamar('ana', { imagen: JPG });
-    nota(r.c === 402, 'sin cupo responde 402 como el chat');
+    nota(r.c === 200, 'sin mensajes para conversar, la asistencia sigue igual');
+    nota((await llamar('ana', { imagen: JPG }, '/nexus/pantalla', {})).c === 403, 'por fuera de la app pública sigue siendo solo del dueño');
+    // El texto de la pantalla: ni gasta mensajes ni entra en el historial
+    const antesH = await mongoose.connection.collection('nexus_memoria').countDocuments({});
+    respuesta = 'Tienes un mensaje de Mamá.';
+    r = await llamar('ana', { modo: 'describir', app: 'WhatsApp', texto: 'Mamá: llego a las 8' }, '/nexus/asistir');
+    nota(r.c === 200 && r.b.texto === respuesta && await mongoose.connection.collection('nexus_memoria').countDocuments({}) === antesH, 'asistir con el texto de la pantalla no guarda nada en el historial', JSON.stringify(r.b));
+    nota((await llamar('ana', { modo: 'describir', texto: 'saldo', paquete: 'com.nequi.MobileApp' }, '/nexus/asistir')).b.code === 'APP_VETADA', 'tampoco lee el texto de un banco');
+    await Limites.sumar('nexa-mirar:ana', Limites.DIA, 500, 5 * 3600e3);
+    r = await llamar('ana', { imagen: JPG });
+    nota(r.c === 429 && r.b.code === 'ASISTENCIA_TOPE' && /emergencia/.test(r.b.error), 'el tope contra abusos avisa y dice qué sigue funcionando');
+    nota((await llamar('ana', { modo: 'describir', texto: 'hola' }, '/nexus/asistir')).c === 200, 'pasar el tope de miradas no apaga lo demás');
+    await mongoose.connection.collection('limites').deleteMany({});
+    // Borrar todo lo que Nexa sabe de la cuenta
+    const memoria = require('../modulos/nexus/memoria');
+    await memoria.guardarTurno('ana', 'hola', { texto: 'hola' }); await memoria.guardarTurno('beto', 'hola', { texto: 'hola' });
+    r = await llamar('ana', {}, 'DELETE /nexus/datos');
+    nota(r.c === 200 && !(await memoria.historial('ana')).length && (await memoria.historial('beto')).length === 2, 'borrar mis datos borra lo de esa cuenta y de nadie más', JSON.stringify(r.b));
     nota(!registros.some(x => /base64|iVBOR|\/9j\//.test(String(x))), 'nunca escribe la imagen en los registros');
-    await Usuario.updateOne({ usuario: 'ana' }, { $set: { 'iaUso.usados': 0 } });
     respuesta = 'Es un billete de 2 pesos mexicanos.';
     r = await llamar('ana', { imagen: JPG, origen: 'camara', zona: 'America/Bogota' });
     nota(r.c === 200 && r.b.texto === P.NO_DISTINGO, 'la ruta pasa la zona del teléfono: en Bogotá no dice un billete que no existe', JSON.stringify(r.b));

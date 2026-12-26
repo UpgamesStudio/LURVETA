@@ -3158,6 +3158,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
     engancharBiz();
   }
-  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, planes: () => { if (S.legado) salirDeLegado(); abrirEco2('planes'); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

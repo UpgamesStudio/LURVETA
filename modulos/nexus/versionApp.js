@@ -8,7 +8,12 @@
  *   POST /nexus/app/minimo               { codigo } → { ok, minimo }  (nunca por encima de la publicada; queda registro)
  *   POST /nexus/app/minimo/atras         → { ok, minimo }  (vuelve al mínimo anterior)
  *
- * Fase de prueba: todo esto es solo para la cuenta del dueño (OWNER_EMAIL); la APK no queda en ningún enlace público.
+ *   GET  /nexus/publica                  → { ok, abierta, permitido, pais, version } (página de descarga, sin sesión)
+ *
+ * Dos canales: «prueba» (el de siempre) y «publica» (cabecera X-Nexa-Canal, ?nexa_c= o `canal` al publicar). Cada uno
+ * tiene sus versiones, su mínima y su APK; publicar en uno nunca toca el otro.
+ * El de prueba es solo para la cuenta del dueño (OWNER_EMAIL); la APK no queda en ningún enlace público.
+ * El público se abre con NEXA_PUBLICA=1: antes, solo lo ve el dueño.
  * Publicar desde GitHub (workflow «APK Nexa» con publicar=true): las DOS rutas de publicar aceptan también la cabecera
  * X-Nexa-Publicar con la clave NEXA_APP_PUBLICAR_CLAVE (variable de Railway, mínimo 32 caracteres; la misma va en un
  * secreto de GitHub). Esa clave solo inicia y completa una subida: no lee versiones, no descarga APK, no toca la mínima
@@ -20,6 +25,9 @@
  */
 'use strict';
 const crypto = require('crypto');
+
+const { canalDe, abierta } = require('./planApp');
+const Pais = require('./paisApp');
 
 const CANAL = 'prueba', PARTE = 10 * 1024 * 1024, TOPE = 200 * 1024 * 1024;
 const CABECERA_PUBLICAR = 'x-nexa-publicar', MIN_CLAVE = 32;
@@ -33,7 +41,7 @@ function clavePublicarValida(dada, env = process.env) {
 }
 /** Las rutas de Nexa que usa la app y se bloquean con una versión vieja. Quedan abiertas: la sesión (/auth), /nexus/app/*
  *  (consultar y descargar la actualización), /nexus/status y lo de la web que la app no usa. La emergencia no pasa por el servidor. */
-const RUTAS_APP = ['/nexus/plan', '/nexus/manos', '/nexus/redactar', '/nexus/chat', '/nexus/pantalla', '/nexus/ausencia', '/nexus/atender', '/nexus/agente', '/nexus/github', '/nexus/publicar', '/nexus/historial', '/nexus/cuota', '/nexus/lurs'];
+const RUTAS_APP = ['/nexus/plan', '/nexus/manos', '/nexus/asistir', '/nexus/datos', '/nexus/redactar', '/nexus/chat', '/nexus/pantalla', '/nexus/ausencia', '/nexus/atender', '/nexus/agente', '/nexus/github', '/nexus/publicar', '/nexus/historial', '/nexus/cuota', '/nexus/lurs'];
 const ORIGENES_APP = new Set(['http://localhost', 'https://localhost', 'capacitor://localhost']);
 
 /** ¿La petición viene de la app (parte nativa o su interfaz)? La web de Nexa (lurveta.com) no. */
@@ -74,43 +82,57 @@ function repoMongo(mongoose) {
         _id: String, minimo: { type: Number, default: 0 }, historial: [{ _id: false, minimo: Number, antes: Number, por: String, en: Date }],
         pendiente: { type: Object, default: null },
     }, { collection: 'nexa_app_ajustes', versionKey: false }));
-    return {
-        publicada: () => V.findOne({ canal: CANAL }).sort({ codigo: -1 }).lean(),
-        version: codigo => V.findOne({ canal: CANAL, codigo }).lean(),
-        guardarVersion: v => V.create({ canal: CANAL, ...v }),
-        ajuste: async () => (await A.findById(CANAL).lean()) || { _id: CANAL, minimo: 0, historial: [] },
-        guardarAjuste: a => A.updateOne({ _id: CANAL }, { $set: { minimo: a.minimo, historial: a.historial.slice(-50), pendiente: a.pendiente ?? null } }, { upsert: true }),
-    };
+    const de = canal => ({
+        publicada: () => V.findOne({ canal }).sort({ codigo: -1 }).lean(),
+        version: codigo => V.findOne({ canal, codigo }).lean(),
+        guardarVersion: v => V.create({ canal, ...v }),
+        ajuste: async () => (await A.findById(canal).lean()) || { _id: canal, minimo: 0, historial: [] },
+        guardarAjuste: a => A.updateOne({ _id: canal }, { $set: { minimo: a.minimo, historial: a.historial.slice(-50), pendiente: a.pendiente ?? null } }, { upsert: true }),
+    });
+    return { ...de(CANAL), canal: de };   // sin decir canal: el de prueba, como siempre
 }
 
 /** El mismo contrato en memoria: lo usan las pruebas. */
 function repoMemoria() {
-    const vs = []; let aj = { _id: CANAL, minimo: 0, historial: [], pendiente: null };
-    return {
-        publicada: async () => vs.slice().sort((a, b) => b.codigo - a.codigo)[0] || null,
-        version: async codigo => vs.find(v => v.codigo === codigo) || null,
-        guardarVersion: async v => { vs.push({ ...v }); },
-        ajuste: async () => JSON.parse(JSON.stringify(aj)),
-        guardarAjuste: async a => { aj = JSON.parse(JSON.stringify(a)); },
+    const canales = new Map();
+    const de = canal => {
+        if (canales.has(canal)) return canales.get(canal);
+        const vs = []; let aj = { _id: canal, minimo: 0, historial: [], pendiente: null };
+        const r = {
+            publicada: async () => vs.slice().sort((a, b) => b.codigo - a.codigo)[0] || null,
+            version: async codigo => vs.find(v => v.codigo === codigo) || null,
+            guardarVersion: async v => { vs.push({ ...v }); },
+            ajuste: async () => JSON.parse(JSON.stringify(aj)),
+            guardarAjuste: async a => { aj = JSON.parse(JSON.stringify(a)); },
+        };
+        canales.set(canal, r);
+        return r;
     };
+    return { ...de(CANAL), canal: de };
 }
 
 function crear({ repo, almacen, logger = console, ahora = () => new Date(), env = process.env }) {
     // El estado se guarda unos segundos para no ir a la base en cada petición de la app
-    let cache = null, cacheEn = 0;
-    const estado = async () => {
-        if (cache && Date.now() - cacheEn < 15000) return cache;
-        const [publicada, aj] = await Promise.all([repo.publicada(), repo.ajuste()]);
-        cache = { publicada, minimo: aj.minimo || 0 }; cacheEn = Date.now();
-        return cache;
+    // La de prueba y la pública son dos salidas del mismo código, cada una con sus versiones, su mínima y su APK
+    const de = canal => canal === CANAL || !repo.canal ? repo : repo.canal(canal);
+    const cache = new Map();   // canal → { est, en }
+    const estado = async (canal = CANAL) => {
+        const c = cache.get(canal);
+        if (c && Date.now() - c.en < 15000) return c.est;
+        const [publicada, aj] = await Promise.all([de(canal).publicada(), de(canal).ajuste()]);
+        const est = { publicada, minimo: aj.minimo || 0 };
+        cache.set(canal, { est, en: Date.now() });
+        return est;
     };
-    const olvidar = () => { cache = null; };
+    const olvidar = () => cache.clear();
+    /** El canal que se publica o se ajusta: el del cuerpo («publica») o el de prueba. */
+    const canalPub = req => req.body?.canal === 'publica' ? 'publica' : CANAL;
 
     /** Middleware del bloqueo: solo la app, solo por debajo de la mínima (que nunca pasa de la publicada). */
     const exigir = async (req, res, next) => {
         try {
             if (env.NEXA_APP_SIN_BLOQUEO === '1' || !esApp(req)) return next();
-            const est = await estado(), min = minimoReal(est);
+            const est = await estado(canalDe(req)), min = minimoReal(est);
             if (min <= 0) return next();
             const v = versionDe(req);
             if (v >= min) return next();
@@ -123,13 +145,13 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     };
 
     async function version(req, res) {
-        const est = await estado();
+        const est = await estado(canalDe(req));
         res.json({ ok: true, version: publico(est.publicada, minimoReal(est)) });
     }
 
     async function apk(req, res) {
         const codigo = Number(req.params.codigo);
-        const v = Number.isInteger(codigo) ? await repo.version(codigo) : null;
+        const v = Number.isInteger(codigo) ? await de(canalDe(req)).version(codigo) : null;
         if (!v) return res.status(404).json({ ok: false, error: 'Esa versión no está publicada.' });
         const url = await almacen().urlDescarga(v.clave, { nombre: `Nexa-${v.nombre}.apk`, ttl: 600 });
         res.json({ ok: true, url });
@@ -138,11 +160,11 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     async function iniciar(req, res) {
         const mal = validar(req.body);
         if (mal) return res.status(400).json({ ok: false, error: mal });
-        const b = req.body, codigo = Number(b.codigo);
+        const b = req.body, codigo = Number(b.codigo), canal = canalPub(req), repo = de(canal);
         const pub = await repo.publicada();
         if (pub && codigo <= pub.codigo) return res.status(409).json({ ok: false, error: `La publicada ya es la ${pub.codigo}: la nueva tiene que ser mayor.` });
         // Sin punto ni mayúsculas: el almacenamiento solo acepta claves a-z, 0-9, / _ - (modulos/almacenamiento.js)
-        const clave = `nexa-app/subida-${codigo}-${crypto.randomBytes(6).toString('hex')}`;
+        const clave = `nexa-app/${canal === CANAL ? '' : canal + '/'}subida-${codigo}-${crypto.randomBytes(6).toString('hex')}`;
         const subida = await almacen().iniciar(clave, 'application/vnd.android.package-archive');
         const n = Math.ceil(Number(b.bytes) / PARTE), partes = [];
         for (let i = 1; i <= n; i++) partes.push(await almacen().urlParte(clave, subida, i));
@@ -153,7 +175,7 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     }
 
     async function completar(req, res) {
-        const aj = await repo.ajuste(), p = aj.pendiente;
+        const canal = canalPub(req), repo = de(canal), aj = await repo.ajuste(), p = aj.pendiente;
         if (!p || p.subida !== String(req.body?.subida || '') || p.codigo !== Number(req.body?.codigo)) return res.status(409).json({ ok: false, error: 'No hay una subida pendiente con esos datos.' });
         const A = almacen();
         const partes = await A.partes(p.clave, p.subida);
@@ -165,17 +187,18 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         for await (const trozo of await A.leer('cuarentena', p.clave, cab.etag)) h.update(trozo);
         const sha = h.digest('hex');
         if (sha !== p.sha256) { await A.borrar('cuarentena', p.clave).catch(() => {}); aj.pendiente = null; await repo.guardarAjuste(aj); return res.status(400).json({ ok: false, error: 'El SHA-256 del archivo subido no es el anunciado. Se borró.' }); }
-        const final = `nexa-app/nexa-${p.codigo}`;   // el nombre «Nexa-0.6.9.apk» lo pone la descarga
+        const final = `nexa-app/${canal === CANAL ? '' : canal + '/'}nexa-${p.codigo}`;   // el nombre «Nexa-0.6.9.apk» lo pone la descarga
         await A.promover(p.clave, final, cab.etag);
         await A.borrar('cuarentena', p.clave).catch(() => {});
         const v = { codigo: p.codigo, nombre: p.nombre, sha256: sha, bytes: p.bytes, cambios: p.cambios, clave: final, publicadaEn: ahora(), por: p.por };
         await repo.guardarVersion(v);
         aj.pendiente = null; await repo.guardarAjuste(aj); olvidar();
-        logger.info?.(`[nexa-app] publicada la versión ${p.codigo} (${p.nombre}) por ${p.por}`);
+        logger.info?.(`[nexa-app] publicada la versión ${p.codigo} (${p.nombre}, ${canal}) por ${p.por}`);
         res.json({ ok: true, version: publico(v, Math.min(aj.minimo, v.codigo)) });
     }
 
     async function minimo(req, res) {
+        const repo = de(canalPub(req));
         const codigo = Number(req.body?.codigo);
         if (!Number.isInteger(codigo) || codigo < 0) return res.status(400).json({ ok: false, error: 'codigo no válido' });
         const pub = await repo.publicada();
@@ -188,7 +211,7 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
     }
 
     async function atras(req, res) {
-        const aj = await repo.ajuste(), ult = aj.historial[aj.historial.length - 1];
+        const repo = de(canalPub(req)), aj = await repo.ajuste(), ult = aj.historial[aj.historial.length - 1];
         const antes = ult ? ult.antes : 0;
         aj.historial.push({ minimo: antes, antes: aj.minimo || 0, por: req.usuario, en: ahora() });
         aj.minimo = antes; await repo.guardarAjuste(aj); olvidar();
@@ -213,15 +236,30 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         req.usuario = 'github';   // queda como «por» en la versión publicada
         return next();
     };
+    /** Consultar y bajar: la de prueba, solo el dueño. La pública, cualquier cuenta con la puerta abierta (NEXA_PUBLICA=1)
+     *  y desde Latinoamérica; actualizar una ya instalada no vuelve a preguntar el país (viene de la app, no de la web). */
+    const consultar = soloDueno => async (req, res, next) => {
+        if (canalDe(req) !== 'publica') return soloDueno(req, res, next);
+        if (!abierta(env)) return soloDueno(req, res, next);
+        if (!esApp(req) && !Pais.revisar(req, env).permitido) return res.status(451).json({ ok: false, code: 'PAIS', error: 'Por ahora, Nexa está en Latinoamérica.' });
+        return next();
+    };
+    /** Lo que muestra la página de descarga, sin sesión: si está abierta, si el país entra y los datos REALES de la APK. */
+    async function publica(req, res) {
+        const est = abierta(env) ? await estado('publica') : null, v = est?.publicada;
+        res.set?.('Cache-Control', 'no-store');
+        res.json({ ok: true, abierta: !!v, ...Pais.revisar(req, env), version: v ? { codigo: v.codigo, nombre: v.nombre, bytes: v.bytes, sha256: v.sha256, publicadaEn: v.publicadaEn } : null });
+    }
     function registrar(app, { verificarToken, soloDueno }) {
-        app.get('/nexus/app/version', verificarToken, soloDueno, envolver(version));
-        app.get('/nexus/app/apk/:codigo', verificarToken, soloDueno, envolver(apk));
+        app.get('/nexus/publica', envolver(publica));
+        app.get('/nexus/app/version', verificarToken, consultar(soloDueno), envolver(version));
+        app.get('/nexus/app/apk/:codigo', verificarToken, consultar(soloDueno), envolver(apk));
         app.post('/nexus/app/publicar/iniciar', publicadorODueno(verificarToken, soloDueno), envolver(iniciar));
         app.post('/nexus/app/publicar/completar', publicadorODueno(verificarToken, soloDueno), envolver(completar));
         app.post('/nexus/app/minimo', verificarToken, soloDueno, envolver(minimo));
         app.post('/nexus/app/minimo/atras', verificarToken, soloDueno, envolver(atras));
     }
-    return { exigir, registrar, estado, olvidar, publicadorODueno, handlers: { version, apk, iniciar, completar, minimo, atras } };
+    return { exigir, registrar, estado, olvidar, publicadorODueno, handlers: { version, publica, apk, iniciar, completar, minimo, atras } };
 }
 
 module.exports = { RUTAS_APP, crear, esApp, versionDe, minimoReal, validar, repoMongo, repoMemoria, clavePublicarValida, CABECERA_PUBLICAR, MIN_CLAVE };
