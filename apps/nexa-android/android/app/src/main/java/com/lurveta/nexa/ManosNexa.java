@@ -4220,6 +4220,7 @@ public class ManosNexa extends AccessibilityService {
             default: break;
         }
         // encender
+        { Hecho falta = OfertaNexa.antes(this, tipo, "contesto"); if (falta != null) return falta; }
         boolean[] k = ContestoNexa.canales(this);
         boolean bus = k[0], lur = k[1];
         String can = a.optString("canales");
@@ -4264,11 +4265,7 @@ public class ManosNexa extends AccessibilityService {
         }
         String error = ContestoNexa.encender(this, hasta, volver, bus, lur);
         // Lámina 6-5 aprobada: se dice una vez, sin insistir, y qué sigue gratis
-        if (ContestoNexa.PIDE_PLAN.equals(error)) {
-            String que = "Que conteste por ti es de Premium. Leerte los mensajes y responder lo que me dictes es gratis siempre.";
-            proxima = PanelNexa.Tarjeta.hoja("Eso viene con Premium", "", "", "", que, "Lo digo una vez y no insisto.", new String[] { "Ver Premium", "Ahora no" }, new String[] { "ver premium", "no" }, 54);
-            return new Hecho(tipo, false, "Eso viene con Premium. " + que);
-        }
+        if (ContestoNexa.PIDE_PLAN.equals(error)) return OfertaNexa.dar(this, tipo, "contesto");
         if (error != null) return new Hecho(tipo, false, error);
         if (primera) ContestoNexa.vista(this);
         new Thread(() -> {
@@ -6694,6 +6691,7 @@ public class ManosNexa extends AccessibilityService {
         });
     }
     private Hecho publicar(String orden, String archivo, long cuando) {
+        if (cuando > 0) { Hecho falta = OfertaNexa.antes(this, "publicar", "publicar_luego"); if (falta != null) return falta; }
         publicacion = null;
         if (!veArchivos() && Build.VERSION.SDK_INT >= 30) {
             // Para encontrar un archivo por su nombre hace falta «Acceso a todos los archivos»: se abre su pantalla y se enciende
