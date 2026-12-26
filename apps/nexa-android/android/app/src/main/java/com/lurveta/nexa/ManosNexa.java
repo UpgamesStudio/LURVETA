@@ -1273,7 +1273,7 @@ public class ManosNexa extends AccessibilityService {
     boolean apoyoEscribio(String texto) { if (apoyoContesta(texto)) return true; paraPanel = true; return pedir(texto); }
     /** Escrito: se contesta en la tarjeta, sin voz. false: no es de ayuda. */
     boolean apoyoContesta(String texto) {
-        if (emergencia == null) return false; String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) { trasRecado(caso); return false; }
+        if (emergencia == null || EmergenciaNexa.enCurso) return false; String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) { trasRecado(caso); return false; }
         AyudaCaso.Paso p = ApoyoNexa.oye(this, texto); if (p == null) return false; espera = null;
         ApoyoActivity.mostrar(this, p, true); if (p.marcar != null && !ApoyoActivity.marca(p.marcar)) emergencia.pon(p.marcar);
         if (p.llamarA != null) { paraPanel = true; yaMismo("[" + Ordenes.paso("llamar", "contacto", ApoyoNexa.aQuien(ApoyoNexa.soloElNombre(p.llamarA)), "peligro", "si") + "]"); }

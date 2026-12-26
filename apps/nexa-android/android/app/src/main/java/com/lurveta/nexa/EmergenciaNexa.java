@@ -530,7 +530,7 @@ final class EmergenciaNexa {
         try { if (tm != null) { red = tm.getNetworkCountryIso(); sim = tm.getSimCountryIso(); } } catch (Exception ignorada) { /* sin teléfono */ }
         return new String[] { red, sim, java.util.TimeZone.getDefault().getID() };
     }
-    private static String numeroDeLinea(Context s) {
+    static String numeroDeLinea(Context s) {
         TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE); List<String[]> trae = new ArrayList<>();
         String[] d = donde(s); String red = d[0], sim = d[1], zona = d[2], pais;
         pais = Socorro.pais(red, sim, zona);

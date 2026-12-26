@@ -188,24 +188,8 @@ final class TerminosNexa {
         return quien.isEmpty() ? "Te abrí el teléfono con el " + numero + ". Toca llamar." : "Te abrí el teléfono con " + quien + ". Toca llamar.";
     }
 
-    // La misma tabla que usa la emergencia para su línea (EmergenciaNexa no se toca)
-    static String linea(Context c) {
-        String pais = "";
-        try {
-            android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
-            if (tm != null) pais = tm.getSimCountryIso() == null || tm.getSimCountryIso().isEmpty() ? String.valueOf(tm.getNetworkCountryIso()) : tm.getSimCountryIso();
-        } catch (Exception ignorada) { /* sin SIM */ }
-        if (pais == null || pais.isEmpty() || "null".equals(pais)) pais = Locale.getDefault().getCountry();
-        switch (pais.toLowerCase(Locale.ROOT)) {
-            case "co": return "123";
-            case "es": return "112";
-            case "pe": return "105";
-            case "cl": return "133";
-            case "br": return "190";
-            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "bo": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
-            default: return "112";
-        }
-    }
+    /** La misma línea de la emergencia: por la red, la SIM o la zona horaria. El idioma no dice dónde está la persona. */
+    static String linea(Context c) { return EmergenciaNexa.numeroDeLinea(c); }
 
     // ── Los documentos, dentro de la app ─────────────────────────────────────────────────────────────────
     private static final String[][] DOCS = { { "terminos", "/public/terminos_condiciones.html" }, { "privacidad", "/public/politica-privacidad.html" } };
