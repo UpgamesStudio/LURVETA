@@ -17,7 +17,7 @@ const llm = require('./llm');
 const Agotada = require('./iaAgotada');
 const H = require('./herramientas');
 const { sinEnlaces } = H;
-const { clasificar } = require('./intencion');
+const { clasificar, norm } = require('./intencion');
 
 const MAX_RONDAS = 3;
 const PLAZO_MS = 24000;        // tiempo total para responder; el cliente espera 40 s
@@ -281,6 +281,9 @@ async function modoBasico(p, ej, intento = clasificar(p.mensaje, p.historial), a
     const lista = rs => rs.map(r => `- **${r.titulo}** · ${r.categoria}${r.descargas ? ` · ${r.descargas} descargas` : ''}`).join('\n');
     const regla = async tema => (await ej.reglas_upgames({ tema })).texto;
     const accion = (valor, etiqueta, extra) => ej.proponer_accion({ tipo: 'ir_a', valor, etiqueta, ...extra });
+    // Sin cupo, una pregunta de otra cosa no hereda el tema de antes («¿cuánto cuesta Premium?» y luego «¿qué es la fotosíntesis?»):
+    // solo sigue el hilo si trae alguna señal propia («¿y cuánto cuesta?») o empieza como continuación («¿y por un año?»)
+    if (aviso && intento.heredada && !clasificar(p.mensaje).confianza && !/^(?:y|o|pero|entonces)\b(?! (?:que|quien|como)\b)/.test(norm(p.mensaje))) return aviso;
     const i = intento.intencion;
 
     if (i === 'saludo') return '¡Hola! Soy Nexa. Ahora mismo mi IA está con disponibilidad limitada, pero puedo contarte qué hay en Lurveta, mostrarte los cursos de Academy, buscar en el catálogo o revisar tu cuenta. ¿Qué necesitas?';
