@@ -25,7 +25,6 @@ adb() { timeout 90 "$SDK/platform-tools/adb" "$@"; }     # ninguna espera sin lÃ
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | sdkmanager --install emulator platform-tools "$IMG" > "$S/sdk.txt" 2>&1; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; tail -n 5 "$S/sdk.txt"; sleep 15; done
 echo no | avdmanager create avd --force -n lurveta --abi google_apis/${ABI:-x86_64} --package "$IMG" --device ${EQUIPO:-pixel_6} | tail -1; emulator -list-avds
-type antes > /dev/null 2>&1 && antes     # lo que una prueba necesite cambiarle al celular simulado antes de prenderlo
 nohup "$SDK/emulator/emulator" -port 5554 -avd lurveta -no-window -noaudio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -camera-back virtualscene -memory 4096 -accel on > "$S/emulador.txt" 2>&1 &
 EMU=$!; trap 'adb emu kill > /dev/null 2>&1; kill $EMU 2>/dev/null' EXIT
 LISTO=0; for i in $(seq 1 100); do kill -0 $EMU 2>/dev/null || break; [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { LISTO=1; break; }; sleep 3; done
