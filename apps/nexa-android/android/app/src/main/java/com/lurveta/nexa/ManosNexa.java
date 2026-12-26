@@ -6817,6 +6817,7 @@ public class ManosNexa extends AccessibilityService {
     String mensajeDiaEnContra() {
         if (enLlamada()) return "en una llamada";
         if (emergencia != null && emergencia.activa()) return "emergencia";
+        if (ApoyoActivity.delante()) return "Nexa está ocupada";
         if (panel != null && panel.enUso()) return "Nexa está hablando contigo";
         // La ventana de delante, y también la última app que se vio delante (al desbloquear la ventana puede tardar en llegar)
         try { if (vetadaDelante() || esVetada(ultimaAppDelante)) return "encima de un banco"; } catch (Exception ignorada) { /* sin ventana: se sigue */ }
@@ -6932,7 +6933,9 @@ public class ManosNexa extends AccessibilityService {
         decirEnVoz("Listo, no la hago.");
     }
 
-    void recordatorioSuena(final String texto, final String ids, final boolean pregunta) {
+    void recordatorioSuena(final String texto, final String ids, final boolean pregunta) { recordatorioSuena(texto, ids, pregunta, 0); }
+    /** `va`: cuántas veces ya esperó a que la conversación termine. Cada recordatorio lleva la suya. */
+    private void recordatorioSuena(final String texto, final String ids, final boolean pregunta, final int va) {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null && !pm.isInteractive()) {
@@ -6946,6 +6949,13 @@ public class ManosNexa extends AccessibilityService {
             android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
             if (tm != null && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && tm.getCallState() != android.telephony.TelephonyManager.CALL_STATE_IDLE) { Registro.i(TAG, "recordatorios: hay una llamada, no lo digo en voz alta"); return; }
         } catch (Exception ignorada) { /* sin permiso: lo dice */ }
+        // Tampoco habla encima de una emergencia ni corta lo que la persona está hablando: espera a que termine, hasta cuatro minutos
+        if (emergencia != null && emergencia.activa()) { Registro.i(TAG, "recordatorios: hay una emergencia, queda la notificación"); return; }
+        if (ocupadaConVoz() || ApoyoActivity.delante()) {
+            if (va == 0) Registro.i(TAG, "recordatorios: Nexa está hablando con la persona, espero");
+            if (va < 80) ui.postDelayed(() -> { if (!pregunta || !RecordatoriosNexa.cuales(this, ids).isEmpty()) recordatorioSuena(texto, ids, pregunta, va + 1); }, 3000);
+            return;
+        }
         if (!pregunta) { decirEnVoz(texto); return; }
         // «Nexa, listo» o «nexa, en 10 minutos» también valen durante unos minutos, aunque no alcance a oír la respuesta ahora
         esperar("recordatorio", "suena", null, null, ids);
