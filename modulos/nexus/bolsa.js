@@ -197,6 +197,20 @@ async function estado(usuario, u) {
         ...(h ? { conserva: { hasta: new Date(h), quedan: Math.max(0, Math.min(V3.max - e.v.m, SEM.max - e.s.m)) } } : {}) };
 }
 
+/** Lo que hay que saber antes de pagar un plan mayor: lo gastado esta semana también cuenta en él. → { premium?, avanzado? }, o null. */
+async function alSubir(usuario, u) {
+    if (!activa()) return null;
+    try {
+        const plan = PlanApp.planDe(u), a = ajustes().planes, usado = alDia(await R().lee(usuario), ahora()).s.p, r = {};
+        if (usado < 100) return null;
+        for (const [p, nombre] of [['premium', 'Premium'], ['avanzado', 'Avanzado']]) {
+            const n = x => Math.max(0, Math.floor(x / 100)).toLocaleString('es-CO');
+            if (PlanApp.PLANES.indexOf(p) > PlanApp.PLANES.indexOf(plan)) r[p] = `Lo que ya usaste de Nexa esta semana también cuenta en ${nombre}: te quedarán unos ${n(a[p].semana - usado)} mensajes, y el lunes vuelves a tener ${n(a[p].semana)}.`;
+        }
+        return Object.keys(r).length ? r : null;
+    } catch (_) { return null; }   // si no se puede leer, el pago no se frena por esto
+}
+
 // ── La asistencia, alrededor de una ruta: abrir antes de la IA, anotar lo que contestó y cerrar al final ──
 async function abrir(req, u, { imagen = false, logger } = {}) {
     try { const id = await ayudar(req.usuario, u, imagen); if (!id) return false; req.bolsa = { id, micro: 0, veces: 0 }; }
@@ -212,4 +226,4 @@ async function cerrar(req, logger) {
 /** Cómo se cuenta en los textos (planes, avisos y lo que Nexa sabe de sí misma). */
 function texto(plan = 'premium') { const l = ajustes().planes[plan]; return `unos ${l.ventana / 100} mensajes de Nexa cada 3 horas (hasta ${(l.semana / 100).toLocaleString('es-CO')} por semana)`; }
 
-module.exports = { activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };
+module.exports = { activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };

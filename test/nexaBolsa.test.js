@@ -93,6 +93,10 @@ async function reglas(guarda, titulo) {
     const m = await MongoMemoryServer.create(); await mongoose.connect(m.getUri('nexabolsa'));
     await reglas(B.repoMongo(mongoose), 'Mongo');
     const Usuario = mongoose.model('Usuario', new mongoose.Schema({ usuario: String, planHasta: Date, iaCreditos: Number, iaUso: Object, iaReservas: { type: Array, select: false } }, { strict: false })), LiveTx = mongoose.model('LiveTx', new mongoose.Schema({ usuario: String, destinatario: String, fecha: Date }, { strict: false }));
+    const ya = Date.now(), gris = {}, prem = { planHasta: new Date(ya + 9 * 864e5) }, conGasto = p => B.usar({ repo: { lee: async () => ({ s: { k: Math.floor((ya - (4 * 864e5 + 5 * 3600e3)) / (7 * 864e5)), p, a: 0, m: 0 } }) }, ahora: () => ya });
+    conGasto(35000); let sube = await B.alSubir('x', gris); nota(sube.premium === 'Lo que ya usaste de Nexa esta semana también cuenta en Premium: te quedarán unos 350 mensajes, y el lunes vuelves a tener 700.' && /en Avanzado: te quedarán unos 850 mensajes.*1[.]?200/.test(sube.avanzado), 'antes de subir de plan se dice cuánto queda esta semana', sube);
+    sube = await B.alSubir('x', prem); nota(!sube.premium && /Avanzado/.test(sube.avanzado), 'a quien ya tiene Premium, solo lo de Avanzado', sube);
+    conGasto(50); nota(await B.alSubir('x', gris) === null, 'si casi no ha usado, no se dice nada'); conGasto(35000); process.env.NEXA_BOLSA = '0'; nota(await B.alSubir('x', gris) === null, 'apagada, tampoco'); process.env.NEXA_BOLSA = '1';
     B.usar(); const base = B.repoMongo(mongoose), hoy = Date.now();
     await mongoose.connection.collection('nexa_bolsa').deleteMany({}); nota(await base.inicio(hoy) === hoy && await base.inicio(hoy + 5) === hoy, 'el día en que empezó queda fijo');
     await LiveTx.create([{ tipo: 'plan', usuario: 'q', fecha: new Date(hoy - 5 * DIA), planId: 'pase30', planDias: 30 }, { tipo: 'plan', usuario: 'q', fecha: new Date(hoy + 1000), planId: 'pase30', planDias: 30 }, { tipo: 'plan', usuario: 'otro', destinatario: 'q', fecha: new Date(hoy + 1000), planId: 'pase7' },

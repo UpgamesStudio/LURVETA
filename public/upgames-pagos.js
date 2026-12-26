@@ -194,6 +194,12 @@
       if (!vigente()) return;
       if (r?.compra?.estado === 'pendiente' && r.compra.producto === opts.producto) return enRevision(el, r.compra, vigente, opts);
     }
+    // Con «Tu uso de Nexa» encendido, lo gastado en la semana cuenta también en el plan mayor: se dice antes de pagar
+    let alSubir = null;
+    if (opts.producto.startsWith('plan:') && c.nexaPremium?.bolsa && token()) {
+      alSubir = (await api('/tienda/mi-plan').catch(() => null))?.alSubir?.[/^plan:avanzado/.test(opts.producto) ? 'avanzado' : 'premium'] || null;
+      if (!vigente()) return;
+    }
     const abierta = horaServidor();   // cuándo se abrió esta pantalla: el servidor pregunta antes de cobrar algo que ya se recibió después
     const m = c.metodos, producto = opts.producto, biz = producto.startsWith('business:');
     // Plan Business: el precio lo fija el servidor con el plan del panel admin; se paga solo con Mercado Pago
@@ -262,6 +268,7 @@
 
     el.innerHTML = `<div class="ugp">
       ${resumen}
+      ${alSubir ? `<p class="ugp-msg">${esc(alSubir)}</p>` : ''}
       <div data-ugp="aviso" aria-live="polite"></div>
       ${puedeUC ? `<button type="button" class="ugp-alt ugp-uc" data-ugp="upcoins" ${ucs.total < precioUC ? 'disabled' : ''}>
         <span class="e">🪙</span><span>Pagar con Lurs<small>${ucs.total < precioUC ? `Tienes ${fmt(Math.floor(ucs.total))} · te faltan ${fmt(Math.ceil(precioUC - ucs.total))}` : `Tienes ${fmt(Math.floor(ucs.total))}`}${ucs.bloqueadas ? ' · los ganados están reservados por un retiro pendiente' : ''}</small></span><span class="p">${fmt(precioUC)} Lurs</span></button>` : ''}

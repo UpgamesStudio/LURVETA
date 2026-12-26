@@ -146,13 +146,25 @@ const nada = { info() {}, warn() {}, error() {} };
             const di = [r.b.pregunta.si]; r = await otra(18.99, di); assert.strictEqual(r.b.code, 'PRECIO_CAMBIO', 'un sí no vale por un precio que no vio');
             r = await otra(19.99, di); assert.deepStrictEqual([r.c, r.b.compra?.monto], [200, 80000]); await ir('POST', `/tienda/ventana/${r.b.compra.id}/cancelar`, 'irene', {});
             // Una orden hecha después con el precio anterior no se cobra
-            r = await ir('POST', '/tienda/ventana', 'juana', { producto: 'plan:avanzado30', medio: 'paypal' }, APP); const oj = [...ordenes.values()].pop(); oj.purchase_units[0].amount.value = '18.99'; oj.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'juana'); assert.ok(!(await cuenta('juana')).planHasta); assert.strictEqual(oj.status, 'APPROVED', 'nadie la cobró');
+            r = await ir('POST', '/tienda/ventana', 'juana', { producto: 'plan:avanzado30', medio: 'paypal', visto: 19.99 }, APP); const oj = [...ordenes.values()].pop(); oj.purchase_units[0].amount.value = '18.99'; oj.status = 'APPROVED'; await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'juana'); assert.ok(!(await cuenta('juana')).planHasta); assert.strictEqual(oj.status, 'APPROVED', 'nadie la cobró');
             // Con Lurs sigue el precio de hoy, y es el plan completo
             r = await ir('POST', '/tienda/pagar', 'karen', { producto: 'plan:avanzado30', metodo: 'upcoins', clave: 'clave-de-karen', visto: 950 }); assert.strictEqual(r.c, 200, JSON.stringify(r.b)); assert.ok((await cuenta('karen')).avanzadoHasta > new Date());
             // Renovar con el precio nuevo suma los días; reembolsar la compra vieja quita solo los suyos
             const renovar = si => ir('POST', '/tienda/ventana', 'gil', { producto: 'plan:avanzado30', medio: 'mercadopago', visto: 19.99, si }, APP); r = await renovar([(await renovar()).b.pregunta.si]); await aviso(pagar(r.b.compra)); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 60 * 864e5) < 60e3);
             const vieja = await LiveTx.findOne({ usuario: 'gil', usd: 18.99 }).lean(); await tienda.revertir(vieja.captureId, 'reembolso de prueba', false); u = await cuenta('gil'); assert.ok(Math.abs(u.avanzadoHasta - Date.now() - 30 * 864e5) < 60e3, 'conserva la renovación'); assert.strictEqual(u.monedas, 190);
             A.disponibilidad = disponible; delete process.env.PRECIOS_PLANES_DESDE; assert.strictEqual(tienda.PLANES.find(p => p.id === 'avanzado30').usd, 18.99, 'vaciar la variable devuelve los de hoy');
+        });
+        await test('una app que no dice qué precio mostró: la primera vez se entera del nuevo, la segunda paga, y lo ya abierto sigue igual', async () => {
+            for (const u of ['lola', 'mario']) await Usuario.create({ usuario: u, email: `${u}@example.com` });
+            const abre = (u, medio) => ir('POST', '/tienda/ventana', u, { producto: 'plan:pase30', medio }, APP), ya = await abre('mario', 'mercadopago'); assert.strictEqual(ya.c, 200);
+            try {
+                process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 60e3).toISOString();
+                let r = await abre('lola', 'mercadopago'); assert.deepStrictEqual([r.c, r.b.code, r.b.url, r.b.compra, r.b.pregunta], [409, 'PRECIO_NUEVO', undefined, undefined, undefined]);
+                assert.strictEqual(r.b.error, 'Premium 30 días ahora vale US$14,29 (57.200 pesos). Antes valía US$13,99. No se te cobró nada. Si estás de acuerdo, toca pagar otra vez.');
+                await pausa(4100); r = await abre('lola', 'mercadopago'); assert.deepStrictEqual([r.c, r.b.compra.monto], [200, 57200]);
+                r = await abre('lola', 'paypal'); assert.strictEqual(r.c, 200, 'cambiar de medio no lo pregunta otra vez'); await ir('POST', `/tienda/ventana/${r.b.compra.id}/cancelar`, 'lola', {});
+                await aviso(pagar(ya.b.compra)); assert.strictEqual((await LiveTx.findOne({ usuario: 'mario', tipo: 'plan' }).lean()).usd, 13.99, 'quien ya estaba pagando paga lo que vio');
+            } finally { delete process.env.PRECIOS_PLANES_DESDE; }
         });
         await test('la dirección de vuelta devuelve a la app y no cambia nada', async () => {
             const r = await ir('POST', '/tienda/ventana', 'beto', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}?status=approved&collection_status=approved`, '');

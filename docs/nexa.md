@@ -144,6 +144,14 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
 | `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
 
+## Precios nuevos de los planes (PRECIOS_PLANES_DESDE)
+
+`modulos/preciosPlanes.js`. Solo vale con fecha, hora y zona: `2027-01-10T05:00:00Z`. Con otra cosa siguen los de hoy y el registro avisa al arrancar.
+
+- **`visto`:** el precio en dólares que mostró la pantalla. Si no es el de ahora, `409 PRECIO_CAMBIO` y no se cobra.
+- **Sin `visto`** (una app o una página de antes), hasta siete días después del cambio: `409 PRECIO_NUEVO` con el precio nuevo y el anterior.
+  Tocar pagar otra vez es confirmarlo. Se dice una vez al día por cuenta y plan. Lo que ya se estaba pagando no cambia.
+
 ## Tope diario de gasto entre todas las cuentas (NEXA_TOPE_DIA_USD)
 
 `modulos/nexus/topeDia.js`. Vacía, nada cambia. Con un valor (`5`, `2,50`), suma en `limites` lo que cuesta cada respuesta del proveedor.
@@ -172,6 +180,8 @@ sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la vari
 - **Puntos.** 100 = un mensaje típico (3.700 tokens de entrada y 350 de salida) con el modelo del plan. No son Lurs. Tipos de modelo y
   precios: `PRECIOS` en el mismo archivo; hay que revisarlos si cambia la tarifa del proveedor.
 - **Topes.** Cada 3 horas y por semana, en las mismas ventanas de `Derechos.NEXA_PREMIUM`. Después siguen los créditos comprados y los Lurs.
+- **Al subir de plan** cuenta lo gastado en la semana. `GET /tienda/mi-plan` y `GET /nexus/app/plan` traen `alSubir: { premium, avanzado }`, la
+  frase que hay que decir antes de pagar; la web ya la muestra. Sin `alSubir` no hay nada que decir.
 - **Asistencia.** Gasta la mitad y como mucho media bolsa; lo que no cabe se cuenta en dinero, hasta `NEXA_BOLSA_ASISTENCIA_USD` al día. Si la
   base falla, la ayuda sigue sin contarse. La versión de prueba del dueño conserva los topes de antes.
 - **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Páginas, modelos

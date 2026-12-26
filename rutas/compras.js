@@ -2,7 +2,8 @@
  * rutas/compras.js — Comprar un plan en la ventana de Mercado Pago o PayPal (app de Nexa y web). La lógica: modulos/compras.js.
  *
  *   POST /tienda/ventana               { producto: 'plan:pase30', medio: 'mercadopago'|'paypal', canal?, visto? } → { compra, url }
- *        `visto`: el precio en dólares que mostró la pantalla; si ya cambió responde 409 PRECIO_CAMBIO y no cobra
+ *        `visto`: el precio en dólares que mostró la pantalla; si ya cambió responde 409 PRECIO_CAMBIO y no cobra.
+ *        Sin él, y si cambió hace poco, la primera vez responde 409 PRECIO_NUEVO con el precio; pagar otra vez es confirmarlo
  *   GET  /tienda/ventana               la compra viva de la cuenta, ya comprobada con el proveedor → { compra | null }
  *   GET  /tienda/ventana/:id           cómo va esa compra (pregunta al proveedor; si está pagada, entrega) → { compra }
  *   POST /tienda/ventana/:id/cancelar  la persona salió sin pagar → { compra }
@@ -57,7 +58,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
         const p = tienda.parsear(req.body?.producto);
         // Primero otro pago sin resolver, después el precio y al final las preguntas: quien contesta ya vio el precio de hoy
-        if (p) { await tienda.libre(req.usuario, p.id); const cambio = tienda.cambioPrecio(p, req.body?.visto); if (cambio) throw cambio; await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
+        if (p) { await tienda.libre(req.usuario, p.id); const cambio = tienda.cambioPrecio(p, req.body?.visto); if (cambio) throw cambio; await tienda.avisarPrecio(req.usuario, p, req.body?.visto, req.body?.medio); await tienda.preguntar(req.usuario, p, req.body); }   // otro pago sin resolver, o ya lo tiene
         const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal, visto: req.body?.visto });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });

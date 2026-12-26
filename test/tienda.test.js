@@ -40,6 +40,15 @@ const yo = { 'GET /users/me': { status: 200, data: { site_id: 'MCO' } } };
         for (const e of [{}, { PRECIOS_PLANES_DESDE: '' }, { PRECIOS_PLANES_DESDE: 'mañana' }]) assert.deepStrictEqual(ver(t + 9e9, e), hoy);
         assert.deepStrictEqual(ver(t - 1, env), hoy); assert.deepStrictEqual(ver(t, env), nuevos);
         assert.strictEqual(P.minimo('avanzado30'), 18.99);
+        assert.deepStrictEqual([t - 1, t, t + 7 * 864e5 - 1, t + 7 * 864e5].map(en => P.antes('pase30', en, env)?.usd), [undefined, 13.99, 13.99, undefined], 'el precio anterior se recuerda siete días');
+    });
+    await test('la fecha de los precios nuevos: solo completa, con hora y zona; con cualquier otra cosa siguen los de hoy y se avisa', () => {
+        const P = require('../modulos/preciosPlanes'), lee = v => { const dice = []; const env = { PRECIOS_PLANES_DESDE: v }; P.revisar({ warn: x => dice.push(['mal', x]), info: x => dice.push(['bien', x]) }, env); return [P.desde(env), dice]; };
+        for (const v of ['2027-01-10T05:00:00Z', '2027-01-10T00:00:00-05:00', ' 2027-01-10T05:00:00Z ']) { const [d, dice] = lee(v); assert.strictEqual(d, Date.parse('2027-01-10T05:00:00Z'), v); assert.strictEqual(dice.length, 1); assert.match(dice[0].join(' '), /^bien .*10 de enero de 2027.*12:00/); }
+        for (const v of ['0', '1', '2026', '2027', 'mañana 10', 'desde el 10', '2027-01-10', '10/01/2027', '2027-01-10T05:00:00', '2027-01-10 05:00:00Z', '2027-02-30T05:00:00Z', '2027-01-10T05:00Z', '2026-01-10T05:00:00Z', 'Sun, 10 Jan 2027 05:00:00 GMT']) {
+            const [d, dice] = lee(v); assert.strictEqual(d, Infinity, v); assert.strictEqual(P.de('pase30', Date.parse('2030-01-01'), { PRECIOS_PLANES_DESDE: v }).usd, 13.99, v); assert.strictEqual(dice.length, 1); assert.match(dice[0].join(' '), /^mal .*siguen los precios de hoy/); 
+        }
+        assert.deepStrictEqual(lee(''), [Infinity, []]); assert.ok(!lee('otra cosa pegada aquí')[1][0][1].includes('pegada'), 'no copia lo escrito');
     });
     await test('precioUsd: acceso US$1, planes a su precio', () => {
         assert.strictEqual(precioUsd(parsear('acceso:' + 'b'.repeat(24)), 'tarjeta'), 1);

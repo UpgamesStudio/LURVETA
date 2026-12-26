@@ -273,7 +273,8 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         try {
             const u = await cuenta(req.usuario);
             if (!u) return res.status(404).json({ ok: false, error: 'Cuenta no encontrada' });
-            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites, ...PlanApp.beta() });
+            const alSubir = await require('../modulos/nexus/bolsa').alSubir(req.usuario, u);
+            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites, ...PlanApp.beta(), ...(alSubir ? { alSubir } : {}) });
         } catch (e) { logger.error(`[nexa plan] ${e.message}`); res.status(503).json({ ok: false, code: 'PLAN_NO_DISPONIBLE', error: 'No pude leer tu plan ahora.' }); }
     });
 

@@ -374,6 +374,23 @@ const logger = { info() {}, warn() {}, error() {} };
                 } finally { volver(); normal(); }
             }
         });
+        await test('una página que no dice qué precio mostró: se entera del nuevo antes de pagar, y con el segundo toque paga', async () => {
+            for (const pagar of [tarjeta, conPayPal]) {
+                const u = await cuenta();
+                try {
+                    cambiar(); let r = await pagar(u, 'plan:pase30'); assert.deepStrictEqual([r.c, r.d.code, r.d.pregunta, cobros(u), (await registros(u)).length], [409, 'PRECIO_NUEVO', undefined, 0, 0]); assert.match(r.d.error, /ahora vale US\$14,29.*Antes valía US\$13,99.*No se te cobró nada.*toca pagar otra vez/);
+                    await new Promise(k => setTimeout(k, 4100)); r = await pagar(u, 'plan:pase30'); assert.deepStrictEqual([r.c, cobros(u), await pagado(u)], [200, 1, [14.29]]);
+                } finally { volver(); }
+            }
+        });
+        await test('solo si hace falta: ni sin cambio, ni si dice el precio, ni en lo que no cambió, ni pasada una semana', async () => {
+            const u = await cuenta(5000), v = await cuenta(5000), w = await cuenta(); assert.strictEqual((await tarjeta(u, 'plan:pase7')).c, 200);
+            try {
+                cambiar(); for (const [pagar, producto, visto] of [[tarjeta, 'plan:pase30', 14.29], [tarjeta, 'plan:pase365'], [tarjeta, 'monedas:p500'], [conLurs, 'plan:pase30']]) { const x = await cuenta(5000), r = await pagar(x, producto, clave(), visto ? { visto } : {}); assert.strictEqual(r.c, 200, JSON.stringify([producto, r])); }
+                const juntas = await Promise.all([1, 2].map(() => tarjeta(v, 'plan:pase30'))); assert.deepStrictEqual([juntas.map(x => x.d.code), cobros(v)], [['PRECIO_NUEVO', 'PRECIO_NUEVO'], 0], 'dos toques seguidos no son un sí');
+                process.env.PRECIOS_PLANES_DESDE = new Date(Date.now() - 7 * DIA - MIN).toISOString(); assert.strictEqual((await tarjeta(w, 'plan:pase30')).c, 200);
+            } finally { volver(); }
+        });
         await test('en revisión con el precio anterior: frena con cualquier medio y, al aprobarse, entrega lo que compró', async () => {
             const u = await cuenta(5000); pas.mp = 'revision'; await tarjeta(u, 'plan:pase30', clave(), { visto: 13.99 }); normal();
             try {
