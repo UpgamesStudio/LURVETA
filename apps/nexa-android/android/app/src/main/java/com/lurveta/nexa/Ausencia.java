@@ -51,21 +51,28 @@ final class Ausencia {
         long ayudaAvisada;
         /** Hasta dónde se había atendido cuando llegó lo que está en espera; -1 si no hay nada en espera. Es lo que se guarda: si Android cierra la app antes de atenderlo, al volver se toma otra vez. */
         long vistoAntes = -1;
-        /** Lo que acaba de llegar pide ayuda. Solo en memoria, hasta atenderlo. */
-        boolean ayuda;
+        /** Lo que ha escrito desde la última vez que se le atendió. Solo en memoria. */
+        final List<String> nuevos = new ArrayList<>();
     }
 
     // ── 0.7: pedir ayuda ──
-    /** Qué frase pide ayuda. */
-    interface Regla { boolean es(String texto); }
-    /** El único enchufe para la lista de frases, que va en su propia clase: `Ausencia.pideAyuda = ESA_CLASE::es`. Sin ella, solo vale lo que diga el servidor. */
-    static volatile Regla pideAyuda = t -> false;
-    static boolean ayudaEn(List<String> textos) { for (String t : textos) if (t != null && pideAyuda.es(t)) return true; return false; }
+    static final int NADA = 0, DUDA = 1, CLARA = 2;
+    /**
+     * ¿Alguno de estos mensajes es de los que el dueño tiene que ver ya? La regla y las frases son de Apoyo. DUDA (puede ser un decir) avisa igual,
+     * pero no debería sonar como alarma el día que lo urgente suene así. Ni la frase ni lo que diga Apoyo se guardan o se escriben en el registro.
+     */
+    static int ayudaEn(List<String> textos) {
+        int n = NADA;
+        for (String t : textos) { String c = Apoyo.caso(t); if (!c.isEmpty()) n = Math.max(n, c.startsWith("dudosa") ? DUDA : CLARA); }
+        return n;
+    }
 
     static final String TERMINO = "ese chat ya terminó", TOPE_P = "tope por persona", TOPE_H = "tope por hora";
     /** Ahí Nexa ya no le escribe a esa persona, pero si pide ayuda el dueño sí se entera. En los demás casos (apagado, grupo, otra app) no se mira nada. */
     static boolean soloAviso(String no) { return TERMINO.equals(no) || TOPE_P.equals(no) || TOPE_H.equals(no); }
 
+    /** Lo que queda para el resumen: ni la frase ni de qué se trata. */
+    static final String MIRA_EL_CHAT = "Te escribió algo urgente, mira su chat";
     static final long AYUDA_CADA = 600_000L;
     /** ¿Toca avisar otra vez? Una vez cada diez minutos por persona, venga del servidor o del teléfono. Si el reloj se movió hacia atrás, también. */
     static boolean tocaAyuda(long ultima, long ahora) { return ultima <= 0 || ahora < ultima || ahora - ultima >= AYUDA_CADA; }
