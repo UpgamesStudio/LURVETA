@@ -1,0 +1,559 @@
+{
+ "que_es": "Números de cada país para la respuesta de ayuda y para la emergencia. La misma tabla para el servidor (modulos/nexus/numeros-por-pais.json) y la app. Si cambia una, cambia la otra.",
+ "leido": "2026-12-26",
+ "como_se_usa": [
+  "En peligro o herido: «emergencia». Sin peligro: «apoyo» y, si es null, «emergencia». La tarjeta muestra los dos, primero el de apoyo.",
+  "«marcar» es lo que se pone en el marcador; «texto», lo que se lee.",
+  "emergencia null: no hay número confirmado. No se muestra ninguno ni se inventa; queda «A alguien de confianza».",
+  "Un país que no está en la tabla ni en «ue»: igual, sin número. En el teléfono, Android sabe los números de emergencia de la red (TelephonyManager.getEmergencyNumberList): sirve de respaldo.",
+  "«apoyo» solo trae líneas oficiales, gratis y de 24 horas. Lo demás está en «apoyo_sin_usar», con el motivo.",
+  "«detalle» no se muestra todavía: falta aprobar cómo decirlo."
+ ],
+ "aviso": "Cada número salió de una página oficial leída el día indicado, con un lector automático. Nadie llamó a los números. Antes de publicar, una persona debe abrir cada fuente y compararla.",
+ "paises": {
+  "CO": {
+   "nombre": "Colombia",
+   "emergencia": {
+    "marcar": "123",
+    "texto": "123",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional, según el regulador (CRC). La ambulancia por el 123 solo está dicha con esas palabras para Bogotá.",
+    "fuente": "https://www.crcom.gov.co/sites/default/files/normatividad/2025511624.pdf",
+    "leido": "2026-12-26",
+    "cita": "NÚMERO ÚNICO NACIONAL DE SERVICIOS DE EMERGENCIAS"
+   },
+   "apoyo": {
+    "marcar": "106",
+    "texto": "106",
+    "nombre": "Línea 106, Ministerio de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://minsalud.gov.co/salud/publica/salud-mental/Paginas/linea-106.aspx",
+    "leido": "2026-12-26",
+    "cita": "Es gratuita, confidencial y funciona 24/7."
+   },
+   "nota": "El directorio del mismo ministerio muestra departamentos sin línea activa o con otro horario: el 123 va siempre al lado."
+  },
+  "PE": {
+   "nombre": "Perú",
+   "emergencia": {
+    "marcar": "106",
+    "texto": "106",
+    "servicio": "Ambulancia (SAMU)",
+    "cobertura": "Parcial: no todas las regiones.",
+    "fuente": "https://www.minsa.gob.pe/Recursos/OTRANS/04Personal/mope/RM_N944-2011-MINSA.PDF",
+    "leido": "2026-12-26",
+    "cita": "a través del número telefónico 106"
+   },
+   "apoyo": {
+    "marcar": "113",
+    "texto": "113",
+    "nombre": "Línea 113 Salud, Ministerio de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://educacionteescucha.minedu.gob.pe/meephowi/2024/09/PAUTA-PARA-LA-PREVENCION-DEL-SUICIDIO-EN-MI-COMUNIDAD.pdf",
+    "leido": "2026-12-26",
+    "cita": "A través de ella recibirás apoyo y soporte emocional las 24 horas del día.",
+    "detalle": "Al contestar, opción 5"
+   },
+   "tambien": [
+    "105 es la policía; 116, los bomberos"
+   ],
+   "nota": "Lo leído es de 2011 y de 2022 a 2024. Las páginas actuales de gob.pe (gob.pe/1013 y gob.pe/555) no se dejaron abrir: que alguien las mire en un navegador. El 911 todavía no funciona."
+  },
+  "CL": {
+   "nombre": "Chile",
+   "emergencia": {
+    "marcar": "131",
+    "texto": "131",
+    "servicio": "Ambulancia (SAMU)",
+    "cobertura": "Nacional, gratis, fijo o celular.",
+    "fuente": "https://www.minsal.cl/reconocen-compromiso-y-dedicacion-de-funcionarios-samu-en-su-dia/",
+    "leido": "2026-12-26",
+    "cita": "El número de emergencia 131 tiene vigencia en todo el país, es gratuito y puede ser activado desde teléfono fijo o celular."
+   },
+   "apoyo": {
+    "marcar": "*4141",
+    "texto": "*4141",
+    "nombre": "Línea de Prevención del Suicidio, Ministerio de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.minsal.cl/linea-de-atencion-4141-no-estas-solo-no-estas-sola/",
+    "leido": "2026-12-26",
+    "cita": "La línea de prevención del suicidio es gratuita.",
+    "detalle": "Con asterisco; desde celular"
+   },
+   "tambien": [
+    "133 es Carabineros; 132, los bomberos"
+   ]
+  },
+  "BR": {
+   "nombre": "Brasil",
+   "emergencia": {
+    "marcar": "192",
+    "texto": "192",
+    "servicio": "Ambulancia (SAMU)",
+    "cobertura": "Casi nacional: 88,7 % (marzo de 2026).",
+    "fuente": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192",
+    "leido": "2026-12-26",
+    "cita": "A ligação é gratuita, para telefones fixo e móvel."
+   },
+   "apoyo": {
+    "marcar": "188",
+    "texto": "188",
+    "nombre": "CVV, listado por el Ministerio de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao",
+    "leido": "2026-12-26",
+    "cita": "Centro de Valorização da Vida – 188 (ligação gratuita).",
+    "detalle": "Atiende en portugués"
+   },
+   "tambien": [
+    "190 es la policía; 193, los bomberos"
+   ]
+  },
+  "AR": {
+   "nombre": "Argentina",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias (pide ambulancia o policía)",
+    "cobertura": "La página no dice en qué provincias funciona.",
+    "fuente": "https://www.argentina.gob.ar/tema/emergencias",
+    "leido": "2026-12-26",
+    "cita": "Llamalos si necesitás pedir una ambulancia de emergencias o presencia de la policía."
+   },
+   "apoyo": {
+    "marcar": "08009990091",
+    "texto": "0800-999-0091",
+    "nombre": "Línea Nacional de Orientación y Apoyo en la Urgencia de Salud Mental",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.argentina.gob.ar/dispositivo-0800",
+    "leido": "2026-12-26",
+    "cita": "El 0800-999-0091 brinda atención gratuita y confidencial ante situaciones de urgencia de salud mental en todo el país."
+   },
+   "tambien": [
+    "107, ambulancia: dos páginas oficiales no coinciden en qué provincias (https://www.argentina.gob.ar/salud/dinesa/recomendaciones/emergencias-via-publica)"
+   ]
+  },
+  "EC": {
+   "nombre": "Ecuador",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias (ECU 911)",
+    "cobertura": "Nacional, 24 horas, gratis.",
+    "fuente": "https://www.gob.ec/ecu-911/tramites/solicitud-atencion-emergencia-traves-diferentes-mecanismos-alerta",
+    "leido": "2026-12-26",
+    "cita": "Se atiende en todo el territorio Ecuatoriano, las 24 horas del día, los 365 días del año."
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "171, opción 6 (Ministerio de Salud): gratis, pero el último horario oficial, de 2023, es de 7:00 a 20:00. https://www.salud.gob.ec/la-prevencion-del-suicidio-en-ecuador-una-prioridad-para-el-gobierno-nacional/"
+  },
+  "BO": {
+   "nombre": "Bolivia",
+   "emergencia": null,
+   "apoyo": null,
+   "nota": "Sin número nacional confirmado. El 168 se anunció en 2018 «de forma paulatina»; en la lista oficial de agosto de 2025 solo sale para Santa Cruz, Chuquisaca, Oruro, Potosí y Tarija. https://www.minsalud.gob.bo/8789-ministerio-de-salud-desplaza-personal-medico-y-ambulancias-para-las-elecciones-nacionales-2025"
+  },
+  "PY": {
+   "nombre": "Paraguay",
+   "emergencia": {
+    "marcar": "141",
+    "texto": "141",
+    "servicio": "Ambulancia (SEME)",
+    "cobertura": "Servicio del ministerio, 24 horas; ninguna página reciente dice «nacional».",
+    "fuente": "https://www.mspbs.gov.py/portal/35233/salud-activa-operativo-para-brindar-cobertura-sanitaria-durante-semana-santa-2026.html",
+    "leido": "2026-12-26",
+    "cita": "141 – SEME"
+   },
+   "apoyo": {
+    "marcar": "155",
+    "texto": "155",
+    "nombre": "Línea 155 Salud Mental, Ministerio de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.mspbs.gov.py/portal/36836/linea-gratuita-155-salud-mental-espacio-seguro-que-contiene-y-orienta-durante-todo-el-antildeo.html",
+    "leido": "2026-12-26",
+    "cita": "un servicio gratuito, confidencial y de cobertura nacional"
+   },
+   "tambien": [
+    "911 es la Policía Nacional"
+   ],
+   "nota": "Una página de 2015 ponía «021-141» desde celular; otra de 2013, 141 sin más. Falta comprobarlo."
+  },
+  "MX": {
+   "nombre": "México",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional, gratis, 24 horas.",
+    "fuente": "https://www.gob.mx/cms/uploads/attachment/file/895276/NT_CALLE_2023_II-2024_final.pdf",
+    "leido": "2026-12-26",
+    "cita": "Número único armonizado a nivel nacional para la prestación de servicios de emergencia"
+   },
+   "apoyo": {
+    "marcar": "8009112000",
+    "texto": "800 911 2000",
+    "nombre": "Línea de la Vida, Secretaría de Salud",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://mision.salud.gob.mx/Archivos/historieta11/libro/files/basic-html/page12.html",
+    "leido": "2026-12-26",
+    "cita": "La Línea de la Vida atiende las 24 horas los 365 días del año."
+   },
+   "nota": "Que es gratis lo dice una página oficial del estado de Morelos."
+  },
+  "US": {
+   "nombre": "Estados Unidos",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional.",
+    "fuente": "https://www.911.gov/calling-911/",
+    "leido": "2026-12-26",
+    "cita": "In an emergency, dial 911 from your phone immediately."
+   },
+   "apoyo": {
+    "marcar": "988",
+    "texto": "988",
+    "nombre": "988 Suicide & Crisis Lifeline",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.samhsa.gov/mental-health/988",
+    "leido": "2026-12-26",
+    "cita": "Providing 24/7, free and confidential support to people in suicidal crisis or emotional distress works.",
+    "detalle": "En español, opción 2 (https://www.fcc.gov/988-suicide-and-crisis-lifeline)"
+   }
+  },
+  "CA": {
+   "nombre": "Canadá",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Casi todo el país; no existe en Nunavut.",
+    "fuente": "https://crtc.gc.ca/eng/phone/911/can.htm",
+    "leido": "2026-12-26",
+    "cita": "Either Basic or Enhanced 9-1-1 service is available to almost all subscribers in Canada."
+   },
+   "apoyo": {
+    "marcar": "988",
+    "texto": "988",
+    "nombre": "9-8-8: Suicide Crisis Helpline",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.canada.ca/en/public-health/services/mental-health-services/mental-health-get-help.html",
+    "leido": "2026-12-26",
+    "cita": "If you or someone you know is thinking about suicide, call or text 9-8-8.",
+    "detalle": "En inglés o francés"
+   }
+  },
+  "CA-NU": {
+   "nombre": "Canadá, Nunavut",
+   "emergencia": null,
+   "apoyo": {
+    "marcar": "988",
+    "texto": "988",
+    "nombre": "9-8-8: Suicide Crisis Helpline",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.canada.ca/en/public-health/services/mental-health-services/mental-health-get-help.html",
+    "leido": "2026-12-26",
+    "cita": "If you or someone you know is thinking about suicide, call or text 9-8-8.",
+    "detalle": "En inglés o francés"
+   },
+   "nota": "No hay 911. Cada comunidad tiene su número de ambulancia. https://rcmp.ca/en/nunavut/corporate-information/contact-nunavut-rcmp"
+  },
+  "ES": {
+   "nombre": "España",
+   "emergencia": {
+    "marcar": "112",
+    "texto": "112",
+    "servicio": "Emergencias",
+    "cobertura": "Toda España, gratis.",
+    "fuente": "https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/asistencia-sanitaria/numeros-urgencia",
+    "leido": "2026-12-26",
+    "cita": "It works in the whole of Spain."
+   },
+   "apoyo": {
+    "marcar": "024",
+    "texto": "024",
+    "nombre": "Línea 024 de atención a la conducta suicida, Ministerio de Sanidad",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.sanidad.gob.es/linea024/home.htm",
+    "leido": "2026-12-26",
+    "cita": "servicio de alcance nacional (accesible desde todo el territorio nacional)"
+   }
+  },
+  "PR": {
+   "nombre": "Puerto Rico",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Todo Puerto Rico, 24 horas.",
+    "fuente": "https://www.dsp.pr.gov/negociados/negociado-de-sistema-de-emergencias-9-1-1",
+    "leido": "2026-12-26",
+    "cita": "Línea de Emergencia 9-1-1 opera las 24 horas, los 365 días del año"
+   },
+   "apoyo": {
+    "marcar": "988",
+    "texto": "988",
+    "nombre": "Línea PAS (ASSMCA)",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://prevencionsuicidio.salud.pr.gov/en/directorio/",
+    "leido": "2026-12-26",
+    "cita": "9-8-8 | 1-800-981-0023"
+   },
+   "tambien": [
+    "1-800-981-0023, la misma Línea PAS"
+   ]
+  },
+  "DO": {
+   "nombre": "República Dominicana",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Cerca del 94 % de la población (febrero de 2026).",
+    "fuente": "https://minpre.gob.do/comunicacion/notas-de-prensa/gobierno-pone-en-funcionamiento-el-sistema-9-1-1-en-constanza-y-jima-abajo/",
+    "leido": "2026-12-26",
+    "cita": "contará con 11 ambulancias equipadas para soporte vital básico"
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "El 809-200-1400 atiende de 8 a. m. a medianoche y el ministerio anunció que el 811 lo reemplaza en 2026; ninguna página confirma cuál contesta hoy. https://www.msp.gob.do/web/?p=20523"
+  },
+  "UY": {
+   "nombre": "Uruguay",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional.",
+    "fuente": "https://www.gub.uy/sistema-nacional-emergencias/recomendaciones-ante-emergencias",
+    "leido": "2026-12-26",
+    "cita": "Ante cualquier emergencia llama al 9-1-1."
+   },
+   "apoyo": {
+    "marcar": "08000767",
+    "texto": "0800 0767",
+    "nombre": "Línea de Prevención del Suicidio (Línea Vida, ASSE)",
+    "horario": "24 horas",
+    "gratis": true,
+    "fuente": "https://www.gub.uy/ministerio-salud-publica/comunicacion/noticias/prevencion-del-suicidio-prioridad-nacional",
+    "leido": "2026-12-26",
+    "cita": "la línea telefónica de prevención del suicidio 0800 0767 es gratuita",
+    "detalle": "Desde celular también *0767"
+   }
+  },
+  "VE": {
+   "nombre": "Venezuela",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias (VEN 911)",
+    "cobertura": "Nacional, según la agencia estatal.",
+    "fuente": "https://avn.info.ve/proteccion-civil-monitorea-en-lara-afectaciones-tras-movimientos-sismicos/",
+    "leido": "2026-12-26",
+    "cita": "el VEN 911 como línea de emergencia nacional"
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "0800-2983201, del Ministerio de Salud: solo de lunes a viernes, de 8 a. m. a 8 p. m. https://mpps.gob.ve/primeros-auxilios-psicologicos-una-herramienta-basica-para-ayudar-a-personas-con-crisis/"
+  },
+  "PA": {
+   "nombre": "Panamá",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias (SUME)",
+    "cobertura": "Nacional, gratis.",
+    "fuente": "https://www.minsa.gob.pa/noticia/minsa-pide-la-poblacion-hacer-uso-adecuado-de-areas-de-urgencias-y-servicios-de-emergencias",
+    "leido": "2026-12-26",
+    "cita": "el número nacional para emergencias es el 9-1-1, servicio gratuito y accesible desde cualquier parte del país"
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "147, del Ministerio de Desarrollo Social: ninguna página oficial que se dejara leer dice el horario. https://www.minsa.gob.pa/comunicados/comunicado-4"
+  },
+  "CR": {
+   "nombre": "Costa Rica",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional.",
+    "fuente": "https://www.mep.go.cr/programas-proyectos/aqui-estoy",
+    "leido": "2026-12-26",
+    "cita": "En caso de emergencias llame de inmediato al 9-1-1"
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "800-2737869 (Aquí Estoy): lunes a viernes de 2 a 10 p. m. y sábados de 9 a. m. a 4 p. m. https://www.mep.go.cr/programas-proyectos/aqui-estoy"
+  },
+  "SV": {
+   "nombre": "El Salvador",
+   "emergencia": {
+    "marcar": "132",
+    "texto": "132",
+    "servicio": "Ambulancia (Sistema de Emergencias Médicas)",
+    "cobertura": "Recibe llamadas de todo el país.",
+    "fuente": "https://transparencia.gob.sv/institutions/minsal/documents/550391/download",
+    "leido": "2026-12-26",
+    "cita": "gestiona la recepción de llamadas a nivel nacional a través del número de emergencias 132"
+   },
+   "apoyo": null,
+   "apoyo_sin_usar": "7071-1302 (Te Escucho 24/7, del ISSS): la página oficial es de marzo de 2024. https://www.isss.gob.sv/isss-presenta-su-plan-atenciones-semana-santa-2024/",
+   "tambien": [
+    "911, de la policía, coordina con el 132"
+   ],
+   "nota": "El documento del 132 es de agosto de 2023."
+  },
+  "HN": {
+   "nombre": "Honduras",
+   "emergencia": {
+    "marcar": "911",
+    "texto": "911",
+    "servicio": "Emergencias",
+    "cobertura": "Nacional por ley.",
+    "fuente": "https://dnh.gob.hn/diario/911-pide-extremar-precauciones-durante-la-semana-morazanica-estas-son-las-recomendaciones",
+    "leido": "2026-12-26",
+    "cita": "ante un accidente de tránsito, incendio o emergencia médica, los ciudadanos pueden comunicarse de inmediato a la línea 911"
+   },
+   "apoyo": null,
+   "nota": "No hallé línea oficial de apoyo emocional con número."
+  },
+  "GT": {
+   "nombre": "Guatemala",
+   "emergencia": {
+    "marcar": "122",
+    "texto": "122",
+    "servicio": "Bomberos Voluntarios, que trasladan heridos",
+    "cobertura": "La página no dice si es nacional.",
+    "fuente": "https://conred.gob.gt/numeros-de-emergencia/",
+    "leido": "2026-12-26",
+    "cita": "122 - Bomberos Voluntarios - Emergencias"
+   },
+   "apoyo": null,
+   "tambien": [
+    "123, Bomberos Municipales; 110, la policía"
+   ],
+   "nota": "El 911 no sale en ninguna lista oficial: no usarlo. No hallé línea oficial de apoyo emocional."
+  },
+  "NI": {
+   "nombre": "Nicaragua",
+   "emergencia": {
+    "marcar": "128",
+    "texto": "128",
+    "servicio": "Ambulancia (Cruz Blanca)",
+    "cobertura": "La cartilla no lo dice; el director la llama línea nacional.",
+    "fuente": "https://www.minsa.gob.ni/sites/default/files/publicaciones/Cartilla%20Primeros%20Auxilios.pdf",
+    "leido": "2026-12-26",
+    "cita": "En casos de emergencia llama a las líneas directas y gratuitas: Cruz Blanca 128"
+   },
+   "apoyo": null,
+   "tambien": [
+    "102, central de ambulancias del ministerio; 118, la policía"
+   ],
+   "nota": "El 911 no es un número general allá: no usarlo. No hallé línea oficial de apoyo emocional."
+  },
+  "GB": {
+   "nombre": "Reino Unido",
+   "emergencia": {
+    "marcar": "999",
+    "texto": "999",
+    "servicio": "Emergencias",
+    "cobertura": "La página es del servicio de Londres.",
+    "fuente": "https://www.londonambulance.nhs.uk/calling-us/calling-999/",
+    "leido": "2026-12-26",
+    "cita": "You can call an ambulance by using 999 or 112."
+   },
+   "apoyo": null,
+   "nota": "Apoyo emocional: sin buscar."
+  }
+ },
+ "ue": {
+  "paises": [
+   "AT",
+   "BE",
+   "BG",
+   "CY",
+   "CZ",
+   "DE",
+   "DK",
+   "EE",
+   "FI",
+   "FR",
+   "GR",
+   "HR",
+   "HU",
+   "IE",
+   "IT",
+   "LT",
+   "LU",
+   "LV",
+   "MT",
+   "NL",
+   "PL",
+   "PT",
+   "RO",
+   "SE",
+   "SI",
+   "SK"
+  ],
+  "emergencia": {
+   "marcar": "112",
+   "texto": "112",
+   "servicio": "Emergencias",
+   "cobertura": "Todos los países de la Unión Europea, gratis.",
+   "fuente": "https://digital-strategy.ec.europa.eu/en/policies/112",
+   "leido": "2026-12-26",
+   "cita": "112 is the European emergency phone number, available everywhere in the EU, free of charge."
+  },
+  "apoyo": null,
+  "nota": "Líneas de apoyo de cada país: sin buscar. España va aparte."
+ },
+ "zonas": {
+  "ES": "Europe/Madrid Atlantic/Canary Africa/Ceuta",
+  "GB": "Europe/London Europe/Belfast",
+  "AT": "Europe/Vienna",
+  "BE": "Europe/Brussels",
+  "BG": "Europe/Sofia",
+  "CY": "Asia/Nicosia Europe/Nicosia",
+  "CZ": "Europe/Prague",
+  "DE": "Europe/Berlin Europe/Busingen",
+  "DK": "Europe/Copenhagen",
+  "EE": "Europe/Tallinn",
+  "FI": "Europe/Helsinki",
+  "FR": "Europe/Paris",
+  "GR": "Europe/Athens",
+  "HR": "Europe/Zagreb",
+  "HU": "Europe/Budapest",
+  "IE": "Europe/Dublin",
+  "IT": "Europe/Rome",
+  "LT": "Europe/Vilnius",
+  "LU": "Europe/Luxembourg",
+  "LV": "Europe/Riga",
+  "MT": "Europe/Malta",
+  "NL": "Europe/Amsterdam",
+  "PL": "Europe/Warsaw",
+  "PT": "Europe/Lisbon Atlantic/Madeira Atlantic/Azores",
+  "RO": "Europe/Bucharest",
+  "SE": "Europe/Stockholm",
+  "SI": "Europe/Ljubljana",
+  "SK": "Europe/Bratislava",
+  "US": "America/New_York America/Detroit America/Kentucky/Louisville America/Kentucky/Monticello America/Indiana/Indianapolis America/Indianapolis America/Indiana/Vincennes America/Indiana/Winamac America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Vevay America/Indiana/Tell_City America/Indiana/Knox America/Chicago America/Menominee America/North_Dakota/Center America/North_Dakota/New_Salem America/North_Dakota/Beulah America/Denver America/Boise America/Phoenix America/Los_Angeles America/Anchorage America/Juneau America/Sitka America/Metlakatla America/Yakutat America/Nome America/Adak Pacific/Honolulu",
+  "CA": "America/Toronto America/Montreal America/Vancouver America/Edmonton America/Winnipeg America/Halifax America/St_Johns America/Regina America/Moncton America/Glace_Bay America/Goose_Bay America/Swift_Current America/Whitehorse America/Dawson America/Dawson_Creek America/Fort_Nelson America/Creston America/Inuvik America/Yellowknife America/Thunder_Bay America/Nipigon America/Rainy_River America/Atikokan America/Blanc-Sablon",
+  "CA-NU": "America/Iqaluit America/Rankin_Inlet America/Resolute America/Cambridge_Bay America/Pangnirtung"
+ },
+ "frases_por_aprobar": {
+  "otra_persona_sin_peligro_fuera": "Pregúntale cómo está y escucha sin juzgar. ¿Pongo el 131 en el marcador?",
+  "cierre_fuera": "Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el 131.",
+  "sin_numero": "No tengo confirmado el número de emergencias de tu país. Si lo sabes, llama ahora.",
+  "detalle_en_la_tarjeta": "Llamar al 113, opción 5 · Llamar al 988, en español la opción 2"
+ }
+}

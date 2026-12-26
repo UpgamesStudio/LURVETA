@@ -5234,7 +5234,7 @@ function nxFormato(t) {
   return html.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<i>$2</i>');
 }
 // «Llamar al 123» se puede tocar; la llamada la hace la persona
-const nxTelefonos = html => html.replace(/Llamar al (\d{3})/g, '<a href="tel:$1">$&</a>');
+const nxTelefonos = html => html.replace(/Llamar al (\*?\d[\d -]*\d)/g, (t, n) => `<a href="tel:${n.replace(/[ -]/g, '')}">${t}</a>`);
 function nxTarjetas(items) {
   if (!items?.length) return '';
   return `<div class="nx-cards">${items.map(it => {

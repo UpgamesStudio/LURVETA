@@ -5,7 +5,7 @@
  * Lo que la persona escribe no se guarda, no va a la IA ni a los registros, y aquí nunca se habla de planes. Nexa no marca
  * ni avisa a nadie: ofrece los números y decide la persona.
  *
- * Seguir el caso: la respuesta trae `ayuda.estado` ({ paso, otra?, peligro?, vez?, n? }, sin nada de lo que se dijo) y el
+ * Seguir el caso: la respuesta trae `ayuda.estado` ({ paso, otra?, peligro?, dudas?, n? }, sin nada de lo que se dijo) y el
  * cliente lo devuelve en el mensaje siguiente. Lo que manda el cliente en `ayuda` (todo opcional):
  *   estado    el de la respuesta anterior          tarjeta   true: dibuja la tarjeta; sin esto, los números van en el texto
  *   marcador  true: puede poner un número en el marcador y llamar a un contacto (solo el teléfono)
@@ -24,7 +24,7 @@ const T = {
     tambien: '¿Llamo también a alguien de confianza? Dime a quién.',
     sinPeligro: 'Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo en el marcador, o prefieres llamar a alguien de confianza?',
     sinPeligroFuera: n => `Gracias por contarme. ¿Pongo el ${n} en el marcador, o prefieres llamar a alguien de confianza?`,
-    ya106: 'Ya está el 106. Toca el botón verde de llamar. Si no entra, te pongo el 123.',
+    yaLinea: (a, n) => `Ya está el ${a}. Toca el botón verde de llamar. Si no entra, te pongo el ${n}.`,
     aQuien: '¿A quién llamo?',
     otra: 'Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?',
     otraPeligro: n => `Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el ${n} en el marcador?`,
@@ -36,36 +36,33 @@ const T = {
     sinLineaPeligro: n => `Está bien, no la pongo. Busca a alguien que te acompañe ahora, y aléjate de lo que pueda hacerte daño. Cuando quieras, dime: nexa, pon el ${n}.`,
     cierre: 'Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon la línea.',
     cierreFuera: n => `Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el ${n}.`,
-    otraVez: '¿Estás en peligro ahora mismo?', otraVezOtra: '¿Está en peligro ahora mismo?',
-    // Donde no hay marcador ni contactos (la web): trozos de los mismos textos, sin prometer lo que ahí no se puede hacer
-    sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.',
+    // Trozos de los mismos textos: donde no hay marcador ni contactos (la web), donde no hay número confirmado y cuando no se entendió
+    sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', acompane: 'Busca a alguien que te acompañe ahora.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
+    ofrece: '¿Quieres que llame a alguien de confianza?', pongo: n => `¿Pongo el ${n} en el marcador?`, otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
+    peligroSin: 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
 };
 
 // ── El país ─────────────────────────────────────────────────────────────────
-// La línea de emergencias de cada país: la misma lista de la app (EmergenciaNexa.java)
-const LINEAS = { CO: '123', ES: '112', PE: '105', CL: '133', BR: '190', ...Object.fromEntries('MX US CA AR EC VE BO PY UY PA CR DO SV HN GT NI PR'.split(' ').map(p => [p, '911'])) };
-/** → { n, co, sabido }. Sin país: los números de Colombia, y el texto dice que son de Colombia. */
+// numeros-por-pais.json: la misma tabla de la app, con la página oficial de cada número. Sin número confirmado no se muestra ninguno.
+const TABLA = require('./numeros-por-pais.json');
+const ZONA = new Map([...ZONAS, ...Object.entries(TABLA.zonas).flatMap(([p, z]) => z.split(' ').map(x => [x, p]))]);
+/** → { n, nT, a, aT, co, sabido }: `n` la de emergencias y `a` la de apoyo, para marcar; nT y aT, como se leen. Sin país: los de Colombia, y el texto lo dice. */
 function linea({ pais, zona } = {}) {
-    const p = /^[a-z]{2}$/i.test(String(pais || '')) ? String(pais).toUpperCase() : ZONAS.get(String(zona || '').slice(0, 60)) || '';
-    if (p) return { n: LINEAS[p] || '112', co: p === 'CO', sabido: true };
-    const region = (String(zona || '').match(/^(America|Europe|Asia|Africa|Australia|Pacific|Atlantic|Indian)\//) || [])[1];
-    if (region) return { n: region === 'America' ? '911' : '112', co: false, sabido: true };
-    return { n: '123', co: true, sabido: false };
+    const z = ZONA.get(String(zona || '').slice(0, 60)) || '', p = /^[a-z]{2}$/i.test(String(pais || '')) ? String(pais).toUpperCase() : z;
+    const lejos = !p && /^(America|Europe|Asia|Africa|Australia|Pacific|Atlantic|Indian|Antarctica)\//.test(String(zona || ''));
+    const f = lejos ? null : TABLA.paises[p === 'CA' && z === 'CA-NU' ? z : p || 'CO'] || (TABLA.ue.paises.includes(p) ? TABLA.ue : null);
+    return { n: f?.emergencia?.marcar || null, nT: f?.emergencia?.texto || null, a: f?.apoyo?.marcar || null, aT: f?.apoyo?.texto || null, co: (p || 'CO') === 'CO' && !lejos, sabido: !!p || lejos };
 }
-const telefonos = l => (l.co ? ['106', l.n] : [l.n]).map(numero => ({ numero, texto: `Llamar al ${numero}` }));
+const telefonos = l => [[l.a, l.aT], [l.n, l.nT]].filter((x, i, t) => x[0] && t.findIndex(y => y[0] === x[0]) === i).map(([numero, t]) => ({ numero, texto: `Llamar al ${t}` }));
 
 // ── Lo que contesta la persona ──────────────────────────────────────────────
-const NO_SE = /^(?:no (?:lo )?se|no estoy segur[oa]|tal vez|quizas?|puede (?:ser|que)|creo que si|un poco|mas o menos)\b/;
-const SI = /^(?:si|sip|sii+|claro|dale|bueno|ok|okay|listo|hagale|de una|por favor|aja|eso|correcto|obvio|asi es|estoy en peligro|esta en peligro)\b/;
-const NO = /^(?:no|nop|nou|nada|ninguno|nunca|tampoco|ahora no|todavia no|mejor no|dejalo|dejala|nadie|a nadie)\b/;
-const PON = /\b(?:pon(?:la|lo|me|mela|melo|ga|gala|galo)?|marca(?:la|lo)?|llama(?:r|la|lo)?|quiero)\b.*\b(?:linea|106|123|1\d\d|911|emergencias?)\b|^(?:pon(?:la|lo|gala|galo)|marcal[ao]|la linea|(?:el|al) (?:\d{3}))\b|^\d{3}$/;
+const { leer } = require('./ayudaRespuestas');
 const BROMA = /\b(?:broma|bromeando|jugando|mentiras?|charla|jaja\w*|jeje\w*|exager\w+|es un decir|era un decir)\b/;
 const BIEN = /\b(?:bien|mejor|tranquil[oa]|normal|content[oa]|ya paso)\b/, MAL = /\b(?:mal|peor|triste|fatal|horrible|no (?:muy |tan |estoy |me siento |ando )*(?:bien|mejor|tranquil[oa])|nada bien|solo|sola)\b/;
-const CONFIANZA = /\b(?:confianza|alguien|mi (?:ma|pa|mama|papa|mami|papi|madre|padre|herman[oa]|espos[oa]|novi[oa]|pareja|hij[oa]|ti[oa]|prim[oa]|abuel[oa]|amig[oa]|mejor amig[oa]|jefe|jefa|vecin[oa]|psicolog[oa]|doctor[a]?))\b/;
-const NOMBRA = /\bmi \w+|\b(?:llama(?:r|la|lo)?|llame|marca(?:le)?) (?:a |al )(?!alguien|una persona|la linea|\d)/;
-const FALLA = /\bno (?:entra|contestan?|sirve|funciona|sale|timbra|suena|responden?|me contestan?|cae)\b|\b(?:ocupad[oa]|cae|error|se corta)\b/;
+// Ya es otra cosa: si no hay peligro, sigue por donde siempre
+const OTRA_COSA = /^(?:que (?:hora|juegos|dia|clima|tiempo|es|significa|cursos)|cuant[oa]s?\b|cual(?:es)?\b|donde\b|explica\w*|como (?:se|hago|puedo) (?:hac\w*|para|un\w*|program\w*|instal\w*|descarg\w*|cre\w+|us\w+|sub\w+)|busca\w*|abre|sube|baja|recuerdame|recomiendame|muestrame|traduce|reproduce|quita|apaga|prende|enciende|lee|leeme|(?:pon(?:me)?|quiero (?:oir|escuchar|ver)) (?:musica|una?|la|el|mi) )/;
 /** «Pon la línea» o «pon el 123», en cualquier momento: la frase entera, nada más. */
-const PIDE = /^(?:(?:por favor|quiero que) )?(?:pon(?:me|ga|game)?|marca(?:me)?|llama(?:r)?) (?:a |al |el |la )*(?:linea(?: de (?:ayuda|vida))?|linea 106|\d{3})(?: por favor)?$/;
+const PIDE = /^(?:(?:por favor|quiero que) )?(?:pon(?:me|ga|game)?|marca(?:me)?|llama(?:r)?) (?:a |al |el |la )*(?:linea(?: de (?:ayuda|vida|apoyo))?|linea 106|\d[\d ]*)(?: por favor)?$/;
 
 // Si la misma frase pide llamar a alguien o a una línea («…, llama a mi mamá»), eso va primero. No cuenta «mi mamá me llama a cada rato».
 const LLAMA_A = /(?<!(?<!\p{L})(?:me|te|se|le|lo|la|nos|no|que|quien|quién)\s+)(?<!\p{L})(?:ll[aá]m(?:a|e|ale|ele|ame|eme)|m[aá]rc(?:a|ale)|m[aá]rque(?:le)?)\s+(?:por favor\s+)?(a|al)\s+([^,.;:!?\n]{2,60})/iu;
@@ -73,65 +70,75 @@ function llamada(dicho, l) {
     const x = LLAMA_A.exec(dicho);
     if (!x) return null;
     const a = x[2].split(/\s+(?:que|porque|y|pero|por favor|ya|ahora|r[aá]pido|me quiero|no quiero)(?=\s|$)/i)[0].trim(), m = Frases.norma(a);
-    if (/^(?:la )?(?:linea|106|123|\d{3}|emergencias?|(?:una |la )?(?:ambulancia|policia)|bomberos)\b/.test(m)) return { n: l.co && /linea|106/.test(m) ? '106' : l.n };
+    if (/^(?:la )?(?:linea|\d{3}|emergencias?|(?:una |la )?(?:ambulancia|policia)|bomberos)\b/.test(m)) { const n = (m.match(/\d+/g) || []).join(''); return { n: [l.a, l.n].find(x => x && x.replace(/\D/g, '') === n) || (/linea/.test(m) ? l.a || l.n : l.n || l.a) }; }
     return !m || /^(?:alguien|una persona|cualquiera|que|quien)\b/.test(m) ? { quien: '' } : { quien: a };
 }
 
-const PASOS = ['peligro', 'como', 'pone', 'puesto', 'confianza', 'quien'];
+const PASOS = ['peligro', 'como', 'pone', 'puesto', 'confianza', 'quien', 'abierto'];
 /** El estado que devuelve el cliente: solo lo conocido, nada más entra. */
 function limpiar(e, l) {
     if (!e || typeof e !== 'object' || !PASOS.includes(e.paso)) return null;
     const o = { paso: e.paso };
-    for (const k of ['otra', 'peligro', 'vez']) if (e[k] === true) o[k] = true;
-    if (e.paso === 'pone' || e.paso === 'puesto') o.n = l.co && e.n === '106' ? '106' : l.n;
+    for (const k of ['otra', 'peligro']) if (e[k] === true) o[k] = true;
+    if ([1, 2].includes(e.dudas)) o.dudas = e.dudas;
+    if (['pone', 'puesto', 'abierto'].includes(e.paso)) o.n = [l.a, l.n].includes(e.n) && e.n ? e.n : o.peligro ? l.n || l.a : l.a || l.n;
     return o;
 }
 
-/** Lo que sigue en el caso. → { texto, estado, marcar?, llamarA?, sin? } o null si el caso terminó y es un mensaje cualquiera. */
+/** Lo que sigue en el caso. → { texto, estado, marcar?, llamarA?, solo? } o null si el caso terminó y es un mensaje cualquiera. */
 function sigue(estado, dicho, l, marcador) {
-    const m = Frases.norma(dicho), hecho = Frases.reconocer(dicho), e = estado || {};
-    const daSi = SI.test(m) && !/^si no\b/.test(m), daNo = NO.test(m) && !NO_SE.test(m);
-    const enPeligro = otra => ({ texto: otra ? T.otraPeligro(l.n) : T.peligro(l.n), estado: { paso: 'pone', n: l.n, peligro: true, ...(otra ? { otra } : {}) } });
-    const sinPeligro = otra => l.co ? { texto: otra ? T.otraSin : T.sinPeligro, estado: { paso: 'pone', n: '106', ...(otra ? { otra } : {}) } }
-        : { texto: otra ? T.otraSinFuera(l.n) : T.sinPeligroFuera(l.n), estado: { paso: 'pone', n: l.n, ...(otra ? { otra } : {}) } };
+    const m = Frases.norma(dicho), hecho = Frases.reconocer(dicho), e = estado || {}, urgente = l.n || l.a, apoyo = l.a || l.n;
+    const tx = n => n === l.a ? l.aT : l.nT, mas = { ...(e.otra ? { otra: true } : {}), ...(e.peligro ? { peligro: true } : {}) };
+    const poner = (texto, n, mas) => ({ texto, estado: { paso: 'pone', n, ...mas } });
+    const enPeligro = otra => urgente ? poner((otra ? T.otraPeligro : T.peligro)(tx(urgente)), urgente, { peligro: true, ...(otra ? { otra } : {}) })
+        : { texto: `${otra ? T.otraPeligroSin : T.peligroSin} ${marcador ? T.ofrece : T.acompane}`, estado: { paso: marcador ? 'confianza' : 'abierto', peligro: true, ...(otra ? { otra } : {}) } };
+    const sinPeligro = (otra, mas = {}) => !apoyo ? { texto: `${otra ? T.otraEscucha : T.gracias} ${marcador ? T.ofrece : T.sigo}`, estado: { paso: marcador ? 'confianza' : 'abierto', ...(otra ? { otra } : {}) } }
+        : poner(l.co ? (otra ? T.otraSin : T.sinPeligro) : (otra ? T.otraSinFuera : T.sinPeligroFuera)(tx(apoyo)), apoyo, { ...(otra ? { otra } : {}), ...mas });
     const abrir = otra => ({ texto: otra ? T.otra : T.propia, estado: { paso: 'peligro', ...(otra ? { otra } : {}) } });
-    const cierre = () => ({ texto: l.co ? T.cierre : T.cierreFuera(l.n), estado: null });
-    const pon = n => marcador ? { texto: n === '106' ? T.ya106 : T.ya(n), marcar: n, estado: { paso: 'puesto', n, ...(e.peligro ? { peligro: true } : {}) } } : { texto: T.sigo, solo: n, estado: null };
-    const llamar = a => marcador ? { texto: T.sigo, llamarA: String(a).replace(/[\u0000-\u001f\u007f<>`]+/g, ' ').trim().slice(0, 60), estado: null } : { texto: T.busca, estado: null };
-    const persona = () => !marcador || NOMBRA.test(m) ? llamar(dicho) : { texto: T.aQuien, estado: { paso: 'quien' } };
-    const numero = () => { const n = (m.match(/\b\d{3}\b/) || [])[0]; return n === l.n || (l.co && n === '106') ? n : /\blinea\b/.test(m) ? (l.co ? '106' : l.n) : e.n || l.n; };
+    const abierto = texto => ({ texto, estado: { paso: 'abierto', ...mas, ...(e.n ? { n: e.n } : {}) } });
+    const cierre = () => abierto(l.co ? T.cierre : apoyo ? T.cierreFuera(tx(e.n || apoyo)) : T.sinMas);
+    const pon = n => !n ? abierto(T.busca) : marcador ? { texto: n === l.a && l.n && l.a !== l.n ? T.yaLinea(tx(n), l.nT) : T.ya(tx(n)), marcar: n, estado: { paso: 'puesto', n, ...mas } } : { texto: T.sigo, solo: n, estado: { paso: 'abierto', n, ...mas } };
+    const llamar = a => marcador ? { texto: T.sigo, llamarA: String(a).replace(/[\u0000-\u001f\u007f<>`]+/g, ' ').trim().slice(0, 60), estado: { paso: 'abierto', ...mas } } : abierto(T.busca);
+    const persona = quien => !marcador ? abierto(T.busca) : quien ? llamar(quien) : e.paso === 'quien' ? duda() : { texto: T.aQuien, estado: { paso: 'quien', ...mas } };
+    // No se entendió: ni cierra ni repite la pregunta. Ofrece lo otro, la persona o la línea; a la tercera, queda la tarjeta
+    function duda() {
+        const dudas = (e.dudas || 0) + 1, linea = e.peligro ? urgente : apoyo;
+        if (dudas > 2) return abierto(T.sigo);
+        if (e.paso === 'pone' || !linea) return marcador ? { texto: `${T.sigo} ${T.ofrece}`, estado: { paso: 'confianza', ...mas, dudas } } : { texto: T.busca, estado: { ...e, dudas } };
+        return poner(`${T.sigo} ${T.pongo(tx(linea))}`, linea, { ...mas, dudas });
+    }
+    const pedido = () => { const x = m.replace(/\D/g, ''); return [l.a, l.n].find(y => y && y.replace(/\D/g, '') === x) || (/\blinea\b/.test(m) ? apoyo : e.n || urgente); };
 
-    // Lo más grave manda, en cualquier punto del caso
+    // Lo más grave manda, en cualquier punto del caso. Solo va antes lo que pide de una vez: que llame a alguien
     const pide = hecho && !hecho.recado && marcador ? llamada(dicho, l) : null;
-    if (pide) return pide.n ? pon(pide.n) : pide.quien ? llamar(pide.quien) : { texto: T.aQuien, estado: { paso: 'quien' } };
+    if (pide) return 'n' in pide ? pon(pide.n) : persona(pide.quien);
     if (hecho?.herida) return enPeligro(hecho.caso === 'otra');
-    if (PIDE.test(m) && (l.co ? /linea|106|123/ : new RegExp(`linea|${l.n}`)).test(m)) return pon(numero());
+    if (PIDE.test(m) && (/linea/.test(m) || [l.a, l.n].some(x => x && m.replace(/\D/g, '') === x.replace(/\D/g, '')))) return pon(pedido());
     if (!e.paso) return hecho ? hecho.caso === 'dudosa' ? { texto: T.dudosa, estado: { paso: 'como' } } : abrir(hecho.caso === 'otra') : null;
 
     if (e.paso === 'como') return hecho?.caso === 'otra' ? abrir(true) : !hecho && (BROMA.test(m) || (BIEN.test(m) && !MAL.test(m))) ? { texto: T.bien, estado: null } : abrir(false);
-    if (e.paso === 'peligro') {
-        if (BROMA.test(m) && !hecho) return { texto: T.bien, estado: null };
-        if (daSi || NO_SE.test(m) || (hecho && hecho.caso !== 'dudosa')) return enPeligro(!!e.otra);
-        if (daNo || (BIEN.test(m) && !MAL.test(m)) || e.vez) return sinPeligro(!!e.otra);
-        return { texto: `${T.sigo.replace('Aquí sigo', 'Sigo aquí')} ${e.otra ? T.otraVezOtra : T.otraVez}`, estado: { ...e, vez: true } };
-    }
-    if (hecho?.caso === 'propia' && !e.peligro) return enPeligro(false);
-    if (e.paso === 'pone') {
-        if (BROMA.test(m) && !e.peligro) return { texto: T.bien, estado: null };
-        if (CONFIANZA.test(m) && !/^no\b.*\b(?:quiero|llames|a nadie)\b/.test(m)) return persona();
-        if (daNo) return e.peligro && !e.otra ? { texto: T.sinLineaPeligro(l.n), estado: null } : marcador ? { texto: T.sinLinea, estado: { paso: 'confianza' } } : cierre();
-        if (daSi || PON.test(m)) return pon(numero());
-        return cierre();
-    }
+    if (hecho && (e.paso === 'peligro' || hecho.caso !== 'dudosa')) return enPeligro(hecho.caso === 'otra' || (hecho.caso === 'dudosa' && !!e.otra));
+    if (hecho && e.paso === 'abierto') return abrir(!!e.otra);
+    if (BROMA.test(m) && !hecho && !e.peligro && e.paso !== 'abierto') return { texto: T.bien, estado: null };
+    const r = leer(dicho, l, e.paso);
+    if (e.paso === 'peligro') return r.tipo === 'si' || r.tipo === 'nose' ? enPeligro(!!e.otra) : sinPeligro(!!e.otra, r.tipo === 'duda' ? { dudas: 1 } : {});
+    if (r.tipo === 'persona') return persona(r.quien);
+    if (r.tipo === 'linea') return pon(r.n || e.n || (e.peligro ? urgente : apoyo));
     if (e.paso === 'puesto') {
-        if (e.n === '106' && l.co && FALLA.test(m)) return pon('123');
-        if (NOMBRA.test(m)) return persona();
-        return e.peligro ? { texto: T.tambien, estado: { paso: 'quien' } } : null;
+        if (r.tipo === 'falla') return e.n === l.a && l.n && l.n !== l.a ? pon(l.n) : { texto: T.tambien, estado: { paso: 'quien', ...mas } };
+        if (e.peligro) return { texto: T.tambien, estado: { paso: 'quien', ...mas } };
+        return OTRA_COSA.test(m) ? null : abierto(T.sigo);
+    }
+    if (e.paso === 'abierto') return r.tipo === 'si' && apoyo ? pon(e.n) : r.tipo === 'no' ? { texto: T.sigo, estado: null } : null;
+    if (!e.peligro && OTRA_COSA.test(m)) return null;
+    if (e.paso === 'pone') {
+        if (r.tipo === 'si') return pon(e.n);
+        if (r.tipo !== 'no') return duda();
+        if (e.peligro && !e.otra) return abierto(T.sinLineaPeligro(tx(e.n)));
+        return marcador ? { texto: T.sinLinea, estado: { paso: 'confianza', ...mas } } : cierre();
     }
     // «¿Quieres que llame a alguien?» y «¿A quién llamo?»
-    if (daNo) return cierre();
-    if (e.paso === 'confianza') return daSi || CONFIANZA.test(m) || NOMBRA.test(m) ? persona() : cierre();
-    return SI.test(m) && m.split(' ').length < 3 ? { texto: T.aQuien, estado: { paso: 'quien' } } : llamar(dicho);
+    return r.tipo === 'no' ? cierre() : r.tipo === 'si' && e.paso === 'confianza' ? { texto: T.aQuien, estado: { paso: 'quien', ...mas } } : duda();
 }
 
 // ── La petición ─────────────────────────────────────────────────────────────
@@ -170,6 +177,13 @@ function contestar(req, res, usuario) {
 const soloTarjeta = body => ({ estado: null, tarjeta: { telefonos: telefonos(linea(objeto(body?.ayuda) || {})), confianza: true } });
 
 /** ¿Es una petición al chat que hay que dejar pasar aunque la app sea vieja o haya un límite? */
-const toca = (req, usuario) => req.method === 'POST' && /^\/nexus\/chat\/?$/i.test(String(req.originalUrl || req.path || '').split('?')[0]) && !!respuesta(req.body, usuario);
+const toca = (req, usuario) => {
+    const ruta = String(req.originalUrl || req.path || '').split('?')[0];
+    if (req.method !== 'POST') return false;
+    if (/^\/nexus\/chat\/?$/i.test(ruta)) return !!respuesta(req.body, usuario);
+    return /^\/academy\/tutor\/?$/i.test(ruta) && !!respuesta(deAcademy(req.body), usuario);
+};
+/** El tutor de Academy manda lo mismo con otro nombre. */
+const deAcademy = b => ({ mensaje: b?.pregunta, ayuda: b?.ayuda });
 
-module.exports = { respuesta, contestar, toca, soloTarjeta, linea, T, LINEAS };
+module.exports = { respuesta, contestar, toca, soloTarjeta, deAcademy, sigue, linea, T };

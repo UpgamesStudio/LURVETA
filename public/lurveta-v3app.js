@@ -361,7 +361,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
   const nxConAro = (estado, titulo, sub, extra = '') => `<div class="nxa-junto nxa-${estado}"><span class="nxa-junto-aro">${NX ? NX.hueco(estado, 30, 8) : ''}</span><div class="nxa-solo-pc">${nxFirma()}</div><div class="nxa-junto-t${nxaFase === estado ? '' : ' nx-entra'}"><p class="nxa-t">${titulo}</p>${sub ? `<p class="nxa-s">${sub}</p>` : ''}${extra}</div></div>`;
   const nxLead = (t, actual) => t ? `<${actual ? 'h2' : 'p'} style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${t.length <= 60 ? 25 : 22}px;line-height:1.16;letter-spacing:-.005em;color:#F4F1EC">${esc(t)}</${actual ? 'h2' : 'p'}>` : '';
   /** En la respuesta de ayuda, «Llamar al 123» se puede tocar; la llamada la hace la persona. */
-  const nxTelefonos = (html, ayuda) => ayuda ? html.replace(/Llamar al (\d{3})/g, '<a href="tel:$1" style="color:inherit">$&</a>') : html;
+  const nxTelefonos = (html, ayuda) => ayuda ? html.replace(/Llamar al (\*?\d[\d -]*\d)/g, (t, n) => `<a href="tel:${n.replace(/[ -]/g, '')}" style="color:inherit">${t}</a>`) : html;
   /** Un turno del chat: lo que preguntaste (derecha) y lo que dijo Nexa (izquierda). El actual y los anteriores se ven igual. */
   function nxTurnoChat(t, actual) {
     return `<div style="margin-top:${actual ? 0 : 30}px">${nxYo(t.q)}${nxFirma()}${nxLead(t.texto, actual)}${(t.bloques || []).length ? `<div${actual ? ' class="nx-resp"' : ''}>${nxTelefonos(nxCuerpoHTML(t.bloques), t.ayuda).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}</div>`;
