@@ -53,7 +53,7 @@ pone; banco nexa; sleep 2; orden inicio --es texto volver; sleep 4; es "y Nexa, 
 pone; banco nexa; sleep 2; adb shell am start -a android.settings.SETTINGS > /dev/null; sleep 3; orden inicio --es texto volver; sleep 2; es "también con otra app abierta" "$(casa; esta "${SIEMPRE%%/*}")"
 
 # ── 8. Si se cae en cadena ──
-pone; adb shell run-as $P mkdir -p files; adb shell run-as $P touch files/falla; adb shell am force-stop $P; limpia; for i in 1 2 3 4; do casa 3; done; es "si falla dos veces, abre el inicio sencillo" "$(esta "$SEG" 20)"; foto i19-sencillo; adb logcat -d -s LurvetaOS | grep -a 'se cayó' | grep -ac 'de prueba' | sed 's/^/   caídas antes de parar: /'
+pone; adb shell run-as $P mkdir -p files; adb shell run-as $P touch files/falla; adb shell am force-stop $P; limpia; for i in 1 2 3 4; do casa 3; done; es "si falla dos veces, abre el inicio sencillo" "$(esta "$SEG" 20)"; foto i19-sencillo
 es "y el botón de inicio lo mantiene" "$(casa 3; esta "$SEG")"; toca '^Llamar' 3; es "desde ahí se puede llamar" "$(esta 'dialer')"; casa 3; toca '^Emergencia' 3; foto i20-emergencia; es "la emergencia deja marcado el número del país" "$(ve '1.?2.?3|9.?1.?1|1.?1.?2')"; casa 3; toca '^Todas tus apps' 2; foto i21-sencillo-apps; es "y abrir las apps" "$(ve 'Settings|Ajustes|Configuración')"; casa 3
 adb shell run-as $P rm files/falla; toca '^Intentar otra vez' 4; es "«intentar otra vez» vuelve a Lurveta OS" "$(esta "$YO")"; casa 10
 adb shell run-as $P touch files/falla; adb shell am force-stop $P; for i in 1 2 3 4; do casa 3; done; esta "$SEG" 20 > /dev/null; toca 'Volver a mi inicio' 4; es "y desde el sencillo se vuelve al de siempre" "$(esta "${SIEMPRE%%/*}")"; adb shell run-as $P rm files/falla
