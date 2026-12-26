@@ -23,6 +23,8 @@ import java.io.InputStream;
  */
 final class PuenteGafas {
     private PuenteGafas() {}
+    /** Las gafas quedaron fuera de la 0.7.0 (Jhonatan, 25 dic). Con false no se busca Lurveta OS, no se enlaza y sus órdenes no se entienden. */
+    static final boolean HAY = false;
     static final String APP = "com.lurveta.os"; private static final String TAG = "ManosNexa";
     /** Solo en pruebas: se enlaza aunque la firma no sea la misma, para ver que las gafas también la rechazan. */
     static volatile boolean pruebaSinFirma; private static boolean dicho;
@@ -32,9 +34,9 @@ final class PuenteGafas {
 
     /** Se llama al encender las manos y cuando empieza a oír: si la app de las gafas se instaló después, se enlaza sola. */
     static synchronized void conectar(Context c0, Runnable toque) {
+        if (!HAY) return;
         if (toque != null) alTocar = toque; if (enlazada) return; long a = SystemClock.elapsedRealtime(); if (intento > 0 && a - intento < 20000) return; intento = a; final Context c = c0.getApplicationContext();
         try { c.getPackageManager().getPackageInfo(APP, 0); } catch (Exception e) { return; }
-        if (BuildConfig.PUBLICA) return;                       // en la pública el puente va apagado
         // Por ahí pasa lo que la persona dice y lo que Nexa contesta: solo a la app firmada con la misma llave, no a cualquiera que se llame igual
         if (!mismaFirma(c)) { if (!dicho) Registro.i(TAG, "gafas: Lurveta OS no tiene la misma firma que Nexa; no me conecto"); dicho = true; if (!pruebaSinFirma) return; }
         hilo = new ServiceConnection() {
