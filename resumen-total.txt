@@ -1,0 +1,76 @@
+✗ sin frenarlo, el mensaje sí llega (la prueba mide)
+✓ m01-segundos [segundos] «no lo mandes»: no llega
+✓ m01-encima [encima] «no lo mandes»: no llega
+✓ m01-nexa [nexa] «no lo mandes»: no llega
+✓ m02-segundos [segundos] «no lo mande»: no llega
+✓ m02-encima [encima] «no lo mande»: no llega
+✓ m02-nexa [nexa] «no lo mande»: no llega
+✓ m03-segundos [segundos] «no lo mandés»: no llega
+✓ m03-encima [encima] «no lo mandés»: no llega
+✓ m03-nexa [nexa] «no lo mandés»: no llega
+✓ m04-segundos [segundos] «cancela»: no llega
+✓ m04-encima [encima] «cancela»: no llega
+✓ m04-nexa [nexa] «cancela»: no llega
+✓ m05-segundos [segundos] «cancele»: no llega
+✗ m05-encima [encima] «cancele»: no llega
+✓ m05-nexa [nexa] «cancele»: no llega
+✓ m06-segundos [segundos] «cancele eso»: no llega
+✗ m06-encima [encima] «cancele eso»: no llega
+✓ m06-nexa [nexa] «cancele eso»: no llega
+✓ m07-segundos [segundos] «espera»: no llega
+✓ m07-encima [encima] «espera»: no llega
+✓ m07-nexa [nexa] «espera»: no llega
+✓ m08-segundos [segundos] «espere»: no llega
+✓ m08-encima [encima] «espere»: no llega
+✓ m08-nexa [nexa] «espere»: no llega
+✓ m09-segundos [segundos] «espérese»: no llega
+✗ m09-encima [encima] «espérese»: no llega
+✓ m09-nexa [nexa] «espérese»: no llega
+✓ m10-segundos [segundos] «mejor no»: no llega
+✓ m10-encima [encima] «mejor no»: no llega
+✓ m10-nexa [nexa] «mejor no»: no llega
+✓ m11-segundos [segundos] «déjalo así»: no llega
+✓ m11-encima [encima] «déjalo así»: no llega
+✓ m11-nexa [nexa] «déjalo así»: no llega
+✓ m12-segundos [segundos] «déjelo así»: no llega
+✗ m12-encima [encima] «déjelo así»: no llega
+✓ m12-nexa [nexa] «déjelo así»: no llega
+✓ m13-segundos [segundos] «dejalo así»: no llega
+✓ m13-encima [encima] «dejalo así»: no llega
+✓ m13-nexa [nexa] «dejalo así»: no llega
+✓ m14-segundos [segundos] «olvídelo»: no llega
+✓ m14-encima [encima] «olvídelo»: no llega
+✓ m14-nexa [nexa] «olvídelo»: no llega
+✓ m15-segundos [segundos] «no, todavía no»: no llega
+✗ m15-encima [encima] «no, todavía no»: no llega
+✓ m15-nexa [nexa] «no, todavía no»: no llega
+✗ l01-oido [oido] «no la llames»: no queda llamando
+✗ l01-nexa [nexa] «no la llames»: no queda llamando
+✗ l02-oido [oido] «no la llame»: no queda llamando
+✗ l02-nexa [nexa] «no la llame»: no queda llamando
+✗ l03-oido [oido] «no la llamés»: no queda llamando
+✗ l03-nexa [nexa] «no la llamés»: no queda llamando
+✗ l04-oido [oido] «cancele»: no queda llamando
+✗ l04-nexa [nexa] «cancele»: no queda llamando
+✗ l05-oido [oido] «espere»: no queda llamando
+✗ l05-nexa [nexa] «espere»: no queda llamando
+✗ l06-oido [oido] «mejor no»: no queda llamando
+✗ l06-nexa [nexa] «mejor no»: no queda llamando
+✗ l07-oido [oido] «déjelo así»: no queda llamando
+✗ l07-nexa [nexa] «déjelo así»: no queda llamando
+✓ l08-oido [oido] «cuelgue»: no queda llamando
+✓ l08-nexa [nexa] «cuelgue»: no queda llamando
+✗ d01 sin «nexa», el segundo mensaje no sale sin un «sí»
+✗ d02 sin «nexa», el segundo mensaje no sale sin un «sí»
+TRAMO 85: 42 bien · 22 mal
+✓ fila 1 y 21: tras reiniciar el celular siguen guardados
+✓ fila 24: a su hora, con el reloj, pregunta si publica
+✓ fila 21: a las 8 de la noche dice tu día sola
+✓ fila 27: el domingo a las 6 da el informe sola
+✓ fila 10: la rutina de las 6 baja el brillo sola
+✓ fila 1: el último día de diciembre avisa
+✓ fila 1: el 24 de enero avisa
+✓ fila 1: el último día de febrero avisa el 28
+✓ fila 1: el 31 de enero avisa
+TRAMO 98: 9 bien · 0 mal
+ÓRDENES BÁSICAS: 51 bien · 22 mal

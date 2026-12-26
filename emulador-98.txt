@@ -1,0 +1,178 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 08:40 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAlDu9THxDxldImZf6qCID2NDOESQG5+qRmdkhWrXT1n8iF0v2v4CH9R+NqFPzwc95OxIWdnRHh+51VwRyfwklG0kOJD4BsgNJhtMP5xjndN/KKkX7VlbKbG0GpSSjAL6/q3yB/iIrzNX4i/KaHJsPKZISLQBtMdBXc53Ac9LNcaE1urvBNRJViZHViXNJgoR/+xMDgFchpz05PUuKCV/VNiJek5+imasnxHQc/87KHXsQG2nYue53EYknzUkgwTZPXT7e+RWJvC4tAxaBzVdE0bjLpeq81BcqSGN9fWWo1kLTr2QFE0oU8JlHNikKSw/Xlhf7wnpzK1xgjdjDG2y6KolHPGri5IXAirkocUuwKC83LpunHWDuh06pyqrLhHE+e75ZsDGwUXhnUJc1ZA6xlNkUibZkSsooH58WyzdkmLVXsX/U7leJv9ysh9/BOxbcXwvyyvz0Sl3wlwCE+QvDLo/22cQfA+tGHIhAHPGjxzja4oz0ehZiZOqpdMOx/HZcPUYca+1bkC61yrsob7sYIJYw3VrbJ9/K5+H0dmTl9OJA03dqskxiz44kZNPlmzwcSJ1PhXotS6LIvP+uJdNiWeYYu1X3lYAtdc6iKZJWeDXIhAjPFct+QIJqHQ4GZdFjfb2GoDA5exIeEHYy+SA4UaDip+LrvpwRvOmm9/M2PzNwPtaAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fbd43a01000 as it is in the protected range from 0x7fbca3a00000 to 0x7fbd43c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32198 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'error: fork failed: Out of memory'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== A SU HORA DE VERDAD ===
+al empezar: 2026-12-26_08:42:50
+12-26 08:42:50.666  4559  4581 I ManosNexa: recordatorios: guardado uno que se repite, suena en 2506629 s
+12-26 08:42:50.675  4559  4581 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 08:42:50.676  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:42:50.854  4559  4559 I ManosNexa: panel: dice «Listo. Cada mes, el 24, a las 9:00 de la mañana te recuerdo: pagar railway. No me dijiste la hora, si quieres otra dímela. El próximo es el 24 de enero.»
+12-26 08:42:56.745  4559  4581 I ManosNexa: recordatorios: guardado uno que se repite, suena en 433023 s
+12-26 08:42:56.759  4559  4581 I ManosNexa: paso: (recordatorio: no se registra)
+12-26 08:42:56.761  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:42:57.133  4559  4559 I ManosNexa: panel: dice «Listo. Cada mes, el último día, a las 9:00 de la mañana te recuerdo: pagar la luz. No me dijiste la hora, si quieres otra dímela. El próximo es el jueves.»
+12-26 08:43:01.538  4559  4581 I ManosNexa: creador: dia a las 20:0
+12-26 08:43:01.538  4559  4581 I ManosNexa: paso: Listo, todos los días a las 8 de la noche te digo cómo te fue en Lurveta. Si el día estuvo quieto, no te molesto.
+12-26 08:43:01.540  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:02.508  4559  4559 I ManosNexa: panel: dice «Listo, todos los días a las 8 de la noche te digo cómo te fue en Lurveta. Si el día estuvo quieto, no te molesto.»
+12-26 08:43:07.383  4559  4581 I ManosNexa: creador: semana a las 18:0
+12-26 08:43:07.384  4559  4581 I ManosNexa: paso: Listo, los domingos a las 6 de la tarde te doy el informe de la semana.
+12-26 08:43:07.386  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:07.618  4559  4559 I ManosNexa: panel: dice «Listo, los domingos a las 6 de la tarde te doy el informe de la semana.»
+12-26 08:43:12.771  4559  4581 I ManosNexa: paso: Todos los días, a las 6:00 de la mañana, voy a bajar el brillo. ¿La guardo?
+12-26 08:43:12.775  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:12.977  4559  4559 I ManosNexa: panel: página «una nueva»
+12-26 08:43:12.978  4559  4559 I ManosNexa: panel: dice «Todos los días, a las 6:00 de la mañana, voy a bajar el brillo. ¿La guardo?»
+12-26 08:43:14.631  4559  4581 I ManosNexa: automáticas: guardada (hora), van 1
+12-26 08:43:14.633  4559  4581 I ManosNexa: paso: Listo, la guardé. 
+12-26 08:43:14.633  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:15.079  4559  4559 I ManosNexa: panel: dice «Listo, la guardé.»
+12-26 08:43:20.022  4559  4581 I ManosNexa: paso: Buscando musica.apk
+12-26 08:43:20.107  4559  4581 I ManosNexa: paso: Preparando la publicación de musica.apk
+12-26 08:43:20.251  4559  4581 I ManosNexa: paso: Encontré musica.apk, de 307 kilobytes. Lo publicaría como «Musicor», en la categoría Apps. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo dejo listo para hoy a las 10:43 de la mañana?
+12-26 08:43:20.259  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:20.890  4559  4559 I ManosNexa: panel: dice «Encontré musica.apk, de 307 kilobytes. Lo publicaría como «Musicor», en la categoría Apps. Descripción: Reproductor de música sin conexión, con listas y ecualizador. La saqué del PR número 12 de ana/musicor. Va sin portada. ¿Lo dejo listo para hoy a las 10:43 de la mañana?»
+12-26 08:43:22.190  4559  4581 I ManosNexa: luego: queda para una hora, van 1
+12-26 08:43:22.192  4559  4581 I ManosNexa: paso: Listo, dejo «Musicor» para hoy a las 10:43 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.
+12-26 08:43:22.193  4559  4581 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 08:43:22.825  4559  4559 I ManosNexa: panel: dice «Listo, dejo «Musicor» para hoy a las 10:43 de la mañana. A esa hora te pregunto: sin tu «sí» no sale.»
+12-26 08:43:27.256  4559  4559 I ManosNexa: prueba: repite=mes:24 próxima=2027-01-24 09:00 pendiente=false hecho=false
+12-26 08:43:27.263  4559  4559 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+12-26 08:43:28.606  4559  4559 I ManosNexa: prueba: día a las 1200, informe a las 1080 el día 7, alertas 0
+12-26 08:43:29.816  4559  4559 I ManosNexa: prueba: para más tarde 1
+--- LO QUE DEJÓ PEDIDO ---
+reinició: 2026-12-26_08:44:20, accesibilidad: com.lurveta.nexa/com.lurveta.nexa.ManosNexa
+12-26 08:44:22.729  1559  1559 I ManosNexa: prueba: repite=mes:24 próxima=2027-01-24 09:00 pendiente=false hecho=false
+12-26 08:44:22.730  1559  1559 I ManosNexa: prueba: repite=mes:31 próxima=2026-12-31 09:00 pendiente=false hecho=false
+12-26 08:44:24.249  1559  1559 I ManosNexa: prueba: día a las 1200, informe a las 1080 el día 7, alertas 0
+12-26 08:44:25.743  1559  1559 I ManosNexa: prueba: para más tarde 1
+--- TRAS REINICIAR ---
+alarmas puestas por Nexa tras reiniciar: 6
+reloj en: 2026-12-26_10:41:07
+pasó o se acabó la espera: 2026-12-26_10:43:20
+brillo: 200
+12-26 10:43:20.012  1559  1559 I ManosNexa: luego: llegó la hora de una publicación
+12-26 10:43:20.041  1559  1559 I ManosNexa: panel: hoja «¿Publico «Musicor»?» bajo «Son las 10:43 de la mañana»
+12-26 10:43:20.042  1559  1559 I ManosNexa: panel: dice «Son las 10:43 de la mañana. ¿Publico «Musicor»? Dime sí, o a qué hora.»
+--- PUBLICAR A SU HORA ---
+reloj en: 2026-12-26_19:59:30
+pasó o se acabó la espera: 2026-12-26_20:00:01
+brillo: 200
+12-26 20:00:00.544  1559  1559 I ManosNexa: panel: página «tu día en Lurveta»
+12-26 20:00:00.544  1559  1559 I ManosNexa: panel: dice «Hoy llevas 38 descargas, 12 más que ayer. Lo más visto fue «Focus Timer», con 21 vistas. Tienes 2 comentarios de hoy sin responder.»
+--- TU DIA A SU HORA ---
+reloj en: 2026-12-27_17:59:30
+pasó o se acabó la espera: 2026-12-27_18:00:01
+brillo: 200
+12-27 18:00:00.540  1559  1559 I ManosNexa: panel: página «tu semana en Lurveta»
+12-27 18:00:00.541  1559  1559 I ManosNexa: panel: dice «Tu mejor día fue el jueves, con 52 descargas. En la semana sumaste 210 descargas; la anterior fueron 160. Lo que más descargaron fue «Focus Timer», 134. Te quedan 3 comentarios de esa semana sin responder.»
+--- INFORME DEL DOMINGO ---
+reloj en: 2026-12-28_05:59:30
+pasó o se acabó la espera: 2026-12-28_06:00:18
+brillo: 149
+12-28 06:00:00.016  1559  1559 I ManosNexa: automáticas: toca (hora, 1 cosas)
+12-28 06:00:00.018  1559  1559 I ManosNexa: programada: aviso antes de hacerla
+12-28 06:00:00.026  1559  1559 I ManosNexa: panel: hoja «cuenta tres»
+12-28 06:00:00.026  1559  1559 I ManosNexa: panel: dice «Son las 6:00 de la mañana: voy a bajar el brillo. Di «espera» para frenarlo.»
+12-28 06:00:09.936  1559  1559 I ManosNexa: programada: la hago ahora
+12-28 06:00:17.000  1559  2167 I ManosNexa: paso: Bajé el brillo al 58 por ciento
+12-28 06:00:17.010  1559  2167 I ManosNexa: fin ok=true codigo= pasos=1
+12-28 06:00:17.244  1559  1559 I ManosNexa: panel: dice «Bajé el brillo al 58 por ciento.»
+--- RUTINA A LAS 6 ---
+reloj en: 2026-12-31_08:59:30
+pasó o se acabó la espera: 2026-12-31_09:00:01
+brillo: 200
+12-31 09:00:00.022  1559  1559 I ManosNexa: recordatorios: suena
+12-31 09:00:00.141  1559  1559 I ManosNexa: panel: página «ya es la hora»
+12-31 09:00:00.150  1559  1559 I ManosNexa: panel: dice «Recordatorio: pagar la luz. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+--- ULTIMO DIA DE DICIEMBRE ---
+reloj en: 2027-01-24_08:59:30
+pasó o se acabó la espera: 2027-01-24_09:00:01
+brillo: 200
+01-24 09:00:00.018  1559  1559 I ManosNexa: recordatorios: suena
+01-24 09:00:00.035  1559  1559 I ManosNexa: panel: página «ya es la hora»
+01-24 09:00:00.035  1559  1559 I ManosNexa: panel: dice «Recordatorio: pagar railway. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+--- EL 24 DE ENERO ---
+reloj en: 2027-01-31_08:59:30
+pasó o se acabó la espera: 2027-01-31_09:00:01
+brillo: 200
+01-31 09:00:00.017  1559  1559 I ManosNexa: recordatorios: suena
+01-31 09:00:00.080  1559  1559 I ManosNexa: panel: página «ya es la hora»
+01-31 09:00:00.080  1559  1559 I ManosNexa: panel: dice «Recordatorio: pagar la luz. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+--- EL 31 DE ENERO ---
+reloj en: 2027-02-24_08:59:30
+pasó o se acabó la espera: 2027-02-24_09:00:01
+brillo: 200
+02-24 09:00:00.014  1559  1559 I ManosNexa: recordatorios: suena
+02-24 09:00:00.049  1559  1559 I ManosNexa: panel: página «ya es la hora»
+02-24 09:00:00.053  1559  1559 I ManosNexa: panel: dice «Recordatorio: pagar railway. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+--- EL 24 DE FEBRERO ---
+reloj en: 2027-02-28_08:59:30
+pasó o se acabó la espera: 2027-02-28_09:00:01
+brillo: 200
+02-28 09:00:00.035  1559  1559 I ManosNexa: recordatorios: suena
+02-28 09:00:00.070  1559  1559 I ManosNexa: panel: página «ya es la hora»
+02-28 09:00:00.071  1559  1559 I ManosNexa: panel: dice «Recordatorio: pagar la luz. Di «ya lo pagué», o «en 10 minutos» para más tarde.»
+--- ULTIMO DIA DE FEBRERO ---
+=== fin del tramo 98 ===

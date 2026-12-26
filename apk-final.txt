@@ -1,0 +1,8 @@
+final=si
+version=0.7.0 (20)
+depurable=no
+piezas=no
+claro=no
+huella=44d3fb2b0d9f3a50c44efa4df8d9415a29e94818baba724de5fbae7ef4fcd97b
+sha256=782b30a9a8506d6d21fa4e67efa0ab7d4bd0e3422b53771843fd64b087b30893
+peso=84642464
