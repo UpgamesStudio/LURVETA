@@ -1,0 +1,50 @@
+name: Cámara · arranque
+on: { push: { branches: ['claude/lurveta-os-en-nexa'] } }
+permissions: { contents: read }
+jobs:
+  abre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy: { fail-fast: false, matrix: { regla: [antes, ahora] } }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 22 }
+      - run: |
+          set +e +o pipefail; S=$ANDROID_HOME; I="system-images;android-34;google_apis;x86_64"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          yes | $S/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" "$I" emulator platform-tools > /dev/null
+          O=apps/lurveta-os-mano/src/main/java/com/lurveta/os/OjoMano.java
+          # El emulador no abre el gráfico: aquí «gráfico» trabaja con el normal, mira despacio y falla cuando se le pide
+          python3 - $O ${{ matrix.regla }} <<'P'
+          import sys; p=sys.argv[1]; s=open(p).read()
+          def r(a,b):
+              global s; assert s.count(a)==1,a; s=s.replace(a,b)
+          r('.setDelegate(q)','.setDelegate(Delegate.CPU)')
+          r('try { r = d.detect','try { if (con.equals("gráfico")) { if (android.provider.Settings.Global.getInt(c.getContentResolver(), "mano_mala", 0) == 1) throw new IllegalStateException("prueba"); if (vistas < 5) SystemClock.sleep(3000); } r = d.detect')
+          if sys.argv[2]=='antes': r('if (sano) marca(false);',''); r('marca(true); return prueba(Delegate.CPU, 0)','return prueba(Delegate.CPU, 0)')
+          open(p,'w').write(s)
+          P
+          printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k.p12" -storetype PKCS12 -storepass prueba1 -keypass prueba1 -alias a -keyalg RSA -dname CN=prueba -validity 30 > /dev/null 2>&1
+          export NEXA_KEYSTORE="$RUNNER_TEMP/k.p12" NEXA_KEY_ALIAS=a NEXA_KEYSTORE_PASSWORD=prueba1 NEXA_KEY_PASSWORD=prueba1
+          (cd apps/nexa-android && npm ci --no-audit --no-fund > /dev/null && npm run sync > /dev/null; cd android; chmod +x gradlew; for i in 1 2 3; do ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon -q && break; sleep 20; done)
+          A=$(ls apps/nexa-android/android/app/build/outputs/apk/prueba/release/*.apk); ls -la "$A"; [ -f "$A" ] || exit 1
+          mkdir -p /tmp/af; bash apps/nexa-android/pruebas/apk-final.sh /tmp/af "$(dirname "$A")"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; echo no | $S/cmdline-tools/latest/bin/avdmanager create avd --force -n p --abi google_apis/x86_64 --package "$I" --device pixel_6 | tail -1
+          nohup $S/emulator/emulator -port 5554 -avd p -no-window -noaudio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -camera-back virtualscene -accel on > /tmp/emu.log 2>&1 &
+          D="timeout 60 $S/platform-tools/adb"; $D wait-for-device; for i in $(seq 90); do [ "$($D shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8; $D devices; $D shell getprop sys.boot_completed | grep -q 1 || { tail -30 /tmp/emu.log; exit 1; }
+          $D root; sleep 3; $D wait-for-device
+          N=com.lurveta.nexa; $D install --abi x86_64 -g "$A" | tail -1
+          abre() { $D logcat -c; $D shell am start -S -W -n $N/com.lurveta.os.CamaraManoActivity | grep -E "Error"; sleep 5; $D shell input tap 539 2009; for i in $(seq 40); do $D logcat -d -s LurvetaOS | grep -q "mano: lista" && break; sleep .5; done; echo "  $($D logcat -d -s LurvetaOS | grep -o 'mano: lista.*')"; }
+          nota() { echo "  marca: $($D shell cat /data/data/$N/shared_prefs/mano.xml | grep -oE 'value="[a-z]+"')"; }
+          echo "--- ${{ matrix.regla }}"; $D shell settings delete global mano_mala
+          echo "1 abre y sale enseguida"; abre; nota; $D shell input tap 539 2236; sleep 5; $D shell dumpsys activity activities | grep -m1 -i topResumed | cut -c1-110; nota
+          echo "2 vuelve a abrir, y la app se cierra de golpe"; abre; $D shell kill -9 $($D shell pidof $N); sleep 2; nota
+          echo "3 abre después de la caída"; abre; $D shell input tap 539 2236; sleep 4; nota
+          echo "4 desde cero, el gráfico mira bien y luego falla"; $D shell am force-stop $N; $D shell rm /data/data/$N/shared_prefs/mano.xml; abre; sleep 20; nota; $D shell settings put global mano_mala 1; sleep 12; $D logcat -d -s LurvetaOS | grep -oE "mano: (sigue|no pude mirar).*" | cut -c1-90 | sort | uniq -c; nota; $D shell input tap 539 2236; sleep 5; nota
+          echo "5 abre después de eso"; $D shell settings delete global mano_mala; abre
+          $D logcat -d | grep -E "FATAL|F DEBUG" | head -5
+          pkill -9 qemu; pkill adb; exit 0
