@@ -5,6 +5,7 @@ estado_llamada() { $ADB shell dumpsys telephony.registry | grep -m1 mCallState |
 colgar_si_hay() { [ "$(estado_llamada)" = "mCallState=0" ] || $ADB shell input keyevent KEYCODE_ENDCALL || true; }
 limpia() { gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1; $ADB logcat -c || true; }
 salio() { $ADB logcat -d -s ManosNexa | grep -c 'mensajes: enviado y comprobado\|WAFALSO ENVIADO\|WAFALSO envi'; }
+llego_tarde() { $ADB logcat -d -s ManosNexa | awk '/mensajes: enviado y comprobado/{e=1} /prueba: dicho/{exit !e} END{exit !e}'; }
 preparar
 n=0
 for c in "Mamita:3005550101" "Nati:3005550103" "Marta:3005550104"; do
@@ -20,6 +21,8 @@ decir 'nexa dile a mamita que ya voy' 1; espera_n 'mensajes: enviado y comprobad
 # 1. En los tres segundos, sin decir «nexa»
 for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olvídelo' 'pare' 'bórrelo' 'no era para ella' 'aguantá' 'nada, nada' 'uy no' 'ya no importa' 'bueno, ya no importa' 'ya no hace falta' 'no importa ya' 'ya qué' 'no más'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'fin ok' 1 12; sleep 5
+  # El emulador se congela a veces y la frase llega cuando ya se envió: eso no mide si la entiende, así que se dice otra vez, una sola
+  if [ "$(salio)" != 0 ] && llego_tarde; then echo "«$x» llegó tarde, ya se había enviado: la digo otra vez"; limpia; decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'fin ok' 1 12; sleep 5; fi
   echo "cuenta atrás, «$x»: salió $(salio), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"; limpia
 done
 echo "--- CUENTA ATRAS ---"
@@ -65,10 +68,12 @@ for c in "Carlos Policia:3005550103" "Rosa:3005550701" "Rosa:3105554402"; do
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${c%%:*}'" || true
   $ADB shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${c##*:} --bind data2:i:2" || true
 done
-$ADB shell "content insert --uri content://com.android.contacts/aggregation_exceptions --bind type:i:2 --bind raw_contact_id1:i:$((n-1)) --bind raw_contact_id2:i:$n" || $ADB shell "content update --uri content://com.android.contacts/aggregation_exceptions --bind type:i:2 --bind raw_contact_id1:i:$((n-1)) --bind raw_contact_id2:i:$n" || true
+sleep 2; for i in 1 2 3; do $ADB shell "content update --uri content://com.android.contacts/aggregation_exceptions --bind type:i:2 --bind raw_contact_id1:i:$((n-1)) --bind raw_contact_id2:i:$n" || true; sleep 2; [ "$($ADB shell content query --uri content://com.android.contacts/contacts --projection display_name | grep -c 'display_name=Rosa')" -ge 2 ] && break; done
 echo "contactos llamados Rosa: $($ADB shell content query --uri content://com.android.contacts/contacts --projection display_name | grep -c 'display_name=Rosa')"
 suena() { for i in $(seq 1 14); do [ "$(estado_llamada)" = "mCallState=2" ] && break; sleep 1; done; estado_llamada; }
 limpia; decir 'nexa llama a la mamá de Juan' 1; espera_n 'fin ok' 1 20; sleep 4; echo "la mamá de Juan: $(estado_llamada)"; marca 'LA MAMA DE JUAN' "$P" 20; colgar_si_hay; limpia
-decir 'nexa llama a Rosa' 1; espera_n 'terminado en' 1 25; sleep 1; foto e43-02-dos-rosas; espera_n 'panel: escuchando' 1 20; echo "dos Rosas, antes de escoger: $(estado_llamada)"; gancho "--es oido 'la que termina en 4402'" 0; echo "dos Rosas, escogió: $(suena)"; marca 'DOS ROSAS' "$P" 30; colgar_si_hay; sleep 2; limpia
+decir 'nexa llama a Rosa' 1; espera_n 'terminado en' 1 25; sleep 1; foto e43-02-dos-rosas; espera_n 'panel: escuchando' 1 20; echo "dos Rosas, antes de escoger: $(estado_llamada)"; [ "$(estado_llamada)" = "mCallState=0" ] && gancho "--es oido 'la que termina en 4402'" 0; echo "dos Rosas, escogió: $(suena)"; marca 'DOS ROSAS' "$P" 30; colgar_si_hay; sleep 2; limpia
+# …y con una llamada andando, lo que se oiga sin «nexa» es para esa persona: no es una orden
+decir 'nexa llama a Nati' 0; echo "charla en la llamada, marcó: $(suena)"; sleep 2; $ADB logcat -c || true; gancho "--es oido 'abre la calculadora y mira cuánto da'" 8; echo "charla en la llamada, hizo: $($ADB logcat -d -s ManosNexa | grep -c 'fin ok\|paso:')"; marca 'CHARLA EN LLAMADA' "$P|en una llamada" 20; colgar_si_hay; sleep 2; limpia
 decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; sleep 1; echo "Carlos, mientras avisa: $(estado_llamada)"; echo "Carlos, sin frenar: $(suena)"; marca 'CARLOS' "$P" 30; colgar_si_hay; sleep 2; limpia
 decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; espera_n 'panel: escuchando' 1 12; gancho "--es oido 'no, ese no'" 5; echo "Carlos, frenado: $(estado_llamada)"; marca 'CARLOS NO' "$P" 30; colgar_si_hay; limpia

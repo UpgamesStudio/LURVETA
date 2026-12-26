@@ -600,6 +600,7 @@ public class ManosNexa extends AccessibilityService {
             JSONArray hechos = new JSONArray();
             boolean bien = true;
             String mensaje = "";
+            java.util.List<String> faltan = new ArrayList<>(); int hechas = 0; faltaPermiso = "";
             // Con la pantalla apagada o bloqueada: lo que no necesita desbloquear se hace igual; lo demás enciende, desbloquea
             // si puede y, si no, queda guardado para hacerlo apenas la persona desbloquee
             despierto = false;
@@ -672,10 +673,19 @@ public class ManosNexa extends AccessibilityService {
                     hechos.put(h.json());
                     burbuja(h);
                     bien = h.ok;
+                    // Corriendo sola, lo que pide un permiso no tumba lo demás ni abre su pantalla: se sigue y se cuenta al final
+                    if (!faltaPermiso.isEmpty()) { faltan.add(faltaPermiso); faltaPermiso = ""; bien = true; } else if (h.ok) hechas++;
                 }
             } catch (Exception e) {
                 bien = false; mensaje = "Algo falló al usar el teléfono.";
                 Registro.w(TAG, "fallo", e);
+            }
+            if (!faltan.isEmpty() && mensaje.isEmpty()) {
+                String falta = Plan.sinPermiso(faltan);
+                RecordatoriosNexa.notificar(this, "Me falta un permiso", falta, "", false);
+                // Si no hay quien la oiga, se dice cuando desbloquee; el aviso ya quedó puesto
+                if (!pantallaLista() || callado()) { faltoDecir = falta; decirAlTerminar = false; }
+                if (bien) { bien = false; mensaje = (hechas > 0 ? "Hice lo demás. " : "") + falta; }
             }
             terminar(bien, "", mensaje, hechos);
         }
@@ -1835,8 +1845,17 @@ public class ManosNexa extends AccessibilityService {
     }
     private volatile String esperaPregunta = "";
 
+    /** Lo que corre nadie lo acaba de pedir: una rutina o algo programado a su hora. Ahí no se abre la pantalla de un permiso. */
+    private volatile boolean sola, arrancaSola;
+    private volatile String faltaPermiso = "", faltoDecir = "";
+    private Hecho sinPermiso(String tipo, String que) {
+        faltaPermiso = que; Registro.i(TAG, "programada: falta un permiso para " + que + "; no abro su pantalla");
+        return new Hecho(tipo, false, Plan.sinPermiso(java.util.Collections.singletonList(que)));
+    }
+
     private void empezar() {
         ordenesVistas++;
+        sola = arrancaSola; arrancaSola = false;
         ocupado = true;
         parar = false;
         ultimo = "";
@@ -2969,6 +2988,7 @@ public class ManosNexa extends AccessibilityService {
         // insistir en el PIN, y lo demás que había para contar espera a que acabe
         if (abriendo) { Registro.i(TAG, "desbloqueo: lo abrió la persona"); java.util.concurrent.CountDownLatch l = oyendoSecreto; if (l != null) l.countDown(); ui.postDelayed(() -> { if (pantallaLista()) alDesbloquear(); }, 15000); return; }
         solas.desbloqueo();
+        final String falto = faltoDecir; if (!falto.isEmpty()) { faltoDecir = ""; ui.postDelayed(() -> decirCuandoPueda(falto), 2500); }
         EncargosNexa.alVolver(this); CreacionesNexa.alVolver(this); CreadorNexa.alVolver(this); LuegoNexa.alVolver(this); DiaNexa.alVolver(this); PaseNexa.alVolver(this);
         // 0.6, punto 41: lo urgente que llegó con el celular bloqueado se cuenta entero ahora; si no, el resumen que quedó
         String u = urgenteEspera;
@@ -3163,43 +3183,105 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "abrir: no quedó delante (" + abierta + "; está " + paqueteActivo() + ")"); return false;
     }
     private static final java.util.regex.Pattern NO_CARGO = java.util.regex.Pattern.compile("(?i)err_[a-z_]{4,}|(?:no hay|sin|no) (?:conexi[oó]n a )?internet|can.t be reached|no se puede acceder a este sitio|webpage not available|p[aá]gina web no disponible");
-    /** Una página pedida al navegador: 2, su dirección está a la vista y cargó; 1, el navegador está delante pero no se ve la página (bienvenida, sin internet); 0, ni eso. */
-    int pagina(String url) {
+    /**
+     * ¿La página pedida ya está a la vista? 0: ni el navegador; 1: el navegador sí, la página no; 2: se ve; 3: sigue cargando; 4: el sitio ya se ve,
+     * pero no lo que se pidió (`titulo`). «Se ve» es que tiene contenido, no la tapa la portada del sitio y está pintada, dos veces seguidas.
+     */
+    int pagina(String url, String titulo) { return pagina(url, titulo, 6500, -1); }
+    private int pagina(String url, String titulo, long tope, int orden) {
         String casa = Uri.parse(url).getHost(); if (casa == null) return 0; casa = casa.replaceFirst("^www\\.", ""); String nav = "";
-        try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin navegador */ }
-        boolean delante = false, vista = false; for (int k = 0; k < 24 && !parar; k++) {
-            String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; boolean dir = false, mal = false;
+        try { ResolveInfo r = getPackageManager().resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY); if (r != null) nav = r.activityInfo.packageName; } catch (Exception ignorada) { /* sin saber cuál es */ }
+        final long t0 = SystemClock.uptimeMillis(); long desde = 0, portada = 0, finPortada = 0, sinTitulo = 0; boolean delante = false, vista = false, vieja = false, primera = true; int bien = 0, fuera = 0;
+        for (;;) {
+            long ya = SystemClock.uptimeMillis();
+            if (parar || orden >= 0 && ordenesVistas != orden) return -1;
+            if (ya - (desde > 0 ? desde : t0) > (desde > 0 ? tope : 9500)) break;
+            String p = paqueteActivo(); if (p.equals(nav) || !p.matches(NO_ES_APP) && !p.equals("android")) { delante = true; fuera = 0; boolean dir = false, mal = false;
                 for (Nodo n : leer()) { String t = n.texto + " " + n.desc; if ((n.id.matches(".*(?:url|location|address|omnibox|toolbar).*") || t.length() < 200) && t.toLowerCase(java.util.Locale.ROOT).contains(casa)) dir = true; if (NO_CARGO.matcher(t).find()) mal = true; }
-                if (dir && !mal && k > 1) { vista = true; if (cargada(nav)) return 2; } }
-            dormir(400);
+                if (dir && !mal) {
+                    vista = true; if (desde == 0) desde = ya;
+                    int c = cargada(nav, casa, titulo);
+                    if (c == PORTADA) { if (portada == 0) portada = ya; finPortada = 0; } else if (portada > 0 && finPortada == 0) finPortada = ya;
+                    // Ya cargada apenas sale el navegador: puede ser la pestaña de antes, con la misma dirección. No cuenta hasta verla cambiar, o cinco segundos
+                    if (primera) { primera = false; vieja = c == LISTA || c == SIN_TITULO; } else if (c != LISTA && c != SIN_TITULO) vieja = false;
+                    if (vieja && ya - desde < 5000) c = VACIA;
+                    if (c == SIN_TITULO) { if (sinTitulo == 0) sinTitulo = ya; if (ya - sinTitulo > 4000) return 4; } else sinTitulo = 0;
+                    bien = c == LISTA ? bien + 1 : 0;
+                    if (bien >= 2) { Registro.i(TAG, "abrir: la página se ve, a los " + (ya - desde) + " ms" + (portada > 0 ? "; la portada duró " + (finPortada - portada) + " ms" : "; sin portada")); return 2; }
+                } else bien = 0;
+            } else if (orden >= 0 && ++fuera >= 4) return -1;      // se fue a otra cosa: ya no se le cuenta
+            dormir(bien > 0 ? 700 : 400);
         }
-        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return 3; }
+        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return sinTitulo > 0 ? 4 : 3; }
         Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
     }
-    /** ¿La página ya trae algo adentro? Mientras carga, Chrome muestra la dirección encima de una página vacía o su barra de avance. Los que no son de esa familia no lo dejan ver: vale la dirección. */
-    private boolean cargada(String nav) {
-        if (nav.matches(".*(?:mozilla|firefox|focus|duckduckgo).*")) return true;
+    private static final int VACIA = 0, PORTADA = 1, SIN_TITULO = 2, LISTA = 3;
+    /** Lo que dice la portada de carga de Lurveta mientras tapa la página: por dentro la página puede tener ya sus textos. */
+    private static final java.util.regex.Pattern DE_PORTADA = java.util.regex.Pattern.compile("(?i)\\s*(?:la nube de contenido|conectando con el servidor\\W*|el servidor puede tardar.{0,20})\\s*");
+    /** ¿Qué se ve de la página? Mientras carga, Chrome muestra la dirección encima de una página vacía o su barra de avance. Los que no son de esa familia no lo dejan ver: vale la dirección. */
+    private int cargada(String nav, String casa, String titulo) {
+        if (nav.matches(".*(?:mozilla|firefox|focus|duckduckgo).*")) return LISTA;
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>(); AccessibilityNodeInfo r = raizDeApp(); if (r != null) cola.add(r);
-        boolean web = false; int adentro = 0;
+        int adentro = 0; Rect donde = null;
         ArrayDeque<AccessibilityNodeInfo> pag = new ArrayDeque<>();
         for (int n = 0; !cola.isEmpty() && n < 400; n++) {
             AccessibilityNodeInfo x = cola.poll();
-            if (s(x.getViewIdResourceName()).endsWith("progress") && x.isVisibleToUser()) return false;
-            if (s(x.getClassName()).endsWith("WebView")) { web = true; pag.add(x); continue; }
+            if (s(x.getViewIdResourceName()).endsWith("progress") && x.isVisibleToUser()) return VACIA;
+            if (s(x.getClassName()).endsWith("WebView")) { if (donde == null) { donde = new Rect(); x.getBoundsInScreen(donde); } pag.add(x); continue; }
             for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) cola.add(h); }
         }
-        if (!web) return false;
-        for (int n = 0; !pag.isEmpty() && n < 200; n++) {
-            AccessibilityNodeInfo x = pag.poll();
-            if (n > 0 && (!s(x.getText()).isEmpty() || !s(x.getContentDescription()).isEmpty() || s(x.getClassName()).endsWith("Button") || s(x.getClassName()).endsWith("Image")) && ++adentro >= 2) return true;
+        if (donde == null) return VACIA;
+        String busca = norma(titulo == null ? "" : titulo).trim(); if (busca.length() > 24) busca = busca.substring(0, 24); boolean esta = busca.isEmpty(), deCasa = casa.endsWith("lurveta.com");
+        for (int n = 0; !pag.isEmpty() && n < 600; n++) {
+            AccessibilityNodeInfo x = pag.poll(); String t = s(x.getText()), d = s(x.getContentDescription());
+            if (deCasa && x.isVisibleToUser() && (DE_PORTADA.matcher(t).matches() || DE_PORTADA.matcher(d).matches())) return PORTADA;
+            if (n > 0 && (!t.isEmpty() || !d.isEmpty() || s(x.getClassName()).endsWith("Button") || s(x.getClassName()).endsWith("Image"))) adentro++;
+            if (!esta && n > 0 && x.isVisibleToUser() && norma(t + " " + d).contains(busca)) esta = true;
             for (int i = 0; i < x.getChildCount(); i++) { AccessibilityNodeInfo h = x.getChild(i); if (h != null) pag.add(h); }
         }
-        return false;
+        if (adentro < 2 || !pintada(donde)) return VACIA;
+        return esta ? LISTA : SIN_TITULO;
     }
-    /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. */
-    String paginaDicha(String url, String que, String donde) {
-        int v = pagina(url); return v == 2 ? "Abrí " + que + " " + donde : v == 3 ? "Estoy abriendo " + que + " " + donde + ". Todavía está cargando" : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "") .trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
+    /** ¿Hay algo dibujado ahí, o es una pantalla de un solo color? Los textos llegan antes que el dibujo. Se mira en memoria una franja de la izquierda (lejos de la burbuja) y no se guarda. Si Android no da la imagen, vale lo leído. */
+    private boolean pintada(final Rect donde) {
+        if (Build.VERSION.SDK_INT < 30 || vetadaALaVista()) return true;
+        final boolean[] hay = { true }; final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
+        try {
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
+                @Override public void onSuccess(ScreenshotResult f) {
+                    try {
+                        android.hardware.HardwareBuffer hb = f.getHardwareBuffer(); android.graphics.Bitmap duro = android.graphics.Bitmap.wrapHardwareBuffer(hb, f.getColorSpace());
+                        if (duro != null) {
+                            android.graphics.Bitmap b = duro.copy(android.graphics.Bitmap.Config.ARGB_8888, false); duro.recycle();
+                            int w = b.getWidth(), a = Math.max(0, donde.top), z = Math.min(b.getHeight(), donde.bottom), x0 = Math.max(0, donde.left) + w * 3 / 100, x1 = Math.min(w, donde.left + w * 32 / 100);
+                            if (z - a > 200 && x1 - x0 > 40) {
+                                java.util.Map<Integer, Integer> cuenta = new java.util.HashMap<>(); int total = 0, mas = 0;
+                                for (int i = 0; i < 48; i++) for (int k = 0; k < 160; k++) { int c = b.getPixel(x0 + (x1 - x0) * i / 48, a + (z - a) * k / 160), q = (c >> 5 & 7) | (c >> 13 & 7) << 3 | (c >> 21 & 7) << 6; int v = cuenta.merge(q, 1, Integer::sum); if (v > mas) mas = v; total++; }
+                                hay[0] = total - mas >= total * 6 / 1000;
+                            }
+                            b.recycle();
+                        }
+                        hb.close();
+                    } catch (Throwable t) { Registro.w(TAG, "abrir: no se pudo mirar si está pintada", t); }
+                    listo.countDown();
+                }
+                @Override public void onFailure(int codigo) { listo.countDown(); }
+            });
+            listo.await(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Throwable t) { Registro.w(TAG, "abrir: no se pudo mirar si está pintada", t); }
+        return hay[0];
     }
+    /** Lo que se dice tras pedirle una página al navegador: «Abrí» solo si está a la vista. Si tarda, «Todavía está cargando» una vez, y «Abrí» cuando cargue. */
+    String paginaDicha(String url, String que, String donde) { return paginaDicha(url, que, donde, ""); }
+    String paginaDicha(final String url, final String que, final String donde, final String titulo) {
+        int v = pagina(url, titulo);
+        if (v == 3) { final int orden = ordenesVistas; new Thread(() -> {
+            int w = pagina(url, titulo, 45000, orden); if (w < 0) { Registro.i(TAG, "abrir: ya va en otra cosa, no le cuento de la página"); return; }
+            decirCuandoPueda(w == 2 ? "Abrí " + que + " " + donde + "." : w == 4 ? sinLoPedido(que, donde) + "." : "La página de " + que + " no terminó de cargar. Puede ser la conexión.");
+        }, "nexa-pagina").start(); }
+        return v == 2 ? "Abrí " + que + " " + donde : v == 3 ? "Estoy abriendo " + que + " " + donde + ". Todavía está cargando" : v == 4 ? sinLoPedido(que, donde) : v < 0 ? "Lo dejé ahí" : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "").trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";
+    }
+    private static String sinLoPedido(String que, String donde) { return "Lurveta ya cargó, pero no veo " + que + " en la página"; }
 
     // ── Los límites de la versión pública (Limites.java, aprobados el 25 de diciembre de 2026) ─────────────────────
     private volatile String pensada = "";           // lo que la persona pidió, mientras Nexa piensa los pasos
@@ -6169,6 +6251,7 @@ public class ManosNexa extends AccessibilityService {
      * e intenta encenderlo; después pone el brillo en manual y lo ajusta.
      */
     private Hecho brillo(JSONObject a) {
+        if (!Settings.System.canWrite(this) && sola) return sinPermiso("brillo", a.has("nivel") ? "cambiar el brillo" : norma(a.optString("direccion", "subir")).startsWith("sub") ? "subir el brillo" : "bajar el brillo");
         if (!Settings.System.canWrite(this)) {
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY));
@@ -6775,7 +6858,8 @@ public class ManosNexa extends AccessibilityService {
             hiloDesde = SystemClock.uptimeMillis();
             conversa.dijo(hiloDesde, "(programada) " + texto, "programada", null);
             Registro.i(TAG, "programada: la hago ahora");
-            if (!ordenar(pasos)) { decirAlTerminar = false; RecordatoriosNexa.notificar(this, "Pendiente: " + texto, "Era la hora de " + texto + " y no pude empezar. No lo hice.", "", false); }
+            arrancaSola = true;
+            if (!ordenar(pasos)) { arrancaSola = false; decirAlTerminar = false; RecordatoriosNexa.notificar(this, "Pendiente: " + texto, "Era la hora de " + texto + " y no pude empezar. No lo hice.", "", false); }
         };
         final Runnable decidir = () -> { if (decidido[0]) return; decidido[0] = true; if (programadaFrenada) frenarProgramada(texto); else ui.post(hacer[0]); };
         programadaFrenada = false;
@@ -7142,6 +7226,7 @@ public class ManosNexa extends AccessibilityService {
     private Hecho publicar(String orden, String archivo, long cuando) {
         if (cuando > 0) { Hecho falta = OfertaNexa.antes(this, "publicar", "publicar_luego"); if (falta != null) return falta; }
         publicacion = null;
+        if (!veArchivos() && sola) return sinPermiso("publicar", "buscar el archivo para publicarlo");
         if (!veArchivos() && Build.VERSION.SDK_INT >= 30) {
             // Para encontrar un archivo por su nombre hace falta «Acceso a todos los archivos»: se abre su pantalla y se enciende
             try {

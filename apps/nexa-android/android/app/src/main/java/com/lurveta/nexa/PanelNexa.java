@@ -561,6 +561,8 @@ final class PanelNexa {
             }
             // Con una llamada andando, un «cuelgue» sin «nexa» puede ser para quien está al otro lado: solo cuelga si se lo dijeron a ella
             if (!t.isEmpty() && !suToque && alOir == null && tocarHoja == null && (enLlamada() || s.marcando()) && EscuchaNexa.orden(t) == null && Callar.cuelga(t)) { Registro.i(TAG, "panel: en una llamada y sin «nexa», «cuelga» puede ser para la otra persona"); return; }
+            // …y lo demás que se oiga ahí tampoco es una orden: es la conversación con esa persona. Solo pasa un pedido de ayuda, o la respuesta a algo que Nexa preguntó
+            if (!t.isEmpty() && !suToque && alOir == null && tocarHoja == null && !oyePregunta && !s.esperaRespuesta() && !EmergenciaNexa.enCurso && (enLlamada() || s.marcando()) && EscuchaNexa.orden(t) == null && !Socorro.urgente(t)) { Registro.i(TAG, "panel: en una llamada y sin «nexa», no lo tomo como orden"); return; }
             // 0.7.0: «no, llame a la policía» dicho en la cuenta atrás de otra cosa: esa cosa no se hace, y la ayuda se atiende. Antes solo se oía el «no»
             if (!t.isEmpty() && (alOir != null || tocarHoja != null) && !EmergenciaNexa.enCurso && !s.confirmaAyuda && !(s.emergencia != null && s.emergencia.preguntoLaLinea()) && Socorro.urgente(t)) {
                 Registro.i(TAG, "panel: pidió ayuda encima de otra cosa, eso no se hace"); final Oido r = alOir != null ? alOir : tocarHoja; alOir = null; tocarHoja = null; sinTonoFin = false; cortado = null; trasCortado = null; r.dicho("cancela"); enviar(t, false); return;

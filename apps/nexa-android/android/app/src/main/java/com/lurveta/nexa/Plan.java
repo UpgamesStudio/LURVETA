@@ -12,6 +12,12 @@ import java.util.Map;
 final class Plan {
     private Plan() {}
 
+    /** Lo que no se hizo en algo que corría solo por falta de un permiso: «No pude bajar el brillo ni publicar, me falta un permiso». */
+    static String sinPermiso(java.util.List<String> que) {
+        java.util.List<String> l = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(que));
+        return "No pude " + String.join(" ni ", l) + (l.size() > 1 ? ", me faltan permisos." : ", me falta un permiso.");
+    }
+
     /** Los tipos que esta versión ejecuta por un camino directo. Se mandan al servidor para que no use otros. */
     static final String[] ACCIONES = {
         "abrir_app", "buscar", "elegir", "video", "musica", "media", "chat", "whatsapp", "llamar", "colgar", "brillo", "volumen", "bloquear", "apagar",

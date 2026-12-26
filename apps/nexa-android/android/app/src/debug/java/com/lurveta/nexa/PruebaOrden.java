@@ -515,7 +515,7 @@ public class PruebaOrden extends BroadcastReceiver {
             if (m == null) { Log.i("ManosNexa", "prueba: manos apagadas"); return; }
             // La conversación por voz, sin micrófono: lo que el panel «oye» llega por adb
             if (i.hasExtra("oido_prueba")) { PanelNexa.pruebaOido = "1".equals(i.getStringExtra("oido_prueba")); Log.i("ManosNexa", "prueba: lo oído llega por adb=" + PanelNexa.pruebaOido); return; }
-            if (i.hasExtra("oido")) { m.oidoDePrueba(i.getStringExtra("oido"), false); return; }
+            if (i.hasExtra("oido")) { Log.i("ManosNexa", "prueba: dicho"); m.oidoDePrueba(i.getStringExtra("oido"), false); return; }
             // Tocar un botón de la tarjeta que Nexa tiene puesta sobre otras apps (por lo que vale decir: «listo», «repite»…)
             if (i.hasExtra("boton")) { m.botonDePrueba(i.getStringExtra("boton")); return; }
             // El dial de media luna: abrirlo como tocando la burbuja, llevar la burbuja a un lado, activar una opción como TalkBack

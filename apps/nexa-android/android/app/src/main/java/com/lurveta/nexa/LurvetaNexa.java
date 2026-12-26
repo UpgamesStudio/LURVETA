@@ -174,7 +174,7 @@ final class LurvetaNexa {
         }
         if (!id.matches("[0-9a-fA-F]{24}")) return no("No encontré esa publicación para abrirla.");
         String url = "https://lurveta.com/?id=" + id; m.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        return di(m.paginaDicha(url, nombre.isEmpty() ? "la publicación" : "«" + nombre + "»", "en Lurveta") + ".");
+        return di(m.paginaDicha(url, nombre.isEmpty() ? "la publicación" : "«" + nombre + "»", "en Lurveta", nombre) + ".");
     }
 
     // ── Responder y escribir ────────────────────────────────────────────────────

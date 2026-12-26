@@ -115,6 +115,7 @@ public class PlanPrueba {
         ok("el servidor no puede crear ni borrar rutinas", !Plan.validar(plan(p("tipo", "rutina_crear", "nombre", "x")), "crea una rutina").vale() && !Plan.validar(plan(p("tipo", "rutina_borrar", "nombre", "x")), "borra la rutina x").vale());
         ok("responder pedido sí", Plan.validar(plan(p("tipo", "responder", "texto", "ya voy")), "respóndele que ya voy").vale());
         for (String t : Plan.ACCIONES) ok("«" + t + "» está en la tabla de campos", !"una acción que no conozco: ".concat(t).equals(Plan.validar(plan(p("tipo", t)), "envía llama publica escribe apaga el celular").motivo));
+        ok("lo que falta por un permiso se dice sin repetir", Plan.sinPermiso(java.util.Arrays.asList("bajar el brillo", "bajar el brillo")).equals("No pude bajar el brillo, me falta un permiso.") && Plan.sinPermiso(java.util.Arrays.asList("bajar el brillo", "buscar el archivo para publicarlo")).equals("No pude bajar el brillo ni buscar el archivo para publicarlo, me faltan permisos."));
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }
