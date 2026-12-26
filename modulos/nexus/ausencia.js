@@ -55,13 +55,13 @@ const EsquemaPendiente = new mongoose.Schema({ usuario: { type: String, required
     { collection: 'nexa_avisos_pendientes', timestamps: false });
 EsquemaPendiente.index({ vence: 1 }, { expireAfterSeconds: 0 });
 const Pendiente = () => mongoose.models.NexaAvisoPendiente || mongoose.model('NexaAvisoPendiente', EsquemaPendiente);
-const REINTENTOS = { ms: [5e3, 30e3, 2 * 60e3, 10 * 60e3, 30 * 60e3], vence: 6 * 3600e3 }, enMarcha = new Set();   // un solo intento en marcha por persona
+const REINTENTOS = { ms: [5e3, 30e3, 2 * 60e3, 10 * 60e3, 30 * 60e3], vence: 6 * 3600e3 }, ESPERA_AVISO = { ms: 2000 }, enMarcha = new Set();   // un solo intento en marcha por persona
 const soloUno = p => p.catch(e => { if (e?.code !== 11000) throw e; });
 async function reintentar({ k, _id, usuario, avisar, yaSalio = () => false, i = 0, ya = false }) {
     if (enMarcha.has(k)) return;
-    enMarcha.add(k);
+    enMarcha.add(k).add(String(_id));   // el _id también, para que retomar() no repita uno que ya está en marcha
     if (!ya) await Pendiente().create({ _id, usuario, tipo: 'urgente', intentos: 0, vence: new Date(Date.now() + REINTENTOS.vence) }).catch(() => {});
-    const fin = () => { enMarcha.delete(k); return Pendiente().deleteOne({ _id }).catch(() => {}); };
+    const fin = () => { enMarcha.delete(k); enMarcha.delete(String(_id)); return Pendiente().deleteOne({ _id }).catch(() => {}); };
     const otra = (n, ms) => setTimeout(async () => {
         if (yaSalio()) return fin();
         try { await avisar(); return fin(); } catch (_) { /* sigue */ }
@@ -204,21 +204,25 @@ async function responder(dueno, persona) {
     let respuesta = callado ? null : r.respuesta;
     // Con una frase de ayuda clara, el texto aprobado no cambia: «Le estoy avisando a… ahora mismo»
     const yaAvisado = r.fijo ? r.respuesta : `${Atender.AVISADO[v.voz](v.dueno, v.voz === 'familia' ? v.nombre : '')} ${Atender.emergenciaTxt(v.neutro)}`;
-    if (r.urgente && respuesta && a.avisados.includes(persona)) respuesta = yaAvisado;
-    if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !a.avisados.includes(persona)) {
+    const avisado = a.avisados.includes(persona);
+    // Quien escribe solo lee que se le está avisando al dueño si ese aviso ya quedó hecho
+    if (respuesta && r.urgente && (avisado || (r.ayuda && avisada))) respuesta = yaAvisado;
+    else if (respuesta && avisado && r.sinAviso) respuesta = r.sinAviso;
+    if (r.ayuda ? Date.now() - avisada >= CADA_AYUDA.ms : r.aviso && !avisado) {
         const urgente = !!r.urgente, _id = new mongoose.Types.ObjectId();
+        let salio = false;
         const avisar = async () => {
             await soloUno(Notificacion.create({ _id, destinatario: dueno, emisor: persona, tipo: 'sistema', itemId: urgente ? 'nexa-ausencia:urgente' : 'nexa-ausencia:hablar',
                 itemTitle: urgente ? `Nexa: @${persona} dice que es urgente` : `Nexa: @${persona} quiere hablar contigo`, mensaje: '' }));
+            salio = true;
             if (r.ayuda) { if (avisosAyuda.size > 5000) avisosAyuda.clear(); avisosAyuda.set(k, Date.now()); }
             await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { avisados: persona } }).catch(() => {});
         };
-        const creada = await avisar().then(() => true).catch(() => false);
-        if (!creada && urgente) reintentar({ k, _id, usuario: dueno, avisar, yaSalio: () => (avisosAyuda.get(k) || 0) > avisada });
-        if (creada) {
-            // «Ya le avisé» solo cuando el aviso quedó creado
-            if (urgente && respuesta) respuesta = yaAvisado;
-        }
+        // Primero el aviso y después la respuesta. Si el aviso falla o tarda, la persona no espera: se le contesta sin prometerlo
+        let reloj; await Promise.race([avisar().catch(() => {}), new Promise(ok => { reloj = setTimeout(ok, ESPERA_AVISO.ms); })]); clearTimeout(reloj);
+        if (!salio && urgente) reintentar({ k, _id, usuario: dueno, avisar, yaSalio: () => salio || (avisosAyuda.get(k) || 0) > avisada });
+        if (respuesta && !salio) respuesta = r.sinAviso || r.respuesta;
+        else if (respuesta && urgente) respuesta = yaAvisado;   // «Ya le avisé» solo cuando el aviso quedó creado
     }
     if (r.calla || r.motivo === 'pidió que no le escriban') await NexaAusencia().updateOne({ usuario: dueno }, { $addToSet: { callados: persona } });
     if (respuesta) {
@@ -228,4 +232,4 @@ async function responder(dueno, persona) {
     anotar(dueno, persona, { quiso: r.motivo || r.resumen, lediji: respuesta || '', urgente: r.urgente });
 }
 
-module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, REINTENTOS, retomar, Pendiente, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };
+module.exports = { configurar, poner, apagar, estado, encendida, entregarResumen, alRecibir, turno, ESPERA, CADA_AYUDA, REINTENTOS, ESPERA_AVISO, retomar, Pendiente, POR_HORA, NexaAusencia, _activas: activas, _resumenes: resumenes };
