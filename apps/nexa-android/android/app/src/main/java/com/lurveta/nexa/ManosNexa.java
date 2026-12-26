@@ -3277,6 +3277,7 @@ public class ManosNexa extends AccessibilityService {
         int v = pagina(url, titulo);
         if (v == 3) { final int orden = ordenesVistas; new Thread(() -> {
             int w = pagina(url, titulo, 45000, orden); if (w < 0) { Registro.i(TAG, "abrir: ya va en otra cosa, no le cuento de la página"); return; }
+            Registro.i(TAG, "abrir: le cuento " + (w == 2 ? "que ya abrió" : w == 4 ? "que no está lo pedido" : "que no terminó de cargar"));
             decirCuandoPueda(w == 2 ? "Abrí " + que + " " + donde + "." : w == 4 ? sinLoPedido(que, donde) + "." : "La página de " + que + " no terminó de cargar. Puede ser la conexión.");
         }, "nexa-pagina").start(); }
         return v == 2 ? "Abrí " + que + " " + donde : v == 3 ? "Estoy abriendo " + que + " " + donde + ". Todavía está cargando" : v == 4 ? sinLoPedido(que, donde) : v < 0 ? "Lo dejé ahí" : v == 1 ? "Le pedí al navegador abrir " + que + " " + donde.replace("en el navegador", "").trim() + ", pero todavía no veo la página. Mira si el navegador te pide algo" : "Quise abrir " + que + ", pero el navegador no salió a la pantalla";

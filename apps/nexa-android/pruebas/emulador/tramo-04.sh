@@ -366,8 +366,8 @@ echo "pantalla tras «apaga la pantalla del celular nada mas»: $($ADB shell dum
 $ADB shell input keyevent 224; sleep 2; $ADB shell input keyevent 82; sleep 3
 P 'abre Lurveta' 3
 $ADB exec-out screencap -p > "$S/emulador-32-lurveta.png"
-for i in $(seq 1 55); do $ADB logcat -d -s ManosNexa | grep -q '«\?Abrí lurveta.com en el navegador' && break; sleep 1; done; $ADB exec-out screencap -p > "$S/emulador-32b-lurveta-abierta.png" || true
-$ADB logcat -d -s ManosNexa | grep 'abrir: la página' | tail -n 3
+for i in $(seq 1 55); do $ADB logcat -d -s ManosNexa | grep -q 'abrir: la página se ve\|que no terminó de cargar' && break; sleep 1; done; $ADB exec-out screencap -p > "$S/emulador-32b-lurveta-abierta.png" || true
+$ADB logcat -d -s ManosNexa | grep 'abrir: ' | tail -n 3
 echo "tras «abre Lurveta»: $($ADB shell dumpsys window | grep -m1 mCurrentFocus)"
 cerrarWeb; sleep 2
 P 'abre Lurveta en Google' 3
