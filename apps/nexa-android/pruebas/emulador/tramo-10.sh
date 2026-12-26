@@ -34,7 +34,7 @@ gancho "--es oido 'el de antes'" 1
 espera_n 'WAREAL REPRODUCE' 3 40
 oye
 gancho "--es oido 'y ella k dijo'" 1
-espera_n 'panel: dice «' 1 40
+espera_n 'Mamita escribió' 1 40
 oye
 gancho "--es oido 'y de nati'" 1
 espera_n 'Nati escribió' 1 40
@@ -43,7 +43,7 @@ gancho "--es oido 'repitelo'" 1
 espera_n 'Nati escribió' 2 30
 oye
 gancho "--es oido 'no a mamita'" 1
-espera_n 'Mamita escribió' 1 40
+espera_n 'Mamita escribió' 2 40
 oye
 gancho "--es oido 'gracias'" 1
 espera_n 'conversación: cerrada por la persona' 1 15
