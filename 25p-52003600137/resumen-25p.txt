@@ -1,0 +1,17 @@
+✓ dice el horario entero y pregunta antes de ponerlo
+✓ «mejor de 8 a 6» lo corrige y vuelve a preguntar
+✓ con el «sí» queda
+✓ guarda el trato de cada quien y lo repite
+✓ «¿cómo le hablas a cada quien?» lo muestra y lo dice
+✓ a su hora empieza sola y sin hablar
+✓ al cliente nuevo, de usted y con el precio que él dio
+✓ a Laura, con cariño y por su nombre
+✓ al proveedor solo le recibe el recado
+✓ en WhatsApp normal no contesta nada
+✓ al servidor va el trato, y solo mientras contesta
+✓ «ya volví» cuenta lo que pasó y hoy no vuelve a empezar
+✓ lo que escribió cada quien va como suyo, y aparte lo que contestó Nexa
+✓ «ya no los sábados» deja de lunes a viernes
+✓ con «no» no cambia nada
+✓ «quita el horario» lo quita
+TRAMO 25p: 16 bien · 0 mal
