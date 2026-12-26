@@ -15,9 +15,18 @@ function tema(titulo) {
     t = t.replace(/^\s*(?:resumen|introducci[oó]n|historia|gu[ií]a|explicaci[oó]n|importancia|informe|trabajo|presentaci[oó]n|quiz|preguntas|datos|todo|qu[eé] (?:es|son)|c[oó]mo (?:funciona|se hace)|conoce|aprende)\s+(?:(?:sobre|de|del|a|acerca de)\s+)?(?:(?:la|el|las|los|un|una)\s+)?/i, '').replace(/\s+(?:paso a paso|para niños|f[aá]cil|resumid[oa]|b[aá]sic[oa])\s*$/i, '');
     return t.replace(/\s+/g, ' ').trim().slice(0, 80);
 }
+// Wikipedia rechaza las ráfagas (visto el 26 dic 2026: tras diez seguidas, 429 a todo). Van de a dos, con un respiro, y si dice que no se
+// insiste con calma: esto corre con el celular apagado, hay tiempo. `caidas` cuenta las que ni así respondieron.
+const RITMO = { juntas: 2, respiro: 250, insiste: [2000, 6000, 15_000, 30_000] }, dormir = ms => new Promise(r => setTimeout(r, ms)); let activas = 0, frenada = 0; const fila = [], estado = { caidas: 0 };
+const turno = async f => { while (activas >= RITMO.juntas) await new Promise(r => fila.push(r)); activas++; try { return await f(); } finally { setTimeout(() => { activas--; fila.shift()?.(); }, RITMO.respiro); } };
 async function pedir(q, extra, fetchFn, ms) {
-    const u = `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'extracts', explaintext: '1', ...extra, ...q })}`;
-    const r = await fetchFn(u, { headers: { 'User-Agent': AGENTE, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw Error('HTTP ' + r.status);
+    const u = `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'extracts', explaintext: '1', ...extra, ...q })}`; let r = null;
+    for (let v = 0; ; v++) {
+        r = await turno(async () => { if (frenada > Date.now()) await dormir(frenada - Date.now()); return fetchFn(u, { headers: { 'User-Agent': AGENTE, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) }).catch(() => null); });
+        if (r?.ok || r && r.status < 500 && r.status !== 429 || v >= RITMO.insiste.length) break;
+        const espera = Math.min(60e3, Math.max(RITMO.insiste[v], (parseFloat(r?.headers?.get?.('retry-after')) || 0) * 1000)); if (r?.status === 429) frenada = Date.now() + espera; else await dormir(espera);
+    }
+    if (!r?.ok) { estado.caidas++; throw Error('HTTP ' + (r?.status || 'sin red')); }
     return ((await r.json()).query?.pages || []).filter(p => p?.extract).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => ({ titulo: String(p.title).slice(0, 120), texto: String(p.extract).replace(/\n={2,}\s*(?:Véase también|Referencias|Bibliografía|Enlaces externos|Notas)[\s\S]*$/i, '').replace(/={2,}/g, '').slice(0, 90_000) }));
 }
 /** → [{ titulo, texto }] o [] si no hay o no respondió. */
@@ -56,4 +65,4 @@ function pedazos(fuentes, escrito, max = 5500) {
     for (const f of fuentes) { const P = f.texto.split(/\n+/).map(x => x.trim()).filter(x => x.length > 60).map((x, k) => { const c = claves(x); let n = k < 2 ? 6 : 0; for (const w of c) if (C.has(w)) n++; for (const y of numeros(x)) if (N.has(y.v)) n += 3; return { x: x.length > 1200 ? frasesDe(x).filter((s, i) => !i || [...claves(s)].some(w => C.has(w))).join(' ').slice(0, 1200) : x, k, n: n / Math.sqrt(1 + x.length / 600) }; }); let q = 0; const s = P.sort((a, b) => b.n - a.n).filter(p => (q += p.x.length + 1) <= max / fuentes.length).sort((a, b) => a.k - b.k); if (s.length) r.push(`Wikipedia, «${f.titulo}»:\n${s.map(p => p.x).join('\n')}`); }
     return r.join('\n\n');
 }
-module.exports = { articulos, buscar, hechos, pedazos, tema, _guardadas: guardadas };
+module.exports = { RITMO, estado, articulos, buscar, hechos, pedazos, tema, _guardadas: guardadas };

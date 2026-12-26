@@ -64,7 +64,7 @@ async function hacer(o) {
 const dormir = ms => new Promise(q => setTimeout(q, ms));
 async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: proveedor = require('../nexus/llm'), buscar = Fuentes.buscar, buscarHechos = Fuentes.hechos, articulos = Fuentes.articulos, alVivir = async () => {}, topes = REVISION }) {
     // Con el celular apagado hay tiempo: si el proveedor pide esperar por el cupo del minuto, se espera en vez de rendirse
-    let cortada = false; const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r) return r; cortada = true; if (k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || Date.now() - t0 + ms > topes.ms) return r; cortada = false; await dormir(Math.min(ms, 65e3) + 1500); } } };
+    let cortada = false; const caidas0 = Fuentes.estado.caidas; const llm = { ...proveedor, completar: async o => { for (let k = 0; ; k++) { const r = await proveedor.completar({ modelos: proveedor.MODELOS?.slice(0, 1), ...o }); if (r) return r; cortada = true; if (k >= 3 || !proveedor.espera) return r; const ms = proveedor.espera(); if (!ms || Date.now() - t0 + ms > topes.ms) return r; cortada = false; await dormir(Math.min(ms, 65e3) + 1500); } } };
     const { comprobar } = require('./comprobar'), esDoc = DOCUMENTOS.includes(clase), t0 = Date.now(), uso = { entrada: 0, salida: 0, vueltas: 0 }, tope = topes.usd[esDoc ? 'documento' : clase];
     const sistema = { role: 'system', content: INSTR[esDoc ? 'doc' : clase].replace('{HOY}', HOY()) }, dijo = Datos.resueltas([pedido, cambio].filter(Boolean).join('. ')),
         quiere = (esDoc ? `Tipo de archivo: ${clase}. Pedido: ` : '') + pedido + (clase === 'modelo' ? '' : `\n\nFechas ya resueltas por el sistema, úsalas tal cual: ${dijo.join('; ')}.`);
@@ -157,7 +157,7 @@ async function hacerlo({ clase, pedido, anterior = null, cambio = '', llm: prove
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
     if (mejor && !['modelo', 'excel'].includes(clase)) mejor = await verificar(mejor);
-    if (mejor && cortada && peso(mejor.fallas) >= 3) mejor.cortada = true;   // quedó a medias porque la IA se quedó sin cupo: la fila la retoma más tarde
+    if (mejor && (cortada && peso(mejor.fallas) >= 3 || !mejor.comprobada && Fuentes.estado.caidas > caidas0 && !['modelo', 'excel'].includes(clase))) mejor.cortada = true;   // quedó a medias porque la IA se quedó sin cupo: la fila la retoma más tarde
     if (mejor && decero) mejor.avisa = 'No tenía un molde, así que lo armé desde cero: puede no ser exacto.';
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }
