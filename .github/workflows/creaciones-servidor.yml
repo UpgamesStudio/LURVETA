@@ -7,6 +7,10 @@ on:
       - 'modulos/creaciones/**'
       - 'rutas/creaciones.js'
       - 'test/creaciones*.test.js'
+      - 'modulos/nexus/planApp.js'
+      - 'rutas/casa.js'
+      - 'rutas/nexaCreador.js'
+      - 'test/nexaPlanesReal.test.js'
       - 'modulos/nexus/bolsa.js'
       - 'test/nexaBolsa.test.js'
       - 'modulos/nexus/topeDia.js'
@@ -22,7 +26,7 @@ concurrency:
 jobs:
   creaciones:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -44,3 +48,12 @@ jobs:
       - run: node test/academy.test.js
       - run: node test/blogs.test.js
       - run: node test/casa.test.js
+      # Cada función de los planes contra el servidor entero, y las que miran quién puede usarla
+      - run: node test/nexaPlanesReal.test.js
+      - run: node test/nexaPlanApp.test.js
+      - run: node test/nexaCreador.test.js
+      - run: node test/nexaVarios.test.js
+      - run: node test/nexaLurveta.test.js
+      - run: node test/nexaEncargos.test.js
+      - run: node test/nexaAtender.test.js
+      - run: node test/nexaAusencia.test.js

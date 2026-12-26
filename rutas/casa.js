@@ -41,7 +41,9 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
     const esDueno = async usuario => { const u = await Usuario.findOne({ usuario }).select('email').lean(); return !!u?.email && dueno.correos().includes(String(u.email).toLowerCase()); };
     /** Los límites de esa cuenta, o null. Si no se puede averiguar, es no. */
     const derecho = async (usuario, req) => { try { return puede ? await puede(usuario, req) || null : cuentas().includes(usuario) || await esDueno(usuario) ? {} : null; } catch (e) { logger.error(`[casa] puede: ${e.message}`); return null; } };
-    const conPlan = async (req, res, next) => { req.limites = await derecho(req.usuario, req); if (req.limites) return next(); res.status(403).json({ success: false, ...(puede ? { code: 'SIN_PLAN', error: 'Los encargos largos no están en tu plan.' } : { code: 'EN_PRUEBA', error: 'La casa de Nexa todavía está en prueba.' }) }); };
+    // Encendida solo para la versión de prueba del dueño: para los demás es como si no existiera, y así la app no la ofrece con un plan
+    const sinAbrir = puede?.existe === false, noEsta = res => void res.status(404).json({ success: false, code: 'NO_ESTA', error: 'Esa ruta no existe.' });
+    const conPlan = async (req, res, next) => { req.limites = await derecho(req.usuario, req); if (req.limites) return next(); if (sinAbrir) return noEsta(res); res.status(403).json({ success: false, ...(puede ? { code: 'SIN_PLAN', error: 'Los encargos largos no están en tu plan.' } : { code: 'EN_PRUEBA', error: 'La casa de Nexa todavía está en prueba.' }) }); };
     const soloDueno = async (req, res, next) => { try { if (await esDueno(req.usuario)) return next(); } catch (e) { logger.error(`[casa] ${e.message}`); } res.status(404).json({ success: false, code: 'NO_ESTA', error: 'Esa ruta no existe.' }); };
     const h = f => async (req, res) => { try { const r = await f(req, res); if (!res.headersSent) res.json({ success: true, ...r }); } catch (e) {
         if (e instanceof F.Fallo) return res.status(e.status).json({ success: false, code: e.code, error: e.message });
@@ -57,7 +59,7 @@ function registrar(app, { verificarToken, Usuario, logger, puede = null, buscar 
         res.status(402).json({ success: false, code: 'IA_LIMITE', error: 'Se acabó tu uso de Nexa por ahora. Espera a que se renueve para este encargo.' });
     };
     const gasta = async (usuario, micro) => { if (!Bolsa.activa() || !(micro > 0)) return; try { if (conLimites(await derecho(usuario))) await Bolsa.gastar(usuario, await cuentaDe(usuario), micro); } catch (e) { logger.error(`[casa] bolsa: ${e.message}`); } };
-    app.get('/casa', ...yo, h(async r => { const l = await derecho(U(r), r); return { puede: !!l, limites: l, llevas: await F.llevaMes(U(r)), apagada: await F.apagada(U(r)) || await F.apagada(F.TODAS), casas: await F.casas(U(r)), topes: F.TOPES }; }));
+    app.get('/casa', ...yo, h(async (r, res) => { const l = await derecho(U(r), r); if (!l && sinAbrir) return noEsta(res); return { puede: !!l, limites: l, llevas: await F.llevaMes(U(r)), apagada: await F.apagada(U(r)) || await F.apagada(F.TODAS), casas: await F.casas(U(r)), topes: F.TOPES }; }));
     app.delete('/casa', ...yo, h(async r => { await F.borrarTodo(U(r)); }));
     app.put('/casa/interruptor', ...yo, h(async r => { if (typeof r.body?.apagada !== 'boolean') throw new F.Fallo(400, 'DATOS', 'Falta decir si la apago.'); await F.apagar(U(r), r.body.apagada); return { apagada: r.body.apagada }; }));
     app.post('/casa/equipos', ...paga, h(async r => ({ casa: await F.crearCasa(U(r), r.body?.nombre) })));

@@ -94,7 +94,8 @@ pública se presenta con el canal `publica` (cabecera `X-Nexa-Canal` o `?nexa_c=
 cambia: todo sigue siendo solo del dueño.
 
 - **Planes** (`modulos/nexus/planApp.js`): los de Lurveta. La lista `FUNCIONES` dice qué plan trae cada función y si ya
-  `existe`; lo que no existe no se muestra ni se puede usar. Toda la asistencia es `gratis`. `GET /nexus/app/plan`.
+  `existe`; lo que no existe no se muestra ni se puede usar. Con `con`, además necesita que esté encendido lo que ahí se nombra. Cada una
+  se prueba contra el servidor entero, con los tres planes y uno vencido, en `test/nexaPlanesReal.test.js`. Toda la asistencia es `gratis`. `GET /nexus/app/plan`.
 - **Asistencia** (`POST /nexus/pantalla` y `POST /nexus/asistir`): no gasta los mensajes de conversar. Tope aparte contra
   abusos por cuenta y día de Colombia. `asistir` recibe el texto de la pantalla y no lo guarda (antes iba por
   `/nexus/chat` y quedaba 30 días en el historial).
@@ -141,8 +142,10 @@ cambia: todo sigue siendo solo del dueño.
 | `NEXA_TOPE_DIA_USD` | Tope de gasto en IA al día, en dólares, sumando todas las cuentas (apagado). Ver abajo |
 | `NEXA_GRUPOS=1` | Limita la ayuda con IA de muchas cuentas nuevas de una misma persona (apagado). Ver abajo |
 | `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
-| `NEXA_CREACIONES=1` | Enciende páginas, modelos 3D y documentos. Sin ella no existe ninguna ruta |
-| `NEXA_CASA=1` | Enciende los encargos largos (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_CUENTAS` y `NEXA_CASA_TOPE_DIA`) |
+| `NEXA_CREACIONES=1` | Enciende el trabajo de páginas, modelos 3D y documentos, y lo deja usar solo al dueño en su versión de prueba. Sin ella no existe ninguna ruta |
+| `NEXA_CREACIONES_PLANES=1` | Además, lo abre a Premium y Avanzado y empieza a mostrarse en los planes. También acepta solo algunas: `paginas,documentos`. Sola, sin la de arriba, no hace nada |
+| `NEXA_CASA=1` | Enciende los encargos largos para el dueño, en su versión de prueba (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_TOPE_DIA`) |
+| `NEXA_CASA_PLANES=1` | Además, abre los encargos a Avanzado y empiezan a mostrarse. Sola, sin `NEXA_CASA=1`, no hace nada |
 
 ## Precios nuevos de los planes (PRECIOS_PLANES_DESDE)
 
