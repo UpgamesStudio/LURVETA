@@ -12,6 +12,7 @@ const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOC
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
 const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') }, REPASO = texto('repaso.txt');
 const ESQ = { pagina: ESQUEMA, modelo: ESQUEMA3D, word: ESQUEMA_DOC, pdf: ESQUEMA_DOC, excel: ESQUEMA_HOJA, presentacion: ESQUEMA_PRES };
+const T1 = { type: 'string' }, ERRORES = { type: 'object', additionalProperties: false, required: ['errores'], properties: { errores: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['dice', 'problema', 'correccion'], properties: { dice: T1, problema: T1, correccion: T1 } } } } };
 const TOPE = { pagina: 3000, modelo: 8000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
 // Se cargan al usarlos: con la función apagada no ocupan memoria
 let rev; const revisor = () => (rev = rev || require('./armado/revisor3d.cjs'));
@@ -72,12 +73,19 @@ async function hacer({ clase, pedido, anterior = null, cambio = '', llm = requir
         if (mejor && !mejor.fallas.length || sinMejora >= topes.sinMejora || Date.now() - t0 > topes.ms || usd(uso) >= tope) break;
         pide = mejor ? `La persona pidió: ${anterior ? cambio : quiere}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nAl revisarlo encontré esto:\n${mejor.fallas.slice(0, 8).map(q => '- ' + q.que).join('\n')}\n\nCorrige SOLO eso y devuélvelo completo. Lo demás queda idéntico.` : `${pide}\n\nEl intento anterior quedó incompleto o vacío. Devuélvelo completo y más corto.`;
     }
-    // Lo que el código no puede saber (un dato falso, un invento, un porcentaje viejo, unos pasos en mal orden) lo relee ella una vez.
+    // Lo que el código no puede saber (un dato falso, un invento, un porcentaje viejo, unos pasos en mal orden) lo busca ella, leyéndolo como
+    // si fuera de otra persona. Primero solo buscar y después corregir: pedirle las dos cosas juntas no sirvió en la prueba real (26 dic 2026).
     // En Excel los números los saca el código, y en 3D no hay datos que releer.
-    if (mejor && !['modelo', 'excel'].includes(clase) && uso.vueltas < topes.vueltas && Date.now() - t0 <= topes.ms && usd(uso) < tope) {
-        await alVivir(uso.vueltas + 1);
-        const r = await pedirle(REPASO.replace('{PIDE}', () => anterior ? `Antes ya existía y la persona pidió solo este cambio: ${cambio}` : `La persona pidió: ${quiere}`).replace('{JSON}', () => JSON.stringify(mejor.json)), 'medium'), q = r ? await mirar(r) : {};
-        if (q.x?.ok && q.fallas && peso(q.fallas) <= peso(mejor.fallas)) mejor = { ...q.x, json: q.j, uso, fallas: q.fallas, releida: true };
+    if (mejor && !['modelo', 'excel'].includes(clase) && uso.vueltas + 1 < topes.vueltas && Date.now() - t0 <= topes.ms && usd(uso) < tope) {
+        await alVivir(uso.vueltas + 1); let errores = [];
+        const lee = REPASO.replace('{HOY}', HOY()).replace('{PIDE}', () => `Lo que se pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}`).replace('{TEXTO}', () => (mejor.leer + (mejor.decir ? '\nLo que se dice en cada lámina:\n' + mejor.decir : '')).split('\n').filter(Boolean).map((l, k) => `${k + 1}. ${l}`).join('\n').slice(0, 7000));
+        const r = await llm.completar({ mensajes: [{ role: 'user', content: lee }], esquema: { nombre: 'errores', forma: ERRORES }, maxTokens: 3000, temperatura: 0.2, esfuerzo: 'high', timeout: 75_000 });
+        if (r) { uso.vueltas++; uso.entrada += r.uso?.entrada || 0; uso.salida += r.uso?.salida || 0; errores = (require('../nexus/llm').parsearJSON(r.mensaje?.content)?.errores || []).filter(e => e?.dice && e.correccion && e.dice !== e.correccion).slice(0, 6); mejor.releida = true; }
+        if (errores.length) {
+            await alVivir(uso.vueltas + 1);
+            const c = await pedirle(`La persona pidió: ${quiere}${anterior ? `\nDespués pidió este cambio: ${cambio}` : ''}\n\nEsto es lo que hiciste:\n${JSON.stringify(mejor.json)}\n\nUn profesor lo revisó y encontró estos errores:\n${errores.map(e => `- Dice «${String(e.dice).slice(0, 240)}». ${String(e.problema || '').slice(0, 240)} Debe quedar: ${String(e.correccion).slice(0, 300)}`).join('\n')}\n\nCorrige esos errores en todas las partes donde salgan, también en lo que dices en voz, y devuélvelo completo. Lo demás queda idéntico.`, 'low'), q = c ? await mirar(c) : {};
+            if (q.x?.ok && q.fallas && peso(q.fallas) <= peso(mejor.fallas)) mejor = { ...q.x, json: q.j, uso, fallas: q.fallas, releida: true, corrigio: errores.length };
+        }
     }
     return mejor || { ok: false, motivo: 'NO_SALIO', uso };
 }
