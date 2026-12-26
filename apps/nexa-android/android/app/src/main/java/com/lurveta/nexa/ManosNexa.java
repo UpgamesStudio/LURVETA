@@ -2101,6 +2101,10 @@ public class ManosNexa extends AccessibilityService {
 
     /** Ejecuta una acción. `nodos` es la pantalla que vio el cerebro (para «i»); si es null se lee al momento. */
     Hecho hacer(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
+        String t = a.optString("tipo"); Hecho h = null; OfertaNexa.empieza(t);      // mientras ayuda a ver, leer o llamar no se ofrece nada
+        try { return h = hace(a, nodos, conPaciencia); } finally { OfertaNexa.acaba(t, h == null ? "" : h.texto); }
+    }
+    private Hecho hace(JSONObject a, List<Nodo> nodos, boolean conPaciencia) {
         String tipo = a.optString("tipo");
         String texto = a.optString("texto");
         // El candado: con una app de banco, de dinero o de claves delante no se lee, no se toca y no se escribe; y nunca se abre una

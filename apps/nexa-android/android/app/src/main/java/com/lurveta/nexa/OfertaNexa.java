@@ -12,11 +12,16 @@ final class OfertaNexa {
 
     /** ¿Está en algo que una oferta no puede interrumpir? */
     static boolean callada(ManosNexa m) {
-        if (EmergenciaNexa.enCurso || GuiaNexa.activa() || leyendo(m)) return true;
+        if (EmergenciaNexa.enCurso || GuiaNexa.activa() || leyendo(m) || ayudando()) return true;
         String no = m.mensajeDiaEnContra(); return "en una llamada".equals(no) || "emergencia".equals(no);
     }
     /** Leyéndole un chat, o recién leído. La respuesta a un chat se puede dar hasta cinco minutos después, pero eso ya no es estar leyendo. */
-    private static boolean leyendo(ManosNexa m) { return m.chatEnLectura() != null && MensajesNexa.leidoEn >= 0 && android.os.SystemClock.uptimeMillis() - MensajesNexa.leidoEn < 90000; }
+    private static boolean leyendo(ManosNexa m) { return m.chatEnLectura() != null && MensajesNexa.leidoEn >= 0 && android.os.SystemClock.uptimeMillis() - MensajesNexa.leidoEn < 45000; }
+    private static int enAyuda; private static long ayudaHasta;
+    /** ManosNexa avisa al empezar y al acabar cada orden. «Listo» a un «¿Sigo?» (una frase sola) termina la lectura. */
+    static synchronized void empieza(String tipo) { if (Oferta.asiste(tipo)) enAyuda++; else if ("decir".equals(tipo)) ayudaHasta = 0; }
+    static synchronized void acaba(String tipo, String dicho) { if (Oferta.asiste(tipo)) { enAyuda--; ayudaHasta = android.os.SystemClock.uptimeMillis() + Oferta.dura(dicho); } }
+    private static synchronized boolean ayudando() { return enAyuda > 0 || android.os.SystemClock.uptimeMillis() < ayudaHasta; }
     /** Lo que se contesta si ahora no se puede ofrecer; null si se puede. También para las hojas que ofrecen algo más que un plan. */
     static ManosNexa.Hecho ahoraNo(ManosNexa m, String tipo) {
         if (!callada(m)) return null;

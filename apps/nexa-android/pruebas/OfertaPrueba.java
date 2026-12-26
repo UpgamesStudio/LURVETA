@@ -20,6 +20,12 @@ public class OfertaPrueba {
         ok("en Gratis no dice que sus rutinas siguen", !Oferta.dicho("varios_equipos", "avanzado", false).contains("siguen igual"), Oferta.dicho("varios_equipos", "avanzado", false));
         ok("con la publicación lista, «di publícala»; sin preparar nada, no", Oferta.cuerpo("publicar_luego", true).contains("«publícala»") && !Oferta.cuerpo("publicar_luego", false).contains("«publícala»"), "");
         for (String id : Oferta.ids()) for (boolean mejora : new boolean[] { false, true }) ok("cabe en su hoja, seis renglones: " + id, Oferta.cuerpo(id, mejora).length() <= 154, Oferta.cuerpo(id, mejora).length() + " " + Oferta.cuerpo(id, mejora));
+        // Ayudando a ver, leer o llamar no se ofrece nada; con cualquier otra orden, sí
+        for (String t : "pantalla pantalla_sigue camara mirar mensajes avisos codigo estafa llamar".split(" ")) ok("ayuda: " + t, Oferta.asiste(t), "");
+        for (String t : "estilo creador dia trato ausencia auto_crear publicar lurveta crear encargo brillo volumen musica decir alarma recordatorio".split(" ")) ok("no es ayuda: " + t, !Oferta.asiste(t), "");
+        ok("sin nada que decir, se acaba ahí", Oferta.dura("") == 0 && Oferta.dura(null) == 0, ""); ok("lo corto dura poco", Oferta.dura("Es un billete de 20 mil pesos.") < 6000, Oferta.dura("Es un billete de 20 mil pesos."));
+        String trozo = "En la pantalla dice: " + "una línea de texto. ".repeat(10); ok("lo largo, lo que tarda en leerlo", Oferta.dura(trozo) > 14000 && Oferta.dura(trozo) < 25000, Oferta.dura(trozo));
+        ok("con «¿Sigo?» todavía está leyendo", Oferta.dura(trozo + " ¿Sigo?") >= Oferta.dura(trozo) + 60000, Oferta.dura(trozo + " ¿Sigo?")); ok("nunca más de tres minutos", Oferta.dura("x".repeat(9000)) == 180000, "");
         ok("páginas: si las trae Premium, dice los dos planes", Oferta.creaciones("premium").equals("Crear páginas, modelos y archivos viene con Premium y con Avanzado."), Oferta.creaciones("premium"));
         ok("páginas: hoy el servidor las da con Avanzado, y eso dice", Oferta.creaciones("avanzado").equals("Crear páginas, modelos y archivos viene con Avanzado."), Oferta.creaciones("avanzado"));
         // El código: ninguna otra pieza arma una hoja de plan por su cuenta. Las que ofrecen algo más (encargos y creaciones) preguntan antes si se puede
