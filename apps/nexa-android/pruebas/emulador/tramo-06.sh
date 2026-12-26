@@ -196,6 +196,11 @@ espera_n 'mensajes: enviado y comprobado' 1 25
 sleep 3
 marca 'POR PARTES' 'paso:|fin ok|mensajes:|panel: dice|prueba: WAFALSO' 30
 
+# 6b. «Nexa, cancela» y «nexa, para» dichos encima, mientras avisa que lo va a enviar o en los tres segundos: no sale
+gancho "--es oido 'gracias'" 3; $ADB shell input keyevent 3; sleep 1
+n=0; for x in '0:cancela' '4:cancela' '0:para' '2:espera'; do n=$((n+1)); decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: dice «A Mamita, por WhatsApp' $n 25; sleep ${x%%:*}; decir "nexa ${x#*:}" 9; gancho "--es oido 'gracias'" 2; done
+marca 'CANCELA ENCIMA' 'paso:|fin ok|mensajes:|panel: dice|panel: callada|callada:|prueba: WAFALSO' 80
+
 # 7. Un texto que no escribió Nexa: antes de enviarlo lo lee y pregunta
 gancho "--es oido 'gracias'" 3
 gancho "--es falso_chat 'LOS AMO' --es grupo 'Marta, Mamita, Nati, Tú' --es texto hola" 4
