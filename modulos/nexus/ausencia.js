@@ -155,7 +155,8 @@ async function responder(dueno, persona) {
     filas.reverse();
     const ultimo = filas[filas.length - 1];
     if (!ultimo || ultimo.de !== persona || new Date(ultimo.fecha) < desde) return;   // nunca empieza ni contesta lo viejo
-    const conversacion = filas.map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
+    // Lo que Nexa dijo en otra ausencia no cuenta: cada vez se presenta de nuevo, para que sepan quién les contesta
+    const conversacion = filas.filter(m => !m.deNexa || new Date(m.fecha) >= desde).map(m => ({ quien: m.de === persona ? 'ellos' : m.deNexa ? 'nexa' : 'dueno',
         texto: Cifra.abrir(m._id, 'texto', m.texto) || (m.imagen ? '(mandó una foto)' : '') }));
     const deNexa = await Mensaje.countDocuments({ de: dueno, para: persona, deNexa: true, fecha: { $gte: desde } });
     const fam = a.familia.find(f => f.usuario === persona);
