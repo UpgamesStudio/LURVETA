@@ -374,7 +374,12 @@
   /** Con sesión: el historial, la cuota y los avisos; la primera vez, los permisos. */
   let terminosYa = false;
   function empezar(recien) {
-    if (PUB && !terminosYa) { return verTerminos(() => { terminosYa = true; empezar(recien); }); }   // lámina 9: aceptar va antes del micrófono y de todo lo demás
+    if (PUB && !terminosYa) {
+      // Lámina 9: aceptar va antes del micrófono y de todo lo demás. Si esta sesión ya aceptó, no se espera al servidor
+      // (sin internet entra normal); se vuelve a consultar al llegar a Inicio y, si cambiaron, se preguntan ahí
+      if (terminosHechos()) { terminosYa = true; S.terminosVisto = 0; }
+      else return verTerminos(() => { terminosYa = true; empezar(recien); });
+    }
     if (PUB && !guardado.leer('nexa_micro')) verMicro();          // pública: lo primero que se elige es cuándo te oye, y los permisos salen con cada función
     else if (recien && !PUB && T && !telefono().manos && !guardado.leer('nexa_pasos')) { guardado.poner('nexa_pasos', '1'); verPermisos(); }
     else verInicio();
@@ -1325,7 +1330,7 @@
     mostrarTerminos(true);
   }
   // Para las pruebas del emulador (y sin daño en uso): vuelve a consultar los Términos como al abrir
-  window.nexaTerminos = () => { if (PUB && S.token) { terminosYa = false; tm = null; verTerminos(() => { terminosYa = true; verInicio(); }); } };
+  window.nexaTerminos = () => { if (PUB && !S.token && cofre) { const x = sesionInicial(); S.token = x.token; S.usuario = x.usuario || S.usuario; } if (PUB && S.token) { terminosYa = false; tm = null; verTerminos(() => { terminosYa = true; verInicio(); }); } };
   /** Una vez al día, al volver a Inicio: si cambiaron, se preguntan otra vez. Nunca en medio de una tarea o una emergencia. */
   function revisarTerminos() {
     if (!PUB || !S.token || Date.now() - (S.terminosVisto || 0) < 864e5 || S.tarea || S.pensando || S.enviando) return;

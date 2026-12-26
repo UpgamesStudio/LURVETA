@@ -16,7 +16,7 @@ mantener() {   # mantener 24|25 milisegundos
 preparar
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es sos_prueba 1" 1
 $ADB shell settings put system screen_off_timeout 600000 || true
-$ADB shell media volume --stream 3 --set 7 > /dev/null 2>&1 || true
+$ADB shell cmd media_session volume --stream 3 --set 7 > /dev/null 2>&1 || true
 echo "=== LOS TÉRMINOS (LÁMINA 9) ==="
 
 # 1. Sin aceptar, lo nativo no llama al servidor (salvo entrar, aceptar, actualizar y borrar lo suyo)
@@ -33,9 +33,9 @@ espera_n 'términos: la tecla de volumen acepta' 1 60
 marca 'LEE Y ARMA LA TECLA' "$F" 20
 
 # 3. Un toque corto solo cambia el volumen; mantener 2 s y soltar no hace nada
-v0=$($ADB shell media volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+v0=$($ADB shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
 $ADB shell input keyevent 24; sleep 2
-v1=$($ADB shell media volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+v1=$($ADB shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
 echo "volumen: antes ${v0:-?}, después de un toque ${v1:-?}"
 mantener 24 2000; sleep 2
 echo "envíos tras soltar a los 2 s: $(posts)"
