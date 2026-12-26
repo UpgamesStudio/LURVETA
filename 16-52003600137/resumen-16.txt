@@ -1,0 +1,27 @@
+✓ «el 24 me toca lo de Railway, acuérdame siempre» queda para cada mes y dice la hora que puso
+✓ «mejor a las 8» le cambia la hora a ese mismo, sin hacer otro
+✓ si falta el día del mes lo pregunta y entiende «el último»
+✓ pedir dos veces lo mismo no deja dos
+✓ suena, y «ya lo pagué» lo cierra y lo deja para la próxima
+✓ si se pasaron varias con el teléfono apagado, dice una sola
+✓ «¿qué pagos me faltan?» los cuenta, cada uno una vez
+✓ después de pagar uno solo falta el otro
+✓ «ya pagué el arriendo» cierra ese, y uno que no conoce no toca nada
+✓ qué se paga no queda en el registro
+✓ lo que se repite suena a pantalla entera, como en la lámina 10
+✓ el código sale en su hoja, un número por casilla
+✓ al apagar la pantalla, la hoja del código se quita
+✓ el mensaje raro sale en su hoja
+✓ un código del banco se dice número por número, para qué es y el cuidado; «repítelo» lo repite
+✓ lo de una app de banco y un número de pedido no se dicen
+✓ apagado no lo dice solo, y si se lo piden sí
+✓ si Android lo tapa, lo lee bajando las notificaciones
+✓ en plena llamada avisa pero nunca lo dice
+✓ al colgar lo dice
+✓ «cambié de número, préstame»: dice las señales y qué hacer
+✓ la mamá pidiendo para el almuerzo no es una alarma
+✓ «¿ese mensaje es de verdad?» dice las señales sin abrir el enlace
+✓ con el celular bloqueado dice que llegó, nunca cuál
+✓ al desbloquear lo dice
+✓ ningún código queda en el registro, solo que llegó
+TRAMO 16: 26 bien · 0 mal
