@@ -295,6 +295,14 @@ function groqFalso() {
             assert.match(ultima.messages[1].content, /print\(hola\)/);
             assert.strictEqual(r.d.cuota.restantesHoy, 2);
         });
+        await test('tutor: la respuesta de ayuda sale aunque no quede cuota, sin IA, sin planes y siguiendo el caso', async () => {
+            for (let i = 0; i < 3; i++) await pedir('/academy/tutor', { method: 'POST', token: T.sinsaldo, body: { curso: PY, sesion: 'm01s02', modo: 'explicar', pregunta: 'hola' } });
+            const antes = groq.llamadas.length, di = (pregunta, estado) => pedir('/academy/tutor', { method: 'POST', token: T.sinsaldo, body: { curso: PY, sesion: 'm01s02', modo: 'explicar', pregunta, ayuda: { estado, zona: 'America/Bogota' } } });
+            const a = await di('me quiero morir', null), b = await di('sí', a.d.ayuda?.estado);
+            assert.deepStrictEqual([a.status, a.d.success, b.status], [200, true, 200], JSON.stringify(a.d));
+            assert.match(a.d.texto, /¿Estás en peligro ahora mismo\?[\s\S]*Llamar al 106\nLlamar al 123/); assert.match(b.d.texto, /¿Pongo el 123 en el marcador\?/);
+            assert.ok(!/premium|lurs|cupo/i.test(JSON.stringify([a.d, b.d])) && !JSON.stringify([a.d, b.d]).includes('morir')); assert.strictEqual(groq.llamadas.length, antes);
+        });
         await test('tutor: al agotar la cuota gratuita responde 402 (sin coste de IA ilimitado)', async () => {
             for (let i = 0; i < 2; i++) await pedir('/academy/tutor', { method: 'POST', token: T.sinsaldo, body: { curso: PY, sesion: 'm01s02', modo: 'explicar', pregunta: 'hola' } });
             const r = await pedir('/academy/tutor', { method: 'POST', token: T.sinsaldo, body: { curso: PY, sesion: 'm01s02', modo: 'explicar', pregunta: 'otra' } });

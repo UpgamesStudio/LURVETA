@@ -923,7 +923,8 @@
       <p class="ac-nexus-pie" id="ac-nx-cuota">Usa tu cuota de Nexa (Premium: 50 mensajes cada 3 horas, hasta 700 por semana).</p></div>`;
     const msgs = host.querySelector('.ac-nexus-msgs'), q = host.querySelector('textarea');
     const poner = (html, quien, pie) => { const d = document.createElement('div'); d.className = `m ${quien}`; d.innerHTML = html + (pie ? `<small>${esc(pie)}</small>` : ''); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
-    const nivel = {};
+    const nivel = {}; let ayuda = null;   // ayuda: por dónde va la respuesta de ayuda, sin lo que se escribió
+    const zona = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })();
     async function pedir(modo, pregunta) {
       if (!sesion) { location.href = App().loginURL(); return; }
       const ej = E.ejActivo, cod = E.editor?.valor() || '';
@@ -933,8 +934,11 @@
       poner(esc(pregunta || etiquetas[modo]), 'yo');
       const esperando = poner('<span class="ac-muted">Nexa está pensando…</span>', 'nx');
       try {
-        const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno() } });
-        esperando.innerHTML = T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
+        const r = await App().api('/academy/tutor', { method: 'POST', body: { curso: E.slug, sesion: E.clave, ejercicio: ej?.id || null, modo, pregunta: pregunta || '', codigo: ['explicar', 'repaso', 'alternativa'].includes(modo) && (!pregunta || modo === 'alternativa') ? '' : cod, error: modo === 'error' ? E.ultimoError : '', nivelPista: nivel[ej?.id || '_'] || 1, contexto: contextoTurno(), ayuda: { estado: ayuda, zona } } });
+        ayuda = r.ayuda?.estado || null;
+        // En la respuesta de ayuda, «Llamar al 123» se puede tocar; la llamada la hace la persona
+        esperando.innerHTML = r.ayuda ? T.markdown(r.texto).replace(/Llamar al (\d{3})/g, '<a href="tel:$1">$&</a>') + '<small>Nexa</small>'
+          : T.markdown(r.texto) + `<small>${esc(r.fuente || 'Nexa')}</small>`;
         if (r.cuota) host.querySelector('#ac-nx-cuota').textContent = r.cuota.premium ? `Premium: te quedan ${(r.cuota.premiumLimites || []).map(l => `${l.quedan} de ${l.max} ${l.nombre} (se reinicia ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`).join(' y ') || 'mensajes de Nexa'}.` : `Te quedan ${r.cuota.restantesHoy} mensajes gratis hoy${r.cuota.creditos ? ` y ${r.cuota.creditos} créditos` : ''}.`;
       } catch (e) { esperando.innerHTML = `<span style="color:var(--lv-danger)">${esc(e.message)}</span>`; }
       msgs.scrollTop = msgs.scrollHeight;
