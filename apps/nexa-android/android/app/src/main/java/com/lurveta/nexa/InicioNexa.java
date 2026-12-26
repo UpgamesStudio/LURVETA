@@ -167,10 +167,12 @@ final class InicioNexa {
 
     // ── Las órdenes ──
     /** Abre Lurveta OS. Abrirlo no lo pone de inicio: eso lo decide la persona allá, con la ventana de Android. */
-    static boolean abrir(Context c) {
+    static boolean abrir(Context c) { return abrir(c, "inicio"); }
+    /** `pantalla`: inicio, todas, hoy o ajustes. Va en el Intent: por el puente se perdía si el inicio todavía estaba arrancando. */
+    private static boolean abrir(Context c, String pantalla) {
         if (!BuildConfig.PUBLICA) {
             mirar(c); if (!OrdenInicio.hay) return false; enlazar(c);
-            try { c.startActivity(new Intent().setClassName(c, "com.lurveta.os.InicioActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { Registro.w(TAG, "inicio: no abrió", e); }
+            try { c.startActivity(new Intent().setClassName(c, "com.lurveta.os.InicioActivity").putExtra("pantalla", pantalla).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception e) { Registro.w(TAG, "inicio: no abrió", e); }
         }
         return false;
     }
@@ -192,8 +194,7 @@ final class InicioNexa {
                 espera(); enlazar(c); try { c.startActivity(MANO(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { Registro.w(TAG, "inicio: no abrió la cámara", e); return new ManosNexa.Hecho(t, false, "No pude abrir la cámara con la mano"); }
                 return new ManosNexa.Hecho(t, true, "Aquí está la cámara con la mano. Toca «Empezar» y junta el pulgar y el índice para elegir");
             }
-            boolean ya = OrdenInicio.puesto; if (!abrir(c)) return new ManosNexa.Hecho(t, false, "No pude abrir Lurveta OS");
-            final String pantalla = que.equals("poner") ? "ajustes" : que; UI.postDelayed(() -> { Bundle x = b("inicio"); x.putString("texto", pantalla); envia(x); }, inicio == null ? 1800 : 500);
+            boolean ya = OrdenInicio.puesto; if (!abrir(c, que.equals("poner") ? "ajustes" : que)) return new ManosNexa.Hecho(t, false, "No pude abrir Lurveta OS");
             switch (que) {
                 case "poner": return new ManosNexa.Hecho(t, true, ya ? "Lurveta OS ya es tu inicio" : "Este es Lurveta OS. Toca «Usar como mi inicio» y Android te pregunta. Puedes volver al tuyo cuando quieras");
                 case "todas": return new ManosNexa.Hecho(t, true, "Aquí están tus apps");

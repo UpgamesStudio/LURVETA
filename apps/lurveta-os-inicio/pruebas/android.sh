@@ -6,6 +6,18 @@ espera() { local i; for i in $(seq 1 "$3"); do [ "$(hay "$1" "$2")" -gt 0 ] && {
 banco() { local q="$1"; shift; adb shell am broadcast -n $P/.BancoReceiver --es hace "$q" "$@" > /dev/null; }
 orden() { local op="$1"; shift; banco orden --es op "$op" "$@"; }
 foto() { adb exec-out screencap -p ${2:+-d "$2"} > "$S/$1.png"; }
+frente() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | head -1; }
+esta() { local i; for i in $(seq 1 "${2:-10}"); do frente | grep -qE "$1" && { echo 1; return; }; sleep 1; done; echo "   al frente: $(frente)" >&2; echo 0; }
+# Lo que hay en pantalla, leído como lo lee TalkBack: «hay» dice si está; «donde», en qué punto
+mira() { adb shell rm -f /sdcard/v.xml; adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1; adb shell cat /sdcard/v.xml > "$S/v.xml" 2> /dev/null; python3 - "$S/v.xml" "$1" <<'PY'
+import html,re,sys
+for n in re.findall(r'<node [^>]*>', open(sys.argv[1], encoding='utf-8', errors='replace').read()):
+    if any(t and re.search(sys.argv[2], html.unescape(t)) for t in re.findall(r' (?:text|content-desc)="([^"]*)"', n)):
+        a,b,c,d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); print((a+c)//2, (b+d)//2); break
+PY
+}
+ve() { local i; for i in 1 2 3 4 5; do [ -n "$(mira "$1")" ] && { echo 1; return; }; sleep 1; done; echo 0; }
+toca() { local i b; for i in 1 2 3 4; do b="$(mira "$1")"; [ -n "$b" ] && { adb shell input tap $b; sleep "${2:-1}"; return; }; sleep 1; done; echo "   no encontré «$1»" >&2; { echo "── no encontré «$1»"; adb shell uiautomator dump /sdcard/v2.xml; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|mFocusedWindow"; adb shell dumpsys activity activities | grep -E "^ *\* (Hist|Task)|topResumed" | head -12; adb logcat -d | tail -60; } >> "$S/que-pasa.txt" 2>&1; return 1; }
 
 adb() { timeout 90 "$SDK/platform-tools/adb" "$@"; }     # ninguna espera sin límite: un Android que no arranca tiene que decirse en minutos
 

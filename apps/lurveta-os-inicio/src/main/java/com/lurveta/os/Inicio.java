@@ -92,6 +92,8 @@ final class Inicio {
     /** Texto con `y` arriba, como en la lámina (renglón de 1,2). al: 'l' o 'c'. */
     void tx(double x, double y, double z, String s, int c, int peso, char al) { p.peso(peso); p.alfa(A); p.texto(s, x, y + .97 * z, z, c, al); }
     void tx(double x, double y, double z, String s, int c, int peso) { tx(x, y, z, s, c, peso, 'l'); }
+    /** Si no cabe, se recorta el nombre y no la hora: «Siguiente: llamar al…, 4:30 p. m.» */
+    String cortoConHora(String s, double max) { int c = s.lastIndexOf(", "); if (c < 0) return corto(s, 15, 400, max); p.peso(400); String fin = s.substring(c); return p.ancho(s, 15) <= max ? s : corto(s.substring(0, c), 15, 400, max - p.ancho(fin, 15)) + fin; }
     String corto(String s, double z, int peso, double max) { p.peso(peso); if (p.ancho(s, z) <= max) return s; int n = s.length(); while (n > 1 && p.ancho(s.substring(0, n).trim() + "…", z) > max) n--; return s.substring(0, n).trim() + "…"; }
     List<String> renglones(String s, double z, int peso, double max, int tope) {
         p.peso(peso); List<String> l = new ArrayList<>(); String r = "";
@@ -158,7 +160,7 @@ final class Inicio {
     private void dial() {
         double y = arriba(), a = A; rueda(NOMBRES); boolean tapa = est.equals("pregunta") || est.equals("dice"); if (tapa) A *= .28;
         p.apretado(-3.5); p.peso(400); p.alfa(A); p.texto(hora, 24, 54 + y + .87 * 92, 92, CREMA, 'l'); p.apretado(0); A = a;
-        if (!tapa) { tx(27, 150 + y, 17, corto(fecha, 17, 400, libre(171 + y) - 27), GRIS, 400); if (!siguiente.isEmpty()) tx(27, 176 + y, 15, corto(siguiente, 15, 400, libre(195 + y) - 27), AMBAR, 400); }
+        if (!tapa) { tx(27, 150 + y, 17, corto(fecha, 17, 400, libre(171 + y) - 27), GRIS, 400); if (!siguiente.isEmpty()) tx(27, 176 + y, 15, cortoConHora(siguiente, libre(195 + y) - 27), AMBAR, 400); }
         zona("reloj", hora + ". " + fecha + (siguiente.isEmpty() ? "" : ". " + siguiente), 20, 54 + y, 230, 146, () -> ir("hoy")).manten = () -> ir("ajustes");
         campo(tapa ? "Te escucho" : pide(), () -> { ir("todas"); al.buscando(true); });
     }

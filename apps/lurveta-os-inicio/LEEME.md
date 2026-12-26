@@ -20,6 +20,8 @@ Sin permisos, sin internet y sin librerías. Vive en el proceso `:inicio`; el se
    ```java
    new Intent().setClassName(this, "com.lurveta.os.InicioActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
    ```
+   Para abrirlo en una pantalla: `.putExtra("pantalla", "ajustes")` (`inicio`, `todas`, `hoy` o `ajustes`). Va en el Intent y no por el
+   puente, porque en frío el puente tarda en conectarse y la orden se perdía.
    Abrirlo no lo pone de inicio. Eso lo decide la persona con «Usar como mi inicio» y la ventana de Android.
 4. Nexa se conecta a `com.lurveta.os.PuenteInicio` con `bindService`. `proyecto/muestra` trae un ejemplo completo.
 
@@ -67,12 +69,12 @@ Si Nexa no está, el micrófono abre su app y «Hoy» lo lee la voz del celular.
 - Desinstalar Nexa: Android vuelve solo al de siempre.
 
 **Cambio frente a la lámina:** decía que también se salía subiendo y bajando el volumen tres veces. Ese gesto ya es la emergencia de Nexa, así
-que se quitó. En su lugar está el dedo quieto en el fondo.
+que se quitó. En su lugar está el dedo quieto en el fondo. Decidido el 25 de diciembre de 2026.
 
 ## Probarlo
 
 ```
-javac -d /tmp/pc src/main/java/com/lurveta/os/Inicio.java pruebas/com/lurveta/os/*.java
+javac -d /tmp/pc src/main/java/com/lurveta/os/{Inicio,Emergencia}.java pruebas/com/lurveta/os/*.java
 java -cp /tmp/pc com.lurveta.os.InicioPrueba src/main/assets/outfit-500.ttf
 cd proyecto && ./gradlew :muestra:assembleDebug
 pruebas/inicio-celular.sh <apk de muestra> <carpeta>     # en un emulador
