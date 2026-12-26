@@ -15,6 +15,7 @@
  */
 'use strict';
 
+const { randomUUID } = require('node:crypto');
 const Derechos = require('../modulos/derechos');
 const mongoose = require('mongoose');
 const L = require('../modulos/live');
@@ -145,11 +146,44 @@ function registrar(app, deps) {
         tarjeta: mp.activo() ? 'mercadopago' : (paypal.activo() ? 'paypal' : null),
         paypal: paypal.activo(),
         mercadopago: mp.activo() ? { publicKey: mp.publicKey(), moneda: mp.estado().moneda, tasa: mp.tasa() } : null,
-        ventana: !!antesDePagar && mp.activo(),   // PSE y saldo de Mercado Pago: su página, con vuelta a Lurveta (rutas/compras.js)
+        ventana: !!antesDePagar && mp.activo() && process.env.TIENDA_PSE === '1',   // PSE y saldo de Mercado Pago: su página, con vuelta a Lurveta (rutas/compras.js)
     });
 
+    // ── Un plan no se paga dos veces en el mismo intento ────────────────────
+    // El intento empieza al abrir los planes (`hace`: milisegundos que lleva abierta la pantalla), al crear la orden de PayPal o al
+    // abrir la ventana de pago. Si después de ese momento la cuenta ya pagó ese mismo plan, no se cobra otra vez. Comprar más días
+    // a propósito es un intento nuevo y sigue igual.
+    let alPagarPlan = null, inicioCompra = null;   // los pone rutas/compras.js
+    const inicioDe = hace => Number(hace) > 0 ? new Date(Date.now() - Math.min(Number(hace), 864e5)) : null;
+    const otroPago = (usuario, planId, desde, ref = '') => LiveTx.findOne({ tipo: 'plan', usuario, planId, destinatario: { $in: ['', null] }, estado: { $ne: 'revertida' }, fecha: { $gt: new Date(desde) }, ref: { $ne: ref } }).select('ref fecha').lean();
+    const yaPagada = async (usuario, p, desde) => p?.tipo === 'plan' && !!desde && !!(await otroPago(usuario, p.plan.id, desde));
+    async function noRepetir(usuario, p, desde) {
+        if (await yaPagada(usuario, p, desde)) throw Object.assign(new Error('Este plan ya quedó pagado y está activo. No se te cobró otra vez. Para sumar más días, abre los planes de nuevo.'), { status: 409, code: 'YA_PAGADA' });
+    }
+    /** Un cobro de plan a la vez por cuenta, también entre copias del servidor: el segundo espera y mira si ya se pagó. Caduca solo.
+     *  → función que lo suelta */
+    async function turnoDeCobro(usuario, p) {
+        if (p?.tipo !== 'plan') return async () => {};
+        const id = randomUUID();
+        for (let i = 0; i < 100; i++) {
+            const ahora = new Date();
+            const r = await Usuario.updateOne({ usuario, $or: [{ pagoEnCurso: null }, { 'pagoEnCurso.hasta': { $lt: ahora } }] }, { $set: { pagoEnCurso: { id, hasta: new Date(+ahora + 90e3) } } }, { strict: false });
+            if (r.modifiedCount) return () => Usuario.updateOne({ usuario, 'pagoEnCurso.id': id }, { $unset: { pagoEnCurso: 1 } }, { strict: false }).catch(() => {});
+            await new Promise(s => setTimeout(s, 200));
+        }
+        throw Object.assign(new Error('Todavía estamos terminando otro pago tuyo. Espera un momento y vuelve a intentarlo.'), { status: 409, code: 'EN_CURSO' });
+    }
+    /** Dos pagos del mismo intento, los dos cobrados: se entregan los dos, queda anotado para el panel y nada se devuelve solo. */
+    async function anotarDoble(usuario, planId, ref, desde) {
+        const otro = desde && await otroPago(usuario, planId, desde, ref);
+        if (!otro) return;
+        await LiveTx.updateOne({ ref }, { $set: { dobleDe: otro.ref } });
+        require('../modulos/shield/auditoria').evento('pago: el mismo plan pagado dos veces', usuario, '', `${planId} · ${enLog(ref)} y ${enLog(otro.ref)} · revisar devolución`, 409);
+        logger.error(`[tienda] @${enLog(usuario)}: ${enLog(planId)} pagado dos veces (${enLog(ref)} y ${enLog(otro.ref)}); revisar devolución`);
+    }
+
     // ── Entrega (idempotente por ref) ───────────────────────────────────────
-    async function entregar(usuario, p, { ref, captureId = '', metodo, usd, neto, para = '' }) {
+    async function entregar(usuario, p, { ref, captureId = '', metodo, usd, neto, para = '', desde = null }) {
         if (p.tipo === 'business') return entregarBusiness(usuario, p, { ref, captureId, metodo, usd, neto });
         if (p.tipo === 'monedas') {
             // Con un pase vigente cada paquete trae un 10% extra
@@ -219,6 +253,10 @@ function registrar(app, deps) {
                 ...(doc.bonoMonedas > 0 ? { ucPromo: { $add: [{ $ifNull: ['$ucPromo', 0] }, doc.bonoMonedas] } } : {}),   // regalo: nunca dinero para un creador
                 comprasAplicadas: UC.marcaCompra(ref),
             } }], { updatePipeline: true }));
+        if (!para && !e.repetida) {
+            if (!conUC) await anotarDoble(usuario, p.plan.id, ref, desde).catch(x => logger.error(`[tienda] ${enLog(ref)}: no se pudo revisar si es un pago doble (${x.message})`));
+            alPagarPlan?.(usuario, p.id);   // cierra la ventana de pago que hubiera quedado abierta para este mismo plan
+        }
         const u = await Usuario.findOne({ usuario: quien }).select('planId planHasta monedas').lean();
         if (e.repetida) return { plan: u?.planId, hasta: u?.planHasta, monedas: u?.monedas || 0, repetida: true };
         olvidarPerfil(quien);   // la insignia ⭐ del chat aparece al instante
@@ -480,7 +518,7 @@ function registrar(app, deps) {
                 const dest = /^[a-z0-9_.-]{3,20}$/.test(para) ? await Usuario.findOne({ usuario: para }).select('suspendido').lean() : null;
                 if (!dest || dest.suspendido) return err(res, 404, `No encontramos a @${para}`);
             }
-            if (!para) await antesDePagar?.(req.usuario, p.id);
+            if (!para) { await antesDePagar?.(req.usuario, p.id); await noRepetir(req.usuario, p, inicioDe(req.body?.hace)); }
             const k = `${req.usuario}:${clave}`;
             if (!enCurso.has(k)) enCurso.set(k, pagarInterno(req.usuario, p, metodo, clave, para).finally(() => enCurso.delete(k)));
             const [code, body] = await enCurso.get(k);
@@ -498,10 +536,12 @@ function registrar(app, deps) {
             // Igual que con tarjeta: una cuenta sancionada (p. ej. por contracargo) no vuelve a pagar con PayPal
             if (await Usuario.exists({ usuario: req.usuario, listaNegraAdmin: true })) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             await antesDePagar?.(req.usuario, p.id);
+            await noRepetir(req.usuario, p, inicioDe(req.body?.hace));
             ok(res, { orderID: await paypal.crearOrden({ usuario: req.usuario, referencia: p.id, usd: precioUsd(p, 'paypal'), descripcion: descripcion(p) }) });
         } catch (e) { logger.error(`[tienda] paypal orden: ${e.message} ${e.detalle || ''}`); err(res, e.status || 500, e.status ? e.message : 'No se pudo crear la orden'); }
     });
     app.post('/tienda/paypal/capturar', verificarToken, async (req, res) => {
+        let soltar;
         try {
             if (!paypal.activo()) return err(res, 503, 'PayPal no está disponible en este momento');
             const orderID = String(req.body?.orderID || '');
@@ -509,13 +549,17 @@ function registrar(app, deps) {
             const previa = await LiveTx.findOne({ ref }).lean();
             if (previa && previa.usuario !== req.usuario) return err(res, 403, 'Esta orden no es tuya');
             if (previa && previa.acreditada !== false) return ok(res, { repetida: true });   // a medias: se termina abajo
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
+            // Todavía sin cobrar: si el plan ya se pagó (o está en revisión) por otro medio, la orden se queda sin cobrar y PayPal la vence sola
+            const o = await paypal.consultarOrden?.(orderID), po = parsear(o?.referencia);
+            if (po?.tipo === 'plan' && o.estado === 'APPROVED') { await antesDePagar?.(req.usuario, po.id); soltar = await turnoDeCobro(req.usuario, po); }
+            const { captura, referencia, creada } = await paypal.capturar(orderID, { usuario: req.usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal'),
+                antesDeCobrar: x => noRepetir(req.usuario, parsear(x.referencia), x.creada) });
             const p = parsear(referencia);
-            ok(res, await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') }));
+            ok(res, await entregar(req.usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal'), desde: creada }));
         } catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${e.detalle}`); return err(res, e.status, e.message, e.reintentar ? { reintentar: true } : undefined); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] paypal captura: ${e.detalle}`); return err(res, e.status, e.message, { ...(e.reintentar ? { reintentar: true } : {}), ...(e.code ? { code: e.code } : {}) }); }
             logger.error(`[tienda] paypal capturar: ${e.message}`); err(res, 500, 'Error al confirmar el pago');
-        }
+        } finally { await soltar?.(); }
     });
 
     // ── Mercado Pago: tarjeta con Card Payment Brick ────────────────────────
@@ -525,6 +569,7 @@ function registrar(app, deps) {
         return `${apiUrlSelf}/pagos/mercadopago/webhook`;
     };
     app.post('/pagos/mp/pagar', verificarToken, async (req, res) => {
+        let soltar;
         try {
             if (!mp.activo()) return err(res, 503, 'El pago con tarjeta no está disponible en este momento');
             const p = parsear(req.body?.producto);
@@ -535,6 +580,8 @@ function registrar(app, deps) {
             const u = await Usuario.findOne({ usuario: req.usuario }).select('email listaNegraAdmin').lean();
             if (!u || u.listaNegraAdmin) return err(res, 403, 'Tu cuenta no puede hacer pagos');
             await antesDePagar?.(req.usuario, p.id);
+            soltar = await turnoDeCobro(req.usuario, p);
+            await noRepetir(req.usuario, p, inicioDe(req.body?.hace));
             const usd = precioUsd(p, 'tarjeta_mp');
             const monto = mp.montoLocal(usd);
             // Business con comisión: el neto del plan va al final (las referencias sin él siguen valiendo: neto = usd)
@@ -554,7 +601,7 @@ function registrar(app, deps) {
                 return err(res, 409, 'Ese pago ya se usó para otra compra. Recarga la página e inténtalo de nuevo.');
             }
             if (pago.status === 'approved') {
-                const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd, neto: p.usd });
+                const entrega = await entregar(req.usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd, neto: p.usd, desde: inicioDe(req.body?.hace) });
                 if (entrega.incidencia) return err(res, 409, entrega.incidencia);
                 return ok(res, { estado: 'aprobado', ...entrega });
             }
@@ -564,15 +611,15 @@ function registrar(app, deps) {
             }
             return err(res, 402, MP.traducirRechazo(pago.detalle), { detalle: pago.detalle });
         } catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${e.detalle}`); return err(res, e.status, e.message); }
+            if (e.status) { if (e.detalle) logger.warn(`[tienda] MP: ${e.detalle}`); return err(res, e.status, e.message, e.code ? { code: e.code } : undefined); }
             logger.error(`[tienda] MP pagar: ${e.message}`); err(res, 500, 'No se pudo completar el pago');
-        }
+        } finally { await soltar?.(); }
     });
 
     /** Un pago consultado a Mercado Pago con nuestro token → entrega o reversión, una sola vez por pago. Lo usan el webhook y
      *  las compras en ventana (modulos/compras.js). → { estado: 'aprobada'|'revision'|'ajena'|'otro' } */
     async function aplicarPagoMP(pago) {
-        const [usuarioRef, producto, montoRef, usdRef, netoRef] = String(pago.referencia || '').split('|');
+        const [usuarioRef, producto, montoRef, usdRef, netoRef, compraRef] = String(pago.referencia || '').split('|');
         const usuario = await cuentaActual(usuarioRef);   // si se cambió el nombre mientras el pago estaba pendiente
         const p = parsear(producto);
         if (!usuario || !p) return { estado: 'ajena' };
@@ -585,7 +632,8 @@ function registrar(app, deps) {
             if (p.tipo === 'business' && !(parseFloat(montoRef) > 0 && parseFloat(usdRef) > 0)) { logger.warn(`[tienda] MP ${enLog(pago.id)}: plan Business sin monto en la referencia`); return { estado: 'revision' }; }
             const v = montoMPValido(pago, { montoRef, usdRef, moneda: mp.estado().moneda, actual: () => ({ monto: mp.montoLocal(precioUsd(p, 'tarjeta_mp')), usd: precioUsd(p, 'tarjeta_mp') }) });
             if (!v.ok) { require('../modulos/shield/auditoria').evento('conciliación: monto no coincide', usuario, '', `MP ${enLog(pago.id)} · ${p.id} · recibido ${enLog(pago.monto)} ${enLog(pago.moneda)} · esperado ${v.esperado}`, 409); logger.warn(`[tienda] MP ${enLog(pago.id)}: monto ${enLog(pago.monto)} ${enLog(pago.moneda)} no coincide con ${enLog(p.id)} (esperado ${enLog(v.esperado)})`); return { estado: 'revision' }; }
-            await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd, neto: parseFloat(netoRef) || undefined });
+            await entregar(usuario, p, { ref: `mp:${pago.id}`, captureId: `mp:${pago.id}`, metodo: 'tarjeta_mp', usd: v.usd, neto: parseFloat(netoRef) || undefined,
+                desde: (compraRef && await inicioCompra?.(compraRef)) || pago.creado });
             return { estado: 'aprobada' };
         } else if (['refunded', 'charged_back', 'cancelled'].includes(pago.status)) {
             await revertir(`mp:${pago.id}`, `Mercado Pago ${pago.status}`, pago.status === 'charged_back');   // reembolso propio (retracto) no restringe la cuenta
@@ -673,10 +721,10 @@ function registrar(app, deps) {
         const previa = await LiveTx.findOne({ ref }).select('acreditada').lean();
         if (previa && previa.acreditada !== false) return;
         try {
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario: usuarioRef, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
+            const { captura, referencia, creada } = await paypal.capturar(orderID, { usuario: usuarioRef, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
             const p = parsear(referencia), usuario = await cuentaActual(usuarioRef);
             if (!usuario) { logger.error(`[tienda] PayPal ${orderID}: la cuenta @${usuarioRef} ya no existe; queda para revisión`); return; }
-            await entregar(usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
+            await entregar(usuario, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal'), desde: creada });
             logger.info(`[tienda] PayPal ${orderID}: pago pendiente completado y entregado a @${usuario}`);
         } catch (e) {
             if (e.status && e.status < 500) { logger.warn(`[tienda] PayPal ${orderID} (webhook): ${e.message}`); return; }   // no es de la tienda o sigue pendiente
@@ -695,20 +743,23 @@ function registrar(app, deps) {
         if (o.captura === 'DECLINED' || o.captura === 'FAILED' || o.estado === 'VOIDED') return { estado: 'rechazada', motivo: 'PayPal no aprobó el pago. Prueba con otro medio.' };
         if (o.estado !== 'APPROVED' && o.estado !== 'COMPLETED') return { estado: 'abierta' };
         if (o.estado === 'APPROVED' && !cobrar) return { estado: 'abierta' };   // la canceló: sin cobrar, PayPal la vence sola
+        const cuenta = await cuentaActual(usuario), soltar = cuenta && o.estado === 'APPROVED' ? await turnoDeCobro(cuenta, parsear(o.referencia)) : null;
         try {
-            const { captura, referencia } = await paypal.capturar(orderID, { usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal') });
-            const p = parsear(referencia), cuenta = await cuentaActual(usuario);
+            const { captura, referencia, creada } = await paypal.capturar(orderID, { usuario, validarRef: r => !!parsear(r) && parsear(r).tipo !== 'business', usd: r => precioUsd(parsear(r), 'paypal'),
+                antesDeCobrar: x => noRepetir(cuenta, parsear(x.referencia), x.creada) });
+            const p = parsear(referencia);
             if (!cuenta) return { estado: 'pendiente', motivo: 'Estamos revisando el pago.' };
-            await entregar(cuenta, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal') });
+            await entregar(cuenta, p, { ref, captureId: captura.id || '', metodo: 'paypal', usd: precioUsd(p, 'paypal'), desde: creada });
             return { estado: 'aprobada', pago: ref };
         } catch (e) {
+            if (e.code === 'YA_PAGADA') return { estado: 'abierta' };   // no se cobró; la compra se cierra en modulos/compras.js
             if (e.detalle === 'PENDING') return { estado: 'pendiente' };
             if (e.status === 402) return { estado: 'rechazada', motivo: e.message };
             throw e;
-        }
+        } finally { await soltar?.(); }
     }
 
-    return { PLANES, parsear, precioUsd, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, vincular: o => { if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; if (o?.antesDePagar) antesDePagar = o.antesDePagar; } };
+    return { PLANES, parsear, precioUsd, descripcion, validarCompra, traducirRechazo: MP.traducirRechazo, entregar, revertir, recuperarPlanes, recuperarCobros, mp, metodos, notificacionMP, aplicarPagoMP, confirmarPayPal, completarPayPal, yaPagada, noRepetir, inicioDe, vincular: o => { if (o?.alPagarPlan) alPagarPlan = o.alPagarPlan; if (o?.inicioCompra) inicioCompra = o.inicioCompra; if (o?.alRevertirCompra) alRevertirCompra = o.alRevertirCompra; if (o?.antesDePagar) antesDePagar = o.antesDePagar; } };
 }
 
 /**

@@ -78,12 +78,14 @@ const TxSchema = new mongoose.Schema({
     metodo:       { type: String, default: '' },                   // tarjeta_mp | paypal | monedas | saldo | pase
     ref:          { type: String, required: true, unique: true },  // idempotencia (orden PayPal / clave del regalo)
     captureId:    { type: String, default: '', index: true },
+    dobleDe:      { type: String },                                 // ref del otro pago del mismo plan en el mismo intento: el panel lo avisa para decidir si se devuelve
     acreditada:   { type: Boolean },                                // false = registrada pero aún sin entregar (modulos/upcoins.entregarUnaVez)
     estado:       { type: String, enum: ['completada', 'retenida', 'liberada', 'revertida'], default: 'completada' },
     liberarEn:    { type: Date, default: null },
     fecha:        { type: Date, default: Date.now, index: true },
 }, { collection: 'live_transacciones', timestamps: false });
 TxSchema.index({ estado: 1, liberarEn: 1 });
+TxSchema.index({ dobleDe: 1 }, { sparse: true });
 TxSchema.index({ creadorPendiente: 1, _id: 1 }, { partialFilterExpression: { creadorPendiente: true } });
 
 const Live = mongoose.models.Live || mongoose.model('Live', LiveSchema);

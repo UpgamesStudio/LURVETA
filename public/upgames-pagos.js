@@ -173,6 +173,7 @@
     if (anterior) { montajes.delete(el); anterior.cancelar?.(); }
   }
   async function pagar(el, opts) {
+    const t0 = Date.now(), hace = () => Date.now() - t0 + 1;   // cuánto lleva abierta: si el plan ya se pagó en otro lado mientras tanto, el servidor no lo cobra otra vez
     desmontar(el);
     const montaje = {};
     montajes.set(el, montaje);
@@ -258,7 +259,7 @@
     let claveUC = uid();
     if (bUC) bUC.onclick = async () => {
       bUC.disabled = true;
-      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC } })); claveUC = uid(); }
+      try { exito(await api('/tienda/pagar', { method: 'POST', body: { producto, metodo: 'upcoins', clave: claveUC, hace: hace() } })); claveUC = uid(); }
       catch (e) { if (definitivo(e)) claveUC = uid(); aviso(e.message); bUC.disabled = false; }
     };
     const bRec = el.querySelector('[data-ugp="recargar"]');
@@ -270,7 +271,7 @@
     if (bV) bV.onclick = async () => {
       if (!token()) return aviso('Inicia sesión para pagar.');
       bV.disabled = true; bV.setAttribute('aria-busy', 'true');
-      try { const d = await api('/tienda/ventana', { method: 'POST', body: { producto, medio: 'mercadopago', canal: 'web' } });
+      try { const d = await api('/tienda/ventana', { method: 'POST', body: { producto, medio: 'mercadopago', canal: 'web', hace: hace() } });
         if (!/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.[a-z]{2})?\//.test(d.url || '')) throw new Error('No se pudo abrir Mercado Pago. Inténtalo en un momento.');
         location.assign(d.url); setTimeout(() => { bV.disabled = false; bV.removeAttribute('aria-busy'); }, 6000); }
       catch (e) { bV.disabled = false; bV.removeAttribute('aria-busy');
@@ -327,7 +328,7 @@
               onError: e => error(String(e?.type || e?.cause || 'error')),
               onSubmit: formData => {
                 if (!activo() || fallo || !listo) return Promise.reject(new Error('Formulario no disponible'));
-                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP } })
+                return api('/pagos/mp/pagar', { method: 'POST', body: { producto, formData, clave: claveMP, hace: hace() } })
                   .then(d => { if (d.estado === 'pendiente') aviso(d.mensaje); else { claveMP = uid(); exito(d); } })
                   .catch(e => { if (definitivo(e)) claveMP = uid(); aviso(e.message); throw e; });
               },
@@ -352,7 +353,7 @@
         if (!vigente()) return;
         ppCaja.innerHTML = '';
         const comunes = {
-          createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto } })).orderID,
+          createOrder: async () => (await api('/tienda/paypal/orden', { method: 'POST', body: { producto, hace: hace() } })).orderID,
           onApprove: async (data, actions) => {
             try { exito(await api('/tienda/paypal/capturar', { method: 'POST', body: { orderID: data.orderID } })); }
             catch (e) { if (e.data?.reintentar) return actions.restart(); aviso(e.message); }
@@ -422,7 +423,7 @@
         if (!abierto && estado !== 'aprobada') return estado;   // la persona cerró el aviso: no se le vuelve a poner encima
         if (estado === 'aprobada') { document.getElementById('ugp-vuelta')?.remove(); await planListo(c); return estado; }
         if (estado === 'rechazada') { cartel('💳', 'El pago no pasó', `${c.motivo || 'El banco lo rechazó.'} No se cobró nada.`, 'Elegir cómo pagar', alReintentar); return estado; }
-        if (estado === 'cancelada' || estado === 'vencida') { cartel('↩️', 'No se hizo el pago', 'No se cobró nada.', 'Elegir cómo pagar', alReintentar); return estado; }
+        if (estado === 'cancelada' || estado === 'vencida') { cartel('↩️', 'No se hizo el pago', c.motivo || 'No se cobró nada.', 'Elegir cómo pagar', alReintentar); return estado; }
         if (estado === 'pendiente' && era !== 'pendiente' && abierto) cartel('🏦', 'Tu pago está en revisión', 'Tu plan se enciende solo cuando lo aprueben. Puedes seguir en Lurveta. No pagues otra vez.', 'Entendido', cerrar);
         if (estado === 'abierta' && i >= 2) { cartel('↩️', 'Todavía no vemos el pago', 'Si no pagaste, no se cobró nada. Si ya pagaste, tu plan se enciende solo en unos minutos.', 'Elegir cómo pagar', alReintentar); return estado; }
       }

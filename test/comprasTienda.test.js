@@ -1,7 +1,8 @@
 /**
  * La compra en ventana con la tienda REAL (rutas/tienda.js, rutas/compras.js) y MongoDB en memoria. Mercado Pago y PayPal
  * SIMULADOS: ningún cobro real. Lo que se prueba: el mismo plan y el mismo regalo que con tarjeta en la web, una sola
- * entrega aunque el aviso y la app lleguen a la vez, y que el aviso solo ya enciende el plan.
+ * entrega aunque el aviso y la app lleguen a la vez, que el aviso solo ya enciende el plan, que un plan no se cobra dos veces
+ * en el mismo intento (en los dos órdenes) y que sin TIENDA_PSE no se abre la ventana de Mercado Pago.
  * Autónomo: `node test/comprasTienda.test.js`.
  */
 'use strict';
@@ -10,7 +11,7 @@ const crypto = require('crypto');
 const express = require('express');
 const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
-process.env.RECARGO_PASARELA = '0';
+process.env.RECARGO_PASARELA = '0'; process.env.TIENDA_PSE = '1'; process.env.OWNER_EMAIL = 'dueno@example.com';
 mongoose.model('Usuario', new mongoose.Schema({
     usuario: { type: String, unique: true }, email: String, monedas: { type: Number, default: 0 }, saldo: { type: Number, default: 0 },
     listaNegraAdmin: Boolean, planId: String, planHasta: Date, academyHasta: Date, avanzadoHasta: Date,
@@ -28,17 +29,19 @@ const nada = { info() {}, warn() {}, error() {} };
     const m = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(m.getUri('comprasventana'));
     await LiveTx.init(); await Usuario.init();
-    const SECRETO = 'secreto-de-prueba', prefs = new Map(), pagos = new Map(), ordenes = new Map(); let n = 880000;
+    const SECRETO = 'secreto-de-prueba', prefs = new Map(), pagos = new Map(), ordenes = new Map(), vencidas = new Set(); let n = 880000, lento = 0;
+    const pausa = ms => new Promise(r => setTimeout(r, ms));
     const mp = MP.crear({ env: { MERCADOPAGO_ACCESS_TOKEN: 'APP_USR-x', MERCADOPAGO_PUBLIC_KEY: 'k', MERCADOPAGO_TASA_USD: '4000', MERCADOPAGO_WEBHOOK_SECRET: SECRETO }, transporte: async (met, ruta, cuerpo) => {
         if (ruta === '/users/me') return { status: 200, data: { site_id: 'MCO' } };
         if (ruta === '/checkout/preferences') { const id = `pref-${++n}`; prefs.set(id, cuerpo); return { status: 201, data: { id, init_point: `https://www.mercadopago.com.co/checkout?pref_id=${id}` } }; }
-        if (met === 'PUT') return { status: 200, data: {} };
+        if (met === 'PUT') { vencidas.add(ruta.split('/').pop()); return { status: 200, data: {} }; }
+        if (met === 'POST' && ruta === '/v1/payments') { await pausa(lento); const id = String(++n) + '00', x = { id, status: 'approved', status_detail: 'accredited', transaction_amount: cuerpo.transaction_amount, currency_id: 'COP', external_reference: cuerpo.external_reference, date_created: new Date().toISOString() }; pagos.set(id, x); return { status: 201, data: x }; }
         if (ruta.startsWith('/v1/payments/search')) { const r = new URL('https://x' + ruta).searchParams.get('external_reference'); return { status: 200, data: { results: [...pagos.values()].filter(p => p.external_reference === r) } }; }
         const p = pagos.get(ruta.split('/').pop()); return p ? { status: 200, data: p } : { status: 404, data: {} };
     } });
     await mp.verificar();
     const paypal = PayPal.crear({ PAYPAL_CLIENT_ID: 'i', PAYPAL_CLIENT_SECRET: 's', PAYPAL_MODE: 'sandbox' }, null, { transporte: async (met, ruta, cuerpo) => {
-        if (met === 'POST' && ruta === '/v2/checkout/orders') { const id = `ORDENPRUEBA${++n}`; ordenes.set(id, { id, status: 'CREATED', purchase_units: cuerpo.purchase_units }); return { status: 201, data: { id, links: [{ rel: 'approve', href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] } }; }
+        if (met === 'POST' && ruta === '/v2/checkout/orders') { const id = `ORDENPRUEBA${++n}`; ordenes.set(id, { id, status: 'CREATED', create_time: new Date().toISOString(), purchase_units: cuerpo.purchase_units }); return { status: 201, data: { id, links: [{ rel: 'approve', href: `https://www.sandbox.paypal.com/checkoutnow?token=${id}` }] } }; }
         const o = ordenes.get(ruta.split('/')[4]);
         if (!o) return { status: 404, data: {} };
         if (ruta.endsWith('/capture')) { o.status = 'COMPLETED'; o.purchase_units[0].payments = { captures: [{ id: 'CAP' + o.id, status: 'COMPLETED', amount: o.purchase_units[0].amount }] }; return { status: 201, data: o }; }
@@ -124,6 +127,81 @@ const nada = { info() {}, warn() {}, error() {} };
             const r = await ir('POST', '/tienda/ventana', 'beto', { producto: 'plan:pase30', medio: 'mercadopago' }, APP), v = await ir('GET', `/pagos/vuelta/${r.b.compra.id}?status=approved&collection_status=approved`, '');
             assert.strictEqual(v.c, 200); assert.ok(/intent:\/\/compra\//.test(v.b)); assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'beto')).b.compra.estado, 'abierta');
             const w = await ir('GET', '/pagos/vuelta/no-existe', ''); assert.strictEqual(w.c, 302); assert.ok(w.h.get("location").startsWith("https://lurveta.com/public/biblioteca.html"));
+        });
+
+        // ── Un plan no se paga dos veces en el mismo intento ──
+        const P30 = { producto: 'plan:pase30' }, tarjeta = (quien, hace, producto = 'plan:pase30') => ir('POST', '/pagos/mp/pagar', quien, { producto, clave: `clave-${++n}`, formData: { token: 'tok_prueba', payment_method_id: 'visa', installments: 1 }, ...(hace ? { hace } : {}) });
+        const ordenWeb = async (quien, hace) => { const r = await ir('POST', '/tienda/paypal/orden', quien, { ...P30, ...(hace ? { hace } : {}) }); if (r.c === 200) ordenes.get(r.b.orderID).status = 'APPROVED'; await pausa(15); return r; };
+        const capturar = (quien, r) => ir('POST', '/tienda/paypal/capturar', quien, { orderID: r.b.orderID });
+        const dias = async quien => Math.round(((await Usuario.findOne({ usuario: quien }).lean()).planHasta - Date.now()) / 864e5), cuantos = quien => LiveTx.countDocuments({ usuario: quien, tipo: 'plan' });
+        const persona = (usuario, extra = {}) => Usuario.create({ usuario, email: `${usuario}@example.com`, ...extra }), cobradosMP = () => pagos.size;
+        await test('tarjeta primero: la orden de PayPal del mismo intento no se cobra, y el plan llega una vez', async () => {
+            await persona('hugo'); const o = await ordenWeb('hugo');
+            const t = await tarjeta('hugo'); assert.strictEqual(t.c, 200, JSON.stringify(t.b)); assert.strictEqual(t.b.estado, 'aprobado');
+            const x = await capturar('hugo', o); assert.strictEqual(x.c, 409, JSON.stringify(x.b)); assert.strictEqual(x.b.code, 'YA_PAGADA'); assert.strictEqual(ordenes.get(o.b.orderID).status, 'APPROVED', 'no se cobró');
+            assert.strictEqual(await cuantos('hugo'), 1); assert.strictEqual(await dias('hugo'), 30);
+        });
+        await test('PayPal primero: la tarjeta y los Lurs de la otra pantalla ya no cobran', async () => {
+            await persona('iris', { monedas: 5000 }); const abierta = Date.now(); await pausa(15);
+            const x = await capturar('iris', await ordenWeb('iris')); assert.strictEqual(x.c, 200, JSON.stringify(x.b)); await pausa(15);
+            const hace = Date.now() - abierta, k = cobradosMP(), t = await tarjeta('iris', hace); assert.strictEqual(t.c, 409, JSON.stringify(t.b)); assert.strictEqual(t.b.code, 'YA_PAGADA'); assert.strictEqual(cobradosMP(), k, 'no se cobró la tarjeta');
+            const l = await ir('POST', '/tienda/pagar', 'iris', { ...P30, metodo: 'upcoins', clave: 'clave-lurs-1', hace }); assert.strictEqual(l.c, 409);
+            assert.strictEqual((await ordenWeb('iris', hace)).c, 409); assert.strictEqual((await ir('POST', '/tienda/ventana', 'iris', { ...P30, medio: 'mercadopago', hace })).c, 409);
+            assert.strictEqual(await cuantos('iris'), 1); assert.strictEqual(await dias('iris'), 30); assert.strictEqual((await Usuario.findOne({ usuario: 'iris' }).lean()).monedas, 5140);
+        });
+        await test('comprar más días a propósito sigue funcionando, con cualquier medio', async () => {
+            assert.strictEqual((await tarjeta('iris', 1)).c, 200); assert.strictEqual(await dias('iris'), 60); await pausa(15);
+            assert.strictEqual((await capturar('iris', await ordenWeb('iris', 1))).c, 200); assert.strictEqual(await dias('iris'), 90); await pausa(15);
+            const r = await ir('POST', '/tienda/ventana', 'iris', { ...P30, medio: 'mercadopago', hace: 1 }); assert.strictEqual(r.c, 200); assert.strictEqual((await aviso(pagar(r.b.compra))).c, 200); assert.strictEqual(await dias('iris'), 120);
+            assert.strictEqual(await LiveTx.countDocuments({ usuario: 'iris', dobleDe: { $exists: true } }), 0, 'nada de eso es un pago doble');
+            await capturar('hugo', await ordenWeb('hugo')); assert.strictEqual(await dias('hugo'), 60);
+            const o = await ordenWeb('hugo'); assert.strictEqual((await tarjeta('hugo', 1, 'plan:pase7')).c, 200); assert.strictEqual((await capturar('hugo', o)).c, 200, 'otro plan no es la misma compra');
+        });
+        await test('tarjeta y PayPal en el mismo instante: solo se cobra uno', async () => {
+            await persona('juan'); const o = await ordenWeb('juan'), k = cobradosMP(); lento = 300;
+            const [t, x] = await Promise.all([tarjeta('juan', 1000), pausa(40).then(() => capturar('juan', o))]); lento = 0;
+            assert.deepStrictEqual([t.c, x.c], [200, 409], JSON.stringify([t.b, x.b])); assert.strictEqual(cobradosMP(), k + 1); assert.strictEqual(ordenes.get(o.b.orderID).status, 'APPROVED'); assert.strictEqual(await cuantos('juan'), 1);
+            assert.ok(!(await Usuario.findOne({ usuario: 'juan' }).lean()).pagoEnCurso, 'el turno queda libre');
+        });
+        await test('con un PSE en revisión, la orden de PayPal de antes no se cobra; si el banco lo rechaza, sí se puede pagar', async () => {
+            await persona('kira'); const o = await ordenWeb('kira'), r = await ir('POST', '/tienda/ventana', 'kira', { ...P30, medio: 'mercadopago' }), id = pagar(r.b.compra, 'pending');
+            const x = await capturar('kira', o); assert.strictEqual(x.c, 409); assert.strictEqual(x.b.code, 'PAGO_PENDIENTE'); assert.strictEqual(ordenes.get(o.b.orderID).status, 'APPROVED');
+            pagos.get(id).status = 'rejected'; const y = await capturar('kira', o); assert.strictEqual(y.c, 200, JSON.stringify(y.b)); assert.strictEqual(await dias('kira'), 30); assert.strictEqual(await cuantos('kira'), 1);
+        });
+        await test('lo que quedó abierto en la app se cierra al pagar en la web, también con PayPal en la app', async () => {
+            await persona('luis'); const o = await ordenWeb('luis'), r = await ir('POST', '/tienda/ventana', 'luis', { ...P30, medio: 'mercadopago' }, APP), pref = [...prefs.entries()].pop()[0]; await pausa(15);
+            await tienda.entregar('luis', tienda.parsear('plan:pase30'), { ref: 'mp:prueba-luis', metodo: 'tarjeta_mp', usd: 13.99 }); await pausa(60);
+            const v = (await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'luis')).b.compra; assert.strictEqual(v.estado, 'cancelada'); assert.ok(/ya pagaste/i.test(v.motivo)); assert.ok(vencidas.has(pref), 'Mercado Pago ya no la deja pagar');
+            assert.strictEqual((await capturar('luis', o)).c, 409);
+            await persona('mara'); const w = await ir('POST', '/tienda/ventana', 'mara', { ...P30, medio: 'paypal' }, APP), ow = [...ordenes.values()].pop(); await pausa(15);
+            await tienda.entregar('mara', tienda.parsear('plan:pase30'), { ref: 'mp:prueba-mara', metodo: 'tarjeta_mp', usd: 13.99 }); ow.status = 'APPROVED'; await pausa(60);
+            assert.strictEqual((await ir('GET', `/tienda/ventana/${w.b.compra.id}`, 'mara')).b.compra.estado, 'cancelada'); assert.strictEqual(ow.status, 'APPROVED', 'no se cobró'); assert.strictEqual(await cuantos('mara'), 1);
+        });
+        await test('si aun así entran dos pagos: los dos se entregan una vez, el panel lo avisa y nada se devuelve solo', async () => {
+            const { pagosDobles, generarAlertas } = require('../rutas/empresa');
+            await persona('nora'); const r = await ir('POST', '/tienda/ventana', 'nora', { ...P30, medio: 'mercadopago' }), id = pagar(r.b.compra, 'pending'); await pausa(15);
+            await tienda.entregar('nora', tienda.parsear('plan:pase30'), { ref: 'paypal:ORDENNORA01', captureId: 'CAPNORA01', metodo: 'paypal', usd: 13.99 });
+            pagos.get(id).status = 'approved'; await Promise.all([aviso(id), aviso(id), ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'nora')]);
+            assert.strictEqual(await cuantos('nora'), 2); assert.strictEqual(await dias('nora'), 60, 'recibió lo que pagó');
+            const d = (await pagosDobles(LiveTx)).filter(x => x.usuario === 'nora'); assert.strictEqual(d.length, 1); assert.deepStrictEqual(d[0].pagos.map(p => p.ref).sort(), [`mp:${id}`, 'paypal:ORDENNORA01'].sort());
+            const a = generarAlertas({ dobles: d }).find(x => /pagó dos veces/.test(x.texto)); assert.ok(a && a.nivel === 'alta' && a.texto.includes('CAPNORA01') && a.texto.includes(id) && a.texto.includes('@nora'), JSON.stringify(a));
+            assert.strictEqual(await LiveTx.countDocuments({ usuario: 'nora', estado: 'revertida' }), 0);
+            pagos.get(id).status = 'refunded'; assert.strictEqual((await aviso(id)).c, 200); assert.strictEqual(await dias('nora'), 30, 'al devolver uno en la pasarela se quitan sus días'); assert.strictEqual((await pagosDobles(LiveTx)).filter(x => x.usuario === 'nora').length, 0);
+        });
+
+        // ── El interruptor de PSE y saldo de Mercado Pago ──
+        await test('sin TIENDA_PSE: no se ofrece ni se abre; lo ya empezado termina y se entrega; el dueño puede probar', async () => {
+            await persona('olga'); await persona('pia'); await persona('jefe', { email: 'dueno@example.com' });
+            const r = await ir('POST', '/tienda/ventana', 'olga', { ...P30, medio: 'mercadopago' }), id = pagar(r.b.compra, 'pending'); delete process.env.TIENDA_PSE;
+            try {
+                const m = (await ir('GET', '/tienda/catalogo', '')).b.metodos; assert.strictEqual(m.ventana, false); assert.strictEqual(m.tarjeta, 'mercadopago', 'la tarjeta de siempre sigue igual');
+                for (const extra of [{}, APP]) { const x = await ir('POST', '/tienda/ventana', 'pia', { ...P30, medio: 'mercadopago' }, extra); assert.strictEqual(x.c, 503); assert.strictEqual(x.b.code, 'MEDIO_APAGADO'); }
+                assert.strictEqual((await tarjeta('olga', 1)).c, 409, 'con el PSE en revisión no se cobra otra vez');
+                pagos.get(id).status = 'approved'; assert.strictEqual((await aviso(id)).c, 200); assert.strictEqual(await dias('olga'), 30);
+                assert.strictEqual((await ir('GET', `/tienda/ventana/${r.b.compra.id}`, 'olga')).b.compra.estado, 'aprobada');
+                assert.strictEqual((await ir('POST', '/tienda/ventana', 'jefe', { ...P30, medio: 'mercadopago' })).c, 200);
+                assert.strictEqual((await tarjeta('pia', 1)).c, 200); assert.strictEqual((await ir('POST', '/tienda/ventana', 'pia', { ...P30, medio: 'paypal' }, APP)).c, 200, 'PayPal en la app no depende de este interruptor');
+            } finally { process.env.TIENDA_PSE = '1'; }
         });
     } finally { srv.close(); await mongoose.disconnect(); await m.stop(); }
     console.log(`\n${bien} pruebas de compra con la tienda real bien\n`);

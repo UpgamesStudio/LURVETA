@@ -263,6 +263,7 @@ function generarAlertas(d) {
     if (d.erroresNuevos24h) add('media', 'Sistema', `${d.erroresNuevos24h} error(es) nuevo(s) en las últimas 24 h`, 'api');
     if (d.runwayMeses !== null && d.runwayMeses !== undefined && d.runwayMeses < 3) add('alta', 'Finanzas', `La caja alcanza para ${decTxt(d.runwayMeses)} mes(es) al ritmo de pérdidas actual`, 'emp');
     if (d.pyg && d.pyg.ingresos.total > 0 && d.pyg.ganancia < 0) add(d.enCurso ? 'media' : 'alta', 'Finanzas', `El mes ${d.enCurso ? 'va' : 'cerró'} con pérdida (${usdTxt(d.pyg.ganancia)})`, 'emp');
+    for (const x of d.dobles || []) add('alta', 'Finanzas', `@${x.usuario} pagó dos veces ${x.plan}: ${x.pagos.map(p => `${p.ref}${p.captura ? ` · transacción ${p.captura}` : ''} (${usdTxt(p.usd)}, ${p.fecha})`).join(' y ')}. Recibió los días de los dos. Si devuelves uno en la pasarela, esos días se quitan solos`, 'econ');
     if (d.contracargos?.n) add('media', 'Finanzas', `${d.contracargos.n} reembolso(s) o contracargo(s) este mes (${usdTxt(d.contracargos.usd)})`, 'econ');
     for (const m of d.metas || []) if (m.atrasada) add('media', 'Metas', `${m.nombre}: ${decTxt(m.pct)} % de la meta (se esperaba ~${decTxt(Math.round(m.esperadoPct))} %)`, 'emp');
     if (d.enRevision >= 20) add('media', 'Contenido', `${d.enRevision} publicaciones esperando revisión`, 'revn');
@@ -279,6 +280,15 @@ function generarAlertas(d) {
     if (d.cfg && (d.cfg.cajaUsd === null || d.cfg.cajaUsd === undefined)) add('info', 'Configuración', 'Escribe la caja disponible para calcular cuántos meses alcanza', 'emp');
     const orden = { alta: 0, media: 1, info: 2 };
     return A.sort((a, b) => orden[a.nivel] - orden[b.nivel]);
+}
+
+/** Planes pagados dos veces en el mismo intento (LiveTx.dobleDe) en los últimos 90 días, mientras no se haya devuelto ninguno de los dos. */
+async function pagosDobles(LiveTx, ahora = Date.now()) {
+    const l = await LiveTx.find({ dobleDe: { $exists: true }, estado: { $ne: 'revertida' }, fecha: { $gte: new Date(+ahora - 90 * 864e5) } }).sort({ fecha: -1 }).limit(20).select('usuario planId ref captureId usd fecha dobleDe').lean();
+    const otros = new Map((l.length ? await LiveTx.find({ ref: { $in: l.map(x => x.dobleDe) }, estado: { $ne: 'revertida' } }).select('ref captureId usd fecha').lean() : []).map(x => [x.ref, x]));
+    const vistos = new Set(), dia = f => new Date(new Date(f) - 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+    return l.filter(x => otros.has(x.dobleDe) && !vistos.has(x.dobleDe + x.ref) && vistos.add(x.ref + x.dobleDe))
+        .map(x => ({ usuario: x.usuario, plan: x.planId, pagos: [x, otros.get(x.dobleDe)].map(p => ({ ref: p.ref, captura: p.captureId && p.captureId !== p.ref ? p.captureId : '', usd: p.usd, fecha: dia(p.fecha) })) }));
 }
 
 // ── CSV del estado de resultados (mismo formato que el informe mensual: ; y BOM) ──
@@ -479,7 +489,7 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
         };
         t.alertas = generarAlertas({ pagos, incidentesAbiertos: incidentes, fraude: fr, erroresNuevos24h: erroresNuevos, runwayMeses: runway,
             pyg: actual.pyg, enCurso, contracargos: actual.contracargos, metas, enRevision, respaldo: t.operacion.respaldo, cfg, costosMesN: costosMes.filter(x => x.tipo !== 'ingreso').length,
-            diagnostico: t.operacion.diagnostico, monitor: t.operacion.monitor });
+            diagnostico: t.operacion.diagnostico, monitor: t.operacion.monitor, dobles: await pagosDobles(LiveTx, ahora) });
         return t;
     }
 
@@ -667,4 +677,4 @@ function registrar(app, { verificarAdmin, Usuario, Juego, Pago, LiveTx, logger, 
     return { tablero, diagnosticar };
 }
 
-module.exports = { registrar, numeroES, estadoChequeo, CATEGORIAS_INGRESO, calcularPyG, costosDelMes, validarCosto, validarConfig, configCompleta, indicadores, progresoMetas, mesesDeCaja, proyectarFinMes, generarAlertas, aCSV, CATEGORIAS, METAS };
+module.exports = { registrar, pagosDobles, numeroES, estadoChequeo, CATEGORIAS_INGRESO, calcularPyG, costosDelMes, validarCosto, validarConfig, configCompleta, indicadores, progresoMetas, mesesDeCaja, proyectarFinMes, generarAlertas, aCSV, CATEGORIAS, METAS };

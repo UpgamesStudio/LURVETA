@@ -56,7 +56,8 @@ const fallo = (status, code, mensaje, extra = {}) => Object.assign(new Error(men
 
 /**
  * @param {object} d { repo, mp, paypal, parsear, precioUsd, descripcion, validar(usuario,p,metodo), puedePagar(usuario) → correo|null,
- *   aplicarPagoMP(pago) → {estado,motivo}, confirmarPayPal(orderID, usuario, {cobrar}) → {estado,motivo}, urlApi(), alDoble?, logger, ahora? }
+ *   aplicarPagoMP(pago) → {estado,motivo}, confirmarPayPal(orderID, usuario, {cobrar}) → {estado,motivo}, urlApi(), alDoble?, logger, ahora?,
+ *   yaPagada?(usuario, p, desde) → ¿pagó ese plan por otro medio después de abrir esta compra?, mercadoPagoAbierto?(usuario) → el interruptor }
  */
 function crear(d) {
     const { repo, mp, paypal, logger } = d, ahora = d.ahora || (() => new Date());
@@ -95,6 +96,11 @@ function crear(d) {
             const edad = t - +new Date(c.creada), espera = edad < 20 * 60e3 ? 2 * 60e3 : edad < 6 * 3600e3 ? 10 * 60e3 : 3600e3;
             await repo.cambiar(c._id, { estado: 'pendiente', motivo: r.motivo || '', revisarEn: new Date(t + espera) });
             return { ...c, estado: 'pendiente', motivo: r.motivo || '' };
+        }
+        // Pagó este mismo plan por otro camino mientras esta ventana seguía abierta: se cierra para que no se cobre también aquí
+        if (r.estado !== 'pendiente' && await d.yaPagada?.(c.usuario, d.parsear(c.producto), c.creada)) {
+            const motivo = 'Ya pagaste este plan por otro medio. Aquí no se te cobró.';
+            await apagarVentana(c); await cerrar(c, 'cancelada', { motivo }); return { ...c, viva: undefined, estado: 'cancelada', motivo };
         }
         if (vieja) { await cerrar(c, 'vencida'); return { ...c, viva: undefined, estado: 'vencida' }; }
         const estado = r.estado === 'rechazada' ? 'rechazada' : 'abierta';
@@ -150,6 +156,9 @@ function crear(d) {
         if (!metodo) throw fallo(400, 'MEDIO', 'Elige Mercado Pago o PayPal.');
         if (p?.tipo !== 'plan') throw fallo(400, 'PRODUCTO', 'Producto no válido');
         if (!(medio === 'paypal' ? paypal.activo() : mp.activo())) throw fallo(503, 'MEDIO_APAGADO', `${medio === 'paypal' ? 'PayPal' : 'Mercado Pago'} no está disponible en este momento. Prueba con el otro medio.`);
+        // Interruptor de Mercado Pago apagado: no se abren ventanas nuevas; la que ya estaba abierta se puede terminar
+        const cerrado = medio === 'mercadopago' && !!d.mercadoPagoAbierto && !(await d.mercadoPagoAbierto(usuario));
+        const apagado = () => fallo(503, 'MEDIO_APAGADO', 'Mercado Pago no está disponible en este momento. Prueba con el otro medio.');
         return enTurno(usuario, async () => {
             const correo = await d.puedePagar(usuario);
             if (correo === null) throw fallo(403, 'CUENTA', 'Tu cuenta no puede hacer pagos');
@@ -168,10 +177,12 @@ function crear(d) {
                     if (previa.viva) {
                         const misma = previa.producto === p.id && previa.medio === medio && previa.monto === monto && previa.url && +new Date(previa.expira) - +ahora() > REUSA;
                         if (misma) return { ...publico(previa), url: previa.url };
+                        if (cerrado) throw apagado();
                         await apagarVentana(previa);
                         await cerrar(previa, 'cancelada');
                     }
                 }
+                if (cerrado) throw apagado();
                 const id = randomBytes(12).toString('hex'), t = +ahora();
                 const c = { _id: id, usuario, viva: usuario, producto: p.id, medio, monto, moneda, usd, canal: ['publica', 'prueba'].includes(canal) ? canal : 'web',
                     // Mismo formato que el cobro con tarjeta (usuario|producto|monto|usd|neto): el aviso de Mercado Pago ya lo entiende
@@ -202,6 +213,9 @@ function crear(d) {
         if (c.estado === 'abierta' || c.estado === 'rechazada') { await apagarVentana(c); await cerrar(c, 'cancelada'); c = { ...c, estado: 'cancelada' }; }
         return publico(c);
     });
+    /** Se acaba de pagar un plan: si quedó abierta una ventana para ese mismo plan, se comprueba y se cierra ya, sin esperar la revisión. */
+    const alPagarPlan = (usuario, producto) => enTurno(usuario, async () => { const c = await repo.viva(usuario); if (c?.producto === producto) await conciliar(c); })
+        .catch(e => logger.warn(`[compras] cerrar lo abierto de ${producto}: ${e.message}`));
     /** Las compras vivas que nadie está mirando: si el aviso del proveedor no llegó, aquí se encienden. */
     async function revisar(n = 30) {
         let k = 0;
@@ -211,7 +225,7 @@ function crear(d) {
         }
         return k;
     }
-    return { repo, antesDePagar, iniciar, estado, actual, cancelar, revisar, conciliar, publico };
+    return { repo, antesDePagar, alPagarPlan, iniciar, estado, actual, cancelar, revisar, conciliar, publico };
 }
 
 const PAQUETES = { publica: 'com.lurveta.nexa.app', prueba: 'com.lurveta.nexa' };

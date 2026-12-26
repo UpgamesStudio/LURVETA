@@ -13,6 +13,7 @@
 const Compras = require('../modulos/compras');
 const Limites = require('../modulos/limites');
 const { canalDe } = require('../modulos/nexus/planApp');
+const dueno = require('../modulos/dueno');
 
 const enLog = v => String(v ?? '').replace(/[\r\n\u2028\u2029]/g, '').slice(0, 120);
 
@@ -20,14 +21,18 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
     const C = Compras.crear({
         repo: repo || Compras.repoMongo(mongoose), mp: tienda.mp, paypal, logger,
         parsear: tienda.parsear, precioUsd: tienda.precioUsd, descripcion: tienda.descripcion, validar: tienda.validarCompra, traducirRechazo: tienda.traducirRechazo,
-        aplicarPagoMP: tienda.aplicarPagoMP, confirmarPayPal: tienda.confirmarPayPal, urlApi, notificacionMP,
+        aplicarPagoMP: tienda.aplicarPagoMP, confirmarPayPal: tienda.confirmarPayPal, yaPagada: tienda.yaPagada, urlApi,
+        // TIENDA_PSE=1 abre la ventana de Mercado Pago (tarjeta, PSE y saldo) para todos. Sin ella, solo para la cuenta del dueño, que la prueba
+        mercadoPagoAbierto: async usuario => process.env.TIENDA_PSE === '1' || dueno.es(Usuario, usuario),
+        notificacionMP,
         puedePagar: async usuario => { const u = await Usuario.findOne({ usuario }).select('email listaNegraAdmin').lean(); return !u || u.listaNegraAdmin ? null : u.email || ''; },
         alDoble: (c, ids) => {
             require('../modulos/shield/auditoria').evento('pago: dos pagos por la misma compra', c.usuario, '', `${c.producto} · MP ${ids.join(', ')} · revisar devolución`, 409);
             logger.error(`[compras] ${c._id}: ${ids.length} pagos aprobados en la misma ventana; revisar devolución`);
         },
     });
-    tienda.vincular({ antesDePagar: C.antesDePagar });   // tarjeta, PayPal y Lurs de la web miran antes si hay un pago en revisión
+    // Tarjeta, PayPal y Lurs de la web miran antes si hay un pago en revisión; y al pagar un plan se cierra la ventana que quedara abierta
+    tienda.vincular({ antesDePagar: C.antesDePagar, alPagarPlan: C.alPagarPlan, inicioCompra: async id => (await C.repo.leer(id))?.creada || null });
     const ok = (res, d) => res.json({ success: true, ...d });
     const envolver = fn => async (req, res) => {
         try { await fn(req, res); }
@@ -42,6 +47,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
 
     app.post('/tienda/ventana', verificarToken, calma(6), envolver(async (req, res) => {
         const canal = canalDe(req) === 'publica' ? 'publica' : req.body?.canal === 'prueba' ? 'prueba' : 'web';
+        await tienda.noRepetir(req.usuario, tienda.parsear(req.body?.producto), tienda.inicioDe(req.body?.hace));
         const { url, ...compra } = await C.iniciar(req.usuario, { producto: req.body?.producto, medio: req.body?.medio, canal });
         logger.info(`[compras] @${enLog(req.usuario)}: ventana de ${enLog(compra.medio)} para ${enLog(compra.producto)} (${canal})`);
         ok(res, { compra, url });

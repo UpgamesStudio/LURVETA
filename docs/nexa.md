@@ -103,10 +103,16 @@ cambia: todo sigue siendo solo del dueño.
   En la web (`public/upgames-pagos.js`) los planes siguen cobrándose con tarjeta en el formulario de Mercado Pago y con el botón de
   PayPal, y suman «PSE o saldo de Mercado Pago», que abre esta misma ventana y vuelve a `biblioteca.html?compra=ID`. Antes de cobrar
   un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago en revisión: con uno así, no se cobra otro.
+  La ventana de Mercado Pago está apagada hasta poner `TIENDA_PSE=1`, en la web y en la app: mientras tanto solo la abre la cuenta del
+  dueño. Lo ya empezado termina y se entrega aunque se apague.
+  Un plan no se paga dos veces en el mismo intento (`noRepetir` y `turnoDeCobro` en `rutas/tienda.js`): al quedar pagado, lo demás que
+  estuviera abierto para ese plan se cierra o no se cobra. Comprar más días después es otro intento y funciona igual. Si aun así
+  entran dos pagos, se entregan los dos y Empresa lo avisa en el panel (`LiveTx.dobleDe`) con las referencias; nada se devuelve solo.
 
 | Variable (todas opcionales) | Efecto |
 |---|---|
 | `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `TIENDA_PSE=1` | Ofrece PSE, saldo y tarjeta en la página de Mercado Pago, en la web y en la app. Sin ella, la app cobra solo con PayPal |
 | `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
 | `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
 | `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |

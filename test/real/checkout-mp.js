@@ -60,7 +60,7 @@ const { servirRaiz, navegador } = require('./util');
     await boton.waitFor({ state: 'visible' }); await p.locator('#mp-test-number').waitFor({ state: 'visible' });
     assert.ok(/56\.000/.test(await boton.innerText()), 'el mismo precio que con tarjeta'); await foto('web-plan-pago');
     await Promise.all([p.waitForURL('https://www.mercadopago.com.co/**'), boton.click()]);
-    assert.deepEqual(ventana.pedidas, [{ producto: 'plan:pase30', medio: 'mercadopago', canal: 'web' }]);
+    assert.deepEqual(ventana.pedidas.map(({ hace, ...x }) => { assert.ok(hace > 0, 'dice cuánto lleva abierta la pantalla'); return x; }), [{ producto: 'plan:pase30', medio: 'mercadopago', canal: 'web' }]);
     // De vuelta: aprobado, en revisión, rechazado y sin pagar. La dirección no decide nada: se le pregunta al servidor
     await p.goto(web.url + '/__checkout-test'); await p.evaluate(() => { document.body.style.background = '#0B0A0C'; });
     const volver = () => p.evaluate(id => window.UGPagos.vuelta(id, { cada: 40, veces: 6, alReintentar: () => { window.__reintento = 1; } }), ID);

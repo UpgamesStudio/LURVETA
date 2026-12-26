@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Un commit nuevo cancela la corrida anterior de su rama o PR; en main cada corrida va aparte y ninguna se cancela
+concurrency:
+  group: seo-check-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 jobs:
   seo:
     runs-on: ubuntu-latest
