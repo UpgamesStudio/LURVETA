@@ -4,7 +4,8 @@
  * Lo usa el workflow «APK Nexa» solo cuando se lanza a mano con publicar=true.
  *
  *   node scripts/publicar-apk-nexa.js <ruta.apk> <build.gradle> ["cambios"]
- *   Variables: NEXA_APP_PUBLICAR_CLAVE (secreto), NEXA_API (por defecto https://api.lurveta.com)
+ *   Variables: NEXA_APP_PUBLICAR_CLAVE (secreto), NEXA_API (por defecto https://api.lurveta.com),
+ *   NEXA_CANAL (prueba por defecto; «publica» publica la versión para todos)
  *
  * Pasos: lee versionCode y versionName del build.gradle, calcula el SHA-256 y el tamaño, pide las direcciones de
  * subida (POST /nexus/app/publicar/iniciar), sube las partes directo al almacenamiento y cierra con
@@ -21,7 +22,7 @@ function versionDe(gradle) {
     return { codigo, nombre };
 }
 
-async function publicar({ apk, gradle, cambios = '', api = 'https://api.lurveta.com', clave, fetch = globalThis.fetch, log = console.log }) {
+async function publicar({ apk, gradle, cambios = '', api = 'https://api.lurveta.com', canal = 'prueba', clave, fetch = globalThis.fetch, log = console.log }) {
     if (!clave || clave.length < 32) throw new Error('Falta NEXA_APP_PUBLICAR_CLAVE (o es muy corta): no se publica nada');
     const { codigo, nombre } = versionDe(gradle);
     const sha256 = crypto.createHash('sha256').update(apk).digest('hex'), bytes = apk.length;
@@ -32,8 +33,10 @@ async function publicar({ apk, gradle, cambios = '', api = 'https://api.lurveta.
         if (!r.ok || d.ok === false) throw new Error(`${ruta}: ${r.status} ${d.error || ''}`.trim());
         return d;
     };
-    log(`Publicando Nexa ${nombre} (versión ${codigo}), ${bytes} bytes, SHA-256 ${sha256}`);
-    const ini = await json('/nexus/app/publicar/iniciar', { codigo, nombre, sha256, bytes, cambios: String(cambios).slice(0, 300) });
+    if (!['prueba', 'publica'].includes(canal)) throw new Error('El canal es «prueba» o «publica»');
+    const del = canal === 'publica' ? { canal } : {};
+    log(`Publicando Nexa ${nombre} (versión ${codigo}, ${canal}), ${bytes} bytes, SHA-256 ${sha256}`);
+    const ini = await json('/nexus/app/publicar/iniciar', { codigo, nombre, sha256, bytes, cambios: String(cambios).slice(0, 300), ...del });
     const parte = ini.tamanoParte || 10 * 1024 * 1024;
     for (let i = 0; i < ini.partes.length; i++) {
         const trozo = apk.subarray(i * parte, (i + 1) * parte);
@@ -46,7 +49,7 @@ async function publicar({ apk, gradle, cambios = '', api = 'https://api.lurveta.
         if (!ok) throw new Error(`No se pudo subir la parte ${i + 1}`);
         log(`Parte ${i + 1} de ${ini.partes.length} subida`);
     }
-    const fin = await json('/nexus/app/publicar/completar', { codigo, subida: ini.subida });
+    const fin = await json('/nexus/app/publicar/completar', { codigo, subida: ini.subida, ...del });
     log(`Publicada: Nexa ${fin.version.nombre} (versión ${fin.version.codigo}). El servidor comprobó el SHA-256.`);
     return fin.version;
 }
@@ -56,6 +59,6 @@ module.exports = { publicar, versionDe };
 if (require.main === module) {
     const [apkRuta, gradleRuta, cambios = ''] = process.argv.slice(2);
     if (!apkRuta || !gradleRuta) { console.error('Uso: node scripts/publicar-apk-nexa.js <ruta.apk> <build.gradle> ["cambios"]'); process.exit(2); }
-    publicar({ apk: fs.readFileSync(apkRuta), gradle: fs.readFileSync(gradleRuta, 'utf8'), cambios, api: process.env.NEXA_API || 'https://api.lurveta.com', clave: process.env.NEXA_APP_PUBLICAR_CLAVE })
+    publicar({ apk: fs.readFileSync(apkRuta), gradle: fs.readFileSync(gradleRuta, 'utf8'), cambios, canal: process.env.NEXA_CANAL || 'prueba', api: process.env.NEXA_API || 'https://api.lurveta.com', clave: process.env.NEXA_APP_PUBLICAR_CLAVE })
         .catch(e => { console.error(`No se publicó: ${e.message}`); process.exit(1); });
 }
