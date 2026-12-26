@@ -212,8 +212,8 @@ for i in 1 2 3; do decir 'nexa apágalo' 0; espera_n 'panel: dice «¿Qué apago
   echo "a oscuras $i: $($ADB logcat -d -s ManosNexa | sed -n '/no abre el micrófono\|deja de oír/,$p' | grep -c 'panel: escuchando\|tono de escucha')"
   $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; reposo; done
 # Le pregunta y nadie contesta, bloqueado y con los tonos apagados: el fin sí suena, para quien no ve la pantalla
-$ADB shell input keyevent 223; sleep 2; decir 'nexa apágalo' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido ''" 1; espera_n 'tampoco oí nada' 1 15; sleep 1
-marca 'PREGUNTA SIN RESPUESTA APAGADO' "$F|suena el fin|tampoco oí nada" 20
+$ADB shell input keyevent 223; sleep 2; decir 'nexa apágalo' 1; espera_n 'panel: escuchando' 1 25; gancho "--es oido ''" 1; espera_n 'tampoco oí nada' 1 15; sleep 1; echo "pantalla en la pregunta: $($ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r')"
+marca 'PREGUNTA SIN RESPUESTA APAGADO' "$F|panel: oye con|suena el fin|tampoco oí nada" 20
 $ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; reposo
 decir 'nexa' 1; gancho "--es oido ''" 2; espera_n 'tampoco oí nada' 1 15; sleep 1
 marca 'DESPERTAR FALSO' "$F|suena el fin|tampoco oí nada" 20
