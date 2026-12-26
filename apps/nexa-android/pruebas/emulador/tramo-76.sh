@@ -3,8 +3,9 @@
 preparar
 P='paso:|fin ok|panel: dice|lurveta:'
 SV="$S/servidor-prueba${SUFIJO}.txt"
+hora76() { $ADB shell date +%H:%M:%S | tr -d '\r'; }
 listo76() { gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; }
-llega() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/aviso-de?de=$1" > /dev/null; T1=$(date +%s); }
+llega() { curl -s -H 'Authorization: Bearer prueba' "http://localhost:8787/prueba/avisos-lurveta?llega=$1" > /dev/null; T1=$(date +%s); }
 # oye NOMBRE [segundos]: cuánto tardó en decirlo sola desde que llegó
 oye() { local i; for i in $(seq 1 "${2:-190}"); do $ADB logcat -d -s ManosNexa | grep -q "panel: dice «.*@$1 comentó" && { echo "aviso de @$1: lo dijo sola a los $(( $(date +%s) - T1 )) s"; return 0; }; sleep 1; done; echo "aviso de @$1: no lo dijo en ${2:-190} s"; }
 listo76; en_bogota; $ADB shell "input keyevent 3; settings put system screen_off_timeout 1800000; svc power stayon true" > /dev/null 2>&1; sleep 2; $ADB logcat -c || true
@@ -21,9 +22,28 @@ $ADB shell "locksettings set-pin 1234; svc power stayon false; input keyevent 22
 llega dani; espera_n 'panel: dice «Te llegó algo de Lurveta' 1 190; echo "bloqueado: avisó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Te llegó algo de Lurveta'), contó de quién $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@dani')"; $ADB shell input keyevent 224; sleep 2; foto e76-03-bloqueado
 # Mientras sigue bloqueado llega otro, en otra mirada: al desbloquear tiene que decir los dos
 llega eva; for i in $(seq 1 190); do [ "$($ADB logcat -d -s ManosNexa | grep -c 'aviso(s) para decir')" -ge 2 ] && break; sleep 1; done; sleep 3; echo "llegó el segundo, aún bloqueado: miradas con aviso $($ADB logcat -d -s ManosNexa | grep -c 'aviso(s) para decir')"
-$ADB shell "wm dismiss-keyguard; sleep 1; input text 1234; input keyevent 66" > /dev/null 2>&1; sleep 3; oye eva 60; foto e76-04-desbloqueado; sleep 6; echo "al desbloquear: dani $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@dani comentó'), eva $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@eva comentó')"; marca 'BLOQUEADO' "$P" 30
+$ADB shell "wm dismiss-keyguard; sleep 1; input text 1234; input keyevent 66" > /dev/null 2>&1; espera_n 'panel: dice «\(2 comentarios en\|@\)' 1 150; sleep 1; foto e76-04-desbloqueado; sleep 20; sleep 6; echo "al desbloquear: dani $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@dani comentó'), eva $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@eva comentó'), juntos $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «2 comentarios en «Musicor»')"; marca 'BLOQUEADO' "$P" 30
 $ADB shell "locksettings clear --old 1234; svc power stayon true" > /dev/null 2>&1; listo76
 
+# En silencio no lo dice en voz alta; ¿queda algún aviso, o lo dice al quitar el silencio?
+notas() { $ADB shell dumpsys notification --noredact | grep -c "android.\(text\|title\|bigText\)=.*\($1\|Lurveta\)"; }
+$ADB shell cmd audio set-ringer-mode VIBRATE > /dev/null 2>&1; $ADB logcat -c || true; echo "timbre: $($ADB shell dumpsys audio | grep -m1 -i 'ringer mode' -A2 | tr -d '\r' | tr '\n' ' ')"
+llega fabio; for i in $(seq 1 190); do $ADB logcat -d -s ManosNexa | grep -q 'aviso(s) para decir' && break; sleep 1; done; sleep 4
+echo "en silencio, @fabio: en voz $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@fabio'), notificaciones $(notas fabio)"; foto e76-06-en-silencio; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; espera_n 'panel: dice «.*@fabio' 1 150; sleep 1; foto e76-07-al-quitar-el-silencio; sleep 130
+echo "al quitar el silencio, @fabio: en voz $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@fabio'), notificaciones $(notas fabio)"; marca 'EN SILENCIO' "$P|cuido:" 30
+# Bloqueado más de diez minutos con un aviso esperando
+$ADB shell "locksettings set-pin 1234; svc power stayon false; input keyevent 223" > /dev/null 2>&1; sleep 4; $ADB logcat -c || true
+llega gina; espera_n 'panel: dice «Te llegó algo de Lurveta' 1 190; echo "empieza a esperar bloqueado: $(hora76)"; sleep 330; echo "sigue: $(hora76)"; sleep 330; echo "ya pasó: $(hora76), notificaciones $(notas gina)"
+$ADB shell "input keyevent 224; wm dismiss-keyguard; sleep 1; input text 1234; input keyevent 66" > /dev/null 2>&1; espera_n 'panel: dice «.*@gina' 1 150; sleep 1; foto e76-05-tras-once-minutos
+echo "tras once minutos bloqueado, @gina: en voz $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@gina')"; marca 'ONCE MINUTOS BLOQUEADO' "$P|cuido:" 30
+$ADB shell "locksettings clear --old 1234; svc power stayon true" > /dev/null 2>&1; listo76; $ADB logcat -c || true
+
+# Entra otra cuenta con un aviso de la primera esperando: no se le dice, y los avisos en voz no quedan prendidos para ella
+$ADB shell cmd audio set-ringer-mode SILENT > /dev/null 2>&1; llega hugo; for i in $(seq 1 190); do $ADB logcat -d -s ManosNexa | grep -q 'aviso(s) para decir' && break; sleep 1; done
+cuenta() { $ADB shell "$B --es api http://10.0.2.2:8787 --es token $1 --es usuario $2" > /dev/null 2>&1; sleep 2; }
+cuenta prueba2 otra_persona; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; M0=$(grep -c 'lurveta/avisos desde' "$SV"); sleep 150; llega ines; sleep 150
+echo "otra cuenta: oyó lo de la primera $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@hugo'), dijo avisos sin haberlos prendido $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «.*@ines'), miradas al servidor $(( $(grep -c 'lurveta/avisos desde' "$SV") - M0 ))"; foto e76-08-otra-cuenta; marca 'OTRA CUENTA' "$P|cuido:" 30
+cuenta prueba prueba; listo76; decir 'nexa avisame si me comentan en lurveta' 1; espera_n 'panel: dice «Listo, te digo en voz alta' 1 25; oye_ya 20; gancho "--es oido 'gracias'" 3
 decir 'nexa ya no me avises de lurveta' 1; espera_n 'panel: dice «Listo, ya no te digo los avisos' 1 25; oye_ya 20; gancho "--es oido 'gracias'" 3; marca 'LOS APAGA' "$P" 20
 reinicio_real; gancho "--es oido_prueba 1" 1; M0=$(grep -c 'lurveta/avisos desde' "$SV"); llega elena; oye elena 200; echo "miradas al servidor con los avisos apagados: $(( $(grep -c 'lurveta/avisos desde' "$SV") - M0 ))"; marca 'APAGADOS TRAS REINICIAR' "$P" 20
 grep -E 'aviso nuevo|avisos desde' "$SV" | tail -n 25; echo "--- EL SERVIDOR ---"

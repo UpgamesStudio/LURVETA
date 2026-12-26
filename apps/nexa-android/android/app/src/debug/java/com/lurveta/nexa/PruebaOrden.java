@@ -113,9 +113,12 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("precios") || i.hasExtra("web_texto")) {
                 final boolean precios = i.hasExtra("precios");
                 new Thread(() -> {
-                    final Red.Respuesta r = precios ? Red.pedir(app, "GET", "/tienda/catalogo", null, 8000) : null;
-                    final String js = precios ? "(function(){var C=" + r.json + ",o=window.fetch;window.fetch=function(u,x){return /\\/tienda\\/catalogo/.test(String(u&&u.url||u))?Promise.resolve(new Response(JSON.stringify(C),{status:200,headers:{'content-type':'application/json'}})):o.apply(this,arguments)};return 'catálogo del servidor, '+(C.planes||[]).length+' planes'})()"
-                        : "(function(){var p=" + V + ";return 'dice: '+(p?p.innerText.replace(/\\s+/g,' ').slice(0,1500):'sin pantalla')})()";
+                    final Red.Respuesta r = precios ? Red.pedir(app, "GET", "/tienda/catalogo", null, 8000) : null, pl = precios ? Red.pedir(app, "GET", "/nexus/app/plan", null, 8000) : null;
+                    final String js = precios ? "(function(){var C=" + r.json + ",P=" + pl.json + ",o=window.fetch;window.fetch=function(u,x){var s=String(u&&u.url||u),d=/\\/tienda\\/catalogo/.test(s)?C:/\\/nexus\\/app\\/plan/.test(s)&&P.funciones?P:null;return d?Promise.resolve(new Response(JSON.stringify(d),{status:200,headers:{'content-type':'application/json'}})):o.apply(this,arguments)};return 'catálogo del servidor, '+(C.planes||[]).length+' planes, '+(P.funciones||[]).length+' funciones'})()"
+                        // lo que dice la pantalla, y qué textos quedan encima de otros
+                        : "(function(){var p=" + V + ";if(!p)return 'dice: sin pantalla';var h=[].slice.call(p.querySelectorAll('*')).filter(function(e){return [].some.call(e.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()})}).map(function(e){var r=document.createRange();r.selectNodeContents(e);return [e.textContent.trim().slice(0,28),r.getBoundingClientRect(),e]}).filter(function(x){return x[1].width>1&&x[1].height>1}),m=[];"
+                        + "for(var i=0;i<h.length;i++)for(var j=i+1;j<h.length;j++){var a=h[i][1],b=h[j][1];if(h[i][2].contains(h[j][2])||h[j][2].contains(h[i][2]))continue;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)m.push(h[i][0]+' + '+h[j][0])}"
+                        + "return 'encimados: '+m.length+' ['+m.slice(0,6).join(' | ')+'] dice: '+p.innerText.replace(/\\s+/g,' ').slice(0,1500)})()";
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                         android.webkit.WebView w = null; for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
                         if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }

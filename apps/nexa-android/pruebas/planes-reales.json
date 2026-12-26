@@ -1,0 +1,170 @@
+[
+ {
+  "id": "voz",
+  "nombre": "Todo por voz, diciendo «nexa» o tocando la burbuja",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "leer",
+  "nombre": "Leer la pantalla, los mensajes y las notificaciones",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "llamar",
+  "nombre": "Llamar, contestar y escribir mensajes",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "camara",
+  "nombre": "Cámara: billetes, papeles y lo que tienes al frente",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "emergencia",
+  "nombre": "Emergencia, con tus contactos y tu ubicación",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "recordatorios",
+  "nombre": "Recordatorios y alarmas",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "telefono",
+  "nombre": "Manejar el teléfono: apps, música, brillo, volumen y linterna",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "mensaje_dia",
+  "nombre": "El mensaje del día",
+  "plan": "gratis",
+  "existe": true
+ },
+ {
+  "id": "estafas",
+  "nombre": "Avisos de estafa y códigos leídos en voz alta",
+  "plan": "gratis",
+  "existe": false
+ },
+ {
+  "id": "lurveta_voz",
+  "nombre": "Tu Lurveta por voz",
+  "plan": "gratis",
+  "existe": false
+ },
+ {
+  "id": "conversar_mas",
+  "nombre": "Más conversación, con el modelo más potente",
+  "plan": "premium",
+  "existe": true
+ },
+ {
+  "id": "contesto",
+  "nombre": "«Contesto por ti» en WhatsApp Business y en Lurveta",
+  "plan": "premium",
+  "existe": true
+ },
+ {
+  "id": "rutinas_solas",
+  "nombre": "Hasta 10 rutinas que arrancan solas",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "resumen_dia",
+  "nombre": "Tu día en Lurveta, resumido sin pedirlo",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "comparar",
+  "nombre": "Tus publicaciones comparadas",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "estilos",
+  "nombre": "Estilos de burbuja y temas para el mensaje del día",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "paginas",
+  "nombre": "Páginas temporales, pedidas hablando",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "modelos_3d",
+  "nombre": "Modelos 3D que se giran y se abren por piezas",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "documentos",
+  "nombre": "Documentos, hojas de cálculo y presentaciones",
+  "plan": "premium",
+  "existe": false
+ },
+ {
+  "id": "rutinas_libres",
+  "nombre": "Rutinas sin tope, inventadas por ti",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "encargos",
+  "nombre": "Encargos largos: busca, compara y te cuenta",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "dia_armado",
+  "nombre": "Tu día armado, con un orden propuesto",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "contesto_fino",
+  "nombre": "«Contesto por ti» con horario y trato por persona",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "publicar_luego",
+  "nombre": "Publicaciones programadas en Lurveta",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "alertas",
+  "nombre": "Alertas a tu medida",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "informe",
+  "nombre": "Informe semanal para creadores",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "varios_equipos",
+  "nombre": "Tus rutinas en varios celulares",
+  "plan": "avanzado",
+  "existe": false
+ },
+ {
+  "id": "primero",
+  "nombre": "Las comodidades nuevas, antes que nadie",
+  "plan": "avanzado",
+  "existe": false
+ }
+]

@@ -25,6 +25,9 @@ precios() {      # NOMBRE LISTA
   gancho "--es web 'toca:elegir'" 3; gancho "--es web_texto 1" 2; webfoto "e74-$1-pagar"; marca "PRECIOS $1 PAGAR" 'prueba: web' 20
   gancho "--es web 'toca:volver'" 3; gancho "--es web 'toca:ver avanzado'" 3; gancho "--es web_texto 1" 2; webfoto "e74-$1-avanzado"; marca "PRECIOS $1 AVANZADO" 'prueba: web' 20
 }
+# La lista de funciones de verdad, entera, como quedará cuando todas estén a la venta: ¿cabe en cada página? Y la que da el servidor hoy
+lista() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba/funciones?lista=$1" > /dev/null; }
 precios nuevos 6.29,14.29,99.99,19.99,146.99
 precios inventados 7.77,15.55,88.88,23.45,161.61
+lista todas; precios todas 6.29,14.29,99.99,19.99,146.99; lista hoy; precios hoy 6.29,14.29,99.99,19.99,146.99; lista ''
 grep -E 'tienda/catalogo|interruptor: precios' "$S/servidor-prueba${SUFIJO}.txt" | tail -8; echo "--- FIN PRECIOS ---"
