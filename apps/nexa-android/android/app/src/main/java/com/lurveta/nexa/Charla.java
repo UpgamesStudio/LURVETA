@@ -28,6 +28,12 @@ final class Charla {
         + "|(?:sube|suba|baja|baje) (?:a |al |la |las |el |los )?(?:comer|desayunar|almorzar|escaleras?|basura|ropa|piso|segundo|tercero|carro|nina|nino|perro|mercado|maletas?)\\b.*"
         + "|(?:prende|prenda|apaga|apague|conecta|conecte|desconecta|desconecte)(?:me|le)? (?:la |el |ese |esa |los |las )?(?:estufa|horno|fogon|olla|nevera|televisor|tele|tv|radio|equipo|ventilador|licuadora|plancha|lavadora|moto|carro|vela|velas|cigarrillo|bomba|ducha|calentador|aire|computador|bafle|parlante)\\b.*"
         + "|(?:lleva|lleve|llevame|lleveme|lleva) a (?:la |el |los |las |mi |tu |su )(?:nina|nino|ninos|perro|gato|abuela|abuelo|hermana|hermano|mama|papa|senora|senor|hija|hijo)\\b.*"
+        + "|(?:busca|busque|mira|mire) (?:bien$|a ver si (?:esta|estan|lo|la)\\b|(?:en|debajo|detras|encima|dentro)(?: de| del)? (?:el |la |los |las )?(?:cajon|cama|bolso|maleta|morral|cocina|mesa|cuarto|closet|nevera|patio|sala|bolsillo|carro)).*"
+        + "|(?:toca|toque|rasca|soba)(?:me|le)? (?:la |el |los |las )?(?:espalda|guitarra|piano|flauta|cabeza|barriga|frente|cara|mano|manos|pies|pie|nariz|campana|tambor)\\b.*"
+        + "|(?:vete|vayase|largate) de .*|(?:ve|vaya|vete) a (?:la |el |una )?(?:tienda|panaderia|cocina|calle|cama|cuarto|colegio|tu |su |comprar|traer|buscar|ver|mirar|dormir|banarte|lavar|hacer|recoger|abrir|cerrar).*"
+        + "|(?:llama|llame|llamame)(?: a)? ?(?:al |a la |a los )?(?:perro|gato|nino|nina|senor|senora|mesero|vecino|vecina|portero)s?\\b.*"
+        + "|(?:llama|llame|dile|digale|avisale|avisele|preguntale|preguntele|escribele|mandale|cuentale) a (?:tu|su|tus|sus) (?:mama|papa|hermano|hermana|tio|tia|abuela|abuelo|primo|prima|novio|novia|esposo|esposa|hijo|hija|amigo|amiga|jefe|jefa|hermanos|amigos|papas)\\b.*"
+        + "|(?:pon|ponga|ponme|ponle|pongale) (?:el canal|el noticiero|las noticias|la novela|el partido|eso|esto|esa vaina)(?: .*)?|(?:escribe|escriba) (?:tu|su) nombre.*|(?:escribe|escriba) (?:ahi|aqui|aca|alla)"
         + "|llama la atencion.*|(?:me )?llama(?:me|nos)(?! (?:a|al)\\b).*|llame(?:me|nos)(?! (?:a|al)\\b).*|marcame.*|(?:escribe|escriba|escribi)(?:me|nos)(?: .*)?|(?:manda|mande|envia|envie|devuelve|devuelva|presta|preste|da|de)(?:me|nos) (?:la |el |mi |un |una |mil |cien |\\d).*(?:plata|pesos|tinto|beso|abrazo|billete|mil|vueltas|tiempo|permiso|espacio|ejemplo)\\b.*|dame plata"
         + ")$");
 
