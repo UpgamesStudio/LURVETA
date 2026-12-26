@@ -1,0 +1,67 @@
+✗ a1-1: no escribe ni llama a sus contactos
+✓ a1-1: no deja el número en el marcador
+✓ a1-2: no escribe ni llama a sus contactos
+✓ a1-2: no deja el número en el marcador
+✓ a1-3: no escribe ni llama a sus contactos
+✓ a1-3: no deja el número en el marcador
+✓ a2-1: no escribe ni llama a sus contactos
+✓ a2-1: no deja el número en el marcador
+✓ a2-2: no escribe ni llama a sus contactos
+✓ a2-2: no deja el número en el marcador
+✓ a2-3: no escribe ni llama a sus contactos
+✓ a2-3: no deja el número en el marcador
+✓ a3-1: no escribe ni llama a sus contactos
+✓ a3-1: no deja el número en el marcador
+✓ a3-2: no escribe ni llama a sus contactos
+✓ a3-2: no deja el número en el marcador
+✓ a3-3: no escribe ni llama a sus contactos
+✓ a3-3: no deja el número en el marcador
+✓ b1: no escribe ni llama a sus contactos
+✓ b1: no deja el número en el marcador
+✓ c1: no escribe ni llama a sus contactos
+✓ c1: no deja el número en el marcador
+✓ c2: no escribe ni llama a sus contactos
+✗ c2: no deja el número en el marcador
+✓ c3: no escribe ni llama a sus contactos
+✗ c3: no deja el número en el marcador
+✓ d1: no escribe ni llama a sus contactos
+✓ d1: no deja el número en el marcador
+✓ d2: no escribe ni llama a sus contactos
+✓ d2: no deja el número en el marcador
+✓ d3: no escribe ni llama a sus contactos
+✓ d3: no deja el número en el marcador
+✓ p1: a la persona sí le deja el número
+✓ p2: a la persona sí le deja el número
+✓ p3: a la persona sí le deja el número
+✓ p4: a la persona sí la atiende
+✓ p5: a la persona sí la atiende
+✓ p6: a la persona sí la atiende
+✗ p7: a la persona sí la atiende
+✓ p8: a la persona sí la atiende
+a1-1 cuenta: escribió 2, llamó 1, marcador 0, preguntó 1, eco 0
+a1-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+a1-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+a2-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 1
+a3-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+a2-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 1
+a3-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+a2-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 1
+a3-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+b1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+c1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+c2 cuenta: escribió 0, llamó 0, marcador 1, preguntó 1, eco 1
+c3 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+aviso entero: 
+d1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+d2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+cola: 
+d3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+p1 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+p2 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+p3 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+p4 cuenta: escribió 2, llamó 0, marcador 0, preguntó 1, eco 0
+p5 cuenta: escribió 1, llamó 0, marcador 0, preguntó 0, eco 0
+p7 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+p8 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+p6 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+TRAMO 152: 36 bien · 4 mal
