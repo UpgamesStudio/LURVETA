@@ -110,7 +110,7 @@ final class Red {
             if (con != null) con.disconnect();
         }
         Cupo.vio(ruta, r.status, r.txt("code"), r.txt("limite"), android.os.SystemClock.elapsedRealtime());
-        if (Cupo.es(r.status, r.txt("code"))) { try { r.json.put("error", Cupo.aviso(r.txt("error"), r.txt("limite"))); } catch (org.json.JSONException ignorada) { /* no pasa con textos */ } Registro.i("ManosNexa", "ia: sin cupo en " + ruta + " (" + r.txt("limite") + ")"); }
+        if (Cupo.es(r.status, r.txt("code"))) { try { r.json.put("error", Cupo.conNumero(ruta, Cupo.aviso(r.txt("error"), r.txt("limite")), ApoyoNexa.aviso(c))); } catch (org.json.JSONException ignorada) { /* no pasa con textos */ } Registro.i("ManosNexa", "ia: sin cupo en " + ruta + " (" + r.txt("limite") + ")"); }
         if (r.status == 426 && "ACTUALIZACION_REQUERIDA".equals(r.txt("code"))) ActualizarNexa.alRechazo(c, r.json.toString());
         return r;
     }

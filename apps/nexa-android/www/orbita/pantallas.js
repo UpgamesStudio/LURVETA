@@ -266,12 +266,15 @@
     const m = [linea(18, 'Paré en', { c: 'gris', centro: true }), linea(26, `${en} de ${de}`, { p: 500, centro: true, gap: -3 })];
     return { nodo: pantalla('no-pude', { cab: cabecera('No pude', ac), cuerpo: [centrado(250, 96, O.aroRoto({ r: 96, w: 16, en, n: de }), ...m), T(430, 30, motivo, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(520, 19, hecho, { c: 'gris', lh: 27 })], pie: [...salidas.slice(0, 2).map((x, i) => boton(560 + i * 70, 58, x.txt, x.al)), dos(744, 68, { txt: 'Reintentar', al: ac.reintentar }, { txt: 'Dejarlo así', al: ac.dejar })] }) };
   };
-  P.sinRed = function ({ puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {
-    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2' }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' })], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
+  /** «Si es una emergencia, llama al 123.»: en cada pantalla que deja sin respuesta. El texto lo da el teléfono, con el número de su país. */
+  const urgente = (y, txt, o) => (txt ? [T(y, 17, txt, Object.assign({ p: 500, lh: 22, n: 2 }, o))] : []);
+  O.maqueta.urgente = urgente;
+  P.sinRed = function ({ aviso = '', puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {
+    return { nodo: pantalla('sin-red', { cab: cabecera('Sin internet', ac), cuerpo: [centrado(240, 96, O.aroSinSenal({ r: 96, w: 16 })), T(410, 30, 'Sin internet sigo haciendo esto', { p: 500, lh: 37, n: 2, tag: 'h2' }), ...puedo.map((f, i) => N(486 + i * 52, 26, h('div', { class: 'ob-puedo' }, icono(f[0], 26, 1.7), linea(19, f[1], { p: 500, tag: 'span' })))), T(680, 18, 'Lo demás vuelve cuando haya señal.', { c: 'gris' }), ...urgente(706, aviso)], pie: [boton(744, 68, 'Hablar', ac.hablar, { tono: 'claro', ico: 'mic' })] }) };
   };
-  P.limite = function ({ lleno = null }, ac = {}) {
+  P.limite = function ({ lleno = null, aviso = '' }, ac = {}) {
     const aro = O.aroCuenta({ r: 96, w: 16, p: 0, pr: 13 });
-    return { nodo: pantalla('limite', { cab: cabecera('Nexa', ac), cuerpo: [centrado(250, 96, aro, linea(50, '0 %', { p: 500, centro: true, lh: 52 }), linea(18, 'de tu uso', { c: 'gris', centro: true })), T(420, 30, `Se acabó tu uso de Nexa de ${lleno ? (lleno.semana ? 'esta semana' : 'estas 3 horas') : 'hoy'}`, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(512, 19, 'Puedes seguir con Lurs o hacerte Premium. Llamar, abrir apps o subir el brillo no gasta tu uso.', { c: 'gris', lh: 27, n: 3 })], pie: [boton(664, 68, 'Ver opciones en Lurveta', ac.opciones, { tono: 'claro' }), boton(744, 68, 'Ahora no', ac.no, { tono: 'oscuro' })] }) };
+    return { nodo: pantalla('limite', { cab: cabecera('Nexa', ac), cuerpo: [centrado(250, 96, aro, linea(50, '0 %', { p: 500, centro: true, lh: 52 }), linea(18, 'de tu uso', { c: 'gris', centro: true })), T(420, 30, `Se acabó tu uso de Nexa de ${lleno ? (lleno.semana ? 'esta semana' : 'estas 3 horas') : 'hoy'}`, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(512, 19, 'Puedes seguir con Lurs o hacerte Premium. Llamar, abrir apps o subir el brillo no gasta tu uso.', { c: 'gris', lh: 27, n: 3 }), ...urgente(612, aviso)], pie: [boton(664, 68, 'Ver opciones en Lurveta', ac.opciones, { tono: 'claro' }), boton(744, 68, 'Ahora no', ac.no, { tono: 'oscuro' })] }) };
   };
 
   // ── Avisos, resultados, decisiones ────────────────────────────────────────────────────────────
@@ -304,14 +307,14 @@
 
   // ── Entrar, permisos, ajustes ─────────────────────────────────────────────────────────────────
   const caja = (y, id, nombre, attrs, extra) => N(y, 90, h('div', { class: 'ob-dato' }, h('label', { for: id }, nombre), h('input', Object.assign({ id, name: id }, attrs)), extra));
-  P.entrar = function ({ usuario = '', error = '' }, ac = {}) {
+  P.entrar = function ({ usuario = '', error = '', aviso = '' }, ac = {}) {
     const aro = O.aro({ r: 186, w: 24, a: 135, h: 8, pr: 19, clase: 'ob-aro-entrar' });
     const clave = caja(471, 'ob-clave', 'Contraseña', { type: 'password', autocomplete: 'current-password', required: true }), ver = bIcono('ojo', 'Mostrar contraseña', () => { const c = clave.el.querySelector('input'), si = c.type === 'password'; c.type = si ? 'text' : 'password'; ver.setAttribute('aria-label', si ? 'Ocultar contraseña' : 'Mostrar contraseña'); ver.classList.toggle('ob-si', si); }, { clase: 'ob-ver' });
     clave.el.append(ver);
     const us = caja(367, 'ob-usuario', 'Usuario o correo', { type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, value: usuario });
     const mal = h('p', { class: 'ob-error', role: 'alert' }, error), entra = boton(602, 68, 'Entrar', nada, { tono: 'claro' }); entra.el.type = 'submit';
     const otra = h('button', { type: 'button', class: 'ob-enlace', onclick: ac.crear || nada }, 'Crear cuenta u olvidé mi contraseña'); letra(otra, 17.5);
-    const f = columna('ob-form', 367, [us, clave, N(574, 0, mal), Object.assign(entra, {}), N(682, 44, otra), T(762, 16, 'Tu contraseña no se guarda en el teléfono.', { c: 'gris', centro: true, lh: 22 })], 'form');
+    const f = columna('ob-form', 367, [us, clave, N(574, 0, mal), Object.assign(entra, {}), N(682, 44, otra), T(762, 16, 'Tu contraseña no se guarda en el teléfono.', { c: 'gris', centro: true, lh: 22 }), ...urgente(790, aviso, { centro: true })], 'form');
     f.addEventListener('submit', e => { e.preventDefault(); (ac.entrar || nada)({ usuario: us.el.querySelector('input').value.trim(), clave: clave.el.querySelector('input').value }); });
     const n = pantalla('entrar', { fondo: h('div', { class: 'ob-esquina' }, aro.nodo), cuerpo: [T(300, 40, 'Entra a Nexa', { p: 500, titulo: true, tag: 'h1' }), T(334, 19, 'Con tu cuenta de Lurveta', { c: 'gris' }), N(367, 400, f)] });
     // 0.7 pública: «Pedir ayuda» funciona antes de entrar (lámina 9, sin aceptar nada)

@@ -27,5 +27,7 @@ final class Cupo {
         if (e.length() < 8 || e.length() > 400 || e.matches("(?i).*(?:https?:|www\\.).*") || l.matches(".*\\b(?:compra\\w*|premium|avanzado|suscri\\w*|mejora tu plan|cambia de plan|lurs)\\b.*")) return "minuto".equals(limite) ? MINUTO : DIA;
         return e;
     }
+    /** ¿Sin esa ruta la persona se queda sin respuesta? Entonces el aviso termina con el número de emergencias. */
+    static String conNumero(String ruta, String aviso, String linea) { return ruta.matches("/nexus/(?:plan|manos|chat)") && !aviso.contains("Si es una emergencia") ? aviso + " " + linea : aviso; }
     static void olvida() { descansaHasta = 0; }
 }

@@ -41,6 +41,9 @@ public class VersionPrueba {
 
         es("lo que dice al avisar", Version.avisoNueva(i, false), "Hay una versión nueva de Nexa, la 0.6.8. Trae: Programar acciones y avisos de batería. Mira b. ¿La instalo?");
         es("obligatoria", Version.avisoNueva(v(14, "0.6.8", sha, 30000000, "", 0), true), "Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.8. ¿La instalo?");
+        es("obligatoria, con el número antes de la pregunta", Version.conNumero(Version.avisoNueva(v(14, "0.6.8", sha, 30000000, "", 0), true), "Si es una emergencia, llama al 123."), "Esta versión de Nexa ya no se puede usar: hay que pasar a la 0.6.8. Si es una emergencia, llama al 123. ¿La instalo?");
+        es("el número del país", LineasPais.aviso(LineasPais.de("co", "")) + LineasPais.aviso(LineasPais.de("mx", "")) + LineasPais.aviso(LineasPais.de("", "Europe/Madrid")), "Si es una emergencia, llama al 123.Si es una emergencia, llama al 911.Si es una emergencia, llama al 112.");
+        es("sin número confirmado, ninguno inventado", LineasPais.aviso(LineasPais.de("jp", "Asia/Tokyo")), "Si es una emergencia, llama al número de emergencias de tu país.");
         es("megas", Version.megas(30000000), "29 MB");
 
         es("«actualízate»", Ordenes.entender("actualízate"), "[{\"tipo\":\"actualizar\"}]");

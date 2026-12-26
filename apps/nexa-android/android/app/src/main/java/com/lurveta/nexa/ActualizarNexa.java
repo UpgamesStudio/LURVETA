@@ -112,13 +112,15 @@ final class ActualizarNexa {
     /** Lo pone MainActivity: muestra la ventana de actualizar si la app está abierta. */
     static volatile Runnable alAbrir = () -> {};
 
+    static String aviso(Context c, Version.Info i, boolean obligatoria) { String t = Version.avisoNueva(i, obligatoria); return obligatoria ? Version.conNumero(t, ApoyoNexa.aviso(c)) : t; }
+
     /** El aviso: notificación con «Actualizar» y, si las manos de Nexa están encendidas, en voz alta con su pregunta. */
     static void avisar(Context c, Version.Info i, boolean siempre) {
         SharedPreferences s = p(c);
         if (!siempre && s.getInt("avisada", 0) == i.codigo && System.currentTimeMillis() - s.getLong("avisada_en", 0) < 12 * 3600_000L) return;
         s.edit().putInt("avisada", i.codigo).putLong("avisada_en", System.currentTimeMillis()).apply();
         boolean obligatoria = instalada(c) < Version.minimoReal(i);
-        String dicho = Version.avisoNueva(i, obligatoria);
+        String dicho = aviso(c, i, obligatoria);
         Registro.i(TAG, "actualizar: aviso de la versión " + i.codigo + (obligatoria ? " (obligatoria)" : ""));
         notificar(c, obligatoria ? "Hay que actualizar Nexa" : "Versión nueva de Nexa: " + i.nombre, dicho.replaceFirst(" ¿La instalo\\?$", "") + " Toca Actualizar.", true);
         ManosNexa m = ManosNexa.viva;

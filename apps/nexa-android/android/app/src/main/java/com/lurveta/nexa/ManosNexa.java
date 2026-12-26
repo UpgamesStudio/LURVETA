@@ -824,7 +824,7 @@ public class ManosNexa extends AccessibilityService {
             if (parar) { r.mensaje = "Lo paraste."; return; }      // la frenaron mientras pensaba: ese paso ya no se hace
             if (resp.status == 404 || resp.status == 405 || resp.status == 501) { r.codigo = "SIN_CEREBRO"; return; }
             if (resp.status == 401) { r.codigo = "SESION"; return; }
-            if (resp.status == 0) { r.codigo = "RED"; r.mensaje = "Sin conexión con Lurveta."; return; }
+            if (resp.status == 0) { r.codigo = "RED"; r.mensaje = "Sin conexión con Lurveta. " + ApoyoNexa.aviso(this); return; }
             JSONObject a = resp.json.optJSONObject("accion");
             if (resp.status >= 400 || a == null) {
                 r.codigo = resp.txt("code", "ERROR");
@@ -1349,7 +1349,7 @@ public class ManosNexa extends AccessibilityService {
                 Version.Info vi = ActualizarNexa.guardada(this);
                 esperar("actualizar", "si", null, null, "");
                 Registro.i(TAG, "actualizar: orden frenada, esta versión ya no se puede usar");
-                try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", vi == null ? "Esta versión de Nexa ya no se puede usar. ¿La actualizo?" : Version.avisoNueva(vi, true).replace("¿La instalo?", "¿La actualizo ahora?"))).toString()); }
+                try { return ordenar(new JSONArray().put(new JSONObject().put("tipo", "decir").put("texto", vi == null ? "Esta versión de Nexa ya no se puede usar. " + ApoyoNexa.aviso(this) + " ¿La actualizo?" : ActualizarNexa.aviso(this, vi, true).replace("¿La instalo?", "¿La actualizo ahora?"))).toString()); }
                 catch (Exception x) { return false; }
             }
         }
@@ -1730,8 +1730,8 @@ public class ManosNexa extends AccessibilityService {
             if (hv.length() > 0) ctx.put("hilo", hv);
             JSONObject cuerpo = new JSONObject().put("mensaje", m).put("contexto", ctx).put("ayuda", ApoyoNexa.paraServidor(this, true));
             Red.Respuesta r = Red.pedir(this, "POST", "/nexus/chat", cuerpo, 40000);
-            if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez."; }
-            else if (r.status == 0) mensaje = "Sin conexión con Lurveta.";
+            if (r.status == 401) { codigo = "SESION"; mensaje = "Tu sesión terminó. Abre Nexa y entra otra vez. " + ApoyoNexa.aviso(this); }
+            else if (r.status == 0) mensaje = "Sin conexión con Lurveta. " + ApoyoNexa.aviso(this);
             else if (r.status >= 400 || !r.json.optBoolean("ok")) mensaje = r.txt("error", "Nexa no pudo responder ahora.");
             else {
                 Hecho h = ayudaDelServidor(r.json); if (h != null) { terminar(h.ok, "OK", h.texto, new JSONArray().put(h.json())); return; }
@@ -1803,7 +1803,7 @@ public class ManosNexa extends AccessibilityService {
                     }
                     Registro.i(TAG, "plan: respuesta " + r.status + " en " + (SystemClock.uptimeMillis() - t0) + " ms");
                     if (parar) { terminar(false, "PARADA", "Lo paraste.", new JSONArray()); return; }
-                    if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez.", new JSONArray()); return; }
+                    if (r.status == 401) { terminar(false, "SESION", "Tu sesión terminó. Abre Nexa y entra otra vez. " + ApoyoNexa.aviso(this), new JSONArray()); return; }
                     // 0.7: sin cupo de IA, lo que el teléfono sabe solo; si no alcanza, se dice una vez y ya: ni charla ni tocar la pantalla, que también piden IA
                     if (r.sinCupo()) {
                         String local = Ordenes.entender(frase); if (local != null) { ejecutar(new JSONArray(local)); return; }

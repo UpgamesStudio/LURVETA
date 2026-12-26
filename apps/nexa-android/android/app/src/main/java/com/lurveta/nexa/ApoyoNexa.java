@@ -28,6 +28,9 @@ final class ApoyoNexa {
 
     static AyudaCaso.Linea linea(Context c) { String[] d = EmergenciaNexa.donde(c); return LineasPais.de(Socorro.pais(d[0], d[1], d[2]), d[2]); }
 
+    /** «Si es una emergencia, llama al 123.», con el número de donde está el teléfono. */
+    static String aviso(Context c) { try { return LineasPais.aviso(linea(c)); } catch (Exception e) { return LineasPais.aviso(null); } }
+
     /** Lo que sigue con esa frase, y el caso queda donde va. null: es un pedido cualquiera. Un recado para otra persona no abre nada. */
     static AyudaCaso.Paso oye(Context c, String texto) {
         String caso = Apoyo.caso(texto); if (caso.startsWith("recado")) return null;

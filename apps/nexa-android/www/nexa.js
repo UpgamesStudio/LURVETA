@@ -128,6 +128,12 @@
   const pon = (de, txt, mas) => { const t = Object.assign({ de, txt: String(txt || '') }, mas || {}); S.turnos.push(t); S.turnos = S.turnos.slice(-40); return t; };
   /** Lo último que dijo se quita de la conversación (una frase de ayuda no se guarda). */
   const quitaDicho = txt => { for (let i = S.turnos.length - 1; i >= 0; i--) if (S.turnos[i].de === 'tu' && S.turnos[i].txt === txt) { S.turnos.splice(i, 1); break; } S.ultima = ''; };
+  // Un aviso que deja sin respuesta termina con el número de emergencias del país del teléfono, una sola vez. En voz va primero: así lo
+  // último que suena no es «llama al 123», que el micrófono, al abrirse, podría tomar por un pedido
+  const urgente = () => (T && typeof T.avisoEmergencia === 'function' && T.avisoEmergencia()) || 'Si es una emergencia, llama al número de emergencias de tu país.';
+  const URGENTE = /\s*Si es una emergencia[^.]*\.\s*$/;
+  const conNumero = t => (URGENTE.test(t) ? t : `${t.replace(/([^.!?…])$/, '$1.')} ${urgente()}`);
+  const numeroEnVoz = t => { const m = URGENTE.exec(t); return `${m ? m[0].trim() : urgente()} ${t.replace(URGENTE, '')}`; };
   const quitaPensando = () => { if (S.pensando) { S.turnos = S.turnos.filter(t => t !== S.pensando); S.pensando = null; } };
 
   // ── API ─────────────────────────────────────────────────────────────────────
@@ -334,7 +340,7 @@
   // ── Entrar ──────────────────────────────────────────────────────────────────
   function verEntrar(mensaje) {
     let ocupado = false;
-    const p = P.entrar({ usuario: S.usuario, error: mensaje || '' }, {
+    const p = P.entrar({ usuario: S.usuario, error: mensaje || '', aviso: urgente() }, {
       crear: () => abrirWeb('/login.html'), ayuda: PUB ? () => pedirAyudaSinAceptar() : null,
       entrar: async ({ usuario, clave }) => {
         if (ocupado) return;
@@ -600,6 +606,8 @@
     return { semana: l.id === 'semana', cuando: (f.toDateString() === new Date().toDateString() ? '' : `el ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][f.getDay()]} `) + hora };
   }
 
+  function sesionVencida(enVoz) { const t = 'Tu sesión terminó. Entra otra vez.'; cerrarSesion(t); if (enVoz) di(numeroEnVoz(t)); }
+
   /** Una pregunta para Nexa: va al servidor y la respuesta se ve en la conversación (y se dice, si se preguntó por voz). */
   async function charla(texto, porVoz) {
     S.enviando = true; S.pensando = pon('nexa', 'Pensando…');
@@ -607,31 +615,31 @@
     const r = await api('/nexus/chat', { metodo: 'POST', cuerpo: Object.assign({ mensaje: texto, contexto: { pestana: 'app' } }, T && T.ayudaPide ? { ayuda: json(T.ayudaPide(), {}) } : {}), ms: 40000 });
     S.enviando = false;
     quitaPensando();
-    if (r.status === 401 && (r.d.code === 'IA_LOGIN' || SESION_FIN.includes(r.d.code))) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    if (r.status === 401 && (r.d.code === 'IA_LOGIN' || SESION_FIN.includes(r.d.code))) return sesionVencida(porVoz || S.leer);
     if (r.d.cuota) S.cuota = r.d.cuota;
     if (!r.ok || !r.d.ok) {
       if (r.status === 0) {
         O.senal('fallo', { sonido: false });
-        ir(P.sinRed({}, Object.assign(base(), { hablar: () => escuchar() })));
-        if (porVoz || S.leer) di('No hay internet. Sin internet puedo llamar, abrir tus apps y cambiar el brillo o el volumen.');
+        ir(P.sinRed({ aviso: urgente() }, Object.assign(base(), { hablar: () => escuchar() })));
+        if (porVoz || S.leer) di(numeroEnVoz('No hay internet. Sin internet puedo llamar, abrir tus apps y cambiar el brillo o el volumen.'));
         return;
       }
       if (PUB && r.d.code === 'IA_LIMITE' && !(r.d.cuota && r.d.cuota.premium)) {
         const lleno = cupoLleno(r.d.cuota); if (lleno) lleno.cuando = lleno.cuando.replace(/\.$/, '');   // «p. m.» ya trae su punto
-        ir(P.cupo({ lleno }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
-        if (porVoz || S.leer) di(lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.` : 'Se acabó tu uso de Nexa de hoy. Se renueva mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.');
+        ir(P.cupo({ lleno, aviso: urgente() }, { volver: verCasa, seguir: () => verPlan('premium'), no: () => verInicio() }));
+        if (porVoz || S.leer) di(numeroEnVoz(lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.` : 'Se acabó tu uso de Nexa de hoy. Se renueva mañana. Llamar, escribir, leerte mensajes, la cámara, los recordatorios y la emergencia siguen funcionando.'));
         return;
       }
       if (!PUB && (r.d.code === 'IA_LIMITE' || r.d.code === 'IA_SIN_LURS')) {
         const lleno = cupoLleno(r.d.cuota), se = lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}` : 'Se acabó tu uso de Nexa de hoy. Se renueva mañana.';
-        ir(P.limite({ lleno }, Object.assign(base(), { opciones: () => abrirWeb('/'), no: () => verInicio() })));
-        if (porVoz || S.leer) di(`${se} Puedes seguir con Lurs o hacerte Premium.`);
+        ir(P.limite({ lleno, aviso: urgente() }, Object.assign(base(), { opciones: () => abrirWeb('/'), no: () => verInicio() })));
+        if (porVoz || S.leer) di(numeroEnVoz(`${se} Puedes seguir con Lurs o hacerte Premium.`));
         return;
       }
       const lleno = r.d.code === 'IA_LIMITE' && cupoLleno(r.d.cuota);      // con plan también se acaba: lo mismo, sin números de mensajes
       const error = lleno ? `Se acabó tu uso de Nexa de ${lleno.semana ? 'esta semana' : 'estas 3 horas'}. Se renueva ${lleno.cuando}` : r.d.error || (r.status === 429 ? 'Espera unos segundos y vuelve a preguntar.' : 'Nexa no pudo responder ahora.');
-      pon('nexa', error);
-      return verConversacion({ texto: error, porVoz });
+      pon('nexa', conNumero(error));
+      return verConversacion({ texto: numeroEnVoz(error), porVoz });
     }
     // El servidor reconoció una frase de ayuda que el teléfono no: va en la tarjeta, y ni la frase ni la respuesta quedan aquí
     if (r.d.fuente === 'ayuda' && T && T.ayudaServidor && enTarjeta(json(T.ayudaServidor(JSON.stringify(r.d), !!porVoz), null), porVoz)) return quitaDicho(texto);
@@ -828,7 +836,7 @@
     quitaPensando();
     if (T) T.resultado();                                  // ya lo tenemos: que no se repita al volver a la app
     d = d || {};
-    if (d.codigo === 'SESION') return cerrarSesion('Tu sesión terminó. Entra otra vez.');
+    if (d.codigo === 'SESION') return sesionVencida(!d.mudo && (t.porVoz || S.leer));
     const pasos = Array.isArray(d.pasos) ? d.pasos : [];
     const hechos = pasos.map(p => String((p && p.texto) || '')).filter(Boolean);
     const mensaje = String(d.mensaje || '').trim();
@@ -838,7 +846,7 @@
     const resultado = punto(mensaje || (d.ok ? (hechos[hechos.length - 1] || 'Hecho') : (fallo || hechos[hechos.length - 1] || 'No pude terminar')));
     const ultimo = pasos[pasos.length - 1] || {}, dato = ultimo.dato || null;
     const detalle = pasos.map(p => p && p.detalle).filter(Boolean).pop();
-    const porVoz = t.porVoz, mudo = !!d.mudo;
+    const porVoz = t.porVoz, mudo = !!d.mudo, sinRespuesta = !d.ok && /^(?:CHAT|RED|IA_SIN_CUPO)$/.test(d.codigo || '');      // sin red o sin IA: el aviso lleva el número
     S.espera = d.espera ? (d.pregunta || { tipo: '', falta: '' }) : null;
     if (d.codigo === 'SIN_CEREBRO') {
       const txt = 'Todavía no puedo pensar los pasos por mi cuenta. Mientras tanto entiendo órdenes directas: di «¿qué puedes hacer?» y te las cuento.';
@@ -868,7 +876,7 @@
     if (d.ok && ultimo.accion === 'emergencia_contacto') { pon('nexa', resultado); return verContactos({ texto: resultado, porVoz }); }
 
     // Usó el teléfono: la lista de pasos queda en «Hecho», o dice en cuál paró
-    if (t.pant && escena.actual === t.pant) {
+    if (t.pant && escena.actual === t.pant && !(sinRespuesta && !pasos.length && !t.plan)) {
       pon('nexa', resultado);
       if (d.ok) {
         t.pasos[t.pasos.length - 1].hecho = resultado.replace(/\.$/, '').slice(0, 60);
@@ -880,16 +888,16 @@
       O.senal('fallo', { sonido: false });
       const paro = Math.min(t.pasos.length, Math.max(1, (t.plan ? t.hechos : 1) + 1)), antes = hechos.slice(0, -1).pop();
       const p = pasos.length || t.plan
-        ? P.noPude({ en: paro, de: Math.max(paro, t.pasos.length), motivo: resultado.replace(/\.$/, ''), hecho: antes ? punto(antes) : 'No hice nada más.' }, Object.assign(base(), { reintentar: () => pedido(t.texto, { porVoz }), dejar: verCasa }))
+        ? P.noPude({ en: paro, de: Math.max(paro, t.pasos.length), motivo: resultado.replace(sinRespuesta ? URGENTE : /$^/, '').replace(/\.$/, ''), hecho: (antes ? punto(antes) : 'No hice nada más.') + (sinRespuesta ? ' ' + urgente() : '') }, Object.assign(base(), { reintentar: () => pedido(t.texto, { porVoz }), dejar: verCasa }))
         : noEntendi(t.texto);
       ir(p);
       if (p.oido) conversar(p, { texto: resultado, porVoz, mudo, acciones: { ultima: () => verEscribir({ valor: t.texto }), ayuda: () => pedido('¿Qué puedes hacer?', { porVoz }) } });
-      else if (!mudo && (porVoz || S.leer)) di(resultado);
+      else if (!mudo && (porVoz || S.leer)) di(sinRespuesta ? numeroEnVoz(resultado) : resultado);
       return;
     }
     // Solo contestó: a la conversación. Con detalle en pantalla, en voz va la versión corta
-    pon('nexa', detalle ? paraPantalla(detalle) : resultado);
-    verConversacion({ texto: resultado, porVoz, mudo });
+    pon('nexa', detalle ? paraPantalla(detalle) : sinRespuesta ? conNumero(resultado) : resultado);
+    verConversacion({ texto: sinRespuesta ? numeroEnVoz(resultado) : resultado, porVoz, mudo });
   }
   /** La respuesta a una pregunta del teléfono, dada con un botón. */
   function responder(texto, porVoz) { dejaDeOir(); callar(); pedido(texto, { porVoz }); }

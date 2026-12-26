@@ -68,6 +68,9 @@ final class Version {
         return t + " ¿La instalo?";
     }
 
+    /** La obligatoria deja sin respuestas: el número de emergencias va antes de la pregunta. */
+    static String conNumero(String aviso, String linea) { return aviso.replaceFirst("( ¿La instalo\\?)?$", java.util.regex.Matcher.quoteReplacement(" " + linea) + "$1"); }
+
     /** Megas, para decirlo: «23 MB». */
     static String megas(long b) { return Math.max(1, Math.round(b / 1048576.0)) + " MB"; }
 

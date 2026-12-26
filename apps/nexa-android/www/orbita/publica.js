@@ -83,9 +83,9 @@
       pie: [dos(756, 64, { txt: 'Renovar', al: ac.renovar }, { txt: 'Listo', al: ac.listo || ac.volver })] }) };
   };
   /** 6-6. Se acabó el uso para conversar: lo demás sigue. Dice cuál se acabó y cuándo vuelve. */
-  P.cupo = function ({ lleno = null }, ac = {}) {
+  P.cupo = function ({ lleno = null, aviso = '' }, ac = {}) {
     return { nodo: pantalla('cupo', { cab: cabMenu('Conversar', ac.volver), cuerpo: [centrado(236, R, cuenta(0), linea(52, '0 %', { p: 500, centro: true, lh: 54 }), linea(16, 'de tu uso', { c: 'gris', centro: true })), T(392, 29, `Se acabó tu uso de Nexa de ${lleno ? (lleno.semana ? 'esta semana' : 'estas 3 horas') : 'hoy'}`, { p: 500, lh: 36, n: 2, tag: 'h2' }),
-      T(482, 18, `Se renueva ${lleno ? lleno.cuando : 'mañana'}. Esto sigue funcionando:`, { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36)],
+      T(482, 18, `Se renueva ${lleno ? lleno.cuando : 'mañana'}. Esto sigue funcionando:`, { c: 'gris', lh: 26, n: 2 }), ...marcas(556, ['Llamar, escribir y leerte mensajes', 'La cámara y leer la pantalla', 'Recordatorios y emergencia'], 36), ...O.maqueta.urgente(682, aviso)],
       pie: [dos(744, 68, { txt: lleno ? 'Ver Premium' : 'Seguir hoy', al: ac.seguir }, { txt: lleno ? 'Ahora no' : 'Hasta mañana', al: ac.no })] }) };
   };
 

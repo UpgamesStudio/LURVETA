@@ -74,6 +74,9 @@ final class LineasPais {
         return "";
     }
 
+    /** La línea que cierra todo aviso que deja sin respuesta. Sin número confirmado no se inventa ninguno. Igual en el servidor (ayuda.js, conNumero). */
+    static String aviso(AyudaCaso.Linea l) { return l == null || l.nT == null ? "Si es una emergencia, llama al número de emergencias de tu país." : "Si es una emergencia, llama al " + l.nT + "."; }
+
     /** `pais`: por la red, la SIM o la zona horaria, en ese orden; "" si no se sabe. */
     static AyudaCaso.Linea de(String pais, String zona) {
         String p = pais == null ? "" : pais.trim().toUpperCase(java.util.Locale.ROOT), z = deZona(zona); if (p.isEmpty()) p = z;

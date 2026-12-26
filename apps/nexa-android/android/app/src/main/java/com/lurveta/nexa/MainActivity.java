@@ -85,7 +85,7 @@ public class MainActivity extends BridgeActivity {
         final boolean obligatoria = ActualizarNexa.bloqueada(this);
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
             .setTitle(obligatoria ? "Hay que actualizar Nexa" : "Versión nueva de Nexa: " + i.nombre)
-            .setMessage(Version.avisoNueva(i, obligatoria).replaceFirst(" ¿La instalo\\?$", "") + "\n\nPesa " + Version.megas(i.bytes) + ". Android te va a pedir que toques Instalar.")
+            .setMessage(ActualizarNexa.aviso(this, i, obligatoria).replaceFirst(" ¿La instalo\\?$", "") + "\n\nPesa " + Version.megas(i.bytes) + ". Android te va a pedir que toques Instalar.")
             .setCancelable(!obligatoria)
             .setPositiveButton("Actualizar", (d, w) -> ActualizarNexa.actualizar(this, t -> runOnUiThread(() -> {
                 android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show();

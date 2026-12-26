@@ -120,6 +120,9 @@ public class TelefonoNexa implements ManosNexa.Oyente {
     }
     @JavascriptInterface
     public void terminosVibra() { TerminosNexa.vibraDos(actividad); }
+    /** «Si es una emergencia, llama al 123.», para los avisos que dejan sin respuesta. */
+    @JavascriptInterface
+    public String avisoEmergencia() { return ApoyoNexa.aviso(actividad); }
     /** Abre el marcador con el primer contacto de emergencia o la línea de emergencias. Devuelve lo que se dice. */
     @JavascriptInterface
     public String pedirAyuda() { final String[] r = { "" }; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); actividad.runOnUiThread(() -> { r[0] = TerminosNexa.pedirAyuda(actividad); l.countDown(); }); try { l.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignorada) { /* sigue */ } return r[0]; }
