@@ -8,6 +8,9 @@
 # - Publicar en Lurveta (para el botón Actualizar de la app) solo pasa si se lanza A MANO con publicar=true, después de
 #   que todas las pruebas pasaron y la APK salió con la firma fija. Usa el secreto NEXA_APP_PUBLICAR_CLAVE, que solo
 #   sirve para publicar (scripts/publicar-apk-nexa.js). No cambia la versión mínima: no bloquea ninguna versión anterior.
+# - Con apk_probada (el número de una ejecución de «Nexa Android · prueba en Android» que terminó bien) no compila nada:
+#   publica justo la APK que esa ejecución probó, si su SHA-256 es el que se escribe en sha256, lleva la firma fija y su
+#   versión coincide con la del commit probado.
 name: APK Nexa
 
 on:
@@ -25,6 +28,14 @@ on:
         description: 'Qué trae esta versión (se muestra en la app, máximo 300 caracteres)'
         type: string
         default: ''
+      apk_probada:
+        description: 'Opcional: número de la ejecución de «Nexa Android · prueba en Android» cuya APK se publica tal cual (sin compilar otra)'
+        type: string
+        default: ''
+      sha256:
+        description: 'Con apk_probada: SHA-256 de esa APK, para comprobar que es justo la probada'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -37,6 +48,7 @@ concurrency:
 jobs:
   interfaz:
     name: Interfaz (navegador, API simulada)
+    if: ${{ !inputs.apk_probada }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,6 +96,7 @@ jobs:
   apk:
     name: APK
     needs: interfaz
+    if: ${{ !inputs.apk_probada }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -165,3 +178,78 @@ jobs:
           # Solo con la firma fija: una APK con otra firma no se instala encima de la que ya tiene el teléfono
           if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::Esta APK no salió con la firma fija (NEXA_FIRMA): no se publica"; exit 1; fi
           node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/Nexa.apk" apps/nexa-android/android/app/build.gradle "$CAMBIOS"
+
+  # Publica la APK exacta que ya pasó la prueba en Android, sin compilar otra (otra compilación del mismo código no da
+  # el mismo archivo). Solo a mano, con publicar=true y apk_probada.
+  publicar-probada:
+    name: Publicar la APK probada
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar && inputs.apk_probada }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      - name: La ejecución de prueba terminó bien
+        id: prueba
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.apk_probada }}
+        run: |
+          case "$RUN" in (*[!0-9]*|'') echo "::error::apk_probada debe ser solo el número de la ejecución"; exit 1;; esac
+          read -r NOMBRE CONCLUSION SHA <<< "$(gh api "repos/${{ github.repository }}/actions/runs/$RUN" --jq '[(.name|gsub(" ";"_")), .conclusion, .head_sha]|join(" ")')"
+          echo "Ejecución $RUN: $NOMBRE, $CONCLUSION, commit $SHA"
+          if [ "$NOMBRE" != "Nexa_Android_·_prueba_en_Android" ]; then echo "::error::Esa ejecución no es la prueba en Android"; exit 1; fi
+          if [ "$CONCLUSION" != "success" ]; then echo "::error::Esa prueba no terminó bien: no se publica"; exit 1; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexa-salida
+          path: ${{ runner.temp }}/probada
+          run-id: ${{ inputs.apk_probada }}
+          github-token: ${{ github.token }}
+
+      - name: SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+
+      - name: Es justo la APK probada, con la firma fija y la versión del commit probado
+        env:
+          NEXA_FIRMA: ${{ secrets.NEXA_FIRMA }}
+          ESPERADO: ${{ inputs.sha256 }}
+          SHA: ${{ steps.prueba.outputs.sha }}
+        run: |
+          APK="$RUNNER_TEMP/probada/Nexa-prueba.apk"
+          if [ ! -f "$APK" ]; then echo "::error::La ejecución no trae Nexa-prueba.apk (los artefactos duran 7 días)"; exit 1; fi
+          REAL="$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "SHA-256 de la APK probada: $REAL"
+          if [ -z "$ESPERADO" ] || [ "$REAL" != "$(echo "$ESPERADO" | tr 'A-F' 'a-f')" ]; then echo "::error::El SHA-256 no es el escrito en sha256: no se publica"; exit 1; fi
+          # Firma: la huella de la APK tiene que ser la de la firma fija (NEXA_FIRMA), la misma de las APK anteriores
+          if [ -z "$NEXA_FIRMA" ]; then echo "::error::Falta NEXA_FIRMA para comprobar la firma"; exit 1; fi
+          FIJA="$(python3 apps/nexa-android/herramientas/firma.py "$RUNNER_TEMP/firma" | sed -n 's/.*(pública): //p')"
+          if [ -f "$RUNNER_TEMP/firma/nexa-firma.clave" ]; then echo "::add-mask::$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"; fi
+          rm -rf "$RUNNER_TEMP/firma"
+          TIENE="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //')"
+          echo "Huella de la APK: $TIENE · firma fija: $FIJA"
+          if [ -z "$FIJA" ] || [ "$TIENE" != "$FIJA" ]; then echo "::error::La APK no lleva la firma fija: no se instalaría encima. No se publica"; exit 1; fi
+          # Versión: la del build.gradle del commit probado, y la APK dice lo mismo
+          git show "$SHA:apps/nexa-android/android/app/build.gradle" > "$RUNNER_TEMP/build.gradle"
+          CODIGO="$(sed -n 's/^ *versionCode *\([0-9]*\).*/\1/p' "$RUNNER_TEMP/build.gradle" | head -1)"
+          NOMBRE="$(sed -n 's/^ *versionName *"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/build.gradle" | head -1)"
+          PAQ="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" | grep -m1 '^package:')"
+          echo "build.gradle: $CODIGO / $NOMBRE · APK: $PAQ"
+          echo "$PAQ" | grep -q "versionCode='$CODIGO'" && echo "$PAQ" | grep -q "versionName='$NOMBRE'" || { echo "::error::La versión de la APK no es la del commit probado"; exit 1; }
+          cp "$APK" "$RUNNER_TEMP/Nexa.apk"
+
+      - name: Publicar en Lurveta
+        env:
+          NEXA_APP_PUBLICAR_CLAVE: ${{ secrets.NEXA_APP_PUBLICAR_CLAVE }}
+          CAMBIOS: ${{ inputs.cambios }}
+        run: node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/Nexa.apk" "$RUNNER_TEMP/build.gradle" "$CAMBIOS"
