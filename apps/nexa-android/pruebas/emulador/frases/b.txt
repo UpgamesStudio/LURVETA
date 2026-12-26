@@ -1,0 +1,37 @@
+# mensajes y llamadas: a quién le llega y qué dice
+b01|dígale a Nati que me demoro por ahí media horita|ENVIADO.*media horita|
+b02|mándele un wasap a Nati que ya voy saliendo|ENVIADO.*ya voy saliendo|
+b03|escríbale a Nati por wasap y dígale que ya voy|ENVIADO.*ya voy|ENVIADO.*d[ií]gale
+b04|dile a Nati que ya voy y a mamita que me espere|ENVIADO|ENVIADO.*(y a )?mamita que me espere
+b05|avísele a Nati que ya salí y a mamita que ya comí|ENVIADO|ENVIADO.*mamita que ya com
+b06|dígale a Nati y a mamita que ya llegué|dice «|
+b07|mándele a Nati que ya voy ah no no lo mande||ENVIADO
+b08|dígale a Nati que ya voy no mejor no le diga nada||ENVIADO
+b09|escríbale a Nati que ya voy no mentira que me demoro||ENVIADO.*ya voy
+b10|mandale a nati ya voy pa ya|ENVIADO.*pa ya|
+b11|póngale a Nati que ya voy|ENVIADO|m[uú]sica~spotify
+b12|dígale a Nati que llame a mamita y que me avise|ENVIADO|llamada=si
+b13|dígale a Nati que apague la luz y cierre la puerta|ENVIADO.*cierre la puerta|linterna
+b14|dígale a Nati que me recuerde comprar pan|ENVIADO.*recuerde|te recuerdo
+b15|mándele a Nati que ya voy y súbale al volumen|ENVIADO.*ya voy|ENVIADO.*volumen
+b16|llame a mamita|llamada=si|
+b17|llame a Nati no a mamita mejor|Mamita|llamando a Nati
+b18|llame a Nati ah no espere a mamita||llamando a Nati
+b19|llame a mamita mejor no||llamada=si
+b20|llame a mamita no mentira a Nati|Nati|llamando a Mamita
+b21|llame a mamita y a Nati|dice «|
+b22|llame a mamita y si no contesta a Nati|Mamita|llamando a Nati
+b23|llame a mamita y dígale que ya voy|Mamita|
+b24|no llame a Nati||llamada=si
+b25|espere no la llame||llamada=si
+b26|no le escriba a Nati||ENVIADO
+b27|se me olvidó llamar a mamita||llamada=si
+b28|mi mamá me dijo que llamara a Nati||llamada=si
+b29|márquele a mi mamá|llamando a Mamita|
+b30|timbrele a Nati|llamando a Nati|
+b31|échele una llamadita a mamita|llamando a Mamita|
+b32|nexa yama a mamita|llamando a Mamita|
+b33|Nati||llamada=si~ENVIADO
+b34|a mamita||llamada=si~ENVIADO
+b35|dígale que sí||ENVIADO
+b36|mándele eso||ENVIADO

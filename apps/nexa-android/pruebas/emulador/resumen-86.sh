@@ -1,0 +1,17 @@
+# Las comprobaciones del tramo 86 (fila 28 con dos Android de verdad)
+A8='PASARON: EL PRIMERO ---'
+ok "los dos Android arrancaron a la vez" "! grep -q 'EL SEGUNDO ANDROID NO ARRANCÓ' \"$E\" && grep -qE 'emulator-5554.device' \"$E\" && grep -qE 'emulator-5556.device' \"$E\""
+ok "el primero muestra un número y el segundo lo pide; antes no tenía nada" "tramo '=== DOS' '$A8' | grep -q 'el primero muestra: .*[a-z0-9]' && tramo \"$A8\" 'PASARON: EL SEGUNDO ---' | grep -m1 'prueba: pase' | grep -q 'solo, rutinas 0'"
+ok "con ese número, tal como se lee en el primero, coincide" "tramo \"$A8\" 'PASARON: EL SEGUNDO ---' | grep -q 'pase: el número coincide'"
+ok "el primero queda con dos celulares y sonando ahí" "tramo '=== DOS' '$A8' | grep -q 'prueba: pase unido, rutinas 2, celulares 2, .*suenan aquí'"
+ok "el segundo las recibe, en pausa" "tramo \"$A8\" 'PASARON: EL SEGUNDO ---' | grep -q 'Listo. Tienes 2 rutinas' && tramo \"$A8\" 'PASARON: EL SEGUNDO ---' | grep -q 'prueba: pase unido, rutinas 2, .*en pausa'"
+ok "a las 6 de verdad suena en el primero" "tramo 'PASARON: EL SEGUNDO ---' 'A LAS 6: EL PRIMERO ---' | grep -q 'programada: la hago ahora'"
+ok "y en el segundo no" "grep -q -- '--- A LAS 6: EL SEGUNDO ---' \"$E\" && ! tramo 'A LAS 6: EL PRIMERO ---' 'A LAS 6: EL SEGUNDO ---' | grep -qE 'programada: la hago|paso: brillo'"
+ok "solo le bajó el brillo al primero" "tramo 'PASARON: EL SEGUNDO ---' 'A LAS 6: EL PRIMERO ---' | grep 'brillo del primero' | tail -1 | grep -qE 'primero: (1?[0-9]{1,2}) · del segundo: 200\$'"
+ok "«que suenen en mi otro celular»: el primero en pausa y el segundo sonando" "tramo 'A LAS 6: EL SEGUNDO ---' 'CAMBIO: EL PRIMERO ---' | grep -q 'prueba: pase unido, .*en pausa' && tramo 'CAMBIO: EL PRIMERO ---' 'CAMBIO: EL SEGUNDO ---' | grep -q 'prueba: pase unido, .*suenan aquí'"
+ok "al otro día suena en el segundo" "tramo 'OTRO DIA: EL PRIMERO ---' 'OTRO DIA: EL SEGUNDO ---' | grep -q 'programada: la hago ahora'"
+ok "y en el primero ya no" "grep -q -- '--- OTRO DIA: EL PRIMERO ---' \"$E\" && ! tramo 'CAMBIO: EL SEGUNDO ---' 'OTRO DIA: EL PRIMERO ---' | grep -qE 'programada: la hago|paso: brillo'"
+ok "la que se borra en el segundo se va del primero" "tramo 'OTRO DIA: EL SEGUNDO ---' 'SOLTAR: EL PRIMERO ---' | grep -q 'prueba: pase unido, rutinas 1'"
+ok "al dejar de pasarlas, el primero queda solo y con la suya" "tramo 'OTRO DIA: EL SEGUNDO ---' 'SOLTAR: EL PRIMERO ---' | grep -q 'prueba: pase solo, rutinas 1'"
+ok "ninguno de los dos se cayó" "grep -q 'caídas en uno: 0' \"$E\" && grep -q 'caídas en dos: 0' \"$E\""
+ok "el servidor no pudo leer ninguna" "grep -qE 'alcanzó a leer: 0 de [1-9]' \"$E\""

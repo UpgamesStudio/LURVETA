@@ -14,6 +14,6 @@ ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else
 tramo() { sed -n "/$1/,/$2/p" "$E"; }
 {
   [ -f "$RUNNER_TEMP/vigia.txt" ] && cat "$RUNNER_TEMP/vigia.txt" || true
-  . "$DIR/resumen-$T.sh"
+  . "$DIR/resumen-${T%p}.sh"
   echo "TRAMO $T: $bien bien · $mal mal"
 } | tee "resumen$SUFIJO.txt"

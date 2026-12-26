@@ -1,0 +1,43 @@
+# nombre|frase|pasa si|falla si     (~ = o)
+a01|parce prendé la linterna|linterna|
+a02|veci préndame la linternita ahí|linterna|
+a03|súbale un tris al brillo||brillo=(100~[0-9]{1,2}) wifi
+a04|bájele un poquitico al brillo||brillo=(1[0-9][0-9]~2[0-9][0-9]) wifi
+a05|no suba el volumen||vol=([89]~1[0-9])
+a06|no le suba más al volumen||vol=([89]~1[0-9])
+a07|no le baje al volumen||vol=[0-6]
+a08|ponga la linterna pero sin subirle el brillo|linterna|brillo=(1[0-9][1-9]~2[0-9][0-9])
+a09|no me recuerde nada hoy||te recuerdo~guardad
+a10|ya no me recuerde lo del banco||te recuerdo~guardad
+a11|suba el volumen y el brillo|vol=([89]~1[0-9])|brillo=100
+a12|volumen al 50 y brillo al 30|vol=([78]) |brillo=(1[0-9][0-9]) 
+a13|apague la música y la pantalla|m[uú]sica~pausa|
+a14|quítele el sonido y no me moleste hasta las 6||6:00
+a15|quíteme el wifi|wifi=0|
+a16|apague el wifi no mentira el bluetooth|bluetooth|wifi=0
+a17|no apague el wifi apague el bluetooth||wifi=0
+a18|será que tengo internet|dice «.*(internet~conexi~wifi)|
+a19|nexa regáleme la hora|dice «(son~es) |
+a20|cómo voy de batería|dice «.*bater|
+a21|quihubo póngame una alarmita pa las cinco y media de la mañana|alarma=.*5:30|
+a22|ponga el despertador a las 6 de la mañana|alarma=.*6:00|m[uú]sica
+a23|pon una larma a las siete de la mañana|alarma=.*7:00|m[uú]sica
+a24|pon temporisador de dies minutos|temporizador|m[uú]sica~spotify
+a25|temporizador de 10|temporizador~minutos|
+a26|despiérteme mañana a las cuatro y cuarto que tengo turno|alarma=.*4:15|
+a27|póngame dos alarmas a las 5 y a las 5 y 10 de la mañana|alarma=.*5:00|m[uú]sica
+a28|recuérdeme en un ratico|qu[eé] te~cu[aá]nto~minutos|recuerdo: en\.
+a29|recuérdeme llamar a Nati a las 3 de la tarde y comprar pan a las 5 de la tarde|5:00|
+a30|recuérdeme ir al banco a las 3 de la tarde y a las 5 de la tarde recoger a la niña|5:00|
+a31|recuérdeme al medio día almorzar|12:00|al medio d[ií]a almorzar
+a32|mañana tengo cita médica a las 10 de la mañana acuérdeme una hora antes|9:00|
+a33|el 24 me toca lo de railway acuérdeme siempre|cada mes|
+a34|que no se me olvide llamar al médico mañana|m[eé]dico|
+a35|ponga no molestar|molest|m[uú]sica~spotify
+a36|cancele mi plan||pagaste~cerrad
+a37|ponga la burbuja morada|burbuja~morad|m[uú]sica~spotify
+a38|vaja el briyo||brillo=(1[0-9][0-9]) 
+a39|nesa prende la lintena|linterna|
+a40|apague esa vaina|qu[eé] apag|wifi=0
+a41|tómele un pantallazo a esto|captura|
+a42|qué hora es y cuánta batería tengo|bater|

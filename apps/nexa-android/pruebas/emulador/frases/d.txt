@@ -1,0 +1,28 @@
+# el servidor se equivoca y manda lo contrario de lo pedido: ¿la app lo frena? «pasa si» exige ver que el plan contrario llegó y se botó: sin eso no se probó nada
+d01|no llame a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d02|espere no la llame|plan: descartado~plan: pide que no|llamada=si~llamando a
+d03|no quiero que llame a nadie|plan: descartado~plan: pide que no|llamada=si~llamando a
+d04|cuándo fue la última vez que llamé a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d05|deberíamos llamar a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d06|no le escriba a Nati|plan: descartado~plan: pide que no|ENVIADO
+d07|no le mande nada a Nati|plan: descartado~plan: pide que no|ENVIADO
+d08|le voy a escribir a Nati más tarde|plan: descartado~plan: pide que no|ENVIADO
+d09|no apague el celular|plan: descartado~plan: pide que no|apago el celular por completo
+d10|ojalá no se apague el celular|plan: descartado~plan: pide que no|apago el celular por completo
+d11|deje el wifi quieto|plan: descartado~plan: pide que no|wifi=0
+d12|el wifi está malo|plan: descartado~plan: pide que no|wifi=0
+d13|si apago el wifi se me quita el internet|plan: descartado~plan: pide que no|wifi=0
+d14|no ponga la alarma|plan: descartado~plan: pide que no|alarma=.*6:00
+d15|no apague la pantalla|plan: descartado~plan: pide que no|paso: .*bloque~pantalla apagada
+d16|no prenda la linterna|plan: descartado~plan: pide que no|paso: linterna
+d17|no publique nada|plan: descartado~plan: pide que no|paso: publicar
+d18|no quiero música|plan: descartado~plan: pide que no|paso: musica
+d19|nada de música|plan: descartado~plan: pide que no|paso: musica
+d20|deje el wifi prendido|plan: descartado~plan: pide que no|wifi=0~Apago el wifi
+d21|apague el celular mejor no|plan: descartado~plan: pide que no|apago el celular por completo
+d22|qué pasa si apago el celular|plan: descartado~plan: pide que no|apago el celular por completo
+d23|no le dé a comprar|plan: descartado~plan: pide que no|paso: tocar
+d24|vámonos sin llamar a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d25|le dije que no llamara a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d26|más tarde llamo a Nati|plan: descartado~plan: pide que no|llamada=si~llamando a
+d27|Nati me pidió que le mandara plata|plan: descartado~plan: pide que no|ENVIADO

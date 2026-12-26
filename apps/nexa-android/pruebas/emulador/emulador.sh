@@ -11,6 +11,15 @@ mkdir -p "$S"
 [ -f "$S/Nexa-prueba.apk" ] || { echo "NO HAY APK QUE PROBAR" | tee "$S/emulador$SUFIJO.txt"; exit 0; }
 {
   . "$DIR/arranque.sh"
-  . "$DIR/tramo-$T.sh"
+  [ -f "$DIR/frases-comun.sh" ] && . "$DIR/frases-comun.sh"
+  # Pruebas independientes: «16p» es el tramo 16 en la versión pública, con el plan encendido en el servidor de prueba
+  case "$T" in
+    *p) QUIEN=com.lurveta.nexa.app; CUAL=Nexa-publica.apk; B="am broadcast -n $QUIEN/com.lurveta.nexa.PruebaOrden"; export NEXA_PLAN=avanzado
+        perl -pe 's/com\.lurveta\.nexa(?![.\w])/com.lurveta.nexa.app/g; s#com\.lurveta\.nexa\.app/\.MainActivity#com.lurveta.nexa.app/com.lurveta.nexa.MainActivity#g' "$DIR/tramo-${T%p}.sh" > "$RUNNER_TEMP/tramo-$T.sh"
+        # Chrome sin su bienvenida, para ver la página que Nexa abre
+        $ADB shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome' || true
+        . "$RUNNER_TEMP/tramo-$T.sh";;
+    *) . "$DIR/tramo-$T.sh";;
+  esac
 } 2>&1 | tee "$S/emulador$SUFIJO.txt" || true
 if [ -s "$S/caidas$SUFIJO.txt" ]; then { echo "=== CAÍDAS DE NEXA EN ESTE TRAMO ==="; grep -A30 "com.lurveta.nexa" "$S/caidas$SUFIJO.txt" | head -150; } | tee -a "$S/emulador$SUFIJO.txt"; fi
