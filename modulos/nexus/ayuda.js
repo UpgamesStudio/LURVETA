@@ -20,7 +20,7 @@ const Frases = require('./ayudaFrases');
 
 const T = {
     propia: 'Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?',
-    peligro: n => `No te quedes a solas con esto. ¿Pongo el ${n} en el marcador?`,
+    peligro: n => `No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el ${n} en el marcador?`,
     ya: n => `Ya está el ${n}. Toca el botón verde de llamar. Aquí sigo.`,
     tambien: '¿Llamo también a alguien de confianza? Dime a quién.',
     sinPeligro: 'Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza?',
@@ -37,7 +37,7 @@ const T = {
     // Trozos de los mismos textos: donde no hay marcador ni contactos (la web), donde no hay número confirmado y cuando no se entendió
     sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
     ofrece: '¿Quieres que llame a alguien de confianza?', otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
-    peligroSin: 'No te quedes a solas con esto.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
+    peligroSin: 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
     // Fuera de Colombia. Si faltara uno de estos cuatro, se dicen los trozos de arriba y los números van en la tarjeta
     sinPeligroFuera: n => `Gracias por contarme. ¿Pongo el ${n} en el marcador, o prefieres llamar a alguien de confianza?`,
     otraSinFuera: n => `Pregúntale cómo está y escucha sin juzgar. ¿Pongo el ${n} en el marcador?`,
