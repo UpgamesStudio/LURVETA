@@ -1,0 +1,15 @@
+12-25 15:45:19.362  4648  4678 I BANCO   : ojo: abierta.jpg mano 1.33
+12-25 15:45:19.634  4648  4678 I BANCO   : ojo: abierta2.jpg sin mano
+12-25 15:45:20.051  4648  4678 I BANCO   : ojo: abierta3.jpg sin mano
+12-25 15:45:20.764  4648  4678 I BANCO   : ojo: abierta4.jpg mano 0.97
+12-25 15:45:21.009  4648  4678 I BANCO   : ojo: abierta5.jpg sin mano
+12-25 15:45:21.209  4648  4678 I BANCO   : ojo: fist.jpg mano 0.20
+12-25 15:45:21.402  4648  4678 I BANCO   : ojo: pellizco.jpg mano 0.24
+12-25 15:45:21.577  4648  4678 I BANCO   : ojo: pellizco2.jpg sin mano
+12-25 15:45:21.781  4648  4678 I BANCO   : ojo: pellizco3.jpg mano 0.24
+12-25 15:45:21.982  4648  4678 I BANCO   : ojo: pellizco4.jpg sin mano
+12-25 15:45:22.363  4648  4678 I BANCO   : ojo: pointing_up.jpg mano 0.99
+12-25 15:45:22.839  4648  4678 I BANCO   : ojo: right_hands.jpg mano 1.07
+12-25 15:45:23.165  4648  4678 I BANCO   : ojo: thumb_up.jpg mano 0.83
+12-25 15:45:23.450  4648  4678 I BANCO   : ojo: victory.jpg mano 1.08
+12-25 15:45:23.450  4648  4678 I BANCO   : ojo: fin

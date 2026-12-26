@@ -1,0 +1,35 @@
+✓ encuentra la mano en las cinco fotos de Google
+✓ distingue dedos juntos de separados
+✓ reconoce el pulgar y el índice juntos en una foto de verdad: 0.24
+✓ antes de empezar la cámara está apagada
+✓ Empezar prende la cámara
+✓ y mira sin parar
+✓ agarra la ventana de la hora
+✓ y la suelta en otro sitio
+✓ en el aire no toca nada
+✓ elegir a Nexa le pide mirar
+✓ y solo entonces toma una foto
+✓ y también cuando lleva rato sin hacer nada
+✓ un pellizco en Atrapa abre el juego
+✓ agarrar un punto y soltarlo fuera del aro no suma
+✓ llevar un punto al aro suma uno
+✓ y otro, dos
+✓ la pantalla dice 2
+✓ caliente: baja el ritmo y avisa
+✓ de más: apaga la cámara sola
+✓ y de verdad suelta la cámara
+✓ el calor no toca el inicio ni a Nexa
+✓ el pellizco sobre «Cámara» abre esa app
+✓ el pellizco sobre «YouTube» abre esa app
+✓ el pellizco sobre «Fotos» abre esa app
+✓ al salir dice cómo anduvo
+✓ al ir al inicio se apaga
+✓ con la pantalla apagada también
+✓ con un video de manos de verdad, elige o agarra sola
+✓ «Tu inicio» la ofrece
+✓ y desde ahí se abre
+✓ con Lurveta OS de inicio, ofrece volver
+✓ no guardó ninguna imagen
+✓ ninguna caída
+✓ nunca se trabó
+CÁMARA CON LA MANO: 34 bien · 0 mal
