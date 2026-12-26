@@ -23,6 +23,7 @@ const { randomUUID } = require('node:crypto');
 const llm = require('../modulos/nexus/llm');
 const cerebro = require('../modulos/nexus/cerebro');
 const memoria = require('../modulos/nexus/memoria');
+const Hilo = require('../modulos/nexus/hilo');
 const { CATEGORIAS, VISIBLE } = require('../modulos/nexus/herramientas');
 const filtrosNexus = require('../modulos/nexus/filtros');
 const compat = require('../modulos/nexus/compatibilidad');
@@ -196,6 +197,9 @@ function registrar(app, deps) {
             categoria: CATEGORIAS.includes(c.categoria) ? c.categoria : null,
             busqueda: typeof c.busqueda === 'string' ? c.busqueda.slice(0, 60) : null,
             item: null,
+            // 0.6.6, app del teléfono: el modelo del equipo y el hilo de la conversación por voz (no se guardan)
+            equipo: c.pestana === 'app' && typeof c.equipo === 'string' ? c.equipo.replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 60) : null,
+            hilo: c.pestana === 'app' ? Hilo.limpiarHilo(c.hilo) : [],
         };
         if (esId(c.itemId)) {
             const it = await Juego.findOne({ _id: c.itemId, ...VISIBLE }).select('title').lean().catch(() => null);
@@ -248,7 +252,7 @@ function registrar(app, deps) {
         if (!reserva) return res.status(402).json(await sinCupo(usuario));
         try {
             const origen = Pantalla.ORIGENES.includes(req.body?.origen) ? req.body.origen : 'pantalla';
-            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen });
+            const r = await Pantalla.mirar({ imagen: v.dataUrl, modo, pregunta: req.body?.pregunta, idioma: req.body?.idioma, origen, pais: req.body?.pais, zona: req.body?.zona });
             if (!r) {
                 await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/pantalla] reembolso @${usuario}: ${e.message}`));
                 return res.status(503).json({ ok: false, code: 'IA_NO_DISPONIBLE', error: 'No pude ver tu pantalla ahora. Inténtalo de nuevo en un momento.' });
