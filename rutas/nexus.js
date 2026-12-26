@@ -240,6 +240,13 @@ function registrar(app, deps) {
             // Lo que el navegador sabe del equipo (sistema, RAM aproximada, GPU): solo para «¿me funciona?»; se limpia y no se guarda
             const dispositivo = req.body?.dispositivo && typeof req.body.dispositivo === 'object' ? compat.dispositivo(req.body.dispositivo) : null;
             const r = await cerebro.responder({ mensaje, historial: memoria.conversacionActual(historial), usuario, contexto, gustos, dispositivo, premium: reserva.via === 'premium', alTexto }, deps);
+            // La IA entendió que alguien no está bien: contesta la ayuda de siempre. No gasta, no se guarda y no aprende gustos
+            if (r.ayuda) {
+                await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
+                const a = Ayuda.abrir(req.body, usuario, r.ayuda === 'otra');
+                if (enVivo) { clearTimeout(temporizador); evento('fin', a); return res.end(); }
+                return res.json(a);
+            }
             // Contestó el respaldo y no la IA (sin cupo del proveedor, caído, lento): no se gasta nada (Términos, 6.2)
             if (r.limitada) await reembolsar(usuario, reserva).catch(e => logger.error(`[nexus/reembolso] ${reserva.via}: ${e.message}`));
             const cobro = await confirmar(usuario, reserva, r.uso);

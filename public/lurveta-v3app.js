@@ -360,11 +360,9 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
   /** Pensar y fallar. Celular: el aro con el texto al lado. Computador ancho: el aro grande va a la izquierda, fuera de la columna. */
   const nxConAro = (estado, titulo, sub, extra = '') => `<div class="nxa-junto nxa-${estado}"><span class="nxa-junto-aro">${NX ? NX.hueco(estado, 30, 8) : ''}</span><div class="nxa-solo-pc">${nxFirma()}</div><div class="nxa-junto-t${nxaFase === estado ? '' : ' nx-entra'}"><p class="nxa-t">${titulo}</p>${sub ? `<p class="nxa-s">${sub}</p>` : ''}${extra}</div></div>`;
   const nxLead = (t, actual) => t ? `<${actual ? 'h2' : 'p'} style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${t.length <= 60 ? 25 : 22}px;line-height:1.16;letter-spacing:-.005em;color:#F4F1EC">${esc(t)}</${actual ? 'h2' : 'p'}>` : '';
-  /** En la respuesta de ayuda, «Llamar al 123» se puede tocar; la llamada la hace la persona. */
-  const nxTelefonos = (html, ayuda) => ayuda ? html.replace(/Llamar al (\*?\d[\d -]*\d)/g, (t, n) => `<a href="tel:${n.replace(/[ -]/g, '')}" style="color:inherit">${t}</a>`) : html;
   /** Un turno del chat: lo que preguntaste (derecha) y lo que dijo Nexa (izquierda). El actual y los anteriores se ven igual. */
   function nxTurnoChat(t, actual) {
-    return `<div style="margin-top:${actual ? 0 : 30}px">${nxYo(t.q)}${nxFirma()}${nxLead(t.texto, actual)}${(t.bloques || []).length ? `<div${actual ? ' class="nx-resp"' : ''}>${nxTelefonos(nxCuerpoHTML(t.bloques), t.ayuda).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}</div>`;
+    return `<div style="margin-top:${actual ? 0 : 30}px">${nxYo(t.q)}${nxFirma()}${nxLead(t.texto, actual)}${(t.bloques || []).length ? `<div${actual ? ' class="nx-resp"' : ''}>${nxCuerpoHTML(t.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${t.n ? `<p style="margin:10px 0 0;font-size:12px;color:#8E8880">${t.n} resultado${t.n === 1 ? '' : 's'} del catálogo</p>` : ''}</div>`;
   }
   function nexaChat() {
     const N = S.nexa, H = S.nxHilo || [], entra = S.nxEntra ? ' class="nx-entra"' : '';
@@ -383,7 +381,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
     } else {
       const acc = (N.acciones || []).length ? `<div class="${nxaFase === 'escribe' ? 'nx-entra' : ''}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p style="margin:14px 0 0;font-size:12px;color:#8E8880">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
-      actual = `${nxYo(N.q)}${nxFirma('', { sinPunto: N.escribiendo, viaja: true })}<div${entra}>${nxLead(N.texto, true)}${(N.bloques || []).length ? `<div class="nx-resp">${nxTelefonos(nxCuerpoHTML(N.bloques), N.ayuda).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${acc}${costo}</div>`;
+      actual = `${nxYo(N.q)}${nxFirma('', { sinPunto: N.escribiendo, viaja: true })}<div${entra}>${nxLead(N.texto, true)}${(N.bloques || []).length ? `<div class="nx-resp">${nxCuerpoHTML(N.bloques).replace(/ class="v3-rise"/g, '').replace(/margin:14px 0 0/g, 'margin:12px 0 0')}</div>` : ''}${acc}${costo}</div>`;
     }
     const cabeza = `<div class="nxa-cab" style="position:sticky;top:0;z-index:3;margin:0 -20px;padding:14px 20px 18px;display:flex;align-items:center;gap:12px">
 <button type="button" data-a="ir" data-s="home" aria-label="Volver al inicio" style="${ROUND};flex:none">${ic(P.back, 20)}</button>
@@ -685,6 +683,27 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     return fin || { ok: false, error: 'La respuesta se cortó. Inténtalo otra vez.' };
   }
   const zonaDe = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } };
+  const NEXA_VACIA = () => ({ q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' });
+  function tarjetaApoyo(j) {
+    ++nexaSeq; S.nxAyuda = null; S.nexa = NEXA_VACIA(); S.nxHilo = (S.nxHilo || []).filter(t => !t.ayuda);
+    ir('home', { reemplazar: true, sinAnim: true, sinFoco: true });
+    window.LurvetaApoyo.abrir({
+      respuesta: j,
+      enviar: async (mensaje, estado) => {
+        const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        try { const r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje, contexto: { pestana: 'v3-nexa' }, ayuda: { estado, zona: zonaDe(), tarjeta: true } }) }); return r.ok ? await r.json() : null; }
+        finally { clearTimeout(t); }
+      },
+      // Ya habla de otra cosa: esa respuesta sigue en el chat de siempre
+      alSalir: (r, mensaje) => { if (r) { ponerRespuesta(mensaje, r); ir('nexa', { sinAnim: true }); } },
+    });
+  }
+  function ponerRespuesta(q, j) {
+    const lista = Array.isArray(j.items) ? j.items : [], { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+    S.nexa = { ...NEXA_VACIA(), q, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+    S.nxIrActual = true;
+  }
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
@@ -702,12 +721,14 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     try {
       // El equipo (sistema, RAM aproximada, GPU) solo sirve para «¿me funciona en mi celular?»; se pide una vez por sesión
       if (S.nxEquipo === undefined) S.nxEquipo = window.UGDispositivo ? await Promise.race([window.UGDispositivo().catch(() => null), new Promise(ok => setTimeout(() => ok(null), 800))]) : null;
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ayuda: { estado: S.nxAyuda || null, zona: zonaDe() }, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ayuda: { estado: S.nxAyuda || null, zona: zonaDe(), tarjeta: true }, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
       // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
       j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
     finally { clearTimeout(t); }
     if (n !== nexaSeq) return;
+    // La respuesta de ayuda sale en su tarjeta, a pantalla completa. Lo que escribió no queda en la conversación ni en la pantalla
+    if (r && r.ok && j.ok && j.ayuda && j.ayuda.tarjeta && window.LurvetaApoyo) return tarjetaApoyo(j);
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
     } else if (r && (r.status === 401 || r.status === 429)) {

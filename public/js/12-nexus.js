@@ -151,8 +151,6 @@ function nxFormato(t) {
   if (enLista) html += '</ul>';
   return html.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<i>$2</i>');
 }
-// «Llamar al 123» se puede tocar; la llamada la hace la persona
-const nxTelefonos = html => html.replace(/Llamar al (\*?\d[\d -]*\d)/g, (t, n) => `<a href="tel:${n.replace(/[ -]/g, '')}">${t}</a>`);
 function nxTarjetas(items) {
   if (!items?.length) return '';
   return `<div class="nx-cards">${items.map(it => {
@@ -186,7 +184,7 @@ function nxPintar(pensando = false) {
   html += NX.msgs.map((m, i) => m.rol === 'user'
     ? `<div class="nx-msg nx-yo"><div class="nx-bub">${escH(m.texto).replace(/\n/g, '<br>')}</div></div>`
     : m.upsell ? `<div class="nx-msg nx-ia" data-nx-i="${i}"><div class="nx-bub">${escH(m.texto)}<div class="nx-upsell"><div class="nx-upsell-acc"><button type="button" class="uc" onclick="nxDesbloquear(this)">${m.code === 'IA_SIN_LURS' ? '🪙 Recargar Lurs' : '🪙 Seguir con Lurs'}</button><button type="button" class="pr" onclick="nxIrPremium()">⭐ Premium: 50 cada 3 horas</button></div><div class="nx-upsell-pago"></div></div></div></div>`
-    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${m.ayuda ? nxTelefonos(nxFormato(m.texto)) : nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
+    : `<div class="nx-msg nx-ia${m.error ? ' nx-err' : ''}" data-nx-i="${i}"><div class="nx-bub">${nxFormato(m.texto)}</div>${m.limitada ? '<p class="nx-nota">La IA está con disponibilidad limitada: esta es una respuesta básica.</p>' : ''}${nxTarjetas(m.items)}${nxBotones(m.acciones)}</div>`).join('');
   if (pensando) html += '<div class="nx-msg nx-ia"><div class="nx-bub nx-typing"><i></i><i></i><i></i></div></div>';
   box.innerHTML = html;
   // Primer mensaje: la bienvenida se contrae y se desvanece sobre la conversación (solo transform/opacity)
@@ -223,13 +221,14 @@ async function nxEnviar(texto, extra) {
   try {
     await carga;
     if (!nxViva(s)) return true;
-    const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) }, ayuda:{ estado:NX.ayuda, zona:nxZona() } }) });
+    const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje:texto, historial:historialInv, contexto:{ ...nxContexto(), ...(extra || {}) }, ayuda:{ estado:NX.ayuda, zona:nxZona(), tarjeta:true } }) });
     const d = await r.json().catch(() => ({}));
     if (!nxViva(s)) return true;   // respuesta de una sesión anterior: no se muestra en esta cuenta
     if (d.cuota) nxPintarCuota(d.cuota);
     // Sin cupo: se ofrece seguir con Lurs (IA_LIMITE) o recargar si ya los usa y no le alcanzan (IA_SIN_LURS). El texto queda guardado para reenviarlo
     if (r.status === 402 && (d.code === 'IA_LIMITE' || d.code === 'IA_SIN_LURS')) { NX.msgs.pop(); NX.msgs.push({ rol:'assistant', upsell:true, texto:d.error, code:d.code, pendiente:texto }); return; }
     if (!r.ok || !d.ok) throw new Error(d.error || 'Nexa no pudo responder ahora.');
+    if (d.ayuda?.tarjeta && window.LurvetaApoyo) { NX.msgs = NX.msgs.filter(m => m !== mio && !m.ayuda); NX.ayuda = null; nxApoyo(s, d); return true; }   // la respuesta de ayuda sale en su tarjeta; aquí no queda nada de lo que escribió
     NX.ayuda = d.ayuda?.estado || null; if (d.ayuda) mio.ayuda = true;   // no se guarda en este navegador
     NX.msgs.push({ rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada, ...(d.ayuda ? { ayuda:true } : {}) });
   } catch (e) {
@@ -244,6 +243,15 @@ async function nxEnviar(texto, extra) {
     }
   }
   return true;
+}
+
+/** La tarjeta de apoyo (public/lurveta-apoyo.js), encima del panel. Si después habla de otra cosa, esa respuesta sigue en el chat. */
+function nxApoyo(s, respuesta) {
+  window.LurvetaApoyo.abrir({
+    respuesta,
+    enviar: async (mensaje, estado) => { const r = await nxFetch(s, '/nexus/chat', 40000, { method:'POST', body: JSON.stringify({ mensaje, contexto:nxContexto(), ayuda:{ estado, zona:nxZona(), tarjeta:true } }) }); return r.ok ? r.json() : null; },
+    alSalir: (d, mensaje) => { if (!d || !nxViva(s)) return; NX.msgs.push({ rol:'user', texto:mensaje }, { rol:'assistant', texto:d.texto, items:d.items || [], acciones:d.acciones || [], limitada: !!d.limitada }); nxGuardarLocal(); nxPintar(); },
+  });
 }
 
 // ── Cuota de Nexa: mensajes gratis del día, créditos y Premium ──

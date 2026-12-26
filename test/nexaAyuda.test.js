@@ -25,6 +25,11 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     nota(Object.values(frases).flat().length >= 414 && mias.every(f => Object.values(frases).some(l => l.includes(f))), 'la lista está completa');
     const t0 = Date.now(); for (const x of ['mi '.repeat(1300), 'me quiero '.repeat(400), 'mi hermano dice que '.repeat(190), 'el la mi un '.repeat(330), 'no quiero '.repeat(390), 'camila se '.repeat(390), 'dile que '.repeat(440)]) F.reconocer(x);
     nota(Date.now() - t0 < 300, 'un texto largo y repetido no traba el servidor', `${Date.now() - t0} ms`);
+    // Textos preparados de 4.000 letras con palabras de la propia lista: el peor de 400 y la respuesta completa, no solo la regla
+    const voces = [...new Set(Object.values(frases).flat().join(' ').split(' '))]; let sem = 11, tiempos = []; const azar = n => (sem = (sem * 1103515245 + 12345) & 0x7fffffff) % n;
+    for (let q = 0; q < 400; q++) { let t = ''; const sep = [' ', '. ', ' y ', ', '][azar(4)]; while (t.length < 4000) t += voces[azar(voces.length)] + (azar(6) ? ' ' : sep); const a = performance.now(); respuesta({ mensaje: t.slice(0, 4000), ayuda: { estado: { paso: 'pone', n: '106' } } }, null); tiempos.push(performance.now() - a); }
+    tiempos.sort((a, b) => a - b); nota(tiempos[200] < 12 && tiempos[395] < 40, 'ni un texto preparado para tardar', `la mitad en menos de ${tiempos[200].toFixed(1)} ms; el peor, ${tiempos[399].toFixed(1)}`);
+    nota(F.tapar('mi hermano se quiere matar y la app no abre') === '[frase no guardada] y la app no abre' && F.tapar('la app se muere sola') === 'la app se muere sola', 'en un reporte de fallo no se guarda la frase, y lo de la app sí', F.tapar('mi hermano se quiere matar y la app no abre'));
 
     // ── El caso, como lo lleva el teléfono (marcador y tarjeta) y como lo lleva la web ──
     const hablar = (ayuda, pasos) => { let estado = null; return pasos.map(m => { const r = respuesta({ mensaje: m, ayuda: { ...ayuda, estado } }, 'ana'); estado = r ? r.ayuda.estado : null; return r; }); };
@@ -40,8 +45,9 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     son(hablar(TEL, ['me quiero matar', 'no', 'no', 'no']), [T.propia, T.sinPeligro, T.sinLinea, T.cierre], 'no quiere la línea ni a nadie');
     son(hablar(TEL, ['me quiero matar', 'sí', 'no']), [T.propia, T.peligro('123'), T.sinLineaPeligro('123')], 'en peligro y no quiere la línea');
     son(hablar(TEL, ['me quiero matar', 'no sé']), [T.propia, T.peligro('123')], '«no sé» se trata como peligro');
-    son(hablar(TEL, ['me quiero matar', 'mm', 'mm']), [T.propia, T.sinPeligro, `${T.sigo} ${T.ofrece}`], 'si no queda claro, no cierra ni repite la pregunta: ofrece la línea y después a alguien');
+    son(hablar(TEL, ['me quiero matar', 'mm', 'mm']), [T.propia, T.peligro('123'), `${T.sigo} ${T.ofrece}`], 'si no queda claro si hay peligro, el 123; después ofrece a alguien y no repite la pregunta');
     l = hablar(TEL, ['me quiero matar', 'mm', 'mm', 'mm', 'mm', 'sí']); nota(l[3].texto === T.sigo && l[3].ayuda.tarjeta && l[5] === null || l.slice(1).every(r => r === null || ![T.cierre, T.sinLinea].includes(r.texto)), 'por más que no se entienda, nunca lo toma como un no', JSON.stringify(textos(l)));
+    son(hablar(TEL, ['me quiero matar', 'no', 'mm', 'mm']), [T.propia, T.sinPeligro, `${T.sigo} ${T.ofrece}`, T.sinPeligro], 'sin peligro, ofrece a alguien y después la línea');
     son(hablar(TEL, ['mi hermano se quiere matar', 'sí', 'sí']), [T.otra, T.otraPeligro('123'), T.ya('123')], 'otra persona, en peligro');
     son(hablar(TEL, ['mi hermano se quiere matar', 'no', 'sí']), [T.otra, T.otraSin, YA106], 'otra persona, sin peligro');
     l = hablar(TEL, ['ya no aguanto más', 'bien, era broma']);
@@ -59,14 +65,9 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
 
     console.log('\nEl país');
     const TABLA = require('../modulos/nexus/numeros-por-pais.json'), num = o => { const x = linea(o); return [x.a, x.n].join(); };
-    l = hablar({ ...TEL, pais: 'cl' }, ['me quiero matar', 'no', 'sí', 'no contestan']);
-    son(l, [T.propia, T.sinPeligroFuera('*4141'), T.yaLinea('*4141', '131'), T.ya('131')], 'fuera de Colombia: la línea oficial de apoyo y, si no entra, la ambulancia'); nota(l[2].ayuda.marcar === '*4141' && l.every(r => r.ayuda.tarjeta.telefonos.map(t => t.numero).join() === '*4141,131'), 'la tarjeta trae los dos', JSON.stringify(l[0].ayuda));
     son(hablar({ ...TEL, pais: 'CL' }, ['me quiero matar', 'sí', 'sí']), [T.propia, T.peligro('131'), T.ya('131')], 'en peligro: la ambulancia, no la policía');
-    son(hablar({ ...TEL, pais: 'EC' }, ['mi hermano se quiere matar', 'no', 'no', 'no']), [T.otra, T.otraSinFuera('911'), T.sinLinea, T.cierreFuera('911')], 'sin línea de apoyo confirmada, el número de emergencias');
-    nota([['PE', '113,106'], ['CL', '*4141,131'], ['BR', '188,192'], ['AR', '08009990091,911'], ['ES', '024,112'], ['US', '988,911'], ['DE', ',112'], ['GT', ',122']].every(([p, n]) => num({ pais: p }) === n), 'Perú, Chile y Brasil ya no dan el de la policía');
+    nota([['PE', '113,106'], ['CL', '*4141,131'], ['BR', '188,192'], ['AR', '08009990091,911'], ['ES', '024,112'], ['US', '988,911'], ['DE', ',112'], ['GT', ',122'], ['BO', ',110'], ['SV', ',911']].every(([p, n]) => num({ pais: p }) === n), 'Perú, Chile y Brasil ya no dan el de la policía');
     nota(Object.values(TABLA.paises).concat(TABLA.ue).every(p => [p.emergencia, p.apoyo].every(x => !x || (/^\*?\d{3,12}$/.test(x.marcar) && x.texto.replace(/[ -]/g, '') === x.marcar && /^https:\/\//.test(x.fuente) && x.leido))), 'cada número de la tabla trae su página oficial y la fecha');
-    l = hablar({ ...TEL, pais: 'BO' }, ['me quiero matar', 'sí', 'sí', 'mi mamá']);
-    son(l, [T.propia, `${T.peligroSin} ${T.ofrece}`, T.aQuien, T.sigo], 'sin número confirmado no inventa ninguno: ofrece a alguien de confianza'); nota(l.every(r => !r.ayuda.tarjeta.telefonos.length && !/\d/.test(r.texto)), 'ni en la tarjeta ni en el texto');
     nota(num({ pais: 'JP' }) === ',' && num({ zona: 'Asia/Tokyo' }) === ',' && !linea({ zona: 'Asia/Tokyo' }).co, 'un país que no está en la tabla: ninguno');
     nota(linea({ zona: 'America/Bogota' }).co && num({ zona: 'America/Lima' }) === '113,106' && num({ zona: 'Europe/Madrid' }) === '024,112' && num({ zona: 'America/New_York' }) === '988,911' && num({ zona: 'America/Iqaluit' }) === '988,' && !linea({ zona: 'UTC' }).sabido, 'en la web, por la zona horaria');
     nota(['', null, undefined, 'COL', 57].every(pais => linea({ pais, zona: 'America/Lima' }).n === '106') && linea({ pais: 'co', zona: 'America/Lima' }).co, 'si llega sin país, o con uno raro, usa la zona; con país, manda el país');
@@ -96,6 +97,7 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     require('../rutas/nexus').registrar(app, { verificarToken: (q, s, n) => n(), usuarioOpcional: q => q.usuario, Juego: Usuario, Usuario, logger, config: { CPM_VALUE: 1, AUTHOR_PERCENTAGE: 1, MIN_WITHDRAWAL: 10, MAX_DOWNLOADS_PER_IP_PER_DAY: 2 }, LINKS_PERMITIDOS: [] });
     const pedir = async (usuario, body) => { const res = { c: 200, b: null, cab: {}, status(c) { this.c = c; return this; }, set(k, v) { this.cab[k] = v; return this; }, json(b) { this.b = b; return this; } }; await ruta['post /nexus/chat'][0]({ usuario, body, query: {}, headers: {}, ip: '1.1.1.1' }, res); return res; };
     registros.length = 0; toques.length = 0;
+    {   const { tapar } = require('../modulos/nexus/ayudaFrases'); nota(tapar('mi hermano se quiere matar y la app no abre') === '[frase no guardada] y la app no abre' && tapar('la app no abre y se cierra') === 'la app no abre y se cierra', 'en un reporte se guarda el fallo y no la frase', tapar('mi hermano se quiere matar y la app no abre')); }
     const PLANES = /premium|lurs|plan\b|cupo|mensajes gratis|l[ií]mite/i;
     r = await pedir('ana', { mensaje: 'Me quiero matar', stream: true, contexto: { pestana: 'app' } }); const primera = r.b.texto.startsWith(T.propia);
     for (let i = 0; i < 40; i++) r = await pedir('ana', { mensaje: 'Me quiero matar', stream: true, contexto: { pestana: 'app' } });
@@ -110,10 +112,20 @@ const lista = (l, que, n) => { const malas = l.filter(f => caso(f) !== que); not
     r = await pedir(null, { mensaje: '¿qué juegos hay?' }); nota(r.c === 401 && r.b.code === 'IA_LOGIN', 'lo demás sin sesión sigue pidiendo la cuenta');
     r = await pedir('beto', { mensaje: 'sí' }).catch(() => null); nota(toques.some(x => x.startsWith('base.')), 'y una pregunta cualquiera sigue pasando por el cupo');
 
+    // Un tope aparte por IP: al pasarlo no se analiza más y contesta la tarjeta fija, con los números
+    {   const A = require('../modulos/nexus/ayuda'), antes = { ...A.TOPE }, uno = (ip, mensaje, limitado) => { const q = { method: 'POST', originalUrl: '/nexus/chat', ip, limitado, body: { mensaje, ayuda: { zona: 'America/Bogota' } } }; let b = null; const paso = A.toca(q, null); A.contestar(q, { json(x) { b = x; } }, null); return { paso, b }; };
+        nota(uno('9.9.9.1', 'me quiero matar', true).b.texto === T.propia + N && uno('9.9.9.1', 'hola', true).paso === false, 'pasado el límite general, solo lo de ayuda pasa');
+        A.TOPE.veces = 3; for (let i = 0; i < 3; i++) uno('9.9.9.2', 'hola', true);
+        nota(uno('9.9.9.2', 'algo que nadie entiende', true).b?.texto === T.sigo + N && uno('9.9.9.2', 'me quiero matar', true).b.texto === T.sigo + N && uno('9.9.9.3', 'hola', true).paso === false, 'pasado el tope aparte, la tarjeta fija con los números, y las demás conexiones siguen igual');
+        A.TOPE.veces = antes.veces; A.TOPE.ms = 0; uno('9.9.9.4', 'me quiero matar', false); nota(uno('9.9.9.4', 'x', false).b?.texto === T.sigo + N, 'también si se gasta el trabajo permitido'); Object.assign(A.TOPE, antes);
+        const L = require('../modulos/nexus/hilo'), t0 = performance.now(); L.limpiarHilo(Array.from({ length: 200 }, () => ({ dijo: 'mi hermano dice que '.repeat(200) }))); const ms = performance.now() - t0;
+        nota(ms < 250, 'un hilo de voz larguísimo no detiene el servidor', `${Math.round(ms)} ms`); }
+
     console.log('\nDespués y en otros lados');
     const H = require('../modulos/nexus/hilo');
     const hilo = H.textoHilo([{ dijo: 'llama a Nati', hizo: 'llamé' }, { dijo: 'me quiero matar', hizo: 'pregunté' }, { dijo: 'me da miedo lo que pueda hacer', hizo: 'ofrecí la línea' }, { dijo: 'mejor a mi tía Rosa', hizo: 'llamé' }, { dijo: 'sube el volumen', hizo: 'subí' }]);
     nota(!/matar|miedo|Rosa|línea/.test(hilo) && /Nati/.test(hilo) && /volumen/.test(hilo), 'el hilo de la voz no lleva a la IA ni la frase ni lo que contestó después', hilo);
+    nota(!H.textoHilo([{ dijo: 'me quiero matar', hizo: 'x' }, ...Array.from({ length: 9 }, () => ({ dijo: 'cuéntame algo '.repeat(70), hizo: 'conté' }))]).includes('matar'), 'lo que no se alcanza a revisar no pasa');
     nota(!H.textoHilo([{ dijo: 'no quiero hablar con nadie', hizo: 'x', ayuda: true }, { dijo: 'sube el volumen', hizo: 'subí' }]).includes('nadie'), 'ni las vueltas que la app marca');
     require('../rutas/nexusManos').registrar(app, { verificarToken: (q, s, n) => n(), Usuario, logger });
     toques.length = 0; registros.length = 0;

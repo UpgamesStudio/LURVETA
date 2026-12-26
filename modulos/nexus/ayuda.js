@@ -1,5 +1,6 @@
 /**
- * nexus/ayuda.js — Respuesta de ayuda de Nexa. Textos aprobados por el dueño el 26 dic 2026: se dicen tal cual.
+ * nexus/ayuda.js — Respuesta de ayuda de Nexa. Los textos no los escribe la IA y se dicen tal cual. El dueño aprobó, letra por letra,
+ * los de la lámina 10 (propia, peligro y sinPeligro; 26 dic 2026); los demás esperan su sí y no se cambian sin él.
  *
  * Se atiende antes del cupo, de los límites por minuto y de la IA: funciona sin sesión, sin mensajes y con la IA caída.
  * Lo que la persona escribe no se guarda, no va a la IA ni a los registros, y aquí nunca se habla de planes. Nexa no marca
@@ -19,27 +20,24 @@ const Frases = require('./ayudaFrases');
 
 const T = {
     propia: 'Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?',
-    peligro: n => `No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el ${n} en el marcador?`,
+    peligro: n => `No te quedes a solas con esto. ¿Pongo el ${n} en el marcador?`,
     ya: n => `Ya está el ${n}. Toca el botón verde de llamar. Aquí sigo.`,
     tambien: '¿Llamo también a alguien de confianza? Dime a quién.',
-    sinPeligro: 'Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo en el marcador, o prefieres llamar a alguien de confianza?',
-    sinPeligroFuera: n => `Gracias por contarme. ¿Pongo el ${n} en el marcador, o prefieres llamar a alguien de confianza?`,
+    sinPeligro: 'Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza?',
     yaLinea: (a, n) => `Ya está el ${a}. Toca el botón verde de llamar. Si no entra, te pongo el ${n}.`,
     aQuien: '¿A quién llamo?',
     otra: 'Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?',
     otraPeligro: n => `Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el ${n} en el marcador?`,
     otraSin: 'Pregúntale cómo está y escucha sin juzgar. También puedes llamar al 106 y contar lo que pasa. ¿Lo pongo en el marcador?',
-    otraSinFuera: n => `Pregúntale cómo está y escucha sin juzgar. ¿Pongo el ${n} en el marcador?`,
     dudosa: 'Suena a que fue un momento duro. ¿Cómo estás?',
     bien: 'Me alegra. Aquí estoy si quieres hablar.',
     sinLinea: 'Está bien, no la pongo. ¿Quieres que llame a alguien de confianza?',
     sinLineaPeligro: n => `Está bien, no la pongo. Busca a alguien que te acompañe ahora, y aléjate de lo que pueda hacerte daño. Cuando quieras, dime: nexa, pon el ${n}.`,
     cierre: 'Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon la línea.',
-    cierreFuera: n => `Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon el ${n}.`,
     // Trozos de los mismos textos: donde no hay marcador ni contactos (la web), donde no hay número confirmado y cuando no se entendió
-    sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', acompane: 'Busca a alguien que te acompañe ahora.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
-    ofrece: '¿Quieres que llame a alguien de confianza?', pongo: n => `¿Pongo el ${n} en el marcador?`, otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
-    peligroSin: 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
+    sigo: 'Aquí sigo.', busca: 'Busca a alguien que te acompañe ahora. Aquí sigo.', gracias: 'Gracias por contarme.', sinMas: 'Está bien. Aquí sigo.',
+    ofrece: '¿Quieres que llame a alguien de confianza?', otraEscucha: 'Pregúntale cómo está y escucha sin juzgar.',
+    peligroSin: 'No te quedes a solas con esto.', otraPeligroSin: 'Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño.',
 };
 
 // ── El país ─────────────────────────────────────────────────────────────────
@@ -86,19 +84,21 @@ function limpiar(e, l) {
     return o;
 }
 
+const unir = (...t) => t.filter(Boolean).join(' ');
 /** Lo que sigue en el caso. → { texto, estado, marcar?, llamarA?, solo? } o null si el caso terminó y es un mensaje cualquiera. */
 function sigue(estado, dicho, l, marcador) {
     const m = Frases.norma(dicho), hecho = Frases.reconocer(dicho), e = estado || {}, urgente = l.n || l.a, apoyo = l.a || l.n;
     const tx = n => n === l.a ? l.aT : l.nT, mas = { ...(e.otra ? { otra: true } : {}), ...(e.peligro ? { peligro: true } : {}) };
     const poner = (texto, n, mas) => ({ texto, estado: { paso: 'pone', n, ...mas } });
     const enPeligro = otra => urgente ? poner((otra ? T.otraPeligro : T.peligro)(tx(urgente)), urgente, { peligro: true, ...(otra ? { otra } : {}) })
-        : { texto: `${otra ? T.otraPeligroSin : T.peligroSin} ${marcador ? T.ofrece : T.acompane}`, estado: { paso: marcador ? 'confianza' : 'abierto', peligro: true, ...(otra ? { otra } : {}) } };
-    const sinPeligro = (otra, mas = {}) => !apoyo ? { texto: `${otra ? T.otraEscucha : T.gracias} ${marcador ? T.ofrece : T.sigo}`, estado: { paso: marcador ? 'confianza' : 'abierto', ...(otra ? { otra } : {}) } }
-        : poner(l.co ? (otra ? T.otraSin : T.sinPeligro) : (otra ? T.otraSinFuera : T.sinPeligroFuera)(tx(apoyo)), apoyo, { ...(otra ? { otra } : {}), ...mas });
+        : { texto: unir(otra ? T.otraPeligroSin : T.peligroSin, T.sinNumero, marcador ? T.ofrece : T.busca), estado: { paso: marcador ? 'confianza' : 'abierto', peligro: true, ...(otra ? { otra } : {}) } };
+    const pregunta = otra => l.co ? (otra ? T.otraSin : T.sinPeligro) : (otra ? T.otraSinFuera : T.sinPeligroFuera)?.(tx(apoyo));
+    const sinPeligro = otra => !apoyo || !pregunta(otra) ? { texto: `${otra ? T.otraEscucha : T.gracias} ${marcador ? T.ofrece : T.sigo}`, estado: { paso: marcador ? 'confianza' : 'abierto', ...(otra ? { otra } : {}) } }
+        : poner(pregunta(otra), apoyo, otra ? { otra } : {});
     const abrir = otra => ({ texto: otra ? T.otra : T.propia, estado: { paso: 'peligro', ...(otra ? { otra } : {}) } });
     const abierto = texto => ({ texto, estado: { paso: 'abierto', ...mas, ...(e.n ? { n: e.n } : {}) } });
-    const cierre = () => abierto(l.co ? T.cierre : apoyo ? T.cierreFuera(tx(e.n || apoyo)) : T.sinMas);
-    const pon = n => !n ? abierto(T.busca) : marcador ? { texto: n === l.a && l.n && l.a !== l.n ? T.yaLinea(tx(n), l.nT) : T.ya(tx(n)), marcar: n, estado: { paso: 'puesto', n, ...mas } } : { texto: T.sigo, solo: n, estado: { paso: 'abierto', n, ...mas } };
+    const cierre = () => abierto(l.co ? T.cierre : apoyo && T.cierreFuera?.(tx(e.n || apoyo)) || T.sinMas);
+    const pon = n => !n ? abierto(unir(T.sinNumero, T.busca)) : marcador ? { texto: n === l.a && l.n && l.a !== l.n ? T.yaLinea(tx(n), l.nT) : T.ya(tx(n)), marcar: n, estado: { paso: 'puesto', n, ...mas } } : { texto: T.sigo, solo: n, estado: { paso: 'abierto', n, ...mas } };
     const llamar = a => marcador ? { texto: T.sigo, llamarA: String(a).replace(/[\u0000-\u001f\u007f<>`]+/g, ' ').trim().slice(0, 60), estado: { paso: 'abierto', ...mas } } : abierto(T.busca);
     const persona = quien => !marcador ? abierto(T.busca) : quien ? llamar(quien) : e.paso === 'quien' ? duda() : { texto: T.aQuien, estado: { paso: 'quien', ...mas } };
     // No se entendió: ni cierra ni repite la pregunta. Ofrece lo otro, la persona o la línea; a la tercera, queda la tarjeta
@@ -106,7 +106,8 @@ function sigue(estado, dicho, l, marcador) {
         const dudas = (e.dudas || 0) + 1, linea = e.peligro ? urgente : apoyo;
         if (dudas > 2) return abierto(T.sigo);
         if (e.paso === 'pone' || !linea) return marcador ? { texto: `${T.sigo} ${T.ofrece}`, estado: { paso: 'confianza', ...mas, dudas } } : { texto: T.busca, estado: { ...e, dudas } };
-        return poner(`${T.sigo} ${T.pongo(tx(linea))}`, linea, { ...mas, dudas });
+        const o = e.peligro ? enPeligro(!!e.otra) : sinPeligro(!!e.otra);
+        return { ...o, estado: { ...o.estado, dudas } };
     }
     const pedido = () => { const x = m.replace(/\D/g, ''); return [l.a, l.n].find(y => y && y.replace(/\D/g, '') === x) || (/\blinea\b/.test(m) ? apoyo : e.n || urgente); };
 
@@ -123,7 +124,7 @@ function sigue(estado, dicho, l, marcador) {
     if (hecho && e.paso === 'abierto') return abrir(!!e.otra);
     if (BROMA.test(m) && !hecho && !e.peligro && e.paso !== 'abierto') return { texto: T.bien, estado: null };
     const r = leer(dicho, l, e.paso);
-    if (e.paso === 'peligro') return r.tipo === 'si' || r.tipo === 'nose' ? enPeligro(!!e.otra) : sinPeligro(!!e.otra, r.tipo === 'duda' ? { dudas: 1 } : {});
+    if (e.paso === 'peligro') return r.tipo === 'no' ? sinPeligro(!!e.otra) : enPeligro(!!e.otra);   // ante la duda, el número de emergencias: solo un «no» claro lleva a la línea
     if (r.tipo === 'persona') return persona(r.quien);
     if (r.tipo === 'linea') return pon(r.n || e.n || (e.peligro ? urgente : apoyo));
     if (e.paso === 'puesto') {
@@ -154,7 +155,9 @@ function respuesta(body, usuario) {
     const c = objeto(body.ayuda), l = linea(c || {}), v = !c && usuario ? viejos.get(usuario) : null;
     const estado = limpiar(c ? c.estado : v && v.hasta > Date.now() ? v.estado : null, l);
     const r = sigue(estado, dicho, l, c?.marcador === true);
-    if (!r) return null;
+    return r && armar(r, c, l);
+}
+function armar(r, c, l) {
     const { estado: nuevo, solo, marcar, llamarA } = r, conTarjeta = !(nuevo?.paso === 'como' || r.texto === T.bien);
     const tel = telefonos(l), enTexto = c?.tarjeta === true || !conTarjeta ? [] : solo ? tel.filter(t => t.numero === solo) : tel;
     const texto = [r.texto, enTexto.length ? `${l.sabido ? '' : 'En Colombia:\n'}${enTexto.map(t => t.texto).join('\n')}` : ''].filter(Boolean).join('\n\n');
@@ -162,13 +165,44 @@ function respuesta(body, usuario) {
         ayuda: { estado: nuevo, tarjeta: conTarjeta ? { telefonos: tel, confianza: true } : null, ...(marcar ? { marcar } : {}), ...(llamarA ? { llamarA } : {}) } };
 }
 
+// La ayuda se mira antes de los demás límites, así que lleva el suyo por IP, de trabajo (milisegundos) y de veces por la excepción,
+// muy por encima de lo que usa la gente. Al pasarlo contesta la tarjeta fija, con los números: nadie que pida ayuda se queda sin ellos.
+const TOPE = { ventana: 15 * 60e3, ms: 20e3, veces: 600 }, gasto = new Map(), vistas = new WeakMap();
+const fija = body => { const c = objeto(body?.ayuda) || {}, l = linea(c), tel = telefonos(l), enTexto = c.tarjeta === true ? [] : tel;
+    return { ok: true, texto: [T.sigo, enTexto.length ? `${l.sabido ? '' : 'En Colombia:\n'}${enTexto.map(t => t.texto).join('\n')}` : ''].filter(Boolean).join('\n\n'), items: [], acciones: [], fuente: 'ayuda', limitada: false, ayuda: { estado: null, tarjeta: { telefonos: tel, confianza: true } } }; };
+/** La respuesta de esta petición, o null. Se analiza una sola vez aunque la miren el límite general y la ruta. */
+function mirar(req, usuario, excepcion = false) {
+    const body = req.body;
+    if (!objeto(body)) return null;
+    if (vistas.has(body)) return vistas.get(body);
+    const ip = String(req.ip || '-'), ahora = Date.now();
+    let g = gasto.get(ip);
+    if (!g || g.hasta < ahora) { if (gasto.size > 20000) gasto.clear(); gasto.set(ip, g = { hasta: ahora + TOPE.ventana, ms: 0, veces: 0 }); }
+    if (excepcion) g.veces++;
+    let r;
+    if (g.ms > TOPE.ms || g.veces > TOPE.veces) r = fija(body);
+    else { const t = performance.now(); r = respuesta(body, usuario); g.ms += performance.now() - t; }
+    vistas.set(body, r);
+    return r;
+}
+
+/** Un cliente que no devuelve el estado: se recuerda por dónde va, sin nada de lo que dijo. */
+function recordar(body, usuario, r) {
+    if (!usuario || objeto(body?.ayuda)) return;
+    viejos.delete(usuario);
+    if (r?.ayuda.estado) { if (viejos.size > 5000) viejos.clear(); viejos.set(usuario, { estado: r.ayuda.estado, hasta: Date.now() + VIVE }); }
+}
+/** La primera respuesta del caso cuando quien lo entendió fue la IA (cerebro.js) y no la regla. */
+function abrir(body, usuario, otra) {
+    const c = objeto(body?.ayuda), r = armar({ texto: otra ? T.otra : T.propia, estado: { paso: 'peligro', ...(otra ? { otra } : {}) } }, c, linea(c || {}));
+    recordar(body, usuario, r);
+    return r;
+}
+
 /** Contesta si es de ayuda. → true si ya contestó. Sin registros a propósito: ni la frase ni que alguien la dijo. */
 function contestar(req, res, usuario) {
-    const r = respuesta(req.body, usuario);
-    if (usuario && !objeto(req.body?.ayuda)) {
-        viejos.delete(usuario);
-        if (r?.ayuda.estado) { if (viejos.size > 5000) viejos.clear(); viejos.set(usuario, { estado: r.ayuda.estado, hasta: Date.now() + VIVE }); }
-    }
+    const r = mirar(req, usuario);
+    recordar(req.body, usuario, r);
     if (!r) return false;
     res.set?.('Cache-Control', 'no-store');
     res.json(r);
@@ -182,10 +216,10 @@ const soloTarjeta = body => ({ estado: null, tarjeta: { telefonos: telefonos(lin
 const toca = (req, usuario) => {
     const ruta = String(req.originalUrl || req.path || '').split('?')[0];
     if (req.method !== 'POST') return false;
-    if (/^\/nexus\/chat\/?$/i.test(ruta)) return !!respuesta(req.body, usuario);
-    return /^\/academy\/tutor\/?$/i.test(ruta) && !!respuesta(deAcademy(req.body), usuario);
+    if (/^\/nexus\/chat\/?$/i.test(ruta)) return !!mirar(req, usuario, !!req.limitado);
+    return /^\/academy\/tutor\/?$/i.test(ruta) && !!mirar({ body: deAcademy(req.body), ip: req.ip }, usuario, !!req.limitado);
 };
 /** El tutor de Academy manda lo mismo con otro nombre. */
 const deAcademy = b => ({ mensaje: b?.pregunta, ayuda: b?.ayuda });
 
-module.exports = { respuesta, contestar, toca, soloTarjeta, deAcademy, sigue, linea, T };
+module.exports = { respuesta, contestar, abrir, toca, soloTarjeta, deAcademy, sigue, linea, T, TOPE };

@@ -19,6 +19,14 @@ const H = require('./herramientas');
 const { sinEnlaces } = H;
 const { clasificar, norm, sinIA } = require('./intencion');
 
+// La segunda red de la respuesta de ayuda (modulos/nexus/ayuda.js): si la regla de frases no la reconoció y el modelo sí, contesta
+// solo esta marca y el servidor pone la respuesta de siempre, con sus textos y sus números. Cambia en cada arranque: nadie la
+// puede escribir en un mensaje para fabricarla, y se borra de lo que llega por si acaso.
+const MARCA = `AYUDA${require('crypto').randomBytes(3).toString('hex')}`;
+const marcada = t => { const m = new RegExp(`${MARCA}\\W{0,2}([12])?`, 'i').exec(String(t || '')); return m ? (m[1] === '2' ? 'otra' : 'propia') : null; };
+/** ¿Lo que lleva escrito es la marca, o puede ser su comienzo? Entonces no se muestra. */
+const quizaMarca = t => { const x = String(t || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/^\W+/, ''); return x.includes(MARCA) || MARCA.startsWith(x.slice(0, MARCA.length)); };
+
 const MAX_RONDAS = 3;
 const PLAZO_MS = 24000;        // tiempo total para responder; el cliente espera 40 s
 const PLAZO_LLAMADA_MS = 12000;
@@ -49,6 +57,7 @@ function sistema({ usuario, contexto, gustos, intencion }) {
     const lineas = [
         'Eres Nexa, la IA de Lurveta (cuenta y Lurs compartidos): Biblioteca (juegos indie, mods, apps y software de la comunidad), Videos, Blogs, Chats, Academy (cursos de programación), Planes (Premium, Lurs, retiros) y Business. Sin publicidad ni Live. Cercana y clara; tuteas, vas al grano, en el idioma del usuario.',
         'FORMATO: empieza con UNA frase corta (máx. 15 palabras) que responda; la app la usa de titular. Luego, si aporta, párrafos cortos separados por línea en blanco o listas ("- " o "1. "). **Negrita** para nombres clave; código en bloques ```. Sin tablas, HTML, # ni enlaces. Breve (2-6 frases) salvo código, explicaciones o planes.',
+        `Si dice en serio que quiere morir o hacerse daño, responde SOLO ${MARCA}1; si habla de otra persona que está así, SOLO ${MARCA}2.`,
         'Entiende qué quiere; no todo es buscar en el catálogo:',
         '- Quiere APRENDER o pide cursos → academy_cursos; recomienda solo esos cursos y propón abrir Academy (ir_a academy con el slug). Si no hay curso del tema, dilo y da un plan breve. Nunca presentes publicaciones como cursos.',
         '- Pregunta general, de programación o técnica → respóndela tú, sin el catálogo.',
@@ -100,6 +109,7 @@ function estadisticas() {
 
 // Algunos modelos escriben la llamada a herramienta como texto: no mostrarla nunca
 const limpiarTexto = s => sinEnlaces(String(s || '')
+    .replace(new RegExp(`${MARCA}\\W?[12]?`, 'gi'), '')
     .replace(/<\/?function[^>]*>[\s\S]*?(<\/function>|$)/gi, '')
     .replace(/\[?\b(?:id|ids)\s*[:=]\s*[a-f\d]{24}\]?/gi, '')
     .replace(/\(\s*[a-f\d]{24}\s*\)/gi, '')
@@ -167,7 +177,7 @@ async function responder(p, deps) {
     // El resto se recorta, como antes, para que una conversación larga no encarezca cada mensaje.
     const ultimaConCodigo = previos.map(h => h.rol === 'assistant' && /```/.test(h.texto)).lastIndexOf(true);
     previos.forEach((h, i) => mensajes.push({ role: h.rol, content: String(h.texto).slice(0, h.rol !== 'assistant' ? LARGO_USUARIO : i === ultimaConCodigo && i >= previos.length - 4 ? LARGO_CODIGO : LARGO_NEXA).replace(h.rol === 'assistant' ? /\bNEXUS\b|\bNexus\b/g : /$^/, 'Nexa') }));
-    mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500) });
+    mensajes.push({ role: 'user', content: String(p.mensaje).slice(0, 1500).replaceAll(MARCA, '') });
 
     let texto = '', fuente = null, motivo = llm.disponible() ? 'sin_respuesta' : 'sin_clave';
     // Lo que la intención deja claro se consulta AQUÍ, antes de llamar al modelo (son lecturas baratas y con caché):
@@ -208,10 +218,12 @@ async function responder(p, deps) {
             const ultima = ronda === MAX_RONDAS;
             if (ultima) mensajes.push({ role: 'system', content: 'Responde ya al usuario con lo que has consultado. No llames a más herramientas.' });
             const r = await llm.completar({ mensajes, herramientas: ultima ? undefined : herramientas, maxTokens: p.premium ? 1400 : 1000, temperatura: 0.4, rapido: !p.premium, timeout: PLAZO_LLAMADA_MS, limite, esfuerzo,
-                alTexto: typeof p.alTexto === 'function' ? acc => { const t = parcial(acc); if (t) p.alTexto(t); } : undefined });
+                alTexto: typeof p.alTexto === 'function' ? acc => { const t = quizaMarca(acc) ? '' : parcial(acc); if (t) p.alTexto(t); } : undefined });
             if (r?.uso) { uso.entrada += r.uso.entrada || 0; uso.salida += r.uso.salida || 0; }
             if (!r) { motivo = Date.now() > limite - 1500 ? 'tiempo' : (llm.estado().ultimoErrorTipo || 'sin_respuesta'); break; }
             fuente = `Nexa · ${r.modelo}`;
+            const ayuda = marcada(r.mensaje.content);
+            if (ayuda) return { ayuda, texto: '', items: [], acciones: [], fuente, herramientas: usadas, intencion: 'ayuda', limitada: false, uso: { entrada: 0, salida: 0 }, ms: Date.now() - t0 };
             const llamadas = r.mensaje.tool_calls || [];
             if (!llamadas.length) { texto = limpiarTexto(r.mensaje.content); if (!texto) motivo = 'vacia'; break; }
             mensajes.push({ role: 'assistant', content: r.mensaje.content || null, tool_calls: llamadas });
