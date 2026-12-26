@@ -461,7 +461,7 @@ def decir(voz, texto, vel=1.0):
 NOMBRADA = ["ayer nexa me apagó la tele", "le dije a nexa que pusiera música", "nexa es la asistente de lurveta", "mi mamá dice que nexa habla bonito",
             "estaba hablando con nexa hace rato", "eso lo hizo nexa sola", "la aplicación se llama nexa", "y entonces nexa no me hacía caso",
             "qué tal te parece nexa", "voy a probar a nexa mañana", "el otro día nexa se despertó sola", "le pregunté a nexa la hora"]
-PARECIDOS = ["nitza", "netza", "neksa", "oye nitza", "hola netza"]
+PARECIDOS = ["nitza", "netza", "neksa", "oye nitza", "hola netza", "alexa", "oye alexa", "nitza, pon música", "alexa, qué hora es"]
 LLAMADAS = {"«nexa» sola": ["nexa", "¡nexa!", "nexa?"],
             "«oye/hey/hola nexa»": ["oye nexa", "hey nexa", "hola nexa", "oye, nexa"],
             "«nexa» y una orden": ["nexa, abre youtube", "nexa, qué hora es", "nexa, llama a mamá", "nexa, cállate", "nexa, sube el volumen", "nexa, pon música"]}
@@ -482,7 +482,7 @@ if "tele (habla con música debajo)" in NEG:
 if "golpes y ruidos de la casa" in NEG:
     FONDOS.append(("con ruido de la casa a 10 dB", NEG["golpes y ruidos de la casa"], 10))
 
-POS = []          # (tipo, fondo, audio, inicio_de_la_voz)
+POS = []          # (tipo, fondo, audio, inicio_de_la_voz, voz)
 for voz in VOCES:
     for tipo, frases in LLAMADAS.items():
         for fr in frases:
@@ -501,7 +501,7 @@ for voz in VOCES:
                         clip = clip + f * (np.sqrt(np.mean(a ** 2)) / (np.sqrt(np.mean(f ** 2)) + 1e-9)) / (10 ** (snr / 20))
                     else:
                         clip = clip + nrng.normal(0, 0.002, len(clip)).astype(np.float32)
-                    POS.append((tipo, fnom, np.clip(clip, -1, 1).astype(np.float32), lead))
+                    POS.append((tipo, fnom, np.clip(clip, -1, 1).astype(np.float32), lead, voz[0]))
 p("  %d voces, %d llamadas en total" % (len(VOCES), len(POS)))
 # Frases donde se NOMBRA a Nexa sin llamarla, y nombres parecidos (solo para informar)
 EXTRA = []
@@ -518,7 +518,7 @@ for voz in VOCES:
                 clip = np.concatenate([antes / (np.max(np.abs(antes)) + 1e-6) * 0.5, a, despues / (np.max(np.abs(despues)) + 1e-6) * 0.5])
             else:
                 clip = np.concatenate([np.zeros(int(1.6 * SR), np.float32), a, np.zeros(int(1.2 * SR), np.float32)])
-            EXTRA.append((grupo, np.clip(clip, -1, 1).astype(np.float32)))
+            EXTRA.append((grupo, np.clip(clip, -1, 1).astype(np.float32), voz[0]))
 
 # ───────────────────────── Medición ─────────────────────────
 p("3. Puntajes")
@@ -527,11 +527,28 @@ for k, tira in NEG.items():
     NEGP[k] = (puntajes(tira), len(tira) / SR / 3600, energia(tira))
     p("  %s: %.2f h" % (k, NEGP[k][1]))
 POSP = []
-for tipo, fnom, clip, lead in POS:
+for tipo, fnom, clip, lead, vz in POS:
     sd, sv = puntajes(clip)
-    POSP.append((tipo, fnom, sd, sv, int(lead / SR / 0.08) - 16, energia(clip)))
+    POSP.append((tipo, fnom, sd, sv, int(lead / SR / 0.08) - 16, energia(clip), vz))
 
-EXTRAP = [(g, *puntajes(c), energia(c)) for g, c in EXTRA]
+EXTRAP = [(g, *puntajes(c), energia(c), vz) for g, c, vz in EXTRA]
+
+# Los puntajes trozo a trozo (nunca el audio), para buscar reglas sin volver a medir
+def _junta(listas):
+    off = np.cumsum([0] + [len(x) for x in listas]); return (np.concatenate(listas).astype(np.float32) if listas else np.zeros(0, np.float32)), off
+_neg = list(NEGP.items())
+_a = {}
+for nom, idx in (("neg_sd", 0), ("neg_sv", 1)):
+    _a[nom], _a["neg_off"] = _junta([v[0][idx] for k, v in _neg])
+_a["neg_E"], _ = _junta([v[2] for k, v in _neg])
+_a["neg_E_off"] = np.cumsum([0] + [len(v[2]) for k, v in _neg])
+_a["pos_sd"], _a["pos_off"] = _junta([x[2] for x in POSP]); _a["pos_sv"], _ = _junta([x[3] for x in POSP])
+_a["pos_E"], _a["pos_E_off"] = _junta([x[5] for x in POSP])
+_a["ext_sd"], _a["ext_off"] = _junta([x[1] for x in EXTRAP]); _a["ext_sv"], _ = _junta([x[2] for x in EXTRAP])
+_a["ext_E"], _a["ext_E_off"] = _junta([x[3] for x in EXTRAP])
+np.savez_compressed(os.path.join(SALIDA, "puntajes.npz"), **_a)
+json.dump({"neg": [[k, v[1]] for k, v in _neg], "pos": [[x[0], x[1], x[4], x[6]] for x in POSP], "ext": [[x[0], x[4]] for x in EXTRAP]},
+          open(os.path.join(SALIDA, "puntajes.json"), "w"), ensure_ascii=False)
 res = []
 for nombre, regla in REGLAS:
     fila = {"regla": nombre, "falsos": {}, "aciertos": {}, "demora_ms": 0}
@@ -539,7 +556,7 @@ for nombre, regla in REGLAS:
         t, _ = despertares(sd, sv, regla, E=E)
         fila["falsos"][k] = (len(t), horas)
     dem = []
-    for tipo, fnom, sd, sv, ini, E in POSP:
+    for tipo, fnom, sd, sv, ini, E, _vz in POSP:
         t, d = despertares(sd, sv, regla, E=E)
         ok = [x for x, dd in zip(t, d) if x >= ini - 2]
         key = tipo + " · " + fnom
@@ -549,7 +566,7 @@ for nombre, regla in REGLAS:
             dem.append(d[t.index(ok[0])])
     fila["demora_ms"] = int(np.mean(dem) * 80) if dem else 0
     fila["extra"] = {}
-    for g, sd, sv, E in EXTRAP:
+    for g, sd, sv, E, _vz in EXTRAP:
         t, _ = despertares(sd, sv, regla, E=E)
         b, n = fila["extra"].get(g, (0, 0))
         fila["extra"][g] = (b + (1 if t else 0), n + 1)

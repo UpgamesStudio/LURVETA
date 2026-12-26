@@ -24,7 +24,7 @@ jobs:
       contents: write
     env:
       # La APK de la que se toma el detector (nexa.bin y verificador.bin)
-      RAMA_APP: claude/nexa-lectura-clara
+      RAMA_APP: claude/nexa-callar
       H_MUSICA: '3'
       # MUSAN (Creative Commons) de OpenSLR; se salta lo que su licencia marque «no comercial»
       MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz https://us.openslr.org/resources/17/musan.tar.gz
