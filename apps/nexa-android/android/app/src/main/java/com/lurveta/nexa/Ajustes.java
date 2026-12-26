@@ -48,6 +48,7 @@ final class Ajustes {
     static String usuario(Context c) { return p(c).getString("usuario", ""); }
 
     static void sesion(Context c, String token, String usuario) {
+        LurvetaNexa.antesDeEntrar(c);
         synchronized (Ajustes.class) {
             String t = token == null ? "" : token;
             // La aceptación de los Términos va con la sesión: otra sesión (o ninguna) la vuelve a consultar. La página vuelve a

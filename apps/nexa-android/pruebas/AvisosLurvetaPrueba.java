@@ -81,6 +81,15 @@ public class AvisosLurvetaPrueba {
         ok("guarda huellas y ajustes, nada más", c.guardado.keySet().equals(new java.util.HashSet<>(java.util.Arrays.asList("de", "voz_ana", "voz_luis"))), c.guardado);
         c = new Celular(); c.silencio = true; c.llega("beto"); c.pasan(300); c.otra("ana"); ok("actualiza a la 0.7 con los avisos prendidos: siguen", c.voz, ""); c.silencio = false; c.pasan(200); es("y no pierde lo pendiente", c, "beto");
         c = new Celular(); c.voz = false; c.otra("ana"); ok("actualiza con los avisos apagados: siguen apagados", !c.voz, "");
+        // Actualiza con la sesión cerrada: no se sabe de quién era el ajuste, y entre quien entre empieza de cero
+        for (String primera : new String[] { "ana", "luis" }) {
+            c = new Celular(); c.llega("beto"); c.otra(""); ok("actualiza con la sesión cerrada: se apagan (" + primera + ")", !c.voz, ""); c.otra(primera); ok("y quien entre primero los encuentra apagados (" + primera + ")", !c.voz, "");
+            c.pasan(400); c.voz = true; c.cursor = c.ahora; c.pasan(200); es("si los prende, no sale nada de antes (" + primera + ")", c, ""); c.llega("carla"); c.pasan(200); es("y sí lo nuevo (" + primera + ")", c, "carla");
+            ok("sin guardar un ajuste de nadie", !c.guardado.containsKey("voz_-") && !c.guardado.containsKey("voz_"), c.guardado);
+        }
+        // Ya usó esta versión: cierra la sesión y vuelve
+        c = new Celular(); c.otra("ana"); c.silencio = true; c.llega("beto"); c.pasan(200); c.otra(""); ok("cerrar la sesión no cambia el ajuste", c.voz, ""); c.otra("ana"); ok("al volver lo conserva", c.voz, ""); c.silencio = false; c.pasan(200); es("con lo que faltaba", c, "beto");
+        c = new Celular(); c.otra("ana"); c.otra(""); c.otra("luis"); ok("cierra y entra otra: apagados", !c.voz, ""); c.otra(""); c.otra("ana"); ok("y a la primera se los conserva", c.voz, "");
         c = new Celular(); c.sinRed = true; c.llega("beto"); c.pasan(600); c.sinRed = false; c.pasan(125); es("sin internet un rato", c, "beto");
         c = new Celular(); c.bloqueado = true; c.llega("beto"); c.pasan(300); c.sinRed = true; c.bloqueado = false; c.pasan(300); es("al desbloquear no hay internet: no dice algo viejo", c, "algo"); c.sinRed = false; c.pasan(125); es("y lo dice cuando vuelve", c, "algo / beto");
 
