@@ -199,6 +199,8 @@ final class Inicio {
     private void salta(double y) { double paso = (fin() - 124 - arriba() - 18) / 25.75; int k = (int) entre(Math.floor((y - 124 - arriba()) / paso), 0, 25); char c = (char) ('A' + k); List<App> l = filtradas(); int i = 0; while (i < l.size() - 1 && l.get(i).letra() < c) i++; double n = entre(i * 70, 0, maximo()); if (n != sube) { sube = n; al.toque(); } vel = 0; sucio = true; }
 
     // ── 2. Nexa ──
+    /** ¿Nexa está oyendo o esperando una respuesta en esta pantalla? */
+    boolean atiende() { return est.equals("oyendo") || est.equals("pregunta"); }
     void reposo() { est = "reposo"; dicho = titulo = ""; ops = new String[0]; pasos.clear(); nivel = 0; sucio = true; }
     /** Lo que Nexa cuenta (docs/puente-nexa.md). */
     void nexa(String op, String s, String q, String[] o, double n) {
