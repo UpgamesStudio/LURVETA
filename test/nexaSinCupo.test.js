@@ -72,7 +72,8 @@ const groq = http.createServer((req, res) => {
     nota(!(await pedir('get /nexus/historial', 'gratis')).b.historial.some(x => /se me acabó/.test(x.texto)), 'el aviso no queda en la conversación');
     r = await pedir('post /nexus/chat', 'gratis', { mensaje: '¿cuánto cuesta premium?' });
     nota(r.b.limitada && r.b.sinCupo === 'dia' && !/se me acabó/.test(r.b.texto) && /Premium/.test(r.b.texto), 'lo que Lurveta sabe sin IA se sigue contestando', r.b.texto);
-    r = await pedir('post /nexus/chat', 'gratis', { mensaje: 'explícame qué es la fotosíntesis' });
+    // Con otra cuenta: la pregunta anterior de «gratis» se guarda aparte y, según cuándo termine, esta se entendería como su continuación
+    r = await pedir('post /nexus/chat', 'credito', { mensaje: 'explícame qué es la fotosíntesis' });
     nota(/buscar en el catálogo/.test(r.b.texto) && !/abrir tus apps/.test(r.b.texto), 'en la web no habla de llamar ni de abrir apps', r.b.texto);
 
     const claro = (x, limite) => x.c === 429 && x.b.ok === false && x.b.code === 'IA_SIN_CUPO' && x.b.limite === limite && x.b.error.length > 40;
