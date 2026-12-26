@@ -15,6 +15,12 @@ public class RecordatoriosPrueba {
     static long AHORA;
 
     static void ok(String que, boolean v) { if (v) bien++; else { mal++; System.out.println("  ✗ " + que); } }
+    static void dice(String que, String v, String esperado) { ok(que + ": «" + v + "»", v.equals(esperado)); }
+    static List<Recordatorios.R> varios(String... t) { List<Recordatorios.R> l = new ArrayList<>(); for (String x : t) { Recordatorios.R r = new Recordatorios.R(); r.id = "v" + l.size(); r.texto = x; l.add(r); } return l; }
+    static void contesta(List<Recordatorios.R> l, String dicho, String esperado) {
+        Recordatorios.Contesta c = Recordatorios.contesta(l, dicho); StringBuilder b = new StringBuilder(c.que); for (Recordatorios.R r : l) if (c.cuales.contains(r)) b.append(b.indexOf(":") < 0 ? ":" : ",").append(r.texto);
+        ok("suenan " + l.size() + ", «" + dicho + "» → " + b + ", y era " + esperado, b.toString().equals(esperado));
+    }
     static void es(String frase, String esperado) {
         String r = Ordenes.entender(frase);
         boolean igual = esperado == null ? r == null : esperado.equals(r);
@@ -150,6 +156,9 @@ public class RecordatoriosPrueba {
 
         // Encontrar el que hay que borrar
         ok("«lo de la tarea» encuentra la tarea", Recordatorios.buscar(todos, "lo de la tarea") == tarea && Recordatorios.buscar(todos, "la tarea") == tarea);
+        { java.util.List<Recordatorios.R> h = new java.util.ArrayList<>(); for (int[] x : new int[][] { { 17, 0 }, { 9, 30 }, { 21, 30 } }) { java.util.Calendar c = java.util.Calendar.getInstance(); c.set(java.util.Calendar.HOUR_OF_DAY, x[0]); c.set(java.util.Calendar.MINUTE, x[1]); Recordatorios.R r = new Recordatorios.R(); r.cuando = c.getTimeInMillis(); r.texto = "algo " + x[0]; h.add(r); }
+            ok("«el de las 5» por la hora", Recordatorios.buscar(h, "las 5") == h.get(0)); ok("«las 9» son dos: pregunta", Recordatorios.buscar(h, "las 9") == null); ok("«las 9 de la noche»", Recordatorios.buscar(h, "las 9 de la noche") == h.get(2)); }
+        ok("borra el de llamar a Rosa", String.valueOf(Ordenes.entender("borra el recordatorio de llamar a Rosa")).contains("recordatorio_quitar") && String.valueOf(Ordenes.entender("borra el recordatorio de las 5")).contains("\"recordatorio_quitar\",\"texto\":\"las 5"));
         ok("«el odontólogo» encuentra la cita", Recordatorios.buscar(todos, "el odontólogo") == cita);
         ok("«la luz» encuentra el pago", Recordatorios.buscar(todos, "la luz").texto.equals("pagar la luz"));
         ok("lo que no se parece a ninguno no borra nada", Recordatorios.buscar(todos, "el gimnasio") == null);
@@ -157,6 +166,23 @@ public class RecordatoriosPrueba {
         ok("si dos se parecen igual, no adivina", Recordatorios.buscar(todos, "la tarea") == null);
         List<Recordatorios.R> uno = new ArrayList<>(); uno.add(tarea);
         ok("con uno solo y sin decir cuál, es ese", Recordatorios.buscar(uno, "") == tarea);
+
+        // Varios a la misma hora: se nombran todos y nunca se cierra uno que no nombró
+        List<Recordatorios.R> pagos = varios("pagar la luz", "pagar el arriendo"), cosas = varios("tomar la pastilla", "sacar la basura"), mixtos = varios("pagar la luz", "tomar la pastilla"), solo = varios("pagar la luz"), tres = varios("pagar la luz", "pagar el arriendo", "pagar internet"), pastillas = varios("tomar la pastilla azul", "tomar la pastilla blanca");
+        dice("los nombra", Recordatorios.suenan(pagos) + Recordatorios.contestar(pagos), "Recordatorio: pagar la luz y pagar el arriendo. Di «ya lo pagué» con el nombre, «los dos», o «en 10 minutos» para más tarde.");
+        dice("los nombra, sin pagos", Recordatorios.suenan(cosas) + Recordatorios.contestar(cosas), "Recordatorio: tomar la pastilla y sacar la basura. Di «listo», o «en 10 minutos» para más tarde.");
+        dice("mixtos", Recordatorios.contestar(mixtos), " Di «listo» con el nombre, «los dos», o «en 10 minutos» para más tarde.");
+        dice("pregunta cuál", Recordatorios.cual(pagos), "¿Cuál pagaste: la luz, el arriendo, o los dos?"); dice("pregunta cuál, tres", Recordatorios.cual(tres), "¿Cuál pagaste: la luz, el arriendo, internet, o todos?"); dice("pregunta cuál, mixtos", Recordatorios.cual(mixtos), "¿Cuál ya hiciste: pagar la luz, tomar la pastilla, o los dos?");
+        for (String s : new String[] { "ya lo pagué", "listo", "sí", "ya", "ya pagué", "ya está pago", "gracias" }) contesta(pagos, s, "cual");
+        for (String s : new String[] { "ya pagué la luz", "la luz", "Listo, la luz", "nexa, ya pagué la luz", "solo la luz", "ya pagué la luz, el arriendo no", "ya pagué la luz pero el arriendo no" }) contesta(pagos, s, "listo:pagar la luz");
+        for (String s : new String[] { "los dos", "las dos", "ya pagué los dos", "ya los pagué todos", "ya pagué todo", "ambos", "la luz y el arriendo", "ya pagué el arriendo y la luz" }) contesta(pagos, s, "listo:pagar la luz,pagar el arriendo");
+        for (String s : new String[] { "", "prende la luz", "apaga la luz", "abre WhatsApp", "todos menos la luz", "qué rico el almuerzo", "pon la luz en 50" }) contesta(pagos, s, "");
+        for (String s : new String[] { "no", "ninguno", "todavía no", "no los dos", "todavía no pagué todo", "no he pagado la luz" }) contesta(pagos, s, "ninguno");
+        for (String s : new String[] { "la luz y el arriendo no" }) contesta(pagos, s, "cual");
+        contesta(pagos, "ya pagué el agua", "otro"); contesta(solo, "ya pagué el agua", "otro"); contesta(solo, "ya pagué la luz", "listo:pagar la luz"); contesta(solo, "ya lo pagué", "listo:pagar la luz"); contesta(solo, "listo", "listo:pagar la luz"); contesta(solo, "no", "");
+        contesta(pagos, "en 10 minutos", "luego:pagar la luz,pagar el arriendo"); contesta(pagos, "la luz en una hora", "luego:pagar la luz"); contesta(pagos, "los dos en media hora", "luego:pagar la luz,pagar el arriendo"); contesta(pagos, "ya pagué en el banco", "cual");
+        contesta(cosas, "listo", "listo:tomar la pastilla,sacar la basura"); contesta(cosas, "ya tomé la pastilla", "listo:tomar la pastilla"); contesta(cosas, "la basura", "listo:sacar la basura");
+        contesta(mixtos, "ya lo pagué", "listo:pagar la luz"); contesta(mixtos, "listo", "cual"); contesta(mixtos, "ya tomé la pastilla", "listo:tomar la pastilla"); contesta(pastillas, "ya tomé la pastilla", "cual"); contesta(pastillas, "la azul", "listo:tomar la pastilla azul"); List<Recordatorios.R> luces = varios("pagar la luz", "pagar la luz del local"); contesta(luces, "la luz", "listo:pagar la luz"); contesta(luces, "ya pagué la luz", "cual"); contesta(luces, "la del local", "listo:pagar la luz del local"); contesta(tres, "la luz y el internet", "listo:pagar la luz,pagar internet");
 
         // Cuando suena: «listo» o «en 10 minutos»
         int[] min = new int[1];
@@ -166,6 +192,7 @@ public class RecordatoriosPrueba {
         ok("«más tarde» sin decir cuánto: 10 minutos", Recordatorios.respuesta("más tarde", min).equals("luego") && min[0] == 10 && Recordatorios.respuesta("ahorita no", min).equals("luego") && min[0] == 10);
         ok("otra cosa no es una respuesta", Recordatorios.respuesta("abre whatsapp", min).isEmpty() && Recordatorios.respuesta("", min).isEmpty() && Recordatorios.respuesta("que rico el almuerzo", min).isEmpty());
 
+        ok("nunca «de el»", Recordatorios.de("el 4 de diciembre").equals("del 4 de diciembre") && Recordatorios.de("hoy").equals("de hoy") && Recordatorios.de("el lunes").equals("del lunes") && Recordatorios.de("cada mes, el 24").equals("de cada mes, el 24"));
         System.out.println("Recordatorios: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

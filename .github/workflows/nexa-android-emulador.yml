@@ -11,11 +11,17 @@ on:
   pull_request:
     paths:
       - 'apps/nexa-android/**'
+      - 'apps/lurveta-os-inicio/**'
+      - 'apps/lurveta-os-mano/**'
       - '.github/workflows/nexa-android-emulador.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
+env:
+  RAMA_CAPTURAS: ${{ contains(github.head_ref || github.ref_name, 'nexa-07-union') && 'capturas-nexa-07-union' || contains(github.head_ref, 'nexa-terminos') && 'capturas-nexa-terminos' || startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
@@ -31,7 +37,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '21'
@@ -51,18 +57,62 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Ordenes.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Lugares.java $J/Rutinas.java apps/nexa-android/pruebas/*.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Apoyo.java $J/ApoyoRaices.java $J/AyudaPatrones.java $J/AyudaLee.java $J/AyudaCaso.java $J/LineasPais.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Socorro.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/AvisosLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java $J/Negacion.java $J/Varias.java $J/Oferta.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NegacionPrueba 2>&1 | tee -a "$O" || echo "NEGACIÓN: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.SocorroPrueba 2>&1 | tee -a "$O" || echo "SOCORRO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AyudaCasoPrueba 2>&1 | tee -a "$O" || echo "SOCORRO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidadoPrueba 2>&1 | tee -a "$O" || echo "CUIDADO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CapacidadesPrueba 2>&1 | tee -a "$O" || echo "CAPACIDADES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanPrueba 2>&1 | tee -a "$O" || echo "PLAN: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PlanNoPrueba 2>&1 | tee -a "$O" || echo "PLANNO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CupoPrueba 2>&1 | tee -a "$O" || echo "CUPO: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajesPrueba 2>&1 | tee -a "$O" || echo "MENSAJES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.BilletesPrueba 2>&1 | tee -a "$O" || echo "BILLETES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecordatoriosPrueba 2>&1 | tee -a "$O" || echo "RECORDATORIOS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RepitePrueba 2>&1 | tee -a "$O" || echo "LO QUE SE REPITE: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CuidoPrueba 2>&1 | tee -a "$O" || echo "CÓDIGOS Y ESTAFAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NoRespondePrueba 2>&1 | tee -a "$O" || echo "NO RESPONDE: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EnLurvetaPrueba 2>&1 | tee -a "$O" || echo "EN LURVETA: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AvisosLurvetaPrueba 2>&1 | tee -a "$O" || echo "AVISOS DE LURVETA: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LugaresPrueba 2>&1 | tee -a "$O" || echo "LUGARES: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RutinasPrueba 2>&1 | tee -a "$O" || echo "RUTINAS: FALLÓ" >> "$O"
-          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 36 apps/nexa-android/pruebas/habla-tercera.txt 27 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VetadasPrueba 2>&1 | tee -a "$O" || echo "VETADAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GafasPrueba 2>&1 | tee -a "$O" || echo "GAFAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.InicioOrdenPrueba 2>&1 | tee -a "$O" || echo "INICIO DE LURVETA OS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EncargosPrueba 2>&1 | tee -a "$O" || echo "ENCARGOS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreacionesPrueba 2>&1 | tee -a "$O" || echo "CREACIONES: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreadorPrueba 2>&1 | tee -a "$O" || echo "CREADOR: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OfertaPrueba $J 2>&1 | tee -a "$O" || echo "OFERTAS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LuegoPrueba 2>&1 | tee -a "$O" || echo "PUBLICAR LUEGO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DiaPrueba 2>&1 | tee -a "$O" || echo "DIA ARMADO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PasePrueba 2>&1 | tee -a "$O" || echo "PASE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.EstiloPrueba 2>&1 | tee -a "$O" || echo "ESTILO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.GuiaPrueba 2>&1 | tee -a "$O" || echo "GUÍA: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TratoPrueba 2>&1 | tee -a "$O" || echo "TRATO: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DeUstedPrueba 2>&1 | tee -a "$O" || echo "DE USTED: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RecadosPrueba 2>&1 | tee -a "$O" || echo "RECADOS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ClavePrueba 2>&1 | tee -a "$O" || echo "CLAVE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AvisosPrueba 2>&1 | tee -a "$O" || echo "AVISOS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LeerPantallaPrueba 2>&1 | tee -a "$O" || echo "LEER PANTALLA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HiloPrueba 2>&1 | tee -a "$O" || echo "HILO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ProgramadasPrueba 2>&1 | tee -a "$O" || echo "PROGRAMADAS: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VersionPrueba 2>&1 | tee -a "$O" || echo "VERSION: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.MensajeDiaPrueba 2>&1 | tee -a "$O" || echo "MENSAJE DEL DÍA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.RuidoPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CallarPrueba 2>&1 | tee -a "$O" || echo "CALLAR: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ConfirmarPrueba 2>&1 | tee -a "$O" || echo "CONFIRMAR: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LecturaPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AlmaPrueba 2>&1 | tee -a "$O" || echo "ALMA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CostumbresPrueba 2>&1 | tee -a "$O" || echo "COSTUMBRES: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AusenciaPrueba 2>&1 | tee -a "$O" || echo "AUSENCIA: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TonoPrueba 2>&1 | tee -a "$O" || echo "TONO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HorizontePrueba 2>&1 | tee -a "$O" || echo "HORIZONTE: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LimitesPrueba 2>&1 | tee -a "$O" || echo "LÍMITES: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CompraPrueba 2>&1 | tee -a "$O" || echo "COMPRA: FALLÓ" >> "$O"
+          bash apps/nexa-android/pruebas/registros.sh 2>&1 | tee -a "$O" || echo "REGISTROS: FALLÓ" >> "$O"
+          java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 40 apps/nexa-android/pruebas/habla-tercera.txt 30 2>&1 | tee -a "$O" || echo "HABLA: FALLÓ" >> "$O"
           python3 apps/nexa-android/herramientas/firma.py --autoprueba 2>&1 | tee -a "$O" || echo "FIRMA: FALLÓ" >> "$O"
       - name: SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
@@ -74,8 +124,10 @@ jobs:
           # Maven Central limita a los runners (429): se pone delante el espejo de Maven Central que aloja Google
           printf '%s\n' "gradle.beforeProject { p ->" "  p.buildscript.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "  p.repositories { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }" "}" > "$RUNNER_TEMP/espejo.gradle"
           {
-            ( cd apps/nexa-android && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
-            git fetch --depth=1 origin main
+            ( cd apps/nexa-android && npm ci --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
+            # La versión de la que se actualiza: la que tiene el dueño en su teléfono (pruebas/version-anterior.txt), o main
+            ANT="$(tr -d '[:space:]' < apps/nexa-android/pruebas/version-anterior.txt 2>/dev/null || true)"
+            git fetch --depth=1 origin "${ANT:-main}" || git fetch --depth=1 origin main
             git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
             ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
           } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
@@ -100,17 +152,21 @@ jobs:
           compilar() {
             if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
               C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
-              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug --no-daemon
             else
-              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assembleDebug --no-daemon
-            fi
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaDebug --no-daemon
+            fi || return 1
+            # La pública de las pruebas va con la firma de esta máquina, nunca con la de la versión de prueba
+            ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePublicaDebug --no-daemon
           }
           {
             for i in 1 2 3 4 5; do compilar && break; echo "Intento $i fallido"; sleep 60; done
           } 2>&1 | tee "$RUNNER_TEMP/compilacion-completa.txt" | tail -n 400 > "$RUNNER_TEMP/salida/compilacion.txt" || true
           S="$RUNNER_TEMP/salida"
-          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp app/build/outputs/apk/debug/app-debug.apk "$S/Nexa-prueba.apk"
+          if [ -f app/build/outputs/apk/prueba/debug/app-prueba-debug.apk ]; then
+            cp app/build/outputs/apk/prueba/debug/app-prueba-debug.apk "$S/Nexa-prueba.apk"
+            # 0.7: la versión pública, con las piezas de prueba, para el tramo 15 (Limites.java en el teléfono de prueba)
+            cp app/build/outputs/apk/publica/debug/app-publica-debug.apk "$S/Nexa-publica.apk" || echo "LA PÚBLICA NO SE GENERÓ" >> "$S/compilacion.txt"
             ls -la "$S/Nexa-prueba.apk" | tee -a "$S/compilacion.txt"
             "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$S/Nexa-prueba.apk" | grep -E "^package|uses-permission|sdkVersion|targetSdk|application-label:" > "$S/apk-permisos.txt" || true
             sha256sum "$S/Nexa-prueba.apk" | tee -a "$S/apk-permisos.txt"
@@ -120,8 +176,22 @@ jobs:
           else
             echo "APK: NO SE GENERÓ" >> "$S/compilacion.txt"; tail -n 60 "$RUNNER_TEMP/compilacion-completa.txt"
           fi
+          # La versión final («release»): la que se reparte. Mismo código y misma firma, sin las piezas de prueba, no
+          # depurable y solo con https. El Android de prueba sigue usando la de arriba, que trae los ganchos de adb.
+          final() {
+            if [ -f "$RUNNER_TEMP/firma/nexa-firma.p12" ]; then
+              C="$(cat "$RUNNER_TEMP/firma/nexa-firma.clave")"
+              NEXA_KEYSTORE="$RUNNER_TEMP/firma/nexa-firma.p12" NEXA_KEY_ALIAS=nexa NEXA_KEYSTORE_PASSWORD="$C" NEXA_KEY_PASSWORD="$C" ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon
+            else
+              ./gradlew -I "$RUNNER_TEMP/espejo.gradle" assemblePruebaRelease --no-daemon
+            fi
+          }
+          {
+            for i in 1 2 3; do final && break; echo "Intento $i fallido (versión final)"; sleep 45; done
+          } 2>&1 | tail -n 120 > "$S/compilacion-final.txt" || true
+          bash ../pruebas/apk-final.sh "$S" app/build/outputs/apk/prueba/release || true
       # La versión anterior (la de main), con la misma firma, para probar que la nueva se instala encima sin perder nada
-      - name: APK de la versión anterior (main)
+      - name: APK de la versión anterior (la de su teléfono)
         run: |
           S="$RUNNER_TEMP/salida"
           {
@@ -185,14 +255,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vista"
           CAPTURAS="$RUNNER_TEMP/vista" node apps/nexa-android/pruebas/interfaz.cjs 2>&1 | tee "$RUNNER_TEMP/vista/interfaz.txt" || echo "INTERFAZ: FALLÓ" >> "$RUNNER_TEMP/vista/interfaz.txt"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/vista"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: interfaz ${GITHUB_SHA::7} (el Android de prueba sigue corriendo)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
 
   emulador:
     name: Android de prueba · tramo ${{ matrix.tramo }}
@@ -201,14 +271,16 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
+      # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
+      max-parallel: ${{ (startsWith(github.head_ref, 'claude/nexa-publica') || contains(github.head_ref || github.ref_name, 'nexa-07-union')) && 8 || 6 }}
       matrix:
-        tramo: ['04', '05']
+        tramo: ['46', '48', '49', '50', '43', '44', '41', '42', '33', '37', '38', '39', '40', '34', '35', '36', '27', '28', '16', '18', '24', '25', '26', '20', '22', '32', '23', '21', '19', '15', '17', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '47', '61', '62', '63', '64', '65', '66', '67', '68', '45', '51', '52', '53', '54', '55', '58', '59', '60', '69', '56', '57']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: nexa-salida
           path: ${{ runner.temp }}/salida
@@ -225,25 +297,39 @@ jobs:
         if: always()
         run: |
           bash apps/nexa-android/pruebas/emulador/resumen.sh "${{ matrix.tramo }}"
+          # Si la comprobación del PIN del tramo 04 encuentra sus cifras en lo que escribió la app, muestra dónde, con las
+          # cifras tapadas (es el PIN de prueba, pero así no se repite), para saber qué línea fue
+          if [ "${{ matrix.tramo }}" = "04" ] && [ -f "$RUNNER_TEMP/nexa-crudo.txt" ]; then
+            grep -nE '(^|[^0-9])(1234|9999|8888)([^0-9]|$)|uno dos tres|nueve nueve|8 8 8' "$RUNNER_TEMP/nexa-crudo.txt" | sed -E 's/1234|9999|8888/####/g; s/uno dos tres( cuatro)?|nueve nueve( nueve)*|8 8 8( 8)?/(cifras dichas)/g' | cut -c1-300 | head -n 10 > "$RUNNER_TEMP/salida/pin-en-registro.txt" || true
+            [ -s "$RUNNER_TEMP/salida/pin-en-registro.txt" ] && { echo "--- dónde salieron las cifras del PIN ---"; cat "$RUNNER_TEMP/salida/pin-en-registro.txt"; } || true
+          fi
           # El APK ya viaja en el artefacto del primer trabajo
-          rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk"
+          rm -f "$RUNNER_TEMP/salida/Nexa-prueba.apk" "$RUNNER_TEMP/salida/Nexa-anterior.apk" "$RUNNER_TEMP/salida/Nexa-final.apk" "$RUNNER_TEMP/salida/Nexa-publica.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: nexa-tramo-${{ matrix.tramo }}
           path: ${{ runner.temp }}/salida
           retention-days: 7
+      # Una sola ✗ (o un tramo sin resumen) pone el trabajo en rojo, para que nadie lo dé por bueno sin leerlo
+      - name: Veredicto del tramo ${{ matrix.tramo }}
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/salida"; F="resumen-${{ matrix.tramo }}.txt"; [ "${{ matrix.tramo }}" = "04" ] && F="resumen.txt"
+          [ -s "$F" ] || { echo "El tramo no dejó resumen"; exit 1; }
+          if grep '^✗' "$F"; then echo "Hay comprobaciones en rojo"; exit 1; fi
+          grep -q '^✓' "$F" || { echo "No se comprobó nada"; exit 1; }
 
   resultado:
     name: Resultado
     needs: [apk, emulador]
-    if: always()
+    if: ${{ !cancelled() }}      # una corrida cancelada no se queda esperando máquina
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: ${{ runner.temp }}/partes
       - name: Juntar los tramos
@@ -251,10 +337,10 @@ jobs:
         run: |
           P="$RUNNER_TEMP/partes"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"
           cp -r "$P/nexa-salida/." "$S/" 2>/dev/null || true
-          for t in 04 05; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
+          for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41 42 43 44 46 48 49 50 47 61 62 63 64 65 66 67 68 45 51 52 53 54 55 58 59 60 69 56 57; do cp -rn "$P/nexa-tramo-$t/." "$S/" 2>/dev/null || true; done
           cd "$S"
           {
-            for t in 04 05; do
+            for t in 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 32 33 34 35 36 37 38 39 40 41 42 43 44 46 48 49 50 47 61 62 63 64 65 66 67 68 45 51 52 53 54 55 58 59 60 69 56 57; do
               f="resumen-$t.txt"; [ "$t" = "04" ] && f="resumen.txt"
               if [ -f "$P/nexa-tramo-$t/$f" ]; then cat "$P/nexa-tramo-$t/$f"; else echo "✗ el tramo $t no dejó resumen"; fi
             done
@@ -266,14 +352,14 @@ jobs:
           { echo '```'; grep -E '^✗|^TRAMO|^ÓRDENES|SE CAYO' resumen-total.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "mal=$mal" >> "$GITHUB_OUTPUT"; echo "bien=$bien" >> "$GITHUB_OUTPUT"
       # Solo para ramas de este mismo repositorio: un PR desde otra copia no puede escribir aquí
-      - name: Publicar en la rama capturas-nexa-android
+      - name: Publicar en la rama de capturas
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/salida"
-          git init -q && git checkout -q -b capturas-nexa-android
+          git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: prueba ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$RAMA_CAPTURAS"
       - name: Veredicto
         run: |
           if [ "${{ steps.juntar.outputs.mal }}" != "0" ] || [ "${{ steps.juntar.outputs.bien }}" = "0" ]; then echo "Hay comprobaciones en rojo"; exit 1; fi

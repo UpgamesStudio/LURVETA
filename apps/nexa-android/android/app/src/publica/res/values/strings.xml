@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Lo que cambia en la versión pública. El resto sale de src/main. -->
+<resources>
+    <string name="package_name">com.lurveta.nexa.app</string>
+    <string name="custom_url_scheme">com.lurveta.nexa.app</string>
+    <string name="manos_descripcion">Con esto encendido, Nexa puede leer lo que hay en pantalla y tocar, escribir y deslizar en otras apps cuando tú se lo pidas. Sirve sobre todo si no puedes ver la pantalla o usar las manos. Mientras trabaja se ve una burbuja con el botón Parar.\n\nNo entra a las apps de banco, de dinero ni de claves. Para pagar, borrar, publicar o instalar te pregunta siempre. Los permisos los das tú.\n\nCuando le encargas una tarea o le preguntas qué hay en la pantalla, el texto o la imagen de esa pantalla se envía a Lurveta para responderte, y no se guarda. Puedes apagarlo aquí cuando quieras.</string>
+</resources>

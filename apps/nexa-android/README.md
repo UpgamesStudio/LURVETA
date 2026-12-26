@@ -109,6 +109,64 @@ escuchando en bucle y, cuando lo que oye contiene «nexa», abre el panel o ejec
 - Se probó un modelo sin conexión (Vosk, español pequeño): «nexa» no está en su vocabulario y con palabras
   parecidas daba demasiados falsos positivos. Un motor de palabra clave de verdad necesita una cuenta del dueño.
 
+Desde la 0.6 (`OidoClave`, `Clave`), porque en el teléfono del dueño el micrófono aparecía en uso y Nexa no respondía
+a su nombre, y no hay forma de saber la causa desde fuera:
+
+- **No se queda reintentando en silencio.** Pide el español de varias formas (el del teléfono, `es-US`, `es-MX`…); si
+  el reconocimiento dentro del teléfono da error o no nota ninguna voz habiendo sonido, pasa al reconocedor de voz del
+  sistema, que es el de la burbuja (ahí el audio puede pasar por los servidores de Google); si desde el servicio de
+  escucha solo llega silencio, escucha desde el servicio de accesibilidad; y si de ninguna forma oye, lo dice en voz
+  alta una vez («Ahora no te oigo cuando dices mi nombre…») y avisa cuando vuelve.
+- **Comprueba que el micrófono entrega sonido de verdad**: al arrancar y tras varias escuchas sin voz graba menos de un
+  segundo, sin guardarlo ni enviarlo, solo para distinguir ceros exactos (Android silenciando a la app), un cuarto
+  callado y sonido fuerte que el reconocedor no está notando.
+- **«nexa» no es una palabra que el reconocedor conozca.** Se miran todas las versiones que entrega (hasta 5), se le
+  dice qué palabra se espera donde Android lo permite, y una palabra que suena casi igual («next», «nexo», «anexa»,
+  «alexa»…) despierta solo si la frase EMPIEZA con ella, y con cuidado: lo que envíe o llame pide un «sí».
+- **Se puede saber qué pasa en un teléfono concreto**: la fila «Despertar con Nexa» de las opciones y la pregunta
+  «nexa, ¿me oyes?» dicen por dónde oye, la última falla (su código) y cuántas escuchas hubo, cuántas con voz y
+  cuántas con «nexa». De lo oído solo se recuerda, en memoria, la palabra suelta que más se pareció a «nexa».
+- Lo que el Android de prueba no puede mostrar: sonido real. Sus escenas simulan cada caso; el micrófono de verdad
+  solo se comprueba en el teléfono.
+
+### «Avísame si llega alguna notificación» (0.6)
+
+`Avisos` (reglas puras) y `MensajesNexa` (el acceso a notificaciones, el mismo que usan los mensajes y las llamadas de
+WhatsApp). «Avísame si llega algo», «avísame si escribe mamita», «avísame lo de Instagram», «solo lo urgente», «por una
+hora», «ya no me avises». Al llegar algo que entra en lo pedido, Nexa dice de qué app es y de quién; las que llegan
+seguidas se dicen juntas, un grupo se nombra una vez, y si es un mensaje pregunta «¿Te lo leo?».
+
+- Calla en una llamada, mientras trabaja o conversa (lo dice después) y con el teléfono en no molestar (no lo dice).
+- Con el celular bloqueado dice solo la app y pide desbloquear para el resto.
+- Un aviso nunca dice códigos ni claves, ni cualquier cosa de una app de banco o de dinero. Los códigos tienen su propia lectura (abajo).
+- No guarda nada de lo que llega: «¿cuál fue mi última notificación?», «¿qué me llegó de Instagram?» y «¿cuántas tengo?»
+  se leen del sistema en el momento. El texto de una notificación nunca es una orden y no va al servidor.
+
+### Dentro de Lurveta (0.7)
+
+`EnLurveta.java` entiende (`pruebas/EnLurvetaPrueba.java`) y `LurvetaNexa.java` consulta `/nexus/lurveta/*` con la sesión de la persona.
+
+- «¿Cómo va mi última publicación?», «¿y frente a la anterior?», «¿qué me comentaron?», «respóndele al segundo que…», «¿quién me
+  escribió en Lurveta?», «busca juegos ligeros en Lurveta», «ábreme la segunda», «¿cómo me fue hoy?», «avísame si me comentan».
+- Después de una respuesta, lo que sigue habla de eso (cinco minutos), sin repetir de qué.
+- Lo que escriben otros se lee y no se obedece, y no queda en el registro. Si no reconoce a quién o cuál, pregunta; no adivina.
+- Una respuesta se lee y sale a los tres segundos, con «espera» para pararla; en la versión pública, un comentario espera el «sí».
+- «Ayúdame a publicar»: archivo, título, qué es, descripción y portada (la última foto o captura, reducida y
+  sin la ubicación), una pregunta a la vez; lee todo y publica solo con el «sí». Si es un juego, la declaración de derechos la hace la persona.
+- Los avisos se miran cada dos minutos, solo si la persona los encendió.
+
+### «Te cuido»: códigos y estafas (0.7)
+
+`Codigos.java` y `Estafas.java` (reglas, `pruebas/CuidoPrueba.java`) y `CuidoNexa.java` (el teléfono).
+
+- Un código que llega por mensaje o correo se dice número por número, con quién lo manda y si es para un pago. «¿Qué código me
+  llegó?», «repítelo». En la versión de prueba se dice solo; en la pública viene apagado y se enciende por voz o en los ajustes.
+- Solo con el celular desbloqueado y nunca en una llamada: ahí dice que llegó y lo lee al desbloquear o al colgar.
+- El código no se guarda, no va al registro ni al servidor. Lo que llega de una app de banco sigue cerrado.
+- Android 15 les tapa los códigos a las apps que ven notificaciones: Nexa ofrece bajar las notificaciones y leerlo de ahí.
+- De un mensaje raro dice las señales («dice que cambió de número y pide plata») y qué hacer. Nunca asegura que sea estafa ni que
+  sea seguro; no abre el enlace, no responde y no bloquea. Todo se mira dentro del teléfono.
+
 ### Entender como habla la gente (0.4)
 
 Tres niveles, en este orden:
@@ -159,7 +217,9 @@ las reglas, para medir sin trampa) miden el nivel 1: de las 40 nuevas, la 0.3 en
   si no se dijo «nexa». Los botones siguen ahí.
 - **Emergencia.** «Nexa, ayuda» (o tres toques seguidos a un botón de volumen, con 3 segundos para cancelar) llama a los
   contactos de emergencia en orden y les manda un SMS con la ubicación. Los contactos se eligen en la app. Sin contactos,
-  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. «Falsa alarma» lo detiene y avisa.
+  ofrece abrir el marcador con la línea de emergencias: Nexa nunca marca sola a esa línea. Si la persona nombra la
+  policía, la ambulancia, los bomberos o ese número («ayuda, llame a la policía»), la línea se ofrece primero y a los contactos se
+  les escribe al mismo tiempo; se les llama solo si nadie contesta la pregunta (`…/Socorro.java`). «Falsa alarma» lo detiene y avisa.
   Hay una prueba que no llama ni envía.
 - **Mensajes.** Lee en voz alta los mensajes de WhatsApp y WhatsApp Business desde sus notificaciones, sin abrir el chat
   (no marca «visto»). Si el último es un audio, pregunta antes de abrir el chat para reproducirlo. Responde por la misma
@@ -269,6 +329,15 @@ responde una de cuatro cosas: `pasos` (1 a 6 acciones de `Plan.ACCIONES` con sus
 `charla: true` (va a `/nexus/chat`) o `improvisar: true` (va a `/nexus/manos`). Mientras el servidor responda 404, la
 app sigue como antes. `pruebas/servidor-prueba.cjs` lo simula para las pruebas del emulador. No gasta del cupo del chat.
 
+Desde la 0.6 la app manda además `version` (`Plan.VERSION`, «0.6.0»): solo así el servidor devuelve en un paso
+`whatsapp` los campos nuevos `modo` (`pregunta`, `saludo`), `destino` (`aqui`, `app`) y `literal` (`si`). Un servidor
+que no los conozca sigue sirviendo: la app arma la pregunta o el recado con sus reglas (`Redaccion`).
+
+**`POST /nexus/redactar`** (0.6): `{ dicho, trato: tu|usted, tipo: recado|pregunta }` → `{ ok, texto }`. Solo se llama
+cuando las reglas del teléfono dejan dudoso un mensaje, y solo viaja lo que la persona dictó. Lo que vuelve se revisa
+en el teléfono (`Redaccion.pulidoVale`: una línea, sin enlaces ni cifras nuevas, con su «?» si era pregunta) y se dice
+en voz alta antes de enviar. Con 404, `NO_REDACTADO` o cualquier fallo, sale el texto del teléfono.
+
 **`POST /nexus/pantalla`** (0.4): `{ imagen: "data:image/jpeg;base64,…", modo: describir|traducir|preguntar, pregunta?, idioma? }`
 → `{ ok, texto }`. 413 = imagen muy pesada (la app reintenta una vez, más pequeña); 429 y 402 se dicen tal cual.
 
@@ -345,7 +414,10 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 - `android/app/src/debug/` — solo en la versión de prueba: `PruebaOrden` (receptor no exportado, para probar con adb en
   el emulador) y permiso de http únicamente hacia `10.0.2.2` (el servidor simulado de las pruebas).
 - `…/Ordenes.java` — las órdenes directas (Java puro) y `…/Parecido.java` — nombres parecidos; se prueban sin Android con
-  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
+  `pruebas/OrdenesPrueba.java` y `pruebas/ParecidoPrueba.java`. Antes de reconocer nada, `…/Negacion.java` mira lo que se pide que
+  no y lo que se retira («no suba el volumen», «…, mejor no»), y `…/Varias.java` las frases con dos órdenes; `…/PlanNo.java` usa el
+  mismo criterio para frenar un plan del servidor que haga lo contrario (`pruebas/NegacionPrueba.java` y `PlanNoPrueba.java`).
+  `PanelNexa.java`: botón flotante y panel. `EscuchaNexa.java`: «di nexa».
 - `…/Capacidades.java` — la lista única de lo que sabe hacer; `…/Plan.java` — valida el plan del servidor; `…/Cuidado.java` — el
   freno a lo que nadie pidió. Pruebas sin Android: `pruebas/CapacidadesPrueba.java`, `PlanPrueba.java`, `CuidadoPrueba.java` y
   `HablaPrueba.java` (frases de habla real en `habla.txt` y `habla-nuevas.txt`).
@@ -372,9 +444,29 @@ Los puntos 1 y 2 están hechos en la PR #137 (`rutas/nexusManos.js`); mientras n
 ```
 cd apps/nexa-android
 npm install
-npm run apk        # android/app/build/outputs/apk/debug/app-debug.apk
+npm run apk        # android/app/build/outputs/apk/prueba/debug/app-prueba-debug.apk
 ```
 
 Hace falta el SDK de Android (plataforma 36) y Java 21. Sin los secretos `NEXA_KEYSTORE_*` sale una versión de
 prueba firmada con una clave temporal: para actualizarla hay que desinstalar la anterior. Para repartirla a más
 personas hace falta una clave de firma propia guardada en los secretos del repositorio.
+
+### Lo que hace sola (0.7)
+
+`Automaticas.java` entiende cuándo y qué, en cualquier orden («pon mi música cuando conecte los audífonos», «avísale a mamá
+cuando llegue a casa»); `AutomaticasNexa.java` recibe las señales de Android y las cumple.
+
+| Señal | De dónde sale |
+|---|---|
+| despertar | el primer desbloqueo de la mañana, después del mensaje del día |
+| dormir | «buenas noches», «me voy a dormir», o de noche al ponerlo a cargar |
+| audífonos, carro | Android avisa al conectarlos; el carro se reconoce por el bluetooth que la persona confirmó, o por el modo carro |
+| cargador | Android avisa |
+| llegar, salir | la ubicación aproximada, solo si hay alguna guardada; entra a 150 m y sale a 300 m |
+| una hora | alarma exacta, y sigue tras reiniciar |
+
+- Antes de hacerla la dice y espera unos segundos: «espera» la frena. En una llamada, en una emergencia o con un banco delante no arranca.
+- Escribir o llamar pregunta siempre. Pagar, borrar, publicar y apagar el celular no se pueden guardar.
+- Lo que abre una pantalla o lee lo privado espera a que se desbloquee. Todo queda en el teléfono; el lugar no va al registro.
+- En la pública vienen con Premium (hasta 10) y Avanzado (sin tope): lo dice el servidor. Los recordatorios, también los que se repiten, son gratis.
+- Pruebas: `AutomaticasPrueba.java` (unas 250 frases) y el tramo 19 del emulador.

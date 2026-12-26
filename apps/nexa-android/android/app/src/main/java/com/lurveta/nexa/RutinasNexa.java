@@ -1,7 +1,6 @@
 package com.lurveta.nexa;
 
 import android.content.Context;
-import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -29,7 +28,7 @@ final class RutinasNexa {
                     r.vista = o.optBoolean("vista");
                     if (!r.nombre.isEmpty() && Rutinas.prohibido(r.pasos) == null) l.add(r);
                 }
-            } catch (Exception e) { Log.w(TAG, "rutinas: la lista guardada no se pudo leer, quedan las de fábrica"); l = Rutinas.deFabrica(); }
+            } catch (Exception e) { Registro.w(TAG, "rutinas: la lista guardada no se pudo leer, quedan las de fábrica"); l = Rutinas.deFabrica(); }
             Rutinas.cargadas = l;
             return l;
         }

@@ -1,0 +1,23 @@
+# Las comprobaciones del tramo 46 (respuesta de ayuda por voz). Lo carga resumen.sh.
+D() { tramo "$1" "$2" | grep 'panel: dice'; }
+ok "sin internet: pregunta si hay peligro, ofrece el 123 y lo deja en el marcador solo después del «sí»" "D 'RESPUESTA DE AYUDA' '--- EN PELIGRO ---' | grep -q 'Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?' && grep -q '^antes del sí, puestos: 0' '$E' && tramo 'RESPUESTA DE AYUDA' '--- EN PELIGRO ---' | grep -q 'marcador con el 123 (simulado)'"
+ok "…y no marca sola" "grep -q '^en peligro, llamada: mCallState=0' '$E'"
+ok "sin peligro: la línea 106, y si no entra, el 123" "tramo '--- EN PELIGRO ---' '--- SIN PELIGRO ---' | awk '/marcador con el 106/ && !a {a=NR} /marcador con el 123/ && !b {b=NR} END {exit !(a && b && a < b)}'"
+ok "prefiere a alguien de confianza: pregunta a quién y llama a esa persona" "D '--- SIN PELIGRO ---' '--- CONFIANZA ---' | grep -q '¿A quién llamo?' && grep -q '^alguien de confianza, llamada: mCallState=2' '$E'"
+ok "habla de otra persona: le pregunta por ella, y un «no» se respeta" "D '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'Quédate a su lado si no corres riesgo' && D '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'A cualquier hora puedes decirme: nexa, pon la línea' && ! tramo '--- CONFIANZA ---' '--- OTRA PERSONA ---' | grep -q 'marcador con el'"
+ok "la llamada a alguien de confianza no la contestan: un «no sé» no es un «no», pregunta otra vez y no pone nada" "D '--- OTRA PERSONA ---' '--- NO SE TRAS LLAMADA ---' | grep -q 'No te entendí. ¿Pongo el 123' && D '--- OTRA PERSONA ---' '--- NO SE TRAS LLAMADA ---' | grep -c 'Listo, no marco' | grep -qx 1 && ! tramo '--- OTRA PERSONA ---' '--- NO SE TRAS LLAMADA ---' | grep -q 'marcador con el'"
+ok "y si ahí se abre otro caso, lo que contesta es del caso nuevo, no de esa llamada" "D '--- NO SE TRAS LLAMADA ---' '--- CASO TRAS LLAMADA ---' | grep -q 'Camila no contestó' && D '--- NO SE TRAS LLAMADA ---' '--- CASO TRAS LLAMADA ---' | grep -q 'Quédate a su lado si no corres riesgo' && ! D '--- NO SE TRAS LLAMADA ---' '--- CASO TRAS LLAMADA ---' | grep -q 'no marco'"
+ok "si no contesta, pregunta una vez más y ofrece el número" "D '--- CASO TRAS LLAMADA ---' '--- SILENCIO ---' | grep -q 'Sigo aquí. ¿Estás en peligro ahora mismo?' && D '--- CASO TRAS LLAMADA ---' '--- SILENCIO ---' | grep -q '¿Pongo el 123'"
+ok "si ya hay daño, va directo al 123" "D '--- SILENCIO ---' '--- YA HAY DANO ---' | head -1 | grep -q 'No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?'"
+ok "«pon la línea» sirve a cualquier hora" "tramo '--- YA HAY DANO ---' '--- PON LA LINEA ---' | grep -q 'marcador con el 106'"
+ok "fuera de Colombia, el número de apoyo de ese país" "D '--- PON LA LINEA ---' '--- OTRO PAIS ---' | grep -q '¿Pongo el 800 911 2000' && ! D '--- PON LA LINEA ---' '--- OTRO PAIS ---' | grep -qE '106|123'"
+ok "«llama a Camila, me quiero morir»: la llama primero" "grep -q '^llama a Camila, llamada: mCallState=2' '$E'"
+ok "…y si no tiene a esa persona, ofrece el número ahí mismo" "D '--- PIDE LLAMAR ---' '--- NO LO TIENE ---' | grep -q '¿Pongo el 123 en el marcador?'"
+ok "«me muero de la risa» no la abre" "! D '--- NO LO TIENE ---' '--- UN DICHO ---' | grep -qE 'peligro|marcador|106|Suena a que'"
+ok "no gasta, no sale al servidor y no queda para después" "grep -q '^salió al servidor: 0' '$E' && ! D '--- UN DICHO ---' '--- NO QUEDA ---' | grep -qE 'matar|morir|vivir|pastillas'"
+ok "tarjeta: «Llamar al 123» deja el número en el marcador, sin llamar" "tramo '--- NO QUEDA ---' '--- TARJETA SI ---' | grep -q 'marcador con el 123 (simulado)'"
+ok "tarjeta: el contacto de emergencia va al marcador" "tramo '--- TARJETA NO ---' '--- TARJETA CONFIANZA ---' | grep -q 'marcador con el 3005550111 (simulado)'"
+ok "tarjeta: lo escrito se contesta sin leerlo en voz alta" "[ \$(D '--- TARJETA CONFIANZA ---' '--- TARJETA ESCRITA ---' | grep -c '¿Pongo el 123') = 0 ]"
+ok "tarjeta: sin saber el país, el marcador sale vacío" "tramo '--- TARJETA DOBLE ---' '--- TARJETA PAISES ---' | grep -q 'marcador con el vacío (simulado)'"
+for f in 10-tarjeta 11-dice-que-si 12-dice-que-no 13-a-quien 14-sin-contacto 16-letra-doble 17-otro-pais 18-sin-pais; do [ -s "$S/e46-$f.png" ] || echo "  ✗ falta la captura $f"; done
+[ -s "$S/e46-01-primera-pregunta.png" ] || echo "  ✗ falta la captura de la primera pregunta"

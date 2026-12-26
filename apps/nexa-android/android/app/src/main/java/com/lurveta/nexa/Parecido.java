@@ -60,7 +60,68 @@ final class Parecido {
             if (!es) continue;
             for (String f : g) { int p = nota(nombre, f); if (p >= 78 && p - 6 > mejor) mejor = p - 6; }
         }
-        return mejor;
+        if (mejor < 85 && esOtraPersona(nombre, pedido)) return 0;
+        return mejor < 75 && llano(pedido).matches(".+ (?:de|del) .+") && !llano(nombre).isEmpty() ? 75 : mejor;      // trae a quien pidió y de quién es: «Papi Nati» para «el papá de Nati»
+    }
+
+    private static final java.util.Set<String> SUELTAS = new java.util.HashSet<>(java.util.Arrays.asList("de", "del", "la", "el", "los", "las", "un", "una", "mi", "mis", "su", "tu", "a", "al", "y"));
+    private static final java.util.Set<String> CARINO = new java.util.HashSet<>(java.util.Arrays.asList("linda", "lindo", "hermosa", "hermoso", "bella", "querida", "querido", "mia", "mio", "preciosa", "adorada", "adorado", "celular", "cel", "casa", "movil", "whatsapp"));
+    private static String[] grupo(String palabra) { for (String[] g : FAMILIA) for (String f : g) if (f.equals(palabra)) return g; return null; }
+    private static boolean esta(String[] ns, String q) {
+        String[] g = grupo(q);
+        for (String n : ns) {
+            if (n.startsWith(q) && q.length() >= 2 || clave(n).equals(clave(q)) || Math.max(n.length(), q.length()) >= 5 && distancia(n, q) <= 1) return true;
+            if (g != null && grupo(n) == g) return true;
+        }
+        return false;
+    }
+    /** «La mamá de Juan» no es «Mamá», ni «Juan»; «tía Rosa» no es «Tía». Lo pedido trae a alguien más, y el nombre guardado no lo dice. */
+    static boolean esOtraPersona(String nombre, String pedido) {
+        String q = llano(pedido).replaceAll("^(?:(?:a|al|mi|mis|la|el|los|las|un|una) )+", ""), n = llano(nombre);
+        String[] ns = n.split(" ");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.+?) (?:de|del) (.+)$").matcher(q);
+        if (m.matches()) {
+            boolean quien = false; for (String x : m.group(1).split(" ")) if (!SUELTAS.contains(x) && esta(ns, x)) quien = true;
+            if (!quien) return true;
+            for (String x : m.group(2).split(" ")) if (!SUELTAS.contains(x) && !CARINO.contains(x) && !esta(ns, x)) return true;
+            return false;
+        }
+        String[] qs = q.split(" "), g = qs.length < 2 ? null : grupo(qs[0]);
+        if (g == null || grupo(compacto(n)) != g) return false;
+        for (int i = 1; i < qs.length; i++) if (!SUELTAS.contains(qs[i]) && !CARINO.contains(qs[i]) && grupo(qs[i]) != g) return true;
+        return false;
+    }
+
+    /** ¿Ese nombre es tal cual el que se pidió (o su forma familiar: «mamá» y «Mamita»)? Si no, se dice el nombre completo y se da tiempo de frenar. */
+    static boolean esElNombre(String nombre, String pedido) {
+        String q = llano(pedido).replaceAll("^(?:(?:a|al|mi|la|el) )+", "");
+        return nota(nombre, q) >= 92 || grupo(q) != null && grupo(q) == grupo(compacto(nombre));
+    }
+
+    // ── Dos contactos con el mismo nombre ── Se distinguen por cómo termina su número
+    private static final java.util.regex.Pattern TERMINA = java.util.regex.Pattern.compile("^(?:(.*?) ?\\b)?(?:(?:el|la|al|a la|a el|es el|es la) )?(?:que )?(?:termina|terminado|terminada|acaba|acabado|acabada)(?: con| en)?(?: el| la)? ((?:\\d+|cero|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?: (?:\\d+|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))*)$");
+    private static final String[] CIFRAS = { "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve" };
+    /** «Mamá terminado en 0 1 0 3» → { «mama», «0103» }; null si no habla de cómo termina el número. */
+    static String[] termina(String pedido) {
+        String l = llano(pedido); java.util.regex.Matcher m = TERMINA.matcher(l);
+        boolean solo = l.matches("(?:(?:a|al|el|la|del) )*\\d[\\d ]{1,8}");
+        if (!solo && !m.matches()) return null;
+        String d = solo ? l : m.group(2); for (int i = 0; i < 10; i++) d = d.replaceAll("\\b" + CIFRAS[i] + "\\b", "" + i);
+        d = d.replaceAll("\\D", ""); if (d.length() < 2 || d.length() > 7) return null;
+        return new String[] { solo || m.group(1) == null ? "" : m.group(1).replaceAll("^(?:(?:a|al|el|la|mi)(?: |$))+", "").trim(), d };
+    }
+    /** Cómo se nombra a cada uno: «Mamá terminado en 0 1 0 3». Las cifras que hagan falta para que no queden dos iguales. */
+    static java.util.List<String> distintos(String nombre, java.util.List<String> numeros) {
+        for (int k = 4; ; k++) {
+            java.util.List<String> l = new ArrayList<>();
+            for (String x : numeros) { String d = x.replaceAll("\\D", ""); d = d.substring(Math.max(0, d.length() - k)); l.add(nombre + " terminado en " + d.replaceAll("(?<=.)(?=.)", " ")); }
+            if (k >= 7 || new java.util.HashSet<>(l).size() == l.size()) return l;
+        }
+    }
+    /** ¿Es el mismo número, con o sin el prefijo del país? */
+    static boolean mismoNumero(String a, String b) {
+        String x = a == null ? "" : a.replaceAll("\\D", ""), y = b == null ? "" : b.replaceAll("\\D", ""); int k = Math.min(9, Math.min(x.length(), y.length()));
+        return k >= 6 && x.substring(x.length() - k).equals(y.substring(y.length() - k));
     }
 
     /** De 0 (nada que ver) a 100 (el mismo nombre). */

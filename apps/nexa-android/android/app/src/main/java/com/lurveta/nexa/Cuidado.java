@@ -15,7 +15,7 @@ final class Cuidado {
 
     // La orden pide algo que sale del teléfono o cambia algo
     private static final Pattern PIDE = Pattern.compile(".*\\b(?:"
-        + "envi[aeo]\\w*|mand[aeo]\\w*|escrib[aeio]\\w*|respond[aeio]\\w*|contest[aeo]\\w*|dile|diles|dig[ao]\\w*|avis[aeo]\\w*|reenvi[aeo]\\w*|compart[aeio]\\w*"
+        + "envi[aeo]\\w*|mand[aeo]\\w*|escrib[aeio]\\w*|respond[aeio]\\w*|contest[aeo]\\w*|dile|diles|dig[ao]\\w*|preguntale|preguntele|preguntales|preguntarles?|(?:le|les) pregunt[aeo]\\w*|averigu[aeo]\\w* con|averiguame con|saludame|saludeme|saludal[aeo]s?|salud[ae]\\w* (?:a|al)|cuentale|cuentele|recuerdale|recuerdele|avis[aeo]\\w*|reenvi[aeo]\\w*|compart[aeio]\\w*"
         + "|publi(?:ca|que|co)\\w*|sub[aeio](?:r|s|n|le|lo|la|me)?|postea\\w*|coment[aeo]\\w*|reaccion[aeo]\\w*|llam[aeo]\\w*|marc[aeo]\\w*|telefone[aeo]\\w*"
         + "|pag[aou]\\w*|compr[aeo]\\w*|pid[aeo]\\w*|orden[aeo]\\w*|reserv[aeo]\\w*|transf[ie]+r\\w*|borr[aeo]\\w*|elimin[aeo]\\w*|quit[aeo]\\w*"
         + "|sig[aou]e?\\w*|suscrib\\w*|acept[aeo]\\w*|rechaz[aeo]\\w*|confirm[aeo]\\w*|cancel[aeo]\\w*|bloque[aeo]\\w*|report[aeo]\\w*|instal[aeo]\\w*|desinstal[aeo]\\w*"
@@ -48,6 +48,16 @@ final class Cuidado {
      * @param id         id de la vista (com.app:id/nombre) o ""
      * @param ancestros  ids de las vistas que lo contienen, separados por espacio, o ""
      */
+    // 0.6.11: lo que apaga, enciende o cambia un aparato o un ajuste: el botón de encendido de un control de tele, un interruptor
+    private static final Pattern INTERRUPTOR = Pattern.compile("^(?:.*\\b)?(?:apagar|apagado|apaga|encender|encendido|enciende|prender|prendido|power|on|off|on off|"
+        + "wi fi|wifi|bluetooth|datos( moviles)?|modo avion|airplane mode|desactivar|activar|silenciar|mute|silencio|reiniciar|restart|restablecer|reset)(?:\\b.*)?$");
+
+    /** ¿Ese botón apaga, enciende o cambia algo de un aparato o un ajuste? Solo se toca si la frase lo nombra. */
+    static boolean esInterruptor(String texto) {
+        String t = Parecido.llano(texto);
+        return !t.isEmpty() && t.length() <= 40 && INTERRUPTOR.matcher(t).matches();
+    }
+
     static String riesgoDeTocar(String texto, String desc, String id, String ancestros) {
         String t = Parecido.llano(texto), d = Parecido.llano(desc);
         for (String e : new String[] { t, d }) {
@@ -107,6 +117,17 @@ final class Cuidado {
         if ("enviar".equals(tipo) || ("escribir".equals(tipo) && enviar)) return t.isEmpty() ? "¿Lo envío? Dime sí o no." : "¿Envío «" + t + "»? Dime sí o no.";
         if ("publicar_subir".equals(tipo)) return "¿Lo publico? Dime sí o no.";
         return null;
+    }
+
+    /** Varios envíos en una sola pregunta, con cada uno dicho entero: «¿Le envío a Nati por WhatsApp: «ya voy», y a mamita por WhatsApp: «espérame»? Dime sí o no.» null si no hay nada que preguntar. */
+    static String preguntaPorTodas(java.util.List<String> todas) {
+        java.util.List<String> l = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(todas)); if (l.isEmpty()) return null; if (l.size() == 1) return l.get(0);
+        String fin = "? Dime sí o no.", antes = "", verbo = ""; boolean demas = false; StringBuilder b = new StringBuilder(); int n = 0;
+        java.util.List<String> cosas = new java.util.ArrayList<>(); for (String q : l) if (q.startsWith("¿") && q.endsWith(fin)) cosas.add(q.substring(1, q.length() - fin.length())); else { antes = q.substring(0, Math.max(0, q.indexOf('¿'))); demas = true; }
+        if (cosas.isEmpty()) return l.get(0);
+        for (String c : cosas) { boolean ultima = n == cosas.size() - 1 && !demas; String v = c.startsWith("Le envío ") ? "Le envío " : c.startsWith("Le respondo ") ? "Le respondo " : c.startsWith("Llamo ") ? "Llamo " : "";
+            String x = n == 0 ? c : !v.isEmpty() && v.equals(verbo) ? c.substring(v.length()) : Character.toLowerCase(c.charAt(0)) + c.substring(1); verbo = v; b.append(n == 0 ? "" : ultima ? ", y " : ", ").append(x); n++; }
+        return antes + "¿" + b + (demas ? ", y hago lo demás" : "") + fin;
     }
 
     // Nexa nunca le pide a la persona que le explique cómo se hace algo en el teléfono: eso es quedarse sin camino

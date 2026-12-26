@@ -1,0 +1,6 @@
+// Solo para compilar y probar el inicio aparte. Las mismas versiones de herramientas que la app de Nexa
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.13.0' }
+}
+allprojects { repositories { google(); mavenCentral() } }
