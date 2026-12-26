@@ -7,6 +7,7 @@ Un encargo largo («compárame tres portátiles y me avisas») sigue aunque el c
 | Variable nueva | Para qué |
 |---|---|
 | `NEXA_CASA` | `1` la enciende |
+| `NEXA_CASA_TOPE_DIA` | gasto máximo de modelo en un día entre todas las personas, en centavos de dólar. Vacía: 200 (US$2). Al llegar, todo espera a mañana |
 | `NEXA_CASA_CUENTAS` | cuentas que pueden usarla además de la del dueño, separadas por comas. Una cuenta de prueba va aquí |
 
 No cambia ninguna variable existente. Usa las del modelo y el buscador que Nexa ya tiene.
@@ -15,6 +16,16 @@ No cambia ninguna variable existente. Usa las del modelo y el buscador que Nexa 
 - **Lurveta** guarda la fila, los permisos, los archivos y los topes, y le pregunta al modelo. La clave del modelo no sale de aquí.
 - **La casa** solo abre páginas y las lee. Pregunta «¿qué sigue?» y hace esa acción. Nadie entra a la casa desde afuera.
 - **El celular** encarga, mira, pausa, cancela y da o niega permisos, con la sesión normal de la persona.
+
+## Para muchas personas: la casa común
+Una casa común trabaja para todas las cuentas con derecho. La crea solo el dueño, con `POST /casa/comunes { nombre, ip, carriles }`; la clave se ve una vez.
+
+- **Quién puede** lo decide quien enciende las rutas: `registrar(app, { …, puede })`. `puede(usuario)` devuelve `null` o los límites de su plan: `{ mes, espera, minutos, consultas, centavos }`. Se mira al encargar y otra vez al empezar a trabajar. Si falla, es no.
+- **Turnos:** pasa primero la cuenta que hace más tiempo no pasa. Quien deja tres encargos no se adelanta a quien dejó uno.
+- **Si la clave se filtra:** solo recibe el encargo que sigue, sin decir de quién es. No lista personas ni encargos. Con `ip` no sirve desde otra máquina, `carriles` limita cuántos toma a la vez, y se anula con `DELETE /casa/comunes/:id`.
+- **Interruptor general:** `PUT /casa/comunes/interruptor`. Detiene a todas al momento.
+- Con el plan vencido, la persona sigue viendo y borrando lo suyo.
+- Cancelar un encargo que no empezó no le gasta el mes. Borrarlo después sí. Al cerrar la cuenta se llama a `olvidar(usuario)`.
 
 ## Reglas, y dónde se cumplen
 | Regla | Cómo |
