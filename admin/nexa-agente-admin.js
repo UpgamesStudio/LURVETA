@@ -69,7 +69,8 @@
     const filtros = [['pendientes', 'Para revisar'], ['escaladas', 'No estuvo segura'], ['ejecutadas', 'Hechas por Nexa'], ['todas', 'Todas'], ['acuerdo', 'De acuerdo'], ['desacuerdo', 'En desacuerdo']];
     const fila = d => {
       const [t, c] = DEC[d.decision] || [d.decision, ''];
-      const rev = d.revision?.fecha ? `<span class="tag ${d.revision.acuerdo ? 't-ok' : 't-bad'}">${d.revision.acuerdo ? 'De acuerdo' : 'En desacuerdo' + (d.revision.correcta ? ': debió ' + esc((DEC[d.revision.correcta] || [d.revision.correcta])[0].toLowerCase()) : '')} · @${esc(d.revision.por)}</span>`
+      const rev = d.revision?.fecha && d.revision.acuerdo == null ? `<span class="tag">Cerrada al decidir la publicación · @${esc(d.revision.por)}</span>`
+        : d.revision?.fecha ? `<span class="tag ${d.revision.acuerdo ? 't-ok' : 't-bad'}">${d.revision.acuerdo ? 'De acuerdo' : 'En desacuerdo' + (d.revision.correcta ? ': debió ' + esc((DEC[d.revision.correcta] || [d.revision.correcta])[0].toLowerCase()) : '')} · @${esc(d.revision.por)}</span>`
         : `<button class="btn sm" data-r="${esc(d._id)}" data-a="1">De acuerdo</button><button class="btn sm ghost" data-r="${esc(d._id)}" data-a="0">No de acuerdo</button>`;
       const corr = N.corrigiendo === String(d._id) ? `<div class="nxa-r nxa-corr" style="margin-top:10px"><strong style="font-size:.85rem">¿Qué debió decidir Nexa?</strong>
         <div class="fila"><select class="in c-correcta">${Object.entries(DEC).filter(([k]) => k !== d.decision).map(([k, [t]]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></div>

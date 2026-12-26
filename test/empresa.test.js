@@ -106,7 +106,7 @@ test('alertas por urgencia', () => {
         respaldo: null, cfg: E.configCompleta({}), costosMesN: 0, enRevision: 0 });
     assert.deepStrictEqual(a.map(x => x.nivel), [...a.map(x => x.nivel)].sort((p, q) => ['alta', 'media', 'info'].indexOf(p) - ['alta', 'media', 'info'].indexOf(q)));
     assert.strictEqual(a.filter(x => x.nivel === 'alta').length, 5);
-    assert.ok(a.some(x => /respaldo/.test(x.texto))); assert.ok(a.some(x => /CPM/.test(x.texto))); assert.ok(a.some(x => /caja disponible/.test(x.texto)));
+    assert.ok(a.some(x => /respaldo/.test(x.texto))); assert.ok(!a.some(x => /CPM/.test(x.texto))); assert.ok(a.some(x => /caja disponible/.test(x.texto)));
     const pago = E.generarAlertas({ pagos: {}, fraude: {}, metas: [], cfg: {}, sinConfirmar: [{ usuario: 'ana', producto: 'plan:pase30', usd: 13.99, creado: new Date('2026-12-26T10:00:00Z'), via: 'paypal', orden: 'ORDEN123456' }] })
         .find(x => /no confirmó un pago/.test(x.texto || x.msg || JSON.stringify(x)));
     assert.ok(pago && /@ana/.test(JSON.stringify(pago)) && /ORDEN123456/.test(JSON.stringify(pago)), 'un pago que la pasarela no confirmó sale en el panel, con qué buscar');
@@ -174,4 +174,54 @@ test('monitor: peticiones por minuto, p95 y disponibilidad', () => {
     assert.strictEqual(M.disponibilidad([], ahora), null);
 });
 
-console.log(`  ${n} pruebas OK`);
+test('comisión: cada pasarela con su tarifa; sin tarifa, la de los parámetros', () => {
+    const de = (metodo, c = cfg) => E.calcularPyG({ ventas: [{ producto: 'paquete', dinero: true, metodo, n: 1, usd: 5.49, creador: 0 }], cfg: c }).costos.comisionesUsd;
+    assert.strictEqual(de('tarjeta_mp'), 0.45);        // 3,29 % + US$0,20, más IVA
+    assert.strictEqual(de('paypal'), 0.6); assert.strictEqual(de('tarjeta_paypal'), 0.6);
+    assert.strictEqual(de('otro'), 0.57);              // 5 % + 0,30 de los parámetros
+    const dos = E.calcularPyG({ ventas: [{ producto: 'paquete', dinero: true, metodo: 'tarjeta_mp', n: 1, usd: 5.49 }, { producto: 'paquete', dinero: true, metodo: 'paypal', n: 1, usd: 5.49 }, { producto: 'regalo', dinero: false, metodo: 'upcoins', n: 9, usd: 90, creador: 0 }], cfg });
+    assert.strictEqual(dos.costos.comisionesUsd, 1.05); assert.deepStrictEqual(dos.ingresos.porProducto.paquete, { n: 2, usd: 10.98 });
+});
+
+// ── Rutas con una base simulada: guardar dos veces no duplica y la publicidad se corta el último día con anuncios ──
+(async () => {
+    const mongoose = require('mongoose');
+    const igual = (d, f) => Object.entries(f).every(([k, v]) => String(d[k] ?? null) === String(v ?? null));
+    const crearCol = () => { const docs = []; return { docs,
+        findOne: async f => { const d = docs.find(x => igual(x, f)); return d ? { ...d } : null; },
+        insertOne: async d => { const _id = d._id || new mongoose.Types.ObjectId(); if (docs.some(x => String(x._id) === String(_id))) throw Object.assign(new Error('duplicado'), { code: 11000 }); docs.push({ ...d, _id }); return { insertedId: _id }; },
+        updateOne: async (f, u) => { const d = docs.find(x => igual(x, f)); if (d) Object.assign(d, u.$set); return { matchedCount: d ? 1 : 0 }; } }; };
+    const costos = crearCol(), original = mongoose.connection.collection;
+    mongoose.connection.collection = () => costos;
+    const rutas = {}, app = Object.fromEntries(['get', 'post', 'put', 'delete'].map(m => [m, (p, ...h) => { rutas[m + ' ' + p] = h[h.length - 1]; }]));
+    E.registrar._arrancado = true;
+    E.registrar(app, { verificarAdmin() {}, logger: { info() {}, warn() {}, error() {} } });
+    const pedir = async (ruta, body, params = {}) => { let status = 200, cuerpo; await rutas[ruta]({ body, params, query: {}, admin: { usuario: 'dueno' } }, { status(s) { status = s; return this; }, json(b) { cuerpo = b; return this; } }); return { status, ...cuerpo }; };
+    const mesDe = k => { const d = new Date(Date.now() - 5 * 3600e3); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); };
+    const mov = { mes: mesDe(0), tipo: 'costo', categoria: 'herramientas', concepto: 'Videos', usd: 88, recurrente: true }, clave = 'a'.repeat(24);
+
+    let r = await Promise.all([pedir('post /admin/empresa/costos', { ...mov, clave }), pedir('post /admin/empresa/costos', { ...mov, clave })]);
+    assert.ok(r.every(x => x.status === 200)); assert.strictEqual(costos.docs.length, 1);
+    console.log('  ✓ agregar: dos toques con la misma clave guardan un solo movimiento'); n++;
+    r = await pedir('post /admin/empresa/costos', { ...mov, usd: 90, clave });
+    assert.strictEqual(r.status, 409); assert.strictEqual(costos.docs[0].usd, 88);
+    assert.strictEqual((await pedir('post /admin/empresa/costos', { ...mov, clave: { $ne: 1 } })).status, 400);
+    await pedir('post /admin/empresa/costos', mov); assert.strictEqual(costos.docs.length, 2);   // sin clave (panel anterior): como siempre
+    console.log('  ✓ agregar: la misma clave con otros datos se rechaza, y sin clave funciona como antes'); n++;
+
+    costos.docs.length = 0; const _id = new mongoose.Types.ObjectId();
+    costos.docs.push({ _id, ...mov, mes: mesDe(1), hastaMes: null });
+    const editar = () => pedir('put /admin/empresa/costos/:id', { ...mov, usd: 60 }, { id: String(_id) });
+    r = await Promise.all([editar(), editar()]); r.push(await editar());
+    assert.deepStrictEqual(r.map(x => x.status).sort(), [200, 409, 409]); assert.strictEqual(costos.docs.length, 2);
+    assert.strictEqual(costos.docs[0].hastaMes, mesDe(1)); assert.strictEqual(costos.docs[1].hastaMes, null); assert.strictEqual(costos.docs[1].usd, 60);
+    console.log('  ✓ editar un «cada mes»: dos toques lo parten una sola vez y el nuevo sigue vigente'); n++;
+
+    costos.docs.length = 0; costos.docs.push({ _id, ...mov, mes: mesDe(1), hastaMes: null });
+    const insertar = costos.insertOne; costos.insertOne = async () => { throw new Error('sin conexión'); };
+    assert.strictEqual((await editar()).status, 500); assert.strictEqual(costos.docs[0].hastaMes, null);
+    costos.insertOne = insertar;
+    console.log('  ✓ editar un «cada mes»: si falla a mitad, el costo anterior sigue vigente'); n++;
+    mongoose.connection.collection = original;
+    console.log(`  ${n} pruebas OK`);
+})().catch(e => { console.error(e); process.exit(1); });

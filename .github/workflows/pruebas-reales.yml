@@ -40,11 +40,13 @@ jobs:
       - name: Regresión del perfil restaurado
         run: node test/perfil-regresiones.test.js
       - name: Dependencias de las pruebas reales
+        if: ${{ !cancelled() }}
         working-directory: test/real
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Lurveta Blogs de extremo a extremo
+        if: ${{ !cancelled() }}
         run: node test/real/blogs.js
       - name: Lurveta Blogs editorial (blogs independientes, notas, republicaciones, comunidad, formularios, dominios y ranking)
         if: ${{ !cancelled() }}
