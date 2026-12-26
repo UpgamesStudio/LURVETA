@@ -1417,7 +1417,7 @@
     if (r.status === 401 && SESION_FIN.includes(r.d.code)) return cerrarSesion('Tu sesión terminó. Entra otra vez.');
     const base0 = { medio: m.id, x, d, turno: 0 }, q = !r.ok && r.d.pregunta;
     // Antes de cobrar, el servidor pregunta algo: solo la persona contesta. Si vuelve a preguntar lo ya aceptado, no se insiste
-    if (q && q.texto && q.boton && q.si && !si.includes(String(q.si))) return preguntaPago({ texto: String(q.texto), boton: String(q.boton) }, pp => abrirPago(pp, x, d, m, [...si, String(q.si)]));
+    if (q && q.texto && q.boton && q.si && !si.includes(String(q.si))) return preguntaPago({ texto: String(q.texto), boton: String(q.boton), que: `${nombreDe(x)} por ${O.publica.tiempo(x.dias)}`, monto: m.monto, moneda: m.moneda }, pp => abrirPago(pp, x, d, m, [...si, String(q.si)]));
     // Un pago de antes sin resolver: se dice y no se vuelve a pedir. Aunque la compra siga «abierta», no es que haya salido sin pagar
     if (r.d.code === 'PAGO_POR_CONFIRMAR' || (r.d.code === 'PAGO_PENDIENTE' && !r.d.compra)) return pagoEnDuda(r.d.error);
     if (!r.ok && r.d.compra) { pago = Object.assign(base0, { id: r.d.compra.id, medio: r.d.compra.medio }); return pintaCompra(r.d.compra); }      // ya pagada o en revisión: no se cobra otra vez
@@ -1448,7 +1448,8 @@
         // «sí», «dale» o «cómpralo» sueltos pueden ser para otra persona o venir de un televisor: no compran
         [/^(?:nexa )?(?:si|sip|sisas|claro|dale|hagale|hazlo|listo|ok|okay|vale|bueno|ya|de una|obvio|por supuesto|confirm\w*|acept\w*|adelante|correcto|compr\w*|pag\w*|quiero)\b/, () => { if (veces) oir('Con eso no compro. ' + como, veces - 1); }]]);
     };
-    oir(`${q.texto} ${como}`, 2);
+    // El texto del servidor no siempre dice qué es ni cuánto vale: se dice y se ve en la hoja, antes del botón
+    oir(`${q.texto} Es ${q.que}, ${q.moneda === 'USD' ? O.publica.plata(q.monto, 'USD').replace('US$', '') + ' dólares' : Math.round(q.monto).toLocaleString('es-CO') + ' pesos'}. ${como}`, 2);
   }
   /** Un pago anterior sigue sin resolver: el texto del servidor y nada que cobre. */
   function pagoEnDuda(texto) {

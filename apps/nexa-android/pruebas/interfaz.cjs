@@ -318,6 +318,9 @@ const RESPUESTAS = {
       c.prueba('la pregunta del servidor, con su texto y su botón', t.includes(P1.pregunta.texto) && t.includes(P1.pregunta.boton) && /No, no comprar/.test(t) && !/recarga la página/.test(t), t);
       const f = await p.evaluate(() => { const a = document.activeElement, b = [...document.querySelectorAll('.ob-pie button')]; return { tag: a.tagName, txt: a.textContent, iguales: b.length === 2 && b[0].className === b[1].className, marcado: b.some(x => x.matches('[aria-checked=true],[aria-pressed=true],[autofocus]') || x === a) }; });
       c.prueba('el lector de pantalla va al texto, y ningún botón viene marcado', f.tag === 'P' && f.txt === P1.pregunta.texto && f.iguales && !f.marcado, JSON.stringify(f));
+      const orden = await p.evaluate(x => { const l = []; const w = document.createTreeWalker(document.querySelector('.ob-pantalla:not([inert])'), NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('[aria-hidden=true]')) l.push(w.currentNode.textContent); return x.map(t => l.indexOf(t)); }, [P1.pregunta.texto, 'Premium por 30 días', '$56.000', P1.pregunta.boton]);
+      c.prueba('el lector pasa por el plan y el precio antes de llegar al botón de comprar', orden.every((n, i) => n >= 0 && (!i || n > orden[i - 1])), JSON.stringify(orden));
+      c.prueba('y en voz alta dice el plan y el precio', (await dichos(p)).some(x => /Es Premium por 30 días, 56\.000 pesos\./.test(x)));
       c.prueba('la lee en voz alta', (await dichos(p)).some(x => x.startsWith(P1.pregunta.texto) && x.includes('di «sí» y enseguida «comprarlo otra vez»')));
       await foto(p, 'pub-15-pregunta');
       for (const d of ['sí', 'dale', 'Nexa, sí', 'cómpralo', 'sí, pero espera']) await oido(d);
