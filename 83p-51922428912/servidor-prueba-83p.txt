@@ -1,0 +1,25 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/app/plan
+POST /nexus/plan frase="quita lavar el carro de mi dia" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="quita lavar el carro de mi dia [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/manos paso=1 tarea="quita lavar el carro de mi dia [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}
+POST /nexus/manos paso=2 tarea="quita lavar el carro de mi dia [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"},{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"}]
+   → {"tipo":"atras"}
+POST /nexus/manos paso=3 tarea="quita lavar el carro de mi dia [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=21 apps=0 acciones=39
+   pantalla: ScrollView | Network & internet | Navigate up* | LinearLayout* | Internet | AndroidWifi | LinearLayout* | Calls & SMS | T-Mobile | LinearLayout* | SIMs | T-Mobile | LinearLayout* | Hotspot & tethering
+   historial: [{"accion":"tocar","ok":true,"texto":"Toqué «Network & internet»"},{"accion":"atras","ok":true,"texto":"Volví atrás"}]
+   → {"tipo":"inicio"}
+POST /nexus/manos paso=4 tarea="quita lavar el carro de mi dia [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=0 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sat, Dec 26* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: [{"accion":"atras","ok":true,"texto":"Volví atrás"},{"accion":"inicio","ok":true,"texto":"Fui al inicio"}]
+   → {"tipo":"fin","mensaje":"Listo: abrí Ajustes, entré a una sección y volví al inicio."}
