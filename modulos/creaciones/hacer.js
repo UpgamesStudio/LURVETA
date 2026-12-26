@@ -12,7 +12,7 @@ const CLASES = ['pagina', 'modelo', 'word', 'pdf', 'excel', 'presentacion'], DOC
 const texto = f => fs.readFileSync(path.join(__dirname, 'nucleo', f), 'utf8');
 const INSTR = { pagina: texto('instrucciones-pagina.txt'), modelo: texto('instrucciones-3d.txt'), doc: texto('instrucciones-doc.txt') };
 const ESQ = { pagina: ESQUEMA, modelo: ESQUEMA3D, word: ESQUEMA_DOC, pdf: ESQUEMA_DOC, excel: ESQUEMA_HOJA, presentacion: ESQUEMA_PRES };
-const TOPE = { pagina: 3000, modelo: 8000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
+const TOPE = { pagina: 3000, modelo: 6000, word: 4000, pdf: 4000, excel: 4000, presentacion: 4000 };
 // Se cargan al usarlos: con la función apagada no ocupan memoria
 let rev; const revisor = () => (rev = rev || require('./armado/revisor3d.cjs'));
 let doc; const documentos = () => (doc = doc || require('./nucleo/documentos'));

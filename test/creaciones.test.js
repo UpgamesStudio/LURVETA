@@ -10,9 +10,18 @@ const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'datos/creaciones.json
 let bien = 0, mal = 0; const nota = (ok, n, det) => { ok ? bien++ : mal++; console.log(`  ${ok ? '✓' : '✗'} ${n}${ok || det === undefined ? '' : `\n      ${JSON.stringify(det).slice(0, 600)}`}`); };
 const regs = [], logger = { info: x => regs.push(x), warn: x => regs.push(x), error: x => { regs.push(x); console.log('    log:', x); } }, luego = new Date(Date.now() + 9e8);
 const CUENTAS = { jefe: {}, ana: { avanzadoHasta: luego }, beto: { planHasta: luego } };
+const completarDeVerdad = llm.completar;
 let guion = []; const vistos = []; llm.completar = async o => { vistos.push(o); const x = guion.length ? guion.shift() : null; return x ? { modelo: 'openai/gpt-oss-120b', uso: { entrada: 2000, salida: 800 }, mensaje: { content: typeof x === 'string' ? x : JSON.stringify(x) } } : null; };
 
 (async () => {
+    {   // el proveedor botó una página buena por un «titulo» de más (pasó dos veces en la prueba real del 26 dic 2026): se aprovecha
+        const antes = global.fetch, clave = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'gsk_de_mentira'; let da = '', veces = 0;
+        global.fetch = async () => (veces++, new Response(JSON.stringify({ error: { message: 'x'.repeat(3000), code: 'json_validate_failed', failed_generation: da } }), { status: 400 }));
+        const va = () => completarDeVerdad({ mensajes: [{ role: 'user', content: 'x' }], esquema: { nombre: 'pagina', forma: { type: 'object' } }, modelos: ['openai/gpt-oss-120b'] });
+        da = JSON.stringify(M.e1); let r = await va(); nota(r?.mensaje.content === da && veces === 1 && r.uso.salida > 100, 'una página buena que el proveedor rechaza por un detalle se aprovecha, sin pagar otra vuelta', r);
+        da = JSON.stringify(M.e1).slice(0, 300); r = await va(); nota(!r, 'si venía cortada, no');
+        global.fetch = antes; if (clave === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = clave;
+    }
     const monta = (env, repo = G.repoMemoria()) => { const app = express(); app.set('trust proxy', 1); app.use((q, s, n) => { s.set('X-Frame-Options', 'SAMEORIGIN'); n(); }); app.use(express.json()); const si = Rutas.registrar(app, { verificarToken: (q, s, n) => (q.get('x-yo') ? (q.usuario = q.get('x-yo'), n()) : s.status(401).json({ ok: false })), logger, repo, baseUrl: 'https://api.lurveta.test', env, esDueno: async u => u === 'jefe', cuenta: async u => CUENTAS[u] || {} }); return { app, si, repo }; };
     nota(monta({}).si === false, 'sin NEXA_CREACIONES=1 no existe ninguna ruta');
     const { app, repo } = monta({ NEXA_CREACIONES: '1', NEXA_PUBLICA: '1' }), s = await new Promise(ok => { const x = app.listen(0, '127.0.0.1', () => ok(x)); }), B = `http://127.0.0.1:${s.address().port}`;

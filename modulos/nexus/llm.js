@@ -117,6 +117,10 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
 // Si ningún modelo configurado existe ya, se pregunta al proveedor cuáles tiene (como mucho una vez por hora)
 const descubiertos = { texto: { t: 0, ids: [] }, vision: { t: 0, ids: [] } };
 const PREFERENCIA = [/gpt-oss-120b/, /gpt-oss-20b/, /llama.*70b/, /qwen/, /llama/, /gemma|mistral|deepseek|kimi/];
+/** El JSON que el proveedor botó por no calzar exacto con el esquema, o null si venía cortado o no era un objeto. */
+function casiBueno(cuerpo) {
+    try { const e = JSON.parse(cuerpo).error; if (e?.code !== 'json_validate_failed') return null; const o = JSON.parse(e.failed_generation); return o && typeof o === 'object' && !Array.isArray(o) ? JSON.stringify(o) : null; } catch (_) { return null; }
+}
 async function descubrir(key, vision = false) {
     const d = descubiertos[vision ? 'vision' : 'texto'];
     if (d.t > Date.now() - 3600e3) return d.ids;
@@ -204,7 +208,11 @@ async function completar({ mensajes, herramientas, maxTokens = 900, temperatura 
             });
             liberar(c, estimado, false); contado = true; sincronizar(c, r.headers);
             if (!r.ok) {
-                const cuerpo = (await r.text().catch(() => '')).slice(0, 2000);
+                const entero = await r.text().catch(() => ''), cuerpo = entero.slice(0, 2000);
+                // Con esquema, el proveedor a veces rechaza un JSON bueno por un detalle (un «titulo» de más, probado el 26 dic 2026) y lo
+                // devuelve en failed_generation: se aprovecha, porque quien pide con esquema revisa y limpia cada dato por su cuenta.
+                const casi = esquema && r.status === 400 && casiBueno(entero);
+                if (casi) { salud.ok++; salud.ultimoOk = new Date(); salud.ultimoModelo = model; salud.ms = Date.now() - t0; return { mensaje: { role: 'assistant', content: casi }, modelo: model, tokens: 0, uso: { entrada: Math.ceil(JSON.stringify(mensajes).length / 3.6), salida: Math.ceil(casi.length / 2.6) }, rescatado: true }; }
                 const tipo = tipoHttp(r.status, cuerpo);
                 fallo(tipo, model, r.status, codigoSeguro(cuerpo));
                 if (tipo === 'autenticacion') { claveRechazadaHasta = Date.now() + 60e3; return null; }   // la clave falla igual en todos

@@ -12,13 +12,13 @@ const BLOQUES = {
   linea: bloque('linea', { titulo: SN, momentos: lista(obj({ cuando: S, que: S })) }),
   tabla: bloque('tabla', { titulo: SN, columnas: lista(S), filas: lista(lista(S)) }),
   barras: bloque('barras', { titulo: S, unidad: S, barras: lista(obj({ nombre: S, valor: N })) }),
-  cifras: bloque('cifras', { cifras: lista(obj({ valor: S, que: S })) }),
-  formula: bloque('formula', { formula: S, se_lee: S, explica: SN }),
+  cifras: bloque('cifras', { titulo: SN, cifras: lista(obj({ valor: S, que: S })) }),
+  formula: bloque('formula', { titulo: SN, formula: S, se_lee: S, explica: SN }),
   cuentas: bloque('cuentas', { titulo: SN, moneda: { type: 'string', enum: ['COP', 'USD', 'EUR', 'MXN', 'PEN', 'CLP', 'ARS'] }, items: lista(obj({ que: S, cantidad: N, precio: N })), descuento_pct: NN, iva_pct: NN, nota: SN }),
   preguntas: bloque('preguntas', { titulo: SN, preguntas: lista(obj({ pregunta: S, opciones: lista(S), correcta: { type: 'integer' }, porque: S })) }),
-  evento: bloque('evento', { fecha: SN, hora: SN, lugar: SN, nota: SN }),
+  evento: bloque('evento', { titulo: SN, fecha: SN, hora: SN, lugar: SN, nota: SN }),
   marcar: bloque('marcar', { titulo: SN, cosas: lista(S) }),
-  nota: bloque('nota', { texto: S }),
+  nota: bloque('nota', { titulo: SN, texto: S }),
 };
 const COLORES = ['ambar', 'azul', 'verde', 'coral', 'violeta'];
 const ESQUEMA = obj({
