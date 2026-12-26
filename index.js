@@ -262,10 +262,10 @@ const generalLimiter = rateLimit({
         if (t && t.length > 20) { try { return 'u:' + jwt.verify(t, JWT_SECRET).usuario; } catch (_) {} }
         return req.ip;
     },
-    // Un mensaje corto al chat de Nexa se lee antes de rechazarlo: si es de ayuda, se contesta (ver «req.limitado»)
+    // Un mensaje corto al chat de Nexa o al tutor de Academy se lee antes de rechazarlo: si es de ayuda, se contesta (ver «req.limitado»)
     handler: (req, res, next) => {
         const largo = Number(req.headers['content-length']);
-        if (req.method === 'POST' && /^\/nexus\/chat\/?$/i.test(req.path) && largo > 0 && largo <= 16384) { req.limitado = true; return next(); }
+        if (req.method === 'POST' && /^\/(?:nexus\/chat|academy\/tutor)\/?$/i.test(req.path) && largo > 0 && largo <= 16384) { req.limitado = true; return next(); }
         res.status(429).json(DEMASIADAS);
     },
     standardHeaders: true,

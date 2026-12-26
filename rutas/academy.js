@@ -520,7 +520,7 @@ function registrar(app, deps) {
         try {
             const b = req.body || {};
             // Respuesta de ayuda de Nexa: antes del curso, el cupo, los límites y la IA (modulos/nexus/ayuda.js)
-            if (Ayuda.contestar({ body: { mensaje: b.pregunta, ayuda: b.ayuda } }, { set: (k, v) => res.set(k, v), json: d => ok(res, d) }, req.usuario)) return;
+            if (Ayuda.contestar({ body: Ayuda.deAcademy(b) }, { set: (k, v) => res.set(k, v), json: d => ok(res, d) }, req.usuario)) return;
             const x = await contexto(req, b.curso);
             if (!x) return err(res, 404, 'Curso no encontrado');
             let leccion = null, modulo = null;
