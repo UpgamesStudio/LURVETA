@@ -61,6 +61,10 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     nota(S.tapar('mi clave es Gato2024 y dile a mamá que ya voy').endsWith('y dile a mamá que ya voy'), 'la otra orden de la frase se queda');
     const igual = ['pon una alarma a las 6:30', 'el código de barras no pasa', 'la clave de sol', 'tu pedido 48291 va en camino', 'nací en el año 2005', 'mi mamá tiene 3 gatos'];
     nota(igual.every(t => S.tapar(t) === t), 'y lo de todos los días no cambia', igual.map(t => S.tapar(t)).join(' | '));
+    // Un solo mensaje no puede trabar el servidor: con las reglas de antes, 40 cifras seguidas y una letra tardaban horas
+    const t0 = Date.now();
+    for (const p of ['mi clave es ', 'pin ', 'el código es ', 'mi contraseña es ']) for (const x of ['1', '1 ', '12-', 'uno ', '1 y ', 'a ']) for (const z of ['a', '', '!']) S.tapar(p + x.repeat(1500) + z);
+    nota(Date.now() - t0 < 3000 && S.tapar('mi clave es ' + '7'.repeat(40)) === 'mi clave es ' + S.TAPADO, 'un número larguísimo no traba el servidor', `${Date.now() - t0} ms`);
     const cod = S.codigos('Tu código de acceso | 482913 | Vence en 5 minutos | Saldo $ 35.000');
     nota(S.tapar('482913', cod) === S.TAPADO && S.tapar('Saldo $ 35.000', cod) === 'Saldo $ 35.000' && !S.codigos('Llega a las 8 con 4 personas').size, 'el código que va en otra pieza de la pantalla también se tapa');
     nota(S.tapar('1482913, 482913 y 4829130', cod) === '1482913, ' + S.TAPADO + ' y 4829130', 'un número más largo que lo contiene no se toca', S.tapar('1482913, 482913 y 4829130', cod));

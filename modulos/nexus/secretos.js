@@ -17,7 +17,8 @@ function esTarjeta(n) {
 // Las mismas reglas de la app (Limites.java), para que lo que tapa una lo tape la otra
 const NOMBRE = String.raw`(?:contrase(?:ñ|n)as?|claves?|pin|cvv|cvc|password|token|otp|c[oó]digo\s+(?:de\s+)?(?:verificaci[oó]n|seguridad|acceso|whatsapp|banco|sms))`;
 const CODIGO = String.raw`(?:c[oó]digos?(?!\s+(?:postal|de\s+barras|de\s+[aá]rea|de\s+pa[ií]s|qr|de\s+descuento|promocional|fuente|penal|civil|de\s+tr[aá]nsito|de\s+polic[ií]a|de\s+vestir)))`;
-const CIFRA = String.raw`(?:\d+|(?:cero|un[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil|dieci\p{L}+|veinti\p{L}+|\p{L}+cient[oa]s|quinient[oa]s)(?![\p{L}\d]))`;
+// «(?!\d)»: cada número se toma entero. Sin eso, «clave es 111…1a» se partía de todas las formas posibles y trababa el servidor
+const CIFRA = String.raw`(?:\d+(?!\d)|(?:cero|un[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil|dieci\p{L}+|veinti\p{L}+|\p{L}+cient[oa]s|quinient[oa]s)(?![\p{L}\d]))`;
 const CIFRAS = String.raw`${CIFRA}(?:[\s,\-]*(?:y\s+)?${CIFRA})*`;
 const ENTRE = String.raw`(?:\s+\p{L}{1,20}|\s+wi-fi){0,5}?\s*(?:(?<=\s)(?:es|son|era|fue)(?=\s)|:|=)\s*`;
 // «Mi clave es el 1234», «el código es uno dos tres cuatro», «el PIN es 4 8 2 1»
