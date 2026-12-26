@@ -269,33 +269,36 @@ final class LurvetaNexa {
         return s;
     }
     /** Al arrancar el servicio: si estaban encendidos, siguen. */
-    void arrancar() { programar(20000); }
+    void arrancar() { cuenta(); programar(20000); }
     void parar() { ui.removeCallbacks(sondeo); }
     private void programar(long ms) { ui.removeCallbacks(sondeo); ui.postDelayed(sondeo, ms); }
+    private String cuenta() { return cuenta(m, quedan); }
+    /** Lo llama Ajustes.sesion antes de guardar otra: así se sabe si al actualizar había una sesión abierta, aunque entren enseguida. */
+    static void antesDeEntrar(android.content.Context c) { cuenta(c, new AvisosLurveta()); }
     /**
      * La huella de la cuenta abierta. Si entró otra, los avisos quedan como ella los tenía (apagados si es nueva) y se cuentan desde ahora: ni lo que
-     * faltaba de la anterior, ni de golpe todo lo que le llegó a esta mientras no estaba.
+     * faltaba de la anterior, ni de golpe todo lo que le llegó a esta mientras no estaba. Cerrar la sesión borra el usuario y la sesión; una sesión
+     * que no se pudo leer un momento conserva el usuario, y esa no cuenta como cerrada.
      */
-    private String cuenta() {
-        final android.content.SharedPreferences p = m.getSharedPreferences("nexa_lurveta", android.content.Context.MODE_PRIVATE);
-        String u = Ajustes.usuario(m).trim().toLowerCase(java.util.Locale.ROOT);
-        if (u.isEmpty()) return p.getString("de", "");
-        String de = Integer.toHexString(("lurveta|" + u).hashCode());
-        synchronized (quedan) {
-            Boolean voz = quedan.entra(de, Ajustes.lurvetaVoz(m), new AvisosLurveta.Guardado() {
-                @Override public String lee(String que) { return p.getString(que, ""); }
-                @Override public void pon(String que, String vale) { p.edit().putString(que, vale).apply(); }
-            });
-            if (voz != null) { Ajustes.lurvetaVoz(m, voz); Ajustes.lurvetaCursor(m, System.currentTimeMillis()); Registro.i(TAG, "lurveta: entró otra cuenta; sus avisos " + (voz ? "siguen prendidos" : "están apagados")); }
+    private static synchronized String cuenta(final android.content.Context c, AvisosLurveta quedan) {
+        final android.content.SharedPreferences p = c.getApplicationContext().getSharedPreferences("nexa_lurveta", android.content.Context.MODE_PRIVATE);
+        String u = Ajustes.usuario(c).trim().toLowerCase(java.util.Locale.ROOT), de = u.isEmpty() ? "" : Integer.toHexString(("lurveta|" + u).hashCode());
+        boolean antes = Ajustes.lurvetaVoz(c);
+        Boolean voz = quedan.entra(de, antes, new AvisosLurveta.Guardado() {
+            @Override public String lee(String que) { return p.getString(que, ""); }
+            @Override public void pon(String que, String vale) { p.edit().putString(que, vale).apply(); }
+        });
+        if (voz != null) {
+            Ajustes.lurvetaVoz(c, voz); Ajustes.lurvetaCursor(c, System.currentTimeMillis());
+            if (!de.isEmpty() || antes) Registro.i(TAG, de.isEmpty() ? "lurveta: no hay sesión abierta; los avisos quedan apagados" : "lurveta: entró otra cuenta; sus avisos " + (voz ? "siguen prendidos" : "están apagados"));
         }
         return de;
     }
     private final Runnable sondeo = new Runnable() {
         @Override public void run() {
             programar(CADA);
-            if (Ajustes.token(m).isEmpty()) return;
             final String de = cuenta();
-            if (!Ajustes.lurvetaVoz(m)) return;
+            if (Ajustes.token(m).isEmpty() || !Ajustes.lurvetaVoz(m)) return;
             final long desde = Ajustes.lurvetaCursor(m), pedido = SystemClock.elapsedRealtime();
             new Thread(() -> {
                 try {
@@ -303,7 +306,7 @@ final class LurvetaNexa {
                     final List<String[]> l = nuevos(r.optJSONArray("avisos"), true);
                     final long hasta = r.optLong("cursor");
                     if (l.isEmpty()) {      // nada por decir: lo que venía ya lo leyó. Si mientras tanto se dijeron, el cursor ya es otro
-                        synchronized (quedan) { if (hasta > 0 && vigente(de) && Ajustes.lurvetaCursor(m) == desde) Ajustes.lurvetaCursor(m, hasta); }
+                        if (hasta > 0 && vigente(de)) synchronized (quedan) { if (Ajustes.lurvetaCursor(m) == desde) Ajustes.lurvetaCursor(m, hasta); }
                         return;
                     }
                     String van = desde + "|" + hasta + "|" + l.size();
@@ -317,8 +320,8 @@ final class LurvetaNexa {
     private boolean vigente(String de) { return !Ajustes.token(m).isEmpty() && de.equals(cuenta()) && Ajustes.lurvetaVoz(m); }
     /** true si ya no hay nada que esperar con este grupo. */
     private boolean decirQuedan(List<String[]> l, long desde, long hasta, long pedido, String de) {
+        boolean sigue = vigente(de);           // antes de tomar `quedan`: por dentro toma otra llave. Si la cuenta cambia, cambia el cursor
         synchronized (quedan) {
-            boolean sigue = vigente(de);
             switch (quedan.paso(desde, Ajustes.lurvetaCursor(m), sigue, m.enUnaLlamada(), m.bloqueado(), SystemClock.elapsedRealtime() - pedido)) {
                 case SOLTAR: return true;
                 case ESPERAR: return false;
