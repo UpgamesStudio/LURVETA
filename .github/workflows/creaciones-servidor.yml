@@ -52,6 +52,10 @@ jobs:
       - run: node test/nexaPremium.test.js
       - run: node test/nexaPantalla.test.js
       - run: node test/nexaApp06.test.js
+      # La app 0.6 con lo que se enciende el día de la salida
+      - run: node test/nexaApp06.test.js
+        env:
+          DIA_SALIDA: '1'
       - run: node test/nexaCuenta.test.js
       - run: node test/nexus.test.js
       - run: node test/academy.test.js
@@ -59,6 +63,7 @@ jobs:
       - run: node test/casa.test.js
       # Cada función de los planes contra el servidor entero, y las que miran quién puede usarla
       - run: node test/nexaPlanesReal.test.js
+      - run: node test/nexaSalida.test.js
       - run: node test/nexaPlanApp.test.js
       - run: node test/nexaCreador.test.js
       - run: node test/nexaVarios.test.js
