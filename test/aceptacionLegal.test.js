@@ -98,13 +98,16 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         try { req.userTokenData = jwt.verify(tokenDePeticion(req), secreto); req.usuario = req.userTokenData.usuario; next(); }
         catch (_) { res.status(401).json({ success: false, code: 'TOKEN_INVALID' }); }
     };
-    const { Modelo } = require('../rutas/legal').registrar(app, { verificarToken, tokenDePeticion, mongoose, logger: { error() {} } });
+    // Cada cuenta con su identificador, como en la base: los primeros 8 dígitos son la fecha de creación
+    let serie = 0; const cuentas = new Map(), idDeHace = dias => Math.floor((Date.now() - dias * 864e5) / 1000).toString(16).padStart(8, '0') + String(++serie).padStart(16, '0');
+    const idDe = u => cuentas.get(u) || cuentas.set(u, idDeHace(1)).get(u);
+    const { Modelo } = require('../rutas/legal').registrar(app, { verificarToken, tokenDePeticion, cuentaDe: async u => cuentas.has(u) ? { _id: cuentas.get(u) } : null, mongoose, logger: { error() {} } });
     await Modelo.init();
     const server = app.listen(0); await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}`;
     const pedir = (token, metodo = 'GET', cuerpo) => fetch(`${base}/legal/aceptacion`, { method: metodo, headers: { 'Content-Type': 'application/json', 'User-Agent': 'prueba/1.0', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: cuerpo && JSON.stringify(cuerpo) })
         .then(async r => ({ status: r.status, d: await r.json(), cc: r.headers.get('cache-control') }));
-    const sesion = (usuario, extra = {}) => jwt.sign({ usuario, ...extra }, secreto, { expiresIn: '1h' });
+    const sesion = (usuario, extra = {}) => jwt.sign({ usuario, uid: idDe(usuario), ...extra }, secreto, { expiresIn: '1h' });
 
     try {
         const t1 = sesion('ana', { n: 1 });
@@ -152,7 +155,7 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             assert.equal((await pedir(sesion('caro'))).d.aceptada, false);
         });
         await test('quien aceptó una versión anterior vuelve a aceptar, y se sabe cuál fue', async () => {
-            const vieja = (version, dias) => ({ usuario: 'dani', version, terminos: '9', privacidad: '4', sesion: 'x' + dias, fecha: new Date(Date.now() - dias * 864e5) });
+            const vieja = (version, dias) => ({ usuario: 'dani', version, terminos: '9', privacidad: '4', sesion: 'x' + dias, uid: idDe('dani'), fecha: new Date(Date.now() - dias * 864e5) });
             await Modelo.create([vieja('T9.1-P4.6', 40), vieja('T9.2-P4.7', 9)]);
             const t = sesion('dani'), r = await pedir(t);
             assert.deepEqual([r.d.aceptada, r.d.enSesion, r.d.anterior, r.d.fecha], [false, false, 'T9.2-P4.7', null]);
@@ -160,11 +163,41 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             const d = (await pedir(sesion('dani', { n: 2 }))).d; assert.deepEqual([d.aceptada, d.anterior], [true, null]);
             assert.equal(await Modelo.countDocuments({ usuario: 'dani' }), 3, 'las constancias viejas se quedan');
         });
-        await test('un nombre que fue de otra cuenta, ya eliminada, empieza de cero', async () => {
-            const uid = hace => Math.floor((Date.now() - hace * 864e5) / 1000).toString(16).padStart(8, '0') + '0'.repeat(16);
-            await Modelo.create({ usuario: 'eva', version: Version.VERSION, terminos: '9', privacidad: '4', sesion: 'vieja', fecha: new Date(Date.now() - 100 * 864e5) });
-            assert.equal((await pedir(sesion('eva', { uid: uid(200) }))).d.aceptada, true, 'la cuenta que aceptó');
-            const n = (await pedir(sesion('eva', { uid: uid(1) }))).d; assert.deepEqual([n.aceptada, n.anterior], [false, null], 'la cuenta nueva con ese nombre');
+        await test('un nombre que fue de otra cuenta no trae lo que aceptó esa, aunque la nueva dueña sea más vieja', async () => {
+            const primera = sesion('eva'), acepta = { version: Version.VERSION, acepto: true }; await pedir(primera, 'POST', acepta);
+            const suya = await Modelo.findOne({ usuario: 'eva' }).lean(); assert.equal(suya.uid, idDe('eva'), 'la constancia dice de qué cuenta es');
+            assert.equal((await pedir(sesion('eva', { n: 2 }))).d.aceptada, true);
+            for (const dias of [900, 0]) {   // eliminan la cuenta de eva y el nombre lo toma otra: una vieja que se renombra, o una nueva
+                const otra = sesion('eva', { uid: idDeHace(dias), n: dias }), d = (await pedir(otra)).d;
+                assert.deepEqual([d.aceptada, d.enSesion, d.anterior], [false, false, null], `cuenta de hace ${dias} días`);
+                await pedir(otra, 'POST', acepta); assert.equal((await pedir(otra)).d.aceptada, true, 'y puede aceptar la suya');
+            }
+            assert.deepEqual(await Modelo.findOne({ _id: suya._id }).lean(), suya, 'la de antes se conserva igual');
+        });
+        await test('al cambiar de nombre, lo aceptado sigue con su cuenta', async () => {
+            const uid = idDe('gema'); await pedir(sesion('gema'), 'POST', { version: Version.VERSION, acepto: true });
+            await Modelo.updateMany({ usuario: 'gema' }, { $set: { usuario: 'gema2' } });   // lo que hace el cambio de nombre
+            assert.equal((await pedir(sesion('gema2', { uid }))).d.aceptada, true);
+            assert.equal((await pedir(sesion('gema', { uid: idDeHace(500) }))).d.aceptada, false, 'quien tome el nombre libre no');
+        });
+        await test('un pase viejo sin identificador: se busca el de la cuenta, y sin cuenta no se supone nada', async () => {
+            idDe('hugo'); await pedir(sesion('hugo'), 'POST', { version: Version.VERSION, acepto: true });
+            assert.equal((await pedir(sesion('hugo', { uid: undefined, n: 2 }))).d.aceptada, true);
+            const raro = jwt.sign({ usuario: 'nadie' }, secreto, { expiresIn: '1h' }); assert.equal((await pedir(raro)).d.aceptada, false);
+        });
+        await test('las constancias de antes, sin identificador: cada cuenta conserva la suya y nadie hereda una ajena', async () => {
+            const hace = dias => new Date(Date.now() - dias * 864e5), vieja = (usuario, dias, version = Version.VERSION) => ({ usuario, version, terminos: '9', privacidad: '4', sesion: `v${usuario}${dias}`, fecha: hace(dias) });
+            cuentas.set('iris', idDeHace(300)); cuentas.set('juno', idDeHace(2));
+            await Modelo.insertMany([vieja('iris', 3), vieja('iris', 5, 'T9.2-P4.7'), vieja('juno', 4), vieja('kira', 4)]);   // juno se creó después; kira ya no existe
+            assert.equal((await pedir(sesion('iris'))).d.aceptada, false, 'sin marcar no se supone de quién es');
+            const Usuario = { find: f => ({ select: () => ({ lean: async () => f.usuario.$in.filter(u => cuentas.has(u)).map(u => ({ _id: cuentas.get(u), usuario: u })) }) }) }, antes = await Modelo.countDocuments();
+            assert.deepEqual(await Aceptacion.marcarCuentas(Modelo, Usuario), { puestas: 2, sinDueno: 2 });
+            assert.equal((await pedir(sesion('iris', { n: 2 }))).d.aceptada, true, 'nadie pierde la suya');
+            assert.equal((await pedir(sesion('juno'))).d.aceptada, false, 'con la duda, se vuelve a pedir');
+            cuentas.set('kira', idDeHace(800));   // una cuenta vieja toma el nombre libre y el servidor se reinicia
+            assert.deepEqual(await Aceptacion.marcarCuentas(Modelo, Usuario), { puestas: 0, sinDueno: 0 }, 'repetirlo no cambia nada');
+            assert.equal((await pedir(sesion('kira'))).d.aceptada, false);
+            assert.equal(await Modelo.countDocuments(), antes, 'no se borra ninguna');
         });
         await test('si no se pudo guardar, no responde bien', async () => {
             const t = sesion('fabio'), original = Modelo.findOneAndUpdate, cuerpo = { version: Version.VERSION, acepto: true };
@@ -196,11 +229,11 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         });
         await test('al activarse la cuenta queda la constancia, con la fecha en que aceptó', async () => {
             const l = { ...Aceptacion.deRegistro({ acepto: true, version: Version.VERSION }), fecha: new Date(Date.now() - 3600e3) };
-            await Aceptacion.guardarRegistro(Modelo, 'nueva', l); await Aceptacion.guardarRegistro(Modelo, 'nueva', { ...l, fecha: new Date() });
+            await Aceptacion.guardarRegistro(Modelo, { _id: idDe('nueva'), usuario: 'nueva' }, l); await Aceptacion.guardarRegistro(Modelo, { _id: idDe('nueva'), usuario: 'nueva' }, { ...l, fecha: new Date() });
             const cs = await Modelo.find({ usuario: 'nueva' }).lean();
-            assert.equal(cs.length, 1); assert.equal(cs[0].sesion, 'registro'); assert.equal(cs[0].origen, 'registro'); assert.equal(cs[0].terminos, Version.TERMINOS);
+            assert.equal(cs.length, 1); assert.deepEqual([cs[0].uid, cs[0].sesion], [idDe('nueva'), `registro:${idDe('nueva')}`]); assert.equal(cs[0].origen, 'registro'); assert.equal(cs[0].terminos, Version.TERMINOS);
             assert.equal(cs[0].fecha.getTime(), l.fecha.getTime());
-            await Aceptacion.guardarRegistro(Modelo, 'vieja', undefined);
+            await Aceptacion.guardarRegistro(Modelo, { _id: idDe('vieja'), usuario: 'vieja' }, undefined);
             assert.equal(await Modelo.countDocuments({ usuario: 'vieja' }), 0);
             const d = (await pedir(sesion('nueva'))).d; assert.deepEqual([d.aceptada, d.enSesion], [true, false], 'la app ya no se lo pide; la biblioteca sí, al entrar');
         });
