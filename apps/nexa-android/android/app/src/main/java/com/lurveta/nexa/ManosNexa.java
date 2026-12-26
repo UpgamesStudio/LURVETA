@@ -1920,13 +1920,28 @@ public class ManosNexa extends AccessibilityService {
         return false;
     }
 
+    /** ¿Hay una pantalla de Nexa en la lista de Android? `foco`: y es la que tiene el foco (su panel no cuenta, va por encima de todo). */
+    private boolean conPantallaPropia(boolean foco) {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || foco && !(w.isActive() && w.isFocused())) continue;
+                AccessibilityNodeInfo x = w.getRoot();
+                if (x != null && propia(x) && !(foco && pequena(w))) return true;
+            }
+        } catch (Exception ignorada) { /* cambiaron mientras se miraba */ }
+        return false;
+    }
+
     /** Qué tiene delante la persona, preguntado una sola vez. `todas`: también las demás apps que se ven (la pantalla partida, una ventana flotante). */
     private int delante(boolean todas) {
         boolean[] calla = { false };
         AccessibilityNodeInfo r = raizDeApp(calla);
         int f = calla[0] ? NO_CONTESTA : r == null ? LIBRE : mira(r);
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        if ((f == NO_CONTESTA || r == null && km != null && !km.isKeyguardLocked()) && (avisoVetada || esVetada(ultimaAppDelante))) return VETADA;      // el nombre ya lo había dicho Android
+        final boolean sinNada = r == null && km != null && !km.isKeyguardLocked();
+        if (f == NO_CONTESTA && (avisoVetada || esVetada(ultimaAppDelante))
+            || sinNada && (avisoVetada || esVetada(ultimaAppDelante) && !conPantallaPropia(true))) return VETADA;      // el nombre ya lo había dicho Android
+        if (sinNada && f == LIBRE && !conPantallaPropia(false)) return NO_CONTESTA;
         if (f != LIBRE) return f;
         // Hay ventanas que Android no pone en la lista: ahí cuenta la última app que avisó que abría una
         if (r != null && avisoVetada && (todas || !enLista(ultimaAppDelante))) return VETADA;
@@ -1951,6 +1966,15 @@ public class ManosNexa extends AccessibilityService {
     boolean vetadaDelante() { return vetadaA(false); }
     /** Lo mismo con todo lo que se ve: para lo que abarca la pantalla entera (captura, foto, deslizar, tocar un punto). */
     private boolean vetadaALaVista() { return vetadaA(true); }
+    /** Lo que abarca la pantalla entera se mira dos veces. */
+    private boolean vetadaDosVeces() {
+        mirandoDelante.incrementAndGet();
+        try {
+            if (vetadaALaVista()) return true;
+            dormir(300);
+            return vetadaALaVista();
+        } finally { mirandoDelante.decrementAndGet(); }
+    }
     private boolean vetadaA(boolean todas) {
         final long fin = SystemClock.uptimeMillis() + ESPERA_DELANTE;
         mirandoDelante.incrementAndGet();
@@ -1992,7 +2016,9 @@ public class ManosNexa extends AccessibilityService {
     private volatile boolean noContesta;             // la última vez que se cerró fue por no saber qué app es
     private final java.util.concurrent.atomic.AtomicInteger mirandoDelante = new java.util.concurrent.atomic.AtomicInteger();      // hay una orden esperando esa respuesta: una emergencia no se pone en su fila
     private static final String NO_SE_CUAL = "Esa app todavía no me contesta. Hasta saber cuál es, no la leo ni la toco. Pídemelo otra vez en un momento.";
-    String avisoDelante() { return noContesta ? NO_SE_CUAL : Vetadas.AVISO; }
+    String avisoDelante() { return noContesta ? NO_SE_CUAL : avisoVeto(); }
+    /** Con una pantalla de Nexa delante se dice también cómo seguir. */
+    private String avisoVeto() { return !avisoVetada && esVetada(ultimaAppDelante) ? Vetadas.AVISO + " Abre otra app o el inicio y te ayudo." : Vetadas.AVISO; }
 
     private Hecho vetoDelante(String tipo) {
         if (!noContesta) return veto(tipo);
@@ -2002,7 +2028,7 @@ public class ManosNexa extends AccessibilityService {
 
     private Hecho veto(String tipo) {
         Registro.i(TAG, "candado: app de banco, de dinero o de claves; no se hace «" + tipo + "»");
-        return new Hecho(tipo, false, Vetadas.AVISO);
+        return new Hecho(tipo, false, avisoVeto());
     }
 
     private static boolean enOtraPantalla(AccessibilityNodeInfo r) {
@@ -2298,7 +2324,7 @@ public class ManosNexa extends AccessibilityService {
         String texto = a.optString("texto");
         // El candado: con una app de banco, de dinero o de claves delante no se lee, no se toca y no se escribe; y nunca se abre una
         boolean entera = "captura".equals(tipo) || "deslizar".equals(tipo) || "tocar".equals(tipo) && a.has("x") && a.has("y");
-        if (EN_PANTALLA.contains(tipo) && (entera ? vetadaALaVista() : vetadaDelante())) return vetoDelante(tipo);
+        if (EN_PANTALLA.contains(tipo) && (entera ? vetadaDosVeces() : vetadaDelante())) return vetoDelante(tipo);
         if ("abrir_app".equals(tipo) && (esVetada(a.optString("paquete")) || Vetadas.nombre(a.optString("app", texto)))) return veto(tipo);
         if ("tocar".equals(tipo) && Vetadas.nombre(texto)) return veto(tipo);
         if (BuildConfig.PUBLICA && nodos != null) { Hecho l = limiteDeLoPensado(a, tipo); if (l != null) return l; }
@@ -2334,6 +2360,7 @@ public class ManosNexa extends AccessibilityService {
                         Hecho l = limiteDeTocar(q, !q.texto.isEmpty() ? q.texto : q.desc);
                         if (l != null) return l;
                     }
+                    if (!puntoLibre()) return vetoDelante(tipo);
                     return toque(a.optInt("x"), a.optInt("y")) ? new Hecho(tipo, true, "Toqué la pantalla") : new Hecho(tipo, false, "No pude tocar la pantalla");
                 }
                 Nodo n = null;
