@@ -71,7 +71,7 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/tienda/catalogo') return json({ success: true, paquetes: [{ id: 'p500', monedas: 250, usd: 5 }, { id: 'p1100', monedas: 550, usd: 11 }, { id: 'p2800', monedas: 1400, usd: 28 }, { id: 'p6000', monedas: 3000, usd: 60 }], planes: [] });
     if (p === '/economia/mi-saldo') return json({ success: true, saldo: 11.6, upcoins: { total: 2480, ganadas: 580, retenidas: 90 }, minRetiroUC: 500, retencion: { dias: 7 }, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: null, juegosElegibles: 2 });
     if (p.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
-    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.3-P4.8' });
+    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.3-P4.8' });
     if (p.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     return json([]);
   });

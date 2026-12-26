@@ -41,7 +41,7 @@ function registrar(app, { verificarToken, Usuario, tienda, paypal, mongoose, rep
     const envolver = fn => async (req, res) => {
         try { await fn(req, res); }
         catch (e) {
-            if (e.status) { if (e.detalle) logger.warn(`[compras] ${e.detalle}`); 
+            if (e.status) { if (e.detalle) logger.warn(`[compras] ${e.detalle}`);
                 // La app muestra la pregunta con sus botones; una versión que no la conozca lee solo el error, y ahí no hay página que recargar
                 const enApp = canalDe(req) === 'publica' || req.body?.canal === 'prueba';
                 return res.status(e.status).json({ success: false, error: enApp && e.pregunta ? e.pregunta.texto.replace(/ ¿.*$/, ' No se te cobró nada.') : e.message, ...(e.code ? { code: e.code } : {}), ...(e.pregunta ? { pregunta: e.pregunta } : {}), ...(e.extra || {}) }); }
