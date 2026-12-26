@@ -63,6 +63,11 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     nota(igual.every(t => S.tapar(t) === t), 'y lo de todos los días no cambia', igual.map(t => S.tapar(t)).join(' | '));
     const cod = S.codigos('Tu código de acceso | 482913 | Vence en 5 minutos | Saldo $ 35.000');
     nota(S.tapar('482913', cod) === S.TAPADO && S.tapar('Saldo $ 35.000', cod) === 'Saldo $ 35.000' && !S.codigos('Llega a las 8 con 4 personas').size, 'el código que va en otra pieza de la pantalla también se tapa');
+    nota(S.tapar('1482913, 482913 y 4829130', cod) === '1482913, ' + S.TAPADO + ' y 4829130', 'un número más largo que lo contiene no se toca', S.tapar('1482913, 482913 y 4829130', cod));
+    const mez = ['Tu código es A7K2P9 y vence hoy', 'la contraseña Firulais2020', 'anota la clave del wifi casa1234 ya'];
+    nota(mez.every(t => !/A7K2P9|Firulais|casa1234/.test(S.tapar(t))), 'los códigos con letras y la clave dicha sin «es» tampoco quedan', mez.map(t => S.tapar(t)).join(' | '));
+    const sin = ['me gusta el CPH2591', 'olvidé la contraseña del correo', 'la clave del éxito es la paciencia'];
+    nota(sin.slice(0, 2).every(t => S.tapar(t) === t), 'y lo que no es una clave sigue igual', sin.map(t => S.tapar(t)).join(' | '));
 
     console.log('\nAsistencia con texto (sin historial)');
     const llm = require('../modulos/nexus/llm'), Asistir = require('../modulos/nexus/asistir'), vistos = [];
