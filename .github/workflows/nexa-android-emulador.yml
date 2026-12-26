@@ -140,6 +140,9 @@ jobs:
           cmake --build "$RUNNER_TEMP/oido-texto" -j 4 > "$RUNNER_TEMP/salida/oido-texto-compila.txt" 2>&1 || { tail -60 "$RUNNER_TEMP/salida/oido-texto-compila.txt"; exit 1; }
           mkdir -p "$A/jniLibs/arm64-v8a" "$A/assets/oido-texto"
           cp "$RUNNER_TEMP/oido-texto/liboido_texto.so" "$A/jniLibs/arm64-v8a/"
+          # Todo dentro de una sola biblioteca: si quedó pidiendo otra .so de whisper o ggml, no abriría en el teléfono
+          R="$(find "$NDK" -name llvm-readelf | head -1)"; "$R" -d "$A/jniLibs/arm64-v8a/liboido_texto.so" | grep NEEDED | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
+          if "$R" -d "$A/jniLibs/arm64-v8a/liboido_texto.so" | grep NEEDED | grep -qiE 'whisper|ggml'; then echo "liboido_texto.so depende de otra biblioteca"; exit 1; fi
           curl -fsSL --retry 3 -o "$A/assets/oido-texto/ggml-base-q5_1.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
           ls -la "$A/jniLibs/arm64-v8a/" "$A/assets/oido-texto/" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
           sha256sum "$A/assets/oido-texto/ggml-base-q5_1.bin" "$A/jniLibs/arm64-v8a/liboido_texto.so" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"

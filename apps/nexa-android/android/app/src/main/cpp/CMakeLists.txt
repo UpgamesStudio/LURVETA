@@ -1,13 +1,13 @@
 # Solo en la rama de medición del segundo paso: whisper.cpp (MIT) se trae en la compilación (no va en el repo) y se compila
 # con el NDK antes de que exista la llave de firma; Gradle solo empaqueta la biblioteca ya hecha (jniLibs)
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14)
 project(oido_texto C CXX)
 set(CMAKE_CXX_STANDARD 17)
 if (NOT WHISPER_DIR)
   set(WHISPER_DIR ${CMAKE_SOURCE_DIR}/whisper.cpp)
 endif()
 set(W ${WHISPER_DIR})
-set(BUILD_SHARED_LIBS OFF)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)   # whisper y ggml van dentro de liboido_texto.so
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
