@@ -1,0 +1,19 @@
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+aviso de @beto: lo dijo sola a los 106 s
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 50 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+miradas al servidor antes de tocar nada: 1
+aviso de @carla: no lo dijo en 190 s
+bloqueado: avisó 1, contó de quién 0
+aviso de @dani: lo dijo sola a los 112 s
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 52 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+aviso de @elena: no lo dijo en 200 s
+✓ sin forzar nada, dice el aviso sola en menos de tres minutos, y una vez
+✓ el celular se reinició de verdad, y Nexa volvió encendida
+✗ tras reiniciar, sin abrir la app, sigue avisando
+✓ tras reiniciar no repite el de antes
+✓ bloqueado: avisa que hay algo, sin decir de quién
+✓ al desbloquear lo dice
+✓ apagados, tras reiniciar siguen apagados
+TRAMO 76p: 6 bien · 1 mal

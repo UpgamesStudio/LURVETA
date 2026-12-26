@@ -1,0 +1,18 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="20" (nada)
+aviso nuevo de @beto
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798305280832: 1
+aviso nuevo de @carla
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798305401017: 1
+GET /nexus/app/version versión="20" (nada)
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798305472168: 0
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798305592779: 0
+aviso nuevo de @dani
+GET /nexus/lurveta/avisos con filtros
+GET /nexus/lurveta/avisos desde 1798305713095: 1
+aviso nuevo de @elena
+GET /nexus/app/version versión="20" (nada)

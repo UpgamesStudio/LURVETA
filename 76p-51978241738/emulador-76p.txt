@@ -1,0 +1,106 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 17:12 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADHCaH0vqTIkbKZh7ps3sidyPuXFQVkDyrfc1eNEj6RjZV55u6TGVabahI8rKxZyemp52GtC9a1WnA6w7Jy1IwI6v2sepdsr0kQLhUMXyFi7Hqia7iIp6LlBvyOAMMqez92wBkHkqwZsx7U59nlWpgt2JYNoTFTAWc8deYkChABl/DzJ1F39ZM1vFj7tymjMHxJHohWTb9iJwVjcpKGj4nLeiDqaGDzxjPptrTVIpumCJZ6+62rEs8/e8dA2gqOq2CWtw2dp1Lk+bWVziL15u25MCIRVbOCzePe6WpnCUc+w5bUZUGLFYKSglAHIFavIEM0kDEEeze1JgkeT3v8hnnSL2xe/oJU+xP2kzaSB0YnItrRMDkyXB3WJUtc3MBp6pRzDBC1cV3xv34yR6CwkILqYJN01xqzeGa39GQ3kGZ7CSKeg2yNBQgpR+ELWD4s6+W5bkGc2RwUdIHgKeYthCzfKXdUz3xfdDdalI2Qn/dEOdNEsPnQFsIK/rGb0VlhN6dLyQqZK8LIwnUMewquMOVpy+7X2oc7bxIOPUN6wwk1gfttE6Cxa/CLmG5U3GB7FuaIk2ZaeTBjxpx0txmIXljO0m/KM+4jgsz+zI06EZl2BtSH9WFFou4Hil9dan5lv+fzNqzpO0D5HdujiDZVumzL3Ls6fTRldJlG/r/ojY/0MqyTEXwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f35ecc01000 as it is in the protected range from 0x7f354cc00000 to 0x7f35ece00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37304 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+=== AVISOS A SU HORA ===
+aviso de @beto: lo dijo sola a los 106 s
+12-26 12:14:40.832  3855  3997 I ManosNexa: paso: Listo, te digo en voz alta los comentarios, mensajes, seguidores y descargas de Lurveta. Reviso cada dos minutos, hasta que me digas «ya no me avises de Lurveta».
+12-26 12:14:40.834  3855  3997 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 12:14:41.022  3855  3855 I ManosNexa: panel: dice «Listo, te digo en voz alta los comentarios, mensajes, seguidores y descargas de Lurveta. Reviso cada dos minutos, hasta que me digas «ya no me avises de Lurveta».»
+12-26 12:14:48.137  3855  3855 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-26 12:16:40.897  3855  7088 I ManosNexa: lurveta: 1 aviso(s) para decir
+12-26 12:16:41.628  3855  3855 I ManosNexa: panel: dice «@beto comentó en «Musicor».»
+--- ANTES DE REINICIAR ---
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 50 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+miradas al servidor antes de tocar nada: 1
+aviso de @carla: no lo dijo en 190 s
+12-26 12:17:52.029  1573  3963 I ManosNexa: lurveta: 1 aviso(s) para decir
+--- TRAS REINICIAR ---
+bloqueado: avisó 1, contó de quién 0
+aviso de @dani: lo dijo sola a los 112 s
+12-26 12:23:53.908  1573  5850 I ManosNexa: lurveta: 1 aviso(s) para decir
+12-26 12:23:54.617  1573  1573 I ManosNexa: panel: dice «Te llegó algo de Lurveta. Desbloquea y te lo digo.»
+12-26 12:24:06.920  1573  1573 I ManosNexa: panel: dice «@dani comentó en «Musicor».»
+--- BLOQUEADO ---
+12-26 12:24:17.347  1573  2195 I ManosNexa: paso: Listo, ya no te digo los avisos de Lurveta.
+12-26 12:24:17.348  1573  2195 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 12:24:17.405  1573  1573 I ManosNexa: panel: dice «Listo, ya no te digo los avisos de Lurveta.»
+12-26 12:24:23.140  1573  1573 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- LOS APAGA ---
+hora del celular: 2026-12-26 (estaba en «America/Bogota»)
+reinició: lleva 52 s encendido, accesibilidad: com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+aviso de @elena: no lo dijo en 200 s
+--- APAGADOS TRAS REINICIAR ---
+aviso nuevo de @beto
+GET /nexus/lurveta/avisos desde 1798305280832: 1
+aviso nuevo de @carla
+GET /nexus/lurveta/avisos desde 1798305401017: 1
+GET /nexus/lurveta/avisos desde 1798305472168: 0
+GET /nexus/lurveta/avisos desde 1798305592779: 0
+aviso nuevo de @dani
+GET /nexus/lurveta/avisos desde 1798305713095: 1
+aviso nuevo de @elena
+--- EL SERVIDOR ---
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
