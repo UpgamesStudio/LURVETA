@@ -64,7 +64,7 @@ const groq = http.createServer((req, res) => {
     const llm = require('../modulos/nexus/llm'), pasa = ms => { salto += ms; };
     pasa(20e3); modo = 'dia';
     r = await charla('gratis'); u = await ver('gratis');
-    nota(r.c === 200 && r.b.limitada && r.b.sinCupo === 'dia' && /se me acabó la inteligencia artificial\. Es el límite de todo Lurveta, no el tuyo, y no te desconté nada\. Llamar/.test(r.b.texto), 'el chat del teléfono lo dice claro', JSON.stringify(r.b));
+    nota(r.c === 200 && r.b.limitada && r.b.sinCupo === 'dia' && /se me acabó la inteligencia artificial\. Es el límite de todo Lurveta, no el tuyo, y no te desconté nada\. Prueba más tarde\. Llamar/.test(r.b.texto), 'el chat del teléfono lo dice claro', JSON.stringify(r.b));
     nota(llamadas === 3 && (u.iaUso?.usados || 0) === 0, 'cada modelo se prueba una sola vez y no se gasta el mensaje', String(llamadas));
     r = await charla('gratis');
     nota(r.b.sinCupo === 'dia' && llamadas === 0, 'el siguiente mensaje ni llama al proveedor', String(llamadas));

@@ -912,10 +912,12 @@ const RegistroPendiente = mongoose.model('RegistroPendiente', new mongoose.Schem
     password: { type: String, required: true },
     registrationIP: String,
     referido: String,
+    legal: { type: Object, default: undefined },   // qué versión de los Términos y la Privacidad aceptó, y cuándo
     tokenHash: { type: String, required: true, unique: true },
     vence: { type: Date, required: true, expires: 0 },
 }));
 
+const AceptacionLegal = require('./modulos/aceptacionLegal');
 function buscarRegistro(token) {
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return null;
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -923,8 +925,9 @@ function buscarRegistro(token) {
 }
 
 async function activarRegistro(pendiente) {
-    const { usuario, email, password, registrationIP, referido, _id } = pendiente;
+    const { usuario, email, password, registrationIP, referido, legal, _id } = pendiente;
     const cuenta = await Usuario.create({ usuario, email, password, registrationIP, emailVerificado: true });
+    await AceptacionLegal.guardarRegistro(AceptacionLegal.modelo(mongoose), usuario, legal).catch(e => logger.error(`[legal] constancia del registro: ${e.name}`));
     await RegistroPendiente.deleteOne({ _id }).catch(() => {});
     if (referido) {
         await Referidos.alRegistrar(Usuario, usuario, referido, registrationIP).catch(() => {});

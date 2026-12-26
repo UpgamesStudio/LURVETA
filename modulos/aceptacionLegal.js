@@ -4,6 +4,9 @@
  * Una cuenta acepta en cada inicio de sesión: la constancia guarda la cuenta, la sesión
  * (huella SHA-256 del token con el que se aceptó, nunca el token), la versión, la fecha,
  * la IP y el navegador. Repetir la aceptación en la misma sesión no reemplaza la primera.
+ *
+ * Quien crea una cuenta también acepta en ese momento: queda una constancia con sesion «registro» y la fecha en que tocó
+ * «Crear cuenta», no la de cuando confirmó el correo. Al entrar, la biblioteca se lo vuelve a pedir como a todos.
  */
 'use strict';
 
@@ -66,4 +69,16 @@ async function deLaCuenta(Modelo, usuario, uid) {
     return { vigente: vigente?.fecha || null, anterior: vigente ? null : (await ultima({ $ne: Version.VERSION }))?.version || null };
 }
 
-module.exports = { huella, modelo, buscar, registrar, deLaCuenta, Version };
+/** Lo que manda el formulario de registro → la aceptación por guardar, o null si no aceptó. La versión es la que vio la persona. */
+function deRegistro(b, { ip = '', navegador = '' } = {}) {
+    const v = b?.acepto === true && typeof b.version === 'string' && /^T(\d{1,3}\.\d{1,3})-P(\d{1,3}\.\d{1,3})$/.exec(b.version);
+    return v ? { version: v[0], terminos: v[1], privacidad: v[2], fecha: new Date(), ip: String(ip || '').slice(0, 64), navegador: String(navegador || '').slice(0, 300) } : null;
+}
+/** La cuenta quedó activa: su aceptación pasa a constancia (repetirla no crea otra). */
+async function guardarRegistro(Modelo, usuario, legal) {
+    if (!legal?.version) return;   // alta pedida antes de este cambio: la pide la biblioteca al entrar
+    const { version, ...datos } = legal;
+    await Modelo.updateOne({ usuario, sesion: 'registro', version }, { $setOnInsert: { ...datos, origen: 'registro' } }, { upsert: true });
+}
+
+module.exports = { huella, modelo, buscar, registrar, deLaCuenta, deRegistro, guardarRegistro, Version };

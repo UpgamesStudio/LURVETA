@@ -28,6 +28,7 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
         assert.match(leer('public/politica-privacidad.html'), new RegExp(`<span>Versión ${Version.PRIVACIDAD.replace('.', '\\.')}</span>`));
         const cliente = /const TERMINOS_VERSION = '([^']+)'/.exec(leer('public/js/11-bienvenida.js'))?.[1];
         assert.equal(cliente, Version.VERSION);
+        assert.equal(/const TERMINOS_VERSION = '([^']+)'/.exec(leer('login.html'))?.[1], Version.VERSION, 'login.html al día');
         assert.ok(leer('public/script.js').includes(`const TERMINOS_VERSION = '${Version.VERSION}'`), 'script.js al día');
     });
 
@@ -144,6 +145,30 @@ async function test(n, fn) { try { await fn(); passed++; console.log(`  ✓ ${n}
             for (const x of ['terminos_condiciones.html', 'politica-privacidad.html']) assert.ok(leer('public/' + x).includes(d.contacto), 'el mismo correo de los documentos');
             assert.equal((await con('POST', { version: d.version, acepto: true })).success, true);
             assert.equal((await Modelo.findOne({ usuario: 'ciega' }).lean()).origen, 'app Nexa 20');
+        });
+        await test('crear la cuenta exige aceptar, y no vale cualquier cosa', () => {
+            for (const b of [undefined, null, {}, { acepto: true }, { acepto: 'true', version: Version.VERSION }, { acepto: false, version: Version.VERSION }, { acepto: true, version: { $ne: '' } }, { acepto: true, version: 'T9.3-P4.8<x>' }]) assert.equal(Aceptacion.deRegistro(b), null, JSON.stringify(b));
+            const l = Aceptacion.deRegistro({ acepto: true, version: Version.VERSION }, { ip: '1.2.3.4', navegador: 'prueba/1.0' });
+            assert.deepEqual([l.version, l.terminos, l.privacidad, l.ip, l.navegador], [Version.VERSION, Version.TERMINOS, Version.PRIVACIDAD, '1.2.3.4', 'prueba/1.0']);
+            const html = leer('login.html'), nota = /id="lg-legal">([\s\S]*?)<\/div>/.exec(html)?.[1] || '';
+            assert.ok(/Al crear tu cuenta aceptas/.test(nota) && nota.includes('terminos_condiciones.html') && nota.includes('politica-privacidad.html') && /18 años/.test(nota), 'la pantalla dice qué se acepta, con los dos enlaces');
+            assert.ok(html.includes('legal: { acepto: true, version: TERMINOS_VERSION }'), 'y el formulario lo manda');
+        });
+        await test('al activarse la cuenta queda la constancia, con la fecha en que aceptó', async () => {
+            const l = { ...Aceptacion.deRegistro({ acepto: true, version: Version.VERSION }), fecha: new Date(Date.now() - 3600e3) };
+            await Aceptacion.guardarRegistro(Modelo, 'nueva', l); await Aceptacion.guardarRegistro(Modelo, 'nueva', { ...l, fecha: new Date() });
+            const cs = await Modelo.find({ usuario: 'nueva' }).lean();
+            assert.equal(cs.length, 1); assert.equal(cs[0].sesion, 'registro'); assert.equal(cs[0].origen, 'registro'); assert.equal(cs[0].terminos, Version.TERMINOS);
+            assert.equal(cs[0].fecha.getTime(), l.fecha.getTime());
+            await Aceptacion.guardarRegistro(Modelo, 'vieja', undefined);
+            assert.equal(await Modelo.countDocuments({ usuario: 'vieja' }), 0);
+            assert.equal((await pedir(sesion('nueva'))).d.aceptada, false, 'la biblioteca igual se lo pide al entrar');
+        });
+        await test('con una versión nueva, a quien ya había aceptado se le pide otra vez y queda la anterior', async () => {
+            const t = sesion('mudanza'); await Modelo.create({ usuario: 'mudanza', version: 'T9.2-P4.7', terminos: '9.2', privacidad: '4.7', sesion: Aceptacion.huella(t), fecha: new Date(0) });
+            assert.equal((await pedir(t)).d.aceptada, false);
+            await pedir(t, 'POST', { version: Version.VERSION, acepto: true });
+            assert.deepEqual((await Modelo.find({ usuario: 'mudanza' }).sort({ fecha: 1 }).lean()).map(c => c.version), ['T9.2-P4.7', Version.VERSION]);
         });
     } finally {
         server.close();
