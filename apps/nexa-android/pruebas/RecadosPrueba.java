@@ -191,6 +191,16 @@ public class RecadosPrueba {
         dicta("dile a Nati que la llamo mañana y que buenas noches", "Te llamo mañana y buenas noches");
         dicta("dile a Nati que lo siento y que la quiero", "Lo siento y te quiero");
         dicta("dile a Nati que la quiero pero que estoy ocupado", "Te quiero pero que estoy ocupado");
+        // El nombre es solo el nombre: ni «un mensaje» ni lo que sigue
+        varias(w("contacto", "Nati", "texto", "ya voy"), "mándale a Nati un mensaje que diga ya voy", "mándale a Nati un mensaje que diga que ya voy", "envíale a mi Nati un mensajito diciendo que ya voy", "escríbele a Nati un texto: ya voy", "manda a Nati un recado que ya voy");
+        es("mándale a Nati un whatsapp que diga ya voy", w("contacto", "Nati", "app", "whatsapp", "texto", "ya voy"));
+        es("mándale a Nati un mensaje por whatsapp business que diga ya voy", w("contacto", "Nati", "app", "whatsapp business", "texto", "ya voy"));
+        es("escríbele a Nati así: ya voy", w("contacto", "Nati", "texto", "ya voy", "literal", "si"));
+        es("dile a Nati así te quiero mucho", w("contacto", "Nati", "texto", "te quiero mucho", "literal", "si"));
+        es("mándale a Nati que diga así: ya voy", w("contacto", "Nati", "texto", "ya voy", "literal", "si"));
+        dicta("dile a mamita que ya voy así no más", "Ya voy así no más");
+        dicta("dile a Nati que me quedó así de grande", "Me quedó así de grande");
+        dicta("dile a Nati que lo hice tal cual me dijo mi papá", "Lo hice tal cual me dijo mi papá");
         System.out.println("Recados: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }
