@@ -30,6 +30,26 @@ final class DeUsted {
     /** Un verbo de orden, de tú o de usted y con lo que se le pega («préndame», «avísele»). Sin los que también nombran sitios. */
     static final String ORDEN;
     static { java.util.Set<String> s = new java.util.TreeSet<>(V.keySet()); s.addAll(V.values()); s.removeAll(java.util.Arrays.asList("calle", "calla", "para", "pare", "suba", "da", "de", "di")); ORDEN = "(?:" + String.join("|", s) + ")(?:mel[ao]s?|sel[ao]s?|me|le|les|lo|la|los|las)?|(?:suba|de|di|da|pare|calle)(?:me|le|les|lo|la|los|las)"; }
+    /** Otras maneras de pedir lo mismo, pasadas a la que Ordenes entiende. Solo cambia el comienzo o el enganche, nunca lo que se le dice a alguien. */
+    static String comun(String t0) {
+        if (t0 == null) return null; String t = t0.trim().replaceAll("\\s+", " "), l = Encargos.igual(t); Matcher m; if (l.length() != t.length()) return t0;
+        String antes = ""; if ((m = Pattern.compile("^(?:(?:nexa|oye|oiga|parce|por favor|porfa)[ ,]+)+").matcher(l)).find()) { antes = t.substring(0, m.end()); t = t.substring(m.end()); l = l.substring(m.end()); }
+        String r = null;
+        // «Mándale un mensaje a Nati diciéndole que me espere»
+        if ((m = Pattern.compile("^((?:manda|escribe|envia|pon|deja|mande|escriba|envie|ponga|deje)(?:le|les)? (?:un |una )?(?:mensaje|mensajito|whatsapp|nota|texto|recado|razon) (?:a|al|para) \\S+(?: \\S+)?)[ ,]+(?:y )?(?:diciendole|diciendoles|que diga|y dile|y digale|avisandole|contandole)(?= que )").matcher(l)).find()) r = t.substring(0, m.end(1)) + t.substring(m.end());
+        else if ((m = Pattern.compile("^(?:llama|llame|marca|marque|marcale|llamame|llameme) (?:por|en|al) (whatsapp|guasap|whatsapp business)(?: de)? (?:a |al )?(?=\\S)").matcher(l)).find()) r = "llama a " + t.substring(m.end()) + " por " + (m.group(1).equals("whatsapp business") ? "WhatsApp Business" : "WhatsApp");
+        else if ((m = Pattern.compile("^(?:comunica|comunique|contacta|contacte)me con (?:a )?").matcher(l)).find()) r = "llama a " + t.substring(m.end());
+        else if ((m = Pattern.compile("^(?:coloca|coloque|echa|eche|suelta|suelte)(?:me|nos|le)? (?=(?:una |un |la |el |algo |otra |mi |mis )?(?:de )?(?:cancion|canciones|musica|tema|salsa|vallenato|reggaeton|reguetón|ranchera|champeta|cumbia|merengue|bachata|playlist|alarma|temporizador|volumen|brillo|algo)\\b)").matcher(l)).find()) r = "ponme " + t.substring(m.end());
+        else if ((m = Pattern.compile("^((?:apaga|prende|enciende|quita|activa|desactiva|apague|prenda|quite)(?:me)?) (?:eso|esa vaina|esa cosa|lo) de (?=(?:la|el|los) )").matcher(l)).find()) r = t.substring(0, m.end(1)) + " " + t.substring(m.end());
+        else if (l.matches("(?:pon|ponga|ponle|pongale|dale|dele)(?:me)? pausa|quita(?:le|me)? (?:la|esa|esta) (?:musica|bulla)")) r = "pausa la música";
+        else if (l.matches("(?:dale|dele|ponle|pongale) play(?: a (?:la|esa) (?:cancion|musica))?|quitale la pausa")) r = "reproduce la música";
+        else if (l.matches("(?:que|quien|quienes) me (?:escribieron|han escrito|mandaron|han mandado|ha escrito|escribio)(?: (?:hoy|ahora|ultimamente))?|me (?:han|ha) escrito(?: alguien)?|(?:tengo|hay) (?:algun )?mensajes?(?: nuevos?| por leer| sin leer)?")) r = "tengo mensajes nuevos";
+        else if ((m = Pattern.compile("^(?:que|y que) (?:me )?(?:dijo|escribio|contesto|respondio|mando|puso|me dice) (?!ahi|aqui|la |el |los |las |ese|esa|eso|esto|este|esta|usted|tu\\b|nexa)(?=\\S+(?: \\S+)?$)").matcher(l)).find()) r = "léeme el último mensaje de " + t.substring(m.end()).replaceFirst("(?i)^mi ", "");
+        else if (l.matches("(?:quita|quite|quitale|saca|saque|desactiva|desactive)(?:me|lo)? (?:el |del |de )?(?:modo )?silencio|(?:ya )?no lo tengas en silencio|ponlo (?:con|en) sonido|ponle sonido|activa el sonido")) r = "pon el volumen al 50";
+        else if (l.matches("(?:baja|baje|bajale|sigue bajando|siga bajando|corre|mueve)(?: (?:mas|otro poco|la (?:pagina|pantalla)|mas la pagina))(?: abajo)?|sigue bajando|siga bajando|mas abajo")) r = "desliza hacia abajo";
+        else if (l.matches("(?:sube|suba|subele)(?: (?:mas|otro poco|la (?:pagina|pantalla)|mas la pagina))|sigue subiendo|siga subiendo|mas arriba")) r = "desliza hacia arriba";
+        return r == null ? t0 : antes + r;
+    }
     /** ¿Es la forma de usted de un verbo en -ar? Con tilde («apagué») es el pasado. */
     static boolean enAr(String usted) { String tu = V.get(usted); if (tu != null) for (Map.Entry<String, String> e : INF.entrySet()) if (e.getValue().equals(tu)) return e.getKey().endsWith("ar"); return false; }
     private static String una(Map<String, String> m) { return String.join("|", m.keySet()); }
