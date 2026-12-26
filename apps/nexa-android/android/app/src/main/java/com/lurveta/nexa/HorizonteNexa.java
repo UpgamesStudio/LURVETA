@@ -176,7 +176,13 @@ final class HorizonteNexa implements Horizonte.Oyente {
 
     /** Con el inicio de Lurveta OS al frente, todo se dibuja allá: la burbuja se guarda y vuelve al abrir otra app. */
     private boolean enInicio;
-    void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
+    void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); if (si) cuenta(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
+    /** El inicio (o la cámara con la mano) se acaba de poner delante y no sabe en qué va Nexa. Si oye o pregunta, se dibuja allá. */
+    private void cuenta() { if ("oyendo".equals(m.est)) InicioNexa.di("oir"); else if ("preguntando".equals(m.est) && m.eleg < 0) InicioNexa.preguntar(m.txt, m.ops); }
+    /** Dejó de oír sin decir nada: las dos notas de cierre. `siempre`: aunque los tonos estén apagados. */
+    void fin(boolean siempre) { Sonidos.tocar(s, "cierra", siempre || panel.sonidos()); Registro.i(TAG, "horizonte: suena el fin"); }
+    /** Solo para las pruebas: en qué va y dónde se dibuja. */
+    String aLaVista() { return m.est + (enInicio ? " · allá" : escondida ? " · escondida" : " · burbuja"); }
     private void visible() {
         int v = escondida || enInicio ? View.INVISIBLE : View.VISIBLE;
         if (lienzo != null) lienzo.setVisibility(v);

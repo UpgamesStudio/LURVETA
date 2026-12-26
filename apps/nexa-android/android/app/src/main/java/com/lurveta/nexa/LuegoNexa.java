@@ -51,7 +51,8 @@ final class LuegoNexa {
 
     // ── A su hora ────────────────────────────────────────────────────────────────
     static void alSonar(Context c) {
-        List<Luego.P> l = leer(c); long ahora = System.currentTimeMillis(); Luego.P toca = null; for (Luego.P q : l) if (!q.avisada && q.cuando <= ahora + 1500) { q.avisada = true; if (toca == null) toca = q; }
+        List<Luego.P> l = leer(c); long ahora = System.currentTimeMillis(); int despues = 0; Luego.P toca = null; for (Luego.P q : l) if (!q.avisada && q.cuando <= ahora + 1500) { if (toca == null) { q.avisada = true; toca = q; } else q.cuando = Math.max(q.cuando, ahora + 120000L * ++despues); }      // de a una: la otra se pregunta dos minutos después
+       
         guardar(c, l); if (toca == null) return; Registro.i(TAG, "luego: llegó la hora de una publicación");
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Lo tuyo en Lurveta", NotificationManager.IMPORTANCE_DEFAULT));

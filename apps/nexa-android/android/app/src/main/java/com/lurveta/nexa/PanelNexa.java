@@ -277,13 +277,15 @@ final class PanelNexa {
     }
 
     // Un tono corto al abrir el oído y otro al cerrarlo: quien no mira la pantalla sabe cuándo puede hablar
+    private boolean oyeBloqueada;      // empezó a oír con el celular bloqueado o apagado: nadie la ve, así que avisa con tonos
+    private boolean finCallado;        // la despertaron y nadie pidió nada (música, gente hablando): se cierra sin sonar
     private void tono(boolean abre) { tono(abre, false); }
     /** siempre: suena aunque los tonos estén apagados en los ajustes (el cierre en silencio tras no oír nada). */
     private void tono(boolean abre, boolean siempre) {
         if (!siempre && !Ajustes.sonidos(s)) return;
         Registro.i(TAG, abre ? "panel: tono de escucha" : "panel: tono de fin");
         ultimoTono = SystemClock.uptimeMillis();
-        if (hz != null) { if (abre) hz.abrio(); return; }      // 0.6.9: las dos notas de Horizonte (sol y re) cuando el micrófono de verdad se abrió
+        if (hz != null) { if (abre) hz.abrio(); else if (siempre && !finCallado) hz.fin(conTalkBack() || oyeBloqueada); return; }      // 0.6.9: las dos notas de Horizonte (sol y re) cuando el micrófono de verdad se abrió
         try {
             if (tonos == null) tonos = Sonido.tonos();
             if (tonos != null) tonos.startTone(abre ? android.media.ToneGenerator.TONE_PROP_BEEP : android.media.ToneGenerator.TONE_PROP_ACK, abre ? 80 : 120);
@@ -362,7 +364,7 @@ final class PanelNexa {
         ui.removeCallbacks(soltarFoco); soltarFoco.run();
         Registro.i(TAG, "conversación: cerrada por silencio");
         if (oido != null) { try { oido.cancel(); } catch (Exception ignorada) { /* nada que cancelar */ } }
-        tono(false);
+        tono(false, true);
         EscuchaNexa.pausa(false);
         ui.removeCallbacks(autoCierre);
         ui.postDelayed(autoCierre, 400);
@@ -1596,6 +1598,7 @@ final class PanelNexa {
         panel.setAlpha(oculto ? 0f : 1f);
         int quitarle = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         int f = oculto ? pPanel.flags | quitarle : pPanel.flags & ~quitarle;
+        if (!escribiendo && bloqueada()) f |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;      // en la pantalla de bloqueo las teclas son del PIN
         if (f == pPanel.flags) return;
         pPanel.flags = f;
         try { wm.updateViewLayout(panel, pPanel); } catch (Exception ignorada) { /* ya no está */ }
@@ -1786,6 +1789,8 @@ final class PanelNexa {
     private TextView nota;
     private final Runnable quitaNota = () -> { quitar(nota); nota = null; };
 
+    String aLaVista() { return hz == null ? "" : hz.aLaVista(); }
+    private boolean apagada() { android.os.PowerManager pm = (android.os.PowerManager) s.getSystemService(Context.POWER_SERVICE); return pm != null && !pm.isInteractive(); }
     private boolean bloqueada() {
         android.app.KeyguardManager km = (android.app.KeyguardManager) s.getSystemService(Context.KEYGUARD_SERVICE);
         return km != null && km.isKeyguardLocked();
@@ -1978,6 +1983,12 @@ final class PanelNexa {
     /** Al apagar la pantalla, la hoja con un código o con un mensaje se quita: si no, quedaría a la vista sobre el bloqueo. La voz sigue. */
     void alApagarPantalla() {
         ui.post(() -> {
+            // Nunca oye sin que se vea: con la pantalla apagada deja de oír, y suena el fin. Siguen lo que se empezó ya bloqueado (se oye con
+            // tonos), una llamada (la pantalla se apaga al acercarla a la cara), una emergencia, y la burbuja que la persona está sosteniendo
+            String e = hz == null ? "" : hz.estado();
+            if (("oyendo".equals(e) || "preguntando".equals(e)) && !oyeBloqueada && !sostenido && !EmergenciaNexa.enCurso && !enLlamada()) {
+                Registro.i(TAG, "panel: se apagó la pantalla, deja de oír"); tono(false, true); s.soltarEspera(); if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(""); } cerrarLaPersona();
+            }
             if (panel == null || tarjeta == null || !tarjeta.cuido) return;
             quitar(panel); panel = null; estado = null; campo = null; tarjeta = null;
             Registro.i(TAG, "panel: quito la hoja al apagar la pantalla");
@@ -2214,6 +2225,7 @@ final class PanelNexa {
             p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
             p.y = px(28);
             p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+            if (bloqueada()) p.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
             pPanel = p;
             escribiendo = false; teclado = false;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -2555,6 +2567,7 @@ final class PanelNexa {
         // 0.6.11: no insiste. Si no oyó nada (tras «nexa», un toque o una pregunta suya), se cierra callada, con el tono de fin,
         // y olvida lo que había preguntado: lo próximo que le digan es un pedido nuevo, no la respuesta a esa pregunta
         fallos = Math.max(fallos + 1, 2);
+        finCallado = !oyePregunta && !hojaPorToque && !conTalkBack();
         oyePregunta = false; faltaTexto = false;
         s.soltarEspera();
         // El reconocedor puede avisar muchas veces seguidas del mismo error (en las pruebas llegaron 48 de golpe): el cierre va una sola vez
@@ -2572,6 +2585,7 @@ final class PanelNexa {
         if (escribiendo) { Registro.i(TAG, "panel: no escucha, la persona está escribiendo"); return; }
         if (panel == null && !sostenido && !armar()) { Registro.i(TAG, "panel: no escucha, no se pudo poner el panel"); return; }
         ui.removeCallbacks(autoCierre);
+        oyeBloqueada = bloqueada() || apagada(); finCallado = false;
         if (pruebaOido) {
             EscuchaNexa.pausa(true); ui.removeCallbacks(finDeVoz); vigilando = false; alCallar = null; parcial = "";
             Registro.i(TAG, "panel: escuchando" + (abierta ? " (conversación abierta)" : alOir != null ? " (una respuesta)" : ""));

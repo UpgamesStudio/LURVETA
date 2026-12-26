@@ -535,6 +535,12 @@ final class Recordatorios {
     static R buscar(List<R> todos, String texto) {
         String q = Parecido.llano(texto == null ? "" : texto).replaceAll("^(?:lo |el |la |los |las )?(?:de |del |de la )?", "").replaceAll("\\b(?:el|la|los|las|un|una|de|del|con|para|mi|mis|que)\\b", " ").replaceAll("\\s+", " ").trim();
         if (q.isEmpty()) return todos.size() == 1 ? todos.get(0) : null;
+        java.util.regex.Matcher hh = java.util.regex.Pattern.compile("(?:a )?(\\d{1,2})(?::(\\d{2}))?(?: (?:de )?(?:manana|tarde|noche|am|pm|a m|p m))*").matcher(q);
+        if (hh.matches()) {      // «el de las 5»: por la hora, si hay uno solo a esa hora
+            R uno = null; int n = 0, h = Integer.parseInt(hh.group(1)), min = hh.group(2) == null ? -1 : Integer.parseInt(hh.group(2)); boolean pm = q.matches(".*(?:tarde|noche|pm|p m).*"), am = q.matches(".*(?:manana|am|a m).*");
+            for (R r : todos) { java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(r.cuando); int hr = c.get(java.util.Calendar.HOUR_OF_DAY); if (hr % 12 == h % 12 && (h <= 12 || hr == h) && (min < 0 || c.get(java.util.Calendar.MINUTE) == min) && !(pm && hr < 12) && !(am && hr >= 12)) { uno = r; n++; } }
+            return n == 1 ? uno : null;
+        }
         R mejor = null;
         int puntos = 0, empate = 0;
         for (R r : todos) {

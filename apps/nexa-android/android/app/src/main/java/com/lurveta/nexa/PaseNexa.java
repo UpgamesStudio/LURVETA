@@ -94,7 +94,7 @@ final class PaseNexa {
     private static boolean distinto(List<Pase.R> a, List<Pase.R> b) { Set<String> x = new HashSet<>(), y = new HashSet<>(); for (Pase.R r : a) x.add(r.id + "|" + r.t + "|" + r.borrada); for (Pase.R r : b) y.add(r.id + "|" + r.t + "|" + r.borrada); return !x.equals(y); }
     private static void aplica(Context c, List<Pase.R> junto) throws Exception {
         List<Automaticas.A> tenia = AutomaticasNexa.leer(c), quedan = new ArrayList<>(); Map<String, Pase.R> por = new LinkedHashMap<>(); for (Pase.R r : junto) por.put(r.id, r); JSONObject b = new JSONObject();
-        for (Automaticas.A x : tenia) { Pase.R r = por.remove(x.id); if (r == null) { quedan.add(x); continue; } if (r.borrada) { b.put(r.id, r.t); continue; } quedan.add(de(x, r)); }
+        for (Automaticas.A x : tenia) { Pase.R r = por.remove(x.id); if (r == null) { quedan.add(x); continue; } if (r.t < x.t) { quedan.add(x); continue; }      /* la de aquí es más nueva: no se pisa, aunque ya no pueda viajar */ if (r.borrada) { b.put(r.id, r.t); continue; } quedan.add(de(x, r)); }
         for (Pase.R r : por.values()) if (r.borrada) b.put(r.id, r.t); else quedan.add(de(new Automaticas.A(), r));
         p(c).edit().putString("borradas", b.toString()).apply(); AutomaticasNexa.guardarDeOtro(c, quedan); Registro.i(TAG, "pase: llegaron cambios, van " + quedan.size());
     }
@@ -113,6 +113,7 @@ final class PaseNexa {
             if (que.equals("soltar")) return soltar(m);
             if (que.matches("sitio")) return si("Cuando estés allá, dime «mi " + a.optString("nombre") + " es aquí». O dime la dirección: «mi " + a.optString("nombre") + " queda en la calle 80 con 20».");
             if (que.equals("quien")) { m.esperarDe(TIPO, "quien", a.optString("nombre")); return si("¿Cómo tienes a " + a.optString("nombre") + " en los contactos de este celular?"); }
+            if (que.equals("aqui") && (!unido(m) || !aqui(m))) return suenan(m, yo(m));      // que suenen aquí nunca depende del plan
             String falta = LuegoNexa.sinPlan(m, "varios_equipos", "Tener tus rutinas en varios celulares viene con Avanzado. Las de este celular siguen igual.", "No pude mirar tu plan ahora. Inténtalo en un momento.");
             if (falta != null) { if (falta.contains("Avanzado")) m.proxima = PanelNexa.Tarjeta.hoja("Eso viene con Avanzado", "", "", "", "Tener tus rutinas en varios celulares viene con Avanzado.", "Las de este celular siguen igual.", new String[] { "Ver Avanzado", "Ahora no" }, new String[] { "ver avanzado", "no" }, 54); return si(falta); }
             switch (que) {
@@ -159,7 +160,8 @@ final class PaseNexa {
 
     /** En el celular nuevo. */
     private static ManosNexa.Hecho traer(final ManosNexa m) throws Exception {
-        if (unido(m)) { String mal = alDia(m); if (!mal.equals("soltado")) { m.proxima = pagina(m, false); return mal.isEmpty() ? si("Ya están aquí. " + resumen(m)) : no("Ya están aquí, pero no pude mirar si hay cambios. Mira el internet."); } }
+        if (unido(m)) { String mal = alDia(m); if (mal.matches("viejo|llave")) { suelta(m); mal = "soltado"; Registro.i(TAG, "pase: el otro celular empezó de nuevo; se vuelve a unir con número"); }
+            if (!mal.equals("soltado")) { m.proxima = pagina(m, false); return mal.isEmpty() ? si("Ya están aquí. " + resumen(m)) : no("Ya están aquí, pero no pude mirar si hay cambios. Mira el internet."); } }
         Red.Respuesta r = Red.pedir(m, "GET", PAREJA, null, 12000); byte[] comp = de64(r.txt("compromiso"));
         if (r.status != 200 || comp.length != 32 || !r.txt("pubB").isEmpty()) return si("Primero, en el celular que las tiene, di «pasa mis rutinas a mi otro celular». Después dime aquí otra vez «trae mis rutinas».");
         cerrar(m); final Pareja q = new Pareja(); q.mia = Pase.par(); q.pubB = Pase.publica(q.mia); q.azarB = Pase.azar(16); pareja = q; if (Red.pedir(m, "POST", PAREJA, new JSONObject().put("paso", "llega").put("pub", b64(q.pubB)).put("azar", b64(q.azarB)), 12000).status != 200) { pareja = null; return no("No pude conectarme con tu otro celular. Inténtalo otra vez."); }

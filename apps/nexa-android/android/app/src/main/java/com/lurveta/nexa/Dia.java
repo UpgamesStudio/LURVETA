@@ -19,7 +19,8 @@ final class Dia {
 
     /** Una cosa del día. `de`: «cal» del calendario, «rec» un recordatorio, «pend» un pendiente. `propuesta`: la hora la puso Nexa. */
     static final class C {
-        String id = "", que = "", de = "pend"; long ini = -1, fin = -1; boolean propuesta, cambiada; int dura = 60;
+        String id = "", que = "", de = "pend"; long ini = -1, fin = -1; boolean propuesta, cambiada, fija; int dura = 60;      // fija: un recordatorio que se repite; correrlo cambiaría todos los días
+       
         C() {}
         C(String id, String que, String de, long ini, long fin) { this.id = id; this.que = que; this.de = de; this.ini = ini; this.fin = fin; dura = (int) Math.max(1, (fin - ini) / MIN); }
         boolean suya() { return !de.equals("cal"); }
@@ -138,6 +139,14 @@ final class Dia {
     }
     /** Cambia el día con lo dicho. Devuelve lo que se dice si no se pudo («»: se cambió), o null si no habla de esto. */
     static String cambia(List<C> l, String dicho, long ahora, long dia0, TimeZone tz) {
+        List<C> eran = new ArrayList<>(l); long[][] t = new long[l.size()][]; boolean[] ca = new boolean[l.size()]; for (int i = 0; i < t.length; i++) { C c = eran.get(i); t[i] = new long[] { c.ini, c.fin, c.dura }; ca[i] = c.cambiada; }
+        String r = cambia0(l, dicho, ahora, dia0, tz);
+        for (int i = 0; i < t.length; i++) { C c = eran.get(i); if (!c.fija || c.ini == t[i][0] && c.dura == t[i][2] && l.contains(c)) continue;
+            for (int j = 0; j < t.length; j++) { C x = eran.get(j); x.ini = t[j][0]; x.fin = t[j][1]; x.dura = (int) t[j][2]; x.cambiada = ca[j]; } l.clear(); l.addAll(eran);
+            return "Ese se repite, y aquí lo cambiaría todos los días. Si eso quieres, di «cambia el recordatorio de " + baja(c.que) + "»."; }
+        return r;
+    }
+    private static String cambia0(List<C> l, String dicho, long ahora, long dia0, TimeZone tz) {
         String t = llano(dicho).replaceAll("^(?:(?:no|si|mejor|pero|mas bien|entonces|a ver|que|y|dale)[ ,]+)+", ""); if (t.isEmpty()) return null;
         List<C> mias = new ArrayList<>(), prop = new ArrayList<>(); for (C c : l) { if (c.suya()) mias.add(c); if (c.propuesta || c.de.equals("pend")) prop.add(c); }
         // Quitar

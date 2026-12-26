@@ -42,6 +42,7 @@ public class CallarPrueba {
         // Con música: «para» o «pausa» solos pausan la música
         for (String d : new String[] { "para", "pausa", "nexa para", "pausa eso", "pare por favor" }) ok(Callar.esPausa(d), "«" + d + "» es pausar");
         for (String d : new String[] { "cállate", "para la música ya", "gracias" }) ok(!Callar.esPausa(d), "«" + d + "» no es solo pausar");
+        for (String x : new String[] { "para de hablar", "deja de escuchar", "guarda silencio", "haz silencio", "no hables más", "que te calles", "quédate callada", "ya no te necesito", "nexa, guarda silencio por favor" }) ok(Callar.de(x) == Callar.Fuerza.FUERTE, "calla: " + x);
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

@@ -173,6 +173,15 @@ final class Creador {
     // ── Las alertas guardadas ──────────────────────────────────────────────────
     static final int MAX = 20;
     static final class A { String id = "", de = "", pub = "", cosa = "descargas"; long meta, van; }
+    /** Las alertas de las que habla: «la de descargas de Focus» es una; «la de descargas», las que haya de eso; «la de Focus», las de esa publicación. */
+    static List<A> cuales(List<A> l, String dicho) {
+        String cosa = "", de = Codigos.llano(dicho).replaceAll("\\b(?:alertas?|lurveta)\\b", " "); Matcher m = Pattern.compile("\\b(?:" + COSA + ")\\b").matcher(de);
+        if (m.find()) { String c = cosa(m.group()); if (!c.isEmpty()) { String sin = (de.substring(0, m.start()) + " " + de.substring(m.end())); cosa = c; de = sin; } }
+        de = de.replaceAll("\\s+", " ").trim().replaceAll("^(?:(?:de|del|la|el|las|los|en|para) )+|(?:^| )(?:de|del|la|las|el|los|en|para)$", "").trim(); List<A> r = new ArrayList<>();
+        for (A x : l) { String t = Codigos.llano(x.de); if ((cosa.isEmpty() || x.cosa.equals(cosa)) && (de.isEmpty() ? !cosa.isEmpty() : !t.isEmpty() && (t.contains(de) || de.contains(t)))) r.add(x); }
+        if (r.isEmpty() && !cosa.isEmpty()) for (A x : l) if (Codigos.llano(x.de).contains(Codigos.llano(dicho).trim())) r.add(x);      // una publicación que se llama «Vistas»
+        return r;
+    }
     /** Una por renglón; el nombre va de último porque puede traer cualquier letra. */
     static String guardar(List<A> l) { StringBuilder b = new StringBuilder(); for (A a : l) b.append(a.cosa).append('\t').append(a.meta).append('\t').append(a.van).append('\t').append(a.pub).append('\t').append(a.de.replaceAll("[\\t\\n]", " ")).append('\n'); return b.toString(); }
     static List<A> leer(String t) {

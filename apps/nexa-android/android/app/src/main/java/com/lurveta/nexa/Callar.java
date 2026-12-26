@@ -40,6 +40,7 @@ final class Callar {
         + "gracias|muchas gracias|mil gracias|gracias por todo|muchas gracias por todo|te lo agradezco|bien gracias|todo bien gracias|"
         + "chao|chau|adios|hasta luego|hasta manana|nos vemos|hablamos|despues hablamos|luego hablamos|bye|bai|"
         + "ya terminamos|terminamos|termina|fin|ya acabamos|ya acabe|ya termine|"
+        + "para de hablar|pare de hablar|deja de escuchar|deja de oir|deja de molestar|no escuches|no escuches mas|no me escuches|guarda silencio|haz silencio|has silencio|silenciate|no hables mas|no hables tanto|que te calles|quedate callada|quedate quieta|quedate en silencio|estate callada|ya no te necesito|no te necesito|puedes irte|ya puedes irte|"
         + "no me hables|deja de hablar|no hables|ya no hables|callate ya|ya callate|ya deja|no te pregunte|nadie te hablo|no te hable|no era contigo|no es contigo"
         + ")";
 

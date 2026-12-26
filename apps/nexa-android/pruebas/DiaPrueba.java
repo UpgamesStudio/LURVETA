@@ -17,6 +17,9 @@ public class DiaPrueba {
     static List<Dia.C> lamina() { List<Dia.C> f = new ArrayList<>(Arrays.asList(cal("1", "Reunión con Laura", 9, 0, 10, 0), rec("r1", "Pagar la luz", 14, 0), cal("2", "Recoger el paquete", 17, 0, 17, 30))); return Dia.armar(f, Dia.partes("entregar la portada", AHORA, TZ), AHORA, D0, TZ, new ArrayList<>()); }
     static void cambio(String dicho, String queda) { List<Dia.C> l = lamina(); String r = Dia.cambia(l, dicho, AHORA, D0, TZ); ok("cambiar «" + dicho + "»", queda == null ? r == null : (r + " / " + ver(l)).contains(queda), r + " / " + ver(l)); }
 
+    static void seRepite() {
+        { List<Dia.C> l = lamina(); for (Dia.C c : l) if (c.id.equals("r1")) c.fija = true; String antes = ver(l), r = Dia.cambia(l, "pasa lo de la luz a las 4 de la tarde", AHORA, D0, TZ); ok("lo que se repite no se corre desde el día", r != null && r.startsWith("Ese se repite") && ver(l).equals(antes), r + " / " + ver(l)); }
+    }
     public static void main(String[] a) {
         da("armar", "hoy", "¿cómo me organizo hoy?", "organízame el día", "nexa, ármame el día", "arma mi día", "ayúdame a organizarme", "ayúdame a organizar mi día por favor", "no sé por dónde empezar", "¿qué hago primero hoy?", "por dónde empiezo", "acomódame el día", "planéame la tarde",
             "hazme un plan para hoy", "hoy cómo me organizo", "cuádrame el día", "organízame que tengo mil cosas", "me puedes ayudar a organizarme hoy", "¿en qué orden hago mis cosas hoy?", "no me alcanza el día", "me va a alcanzar el tiempo hoy", "repárteme las tareas de hoy", "tengo mil cosas que hacer, organízame",
@@ -55,6 +58,7 @@ public class DiaPrueba {
         ok("lo avisa una vez", Dia.choque(plan, hoy, antes, Arrays.asList(Dia.clave(k.suya, k.evento)), plan, AHORA, TZ) == null, ""); List<Dia.C> otra = new ArrayList<>(antes); otra.add(cal("7", "Cita odontología", 10, 30, 11, 30)); k = Dia.choque(plan, otra, antes, new ArrayList<>(), plan, AHORA, TZ); ok("algo nuevo encima", k != null && k.nuevo && Dia.cabeza(k).equals("Te salió algo nuevo") && Dia.nota(k).endsWith("A nadie le escribo."), k == null ? null : Dia.pregunta(k, TZ) + Dia.nota(k));
         ok("lo que ya pasó no cuenta", Dia.choque(plan, hoy, antes, new ArrayList<>(), plan, en(28, 12, 0), TZ) == null, "");
         k = Dia.choque(plan, Arrays.asList(cal("1", "Reunión con Laura", 10, 0, 20, 0)), antes, new ArrayList<>(), new ArrayList<>(), AHORA, TZ); ok("ya no cabe hoy", k != null && Dia.pregunta(k, TZ).equals("Ahora choca con la portada. Hoy ya no cabe. ¿La dejo de pendiente?"), k == null ? null : Dia.pregunta(k, TZ));
+        seRepite();
         System.out.println(bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

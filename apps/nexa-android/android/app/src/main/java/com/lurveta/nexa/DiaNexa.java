@@ -39,8 +39,8 @@ final class DiaNexa {
     // ── Lo guardado ──────────────────────────────────────────────────────────────
     private static SharedPreferences p(Context c) { return c.getApplicationContext().getSharedPreferences("nexa_dia", Context.MODE_PRIVATE); }
     private static TimeZone tz() { return TimeZone.getDefault(); }
-    private static JSONArray arreglo(List<Dia.C> l) { JSONArray a = new JSONArray(); try { for (Dia.C c : l) a.put(new JSONObject().put("id", c.id).put("que", c.que).put("de", c.de).put("ini", c.ini).put("fin", c.fin).put("dura", c.dura)); } catch (Exception e) { Registro.w(TAG, "dia: no se pudo guardar", e); } return a; }
-    private static List<Dia.C> lista(JSONArray a) { List<Dia.C> l = new ArrayList<>(); for (int i = 0; a != null && i < a.length(); i++) { JSONObject x = a.optJSONObject(i); if (x == null) continue; Dia.C c = new Dia.C(); c.id = x.optString("id"); c.que = x.optString("que"); c.de = x.optString("de", "pend"); c.ini = x.optLong("ini", -1); c.fin = x.optLong("fin", -1); c.dura = x.optInt("dura", 60); l.add(c); } return l; }
+    private static JSONArray arreglo(List<Dia.C> l) { JSONArray a = new JSONArray(); try { for (Dia.C c : l) a.put(new JSONObject().put("id", c.id).put("que", c.que).put("de", c.de).put("ini", c.ini).put("fin", c.fin).put("dura", c.dura).put("fija", c.fija)); } catch (Exception e) { Registro.w(TAG, "dia: no se pudo guardar", e); } return a; }
+    private static List<Dia.C> lista(JSONArray a) { List<Dia.C> l = new ArrayList<>(); for (int i = 0; a != null && i < a.length(); i++) { JSONObject x = a.optJSONObject(i); if (x == null) continue; Dia.C c = new Dia.C(); c.id = x.optString("id"); c.que = x.optString("que"); c.de = x.optString("de", "pend"); c.ini = x.optLong("ini", -1); c.fin = x.optLong("fin", -1); c.dura = x.optInt("dura", 60); c.fija = x.optBoolean("fija"); l.add(c); } return l; }
     static List<Dia.C> pendientes(Context c) { try { return lista(new JSONArray(p(c).getString("pendientes", "[]"))); } catch (Exception e) { return new ArrayList<>(); } }
     private static void pendientes(Context c, List<Dia.C> l) { while (l.size() > 30) l.remove(0); for (Dia.C x : l) { x.ini = x.fin = -1; x.de = "pend"; x.propuesta = false; } p(c).edit().putString("pendientes", arreglo(l).toString()).apply(); }
     private static void sumaPendientes(Context c, List<Dia.C> mas) { List<Dia.C> l = pendientes(c); for (Dia.C x : mas) { boolean ya = false; for (Dia.C y : l) ya |= Parecido.llano(y.que).equals(Parecido.llano(x.que)); if (!ya) l.add(x); } pendientes(c, l); }
@@ -65,7 +65,7 @@ final class DiaNexa {
     private static List<Dia.C> recordatorios(Context c, long dia0, long desde) {
         List<Dia.C> l = new ArrayList<>(); for (Recordatorios.R r : RecordatoriosNexa.leer(c)) {
             if (r.texto.trim().isEmpty() || !r.pasos.isEmpty() || r.repite.startsWith("min:")) continue; long t = r.sigue > 0 && r.repite.isEmpty() ? r.sigue : r.cuando; if (!r.repite.isEmpty() && t < dia0) t = Repite.proxima(r.repite, r.cuando, Math.max(dia0 - 1, r.cuando), tz());
-            if (t < dia0 || t >= dia0 + 86400000L || t + 30 * 60000L <= desde) continue; l.add(new Dia.C(r.id, Dia.mayus(r.texto), "rec", t, t + (r.cita ? 60 : 30) * 60000L));
+            if (t < dia0 || t >= dia0 + 86400000L || t + 30 * 60000L <= desde) continue; Dia.C k = new Dia.C(r.id, Dia.mayus(r.texto), "rec", t, t + (r.cita ? 60 : 30) * 60000L); k.fija = !r.repite.isEmpty(); l.add(k);
         }
         return l;
     }
@@ -89,7 +89,7 @@ final class DiaNexa {
             }
             case "tachar": { List<Dia.C> l = pendientes(m); Dia.C c = Dia.cual(l, a.optString("de")); if (c == null) return si(l.isEmpty() ? "No tienes pendientes sin hora." : "No encontré ese pendiente. Tienes " + nombres(l) + "."); sinPendientes(m, java.util.Collections.singletonList(c)); return si("Listo, quité " + Dia.baja(c.que) + " de tus pendientes."); }
             case "quitar": {
-                JSONObject x = plan(m); if (x == null) return si("No tienes un día armado."); List<Dia.C> l = lista(x.optJSONArray("cosas")), vuelven = new ArrayList<>(); for (Dia.C c : l) if (c.fin > ahora && RecordatoriosNexa.quitar(m, c.id) != null) vuelven.add(c);
+                JSONObject x = plan(m); if (x == null) return si("No tienes un día armado."); List<Dia.C> l = lista(x.optJSONArray("cosas")), vuelven = new ArrayList<>(); for (Dia.C c : l) if (c.de.equals("pend") && c.fin > ahora && RecordatoriosNexa.quitar(m, c.id) != null) vuelven.add(c);      // los recordatorios que ya eran suyos se quedan
                 p(m).edit().remove("plan").apply(); if (!vuelven.isEmpty()) sumaPendientes(m, vuelven); Registro.i(TAG, "dia: quitado"); return si("Listo, quité lo que te había puesto" + (vuelven.isEmpty() ? "." : ". " + Dia.mayus(nombres(vuelven)) + (vuelven.size() == 1 ? " vuelve" : " vuelven") + " a tus pendientes."));
             }
             case "ver": {
@@ -154,7 +154,11 @@ final class DiaNexa {
     }
     private static ManosNexa.Hecho mover(ManosNexa m, long cuando) {
         Dia.Choque k = choque; choque = null; if (k == null) return no("Ya no sé cuál mover. Dime, por ejemplo, «cambia el recordatorio de la portada a las 4»."); quitarAviso(m);
-        if (cuando <= 0 && k.cabe < 0) { RecordatoriosNexa.quitar(m, k.suya.id); List<Dia.C> l = new ArrayList<>(); l.add(k.suya); sumaPendientes(m, l); return si("Listo, " + Dia.cosa(k.suya.que) + " queda de pendiente."); }
+        if (cuando <= 0 && k.cabe < 0) { if (!k.suya.de.equals("pend")) return si("Ese recordatorio ya era tuyo, así que lo dejo a su hora. Si quieres, dime a qué hora lo paso."); RecordatoriosNexa.quitar(m, k.suya.id); List<Dia.C> l = new ArrayList<>(); l.add(k.suya); sumaPendientes(m, l); return si("Listo, " + Dia.cosa(k.suya.que) + " queda de pendiente."); }
+        if (cuando > 0 && Dia.dia0(cuando, tz()) != Dia.dia0(k.suya.ini, tz())) {      // «mañana a las 4»: cambia también el día
+            Recordatorios.R r = RecordatoriosNexa.quitar(m, k.suya.id); if (r == null) return no("Ese recordatorio ya no está."); RecordatoriosNexa.agregar(m, r.texto, cuando, r.cita, 0);
+            Registro.i(TAG, "dia: movido a otro día"); return si("Listo, " + Dia.cosa(k.suya.que) + " queda para " + Luego.dicho(cuando, System.currentTimeMillis(), tz()) + ".");
+        }
         long h = cuando > 0 ? cuando : k.cabe; int min = Dia.minutos(h, tz()); if (h < System.currentTimeMillis() || !RecordatoriosNexa.cambiar(m, k.suya.id, min / 60, min % 60, -1)) return no("No pude pasarlo: esa hora ya pasó. Dime otra.");
         Registro.i(TAG, "dia: movido"); return si("Listo, " + Dia.cosa(k.suya.que) + " queda a " + Dia.hora(h, tz()) + ".");
     }

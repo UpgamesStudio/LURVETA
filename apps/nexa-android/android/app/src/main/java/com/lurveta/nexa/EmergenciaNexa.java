@@ -354,7 +354,7 @@ final class EmergenciaNexa {
         if (duro == 0) { siguiente(k[0] + " no contestó."); return; }
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Ayuda en curso", "Llamé a " + k[0], "¿Pudiste hablar con " + k[0] + "?", "", new String[] { "Sí, ya hablé", "Llama al siguiente" }, new String[] { "sí", "no contestó" }, true, false);
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
-            String l = Parecido.llano(dicho);
+            String l = Limites.deVerdad(Parecido.llano(dicho));      // «claro que no» es que no pudo hablar: se llama al siguiente
             if (!activa) return;
             if (l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo)\\b.*")) fin("Listo. Si necesitas más ayuda, di: nexa, ayuda.");
             else siguiente(l.isEmpty() ? "No te escuché." : "");
@@ -410,7 +410,7 @@ final class EmergenciaNexa {
 
     // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
     void ofrecerLinea(String antes) {
-        s.preguntarEnVoz(preguntaDeLinea(antes), dicho -> s.decirEnVoz(Parecido.llano(dicho).matches(SI_MARCA) ? marcador() : "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda."));
+        s.preguntarEnVoz(preguntaDeLinea(antes), dicho -> s.decirEnVoz(Limites.deVerdad(Parecido.llano(dicho)).matches(SI_MARCA) ? marcador() : "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda."));
     }
 
     // La línea de emergencias del país de la SIM

@@ -23,3 +23,8 @@ C='=== 0.6.11 FILA 8'
 ok "fila 8 · al tocar la burbuja salen sus atajos enseguida, con «Escribir»" "tramo '$C' 'ESCRIBIR FIJO ---' | grep -q 'horizonte: atajos' && [ -s e22-01-atajos-al-tocar.png ]"
 ok "fila 8 · con palabras y ruido, «Escribir» sigue a la vista" "! grep -q 'atajo «Escribir» tras oír palabras: no está' '$E' && [ -s e22-02-atajos-con-palabras.png ]"
 ok "fila 8 · tocar «Escribir» abre el panel para escribir y deja de oír" "tramo '$C' 'ESCRIBIR FIJO ---' | grep -q 'panel: escribiendo' && [ -s e22-03-escribiendo.png ]"
+# Nunca oye sin que se vea
+D='=== NUNCA OYE SIN QUE SE VEA'
+ok "al apagar la pantalla deja de oír, y suena el fin" "tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'se apagó la pantalla, deja de oír' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'suena el fin' && tramo '$D' 'SE APAGA LA PANTALLA ---' | grep -q 'horizonte está «reposo»'"
+ok "con la pantalla ya apagada, si la llaman contesta y oye" "tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'panel: escuchando' && ! tramo 'SE APAGA LA PANTALLA ---' 'LA LLAMAN APAGADO ---' | grep -q 'deja de oír'"
+ok "si la despiertan y nadie pide nada, se cierra sin sonar" "tramo 'LA LLAMAN APAGADO ---' 'DESPERTAR FALSO ---' | grep -q 'tampoco oí nada' && ! tramo 'LA LLAMAN APAGADO ---' 'DESPERTAR FALSO ---' | grep -q 'suena el fin'"

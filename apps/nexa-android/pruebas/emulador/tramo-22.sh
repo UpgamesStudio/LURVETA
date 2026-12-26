@@ -176,4 +176,15 @@ foto e22-03-escribiendo
 gancho "--es oido_estado 1" 1
 marca 'ESCRIBIR FIJO' 'horizonte:|panel: escribiendo|panel: no escucha|panel: escuchando|prueba: oído|atajo' 60
 $ADB shell input keyevent 4; sleep 2; $ADB shell input keyevent 4; sleep 2
+echo "=== NUNCA OYE SIN QUE SE VEA ==="
+reposo
+decir 'nexa apágalo' 1; espera_n 'panel: escuchando' 1 25; sleep 1
+$ADB shell input keyevent 223; espera_n 'se apagó la pantalla, deja de oír' 1 12; sleep 2; gancho "--es horizonte estado" 1
+marca 'SE APAGA LA PANTALLA' "$F|se apagó la pantalla|horizonte está|suena el fin|callada:" 30
+# Con la pantalla ya apagada sí la puede llamar: contesta y sigue oyendo la respuesta
+decir 'nexa recuerdame llamar a rosa' 1; espera_n 'panel: dice «' 1 25; espera_n 'panel: escuchando' 1 20; sleep 2; gancho "--es oido 'cállate'" 2
+marca 'LA LLAMAN APAGADO' "$F|se apagó la pantalla|horizonte está|suena el fin" 30
+$ADB shell input keyevent 224; sleep 1; $ADB shell wm dismiss-keyguard; sleep 1; reposo
+decir 'nexa' 1; gancho "--es oido ''" 2; espera_n 'tampoco oí nada' 1 15; sleep 1
+marca 'DESPERTAR FALSO' "$F|suena el fin|tampoco oí nada" 20
 echo "--- FIN DEL TRAMO 22 ---"

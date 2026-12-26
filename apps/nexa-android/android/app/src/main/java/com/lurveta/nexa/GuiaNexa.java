@@ -31,7 +31,7 @@ final class GuiaNexa {
 
     private static final class G {
         String meta = "", tipo = "", nombre = "", dicho = "", nota = "", delicado = "", app = ""; int paso; JSONArray hechos = new JSONArray(); JSONObject accion; List<ManosNexa.Nodo> nodos;
-        Rect r = new Rect(); int huella; boolean espera, tocado; long hasta;
+        Rect r = new Rect(); int huella; boolean espera, tocado, falta; long hasta;
     }
     private static volatile G g;
     private static View marca;
@@ -47,10 +47,15 @@ final class GuiaNexa {
     /** Con la guía andando, lo que la persona contesta. null: no era para la guía. */
     static String respuesta(ManosNexa m, String dicho) {
         boolean pregunta = m.esperaDe(ESPERA); if (!pregunta && !activa()) return null;
+        // Nexa está esperando la respuesta a otra cosa (sonó un recordatorio, preguntó algo): ese «listo» no es para la guía
+        if (!pregunta && m.esperaRespuesta()) return null;
+        if (pregunta && activa() && g.falta && Ordenes.entender(dicho) == null && !Guia.sigue(dicho).matches("salir|atras|leer")) return "[" + Ordenes.paso(TIPO, "que", "dato", "dato", dicho.trim()) + "]";
         String s = Guia.sigue(dicho);
         if (!s.isEmpty() && (activa() || s.equals("salir") || s.equals("leer") || s.equals("atras"))) return "[" + Ordenes.paso(TIPO, "que", "sigue", "como", s) + "]";
         String e = Ordenes.entender(dicho); boolean nueva = e != null && !e.contains("\"" + TIPO + "\"");
-        if (pregunta && !nueva && e == null && dicho.trim().split("\\s+").length <= 14) return "[" + Ordenes.paso(TIPO, "que", "meta", "meta", dicho.trim().replaceAll("[.¿?¡!]+$", "").replaceAll("(?i)^(?:quiero|quisiera|necesito|me gustar[ií]a) ", "")) + "]";
+        if (pregunta && (!activa() || dicho.trim().matches("(?i)(?:no,? |mejor |ahora |pues )*(?:quiero|quisiera|necesito|me gustar[ií]a|ll[eé]vame|ens[eé][ñn]ame) .{4,}")) && e == null && dicho.trim().split("\\s+").length <= 14) return "[" + Ordenes.paso(TIPO, "que", "meta", "meta", dicho.trim().replaceAll("[.¿?¡!]+$", "").replaceAll("(?i)^(?:quiero|quisiera|necesito|me gustar[ií]a) ", "")) + "]";
+        // Con un paso a la vista, algo que no se entiende no cambia la meta: se repite el paso
+        if (pregunta && activa() && e == null) return "[" + Ordenes.paso(TIPO, "que", "sigue", "como", "nose") + "]";
         if (e == null || nueva) fin(m); return null;
     }
 
@@ -58,6 +63,7 @@ final class GuiaNexa {
         try {
             String que = a.optString("que");
             if (que.equals("sigue")) return sigue(m, a.optString("como"));
+            if (que.equals("dato")) { G x = g; if (x == null) return aqui(m); x.falta = false; x.hasta = SystemClock.uptimeMillis() + VIDA; x.meta = x.meta + ". " + a.optString("dato").trim(); anota(x, "preguntar", "La persona contestó: " + ManosNexa.paraFuera(a.optString("dato").trim())); return pensar(m, x, ""); }
             fin(m); String meta = a.optString("meta").trim();
             if (que.equals("meta") && meta.isEmpty()) { m.esperarDe(ESPERA, "que", ""); return si("¿Qué quieres lograr? Dímelo y te llevo de a un paso."); }
             if (que.equals("meta")) return empezar(m, meta);
@@ -111,7 +117,7 @@ final class GuiaNexa {
     private static ManosNexa.Hecho mostrar(ManosNexa m, G x, List<ManosNexa.Nodo> l, JSONObject a, String antes) throws Exception {
         String t = a.optString("tipo"); if (t.equals("esperar")) { SystemClock.sleep(Math.min(3000, Math.max(300, a.optInt("ms", 1000)))); x.paso++; return pensar(m, x, antes); }
         if (t.equals("fin")) { fin(m); return si((antes.isEmpty() ? "" : antes + " ") + "Eso era todo. " + a.optString("mensaje").replaceAll("(?i)^listo[.,]? *", "").trim()); }
-        if (t.equals("preguntar")) { String q = a.optString("mensaje"); if (a.optBoolean("atascado") || Cuidado.pideRuta(q)) { fin(m); return no("No encuentro por dónde se hace en este celular, así que no te digo que toques nada. Dímelo con otras palabras."); } m.esperarDe(ESPERA, "dato", ""); return si(q); }
+        if (t.equals("preguntar")) { String q = a.optString("mensaje"); if (a.optBoolean("atascado") || Cuidado.pideRuta(q)) { fin(m); return no("No encuentro por dónde se hace en este celular, así que no te digo que toques nada. Dímelo con otras palabras."); } x.falta = true; x.espera = false; m.esperarDe(ESPERA, "dato", ""); return si(q); }
         x.tipo = t; x.accion = a; x.nodos = l; x.nombre = ""; x.delicado = ""; x.r = new Rect(); x.tocado = false; x.nota = "Cuando lo hagas, sigo sola."; ManosNexa.Nodo n = null; int an = m.getResources().getDisplayMetrics().widthPixels, al = m.altoDePantalla(); String d;
         if (t.equals("tocar") || t.equals("escribir")) {
             int i = a.optInt("i", -1); n = i >= 0 && i < l.size() ? l.get(i) : a.has("texto") && t.equals("tocar") ? m.buscar(l, a.optString("texto"), false) : null; if (n == null && t.equals("escribir")) for (ManosNexa.Nodo z : l) if (z.edita && n == null) n = z;
@@ -144,11 +150,12 @@ final class GuiaNexa {
         if (como.equals("leer")) { fin(m); String o = Ordenes.entender("léeme la pantalla"); return o == null ? aqui(m) : m.hacer(new JSONArray(o).getJSONObject(0), null, false); }
         if (x == null) return aqui(m); x.hasta = SystemClock.uptimeMillis() + VIDA;
         if (como.equals("atras")) { x.espera = false; m.hacer(new JSONObject().put("tipo", "atras"), null, false); anota(x, "atras", "Volvió atrás: ese botón no tenía nombre"); SystemClock.sleep(900); return pensar(m, x, ""); }
+        if (como.equals("nose")) { if (x.dicho.isEmpty()) return aqui(m); contar(m, x, ""); return si("No te entendí. " + x.dicho + " Si ya no quieres seguir, di «salir»."); }
         if (como.equals("otra")) return x.dicho.isEmpty() ? aqui(m) : contar(m, x, "");
         if (como.equals("ya")) { if (x.espera && x.delicado.isEmpty() && x.tipo.matches("tocar|abrir_app|deslizar") && ManosNexa.huella(m.leer()) == x.huella) { contar(m, x, ""); return si("Todavía lo veo igual. " + x.dicho); } x.espera = false; anota(x, x.tipo, hizo(x)); return pensar(m, x, "Bien."); }
         // «Tócalo tú»: lo hace Nexa, con los mismos límites de siempre. Lo delicado no
         if (!x.delicado.isEmpty()) { contar(m, x, ""); return si("Ese paso es solo tuyo: no lo toco. " + x.dicho); }
-        if (x.accion == null) return aqui(m); x.espera = false; m.ui.post(() -> marcar(m, null)); ManosNexa.Hecho h = m.hacer(x.accion, x.nodos, false); if (g != x) return h;
+        if (x.accion == null) return aqui(m); x.espera = false; m.ui.post(() -> marcar(m, null)); ManosNexa.Hecho h = m.hacerDeGuia(x.meta, x.accion, x.nodos); if (g != x) return h;
         if (!h.ok) { fin(m); return h; } anota(x, x.tipo, h.texto); SystemClock.sleep(900); return pensar(m, x, "Hecho.");
     }
     private static String hizo(G x) { return "La persona lo hizo: " + (x.delicado.matches("clave|codigo") ? "puso su " + x.delicado.replace("codigo", "código") : x.dicho); }

@@ -71,7 +71,8 @@ public class CreadorNexa extends JobService {
             if (r.status == 200 && r.json.has("van")) a.van = r.json.optLong("van");
             if (r.status == 200 && a.van >= a.meta) llegaron.add(a); else if (r.status != 404) quedan.add(a);        // la publicación ya no está: no hay qué vigilar
         }
-        // Lo que pidió mientras se miraba no se pierde
+        // Lo que quitó mientras se miraba no vuelve, y lo que pidió no se pierde
+        List<Creador.A> hoy = alertas(c); quedan.removeIf(a -> { for (Creador.A n : hoy) if (misma(a, n)) return false; return true; }); llegaron.removeIf(a -> { for (Creador.A n : hoy) if (misma(a, n)) return false; return true; });
         for (Creador.A n : alertas(c)) { boolean estaba = false; for (Creador.A a : l) estaba |= misma(a, n) && a.meta == n.meta; if (!estaba) quedan.add(n); }
         alertas(c, quedan);
         for (Creador.A a : llegaron) { Registro.i(TAG, "creador: llegó una alerta, quedan " + quedan.size()); avisar(c, "alerta", "Llegaste a la meta", Creador.cumplida(a, a.van), paginaAlerta(a, true)); }
@@ -194,8 +195,8 @@ public class CreadorNexa extends JobService {
         List<Creador.A> l = alertas(m), q = new ArrayList<>(); if (l.isEmpty()) return si("No tienes alertas puestas.");
         String de = Codigos.llano(a.optString("de")); if (a.has("todas") || l.size() == 1 && de.isEmpty()) { alertas(m, q); return si(l.size() == 1 ? "Listo, quité la alerta." : "Listo, quité tus " + l.size() + " alertas."); }
         if (de.isEmpty()) { m.esperarDe("creador", "quitar", a.toString()); return si(Creador.lista(l) + " ¿Cuál quito?"); }
-        for (Creador.A x : l) if (!(Codigos.llano(x.de).contains(de) || de.contains(x.cosa))) q.add(x);
-        if (q.size() == l.size()) return no("No tengo una alerta de «" + a.optString("de") + "». " + Creador.lista(l));
+        List<Creador.A> son = Creador.cuales(l, a.optString("de")); if (son.size() > 1) { m.esperarDe("creador", "quitar", a.toString()); return si("Tienes " + son.size() + " así. " + Creador.lista(son) + " ¿Cuál quito?"); }
+        q.addAll(l); q.removeAll(son); if (q.size() == l.size()) return no("No tengo una alerta de «" + a.optString("de") + "». " + Creador.lista(l));
         alertas(m, q); return si("Listo, la quité." + (q.isEmpty() ? "" : " Te " + (q.size() == 1 ? "queda una." : "quedan " + q.size() + ".")));
     }
 

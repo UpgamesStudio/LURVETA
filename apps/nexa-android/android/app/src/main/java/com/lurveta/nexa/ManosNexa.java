@@ -934,7 +934,7 @@ public class ManosNexa extends AccessibilityService {
         for (Avisos.Llegada x : l) uno &= x.quien.equals(de);
         final boolean deUno = uno;
         preguntarEnVoz(frase, dicho -> {
-            String r = norma(dicho);
+            String r = Limites.deVerdad(norma(dicho));
             if (!r.matches("^(?:si|claro|dale|de una|hagale|leelo|leemelo|leelos|leemelos|lee|leeme|okay|ok|bueno|por favor)\\b.*") || r.matches(".*\\bno\\b.*")) { cerrarPanelDeVoz(); return; }
             try {
                 JSONObject paso = new JSONObject().put("tipo", "mensajes").put("modo", "leer");
@@ -1140,7 +1140,7 @@ public class ManosNexa extends AccessibilityService {
         // 0.6.7: con una versión que ya no se puede usar solo se deja actualizar (y la emergencia, que va arriba y en ordenar)
         if (ActualizarNexa.bloqueada(this) && !Ordenes.esEmergencia(texto)) {
             String pp = Ordenes.entender(texto);
-            boolean siAlAviso = espera != null && "actualizar".equals(espera.optString("tipo")) && norma(texto).matches("^(?:si|claro|dale|hazlo|ok|okay|listo|de una|adelante|instalala|actualizala|actualiza|actualizate|bueno|no|ahora no|despues|luego)\\b.{0,30}$");
+            boolean siAlAviso = espera != null && "actualizar".equals(espera.optString("tipo")) && Limites.deVerdad(norma(texto)).matches("^(?:si|claro|dale|hazlo|ok|okay|listo|de una|adelante|instalala|actualizala|actualiza|actualizate|bueno|no|ahora no|despues|luego)\\b.{0,30}$");
             if (!siAlAviso && (pp == null || !pp.contains("\"tipo\":\"actualizar\""))) {
                 Version.Info vi = ActualizarNexa.guardada(this);
                 esperar("actualizar", "si", null, null, "");
@@ -1157,7 +1157,7 @@ public class ManosNexa extends AccessibilityService {
         JSONObject e = espera;
         espera = null;
         if (e != null && SystemClock.uptimeMillis() < esperaHasta) {
-            String t = texto.trim(), l = norma(t);
+            String t = texto.trim(), l = norma(t); if (e.optString("falta").matches("si|confirmar|declarar|tarde|abrir|leer|audio|permiso|suena|guardar|ahora|borrar|empezar|pasarlas|mover|sigue|mirar|repite|hacer")) l = Limites.deVerdad(l);      // «claro que no» y «sí, espera» no son un sí
             try {
                 // 0.6.7: «hay una versión nueva, ¿la instalo?»
                 if ("actualizar".equals(e.optString("tipo"))) {
@@ -1425,7 +1425,7 @@ public class ManosNexa extends AccessibilityService {
                 if (publica) {
                     String falta = e.optString("falta");
                     // Un «sí» corto. «Publica otra cosa…» es un pedido nuevo, no la confirmación de este borrador
-                    boolean si = l.matches("^(?:si|claro|dale|hazlo|hagale|publicalo|publicala|confirmo|confirmado|ok|okay|listo|de una|adelante|por supuesto|correcto|declaro|lo declaro)\\b.{0,40}$") || l.matches("^publica(?: ya| eso| ahora)?$");
+                    boolean si = Limites.siClaro("publicar", l) || l.matches("(?:(?:si|claro),? )*(?:lo )?declaro(?: .{0,40})?") && falta.equals("declarar") || l.matches("(?:(?:si|dale|ok),? )*public(?:a|al[oa]|ala)(?: ya| eso| ahora| asi)?");
                     if (falta.equals("archivo")) return ordenar(new JSONArray().put(new JSONObject().put("tipo", "publicar").put("orden", e.optString("texto")).put("archivo", t).put("cuando", e.optString("app").isEmpty() ? 0 : Long.parseLong(e.optString("app")))).toString());
                     if (falta.equals("confirmar") && publicacion != null) { String k = aOtraHora(t); if (k != null) return ordenar(k); }
                     if (si && publicacion != null) {
@@ -2095,7 +2095,7 @@ public class ManosNexa extends AccessibilityService {
                 if (soloMirar && Cuidado.riesgoDeTocar(n.texto.isEmpty() && n.desc.isEmpty() ? recorta(dentro(n.info, 3), 39) : n.texto, n.desc, n.id, ancestros(n.info)) != null)
                     return frenar(tipo, "tocar «" + corto(nombre.isEmpty() ? "un botón sin nombre" : nombre) + "»", "No toqué «" + corto(nombre) + "»");
                 // 0.6.11: el botón de encendido de un control de tele, el interruptor del wifi: solo si lo que se pidió lo nombra
-                if ((Cuidado.esInterruptor(n.texto) || Cuidado.esInterruptor(n.desc)) && !Plan.nombra(pensada, n.texto + " " + n.desc + " " + texto))
+                if ((Cuidado.esInterruptor(n.texto) || Cuidado.esInterruptor(n.desc)) && !deGuia && !Plan.nombra(pensada, n.texto + " " + n.desc + " " + texto))
                     return frenar(tipo, "tocar «" + corto(nombre) + "», que apaga o cambia algo que no nombraste", "No toqué «" + corto(nombre) + "»");
                 if (BuildConfig.PUBLICA) {
                     // El botón de enviar pasa por «enviar»: ahí están el tope y la pregunta de lo que Nexa no escribió
@@ -2533,6 +2533,9 @@ public class ManosNexa extends AccessibilityService {
     void tarjetaCodigo(boolean enLlamada) { if (panel != null) panel.tarjetaCodigo(enLlamada); }
     Hecho faltaVerAvisos(String tipo) { Hecho h = sinAccesoAMensajes(tipo); return h != null ? h : new Hecho(tipo, false, "Todavía no pude ver tus notificaciones. Pídemelo otra vez en un momento."); }
     Mensajes.Chat chatEnLectura() { if (enLectura()) for (Mensajes.Chat c : MensajesNexa.pendientes()) if (c.clave.equals(lecturaClave)) return c; return null; }
+    private volatile boolean deGuia;
+    /** «Tócalo tú» en la guía: la persona acaba de oír qué botón es y lo aprobó, y lo que pidió es la meta de la guía, no lo de antes. */
+    Hecho hacerDeGuia(String meta, JSONObject a, List<Nodo> nodos) { pensada = meta; deGuia = true; try { return hacer(a, nodos, false); } finally { deGuia = false; } }
     void noEsperesDe(String tipo) { if (esperaDe(tipo)) espera = null; }
     boolean esperaDe(String tipo) { JSONObject e = espera; return e != null && tipo.equals(e.optString("tipo")) && SystemClock.uptimeMillis() < esperaHasta; }
     void enTrabajo(Runnable r) { if (trabajo != null) trabajo.post(r); }
@@ -3943,7 +3946,7 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "costumbre: " + (pide ? "pido permiso" : "propongo") + " (" + tipo + "), van " + c.dichasHoy(t[0]) + " de " + Costumbres.TOPE + " hoy");
         final int dia = t[0];
         panel.preguntar(frase, dicho -> trabajo.post(() -> {
-            String l = norma(dicho == null ? "" : dicho);
+            String l = Limites.deVerdad(norma(dicho == null ? "" : dicho));
             Boolean si = l.isEmpty() ? null : l.matches("(?:.*\\b(?:no|nop|ahora no|despues|luego|mas tarde|dejalo|tranquila)\\b.*)") && !l.matches("^(?:si|claro|dale)\\b.*") ? Boolean.FALSE
                 : l.matches(".*\\b(?:si|claro|dale|de una|bueno|ok|okay|vale|abrelo|abre|hagale|sale|porfa|por favor)\\b.*") ? Boolean.TRUE : null;
             Costumbres c2 = costumbres(this);
@@ -4130,7 +4133,7 @@ public class ManosNexa extends AccessibilityService {
             boolean listo = false;
             for (int vuelta = 0; vuelta < 5 && !listo; vuelta++) {
                 String r = preguntaYEspera(pregunta, paginaActivar(bus, lur, volver ? "que digas «ya volví» · o 2 horas" : hastaDicho(hasta, false, ahora).replaceFirst("^hasta ", ""), familiaCorta(ContestoNexa.nombresDeFamilia(this))), 30000);
-                String l = r == null ? "" : norma(r);
+                String l = r == null ? "" : Limites.deVerdad(norma(r));
                 if (r == null || l.isEmpty()) return new Hecho(tipo, true, "No te oí, así que no contesto por ti todavía. Cuando quieras, dime «empieza a contestar por mí».");
                 if (l.matches("^(?:no|cancela|cancelar|cancelalo|mejor no|ahora no|deja|dejalo|olvidalo|nada)\\b.*")) return new Hecho(tipo, true, "Listo, no contesto por ti.");
                 boolean cambio = false;
@@ -4301,7 +4304,7 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "contesto: te cuento con quién hablé (" + l.size() + ")");
         String r = preguntaYEspera(dicho + " ¿Te leo los chats?", t, 30000);
         ContestoNexa.resumenDicho(this);
-        String n = r == null ? "" : norma(r);
+        String n = r == null ? "" : Limites.deVerdad(norma(r));
         if (n.matches("^(?:si|lee|leelos|leemelos|leer|dale|claro|por favor|de una|bueno)\\b.*")) {
             trabajo.postDelayed(() -> pedir("lee mis mensajes"), 700);
             return new Hecho(tipo, true, "").mudo();

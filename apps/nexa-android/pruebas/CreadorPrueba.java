@@ -11,6 +11,10 @@ public class CreadorPrueba {
     static void no(String... fs) { for (String f : fs) { String r = Ordenes.entender(f); ok("«" + f + "» no es de esto", r == null || !r.contains("\"creador\""), r); } }
     static String k(String a, String b) { return "\"" + a + "\":\"" + b + "\""; }
 
+    static void lasAlertas() {
+        java.util.List<Creador.A> al = new java.util.ArrayList<>(); for (String[] x : new String[][] { { "descargas", "Focus Timer" }, { "vistas", "Focus Timer" }, { "descargas", "Calculadora" }, { "seguidores", "" } }) { Creador.A z = new Creador.A(); z.cosa = x[0]; z.de = x[1]; al.add(z); }
+        for (Object[] x : new Object[][] { { "descargas de Focus", 1 }, { "Focus Timer", 2 }, { "las descargas", 2 }, { "seguidores", 1 }, { "vistas de la calculadora", 0 }, { "calculadora", 1 }, { "otra cosa", 0 } }) ok("alertas de «" + x[0] + "»", Creador.cuales(al, (String) x[0]).size() == (Integer) x[1], Creador.cuales(al, (String) x[0]).size());
+    }
     public static void main(String[] a) {
         OrdenInicio.hay = false;
         // Alertas
@@ -50,6 +54,7 @@ public class CreadorPrueba {
         ok("se guardan y se leen", l2.size() == 2 && l2.get(0).de.equals("Focus Timer") && l2.get(0).van == 62 && l2.get(1).meta == 1500 && Creador.leer("dañado\n\n").isEmpty(), Creador.guardar(l2));
         ok("la lista dicha", Creador.lista(l).equals("Tienes 2 alertas: cuando «Focus Timer» llegue a 100 descargas, y cuando llegue a 1.500 seguidores."), Creador.lista(l));
         ok("cumplida", Creador.cumplida(x, 101).equals("¡«Focus Timer» ya tiene 101 descargas! Querías que te avisara a las 100."), Creador.cumplida(x, 101));
+        lasAlertas();
         System.out.println("Creador: " + bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

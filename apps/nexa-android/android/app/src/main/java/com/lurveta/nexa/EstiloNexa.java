@@ -65,7 +65,7 @@ final class EstiloNexa {
         if (que.isEmpty()) return new ManosNexa.Hecho("mensajedia", true, MensajeDiaNexa.repetir(m));
         if (que.equals("apagar")) { MensajeDiaNexa.apagado(m, true); return dia("Listo, ya no te doy el mensaje del día. Si lo extrañas, di «prende el mensaje del día»."); }
         if (que.equals("prender")) { MensajeDiaNexa.apagado(m, false); return dia("Listo, el mensaje del día vuelve cada mañana."); }
-        if (que.matches("una|mas|solo") && !tema.isEmpty() && !("," + MensajeDia.SIEMPRE + ",").contains("," + tema + ",") && !tema.equals(MensajeDia.SIEMPRE)) { String falta = sinPlan(m); if (falta != null) return new ManosNexa.Hecho("mensajedia", false, falta); }
+        if (que.matches("una|mas|solo") && !tema.isEmpty() && !java.util.Arrays.asList(MensajeDia.SIEMPRE.split(",")).containsAll(java.util.Arrays.asList(tema.split(",")))) { String falta = sinPlan(m); if (falta != null) return new ManosNexa.Hecho("mensajedia", false, falta); }
         if (que.equals("una")) return new ManosNexa.Hecho("mensajedia", true, MensajeDiaNexa.otra(m, tema));
         java.util.LinkedHashSet<String> t = new java.util.LinkedHashSet<>(java.util.Arrays.asList(tiene.split(","))); java.util.List<String> d = java.util.Arrays.asList(tema.split(","));
         if (que.equals("mas") || que.equals("solo")) {

@@ -98,6 +98,11 @@ public class LimitesPrueba {
         for (String g : new String[] { "Son las 9:30 a. m.", "Te quedan 2 pagos: mañana, Railway; y el 30 de diciembre, arriendo.", "Llamando a Mamita", "Tienes 3, uno de Nati, 1 de Juan", "" }) es("lo demás va igual", Limites.enOtraPantalla(g), g);
         es("sin texto no falla", Limites.enOtraPantalla(null), "");
 
+        // ── «Claro que no» no es un sí ──
+        for (String[] x : new String[][] { { "claro que no", "no" }, { "ok, no la publiques", "no la publiques" }, { "si, espera", "no espera" }, { "si, pero cambiale el titulo", "cambiale el titulo" }, { "si, pero no coincide", "no coincide" }, { "listo, no las pases", "no las pases" }, { "dale, mejor no", "no mejor no" }, { "bueno, todavia no", "no todavia no" }, { "si si no", "no" }, { "por supuesto que no", "no" }, { "si pero mandalo ya", "mandalo ya" }, { "si, pero", "no" },
+            { "claro que si", "claro que si" }, { "si", "si" }, { "dale", "dale" }, { "listo para manana", "listo para manana" }, { "si, por favor", "si, por favor" }, { "si, nada mas", "no nada mas" }, { "ok, a las 4", "ok, a las 4" }, { "no", "no" }, { "", "" }, { "si senor", "si senor" }, { "ya la puse", "ya la puse" }, { "si, manana a las 4", "si, manana a las 4" }, { "esta bien", "esta bien" }, { "bueno, luego", "no luego" } }) es("de verdad: " + x[0], Limites.deVerdad(x[0]), x[1]);
+        for (String y : new String[] { "claro que no", "ok no la publiques", "sí espera", "listo", "no", "ahora no", "cambiale el titulo" }) es("no publica con: " + y, Limites.siClaro("publicar", Limites.deVerdad(y)), false);
+        for (String y : new String[] { "sí", "si publicala", "dale", "claro que sí", "sí, por favor", "hágale" }) es("sí publica con: " + y, Limites.siClaro("publicar", Limites.deVerdad(y)), true);
         System.out.println("Límites de la versión pública: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }
