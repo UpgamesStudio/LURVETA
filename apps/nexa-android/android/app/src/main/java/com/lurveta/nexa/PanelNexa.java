@@ -514,7 +514,7 @@ final class PanelNexa {
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
-                if (dictando ? Callar.cancela(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
+                if (dictando ? Callar.cancelaDictado(t) : ((Callar.cierra(t, alOir != null || oyePregunta || s.esperaRespuesta()) || s.ocupado() && alOir == null && Callar.frena(t)) && !musicaYPausa)) {
                     if (s.emergencia != null) s.emergencia.lineaLista();
                     if (alOir != null) { Oido r = alOir; alOir = null; sinTonoFin = false; r.dicho(Callar.cancela(t) ? "cancela" : ""); }
                     else if (tocarHoja != null && Callar.cancela(t)) tocarHoja.dicho("cancela");      // la calló mientras avisaba lo que iba a hacer: no se hace

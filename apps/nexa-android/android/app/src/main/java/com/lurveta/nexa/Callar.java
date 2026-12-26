@@ -48,13 +48,19 @@ final class Callar {
     private static final String SUAVE = "(?:ya|listo|ok|okay|okey|vale|perfecto|de acuerdo|entendido|no|nada|nop|nel|ninguno|ninguna|asi|ya esta|ya esta bien|esta bien asi|asi esta bien|asi esta|asi estamos|ya quedo|ya quedamos|dejalo asi|dejala asi|deja asi|dejalo ahi|esta bien)";
 
     // Detener lo que está por hacerse. Una despedida no está aquí a propósito
-    private static final String CANCELA = "(?:para|pare|parale|detente|frena|alto|espera|esperate|espere|un momento|un segundo|"
+    private static final String CANCELA_YA = "para|pare|parale|detente|frena|alto|espera|esperate|espere|un momento|un segundo|"
         + "cancela|cancelalo|cancelala|cancelar|cancela eso|cancela todo|olvidalo|olvidate|dejalo|deja eso|no|no no|mejor no|ya no|"
         + "no lo mandes|no lo envies|no lo envies todavia|no la mandes|no mandes nada|no envies nada|no le digas nada|no lo hagas|no lo apagues|no apagues nada|"
-        + "callate|cayate|silencio|basta|ya basta)";
+        + "callate|cayate|silencio|basta|ya basta";
+    private static final String CANCELA = "(?:" + CANCELA_YA + "|"
+        // 0.7.0: un «no» dicho de otras formas («claro que no», «no, así está bien», «déjalo así»)
+        + "claro que no|por supuesto que no|obvio no|obvio que no|no gracias|para nada|de ninguna manera|ni se te ocurra|nada de eso|no hace falta|"
+        + "asi esta bien|asi esta|asi dejalo|dejalo asi|dejalo como esta|dejalo como estaba|no toques nada|no lo toques|no apagues|no lo hagas todavia)";
 
     private static final Pattern P_FUERTE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + ") )*" + FUERTE + "(?: (?:" + RELLENO + "|" + SUAVE + "|" + FUERTE + "))*");
     private static final Pattern P_SUAVE = Pattern.compile("(?:(?:" + RELLENO + "|" + SUAVE + ") )*" + SUAVE + "(?: (?:" + RELLENO + "|" + SUAVE + "))*");
+    // Mientras dicta un mensaje, «no gracias» o «así está bien» son el mensaje: ahí solo frena un «cancela» o un «no lo mandes»
+    private static final Pattern P_DICTADO = Pattern.compile("(?:(?:" + RELLENO + "|" + CANCELA_YA + ") )*(?:" + CANCELA_YA + ")(?: (?:" + RELLENO + "|" + CANCELA_YA + "))*");
     private static final Pattern P_CANCELA = Pattern.compile("(?:(?:" + RELLENO + "|" + CANCELA + ") )*" + CANCELA + "(?: (?:" + RELLENO + "|" + CANCELA + "))*");
 
     /** Qué tanto es una frase de callar o despedirse. Una frase vacía, o que pide algo más, es NADA. */
@@ -81,6 +87,8 @@ final class Callar {
         String l = Parecido.llano(dicho);
         return !l.isEmpty() && P_CANCELA.matcher(l).matches();
     }
+
+    static boolean cancelaDictado(String dicho) { String l = Parecido.llano(dicho); return !l.isEmpty() && P_DICTADO.matcher(l).matches(); }
 
     /** ¿Para lo que Nexa está haciendo en ese momento? «Cállate», «cancela», «para» y «apágate», sí; «gracias» o «chao», no. */
     static boolean frena(String dicho) {
