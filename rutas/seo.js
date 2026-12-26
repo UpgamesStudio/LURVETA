@@ -4,12 +4,15 @@
  * Sitemap, datos para /p/, /u/ y /j/ (scripts/generar-paginas.js) y aviso a GitHub para generarlas al publicar.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
+const { filtrarPublicacion } = require('../modulos/textoPublico');
 module.exports = function seo({ Juego, Seo, Usuario, app, cacheado, gameDetector, logger, memCache }) {
 const SITIO = 'https://lurveta.com/public';
+// Las claves de caché empiezan por «items:» para que cualquier cambio en una publicación las vacíe (hooks de JuegoSchema en
+// index.js): así la acción nunca escribe una lista de hace 10 minutos que duraría horas en la web.
 const xmlEsc = v => String(v).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 app.get('/seo/sitemap.xml', async (req, res) => {
     try {
-        const xml = await cacheado('seo:sitemap', 900, async () => {
+        const xml = await cacheado('items:seo:sitemap', 900, async () => {
             const items = await Juego.find({ status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } })
                 .select('_id usuario title updatedAt createdAt').sort({ createdAt: -1 }).limit(40000).lean();
             const hace3h = new Date(Date.now() - 3 * 3600e3);   // las páginas /p/ se generan cada hora (y al publicar)
@@ -39,7 +42,7 @@ app.get('/seo/sitemap.xml', async (req, res) => {
 
 // Datos de las páginas estáticas (publicaciones, y de ahí las de juego/tema)
 function datosPaginasSeo() {
-    return cacheado('seo:paginas', 600, async () => {
+    return cacheado('items:seo:paginas', 600, async () => {
         const items = await Juego.find({ status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } })
             .select('_id title description image images link category usuario createdAt descargasEfectivas vistas likesCount extraData').sort({ createdAt: -1 }).limit(20000).lean();
         return items.map(j => {
@@ -57,18 +60,19 @@ function datosPaginasSeo() {
 }
 
 // Páginas estáticas al momento: pide a GitHub que corra ya la acción del sitemap
-// (.github/workflows/sitemap.yml). Agrupa las publicaciones de 10 minutos en una sola
-// ejecución. Necesita GITHUB_DISPATCH_TOKEN (token con permiso "Actions: write" sobre el
-// repositorio); sin él, la acción igual corre cada hora.
+// (.github/workflows/sitemap.yml). Se llama al publicar, aprobar, editar, rechazar o borrar, y agrupa los cambios de
+// 10 minutos en una sola ejecución. Necesita GITHUB_DISPATCH_TOKEN (token con permiso "Actions: write" sobre el
+// repositorio); sin él queda solo el horario, que GitHub cumple unas 3 a 6 veces al día aunque diga cada hora. Mientras
+// tanto, GET /seo/vigentes evita que la web ofrezca lo borrado.
 let _seoPronto = null;
 function paginasSeoPronto() {
     const token = process.env.GITHUB_DISPATCH_TOKEN;
     if (!token || _seoPronto) return;
     _seoPronto = setTimeout(async () => {
         _seoPronto = null;
-        memCache.invalidate('seo:*');
+        memCache.invalidate('items:seo:*');
         try {
-            const repo = process.env.GITHUB_REPO || 'UpgamesStudio/UpGames';
+            const repo = process.env.GITHUB_REPO || 'UpgamesStudio/LURVETA';
             const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/sitemap.yml/dispatches`, {
                 method: 'POST', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'upgames-backend' },
                 body: JSON.stringify({ ref: 'main' }),
@@ -80,7 +84,20 @@ function paginasSeoPronto() {
     _seoPronto.unref?.();
 }
 
-// Datos para las páginas estáticas por publicación (scripts/generar-paginas.js las escribe cada hora)
+// Qué publicaciones siguen a la vista AHORA (public/lurveta-vigentes.js, en la portada y en /p/, /u/ y /j/): de las que se
+// preguntan (?ids=a,b,c; máx. 100) devuelve las vigentes, y las 12 más recientes. Mismo filtro que las páginas estáticas.
+app.get('/seo/vigentes', async (req, res) => {
+    try {
+        const pedidas = (typeof req.query.ids === 'string' ? req.query.ids : '').toLowerCase().split(',').filter(id => /^[a-f\d]{24}$/.test(id)).slice(0, 100);
+        const { ids, recientes } = await cacheado('items:seo:vigentes', 60, async () => {
+            const items = await Juego.find({ status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } }).select('_id title').sort({ createdAt: -1 }).limit(20000).lean();
+            return { ids: new Set(items.map(j => String(j._id))), recientes: items.filter(j => j.title).slice(0, 12).map(j => ({ id: String(j._id), title: String(filtrarPublicacion(j).title).slice(0, 60) })) };
+        });
+        res.set('Cache-Control', 'public, max-age=30').json({ success: true, total: ids.size, vigentes: pedidas.filter(id => ids.has(id)), recientes });
+    } catch (e) { logger.error(`[seo] vigentes: ${e.message}`); res.status(500).json({ success: false }); }
+});
+
+// Datos para las páginas estáticas por publicación (scripts/generar-paginas.js las escribe en cada pasada)
 app.get('/seo/paginas.json', async (req, res) => {
     try {
         const data = await datosPaginasSeo();
@@ -91,7 +108,7 @@ app.get('/seo/paginas.json', async (req, res) => {
 // Datos para las páginas estáticas de perfiles (creadores con publicaciones aprobadas)
 app.get('/seo/perfiles.json', async (req, res) => {
     try {
-        const data = await cacheado('seo:perfiles', 3600, async () => {
+        const data = await cacheado('items:seo:perfiles', 3600, async () => {
             const grupos = await Juego.aggregate([
                 { $match: { status: 'aprobado', linkStatus: { $in: ['online', 'revision'] } } },
                 { $sort: { descargasEfectivas: -1 } },
