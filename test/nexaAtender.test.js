@@ -38,6 +38,30 @@ llm.completar = async o => { vistos.push(o); return modelo === null ? null : { m
     nota(r.respuesta === null, 'después del quinto no escribe más');
     nota(A.validar({ conversacion: [ellos('hola'), nexa('x')] }) === null && A.validar({ conversacion: [] }) === null, 'solo contesta si lo último lo escribió la otra persona; nunca empieza un chat');
 
+    console.log('\nNexa · contesto por ti: el trato que dictó el dueño');
+    const U = { usted: true }, sinTu = x => !/\b(tu|tus|te|cu[eé]ntame|quieres|necesitas|prefieres)\b/i.test(x);
+    r = await at([ellos('Hola, buenas tardes')], { trato: U });
+    nota(/Cuénteme qué necesita/.test(r.respuesta) && sinTu(r.respuesta), 'de usted: saluda de usted', r.respuesta);
+    for (const [q, d] of [['quiero hablar con el', 1], ['no me escribas más', 1], ['ok', 4], ['es urgente, ayuda', 1], ['¿eres un bot?', 1]]) { r = await at([ellos('hola'), nexa('…'), ellos(q)], { trato: U, deNexa: d }); nota(r.respuesta && sinTu(r.respuesta), `de usted también en «${q}»`, r.respuesta); }
+    modelo = { respuesta: '¿Para cuándo lo necesitas?', urgente: false, motivo: 'x', fin: false };
+    r = await at([ellos('hola'), nexa('…'), ellos('quiero un reloj')], { trato: U, deNexa: 1 }); nota(sinTu(r.respuesta), 'si el modelo tutea a quien va de usted, no sale', r.respuesta);
+    modelo = null;
+    const P = { usted: true, corto: true, dato: 'el corte vale 20 mil pesos.' };
+    r = await at([ellos('buenas, ¿cuánto vale el corte?')], { trato: P });
+    nota(/Soy Nexa/.test(r.respuesta) && /me dejó dicho: el corte vale 20 mil pesos\.$/.test(r.respuesta), 'el precio que él dio sale con sus palabras', r.respuesta);
+    r = await at([ellos('¿cuánto vale?'), nexa('Sobre eso me dejó dicho: el corte vale 20 mil pesos.'), ellos('¿y en cuánto me lo deja? ¿qué precio?')], { trato: P, deNexa: 1 });
+    nota(!/20 mil/.test(r.respuesta), 'no lo repite ni negocia', r.respuesta);
+    r = await at([ellos('hola'), nexa('…'), ellos('¿cuánto vale el tinte?')], { trato: { corto: true, dato: 'abrimos a las 9' }, deNexa: 1 });
+    nota(!/9/.test(r.respuesta || ''), 'si preguntan el precio y él no dio ninguno, no lo inventa', r.respuesta);
+    r = await at([ellos('hola'), nexa('…'), ellos('¿a qué hora abren?')], { trato: { dato: 'abrimos a las 9 de la mañana' }, deNexa: 1 });
+    nota(/abrimos a las 9/.test(r.respuesta), 'otro dato que él dejó dicho también', r.respuesta);
+    r = await at([ellos('Buen día')], { trato: { recado: true, usted: true } }); nota(/Déjeme su mensaje/.test(r.respuesta) && !r.fin, 'solo recado: pide el mensaje', r.respuesta);
+    r = await at([ellos('Le llevo el pedido el martes')], { trato: { recado: true } }); nota(/Recibí tu mensaje y se lo paso/.test(r.respuesta) && r.fin && /martes/.test(r.motivo), 'solo recado: lo recibe, no pregunta y termina', r.respuesta);
+    r = await at([ellos('se me cayó la bodega, es urgente')], { trato: { recado: true } }); nota(r.urgente && r.aviso, 'solo recado: lo urgente sigue siendo urgente');
+    r = await at([ellos('hola')], { trato: { carino: true }, nombre: 'laura' }); nota(/^Hola, Laura\./.test(r.respuesta), 'con cariño: por su nombre', r.respuesta);
+    r = await at([ellos('hola')], { trato: { corto: true } }); nota(r.respuesta.length < 80, 'corto: corto', r.respuesta);
+    nota(A.tratoLimpio({ dato: 'mira https://x.co' }) === null && A.tratoLimpio({ usted: 'si' }) === null && A.tratoLimpio(null) === null, 'un trato con enlaces o mal formado no entra');
+
     console.log('\nNexa · contesto por ti: con el modelo');
     modelo = { respuesta: '¿Sobre qué producto es?', urgente: false, motivo: 'quiere comprar un reloj', fin: false };
     r = await at([ellos('hola'), nexa('…'), ellos('quiero un reloj')], { deNexa: 1 });
