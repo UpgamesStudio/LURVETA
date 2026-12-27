@@ -1,0 +1,9 @@
+✓ calla: sin contestar no marca ningún pago
+✓ calla: otro recordatorio suena en voz a su hora
+✗ calla: a los cinco minutos lo vuelve a decir en voz
+✓ calla: «los dos» cierra los dos
+✓ boton: sin contestar no marca ningún pago
+✓ boton: otro recordatorio suena en voz a su hora
+✗ boton: a los cinco minutos lo vuelve a decir en voz
+✓ boton: «los dos» cierra los dos
+TRAMO 167p: 6 bien · 2 mal
