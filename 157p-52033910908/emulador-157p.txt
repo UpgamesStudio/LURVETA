@@ -1,0 +1,117 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:06 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAHOLeOBFbk22Rb2qCoPSEZLoEXwVPZBEO5Qxd2mKUmPkPX1p1UzHRnEHJS+HF4OR/17iiOwns+R0e5apYu26nbti9vpwferYhgqTp3bwGszgPTzIdYN2OCaqmKdZ5kT/kpk+dvNQCXM/79d69+AiNh+d6lK0x0nQxbM8MQF1df9LEkCMirCIAZuVXCmE/xg7/BpDWGOCLh484qEX1sIT8aOXywXG7j1AztPdpnDAgZC14FsKaPq6+iYUL+XF0tR2Oo2w637qKcUqpnUqeaRDsn5Sr7zf8RH0IXpzUzP2JL9s+EP8+EE2y3qIbFpDo7DtTntrTZYXJ7BQvPhKca3UeoHHjWzO+kDdh5oHPlOZnZeSZ8CuGX4CO0P+f8hk5jHcs9NjQ3zzVWCGv4+CRRWBeg/4ftKHyUWfeoh8lJ+8qnZueaxtTk5D3ZU/T+Yclxu3pHUKZ54LkAqZF2/qMkUepTOnIePm1omR5ewtOI1067CQLrvyJvCpzaINxAWUzDR9XHfOmqDj01P3z1VxKesVybTOPcCbuyvAtqP5NUy6nrPYpZk8IKMdAoB/bcrjXDCdcWSdd15Rdx15MyIK04bjdgRZbT65wKHPYGVW9/wo68ExzEnD6+cen9FvvyNNoJW6FQtHGuvEaRFsTUQaKUiZUdUWChJ0bdpyVuISo8IzJy9KZMJzAQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f5bdfe01000 as it is in the protected range from 0x7f5b3fe00000 to 0x7f5be0000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 31950 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.as][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.contacts]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.6.2 DETECTOR PROPIO: los modelos de la APK oyen «nexa» en audio grabado (el emulador no tiene micrófono) ===
+audio a1: nexa
+audio a2: oye nexa
+audio a3: hey nexa
+audio a4: nexa, abre youtube
+audio a5: conexión, anexo y nexo
+audio a6: mañana hay reunión a las diez, no se te olvide
+audio a7: alexa, pon música
+12-27 01:08:35.225  4289  5331 I ManosNexa: prueba: detector propio en a1.wav: 1 despertares (0.7 s) · puntaje más alto 0.93
+12-27 01:08:35.982  4289  5350 I ManosNexa: prueba: detector propio en a2.wav: 1 despertares (1.0 s) · puntaje más alto 0.95
+12-27 01:08:36.481  4289  5378 I ManosNexa: prueba: detector propio en a3.wav: 1 despertares (0.8 s) · puntaje más alto 0.95
+12-27 01:08:37.522  4289  5563 I ManosNexa: prueba: detector propio en a4.wav: 1 despertares (0.7 s) · puntaje más alto 0.94
+12-27 01:08:38.502  4289  5681 I ManosNexa: prueba: detector propio en a5.wav: 0 despertares · puntaje más alto 0.92
+12-27 01:08:39.597  4289  5724 I ManosNexa: prueba: detector propio en a6.wav: 0 despertares · puntaje más alto 0.00
+12-27 01:08:40.662  4289  5731 I ManosNexa: prueba: detector propio en a7.wav: 0 despertares · puntaje más alto 0.93
+--- DETECTOR PROPIO EN AUDIO ---
+=== 0.6.10 TRAS DESPERTAR NO SE DESPIERTA SOLA: el mismo «nexa» no vuelve a despertarla al reabrir el micrófono ===
+12-27 01:08:41.894  4289  5752 I ManosNexa: prueba: detector propio en a1.wav: 1 despertares (0.7 s) · puntaje más alto 0.93
+12-27 01:08:42.850  4289  5752 I ManosNexa: prueba: detector propio tras despertar en a1.wav: 0 despertares solos al volver a abrir el micrófono 8 veces
+12-27 01:08:42.979  4289  5771 I ManosNexa: prueba: detector propio en a2.wav: 1 despertares (1.0 s) · puntaje más alto 0.95
+12-27 01:08:44.195  4289  5771 I ManosNexa: prueba: detector propio tras despertar en a2.wav: 0 despertares solos al volver a abrir el micrófono 8 veces
+12-27 01:08:44.395  4289  5829 I ManosNexa: prueba: detector propio en a4.wav: 1 despertares (0.7 s) · puntaje más alto 0.94
+12-27 01:08:46.107  4289  5829 I ManosNexa: prueba: detector propio tras despertar en a4.wav: 0 despertares solos al volver a abrir el micrófono 8 veces
+--- NO SE DESPIERTA SOLA ---
+=== 0.6.3 OÍDO PROPIO CON MICRÓFONO: lo abre y se queda; el interruptor dice lo elegido; apagado lo suelta ===
+12-27 01:08:53.744  4289  4289 I ManosNexa: escucha: el oído propio toma el relevo del dictado de Google
+12-27 01:08:53.822  4289  5974 I ManosNexa: escucha: el oído propio abre el micrófono
+12-27 01:09:14.583  4289  4289 I ManosNexa: prueba: estado de la escucha (encendido): interruptor=true oyendo=true oído propio=true con micrófono=true aperturas=1 nota=«Te oigo con mi propio oído, dentro del teléfono»
+12-27 01:09:16.611  4289  4289 I ManosNexa: escucha: «Despertar con Nexa» apagado; el oído propio suelta el micrófono
+12-27 01:09:21.666  4289  4289 I ManosNexa: prueba: estado de la escucha (apagado): interruptor=false oyendo=false oído propio=false con micrófono=false aperturas=1 nota=«Apagado: te oigo cuando tocas la burbuja»
+12-27 01:09:23.697  4289  4289 I ManosNexa: escucha: el oído propio toma el relevo del dictado de Google
+12-27 01:09:23.724  4289  6121 I ManosNexa: escucha: el oído propio abre el micrófono
+12-27 01:09:30.754  4289  4289 I ManosNexa: prueba: estado de la escucha (otra-vez): interruptor=true oyendo=true oído propio=true con micrófono=true aperturas=2 nota=«Te oigo con mi propio oído, dentro del teléfono»
+--- MICROFONO DE VERDAD ---
+--- ESCRIBIR FIJO ---
+=== 0.6.11 FILA 5: DESPIERTA SOLO CON «NEXA» Y PARECIDOS (detector de la APK con audio, sin micrófono) ===
+audio f1: nexa
+audio f2: oye nexa
+audio f3: nexa, pon música
+audio f4: ayer nexa me apagó la tele
+audio f5: le dije a nexa que pusiera música
+audio f6: conexión, anexo y nexo
+audio f7: pásame el control de la tele
+12-27 01:09:38.209  4289  6232 I ManosNexa: prueba: detector propio en f1.wav: 1 despertares (0.7 s) · puntaje más alto 0.93
+12-27 01:09:39.144  4289  6299 I ManosNexa: prueba: detector propio en f2.wav: 1 despertares (1.0 s) · puntaje más alto 0.95
+12-27 01:09:40.363  4289  6327 I ManosNexa: prueba: detector propio en f3.wav: 1 despertares (0.7 s) · puntaje más alto 0.94
+12-27 01:09:40.744  4289  6223 I ManosNexa: prueba: detector propio en musica.wav: 0 despertares · puntaje más alto 0.00
+12-27 01:09:41.092  4289  6353 I ManosNexa: prueba: detector propio en f4.wav: 1 despertares (1.0 s) · puntaje más alto 0.94
+12-27 01:09:42.173  4289  6368 I ManosNexa: prueba: detector propio en f5.wav: 1 despertares (1.3 s) · puntaje más alto 0.93
+12-27 01:09:45.350  4289  6392 I ManosNexa: prueba: detector propio en f6.wav: 0 despertares · puntaje más alto 0.92
+12-27 01:09:46.327  4289  6447 I ManosNexa: prueba: detector propio en f7.wav: 0 despertares · puntaje más alto 0.00
+--- DETECTOR CON MUSICA Y FRASES ---
+--- FIN DEL 157 ---
