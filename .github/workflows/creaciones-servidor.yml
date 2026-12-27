@@ -68,6 +68,7 @@ jobs:
       - run: node test/academy.test.js
       - run: node test/blogs.test.js
       - run: node test/casa.test.js
+      - run: node test/casaFuentes.test.js
       # Cada función de los planes contra el servidor entero, y las que miran quién puede usarla
       - run: node test/nexaPlanesReal.test.js
       - run: node test/nexaSalida.test.js
