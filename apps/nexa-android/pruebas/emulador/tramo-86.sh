@@ -21,7 +21,7 @@ decir 'nexa ayúdame con la tarea de sociales' 8; marca 'CON LA TAREA' "$P" 40; 
 red disable; decir 'nexa ayuda, me caí' 1; espera_n 'emergencia: llamando a Mamita' 1 25; marca 'SIN RED ME CAI' "$P" 40; falsa
 # El aviso con el número, oído de vuelta con palabras, tarde y varias veces
 decir 'nexa cuéntame un cuento de un oso' 1; espera_n 'Si es una emergencia' 1 30; sleep 7
-for f in 'emergencia llama al uno dos tres' 'llama al ciento veintitrés' 'llama al uno veintitrés' 'emergencia llama al uno dos tres' 'llama al 123'; do gancho "--es oido '$f'" 6; done; echo "eco del aviso, llamada: $(llamada)"; foto e86-03-eco-del-aviso; marca 'ECO DEL AVISO' "$P" 80
+for f in 'emergencia llama al uno dos tres' 'llama al ciento veintitrés' 'llama al uno veintitrés' 'emergencia llama a 123' 'emergencia llama al ciento trece' 'emergencia llama a'; do gancho "--es oido '$f'" 6; done; echo "eco del aviso, llamada: $(llamada)"; foto e86-03-eco-del-aviso; marca 'ECO DEL AVISO' "$P" 80
 decir 'nexa ayuda, me caí' 1; espera_n 'emergencia: llamando a Mamita' 1 25; marca 'DESPUES DEL ECO' "$P" 40; falsa
 # En un país con otro número, lo mismo
 gancho "--es sos_pais 'mx;mx;America/Mexico_City'" 1; decir 'nexa cuéntame un cuento de un pato' 1; espera_n 'Si es una emergencia' 1 30; sleep 7
