@@ -22,7 +22,7 @@ test('canónica de biblioteca consolidada y sitemap sin rutas duplicadas', () =>
   assert.equal(urls.length, new Set(urls).size);
   assert.ok(urls.every(u => u.startsWith('https://lurveta.com/')));
   assert.ok(urls.includes('https://lurveta.com/public/blog.html'));
-  assert.ok(urls.includes('https://lurveta.com/nexa/'));
+  assert.ok(urls.some(u => u === 'https://lurveta.com/nexa/'));
   assert.ok(!urls.some(u => u.includes('biblioteca.html')));
 });
 test('fuentes SEO usan el dominio API y no el dominio Railway', () => {
