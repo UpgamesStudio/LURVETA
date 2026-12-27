@@ -38,9 +38,11 @@ Una casa común trabaja para todas las cuentas con derecho. La crea solo el due�
 | Bancos, pagos y claves | se rechazan al encargar, y sus páginas ni se abren ni se leen |
 | El sí | solo con la sesión de la persona, para ese contenido exacto, una vez, y vence en 24 horas. Pagar no se puede pedir |
 | Páginas tramposas | lo que dice una página es información. Solo abre direcciones que salieron en una búsqueda, en una página ya vista o en la orden |
-| No inventa | sin una página abierta y leída no hay entrega. Un precio solo se guarda si está escrito en esa página, junto al nombre del producto, y queda con su dirección. La respuesta pierde las frases con precios o enlaces que nadie leyó (`modulos/casa/fuentes.js`) |
-| Resultado a medias | entrega lo que encontró y dice cuántos faltaron, también si llega a un tope con algo ya leído |
-| Si no trajo nada | lo dice, y no cuenta: vuelve el encargo del mes y lo que gastó de «Tu uso de Nexa» |
+| No inventa | lo que se entrega se comprueba siempre, en el texto y en los archivos, se pida como se pida: un precio (en cifras o en letras) o un enlace (con o sin https) que la persona no dio tiene que haberse leído. Lo demás se quita (`modulos/casa/fuentes.js`) |
+| El precio que es | tiene que estar escrito en la página, junto a ese producto. No vale el de «Antes», el envío, una cuota, un descuento ni el del producto vecino |
+| Cuándo busca | si hace falta leer, sin una página leída no hay entrega. Un cuento, una carta, un poema o unas ideas se escriben sin buscar. «Lo leí en…» nombra solo las páginas de donde salió algo |
+| Resultado a medias | entrega lo que encontró y dice cuántos faltaron, también si llega a un tope con algo ya leído. Al llegar a un tope el encargo se cierra, no queda en pausa |
+| Si no trajo nada | lo dice y queda como «no lo logré», también si leyó páginas y no halló nada o llegó a un tope: vuelve el encargo del mes y lo que gastó de «Tu uso de Nexa». Igual si se cortó varias veces y la persona lo cancela |
 | Clave de cada casa | se ve una vez, se guarda su huella y se anula al momento. No sirve para leer encargos ni para dar permisos |
 | La IA sin cupo | si se acaba el del día, el encargo vuelve a la fila donde iba, lo dice y sigue solo. Nadie insiste mientras tanto, ni se gastan minutos ni intentos. Si solo no contesta, espera 20, 40, 80 y 120 segundos, y después lo suelta |
 | Lo que cabe | cada pedido se ajusta al cupo por minuto de la cuenta (8.000 tokens en el plan gratis): se recorta la página, nunca la orden ni las notas |

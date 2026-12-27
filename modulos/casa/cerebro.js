@@ -58,6 +58,7 @@ REGLAS
 - Si dos fuentes no coinciden, dilo.
 - Compara en más de un sitio cuando se trate de precios o de datos importantes.
 - Nunca pagas, compras, entras a bancos, creas cuentas ni pides claves. Tu navegador solo lee: no puedes enviar, publicar ni llenar formularios. Si el encargo lo pide, haz lo demás y deja el texto listo para que la persona lo envíe.
+- Si te piden escribir algo (un cuento, una carta, un poema, ideas), no busques: escríbelo completo en el texto de «fin», sin límite de palabras, o en un archivo. Sin precios ni enlaces que la persona no te dio.
 - Pocas consultas: anota lo útil de cada página en una sola vez y sigue.
 - Escribe a la persona de tú, en su idioma.`;
 
@@ -84,20 +85,21 @@ ${ver}
 LO QUE VES>>>` }];
 }
 
-/** Lo que este encargo ya sabe de verdad: los precios comprobados, lo anotado (que también se comprobó) y lo que dijo la persona. */
-const sabe = e => ({ datos: e.datos || [], valores: [...(e.datos || []).map(d => d.v), ...Fu.cifras((e.datos || []).map(d => d.que).join('\n')), ...Fu.cifras(e.notas), ...Fu.cifras(e.orden)], urls: [...(e.leidas || []).map(x => x.url), ...Fu.enlaces(e.orden)] });
+/** Lo que este encargo ya sabe de verdad: los precios comprobados, lo anotado (que también se comprobó), lo que dijo la persona y, si no va de precios, las cifras de las páginas leídas. */
+const sabe = e => ({ orden: e.orden, datos: e.datos || [], valores: [...(Fu.dePrecios(e.orden) ? [] : (e.leidas || []).flatMap(x => x.cifras || [])), ...(e.datos || []).map(d => d.v), ...Fu.cifras((e.datos || []).map(d => d.que).join('\n')), ...Fu.cifras(e.notas), ...Fu.cifras(e.orden)], urls: [...(e.leidas || []).map(x => x.url), ...Fu.enlaces(e.orden)] });
 const NO_LEISTE = 'todavía no has leído ninguna página. Busca y abre un enlace', raro = l => `esto no salió de ninguna página que leíste: ${l.slice(0, 4).join(', ')}. Quítalo, o abre la página donde está`;
 
 /** Comprueba la acción del modelo. → { accion, … } o { error } para decírselo una vez. */
-function validar(a, e, v) {
-    const t = (x, n) => F.corta(x, n), lee = Fu.necesita(e.orden), leidas = (e.leidas || []).length, sobra = x => lee ? [...Fu.sinFuente(x, sabe(e)), ...Fu.cruzadas(x, e.datos).map(f => `«${t(f, 80)}» (ese precio es de otro producto)`)] : [];
+function validar(a, e, v, archivos = []) {
+    // `lee`: si este encargo necesita páginas. `sobra` no depende de eso: un precio o un enlace que nadie dio ni se leyó no pasa nunca
+    const t = (x, n) => F.corta(x, n), lee = Fu.necesita(e.orden), leidas = (e.leidas || []).length, sobra = x => [...Fu.sinFuente(x, sabe(e)), ...Fu.cruzadas(x, e.datos).map(f => `«${t(f, 80)}» (ese precio es de otro producto)`)], paginas = x => (e.leidas || []).filter(y => Fu.sale(x, y.dice, e.orden)).map(y => y.url);
     switch (a?.accion) {
         case 'plan': {
             const l = (Array.isArray(a.pasos) ? a.pasos : []).filter(x => typeof x === 'string').map(x => t(x, 90)).filter(Boolean).slice(0, 6);
-            return e.plan?.length || e.pasos?.length ? { error: 'el plan ya está; sigue con el paso en el que vas' } : l.length < 2 ? { error: 'el plan lleva entre 2 y 6 pasos' } : { accion: 'plan', pasos: l };
+            return e.plan?.length || e.pasos?.length ? { error: 'el plan ya está; sigue con el paso en el que vas' } : l.length < 2 ? { error: 'el plan lleva entre 2 y 6 pasos' } : sobra(l.join('\n')).length ? { error: 'los pasos van sin precios ni enlaces' } : { accion: 'plan', pasos: l };
         }
         // Un paso no se da por hecho si en él no se buscó, no se leyó y no se guardó nada
-        case 'paso': return lee && e.pasos?.at(-1)?.estado === 'va' && !e.pasos.at(-1).detalle ? { error: `en este paso todavía no has hecho nada${leidas ? '' : ': ' + NO_LEISTE}` } : t(a.texto, 90) ? { accion: 'paso', texto: t(a.texto, 90) } : { error: 'falta el texto' };
+        case 'paso': return lee && e.pasos?.at(-1)?.estado === 'va' && !e.pasos.at(-1).detalle ? { error: `en este paso todavía no has hecho nada${leidas ? '' : ': ' + NO_LEISTE}` } : !t(a.texto, 90) ? { error: 'falta el texto' } : sobra(t(a.texto, 90)).length ? { error: 'los pasos van sin precios ni enlaces' } : { accion: 'paso', texto: t(a.texto, 90) };
         case 'buscar': return t(a.consulta, 160).length > 2 ? { accion: 'buscar', consulta: t(a.consulta, 160) } : { error: 'falta la consulta' };
         case 'abrir': {
             const u = a.n != null ? v?.enlaces?.[Math.round(Number(a.n)) - 1]?.u : direccion(a.url);
@@ -108,28 +110,34 @@ function validar(a, e, v) {
         case 'leer_mas': return v?.mas ? { accion: 'leer_mas' } : { error: 'no hay más que leer' };
         case 'dato': {
             if (!Fu.leida(v)) return { error: 'no hay una página leída abierta. ' + (leidas ? 'Abre la que tiene ese precio' : NO_LEISTE) };
-            const d = { que: t(a.que, 120), precio: t(a.precio, 40) }, no = Fu.montos(d.que).some(x => x.plata) ? 'el nombre va sin precios' : Fu.comprueba(d, v); if (no) return { error: no };
+            const d = { que: t(a.que, 120), precio: t(a.precio, 40) }, no = Fu.montos(d.que).some(x => x.plata) || Fu.enlaces(d.que).length ? 'el nombre va sin precios ni enlaces' : Fu.comprueba(d, v); if (no) return { error: no };
             const m = Fu.montos(d.precio).filter(x => x.v > 0).sort((x, y) => y.plata - x.plata)[0]; return { accion: 'dato', ...d, v: m.v, url: v.url, titulo: v.titulo };
         }
         case 'anotar': {
-            const x = t(a.texto, 2500); if (!x) return { error: 'falta el texto' }; if (!lee) return { accion: 'anotar', texto: x };
+            const x = t(a.texto, 2500); if (!x) return { error: 'falta el texto' }; if (!lee && !Fu.leida(v)) return sobra(x).length ? { error: raro(sobra(x)) } : { accion: 'anotar', texto: x };
             if (!Fu.leida(v)) return { error: 'solo se anota lo que dice una página abierta. ' + (leidas ? 'Abre una' : NO_LEISTE) };
             const k = sabe(e), malos = Fu.sinFuente(x, { valores: [...k.valores, ...Fu.cifras(v.texto)], urls: [...k.urls, v.url, ...v.enlaces.map(y => y.u)] });
-            return malos.length ? { error: raro(malos) } : { accion: 'anotar', texto: x, url: v.url };
+            if (malos.length) return { error: raro(malos) }; const no = Fu.enganoso(x, v.texto); if (no) return { error: `${no}. Dilo así, o busca el precio de hoy` };
+            // La página solo cuenta como fuente si de ahí salió algo de la nota. «Aquí no dice nada» se apunta, pero no es un dato
+            const de = Fu.sale(x, `${v.titulo} ${v.texto}`, e.orden); return de && !Fu.vacio(x) ? { accion: 'anotar', texto: x, url: v.url } : lee && !Fu.vacio(x) ? { error: 'eso no lo dice la página abierta' } : { accion: 'anotar', texto: x };
         }
         case 'guardar': {
             const n = String(a.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^[.-]+/, '').slice(-60), x = n.split('.').pop();
             const c = typeof a.contenido === 'string' ? a.contenido : a.contenido ? JSON.stringify(a.contenido, null, 1) : '';
             const dice = /^(?:html|svg)$/.test(x) ? c.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ') + ' ' + [...c.matchAll(/\bhref=["']?(https?:[^"'\s>]+)/gi)].map(m => m[1]).join(' ') : c;
             if (lee && x === 'csv' && (Fu.dePrecios(e.orden) || /^[^\n]*\b(?:precio|valor|costo|cuesta|tarifa)/.test(Fu.plano(c)))) return { error: 'la tabla de precios se arma sola con TUS DATOS. Guarda cada precio con «dato» y entrega' };
-            return !TIPOS[x] || n.length <= x.length + 1 ? { error: 'ese tipo de archivo no se puede' } : !c.trim() ? { error: 'el archivo está vacío' } : lee && !leidas ? { error: NO_LEISTE } : sobra(dice).length ? { error: raro(sobra(dice)) } : { accion: 'guardar', nombre: n, tipo: TIPOS[x], contenido: c };
+            if (!TIPOS[x] || n.length <= x.length + 1) return { error: 'ese tipo de archivo no se puede' }; if (!c.trim()) return { error: 'el archivo está vacío' }; if (lee && !leidas) return { error: NO_LEISTE };
+            const r = { accion: 'guardar', nombre: n, tipo: TIPOS[x], contenido: c, de: paginas(dice) }, malos = sobra(dice); if (malos.length) { const limpio = /^(?:md|txt)$/.test(x) ? Fu.limpia(c, sabe(e)) : Fu.tacha(c, malos); return { error: raro(malos), ...(!lee && limpio && !sobra(limpio).length ? { casi: { ...r, contenido: limpio } } : {}) }; }
+            return lee && !r.de.length ? { error: 'ese archivo no trae nada de lo que leíste' } : r;
         }
         case 'pedir': return FUERA.has(a.tipo) && t(a.texto, 300) && t(a.detalle, 2000) ? { accion: 'pedir', tipo: a.tipo, texto: t(a.texto, 300), detalle: t(a.detalle, 2000) } : { error: 'eso no se puede pedir así' };
         case 'fin': case 'no_puedo': {
             const x = t(a.texto, F.MAX.texto); if (!x) return { error: 'falta el texto' };
             if (lee && !leidas && (a.accion === 'fin' || !e.busquedas)) return { error: NO_LEISTE };
             if (lee && a.accion === 'fin' && Fu.dePrecios(e.orden) && !e.datos?.length) return { error: 'todavía no guardas ningún precio con «dato». Abre la página de cada producto y guárdalo, o usa no_puedo' };
-            return sobra(x).length ? { error: raro(sobra(x)), casi: { accion: a.accion, texto: x, datos: a.datos } } : { accion: a.accion, texto: x, datos: a.datos };
+            const r = { accion: a.accion, texto: x, datos: a.datos }; if (sobra(x).length) return { error: raro(sobra(x)), casi: r };
+            if (a.accion === 'no_puedo' || Fu.vacio(x)) return r; if (!archivos.length && Fu.promete(x)) return { error: 'escribe el resultado completo en el texto' };
+            return lee && !e.datos?.length && !usadas(e, x).length ? { error: 'eso no salió de las páginas que leíste. Responde con lo que dicen, o usa no_puedo' } : r;
         }
         default: return { error: 'esa acción no existe' };
     }
@@ -151,17 +159,17 @@ function sinCupo() {
     return Math.min(3600_000, Math.max(300_000, falta, (llm.vuelve?.() || 0) - Date.now()));
 }
 
-/** Está por llegar a un tope. Con algo ya comprobado en la mano, se entrega eso en vez de quedar en pausa. */
+/** Está por llegar a un tope: con algo ya comprobado en la mano, se entrega eso. Sin nada, gasta lo que le queda y se cierra sin cobrar. */
 const acaba = e => e.usado.consultas >= e.topes.consultas - 1 || e.usado.ms >= (e.topes.minutos - 1) * 60_000 || e.usado.microUsd >= e.topes.centavos * 9500;
 
 /** Pregunta al modelo hasta dos veces. → { accion, uso: { consultas, microUsd } }; accion null si el modelo no contesta. */
 async function pensar(e, v, archivos) {
-    if (acaba(e) && ((e.datos || []).length || (e.leidas || []).some(x => x.anotada))) return { accion: { accion: 'cerrar' }, uso: { consultas: 0, microUsd: 0 } };
+    if (e.usado.consultas >= e.topes.consultas || acaba(e) && ((e.datos || []).length || (e.leidas || []).some(x => x.anotada))) return { accion: { accion: 'cerrar' }, uso: { consultas: 0, microUsd: 0 } };
     const { m, maxTokens } = quepa(e, v, archivos), uso = { consultas: 0, microUsd: 0 };
     for (let k = 0; k < 2; k++) {
         const r = await llm.completar({ mensajes: m, json: true, maxTokens, temperatura: .2, timeout: 60_000, esfuerzo: 'low' }); if (!r) return { accion: null, uso };
         uso.consultas++; uso.microUsd += microUsd(r.modelo, r.uso);
-        const a = validar(llm.parsearJSON(r.mensaje?.content || ''), e, v); if (!a.error) return { accion: a, uso };
+        const a = validar(llm.parsearJSON(r.mensaje?.content || ''), e, v, archivos); if (!a.error) return { accion: a, uso };
         // Al segundo intento la entrega sale igual, sin las frases que nadie puede respaldar
         if (k && a.casi) return { accion: a.casi, uso };
         m.push({ role: 'assistant', content: String(r.mensaje?.content || '').slice(0, 600) }, { role: 'user', content: `No sirve: ${a.error}. Responde otra acción en JSON.` });
@@ -178,19 +186,25 @@ async function pensar(e, v, archivos) {
 // ── La entrega ── La arma el servidor: la respuesta del modelo, ya comprobada, y la lista de precios con su tienda
 const DIA = d => new Date(d).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'long' });
 const minimo = e => { const s = [...new Set((e.leidas || []).map(x => Fu.sitio(x.url)))].slice(0, 4), que = Fu.dePrecios(e.orden) ? 'precio' : 'dato'; return s.length ? `Leí ${s.join(', ')}, pero no pude confirmar ningún ${que}, así que no te doy ninguno.` : `No pude leer ninguna página, así que no te doy ningún ${que}.`; };
-/** → { ok, texto, fuentes, sirve }. `sirve`: trajo algo; si no, el encargo no se cobra. */
+/** Las páginas de donde salió algo de ese texto, o de un archivo guardado. Solo esas se nombran. */
+const usadas = (e, texto) => (e.leidas || []).filter(x => x.usada || Fu.sale(texto, x.dice, e.orden)).slice(-5), nombra = l => `Lo leí en ${[...new Set(l.map(x => Fu.sitio(x.url)))].join(', ')}.`;
+/** → { ok, texto, fuentes, datos }. `ok`: trajo algo comprobado, o escribió lo que le pidieron. Si no, el encargo no se cobra. */
 function entrega(e, a = {}, archivos = 0) {
     const lee = Fu.necesita(e.orden), todos = e.datos || [], pide = (Array.isArray(a.datos) ? a.datos : []).map(Number), elegidos = todos.filter(d => pide.includes(d.n)), datos = elegidos.length ? elegidos : todos;
-    let texto = lee ? Fu.limpia(a.texto, sabe(e)) : String(a.texto || '').trim(); const falta = Fu.cuantos(e.orden);
+    let texto = Fu.limpia(a.texto, sabe(e)); const falta = Fu.cuantos(e.orden), nada = Fu.vacio(texto), de = l => l.map(x => ({ que: x.titulo, sitio: Fu.sitio(x.url), url: x.url }));
     if (datos.length) {
         const pocos = falta > datos.length && !/\b(?:solo|solamente|unicamente|falto|faltaron|no encontre|de los|de las)\b/.test(Fu.plano(texto)) ? `Encontré ${datos.length} de ${falta}. ` : '';
-        texto = `${pocos}${texto || 'Esto es lo que encontré.'}\n\n${datos.map((d, i) => `${i + 1}. ${d.que}: ${d.precio}, en ${Fu.sitio(d.url)}.`).join('\n')}\n\nLeí cada precio en su página el ${DIA(datos.at(-1).cuando)}.`;
-        return { ok: true, sirve: true, texto, fuentes: datos.map(d => ({ que: d.que, precio: d.precio, sitio: Fu.sitio(d.url), url: d.url })), datos };
+        texto = `${pocos}${nada ? 'Esto es lo que encontré.' : texto}\n\n${datos.map((d, i) => `${i + 1}. ${d.que}: ${d.precio}, en ${Fu.sitio(d.url)}.`).join('\n')}\n\nLeí cada precio en su página el ${DIA(datos.at(-1).cuando)}.`;
+        return { ok: true, texto, fuentes: datos.map(d => ({ que: d.que, precio: d.precio, sitio: Fu.sitio(d.url), url: d.url })), datos };
     }
-    const vistas = (e.leidas || []).filter(x => x.anotada), usa = (vistas.length ? vistas : a.accion === 'fin' ? e.leidas || [] : []).slice(-5), fuentes = usa.map(x => ({ que: x.titulo, sitio: Fu.sitio(x.url), url: x.url }));
-    if (a.accion === 'cerrar' && vistas.length && e.notas) return { ok: true, sirve: true, texto: `Esto alcancé a leer:\n${F.corta(Fu.limpia(e.notas, sabe(e)), 2000)}\n\nLo leí en ${[...new Set(fuentes.map(f => f.sitio))].join(', ')}.`, fuentes, datos };
-    if (a.accion === 'fin' && texto && (!lee || usa.length)) return { ok: true, sirve: true, texto: usa.length ? `${texto}\n\nLo leí en ${[...new Set(fuentes.map(f => f.sitio))].join(', ')}.` : texto, fuentes, datos };
-    return { ok: false, sirve: archivos > 0, texto: texto || (lee ? minimo(e) : 'No lo logré esta vez.'), fuentes: [], datos };
+    if (a.accion === 'cerrar') {
+        const l = (e.leidas || []).filter(x => x.anotada).slice(-5), notas = l.length ? F.corta(Fu.limpia(e.notas, sabe(e)), 2000) : '';
+        if (notas && !Fu.vacio(notas)) return { ok: true, texto: `Esto alcancé a leer:\n${notas}\n\n${nombra(l)}`, fuentes: de(l), datos };
+        if (archivos && !lee) return { ok: true, texto: 'No alcancé a terminarlo todo. Te dejo lo que hice en el archivo.', fuentes: [], datos };
+    }
+    // Una hoja en blanco, un «no encontré nada» o un «aquí está» sin nada detrás no son un resultado
+    const l = lee ? usadas(e, texto) : []; if (a.accion === 'fin' && !nada && (lee ? l.length : archivos || !Fu.promete(texto))) return { ok: true, texto: l.length ? `${texto}\n\n${nombra(l)}` : texto, fuentes: de(l), datos };
+    return { ok: false, texto: a.accion !== 'cerrar' && texto && (nada || a.accion === 'no_puedo') ? texto : lee ? minimo(e) : 'No lo logré esta vez.', fuentes: [], datos };
 }
 /** Los precios comprobados en una tabla, para verla y descargarla. El enlace es la página donde está cada uno. */
 const tabla = datos => 'producto,tienda,precio,enlace\n' + datos.map(d => [d.que, Fu.sitio(d.url), d.precio, d.url].map(x => `"${String(x).replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
