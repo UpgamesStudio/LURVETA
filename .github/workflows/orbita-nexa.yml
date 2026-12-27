@@ -2,11 +2,6 @@
 name: Órbita Nexa
 
 on:
-  push:
-    paths:
-      - 'apps/nexa-android/www/orbita/**'
-      - 'apps/nexa-android/pruebas/orbita/**'
-      - '.github/workflows/orbita-nexa.yml'
   workflow_dispatch:
 
 permissions:
