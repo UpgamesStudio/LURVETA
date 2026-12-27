@@ -1,0 +1,75 @@
+
+Nexa para Android en el catálogo y en la portada (API simulada)
+
+MUY PRONTO · celular
+  ✓ Inicio: una sola vez, en «Nuevo en Lurveta», y lleva a la descarga
+  ✓ Inicio: del mismo tamaño que las demás
+  ✓ dice «MUY PRONTO», también con lector de pantalla, y la etiqueta cabe en un renglón
+  ✓ sin descargas, estrellas ni reseñas
+  ✓ Explorar: una vez, en el catálogo
+  ✓ Explorar: no cuenta en el total
+  ✓ Explorar: del mismo tamaño que las demás
+  ✓ sin desborde horizontal
+  ✓ en Apps sale
+  ✓ en Juegos no
+  ✓ al buscar «nexa» sale, y no gasta uso
+  ✓ una pregunta sobre Nexa sigue yendo a la conversación
+  ✓ sin errores de JavaScript
+
+MUY PRONTO · computador
+  ✓ Inicio: una sola vez, en «Nuevo en Lurveta», y lleva a la descarga
+  ✓ Inicio: del mismo tamaño que las demás
+  ✓ dice «MUY PRONTO», también con lector de pantalla, y la etiqueta cabe en un renglón
+  ✓ sin descargas, estrellas ni reseñas
+  ✓ Explorar: una vez, en el catálogo
+  ✓ Explorar: no cuenta en el total
+  ✓ Explorar: del mismo tamaño que las demás
+  ✓ sin desborde horizontal
+  ✓ en Apps sale
+  ✓ en Juegos no
+  ✓ al buscar «nexa» sale, y no gasta uso
+  ✓ una pregunta sobre Nexa sigue yendo a la conversación
+  ✓ sin errores de JavaScript
+
+BETA · abierta-celular
+  ✓ Inicio: una sola vez, en «Nuevo en Lurveta», y lleva a la descarga
+  ✓ Inicio: del mismo tamaño que las demás
+  ✓ dice «BETA», también con lector de pantalla, y la etiqueta cabe en un renglón
+  ✓ sin descargas, estrellas ni reseñas
+  ✓ Explorar: una vez, en el catálogo
+  ✓ Explorar: no cuenta en el total
+  ✓ Explorar: del mismo tamaño que las demás
+  ✓ sin desborde horizontal
+  ✓ en Apps sale
+  ✓ en Juegos no
+  ✓ al buscar «nexa» sale, y no gasta uso
+  ✓ una pregunta sobre Nexa sigue yendo a la conversación
+  ✓ sin errores de JavaScript
+
+BETA · abierta-computador
+  ✓ Inicio: una sola vez, en «Nuevo en Lurveta», y lleva a la descarga
+  ✓ Inicio: del mismo tamaño que las demás
+  ✓ dice «BETA», también con lector de pantalla, y la etiqueta cabe en un renglón
+  ✓ sin descargas, estrellas ni reseñas
+  ✓ Explorar: una vez, en el catálogo
+  ✓ Explorar: no cuenta en el total
+  ✓ Explorar: del mismo tamaño que las demás
+  ✓ sin desborde horizontal
+  ✓ en Apps sale
+  ✓ en Juegos no
+  ✓ al buscar «nexa» sale, y no gasta uso
+  ✓ una pregunta sobre Nexa sigue yendo a la conversación
+  ✓ sin errores de JavaScript
+
+Con error, sin respuesta o algo raro: «MUY PRONTO», y lo demás igual
+  ✓ error del servidor: sale en Inicio y en Explorar
+  ✓ sin respuesta: sale en Inicio y en Explorar
+  ✓ algo raro: sale en Inicio y en Explorar
+  ✓ abierta, pero sin versión: sale en Inicio y en Explorar
+  ✓ si tarda en contestar que abrió: pasa de «MUY PRONTO» a «BETA» en el sitio, sin moverse nada
+
+La portada
+  ✓ la portada enlaza a Nexa con texto y no dice que ya se puede descargar
+  ✓ el enlace se lee también en claro
+
+59 bien · 0 mal

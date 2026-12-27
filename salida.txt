@@ -1,0 +1,48 @@
+Descarga
+  bien  abierta: botón encendido y tamaño del servidor
+  bien  la consulta lleva la zona y el canal
+  bien  huella y nombre del archivo
+  bien  con cuenta: pide la dirección firmada y baja
+  bien  después lleva a los tres pasos y el lector de pantalla empieza ahí
+  bien  si al bajar responde 451, cambia al aviso de región
+  bien  si el servidor falla, lo dice y deja reintentar
+  bien  sesión vencida: vuelve a entrar
+  bien  sin cuenta: entra y vuelve aquí
+  bien  cerrada: «Muy pronto» y botón apagado
+  bien  cerrada: ningún otro botón promete la descarga
+  bien  cerrada: los tres botones se ven apagados igual
+  bien  al abrirse la descarga, la página cambia sola
+  bien  fuera de región: solo cambia el botón, la página se lee entera
+  bien  «Estoy en Latinoamérica» lo enciende
+  bien  sin internet: lo dice y no ofrece nada
+  bien  sin internet: no inventa precios
+Para buscadores y sin JavaScript
+  bien  sin JavaScript se lee todo
+Movimiento, teclado y accesibilidad
+  bien  con «reducir movimiento» ningún video arranca ni se baja
+  bien  y nada queda escondido
+  bien  el botón lo enciende si la persona quiere
+  bien  y lo vuelve a pausar
+  bien  el video completo abre y anda cuando lo piden
+  bien  Escape lo cierra y el foco vuelve a su botón
+  bien  axe (celular): 48 reglas pasan, 0 fallas
+  bien  axe (computador): 48 reglas pasan, 0 fallas
+  bien  cabe a 320 px
+  bien  cabe a 360 px
+  bien  cabe a 412 px
+  bien  cabe a 768 px
+  bien  cabe a 1024 px
+  bien  cabe a 1440 px
+  bien  cabe a 1920 px
+  bien  sin errores en la consola
+Peso y tiempos (celular, 4 veces más lento, 4G de 9 Mb/s)
+  al abrir: 82 KB {"lcp":365,"cls":0,"largo":204,"que":"am"}
+  bien  menos de 300 KB al abrir
+  bien  lo principal se ve antes de 2,5 s
+  bien  nada salta
+  después de bajar todo: 1053 KB {"lcp":18357.599999999977,"cls":0,"largo":204,"que":"IMG","cuadros":983,"lentos":0} 16 s
+  {"nexa/m/hace.webm":252,"nexa/m/recuerda.webm":159,"nexa/m/mensajes.webm":142,"nexa/m/frente.webm":123,"nexa/m/papel.webm":117,"nexa/m/ayuda.webm":103,"nexa/outfit.woff2":32,"nexa/m/frente.webp":16,"nexa/m/recuerda.webp":15,"nexa/m/aro.webp":14,"nexa/m/recorrido.webp":14,"nexa/m/ayuda.webp":13,"nexa/m/hace.webp":12,"nexa/m/papel.webp":11,"nexa/":7,"nexa/m/mensajes.webp":7,"nexa/nexa.css":6,"nexa/mover.js":6,"nexa/nexa.js":3,"public/ug-session.js":2,"nexus/publica":0,"tienda/catalogo":0}
+  bien  menos de 1,7 MB leyendo toda la página
+  bien  nada salta al bajar
+
+39 bien · 0 mal
