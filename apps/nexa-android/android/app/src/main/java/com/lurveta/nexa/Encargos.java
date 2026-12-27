@@ -237,6 +237,22 @@ final class Encargos {
     /** De todos los pasos, los tres que se ven: el que acaba de terminar, el que va y el que sigue. */
     static int ventana(int total, int va) { return total <= 3 || va <= 1 ? 0 : Math.min(va - 1, total - 3); }
 
+    // ── «Avísame cuando termines» con uno andando (0.7.1) ──
+    private static final String DE_ESTO = "(?: (?:con |de |a |en )?(?:eso|esto|ese|lo mio|todo|(?:el|ese|mi|lo del) (?:encargo|pedido|trabajo|mandado)|lo que te (?:pedi|encargue|dije|mande)(?: (?:hacer|buscar))?|la busqueda))?",
+        COLITA = "(?: (?:por favor|porfa|porfavor|nexa|si|bueno|vale|ok|listo|oiste|pues|gracias|mija|amor|parce))*", INICIO_AVISO = "(?:(?:nexa|oye|ey|bueno|listo|dale|ok|okay|vale|y|entonces|ah|perfecto|gracias|pues|eso si|por favor|porfa|recuerda|no se te olvide|acuerdate de) )*",
+        AVISAR = "(?:me )?(?:avis(?:a|ame|as|e|eme|ar|arme|anos)|dime|dices|digame|decirme|cuent(?:a|ame|as|eme)|notific(?:a|ame|as|eme)|habl(?:a|ame|as|eme)|grit(?:a|ame)|pasas? la voz|haces? saber|hazme saber|llamas?|llamame|mandas? (?:un )?aviso)",
+        CUANDO = "(?:cuando|apenas|en cuanto|al|si|una vez(?: que)?|tan pronto(?: como)?|no mas|ni bien|asi que)",
+        ACABA = "(?:(?:ya )?(?:lo |la |los |las )?(?:hayas? |haya )?(?:termin(?:es?|as|ar|ado|en)|acab(?:es?|as|ar|ado|en)|complet(?:es?|ado|ar)|finali[cz](?:es?|ado|ar)|teng(?:as?|an)(?: list[oa]s?)?|encuentr(?:es?|as)(?: algo)?|encontrado|consig(?:as|ues)|hag(?:as?)|hecho|sal(?:ga|e)|quede(?: list[oa])?|este(?: list[oa]| hech[oa])?|estes list[oa]|sepas(?: algo)?|este todo(?: listo)?))";
+    private static final Pattern AVISA_AL_TERMINAR = Pattern.compile("^" + INICIO_AVISO + "(?:" + AVISAR + " " + CUANDO + " " + ACABA + DE_ESTO + "|" + CUANDO + " " + ACABA + DE_ESTO + " " + AVISAR + ")" + COLITA + "$"),
+        COMO_VA = Pattern.compile("^" + INICIO_AVISO + "(?:(?:que (?:hubo|paso|tal)|y)(?: con)? )?(?:como (?:vas|van?|va eso|vamos|te va|andas)|en que (?:vas|va|andas)|por donde vas|ya (?:casi|mero)|ya (?:lo |la |los |las )?(?:termin(?:aste|o|as)|acab(?:aste|o|as)|hiciste|encontraste|conseguiste|tienes(?: list[oa]s?)?|esta(?: list[oa])?|estuvo|quedo)|(?:te )?falta mucho|cuanto (?:te |le )?falta|(?:todavia|aun) (?:no )?(?:terminas|nada|sigues)|sigues en eso|que has encontrado|dame razon|(?:en que quedo|que paso con|que hubo de))" + DE_ESTO + COLITA + "$");
+    /** Con un encargo andando: "avisar" («avísame cuando termines»), "como" («¿ya terminaste?») o "" si habla de otra cosa. */
+    static String sobreEste(String t) {
+        String l = igual(t == null ? "" : t).replaceAll("[^a-z0-9ñ ]", " ").replaceAll(" +", " ").trim(); if (l.length() > 90) return "";
+        return AVISA_AL_TERMINAR.matcher(l).matches() ? "avisar" : COMO_VA.matcher(l).matches() ? "como" : "";
+    }
+    /** Cuántos minutos después de empezar se vuelve a preguntar con la pantalla apagada: a los 2, 5 y 10, y luego cada 15. */
+    static long faltaParaPreguntar(long van) { for (long m : new long[] { 2, 5, 10 }) if (van < m * 60000 - 5000) return Math.max(30000, m * 60000 - van); return 15 * 60000L; }
+
     // Lo que se contesta a «¿lo empiezo?»
     static boolean esSi(String l) { return !Callar.yaNo(l) && l.matches("(?:(?:si|claro|dale|hazlo|hagale|empieza|empiezalo|empiezala|arranca|ok|okay|listo|de una|adelante|por supuesto|correcto|esta bien|asi es|asi esta bien|perfecto|vale|bueno|hecho|va|sale|encargate|ponte en eso)\\b[ ,]*)+.{0,24}") && !l.matches(".*\\b(?:pero|mejor|cambia|que sean|menos|solo|mas)\\b.*"); }
     static boolean esNo(String l) { return l.matches("(?:no|nada|cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|mejor no|todavia no|ahora no|dejalo asi|no gracias|no lo empieces|no empieces)\\b.{0,20}") && !l.matches(".*\\b(?:que sean|menos de|mejor (?!no)|sino|cambia)\\b.*"); }

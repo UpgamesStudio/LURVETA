@@ -1050,19 +1050,21 @@
   // ── Tus encargos (lámina 14): los que siguen con el celular apagado ──────────
   const encargos = () => json(T && T.encargos && T.encargos(), {}).encargos || [], andando = e => /^(?:fila|trabajando|espera_si|pausa)$/.test(e.estado);
   let miraEncargos = 0;
-  /** Mientras la pantalla está abierta se pregunta cada 15 segundos; al salir, no. */
-  function vigilaEncargos(p) { clearTimeout(miraEncargos); miraEncargos = setTimeout(() => { if (escena.actual === p && !document.hidden && T.encargosMirar) T.encargosMirar(); }, 15000); }
+  /** Con uno en la fila o andando se pregunta cada 15 segundos, en cualquier pantalla de la app, y apenas se vuelve a ella. */
+  function vigilaEncargos(ya) { if (!document.hidden && T && T.encargosMirar && encargos().some(e => /^(?:fila|trabajando)$/.test(e.estado)) && (ya || Date.now() - miraEncargos > 14000)) { miraEncargos = Date.now(); T.encargosMirar(); } }
+  setInterval(vigilaEncargos, 5000);
+  document.addEventListener('visibilitychange', () => vigilaEncargos(true));
   const trasEncargo = (texto, porVoz) => { const l = encargos(), v = l.find(e => e.estado === 'trabajando') || l.find(andando); return v && !l.some(e => !andando(e)) || /^(?:Listo, (?:ya lo empecé|quedó|sigo|dejé)|Sigo con)/.test(texto) && v ? verEncargoVoy(v, { texto, porVoz }) : verEncargos({ texto, porVoz }); };
   function verEncargos(o = {}) {
     let p = null; const otro = () => escuchar({ promesa: 'te lo repito antes de empezar', vuelve: () => verEncargos({}) });
     p = P.encargos({ encargos: encargos(), voz: !!o.porVoz }, conOido(Object.assign(base(), { otro, abrir: e => { dejaDeOir(); callar(); if (andando(e)) verEncargoVoy(e); else verEncargoTodo(e.id); }, leer: () => responder('léeme el encargo', o.porVoz) }), () => p));
-    ir(p, { de: () => verEncargos({}) }); vigilaEncargos(p);
+    ir(p, { de: () => verEncargos({}) });
     if (!o.refresco) conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz });
   }
   function verEncargoVoy(e, o = {}) {
     let p = null; const toca = que => () => { dejaDeOir(); callar(); T.encargoTocar(e.id, que); };
     p = P.encargoVoy(Object.assign({}, e, { voz: !!o.porVoz }), conOido(Object.assign(base(), { pausar: toca('pausar'), seguir: toca('seguir'), cancelar: toca('cancelar') }), () => p));
-    p.encargo = e.id; ir(p, { de: () => verEncargos({}) }); vigilaEncargos(p);
+    p.encargo = e.id; ir(p, { de: () => verEncargos({}) });
     if (!o.refresco) conversar(p, { texto: o.texto || '', porVoz: !!o.porVoz });
   }
   function verEncargoTodo(id) {

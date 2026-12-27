@@ -105,7 +105,7 @@ final class CreacionesNexa {
 
     private static volatile boolean siguiendo;
     static void seguir(final Context x) {
-        final Context c = x.getApplicationContext(); EncargosNexa.programar(c); if (siguiendo) return; siguiendo = true;
+        final Context c = x.getApplicationContext(); if (siguiendo) { EncargosNexa.programar(c); return; } siguiendo = true; EncargosNexa.empezo(c);
         new Thread(() -> { long t0 = SystemClock.elapsedRealtime(); try { while (andando(c) && SystemClock.elapsedRealtime() - t0 < 45 * 60000L) { SystemClock.sleep(SystemClock.elapsedRealtime() - t0 < 3 * 60000L ? 2000 : 10000); try { mirar(c); } catch (Exception e) { Registro.w(TAG, "creaciones: no se pudo mirar", e); } } } finally { siguiendo = false; } }, "nexa-creaciones").start();
     }
 

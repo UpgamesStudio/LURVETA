@@ -25,16 +25,16 @@ import java.util.List;
  * 0.7, lámina 14 «Tus encargos»: los que Nexa hace en su casa, en el servidor, con el celular apagado. Aquí solo se encargan, se mira
  * cómo van y se muestra lo que trajo: el trabajo, los topes y el plan los decide el servidor (/casa).
  *
- * Mientras haya uno vivo, este trabajo pregunta cada 15 minutos, y también al desbloquear. Sin ninguno vivo no pregunta nada.
+ * Mientras haya uno vivo se pregunta cada 15 segundos con la pantalla prendida; con el celular apagado, a los 2, 5 y 10 minutos y luego cada 15, y
+ * también al desbloquear. Sin ninguno vivo no pregunta nada. El servidor no le avisa al teléfono: hay que preguntarle.
  */
 public class EncargosNexa extends JobService {
     static final int TRABAJO = 7321, AVISO = 7322;
     private static final String TAG = "ManosNexa", CANAL = "encargos", ARCHIVO = "nexa_encargos";
-    private static final long CADA_MS = 15 * 60 * 1000L;
     private static final String VIVOS = "fila|trabajando|espera_si|pausa", ANDANDO = "fila|trabajando";
 
     @Override public boolean onStartJob(final JobParameters q) {
-        new Thread(() -> { boolean bien = true; try { if (CreacionesNexa.andando(getApplicationContext())) bien = CreacionesNexa.mirar(getApplicationContext()); if (primero(lista(getApplicationContext()), ANDANDO) != null) bien &= mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, !bien); }, "nexa-encargos").start();
+        new Thread(() -> { try { if (CreacionesNexa.andando(getApplicationContext())) CreacionesNexa.mirar(getApplicationContext()); if (primero(lista(getApplicationContext()), ANDANDO) != null) mirar(getApplicationContext()); } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo mirar", e); } jobFinished(q, false); programar(getApplicationContext(), true); }, "nexa-encargos").start();
         return true;
     }
     @Override public boolean onStopJob(JobParameters q) { return true; }
@@ -47,35 +47,68 @@ public class EncargosNexa extends JobService {
     /** El que se nombra cuando se dice «el encargo»: el que trabaja, o el que sigue vivo. */
     private static JSONObject vivo(JSONArray l) { for (String s : new String[] { "trabajando", "espera_si", "fila", "pausa" }) { JSONObject e = primero(l, s); if (e != null) return e; } return null; }
 
-    static void programar(Context c) {
+    // ── Con la pantalla prendida, en cualquier app: cada 15 segundos ──
+    private static volatile boolean vigilando;
+    /** Pregunta mientras haya uno en la fila o andando. Se detiene al apagar la pantalla (ahí sigue el trabajo de Android) y vuelve al desbloquear. */
+    static void vigilar(final Context x) {
+        final Context c = x.getApplicationContext(); if (vigilando || primero(lista(c), ANDANDO) == null) return; vigilando = true;
+        new Thread(() -> {
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+                for (int i = 0; i < 240 && primero(lista(c), ANDANDO) != null; i++) {      // una hora de seguido, y después sigue el otro
+                    SystemClock.sleep(i < 40 ? 15000 : 60000); if (pm == null || !pm.isInteractive()) break;
+                    if (SystemClock.elapsedRealtime() - mireEn > 10000) mirar(c);
+                }
+            } catch (Exception e) { Registro.w(TAG, "encargos: no se pudo vigilar", e); } finally { vigilando = false; }
+        }, "nexa-encargos-vigila").start();
+    }
+    private static volatile long mireEn; private static volatile String aLaVista = "";      // el que muestra la página «tu encargo»
+
+    /** «Avísame cuando termines», «¿ya terminaste?»: con uno andando (o recién terminado) se refieren a él. null: no hay ninguno, o habla de otra cosa. */
+    static String sobreEste(Context c, String texto) {
+        String que = Encargos.sobreEste(texto); if (que.isEmpty()) return null;
+        JSONArray l = lista(c); JSONObject v = primero(l, ANDANDO); boolean crea = CreacionesNexa.andando(c);
+        if (v == null && !crea) { JSONObject h = primero(l, "listo|fallo"); if (h == null || System.currentTimeMillis() - fecha(h, "terminado") > 30 * 60000L) return null; return "[{\"tipo\":\"encargo\",\"que\":\"ver\"}]"; }
+        if (v == null) return "como".equals(que) ? "[{\"tipo\":\"crear\",\"que\":\"como\"}]" : "[{\"tipo\":\"decir\",\"texto\":\"Listo, te aviso apenas termine.\"}]";
+        return "[{\"tipo\":\"encargo\",\"que\":\"" + que + "\"}]";
+    }
+
+    static void programar(Context c) { programar(c, false); }
+    /** Empezó algo que sigue solo: se cuenta desde ahora, para preguntar pronto. */
+    static void empezo(Context c) { p(c).edit().putLong("desde", System.currentTimeMillis()).commit(); programar(c, true); }
+    private static void programar(Context c, boolean otraVez) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE); if (js == null) return;
         if (primero(lista(c), ANDANDO) == null && !CreacionesNexa.andando(c)) { js.cancel(TRABAJO); return; }
-        if (js.getPendingJob(TRABAJO) != null) return;
-        try { js.schedule(new JobInfo.Builder(TRABAJO, new ComponentName(c, EncargosNexa.class)).setPeriodic(CADA_MS).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()); }
+        JobInfo ya = js.getPendingJob(TRABAJO); if (ya != null && !ya.isPeriodic() && !otraVez) return;      // el periódico es el de antes de la 0.7.1
+        long falta = Encargos.faltaParaPreguntar(Math.max(0, System.currentTimeMillis() - p(c).getLong("desde", 0)));
+        try { js.schedule(new JobInfo.Builder(TRABAJO, new ComponentName(c, EncargosNexa.class)).setMinimumLatency(falta).setOverrideDeadline(falta + 60000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()); }
         catch (Exception e) { Registro.w(TAG, "encargos: no se pudo programar", e); }
     }
 
     /** Una pasada: trae la lista, avisa lo que cambió y guarda. false si no hubo respuesta. */
     static synchronized boolean mirar(Context c) {
         if (Ajustes.token(c).isEmpty()) return true;
-        Red.Respuesta r = Red.pedir(c, "GET", "/casa/encargos", null, 15000);
+        mireEn = SystemClock.elapsedRealtime(); Red.Respuesta r = Red.pedir(c, "GET", "/casa/encargos", null, 15000);
         if (r.status == 0 || r.status >= 500) return false;
         if (r.status != 200) return true;
         JSONArray l = r.json.optJSONArray("encargos"), antes = lista(c); if (l == null) return true;
-        JSONObject nuevo = null;
+        List<JSONObject> nuevos = new ArrayList<>();
         for (int i = 0; i < l.length(); i++) {
             JSONObject e = l.optJSONObject(i); if (e == null) continue;
             for (int j = 0; j < antes.length(); j++) {
                 JSONObject a = antes.optJSONObject(j);
                 if (a == null || !a.optString("id").equals(e.optString("id"))) continue;
-                if (es(a, ANDANDO) && (es(e, "listo|fallo|espera_si") || es(e, "pausa") && !"PERSONA".equals(e.optString("motivo")))) nuevo = e;
+                if (es(a, ANDANDO) && (es(e, "listo|fallo|espera_si") || es(e, "pausa") && !"PERSONA".equals(e.optString("motivo")))) nuevos.add(e);
             }
         }
         p(c).edit().putString("lista", l.toString()).apply();
         SharedPreferences.Editor q = p(c).edit(); for (String k : p(c).getAll().keySet()) if (k.startsWith("csv_") && !l.toString().contains(k.substring(4))) q.remove(k); q.apply();
         programar(c);
         JSONObject hecho = primero(l, "listo|fallo"); if (hecho != null) bajar(c, hecho);
-        if (nuevo != null) { bajar(c, nuevo); avisar(c, nuevo); }
+        ManosNexa viva = ManosNexa.viva; if (viva != null && !l.toString().equals(antes.toString())) for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(aLaVista)) {
+            JSONObject e = l.optJSONObject(i); try { viva.cambiaPagina("tu encargo", es(e, VIVOS) ? paginaVoy(vistaDe(c, e, false)).pagina : paginaListo(vista(c)).pagina); } catch (Exception x) { Registro.w(TAG, "encargos: no se pudo poner al día la página", x); }
+        }
+        for (JSONObject nuevo : nuevos) { bajar(c, nuevo); avisar(c, nuevo); }
         return true;
     }
 
@@ -106,7 +139,7 @@ public class EncargosNexa extends JobService {
                 if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) nm.createNotificationChannel(new NotificationChannel(CANAL, "Tus encargos", NotificationManager.IMPORTANCE_DEFAULT));
                 PendingIntent abrir = PendingIntent.getActivity(c, 8, new Intent(c, MainActivity.class).putExtra("abrir", "encargos").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 // Con el celular bloqueado solo se ve que hay algo, no de qué trata
-                nm.notify(AVISO, nota(c, t[0], t[1]).setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, t[0], "Desbloquea para verlo").build()).build());
+                nm.notify("encargo", e.optString("id").hashCode(), nota(c, t[0], t[1]).setContentIntent(abrir).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(nota(c, t[0], "Desbloquea para verlo").build()).build());
             }
         } catch (Exception x) { Registro.w(TAG, "encargos: no se pudo notificar", x); }
         // Recién encendido el celular puede terminar antes de que Nexa pueda hablar: queda por decir, y lo dice alVolver
@@ -127,7 +160,7 @@ public class EncargosNexa extends JobService {
     static void alVolver(final ManosNexa m) {
         final boolean hay = primero(lista(m), ANDANDO) != null; if (!hay && p(m).getString("por_decir", "").isEmpty()) return;
         new Thread(() -> {
-            if (hay) mirar(m);
+            if (hay) { mirar(m); vigilar(m); }
             synchronized (EncargosNexa.class) {   // después de mirar: esa misma mirada pudo dejarlo por decir
                 String id = p(m).getString("por_decir", ""); boolean vale = System.currentTimeMillis() - p(m).getLong("por_decir_t", 0) < 12 * 3600000L; if (id.isEmpty() || m.cerrado()) return;
                 if (!vale || m.callado()) { m.quedoDicho(p(m), id); return; } JSONArray l = lista(m); for (int i = 0; i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optString("id").equals(id)) { String d = dicho(l.optJSONObject(i)); if (!m.yaLoDice(id + d.hashCode())) m.decirCuandoPueda(d, () -> m.quedoDicho(p(m), id)); return; }
@@ -145,6 +178,7 @@ public class EncargosNexa extends JobService {
         String que = a.optString("que");
         if (Ajustes.token(m).isEmpty()) return no("Para encargarme algo largo entra a tu cuenta de Lurveta en la app.");
         switch (que) {
+            case "avisar": { JSONObject e = primero(lista(m), ANDANDO); vigilar(m); if (e != null) return si("Listo, te aviso apenas termine el de " + Encargos.minus(Encargos.titulo(e.optString("orden"))) + "."); que = "ver"; break; }
             case "nuevo": return a.optBoolean("confirmada") ? empezar(m, a) : a.optBoolean("otra") ? otra(m, a) : proponer(m, a);
             case "otro": m.esperarDe("encargo", "que", ""); return si("Dime qué te encargo.");
             case "abrir": try { m.startActivity(new Intent(m, MainActivity.class).putExtra("abrir", "encargos").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)); return si("Aquí está completo."); } catch (Exception e) { return no("No pude abrir la app."); }
@@ -225,9 +259,9 @@ public class EncargosNexa extends JobService {
         if (r.status != 200 || e == null) { Registro.i(TAG, "encargos: no empezó (" + r.status + " " + r.txt("code") + ")"); return no(r.status == 0 ? "No tengo internet, así que no lo empecé. Pídemelo otra vez cuando vuelva." : r.txt("error", "No pude empezarlo ahora. Prueba en un rato.")); }
         // Antes que el aviso: así, si termina muy pronto, se sabe que estaba vivo
         JSONArray l = lista(m), con = new JSONArray().put(new JSONObject(e.toString()).put("estado", es(e, VIVOS) ? e.optString("estado") : "fila")); for (int i = 0; i < l.length(); i++) if (!l.optJSONObject(i).optString("id").equals(e.optString("id"))) con.put(l.opt(i));
-        p(m).edit().putString("lista", con.toString()).apply(); programar(m);
+        p(m).edit().putString("lista", con.toString()).commit(); empezo(m); vigilar(m);
         boolean espera = false; for (int i = 1; i < con.length(); i++) espera |= es(con.optJSONObject(i), "trabajando|fila");
-        Registro.i(TAG, "encargos: empezó uno, van " + con.length()); m.proxima = paginaVoy(vistaDe(m, e, false));
+        Registro.i(TAG, "encargos: empezó uno, van " + con.length()); aLaVista = e.optString("id"); m.proxima = paginaVoy(vistaDe(m, e, false));
         return si(espera ? "Listo, quedó en la fila. Empiezo apenas termine el otro y te aviso." : "Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.").dato(vista(m));
     }
     /** «Búscalo ahora»: la búsqueda de siempre, en el momento y sin plan. */
@@ -237,7 +271,7 @@ public class EncargosNexa extends JobService {
     }
 
     private static ManosNexa.Hecho voy(ManosNexa m, JSONObject e, String cola) throws org.json.JSONException {
-        JSONObject v = vistaDe(m, e, false); m.proxima = paginaVoy(v); String t = Encargos.minus(v.optString("titulo"));
+        JSONObject v = vistaDe(m, e, false); aLaVista = e.optString("id"); vigilar(m); m.proxima = paginaVoy(v); String t = Encargos.minus(v.optString("titulo"));
         String d; if (es(e, "trabajando")) {
             JSONObject paso = null; JSONArray ps = v.optJSONArray("pasos"); for (int i = 0; i < ps.length(); i++) if ("va".equals(ps.optJSONObject(i).optString("estado"))) paso = ps.optJSONObject(i);
             d = "Sigo con el de " + t + ". " + (paso == null ? "" : "Voy en " + Encargos.minus(paso.optString("texto")) + (paso.optString("detalle").isEmpty() ? ". " : ": " + Encargos.minus(paso.optString("detalle")) + ". ")) + "Llevo " + Encargos.minutos(v.optDouble("usado")) + " de " + v.optInt("tope") + ".";

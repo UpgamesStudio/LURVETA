@@ -1363,6 +1363,19 @@ final class PanelNexa {
         }
     }
 
+    /** 0.7.1: la página que está puesta cambia sola (un encargo que pasa de «en fila» a andando, o que terminó), sin hablar ni abrir nada. */
+    void cambiaPagina(final String nombre, final PaginaNexa.Hacer h) {
+        ui.post(() -> {
+            if (tarjeta == null || !nombre.equals(tarjeta.nombrePagina) || tarjeta.encimaDeTodo || !(panel instanceof android.widget.FrameLayout)) return;
+            try {
+                android.widget.FrameLayout caja = (android.widget.FrameLayout) panel; if (!(caja.getChildAt(0) instanceof PaginaNexa)) return;
+                PaginaNexa pg = h.hacer(s); pg.alTocar(this::tocado); caja.removeViewAt(0);
+                caja.addView(pg, 0, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+                caja.setContentDescription(pg.dicho()); Registro.i(TAG, "panel: la página «" + nombre + "» se puso al día");
+            } catch (Exception e) { Registro.w(TAG, "no se pudo poner al día la página " + nombre, e); }
+        });
+    }
+
     // Una página aparte del panel (lo urgente con el celular bloqueado, la tarjeta «Contesto por ti» sobre otra app): no
     // escucha ni se cierra sola con el panel. `tocable`: se puede tocar; si no, los toques pasan a la app de abajo.
     private View aparte;

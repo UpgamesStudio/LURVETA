@@ -899,6 +899,7 @@ public class ManosNexa extends AccessibilityService {
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.preguntar(texto, alOir, t); }
     void preguntarEnVoz(String texto, PanelNexa.Oido alOir, PanelNexa.Tarjeta t) { proxima = null; if (panel != null) panel.preguntar(texto, alOir, t); }
     void decirEnVoz(String texto) { PanelNexa.Tarjeta t = tomar(); if (panel != null) panel.anunciar(texto, t); }
+    void cambiaPagina(String nombre, PaginaNexa.Hacer h) { if (panel != null) panel.cambiaPagina(nombre, h); }
     void sueltaPregunta() { if (panel != null) panel.sueltaPregunta(); }
     void cerrarPanelDeVoz() { if (panel != null) panel.cerrar(); }
     // ── «Avísame si llega alguna notificación» (0.6, punto 2) ───────────────────────
@@ -1388,6 +1389,10 @@ public class ManosNexa extends AccessibilityService {
         }
         sinClave = oidoSinClave;
         hiloDesde = SystemClock.uptimeMillis();
+        // 0.7.1: con un encargo andando, «avísame cuando termines» y «¿ya terminaste?» son de él. Antes preguntaba «¿qué hago cuando termine?»
+        if (!Ordenes.esEmergencia(texto) && (espera == null || SystemClock.uptimeMillis() >= esperaHasta || "encargo".equals(espera.optString("tipo")) && !"empezar".equals(espera.optString("falta")) && !"cambio".equals(espera.optString("falta")))) {
+            String deEncargo = EncargosNexa.sobreEste(this, texto); if (deEncargo != null) { espera = null; Registro.i(TAG, "encargos: habla del que está andando"); return ordenar(deEncargo); }
+        }
         // 0.7, lámina 16: con la guía andando, «otra vez», «tócalo tú», «ya», «salir»; o lo que quiere lograr
         if (!Ordenes.esEmergencia(texto)) { String deGuia = GuiaNexa.respuesta(this, texto); if (deGuia != null) { espera = null; return ordenar(deGuia); } }
         conversa.dijo(hiloDesde, texto, "reglas", null);
