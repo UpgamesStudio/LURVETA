@@ -1,0 +1,12 @@
+✓ «ayuda, me caí» activa igual que «ayuda»: llama a Mamita y le escribe
+✓ «ayúdame» sola pregunta «¿Es una emergencia?», y con «sí» activa
+✓ …con «no», no llama ni escribe
+✓ …y su propia pregunta oída cinco segundos después tampoco
+✓ «ayúdame con la tarea» sigue normal
+✓ sin internet, «ayuda, me caí» activa igual
+✗ su aviso «llama al 123» oído de vuelta, con palabras y varias veces: no llama, no escribe y no pone el número
+✓ …y en un país con el 911, igual: no llama, no escribe y no pone el número
+✓ …y una emergencia de verdad dicha justo después sí pasa
+✓ «sí o no» oído de vuelta nunca es la respuesta: no apaga nada
+✓ al no marcar, la voz no dice la frase que pide ayuda
+TRAMO 86: 10 bien · 1 mal

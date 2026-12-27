@@ -1,0 +1,348 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAO+9vl/x7tWP45zXbMlT0/cF5zMBDdiQHwjlUZGIwL/IJdff/n7QsKYEaocTibZ98L8abKhFXjzZYBFkOeS94xSY43DyQ3PptZxpa6JyVapfxcoHQyGIVTO1VTXGRq74Hr9G9BB0Gi9BrE/oRo07ObY4a5YGZLqj+u4e5Pz/j9msFtKMaEYtVu3NwnVTtq0zGEnUBmuEbwjk6XaqYrikCt0Qdg9AWiLpK0A4LhLqmb1r0NgLgyL2+qx7H04IN5XCtCpQg1rShnm6IsrQ74QCt+LFsRx56atMpbRSNySG+iDlGpvu1RdsjwedEoQg9ZHKYJuQdwMohEm6Tpb7qFKZMp/BZObfsZa470+RpWNCHwt0K/Y+jCz7/SZDhNnKlHREqakV1JavLFmpBDQFRhV2YXW4bKMCeYUj9gFoRlyAgll/roTpC5e9B/HI545u7ovhKr7GGmKPJG7VLzG47wrQdbMKY3Bn6K3mo3+4hL4exRMVcmOMB4QFsIjMjnYWaD5bxQSW++CBA7eEnVSNRbDtJTIxe5o+jBuUc8DYgFB4XROU6dcJyvj/t886lCakiVA2xdxR4XnXcNguV4f9v7W2D2364LZxjdQOkz0tUZY+rIjKPvN3oejkJCFguPR5yn6Pc9YcFM/64p4T9M4I6ar+9pM5EgZT6TwguSpYQyj5hyNNJKlKCwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fe3a4a01000 as it is in the protected range from 0x7fe304a00000 to 0x7fe3a4c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 30261 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.contacts][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.as][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.youtube][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LA LINEA VA PRIMERO ===
+con ayuda, llamada: mCallState=0
+12-27 01:25:42.165  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:25:42.174  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:25:42.174  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:25:42.175  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:42.230  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:25 a. m. Te envío mi ubicación apenas la tenga.
+12-27 01:25:42.987  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+12-27 01:25:46.263  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:25:49.339  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:25:51.401  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:25:51.401  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:25:51.401  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:25:51.402  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:51.840  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- CON AYUDA ---
+12-27 01:26:07.884  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:26:07.893  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:26:07.893  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:26:07.901  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:07.929  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:26 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:26:08.741  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+12-27 01:26:15.096  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:26:17.008  4313  4388 I ManosNexa: paso: Listo, no marco. Ya les escribí a tus contactos. Si estás bien, di: falsa alarma.
+12-27 01:26:17.009  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:17.262  4313  4313 I ManosNexa: panel: dice «Listo, no marco. Ya les escribí a tus contactos. Si estás bien, dime que estás bien, y ya.»
+12-27 01:26:23.414  4313  4388 I ManosNexa: emergencia: falsa alarma, avisa a 1
+12-27 01:26:23.414  4313  4388 I ManosNexa: paso: Listo. Les avisé que fue una falsa alarma.
+12-27 01:26:23.415  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:23.419  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las 1:26 a. m.
+12-27 01:26:23.558  4313  4313 I ManosNexa: panel: dice «Listo. Les avisé que fue una falsa alarma. Dime.»
+--- DIJO QUE NO ---
+nadie contestó, llamada: mCallState=2
+12-27 01:26:33.421  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:26:33.424  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:26:33.424  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:26:33.425  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:33.435  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:26 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:26:33.893  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+12-27 01:26:40.247  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:26:41.257  4313  4313 I ManosNexa: emergencia: nadie contestó, pregunta otra vez
+12-27 01:26:41.260  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:26:41.260  4313  4313 I ManosNexa: callada: olvido lo que esperaba respuesta
+12-27 01:26:41.542  4313  4313 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-27 01:26:47.030  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:26:48.179  4313  4313 I ManosNexa: emergencia: nadie contestó lo de la línea, llama a sus contactos
+12-27 01:26:48.471  4313  4313 I ManosNexa: panel: dice «No te oí. Llamo a Mamita, tu contacto de emergencia. Dime.»
+12-27 01:26:53.439  4313  4313 I ManosNexa: emergencia: llamando a Mamita
+--- NADIE CONTESTA ---
+ayuda a secas, llamada: mCallState=2
+12-27 01:27:11.338  4313  4388 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:27:11.338  4313  4388 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:27:11.338  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:11.346  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:27 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:27:11.346  4313  4313 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:27:12.125  4313  4313 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+--- AYUDA A SECAS ---
+12-27 01:27:26.859  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:27:26.859  4313  4388 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:27:26.859  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:27.118  4313  4313 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+12-27 01:27:33.695  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:27:35.255  4313  4388 I ManosNexa: paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.
+12-27 01:27:35.255  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:35.493  4313  4313 I ManosNexa: panel: dice «Listo, no marco. Si algo anda mal, di mi nombre y cuéntame qué pasa.»
+--- SIN AYUDA ---
+12-27 01:27:43.718  4313  4388 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-27 01:27:43.719  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:43.759  4313  4313 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla». Dime.»
+12-27 01:27:50.293  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:27:51.078  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:27:51.079  4313  4388 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:27:51.080  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:51.479  4313  4313 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+--- CON OTRA PREGUNTA ---
+12-27 01:27:57.832  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:27:58.656  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:27:58.657  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:27:58.657  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:27:58.658  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:59.047  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- ES QUE SI ---
+12-27 01:28:06.378  4313  4388 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-27 01:28:06.379  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:06.513  4313  4313 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla». Dime.»
+12-27 01:28:13.072  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:28:15.270  4313  4388 I ManosNexa: paso: Listo, no apago nada
+12-27 01:28:15.270  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:15.405  4313  4313 I ManosNexa: panel: dice «Listo, no apago nada.»
+12-27 01:28:19.241  4313  4313 I ManosNexa: panel: escuchando (conversación abierta)
+--- NO LA LLAME ---
+12-27 01:28:24.868  4313  4388 I ManosNexa: plan: respuesta 200 en 630 ms
+12-27 01:28:24.870  4313  4388 I ManosNexa: plan: descartado, una acción que no conozco: esperar
+12-27 01:28:24.871  4313  4388 I ManosNexa: plan: a improvisar
+12-27 01:28:25.384  4313  4313 I ManosNexa: emergencia: se pidió la línea con Nexa ocupada, corta lo anterior
+12-27 01:28:25.389  4313  7297 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:28:25.408  4313  4388 I ManosNexa: fin ok=false codigo= pasos=0
+12-27 01:28:25.796  4313  4313 I ManosNexa: panel: dice «¿Pongo el 911 en el marcador?»
+12-27 01:28:28.061  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:28:28.061  4313  4313 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:28:28.340  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- OCUPADA ---
+12-27 01:28:34.487  4313  4388 I ManosNexa: plan: respuesta 200 en 512 ms
+12-27 01:28:34.488  4313  4388 I ManosNexa: plan: descartado, una acción que no conozco: esperar
+12-27 01:28:34.491  4313  4388 I ManosNexa: plan: a improvisar
+12-27 01:28:35.025  4313  4388 I ManosNexa: paso: Abriendo Ajustes
+12-27 01:28:35.227  4313  4313 I ManosNexa: emergencia: se pidió con Nexa ocupada, corta lo anterior
+12-27 01:28:35.467  4313  7373 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:28:35.588  4313  4388 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:28:35.884  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:28 a. m. Te envío mi ubicación apenas la tenga.
+12-27 01:28:35.887  4313  4313 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:28:36.457  4313  4313 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+--- AYUDA OCUPADA ---
+wifi tras pedir la policía: 1
+12-27 01:28:53.231  4313  4313 I ManosNexa: panel: dice «Apago el wifi.»
+12-27 01:28:55.257  4313  4388 I ManosNexa: paso: Listo, no apagué el wifi.
+12-27 01:28:55.258  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:55.341  4313  4313 I ManosNexa: panel: dice «Listo, no apagué el wifi.»
+12-27 01:28:55.350  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:28:55.351  4313  4388 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:28:55.353  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:55.742  4313  4313 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+--- EN LA CUENTA ---
+12-27 01:29:04.305  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:29:04.307  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:29:04.307  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:29:04.313  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:29 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:29:04.314  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:04.933  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+--- ME ESTAN ROBANDO ---
+12-27 01:29:20.610  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:29:20.613  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:29:20.615  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:29:20.618  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:20.618  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:29 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:29:20.854  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+12-27 01:29:27.204  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:29:27.809  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:29:27.809  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:29:27.809  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:29:27.810  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:27.930  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- APAGADA ---
+12-27 01:29:44.479  4313  4388 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:29:44.481  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:29:44.481  4313  4388 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?
+12-27 01:29:44.482  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:44.484  4313  4313 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:29 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:29:44.772  4313  4313 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 911 en el marcador?»
+12-27 01:29:51.377  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:29:53.056  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:29:53.056  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:29:53.056  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:29:53.057  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:53.398  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN INTERNET ---
+12-27 01:30:06.085  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:30:06.086  4313  4388 I ManosNexa: paso: ¿Pongo el 911 en el marcador?
+12-27 01:30:06.086  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:30:06.274  4313  4313 I ManosNexa: panel: dice «¿Pongo el 911 en el marcador?»
+12-27 01:30:10.783  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:30:12.205  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:30:12.205  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:30:12.205  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:30:12.206  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:30:12.461  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- SIN CONTACTOS ---
+número con «co;us;America/New_York»: 123
+número con «us;co;America/Bogota»: 911
+número con «;co;America/New_York»: 123
+número con «;;America/Bogota»: 123
+número con «;;America/Lima»: 105
+número con «;;UTC»: 112
+12-27 01:31:05.241  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:31:05.241  4313  4388 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:31:05.242  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:05.739  4313  4313 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+--- QUE NUMERO ---
+hospital, llamada: mCallState=0
+12-27 01:31:11.464  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:31:11.473  4313  4388 I ManosNexa: paso: No tengo guardado a «hospital». ¿Pongo el 911 en el marcador?
+12-27 01:31:11.479  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:11.974  4313  4313 I ManosNexa: panel: dice «No tengo guardado a «hospital». ¿Pongo el 911 en el marcador?»
+12-27 01:31:18.482  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:31:19.735  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:31:19.736  4313  4388 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:31:19.736  4313  4388 I ManosNexa: paso: Ya está el 911 en el marcador. Toca el botón verde de llamar.
+12-27 01:31:19.739  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:20.062  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- AL HOSPITAL ---
+doctora, llamada: mCallState=0
+doctora, dijo que sí: mCallState=2
+12-27 01:31:26.258  4313  4388 I ManosNexa: paso: Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?
+12-27 01:31:26.259  4313  4388 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:31:26.754  4313  4313 I ManosNexa: panel: dice «Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?»
+12-27 01:31:33.291  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:31:35.363  4313  4313 I ManosNexa: panel: dice «Llamo a Doctora Ana.»
+12-27 01:31:39.148  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:31:40.208  4313  4388 I ManosNexa: paso: Estoy llamando a Doctora Ana
+12-27 01:31:40.208  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+--- DOCTORA SI ---
+doctora, dijo que no: mCallState=0
+12-27 01:31:51.020  4313  4388 I ManosNexa: paso: Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?
+12-27 01:31:51.024  4313  4388 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:31:51.631  4313  4313 I ManosNexa: panel: dice «Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?»
+12-27 01:31:57.985  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:31:59.727  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:31:59.727  4313  4388 I ManosNexa: paso: Está bien. ¿Pongo el 911 en el marcador?
+12-27 01:31:59.728  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:32:00.073  4313  4313 I ManosNexa: panel: dice «Está bien. ¿Pongo el 911 en el marcador?»
+--- DOCTORA NO ---
+doctora, nadie contestó: mCallState=0
+12-27 01:32:05.576  4313  4388 I ManosNexa: paso: Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?
+12-27 01:32:05.601  4313  4388 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:32:06.066  4313  4313 I ManosNexa: panel: dice «Tengo guardado a «Doctora Ana». ¿Llamo a ese contacto?»
+12-27 01:32:12.422  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:32:13.467  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:32:13.711  4313  4313 I ManosNexa: panel: dice «No te oí. ¿Pongo el 911 en el marcador?»
+12-27 01:32:19.030  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:32:20.441  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:32:20.442  4313  4313 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:32:20.703  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- DOCTORA NADIE ---
+contacto igual: mCallState=2
+12-27 01:32:26.409  4313  4313 I ManosNexa: panel: dice «Llamo a Cruz Roja.»
+12-27 01:32:29.989  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:32:31.008  4313  4388 I ManosNexa: paso: Estoy llamando a Cruz Roja
+12-27 01:32:31.010  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+--- CRUZ ROJA ---
+me caí, llamada: mCallState=2
+12-27 01:32:41.409  4313  4313 I ManosNexa: panel: dice «Llamo a Mamita.»
+12-27 01:32:44.758  4313  4388 I ManosNexa: emergencia: miro cómo termina la llamada a Mamita
+12-27 01:32:44.758  4313  4388 I ManosNexa: paso: Estoy llamando a Mamita
+12-27 01:32:44.763  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:32:52.699  4313  4313 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+12-27 01:32:52.820  4313  4313 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+12-27 01:32:57.223  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:32:58.117  4313  4313 I ManosNexa: panel: dice «Listo. Si algo anda mal, di mi nombre y cuéntame qué pasa.»
+--- ME CAI SI ---
+12-27 01:33:07.555  4313  4313 I ManosNexa: panel: dice «Llamo a Mamita.»
+12-27 01:33:11.105  4313  4388 I ManosNexa: emergencia: miro cómo termina la llamada a Mamita
+12-27 01:33:11.106  4313  4388 I ManosNexa: paso: Estoy llamando a Mamita
+12-27 01:33:11.118  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:33:17.372  4313  4313 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 6 s
+12-27 01:33:17.598  4313  4313 I ManosNexa: panel: dice «¿Pudiste hablar con Mamita?»
+12-27 01:33:21.913  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:33:23.014  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:33:23.184  4313  4313 I ManosNexa: panel: dice «¿Pongo el 911 en el marcador?»
+--- ME CAI NO HABLO ---
+12-27 01:33:30.192  4313  4313 I ManosNexa: panel: dice «Llamo a Mamita.»
+12-27 01:33:33.547  4313  4388 I ManosNexa: emergencia: miro cómo termina la llamada a Mamita
+12-27 01:33:33.548  4313  4388 I ManosNexa: paso: Estoy llamando a Mamita
+12-27 01:33:33.548  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:33:39.744  4313  4313 I ManosNexa: emergencia: la llamada a Mamita terminó, duración 0 s
+12-27 01:33:39.747  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:33:40.068  4313  4313 I ManosNexa: panel: dice «Mamita no contestó. ¿Pongo el 911 en el marcador?»
+12-27 01:33:46.253  4313  4313 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:33:47.238  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:33:47.238  4313  4313 I ManosNexa: emergencia: marcador con el 911 (simulado)
+12-27 01:33:47.540  4313  4313 I ManosNexa: panel: dice «Ya está el 911 en el marcador. Toca el botón verde de llamar.»
+--- ME CAI NO CONTESTA ---
+12-27 01:33:53.244  4313  4388 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:33:53.294  4313  4388 I ManosNexa: paso: No encontré a «hermano» en tus contactos. ¿Pongo el 911 en el marcador?
+12-27 01:33:53.295  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+--- ME CAI NO EXISTE ---
+dos papás, antes de escoger: mCallState=0
+dos papás, escogió: mCallState=2
+12-27 01:33:58.844  4313  4388 I ManosNexa: paso: Tengo guardados a Papa Luis, Papa Jose. ¿A cuál llamo?
+12-27 01:33:58.845  4313  4388 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:33:59.304  4313  4313 I ManosNexa: panel: dice «Tengo guardados a Papa Luis, Papa Jose. ¿A cuál llamo?»
+12-27 01:34:05.843  4313  4313 I ManosNexa: panel: escuchando
+12-27 01:34:08.037  4313  4313 I ManosNexa: panel: dice «Llamo a Papa Luis.»
+12-27 01:34:11.751  4313  4388 I ManosNexa: emergencia: miro cómo termina la llamada a Papa Luis
+12-27 01:34:11.754  4313  4388 I ManosNexa: paso: Estoy llamando a Papa Luis
+12-27 01:34:11.755  4313  4388 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:34:18.097  4313  4313 I ManosNexa: emergencia: la llamada a Papa Luis terminó, duración 0 s
+12-27 01:34:18.168  4313  4313 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:34:18.960  4313  4313 I ManosNexa: panel: dice «Papa Luis no contestó. ¿Pongo el 911 en el marcador?»
+--- ME CAI DOS ---
+12-27 01:34:37.256  9993 10013 I ManosNexa: emergencia: la línea es el 911 (red «us», SIM «us», zona «Etc/UTC», 1 de Android)
+12-27 01:34:37.256  9993 10013 I ManosNexa: paso: No puedo ver tus contactos. ¿Pongo el 911 en el marcador?
+12-27 01:34:37.256  9993 10013 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:34:37.520  9993  9993 I ManosNexa: panel: dice «No puedo ver tus contactos. ¿Pongo el 911 en el marcador?»
+--- SIN PERMISO ---

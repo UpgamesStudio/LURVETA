@@ -1,0 +1,14 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="21" (nada)
+POST /nexus/plan frase="haz esa cosa de los ajustes rapidos" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"notificaciones"},{"tipo":"esperar"}]}
+POST /nexus/manos paso=0 tarea="haz esa cosa de los ajustes rapidos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sun, Dec 27* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+POST /nexus/plan frase="haz esa cosa de los ajustes rapidos" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"pasos":[{"tipo":"notificaciones"},{"tipo":"esperar"}]}
+POST /nexus/manos paso=0 tarea="haz esa cosa de los ajustes rapidos [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sun, Dec 27* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}

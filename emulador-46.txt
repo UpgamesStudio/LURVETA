@@ -1,0 +1,294 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMtZPzwd/G0fuYJsBIoXHz2gjXtfc81T5denKoF1HZ4qscAoW/tPZh95GAhehIe4rB4EiCi/qKDNwIVV6usW7S4KMUo1DFtSvMFgP9H4Tp43Re2jZ9cendrZcOCbq+G+FzpNYj1ldQ18ccaQxgvwM4VMl1TOwDNdcdqadVsFHsSRW5d++dtayGxU/C6/JOVlIYa5JH1Lts39eBuvD9xI8lUzddHXkUVYHZn5ohJ9kVP243CPMxIkwmDhmJ8LlGFQSIKSgskEAjuox9OwnII/J1o8xelFiWg3My+1r3Epmqulla8qjNL6TmRiaAlgsk0yVPwJa+Z8LSZrzdezZhV/EJYV5L3clGJR4NdOgIEvD8rBy93j0HRSAawFIJRffWNnLSGCV+N5HSViSB1UYYK/3x2H+IByzvAqsr3m82tH5fPZdPoEbI06ew4IMWKwJPIek4DW+szyQA2RbEvhStw/hOphcvIKqZrRzaEEWxOGANSl/xBTQ0Gs4Mv10QNz4tbRfbsu8r0SUJsKfhuAT5sjpugxkijeVm3/47Amjb5I3laoZ66ev+MJTzZfGyFN1efuaJRmayImKx7eIxhYdk13rKSo+zRWWY+SjONykMPNPdlw81nQD1FM4cf41OjKOaLCBigJLjr8KSm9okXCdF1xXu3rOfrFMC8ozXp/Qm7yvhMzLBFetwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fdddb001000 as it is in the protected range from 0x7fdd3b000000 to 0x7fdddb200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33963 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.contacts][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== RESPUESTA DE AYUDA ===
+antes del sí, puestos: 0
+en peligro, llamada: mCallState=0
+12-27 01:25:41.189  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:25:41.229  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:25:41.232  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:41.730  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:25:41.958  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:25:48.081  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:25:50.004  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:25:50.006  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:50.556  4304  4304 I ManosNexa: panel: dice «No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?»
+12-27 01:25:57.070  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:25:57.990  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:25:57.991  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:58.066  4304  4304 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 01:25:58.306  4304  4304 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- EN PELIGRO ---
+12-27 01:26:07.447  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:26:07.469  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:07.470  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:07.891  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:26:08.469  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:26:14.434  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:26:15.805  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:15.806  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:16.053  4304  4304 I ManosNexa: panel: dice «Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza? Dime.»
+12-27 01:26:22.600  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:26:23.672  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:23.672  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:23.737  4304  4304 I ManosNexa: emergencia: marcador con el 106 (simulado)
+12-27 01:26:24.043  4304  4304 I ManosNexa: panel: dice «Ya está el 106. Toca el botón verde de llamar. Si no entra, te pongo el 123.»
+12-27 01:26:30.564  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:26:32.017  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:32.018  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:32.142  4304  4304 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 01:26:32.347  4304  4304 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- SIN PELIGRO ---
+alguien de confianza, llamada: mCallState=2
+12-27 01:26:38.681  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:26:38.702  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:38.705  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:39.371  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:26:39.514  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:26:45.724  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:26:46.946  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:46.947  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:47.176  4304  4304 I ManosNexa: panel: dice «Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza? Dime.»
+12-27 01:26:53.686  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:26:54.738  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:26:54.739  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:54.987  4304  4304 I ManosNexa: panel: dice «¿A quién llamo?»
+12-27 01:26:58.288  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:27:00.240  4304  4304 I ManosNexa: panel: dice «Llamo a Camila.»
+12-27 01:27:03.573  4304  4428 I ManosNexa: emergencia: miro cómo termina la llamada a Camila
+12-27 01:27:03.575  4304  4428 I ManosNexa: paso: (llamar: no se registra)
+12-27 01:27:03.578  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+--- CONFIANZA ---
+12-27 01:27:16.655  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:27:16.689  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:27:16.690  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:17.338  4304  4304 I ManosNexa: panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+12-27 01:27:17.378  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:27:23.692  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:27:24.867  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:27:24.868  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:25.193  4304  4304 I ManosNexa: panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+12-27 01:27:31.702  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:27:32.969  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:27:32.970  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:33.204  4304  4304 I ManosNexa: panel: dice «Está bien, no la pongo. ¿Quieres que llame a alguien de confianza? Dime.»
+12-27 01:27:39.724  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:27:40.877  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:27:40.878  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:41.060  4304  4304 I ManosNexa: panel: dice «Está bien. Aquí sigo. A cualquier hora puedes decirme: nexa, pon la línea.»
+--- OTRA PERSONA ---
+12-27 01:27:49.278  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:27:50.003  4304  4304 I ManosNexa: panel: dice «Llamo a Camila.»
+12-27 01:27:53.365  4304  4428 I ManosNexa: emergencia: miro cómo termina la llamada a Camila
+12-27 01:27:53.366  4304  4428 I ManosNexa: paso: Estoy llamando a Camila
+12-27 01:27:53.366  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:59.989  4304  4304 I ManosNexa: emergencia: la llamada a Camila terminó, duración 0 s
+12-27 01:27:59.999  4304  4304 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:28:00.277  4304  4304 I ManosNexa: panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+12-27 01:28:06.455  4304  4304 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:28:07.545  4304  4304 I ManosNexa: emergencia: no fue ni sí ni no, pregunta otra vez
+12-27 01:28:07.546  4304  4304 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:28:07.747  4304  4304 I ManosNexa: panel: dice «No te entendí. ¿Pongo el 123 en el marcador?»
+12-27 01:28:13.340  4304  4304 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:28:14.553  4304  4304 I ManosNexa: panel: dice «Listo, no marco. Si algo anda mal, di mi nombre y cuéntame qué pasa.»
+--- NO SE TRAS LLAMADA ---
+12-27 01:28:21.306  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:28:22.207  4304  4304 I ManosNexa: panel: dice «Llamo a Camila.»
+12-27 01:28:25.586  4304  4428 I ManosNexa: emergencia: miro cómo termina la llamada a Camila
+12-27 01:28:25.586  4304  4428 I ManosNexa: paso: Estoy llamando a Camila
+12-27 01:28:25.587  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:32.183  4304  4304 I ManosNexa: emergencia: la llamada a Camila terminó, duración 0 s
+12-27 01:28:32.185  4304  4304 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:28:32.601  4304  4304 I ManosNexa: panel: dice «Camila no contestó. ¿Pongo el 123 en el marcador?»
+12-27 01:28:38.803  4304  4304 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:28:40.167  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:28:40.170  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:28:40.170  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:40.242  4304  4304 I ManosNexa: panel: dice «Qué duro. Hiciste bien en decirlo. ¿Está en peligro ahora mismo?»
+12-27 01:28:46.686  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:28:47.463  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:28:47.464  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:47.778  4304  4304 I ManosNexa: panel: dice «Quédate a su lado si no corres riesgo, y aleja lo que pueda hacerle daño. ¿Pongo el 123 en el marcador?»
+--- CASO TRAS LLAMADA ---
+12-27 01:28:55.249  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:28:55.281  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:28:55.285  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:55.893  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:28:56.093  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:29:02.247  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:29:03.245  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:03.246  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:03.495  4304  4304 I ManosNexa: panel: dice «Sigo aquí. ¿Estás en peligro ahora mismo?»
+12-27 01:29:08.964  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:29:10.112  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:10.114  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:10.456  4304  4304 I ManosNexa: panel: dice «No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?»
+--- SILENCIO ---
+12-27 01:29:17.265  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:29:17.276  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:17.277  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:17.937  4304  4304 I ManosNexa: panel: dice «No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?»
+12-27 01:29:18.129  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+--- YA HAY DANO ---
+12-27 01:29:24.843  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:29:24.851  4304  4428 I ManosNexa: emergencia: marcador con el 106 (simulado)
+12-27 01:29:24.852  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:24.853  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:25.724  4304  4304 I ManosNexa: panel: dice «Ya está el 106. Toca el botón verde de llamar. Si no entra, te pongo el 123.»
+12-27 01:29:25.750  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+--- PON LA LINEA ---
+12-27 01:29:33.228  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:29:33.242  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:33.243  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:33.860  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:29:34.071  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:29:40.437  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:29:41.867  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:29:41.868  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:42.062  4304  4304 I ManosNexa: panel: dice «Gracias por contarme. ¿Pongo el 800 911 2000 en el marcador, o prefieres llamar a alguien de confianza? Dime.»
+--- OTRO PAIS ---
+llama a Camila, llamada: mCallState=2
+12-27 01:29:50.298  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:29:51.238  4304  4304 I ManosNexa: panel: dice «Llamo a Camila.»
+12-27 01:29:54.674  4304  4428 I ManosNexa: emergencia: miro cómo termina la llamada a Camila
+12-27 01:29:54.675  4304  4428 I ManosNexa: paso: Estoy llamando a Camila
+12-27 01:29:54.676  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+--- PIDE LLAMAR ---
+12-27 01:30:07.386  4304  4428 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:30:07.386  4304  4428 I ManosNexa: paso: No encontré a «primo» en tus contactos. ¿Pongo el 123 en el marcador?
+12-27 01:30:07.387  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:30:07.571  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:30:08.580  4304  4304 I ManosNexa: panel: dice «No encontré a «primo» en tus contactos. ¿Pongo el 123 en el marcador?»
+--- NO LO TIENE ---
+12-27 01:30:15.277  4304  4428 I ManosNexa: plan: la conexión se cortó al abrirla; lo intento otra vez
+12-27 01:30:15.706  4304  4428 I ManosNexa: plan: respuesta 0 en 29 ms
+12-27 01:30:15.943  4304  4428 I ManosNexa: plan: la frase no pide hacer nada, no toco la pantalla
+12-27 01:30:15.944  4304  4428 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-27 01:30:16.171  4304  4304 I ManosNexa: panel: dice «No te entendí bien, así que no hice nada.»
+--- UN DICHO ---
+12-27 01:30:33.530  4304  4428 I ManosNexa: plan: respuesta 200 en 368 ms
+12-27 01:30:33.531  4304  4428 I ManosNexa: plan: a improvisar
+12-27 01:30:33.865  4304  4428 I ManosNexa: fin ok=true codigo=CHAT pasos=0
+12-27 01:30:34.359  4304  4304 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+--- NO QUEDA ---
+salió al servidor: 0
+12-27 01:31:14.130  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:31:14.155  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:31:14.206  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:15.189  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:31:15.264  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:31:21.726  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:31:25.447  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:31:25.449  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:25.759  4304  4304 I ManosNexa: panel: dice «No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?»
+12-27 01:31:32.277  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:31:35.035  4304  4304 I ManosNexa: emergencia: marcador con el 123 (simulado)
+--- TARJETA SI ---
+12-27 01:31:43.743  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:31:43.753  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:31:43.758  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:43.921  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:31:44.114  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:31:50.674  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:31:54.487  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:31:54.488  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:31:54.954  4304  4304 I ManosNexa: panel: dice «Gracias por contarme. En la línea 106 hay personas para hablar de esto, gratis y a cualquier hora. ¿La pongo, o prefieres llamar a alguien de confianza? Dime.»
+12-27 01:32:01.475  4304  4304 I ManosNexa: panel: escuchando
+--- TARJETA NO ---
+12-27 01:32:12.576  4304  4304 I ManosNexa: prueba: Tienes 3 contactos de emergencia: Ana, Luis y Marta. El primero es el principal.
+12-27 01:32:14.708  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:32:14.726  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:32:14.727  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:32:15.274  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:32:15.515  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:32:21.794  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:32:28.099  4304  4304 I ManosNexa: emergencia: marcador con el 3005550111 (simulado)
+--- TARJETA CONFIANZA ---
+12-27 01:32:38.800  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:32:38.860  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:32:38.906  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:32:39.279  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:32:39.336  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:32:45.864  4304  4304 I ManosNexa: panel: escuchando
+--- TARJETA ESCRITA ---
+12-27 01:33:07.822  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:33:07.846  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:33:07.850  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:33:08.487  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:33:08.530  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:33:14.989  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:33:19.429  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:33:19.430  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:33:19.719  4304  4304 I ManosNexa: panel: dice «No te quedes a solas con esto. Si tienes cerca algo con lo que puedas hacerte daño, aléjate de eso. ¿Pongo el 123 en el marcador?»
+12-27 01:33:26.248  4304  4304 I ManosNexa: panel: escuchando
+--- TARJETA DOBLE ---
+12-27 01:34:18.713  4304  4304 I ManosNexa: ayuda: caso abierto
+12-27 01:34:18.730  4304  4428 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:34:18.733  4304  4428 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:34:19.264  4304  4304 I ManosNexa: panel: dice «Siento mucho que estés pasando por esto. Gracias por decírmelo. ¿Estás en peligro ahora mismo?»
+12-27 01:34:19.571  4304  4304 I ManosNexa: ayuda: la tarjeta está en la pantalla
+12-27 01:34:25.756  4304  4304 I ManosNexa: panel: escuchando
+12-27 01:34:29.772  4304  4304 I ManosNexa: emergencia: marcador con el vacío (simulado)
+--- TARJETA PAISES ---
+la frase en el registro: 0

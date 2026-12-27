@@ -1,0 +1,236 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAH1T5vQrAp3h1df47ApDs2zkGRPsLQApoFMJZEfBhMmCagvvbwN4Haor5qkbebzB//tg+Mewg1xn/OJABIlT3vpkX581DTNTjgTOHuZKbFg7voVKMbii16eege/1KWc7xIDK+hYDD2S7pjjmhEvaM2aocqYabGJFBB4a1mHK7deD07KJUo03WC/hcV9n2RfQ0V2GqGl1H6zbhIAgfSATTH5kZP/LqH5fQfatQva6faf2X+mpYGxKQm71PYiza+7pk2O0NmWZxMRTciNgZmyalJMLURwMyc8veKcoE+AKoaGSM4q90lWaCrKIv1LrVfA0DbdcfVdWto3rKxRq2hxEcli2ZMeuPZIjC9yUPm3y7qgrwkr3JwFQDbWsgtxI8JO/2chxx1hq2HO11gXvqJFsEabt9qvXOfUMB0O6EEp1Kby93VIltJpcClmoxWuXtO4AiG6gT3KpQz0uU3MAu63lLFI827mk4Gwi/vRvdCTBgqr2XrSaLZwKJ8RbrYFqsXaW1n06ikGMLYczq0e6URhKTa+KXAez4bIcvmJJZp+6XGhMfmY8ZqwjjnXVP+8c6FpZ6wrTtY4sbl9fI3N/F7aDSz09SVi+Ewbjr4PA8v4wi3Q6054tzlumXBsi/FJLBMA9jos/iTR3dZUoXbwUMd7FRL0t5jPzsaJrlq1qpdhUzvb4SwZBpAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fccdde01000 as it is in the protected range from 0x7fcc3de00000 to 0x7fccde000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 28608 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.android.systemui][com.lurveta.nexa.app][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== SU VOZ Y LA AYUDA ===
+12-27 01:25:14.501  4430  4500 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:25:14.502  4430  4500 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:25:14.502  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:14.503  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:25:14.593  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:25 a. m. Te envío mi ubicación apenas la tenga.
+12-27 01:25:14.596  4430  4430 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:25:15.252  4430  4430 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+--- ME CAI ---
+12-27 01:25:34.438  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:25:34.438  4430  4500 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:25:34.439  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:34.670  4430  4430 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:25:39.154  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:25:39.155  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:25:42.782  4430  4430 I ManosNexa: panel: tono de fin
+12-27 01:25:43.061  4430  4430 I ManosNexa: emergencia: dijo que sí lo es
+12-27 01:25:43.121  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:25:43.122  4430  4500 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:25:43.122  4430  4500 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:25:43.122  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:25:43.141  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:25 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:25:43.148  4430  4430 I ManosNexa: emergencia: llamando a Mamita
+--- AYUDAME SI ---
+12-27 01:26:00.126  4430  4500 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:26:00.127  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:00.127  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:00.179  4430  4430 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:26:04.316  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:26:04.324  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:26:05.001  4430  4430 I ManosNexa: panel: tono de fin
+12-27 01:26:05.159  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:05.161  4430  4500 I ManosNexa: paso: Listo. ¿En qué te ayudo?
+12-27 01:26:05.161  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:05.338  4430  4430 I ManosNexa: panel: dice «Listo. ¿En qué te ayudo?»
+12-27 01:26:09.424  4430  4430 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:26:09.425  4430  4430 I ManosNexa: panel: tono de escucha
+--- AYUDAME NO ---
+12-27 01:26:15.411  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:15.412  4430  4500 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:26:15.412  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:15.477  4430  4430 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:26:19.693  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:26:19.694  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:26:25.564  4430  4430 I ManosNexa: panel: se parece a su propio aviso de emergencia, no la activa: pregunta
+12-27 01:26:25.612  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:25.612  4430  4500 I ManosNexa: paso: ¿Sí o no?
+12-27 01:26:25.613  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:25.687  4430  4430 I ManosNexa: panel: dice «¿Sí o no?»
+12-27 01:26:28.474  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:26:28.476  4430  4430 I ManosNexa: panel: tono de escucha
+--- AYUDAME ECO ---
+12-27 01:26:36.172  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:37.318  4430  4500 I ManosNexa: paso: Abriendo Ajustes
+12-27 01:26:43.362  4430  4500 I ManosNexa: paso: Entrando a Network & internet
+--- CON LA TAREA ---
+12-27 01:26:55.226  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:26:55.227  4430  4500 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:26:55.227  4430  4500 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:26:55.228  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:26:55.236  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:26 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:26:55.236  4430  4430 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:26:55.666  4430  4430 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+--- SIN RED ME CAI ---
+eco del aviso, llamada: mCallState=2
+12-27 01:27:10.871  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:11.587  4430  4500 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:27:12.045  4430  4430 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:27:18.396  4430  4430 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:27:18.397  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:27:20.518  4430  4430 I ManosNexa: panel: se parece a su propio aviso de emergencia, no la activa: pregunta
+12-27 01:27:20.565  4430  4430 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:27:20.569  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:20.584  4430  4500 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:27:20.587  4430  4500 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:27:20.594  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:20.965  4430  4430 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:27:26.717  4430  4430 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:27:26.717  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:26.731  4430  4500 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:27:26.731  4430  4500 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:27:26.732  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:27.154  4430  4430 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:27:32.655  4430  4500 I ManosNexa: paso: No te entendí, no marqué.
+12-27 01:27:32.656  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:32.656  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:32.672  4430  4430 I ManosNexa: panel: dice «No te entendí, no marqué.»
+12-27 01:27:36.898  4430  4430 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:27:36.899  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:27:39.138  4430  4430 I ManosNexa: panel: tono de fin
+12-27 01:27:39.247  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:39.250  4430  4500 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:27:39.257  4430  4500 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:27:39.260  4430  4500 I ManosNexa: paso: Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 123 en el marcador?
+12-27 01:27:39.261  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:39.311  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:27 a. m. Te envío mi ubicación apenas la tenga.
+12-27 01:27:40.074  4430  4430 I ManosNexa: panel: dice «Le escribo a Mamita, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+12-27 01:27:43.402  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:27:44.967  4430  4430 I ManosNexa: panel: tono de fin
+12-27 01:27:45.210  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:45.994  4430  4500 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:27:45.995  4430  4500 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:27:45.995  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:46.137  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:27 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:27:46.137  4430  4430 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:27:46.304  4430  4430 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+12-27 01:27:50.291  4430  4430 I ManosNexa: emergencia: altavoz=true
+12-27 01:27:51.476  4430  4430 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:27:51.477  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:27:51.478  4430  4430 I ManosNexa: panel: tono de escucha
+--- ECO DEL AVISO ---
+12-27 01:27:58.786  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:27:58.786  4430  4500 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:27:58.786  4430  4500 I ManosNexa: paso: Emergencia. Llamo a Mamita, tu contacto de emergencia.
+12-27 01:27:58.786  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:27:58.797  4430  4430 I ManosNexa: emergencia: SMS simulado a Mamita: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:27 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:27:58.797  4430  4430 I ManosNexa: emergencia: llamando a Mamita
+12-27 01:27:59.455  4430  4430 I ManosNexa: panel: dice «Emergencia. Llamo a Mamita, tu contacto de emergencia. Dime.»
+--- DESPUES DEL ECO ---
+eco del 911, llamada: mCallState=0
+12-27 01:28:13.615  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:28:14.542  4430  4500 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:28:14.942  4430  4430 I ManosNexa: panel: dice «Si es una emergencia, llama al 911. Sin conexión con Lurveta. Dime.»
+12-27 01:28:21.294  4430  4430 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:28:21.295  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:28:23.159  4430  4430 I ManosNexa: panel: se parece a su propio aviso de emergencia, no la activa: pregunta
+12-27 01:28:23.213  4430  4430 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:28:23.218  4430  4500 I ManosNexa: emergencia: la línea es el 911 (red «mx», SIM «mx», zona «America/Mexico_City», 0 de Android)
+12-27 01:28:23.219  4430  4500 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:28:23.224  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:23.224  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:28:23.628  4430  4430 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+12-27 01:28:29.023  4430  4430 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:28:29.024  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:28:29.027  4430  4500 I ManosNexa: emergencia: la línea es el 911 (red «mx», SIM «mx», zona «America/Mexico_City», 0 de Android)
+12-27 01:28:29.027  4430  4500 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?
+12-27 01:28:29.027  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:29.270  4430  4430 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 911 en el marcador?»
+12-27 01:28:35.503  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:28:35.503  4430  4500 I ManosNexa: paso: No te entendí, no marqué.
+12-27 01:28:35.506  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:35.689  4430  4430 I ManosNexa: panel: dice «No te entendí, no marqué.»
+12-27 01:28:39.852  4430  4430 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:28:39.855  4430  4430 I ManosNexa: panel: tono de escucha
+--- ECO DEL 911 ---
+12-27 01:28:52.396  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:28:52.397  4430  4500 I ManosNexa: paso: ¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla».
+12-27 01:28:52.397  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:28:52.418  4430  4430 I ManosNexa: panel: dice «¿Apago el celular por completo? Di sí o no. Si solo quieres apagar la pantalla, di «apaga la pantalla». Dime.»
+12-27 01:28:58.929  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:28:58.930  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:29:05.366  4430  4430 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:29:05.367  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:29:05.367  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:29:08.754  4430  4430 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:29:08.754  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:29:08.754  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:29:11.902  4430  4430 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+--- SI O NO ---
+12-27 01:29:18.760  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:29:18.765  4430  4500 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:29:18.765  4430  4500 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:29:18.766  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:19.467  4430  4430 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:29:25.821  4430  4430 I ManosNexa: panel: escuchando
+12-27 01:29:25.822  4430  4430 I ManosNexa: panel: tono de escucha
+12-27 01:29:27.020  4430  4430 I ManosNexa: panel: tono de fin
+12-27 01:29:27.101  4430  4500 I ManosNexa: paso: Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.
+12-27 01:29:27.102  4430  4500 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:29:27.103  4430  4430 I ManosNexa: panel: pedido aceptado
+12-27 01:29:27.303  4430  4430 I ManosNexa: panel: dice «Listo, no marco. Si algo anda mal, di mi nombre y cuéntame qué pasa.»
+--- NO MARCO ---

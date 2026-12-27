@@ -1,0 +1,32 @@
+✓ «ayuda, llame a la policía»: ofrece la línea de una vez
+✓ …y al mismo tiempo le escribe a su contacto, y lo dice
+✓ …sin llamar a nadie encima, ni a un contacto que se llama parecido
+✓ si dice que no, no la pone, y «falsa alarma» le avisa a quien ya se le escribió
+✓ si nadie contesta, pregunta otra vez y llama a su contacto diciendo quién es
+✓ …y le escribe una sola vez
+✓ «ayuda» a secas: llama a su contacto primero y dice a quién
+✓ «llame a la ambulancia», sin pedir ayuda: solo la línea, sin escribirle a nadie
+✓ «no, llame a la ambulancia» a otra pregunta de Nexa: ofrece la línea
+✓ …y a la pregunta de la línea, la pone
+✓ «no, no llame a la ambulancia» sí es un no
+✓ ocupada en otra cosa: la corta y ofrece la línea
+✗ …y nada le habla encima: ni a la pregunta ni a quién está llamando
+✓ «no, llame a la policía» en la cuenta atrás de otra cosa: no la hace y ofrece la línea
+✓ «ayuda, me están robando, llame a la policía»: la línea y sus contactos
+✓ con la pantalla apagada se ofrece igual
+✓ sin internet se ofrece igual
+✓ sin contactos de emergencia se ofrece igual
+✓ el número es el de donde está el celular: red, luego SIM, luego zona
+✓ «llame al hospital» sin ese contacto: ofrece la línea
+✓ «llama a una doctora» con un contacto parecido: pregunta, y solo con el «sí» llama
+✓ …si dice que no, ofrece la línea
+✓ …y si nadie contesta, también
+✓ un contacto que se llama exactamente así se llama como siempre
+✓ «llama a mamita, me caí»: la llama, y al colgar pregunta si pudo hablar
+✓ …si no pudo hablar, ofrece la línea
+✓ …si no contestó, lo dice y la ofrece
+✓ …si no tiene ese contacto, la ofrece ahí mismo
+✓ …con dos guardados pregunta a cuál, y el peligro no se olvida
+✓ sin el permiso de contactos también ofrece la línea
+✓ nada salió de verdad: ni un SMS ni la línea
+TRAMO 49: 30 bien · 1 mal
