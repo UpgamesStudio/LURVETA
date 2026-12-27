@@ -321,9 +321,9 @@ function limpiarSitemap(xml) {
     if (!/<loc>https:\/\/lurveta\.com\/<\/loc>/.test(out))
         out = out.replace(/(<urlset[^>]*>)/, `$1\n<url><loc>${INICIO}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`);
     // Mantener las páginas públicas del producto incluso con un backend anterior.
-    const blog = SITIO + '/blog.html';
-    if (!out.includes('<loc>' + blog + '</loc>'))
-        out = out.replace('</urlset>', '<url><loc>' + blog + '</loc></url>\n</urlset>');
+    for (const pagina of [SITIO + '/blog.html', INICIO + 'nexa/'])
+        if (!out.includes('<loc>' + pagina + '</loc>'))
+            out = out.replace('</urlset>', '<url><loc>' + pagina + '</loc></url>\n</urlset>');
     return out;
 }
 

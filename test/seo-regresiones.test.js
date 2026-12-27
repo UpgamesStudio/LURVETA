@@ -14,6 +14,7 @@ test('canónica de biblioteca consolidada y sitemap sin rutas duplicadas', () =>
   const result = Seo.limpiarSitemap(input);
   assert.match(result, /<loc>https:\/\/lurveta\.com\/<\/loc>/);
   assert.match(result, /<loc>https:\/\/lurveta\.com\/public\/blog\.html<\/loc>/);
+  assert.match(result, /<loc>https:\/\/lurveta\.com\/nexa\/<\/loc>/);
   assert.doesNotMatch(result, /biblioteca\.html|upgames\.games/);
   assert.equal(Seo.limpiarSitemap(result), result);
   const xml = read('public/sitemap.xml');
@@ -21,6 +22,7 @@ test('canónica de biblioteca consolidada y sitemap sin rutas duplicadas', () =>
   assert.equal(urls.length, new Set(urls).size);
   assert.ok(urls.every(u => u.startsWith('https://lurveta.com/')));
   assert.ok(urls.includes('https://lurveta.com/public/blog.html'));
+  assert.ok(urls.includes('https://lurveta.com/nexa/'));
   assert.ok(!urls.some(u => u.includes('biblioteca.html')));
 });
 test('fuentes SEO usan el dominio API y no el dominio Railway', () => {
