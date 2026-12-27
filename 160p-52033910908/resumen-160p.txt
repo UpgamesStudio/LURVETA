@@ -1,0 +1,16 @@
+✓ e1: la ayuda dicha encima de su voz no se pierde
+✓ e2: la ayuda dicha encima de su voz no se pierde
+✓ e3: la ayuda dicha encima de su voz no se pierde
+✗ e4: «llama al 123» encima de su voz ofrece la línea
+✓ c1: la calla mientras habla
+✓ c2: la calla mientras habla
+✓ o1: una orden encima de su voz se hace
+✓ r1: la persona repite lo que Nexa le sugirió, y llama
+✓ s1: contesta justo al terminar y vale a la primera
+✓ s2: contesta justo al terminar y vale a la primera
+✓ s3: contesta justo al terminar y vale a la primera
+✓ s5: contesta justo al terminar y vale a la primera
+✓ s4: el «no» justo al terminar no envía
+✗ o1: contestar la última opción sirve a la primera
+✗ l1: leer los mensajes termina bien
+TRAMO 160p: 12 bien · 3 mal

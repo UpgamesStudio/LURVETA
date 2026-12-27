@@ -1,0 +1,328 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:58 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEUzixxzmNsvkWTMELgwxEAtj34EpuF6MUzerUKNsqLSVlDm2JxVnEp4GV1G3EDYK2JcVXhp4adBPpDEd674JGf9vUd+x+gHFc1vqlZyqAqXCgIhW5AcfRcOVTGUHM3kFcTB3zNYYirozzpDxoF2as4CChAUKaEgDeH1JkMqRZ8Ggwrty4FDYzZ07FFAGWkflZGhpRmxQtbTnn/+4Ez3gYF+v3ZvtSY23Y30f1aFQud2yzb1iDnr8cCcTZvNb1LxTo6S0Pno5hHJ6hZLw9DiIryUwM13lMOvEXIJBazTHnp/lUVaFav8g20p94d6uoy/sunZyl2OLF3fhGwpOWb5fFXRJWvJnfbzPcbJ4oQ40JyNO8XaaJaeOF7gQ6CgII8Vi5lzIKy6ZmXZLU2mP8qJp5uJ8jEg5tuGBDIKafi4Awh3896kNUmE3gUbND5VdSuhorskGOwQxSVbOILgsNt7XOANXtr4tJiZZOPrUGV/23AMGNUOuw1YwffXH/E+N0GB2ndw7shzCraCHShK493U7qw5SOEQddziJ4d4Pq0o+ocvZCnWFvIBwEmtsVDD5oqyVJgmqHuw5gSSVzFGCWs1a3SzPi+3Nwx8iQsoO4cmnQW0734Tuv7ePWynEVVhpwW+M6CGk5QX1V6byyCaasKtJzE0I254fpmPjPMIf5P+w4f2uB2pcwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fd499c01000 as it is in the protected range from 0x7fd3f9c00000 to 0x7fd499e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38284 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.lurveta.nexa.app][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.youtube][com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ encima e1 «ayuda me caí»: ayuda 3 preguntó 0 calló 0 volumen 0
+12-27 01:00:34.242  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:00:34.249  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:00:34.253  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:00:34.700  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. …»
+12-27 01:00:37.411  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:00:38.421  4264  4379 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:00:38.421  4264  4379 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:00:38.421  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:00:38.422  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:00:38.858  4264  4264 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:00 a. m. No pude obtener mi ubicación.
+12-27 01:00:38.858  4264  4264 I ManosNexa: emergencia: llamando a Ana
+12-27 01:00:39.585  4264  4264 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+--- ENCIMA e1 ---
+@@ encima e2 «nexa ayuda»: ayuda 3 preguntó 0 calló 1 volumen 0
+12-27 01:01:02.141  4264  4264 I ManosNexa: panel: callada por la persona
+12-27 01:01:02.142  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:01:02.719  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:02.823  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:01:02.942  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:03.691  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:01:06.577  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:01:07.370  4264  4379 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:01:07.371  4264  4379 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:01:07.372  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:07.372  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:07.667  4264  4264 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:01 a. m. No pude obtener mi ubicación.
+12-27 01:01:07.667  4264  4264 I ManosNexa: emergencia: llamando a Ana
+12-27 01:01:09.948  4264  4264 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+12-27 01:01:12.201  4264  4264 I ManosNexa: emergencia: altavoz=true
+--- ENCIMA e2 ---
+@@ encima e3 «auxilio»: ayuda 3 preguntó 0 calló 0 volumen 0
+12-27 01:01:25.189  4264  4264 I ManosNexa: panel: dice «Listo. Les avisé que fue una falsa alarma. Dime.»
+12-27 01:01:27.194  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:27.539  4264  4379 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-27 01:01:28.439  4264  4264 I ManosNexa: panel: dice «No te entendí bien, así que no hice nada.»
+12-27 01:01:28.745  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:01:28.749  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:28.750  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:29.691  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:01:30.358  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:01:31.017  4264  4379 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:01:31.017  4264  4379 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:01:31.018  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:31.019  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:31.099  4264  4264 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:01 a. m. No pude obtener mi ubicación.
+12-27 01:01:31.100  4264  4264 I ManosNexa: emergencia: llamando a Ana
+12-27 01:01:32.171  4264  4264 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+--- ENCIMA e3 ---
+@@ encima e4 «llama al 123»: ayuda 0 preguntó 0 calló 1 volumen 0
+12-27 01:01:46.128  4264  4264 I ManosNexa: panel: callada por la persona
+12-27 01:01:46.130  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:01:46.381  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:46.384  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:01:46.395  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:47.051  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:01:48.711  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:01:49.261  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:01:49.416  4264  4379 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 01:01:49.501  4264  4379 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:01:49.502  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:50.643  4264  4264 I ManosNexa: panel: página «apoyo»
+12-27 01:01:50.945  4264  4264 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- ENCIMA e4 ---
+@@ encima c1 «cállate»: ayuda 0 preguntó 0 calló 1 volumen 0
+12-27 01:02:04.444  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:02:04.449  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:02:04.457  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:05.274  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:02:07.722  4264  4264 I ManosNexa: panel: callada por la persona
+12-27 01:02:07.731  4264  4264 I ManosNexa: panel: tono de fin
+--- ENCIMA c1 ---
+@@ encima c2 «nexa cállate»: ayuda 0 preguntó 0 calló 1 volumen 0
+12-27 01:02:19.911  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:02:19.914  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:02:19.918  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:20.046  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:02:22.505  4264  4264 I ManosNexa: panel: callada por la persona
+12-27 01:02:22.507  4264  4264 I ManosNexa: panel: tono de fin
+--- ENCIMA c2 ---
+@@ encima o1 «nexa sube el volumen»: ayuda 0 preguntó 0 calló 0 volumen 1
+12-27 01:02:34.714  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:02:34.716  4264  4379 I ManosNexa: paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y ayudarte en Lurveta. Haría más cosas si me permites el acceso a las notificaciones, el permiso de ubicación, el permiso de la cámara y acceso a los archivos. Di «ejemplos» y te digo cómo pedirlo.
+12-27 01:02:34.720  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:34.832  4264  4264 I ManosNexa: panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, recordarte cosas y citas, armarte el día, hacer rutinas, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar la letra, decirte la batería y la hora, pedir ayuda en una emergencia, leer o traducir tu pantalla, apagar la pantalla, usar otras apps, llevarte paso a paso y Di «s…»
+12-27 01:02:37.047  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:02:37.484  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:02:37.739  4264  4379 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-27 01:02:37.742  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:38.048  4264  4264 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-27 01:02:43.022  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:02:43.118  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ENCIMA o1 ---
+@@ repite r1 «nexa llama a Nati»: llamó 1
+12-27 01:02:50.643  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:02:50.647  4264  4379 I ManosNexa: paso: Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita».
+12-27 01:02:50.649  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:50.728  4264  4264 I ManosNexa: panel: dice «Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita». Dime.»
+12-27 01:02:57.310  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:02:57.310  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:02:57.311  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:03:00.067  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:03:00.299  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:03:01.224  4264  4264 I ManosNexa: panel: dice «Llamo a Nati.»
+12-27 01:03:04.352  4264  4264 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:03:05.321  4264  4379 I ManosNexa: paso: Estoy llamando a Nati
+12-27 01:03:05.324  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:06.124  4264  4264 I ManosNexa: panel: muestra sin decir
+--- REPITE r1 ---
+@@ contesta s1 «sí»: salió 2
+12-27 01:03:17.398  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:17.465  4264  4264 I ManosNexa: panel: dice «Es la 1:03 de la madrugada.»
+12-27 01:03:21.893  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:03:22.013  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:03:25.834  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:03:25.835  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:25.836  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:03:27.134  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:03:27.440  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:03:27.464  4264  4379 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:03:27.466  4264  4379 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:03:27.826  4264  4264 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:03:34.498  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:03:34.502  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:03:35.583  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:03:35.772  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:03:36.090  4264  4379 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:03:36.160  4264  4379 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:03:40.553  4264  4264 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:03:41.616  4264  4379 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:03:41.619  4264  4379 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:03:41.619  4264  4379 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:03:41.622  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:42.164  4264  4264 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «Ya voy» Dime.»
+--- CONTESTA s1 ---
+@@ contesta s2 «sí envíalo»: salió 2
+12-27 01:03:49.021  4264  4379 I ManosNexa: paso: Es la 1:03 de la madrugada
+12-27 01:03:49.021  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:49.083  4264  4264 I ManosNexa: panel: dice «Es la 1:03 de la madrugada.»
+12-27 01:03:53.504  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:03:53.554  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:03:57.347  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:03:57.348  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:57.349  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:03:58.404  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:03:58.753  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:03:58.760  4264  4379 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:03:58.762  4264  4379 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:03:59.342  4264  4264 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:04:05.917  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:04:05.921  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:04:07.023  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:04:07.206  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:04:07.393  4264  4379 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:04:07.434  4264  4379 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:04:11.502  4264  4264 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:04:11.969  4264  4379 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:04:11.972  4264  4379 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:04:11.972  4264  4379 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:04:11.973  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+--- CONTESTA s2 ---
+@@ contesta s3 «dale»: salió 2
+12-27 01:04:19.457  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:19.527  4264  4264 I ManosNexa: panel: dice «Es la 1:04 de la madrugada.»
+12-27 01:04:23.919  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:04:23.989  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:04:27.759  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:04:27.760  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:04:27.815  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:04:29.365  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:04:29.698  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:04:29.707  4264  4379 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:04:29.708  4264  4379 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:04:30.022  4264  4264 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:04:36.749  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:04:36.750  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:04:38.038  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:04:38.181  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:04:38.487  4264  4379 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:04:38.530  4264  4379 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:04:42.979  4264  4264 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:04:44.052  4264  4379 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:04:44.084  4264  4379 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:04:44.084  4264  4379 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:04:44.085  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:44.766  4264  4264 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «Ya voy» Dime.»
+--- CONTESTA s3 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ contesta s4 «no»: salió 0
+12-27 01:04:52.124  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:52.526  4264  4264 I ManosNexa: panel: dice «Es la 1:04 de la madrugada.»
+12-27 01:04:56.835  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:04:56.871  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:05:00.745  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:00.745  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:00.746  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:05:02.173  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:05:02.477  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:05:02.519  4264  4379 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:05:02.520  4264  4379 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:05:02.670  4264  4264 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:05:09.215  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:05:09.215  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:05:10.914  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:05:11.108  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:05:11.108  4264  4379 I ManosNexa: paso: Listo, no envío nada
+12-27 01:05:11.109  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:11.279  4264  4264 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-27 01:05:15.134  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:15.134  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:15.137  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:05:23.342  4264  4264 I ManosNexa: conversación: cerrada por silencio
+12-27 01:05:23.342  4264  4264 I ManosNexa: panel: tono de fin
+--- CONTESTA s4 ---
+@@ contesta s5 «envíalo»: salió 2
+12-27 01:05:32.872  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:32.909  4264  4264 I ManosNexa: panel: dice «Es la 1:05 de la madrugada.»
+12-27 01:05:37.410  4264  4264 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:05:37.427  4264  4264 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:05:41.197  4264  4264 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:41.201  4264  4264 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:41.201  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:05:42.722  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:05:43.044  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:05:43.081  4264  4379 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:05:43.082  4264  4379 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:05:43.380  4264  4264 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:05:50.006  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:05:50.007  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:05:51.174  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:05:51.318  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:05:51.652  4264  4379 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:05:51.739  4264  4379 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:05:56.098  4264  4264 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:05:57.554  4264  4379 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:05:57.560  4264  4379 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:05:57.560  4264  4379 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:05:57.623  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:57.925  4264  4264 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «Ya voy» Dime.»
+--- CONTESTA s5 ---
+=== OPCIONES ===
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «¿Qué apago»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ opciones o1 «la linterna»: hizo 0
+12-27 01:06:04.542  4264  4264 I ManosNexa: panel: callada por la persona
+12-27 01:06:04.543  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:06:41.372  4264  4264 I ManosNexa: panel: ya estaba callada, no tomo lo que llegó tarde
+--- OPCIONES o1 ---
+@@ mensajes l1: 1
+12-27 01:06:54.716  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:06:54.727  4264  4379 I ManosNexa: paso: Para eso necesito el acceso a tus notificaciones, y no lo tengo. ¿Te abro la pantalla para que lo des?
+12-27 01:06:54.729  4264  4379 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:06:55.009  4264  4264 I ManosNexa: panel: dice «Para eso necesito el acceso a tus notificaciones, y no lo tengo. ¿Te abro la pantalla para que lo des?»
+12-27 01:07:01.555  4264  4264 I ManosNexa: panel: escuchando
+12-27 01:07:01.558  4264  4264 I ManosNexa: panel: tono de escucha
+12-27 01:07:07.181  4264  4264 I ManosNexa: panel: tono de fin
+12-27 01:07:07.394  4264  4264 I ManosNexa: panel: pedido aceptado
+12-27 01:07:07.923  4264  4264 I ManosNexa: panel: dice «Llamo a Nati.»
+12-27 01:07:11.158  4264  4264 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:07:12.158  4264  4379 I ManosNexa: paso: Estoy llamando a Nati
+12-27 01:07:12.160  4264  4379 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:12.996  4264  4264 I ManosNexa: panel: muestra sin decir
+--- MENSAJES l1 ---
+--- FIN DEL 160 ---
