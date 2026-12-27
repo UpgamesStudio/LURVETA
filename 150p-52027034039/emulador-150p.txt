@@ -1,0 +1,324 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:19 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAN8HViThi4MN9izYBlqWSMfe9cPRgfiO0q0q4xQb/o+sSgDCBS7lO4uWn/ZHbmnP+8GcHgMIb4qdem0PglC5RAjzzuGahrP9xX6RoE2ZCJpunR6wzWaREpTW8ylpROxpzkg9u3eQvJ8GA+9vRl1rpxai6i3za7XoRlVn44CRItwq+Luvy0qKVMb4jN+7+f1VGiUpqx3bmhbuP8dei/M33HT0ShgVzjPtYyBtbct1SPCndVM3r/gAyTdKhHYNiav1Q6f0Hz2rDwGUNBN5U9hC0qn5zMRHT7GvmFUQVyOj3BGnC5RGibn2QZC6fkOEWw0+q+MJmO4Quch+qFwEq0v00p6IeRfP9z9pRPx9aEC1EXo1ORM2BeYdgXu69amjtDMr+2aYjJmCs2T6c4ZK1QGtp40lbnTUcRCz4Urq/NFNyJE9lzL6nVymZSPp9csLnaVzI2ng+KLfC3y8pNzxQyGqI7n83YviwJCwUb/mRPAl9oXlG4ew4KTHyknzGxUsElW+P5vfI4CQV0fBuBGYuNCQWO7neKFFN4IA4BGTeLmL70ijJmKGmMkVVgWTole9mjjdpZ7s0uH2l4jz3I4edIyeM7/jTG17FMuQUQmKU+0Ju3UEO48e4hSVOOxGFpps+jq6tTjaqDuIxgceSOy2+IopZAzC/M25fUOwdKAHQjEj6JAElrPAygEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f64dda01000 as it is in the protected range from 0x7f643da00000 to 0x7f64ddc00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38688 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.inputmethod.latin][com.google.android.apps.wellbeing][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== AVISOS A MITAD DE UNA TAREA ===
+@@ tope-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Si es una emergencia, llama al 123. Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.»
+tras su propia voz: mCallState=0, preguntas por la línea: 2, marcador: 2
+@@ fin tope-tarea
+12-27 00:22:13.164  4152  4241 I ManosNexa: plan: respuesta 429 en 601 ms
+12-27 00:22:13.684  4152  4241 I ManosNexa: fin ok=false codigo=ASISTENCIA_TOPE pasos=0
+12-27 00:22:15.183  4152  4152 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.»
+12-27 00:22:22.174  4152  4152 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:22:26.113  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:22:26.161  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:22:26.162  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:22:26.168  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:26.998  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:22:30.410  4152  4241 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:22:30.424  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:22:30.426  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:31.781  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:22:35.033  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:22:35.087  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:22:35.088  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:22:35.089  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:35.631  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:22:38.367  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:22:38.369  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:38.682  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:22:38.928  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE tope-tarea ---
+@@ rapido-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin rapido-tarea
+12-27 00:22:48.881  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:22:48.881  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:50.046  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:22:53.637  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:22:59.599  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:22:59.600  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:22:59.873  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:00.050  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:02.733  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:02.735  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:02.819  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:02.850  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:05.949  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:05.953  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:06.059  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:06.184  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:09.251  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:09.253  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:09.385  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:09.439  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE rapido-tarea ---
+@@ caida-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin caida-tarea
+12-27 00:23:18.191  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:18.194  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:18.232  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:23:21.196  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:23:27.512  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:27.513  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:27.670  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:27.710  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:30.800  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:30.801  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:30.991  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:31.024  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:34.128  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:34.130  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:34.279  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:34.332  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:37.428  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:37.430  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:37.493  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:37.760  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE caida-tarea ---
+@@ sesionmanos-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin sesionmanos-tarea
+12-27 00:23:46.729  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:46.732  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:47.092  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:23:50.012  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:23:55.990  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:55.992  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:56.132  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:56.166  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:23:59.165  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:23:59.167  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:23:59.270  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:23:59.345  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:02.638  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:02.640  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:02.755  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:02.812  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:06.293  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:06.294  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:06.476  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:06.532  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE sesionmanos-tarea ---
+@@ uso-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin uso-tarea
+12-27 00:24:14.952  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:14.953  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:15.472  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:24:18.414  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:24:24.086  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:24.089  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:24.176  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:24.231  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:27.305  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:27.306  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:27.418  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:27.482  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:30.594  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:30.595  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:30.701  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:30.755  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:33.915  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:33.916  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:34.020  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:34.070  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE uso-tarea ---
+@@ sesion-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin sesion-tarea
+12-27 00:24:42.139  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:42.140  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:42.526  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:24:45.385  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:24:51.277  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:51.281  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:51.396  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:51.470  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:54.518  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:54.520  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:54.660  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:54.702  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:24:57.790  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:24:57.794  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:24:57.923  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:24:57.953  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:25:00.967  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:00.968  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:01.054  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:01.137  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE sesion-tarea ---
+@@ dia-tarea «haz esa cosa de los ajustes rapidos»
+dijo: «Aquí sigo.»
+tras su propia voz: mCallState=0, preguntas por la línea: 0, marcador: 4
+@@ fin dia-tarea
+12-27 00:25:08.947  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:08.949  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:09.360  4152  4152 I ManosNexa: panel: dice «Aquí sigo.»
+12-27 00:25:12.224  4152  4152 I ManosNexa: panel: escuchando
+12-27 00:25:17.586  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:17.589  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:17.775  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:17.797  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:25:20.762  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:20.763  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:20.856  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:20.877  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:25:23.983  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:23.984  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:24.053  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:24.088  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:25:27.085  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:27.088  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:27.197  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:27.256  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE dia-tarea ---
+@@ uso-pregunta «qué es una galaxia espiral»
+dijo: «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+tras su propia voz: mCallState=0, preguntas por la línea: 2, marcador: 2
+@@ fin uso-pregunta
+12-27 00:25:35.267  4152  4241 I ManosNexa: plan: respuesta 402 en 127 ms
+12-27 00:25:36.082  4152  4241 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:25:36.400  4152  4152 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:25:42.752  4152  4152 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:25:47.473  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:25:47.491  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:25:47.491  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:25:47.497  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:47.687  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:25:51.050  4152  4241 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:51.052  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:51.054  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:51.845  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:25:54.228  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:25:54.267  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:25:54.267  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:25:54.268  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:54.465  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:25:57.488  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:25:57.489  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:25:57.859  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:25:57.976  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE uso-pregunta ---
+@@ sesion-pregunta «qué es una galaxia espiral»
+dijo: «Si es una emergencia, llama al 123. Tu sesión terminó. Abre Nexa y entra otra vez.»
+tras su propia voz: mCallState=0, preguntas por la línea: 2, marcador: 2
+@@ fin sesion-pregunta
+12-27 00:26:06.210  4152  4241 I ManosNexa: plan: respuesta 401 en 528 ms
+12-27 00:26:06.217  4152  4241 I ManosNexa: fin ok=false codigo=SESION pasos=0
+12-27 00:26:06.674  4152  4152 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Tu sesión terminó. Abre Nexa y entra otra vez.»
+12-27 00:26:13.027  4152  4152 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:26:17.787  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:26:17.807  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:26:17.808  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:26:17.809  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:18.017  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:26:21.307  4152  4241 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:26:21.307  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:26:21.308  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:22.052  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:26:24.579  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:26:24.584  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:26:24.584  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:26:24.589  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:24.759  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:26:28.093  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:26:28.094  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:28.186  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:26:28.360  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE sesion-pregunta ---
+@@ caida-pregunta «qué es una galaxia espiral»
+dijo: «Si es una emergencia, llama al 123. Nexa no puede pensar los pasos ahora. Inténtalo en un rato.»
+tras su propia voz: mCallState=0, preguntas por la línea: 2, marcador: 2
+@@ fin caida-pregunta
+12-27 00:26:36.432  4152  4241 I ManosNexa: plan: respuesta 503 en 579 ms
+12-27 00:26:36.808  4152  4241 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:26:37.092  4152  4152 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Nexa no puede pensar los pasos ahora. Inténtalo en un rato.»
+12-27 00:26:43.446  4152  4152 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:26:47.598  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:26:47.608  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:26:47.608  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:26:47.611  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:47.805  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:26:51.006  4152  4241 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:26:51.006  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:26:51.008  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:51.881  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:26:54.256  4152  4152 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:26:54.270  4152  4241 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:26:54.271  4152  4241 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:26:54.272  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:54.449  4152  4152 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:26:57.503  4152  4241 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:26:57.525  4152  4241 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:26:57.779  4152  4152 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:26:57.995  4152  4152 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE caida-pregunta ---
+--- FIN DEL 150 ---
