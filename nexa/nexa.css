@@ -39,7 +39,7 @@ main>section,.dos{padding:clamp(5.5rem,13vw,10rem) var(--lado);max-width:calc(va
 
 /* Barra */
 .barra{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.7rem var(--lado);padding-top:max(.7rem,env(safe-area-inset-top))}
-.barra::before{content:'';position:absolute;inset:0;z-index:-1;background:#09090bf0;opacity:0;transition:opacity .3s}
+.barra::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--bg);opacity:0;transition:opacity .3s}
 .barra.bajo::before{opacity:1}
 .marca{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em;margin-right:auto;min-height:2.75rem}
 .marca svg{width:1.7rem;height:1.7rem}.marca path{stroke-width:20}.marca circle{fill:var(--am);stroke:none}
@@ -129,7 +129,7 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
 .bola::before{content:'';position:absolute;inset:-160%;border-radius:50%;background:radial-gradient(closest-side,#ffb35a70,transparent);opacity:var(--brillo,0)}
 .p4 .bola{--brillo:1}
 .dicho{position:relative;z-index:1;padding:1.5rem var(--lado) .5rem}
-.dicho h3{font-size:clamp(2.4rem,13.2vw,5.4rem);margin-left:-.42em;padding-left:.42em;text-indent:-.42em}
+.dicho h3{font-size:clamp(2.3rem,11.9vw,5.4rem);padding-left:.42em;text-indent:-.42em}
 .dicho p{font-size:clamp(1.1875rem,2.2vw,1.4375rem);line-height:1.42;color:#FFF0E2;margin-top:1.5rem;max-width:27rem}
 .dicho .fino{font-size:1rem;color:#E9D3C6;margin-top:1rem}
 .paso .escena{overflow:visible;isolation:isolate}
@@ -146,7 +146,7 @@ main>.pared{max-width:none;padding:0;position:relative;overflow:clip}
   .al-reves{grid-template-columns:minmax(var(--lado),1fr) minmax(0,40rem) minmax(0,34rem) minmax(var(--lado),1fr)}
   .al-reves .dicho{grid-column:3;grid-row:2}
   .paso .escena img,.paso .escena video{-webkit-mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent);mask-image:radial-gradient(50% 51% at 50% 50%,#000 58%,#000b 72%,#0005 86%,transparent)}
-  .dicho h3{font-size:clamp(3rem,5.6vw,5.4rem)}
+  .dicho h3{font-size:clamp(3rem,5.6vw,5.4rem);margin-left:-.42em}
   .bola{left:-1.4rem;top:-1.4rem;width:2.8rem;height:2.8rem}
 }
 

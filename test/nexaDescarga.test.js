@@ -5,7 +5,7 @@ const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = leer('nexa/index.html'), js = leer('nexa/nexa.js');
 
 test('la versión, el tamaño y la huella no están escritos a mano: los da el servidor', () => {
-    assert.ok(!/\d+\s*MB/.test(html) && !/[0-9a-f]{64}/.test(html + js));
+    assert.ok(!/\d+\s*MB/.test(html) && !/\b0\.\d+\.\d+\b/.test(html) && !/[0-9a-f]{64}/.test(html + js));
     assert.ok(js.includes("'/nexus/publica'") && js.includes('v.sha256') && js.includes('v.bytes'));
 });
 test('sin versión publicada, el botón no baja nada', () => { assert.match(html, /id="bajar"[^>]*disabled/); assert.match(js, /if \(!v\) \{ decir\('Muy pronto'\)/); });
