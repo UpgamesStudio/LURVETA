@@ -38,8 +38,11 @@ Una casa común trabaja para todas las cuentas con derecho. La crea solo el due�
 | Bancos, pagos y claves | se rechazan al encargar, y sus páginas ni se abren ni se leen |
 | El sí | solo con la sesión de la persona, para ese contenido exacto, una vez, y vence en 24 horas. Pagar no se puede pedir |
 | Páginas tramposas | lo que dice una página es información. Solo abre direcciones que salieron en una búsqueda, en una página ya vista o en la orden |
+| No inventa | sin una página abierta y leída no hay entrega. Un precio solo se guarda si está escrito en esa página, junto al nombre del producto, y queda con su dirección. La respuesta pierde las frases con precios o enlaces que nadie leyó (`modulos/casa/fuentes.js`) |
+| Resultado a medias | entrega lo que encontró y dice cuántos faltaron, también si llega a un tope con algo ya leído |
+| Si no trajo nada | lo dice, y no cuenta: vuelve el encargo del mes y lo que gastó de «Tu uso de Nexa» |
 | Clave de cada casa | se ve una vez, se guarda su huella y se anula al momento. No sirve para leer encargos ni para dar permisos |
-| La IA sin cupo | si se acaba el del día, el encargo vuelve a la fila donde iba, lo dice y sigue solo. Nadie insiste mientras tanto, ni se gastan minutos ni intentos |
+| La IA sin cupo | si se acaba el del día, el encargo vuelve a la fila donde iba, lo dice y sigue solo. Nadie insiste mientras tanto, ni se gastan minutos ni intentos. Si solo no contesta, espera 20, 40, 80 y 120 segundos, y después lo suelta |
 | Lo que cabe | cada pedido se ajusta al cupo por minuto de la cuenta (8.000 tokens en el plan gratis): se recorta la página, nunca la orden ni las notas |
 | Lo guardado | 30 días después de terminar. Uno olvidado en pausa, 90 |
 
@@ -47,5 +50,12 @@ El navegador de hoy solo lee: no llena formularios ni envía. El camino del perm
 
 El costo se calcula con la tarifa del modelo; uno desconocido se cuenta como el más caro. Las búsquedas no entran en esa cuenta.
 
+## Lo que se entrega
+`resultado.texto` es para leer o decir en voz alta: la respuesta, cada precio con su tienda y el día en que se leyó. `resultado.fuentes` trae `{ que, precio, sitio, url }` de cada uno, y `precios.csv` es la misma tabla con sus enlaces.
+
+`GET /casa/encargos` trae también `mirar`: en cuántos segundos conviene volver a preguntar, con la pantalla a la vista (`aLaVista`) y sin ella (`deFondo`). `null` si no hay ninguno andando.
+
+El buscador usa Google (`SERPER_API_KEY`) o Brave (`BRAVE_SEARCH_API_KEY`) si hay clave; si no, DuckDuckGo, que a un servidor le pide a veces una comprobación. Cuando no trae casi nada y se piden precios, quedan las búsquedas públicas de cinco tiendas de Colombia.
+
 ## Para verla
-`node test/casa.test.js` la prueba contra una base de verdad en memoria, con el modelo y el buscador simulados. Las rutas están al comienzo de `rutas/casa.js`.
+`node test/casa.test.js` y `node test/casaFuentes.test.js` la prueban contra una base de verdad en memoria, con el modelo, el buscador y las páginas simulados. Las rutas están al comienzo de `rutas/casa.js`.
