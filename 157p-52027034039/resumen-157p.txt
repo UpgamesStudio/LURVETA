@@ -1,0 +1,12 @@
+✓ la APK trae el detector propio y TensorFlow Lite lo corre en el teléfono
+✓ «nexa», «oye nexa», «hey nexa» y «nexa, abre youtube» la despiertan con el detector propio
+✓ 0.6.10: tras despertarla, al volver a abrir el micrófono 8 veces no se despierta sola (antes lo hacía con el mismo «nexa»)
+✓ «conexión, anexo y nexo» y una frase normal no la despiertan
+✗ el oído propio abre el micrófono y se queda con él (no lo suelta y lo vuelve a abrir sin parar)
+✗ con el oído propio, el interruptor sale encendido y no dice que Android no deja el micrófono
+✓ «Despertar con Nexa» apagado suelta el micrófono de verdad
+✓ encenderlo otra vez vuelve a abrir el micrófono
+✓ fila 5 · 90 segundos de música con percusión y una voz que canta: ningún despertar
+✓ fila 5 · «nexa», «oye nexa» y «nexa, pon música» la despiertan, una vez cada una
+✓ fila 5 · «conexión, anexo y nexo» y «pásame el control de la tele» no la despiertan
+TRAMO 157p: 9 bien · 2 mal
