@@ -1,0 +1,33 @@
+12-27 01:24:22.464 F/libc    ( 1720): Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1720 (surfaceflinger), pid 1720 (surfaceflinger)
+12-27 01:24:22.507 F/DEBUG   ( 1769): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 01:24:22.507 F/DEBUG   ( 1769): Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64:9/PSR1.180720.122/6736742:userdebug/dev-keys'
+12-27 01:24:22.507 F/DEBUG   ( 1769): Revision: '0'
+12-27 01:24:22.507 F/DEBUG   ( 1769): ABI: 'x86_64'
+12-27 01:24:22.507 F/DEBUG   ( 1769): pid: 1720, tid: 1720, name: surfaceflinger  >>> /system/bin/surfaceflinger <<<
+12-27 01:24:22.507 F/DEBUG   ( 1769): signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+12-27 01:24:22.507 F/DEBUG   ( 1769): Abort message: 'Status.cpp:149] Failed HIDL return status not checked: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+12-27 01:24:22.507 F/DEBUG   ( 1769):     rax 0000000000000000  rbx 00000000000006b8  rcx 00007722fa168b98  rdx 0000000000000006
+12-27 01:24:22.507 F/DEBUG   ( 1769):     r8  00007722fad3d068  r9  00007722fad3d068  r10 00007722fad3d068  r11 0000000000000246
+12-27 01:24:22.507 F/DEBUG   ( 1769):     r12 00007fffaf7fa9c8  r13 0000000000000000  r14 00000000000006b8  r15 00007fffaf7fa8e8
+12-27 01:24:22.507 F/DEBUG   ( 1769):     rdi 00000000000006b8  rsi 00000000000006b8
+12-27 01:24:22.507 F/DEBUG   ( 1769):     rbp 0000000000000000  rsp 00007fffaf7fa8d8  rip 00007722fa168b98
+12-27 01:24:22.511 F/DEBUG   ( 1769): 
+12-27 01:24:22.511 F/DEBUG   ( 1769): backtrace:
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #00 pc 0000000000026b98  /system/lib64/libc.so (syscall+24)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #01 pc 0000000000029775  /system/lib64/libc.so (abort+101)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #02 pc 000000000000809a  /system/lib64/libbase.so (android::base::DefaultAborter(char const*)+10)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #03 pc 0000000000008cdc  /system/lib64/libbase.so (android::base::LogMessage::~LogMessage()+716)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #04 pc 000000000001cce8  /system/lib64/libhidlbase.so (android::hardware::details::return_status::~return_status()+264)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #05 pc 000000000006dd7c  /system/lib64/libsurfaceflinger.so (android::Hwc2::impl::Composer::getActiveConfig(unsigned long, unsigned int*)+124)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #06 pc 00000000000789f4  /system/lib64/libsurfaceflinger.so (HWC2::Display::getActiveConfig(std::__1::shared_ptr<HWC2::Display::Config const>*) const+52)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #07 pc 000000000007fde1  /system/lib64/libsurfaceflinger.so (android::HWComposer::getActiveConfig(int) const+113)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #08 pc 00000000000b1836  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::resyncToHardwareVsync(bool)+86)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #09 pc 00000000000b1f06  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::setPowerModeInternal(android::sp<android::DisplayDevice> const&, int, bool)+406)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #10 pc 00000000000c1a03  /system/lib64/libsurfaceflinger.so (_ZZN7android14SurfaceFlinger18initializeDisplaysEvEN24MessageScreenInitialized7handlerEv$1fb1ada6cbd8647ea2f46838c696d723+387)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #11 pc 00000000000a120c  /system/lib64/libsurfaceflinger.so (android::MessageBase::handleMessage(android::Message const&)+12)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #12 pc 0000000000013dea  /system/lib64/libutils.so (android::Looper::pollInner(int)+378)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #13 pc 0000000000013bc9  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+41)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #14 pc 00000000000a1619  /system/lib64/libsurfaceflinger.so (android::impl::MessageQueue::waitMessage()+89)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #15 pc 00000000000b17db  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::run()+27)
+12-27 01:24:22.511 F/DEBUG   ( 1769):     #16 pc 00000000000031ad  /system/bin/surfaceflinger (main+989)
+12-27 01:24:22.512 F/DEBUG   ( 1769):     #17 pc 00000000000c278c  /system/lib64/libc.so (__libc_init+92)
