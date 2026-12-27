@@ -31,14 +31,20 @@ final class EcoAyuda {
     static synchronized boolean es(String oido, long ahora) {
         limpia(ahora); if (dichas.isEmpty() || oido == null || Socorro.grita(oido) && !contiene(oido)) return false;
         String[] a = palabras(oido); if (a.length == 0) return false;
+        if (avisoMalOido(oido)) return true;
         int m = 99; for (Frase f : dichas) m = Math.min(m, a.length > 2 && salteada(a, f.w) ? 0 : cambios(a, f.w));
         // Tal cual, es su voz. Con palabras de más, solo si son poquitas y no cuentan nada grave («…y mi papá no respira»)
         return m == 0 || m <= Math.min(2, a.length / 5) && Varias.peligro(oido) == null;
     }
     /** Lo mismo, y además pedía la emergencia: es lo único que hay que atajar. */
-    static boolean pideAyuda(String oido, long ahora) { return oido != null && es(oido, ahora) && (Socorro.urgente(oido) || CON_NUMERO.matcher(" " + String.join(" ", palabras(oido)) + " ").find()); }
+    static boolean pideAyuda(String oido, long ahora) { return oido != null && es(oido, ahora) && (avisoMalOido(oido) || Socorro.urgente(oido) || CON_NUMERO.matcher(" " + String.join(" ", palabras(oido)) + " ").find()); }
     // «llama al ciento veintitrés»: no nombra la línea con las palabras de siempre, pero deja el número puesto
     private static final java.util.regex.Pattern CON_NUMERO = java.util.regex.Pattern.compile(" (?:\\d{3}|[1-9] [0-9] [0-9]) ");
+    // Su aviso con el número mal oído, a medias o sin número («emergencia, llama al ciento trece», «…llama a»): solo palabras del aviso y un número cualquiera.
+    // Con «nexa», «ayuda», «por favor», un nombre o lo que pasó ya no calza: es la persona
+    private static final String NUMERO = "(?:\\d+|[cs]ien(?:to)?|cero|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci[a-z]+|veint[a-z]+|treinta|noventa|nove[cs]ientos|y)";
+    private static final java.util.regex.Pattern AVISO = java.util.regex.Pattern.compile("(?:(?:y )?(?:si )?(?:es )?(?:una )?(?:emergencias?|urgencias?|agencia) )?(?:ll|y)am(?:a|e|ar|ada|alo|an)(?: (?:a|al|el|los|las|la))?(?: numero)?(?: " + NUMERO + ")*");
+    private static boolean avisoMalOido(String oido) { String l = Parecido.llano(oido); if (!AVISO.matcher(l).matches()) return false; for (Frase f : dichas) if ((" " + String.join(" ", f.w) + " ").contains(" yama al ")) return true; return false; }
     // Un trozo de cinco palabras o más, tal cual lo dijo: aunque nombre la ayuda, es su voz. Lo más corto («nexa, ayuda») siempre es de la persona
     private static boolean contiene(String oido) { String[] a = palabras(oido); if (a.length < 5) return false; for (Frase f : dichas) if (cambios(a, f.w) == 0) return true; return false; }
 
