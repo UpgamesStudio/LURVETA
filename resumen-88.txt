@@ -1,0 +1,7 @@
+✓ «avísame cuando termines», con un encargo andando: «Listo, te aviso apenas termine», sin preguntar nada
+✓ «¿cómo va?» dice cómo va el encargo
+✓ con la pantalla prendida se entera solo en menos de 30 segundos y avisa
+✓ …una sola vez
+✓ «¿ya terminaste?» después de terminar: dice que ya está
+✓ con la pantalla apagada también avisa, sin esperar 15 minutos
+TRAMO 88: 6 bien · 0 mal

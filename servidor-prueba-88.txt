@@ -1,0 +1,31 @@
+servidor de prueba en :8787
+POST /nexus/plan frase="avísame cuando termines" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="avísame cuando termines [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Sun, Dec 27* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+GET /nexus/app/version versión="22" (nada)
+POST /nexus/manos paso=1 tarea="avísame cuando termines [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.android.settings nodos=27 apps=0 acciones=39
+   pantalla: ScrollView | Profile picture, double tap to open Google Account* | Settings | ViewGroup* | Search settings | ScrollView | LinearLayout* | Network & internet | Mobile, Wi‑Fi, hotspot | LinearLayout* | Connected devices | Bluetooth, pairing | LinearLayout* | Apps
+   historial: [{"accion":"abrir_app","ok":true,"texto":"Abrí Settings"}]
+   → {"tipo":"tocar","i":7,"nota":"Entrando a Network & internet"}
+interruptor: casa=si
+interruptor: foto=no
+GET /casa 
+POST /casa/encargos {"orden":"Buscar tres portatiles de menos de tres millones","pedido":"29e0152f-3e33-48f2-baf6-29065756fafb"}
+interruptor: encargo=avanza, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+interruptor: encargo=termina, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos/e7 
+GET /casa/archivos/a1 
+GET /casa/encargos 
+GET /casa 
+POST /casa/encargos {"orden":"Buscar dos bicicletas baratas","pedido":"af6da8e5-eb68-49ef-b696-915f4f1bc063"}
+interruptor: encargo=termina, quedan 2
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos/e8 
