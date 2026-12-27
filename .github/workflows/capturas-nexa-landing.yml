@@ -1,0 +1,29 @@
+# Temporal: capturas de la landing de Nexa. No se fusiona.
+name: Capturas landing Nexa
+on:
+  push:
+    branches: [claude/nexa-landing-capturas]
+permissions:
+  contents: write
+concurrency:
+  group: capturas-nexa-landing
+  cancel-in-progress: true
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund && npm i --no-save --no-audit --no-fund axe-core@4 && npx playwright install --with-deps chromium
+        working-directory: test/real
+      - run: |
+          mkdir -p /tmp/sale
+          (CAPTURAS=/tmp/sale/cat node test/real/nexa-catalogo.js > /tmp/sale/catalogo.txt 2>&1 || true)
+          CAPTURAS=/tmp/sale AXE=$PWD/test/real/node_modules/axe-core/axe.min.js node test/real/nexa-landing.js 2>&1 | tee /tmp/sale/salida.txt || true
+          cd test/real && node ../../tmp-landing/og.js /tmp/sale
+      - if: always()
+        run: |
+          cd /tmp/sale && git init -q -b x && git add -A && git -c user.name=capturas -c user.email=capturas@users.noreply.github.com commit -qm "Capturas de la landing de Nexa"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/capturas-nexa-landing
