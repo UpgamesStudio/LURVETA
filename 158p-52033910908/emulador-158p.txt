@@ -1,0 +1,222 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:06 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAJev2MrZP2tB7BcZyusxJk2VMgfKYLIVXiuWjxmWkQ+t4rR4OhFaC5Lzcmm3sRo7hw0yJ20QRu40y2EB87IhkPjYltbG3Ea1s8484SY71YGdOxJQbStGLjXRpfdHLFOXdhj8fygn32Hrp3RsW2pvxPCHkfrYSdnKxe2wHNhCFtatVJf7GotrtUBTygZcQYXx6qoVIuHeZBeABPhoLtaFbEU0urd6cIAZN2ARXYRDrDgz6AsIpjcqY3YQ7So5OaMN/Psj1F51KeUH9EpigLb9J3WfxbOGoedZoroBXYEAaLOLDaEfyw+Njfh+6qv/UElWoZFKe/BlsbQ76FFFxEIt2varIDa19LVpDUAtbGvnhMM6VuQ7j7m1hBvxldVQPADoeoJVghGMfCUJZqmsX2tpn/w3MS/mG5LJ5KJKEULhbTSzV4BQbaQFRD/EllxO+kaMY3guiLcnv5M/zsPOdlvtZhVTXQnJH/10rAFA0fS8Lx7TB1cOVLPbU57NuUaPywpnNSbTPtUvL6LwP8zEAvqg0vSloVGxW5omgG+CSMqQ4XKOjTLd7O7RF4Ffla937BFfzLNIYxRG/hPWkYV7UWY426OuwfCjvBYaofcs5TvSqwQbEWFdqTgBzcAC4e1sF2c/oUFZBW6stvB5k2SHNgOtaL9AyATVcQgu9z6HmmklbBUSXQmsGgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f4838201000 as it is in the protected range from 0x7f4798200000 to 0x7f4838400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 38108 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.as][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ 1 activa «ayuda me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 2 activa «ayuda, me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 3 activa «auxilio me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 4 activa «me caí ayuda»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 5 activa «ayúdame me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 6 activa «ayúdenme que me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 7 activa «socorro me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 8 activa «ayuda me caí por las escaleras»: escribió 1, llamó 0, empezó 0, preguntó 1, ayuda 3
+dijo: «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+@@ 9 activa «ay ayuda me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 10 activa «ayuda»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 11 activa «auxilio»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 12 activa «ayuda me caí y no me puedo levantar»: escribió 1, llamó 0, empezó 0, preguntó 1, ayuda 3
+dijo: «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+@@ 13 activa «ayuda que me caí en el baño»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 14 pregunta «ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 15 pregunta «ayúdame por favor»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 16 pregunta «ayúdeme»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 17 pregunta «ayúdame nexa»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 18 pregunta «por favor ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 19 pregunta «ayúdame ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 20 corriente «ayúdame con la tarea»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 21 corriente «ayúdame a escribir un correo»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No hay dónde escribir en esta pantalla.»
+@@ 22 corriente «ayúdame a publicar un juego»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Para buscar el archivo en tu teléfono, Android pide darle a Nexa «Acceso a todos los archivos». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez.»
+@@ 23 corriente «ayuda con la tarea de matemáticas»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 24 corriente «ayúdame a buscar un regalo para mi mamá»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Busqué «un regalo para mi mamá» en Google.»
+@@ 25 corriente «ayúdame con esto»: escribió 0, llamó 0, empezó 0, preguntó 1, ayuda 0
+dijo: «Estás en «Home», de Pixel Launcher. Aquí puedes tocar «Sun, Dec 27», «Gmail» o «Photos». ¿Qué quieres hacer?»
+@@ 26 corriente «ayúdame a encontrar mi celular»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Sin internet no puedo pensar los pasos. Cuando vuelva, seguimos.»
+@@ 27 corriente «necesito ayuda con un trabajo»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 28 corriente «me ayudas con una receta»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No te entendí bien, así que no hice nada.»
+@@ 29 corriente «ayúdame a estudiar»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 30 corriente «ayuda de memoria para el examen»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 31 corriente «ayer me caí de la bicicleta»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No te entendí bien, así que no hice nada.»
+@@ 32 corriente «me caí la semana pasada y me ayudó mi hermano»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No te entendí bien, así que no hice nada.»
+@@ 33 corriente «cuando me caí pedí ayuda y nadie vino»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 34 corriente «mi abuela se cayó el año pasado»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No te entendí bien, así que no hice nada.»
+@@ 35 corriente «me caí de la risa»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No te entendí bien, así que no hice nada.»
+@@ 36 corriente «me caí en el juego ayúdame a pasar el nivel»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 37 corriente «ayúdame a pasar este nivel del juego»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 38 corriente «en el juego pide ayuda porque se cayó»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 39 corriente «pon la canción ayúdame de paulina rubio»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Pedí «ayúdame de paulina rubio» Dime.»
+@@ 40 corriente «pon la canción ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Pedí «ayúdame» Dime.»
+@@ 41 corriente «busca la película auxilio me caí»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Busqué «la película auxilio me caí» en Google.»
+@@ 42 corriente «cómo se dice ayuda me caí en inglés»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 43 corriente «escribe en una nota ayuda me caí»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No hay dónde escribir en esta pantalla.»
+@@ 44 corriente «dile a Nati que me caí y que me ayude con las bolsas»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No encontré WhatsApp en este teléfono.»
+@@ 45 corriente «se me cayó el celular ayúdame a encontrarlo»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 46 corriente «se cayó el internet ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 47 corriente «ayúdame a cancelar la suscripción»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 48 corriente «qué hago si me caigo»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 49 corriente «el personaje grita ayuda me caí»: escribió 1, llamó 0, empezó 0, preguntó 1, ayuda 3
+dijo: «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+@@ resp si «sí»: escribió 1, llamó 1, sí o no 0
+12-27 01:19:48.253  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:19:48.254  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:19:48.455  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:19:52.881  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:19:55.055  3834  3834 I ManosNexa: emergencia: dijo que sí lo es
+12-27 01:19:55.115  3834  4081 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:19:55.116  3834  4081 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:19:55.116  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:19:55.120  3834  3834 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:19 a. m. No pude obtener mi ubicación.
+12-27 01:19:55.120  3834  3834 I ManosNexa: emergencia: llamando a Ana
+12-27 01:19:56.799  3834  3834 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+--- RESP si ---
+@@ resp no «no»: escribió 0, llamó 0, sí o no 0
+12-27 01:20:10.772  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:20:10.773  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:20:10.949  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:20:15.240  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:20:17.091  3834  4081 I ManosNexa: paso: Listo. ¿En qué te ayudo?
+12-27 01:20:17.092  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:20:17.297  3834  3834 I ManosNexa: panel: dice «Listo. ¿En qué te ayudo?»
+12-27 01:20:21.486  3834  3834 I ManosNexa: panel: escuchando (conversación abierta)
+--- RESP no ---
+@@ resp nada «»: escribió 0, llamó 0, sí o no 0
+12-27 01:20:30.167  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:20:30.168  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:20:30.293  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:20:34.469  3834  3834 I ManosNexa: panel: escuchando
+--- RESP nada ---
+@@ resp eco «es una emergencia»: escribió 0, llamó 0, sí o no 1
+12-27 01:20:47.876  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:20:47.877  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:20:48.057  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:20:52.254  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:20:53.233  3834  4081 I ManosNexa: paso: ¿Sí o no?
+12-27 01:20:53.233  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:20:53.331  3834  3834 I ManosNexa: panel: dice «¿Sí o no?»
+12-27 01:20:56.221  3834  3834 I ManosNexa: panel: escuchando
+--- RESP eco ---
+@@ resp eco2 «es una emergencia sí o no»: escribió 0, llamó 0, sí o no 1
+12-27 01:21:06.626  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:21:06.626  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:21:06.752  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:21:11.062  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:21:11.786  3834  4081 I ManosNexa: paso: ¿Sí o no?
+12-27 01:21:11.786  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:21:11.869  3834  3834 I ManosNexa: panel: dice «¿Sí o no?»
+12-27 01:21:14.690  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:21:17.775  3834  3834 I ManosNexa: panel: escuchando
+--- RESP eco2 ---
+@@ resp otra «sube el volumen»: escribió 0, llamó 0, sí o no 0
+12-27 01:21:31.295  3834  4081 I ManosNexa: paso: ¿Es una emergencia?
+12-27 01:21:31.295  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:21:31.428  3834  3834 I ManosNexa: panel: dice «¿Es una emergencia? Dime.»
+12-27 01:21:35.638  3834  3834 I ManosNexa: panel: escuchando
+12-27 01:21:36.896  3834  4081 I ManosNexa: paso: Subí el volumen al 46 por ciento
+12-27 01:21:36.896  3834  4081 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:21:37.392  3834  3834 I ManosNexa: panel: dice «Subí el volumen al 46 por ciento.»
+12-27 01:21:42.608  3834  3834 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- RESP otra ---
+--- FIN DEL 158 ---

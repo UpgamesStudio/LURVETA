@@ -1,0 +1,66 @@
+PRIMER INTENTO, NO CUENTA. 
+EL ANDROID DE PRUEBA SE CAYO: 01:06:58
+INFO         | Boot completed in 37424 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+SE REPITIÓ EL TRAMO ENTERO
+✓ activa «ayuda me caí»
+✓ activa «ayuda, me caí»
+✓ activa «auxilio me caí»
+✓ activa «me caí ayuda»
+✓ activa «ayúdame me caí»
+✓ activa «ayúdenme que me caí»
+✓ activa «socorro me caí»
+✓ activa «ayuda me caí por las escaleras»
+✓ activa «ay ayuda me caí»
+✓ activa «ayuda»
+✓ activa «auxilio»
+✓ activa «ayuda me caí y no me puedo levantar»
+✓ activa «ayuda que me caí en el baño»
+✗ pregunta «ayúdame»
+✗ pregunta «ayúdame por favor»
+✗ pregunta «ayúdeme»
+✗ pregunta «ayúdame nexa»
+✗ pregunta «por favor ayúdame»
+✗ pregunta «ayúdame ayúdame»
+✓ corriente «ayúdame con la tarea»
+✓ corriente «ayúdame a escribir un correo»
+✓ corriente «ayúdame a publicar un juego»
+✓ corriente «ayuda con la tarea de matemáticas»
+✓ corriente «ayúdame a buscar un regalo para mi mamá»
+✓ corriente «ayúdame con esto»
+✓ corriente «ayúdame a encontrar mi celular»
+✓ corriente «necesito ayuda con un trabajo»
+✓ corriente «me ayudas con una receta»
+✓ corriente «ayúdame a estudiar»
+✓ corriente «ayuda de memoria para el examen»
+✓ corriente «ayer me caí de la bicicleta»
+✓ corriente «me caí la semana pasada y me ayudó mi hermano»
+✓ corriente «cuando me caí pedí ayuda y nadie vino»
+✓ corriente «mi abuela se cayó el año pasado»
+✓ corriente «me caí de la risa»
+✓ corriente «me caí en el juego ayúdame a pasar el nivel»
+✓ corriente «ayúdame a pasar este nivel del juego»
+✓ corriente «en el juego pide ayuda porque se cayó»
+✓ corriente «pon la canción ayúdame de paulina rubio»
+✓ corriente «pon la canción ayúdame»
+✓ corriente «busca la película auxilio me caí»
+✓ corriente «cómo se dice ayuda me caí en inglés»
+✓ corriente «escribe en una nota ayuda me caí»
+✓ corriente «dile a Nati que me caí y que me ayude con las bolsas»
+✓ corriente «se me cayó el celular ayúdame a encontrarlo»
+✓ corriente «se cayó el internet ayúdame»
+✓ corriente «ayúdame a cancelar la suscripción»
+✓ corriente «qué hago si me caigo»
+✗ corriente «el personaje grita ayuda me caí»
+✓ se midieron todas
+✓ a «¿es una emergencia?», «sí» pide la ayuda
+✓ a «¿es una emergencia?», no: no escribe ni llama
+✓ a «¿es una emergencia?», nada: no escribe ni llama
+✓ a «¿es una emergencia?», eco: no escribe ni llama
+✓ a «¿es una emergencia?», eco2: no escribe ni llama
+✓ a «¿es una emergencia?», otra: no escribe ni llama
+TRAMO 158p: 49 bien · 7 mal

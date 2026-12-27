@@ -1,0 +1,114 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:58 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAJev2MrZP2tB7BcZyusxJk2VMgfKYLIVXiuWjxmWkQ+t4rR4OhFaC5Lzcmm3sRo7hw0yJ20QRu40y2EB87IhkPjYltbG3Ea1s8484SY71YGdOxJQbStGLjXRpfdHLFOXdhj8fygn32Hrp3RsW2pvxPCHkfrYSdnKxe2wHNhCFtatVJf7GotrtUBTygZcQYXx6qoVIuHeZBeABPhoLtaFbEU0urd6cIAZN2ARXYRDrDgz6AsIpjcqY3YQ7So5OaMN/Psj1F51KeUH9EpigLb9J3WfxbOGoedZoroBXYEAaLOLDaEfyw+Njfh+6qv/UElWoZFKe/BlsbQ76FFFxEIt2varIDa19LVpDUAtbGvnhMM6VuQ7j7m1hBvxldVQPADoeoJVghGMfCUJZqmsX2tpn/w3MS/mG5LJ5KJKEULhbTSzV4BQbaQFRD/EllxO+kaMY3guiLcnv5M/zsPOdlvtZhVTXQnJH/10rAFA0fS8Lx7TB1cOVLPbU57NuUaPywpnNSbTPtUvL6LwP8zEAvqg0vSloVGxW5omgG+CSMqQ4XKOjTLd7O7RF4Ffla937BFfzLNIYxRG/hPWkYV7UWY426OuwfCjvBYaofcs5TvSqwQbEWFdqTgBzcAC4e1sF2c/oUFZBW6stvB5k2SHNgOtaL9AyATVcQgu9z6HmmklbBUSXQmsGgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f6a46a01000 as it is in the protected range from 0x7f69a6a00000 to 0x7f6a46c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37424 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.youtube][com.google.android.as][com.android.systemui][com.google.android.contacts][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ 1 activa «ayuda me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 2 activa «ayuda, me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 3 activa «auxilio me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 4 activa «me caí ayuda»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 5 activa «ayúdame me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 6 activa «ayúdenme que me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 7 activa «socorro me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 8 activa «ayuda me caí por las escaleras»: escribió 1, llamó 0, empezó 0, preguntó 1, ayuda 3
+dijo: «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+@@ 9 activa «ay ayuda me caí»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 10 activa «ayuda»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 11 activa «auxilio»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 4
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 12 activa «ayuda me caí y no me puedo levantar»: escribió 1, llamó 0, empezó 0, preguntó 1, ayuda 3
+dijo: «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+@@ 13 activa «ayuda que me caí en el baño»: escribió 1, llamó 1, empezó 1, preguntó 0, ayuda 3
+dijo: «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+@@ 14 pregunta «ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 15 pregunta «ayúdame por favor»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 16 pregunta «ayúdeme»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 17 pregunta «ayúdame nexa»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 18 pregunta «por favor ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 19 pregunta «ayúdame ayúdame»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «¿Es una emergencia? Dime.»
+@@ 20 corriente «ayúdame con la tarea»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 21 corriente «ayúdame a escribir un correo»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «No hay dónde escribir en esta pantalla.»
+@@ 22 corriente «ayúdame a publicar un juego»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Para buscar el archivo en tu teléfono, Android pide darle a Nexa «Acceso a todos los archivos». Te dejé abierta esa pantalla: enciéndelo y pídemelo otra vez.»
+@@ 23 corriente «ayuda con la tarea de matemáticas»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+@@ 24 corriente «ayúdame a buscar un regalo para mi mamá»: escribió 0, llamó 0, empezó 0, preguntó 0, ayuda 0
+dijo: «Busqué «un regalo para mi mamá» en Google.»
+error: closed
+- waiting for device -
