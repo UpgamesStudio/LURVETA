@@ -1372,7 +1372,7 @@ final class PanelNexa {
                 PaginaNexa pg = h.hacer(s); pg.alTocar(this::tocado); caja.removeViewAt(0);
                 caja.addView(pg, 0, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
                 caja.setContentDescription(pg.dicho()); Registro.i(TAG, "panel: la página «" + nombre + "» se puso al día");
-            } catch (Exception e) { Registro.w(TAG, "no se pudo poner al día la página " + nombre, e); }
+            } catch (Exception e) { Registro.w(TAG, "no se pudo poner al día la página", e); }
         });
     }
 
