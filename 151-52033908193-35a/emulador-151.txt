@@ -1,0 +1,105 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:49 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAABMICTPl/WtERXVRrzpmCIONWz/VuZsUXKMizHEOQImP6DQUpbFF8jx2IK1rs2G0O8C5gq/2DXFOyGTA+R6Y5ftG+Z2cZA+tGRlNUhaWiCcSfO2ZnIArIj4yMBm+FP19GdYapydZdCWTFPu/u3RayOEOaEBKRFDsz+t9gO46F2fpoHtaBpCvDHw4GWtKeHSAskcxP84gbfZ5dabZHI4idyhrZq5YokKGlioukh3R05e5cYiPFhHpP4BQSo20bqLaUsMuA46miZnnbR4YS/kWTPMb+1eknYBJ3Crxv2dzymzBILPQ2d3uptEXLGlnBO8vGvartjVutgv+23NpBC38TQAZIPHbcW1Nkge5C71ceipdQ9z3p6afL2X8SzFlBqWqVCN80znDfRZ17IcLYdaCPr4BESqLb0RMRJczGMqBkkaq1YQNdQIUOqC2JwPYm8BBEtxsnh3kN7su3m2AshDQC4icugCNxB3i7q87MFgYj2qNZ4hjVd2Jj+r0HfIWcbTO1A87Q4eg+1oL1azWU19tvT6wGVcdtIfyzk68l4z5kCikK8PYYcrM7CDzgjFVtRPNvDri2V6NQh7ou3PKjkc1IJvpKgJatTseo139gHSxRcdzc20wuUPR4hrG7jlbg4hWa9/pQkUWWOLDq3PoNvM6UeXTEV+EEOxbbKoRp6Os8kC5f7SBJwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fb110401000 as it is in the protected range from 0x7fb070400000 to 0x7fb110600000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 29956 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+@ Android 15, memoria MemTotal: 2532420 kB, página   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+tr: write error: Broken pipe
+@ otra app (contactos): sigue a los 120 s, delante=1, libre MemAvailable: 1151880 kB, usa  TOTAL 66118 20144 20204 16264 179644 51
+@ candidata 1, instala: Success
+@ candidata 1: Status: ok TotalTime: 2255 
+tr: write error: Broken pipe
+@ candidata 1: sigue a los 120 s, delante=1, libre MemAvailable: 1061104 kB, usa  TOTAL 76325 28076 23916 325 202540 3827
+@ candidata 1, en pantalla: 
+@ candidata 2, instala: Success
+@ candidata 2: Status: ok TotalTime: 1820 
+tr: write error: Broken pipe
+@ candidata 2: sigue a los 120 s, delante=1, libre MemAvailable: 997976 kB, usa  TOTAL 77492 28160 24340 320 204548 3826
+@ candidata 2, en pantalla: 
+@ la publicada, instala: Success
+@ la publicada: Status: ok TotalTime: 1610 
+@ guardado antes:  AwOriginVisitLoggerPrefs.xml CapWebViewSettings.xml WebViewChromiumPrefs.xml files: marca151 nexa_actualizar.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  089324a17b25fad4799bb312dd78e764  - 
+tr: write error: Broken pipe
+@ encima: Success  versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1 
+@ guardado después:  AwOriginVisitLoggerPrefs.xml CapWebViewSettings.xml WebViewChromiumPrefs.xml files: marca151 nexa_actualizar.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  089324a17b25fad4799bb312dd78e764  -  marca: marca-151
+@ actualizada: Status: ok TotalTime: 1405 
+tr: write error: Broken pipe
+@ actualizada: sigue a los 60 s, delante=1, libre MemAvailable: 1055172 kB, usa  TOTAL 77457 28396 24144 325 204836 3855
+@ actualizada, en pantalla: 
+@ manos: 1 enlazado
+tr: write error: Broken pipe
+@ con las manos: sigue a los 60 s, delante=1, libre MemAvailable: 1063632 kB, usa  TOTAL 90219 31992 30868 291 221236 4162
+@ tocar, instala: Success
+@ tocar: Status: ok TotalTime: 1570 
+@ tocar: Entrar en «»
+@ tocar, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+tr: write error: Broken pipe
+@ tras tocar Entrar: sigue a los 30 s, delante=1, libre MemAvailable: 1099196 kB, usa  TOTAL 79436 28772 23992 498 206736 3839
+tr: write error: Broken pipe
+@ tras atrás: delante=0
+@ vuelve a abrir: Status: ok TotalTime: 144 
+tr: write error: Broken pipe
+@ detrás: sigue a los 90 s, delante=0, libre MemAvailable: 1158900 kB, usa  TOTAL 86607 28236 30856 334 214752 3839
+@ vuelve de atrás: Status: ok TotalTime: 275 
+tr: write error: Broken pipe
+@ de nuevo delante: sigue a los 30 s, delante=1, libre MemAvailable: 1133932 kB, usa  TOTAL 86817 28376 30856 334 215156 3855
+@ al final, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+tr: write error: Broken pipe
+@ pantalla MainActivity: proceso «6075», delante nexa MainActivity , caídas 0, se ve: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda 
+tr: write error: Broken pipe
+@ pantalla ApoyoActivity: proceso «6075», delante nexa ApoyoActivity , caídas 0, se ve: Nexa|Cerrar|Llamar al 988|Llamar al 911|A alguien de confianza|Escribe o háblame|Hablarle a Nexa|
+tr: write error: Broken pipe
+@ pantalla CamaraNexa: proceso «6075», delante nexuslauncher NexusLauncherActivity , caídas 0, se ve: At a glance|Sun, Dec 27|Gmail|Photos|YouTube|Home|Phone|Messages|Chrome|
+tr: write error: Broken pipe
+@ pantalla CreacionActivity: proceso «6075», delante nexa CreacionActivity , caídas 0, se ve: abre nexa|Hazme otra|
+@ caídas: 0
