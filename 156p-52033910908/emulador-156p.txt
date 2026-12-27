@@ -1,0 +1,189 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:57 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACmqm0/nbSa5XzKwV4VQ4kuuvavXIoqWDGcji0rlsiXndgxn4LEJtd/Z1RkG/m2z2LyybvgvXaLKJK+/Ll+sYeHiD20ZumKCylW2rWPz4gGU308YhCwPvUVQfnoAbn8O/N65KnzqC5Xwz5SHkyO5qzepK3GOSGK73edU3h9kATS9oeAcb3fGjE+LXd2odwZLxhSyq8Rpy1LKNV4eSoq+3WcpKioNOQR2r+6Ss0FQr1DVQtKg1IR5ln2ktrUPPkmRyg29zZ0k8PtCeKnYd7uVe5/eo2XpNbo0A6TRRTjdBZ0QlY45EiJl544C6lIeorih9id5gBFHg8XCcwm1lAb8nhBkwXGkaoGnJEI2mc8N2I6Tk5u8pZ9N4G2NQnpAFU7SE+GRCC1Bl8W4jhb9xdf1ObhhOnIJTfl/5gH+UZI/FjwekWkw4KYmo2bp23uK6A6WQ2ElwEEr6X/dSEaa6edkJTtmfMEHPBMj4j/LBdPST+OBZEyJXxrVmTIULfw86Uc+KmtzfIraN1oIeqdWze2GIFrFbU5wHDgKWTixHOIpfASCQ3T4n5z2CAXoOzv+txsjdltgEIGoVpCjJK0BcWj0XprgGMBtQ2wS6wZAUL2DBfxBcHXGLbi185v6Kr3LP2MpbdRj/e83+Ide0zFcaNvVVzWulaU0AAN4bLtwaQBmu1iIVlsxeQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f52ee001000 as it is in the protected range from 0x7f524e000000 to 0x7f52ee200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 30500 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.as][com.lurveta.nexa.app][com.google.android.contacts][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- OCULTAS EN EL BLOQUEO ---
+=== 0.5 CÁMARA: de cuánto es un billete, leer un papel y qué hay al frente ===
+imágenes de prueba: b50a.png papel.png b20.png b50b.png vacio.png
+fotos de prueba en el teléfono: b20.png b50a.png b50b.png papel.png profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat vacio.png 
+{"ok":true,"foto":"si"}
+tras el billete, pantalla:     topResumedActivity=ActivityRecord{230a089 u0 com.android.settings/.homepage.SettingsHomepageActivity t8}
+12-27 01:00:10.892  4447  4447 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-27 01:00:19.122  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:00:21.364  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:00:29.562  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:00:32.594  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:00:32.627  4447  4549 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-27 01:00:32.635  4447  4549 I ManosNexa: paso: Parece un billete de 50 mil pesos. Leo lo que dice el billete; no puedo saber si es auténtico.
+12-27 01:00:32.635  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:00:32.687  4447  4447 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos. Leo lo que dice el billete; no puedo saber si es auténtico.»
+12-27 01:00:39.691  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE ---
+12-27 01:00:50.712  4447  4447 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-27 01:00:58.344  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:01:00.216  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:01:06.716  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:01:10.292  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:01:10.299  4447  4549 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-27 01:01:10.303  4447  4549 I ManosNexa: paso: Parece un billete de 50 mil pesos.
+12-27 01:01:10.303  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:10.311  4447  4447 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos.»
+12-27 01:01:15.432  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:01:20.773  4447  4549 I ManosNexa: paso: No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».
+12-27 01:01:20.774  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:20.892  4447  4447 I ManosNexa: panel: dice «No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?». Dime.»
+--- BILLETE OTRA VEZ ---
+12-27 01:01:32.985  4447  4447 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-27 01:01:39.942  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:01:41.762  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:01:47.998  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:01:50.998  4447  4549 I ManosNexa: lector: 63 letras leídas
+12-27 01:01:51.002  4447  4549 I ManosNexa: billete: intento 1, lecturas 50000 y 20000
+12-27 01:01:51.020  4447  4447 I ManosNexa: panel: dice «Leí dos valores distintos. Deja un solo billete frente a la cámara, quieto.»
+12-27 01:01:57.995  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:02:00.318  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:02:06.693  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:02:09.929  4447  4549 I ManosNexa: lector: 63 letras leídas
+12-27 01:02:09.937  4447  4549 I ManosNexa: billete: intento 2, lecturas 50000 y 20000
+12-27 01:02:09.958  4447  4447 I ManosNexa: panel: dice «Leí dos valores distintos. Deja un solo billete frente a la cámara, quieto.»
+12-27 01:02:17.296  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:02:19.114  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:02:25.245  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:02:28.608  4447  4549 I ManosNexa: lector: 63 letras leídas
+12-27 01:02:28.613  4447  4549 I ManosNexa: billete: intento 3, lecturas 50000 y 20000
+12-27 01:02:28.619  4447  4549 I ManosNexa: paso: No logré leer el valor del billete. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.
+12-27 01:02:28.620  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:28.626  4447  4447 I ManosNexa: panel: dice «No logré leer el valor del billete. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.»
+12-27 01:02:36.791  4447  4447 I ManosNexa: panel: dice «Pon el billete frente a la cámara y déjalo quieto.»
+12-27 01:02:43.410  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:02:44.637  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:02:44.639  4447  4549 I ManosNexa: paso: Mirando…
+12-27 01:02:44.711  4447  4549 I ManosNexa: foto de la cámara: 960x1280, 30 KB
+12-27 01:02:45.417  4447  4549 I ManosNexa: cámara: foto enviada, respuesta 200
+12-27 01:02:45.523  4447  4549 I ManosNexa: paso: (camara: no se registra)
+12-27 01:02:45.523  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:45.857  4447  4447 I ManosNexa: panel: dice «Según la imagen, parece un billete de 50 mil pesos. No puedo saber si es auténtico.»
+12-27 01:02:52.396  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE DUDOSO ---
+12-27 01:03:01.840  4447  4447 I ManosNexa: panel: dice «Pon el papel frente a la cámara, a dos palmos, y déjalo quieto.»
+12-27 01:03:08.717  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:03:10.025  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:03:16.309  4447  4549 I ManosNexa: lector: 69 letras leídas
+12-27 01:03:16.313  4447  4549 I ManosNexa: paso: (camara: no se registra)
+12-27 01:03:16.313  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:16.359  4447  4447 I ManosNexa: panel: dice «Dice: Cita de control. Jueves 14 de enero. Consultorio 204. Lleve su documento.»
+12-27 01:03:22.820  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- PAPEL ---
+12-27 01:03:33.167  4447  4447 I ManosNexa: panel: dice «Pon el papel frente a la cámara, a dos palmos, y déjalo quieto.»
+12-27 01:03:40.030  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:03:41.346  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:03:46.924  4447  4549 I ManosNexa: lector: 0 letras leídas
+12-27 01:03:46.941  4447  4447 I ManosNexa: panel: dice «No alcanzo a ver letras. Aléjalo un poco, que se vea la hoja completa, y déjalo quieto.»
+12-27 01:03:53.836  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:03:55.044  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:04:01.360  4447  4549 I ManosNexa: lector: 0 letras leídas
+12-27 01:04:01.363  4447  4549 I ManosNexa: paso: No encontré letras que pueda leer; la letra a mano no la leo aquí. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.
+12-27 01:04:01.363  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:01.371  4447  4447 I ManosNexa: panel: dice «No encontré letras que pueda leer; la letra a mano no la leo aquí. ¿Quieres que Nexa lo mire por internet? Gasta un mensaje. Dime sí o no.»
+12-27 01:04:09.354  4447  4549 I ManosNexa: paso: Listo, lo dejo así. No envié la foto
+12-27 01:04:09.355  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:09.544  4447  4447 I ManosNexa: panel: dice «Listo, lo dejo así. No envié la foto.»
+--- PAPEL VACIO ---
+12-27 01:04:21.593  4447  4447 I ManosNexa: panel: dice «Apunta la cámara hacia lo que quieres que vea.»
+12-27 01:04:28.046  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:04:29.246  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:04:29.284  4447  4549 I ManosNexa: paso: Mirando…
+12-27 01:04:29.386  4447  4549 I ManosNexa: foto de la cámara: 960x1280, 26 KB
+12-27 01:04:30.876  4447  4549 I ManosNexa: cámara: foto enviada, respuesta 200
+12-27 01:04:30.878  4447  4549 I ManosNexa: paso: (camara: no se registra)
+12-27 01:04:30.896  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:31.131  4447  4447 I ManosNexa: panel: dice «Tienes al frente una mesa con una taza azul y un cuaderno cerrado.»
+12-27 01:04:37.663  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:04:42.723  4447  4447 I ManosNexa: panel: dice «Apunta la cámara hacia lo que quieres que vea.»
+12-27 01:04:49.032  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:04:50.191  4447  4447 I ManosNexa: cámara: 1 foto tomada
+12-27 01:04:50.194  4447  4549 I ManosNexa: paso: Mirando…
+12-27 01:04:50.203  4447  4549 I ManosNexa: foto de la cámara: 960x1280, 26 KB
+12-27 01:04:50.771  4447  4549 I ManosNexa: cámara: foto enviada, respuesta 200
+12-27 01:04:50.773  4447  4549 I ManosNexa: paso: (camara: no se registra)
+12-27 01:04:50.774  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:51.387  4447  4447 I ManosNexa: panel: dice «Es azul oscuro.»
+12-27 01:04:54.677  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- AL FRENTE ---
+--- lo que recibió el servidor simulado de la cámara ---
+interruptor: foto=si
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué denominación es el billete colombiano que se ve? Responde solo el valor, o di que no se distingue. No digas si es auténtico." idioma="" imagen=JPEG 960x1280 31 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. Di en una frase qué hay al frente y luego, en dos frases, el detalle útil para alguien que no ve." idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+POST /nexus/pantalla modo=preguntar pregunta="Esto es una foto tomada ahora con la cámara del teléfono, no una captura de pantalla. ¿De qué color es esta camisa?" idioma="" imagen=JPEG 960x1280 27 KB otros=origen paquete=""
+12-27 01:05:05.389  4447  4447 I ManosNexa: panel: dice «Pon el billete frente a la cámara, a un palmo, y déjalo quieto.»
+12-27 01:05:10.896  4447  4447 I ManosNexa: cámara: abierta (en pruebas, las fotos salen de archivos)
+12-27 01:05:12.545  4447  4447 I ManosNexa: cámara: 2 fotos tomadas
+12-27 01:05:19.527  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:05:23.180  4447  4549 I ManosNexa: lector: 65 letras leídas
+12-27 01:05:23.184  4447  4549 I ManosNexa: billete: intento 1, lecturas 50000 y 50000
+12-27 01:05:23.188  4447  4549 I ManosNexa: paso: Parece un billete de 50 mil pesos.
+12-27 01:05:23.189  4447  4549 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:23.214  4447  4447 I ManosNexa: panel: dice «Parece un billete de 50 mil pesos.»
+12-27 01:05:28.206  4447  4447 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- BILLETE CON LA PANTALLA APAGADA ---
+--- FIN DEL 156 ---

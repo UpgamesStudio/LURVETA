@@ -1,0 +1,11 @@
+✓ billete: guía en voz, dos fotos, lector del teléfono y «50 mil»; la primera vez avisa que no sabe si es auténtico
+✓ al cerrarse la cámara vuelve lo que estaba abierto
+✓ la segunda vez no repite el aviso, y «¿es falso?» no abre la cámara: dice que eso no lo sabe
+✓ si las dos fotos no coinciden no dice ningún valor: guía tres veces y pregunta antes de mandar la foto
+✗ con el «sí» manda una sola foto a Nexa y repite que no sabe si es auténtico
+✓ un papel se lee dentro del teléfono, sin mandar nada
+✓ una hoja sin letras: dos intentos, pregunta, y un «no» dicho enseguida se oye y no manda la foto
+✗ «¿qué tengo al frente?» y «¿de qué color es esta camisa?» mandan una foto y dicen lo que respondió Nexa
+✓ lo leído y lo visto con la cámara no queda en el registro del teléfono
+✓ con la pantalla apagada, la cámara se abre sobre el bloqueo y responde igual
+TRAMO 156p: 8 bien · 2 mal
