@@ -23,8 +23,14 @@
     if (t) t.focus({ preventScroll: true });
   });
 
-  // Cerrada: los otros botones no prometen una descarga; llevan arriba, donde lo dice
-  function pronto() { for (const b of todos('[data-bajar]')) { b.textContent = 'Muy pronto'; b.classList.add('pronto'); } }
+  // Cerrada: ningún botón promete una descarga. Al abrirse, cada uno recupera sus palabras
+  function pronto(si) {
+    for (const b of todos('[data-bajar],[data-rotulo]')) {
+      b.dataset.abierta = b.dataset.abierta || b.textContent;
+      b.textContent = si ? 'Muy pronto' : b.dataset.abierta;
+      b.classList.toggle('pronto', si && b.hasAttribute('data-bajar'));
+    }
+  }
   function decir(t) { $('datos').textContent = t; }
   async function cargar() {
     try {
@@ -33,14 +39,14 @@
       datos = await r.json();
     } catch { decir('No pude conectarme. Revisa tu internet y vuelve a abrir la página.'); return; }
     const v = datos.abierta && datos.version;
-    if (!v) { decir('Muy pronto'); pronto(); ver(); return; }
+    $('bajar').disabled = !v; pronto(!v);
+    if (!v) { decir('La descarga se abre en esta misma página.'); ver(); return; }
     const ficha = Math.round(v.bytes / 1048576) + ' MB · Android 8 o más nuevo';
     decir(ficha);
     if (datos.permitido) for (const n of todos('[data-datos]')) n.textContent = ficha;
     for (const n of todos('[data-archivo]')) n.textContent = archivo(v);
     try { const f = $('ficha'), j = JSON.parse(f.textContent); j.softwareVersion = v.nombre; f.textContent = JSON.stringify(j); } catch { /* la ficha queda como estaba */ }
     $('huella').textContent = v.sha256; $('copiar').hidden = !navigator.clipboard;
-    $('bajar').disabled = false;
     ver();
   }
 
@@ -90,5 +96,7 @@
   }
 
   ver(); cargar();
+  // Quien dejó la página abierta con la descarga cerrada la encuentra abierta al volver, sin recargar
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !(datos && datos.abierta) && !ocupado) cargar(); });
   if ('IntersectionObserver' in window) { const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); precios(); } }, { rootMargin: '600px' }); o.observe($('planes')); } else precios();
 })();

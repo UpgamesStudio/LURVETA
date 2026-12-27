@@ -34,7 +34,6 @@ main>section,.dos{padding:clamp(5.5rem,13vw,10rem) var(--lado);max-width:calc(va
 .ver svg{width:1.4rem;height:1.4rem;fill:currentColor;stroke-width:1}
 .ver.claro{background:#1a0c07;color:#fff}
 @media(hover:hover){.pri:not(:disabled):hover{background:#fff}.pri:not(:disabled):hover i{transform:translateY(.28rem) scale(1.25)}.ver:hover{background:#ffffff26}.ver.claro:hover{background:#331a10}.barra nav a:hover{color:var(--cr)}}
-.pronto{background:var(--ca2);color:var(--gr)}
 .chico{color:var(--gr);font-size:.9375rem}
 
 /* Barra */
@@ -49,6 +48,8 @@ main>section,.dos{padding:clamp(5.5rem,13vw,10rem) var(--lado);max-width:calc(va
 .redondo svg{width:1.4rem;height:1.4rem}
 .sigue,.quieto .pausa{display:none}.quieto .sigue{display:block;fill:currentColor}
 .mini{min-height:2.75rem;padding:0 1.25rem;font-size:1rem;background:var(--cr);color:var(--bg);opacity:0;visibility:hidden;transform:translateY(-.6rem);transition:transform .35s var(--sale),opacity .25s,visibility .25s}
+/* Con la descarga cerrada, todos apagados igual */
+.mini.pronto,.pri.pronto{background:var(--ca2);color:var(--gr)}
 .lejos .mini{opacity:1;visibility:visible;transform:none}
 @media(min-width:62rem){.barra nav{display:flex}}
 

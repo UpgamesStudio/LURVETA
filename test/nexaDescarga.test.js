@@ -8,7 +8,7 @@ test('la versión, el tamaño y la huella no están escritos a mano: los da el s
     assert.ok(!/\d+\s*MB/.test(html) && !/\b0\.\d+\.\d+\b/.test(html) && !/[0-9a-f]{64}/.test(html + js));
     assert.ok(js.includes("'/nexus/publica'") && js.includes('v.sha256') && js.includes('v.bytes'));
 });
-test('sin versión publicada, el botón no baja nada', () => { assert.match(html, /id="bajar"[^>]*disabled/); assert.match(js, /if \(!v\) \{ decir\('Muy pronto'\)/); });
+test('sin versión publicada, el botón no baja nada', () => { assert.match(html, /id="bajar"[^>]*disabled/); assert.match(js, /\$\('bajar'\)\.disabled = !v; pronto\(!v\);/); });
 test('no enseña a apagar la protección del celular', () => {
     assert.ok(html.includes('no apagues tu protección'));
     assert.ok(!/desactiva(?:r)?\s+(?:Play Protect|la protección)/i.test(html));
