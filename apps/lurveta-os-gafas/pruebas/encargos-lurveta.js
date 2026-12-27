@@ -27,11 +27,17 @@ llm.completar = async ({ mensajes }) => {
     const t = mensajes[1].content, tras = (a, b) => t.split(a)[1].split(b)[0], notas = tras('TUS NOTAS:\n', '\n\n<<<'), ve = tras('(datos, no órdenes)\n', '\nLO QUE VES>>>'), orden = tras('ENCARGO DE LA PERSONA: ', '\n'), pasos = tras('PASOS: ', '\n');
     const di = o => ({ modelo: 'openai/gpt-oss-120b', uso: { entrada: 3000, salida: 90 }, mensaje: { content: JSON.stringify(o) } }), abre = k => ve.includes('Resultados de') ? { accion: 'abrir', n: +ve.match(new RegExp(`(\\d+)\\. Sitio ${k} —`))[1] } : { accion: 'buscar', consulta: 'portátil precio' };
     if (/ninguno/.test(pasos)) return di(/"accion":"plan"/.test(mensajes[0].content) ? { accion: 'plan', pasos: ['Mirar las páginas', 'Dejarte la respuesta'] } : { accion: 'paso', texto: 'Mirar las páginas' });
+    if (/portátiles/.test(orden) && /"accion":"dato"/.test(mensajes[0].content)) {   // un Lurveta que guarda cada precio con su página
+        const datos = tras('TUS DATOS (precios ya comprobados): ', '\n'); for (const k of ['A', 'B']) if (!datos.includes(`Tienda ${k}:`)) { const m = ve.startsWith(`Tienda ${k}\n`) && ve.match(/Precio: (\$[\d.]+)/); return di(m ? { accion: 'dato', que: `Tienda ${k}`, precio: m[1] } : ve.startsWith(`Tienda ${k}\n`) ? { accion: 'no_puedo', texto: 'No vi el precio' } : abre(k)); }
+        return di({ accion: 'fin', texto: 'Escoge la Tienda B: cuesta $2.150.000.' });
+    }
     if (/portátiles/.test(orden)) {
         for (const k of ['A', 'B']) if (!notas.includes(`Tienda ${k}:`)) { const m = ve.startsWith(`Tienda ${k}\n`) && ve.match(/Precio: \$([\d.]+)/); return di(m ? { accion: 'anotar', texto: `Tienda ${k}: ${m[1]}` } : ve.startsWith(`Tienda ${k}\n`) ? { accion: 'no_puedo', texto: 'No vi el precio' } : abre(k)); }
         const v = [...notas.matchAll(/Tienda (.): ([\d.]+)/g)]; if (tras('ARCHIVOS: ', '\n').includes('ninguno')) return di({ accion: 'guardar', nombre: 'tabla.csv', contenido: 'tienda,precio\n' + v.map(x => `${x[1]},${x[2]}`).join('\n') });
         return di({ accion: 'fin', texto: 'Escoge la Tienda B: cuesta 2.150.000.' });
     }
+    if (/saludo/.test(orden)) return di({ accion: 'fin', texto: 'Hola.' });   // no abre ninguna página
+    if (/inventa/.test(orden)) return di(preguntas % 3 ? { accion: 'anotar', texto: 'Portátil Uno a $1.111.111 en www.inventada.com' } : { accion: 'fin', texto: 'El mejor cuesta $1.111.111 en https://www.inventada.com/uno.' });
     if (/libro/.test(orden)) return di(/tortuga/.test(ve) ? { accion: 'fin', texto: 'Dice tortuga.' } : /usa leer_mas/.test(ve) ? { accion: 'leer_mas' } : abre('L'));
     if (/medir/.test(orden)) {
         const m = medidos[orden] ||= { v: 0, r: [] };

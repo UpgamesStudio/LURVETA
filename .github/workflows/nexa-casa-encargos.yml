@@ -45,6 +45,33 @@ jobs:
       - if: always()
         run: '{ echo "\`\`\`"; cat salida/resultado-encargos.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; cat salida/resultado-encargos.txt'
 
+  # Los mismos encargos con los dos contenedores de Railway: sin muro de red del servidor, sin permisos y por una red privada IPv6
+  railway:
+    name: Como en Railway
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      # La fila, con lo que no deja entregar nada sin leer. Cuando esa rama se una, aquí va main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: claude/encargo-con-fuentes
+          path: con-fila
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: con-fila
+      - run: |
+          docker build -q -t nexa-trabajador apps/lurveta-os-gafas/servidor/encargos
+          docker build -q -t nexa-navegador-railway apps/lurveta-os-gafas/servidor/encargos/navegador-railway
+      - run: sudo env "PATH=$PATH" CON_INTERNET=1 LARGO=1 node apps/lurveta-os-gafas/pruebas/encargos-railway.js nexa-navegador-railway nexa-trabajador con-fila railway.txt
+      - if: always()
+        run: '{ echo "\`\`\`"; cat railway.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; cat railway.txt'
+
   medida:
     name: Cuánto gasta cada encargo
     runs-on: ubuntu-24.04
