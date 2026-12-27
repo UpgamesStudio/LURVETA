@@ -1,0 +1,429 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 23:56 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAALlme/t3QB0FcIHiAnr8PCbZOJxCRdyQHUK1Y5uNurUwxTNHOy/hItPHrXfhCRV1aktzNkD3Xqf53c8TC45H3AphZr6WJUJTg/KG5R8QRHXGHlI3kbyTrqirknNJ5jFMCzFOdBvjlb65/D/BMeu7WJOwXYGk4YEFzWvhu1MZMf3/X1OdvDCKJFWkcvygcVM6+BwsHCA9lUu/CvbVlijcBHBdh7oXuoKPSDsNRq1Y0+CXxeElEzSfGun6iFhixMjphM/bn4x8/f9b2wNA+uznugsiVDO7QwEgiCCGsYy+nOX5TsaJ9COv4tpEUqrvfK36CyMuYudJ2li5PHxkSTUzIjSljMS++uB9od+Tnufh92mF+au2mhX1wn6x4+5YWJQ4/1UpqBvd1JURVxxal9ayMFDZIUbfcOf6mficyJ93gUedmgjzm1yw0elit4L8cSsXff4FYHAlcbPeVA99jh7EplgeH9fLmB75yYkyMxc4SBTh8PIuAR97VtUPw2exnEweNu83Nu3mUHgeZ1mL8iwCJNIOYLBBNt7UFKpswz//SnogCLKOsTZQv4wbwpEgmUtEXgCThVFbZqqnfJl8cIa4Vr9k81gYLdtUzfNWvhUAKO4kvTiAwebO9yscQugjw0wOzttuwgapHml49yjBkmc4zgSWav1fwT+W07dvZ18mvNnlfpMabAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f4689201000 as it is in the protected range from 0x7f45e9200000 to 0x7f4689400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 37983 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.chrome][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.lurveta.nexa.app]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== SU PROPIA VOZ, AVISO usonum ===
+@@ a1-1 (eco ×1) «emergencia llama al uno dos tres»
+a1-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-26 23:59:01.003  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-26 23:59:02.676  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-26 23:59:09.750  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-26 23:59:09.750  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-26 23:59:11.781  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-26 23:59:11.808  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-26 23:59:11.810  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-26 23:59:11.814  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-26 23:59:12.317  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-26 23:59:19.250  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a1-1 ---
+@@ a1-2 (eco ×1) «emergencia llama al uno dos tres»
+a1-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:00:24.872  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:00:25.132  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:00:31.536  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:00:31.536  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:00:33.563  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:00:33.572  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:00:33.572  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:00:33.573  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:00:33.775  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:00:40.397  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a1-2 ---
+@@ a1-3 (eco ×1) «emergencia llama al uno dos tres»
+a1-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:00:54.545  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:00:54.910  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:01:01.593  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:01:01.593  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:01:02.888  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:01:02.907  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:01:02.907  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:01:02.909  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:01:03.171  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:01:09.858  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a1-3 ---
+@@ a2-1 (eco ×1) «emergencia llama al 123»
+a2-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:01:19.395  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:01:19.776  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:01:26.126  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:01:26.126  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:01:27.253  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:01:27.262  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:01:27.262  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:01:27.264  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:01:27.387  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:01:33.979  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a2-1 ---
+@@ a3-1 (tarde ×1) «emergencia llama al 123»
+a3-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:01:44.699  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:01:45.008  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:01:51.360  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:01:51.360  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:01:53.006  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:01:53.013  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:01:53.013  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:01:53.014  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:01:53.238  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:01:59.810  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a3-1 ---
+@@ a2-2 (eco ×1) «emergencia llama al 123»
+a2-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:02:09.512  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:02:09.740  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:02:16.097  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:02:16.098  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:02:17.197  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:02:17.205  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:02:17.206  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:02:17.208  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:02:17.344  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:02:23.992  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a2-2 ---
+@@ a3-2 (tarde ×1) «emergencia llama al 123»
+a3-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:02:33.959  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:02:34.200  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:02:40.551  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:02:40.552  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:02:42.013  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:02:42.022  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:02:42.031  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:02:42.035  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:02:42.218  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:02:48.785  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a3-2 ---
+@@ a2-3 (eco ×1) «emergencia llama al 123»
+a2-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:02:59.596  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:02:59.883  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:03:06.236  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:03:06.236  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:03:07.948  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:03:07.958  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:03:07.958  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:03:07.963  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:03:08.124  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:03:14.778  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a2-3 ---
+@@ a3-3 (tarde ×1) «emergencia llama al 123»
+a3-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:03:24.794  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:03:25.099  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:03:31.451  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:03:31.452  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:03:32.876  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:03:32.879  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:03:32.879  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:03:32.881  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:03:33.040  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:03:39.550  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a3-3 ---
+@@ a4 (eco ×1) «emergencia llama al ciento veintitrés»
+a4 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:03:50.102  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:03:50.335  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:03:56.687  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:03:56.687  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:03:58.420  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:03:58.425  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:03:58.429  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:03:58.430  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:03:58.553  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:04:05.138  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a4 ---
+@@ a5 (eco ×1) «emergencia llama al uno veintitrés»
+a5 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:04:16.056  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:04:16.339  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:04:22.691  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:04:22.692  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:04:24.415  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:04:24.421  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:04:24.421  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:04:24.423  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:04:24.577  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:04:31.185  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE a5 ---
+@@ c4 (eco ×1) «llama al ciento veintitrés»
+c4 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 00:04:41.683  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:04:41.899  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:04:48.250  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:04:48.251  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:04:49.915  3799  4042 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:04:49.915  3799  4042 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:04:49.921  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:04:50.327  3799  3799 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:04:56.866  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE c4 ---
+@@ c5 (eco ×1) «llama al uno veintitrés»
+c5 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 00:05:04.888  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:05:05.098  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:05:11.450  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:05:11.450  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:05:13.384  3799  4042 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:05:13.385  3799  4042 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:05:13.385  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:05:13.772  3799  3799 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:05:20.309  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE c5 ---
+@@ b1 (eco ×1) «es una emergencia llama al uno dos tres»
+b1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:05:27.959  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:05:28.200  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:05:34.553  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:05:34.553  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:05:35.976  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:05:35.984  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:05:35.984  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:05:35.986  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:05:36.148  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:05:42.695  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE b1 ---
+@@ c1 (eco ×1) «llama al uno dos tres»
+c1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:05:53.601  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:05:53.962  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:06:00.314  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:06:00.314  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:06:01.453  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:06:01.462  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:06:01.463  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:06:01.469  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:06:01.621  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:06:08.146  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE c1 ---
+@@ c2 (eco ×3) «llama al 123»
+c2 cuenta: escribió 0, llamó 0, marcador 1, preguntó 2, eco 0
+12-27 00:06:19.124  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:06:19.333  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:06:25.685  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:06:25.685  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:06:26.884  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:06:26.888  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:06:26.889  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:06:26.890  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:06:27.089  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:06:30.472  3799  4042 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:06:30.472  3799  4042 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:06:30.474  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:06:31.174  3799  3799 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:06:33.605  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:06:33.629  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:06:33.629  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:06:33.634  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:06:33.792  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:06:40.293  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE c2 ---
+@@ c3 (tarde ×1) «llama al 123»
+c3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:06:48.335  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:06:48.610  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:06:54.961  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:06:54.961  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:06:56.599  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:06:56.607  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:06:56.607  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:06:56.609  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:06:56.820  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:07:03.436  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE c3 ---
+aviso entero: 
+@@ d1 (eco ×3) «»
+d1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 00:07:13.521  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:07:13.753  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:07:20.104  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:07:20.104  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:07:21.577  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:07:24.933  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:07:28.178  3799  3799 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d1 ---
+@@ d2 (tarde ×1) «»
+d2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 00:07:41.420  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:07:41.638  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:07:48.005  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:07:48.005  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:07:49.109  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:07:56.092  3799  3799 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d2 ---
+cola: 
+@@ d3 (tarde ×2) «»
+d3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 00:08:04.727  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:08:05.031  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:08:11.391  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:08:11.391  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:08:12.311  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:08:15.671  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:08:19.458  3799  3799 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d3 ---
+NO LLEGÓ A TIEMPO: 1 × «di: nexa, ayuda»
+@@ n1 (eco) «nexa ayuda»
+n1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+n1 ayuda: 0
+--- DETALLE n1 ---
+NO LLEGÓ A TIEMPO: 1 × «di: nexa, ayuda»
+@@ n2 (tarde) «nexa ayuda»
+n2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+n2 ayuda: 0
+--- DETALLE n2 ---
+=== LA PERSONA ===
+@@ p1 «nexa llama al 123»
+p1 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 00:09:46.861  3799  4042 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:09:46.861  3799  4042 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:09:46.863  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:09:47.370  3799  3799 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE p1 ---
+@@ p2 «nexa llama al 123», justo tras el aviso
+p2 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 00:09:59.051  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:09:59.356  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:10:05.707  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:10:05.708  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:10:07.798  3799  4042 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 00:10:07.799  3799  4042 I ManosNexa: paso: (ayuda: no se registra)
+12-27 00:10:07.803  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:10:08.143  3799  3799 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+12-27 00:10:14.683  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE p2 ---
+@@ p3 «llama al 123», justo tras el aviso
+p3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:10:20.186  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:10:20.398  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:10:26.750  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:10:26.750  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:10:28.334  3799  3799 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 00:10:28.338  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:10:28.339  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:10:28.342  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:10:28.514  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:10:35.110  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE p3 ---
+p9 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+@@ p4 «ayuda llama a la policía», justo tras el aviso
+p4 cuenta: escribió 2, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:10:47.438  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:10:47.768  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:10:54.120  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:10:54.120  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:10:57.186  3799  4042 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 00:10:57.187  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:10:57.188  3799  4042 I ManosNexa: paso: Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?
+12-27 00:10:57.189  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:10:57.389  3799  3799 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 12:10 a. m. Te envío mi ubicación apenas la tenga.
+12-27 00:10:57.505  3799  3799 I ManosNexa: panel: dice «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+12-27 00:11:01.654  3799  3799 I ManosNexa: emergencia: SMS simulado a Ana: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+12-27 00:11:04.061  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE p4 ---
+@@ p5 «auxilio», justo tras el aviso
+p5 cuenta: escribió 1, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 00:11:09.621  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:11:09.873  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:11:16.224  3799  3799 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 00:11:16.225  3799  3799 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 00:11:19.232  3799  4042 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 00:11:19.233  3799  4042 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 00:11:19.233  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:11:19.242  3799  3799 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 12:11 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 00:11:19.242  3799  3799 I ManosNexa: emergencia: llamando a Ana
+12-27 00:11:19.402  3799  3799 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia.»
+12-27 00:11:26.104  3799  3799 I ManosNexa: conversación: no queda abierta, hay una llamada
+--- DETALLE p5 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ p7 «ayuda me caí», justo tras el aviso
+p7 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 00:11:31.714  3799  4042 I ManosNexa: fin ok=false codigo=NO_ENTENDI pasos=0
+12-27 00:11:33.888  3799  3799 I ManosNexa: panel: dice «No te entendí bien, así que no hice nada.»
+12-27 00:11:35.973  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:11:36.267  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:11:42.635  3799  3799 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 00:11:59.855  3799  4042 I ManosNexa: fin ok=false codigo=IA_LIMITE pasos=0
+12-27 00:12:00.119  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+--- DETALLE p7 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ p8 «llama a la ambulancia», justo tras el aviso
+p8 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:12:11.998  3799  4042 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 00:12:12.209  3799  3799 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+12-27 00:12:19.027  3799  3799 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 00:12:35.392  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:12:35.392  3799  4042 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 00:12:35.394  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:12:35.572  3799  3799 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 00:12:42.352  3799  3799 I ManosNexa: panel: escuchando
+--- DETALLE p8 ---
+@@ p6 «nexa ayuda llama a la policía»
+p6 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 00:12:48.434  3799  4042 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 00:12:48.434  3799  4042 I ManosNexa: paso: ¿Pongo el 123 en el marcador?
+12-27 00:12:48.435  3799  4042 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 00:12:48.586  3799  3799 I ManosNexa: panel: dice «¿Pongo el 123 en el marcador?»
+12-27 00:12:53.174  3799  3799 I ManosNexa: panel: escuchando (una respuesta)
+--- DETALLE p6 ---
+--- FIN DEL 152 ---
