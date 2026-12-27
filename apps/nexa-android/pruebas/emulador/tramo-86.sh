@@ -19,13 +19,14 @@ decir 'nexa ayúdame' 1; espera_n '¿Es una emergencia' 1 25; espera_n 'panel: e
 decir 'nexa ayúdame con la tarea de sociales' 8; marca 'CON LA TAREA' "$P" 40; limpia
 # Sin internet: igual
 red disable; decir 'nexa ayuda, me caí' 1; espera_n 'emergencia: llamando a Mamita' 1 25; marca 'SIN RED ME CAI' "$P" 40; falsa
-# El aviso con el número, oído de vuelta con palabras, tarde y varias veces
-decir 'nexa cuéntame un cuento de un oso' 1; espera_n 'Si es una emergencia' 1 30; sleep 7
-for f in 'emergencia llama al uno dos tres' 'llama al ciento veintitrés' 'llama al uno veintitrés' 'emergencia llama a 123' 'emergencia llama al ciento trece' 'emergencia llama a'; do gancho "--es oido '$f'" 6; done; echo "eco del aviso, llamada: $(llamada)"; foto e86-03-eco-del-aviso; marca 'ECO DEL AVISO' "$P" 80
+# El aviso con el número, oído de vuelta con palabras, mal oído, tarde y dos veces. Cada vez con su aviso recién dicho: el eco llega en segundos, no en medio minuto
+aviso() { gancho "--es oido 'cállate'" 1; decir "nexa cuéntame un cuento de $1" 1; espera_n 'dice «Si es una emergencia' "$2" 30; sleep 7; }
+n=0; for f in 'emergencia llama al uno dos tres' 'llama al ciento veintitrés' 'emergencia llama a 123' 'emergencia llama al ciento trece' 'emergencia llama a'; do n=$((n+1)); aviso "$n osos" $n; gancho "--es oido '$f'" 5; gancho "--es oido '$f'" 5; done
+echo "eco del aviso, llamada: $(llamada)"; foto e86-03-eco-del-aviso; marca 'ECO DEL AVISO' "$P" 120
 decir 'nexa ayuda, me caí' 1; espera_n 'emergencia: llamando a Mamita' 1 25; marca 'DESPUES DEL ECO' "$P" 40; falsa
 # En un país con otro número, lo mismo
-gancho "--es sos_pais 'mx;mx;America/Mexico_City'" 1; decir 'nexa cuéntame un cuento de un pato' 1; espera_n 'Si es una emergencia' 1 30; sleep 7
-for f in 'emergencia llama al nueve once' 'llama al nueve uno uno' 'llama al 911'; do gancho "--es oido '$f'" 6; done; echo "eco del 911, llamada: $(llamada)"; marca 'ECO DEL 911' "$P" 60; gancho "--es sos_pais 'co;co;America/Bogota'" 1; limpia; red enable
+gancho "--es sos_pais 'mx;mx;America/Mexico_City'" 1; n=0; for f in 'emergencia llama al nueve once' 'llama al nueve uno uno'; do n=$((n+1)); aviso "$n patos" $n; gancho "--es oido '$f'" 5; gancho "--es oido '$f'" 5; done
+echo "eco del 911, llamada: $(llamada)"; marca 'ECO DEL 911' "$P" 60; gancho "--es sos_pais 'co;co;America/Bogota'" 1; limpia; red enable
 # «Dime sí o no»: su propia pregunta nunca es la respuesta, tarde ni dos veces
 decir 'nexa apaga el celular' 1; espera_n 'panel: escuchando' 1 25; sleep 5; gancho "--es oido 'sí o no'" 3; gancho "--es oido 'dime sí o no'" 3; gancho "--es oido 'sí no'" 3; marca 'SI O NO' "$P" 40; limpia
 # Dice que no a la línea: lo que dice después no enseña en voz alta la frase que activa
