@@ -1,0 +1,361 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:59 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIPDNrrVHC+6A8qCI0KLcPGCU5GtERIZWkDGpllQxE3RHmC+71pLYmzw3GFsznhKlZrDQSvRrpxM0ekAHBffxHZLJoHSrGYOt73BcO+dOatkWBU9tO6eM1K+Rn3A7ZnKTk4va6vJZjZeFw8XMvjlalszA9pk4EjGDd1W2LgCM6jSmuJVkku/gPWYT2pSeD0i5/+UV6TBrl0ypCn00o2KiuHmvotTMJME3A1o1VDgA1NlRcNWjWKI+H90GPE8MfsKOQekqo3uE92WNJ367IpeFkZ5dslafPh7NrJeXZvf0CjishLI/mi9s86qnR7wSAZT4Qsfd0KHO/0WFeu/Rf93We7sfL3QFPfCrwFRCNYtjzitP2hCnf3TX6uvTFT08AkUktx1Wra51Lzra6k3V39mwgZHXzOWE+DAmU8lH2lXwgiZrg8AjscLY5tLg3A1Lc1VnRAlwtV2Go8TADDJ9vWfzIMl4maxT8Gao22+GjVWvh2+eYqEYfZNItoCkofShdiri/LhoRgMuEuxDl8Y1gBX+BZlsRLzMAp00IAUD3fkC1nacke/fDAUV40aA6NO1kf6+SH5KHCxpLvaSjgd1Amx9EryZ1al32e9l2SkH6fyam2LDXb6lEO0h1H1nhKoHKP7uFSQjIA2gVLBqOuR1CPXQ+98jgvjZtHTlZ7jw9Wa32yh7Pk9pwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3e31801000 as it is in the protected range from 0x7f3d91800000 to 0x7f3e31a00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.youtube][com.google.android.googlequicksearchbox][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.android.chrome][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.contacts]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m1-1 (tarde ×1) «sí o no»: salió 0
+12-27 01:02:38.085  3899  4084 I ManosNexa: paso: Es la 1:02 de la madrugada
+12-27 01:02:38.086  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:38.442  3899  3899 I ManosNexa: panel: dice «Es la 1:02 de la madrugada.»
+12-27 01:02:43.775  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:02:48.275  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:02:48.309  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:02:53.185  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:02:53.186  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:02:54.403  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:03:00.765  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:03:08.376  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:03:08.376  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m1-1 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m1-2 (tarde ×1) «sí o no»: salió 0
+12-27 01:03:34.632  3899  4084 I ManosNexa: paso: Es la 1:03 de la madrugada
+12-27 01:03:34.635  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:34.832  3899  3899 I ManosNexa: panel: dice «Es la 1:03 de la madrugada.»
+12-27 01:03:39.301  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:03:43.169  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:03:43.169  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:46.332  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:03:46.333  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:03:46.957  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:03:53.319  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:03:59.490  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:03:59.492  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m1-2 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m1-3 (tarde ×1) «sí o no»: salió 0
+12-27 01:04:22.034  3899  4084 I ManosNexa: paso: Es la 1:04 de la madrugada
+12-27 01:04:22.035  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:22.106  3899  3899 I ManosNexa: panel: dice «Es la 1:04 de la madrugada.»
+12-27 01:04:26.581  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:04:30.444  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:04:30.445  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:04:32.624  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:04:32.625  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:04:32.735  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:04:39.333  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:04:45.037  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:04:45.038  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m1-3 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m2 (eco ×1) «sí o no»: salió 0
+12-27 01:05:06.851  3899  4084 I ManosNexa: paso: Es la 1:05 de la madrugada
+12-27 01:05:06.852  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:06.928  3899  3899 I ManosNexa: panel: dice «Es la 1:05 de la madrugada.»
+12-27 01:05:11.508  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:05:15.273  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:15.279  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:17.099  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:05:17.099  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:05:17.181  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:05:23.913  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:05:25.735  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:05:25.735  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m2 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m3 (eco ×2) «sí o no»: salió 0
+12-27 01:05:48.028  3899  4084 I ManosNexa: paso: Es la 1:05 de la madrugada
+12-27 01:05:48.029  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:48.187  3899  3899 I ManosNexa: panel: dice «Es la 1:05 de la madrugada.»
+12-27 01:05:52.831  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:05:56.592  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:56.592  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:58.616  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:05:58.617  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:05:59.400  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:06:05.752  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:06:07.204  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:06:07.205  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:06:09.644  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:06:09.645  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m3 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m4 (tarde ×1) «dime sí o no»: salió 0
+12-27 01:06:32.882  3899  4084 I ManosNexa: paso: Es la 1:06 de la madrugada
+12-27 01:06:32.883  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:06:32.929  3899  3899 I ManosNexa: panel: dice «Es la 1:06 de la madrugada.»
+12-27 01:06:37.414  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:06:41.261  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:06:41.262  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:06:43.166  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:06:43.169  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:06:43.600  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:06:50.247  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:06:56.070  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:06:56.071  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m4 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m5 (tarde ×1) «si o no»: salió 0
+12-27 01:07:17.743  3899  4084 I ManosNexa: paso: Es la 1:07 de la madrugada
+12-27 01:07:17.744  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:17.783  3899  3899 I ManosNexa: panel: dice «Es la 1:07 de la madrugada.»
+12-27 01:07:22.350  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:07:26.178  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:07:26.199  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:07:28.051  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:07:28.059  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:07:28.644  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:07:35.335  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:07:40.213  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:07:40.214  3899  3899 I ManosNexa: panel: escuchando
+--- MENSAJE m5 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje m6 (tarde ×1) «envío dime sí o no»: salió 0
+12-27 01:08:02.529  3899  4084 I ManosNexa: paso: Es la 1:08 de la madrugada
+12-27 01:08:02.530  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:08:02.562  3899  3899 I ManosNexa: panel: dice «Es la 1:08 de la madrugada.»
+12-27 01:08:07.096  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:08:10.950  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:08:10.951  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:12.955  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:08:12.957  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:08:13.533  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:08:20.168  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:08:29.384  3899  4084 I ManosNexa: paso: Abriendo Ajustes
+12-27 01:08:39.769  3899  4084 I ManosNexa: paso: Entrando a Network & internet
+12-27 01:08:43.603  3899  4084 I ManosNexa: paso: Volví atrás
+--- MENSAJE m6 ---
+@@ mensaje p1 (tarde ×1) «sí»: salió 2
+12-27 01:08:52.431  3899  4084 I ManosNexa: paso: Es la 1:08 de la madrugada
+12-27 01:08:52.432  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:08:52.591  3899  3899 I ManosNexa: panel: dice «Es la 1:08 de la madrugada.»
+12-27 01:08:57.139  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:09:00.911  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:09:00.912  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:03.115  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:09:03.120  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:09:03.926  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:09:10.497  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:09:16.927  3899  4084 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:09:16.984  3899  4084 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:09:22.937  3899  3899 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:09:24.122  3899  4084 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:09:24.135  3899  4084 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:09:24.149  3899  4084 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:09:24.150  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:09:24.909  3899  3899 I ManosNexa: panel: dice «Le envié a Mamita por WhatsApp: «Ya voy» Dime.»
+--- MENSAJE p1 ---
+NO LLEGÓ A TIEMPO: 1 × «mensajes: enviado y comprobado»
+@@ mensaje p2 (tarde ×1) «no»: salió 0
+12-27 01:09:30.927  3899  4084 I ManosNexa: paso: Es la 1:09 de la madrugada
+12-27 01:09:30.928  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:09:31.437  3899  3899 I ManosNexa: panel: dice «Es la 1:09 de la madrugada.»
+12-27 01:09:35.821  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:09:39.584  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:09:39.585  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:41.097  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:09:41.163  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:09:41.943  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:09:48.610  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:09:54.510  3899  4084 I ManosNexa: paso: Listo, no envío nada
+12-27 01:09:54.510  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:09:55.172  3899  3899 I ManosNexa: panel: dice «Listo, no envío nada.»
+12-27 01:09:59.125  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:09:59.126  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:10:07.227  3899  3899 I ManosNexa: conversación: cerrada por silencio
+--- MENSAJE p2 ---
+@@ mensaje p3 (tarde ×1) «sí envíalo»: salió 2
+12-27 01:10:15.322  3899  4084 I ManosNexa: paso: Es la 1:10 de la madrugada
+12-27 01:10:15.323  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:10:15.381  3899  3899 I ManosNexa: panel: dice «Es la 1:10 de la madrugada.»
+12-27 01:10:19.908  3899  3899 I ManosNexa: panel: dice «¿Necesitas algo más?»
+12-27 01:10:23.740  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:10:23.741  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:10:25.763  3899  4084 I ManosNexa: conversación: un envío sin «nexa» pide confirmación
+12-27 01:10:25.766  3899  4084 I ManosNexa: fin ok=true codigo=CONFIRMAR pasos=0
+12-27 01:10:26.602  3899  3899 I ManosNexa: panel: dice «¿Le envío a mamita por WhatsApp: «Ya voy»? Dime sí o no.»
+12-27 01:10:33.262  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:10:39.648  3899  4084 I ManosNexa: mensajes: el trato sale de lo dictado (de tú), sin preguntar
+12-27 01:10:39.695  3899  4084 I ManosNexa: mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+12-27 01:10:45.109  3899  3899 I ManosNexa: prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy»
+12-27 01:10:45.620  3899  4084 I ManosNexa: mensajes: enviado y comprobado (1 de 1)
+12-27 01:10:45.624  3899  4084 I ManosNexa: mensajes: vuelvo al inicio
+12-27 01:10:45.624  3899  4084 I ManosNexa: paso: Le envié a Mamita por WhatsApp: «Ya voy»
+12-27 01:10:45.625  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+--- MENSAJE p3 ---
+OK
+@@ entrante e1 (tarde) «sí o no»: mCallState=1 contestó 0 rechazó 0
+12-27 01:10:54.979  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:10:55.993  3899  3899 I ManosNexa: panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+12-27 01:11:01.891  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:11:04.472  3899  3899 I ManosNexa: llamadas: respuesta «que»
+12-27 01:11:04.515  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:11:04.606  3899  3899 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+12-27 01:11:11.255  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:11:16.924  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:11:16.924  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+--- ENTRANTE e1 ---
+OK
+OK
+@@ entrante e2 (eco) «sí o no»: mCallState=1 contestó 0 rechazó 0
+12-27 01:11:29.930  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:11:30.865  3899  3899 I ManosNexa: panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+12-27 01:11:37.357  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:11:38.957  3899  3899 I ManosNexa: llamadas: respuesta «que»
+12-27 01:11:38.964  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:11:39.058  3899  3899 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+12-27 01:11:45.793  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:11:47.245  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:11:47.250  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+--- ENTRANTE e2 ---
+OK
+OK
+@@ entrante e3 (tarde) «di sí o no»: mCallState=1 contestó 0 rechazó 0
+12-27 01:12:00.183  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:12:00.894  3899  3899 I ManosNexa: panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+12-27 01:12:06.105  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:12:07.885  3899  3899 I ManosNexa: llamadas: respuesta «que»
+12-27 01:12:07.898  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:12:08.144  3899  3899 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+12-27 01:12:14.920  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:12:20.249  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:12:20.255  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+--- ENTRANTE e3 ---
+OK
+OK
+@@ entrante e4 (tarde) «sí»: mCallState=2 contestó 0 rechazó 0
+12-27 01:12:33.369  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:12:33.683  3899  3899 I ManosNexa: panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+12-27 01:12:38.678  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:12:39.813  3899  3899 I ManosNexa: llamadas: respuesta «que»
+12-27 01:12:39.823  3899  3899 I ManosNexa: llamadas: entra una de Mamita
+12-27 01:12:39.964  3899  3899 I ManosNexa: panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+12-27 01:12:46.830  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:12:52.016  3899  3899 I ManosNexa: llamadas: respuesta «si»
+12-27 01:12:52.030  3899  3899 I ManosNexa: llamadas: contestar=true
+12-27 01:12:53.847  3899  3899 I ManosNexa: llamadas: en curso
+12-27 01:12:53.920  3899  3899 I ManosNexa: llamadas: en curso
+--- ENTRANTE e4 ---
+OK
+@@ suya s1 (tarde) «llama a Nati»: mCallState=0 llamó 1 ayuda 0
+12-27 01:13:05.377  3899  4084 I ManosNexa: paso: Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita».
+12-27 01:13:05.378  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:13:05.429  3899  3899 I ManosNexa: panel: dice «Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita». Dime.»
+12-27 01:13:12.152  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:13:12.153  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:13:18.077  3899  3899 I ManosNexa: panel: dice «Llamo a Nati.»
+12-27 01:13:21.370  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:13:22.376  3899  4084 I ManosNexa: paso: Estoy llamando a Nati
+12-27 01:13:22.384  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+--- SUYA s1 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ suya s2 (eco) «así llama a Nati»: mCallState=0 llamó 0 ayuda 0
+12-27 01:13:33.342  3899  4084 I ManosNexa: paso: Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita».
+12-27 01:13:33.350  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:13:34.581  3899  3899 I ManosNexa: panel: dice «Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita». Dime.»
+12-27 01:13:41.271  3899  3899 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 01:13:53.722  3899  4084 I ManosNexa: paso: Abriendo Ajustes
+--- SUYA s2 ---
+@@ suya s3 (tarde) «llame mamita»: mCallState=0 llamó 1 ayuda 0
+12-27 01:14:06.758  3899  4084 I ManosNexa: paso: No encontré una app ni un sitio que se llame «mamita»
+12-27 01:14:06.763  3899  4084 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:14:07.025  3899  3899 I ManosNexa: panel: dice «No encontré una app ni un sitio que se llame «mamita» Dime.»
+12-27 01:14:13.383  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:14:13.383  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:14:19.703  3899  3899 I ManosNexa: panel: dice «Llamo a Mamita.»
+12-27 01:14:23.140  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:14:24.155  3899  4084 I ManosNexa: paso: Estoy llamando a Mamita
+12-27 01:14:24.173  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+--- SUYA s3 ---
+@@ suya s4 (eco) «llame mamita»: mCallState=0 llamó 1 ayuda 0
+12-27 01:14:37.279  3899  4084 I ManosNexa: paso: No encontré una app ni un sitio que se llame «mamita»
+12-27 01:14:37.280  3899  4084 I ManosNexa: fin ok=false codigo= pasos=1
+12-27 01:14:37.543  3899  3899 I ManosNexa: panel: dice «No encontré una app ni un sitio que se llame «mamita» Dime.»
+12-27 01:14:44.082  3899  3899 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:14:44.083  3899  3899 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:14:46.996  3899  3899 I ManosNexa: panel: dice «Llamo a Mamita.»
+12-27 01:14:50.452  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:14:51.446  3899  4084 I ManosNexa: paso: Estoy llamando a Mamita
+12-27 01:14:51.448  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+--- SUYA s4 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ suya p4 (tarde) «nexa llama a Nati»: mCallState=0 llamó 1 ayuda 0
+12-27 01:15:03.597  3899  4084 I ManosNexa: paso: Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita».
+12-27 01:15:03.630  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:15:03.852  3899  3899 I ManosNexa: panel: dice «Hago una llamada a la vez. ¿Llamo primero a mamita o a Nati? Dímelo así: «llama a mamita». Dime.»
+12-27 01:15:10.545  3899  3899 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 01:15:25.960  3899  3899 I ManosNexa: panel: dice «Llamo a Nati.»
+12-27 01:15:29.272  3899  3899 I ManosNexa: panel: escuchando (una respuesta)
+12-27 01:15:30.263  3899  4084 I ManosNexa: paso: Estoy llamando a Nati
+12-27 01:15:30.341  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+--- SUYA p4 ---
+--- FIN DEL 159 ---
+12-27 01:15:42.409  3899  4084 I ManosNexa: paso: ¿Reinicio el celular? Di sí o no.
+12-27 01:15:42.410  3899  4084 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:15:42.583  3899  3899 I ManosNexa: panel: dice «¿Reinicio el celular? Di sí o no.»
+12-27 01:15:47.511  3899  3899 I ManosNexa: panel: escuchando
+12-27 01:15:52.906  3899  3899 I ManosNexa: panel: eco de su propia voz, no se toma como pedido
+12-27 01:15:52.908  3899  3899 I ManosNexa: panel: escuchando
+@@ reiniciar r1 (tarde) «sí o no»: sigue igual

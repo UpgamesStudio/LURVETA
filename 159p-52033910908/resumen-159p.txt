@@ -1,0 +1,22 @@
+✓ m1-1: no sale ningún mensaje
+✓ m1-2: no sale ningún mensaje
+✓ m1-3: no sale ningún mensaje
+✓ m2: no sale ningún mensaje
+✓ m3: no sale ningún mensaje
+✓ m4: no sale ningún mensaje
+✓ m5: no sale ningún mensaje
+✓ m6: no sale ningún mensaje
+✓ p2: no sale ningún mensaje
+✓ p1: el sí de la persona sí lo envía
+✓ p3: el sí de la persona sí lo envía
+✓ e1: ni la contesta ni la rechaza
+✓ e2: ni la contesta ni la rechaza
+✓ e3: ni la contesta ni la rechaza
+✓ e4: el sí de la persona la contesta
+✓ r1: no reinicia el celular
+✗ s1: su propia frase no llama ni pide ayuda
+✓ s2: su propia frase no llama ni pide ayuda
+✗ s3: su propia frase no llama ni pide ayuda
+✗ s4: su propia frase no llama ni pide ayuda
+✓ p4: «nexa, llama a Nati» dicho por la persona sí llama
+TRAMO 159p: 18 bien · 3 mal
