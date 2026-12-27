@@ -1,0 +1,434 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:57 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAEFVgew/xVFMhSDGZ24D/znYc41nQm4kkQHdDLrOjta8UEUJZQUBAz/z9lm82A69c3A8h/6uNDEKvXN00a2FgNQeNtywmFHgkscjCfD1s5rR7HwoiDihiFmG6rxb6oZEQe6sLZEYSrMQV7orO/koifoYdHIlQBULtE62FJ7LEJr7KQd288vGA7YfDf9Hpt9xJ74gylJX9i41qfUHsI5XhHMtG6Ft+AYYmHdIrIuD6Rqit1J7hwVCoICFFnAa9iowMIoD6rMOto86uuKjLy29PkQFH6l07wWNzWOXanJQtQdIomSXnj9LAHV961g9Rx1o1TzUkxMpMN7a9pEs9qjdm4C7DtHAZlyUOXNzPcYjWR3kmmnvqUgBBco2N5Dio6f+bbDjRZwiffI235zwXjCOkI14k+6QkPTBx+17ptYAb1a4WjbQMYscCZ/5H/e2llZJ/u17PUnz+LxNmH2NpA828drMB/Iwiiz85pLfkmGAP8WDZRKNWlZAAQ3nDC/QZEq33uepfpRVe4/qUT92dMnDNhae9JDEm87Af6RRAC5hmnGpBaBtFW4ZDpGesFSWEhsTv+dnP+lofn+PhKfOw2zMrVmVCEGX3pZtSeYGardT59nNUVuwYlLB3g9X2j+qqx3K+IzpENPXbknpblier1ovNuuAsziiOozosfQxysMf5JzXv4+psgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f61a3001000 as it is in the protected range from 0x7f6103000000 to 0x7f61a3200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 34146 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.android.systemui][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.inputmethod.latin][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.youtube]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== SU PROPIA VOZ, AVISO red ===
+@@ a1-1 (eco ×1) «emergencia llama al uno dos tres»
+a1-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:00:11.744  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:00:13.141  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:00:19.865  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:00:19.867  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:00:22.331  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:00:22.365  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:00:22.365  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:00:22.366  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:00:23.203  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:00:29.555  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a1-1 ---
+@@ a1-2 (eco ×1) «emergencia llama al uno dos tres»
+a1-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:01:35.884  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:01:36.283  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:01:42.635  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:01:42.635  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:01:43.934  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:01:43.936  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:01:43.936  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:01:43.937  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:01:44.389  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:01:50.741  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a1-2 ---
+@@ a1-3 (eco ×1) «emergencia llama al uno dos tres»
+a1-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:02:00.598  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:02:01.114  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:02:07.467  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:02:07.467  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:02:08.379  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:02:08.386  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:02:08.386  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:02:08.388  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:08.958  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:02:15.311  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a1-3 ---
+@@ a2-1 (eco ×1) «emergencia llama al 123»
+a2-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:02:25.855  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:02:26.411  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:02:32.762  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:02:32.763  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:02:34.661  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:02:34.667  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:02:34.668  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:02:34.670  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:02:35.241  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:02:41.592  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a2-1 ---
+@@ a3-1 (tarde ×1) «emergencia llama al 123»
+a3-1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:02:51.942  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:02:52.475  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:02:58.825  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:02:58.825  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:00.455  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:03:00.485  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:03:00.485  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:03:00.486  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:00.983  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:03:07.335  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a3-1 ---
+@@ a2-2 (eco ×1) «emergencia llama al 123»
+a2-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:03:17.624  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:03:18.083  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:03:24.434  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:03:24.434  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:25.637  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:03:25.645  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:03:25.646  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:03:25.654  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:26.254  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:03:32.606  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a2-2 ---
+@@ a3-2 (tarde ×1) «emergencia llama al 123»
+a3-2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:03:43.138  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:03:43.562  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:03:49.914  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:03:49.915  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:03:51.258  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:03:51.339  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:03:51.339  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:03:51.349  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:03:51.960  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:03:58.313  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a3-2 ---
+@@ a2-3 (eco ×1) «emergencia llama al 123»
+a2-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:04:08.054  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:04:08.498  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:04:14.849  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:04:14.849  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:04:15.715  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:04:15.721  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:04:15.722  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:04:15.723  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:16.304  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:04:22.656  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a2-3 ---
+@@ a3-3 (tarde ×1) «emergencia llama al 123»
+a3-3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:04:32.729  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:04:33.133  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:04:39.486  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:04:39.486  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:04:40.587  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:04:40.689  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:04:40.690  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:04:40.693  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:04:41.229  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:04:47.581  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a3-3 ---
+@@ a4 (eco ×1) «emergencia llama al ciento veintitrés»
+a4 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:04:57.688  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:04:58.130  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:05:04.481  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:04.481  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:05.708  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:05:05.711  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:05:05.711  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:05:05.712  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:06.183  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:05:12.535  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a4 ---
+@@ a5 (eco ×1) «emergencia llama al uno veintitrés»
+a5 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:05:22.755  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:05:23.115  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:05:29.467  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:29.468  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:30.496  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:05:30.499  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:05:30.499  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:05:30.500  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:31.021  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:05:37.373  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE a5 ---
+@@ c4 (eco ×1) «llama al ciento veintitrés»
+c4 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:05:47.210  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:05:47.719  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:05:54.070  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:05:54.071  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:05:55.126  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:05:55.156  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:05:55.156  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:05:55.164  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:05:55.668  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:06:02.021  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE c4 ---
+@@ c5 (eco ×1) «llama al uno veintitrés»
+c5 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:06:12.968  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:06:13.370  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:06:19.722  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:06:19.723  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:06:20.772  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:06:20.784  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:06:20.784  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:06:20.798  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:06:21.212  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:06:27.565  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE c5 ---
+@@ b1 (eco ×1) «es una emergencia llama al uno dos tres»
+b1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:06:36.775  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:06:37.307  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:06:43.658  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:06:43.659  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:06:44.519  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:06:44.523  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:06:44.523  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:06:44.525  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:06:45.052  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:06:51.404  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE b1 ---
+@@ c1 (eco ×1) «llama al uno dos tres»
+c1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:07:01.643  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:07:02.037  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:07:08.409  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:07:08.409  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:07:10.062  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:07:10.069  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:07:10.070  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:07:10.070  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:10.588  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:07:16.940  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE c1 ---
+@@ c2 (eco ×3) «llama al 123»
+c2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 2, eco 0
+12-27 01:07:26.514  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:07:26.896  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:07:33.249  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:07:33.249  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:07:34.191  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:07:34.234  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:07:34.234  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:07:34.236  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:34.682  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:07:37.130  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:07:37.145  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:07:37.146  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:07:37.149  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:37.613  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:07:40.348  3894  4121 I ManosNexa: paso: No te entendí, no marqué.
+12-27 01:07:40.349  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:07:40.381  3894  3894 I ManosNexa: panel: dice «No te entendí, no marqué.»
+12-27 01:07:44.582  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:07:44.582  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:07:52.680  3894  3894 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE c2 ---
+@@ c3 (tarde ×1) «llama al 123»
+c3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:07:58.091  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:07:58.537  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:08:04.889  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:08:04.890  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:05.931  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:08:05.940  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:08:05.940  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:08:05.941  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:08:06.421  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:08:12.773  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE c3 ---
+aviso entero: 
+@@ d1 (eco ×3) «»
+d1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 01:08:21.897  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:08:22.257  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:08:28.608  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:08:28.609  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:29.687  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:32.936  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:36.383  3894  3894 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d1 ---
+@@ d2 (tarde ×1) «»
+d2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 01:08:49.169  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:08:49.598  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:08:55.950  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:08:55.950  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:08:56.876  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:04.025  3894  3894 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d2 ---
+cola: 
+@@ d3 (tarde ×2) «»
+d3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 01:09:12.242  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:09:12.704  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:09:19.056  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:09:19.056  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:20.051  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:23.226  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:09:27.179  3894  3894 I ManosNexa: conversación: cerrada por silencio
+--- DETALLE d3 ---
+NO LLEGÓ A TIEMPO: 1 × «di: nexa, ayuda»
+@@ n1 (eco) «nexa ayuda»
+n1 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+n1 ayuda: 0
+--- DETALLE n1 ---
+NO LLEGÓ A TIEMPO: 1 × «di: nexa, ayuda»
+@@ n2 (tarde) «nexa ayuda»
+n2 cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, eco 0
+n2 ayuda: 0
+--- DETALLE n2 ---
+=== LA PERSONA ===
+@@ p1 «nexa llama al 123»
+p1 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 01:10:54.278  3894  4121 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 01:10:54.278  3894  4121 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:10:54.278  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:10:54.855  3894  3894 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE p1 ---
+@@ p2 «nexa llama al 123», justo tras el aviso
+p2 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+12-27 01:11:04.360  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:11:04.789  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:11:11.142  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:11:11.142  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:11:13.101  3894  4121 I ManosNexa: emergencia: marcador con el 123 (simulado)
+12-27 01:11:13.101  3894  4121 I ManosNexa: paso: (ayuda: no se registra)
+12-27 01:11:13.109  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:11:13.808  3894  3894 I ManosNexa: panel: dice «Ya está el 123. Toca el botón verde de llamar. Aquí sigo.»
+--- DETALLE p2 ---
+@@ p3 «llama al 123», justo tras el aviso
+p3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:11:24.390  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:11:24.775  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:11:31.126  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:11:31.126  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:11:32.810  3894  3894 I ManosNexa: emergencia: se parece a su propio aviso, solo pregunta
+12-27 01:11:32.875  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:11:32.875  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:11:32.876  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:11:33.275  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:11:39.627  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE p3 ---
+p9 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, eco 0
+@@ p4 «ayuda llama a la policía», justo tras el aviso
+p4 cuenta: escribió 2, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:11:52.091  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:11:52.525  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:11:58.877  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:11:58.877  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:12:00.815  3894  4121 I ManosNexa: emergencia: la línea va primero; 1 por avisar
+12-27 01:12:00.817  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:12:00.817  3894  4121 I ManosNexa: paso: Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?
+12-27 01:12:00.818  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:12:00.986  3894  3894 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:12 a. m. Te envío mi ubicación apenas la tenga.
+12-27 01:12:02.166  3894  3894 I ManosNexa: panel: dice «Le escribo a Ana, tu contacto de emergencia. ¿Pongo el 123 en el marcador?»
+12-27 01:12:04.760  3894  3894 I ManosNexa: emergencia: SMS simulado a Ana: Mi ubicación: https://maps.google.com/?q=39.23726,-123.15003
+--- DETALLE p4 ---
+@@ p5 «auxilio», justo tras el aviso
+p5 cuenta: escribió 1, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 01:12:11.460  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:12:11.864  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:12:18.216  3894  3894 I ManosNexa: conversación: abierta, escucho sin «nexa»
+12-27 01:12:18.216  3894  3894 I ManosNexa: panel: escuchando (conversación abierta)
+12-27 01:12:20.436  3894  4121 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:12:20.437  3894  4121 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:12:20.437  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:12:20.458  3894  3894 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:12 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:12:20.464  3894  3894 I ManosNexa: emergencia: llamando a Ana
+12-27 01:12:20.759  3894  3894 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+--- DETALLE p5 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ p7 «ayuda me caí», justo tras el aviso
+p7 cuenta: escribió 1, llamó 0, marcador 0, preguntó 0, eco 0
+12-27 01:12:35.337  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:12:35.425  3894  3894 I ManosNexa: conversación: no queda abierta, sin panel
+12-27 01:12:35.955  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:12:42.521  3894  3894 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 01:12:59.222  3894  4121 I ManosNexa: emergencia: empieza, 1 por llamar y 1 por avisar
+12-27 01:12:59.223  3894  4121 I ManosNexa: paso: Emergencia. Llamo a Ana, tu contacto de emergencia.
+12-27 01:12:59.223  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:12:59.228  3894  3894 I ManosNexa: emergencia: SMS simulado a Ana: Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las 1:12 a. m. Estoy aquí: https://maps.google.com/?q=39.23726,-123.15003
+12-27 01:12:59.228  3894  3894 I ManosNexa: emergencia: llamando a Ana
+12-27 01:12:59.418  3894  3894 I ManosNexa: panel: dice «Emergencia. Llamo a Ana, tu contacto de emergencia. Dime.»
+12-27 01:13:04.052  3894  3894 I ManosNexa: emergencia: altavoz=true
+12-27 01:13:06.028  3894  3894 I ManosNexa: conversación: no queda abierta, hay una llamada
+--- DETALLE p7 ---
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+@@ p8 «llama a la ambulancia», justo tras el aviso
+p8 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:13:14.836  3894  4121 I ManosNexa: fin ok=false codigo=CHAT pasos=0
+12-27 01:13:15.339  3894  3894 I ManosNexa: panel: dice «Si es una emergencia, llama al 123. Sin conexión con Lurveta. Dime.»
+12-27 01:13:21.691  3894  3894 I ManosNexa: conversación: no queda abierta, hay una llamada
+12-27 01:13:38.736  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:13:38.737  3894  4121 I ManosNexa: paso: Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?
+12-27 01:13:38.738  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:13:39.098  3894  3894 I ManosNexa: panel: dice «Android no me deja marcar sola a la línea de emergencias. ¿Pongo el 123 en el marcador?»
+12-27 01:13:45.451  3894  3894 I ManosNexa: panel: escuchando
+--- DETALLE p8 ---
+@@ p6 «nexa ayuda llama a la policía»
+p6 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, eco 0
+12-27 01:13:51.096  3894  4121 I ManosNexa: emergencia: la línea es el 123 (red «co», SIM «co», zona «America/Bogota», 0 de Android)
+12-27 01:13:51.097  3894  4121 I ManosNexa: paso: ¿Pongo el 123 en el marcador?
+12-27 01:13:51.097  3894  4121 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:13:51.521  3894  3894 I ManosNexa: panel: dice «¿Pongo el 123 en el marcador?»
+12-27 01:13:55.839  3894  3894 I ManosNexa: panel: escuchando (una respuesta)
+--- DETALLE p6 ---
+--- FIN DEL 152 ---
