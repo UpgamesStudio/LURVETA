@@ -28,6 +28,10 @@ public final class EcoAyudaPrueba {
         EcoAyuda.olvida(); EcoAyuda.dijo(sin + " Tu sesión terminó.", 0); EcoAyuda.callo(100);
         for (String e : new String[] { "llama al número de emergencias", "emergencia llama al número de emergencias de tu país", "número de emergencias" }) ok("sin número: «" + e + "»", EcoAyuda.es(e, 4000));
         for (String v : deVerdad) ok("sin número, «" + v + "» pasa", !EcoAyuda.es(v, 4000));
+        // Oído con palabras o con cifras, enseguida o tarde: siempre se ataja (antes «ciento veintitrés» dejaba el número puesto)
+        for (String d : new String[] { n + " No hay internet.", "Si es una emergencia en Colombia, llama al 123.", "¿Me caí? Si es una emergencia, llama también al 123." }) for (long t : new long[] { 200, 3300, 9000, 14900 })
+            for (String e : new String[] { "llama al ciento veintitrés", "llama al uno veintitrés", "emergencia llama al uno dos tres", "llama al uno dos tres", "llama al 1 2 3", "llama al 123", "al uno dos tres" }) { if (d.contains("también") && !e.startsWith("al")) continue; EcoAyuda.olvida(); EcoAyuda.dijo(d, 0); EcoAyuda.callo(100); ok("«" + e + "» a los " + t + " ms no pone el número", EcoAyuda.pideAyuda(e, 100 + t)); }
+        for (String v : new String[] { "ayuda, me caí", "ayúdame", "ayuda", "nexa, ayuda" }) { EcoAyuda.olvida(); EcoAyuda.dijo(n + " No hay internet.", 0); EcoAyuda.callo(100); ok("«" + v + "» encima del aviso", !EcoAyuda.pideAyuda(v, 300)); }
         // La pregunta del marcador y lo demás que nombra el número
         EcoAyuda.olvida(); EcoAyuda.dijo("¿Pongo el 123 en el marcador?", 0); EcoAyuda.callo(100);
         for (String e : new String[] { "pongo el 123 en el marcador", "pongo el uno dos tres", "el 123 en el marcador" }) ok("la pregunta oída de vuelta: «" + e + "»", EcoAyuda.es(e, 4000) && EcoAyuda.esLaPregunta(e));

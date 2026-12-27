@@ -709,6 +709,8 @@ final class Ordenes {
             if (hondo == 0) texto = Varias.porSuNombre(texto);
             String ya = hondo == 0 && texto != null ? Varias.linea(texto) : null; if (ya != null) return ya;
             ya = hondo == 0 && texto != null ? Varias.llamaPorPeligro(texto) : null; if (ya != null) return ya;
+            // 0.7.1: «¿me puedes ayudar?» y «quiero ayudar», sin la cortesía, quedaban en «ayuda», y llamaba a los contactos
+            if (hondo == 0 && texto != null && llano(texto).replaceAll("[^a-zñ ]", " ").replaceAll(" +", " ").trim().matches("(?:(?:nexa|oye|hola|por favor|porfa|y|entonces) )*(?:(?:me |nos |te |les )?(?:pued|podr|quier|quis|sab|vas a|va a)[a-z]* (?:(?:me|nos) )?|vamos a |(?:me|nos) )?ayudar(?:me|nos|te|les)?(?: (?:por favor|porfa|nexa|hoy|ahora|en algo|con algo|mas))*")) return null;
             texto = Varias.comun(Varias.despertador(texto));
             String p = Varias.silencio(texto);
             if (p == null) p = Negacion.entender(texto, hondo > 0);
@@ -854,6 +856,8 @@ final class Ordenes {
         Matcher sos = SOS.matcher(todo);
         String aQuien = sos.matches() && sos.group(1) != null ? Varias.soloElNombre(original.substring(sos.start(1), sos.end(1)).trim()) : "";
         if (sos.matches()) return "[" + (aQuien.isEmpty() ? paso("emergencia") : paso("emergencia", "contacto", aQuien)) + "]";
+        // 0.7.1: «ayuda, me caí» es lo mismo que «ayuda»; «ayúdame» sola se pregunta. Si además cuenta un peligro («…no respira»), va la línea, como siempre
+        int socorro = Varias.peligro(texto) != null ? 0 : Socorro.nivel(todo); if (socorro > 0) return "[" + (socorro == 2 ? paso("emergencia") : paso("emergencia", "modo", "pregunta")) + "]";
         // 0.6, punto 41: «responde mis mensajes mientras estoy en el gym», «ya volví», «Nati es mi hermana». La frase va entera
         // 0.7, lámina 13-5: el horario y el trato para cada quien
         String trato = Trato.entender(original, relojDePrueba > 0 ? relojDePrueba : System.currentTimeMillis(), zonaDePrueba != null ? zonaDePrueba : java.util.TimeZone.getDefault());

@@ -488,6 +488,16 @@ final class EmergenciaNexa {
         catch (Exception e) { return false; }
     }
 
+    /** 0.7.1: «ayúdame» sola, dicho encima de otra cosa. */
+    void preguntaSiEs() {
+        s.preguntarEnVoz("¿Es una emergencia?", dicho -> {
+            String l = Limites.deVerdad(Parecido.llano(dicho)).trim(); if (l.isEmpty() || Callar.cancela(dicho)) return;
+            if (siMarca(l) && (l.startsWith("si") || Ordenes.entender(dicho) == null)) { s.pedirDeVoz("ayuda"); return; }
+            if (l.matches(NO_MARCA) && !Socorro.duda(l) && Socorro.cual(dicho) == 0) { s.decirEnVoz("Listo."); return; }
+            s.pedirDeVoz(dicho);
+        });
+    }
+
     // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
     void ofrecerLinea(String antes) { ofrecerLinea(antes, false); }
 

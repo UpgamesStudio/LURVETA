@@ -81,7 +81,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     // Solo la última frase de una lectura avisa a la página (id «<lectura>#fin»)
     private void finDeFrase(String id) {
         if (id == null || !id.endsWith("#fin")) return;
-        EcoAyuda.callo(android.os.SystemClock.uptimeMillis());
+        VozPropia.callo(android.os.SystemClock.uptimeMillis());
         String lectura = id.substring(0, id.length() - 4);
         if (lectura.matches("[a-z0-9]{1,16}")) avisar("voz-fin", dato("id", lectura));
     }
@@ -94,8 +94,9 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     public void hablar(String texto, String id) {
         final String lectura = id != null && id.matches("[a-z0-9]{1,16}") ? id : "x";
         if (!vozLista || texto == null || texto.trim().isEmpty()) { avisar("voz-fin", dato("id", lectura)); return; }
+        texto = VozPropia.segura(texto);
         ArrayList<String> frases = partir(texto.length() > 6000 ? texto.substring(0, 6000) : texto);
-        tts.stop(); EcoAyuda.dijo(texto, android.os.SystemClock.uptimeMillis());
+        tts.stop(); VozPropia.dijo(texto, android.os.SystemClock.uptimeMillis());
         for (int i = 0; i < frases.size(); i++) {
             boolean ultima = i == frases.size() - 1;
             tts.speak(frases.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), lectura + (ultima ? "#fin" : "#" + i));
@@ -125,7 +126,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     }
 
     @JavascriptInterface
-    public void callar() { if (vozLista) tts.stop(); EcoAyuda.callo(android.os.SystemClock.uptimeMillis()); }
+    public void callar() { if (vozLista) tts.stop(); VozPropia.callo(android.os.SystemClock.uptimeMillis()); }
 
     // ── Dictado ────────────────────────────────────────────────────────────────
     @JavascriptInterface
@@ -200,6 +201,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
     }
 
     private class Oyente implements RecognitionListener {
+        private int ecos;
         private String mejor(Bundle b) {
             ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0);
@@ -226,8 +228,9 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         }
         @Override public void onResults(Bundle results) {
             escuchando = false;
-            tono(false);
             String oyo = mejor(results); long ya = android.os.SystemClock.uptimeMillis();
+            if (VozPropia.es(oyo, ya) || VozPropia.colaPrimera(oyo)) { Registro.i("VozNexa", "oído: eco de su propia voz, no se toma como pedido"); if (++ecos < 3) { empezar(); return; } tono(false); avisar("oido-error", dato("codigo", "silencio")); return; }
+            ecos = 0; tono(false);
             if (EcoAyuda.pideAyuda(oyo, ya)) { Registro.i("VozNexa", "oído: se parece a su propio aviso de emergencia, solo se pregunta"); EcoAyuda.marca(oyo, ya); }
             avisar("oido-final", dato("texto", oyo));
         }

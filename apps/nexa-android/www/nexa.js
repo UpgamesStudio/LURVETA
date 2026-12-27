@@ -697,7 +697,7 @@
           // Detenida de palabra: lo dice y sigue oyendo, para que «envíalo» o un cambio no necesiten tocar nada
           const aqui = pan;
           pan.oido.estado('habla');
-          di('Espero. Di «envíalo», o qué cambio.').then(() => { if (pan === aqui && escena.actual === aqui && sal.fase !== 'cuenta' && sal.fase !== 'enviada') oyeEspera(true); });
+          di('Espero. ¿Qué cambio?').then(() => { if (pan === aqui && escena.actual === aqui && sal.fase !== 'cuenta' && sal.fase !== 'enviada') oyeEspera(true); });
         }
         return true;
       };
@@ -1313,7 +1313,7 @@
       nueva: confirmarNueva, lurveta: () => abrirWeb('/'), salir: () => cerrarSesion(''),
     });
     // Lo que tiene pantalla propia va con el mismo renglón de «Empezar conversación nueva»
-    const primero = p.nodo.querySelector('.ob-va');
+    const van = p.nodo.querySelectorAll('.ob-va'), primero = van[T && T.manoOs && T.manoOs() && T.inicioOs && T.inicioOs() ? 1 : 0];      // «Realidad aumentada» se queda junto a «Lurveta OS como inicio»
     if (primero && T) {
       const va = (txt, al) => { const b = h('button', { type: 'button', class: 'ob-va', onclick: al }, O.maqueta.linea(19, txt, { p: 500, tag: 'span' }), O.icono('flecha', 24, 1.8)); b.style.setProperty('--sep', '0px'); return b; };
       primero.after(

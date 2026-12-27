@@ -36,6 +36,21 @@ final class Socorro {
     /** ¿Nombra la línea o un servicio, o solo cuenta que hay peligro? */
     static boolean nombra(String texto) { return NOMBRA.matcher(llano(texto)).find(); }
     static int cual(String texto) { return NOMBRA.matcher(llano(texto)).find() || texto != null && Varias.peligro(texto) != null ? cual(texto, Ordenes.entender(texto)) : 0; }      // casi ninguna frase lo nombra: no se entiende dos veces
+    // ── «Ayuda, me caí» y «ayúdame» (0.7.1) ──────────────────────────────────────────────────────────────────────
+    private static final String ANTES_DE = "(?:(?:nexa|oye|ey|hey|ay|uy|dios|dios mio|por favor|porfa|porfavor|que|es que|creo que|rapido|ya|pronto|y|se) )*", TRAS = "(?: (?:nexa|por favor|porfa|porfavor|ya|ya mismo|rapido|urgente|pronto|ahora|de una|aqui|aca|ay|dios mio))*",
+        CLAMA = "(?:ayuda|auxilio|socorro|emergencia)", PIDE = "(?:ayud(?:ame|eme|enme|anos|enos|emen)|(?:necesito|necesitamos) (?:tu |su )?ayuda|que alguien me ayude)",
+        QUIEN = "(?:mi |el |la |un |una )(?:mama|mamita|mami|papa|papito|papi|madre|padre|hij[oa]|hijit[oa]|bebe|bebit[oa]|nin[oa]|abuel[oa]|abuelit[oa]|niet[oa]|herman[oa]|herman?it[oa]|ti[oa]|prim[oa]|sobrin[oa]|espos[oa]|marido|mujer|novi[oa]|pareja|suegr[oa]|amig[oa]|vecin[oa]|senora?|viejit[oa])",
+        DONDE = "(?: (?:en|por|de|del|desde|al|a|contra) (?:(?:la|el|las|los|mi|un|una) )?(?:bano|ducha|tina|escaleras?|escalon(?:es)?|gradas?|cama|silla|mesa|cocina|sala|cuarto|pieza|patio|calle|anden|acera|casa|moto|bicicleta|bici|cicla|techo|tejado|arbol|piso|suelo|via|carretera|parque|terraza|balcon|hueco|caballo|jardin|garaje|puerta|pared))",
+        DURO = "(?: (?:muy |bien |re )?(?:duro|feo|fuerte|horrible))",
+        CAIDA = "(?:(?:acabo de caerme|me acabo de caer|(?:yo )?me (?:cai|resbale|desmaye|desplome|accidente|golpee|lastime|heri|fracture|atropellaron)|nos (?:caimos|accidentamos|chocamos|atropellaron)|" + QUIEN + " se (?:cayo|resbalo|desmayo|desplomo|accidento|golpeo|lastimo|hirio|fracturo)|se (?:cayo|desmayo|desplomo|accidento) " + QUIEN + "|(?:tuve|tuvimos|hubo) un accidente)" + DURO + "?" + DONDE + "{0,2}" + DURO + "?(?: (?:y )?(?:me duele(?: mucho)?|estoy sol[oa]|estoy herid[oa]))?)",
+        RARO = "(?:(?:me siento|estoy) (?:muy |re |bien )?(?:mal|maread[oa]|debil|herid[oa]|atrapad[oa]|encerrad[oa]|en peligro)|me duele (?:mucho )?(?:el pecho|el corazon|la cabeza|el brazo|la pierna|la espalda|la barriga|el estomago)(?: mucho)?)";
+    private static final java.util.regex.Pattern PASO_ALGO = java.util.regex.Pattern.compile("^" + ANTES_DE + "(?:(?:" + CLAMA + "|" + PIDE + ")" + TRAS + " " + ANTES_DE + ")+" + CAIDA + TRAS + "(?: " + ANTES_DE + "(?:" + CLAMA + "|" + PIDE + ")" + TRAS + ")*$|^" + ANTES_DE + CAIDA + TRAS + "(?: " + ANTES_DE + "(?:" + CLAMA + "|" + PIDE + ")" + TRAS + ")+$"),
+        A_GRITOS = java.util.regex.Pattern.compile("^" + ANTES_DE + "(?:ayuda|auxilio|socorro)" + TRAS + "(?: (?:ayuda|auxilio|socorro)" + TRAS + ")+$"),
+        SOLA = java.util.regex.Pattern.compile("^" + ANTES_DE + "(?:" + PIDE + TRAS + "(?: " + ANTES_DE + "(?:" + CLAMA + "|" + PIDE + ")" + TRAS + ")*(?: " + ANTES_DE + RARO + ")?|" + CLAMA + TRAS + "(?: " + ANTES_DE + PIDE + TRAS + ")+|" + CLAMA + TRAS + " " + ANTES_DE + RARO + ")" + TRAS + "$");
+    /** 2: «ayuda, me caí», «ayúdenme, mi mamá se cayó»: es pedir ayuda, igual que «ayuda» a secas. 1: «ayúdame» sola, «ayuda, me siento mal»: hay que
+     *  preguntar «¿Es una emergencia?». 0: «ayúdame con la tarea», «ayuda, me caí de la risa» y todo lo demás. */
+    static int nivel(String texto) { String l = llano(texto); return l.length() > 160 ? 0 : A_GRITOS.matcher(l).matches() || PASO_ALGO.matcher(l).matches() ? 2 : SOLA.matcher(l).matches() ? 1 : 0; }
+
     /** Lo que no espera: pedir ayuda o pedir la línea de emergencias. */
     static boolean urgente(String texto) { return Ordenes.esEmergencia(texto) || cual(texto) > 0; }
 

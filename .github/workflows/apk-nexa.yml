@@ -34,6 +34,14 @@ on:
         description: 'Qué trae esta versión (se muestra en la app, máximo 300 caracteres)'
         type: string
         default: ''
+      apk_de:
+        description: 'Publicar el MISMO archivo de una ejecución de «APK Nexa» que ya se probó: su número. Así no se compila otra vez'
+        type: string
+        default: ''
+      sha256:
+        description: 'El SHA-256 del archivo que se probó (obligatorio con apk_de)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -46,6 +54,7 @@ concurrency:
 jobs:
   interfaz:
     name: Interfaz (navegador, API simulada)
+    if: ${{ !inputs.apk_de }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,7 +70,7 @@ jobs:
       - name: Órdenes directas y nombres parecidos (sin Android)
         run: |
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Apoyo.java $J/ApoyoRaices.java $J/AyudaPatrones.java $J/AyudaLee.java $J/AyudaCaso.java $J/LineasPais.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Socorro.java $J/EcoAyuda.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/AvisosLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java $J/Negacion.java $J/Varias.java $J/Oferta.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Apoyo.java $J/ApoyoRaices.java $J/AyudaPatrones.java $J/AyudaLee.java $J/AyudaCaso.java $J/LineasPais.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Socorro.java $J/EcoAyuda.java $J/VozPropia.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/AvisosLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java $J/Negacion.java $J/Varias.java $J/Oferta.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NegacionPrueba
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba
@@ -90,6 +99,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreacionesPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CreadorPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OfertaPrueba $J
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.VozPropiaPrueba .
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LuegoPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.DiaPrueba
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.PasePrueba
@@ -233,7 +243,7 @@ jobs:
         run: |
           G=apps/nexa-android/android/app/build.gradle; T="$ANDROID_HOME/build-tools/36.0.0"
           huella() { "$T/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256 digest' | sed 's/.*: //'; }
-          for a in Nexa.apk Nexa-publica.apk; do echo "$a: $(huella "$RUNNER_TEMP/$a")"; done
+          for a in Nexa.apk Nexa-publica.apk; do echo "$a: firma $(huella "$RUNNER_TEMP/$a") · SHA-256 $(sha256sum "$RUNNER_TEMP/$a" | cut -d' ' -f1) · $(stat -c %s "$RUNNER_TEMP/$a") bytes"; done
           # La pública nunca lleva la firma de la de prueba
           if [ "$(huella "$RUNNER_TEMP/Nexa.apk")" = "$(huella "$RUNNER_TEMP/Nexa-publica.apk")" ] && [ -f "$RUNNER_TEMP/firma-fija" ]; then echo "::error::La pública salió con la firma de la versión de prueba"; exit 1; fi
           if [ ! -f "$RUNNER_TEMP/firma-fija" ]; then echo "Sin firma fija: son de prueba y no se pueden publicar"; exit 0; fi
@@ -268,3 +278,61 @@ jobs:
           case "$NEXA_CANAL" in prueba) A=Nexa.apk F=firma-fija ;; publica) A=Nexa-publica.apk F=firma-publica-fija ;; *) echo "::error::Canal desconocido: no se publica"; exit 1 ;; esac
           if [ ! -f "$RUNNER_TEMP/$F" ]; then echo "::error::Esta APK no salió con su firma fija: no se publica"; exit 1; fi
           node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/$A" apps/nexa-android/android/app/build.gradle "$CAMBIOS"
+
+  # El mismo archivo que se probó, sin compilar otro: dos compilaciones del mismo código no dan el mismo archivo
+  publicar-probada:
+    name: Publicar la APK probada
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar && inputs.apk_de }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      NEXA_CANAL: ${{ inputs.canal }}
+      RUN: ${{ inputs.apk_de }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Esa ejecución terminó bien
+        id: probada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$RUN" in ''|*[!0-9]*) echo "::error::apk_de es solo el número de la ejecución"; exit 1 ;; esac
+          D="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[.path, .conclusion, .head_repository.full_name, .head_sha] | join(" ")')"; echo "Ejecución $RUN: $D"
+          read -r RUTA FIN REPO SHA <<< "$D"
+          [ "${RUTA%%@*}" = ".github/workflows/apk-nexa.yml" ] && [ "$FIN" = success ] && [ "$REPO" = "$GITHUB_REPOSITORY" ] || { echo "::error::Tiene que ser una ejecución de «APK Nexa» de este repositorio que haya terminado bien"; exit 1; }
+          case "$NEXA_CANAL" in prueba) A=Nexa-apk ;; publica) A=Nexa-publica-apk ;; *) echo "::error::Canal desconocido"; exit 1 ;; esac
+          { echo "sha=$SHA"; echo "artefacto=$A"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ steps.probada.outputs.artefacto }}
+          path: ${{ runner.temp }}/probada
+          run-id: ${{ inputs.apk_de }}
+          github-token: ${{ github.token }}
+      - name: Es el archivo probado, con su firma y su versión
+        env:
+          ESPERADO: ${{ inputs.sha256 }}
+          SHA: ${{ steps.probada.outputs.sha }}
+        run: |
+          APK="$(find "$RUNNER_TEMP/probada" -maxdepth 1 -name '*.apk')"; [ -f "$APK" ] || { echo "::error::No hay una sola APK ahí"; exit 1; }
+          REAL="$(sha256sum "$APK" | cut -d' ' -f1)"; echo "SHA-256: $REAL"
+          [ -n "$ESPERADO" ] && [ "$REAL" = "$(echo "$ESPERADO" | tr 'A-F' 'a-f')" ] || { echo "::error::No es el archivo que se probó: no se publica"; exit 1; }
+          # La huella de cada firma es pública (va dentro de cada APK): con otra, no se instalaría encima de la que ya tiene el teléfono
+          case "$NEXA_CANAL" in prueba) F=44d3fb2b0d9f3a50c44efa4df8d9415a29e94818baba724de5fbae7ef4fcd97b ;; publica) F=d9417cdb58aca5d5900c94054ea80bc10e0e28709cefa3c57bfb4fe4fbf502aa ;; esac
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null || true
+          TIENE="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //')"; echo "Firma: $TIENE"
+          [ "$TIENE" = "$F" ] || { echo "::error::No lleva su firma fija: no se publica"; exit 1; }
+          git show "$SHA:apps/nexa-android/android/app/build.gradle" > "$RUNNER_TEMP/build.gradle"
+          node scripts/publicar-apk-nexa.js --revisar "$APK" "$RUNNER_TEMP/build.gradle" "$NEXA_CANAL"
+          cp "$APK" "$RUNNER_TEMP/la-probada.apk"
+      - name: Publicar en Lurveta
+        env:
+          NEXA_APP_PUBLICAR_CLAVE: ${{ secrets.NEXA_APP_PUBLICAR_CLAVE }}
+          CAMBIOS: ${{ inputs.cambios }}
+        run: node scripts/publicar-apk-nexa.js "$RUNNER_TEMP/la-probada.apk" "$RUNNER_TEMP/build.gradle" "$CAMBIOS"

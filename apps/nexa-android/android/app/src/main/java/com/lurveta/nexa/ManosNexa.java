@@ -1097,7 +1097,7 @@ public class ManosNexa extends AccessibilityService {
     void despertar(String orden, boolean parecida) {
         if (panel == null) return;
         // 0.7.1: «…Nexa ya no se puede usar. Si es una emergencia, llama al 123» dicho por ella misma no la despierta con una emergencia
-        if (orden != null && EcoAyuda.pideAyuda("nexa " + orden, SystemClock.uptimeMillis())) { Registro.i(TAG, "escucha: es su propio aviso de emergencia, no lo tomo"); return; }
+        if (orden != null && (EcoAyuda.pideAyuda("nexa " + orden, SystemClock.uptimeMillis()) || VozPropia.es("nexa " + orden, SystemClock.uptimeMillis()))) { Registro.i(TAG, "escucha: es su propia voz, no lo tomo"); return; }
         // 0.6.4: mientras suena un audio de un chat que Nexa puso, un «nexa» que se oiga sale de ese audio: no es una orden y
         // no se corta el audio. Solo un pedido de ayuda pasa igual (tiene su propia cuenta atrás y su «falsa alarma»)
         // En la pública, una emergencia pedida mientras algo suena en el celular tiene cuenta atrás: pudo decirla un video. Sin un «no», llama
@@ -1304,15 +1304,35 @@ public class ManosNexa extends AccessibilityService {
     /** Tocó un botón, el campo o «Cerrar»: Nexa se calla y deja de oír. */
     void apoyoCalla() { JSONObject e = espera; if (e != null && "ayuda".equals(e.optString("tipo"))) espera = null; if (panel != null) panel.callaSobre("apoyo"); }
 
+    private int porEco; private long porEcoEn;
+    /** ¿La pregunta de la línea que está puesta salió porque oyó algo igual a su propio aviso? */
+    boolean preguntoPorEco() { return porEco > 0 && emergencia != null && emergencia.preguntoLaLinea() && SystemClock.uptimeMillis() - porEcoEn < 60000; }
+    /** ¿Está puesta la pregunta «¿Es una emergencia?»? */
+    boolean preguntoSiEs() { JSONObject e = espera; return e != null && "emergencia".equals(e.optString("tipo")) && SystemClock.uptimeMillis() < esperaHasta; }
     boolean pedir(String texto) { return pedir(texto, false); }
 
     /** oidoSinClave: se oyó con la conversación abierta, sin que dijeran «nexa». */
     boolean pedir(String texto, boolean oidoSinClave) {
         if (texto == null || texto.trim().isEmpty()) return false;
         if (!BuildConfig.PUBLICA) InicioNexa.mirar(this);      // una orden escrita en la app puede ser la primera: sin mirar, «abre Lurveta OS» se buscaba como app
+        // 0.7.1: contestó a «¿Es una emergencia?». «Emergencia» a secas pudo ser la voz de Nexa preguntando: la primera vez se confirma con «¿Sí o no?»
+        if (emergencia != null && espera != null && "emergencia".equals(espera.optString("tipo"))) {
+            JSONObject q = espera; boolean aTiempo = SystemClock.uptimeMillis() < esperaHasta; espera = null; EcoAyuda.marcada(texto, SystemClock.uptimeMillis());
+            if (aTiempo) {
+                String l = Limites.deVerdad(norma(texto)); boolean sola = l.matches("(?:(?:si )?es |de )?(?:una )?emergencia"), pide = Socorro.nivel(texto) > 0 || Socorro.nivel("ayuda " + texto) == 2 || Ordenes.esEmergencia(texto) && !sola;
+                if (sola && !"2".equals(q.optString("texto")) && !ocupado) { esperar("emergencia", "si", null, null, "2"); return ordenar("[{\"tipo\":\"decir\",\"texto\":\"¿Sí o no?\"}]"); }
+                if (sola || pide || EmergenciaNexa.siMarca(l) && (l.startsWith("si") || Ordenes.entender(texto) == null)) { Registro.i(TAG, "emergencia: dijo que sí lo es"); texto = "ayuda"; }
+                else if (l.matches(EmergenciaNexa.NO_MARCA) && !Socorro.duda(l) && Socorro.cual(texto) == 0 && !ocupado) return ordenar("[{\"tipo\":\"decir\",\"texto\":\"Listo. ¿En qué te ayudo?\"}]");
+            }
+        }
         // 0.7.1: lo oyó el micrófono y se parece a su propio aviso («…llama al 123»): no se avisa ni se llama a nadie. Solo pregunta si pone el número
         if (emergencia != null && EcoAyuda.marcada(texto, SystemClock.uptimeMillis())) {
-            if (emergencia.preguntoLaLinea()) { if (!EcoAyuda.esLaPregunta(texto)) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]"); if (emergencia.insiste(true)) return true; emergencia.lineaLista(); }
+            if (emergencia.preguntoLaLinea()) {
+                // Ya preguntaba. Si la pregunta nació de otro eco, otro igual tampoco vale por un «sí»: pregunta otra vez, y a la tercera lo deja
+                if (!EcoAyuda.esLaPregunta(texto) && !preguntoPorEco()) return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"marcador\"}]");
+                if (porEco >= 2) { porEco = 0; espera = null; emergencia.lineaLista(); return ordenar("[{\"tipo\":\"decir\",\"texto\":\"No te entendí, no marqué.\"}]"); }
+            } else porEco = 0;
+            porEco++; porEcoEn = SystemClock.uptimeMillis();
             espera = null; Registro.i(TAG, "emergencia: se parece a su propio aviso, solo pregunta"); return ordenar("[{\"tipo\":\"emergencia\",\"modo\":\"linea\"}]");
         }
         // Con la ayuda ya en marcha, un «cancela» a secas (dicho un instante tarde) es la falsa alarma: no es algo para que Nexa lo piense
@@ -1327,6 +1347,11 @@ public class ManosNexa extends AccessibilityService {
             final String t = texto;
             new Thread(() -> { try { JSONObject a = new JSONArray(Ordenes.entender(t)).getJSONObject(0); String dicho = pedirAyuda(a.optString("contacto")); if (dicho == null) emergencia.ofrecerLinea("No tienes contactos de emergencia guardados."); else decirEnVoz(dicho); } catch (Exception e) { Registro.w(TAG, "emergencia: fallo", e); } }).start();
             return true;
+        }
+        // 0.7.1: «ayúdame» con Nexa ocupada tampoco hace fila: corta lo anterior y pregunta
+        if ((ocupado || mirandoDelante.get() > 0) && emergencia != null && !EmergenciaNexa.enCurso && Socorro.nivel(texto) == 1 && Socorro.cual(texto) == 0) {
+            parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "emergencia: «ayúdame» con Nexa ocupada, corta lo anterior y pregunta");
+            emergencia.preguntaSiEs(); return true;
         }
         // 0.7.0: la policía, la ambulancia, los bomberos o el 123 van antes que todo: que lo que esté haciendo, que lo que haya preguntado y que sus contactos
         int soc = emergencia == null ? 0 : Socorro.cual(texto);
@@ -1350,7 +1375,7 @@ public class ManosNexa extends AccessibilityService {
         }
         if (ocupado) return false;
         // 0.6.7: con una versión que ya no se puede usar solo se deja actualizar (y la emergencia, que va arriba y en ordenar)
-        if (ActualizarNexa.bloqueada(this) && !Ordenes.esEmergencia(texto)) {
+        if (ActualizarNexa.bloqueada(this) && !Ordenes.esEmergencia(texto) && Socorro.nivel(texto) == 0) {
             String pp = Ordenes.entender(texto);
             boolean siAlAviso = espera != null && "actualizar".equals(espera.optString("tipo")) && Limites.deVerdad(norma(texto)).matches("^(?:si|claro|dale|hazlo|ok|okay|listo|de una|adelante|instalala|actualizala|actualiza|actualizate|bueno|no|ahora no|despues|luego)\\b.{0,30}$");
             if (!siAlAviso && (pp == null || !pp.contains("\"tipo\":\"actualizar\""))) {
@@ -2703,6 +2728,7 @@ public class ManosNexa extends AccessibilityService {
                 if ("prueba".equals(modo)) return new Hecho(tipo, true, emergencia.prueba());
                 if ("falsa".equals(modo)) return new Hecho(tipo, true, emergencia.falsa());
                 if ("marcador".equals(modo)) return new Hecho(tipo, true, emergencia.marcador());
+                if ("pregunta".equals(modo)) { esperar("emergencia", "si", null, null, null); return new Hecho(tipo, true, "¿Es una emergencia?"); }      // «ayúdame» sola: con el «sí», lo mismo que «ayuda»
                 if ("linea".equals(modo)) { esperar("linea", "confirmar", null, null, null); return new Hecho(tipo, true, emergencia.preguntaDeLinea(!a.optString("antes").isEmpty() ? a.optString("antes") : a.optString("ayuda").isEmpty() ? "Android no me deja marcar sola a la línea de emergencias." : emergencia.avisaYa())); }
                 String dicho = pedirAyuda(a.optString("contacto"));
                 if (dicho != null) return new Hecho(tipo, true, dicho);

@@ -29,14 +29,18 @@ final class EcoAyuda {
 
     /** ¿Lo oído se parece a lo que Nexa acaba de decir? Quien grita ayuda o cuenta lo que le pasa nunca cuenta como eco. */
     static synchronized boolean es(String oido, long ahora) {
-        limpia(ahora); if (dichas.isEmpty() || oido == null || Socorro.grita(oido)) return false;
+        limpia(ahora); if (dichas.isEmpty() || oido == null || Socorro.grita(oido) && !contiene(oido)) return false;
         String[] a = palabras(oido); if (a.length == 0) return false;
-        int m = 99; for (Frase f : dichas) m = Math.min(m, cambios(a, f.w));
+        int m = 99; for (Frase f : dichas) m = Math.min(m, a.length > 2 && salteada(a, f.w) ? 0 : cambios(a, f.w));
         // Tal cual, es su voz. Con palabras de más, solo si son poquitas y no cuentan nada grave («…y mi papá no respira»)
         return m == 0 || m <= Math.min(2, a.length / 5) && Varias.peligro(oido) == null;
     }
     /** Lo mismo, y además pedía la emergencia: es lo único que hay que atajar. */
-    static boolean pideAyuda(String oido, long ahora) { return oido != null && es(oido, ahora) && Socorro.urgente(oido); }
+    static boolean pideAyuda(String oido, long ahora) { return oido != null && es(oido, ahora) && (Socorro.urgente(oido) || CON_NUMERO.matcher(" " + String.join(" ", palabras(oido)) + " ").find()); }
+    // «llama al ciento veintitrés»: no nombra la línea con las palabras de siempre, pero deja el número puesto
+    private static final java.util.regex.Pattern CON_NUMERO = java.util.regex.Pattern.compile(" (?:\\d{3}|[1-9] [0-9] [0-9]) ");
+    // Un trozo de cinco palabras o más, tal cual lo dijo: aunque nombre la ayuda, es su voz. Lo más corto («nexa, ayuda») siempre es de la persona
+    private static boolean contiene(String oido) { String[] a = palabras(oido); if (a.length < 5) return false; for (Frase f : dichas) if (cambios(a, f.w) == 0) return true; return false; }
 
     /** Lo oído por el micrófono de la app viaja como texto hasta la orden: aquí queda marcado para que allá solo se pregunte. */
     static synchronized void marca(String oido, long ahora) { duda = Parecido.llano(oido); dudaHasta = ahora + 5000; }
@@ -46,7 +50,7 @@ final class EcoAyuda {
     static boolean esLaPregunta(String oido) { return (" " + Parecido.llano(oido) + " ").matches(".* (?:pongo|marcador) .*") && !Socorro.grita(oido); }
 
     // Palabras que hay que cambiar, quitar o poner para que lo oído quede dentro de la frase, en cualquier parte de ella
-    private static int cambios(String[] a, String[] f) {
+    static int cambios(String[] a, String[] f) {
         int[] v = new int[f.length + 1];
         for (int i = 1; i <= a.length; i++) {
             int[] n = new int[f.length + 1]; n[0] = i;
@@ -54,6 +58,11 @@ final class EcoAyuda {
             v = n;
         }
         int m = Integer.MAX_VALUE; for (int x : v) m = Math.min(m, x); return m;
+    }
+    // «emergencia, llama al 123» de «Si es una emergencia en Colombia, llama al 123»: las mismas palabras, en orden, con dos o tres que no se oyeron
+    private static boolean salteada(String[] a, String[] f) {
+        for (int i = 0; i + a.length <= f.length; i++) { int k = 0, j = i; for (; j < Math.min(f.length, i + a.length + 3) && k < a.length; j++) if (suena(a[k], f[j])) k++; if (k == a.length) return true; }
+        return false;
     }
     private static boolean suena(String a, String b) {
         if (a.equals(b)) return true;
@@ -66,10 +75,10 @@ final class EcoAyuda {
         return v[v.length - 1];
     }
 
-    private static final String[][] NUMEROS = { { "ciento veinti ?tres|ciento veinte y tres", "123" }, { "ciento treinta y tres", "133" }, { "ciento noventa", "190" }, { "ciento doce", "112" }, { "ciento diez", "110" }, { "ciento cinco", "105" }, { "novecientos once", "911" },
+    private static final String[][] NUMEROS = { { "(?:ciento|uno|un|cien) veinti ?tres|(?:ciento|uno|un|cien) veinte y tres|cien y veintitres", "123" }, { "ciento treinta y tres", "133" }, { "ciento noventa", "190" }, { "ciento doce", "112" }, { "ciento diez", "110" }, { "ciento cinco", "105" }, { "novecientos once", "911" },
         { "once", "1 1" }, { "doce", "1 2" }, { "diez", "1 0" }, { "trece", "1 3" }, { "veintitres", "2 3" }, { "cero", "0" }, { "uno|una(?= dos tres)", "1" }, { "dos", "2" }, { "tres", "3" }, { "cuatro", "4" }, { "cinco", "5" }, { "nueve", "9" } };
     /** Las palabras como suenan: «yama al uno dos tres» y «llama al 123» son lo mismo. */
-    private static String[] palabras(String t) {
+    static String[] palabras(String t) {
         String l = " " + Parecido.llano(t) + " ";
         for (String[] n : NUMEROS) l = l.replaceAll("(?<= )(?:" + n[0] + ")(?= )", n[1]);
         for (String x = ""; !x.equals(l); ) { x = l; l = l.replaceAll("(?<= )(\\d+) (?=\\d+ )", "$1"); }
