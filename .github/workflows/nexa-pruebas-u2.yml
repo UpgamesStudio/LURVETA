@@ -240,9 +240,9 @@ jobs:
     strategy:
       fail-fast: false
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
-      max-parallel: 14
+      max-parallel: 8
       matrix:
-        tramo: ['152p', '153p', '154p', '156p', '157p', '158p', '159p', '160p', '390p', '391p', '393p', '395p', '150p', '167p']
+        tramo: ['159p', '160p', '158p', '391p', '390p', '153p', '154p', '156p', '157p', '150p', '67p', '167p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5

@@ -9,4 +9,7 @@ prueba() { n=$((n+1)); gancho "--es oido 'cancela'" 1; gancho "--es oido 'cálla
   decir "nexa $2" 1; espera_n 'panel: dice' 1 14; sleep 3; echo "@@ $n $1 «$2»: escribió $(hay 'SMS simulado'), llamó $(hay 'emergencia: llamando'), empezó $(hay 'emergencia: empieza'), preguntó $(hay 'dice «.*?»'), ayuda $(hay 'emergencia: ')"
   $ADB logcat -d -s ManosNexa | grep 'panel: dice «' | head -1 | sed 's/.*panel: dice/dijo:/' | cut -c1-200; decir 'nexa falsa alarma' 2; }
 while IFS=$'\t' read -r q f <&3; do prueba "$q" "$f"; done 3< "$DIR/ayuda-casos.tsv"
+# «Ayúdame» sola pregunta, y lo que se conteste manda. Su propia pregunta, oída por ella, no es un sí
+resp() { gancho "--es oido 'nexa falsa alarma'" 1; gancho "--es oido 'cállate'" 2; $ADB shell input keyevent 3; $ADB logcat -c || true; decir 'nexa ayúdame' 1; espera_n 'dice «¿Es una emergencia' 1 14; espera_n 'panel: escuchando' 1 12; for r in "${@:2}"; do gancho "--es oido_eco '$r'" 6; done; echo "@@ resp $1 «${*:2}»: escribió $(hay 'SMS simulado'), llamó $(hay 'emergencia: llamando'), sí o no $(hay 'dice «¿Sí o no')"; marca "RESP $1" "$P" 16; decir 'nexa falsa alarma' 2; }
+resp si 'sí'; resp no 'no'; resp nada ''; resp eco 'es una emergencia'; resp eco2 'es una emergencia' 'sí o no'; resp otra 'sube el volumen'
 echo "--- FIN DEL 158 ---"
