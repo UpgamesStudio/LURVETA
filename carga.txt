@@ -1,0 +1,12 @@
+Up About a minute
+memoria 1.025GiB / 2.93GiB · procesador 366.91%
+      topResumedActivity=ActivityRecord{934e209 u0 com.lurveta.os/.Casa t8}
+disco 60G de 145G
+libre antes: 13395 MB
+navegador con tres páginas: 528 MB en 16 procesos
+Up About a minute
+memoria 1007MiB / 2.93GiB · procesador 0.03%
+      topResumedActivity=ActivityRecord{934e209 u0 com.lurveta.os/.Casa t8}
+disco 60G de 145G
+libre después: 13173 MB
+carga: 1.44 1.51 0.71 en 4 procesadores

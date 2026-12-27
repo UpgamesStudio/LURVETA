@@ -1,0 +1,9 @@
+--------- beginning of main
+12-27 01:33:46.117  1809  1809 I ManosNexa: prueba: api=http://10.0.2.2:8787
+12-27 01:33:46.119  1809  1809 I ManosNexa: prueba: voz → orden «abre ajustes»
+12-27 01:33:46.149  1809  1809 I ManosNexa: panel: pedido aceptado
+12-27 01:33:46.295  1809  1850 I ManosNexa: paso: Abrí Settings
+12-27 01:33:46.295  1809  1850 I ManosNexa: fin ok=true codigo= pasos=1
+12-27 01:33:46.296  1809  1850 I ManosNexa: hilo: vuelta 1 en 173 ms
+12-27 01:33:47.550  1809  1809 I ManosNexa: panel: pregunta si necesita algo más
+12-27 01:33:48.405  1809  1809 I ManosNexa: conversación: abierta, escucho sin «nexa»
