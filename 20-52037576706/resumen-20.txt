@@ -1,0 +1,13 @@
+✓ «pon Lurveta OS» lo abre en «Tu inicio» y no lo pone solo
+✓ puesto de inicio, se conecta con Nexa y la burbuja se guarda
+✓ «Hoy» trae los mensajes y los recordatorios, y ningún código
+✓ el micrófono del inicio abre el oído de Nexa y «Cancelar» lo cierra
+✓ al abrir otra app, la burbuja vuelve
+✓ si Nexa se cae, el inicio sigue, y se vuelven a conectar
+✓ «vuelve a mi inicio» devuelve el de siempre, aunque haya otra app
+✓ «abre la realidad aumentada» abre la cámara con la mano, apagada hasta tocar «Empezar»
+✓ al elegir la ventana de Nexa, ella mira, contesta ahí y lo dice en voz alta
+✓ con la cámara delante la burbuja se guarda y al salir vuelve
+✓ al salir, la cámara se apaga
+✓ la versión pública no trae el inicio
+TRAMO 20: 12 bien · 0 mal
