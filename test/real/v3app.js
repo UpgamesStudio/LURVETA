@@ -2,8 +2,8 @@
 /**
  * La app v3 (public/lurveta-v3app.js) en un navegador real, con la API simulada (no toca producción):
  *  - Inicio como el diseño: saludo, titular, barra de Nexa abajo, sin hueco, y las secciones Explorar · Blog · Video debajo de la barra (ajuste de Jhonatan)
- *  - Inicio rediseñado (22 dic 2026): tres preguntas para Nexa que se pueden tocar, «Nuevo en Lurveta» con las dos más recientes y «Publica lo tuyo»,
- *    invitación a publicar con el catálogo vacío, y el banner de planes ocupando ese lugar hasta que se cierra
+ *  - Inicio rediseñado (22 dic 2026): tres preguntas para Nexa que se pueden tocar, «Nuevo en Lurveta» con Nexa para Android, la más reciente y «Publica lo tuyo»,
+ *    y el banner de planes ocupando ese lugar hasta que se cierra
  *  - sin barra inferior ni cabecera vieja; el panel admin no aparece en ninguna parte
  *  - Explorar: categorías, tarjeta destacada, En tendencia y Catálogo con las publicaciones reales; filtra por categoría
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
@@ -118,12 +118,12 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('primera visita: el banner de planes ocupa el lugar de «Nuevo en Lurveta»', conBanner.banner && conBanner.nuevoOculto === true, JSON.stringify(conBanner));
     await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
     const ini = await p.evaluate(() => ({ sug: [...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.textContent.trim()), nuevoVisible: document.getElementById('v3-nuevo')?.hidden === false,
-      losas: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"]')].map(x => x.getAttribute('aria-label')), publicar: !!document.querySelector('#v3-nuevo [data-a="publicar"]'),
+      losas: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"]')].map(x => x.getAttribute('aria-label')), nexa: document.querySelectorAll('#v3-nuevo [data-nexa-app]').length, publicar: !!document.querySelector('#v3-nuevo [data-a="publicar"]'),
       sugAlto: Math.min(...[...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.getBoundingClientRect().height)),
       navAlto: Math.min(...[...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.getBoundingClientRect().height)),
       cabe: document.querySelector('#v3app main.v3-scr').scrollHeight <= innerHeight + 1 }));
     C.prueba('tres preguntas para Nexa; sin cuenta la primera es «¿Qué puedo hacer en Lurveta?»', JSON.stringify(ini.sug) === JSON.stringify(['¿Qué puedo hacer en Lurveta?', '¿Cómo publico mi proyecto?', 'Enséñame Python desde cero']), JSON.stringify(ini.sug));
-    C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»', ini.nuevoVisible && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego', 'Abrir Pub 2 Juego']) && ini.publicar, JSON.stringify(ini));
+    C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: Nexa para Android, la publicación más reciente y «Publica lo tuyo»', ini.nuevoVisible && ini.nexa === 1 && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego']) && ini.publicar, JSON.stringify(ini));
     C.prueba('preguntas y secciones miden al menos 44 px de alto y el Inicio cabe sin desplazar en 390×844', ini.sugAlto >= 44 && ini.navAlto >= 44 && ini.cabe, JSON.stringify(ini));
     C.prueba('sin desborde horizontal con los bloques nuevos', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
     await p.locator('#v3-nuevo [data-a="ver-todo"]').click(); await espera(900);
@@ -138,8 +138,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const { ctx, p, errores } = await abrir(b, web, VP, { items: [] });
     await espera(1500);   // sin publicaciones, pasados 3 s deja de esperar el catálogo
     await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
-    const v = await p.evaluate(() => { const n = document.getElementById('v3-nuevo'); return { txt: n.textContent, publicar: !!n.querySelector('[data-a="publicar"]'), losas: n.querySelectorAll('[data-a="abrir"]').length, visible: !n.hidden }; });
-    C.prueba('catálogo vacío: invitación «Sé de los primeros en publicar» con su botón, sin tarjetas', v.visible && /Sé de los primeros en publicar/.test(v.txt) && v.publicar && v.losas === 0, JSON.stringify(v));
+    const v = await p.evaluate(() => { const n = document.getElementById('v3-nuevo'); return { txt: n.textContent, publicar: !!n.querySelector('[data-a="publicar"]'), losas: n.querySelectorAll('[data-a="abrir"]').length, nexa: n.querySelectorAll('[data-nexa-app]').length, visible: !n.hidden }; });
+    C.prueba('catálogo vacío: Nexa para Android y «Publica lo tuyo», sin otras tarjetas', v.visible && v.nexa === 1 && /Publica lo tuyo/.test(v.txt) && v.publicar && v.losas === 0, JSON.stringify(v));
     C.prueba('catálogo vacío: sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }
