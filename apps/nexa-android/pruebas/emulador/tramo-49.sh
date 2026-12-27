@@ -36,7 +36,7 @@ decir 'nexa apaga el celular' 1; espera_n 'panel: escuchando' 1 25; gancho "--es
 # 7. Ocupada pensando otra cosa: la corta y ofrece la línea
 decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa llame a la policia' 1; espera_n '¿Pongo el' 1 25; sleep 1; gancho "--es oido 'sí'" 1; espera_n 'emergencia: marcador con el' 1 20; marca 'OCUPADA' "$P" 40; limpia
 
-decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; sleep 2; marca 'AYUDA OCUPADA' "$P" 40; falsa
+decir 'nexa haz esa cosa de los ajustes rapidos' 0; sleep 1; decir 'nexa ayuda' 1; espera_n 'emergencia: llamando a Mamita' 1 25; espera_n 'panel: dice «Emergencia' 1 15; marca 'AYUDA OCUPADA' "$P" 40; falsa
 # En la cuenta atrás de otra cosa, sin «nexa»: eso no se hace y la policía no se olvida
 decir 'nexa apaga el wifi' 0; espera_n 'panel: dice «Apago el wifi' 1 25; sleep 1; gancho "--es oido 'no, llame a la policía'" 1; espera_n '¿Pongo el' 1 25; sleep 4; echo "wifi tras pedir la policía: $($ADB shell settings get global wifi_on | tr -d '\r')"; marca 'EN LA CUENTA' "$P" 40; limpia
 decir 'nexa ayuda me estan robando llame a la policia' 1; espera_n '¿Pongo el' 1 25; sleep 2; marca 'ME ESTAN ROBANDO' "$P" 40; falsa

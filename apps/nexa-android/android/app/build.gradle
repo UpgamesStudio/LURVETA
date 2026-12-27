@@ -7,8 +7,8 @@ android {
         applicationId "com.lurveta.nexa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "0.7.1"
+        versionCode 23
+        versionName "0.7.2"
         // 0.6.7: la versión que se instala desde Lurveta se actualiza sola (aviso, descarga comprobada e instalador).
         // Una compilación para Play Store la pone en false: allí actualiza Google.
         buildConfigField "boolean", "ACTUALIZA_SOLA", "true"
