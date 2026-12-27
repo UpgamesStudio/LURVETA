@@ -39,6 +39,9 @@ nueva "$PUB" 'tocar'; abre 'tocar'; sleep 15; textos > /dev/null
 C="$(sh_ cat /sdcard/u.xml | tr '>' '\n' | grep -E '(text|content-desc)="Entrar"' | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"; echo "@ tocar: Entrar en «$C»"
 [ -n "$C" ] && $ADB shell input tap $C; sleep 4; echo "@ tocar, en pantalla: $(textos)"; vigila $Q 'tras tocar Entrar' 30
 $ADB shell input keyevent 4; sleep 4; echo "@ tras atrás: delante=$(delante $Q)"; abre 'vuelve a abrir'; sleep 5; $ADB shell input keyevent 3; vigila $Q 'detrás' 90; abre 'vuelve de atrás'; sleep 6; vigila $Q 'de nuevo delante' 30; echo "@ al final, en pantalla: $(textos)"
+# Cada pantalla propia de la app, abierta por separado: ninguna la puede cerrar
+$ADB logcat -b crash -c > /dev/null 2>&1
+for a in MainActivity ApoyoActivity CamaraNexa CreacionActivity; do sh_ am start -n $Q/com.lurveta.nexa.$a | grep -iE "error|exception" | head -1 | cut -c1-150; sleep 6; echo "@ pantalla $a: proceso «$(sh_ pidof $Q)», delante $(sh_ dumpsys window | grep -m1 mCurrentFocus | grep -oE '[A-Za-z]+' | tail -2 | tr '\n' ' '), caídas $($ADB logcat -b crash -d 2>/dev/null | grep -c "Process: $Q"), se ve: $(textos | cut -c1-160)"; $ADB exec-out screencap -p > "$S/e151-$a.png"; $ADB shell input keyevent 4; sleep 2; done
 echo "@ caídas: $($ADB logcat -b crash -d 2>/dev/null | grep -A3 'FATAL EXCEPTION' | grep -c "$Q")"
 
 timeout 50 $ADB logcat -b all -d 2>/dev/null | grep -aE "ClassNotFound|NoSuchMethod|NoSuchField|NoClassDefFound|VerifyError|IncompatibleClassChange|UnsatisfiedLink|ExceptionInInitializer|flogger|MlKit|mlkit|tflite|TfLite" | grep -a "$(sh_ pidof $Q | cut -d' ' -f1)\|$Q\|lurveta" | cut -c1-230 | awk '!v[$0]++' | head -20 | sed 's/^/@ clases: /'
