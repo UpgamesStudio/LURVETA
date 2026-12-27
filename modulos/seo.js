@@ -295,7 +295,7 @@ function enlacesPortada({ grupos: gs = [], items = [], perfiles = [] } = {}) {
     const recientes = items.slice().sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 12).map(it => li(rel(urlPagina(it)), recorta(it.title, 60)));
     const creadores = perfiles.filter(p => usuarioValido(p.usuario)).sort((a, b) => (b.descargas || 0) - (a.descargas || 0)).slice(0, 12).map(p => li(rel(urlPerfil(p.usuario)), '@' + p.usuario));
     return [
-        lista('Secciones', [li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
+        lista('Secciones', [li('/nexa/', 'Nexa para Android'), li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
         lista('Juegos y temas', temas), lista('Publicaciones recientes', recientes), lista('Creadores', creadores),
     ].filter(Boolean).join('\n');
 }
@@ -321,9 +321,9 @@ function limpiarSitemap(xml) {
     if (!/<loc>https:\/\/lurveta\.com\/<\/loc>/.test(out))
         out = out.replace(/(<urlset[^>]*>)/, `$1\n<url><loc>${INICIO}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`);
     // Mantener las páginas públicas del producto incluso con un backend anterior.
-    const blog = SITIO + '/blog.html';
-    if (!out.includes('<loc>' + blog + '</loc>'))
-        out = out.replace('</urlset>', '<url><loc>' + blog + '</loc></url>\n</urlset>');
+    for (const pagina of [SITIO + '/blog.html', INICIO + 'nexa/'])
+        if (!out.includes('<loc>' + pagina + '</loc>'))
+            out = out.replace('</urlset>', '<url><loc>' + pagina + '</loc></url>\n</urlset>');
     return out;
 }
 

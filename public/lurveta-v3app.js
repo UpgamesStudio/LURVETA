@@ -115,6 +115,31 @@ ${valoracion(c, '11.5px')}
 </button>`;
   }
   const catalogo = () => items().filter(i => i.category !== 'Video' && i.title);
+  // ── Nexa para Android en el catálogo (pedido de Jhonatan, 26 dic 2026) ──────
+  // Va fija aquí y no como publicación: no se cuenta en totales ni páginas, no lleva descargas ni estrellas, y no se puede borrar por accidente.
+  // Sale siempre: «MUY PRONTO» mientras la descarga esté cerrada o el servidor no conteste, y «BETA» cuando diga que está abierta.
+  // El cambio es en el sitio, sin repintar. La descarga vive en /nexa/ (no hay otra copia del APK).
+  let nexaAbierta = false;
+  const nexaSello = () => (nexaAbierta ? 'BETA' : 'MUY PRONTO'), nexaVoz = () => `${NEXA_APP.title}, ${nexaSello().toLowerCase()}. ${NEXA_APP.lema}`;
+  const nexaFrase = () => (nexaAbierta ? 'Aquí está Nexa para Android.' : 'Nexa para Android llega muy pronto.');
+  const NEXA_APP = { title: 'Nexa para Android', lema: 'Pídeselo hablando. Lo hace en tu celular.', img: '/public/nexa/app.svg', ancha: '/public/nexa/app-ancha.svg', url: '/nexa/' };
+  const pideNexa = q => /^(?:(?:la |el |una? )?(?:app|aplicacion|apk|asistente|descargar?|bajar?|instalar?)(?: (?:la |el )?(?:app|aplicacion|apk|asistente))?(?: de)? )?nexa(?: (?:app|apk|aplicacion|beta|(?:para |de )?(?:android|(?:el |mi )?celular)))*$/.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+  const cardNexa = (w, h, tsize, delay = '0.12s') => `<a class="v3-press v3-rise" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;flex:none;width:${w};height:${h};border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;font:inherit;text-align:left;text-decoration:none;scroll-snap-align:start;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${delay}">
+<img src="${NEXA_APP.img}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)"></div>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px">${[cat('Apps').toUpperCase(), nexaSello()].map((x, i) => `<span${i ? ' data-nexa-sello' : ''} style="padding:5px 8px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:9px;font-weight:600;letter-spacing:.1em">${esc(x)}</span>`).join('')}</div>
+<div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px">
+<span style="${SERIF};font-size:${tsize};line-height:.98;letter-spacing:-.01em">${NEXA_APP.title}</span>
+<span style="font-size:11.5px;line-height:1.35;color:#B8B1A8">${NEXA_APP.lema}</span>
+</div>
+</a>`;
+  async function verSiNexaAbrio() {
+    const r = await jget(`/nexus/publica?nexa_c=publica&zona=${encodeURIComponent(zonaDe())}`, 8000).catch(() => null);
+    if (!(r && r.ok && r.d && r.d.abierta === true && r.d.version)) return;
+    const antes = nexaFrase(); nexaAbierta = true;
+    d.querySelectorAll('[data-nexa-app]').forEach(x => { x.setAttribute('aria-label', nexaVoz()); x.querySelector('[data-nexa-sello]').textContent = nexaSello(); });
+    if (S.nexa.texto === antes) { S.nexa.texto = nexaFrase(); if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); }
+  }
   const CATS = [['todo', 'Todo'], ['Juego', 'Juegos'], ['Mod', 'Mods'], ['Apps', 'Apps'], ['Software', 'Software'], ['Ajustes', 'Herramientas'], ['Optimizacion', 'Optimización']];
 
   // ── Piezas comunes ──────────────────────────────────────────────────────────
@@ -179,7 +204,7 @@ ${micro()}
   }
   // Inicio rediseñado (diseño «Lurveta: rediseño del inicio», aprobado por Jhonatan el 22 dic 2026). Debajo del titular:
   // · «Pregúntale a Nexa»: tres preguntas sin caja, en la letra del titular; entran con fundido y se iluminan por turnos.
-  // · «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»; con el catálogo vacío, una invitación a publicar.
+  // · «Nuevo en Lurveta»: Nexa para Android, la publicación más reciente y «Publica lo tuyo»
   //   Las tarjetas se levantan una tras otra (pedido de Jhonatan), les pasa un brillo y el «+» de publicar late.
   // · La barra de Nexa y las secciones quedan pegadas abajo (también con el teclado abierto); las secciones llevan ícono.
   const ETIQ = 'font-size:11px;font-weight:600;letter-spacing:.2em;color:#A39C93';
@@ -207,21 +232,25 @@ ${BRILLO(t)}
 <span style="font-size:10.5px;color:#B8B1A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.creator)}</span>
 </span>
 </button>`;
+  const losaNexa = t => `<a class="v3-press v3i-losa" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;min-width:0;height:150px;border-radius:16px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${t.toFixed(2)}s">
+<img src="${NEXA_APP.img}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 60%,rgba(7,7,10,.96) 100%)"></span>
+${BRILLO(t)}
+<span data-nexa-sello style="position:absolute;top:9px;left:9px;padding:4px 7px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:8.5px;font-weight:600;letter-spacing:.1em;white-space:nowrap">${nexaSello()}</span>
+<span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px">
+<span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em">${NEXA_APP.title}</span>
+<span style="font-size:10.5px;line-height:1.25;color:#B8B1A8">Pídeselo hablando.</span>
+</span>
+</a>`;
   function nuevoHTML(t0 = .05) {   // t0: cuándo empieza a levantarse la primera tarjeta (s)
-    const l = [...catalogo()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 2).map(tarjeta);
+    const pub = [...catalogo()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).map(tarjeta), espera = !pub.length && Date.now() - NACE < 3000;
+    const l = espera ? [] : [null, ...pub].slice(0, 2);   // null: Nexa para Android, siempre la primera
     const REJ = 'margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px';
-    if (!l.length && Date.now() - NACE < 3000) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">NUEVO EN LURVETA</span>
+    if (espera) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">NUEVO EN LURVETA</span>
 <div aria-hidden="true" style="${REJ}">${'<span style="height:150px;border-radius:16px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></span>'.repeat(3)}</div>`;
-    if (!l.length) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">PUBLICA EN LURVETA</span>
-<div class="v3i-losa" style="position:relative;overflow:hidden;animation-delay:${t0.toFixed(2)}s;margin-top:12px;padding:16px;border:1px dashed rgba(242,166,90,.5);border-radius:20px;background:rgba(242,166,90,.06);display:flex;flex-direction:column;align-items:flex-start">
-<span style="${SERIF};font-size:27px;line-height:1">Sé de los primeros en <em style="color:${A}">publicar.</em></span>
-<span style="margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Sube tu juego, mod o app y compártelo con un enlace de Lurveta.</span>
-<button class="v3-press v3i-late" data-a="publicar" style="${BTN};margin-top:12px;height:44px;padding:0 20px;border-radius:22px;display:flex;align-items:center;gap:8px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;animation-delay:${(t0 + 1.2).toFixed(2)}s">${ic(P.plus, 16, 2)}Publicar</button>
-${BRILLO(t0)}
-</div>`;
     const tp = t0 + l.length * .12;
     return `<div class="v3-rise" style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s"><span style="${ETIQ}">NUEVO EN LURVETA</span><button data-a="ver-todo" style="${BTN};margin:-10px 0;padding:10px 0 10px 14px;background:none;font-size:13px;font-weight:500;color:#C9C2B8">Ver todo</button></div>
-<div style="${REJ}">${l.map((c, i) => losa(c, t0 + i * .12)).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
+<div style="${REJ}">${l.map((c, i) => (c ? losa(c, t0 + i * .12) : losaNexa(t0 + i * .12))).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
 <span class="v3i-late" style="position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;animation-delay:${(tp + 1.2).toFixed(2)}s">${ic(P.plus, 18, 2)}</span>
 ${BRILLO(tp)}
 <span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em">Publica lo tuyo</span>
@@ -495,10 +524,20 @@ ${NX ? NX.hueco('piensa', 36, 9.6) : ''}
       }
       const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p class="v3-rise" style="margin:16px 0 0;font-size:12px;color:#8E8880;animation-delay:.2s">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
+      // Al buscar «nexa»: la app va arriba, aparte de los resultados y de su cuenta
+      const nexaVa = N.modo === 'catalogo' && !N.thinking && pideNexa(N.q) ? `<a class="v3-press v3-rise" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;width:100%;height:250px;margin-top:22px;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.26s">
+<img src="${NEXA_APP.ancha}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.4) 55%,rgba(7,7,10,0) 100%)"></div>
+<div style="position:absolute;left:20px;top:20px;display:flex;gap:6px"><span data-nexa-sello style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${nexaSello()}</span></div>
+<div style="position:absolute;left:20px;bottom:20px;right:120px;display:flex;flex-direction:column;gap:6px">
+<span style="${SERIF};font-size:36px;line-height:.95">${NEXA_APP.title}</span>
+<span style="font-size:12px;line-height:1.4;color:#B8B1A8">${NEXA_APP.lema}</span>
+</div>
+</a>` : '';
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 ${frase ? `<h2 class="v3-rise" style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${frase.length <= 60 ? 32 : 26}px;line-height:1.08;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</h2>` : ''}
 ${N.bloques && N.bloques.length ? `<div class="nx-resp" style="${frase ? '' : 'margin-top:2px'}">${nxCuerpoHTML(N.bloques)}</div>` : ''}
-${acc}${costo}${filtros}${lista}`;
+${acc}${costo}${nexaVa}${filtros}${lista}`;
     }
     // Entrega 2: la conversación se ve. Los turnos anteriores van ARRIBA (como en un chat) y la pantalla abre en la pregunta
     // actual, con el diseño de siempre; se suben con el dedo. «Nueva conversación» borra el historial de Nexa.
@@ -603,7 +642,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
     if (n !== nexaSeq) return;
     const lista = s2.ok && Array.isArray(s2.d.items) ? s2.d.items : [];
-    S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
+    S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : pideNexa(texto) ? nexaFrase() : 'Esta vez no hay coincidencias.', items: lista };
     if (S.screen === 'nexa') decir(S.nexa.texto);
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
@@ -707,6 +746,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
+    if (pideNexa(texto)) { S.query = ''; if (oido) { const x = oido; oido = null; x.cancelar(); } return buscarEnCatalogo(texto); }   // «nexa», «descargar nexa»: es del catálogo y no gasta uso
     const n = ++nexaSeq;
     S.query = ''; S.filt = {};
     if (oido) { const x = oido; oido = null; x.cancelar(); }   // escribió mientras escuchaba: manda lo escrito
@@ -763,7 +803,8 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     const hero = lista.find(conImg) || lista[0];
     const recientes = hero && Date.now() - new Date(hero.createdAt || 0) < 14 * 864e5;
     const tend = [...lista].filter(i => i !== hero).sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 8);
-    const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k));
+    const nexaVa = S.cat === 'todo' || S.cat === 'Apps';
+    const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k) || k === 'Apps');
     explorarMostrados = Math.min(lista.length, Math.max(POR_PAGINA, explorarVolver)); explorarVolver = 0;
     const ex = hero ? (hero.extraData || {}) : {};
     const heroHTML = hero ? `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
@@ -773,7 +814,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
 <span style="${SERIF};font-size:44px;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(hero.serieInfo?.base || hero.title)}</span>
 <span style="font-size:12px;color:#B8B1A8">${esc(['@' + (hero.usuario || 'lurveta'), cat(hero.category), ex.plataforma || ex.so || ''].filter(Boolean).join(' · '))}</span>
 </span>
-</button>` : `<div class="v3-rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
+</button>` : nexaVa && todos.length ? '' : `<div class="v3-rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
     return `<div style="position:relative;padding:0 24px 110px">
 ${header()}
 <div style="margin-top:4px">${tabs('explore')}</div>
@@ -783,8 +824,8 @@ ${header()}
 ${heroHTML}
 ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline;animation-delay:.24s"><span style="${SERIF};font-size:28px">En tendencia</span><span style="font-size:12px;color:#8E8880">Más descargados</span></div>
 <div class="v3-hs" style="gap:14px;margin:16px -24px 0;padding:0 24px 8px">${tend.map((it, i) => cardHTML(tarjeta(it, i), '208px', '284px', '28px')).join('')}</div>` : ''}
-<div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
-<div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
+<div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nexaVa && !lista.length ? '' : `${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}`}</span></div>
+<div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${nexaVa ? cardNexa('100%', '236px', '24px') : ''}${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
 <div id="v3-mas" style="height:1px"></div>
 </div>`;
   }
@@ -3151,7 +3192,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
 
   // ── Arranque ────────────────────────────────────────────────────────────────
   function arrancar() {
-    montar();
+    montar(); verSiNexaAbrio();
     const q = new URLSearchParams(location.search);
     const tabIni = typeof currentTab !== 'undefined' ? currentTab : 'main';
     // Al volver a la biblioteca desde otra página (Mensajes, Academy…) se recupera la pantalla en la que estabas
