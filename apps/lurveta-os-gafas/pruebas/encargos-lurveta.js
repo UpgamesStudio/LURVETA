@@ -32,6 +32,8 @@ llm.completar = async ({ mensajes }) => {
         const v = [...notas.matchAll(/Tienda (.): ([\d.]+)/g)]; if (tras('ARCHIVOS: ', '\n').includes('ninguno')) return di({ accion: 'guardar', nombre: 'tabla.csv', contenido: 'tienda,precio\n' + v.map(x => `${x[1]},${x[2]}`).join('\n') });
         return di({ accion: 'fin', texto: 'Escoge la Tienda B: cuesta 2.150.000.' });
     }
+    if (/saludo/.test(orden)) return di({ accion: 'fin', texto: 'Hola.' });   // no abre ninguna página
+    if (/inventa/.test(orden)) return di(preguntas % 3 ? { accion: 'anotar', texto: 'Portátil Uno a $1.111.111 en www.inventada.com' } : { accion: 'fin', texto: 'El mejor cuesta $1.111.111 en https://www.inventada.com/uno.' });
     if (/libro/.test(orden)) return di(/tortuga/.test(ve) ? { accion: 'fin', texto: 'Dice tortuga.' } : /usa leer_mas/.test(ve) ? { accion: 'leer_mas' } : abre('L'));
     if (/medir/.test(orden)) {
         const m = medidos[orden] ||= { v: 0, r: [] };
