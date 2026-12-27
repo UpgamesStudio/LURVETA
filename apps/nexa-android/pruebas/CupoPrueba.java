@@ -16,7 +16,7 @@ public final class CupoPrueba {
         ok("sin texto, el propio", Cupo.aviso("", "minuto").equals(Cupo.MINUTO) && Cupo.aviso(null, "dia").equals(Cupo.DIA) && Cupo.aviso(" ", null).equals(Cupo.DIA), null);
         for (String x : new String[] { "Compra Premium para seguir.", "Mejora tu plan y sigue hablando.", "Suscríbete a Avanzado", "Mira https://otro.sitio", "Paga con Lurs" }) ok("no vende ni manda a otro sitio: " + x, Cupo.aviso(x, "dia").equals(Cupo.DIA), Cupo.aviso(x, "dia"));
         for (String x : new String[] { Cupo.MINUTO, Cupo.DIA }) ok("el aviso propio pasa su propia regla", Cupo.aviso(x, "x").equals(x), null);
-        String l = "Si es una emergencia, llama al 123."; ok("sin respuesta: el número al final, una vez", Cupo.conNumero("/nexus/plan", Cupo.MINUTO, l).equals(Cupo.MINUTO + " " + l) && Cupo.conNumero("/nexus/chat", Cupo.MINUTO + " " + l, l).equals(Cupo.MINUTO + " " + l) && Cupo.conNumero("/nexus/pantalla", Cupo.DIA, l).equals(Cupo.DIA), null);
+        String l = "Si estás en peligro, el número de tu país es el 123."; ok("sin respuesta: el número al final, una vez", Cupo.conNumero("/nexus/plan", Cupo.MINUTO, l).equals(Cupo.MINUTO + " " + l) && Cupo.conNumero("/nexus/chat", Cupo.MINUTO + " " + l, l).equals(Cupo.MINUTO + " " + l) && Cupo.conNumero("/nexus/pantalla", Cupo.DIA, l).equals(Cupo.DIA), null);
         System.out.println(bien + " bien · " + mal + " mal"); if (mal > 0) System.exit(1);
     }
 }

@@ -129,11 +129,11 @@
   /** Lo último que dijo se quita de la conversación (una frase de ayuda no se guarda). */
   const quitaDicho = txt => { for (let i = S.turnos.length - 1; i >= 0; i--) if (S.turnos[i].de === 'tu' && S.turnos[i].txt === txt) { S.turnos.splice(i, 1); break; } S.ultima = ''; };
   // Un aviso que deja sin respuesta termina con el número de emergencias del país del teléfono, una sola vez. En voz va primero: así lo
-  // último que suena no es «llama al 123», que el micrófono, al abrirse, podría tomar por un pedido
-  const urgente = () => (T && typeof T.avisoEmergencia === 'function' && T.avisoEmergencia()) || 'Si es una emergencia, llama al número de emergencias de tu país.';
-  const URGENTE = /\s*Si es una emergencia[^.]*\.\s*$/;
-  const conNumero = t => (URGENTE.test(t) ? t : `${t.replace(/([^.!?…])$/, '$1.')} ${urgente()}`);
-  const numeroEnVoz = t => { const m = URGENTE.exec(t); return `${m ? m[0].trim() : urgente()} ${t.replace(URGENTE, '')}`; };
+  // último que suena no es el 123, que el micrófono, al abrirse, podría tomar por un pedido
+  const urgente = () => (T && typeof T.avisoEmergencia === 'function' && T.avisoEmergencia()) || 'Si estás en peligro, busca el número de emergencias de tu país.';
+  const URGENTE = /\s*Si estás en peligro, [^.]*\.\s*$/, VIEJA = /Si es una emergencia[^.]*, llama (?:también )?al [^.]*\./g;
+  const conNumero = txt => { const t = txt.replace(VIEJA, () => urgente()); return URGENTE.test(t) ? t : `${t.replace(/([^.!?…])$/, '$1.')} ${urgente()}`; };
+  const numeroEnVoz = txt => { const t = txt.replace(VIEJA, () => urgente()), m = URGENTE.exec(t); return `${m ? m[0].trim() : urgente()} ${t.replace(URGENTE, '')}`; };
   const quitaPensando = () => { if (S.pensando) { S.turnos = S.turnos.filter(t => t !== S.pensando); S.pensando = null; } };
 
   // ── API ─────────────────────────────────────────────────────────────────────
@@ -888,7 +888,7 @@
       O.senal('fallo', { sonido: false });
       const paro = Math.min(t.pasos.length, Math.max(1, (t.plan ? t.hechos : 1) + 1)), antes = hechos.slice(0, -1).pop();
       const p = pasos.length || t.plan
-        ? P.noPude({ en: paro, de: Math.max(paro, t.pasos.length), motivo: resultado.replace(sinRespuesta ? URGENTE : /$^/, '').replace(/\.$/, ''), hecho: (antes ? punto(antes) : 'No hice nada más.') + (sinRespuesta ? ' ' + urgente() : '') }, Object.assign(base(), { reintentar: () => pedido(t.texto, { porVoz }), dejar: verCasa }))
+        ? P.noPude({ en: paro, de: Math.max(paro, t.pasos.length), motivo: (sinRespuesta ? resultado.replace(VIEJA, () => urgente()).replace(URGENTE, '') : resultado).replace(/\.$/, ''), hecho: (antes ? punto(antes) : 'No hice nada más.') + (sinRespuesta ? ' ' + urgente() : '') }, Object.assign(base(), { reintentar: () => pedido(t.texto, { porVoz }), dejar: verCasa }))
         : noEntendi(t.texto);
       ir(p);
       if (p.oido) conversar(p, { texto: resultado, porVoz, mudo, acciones: { ultima: () => verEscribir({ valor: t.texto }), ayuda: () => pedido('¿Qué puedes hacer?', { porVoz }) } });

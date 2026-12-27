@@ -74,7 +74,7 @@ const TELEFONO = () => {
     // 0.7, lámina 9: lo nativo de los Términos (la versión aceptada vive con la sesión)
     terminos: () => t.terminos || '', terminosGuardar: v => { anota('terminosGuardar', v); t.terminos = v || ''; }, terminosTecla: si => anota('terminosTecla', si),
     terminosEstado: () => JSON.stringify(t.terminosEstado || {}), terminosVibra: () => anota('terminosVibra'), terminosDocumento: id => anota('terminosDocumento', id),
-    terminosCorreo: c => { anota('terminosCorreo', c); return true; }, pedirAyuda: () => { anota('pedirAyuda'); return 'Te abrí el teléfono con el 123. Toca llamar.'; }, avisoEmergencia: () => 'Si es una emergencia, llama al 123.',
+    terminosCorreo: c => { anota('terminosCorreo', c); return true; }, pedirAyuda: () => { anota('pedirAyuda'); return 'Te abrí el teléfono con el 123. Toca llamar.'; }, avisoEmergencia: () => 'Si estás en peligro, el número de tu país es el 123.',
     publica: () => !!window.__publica, abrirPago: (u, id) => { anota('abrirPago', u, id); return t.sinNavegador !== true; }, compraPendiente: () => t.compra || '',
     version: () => 13,   // 0.6.7: la versión instalada, que la interfaz manda al servidor
     // Desde la 0.6 la sesión la guarda el teléfono (cifrada) y la página se la pide: aquí vive en la pestaña, como si fuera el teléfono
@@ -590,7 +590,7 @@ const RESPUESTAS = {
     }
     compra = { medio: 'mercadopago', estados: ['abierta'] }; estadoChat = 402; cuota = { ok: true, premium: false, gratisDia: 10, restantesHoy: 0 };
     [ctx, p] = await abre(); await llega(p, 'micro'); await chip('Cuando diga').click(); await boton(p, 'Seguir').click(); await llega(p, 'inicio'); c.prueba('«cuando diga nexa» enciende el micrófono de siempre', JSON.stringify((await tel(p)).filter(x => x[0] === 'escucha').pop()) === '["escucha",true]');
-    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin uso: dice cuándo vuelve y qué sigue, sin números de mensajes', /uso de Nexa de hoy/.test(await texto(p)) && /Se renueva mañana/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)) && /Recordatorios y emergencia\s+Si es una emergencia, llama al 123\./.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
+    await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('sin uso: dice cuándo vuelve y qué sigue, sin números de mensajes', /uso de Nexa de hoy/.test(await texto(p)) && /Se renueva mañana/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)) && /Recordatorios y emergencia\s+Si estás en peligro, el número de tu país es el 123\./.test(await texto(p))); await foto(p, 'pub-15-cupo'); await boton(p, 'Hasta mañana').click(); await llega(p, 'inicio');
     // Con los cupos nuevos, el servidor dice cuál se acabó y cuándo vuelve
     cuota = { ...cuota, uso: { queda: 0, primero: { id: '3h', queda: 0, reinicio: Date.now() + 36e5 }, limites: [{ id: '3h', queda: 0, reinicio: Date.now() + 36e5 }, { id: 'semana', queda: 34, reinicio: Date.now() + 3 * 864e5 }] } };
     await escribe(p, 'cuéntame algo'); await llega(p, 'cupo'); c.prueba('con los cupos nuevos: cuándo se renueva y nada de «mañana»', /Se acabó tu uso de Nexa de estas 3 horas/.test(await texto(p)) && /Se renueva .*a las? \d/.test(await texto(p)) && /0 %\s*de tu uso/.test(await texto(p)) && !/mañana|mensajes hoy|\d\s*mensajes|\.\./i.test(await texto(p)), await texto(p)); await foto(p, 'pub-15b-cupo-nuevo'); await boton(p, 'Ahora no').click(); await llega(p, 'inicio');
@@ -832,7 +832,7 @@ const RESPUESTAS = {
     await escribe(p, 'reserva una mesa para dos'); await llega(p, 'orden');
     await fin(p, { ok: false, codigo: 'IA_SIN_CUPO', mensaje: 'Hay mucha gente hablando conmigo ahora mismo. Prueba otra vez en un minuto.', pasos: [] });
     await llega(p, 'conversacion');
-    c.prueba('sin IA: el aviso termina con el número de emergencias, una vez', (await texto(p)).split('Si es una emergencia').length === 2);
+    c.prueba('sin IA: el aviso termina con el número de emergencias, una vez', (await texto(p)).split('Si estás en peligro, ').length === 2);
     await escribe(p, 'apaga el celular');
     await fin(p, { codigo: 'CONFIRMAR', espera: true, pregunta: { tipo: 'apagar', falta: 'confirmar' }, pasos: [{ accion: 'apagar', ok: true, texto: '¿Apago el teléfono? Dime sí o no' }] });
     await llega(p, 'apagar');
@@ -1145,13 +1145,13 @@ const RESPUESTAS = {
     await escribe(p, 'hola');
     await llega(p, 'sin-red');
     c.prueba('sin internet lo dice y cuenta qué sigue haciendo', /Sin internet sigo haciendo esto/.test(await texto(p)));
-    c.prueba('y termina con el número de emergencias', /Si es una emergencia, llama al (?:123|número de emergencias de tu país)\./.test(await texto(p)));
+    c.prueba('y termina con el número de emergencias', /Si estás en peligro, (?:el número de tu país es el 123|busca el número de emergencias de tu país)\./.test(await texto(p)));
     await foto(p, '30-sin-red');
     await p.goBack(); await llega(p, 'inicio');
     estadoChat = 402;
     await escribe(p, 'hola');
     await llega(p, 'limite');
-    c.prueba('al llegar al límite ofrece las opciones de Lurveta', /uso de Nexa de hoy/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)) && /Si es una emergencia/.test(await texto(p)));
+    c.prueba('al llegar al límite ofrece las opciones de Lurveta', /uso de Nexa de hoy/.test(await texto(p)) && !/\d\s*mensajes/.test(await texto(p)) && /Si estás en peligro, /.test(await texto(p)));
     await foto(p, '31-limite');
     await boton(p, 'Ver opciones en Lurveta').click();
     c.prueba('las opciones se abren en el navegador', (await voz(p)).some(v => v[0] === 'abrir' && v[1] === 'https://lurveta.com/'));
@@ -1159,7 +1159,7 @@ const RESPUESTAS = {
     estadoChat = 401;
     await escribe(p, 'hola');
     await llega(p, 'entrar');
-    c.prueba('si la sesión venció vuelve a entrar y lo explica', /Tu sesión terminó/.test(await texto(p)) && (await texto(p)).split('Si es una emergencia').length === 2);
+    c.prueba('si la sesión venció vuelve a entrar y lo explica', /Tu sesión terminó/.test(await texto(p)) && (await texto(p)).split('Si estás en peligro, ').length === 2);
     c.prueba('sin errores de JavaScript', !errores3.length, errores3.join(' | '));
     await ctx.close();
 

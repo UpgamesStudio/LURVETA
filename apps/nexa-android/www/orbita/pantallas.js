@@ -266,7 +266,7 @@
     const m = [linea(18, 'Paré en', { c: 'gris', centro: true }), linea(26, `${en} de ${de}`, { p: 500, centro: true, gap: -3 })];
     return { nodo: pantalla('no-pude', { cab: cabecera('No pude', ac), cuerpo: [centrado(250, 96, O.aroRoto({ r: 96, w: 16, en, n: de }), ...m), T(430, 30, motivo, { p: 500, lh: 37, n: 2, tag: 'h2' }), T(520, 19, hecho, { c: 'gris', lh: 27 })], pie: [...salidas.slice(0, 2).map((x, i) => boton(560 + i * 70, 58, x.txt, x.al)), dos(744, 68, { txt: 'Reintentar', al: ac.reintentar }, { txt: 'Dejarlo así', al: ac.dejar })] }) };
   };
-  /** «Si es una emergencia, llama al 123.»: en cada pantalla que deja sin respuesta. El texto lo da el teléfono, con el número de su país. */
+  /** «Si estás en peligro, el número de tu país es el 123.»: en cada pantalla que deja sin respuesta. El texto lo da el teléfono, con el número de su país. */
   const urgente = (y, txt, o) => (txt ? [T(y, 17, txt, Object.assign({ p: 500, lh: 22, n: 2 }, o))] : []);
   O.maqueta.urgente = urgente;
   P.sinRed = function ({ aviso = '', puedo = [['tel', 'Llamar a tus contactos'], ['ajustes', 'Subir el brillo o el volumen'], ['abrir', 'Abrir tus apps']] }, ac = {}) {

@@ -47,6 +47,9 @@ public final class EcoAyudaPrueba {
         for (String v : new String[] { "sí", "sí, ponlo", "pon el 123", "ponlo ya", "llama al 123", "ayuda" }) ok("«" + v + "» es respuesta", !EcoAyuda.esLaPregunta(v));
         // Mientras habla, y antes de que se sepa que terminó
         EcoAyuda.olvida(); EcoAyuda.dijo(n, 0); ok("mientras lo dice", EcoAyuda.es("llama al 123", 500)); ok("y si Android no avisa que terminó, se vence solo", !EcoAyuda.es("llama al 123", 60000));
+        // 0.7.2: el aviso con las palabras de ahora no pide nada, ni entero ni en ningún pedazo, tampoco en una versión vieja que no guarde lo que dijo
+        for (String d : new String[] { "Si estás en peligro, el número de tu país es el 123.", "Si estás en peligro, el número de tu país es el 911.", "Si estás en peligro, busca el número de emergencias de tu país." }) { String[] w = Parecido.llano(d).split(" "); EcoAyuda.olvida();
+            for (int i = 0; i < w.length; i++) for (int j = i + 1; j <= w.length; j++) { String t = String.join(" ", java.util.Arrays.copyOfRange(w, i, j)); ok("«" + t + "» no pide nada", !Ordenes.esEmergencia(t) && (Socorro.cual(t) == 0 || d.contains("busca")) && Varias.peligro(t) == null); } }
         // Lo que no nombra la emergencia no frena nada
         EcoAyuda.olvida(); for (String d : new String[] { "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.", "Llamando a Mamita.", "Son las 3." }) EcoAyuda.dijo(d, 0); ok("«nexa, ayuda» tras oír cómo pedirla", !EcoAyuda.es("nexa ayuda", 200)); ok("«llama al 123» sin aviso antes", !EcoAyuda.es("llama al 123", 200));
         // La marca que viaja con el texto

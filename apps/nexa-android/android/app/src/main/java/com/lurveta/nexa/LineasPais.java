@@ -75,12 +75,15 @@ final class LineasPais {
     }
 
     /** La línea que cierra todo aviso que deja sin respuesta. Sin número confirmado no se inventa ninguno. Igual en el servidor (ayuda.js, conNumero). */
-    private static final java.util.regex.Pattern FINAL = java.util.regex.Pattern.compile("(?s)^(.*\\S)\\s+(Si es una emergencia, llama al [^.]*\\.)\\s*$");
+    private static final java.util.regex.Pattern FINAL = java.util.regex.Pattern.compile("(?s)^(.*\\S)\\s+(Si estás en peligro, [^.]*\\.)\\s*$");
+    /** 0.7.2: como la dice todavía el servidor. Oída de vuelta pedía ayuda («emergencia, llama al 123»); la de ahora, ni entera ni en pedazos. */
+    private static final java.util.regex.Pattern VIEJA = java.util.regex.Pattern.compile("Si es una emergencia[^.]*, llama (?:también )?al [^.]*\\.");
+    static String alDia(String t, String linea) { return t == null ? null : VIEJA.matcher(t).replaceAll(java.util.regex.Matcher.quoteReplacement(linea)); }
     /** Ese aviso con la línea al final, una sola vez. */
-    static String conAviso(String t, String linea) { t = t == null ? "" : t.trim(); return t.isEmpty() ? linea : t.contains("Si es una emergencia") ? t : (t.matches("(?s).*[.!?…]$") ? t : t + ".") + " " + linea; }
-    /** En voz el número va primero: así lo último que suena no es «llama al 123», que el micrófono al abrirse podría tomar por un pedido. */
+    static String conAviso(String t, String linea) { t = t == null ? "" : alDia(t.trim(), linea); return t.isEmpty() ? linea : t.contains("Si estás en peligro, ") ? t : (t.matches("(?s).*[.!?…]$") ? t : t + ".") + " " + linea; }
+    /** En voz el número va primero: así lo último que suena no es el 123, que el micrófono al abrirse podría tomar por un pedido. */
     static String enVoz(String t) { java.util.regex.Matcher m = t == null ? null : FINAL.matcher(t); return m != null && m.matches() ? m.group(2) + " " + m.group(1) : t; }
-    static String aviso(AyudaCaso.Linea l) { return l == null || l.nT == null ? "Si es una emergencia, llama al número de emergencias de tu país." : "Si es una emergencia, llama al " + l.nT + "."; }
+    static String aviso(AyudaCaso.Linea l) { return l == null || l.nT == null ? "Si estás en peligro, busca el número de emergencias de tu país." : "Si estás en peligro, el número de tu país es el " + l.nT + "."; }
 
     /** `pais`: por la red, la SIM o la zona horaria, en ese orden; "" si no se sabe. */
     static AyudaCaso.Linea de(String pais, String zona) {
