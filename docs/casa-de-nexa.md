@@ -55,7 +55,7 @@ El costo se calcula con la tarifa del modelo; uno desconocido se cuenta como el 
 
 `GET /casa/encargos` trae también `mirar`: en cuántos segundos conviene volver a preguntar, con la pantalla a la vista (`aLaVista`) y sin ella (`deFondo`). `null` si no hay ninguno andando.
 
-El buscador usa Google (`SERPER_API_KEY`) o Brave (`BRAVE_SEARCH_API_KEY`) si hay clave; si no, DuckDuckGo, que a un servidor le pide a veces una comprobación. Cuando no trae casi nada y se piden precios, quedan las búsquedas públicas de cinco tiendas de Colombia.
+El buscador usa Google (`SERPER_API_KEY`) o Brave (`BRAVE_SEARCH_API_KEY`) si hay clave; si no, DuckDuckGo, que a un servidor le pide a veces una comprobación. Cuando no trae casi nada y se piden precios, quedan las búsquedas públicas de tres tiendas de Colombia que sí las dejan leer.
 
 ## Para verla
 `node test/casa.test.js` y `node test/casaFuentes.test.js` la prueban contra una base de verdad en memoria, con el modelo, el buscador y las páginas simulados. Las rutas están al comienzo de `rutas/casa.js`.

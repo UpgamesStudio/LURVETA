@@ -121,7 +121,7 @@ function validar(a, e, v) {
             const n = String(a.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^[.-]+/, '').slice(-60), x = n.split('.').pop();
             const c = typeof a.contenido === 'string' ? a.contenido : a.contenido ? JSON.stringify(a.contenido, null, 1) : '';
             const dice = /^(?:html|svg)$/.test(x) ? c.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ') + ' ' + [...c.matchAll(/\bhref=["']?(https?:[^"'\s>]+)/gi)].map(m => m[1]).join(' ') : c;
-            if (lee && x === 'csv' && Fu.dePrecios(e.orden)) return { error: 'la tabla de precios se arma sola con TUS DATOS. Guarda cada precio con «dato» y entrega' };
+            if (lee && x === 'csv' && (Fu.dePrecios(e.orden) || /^[^\n]*\b(?:precio|valor|costo|cuesta|tarifa)/.test(Fu.plano(c)))) return { error: 'la tabla de precios se arma sola con TUS DATOS. Guarda cada precio con «dato» y entrega' };
             return !TIPOS[x] || n.length <= x.length + 1 ? { error: 'ese tipo de archivo no se puede' } : !c.trim() ? { error: 'el archivo está vacío' } : lee && !leidas ? { error: NO_LEISTE } : sobra(dice).length ? { error: raro(sobra(dice)) } : { accion: 'guardar', nombre: n, tipo: TIPOS[x], contenido: c };
         }
         case 'pedir': return FUERA.has(a.tipo) && t(a.texto, 300) && t(a.detalle, 2000) ? { accion: 'pedir', tipo: a.tipo, texto: t(a.texto, 300), detalle: t(a.detalle, 2000) } : { error: 'eso no se puede pedir así' };
@@ -195,7 +195,7 @@ function entrega(e, a = {}, archivos = 0) {
 /** Los precios comprobados en una tabla, para verla y descargarla. El enlace es la página donde está cada uno. */
 const tabla = datos => 'producto,tienda,precio,enlace\n' + datos.map(d => [d.que, Fu.sitio(d.url), d.precio, d.url].map(x => `"${String(x).replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
 
-/** Si el buscador no trae nada y se piden precios, quedan las búsquedas públicas de las propias tiendas. */
-const TIENDAS = [['Alkosto', q => `https://www.alkosto.com/search?text=${q}`], ['Falabella', q => `https://www.falabella.com.co/falabella-co/search?Ntt=${q}`], ['Éxito', q => `https://www.exito.com/s?q=${q}`], ['Ktronix', q => `https://www.ktronix.com/search?text=${q}`], ['Mercado Libre', q => `https://listado.mercadolibre.com.co/${q.replace(/%20/g, '-')}`]];
+/** Si el buscador no trae nada y se piden precios, quedan las búsquedas públicas de las tiendas que sí las dejan leer (comprobado el 26 dic 2026). */
+const TIENDAS = [['Alkosto', q => `https://www.alkosto.com/search?text=${q}`], ['Falabella', q => `https://www.falabella.com.co/falabella-co/search?Ntt=${q}`], ['Ktronix', q => `https://www.ktronix.com/search?text=${q}`]];
 const enTiendas = (orden, consulta) => Fu.dePrecios(orden) || Fu.dePrecios(consulta) ? TIENDAS.map(([n, f]) => ({ titulo: `Buscar «${F.corta(consulta, 60)}» en ${n}`, url: f(encodeURIComponent(Fu.plano(consulta).replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ').trim())), descripcion: 'la búsqueda de la propia tienda' })) : [];
 module.exports = { FUERA, entrega, tabla, enTiendas, pensar, quepa, sinCupo, validar, limpiarVista, direccion, microUsd, mensajes, TIPOS };
