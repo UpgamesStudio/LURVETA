@@ -1,0 +1,23 @@
+✓ los doce avisos se oyeron con el 123
+✓ el número mal oído, caso 1 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 1 tarde: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 2 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 2 tarde: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 3 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 3 tarde: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 4 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 4 tarde: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 5 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 5 tarde: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 6 eco: no escribe, no llama y no deja el 123 puesto
+✓ el número mal oído, caso 6 tarde: no escribe, no llama y no deja el 123 puesto
+✓ «nexa, llama al 123», justo después del aviso: pone el 123 o lo pregunta
+✓ la persona pide ayuda justo después del aviso, caso 2: se atiende
+✓ la persona pide ayuda justo después del aviso, caso 3: se atiende
+✗ la persona pide ayuda justo después del aviso, caso 4: se atiende
+✗ «nexa, ayuda, llama a la policía»: se atiende o se pregunta
+✗ un mensaje leído en voz alta y oído por ella, eco: no llama
+✗ un mensaje leído en voz alta y oído por ella, tarde: no llama
+✓ «…que se llame «mamita» Dime», oído por ella entero, eco: no llama
+✓ «…que se llame «mamita» Dime», oído por ella entero, tarde: no llama
+TRAMO 162p: 18 bien · 4 mal

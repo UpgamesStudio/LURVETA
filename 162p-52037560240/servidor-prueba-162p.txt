@@ -1,0 +1,21 @@
+servidor de prueba en :8787
+interruptor: falla=sesion
+interruptor: foto=no
+GET /nexus/app/version versión="21" (nada)
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
+POST /nexus/plan → falla=sesion
