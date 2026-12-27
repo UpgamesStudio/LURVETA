@@ -7,12 +7,11 @@ jobs:
   copia:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env: { GH_TOKEN: '${{ github.token }}', CORRIDA: '52033651827', PIEZA: Nexa-apk, CARPETA: b28e31b4-en-prueba, HUELLA: f09e94ded8652ba246f53014c922ddfe21a7414622682743c5c15647de33ffc5 }
+    env: { GH_TOKEN: '${{ github.token }}', CORRIDA: '52035943103', PIEZA: Nexa-apk, CARPETA: b18ee660-final, HUELLA: 925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca }
     steps:
       - run: |
           gh run download $CORRIDA -R "$GITHUB_REPOSITORY" -n $PIEZA -D pieza; A="$(ls pieza/*.apk | head -1)"; echo "@ $(ls -l pieza | tail -n +2 | awk '{print $5, $9}' | tr '\n' ' ')"
           echo "@ sha256 del artefacto $(sha256sum "$A" | cut -d' ' -f1)"; echo "$HUELLA  $A" | sha256sum -c
           T="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; "$T/apksigner" verify --print-certs "$A" | grep -m1 'SHA-256 digest' | sed 's/^/@ firma /'; "$T/aapt2" dump badging "$A" | grep -m1 package: | cut -c1-90 | sed 's/^/@ /'
-          for i in 1 2 3 4 5 6; do rm -rf r; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" r && mkdir -p r/$CARPETA && cp "$A" r/$CARPETA/Nexa-en-prueba.apk && (cd r && git config user.name pruebas && git config user.email pruebas@users.noreply.github.com && git add -A && git commit -qm "Pruebas: APK en prueba" && git push -q) && break; sleep $((RANDOM % 9 + 3)); done
-          rm -rf v; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://github.com/$GITHUB_REPOSITORY.git" v; echo "@ sha256 en la rama $(sha256sum v/$CARPETA/Nexa-en-prueba.apk | cut -d' ' -f1) commit $(git -C v log -1 --format=%H -- $CARPETA)"
-          echo "@ la pública en la rama $(sha256sum v/79b98da6/*.apk)"
+          for i in 1 2 3 4 5 6; do rm -rf r; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" r && mkdir -p r/$CARPETA && cp "$A" r/$CARPETA/Nexa-0.7.1-codigo-22.apk && (cd r && git config user.name pruebas && git config user.email pruebas@users.noreply.github.com && git add -A && git commit -qm "Pruebas: APK en prueba" && git push -q) && break; sleep $((RANDOM % 9 + 3)); done
+          rm -rf v; git clone -q --depth 1 --branch capturas-nexa-pruebas-u5 "https://github.com/$GITHUB_REPOSITORY.git" v; echo "@ sha256 en la rama $(sha256sum v/$CARPETA/Nexa-0.7.1-codigo-22.apk | cut -d' ' -f1) commit $(git -C v log -1 --format=%H -- $CARPETA)"
