@@ -1,0 +1,111 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 00:50 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Userspace boot properties:
+INFO         |   android.bootanim=0
+INFO         |   android.qemud=1
+INFO         |   androidboot.android_dt_dir=/sys/bus/platform/devices/ANDR0001:00/properties/android/
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+INFO         |   dm="1 vroot none ro 1,0 5159992 verity 1 PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7 PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7 4096 4096 644999 644999 sha1 fab5465729a8308a46ddc7f3935955b47e0d40de 0beb29fdc3eae6e8c2639b1f7452209a651f5003 1 ignore_zero_blocks"
+INFO         |   qemu=1
+INFO         |   qemu.avd_name=nexa
+INFO         |   qemu.camera_hq_edge_processing=0
+INFO         |   qemu.dalvik.vm.heapsize=512m
+INFO         |   qemu.encrypt=1
+INFO         |   qemu.gles=1
+INFO         |   qemu.gltransport=pipe
+INFO         |   qemu.gltransport.drawFlushInterval=800
+INFO         |   qemu.opengles.version=196608
+INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   qemu.skin=1080x2400
+INFO         |   qemu.uirenderer=skiagl
+INFO         |   qemu.vsync=60
+INFO         |   qemu.wifi=1
+INFO         |   root=/dev/dm-0
+INFO         | Monitoring duration of emulator setup.
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 29941 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+@ Android 9, memoria MemTotal: 2046996 kB, página   Current WebView package (name, version): (com.android.chrome, 69.0.3497.100)
+@ otra app (contactos): SE FUE a los 5 s (proceso , ahora «»), libre MemAvailable: 1155616 kB
+@   registro: 12-27 00:51:50.526  1981  1999 W libprocessgroup: kill(-4055, 9) failed: No such process
+@   registro: 12-27 00:51:50.546  1935  1935 I Zygote  : Process 4055 exited due to signal (9)
+@   registro: 12-27 00:51:50.546  1981  4257 I am_proc_died: [0,4055,com.google.android.deskclock,906,18]
+@   registro: 12-27 00:51:50.570  1981  1999 W libprocessgroup: kill(-4055, 9) failed: No such process
+@   registro: 12-27 00:51:50.570  1981  1999 I libprocessgroup: Successfully killed process cgroup uid 10045 pid 4055 in 81ms
+@   registro: 12-27 00:51:52.596  1981  2973 I ActivityManager: Killing 4112:com.android.chrome/u0a75 (adj 906): empty #17
+@   registro: 12-27 00:51:52.596  1981  2973 I am_kill : [0,4112,com.android.chrome,906,empty #17]
+@   registro: 12-27 00:51:52.599  1981  1999 W libprocessgroup: kill(-4112, 9) failed: No such process
+@   registro: 12-27 00:51:52.626  1981  4257 I am_proc_died: [0,4112,com.android.chrome,906,18]
+@   registro: 12-27 00:51:52.626  1941  1941 I Zygote  : Process 4112 exited due to signal (9)
+@   registro: 12-27 00:51:52.637  1981  1999 W libprocessgroup: kill(-4112, 9) failed: No such process
+@   registro: 12-27 00:51:52.637  1981  1999 I libprocessgroup: Successfully killed process cgroup uid 10075 pid 4112 in 38ms
+@   alrededor: 12-27 00:51:47.977  1981  4501 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+@   alrededor: 12-27 00:51:47.977  1981  4501 D PackageManager: Clear ephemeral installer activity
+@   alrededor: 12-27 00:51:47.978  1981  1992 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+@   alrededor: 12-27 00:51:47.978  1981  1992 D PackageManager: Clear ephemeral installer activity
+@   alrededor: 12-27 00:51:48.346  1981  2714 I am_kill : [0,3940,com.google.android.apps.wallpaper,906,empty #17]
+@   alrededor: 12-27 00:51:50.488  1981  2981 I am_kill : [0,4055,com.google.android.deskclock,906,empty #17]
+@   alrededor: 12-27 00:51:52.596  1981  2973 I am_kill : [0,4112,com.android.chrome,906,empty #17]
+@ candidata 1, instala: Success
+@ candidata 1: Status: ok TotalTime: 2257 
+@ candidata 1: sigue a los 120 s, delante=1, libre MemAvailable: 1158800 kB, usa  TOTAL 76177 30404 37632 0 40102 32580 7
+@ candidata 1, en pantalla: 
+@ candidata 2, instala: Success
+@ candidata 2: Status: ok TotalTime: 1296 
+@ candidata 2: sigue a los 120 s, delante=1, libre MemAvailable: 1143856 kB, usa  TOTAL 78936 31544 39268 0 40106 32737 7
+@ candidata 2, en pantalla: 
+@ la publicada, instala: Success
+@ la publicada: Status: ok TotalTime: 1719 
+@ guardado antes:  CapWebViewSettings.xml WebViewChromiumPrefs.xml files: marca151 nexa_actualizar.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  6d9592d34798b0eb3a428b6d827a5cc8  - 
+@ encima: Success  versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1 
+@ guardado después:  CapWebViewSettings.xml WebViewChromiumPrefs.xml files: marca151 nexa_actualizar.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  6d9592d34798b0eb3a428b6d827a5cc8  -  marca: marca-151
+@ actualizada: Status: ok TotalTime: 1319 
+@ actualizada: sigue a los 60 s, delante=1, libre MemAvailable: 1159328 kB, usa  TOTAL 76672 29304 39280 0 40113 32736 7
+@ actualizada, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ manos: 1 enlazado
+@ con las manos: sigue a los 60 s, delante=1, libre MemAvailable: 1153348 kB, usa  TOTAL 83810 35212 39984 0 43539 35457 8
+@ tocar, instala: Success
+@ tocar: Status: ok TotalTime: 968 
+@ tocar: Entrar en «532 1817»
+@ tocar, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ tras tocar Entrar: sigue a los 30 s, delante=1, libre MemAvailable: 1144084 kB, usa  TOTAL 79876 32016 39120 0 40177 34193 5
+@ tras atrás: delante=1
+@ vuelve a abrir: Status: ok TotalTime: 0 
+@ detrás: sigue a los 90 s, delante=0, libre MemAvailable: 1140508 kB, usa  TOTAL 77005 29304 39292 0 38698 32747 5
+@ vuelve de atrás: Status: ok TotalTime: 124 
+@ de nuevo delante: sigue a los 30 s, delante=1, libre MemAvailable: 1141796 kB, usa  TOTAL 77565 29632 39292 0 40144 32864 7
+@ al final, en pantalla: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda en el teléfono.|
+@ pantalla MainActivity: proceso «6602», delante nexa MainActivity , caídas 0, se ve: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda 
+@ pantalla ApoyoActivity: proceso «6602», delante nexa ApoyoActivity , caídas 0, se ve: Nexa|Cerrar|Llamar al 988|Llamar al 911|A alguien de confianza|Escribe o háblame|Hablarle a Nexa|
+@ pantalla CamaraNexa: proceso «6602», delante nexa MainActivity , caídas 0, se ve: Nexa|Entra a Nexa|Con tu cuenta de Lurveta|Usuario o correo|Contraseña|Mostrar contraseña|Entrar|Crear cuenta u olvidé mi contraseña|Tu contraseña no se guarda 
+@ pantalla CreacionActivity: proceso «6602», delante nexa CreacionActivity , caídas 0, se ve: abre nexa|Hazme otra|
+@ caídas: 0
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
