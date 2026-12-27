@@ -50,7 +50,7 @@ function lanza() {
 /** Un navegador recién nacido. Lo que hubiera antes desaparece primero. */
 async function nuevo() {
     sesion?.fin('llegó otra conexión'); await acabar(); encierro ??= puedeEncerrar(); lanza(); let v = await contesta(encierro ? 15_000 : 40_000);
-    if (!v && encierro) { encierro = false; await acabar(); lanza(); v = await contesta(40_000); }
+    if (!v && encierro) { encierro = false; di('con el encierro propio Chromium no arrancó; sigo sin él'); await acabar(); lanza(); v = await contesta(40_000); }
     if (!v) { await acabar(); throw new Error('Chromium no arrancó'); }
     return v;
 }

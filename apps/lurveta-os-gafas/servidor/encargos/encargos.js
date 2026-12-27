@@ -34,6 +34,7 @@ async function trabaja(e) {
     const dir = path.join(CARPETA, path.basename(e.id)), diario = path.join(dir, '.vista.json'); fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     const guarda = (f, x) => { fs.writeFileSync(f + '.tmp', x, { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };   // o queda entero o no queda
     let vista = null; try { vista = JSON.parse(fs.readFileSync(diario, 'utf8')); di('retomo', e.id); } catch (_) { di('empiezo', e.id); await nav.estrenar(); }
+    let abiertas = 0, leidas = 0;   // solo cuántas: así el registro dice si un encargo leyó de verdad
     const senal = setInterval(() => pide(`/${e.id}/senal`, { ficha: e.ficha }, 10_000).catch(() => {}), 25_000);
     try {
         for (;;) {
@@ -42,9 +43,10 @@ async function trabaja(e) {
             if (!await nav.listo(300_000, () => !parar)) { if (parar) continue; await pide(`/${e.id}/dejar`, { ficha: e.ficha }, 8000); di('el navegador no arranca; lo dejo en la fila', e.id); return void await espera(60_000); }
             const r = await insiste(`/${e.id}/pensar`, { ficha: e.ficha, vista });
             if (!r) continue;   // me apagaron mientras Lurveta pensaba: arriba se deja en la fila
-            if (!r.sigue) { di(r.estado, e.id); break; }
+            if (!r.sigue) { di(r.estado, e.id, `· páginas leídas: ${leidas} de ${abiertas}`); break; }
             if (r.archivo) guarda(path.join(dir, path.basename(r.archivo.nombre)), r.archivo.contenido);
             const nueva = r.vista || (r.abrir ? await nav.abrir(r.abrir) : r.leerMas ? await nav.leerMas() : null);
+            if (r.abrir) { abiertas++; if (!nueva.error) leidas++; }
             if (nueva) { vista = nueva; guarda(diario, JSON.stringify(vista)); }
             if (r.espera) await espera(r.espera * 1000);
         }
