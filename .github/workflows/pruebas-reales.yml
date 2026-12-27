@@ -130,6 +130,9 @@ jobs:
       - name: Entrar y volver a donde estabas (Business, ?volver solo dentro de Lurveta, una sola recuperación de contraseña) y contadores de Academy
         if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/entrar.js
+      - name: Página de descarga de Nexa (casos de la descarga, sin JavaScript, movimiento, anchos y peso; API simulada)
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
+        run: node test/real/nexa-landing.js
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/seo.js
