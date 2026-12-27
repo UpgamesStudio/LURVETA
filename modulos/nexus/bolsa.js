@@ -152,8 +152,10 @@ async function vuelve(usuario, u) {
 /** Un encargo largo gasta mientras trabaja: se suma lo de cada paso, sin cortarlo a la mitad. */
 async function gastar(usuario, u, micro) {
     if (!(micro > 0)) return;
-    const p = puntosDe(micro, PlanApp.planDe(u)); await cambiar(usuario, e => { e.v.p += p; e.s.p += p; return true; });
+    const p = puntosDe(micro, PlanApp.planDe(u)); return cambiar(usuario, e => { e.v.p += p; e.s.p += p; return { p, vk: e.v.k, sk: e.s.k }; });
 }
+/** Lo que gastó un encargo que no trajo nada vuelve a la ventana y a la semana de donde salió. `l`: lo que devolvió `gastar`. */
+async function devolver(usuario, l = []) { const x = l.filter(r => r?.p > 0); if (x.length) await cambiar(usuario, e => { for (const r of x) sumar(e, { p: r.p, vk: r.vk, sk: r.sk }, -1); return true; }); }
 const hayUso = async (usuario, u) => queda(alDia(await R().lee(usuario), ahora()), ajustes().planes[PlanApp.planDe(u)]) > 0;
 
 /** La asistencia. → id, o null si ya pasó el tope del día por fuera de la bolsa. */
@@ -268,4 +270,4 @@ function renglon(plan) {
 /** Lo mismo, dentro de una frase. */
 const texto = (plan = 'premium') => (plan === 'gratis' ? 'un uso de Nexa que se renueva cada 3 horas, con límite semanal' : renglon(plan).replace(/^E/, 'e'));
 
-module.exports = { publico, cuando, frase, pregunta, veces, renglon, vuelve, activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };
+module.exports = { publico, cuando, frase, pregunta, veces, renglon, vuelve, activa, ajustes, microUsd, puntosDe, LIGERO, conversar, crear, gastar, devolver, hayUso, ayudar, liquidar, soltar, mano, estado, alSubir, abrir, anotar, cerrar, texto, conserva, empezar, usar, repoMongo, repoMemoria };

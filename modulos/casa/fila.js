@@ -17,6 +17,7 @@
 const crypto = require('node:crypto');
 const mongoose = require('mongoose');
 const Vetadas = require('../nexus/vetadas');
+const Fuentes = require('./fuentes');
 
 const PRESTAMO = 90_000, PERMISO_VIVE = 24 * 3600_000, GUARDA_DIAS = 30, OLVIDO_DIAS = 90, INTENTOS = 4;
 const TOPES = { minutos: { base: 30, max: 120 }, consultas: { base: 40, max: 120 }, centavos: { base: 10, max: 30 } };   // centavos de dólar
@@ -26,7 +27,7 @@ const CON_PERMISO = ['enviar', 'publicar', 'aceptar_terminos', 'crear_cuenta', '
 const corta = (s, n) => { s = String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const hoy = () => new Date();
-class Fallo extends Error { constructor(status, code, error) { super(error); this.status = status; this.code = code; } }
+class Fallo extends Error { constructor(status, code, error, encargo) { super(error); this.status = status; this.code = code; this.encargo = encargo; } }
 
 // ── Modelos ──
 const { Schema } = mongoose;
@@ -43,7 +44,10 @@ const encargo = new Schema({
     plan: [String],   // los pasos que se propuso al empezar: la persona ve también los que faltan
     notas: { type: String, default: '' }, vistas: { type: [String], select: false, default: [] },
     topes: { minutos: Number, consultas: Number, centavos: Number }, maximos: { minutos: Number, consultas: Number, centavos: Number }, usado: { ms: { type: Number, default: 0 }, consultas: { type: Number, default: 0 }, microUsd: { type: Number, default: 0 } },
-    resultado: { texto: String }, permiso: { type: Schema.Types.Mixed, default: null }, permisos: { type: [Schema.Types.Mixed], default: [] },
+    leidas: [{ _id: false, url: String, titulo: String, anotada: Boolean, usada: Boolean, dice: String, cifras: { type: [Number], default: undefined } }],   // las páginas que de verdad se abrieron y se leyeron, y qué palabras y cifras traían
+    datos: [{ _id: false, n: Number, que: String, precio: String, v: Number, url: String, titulo: String, cuando: Date }],   // cada precio, con la página donde está escrito
+    busquedas: { type: Number, default: 0 }, tercas: { type: Number, default: 0 }, mudas: { type: Number, default: 0 }, gastos: { type: [Schema.Types.Mixed], default: [] },
+    resultado: { texto: String, fuentes: [{ _id: false, que: String, precio: String, sitio: String, url: String }] }, permiso: { type: Schema.Types.Mixed, default: null }, permisos: { type: [Schema.Types.Mixed], default: [] },
     casa: Schema.Types.ObjectId, contado: Boolean, prestamo: { ficha: String, hasta: Date, senal: Date }, intentos: { type: Number, default: 0 },
     creado: { type: Date, default: hoy }, cambiado: { type: Date, default: hoy }, terminado: Date, expira: { type: Date, default: () => new Date(Date.now() + OLVIDO_DIAS * 864e5) },   // uno olvidado en pausa tampoco se queda para siempre
 }, { collection: 'casa_encargos', versionKey: false });
@@ -101,6 +105,7 @@ const apagada = async usuario => !!(await Interruptor.findById(usuario).lean())?
 async function apagar(usuario, si) { await Interruptor.updateOne({ _id: usuario }, { $set: { apagada: !!si, cambiado: hoy() } }, { upsert: true }); }
 
 // ── Lo que se gasta: por persona en el mes, y entre todas en el día ──
+const DEVOLVER = Symbol('gastos');   // lo que hay que devolver de «Tu uso de Nexa»; no sale en la respuesta
 const TODAS = '*';   // el interruptor general; ninguna cuenta puede llamarse así
 const mesDe = (usuario, d = hoy()) => `m:${d.toISOString().slice(0, 7)}:${usuario}`, diaDe = (d = hoy()) => `d:${d.toISOString().slice(0, 10)}`;
 const topeDia = (env = process.env) => { const n = Number(env.NEXA_CASA_TOPE_DIA); return (Number.isFinite(n) && n >= 0 && env.NEXA_CASA_TOPE_DIA !== '' && env.NEXA_CASA_TOPE_DIA != null ? n : 200) * 10_000; };   // centavos de dólar
@@ -118,7 +123,7 @@ const tope = (v, t, l) => { const n = Math.round(Number(v)), max = Math.min(t.ma
 /** Los pasos del plan que aún no empiezan. */
 const faltan = e => (e.plan || []).slice((e.pasos || []).length);
 const publico = (e, archivos) => e && ({ id: String(e._id), orden: e.orden, estado: e.estado, motivo: e.motivo || null, pasos: [...(e.pasos || []).map(p => ({ n: p.n, texto: p.texto, detalle: p.detalle || '', estado: p.estado })), ...(VIVOS.includes(e.estado) ? faltan(e) : []).map((texto, i) => ({ n: (e.pasos || []).length + i + 1, texto, detalle: '', estado: 'falta' }))],
-    topes: e.topes, usado: { minutos: Math.round((e.usado?.ms || 0) / 6000) / 10, consultas: e.usado?.consultas || 0, centavos: Math.round((e.usado?.microUsd || 0) / 1000) / 10 }, resultado: e.resultado?.texto ? { texto: e.resultado.texto } : null,
+    topes: e.topes, usado: { minutos: Math.round((e.usado?.ms || 0) / 6000) / 10, consultas: e.usado?.consultas || 0, centavos: Math.round((e.usado?.microUsd || 0) / 1000) / 10 }, resultado: e.resultado?.texto ? { texto: e.resultado.texto, fuentes: (e.resultado.fuentes || []).map(f => ({ que: f.que || '', precio: f.precio || '', sitio: f.sitio, url: f.url })) } : null,
     permiso: e.estado === 'espera_si' && e.permiso ? { id: e.permiso.id, huella: e.permiso.huella, tipo: e.permiso.tipo, texto: e.permiso.texto, detalle: e.permiso.detalle, vence: e.permiso.vence } : null,
     creado: e.creado, cambiado: e.cambiado, terminado: e.terminado || null, ...(archivos ? { archivos: archivos.map(a => ({ id: String(a._id), nombre: a.nombre, tipo: a.tipo, bytes: a.bytes })) } : {}) });
 async function encargar(usuario, { orden, pedido, topes } = {}, limites = {}) {
@@ -137,11 +142,18 @@ async function lista(usuario, desde) {
     const d = desde ? new Date(desde) : null, f = { usuario, ...(d && !isNaN(d) ? { cambiado: { $gt: d } } : {}) };
     return (await Encargo.find(f).sort({ cambiado: -1 }).limit(50).lean()).map(e => publico(e));
 }
+/** En cuántos segundos le conviene al celular volver a preguntar: con la pantalla a la vista y sin ella. null si no hay nada andando. */
+async function mirar(usuario) {
+    const e = await Encargo.findOne({ usuario, estado: { $in: ['fila', 'trabajando'] } }).sort({ creado: -1 }).select('creado').lean(); if (!e) return null;
+    const min = (Date.now() - new Date(e.creado)) / 60_000; return { aLaVista: 15, deFondo: min < 5 ? 120 : min < 15 ? 300 : min < 45 ? 600 : 900 };
+}
 async function ver(usuario, id) {
     const e = await Encargo.findOne({ _id: id, usuario }).lean(); if (!e) throw new Fallo(404, 'NO_ESTA', 'Ese encargo no está.');
     return publico(e, await Archivo.find({ encargo: e._id }).select('-datos').sort({ creado: 1 }).lean());
 }
-/** Pausar, seguir o cancelar. Seguir después de un tope da otro tanto igual, sin pasar del máximo. */
+/** Se quedó en pausa por algo nuestro, no de la persona, y no trajo nada: si lo cancela, no le cuenta. */
+const enVano = e => e.estado === 'pausa' && !['PERSONA', 'SIN_PLAN', 'NO_SE_SI_SALIO'].includes(e.motivo) && !(e.datos || []).length && !(e.leidas || []).some(x => x.anotada);
+/** Pausar, seguir o cancelar. Seguir después de un tope (los de antes quedaban en pausa) da otro tanto igual, sin pasar del máximo. */
 async function mover(usuario, id, que) {
     const e = await Encargo.findOne({ _id: id, usuario }).lean(); if (!e) throw new Fallo(404, 'NO_ESTA', 'Ese encargo no está.');
     let de, a;
@@ -154,8 +166,8 @@ async function mover(usuario, id, que) {
     } else throw new Fallo(400, 'NO_SE_QUE', 'No conozco esa acción.');
     const r = await Encargo.findOneAndUpdate({ _id: id, usuario, estado: { $in: de } }, { $set: { ...a, cambiado: hoy() } }, { returnDocument: 'after' }).lean();
     if (!r) throw new Fallo(409, 'YA_CAMBIO', 'Ese encargo ya cambió.');
-    if (que === 'cancelar' && !r.casa && r.contado) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta (si gastaba de la bolsa, tampoco se había contado)
-    return publico(r);
+    if (que === 'cancelar' && (!r.casa || !r.usado?.consultas || enVano(e)) && r.contado) await devolverMes(usuario, r.creado);   // nunca empezó: no le cuenta (si gastaba de la bolsa, tampoco se había contado)
+    return que === 'cancelar' && enVano(e) && e.gastos?.length ? { ...publico(r), [DEVOLVER]: e.gastos } : publico(r);
 }
 async function borrar(usuario, id) { const r = await Encargo.deleteOne({ _id: id, usuario }); if (!r.deletedCount) throw new Fallo(404, 'NO_ESTA', 'Ese encargo no está.'); await Archivo.deleteMany({ encargo: id, usuario }); }
 async function borrarTodo(usuario) { await Promise.all([Encargo.deleteMany({ usuario }), Archivo.deleteMany({ usuario }), Casa.deleteMany({ usuario }), Interruptor.deleteOne({ _id: usuario }), Turno.deleteOne({ _id: usuario })]); }   // queda solo cuántos encargos lleva en el mes, para que borrar no los devuelva
@@ -208,32 +220,37 @@ async function soltar(e, motivo) {
     const a = p?.estado === 'va' && p.fuera ? { estado: 'pausa', motivo: 'NO_SE_SI_SALIO' } : e.intentos >= INTENTOS ? { estado: 'pausa', motivo: 'SE_CORTO_VARIAS' } : { estado: 'fila', motivo };
     return Encargo.updateOne(f, { $set: { ...a, prestamo: null, cambiado: hoy() } });
 }
-/** Cada llamada de la casa pasa por aquí: comprueba la ficha, suma el tiempo y corta si se pidió parar o se llegó a un tope. */
+/**
+ * Cada llamada de la casa pasa por aquí: comprueba la ficha, suma lo gastado y corta si se pidió parar. Al llegar a un tope lanza TOPE_* con el
+ * encargo, y quien llama lo cierra: con lo comprobado, o sin cobrar si no hay nada. Si algo se cae justo ahí, el préstamo vence y se cierra después.
+ */
 async function seguir(casa, id, ficha, uso = {}, { entrega = false } = {}) {
     const f = { _id: id, ...(casa.comun ? {} : { usuario: casa.usuario }), casa: casa._id, estado: 'trabajando', 'prestamo.ficha': String(ficha || '') }, e = await Encargo.findOne(f).select('+vistas').lean();
     if (!e) throw new Fallo(409, 'YA_NO_ES_TUYO', 'Este encargo se pausó, se canceló o lo tiene otra casa.');
     if (await apagada(TODAS) || await apagada(e.usuario)) { await Encargo.updateOne(f, { $set: { estado: 'fila', prestamo: null, cambiado: hoy() } }); throw new Fallo(409, 'APAGADA', 'La persona apagó la casa.'); }
-    const ahora = hoy(), ms = Math.max(0, Math.min(PRESTAMO, ahora - e.prestamo.senal));
+    const ahora = hoy(), ms = e.mudas ? 0 : Math.max(0, Math.min(PRESTAMO, ahora - e.prestamo.senal));   // mientras la IA no contesta, el tiempo no le corre
     const u = { ms: e.usado.ms + ms, consultas: e.usado.consultas + (uso.consultas || 0), microUsd: e.usado.microUsd + (uso.microUsd || 0) };
     // Si ya está entregando, el tope no le bota el resultado
     const motivo = entrega ? null : u.ms >= e.topes.minutos * 60_000 ? 'TOPE_MINUTOS' : u.consultas > e.topes.consultas ? 'TOPE_CONSULTAS' : u.microUsd >= e.topes.centavos * 10_000 ? 'TOPE_CENTAVOS' : null;
-    const r = await Encargo.findOneAndUpdate({ ...f, 'prestamo.senal': e.prestamo.senal }, { $inc: { 'usado.ms': ms, 'usado.consultas': uso.consultas || 0, 'usado.microUsd': uso.microUsd || 0 }, $set: motivo ? { estado: 'pausa', motivo, prestamo: null, cambiado: ahora } : { 'prestamo.hasta': new Date(+ahora + PRESTAMO), 'prestamo.senal': ahora } }, { returnDocument: 'after' }).select('+vistas').lean();
+    const r = await Encargo.findOneAndUpdate({ ...f, 'prestamo.senal': e.prestamo.senal }, { $inc: { 'usado.ms': ms, 'usado.consultas': uso.consultas || 0, 'usado.microUsd': uso.microUsd || 0 }, $set: { 'prestamo.hasta': new Date(+ahora + PRESTAMO), 'prestamo.senal': ahora, ...(uso.gastado ? { gastos: [...(e.gastos || []), uso.gastado] } : {}) } }, { returnDocument: 'after' }).select('+vistas').lean();
     if (!r) return seguir(casa, id, ficha, uso, { entrega });   // dos señales a la vez: se cuenta otra vez sobre lo último
     if (uso.microUsd > 0) {
         const d = await Cuenta.findOneAndUpdate({ _id: diaDe() }, { $inc: { microUsd: uso.microUsd }, $setOnInsert: { expira: new Date(Date.now() + 40 * 864e5) } }, { upsert: true, returnDocument: 'after' }).lean();
         if (d.microUsd >= topeDia() && !entrega && !motivo) { await Encargo.updateOne({ ...f, estado: 'trabajando' }, { $set: { estado: 'fila', motivo: 'TOPE_DIA', prestamo: null, cambiado: ahora } }); throw new Fallo(409, 'TOPE_DIA', 'Por hoy se llegó al gasto máximo. Mañana sigue solo.'); }
     }
-    if (motivo) throw new Fallo(409, motivo, 'Este encargo llegó a su tope.');
+    if (motivo) throw new Fallo(409, motivo, 'Este encargo llegó a su tope.', r);
     return r;
 }
 // ── La IA sin cupo ── Lo que no da el proveedor hoy no se arregla insistiendo: el encargo vuelve a la fila donde iba, sin gastar minutos ni
 // intentos, y nadie toma otro hasta que toque probar. La app ya sabe decir ese motivo: «Hoy hay mucho trabajo. Mañana sigue solo.»
 let iaHasta = 0;
 const iaVuelve = () => iaHasta > Date.now() ? new Date(iaHasta) : null;
-async function sinIA(e, ms) {
-    iaHasta = Date.now() + ms; await detalle(e, 'Se acabó la IA por hoy. Sigo solo cuando vuelva.');
-    await Encargo.updateOne(mio(e), { $set: { estado: 'fila', motivo: 'TOPE_DIA', prestamo: null, cambiado: hoy() }, $inc: { intentos: -1 } });
+async function sinIA(e, ms, texto = 'Se acabó la IA por hoy. Sigo solo cuando vuelva.') {
+    iaHasta = Date.now() + ms; await detalle(e, texto);
+    await Encargo.updateOne(mio(e), { $set: { estado: 'fila', motivo: 'TOPE_DIA', mudas: 0, prestamo: null, cambiado: hoy() }, $inc: { intentos: -1 } });
 }
+/** La IA no contestó esta vez. → segundos que hay que esperar, cada vez más; 0 si ya van muchas seguidas y es mejor soltarlo. */
+async function muda(e) { const n = (e.mudas || 0) + 1; await cambiar(e, { $set: { mudas: n } }); return n > 6 ? 0 : Math.min(120, 20 * 2 ** (n - 1)); }
 const mio = e => ({ _id: e._id, estado: 'trabajando', 'prestamo.ficha': e.prestamo.ficha });
 async function cambiar(e, c) { const r = await Encargo.findOneAndUpdate(mio(e), { ...c, $set: { ...c.$set, cambiado: hoy() } }, { returnDocument: 'after' }).select('+vistas').lean(); if (!r) throw new Fallo(409, 'YA_NO_ES_TUYO', 'Este encargo ya no es de esta casa.'); return r; }
 /** Empieza un paso (y da por hecho el anterior). `fuera`: le llega a alguien; ese nunca se repite solo. */
@@ -246,6 +263,20 @@ async function paso(e, texto, { fuera = false } = {}) {
 const planear = (e, pasos) => cambiar(e, { $set: { plan: pasos.map(x => corta(x, 90)) } }).then(x => paso(x, pasos[0]));
 const detalle = (e, t) => e.pasos?.length ? cambiar(e, { $set: { [`pasos.${e.pasos.length - 1}.detalle`]: corta(t, 90) } }) : e;
 const anotar = (e, t) => cambiar(e, { $set: { notas: (e.notas ? e.notas + '\n' : '').concat(corta(t, 2500)).slice(-MAX.notas) } });
+/** La misma página, más abajo: suma lo que trae. */
+const sigueLeyendo = (e, v) => { const l = (e.leidas || []).map(x => x.url !== v.url ? x : { ...x, dice: Fuentes.dice(`${x.dice || ''} ${v.texto}`), cifras: [...new Set([...(x.cifras || []), ...Fuentes.cifras(v.texto)])].slice(0, 400) }); return JSON.stringify(l) === JSON.stringify(e.leidas) ? e : cambiar(e, { $set: { leidas: l } }); };
+/** Una página que se abrió y se leyó. Lo que no está aquí no cuenta como fuente. */
+const leyo = (e, v) => (e.leidas || []).some(x => x.url === v.url) ? sigueLeyendo(e, v) : cambiar(e, { $set: { leidas: [...(e.leidas || []), { url: v.url, titulo: corta(v.titulo, 160), dice: Fuentes.dice(`${v.titulo} ${v.texto}`), cifras: [...new Set(Fuentes.cifras(v.texto))].slice(0, 200) }].slice(-60) } });
+/** De esa página salió una nota: lo que dice la nota también cuenta como dicho ahí. */
+const anotada = (e, url, texto = '') => cambiar(e, { $set: { leidas: (e.leidas || []).map(x => x.url === url ? { ...x, anotada: true, dice: Fuentes.dice(`${texto} ${x.dice || ''}`) } : x) } });
+const usadas = (e, urls = []) => urls.length ? cambiar(e, { $set: { leidas: (e.leidas || []).map(x => urls.includes(x.url) ? { ...x, usada: true } : x) } }) : e;
+/** Un precio comprobado en su página. El mismo producto en la misma página se corrige, no se repite. */
+async function dato(e, { que, precio, v, url, titulo }) {
+    const l = [...(e.datos || [])], i = l.findIndex(x => x.url === url && Fuentes.plano(x.que) === Fuentes.plano(que)), d = { que: corta(que, 120), precio: corta(precio, 40), v, url, titulo: corta(titulo, 160), cuando: hoy() };
+    if (i >= 0) l[i] = { ...d, n: l[i].n }; else { if (l.length >= 60) throw new Fallo(409, 'MUCHOS_DATOS', 'Son demasiados datos.'); l.push({ ...d, n: l.length + 1 }); } return cambiar(e, { $set: { datos: l } });
+}
+/** No sirvió para nada: no le cuenta en el mes. Lo de «Tu uso de Nexa» lo devuelve quien lo cobró. */
+const noCuenta = e => e.contado ? devolverMes(e.usuario, e.creado) : null;
 const vio = (e, urls) => cambiar(e, { $set: { vistas: [...new Set([...(e.vistas || []), ...urls])].slice(-MAX.vistas) } });
 async function guardar(e, { nombre, tipo, datos }) {
     if (datos.length > MAX.archivo) throw new Fallo(413, 'ARCHIVO_GRANDE', 'Ese archivo pesa demasiado.');
@@ -267,13 +298,13 @@ async function gastar(e, { tipo, detalle: d } = {}) {
     const r = await Encargo.findOneAndUpdate({ ...mio(e), 'permiso.huella': h, 'permiso.respuesta': 'si', 'permiso.vence': { $gt: hoy() } }, [{ $set: { permisos: { $slice: [{ $concatArrays: ['$permisos', [{ $mergeObjects: ['$permiso', { usado: '$$NOW' }] }]] }, -20] }, permiso: null, cambiado: '$$NOW' } }], { returnDocument: 'after', updatePipeline: true }).select('+vistas').lean();
     if (!r) throw new Fallo(403, 'SIN_PERMISO', 'No hay un sí para eso.'); return r;
 }
-async function terminar(e, { ok, texto, motivo }) {
+async function terminar(e, { ok, texto, motivo, fuentes = [] }) {
     const p = [...(e.pasos || [])]; if (p.at(-1)?.estado === 'va') Object.assign(p.at(-1), { estado: ok ? 'ok' : 'fallo', fin: hoy() });
-    const r = await cambiar(e, { $set: { estado: ok ? 'listo' : 'fallo', motivo: ok ? null : corta(motivo || 'NO_PUDE', 60), resultado: { texto: corta(texto, MAX.texto) }, pasos: p, prestamo: null, permiso: null, terminado: hoy(), expira: caduca() } });
+    const r = await cambiar(e, { $set: { estado: ok ? 'listo' : 'fallo', motivo: ok ? null : corta(motivo || 'NO_PUDE', 60), resultado: { texto: corta(texto, MAX.texto), fuentes }, pasos: p, prestamo: null, permiso: null, terminado: hoy(), expira: caduca() } });
     await Archivo.updateMany({ encargo: e._id }, { $set: { expira: caduca() } }); return r;
 }
 
 /** Para el dueño: cuánto hay y cuánto va, sin nombres ni contenidos. */
 async function comoVa() { const n = Object.fromEntries((await Encargo.aggregate([{ $match: { estado: { $in: VIVOS } } }, { $group: { _id: '$estado', n: { $sum: 1 } } }])).map(x => [x._id, x.n])); return { apagada: await apagada(TODAS), iaVuelve: iaVuelve(), encargos: n, hoy: { centavos: Math.round(await gastoHoy() / 1000) / 10, tope: topeDia() / 10_000 } }; }
 
-module.exports = { Fallo, Casa, Encargo, Archivo, Cuenta, TODAS, indices, rechazo, crearCasa, crearComun, comoVa, llevaMes, olvidar, entrar, anularCasa, casas, apagada, apagar, encargar, lista, ver, mover, borrar, borrarTodo, responder, archivoDe, tomar, soltar, sinIA, iaVuelve, seguir, planear, faltan, paso, detalle, anotar, vio, guardar, pedir, gastar, terminar, publico, corta, sha, TOPES, MAX, CON_PERMISO, PRESTAMO };
+module.exports = { Fallo, DEVOLVER, usadas, Casa, Encargo, Archivo, Cuenta, TODAS, indices, rechazo, crearCasa, crearComun, comoVa, llevaMes, olvidar, entrar, anularCasa, casas, apagada, apagar, encargar, lista, mirar, ver, mover, borrar, borrarTodo, responder, archivoDe, tomar, soltar, sinIA, muda, leyo, anotada, dato, noCuenta, cambiar, iaVuelve, seguir, planear, faltan, paso, detalle, anotar, vio, guardar, pedir, gastar, terminar, publico, corta, sha, TOPES, MAX, CON_PERMISO, PRESTAMO };

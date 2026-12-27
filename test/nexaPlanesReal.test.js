@@ -179,10 +179,10 @@ async function servidor(uri, extra) {
         nota(GENTE.filter(u => u !== 'avanzada').every(u => e[u].c === 403 && e[u].b.code === 'SIN_PLAN'), 'encargos: los demás no, porque no está en su plan (esta ruta lo dice con 403)', e);
         clave = (await pide('duena', 'POST', '/casa/comunes', { nombre: 'La de la prueba', carriles: 2 }, P)).b?.casa?.clave; const casa = (ruta, b = {}) => pide(null, 'POST', '/casa/trabajo' + ruta, b, { casa: clave });
         const t = (await casa('/tomar')).b?.encargo; nota(t?.orden === orden.orden, 'encargos: la casa lo toma', t);
-        guion = [{ accion: 'plan', pasos: ['Mirar los modelos', 'Hacerte la tabla'] }, { accion: 'guardar', nombre: 'portatiles.csv', contenido: 'modelo,precio\nA,2390000' }, { accion: 'fin', texto: 'El A es el más barato.' }];
-        for (let i = 0; i < 3 && t; i++) { const x = await casa(`/${t.id}/pensar`, { ficha: t.ficha }); nota(x.c === 200, `encargos: paso ${i + 1}`, x.b); }
+        guion = [{ accion: 'plan', pasos: ['Mirar los modelos', 'Hacerte la tabla'] }, { accion: 'dato', que: 'Portátil Uno', precio: '$2.390.000' }, { accion: 'fin', texto: 'El Uno es el más barato.' }]; const vista = { url: 'https://www.ejemplo.com/uno', titulo: 'Portátil Uno', texto: 'Portátil Uno, para trabajar\n$2.390.000\nEnvío gratis', enlaces: [] };
+        for (let i = 0; i < 3 && t; i++) { const x = await casa(`/${t.id}/pensar`, { ficha: t.ficha, vista }); nota(x.c === 200, `encargos: paso ${i + 1}`, x.b); }
         encargo = t && (await pide('avanzada', 'GET', '/casa/encargos/' + t.id)).b.encargo; nota(encargo?.estado === 'listo' && /más barato/.test(JSON.stringify(encargo.resultado ?? encargo)) && encargo.archivos?.length === 1, 'encargos: lo entrega con su archivo', encargo);
-        const f = encargo?.archivos?.[0] && await pide('avanzada', 'GET', '/casa/archivos/' + encargo.archivos[0].id); nota(f && f.t.startsWith('modelo,precio'), 'encargos: y el archivo se descarga', f?.c);
+        const f = encargo?.archivos?.[0] && await pide('avanzada', 'GET', '/casa/archivos/' + encargo.archivos[0].id); nota(f && f.t.startsWith('producto,tienda,precio,enlace') && f.t.split('\n')[1] === '"Portátil Uno","ejemplo.com","$2.390.000","https://www.ejemplo.com/uno"', 'encargos: y el archivo se descarga, con la página de cada precio', f?.c);
         r = await pide('avanzada', 'GET', '/casa'); nota(r.b.puede === true && r.b.llevas === 0 && !('mes' in r.b.limites), 'encargos: con los cupos nuevos salen de su uso de Nexa, sin otro tope al mes', r.b);
         await pide('avanzada', 'POST', '/casa/encargos', { orden: 'busca vuelos a Cartagena', pedido: 'pedido-largo-2' });
         await db.collection('usuarios').updateOne({ usuario: 'avanzada' }, { $set: { avanzadoHasta: pasado } });
