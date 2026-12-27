@@ -1,0 +1,2 @@
+--------- beginning of crash
+12-26 23:58:23.559 F/libc    ( 1751): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7becf5738573 in tid 2302 (BG Thread #3), pid 1751 (earchbox:search)
