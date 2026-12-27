@@ -21,7 +21,7 @@ permissions:
 
 # Cada versión en curso deja sus capturas en su propia rama, para que dos PR no se pisen
 env:
-  RAMA_CAPTURAS: ${{ contains(github.head_ref || github.ref_name, 'nexa-07-union') && 'capturas-nexa-07-union' || contains(github.head_ref, 'nexa-terminos') && 'capturas-nexa-terminos' || startsWith(github.head_ref, 'claude/nexa-creaciones') && 'capturas-nexa-creaciones' || startsWith(github.head_ref, 'claude/nexa-publica') && 'capturas-nexa-07' || contains(github.head_ref || github.ref_name, 'callar') && 'capturas-nexa-callar' || 'capturas-nexa-android' }}
+  RAMA_CAPTURAS: capturas-nexa-071
 
 concurrency:
   group: nexa-android-emulador-${{ github.ref }}
