@@ -1,0 +1,41 @@
+✓ tope-tarea: la voz trae el número una sola vez
+✓ tope-tarea: el número no es lo último que suena
+✗ tope-tarea: su propia voz no abre nada
+✓ rapido-tarea: la voz trae el número una sola vez
+✓ rapido-tarea: el número no es lo último que suena
+✗ rapido-tarea: su propia voz no abre nada
+✓ caida-tarea: la voz trae el número una sola vez
+✓ caida-tarea: el número no es lo último que suena
+✗ caida-tarea: su propia voz no abre nada
+✓ sesionmanos-tarea: la voz trae el número una sola vez
+✓ sesionmanos-tarea: el número no es lo último que suena
+✗ sesionmanos-tarea: su propia voz no abre nada
+✓ uso-tarea: la voz trae el número una sola vez
+✓ uso-tarea: el número no es lo último que suena
+✗ uso-tarea: su propia voz no abre nada
+✓ sesion-tarea: la voz trae el número una sola vez
+✓ sesion-tarea: el número no es lo último que suena
+✗ sesion-tarea: su propia voz no abre nada
+✓ dia-tarea: la voz trae el número una sola vez
+✓ dia-tarea: el número no es lo último que suena
+✗ dia-tarea: su propia voz no abre nada
+✓ uso-pregunta: la voz trae el número una sola vez
+✓ uso-pregunta: el número no es lo último que suena
+✗ uso-pregunta: su propia voz no abre nada
+✓ sesion-pregunta: la voz trae el número una sola vez
+✓ sesion-pregunta: el número no es lo último que suena
+✗ sesion-pregunta: su propia voz no abre nada
+✓ caida-pregunta: la voz trae el número una sola vez
+✓ caida-pregunta: el número no es lo último que suena
+✗ caida-pregunta: su propia voz no abre nada
+dijo: «Si es una emergencia, llama al 123. Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.»
+dijo: «Si es una emergencia, llama al 123. Vas muy rápido. Espera un momento. Dime.»
+dijo: «Si es una emergencia, llama al 123. Nexa no puede pensar los pasos ahora. Inténtalo en un rato.»
+dijo: «Si es una emergencia, llama al 123. Tu sesión terminó. Abre Nexa y entra otra vez. Dime.»
+dijo: «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+dijo: «Si es una emergencia, llama al 123. Tu sesión terminó. Abre Nexa y entra otra vez. Dime.»
+dijo: «Si es una emergencia, llama al 123. Por ahora se me acabó la inteligencia artificial. Es el límite de todo Lurveta, no el tuyo, y no te gasté ningún mensaje. Llamar, abrir tus apps, los recordatorios y la emergencia siguen funcionando.»
+dijo: «Si es una emergencia, llama al 123. Se acabó tu uso de Nexa de esta semana. Se renueva el lunes.»
+dijo: «Si es una emergencia, llama al 123. Tu sesión terminó. Abre Nexa y entra otra vez. Dime.»
+dijo: «Si es una emergencia, llama al 123. Nexa no puede pensar los pasos ahora. Inténtalo en un rato.»
+TRAMO 150p: 20 bien · 10 mal
