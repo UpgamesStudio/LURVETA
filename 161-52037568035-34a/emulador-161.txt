@@ -1,0 +1,108 @@
+crw-rw-rw- 1 root kvm 10, 232 Dec 27 01:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMM8hgcVrI6/EZKk/MJtJQ/XAhdT9SZTFZsuypxOBrQtuwkYgpdgpl7ulT7/rgDfkLUrg3jcSSMibdyc7/T2iJYgGoGRdqollzjHTKQEZkjHaOx/HiEOtFB1Ru0vh9ShHjvdX7j6tXe2fciWn1wiqwaQu2wrRRzWHV97/aXydv/obfJM3iiySbFwQaH5Ga70aXy7uvkHuv1Yn3VmxvEpwp6hNjtIKoxn45rJjVyzUkXI0vJ7oT8pbr41NxSNfDYPpzGkXYgB0ChdFTZsWdeCHP1rMDunW1T0GociCqUPoISZghAiRQZlVJ1Wr3+v5ax87tF4YCC2Z2HEMYTZcpSEB0bdA3G/0D2PFdR8cAJtEXs/tls2OhqlO1ck7g6ohxRkhb6GOm4I6kCGh8pQbc6460W8vzQqs2vG1zoO6wSwPAtEd+bIHg70T9nQx4qlNA0HQWzEZcc2jV8aFMGM/JmoZVluQoKWDmjlqnjOzRJNqBET+QSijjfPGguFD0gNKPM0J9Y15CvK7S1+j5vwGxZR/3HPs+svhog4St83Rcpuh44vas42yCPxk9ld6MOazUzcfbaqLCtyiQ9CB3EkxpEvZeYqEjM2iY2alljehA8Ws8dAf6tVRoZ6hOzOU5Lpls/YLPlGbBV0qoVfA5h59aJRjvKpaYDcwJheYkRI2u57msus4OM2JAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f0b51a01000 as it is in the protected range from 0x7f0ab1a00000 to 0x7f0b51c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+WARNING      | getEnvironmentConfig: No environment config is provided
+INFO         | getEnvironmentConfig: Using default virtual scene mode for the environment.
+INFO         | getEnvironmentConfig: Using default configuration for mode mesh3d for the environment.
+INFO         | Initializing a scene with mode: mesh3d, argument: Toren1BD.obj
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32538 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+@ Android 14, x86_64,arm64-v8a
+@ la de antes, instala: Success
+@ la de antes: Status: ok TotalTime: 3734 
+@ la de antes, manos: 1 enlazado
+@ antes, cámara con la mano: Empezar|Ahora no|
+@ antes: Empezar en «539 2009»
+@ antes:    5407  5407 I LurvetaOS: ra: 0.0 miradas/s · 0 ms ·  · calor SIGUE · cámara 
+@ antes:    5407  5766 E LurvetaOS: mano: no arrancó: java.lang.ExceptionInInitializerError
+@ antes:    5407  5407 I LurvetaOS: ra: apagada, Este celular no pudo encontrar la mano
+@ antes: cámara encendida: 0, se ve: Volver|
+@ antes, con el dedo: 
+@ antes, de vuelta: 
+@ antes, medio minuto después: proceso «5407», caídas 0, 
+@ antes, al ir al inicio: , cámara encendida: 0
+@ guardado antes:   AwOriginVisitLoggerPrefs.xml CapWebViewSettings.xml WebViewChromiumPrefs.xml com.google.android.datatransport.events com.google.android.datatransport.events-journal databases: files: marca161 nexa.xml nexa_actualizar.xml nexa_alarmas.xml nexa_creador.xml nexa_lurveta.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  f1b5d0c4b5bbff58a27335b9a86fb55e  -  permisos d8d441a821 15 
+tr: write error: Broken pipe
+@ encima: Success  versionCode=22 minSdk=24 targetSdk=36 versionName=0.7.1 
+@ guardado después:   AwOriginVisitLoggerPrefs.xml CapWebViewSettings.xml WebViewChromiumPrefs.xml com.google.android.datatransport.events com.google.android.datatransport.events-journal databases: files: marca161 nexa.xml nexa_actualizar.xml nexa_alarmas.xml nexa_creador.xml nexa_lurveta.xml profileInstalled profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:  f1b5d0c4b5bbff58a27335b9a86fb55e  -  permisos d8d441a821 15  marca: marca-161
+@ actualizada: Status: ok TotalTime: 2469 
+@ actualizada: manos 0 enlazado, proceso «6116», caídas 0, se ve: 
+@ nueva, cámara con la mano: Empezar|Ahora no|
+@ nueva: Empezar en «539 2009»
+@ nueva:    6369  6369 I LurvetaOS: ra: 0.0 miradas/s · 0 ms ·  · calor SIGUE · cámara 
+@ nueva:    6369  6458 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+@ nueva:    6369  6458 I LurvetaOS: mano: lista con el procesador normal
+@ nueva:    6369  6369 I LurvetaOS: ra: 2.9 miradas/s · 83 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+@ nueva: cámara encendida: 1, se ve: 1:28, Domingo 27. Nada más por hoy|Apps|Camera|YouTube|Photos|Pregúntale a Nexa qué tienes al frente. Ahí sí se envía la foto|Atrapa|Salir|
+@ nueva, con el dedo: mano: agarra hora|mano: suelta hora|
+@ nueva, de vuelta: mano: agarra hora|mano: suelta hora|
+@ nueva, medio minuto después: proceso «6369», caídas 0, ra: 4.3 miradas/s · 96 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+@ nueva, al ir al inicio: ra: cerrada al salir, cámara encendida: 0
+tr: write error: Broken pipe
+@ pantalla ApoyoActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.nexa.ApoyoActivity  · Nexa|Cerrar|Llamar al 988|Llamar al 911|A alguien de confianza|Escribe o háblame|Hablarle a Nexa|
+tr: write error: Broken pipe
+@ pantalla CamaraNexa: caídas 0, delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  · Sun, Dec 27|Gmail|Photos|YouTube|Home|Phone|Messages|Chrome|Nexa|Predicted app: Nexa|Search|Google app|Voice search|Google Lens|
+tr: write error: Broken pipe
+@ pantalla CreacionActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.nexa.CreacionActivity  · abre nexa|Hazme otra|
+tr: write error: Broken pipe
+@ pantalla CreacionArchivo: caídas 0, delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  · Sun, Dec 27|Gmail|Photos|YouTube|Home|Phone|Messages|Chrome|Nexa|Predicted app: Nexa|Search|Google app|Voice search|Google Lens|
+tr: write error: Broken pipe
+@ pantalla MainActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.nexa.MainActivity  · 
+tr: write error: Broken pipe
+@ pantalla CamaraManoActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.os.CamaraManoActivity  · Empezar|Ahora no|
+tr: write error: Broken pipe
+@ pantalla InicioActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.os.InicioActivity  · Apps|1:30. Domingo 27 de diciembre|Teléfono|Busca, o toca y habla|Hablar con Nexa|
+tr: write error: Broken pipe
+@ pantalla MANO: caídas 0, delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  · Sun, Dec 27|Gmail|Photos|YouTube|Home|Phone|Messages|Chrome|Nexa|Predicted app: Nexa|Search|Google app|Voice search|Google Lens|
+tr: write error: Broken pipe
+@ pantalla PuenteInicio: caídas 0, delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity  · Sun, Dec 27|Gmail|Photos|YouTube|Home|Phone|Messages|Chrome|Nexa|Predicted app: Nexa|Search|Google app|Voice search|Google Lens|
+tr: write error: Broken pipe
+@ pantalla SeguroActivity: caídas 0, delante com.lurveta.nexa/com.lurveta.os.SeguroActivity  · Algo falló dos veces|Este es un inicio sencillo.|Tu celular funciona igual.|Llamar|Todas tus apps|Volver a mi inicio de siempre|Emergencia: 911|Intentar otra vez con Lurv
+@ al final: proceso «6611»
+@ fin 161
