@@ -1,0 +1,24 @@
+name: Nexa · actualizar encima
+on:
+  push:
+    branches: ['claude/nexa-pruebas-u15']
+permissions: { contents: read, actions: read }
+jobs:
+  sube:
+    name: Actualiza · Android 14
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - run: |
+          S="$RUNNER_TEMP/salida"; mkdir -p "$S"
+          baja() { gh run download $2 -R "$GITHUB_REPOSITORY" -n $3 -D "$RUNNER_TEMP/$1" && mv "$RUNNER_TEMP/$1"/*.apk "$RUNNER_TEMP/$1.apk" && echo "$4  $RUNNER_TEMP/$1.apk" | sha256sum -c; }
+          baja pa 52022160923 Nexa-publica-apk 84af71675891e612ca1ea75fd8e92f874ba9cbcdb840a5d0a064bf48363f5916
+          baja pb 52035943197 Nexa-publica-apk cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+          baja ma 52015901270 Nexa-apk b15d279d97d6e9e63893ddbd0a6c10381bba0a7fee8ae719f3d637c64a91ad23
+          baja mb 52035943103 Nexa-apk 925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca
+          cp "$RUNNER_TEMP/pb.apk" "$S/Nexa-prueba.apk"; SALIDA="$S" bash apps/nexa-android/pruebas/emulador/emulador.sh 163; grep '^@ fin' "$S/emulador-163.txt"
