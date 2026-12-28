@@ -17,6 +17,10 @@ const cierra=()=>{if(dentro){dentro=0;history.back()}else{history.replaceState(n
 addEventListener('popstate',()=>{dentro=0;ir()});addEventListener('hashchange',ir);
 T('dialog').forEach(d=>{$('.x',d).onclick=cierra;d.addEventListener('cancel',e=>{e.preventDefault();cierra()})});ir();
 // las salas: cada una anda una vez y se queda quieta
-const sala=$('#sala'),dice=$('#dice');const pon=b=>{T('.cuartos button').forEach(o=>o.setAttribute('aria-pressed',o===b));dice.textContent=b.dataset.d;sala.poster='m/s-'+b.dataset.s+'.jpg';if(menos){sala.removeAttribute('src');sala.load();return}sala.src='m/s-'+b.dataset.s+'.mp4';sala.play().catch(()=>{})};
-T('.cuartos button').forEach(b=>b.onclick=()=>pon(b));new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();if(!sala.src)pon($('.cuartos button'))}},{threshold:.4}).observe(sala);
+const sala=$('#sala'),dice=$('#dice');const pon=b=>{T('.cuartos:not(.ind) button').forEach(o=>o.setAttribute('aria-pressed',o===b));dice.textContent=b.dataset.d;sala.poster='m/s-'+b.dataset.s+'.jpg';if(menos){sala.removeAttribute('src');sala.load();return}sala.src='m/s-'+b.dataset.s+'.mp4';sala.play().catch(()=>{})};
+T('.cuartos:not(.ind) button').forEach(b=>b.onclick=()=>pon(b));new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();if(!sala.src)pon($('.cuartos:not(.ind) button'))}},{threshold:.4}).observe(sala);
+// el índice de lo que viene lleva a su boceto, y se marca solo al deslizar
+{const t=$('#viene'),f=T('figure',t),b=T('.ind button'),m=i=>b.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
+b.forEach((x,i)=>x.onclick=()=>{m(i);t.scrollTo({left:f[i].offsetLeft-f[0].offsetLeft,behavior:menos?'instant':'smooth'})});
+let q=0;t.addEventListener('scroll',()=>{clearTimeout(q);q=setTimeout(()=>{if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4&&b.some((x,k)=>k>0&&x.getAttribute('aria-pressed')==='true'&&f[k].offsetLeft-f[0].offsetLeft>=t.scrollWidth-t.clientWidth-4))return;let i=0;f.forEach((x,k)=>{if(x.offsetLeft-f[0].offsetLeft<=t.scrollLeft+40)i=k});m(i)},120)},{passive:true})}
 })();
