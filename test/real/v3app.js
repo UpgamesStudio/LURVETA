@@ -269,6 +269,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('Herramientas del diseño: Tu estudio, Publicar proyecto y Últimos 30 días', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Tu estudio/.test(t) && /Publicar proyecto/.test(t) && /Últimos 30 días/.test(t); }));
     await p.evaluate(() => window.LurvetaV3.ir('blog')); await espera(1800);
     C.prueba('Blog: destacada y Recientes de /blogs/descubrir', await p.evaluate(() => /Guía 1/.test(document.querySelector('#v3app main').textContent) && document.querySelectorAll('#v3app main a[href*="/e/guia-"]').length >= 4));
+    C.prueba('Blog: «Lo más nuevo de Lurveta y Nexa» fija arriba', await p.evaluate(() => { const a = document.querySelector('#v3app main [data-lurveta-new]'), g = document.querySelector('#v3app main a[href*="/e/guia-"]'); return !!a && a.getAttribute('href') === '/lurveta-new/' && !!(a.compareDocumentPosition(g) & 4); }));
+    if (process.env.CAPTURAS) await p.screenshot({ path: require('path').join(process.env.CAPTURAS, 'blog-lurveta-new.png') });
     await p.evaluate(() => window.LurvetaV3.ir('video')); await espera(1800);
     C.prueba('Video: destacado y clips de la comunidad, sin directos', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /DESTACADO/.test(t) && !/EN VIVO|Directo de prueba/.test(t) && !!document.querySelector('#v3app [data-a="clip"]') && !!document.querySelector('#v3app [data-a="subir-video"]'); }));
     C.prueba('Video no pide nada de /live/', !visto.live, `${visto.live || 0} peticiones`);
