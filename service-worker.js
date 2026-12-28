@@ -28,7 +28,7 @@ const IMG_REVALIDAR = 7 * 24 * 3600 * 1000;      // las que no son de Cloudinary
 // Assets esenciales que se precachean
 const PRECACHE_URLS = [
     '/',
-    '/public/lurveta-portada.css?v=8',
+    '/public/lurveta-portada.css?v=9',
     '/public/lurveta-portada.js?v=20261226v7',
     '/public/portada/v3/hero-poster.webp?v=2',
     '/public/portada/v3/hero-poster-movil.webp?v=2',
