@@ -317,7 +317,7 @@ app.use(['/auth/forgot-password', '/auth/resend-verification', '/auth/reenviar-v
     skip: () => config.NODE_ENV === 'development'
 }));
 app.use('/items/add', createLimiter);
-app.use(['/economia/validar-descarga', '/descargas'], downloadValidationLimiter);
+app.use(['/economia/validar-descarga', '/descargas', '/nexus/app/apk'], downloadValidationLimiter);
 app.use(generalLimiter);
 cookiesSesion.registrarPrueba(app);
 

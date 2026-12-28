@@ -53,17 +53,10 @@
   async function bajar() {
     const v = datos && datos.version;
     if (!v || ocupado) return;
-    let token = '';
-    try { token = localStorage.getItem('token') || ''; } catch { /* sin memoria */ }
-    // La app se usa con la cuenta de Lurveta: si no ha entrado, entra y vuelve aquí
-    if (!token) { location.href = '/login.html?volver=' + encodeURIComponent('./nexa/'); return; }
+    // Bajarla no pide cuenta: la app la pide al abrirla
     ocupado = true; $('bajar').disabled = true; decir('Preparando la descarga');
     try {
-      const r = await fetch(API + '/nexus/app/apk/' + v.codigo + q(), { headers: { Authorization: 'Bearer ' + token } });
-      if (r.status === 401) {
-        // La sesión venció: se suelta, para que el inicio de sesión no lo devuelva aquí en círculo
-        try { localStorage.removeItem('token'); localStorage.removeItem('user_admin'); } catch { /* sin memoria */ }
-        location.href = '/login.html?volver=' + encodeURIComponent('./nexa/'); return; }
+      const r = await fetch(API + '/nexus/app/apk/' + v.codigo + q());
       const d = await r.json();
       if (r.status === 451) { datos.permitido = false; ver(); $('titulo').focus(); return; }
       if (!r.ok || !/^https:\/\//.test(d.url || '')) throw 0;

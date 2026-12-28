@@ -67,7 +67,7 @@
     <meta name="theme-color" content="#0C0D10">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./public/lurveta-login.css?v=3">
+    <link rel="stylesheet" href="./public/lurveta-login.css?v=4">
 <link rel="manifest" href="./public/manifest.json?v=3">
 <script src="./public/upgames-pwa.js?v=20261120a" defer></script>
 <link rel="apple-touch-icon" href="./public/icons/apple-touch-icon.png?v=3">
@@ -946,6 +946,27 @@
         try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); if (r && Date.now() - r.t < 30 * 864e5) setTimeout(() => showMsg(`🎁 @${String(r.c).replace(/[<>&"']/g, '')} te invitó: crea tu cuenta y verifica tu email para recibir Lurs de bienvenida`, '#5BF0A8'), 600); } catch (_) {}
 
         // El diseño v3 no abre el recorrido guiado: la pantalla ya explica cada paso.
+        // El ojo de cada contraseña: la muestra o la oculta. No envía nada, no cierra el teclado y deja el cursor donde estaba
+        const ojos = ['pass', 'new-pass', 'new-pass2'].map(id => {
+            const campo = document.getElementById(id), b = document.createElement('button');
+            b.type = 'button'; b.className = 'av3-ojo'; b.setAttribute('aria-label', 'Mostrar la contraseña'); b.setAttribute('aria-controls', id);
+            b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle><path class="raya" d="M4 4l16 16"></path></svg>';
+            const ver = si => {
+                const a = campo.selectionStart, z = campo.selectionEnd;
+                campo.type = si ? 'text' : 'password'; b.setAttribute('aria-pressed', String(si)); b.title = si ? 'Ocultar la contraseña' : 'Mostrar la contraseña';
+                if (document.activeElement === campo) { void campo.offsetWidth; campo.setSelectionRange(a, z); }   // sin repintar antes, el navegador lo manda al principio
+            };
+            campo.autocapitalize = 'off'; campo.spellcheck = false;   // a la vista es un texto: que el teclado no la corrija
+            b.onpointerdown = b.onmousedown = e => e.preventDefault();
+            b.onkeypress = e => e.stopPropagation();   // Intro sobre el ojo no es «Entrar»
+            b.onclick = () => ver(campo.type === 'password');
+            campo.parentElement.classList.add('con-ojo'); campo.after(b); ver(false);
+            return ver;
+        });
+        // Al cambiar de pantalla o al enviar, vuelven a quedar ocultas
+        const ocultarClaves = () => ojos.forEach(ver => ver(false));
+        ['btnAction', 'reset-btn', 'toggle-mode', 'av3-crear', 'av3-volver', 'forgot-link'].forEach(id => document.getElementById(id).addEventListener('click', ocultarClaves));
+
         // Botones del diseño: «Crear cuenta» de la lista y la flecha de volver de cada pantalla
         document.getElementById('av3-crear').onclick = e => { e.preventDefault(); if (isLoginMode) els.toggle.onclick(e); };
         document.getElementById('av3-volver').onclick = e => {

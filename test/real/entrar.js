@@ -3,6 +3,7 @@
  * Entrar y volver a donde estabas (API simulada, celular):
  *  - Business sin sesión → login → la misma vista del panel; con la sesión caducada no queda dando vueltas
  *  - login: ?volver solo acepta páginas de Lurveta; un solo «¿Olvidaste tu contraseña?», que sigue abriendo la recuperación
+ *  - El ojo de la contraseña: la muestra y la oculta con el dedo y el teclado, sin enviar nada
  *  - Academy: los contadores dicen «1 módulo», «1 sesión»…
  * Uso: node test/real/entrar.js   (CAPTURAS=dir · RAIZ=otra copia del repo, para comparar)
  */
@@ -73,6 +74,24 @@ const FUERA = ['https://malo.test/', '//malo.test', '/\\malo.test', 'javascript:
     C.prueba(`${FUERA.length} direcciones de fuera o manipuladas → la biblioteca`, !pasan.length, pasan.join(' · '));
     await x.p.goto(web.url + '/login.html?volver=' + encodeURIComponent('https://malo.test/')); await entrar(x); await x.p.waitForURL(u => /biblioteca/.test(u.pathname), { timeout: 8000 }).catch(() => {});
     C.prueba('entrar con una de ellas termina en la biblioteca', new URL(x.p.url()).origin === web.url && /biblioteca/.test(x.ruta()), x.p.url()); await x.ctx.close();
+    C.seccion('Ver la contraseña');
+    x = await nuevo(); const envios = []; x.p.on('request', r => /\/auth\/(login|register|reset-password)/.test(r.url()) && envios.push(r.url()));
+    await x.p.goto(web.url + '/login.html'); await x.p.fill('#user', 'ana'); await x.p.fill('#pass', 'Clave-de-prueba'); await x.foto('ojo-oculta');
+    const ojo = x.p.getByRole('button', { name: 'Mostrar la contraseña' }), estado = () => x.p.evaluate(() => { const c = document.getElementById('pass'), o = c.nextElementSibling; return [c.type, o.getAttribute('aria-pressed'), c.value, document.activeElement.id, c.selectionStart].join(); });
+    C.prueba('empieza oculta, con un solo ojo a la vista', await ojo.count() === 1 && /^password,false,/.test(await estado()), await estado());
+    await x.p.evaluate(() => document.getElementById('pass').setSelectionRange(5, 5)); await ojo.click(); await x.foto('ojo-visible');
+    C.prueba('al tocarlo se ve, y el teclado y el cursor siguen donde estaban', await estado() === 'text,true,Clave-de-prueba,pass,5', await estado());
+    await ojo.click(); C.prueba('otra vez: se oculta', await estado() === 'password,false,Clave-de-prueba,pass,5', await estado());
+    await x.p.keyboard.press('Tab'); await x.p.keyboard.press('Space'); await espera(100);
+    C.prueba('con el teclado: Tab llega al ojo y Espacio la muestra', /^text,true/.test(await estado()), await estado());
+    await x.p.keyboard.press('Enter'); await espera(300); C.prueba('Intro sobre el ojo la oculta y no envía el formulario', /^password,false/.test(await estado()) && !envios.length, await estado() + envios.join());
+    const caja = await ojo.boundingBox(); C.prueba('se toca fácil: 44 px o más', caja.width >= 44 && caja.height >= 44, JSON.stringify(caja));
+    await ojo.click(); await x.p.click('#av3-crear'); C.prueba('al pasar a «Crear cuenta» queda oculta', /^password,false/.test(await estado()), await estado());
+    await x.p.fill('#user', 'ana_nueva'); await x.p.fill('#email', 'ana@ejemplo.test'); await x.p.fill('#pass', 'Clave-de-prueba'); await ojo.click(); await x.foto('ojo-crear-cuenta'); C.prueba('y ahí también se puede ver', /^text,true/.test(await estado()), await estado());
+    await x.p.goto(web.url + '/login.html?reset_token=abc'); await x.p.fill('#new-pass', 'Clave-nueva'); await ojo.first().click();
+    C.prueba('en «Nueva contraseña», cada campo tiene el suyo', await ojo.count() === 2 && await x.p.getAttribute('#new-pass', 'type') === 'text' && await x.p.getAttribute('#new-pass2', 'type') === 'password');
+    await x.p.goto(web.url + '/login.html'); await x.p.fill('#user', 'ana'); await x.p.fill('#pass', 'clave-de-prueba'); await ojo.click(); await x.p.click('#btnAction');
+    C.prueba('al enviar vuelve a ocultarse, y entra', await x.p.getAttribute('#pass', 'type') === 'password' && await x.p.waitForURL(u => /biblioteca/.test(u.pathname), { timeout: 8000 }).then(() => true, () => false)); await x.ctx.close();
     C.seccion('Recuperar la contraseña');
     x = await nuevo(); await x.p.goto(web.url + '/login.html'); await espera(400); await x.foto('login');
     const n = await x.p.locator('#login-container a:visible', { hasText: '¿Olvidaste tu contraseña?' }).count();

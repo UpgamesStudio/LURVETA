@@ -105,7 +105,7 @@ cambia: todo sigue siendo solo del dueño.
   y reportes de fallos de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
   nueva que guarde algo se suma ahí.**
 - **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
-  publicar. `GET /nexus/publica` da la página de descarga sin sesión.
+  publicar. `GET /nexus/publica` da la página de descarga sin sesión, y la APK pública también se baja sin cuenta (la app la pide al abrirla).
 - **Beta:** `GET /nexus/publica`, `/nexus/app/version` y `/nexus/app/plan` traen `beta: true`. `NEXA_BETA=0` quita la marca.
 - **Reportar un fallo** (`rutas/nexaReportes.js`): `POST /nexus/reportes` acepta solo los datos de su lista y rechaza cualquier otro;
   tapa claves y tarjetas, no guarda la IP y no usa la IA. Cinco al día por cuenta, uno por minuto y 300 al día en total. Cada quien ve
