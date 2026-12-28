@@ -40,6 +40,15 @@ body[data-lv-page="login"] .lv-mode-fallback { display: none !important; }
   background: transparent !important; color: #F4F1EC !important; font: inherit !important; font-size: 15.5px !important; box-shadow: none !important; -webkit-appearance: none; appearance: none; }
 #av3-main .lg-campo input::placeholder { color: #8E8880; }
 #av3-main .lg-campo input:-webkit-autofill { -webkit-text-fill-color: #F4F1EC; -webkit-box-shadow: 0 0 0 40px #111015 inset !important; caret-color: #F4F1EC; }
+/* El ojo: ver u ocultar la contraseña */
+#av3-main .lg-campo.con-ojo { position: relative; }
+#av3-main .lg-campo.con-ojo input { padding-right: 56px !important; }
+#av3-main .lg-campo input::-ms-reveal { display: none; }
+#av3-main .av3-ojo { position: absolute; top: 2px; right: 4px; width: 48px; height: 48px; min-height: 0; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 14px; background: none; box-shadow: none; color: #A39C93; cursor: pointer; }
+#av3-main .av3-ojo[aria-pressed="true"] { color: #F2A65A; }
+#av3-main .av3-ojo[aria-pressed="false"] .raya { display: none; }
+#av3-main .av3-ojo:focus-visible { outline-offset: -4px; }
 #av3-main .field-hint, #av3-main .av3-hint { font-size: 12px; line-height: 1.4; color: #8E8880; }
 #av3-main .field-hint:empty { display: none; }
 #av3-main .field-hint.ok { color: #9BD7A6; }

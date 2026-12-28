@@ -151,7 +151,7 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     const repo = V.repoMemoria(), api = env => V.crear({ repo, almacen: () => ({ urlDescarga: async k => 'https://r2/' + k }), logger: { info() {}, warn() {} }, env });
     await repo.guardarVersion({ codigo: 20, nombre: '0.7.0', sha256: 'a'.repeat(64), bytes: 10, clave: 'nexa-app/Nexa-20.apk' });
     await repo.canal('publica').guardarVersion({ codigo: 7, nombre: '1.0.0', sha256: 'b'.repeat(64), bytes: 46158615, clave: 'nexa-app/publica/Nexa-7.apk' });
-    const rutas = {}, montar = env => { const x = api(env); x.registrar({ get: (k, ...f) => { rutas[k] = f; }, post() {} }, { verificarToken: (q, s, n) => n(), soloDueno: (q, s, n) => q.usuario === 'dueno' ? n() : s.status(403).json({ ok: false }) }); return x; };
+    const rutas = {}, montar = env => { const x = api(env); x.registrar({ get: (k, ...f) => { rutas[k] = f; }, post() {} }, { verificarToken: (q, s, n) => q.usuario ? n() : s.status(401).json({ ok: false }), soloDueno: (q, s, n) => q.usuario === 'dueno' ? n() : s.status(403).json({ ok: false }) }); return x; };
     const ir = async (k, req) => { const res = resp(), f = rutas[k], q = { headers: {}, query: {}, params: {}, body: {}, ...req }; let i = 0; const next = async () => { const fn = f[++i]; if (fn) await fn(q, res, next); }; await f[0](q, res, next); return res; };
     montar({});
     nota((await ir('/nexus/publica', { query: { zona: 'America/Bogota' } })).b.abierta === false, 'cerrada: la página no ofrece nada');
@@ -160,6 +160,15 @@ const pasar = async (mw, req) => { const res = resp(); let ok = false; await mw(
     r = await ir('/nexus/publica', { query: { zona: 'America/Lima' } });
     nota(r.b.abierta && r.b.permitido && r.b.version.bytes === 46158615 && r.b.version.sha256 === 'b'.repeat(64), 'abierta: la página muestra el tamaño y la huella reales de la APK');
     nota((await ir('/nexus/app/apk/:codigo', { usuario: 'ana', headers: { 'x-nexa-canal': 'publica' }, query: { zona: 'Europe/Madrid' }, params: { codigo: '7' } })).c === 451, 'fuera de Latinoamérica no descarga');
+    {
+        const sin = o => ir('/nexus/app/apk/:codigo', { query: { nexa_c: 'publica', zona: 'America/Lima' }, params: { codigo: '7' }, ...o });
+        nota((await sin()).b.url === 'https://r2/nexa-app/publica/Nexa-7.apk', 'sin cuenta, la pública se baja');
+        nota((await sin({ query: { nexa_c: 'publica', zona: 'Europe/Madrid' } })).c === 451, 'sin cuenta y fuera de Latinoamérica, no');
+        nota((await sin({ headers: { ...P, 'x-nexa-version': '6' }, query: {} })).b.url === 'https://r2/nexa-app/publica/Nexa-7.apk', 'la app instalada se actualiza igual');
+        nota((await sin({ params: { codigo: '20' } })).c === 404 && (await sin({ query: { zona: 'America/Lima' }, params: { codigo: '20' } })).c === 401, 'sin cuenta, la de prueba no se baja por ningún canal');
+        nota((await ir('/nexus/app/version', { headers: P })).c === 401, 'consultar la versión desde la app sigue pidiendo la sesión');
+        montar({}); nota((await sin()).c === 401 && (await ir('/nexus/app/apk/:codigo', { usuario: 'ana', headers: P, params: { codigo: '7' } })).c === 403, 'con la puerta cerrada, sin cuenta no hay descarga'); montar({ NEXA_PUBLICA: '1' });
+    }
     nota((await ir('/nexus/app/apk/:codigo', { usuario: 'ana', headers: P, query: { zona: 'America/Lima' }, params: { codigo: '7' } })).b.url === 'https://r2/nexa-app/publica/Nexa-7.apk', 'en Latinoamérica sí');
     nota((await ir('/nexus/app/apk/:codigo', { usuario: 'ana', params: { codigo: '20' } })).c === 403 && (await ir('/nexus/app/apk/:codigo', { usuario: 'ana', headers: P, query: { zona: 'America/Lima' }, params: { codigo: '20' } })).c === 404, 'nadie más baja la versión de prueba, ni por el canal público');
     await repo.canal('publica').guardarAjuste({ minimo: 7, historial: [] }); x.olvidar();

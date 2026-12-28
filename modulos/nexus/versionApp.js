@@ -2,7 +2,7 @@
  * Versiones de la app Android de Nexa (0.6.7): qué versión está publicada, la mínima que se puede usar y la descarga.
  *
  *   GET  /nexus/app/version              → { ok, version: { codigo, nombre, sha256, bytes, cambios, minimo } | null }
- *   GET  /nexus/app/apk/:codigo          → { ok, url }  (dirección firmada del almacenamiento, 10 minutos)
+ *   GET  /nexus/app/apk/:codigo          → { ok, url }  (dirección firmada del almacenamiento, 10 minutos; la pública, sin sesión)
  *   POST /nexus/app/publicar/iniciar     { codigo, nombre, sha256, bytes, cambios } → { ok, subida, partes: [url] }
  *   POST /nexus/app/publicar/completar   { codigo, subida } → { ok, version }  (el servidor calcula el SHA-256 él mismo)
  *   POST /nexus/app/minimo               { codigo } → { ok, minimo }  (nunca por encima de la publicada; queda registro)
@@ -236,8 +236,8 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         req.usuario = 'github';   // queda como «por» en la versión publicada
         return next();
     };
-    /** Consultar y bajar: la de prueba, solo el dueño. La pública, cualquier cuenta con la puerta abierta (NEXA_PUBLICA=1)
-     *  y desde Latinoamérica; actualizar una ya instalada no vuelve a preguntar el país (viene de la app, no de la web). */
+    /** Consultar y bajar: la de prueba, solo el dueño. La pública, cualquiera con la puerta abierta (NEXA_PUBLICA=1; bajarla
+     *  no pide cuenta, la app la pide al abrirla) y desde Latinoamérica; actualizar una ya instalada no vuelve a preguntar el país (viene de la app, no de la web). */
     const consultar = soloDueno => async (req, res, next) => {
         if (canalDe(req) !== 'publica') return soloDueno(req, res, next);
         if (!abierta(env)) return soloDueno(req, res, next);
@@ -251,9 +251,10 @@ function crear({ repo, almacen, logger = console, ahora = () => new Date(), env 
         res.json({ ok: true, abierta: !!v, ...Pais.revisar(req, env), version: v ? { codigo: v.codigo, nombre: v.nombre, bytes: v.bytes, sha256: v.sha256, publicadaEn: v.publicadaEn } : null, ...beta(env) });
     }
     function registrar(app, { verificarToken, soloDueno }) {
+        const sesionSiHaceFalta = (req, res, next) => canalDe(req) === 'publica' && abierta(env) ? next() : verificarToken(req, res, next);
         app.get('/nexus/publica', envolver(publica));
         app.get('/nexus/app/version', verificarToken, consultar(soloDueno), envolver(version));
-        app.get('/nexus/app/apk/:codigo', verificarToken, consultar(soloDueno), envolver(apk));
+        app.get('/nexus/app/apk/:codigo', sesionSiHaceFalta, consultar(soloDueno), envolver(apk));
         app.post('/nexus/app/publicar/iniciar', publicadorODueno(verificarToken, soloDueno), envolver(iniciar));
         app.post('/nexus/app/publicar/completar', publicadorODueno(verificarToken, soloDueno), envolver(completar));
         app.post('/nexus/app/minimo', verificarToken, soloDueno, envolver(minimo));

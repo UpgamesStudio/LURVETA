@@ -109,6 +109,9 @@ jobs:
       - name: Rediseño 02 · biblioteca principal, física de tarjetas y continuidad tarjeta ↔ ficha (API simulada, gestos táctiles, actualización de la PWA)
         if: ${{ !cancelled() && matrix.grupo == 'app' }}
         run: node test/real/rediseno02.js
+      - name: Confirmar una cuenta nueva y recuperar la contraseña (servidor real, correos capturados y navegador)
+        if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
+        run: node test/real/confirmar-cuenta.js
       - name: Panel de administración y conciliación de PayPal (servidor real, móvil y escritorio)
         if: ${{ !cancelled() && matrix.grupo == 'servidor' }}
         run: node test/real/admin.js

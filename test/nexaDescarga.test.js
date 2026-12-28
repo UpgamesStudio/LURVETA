@@ -1,4 +1,4 @@
-/** La página de descarga de Nexa (nexa/): datos reales del servidor, nada que enseñe a apagar la protección, y vuelve tras entrar. */
+/** La página de descarga de Nexa (nexa/): datos reales del servidor, nada que enseñe a apagar la protección, y se baja sin cuenta. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -9,6 +9,7 @@ test('la versión, el tamaño y la huella no están escritos a mano: los da el s
     assert.ok(js.includes("'/nexus/publica'") && js.includes('v.sha256') && js.includes('v.bytes'));
 });
 test('sin versión publicada, el botón no baja nada', () => { assert.match(html, /id="bajar"[^>]*disabled/); assert.match(js, /\$\('bajar'\)\.disabled = !v; pronto\(!v\);/); });
+test('bajarla no pide cuenta', () => { assert.ok(!/login\.html|localStorage|Authorization/.test(js)); });
 test('no enseña a apagar la protección del celular', () => {
     assert.ok(html.includes('no apagues tu protección'));
     assert.ok(!/desactiva(?:r)?\s+(?:Play Protect|la protección)/i.test(html));
