@@ -295,7 +295,7 @@ function enlacesPortada({ grupos: gs = [], items = [], perfiles = [] } = {}) {
     const recientes = items.slice().sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 12).map(it => li(rel(urlPagina(it)), recorta(it.title, 60)));
     const creadores = perfiles.filter(p => usuarioValido(p.usuario)).sort((a, b) => (b.descargas || 0) - (a.descargas || 0)).slice(0, 12).map(p => li(rel(urlPerfil(p.usuario)), '@' + p.usuario));
     return [
-        lista('Secciones', [li('/nexa/', 'Nexa para Android'), li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
+        lista('Secciones', [li('/nexa/', 'Nexa para Android'), li('/lurveta-new/', 'Lo nuevo de Lurveta y Nexa'), li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
         lista('Juegos y temas', temas), lista('Publicaciones recientes', recientes), lista('Creadores', creadores),
     ].filter(Boolean).join('\n');
 }
@@ -313,18 +313,24 @@ const cambiaPaginas = (op, cambio) => /delete/i.test(op || '') || Object.keys({ 
 /**
  * Limpia un sitemap ya generado: quita /public/biblioteca.html (canónica deliberadamente consolidada en la landing; con o sin parámetros)
  * y se asegura de que la portada https://lurveta.com/ sea la primera URL. Idempotente.
+ * `fechas` ({ dirección: 'AAAA-MM-DD' }): fecha real del último cambio de las páginas hechas a mano (fechaPagina).
  */
-function limpiarSitemap(xml) {
+function limpiarSitemap(xml, fechas = {}) {
     if (!/<urlset/.test(xml)) return xml;
     let out = xml.replace(/(<loc>)https?:\/\/(?:www\.)?upgames\.games(?=\/|<)/gi, '$1' + INICIO.slice(0, -1));
     out = out.replace(/\s*<url>\s*<loc>https:\/\/lurveta\.com\/public\/biblioteca\.html[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
     if (!/<loc>https:\/\/lurveta\.com\/<\/loc>/.test(out))
         out = out.replace(/(<urlset[^>]*>)/, `$1\n<url><loc>${INICIO}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`);
     // Mantener las páginas públicas del producto incluso con un backend anterior.
-    for (const pagina of [SITIO + '/blog.html', INICIO + 'nexa/'])
+    for (const pagina of [SITIO + '/blog.html', INICIO + 'nexa/', INICIO + 'lurveta-new/'])
         if (!out.includes('<loc>' + pagina + '</loc>'))
             out = out.replace('</urlset>', '<url><loc>' + pagina + '</loc></url>\n</urlset>');
+    for (const [pagina, fecha] of Object.entries(fechas))
+        if (/^\d{4}-\d\d-\d\d$/.test(fecha || ''))
+            out = out.replace(new RegExp('(<loc>' + pagina.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>)(?:<lastmod>[^<]*</lastmod>)?'), '$1<lastmod>' + fecha + '</lastmod>');
     return out;
 }
+// Fecha del último cambio que la propia página declara en sus datos estructurados (dateModified): así el sitemap no inventa fechas.
+const fechaPagina = html => (String(html).match(/"dateModified":\s*"(\d{4}-\d\d-\d\d)/) || [])[1] || '';
 
-module.exports = { SITIO, INICIO, cambiaPaginas, limpiarSitemap, slug, archivo, urlPagina, pagina, medios, idYoutube, usuarioValido, urlPerfil, paginaPerfil, tarjeta, grupos, urlGrupo, paginaGrupo, enlacesPortada, ponerEnlacesPortada };
+module.exports = { SITIO, INICIO, cambiaPaginas, limpiarSitemap, fechaPagina, slug, archivo, urlPagina, pagina, medios, idYoutube, usuarioValido, urlPerfil, paginaPerfil, tarjeta, grupos, urlGrupo, paginaGrupo, enlacesPortada, ponerEnlacesPortada };
