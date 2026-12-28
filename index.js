@@ -960,7 +960,7 @@ app.get('/auth/verify-email/:token', async (req, res) => {
             // Los escáneres de correo pueden abrir el enlace GET. Solo el formulario activa el alta.
             return res.set({
                 'Cache-Control': 'no-store',
-                'Referrer-Policy': 'no-referrer',
+                'Referrer-Policy': 'same-origin',   // con «no-referrer» el navegador manda «Origin: null» al confirmar y el CORS lo rechaza; así el enlace tampoco sale de este sitio
                 'Content-Security-Policy': `default-src 'none'; form-action 'self' ${origenWeb}; base-uri 'none'; frame-ancestors 'none'; style-src 'unsafe-inline'`,
             }).type('html').send(`<!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -997,38 +997,40 @@ app.post('/auth/activar-registro', async (req, res) => {
 // Contadores en Mongo (modulos/limites.js): sobreviven despliegues y se comparten entre copias.
 const correoPermitido = (tipo, email) => Limites.permitir(`correo:${tipo}:${String(email).toLowerCase()}`, [[2 * Limites.MIN, 1], [Limites.DIA, 5]]);
 
+/** Manda otra vez el correo para confirmar la cuenta, con su tope. No dice a quién: la respuesta de la ruta es la misma siempre. */
+async function reenviarConfirmacion(normalizado, usuario) {
+    if (!(await correoPermitido('verif', normalizado)) || usuario?.emailVerificado) return;
+    const verifToken = crypto.randomBytes(32).toString('hex');
+    const vence = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const pendiente = usuario ? null : await RegistroPendiente.findOne({ email: normalizado, vence: { $gt: new Date() } }).sort({ _id: -1 }).lean();
+    const cuenta = usuario || pendiente;
+    if (cuenta) {
+        const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
+        const Modelo = usuario ? Usuario : RegistroPendiente;
+        const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
+        const cambio = usuario ? { emailVerifToken: hashReset(verifToken), emailVerifExpires: vence } : { tokenHash: hash, vence };
+        const escrito = await Modelo.updateOne(filtro, { $set: cambio });
+        if (escrito.matchedCount) {
+            const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
+            let enviado = false;
+            try { enviado = await sendEmail({ to: normalizado, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(cuenta.usuario, verifLink) }); }
+            catch (e) { logger.warn('[verificacion] proveedor no disponible'); }
+            if (!enviado) {
+                // Recupera el enlace anterior solo si nadie cambió el token entretanto.
+                const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
+                const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: hashReset(verifToken) } : { _id: pendiente._id, tokenHash: hash };
+                await Modelo.updateOne(actual, { $set: previo });
+                logger.warn('[verificacion] reenvío pendiente');
+            }
+        }
+    }
+}
+
 app.post('/auth/resend-verification', [body('email').isEmail().normalizeEmail(EMAIL_NORMALIZE_OPTS)], async (req, res) => {
     try {
         if (!validationResult(req).isEmpty()) return res.status(400).json({ success: false, error: 'Email inválido' });
-        const { email } = req.body;
-        const normalizado = email.toLowerCase();
-        const usuario = await Usuario.findOne({ email: normalizado });
-        if (!(await correoPermitido('verif', normalizado)) || usuario?.emailVerificado)
-            return res.json({ success: true, mensaje: 'Si el email existe y no está verificado, recibirás el link.' });
-        const verifToken = crypto.randomBytes(32).toString('hex');
-        const vence = new Date(Date.now() + 24 * 60 * 60 * 1000);
-        const pendiente = usuario ? null : await RegistroPendiente.findOne({ email: normalizado, vence: { $gt: new Date() } }).sort({ _id: -1 }).lean();
-        const cuenta = usuario || pendiente;
-        if (cuenta) {
-            const hash = crypto.createHash('sha256').update(verifToken).digest('hex');
-            const Modelo = usuario ? Usuario : RegistroPendiente;
-            const filtro = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: usuario.emailVerifToken ?? null } : { _id: pendiente._id, tokenHash: pendiente.tokenHash };
-            const cambio = usuario ? { emailVerifToken: hashReset(verifToken), emailVerifExpires: vence } : { tokenHash: hash, vence };
-            const escrito = await Modelo.updateOne(filtro, { $set: cambio });
-            if (escrito.matchedCount) {
-                const verifLink = `${API_URL_SELF}/auth/verify-email/${verifToken}`;
-                let enviado = false;
-                try { enviado = await sendEmail({ to: normalizado, subject: '✅ Verifica tu email en Lurveta', html: emailVerifTemplate(cuenta.usuario, verifLink) }); }
-                catch (e) { logger.warn('[verificacion] proveedor no disponible'); }
-                if (!enviado) {
-                    // Recupera el enlace anterior solo si nadie cambió el token entretanto.
-                    const previo = usuario ? { emailVerifToken: usuario.emailVerifToken ?? null, emailVerifExpires: usuario.emailVerifExpires ?? null } : { tokenHash: pendiente.tokenHash, vence: pendiente.vence };
-                    const actual = usuario ? { _id: usuario._id, emailVerificado: { $ne: true }, emailVerifToken: hashReset(verifToken) } : { _id: pendiente._id, tokenHash: hash };
-                    await Modelo.updateOne(actual, { $set: previo });
-                    logger.warn('[verificacion] reenvío pendiente');
-                }
-            }
-        }
+        const normalizado = req.body.email.toLowerCase();
+        await reenviarConfirmacion(normalizado, await Usuario.findOne({ email: normalizado }));
         res.json({ success: true, mensaje: 'Si el email existe y no está verificado, recibirás el link.' });
     } catch (err) {
         logger.error(`Error reenviando verificación: ${err.message}`);
@@ -1071,6 +1073,8 @@ app.post('/auth/forgot-password', [body('email').isEmail().normalizeEmail(EMAIL_
     try {
         const { email } = req.body;
         const usuario = await Usuario.findOne({ email: email.toLowerCase() });
+        // Se registró y no ha confirmado: todavía no hay contraseña que cambiar, le falta el correo para confirmar
+        if (!usuario) await reenviarConfirmacion(email.toLowerCase(), null);
         if (!usuario || !(await correoPermitido('reset', email)))
             return res.json({ success: true, mensaje: 'Si el email está registrado, recibirás un link para restablecer tu contraseña.' });
         const resetToken = crypto.randomBytes(32).toString('hex');

@@ -364,7 +364,7 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ email })
                     });
-                    showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí.', '#5BF0A8');
+                    showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí. Si aún no confirmas tu cuenta, te llegó el correo para confirmarla: hazlo primero.', '#5BF0A8');
                     codeStep.style.display = 'block'; document.getElementById('forgot-email-step').style.display = 'none'; pantalla('codigo'); setTimeout(() => codeIn.focus(), 100);
                     // Solo se puede pedir otro código cada 2 minutos (el servidor ignora los anteriores)
                     const rs = document.getElementById('forgot-resend'); let seg = 120; clearInterval(rs._t);
