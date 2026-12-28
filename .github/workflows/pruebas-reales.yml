@@ -136,6 +136,19 @@ jobs:
       - name: Página de descarga de Nexa (casos de la descarga, sin JavaScript, movimiento, anchos y peso; API simulada)
         if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/nexa-landing.js
+      - name: Lurveta new (menú, entradas con X y botón de atrás, salas, videos, letras, anchos y botones de las landings)
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
+        run: node test/real/lurveta-new.js
+        env:
+          CAPTURAS: capturas-lurveta-new
+      - name: Capturas de Lurveta new
+        if: ${{ !cancelled() && matrix.grupo == 'portada' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: capturas-lurveta-new
+          path: capturas-lurveta-new
+          retention-days: 7
+          if-no-files-found: ignore
       - name: SEO (portada indexable, metadatos, vistas previas, datos estructurados y sitemap)
         if: ${{ !cancelled() && matrix.grupo == 'portada' }}
         run: node test/real/seo.js

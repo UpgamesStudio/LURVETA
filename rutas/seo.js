@@ -33,6 +33,7 @@ app.get('/seo/sitemap.xml', async (req, res) => {
                 url(`${SITIO}/terminos_condiciones.html`, null, 'monthly', '0.2'),
                 url(`${SITIO}/blog.html`, null, 'weekly', '0.7'),
                 url('https://lurveta.com/nexa/', null, 'weekly', '0.9'),   // la página de Nexa para Android
+                url('https://lurveta.com/lurveta-new/', null, 'weekly', '0.8'),   // lo más nuevo de Lurveta y Nexa
                 url(`${SITIO}/blogs-guia.html`, null, 'monthly', '0.4'),
                 url(`${SITIO}/politica-privacidad.html`, null, 'monthly', '0.2'),
             ].join('\n') + '\n</urlset>\n';

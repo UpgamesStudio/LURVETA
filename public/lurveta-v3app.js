@@ -2754,6 +2754,12 @@ ${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q
 <span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${esc(etiqueta(lead))}</span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px"><span style="${SERIF};font-size:34px;line-height:.98">${esc(lead.titulo)}</span><span style="font-size:12px;color:#B8B1A8">${esc(meta(lead))}</span></span>
 </a>` : `<div class="v3-rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
+    // Fija, como la de Nexa en el catálogo: la página de novedades de Lurveta y Nexa. No depende del servidor ni cuenta como entrada.
+    const nuevoHTML = `<a class="v3-press v3-rise" data-lurveta-new href="/lurveta-new/" style="position:relative;display:block;width:100%;height:230px;margin-top:22px;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.32);animation-delay:.12s">
+<img src="/lurveta-new/m/compartir.jpg" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.1) 20%,rgba(7,7,10,.94) 100%)"></span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px"><span style="${SERIF};font-size:32px;line-height:.98">Lo más nuevo de Lurveta y Nexa</span><span aria-hidden="true" style="flex:none;color:${A}">${ic(P.arrow, 22, 1.8)}</span></span>
+</a>`;
     const filas = [
       { a: 'mis-blogs', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
       { a: 'legado', data: ' data-t="new"', label: 'La comunidad', sub: 'Notas, seguidos y temáticas', path: P.people },
@@ -2764,6 +2770,7 @@ ${header()}
 <div style="margin-top:4px">${tabs('blog')}</div>
 <h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Blog</h1>
 <p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Guías, historias y noticias de los creadores.</p>
+${nuevoHTML}
 ${leadHTML}
 ${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">${recientes.map((e, i) => `<a class="v3-press v3-rise" href="${esc(e.url)}" style="display:flex;gap:14px;align-items:center;width:100%;padding:0;background:none;color:#F4F1EC;text-align:left;text-decoration:none;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s">${e.portada ? `<img src="${esc(img(e.portada, 'c_fill,g_auto,w_220,h_220,q_auto,f_auto'))}" alt="" loading="lazy" style="flex:none;width:104px;height:104px;border-radius:18px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">` : `<span style="flex:none;width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#121116;color:${A};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${ic(P.doc, 26)}</span>`}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:10px;font-weight:600;letter-spacing:.14em;color:${A}">${esc(etiqueta(e))}</span><span style="${SERIF};font-size:21px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(e.titulo)}</span><span style="font-size:11.5px;color:#8E8880">${esc(meta(e))}</span></span></a>`).join('')}</div>` : ''}
 <div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Para escribir</div>
