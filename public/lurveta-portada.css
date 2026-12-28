@@ -215,7 +215,7 @@ html[data-modo="claro"] .v3l-legal p { color:var(--v3l-mu); }
 body.v3l .lv-mode-fallback { top:calc(26px + env(safe-area-inset-top,0px))!important; right:84px!important; width:40px!important; height:40px!important; flex-basis:40px!important; background:rgba(10,9,12,.5)!important; border:0!important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important; color:#F4F1EC!important; position:absolute!important; }
 
 /* «Conoce lo más nuevo»: en el celular comparte fila con «Explorar» para verse sin bajar, también en pantallas bajas */
-.v3l-hero .v3l-nuevo { box-shadow:inset 0 0 0 1.5px #F2A65A; }
+.v3l-hero .v3l-novedades { box-shadow:inset 0 0 0 1.5px #F2A65A; }
 @media (max-width:899px) {
   .v3l-hero .v3l-acciones { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .v3l-hero .v3l-pri { grid-column:1/-1; }
