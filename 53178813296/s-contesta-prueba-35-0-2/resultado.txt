@@ -1,0 +1,36 @@
+Android 15 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2742
+oyendo: True
+ventanas antes: ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa/com.lurveta.nexa.MainActivity']
+MAL  00 boton a los 0.2 s, guardado: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 4.3 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 01 boton a los 1.5 s, sin guardar: estado 2 en 0.5 s con 1 toques en 2226 · hoja vista a los 2.7 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  02 rechazo a los 1 s, guardado: estado 0 en 5.2 s con 4 toques en 2226 y 1 en la tarjeta de Android, porque la hoja de Nexa no estaba · hoja vista a los 4.2 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  03 boton a los 3 s, sin guardar: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 3.9 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 04 tecla a los 1.5 s, guardado: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 4.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  05 boton a los 0.2 s, sin guardar: estado 2 en 0.6 s con 1 toques en 2226 · hoja vista a los 4.2 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 06 rechazo a los 3 s, guardado: estado 0 en 0.4 s con 1 toques en 2226 · hoja vista a los 2.8 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 07 boton a los 5 s, sin guardar: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 4.6 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  08 cuelga a los 1.5 s, guardado: estado 0 en 0.5 s con 0 toques en 2226 · hoja vista a los 3.0 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 09 boton a los 0.8 s, sin guardar: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 2.8 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 10 boton a los 2 s, guardado: estado 2 en 6.5 s con 4 toques en 2226 y 1 en la tarjeta de Android, porque la hoja de Nexa no estaba · hoja vista a los 4.8 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 11 rechazo a los 0.2 s, sin guardar: estado 0 en 0.6 s con 1 toques en 2226 · hoja vista a los 3.9 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  12 boton a los 0.2 s, guardado: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 2.7 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 13 boton a los 1.5 s, sin guardar: estado 2 en 0.5 s con 1 toques en 2226 · hoja vista a los 3.3 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 14 rechazo a los 1 s, guardado: estado 0 en 0.3 s con 1 toques en 2226 · hoja vista a los 2.6 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 15 boton a los 3 s, sin guardar: estado 2 en 6.4 s con 4 toques en 2226 y 1 en la tarjeta de Android, porque la hoja de Nexa no estaba · hoja vista a los 2.9 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  16 tecla a los 1.5 s, guardado: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 3.0 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 17 boton a los 0.2 s, sin guardar: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 3.2 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 18 rechazo a los 3 s, guardado: estado 0 en 6.9 s con 4 toques en 2226 y 1 en la tarjeta de Android, porque la hoja de Nexa no estaba · hoja vista a los 2.6 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 19 boton a los 5 s, sin guardar: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 3.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+MAL  20 cuelga a los 1.5 s, guardado: estado 0 en 0.5 s con 0 toques en 2226 · hoja vista a los 2.9 s · proceso igual · sobra ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa'] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 21 boton a los 0.8 s, sin guardar: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 3.0 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 22 boton a los 2 s, guardado: estado 2 en 0.4 s con 1 toques en 2226 · hoja vista a los 2.5 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 23 rechazo a los 0.2 s, sin guardar: estado 0 en 0.4 s con 1 toques en 2226 · hoja vista a los 2.9 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 24 boton a los 0.2 s, guardado: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 2.8 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 25 boton a los 1.5 s, sin guardar: estado 2 en 0.3 s con 1 toques en 2226 · hoja vista a los 2.7 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+RESULTADO de llamadas: {'boton': '12 de 16', 'rechazo': '5 de 6', 'tecla': '1 de 2', 'cuelga': '0 de 2'}
+BIEN después de todas, Nexa oye
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

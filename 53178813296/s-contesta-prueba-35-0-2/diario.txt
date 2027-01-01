@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 18:23:40 oído propio abre el micrófono
+01/01 18:23:40 oído propio: vuelve a llegar sonido
+01/01 18:23:41 oído propio suelta el micrófono: pausa
+01/01 18:23:41 oído propio suelta el micrófono: pausa
+01/01 18:23:44 oído propio abre el micrófono
+01/01 18:23:47 oído propio suelta el micrófono: llamada
+01/01 18:23:47 oído propio suelta el micrófono: llamada
+01/01 18:23:48 oído propio suelta el micrófono: pausa
+01/01 18:23:51 oído propio suelta el micrófono: llamada
+01/01 18:23:52 oído propio suelta el micrófono: pausa
+01/01 18:23:59 oído propio suelta el micrófono: llamada
+01/01 18:24:00 oído propio abre el micrófono
+01/01 18:24:06 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:24:07 oído propio suelta el micrófono: llamada
+01/01 18:24:07 oído propio suelta el micrófono: llamada
+01/01 18:24:08 oído propio suelta el micrófono: pausa
+01/01 18:24:19 oído propio suelta el micrófono: llamada
+01/01 18:24:25 oído propio suelta el micrófono: otra app graba
+01/01 18:24:29 oído propio suelta el micrófono: otra app graba
+01/01 18:24:37 oído propio abre el micrófono
+01/01 18:24:37 oído propio: vuelve a llegar sonido
+01/01 18:24:41 oído propio suelta el micrófono: pausa
+01/01 18:24:41 oído propio suelta el micrófono: pausa
+01/01 18:24:44 oído propio abre el micrófono
+01/01 18:24:45 oído propio suelta el micrófono: llamada
+01/01 18:24:45 oído propio suelta el micrófono: llamada
+01/01 18:24:47 oído propio suelta el micrófono: pausa
+01/01 18:24:54 oído propio suelta el micrófono: llamada
+01/01 18:24:55 oído propio suelta el micrófono: pausa
+01/01 18:25:02 oído propio suelta el micrófono: llamada
+01/01 18:25:03 oído propio abre el micrófono
+01/01 18:25:09 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:25:10 oído propio suelta el micrófono: llamada
+01/01 18:25:10 oído propio suelta el micrófono: llamada
+01/01 18:25:11 oído propio suelta el micrófono: pausa
+01/01 18:25:15 oído propio suelta el micrófono: pausa
+01/01 18:25:16 oído propio abre el micrófono
+01/01 18:25:17 oído propio: vuelve a llegar sonido
+01/01 18:25:22 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:25:31 oído propio suelta el micrófono: llamada
+01/01 18:25:31 oído propio suelta el micrófono: llamada
+01/01 18:25:33 oído propio suelta el micrófono: pausa
+01/01 18:25:36 oído propio suelta el micrófono: llamada
+01/01 18:25:36 oído propio suelta el micrófono: pausa
+01/01 18:25:43 oído propio suelta el micrófono: llamada
+01/01 18:25:44 oído propio abre el micrófono
+01/01 18:25:45 oído propio: vuelve a llegar sonido
+01/01 18:25:50 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:25:51 oído propio suelta el micrófono: llamada
+01/01 18:25:51 oído propio suelta el micrófono: llamada
+01/01 18:25:53 oído propio suelta el micrófono: pausa
+01/01 18:25:55 oído propio suelta el micrófono: llamada
+01/01 18:25:56 oído propio suelta el micrófono: pausa
+01/01 18:25:58 oído propio suelta el micrófono: llamada
+01/01 18:25:58 oído propio suelta el micrófono: pausa
+01/01 18:26:05 oído propio suelta el micrófono: llamada
+01/01 18:26:07 oído propio abre el micrófono
+01/01 18:26:07 oído propio: vuelve a llegar sonido
+01/01 18:26:12 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:26:13 oído propio suelta el micrófono: llamada
+01/01 18:26:13 oído propio suelta el micrófono: llamada
+01/01 18:26:15 oído propio suelta el micrófono: pausa
+01/01 18:26:20 oído propio abre el micrófono
+01/01 18:26:20 oído propio: vuelve a llegar sonido
+01/01 18:26:25 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:26:33 oído propio suelta el micrófono: llamada
+01/01 18:26:33 oído propio suelta el micrófono: llamada
+01/01 18:26:35 oído propio suelta el micrófono: pausa
+01/01 18:26:37 oído propio suelta el micrófono: llamada
+01/01 18:26:37 oído propio suelta el micrófono: pausa
+01/01 18:26:45 oído propio suelta el micrófono: llamada
+01/01 18:26:46 oído propio abre el micrófono
+01/01 18:26:46 oído propio: vuelve a llegar sonido
+01/01 18:26:52 oído propio: solo llegan ceros (Android le da silencio)
+01/01 18:26:53 oído propio suelta el micrófono: llamada
+01/01 18:26:53 oído propio suelta el micrófono: llamada
+01/01 18:26:54 oído propio suelta el micrófono: pausa
+01/01 18:27:06 oído propio suelta el micrófono: llamada
+01/01 18:27:07 oído propio abre el micrófono
+01/01 18:27:07 oído propio: vuelve a llegar sonido</string>
+</map>
