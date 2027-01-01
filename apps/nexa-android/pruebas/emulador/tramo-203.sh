@@ -29,9 +29,13 @@ frena 5 'dile a Pedro Ruiz que mañana le pago' 'espere' 1 'qué día es hoy' 'p
 frena 6 'dile a Pedro Ruiz que mañana le pago' 'espera' 2 'cuánta batería tengo' 'panel: dice «La batería'
 frena 7 'escríbele a Nati que llego tarde' 'espera' 0 'qué hora es' 'panel: dice «\(Son las\|Es la\)'
 frena 8 'dile a mamita que ya almorcé' 'espera' 1 'qué día es hoy' 'panel: dice «Hoy es'
+frena 9 'escríbele a Nati que llego tarde y después baja el brillo' 'no lo mandes' 1 'qué hora es' 'panel: dice «\(Son las\|Es la\)'
+echo "=== MANDARLA A CALLAR: TAMPOCO SALE ==="
+limpia; decir 'nexa dile a mamita que ya almorcé' 0; espera_n 'Lo envío en 3 segundos' 1 25; sleep 1; echo "@@ c1 «cállate»"; gancho "--es oido 'cállate'" 1; sleep 12; echo "c1 cuenta: enviados $(hay 'WAFALSO ENVIADO'), callada $(hay 'panel: callada por la persona')"; detalle c1
 echo "=== LO CONTRARIO: SÍ SE MANDA ==="
 manda 1 'escríbele a Nati que llego tarde' ''
 manda 2 'dile a mamita que ya almorcé' 'mándalo ya'
+manda 3 'escríbele a Nati que llego tarde' 'gracias'
 echo "=== GRACIAS ENCIMA DE UN AVISO ==="
 limpia; decir 'nexa cuando conecte los audifonos sube el brillo' 1; espera_n 'panel: dice «Al conectar los audífonos voy a subir el brillo. ¿La guardo' 1 25; oye_ya 20; gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Listo, la guardé' 1 25; oye_ya 20; marca 'GUARDADA' "$P" 20
 # encima N 'lo que dice encima del aviso' 'sí o no a la pregunta siguiente' 'lo que tiene que contestar'
