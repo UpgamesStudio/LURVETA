@@ -5,9 +5,9 @@
   python3 narracion.py elige         oye las tomas con Whisper, se queda con la más fiel y escribe narracion.flac y tiempos.json
 
 Las dos voces son inventadas (no imitan a nadie): se diseñaron con una descripción y quedaron en voces/*.flac. Cada frase se
-genera a partir de esa muestra, para que la voz sea la misma en todo el video. Necesita: pip install qwen-tts librosa
+genera a partir de esa muestra, para que la voz sea la misma en todo el video. Necesita: pip install qwen-tts librosa faster-whisper
 """
-import difflib, json, os, re, subprocess, sys, unicodedata
+import difflib, json, os, re, sys, unicodedata
 import numpy as np, soundfile as sf
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 48000; TOMAS = 4
@@ -16,6 +16,7 @@ MUESTRA = {
     'n': ('nexa.flac', 'Soy Nexa, la asistente de voz de Lurveta. Me hablas como le hablarías a una persona, y yo lo hago en tu celular. Te voy a mostrar cómo funciono por dentro.'),
     'u': ('persona.flac', 'Nexa, escríbele a Camila por WhatsApp, que ya voy para allá. Gracias.'),
 }
+whisper = None
 guion = json.load(open(os.path.join(AQUI, 'guion.json'), encoding='utf-8'))
 
 def tomas(solo):
@@ -34,10 +35,13 @@ def tomas(solo):
 def plano(t): return re.sub(r'[^a-zñ ]', '', ''.join(c for c in unicodedata.normalize('NFD', t.lower()) if unicodedata.category(c) != 'Mn')).split()
 
 def oir(ruta):
-    """Whisper: lo que se entiende y cuándo suena cada palabra."""
-    r = subprocess.run(['curl', '-s', '--retry', '8', '--retry-delay', '8', '--retry-all-errors', 'https://api.groq.com/openai/v1/audio/transcriptions', '-H', f"Authorization: Bearer {os.environ.get('GROQ_API_KEY', 'gsk_x')}", '-F', f'file=@{ruta}',
-        '-F', 'model=whisper-large-v3', '-F', 'language=es', '-F', 'response_format=verbose_json', '-F', 'timestamp_granularities[]=word', '-F', 'timestamp_granularities[]=segment', '--form-string', 'prompt=Nexa, la asistente de voz de Lurveta.'], capture_output=True, text=True, check=True).stdout
-    return json.loads(r.strip().splitlines()[-1])   # si hubo reintento por límite, antes vienen los errores
+    """Whisper, en este mismo equipo: lo que se entiende y cuándo suena cada palabra."""
+    global whisper; import librosa
+    if not whisper:
+        from faster_whisper import WhisperModel
+        whisper = WhisperModel('large-v3', device='cpu', compute_type='int8')
+    seg = list(whisper.transcribe(librosa.load(ruta, sr=16000)[0], language='es', word_timestamps=True, initial_prompt='Nexa, la asistente de voz de Lurveta.')[0])
+    return {'text': ' '.join(x.text.strip() for x in seg), 'segments': [{'avg_logprob': x.avg_logprob} for x in seg], 'words': [{'word': w.word, 'start': float(w.start), 'end': float(w.end)} for x in seg for w in x.words]}
 
 def recortar(y, sr, margen=.05):
     e = np.sqrt(np.convolve(y ** 2, np.ones(480) / 480, 'same')); i = np.flatnonzero(e > .012 * e.max() + 1e-4)

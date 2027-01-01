@@ -23,9 +23,9 @@
   { "id": "frente",   "voz": "n", "texto": "Te digo qué tienes al frente.", "pausa": 0.75 },
   { "id": "ayuda",    "voz": "n", "texto": "Y si pides ayuda, llamo a las personas que tú elegiste.", "pausa": 1.3 },
   { "id": "nunca",    "voz": "n", "texto": "También hay cosas que nunca hago.", "pausa": 0.5 },
-  { "id": "banco",    "voz": "n", "texto": "Nunca entro a tu banco.", "pausa": 0.6 },
+  { "id": "banco",    "voz": "n", "texto": "Las aplicaciones de los bancos, no las toco.", "pausa": 0.6 },
   { "id": "voz",      "voz": "n", "texto": "No guardo tu voz.", "pausa": 0.6 },
-  { "id": "si",       "voz": "n", "texto": "Y no pago, no borro, ni publico nada, sin que me digas que sí.", "pausa": 1.3 },
+  { "id": "si", "toma": 2, "voz": "n", "texto": "Y no pago, no borro, ni publico nada, sin que me digas que sí.", "pausa": 1.3 },
   { "id": "gratis",   "voz": "n", "texto": "La ayuda para usar tu celular es gratis. Siempre.", "pausa": 1.2 },
   { "id": "dices",    "voz": "n", "texto": "Tú lo dices, y yo lo hago.", "pausa": 0.7 },
   { "id": "descarga", "voz": "n", "texto": "Soy Nexa. Te espero en lurveta punto com.", "pausa": 0 }

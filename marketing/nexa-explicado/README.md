@@ -1,7 +1,7 @@
 # Nexa · Cómo funciona
 
 Video que explica Nexa, la asistente de voz de Lurveta. Lo narra ella misma, así que también se entiende sin ver la pantalla.
-**1920×1080 · H.264 · AAC 48 kHz · −14 LUFS**, con subtítulos en español dentro del archivo.
+**1920×1080 · 60 fps · H.264 · AAC 48 kHz · −14 LUFS**, con subtítulos en español dentro del archivo.
 
 La idea: el anillo de Nexa se parte en cuatro y cada arco es un paso. **Me llamas → Te entiendo → Te confirmo → Lo hago.**
 
@@ -15,8 +15,8 @@ SOLO_AUDIO=1 node render.js             # rehace solo el sonido sobre el video y
 python3 narracion.py tomas && python3 narracion.py elige   # solo si cambia el guion (≈ 1 h en CPU)
 ```
 
-Necesita Node, Playwright (Chromium), ffmpeg y Python con numpy y scipy. La locución pide además `qwen-tts` y `librosa`, y `GROQ_API_KEY` para medir
-en qué momento se dice cada palabra. En el navegador: `video.html?play`, servido desde la raíz del repositorio.
+Necesita Node, Playwright (Chromium), ffmpeg y Python con numpy y scipy. La locución pide además `qwen-tts`, `librosa` y `faster-whisper`,
+que revisa lo que se entiende y en qué momento se dice cada palabra. En el navegador: `video.html?play`, servido desde la raíz del repositorio.
 
 ## Archivos
 

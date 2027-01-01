@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Graba «Cómo funciona Nexa» cuadro a cuadro y le pone la voz y la música.
- *   node render.js                        todo → nexa-explicado.mp4 (1920×1080, 30 fps; FPS=60 para el doble)
+ *   node render.js                        todo → nexa-explicado.mp4 (1920×1080, 60 fps; FPS=30 para la mitad)
  *   PREVIEW="8.2,14.6,40" node render.js  solo esos instantes como PNG en previas/
  *   SOLO_AUDIO=1 node render.js           rehace el sonido sobre el video ya grabado
  * Necesita Playwright (Chromium), ffmpeg y python3 con numpy y scipy. Antes: narracion.py (narracion.flac y tiempos.json).
@@ -9,7 +9,7 @@
 'use strict';
 const { chromium } = require('playwright'), { spawn, execFileSync } = require('child_process');
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os');
-const RAIZ = path.resolve(__dirname, '..', '..'), FPS = +(process.env.FPS || 30), N = +(process.env.WORKERS || os.cpus().length);
+const RAIZ = path.resolve(__dirname, '..', '..'), FPS = +(process.env.FPS || 60), N = +(process.env.WORKERS || os.cpus().length);
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2' };
 const en = f => path.join(__dirname, f), ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a], { stdio: 'inherit' });
 

@@ -180,7 +180,7 @@ const SUB = { x: IZQ + 4, y: 622, z: 44, gris: 1 };
 letra('Di «Nexa» o toca la burbuja.', di('nombre', 'dices'), ini('orden') - .25, SUB);
 letra('Y pides las cosas como te salgan.', ini('orden') - .1, A.dentro + .1, SUB);
 letra('Te leo todo antes de enviar.', ini('repito') + .25, ini('espera') - .2, SUB);
-letra('Si dices «espera», no sale nada.', di('espera', 'si'), A.paso4, SUB);
+letra('Tienes tres segundos.', ini('espera'), di('espera', 'si') - .1, SUB); letra('Si dices «espera», no sale nada.', di('espera', 'si'), A.paso4, SUB);
 letra('Cuatro pasos, y me puedes parar.', A.paso4 + .6, A.hecho - .1, SUB); letra('*Listo.*', A.hecho + .1, A.galeria + .1, { ...SUB, z: 64, y: 612, gris: 0 });
 // Por dentro
 letra('Tu celular convierte lo que dices en texto.', ini('texto'), di('texto', 'lurveta') - .1, { x: 960, y: 760, z: 46, gris: 1, centro: 1 });
@@ -199,7 +199,7 @@ const AVISO = 'Pantallas reales de la app con datos de ejemplo. Secuencias abrev
 aviso(A.paso1 + 1, A.dentro); aviso(A.fuera + .6, A.nunca - .3);
 // Lo que nunca
 letra('*Nunca*', di('nunca', 'nunca') - .1, A.gratis, { x: 960, y: 258, z: 128 });
-letra('entro a tu banco,', ini('banco'), A.gratis, { x: 964, y: 432, z: 80 }); letra('guardo tu voz,', ini('voz'), A.gratis, { x: 964, y: 540, z: 80 });
+letra('toco apps de bancos,', ini('banco'), A.gratis, { x: 964, y: 432, z: 80 }); letra('guardo tu voz,', ini('voz'), A.gratis, { x: 964, y: 540, z: 80 });
 letra('pago, borro ni publico', [di('si', 'pago'), di('si', 'borro'), di('si', 'publico') - .15, di('si', 'publico')], A.gratis, { x: 964, y: 648, z: 80 }); letra('sin tu *sí.*', [di('si', 'sin'), di('si', 'sin') + .25, fin('si') - .35], A.gratis, { x: 964, y: 746, z: 80 });
 // Gratis y cierre
 letra('La ayuda para usar tu celular es', ini('gratis'), A.dices, { x: 960, y: 388, z: 42, gris: 1, centro: 1 }); letra('Gratis.', di('gratis', 'gratis'), A.dices, { x: 960, y: 440, z: 176, centro: 1 }); letra('*Siempre.*', di('gratis', 'siempre'), A.dices, { x: 960, y: 640, z: 72, centro: 1 });
