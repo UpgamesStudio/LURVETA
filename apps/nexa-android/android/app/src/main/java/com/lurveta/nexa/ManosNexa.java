@@ -7007,7 +7007,8 @@ public class ManosNexa extends AccessibilityService {
         final Runnable[] hacer = new Runnable[1];
         hacer[0] = () -> {
             if (programadaFrenada) return;
-            if (ocupado && intentos[0]++ < 6) { ui.postDelayed(hacer[0], 5000); return; }
+            // Ni encima de una orden ni de una pregunta que la persona todavía está contestando: contar cómo quedó le quitaba la palabra
+            if ((ocupado || esperaRespuesta()) && intentos[0]++ < 6) { ui.postDelayed(hacer[0], 5000); return; }
             programadaAvisoHasta = 0;
             decirAlTerminar = true;
             hiloDesde = SystemClock.uptimeMillis();
