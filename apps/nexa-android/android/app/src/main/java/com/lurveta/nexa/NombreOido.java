@@ -23,36 +23,46 @@ final class NombreOido {
      * rápido, y a los 0,8 s si hace falta, con más audio. Medido el 1 de enero de 2027: con dos miradas oye más llamadas que con una.
      */
     static final class Firmeza {
-        private int firmes1, claros1, firmes2, claros2;
+        private int firmes1, claros1, firmes2, claros2, clarisimos;
         /** Un trozo de 80 ms: el puntaje del detector y el del verificador. */
         void paso(float d, float v) {
             if (d >= 0.7f && v >= 0.1f) firmes1++;
             if (d >= 0.85f && v >= 0.3f) claros1++;
             if (d >= 0.5f && v >= 0.1f) firmes2++;
             if (d >= 0.9f && v >= 0.3f) claros2++;
+            if (d >= 0.93f && v >= 0.5f) clarisimos++;
         }
         /** ¿Vale la pena que Whisper escuche el trozo? Si el detector apenas dudó, no: así gasta menos batería. */
         boolean vale(int mirada) { return (mirada == 1 ? firmes1 : firmes2) >= 3; }
         /** ¿Estuvo clarísimo? Hace falta cuando el nombre no va al empezar: «le dije a Nexa que…» es hablar de ella, no llamarla. */
         boolean clara(int mirada) { return (mirada == 1 ? claros1 : claros2) >= 5; }
-        void reiniciar() { firmes1 = claros1 = firmes2 = claros2 = 0; }
+        /** Nueve trozos clarísimos: fue su nombre, aunque Whisper escriba otra cosa («¿Qué me gusta?» por «Oye, Nexa»). En la casa, 0 veces sin llamarla. */
+        boolean sola() { return clarisimos >= 9; }
+        void reiniciar() { firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
     }
 
-    static boolean despierta(String texto, boolean clara) { return llama(texto) && (clara || empieza(texto)); }
+    static boolean despierta(String texto, boolean clara) { return llama(texto) && !examen(texto) && (clara || empieza(texto)); }
 
-    /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla. */
+    /** «El examen es…» suena igual que «Alexa, menes…», y así lo escribe Whisper. */
+    private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+m[ei]n(?:es?|is?|iza|ez)?(?![a-z0-9])");
+    static boolean examen(String texto) { return EXAMEN.matcher(Codigos.llano(texto)).find(); }
+
+    /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla (los últimos son cómo escribe Whisper «hola», «oiga» y «oye»). */
     static boolean empieza(String texto) {
         for (String w : Codigos.llano(texto).split("[^a-z0-9]+")) { if (w.isEmpty() || ANTES.contains(w)) continue; return esNombre(w); }
         return false;
     }
     private static final java.util.Set<String> ANTES = new java.util.HashSet<>(java.util.Arrays.asList(("oye oiga oigan hey ey ei hola ok okay okey bueno ay uy eh mira buenos dias buenas "
-        + "tardes noches a ver y pues ya este ah o e i hi jola ola hoy oi").split(" ")));
+        + "tardes noches a ver y pues ya este ah o e i hi jola ola hoy oi "
+        + "pola bola ogan ode olie oh yeah eee voy odient").split(" ")));
 
     static boolean esNombre(String w) {
-        if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza")) return true;
+        if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza") || PARECIDA.matcher(w).find()) return true;
         for (String b : new String[] { "nexa", "alexa", "nitza" }) if (lev(w, b) <= 1) return true;
         return false;
     }
+
+    private static final java.util.regex.Pattern PARECIDA = java.util.regex.Pattern.compile("[mn][eiu]xa");      // «Mixa», «Nixar», «Mexa»
 
     static int lev(String a, String b) {
         int[] r = new int[b.length() + 1];

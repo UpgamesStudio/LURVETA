@@ -18,6 +18,8 @@ public class NombreOidoPrueba {
         v("hablar de ella no la despierta si el detector no estuvo clarísimo", !NombreOido.despierta("Le dije a Nexa que no", false) && NombreOido.despierta("Mamá, Nexa", true) && NombreOido.despierta("Oye Nexa", false));
         v("clarísimo, pero el texto no trae su nombre: no", !NombreOido.despierta("el examen es la próxima semana", true));
         NombreOido.Firmeza f = new NombreOido.Firmeza();
+        for (String t : new String[] { "Alexa, Menes, la próxima.", "Alexa Mini, Sla", " Alexa, Miniza, Pro." }) v("es «el examen», no su nombre: " + t, !NombreOido.despierta(t, true));
+        for (String t : new String[] { "Alexa, mira esto", "Alexa, mándale un mensaje", "Alexa, menciona a Ana", "Mixa", "Pola, Nexa" }) v("sí es su nombre: " + t, NombreOido.despierta(t, false));
         v("sin trozos no vale la pena mirar", !f.vale(1) && !f.vale(2));
         for (int i = 0; i < 2; i++) f.paso(0.95f, 0.9f);
         v("dos trozos firmes no alcanzan", !f.vale(1) && !f.vale(2) && !f.clara(1));
@@ -26,7 +28,10 @@ public class NombreOidoPrueba {
         for (int i = 0; i < 3; i++) f.paso(0.88f, 0.4f);
         v("cinco claros a los 0,4 s; para la segunda mirada tendrían que ser más claros", f.vale(1) && f.clara(1) && !f.clara(2));
         f.reiniciar(); for (int i = 0; i < 9; i++) f.paso(0.99f, 0.05f);
-        v("si el verificador dice que no, no cuenta", !f.vale(1) && !f.vale(2));
+        v("si el verificador dice que no, no cuenta", !f.vale(1) && !f.vale(2) && !f.sola());
+        f.reiniciar(); for (int i = 0; i < 8; i++) f.paso(0.95f, 0.9f);
+        boolean antes = f.sola(); f.paso(0.95f, 0.9f);
+        v("clarísima con nueve trozos, no con ocho", !antes && f.sola());
         v("ARM nuevo (A75 y A55, como los Helio G85)", "oido_texto_rapido".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"))));
         v("ARM viejo (A53)", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"))));
         v("ARM con producto punto y sin media precisión", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd asimddp"))));

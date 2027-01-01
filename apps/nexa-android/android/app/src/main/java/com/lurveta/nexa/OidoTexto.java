@@ -26,7 +26,7 @@ final class OidoTexto {
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
     // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa; 1404 llamadas con 9 voces, en silencio y con
     // ruido; y 720 frases con palabras parecidas («el examen», «la conexión»). El detector solo (0.7.1): 18 despertares en la casa, 47 con
-    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 8 con las parecidas, y oye 1080. Con 256 de contexto oye un poco menos.
+    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 9 con las parecidas, y oye 1124. Con 256 de contexto oye un poco menos.
     // En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo, tres o cuatro veces más.
     // Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
@@ -139,6 +139,7 @@ final class OidoTexto {
             return false;
         }
         firme.paso(pd, pv);
+        if (firme.sola() && !yaDesperto) { yaDesperto = true; fuerte = false; sospechaEn = -1; Registro.i(TAG, "oído por texto: clarísimo, no hace falta el texto"); return true; }
         if (!primera && ahora - sospechaEn >= (long) (PRIMERA * HZ)) { primera = true; hubo = mirar(1); }
         if (ahora - sospechaEn < (long) (SEGUNDA * HZ)) return false;
         // Si la primera tardó mucho, este celular no alcanza a hacer dos sin demorar a la persona
