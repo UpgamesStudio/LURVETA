@@ -48,6 +48,8 @@ final class PaginaNexa extends View {
     }
 
     void alTocar(Toque t) { toque = t; }
+    /** ¿Tapa por completo lo que tenga debajo? */
+    boolean tapaTodo() { return (fondo >>> 24) == 255 && origen == 0; }
 
     /** Lo que un lector de pantalla dice de toda la página. */
     String dicho() { return dicho.toString().trim(); }

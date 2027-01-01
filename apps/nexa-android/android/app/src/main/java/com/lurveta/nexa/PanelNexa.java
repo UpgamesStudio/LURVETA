@@ -1354,6 +1354,7 @@ final class PanelNexa {
             android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
             PaginaNexa pg = t.pagina.hacer(s);
             pg.alTocar(this::tocado);
+            if (hz != null && !t.encimaDeTodo && pg.tapaTodo()) hz.tapar(caja);
             caja.addView(pg, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
             estado = texto("", 13, false, GR);
             estado.setVisibility(View.GONE);
