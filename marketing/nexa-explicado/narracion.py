@@ -10,7 +10,7 @@ genera a partir de esa muestra, para que la voz sea la misma en todo el video. N
 import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np, soundfile as sf
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 48000; TOMAS = 3
+AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 48000; TOMAS = 4
 SALIDA = os.path.join(AQUI, 'narracion'); CRUDAS = os.path.join(SALIDA, 'tomas')
 MUESTRA = {
     'n': ('nexa.flac', 'Soy Nexa, la asistente de voz de Lurveta. Me hablas como le hablarías a una persona, y yo lo hago en tu celular. Te voy a mostrar cómo funciono por dentro.'),
@@ -35,9 +35,9 @@ def plano(t): return re.sub(r'[^a-zñ ]', '', ''.join(c for c in unicodedata.nor
 
 def oir(ruta):
     """Whisper: lo que se entiende y cuándo suena cada palabra."""
-    r = subprocess.run(['curl', '-s', '--retry', '4', '--retry-delay', '8', '--retry-all-errors', 'https://api.groq.com/openai/v1/audio/transcriptions', '-H', f"Authorization: Bearer {os.environ.get('GROQ_API_KEY', 'gsk_x')}", '-F', f'file=@{ruta}',
+    r = subprocess.run(['curl', '-s', '--retry', '8', '--retry-delay', '8', '--retry-all-errors', 'https://api.groq.com/openai/v1/audio/transcriptions', '-H', f"Authorization: Bearer {os.environ.get('GROQ_API_KEY', 'gsk_x')}", '-F', f'file=@{ruta}',
         '-F', 'model=whisper-large-v3', '-F', 'language=es', '-F', 'response_format=verbose_json', '-F', 'timestamp_granularities[]=word', '-F', 'timestamp_granularities[]=segment', '--form-string', 'prompt=Nexa, la asistente de voz de Lurveta.'], capture_output=True, text=True, check=True).stdout
-    return json.loads(r)
+    return json.loads(r.strip().splitlines()[-1])   # si hubo reintento por límite, antes vienen los errores
 
 def recortar(y, sr, margen=.05):
     e = np.sqrt(np.convolve(y ** 2, np.ones(480) / 480, 'same')); i = np.flatnonzero(e > .012 * e.max() + 1e-4)

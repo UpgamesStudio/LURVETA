@@ -29,7 +29,7 @@ const vive = (t, a, b, e = .5, q = .4) => E.sale(tramo(t, a, a + e)) * (1 - E.se
 // ── Los cortes ────────────────────────────────────────────────────────────────────────────────
 const A = {
   nace: ini('llama'), paso1: ini('nombre') - .7, toca: di('nombre', 'burbuja') + .25, oye: di('nombre', 'burbuja') + .55,
-  dentro: ini('texto') - .25, piezas: ini('piezas'), mapa: ini('facil') - .25, fuera: ini('repito') - .75, cuenta: ini('espera') + .1,
+  dentro: ini('texto') - .25, piezas: ini('piezas'), mapa: ini('facil') - .25, fuera: ini('repito') - .75, cuenta: fin('espera') - 2.7,
   paso4: ini('hago') - .55, hecho: fin('hago') + .25, galeria: ini('demas') - .45, todos: fin('ayuda') - .1, nunca: ini('nunca') - .6, gratis: ini('gratis') - .55, dices: ini('dices') - .55, cierre: ini('descarga') - .2, fin: T.duracion
 };
 const SFX = window.SFX = []; const suena = (t, tipo, g = 1, p = 0) => SFX.push({ t: +t.toFixed(3), tipo, g, p });
@@ -183,7 +183,7 @@ letra('Te leo todo antes de enviar.', ini('repito') + .25, ini('espera') - .2, S
 letra('Si dices «espera», no sale nada.', di('espera', 'si'), A.paso4, SUB);
 letra('Cuatro pasos, y me puedes parar.', A.paso4 + .6, A.hecho - .1, SUB); letra('*Listo.*', A.hecho + .1, A.galeria + .1, { ...SUB, z: 64, y: 612, gris: 0 });
 // Por dentro
-letra('Tu Android convierte tu voz en texto.', ini('texto'), di('texto', 'lurveta') - .1, { x: 960, y: 760, z: 46, gris: 1, centro: 1 });
+letra('Tu celular convierte lo que dices en texto.', ini('texto'), di('texto', 'lurveta') - .1, { x: 960, y: 760, z: 46, gris: 1, centro: 1 });
 letra('Lurveta no recibe el audio.', di('texto', 'lurveta'), A.piezas - .1, { x: 960, y: 760, z: 46, centro: 1 });
 letra('Lo convierte el reconocimiento de voz del teléfono, que puede ser el de Google.', ini('texto') + .6, A.piezas - .1, { x: 960, y: 1010, z: 23, gris: 1, centro: 1 });
 // El mapa: teléfono y servidor
