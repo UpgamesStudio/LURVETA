@@ -1,0 +1,16 @@
+✓ la respuesta es para la pregunta, no para la rutina (r1)
+✓ y la rutina se hace después (r1)
+✗ la respuesta es para la pregunta, no para la rutina (r2)
+✓ y la rutina se hace después (r2)
+✗ la respuesta es para la pregunta, no para la rutina (r4)
+✓ y la rutina se hace después (r4)
+✓ sin pregunta de por medio, la rutina se hace (r5)
+✓ Nexa no se reinició sola
+r1 cuenta: preguntó 2, la respuesta fue para la pregunta 1, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+r2 cuenta: preguntó 0, la respuesta fue para la pregunta 1, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+r3 cuenta: preguntó 0, la respuesta fue para la pregunta 3, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+r4 cuenta: preguntó 0, la respuesta fue para la pregunta 0, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+r5 cuenta: preguntó 0, la respuesta fue para la pregunta 12, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+r6 cuenta: preguntó 0, la respuesta fue para la pregunta 4, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+CIERRES de más: 0
+TRAMO 207p: 6 bien · 2 mal
