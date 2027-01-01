@@ -1,0 +1,26 @@
+Android 11 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+== normal: Status: ok TotalTime: 1201
+  dice: []
+MAL  normal: la pantalla principal tiene contenido
+   01-01 11:42:59.238  4163  4163 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.lurveta.nexa.app/cache/WebView/Crashpad: No such file or directory (2)
+== sin-gpu: Status: ok
+  dice: ['Apps list', 'Friday, Jan 1', 'Friday, Jan 1', '30°F', 'Partly cloudy, 30°F', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Search', 'Voice search']
+BIEN sin-gpu: la pantalla principal tiene contenido
+   
+== sin-gpu-2: Status: ok
+  dice: ['Apps list', 'Friday, Jan 1', 'Friday, Jan 1', '30°F', 'Partly cloudy, 30°F', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Search', 'Voice search']
+BIEN sin-gpu-2: la pantalla principal tiene contenido
+   
+== gl: Status: ok TotalTime: 869
+  dice: []
+MAL  gl: la pantalla principal tiene contenido
+   
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+BIEN caídas de Nexa: 0

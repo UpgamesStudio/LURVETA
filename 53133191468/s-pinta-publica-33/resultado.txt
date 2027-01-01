@@ -1,0 +1,35 @@
+Android 13 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+== normal: Status: ok TotalTime: 2610
+  dice: []
+MAL  normal: la pantalla principal tiene contenido
+   
+== sin-gpu: Status: ok
+  dice: ['Fri, Jan 1', 'Fri, Jan 1', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Nexa', 'Predicted app: Nexa', 'Search', 'Google app', 'Voice search', 'Google Lens']
+BIEN sin-gpu: la pantalla principal tiene contenido
+   01-01 11:47:30.073  6468  6468 E chromium: [0101/114730.073535:ERROR:file_io_posix.cc(144)] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: Permission denied (13)
+   01-01 11:47:31.707  6562  6562 E chromium: [0101/114731.707063:ERROR:file_io_posix.cc(144)] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: Permission denied (13)
+== sin-gpu-2: Status: ok
+  dice: ['Fri, Jan 1', 'Fri, Jan 1', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Nexa', 'Predicted app: Nexa', 'Search', 'Google app', 'Voice search', 'Google Lens']
+BIEN sin-gpu-2: la pantalla principal tiene contenido
+   01-01 11:47:59.342  7529  7529 E chromium: [0101/114759.342261:ERROR:file_io_posix.cc(144)] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: Permission denied (13)
+== gl: Status: ok TotalTime: 2016
+  dice: []
+MAL  gl: la pantalla principal tiene contenido
+   01-01 11:48:27.788  7719  7769 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.lurveta.nexa.app/cache/WebView/Default/HTTP Cache/Code Cache/js
+   01-01 11:48:27.788  7719  7750 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.lurveta.nexa.app/cache/WebView/Default/HTTP Cache/Code Cache/wasm
+   01-01 11:48:27.796  7719  7776 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+   01-01 11:48:27.796  7719  7776 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+   01-01 11:48:28.852  7719  7793 E chromium: [ERROR:gl_display.cc(508)] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+   01-01 11:48:28.852  7719  7793 E chromium: [ERROR:gl_context_egl.cc(384)] eglDestroyContext failed with error EGL_BAD_MATCH
+   01-01 11:48:29.665  7719  7769 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.lurveta.nexa.app/cache/WebView/Crashpad/attachments/df6d3e06-cbee-46ec-a841-25563e598aae: No such file or directory (2)
+   01-01 11:48:29.702  7719  7769 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.lurveta.nexa.app/cache/WebView/Crashpad/attachments/8875ffe9-bc8c-4cec-8eb3-71ab010fe72f: No such file or directory (2)
+   01-01 11:48:29.707  7719  7769 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/u
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si estás en peligro, el número de tu país es el 911.', 'Pedir ayuda']
+BIEN caídas de Nexa: 0

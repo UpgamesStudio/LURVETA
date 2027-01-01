@@ -1,0 +1,31 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-publica.apk sha256 cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+instala: Success · versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1
+== normal: Status: ok TotalTime: 2938
+  dice: []
+MAL  normal: la pantalla principal tiene contenido
+   
+== sin-gpu: Status: ok
+  dice: ['Fri, Jan 1', 'Fri, Jan 1', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Nexa', 'Predicted app: Nexa', 'Search', 'Google app', 'Voice search', 'Google Lens']
+BIEN sin-gpu: la pantalla principal tiene contenido
+   
+== sin-gpu-2: Status: ok
+  dice: ['Fri, Jan 1', 'Fri, Jan 1', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Nexa', 'Predicted app: Nexa', 'Search', 'Google app', 'Voice search', 'Google Lens']
+BIEN sin-gpu-2: la pantalla principal tiene contenido
+   
+== gl: Status: ok TotalTime: 1365
+  dice: []
+MAL  gl: la pantalla principal tiene contenido
+   01-01 11:43:12.931  6631  6662 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+   01-01 11:43:12.931  6631  6683 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+   01-01 11:43:13.509  6631  6705 E chromium: [ERROR:gl_display.cc(504)] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+   01-01 11:43:13.509  6631  6705 E chromium: [ERROR:gl_context_egl.cc(395)] eglDestroyContext failed with error EGL_BAD_MATCH
+   01-01 11:43:14.205  6631  6661 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.lurveta.nexa.app/cache/WebView/Crashpad/attachments/08ce5457-e214-44fc-aec7-33a54d932089: No such file or directory (2)
+   01-01 11:43:14.210  6631  6661 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.lurveta.nexa.app/cache/WebView/Crashpad/attachments/6e3d1ec9-6259-48c9-9998-6c4e9d2dd0c4: No such file or directory (2)
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+   ['Nexa', 'Entra a Nexa', 'Con tu cuenta de Lurveta', 'Usuario o correo', 'Contraseña', 'Mostrar contraseña', 'Entrar', 'Crear cuenta u olvidé mi contraseña', 'Tu contraseña no se guarda en el teléfono.', 'Si es una emergencia, llama al 911.', 'Pedir ayuda']
+BIEN caídas de Nexa: 0
