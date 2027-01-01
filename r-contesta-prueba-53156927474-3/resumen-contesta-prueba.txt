@@ -1,0 +1,26 @@
+abierto: 1 · procesador:  INTEL(R) XEON(R) PLATINUM 8573C
+  1 (primera): la hoja a los 2042 ms, contestada 2022 ms después, mCallState=2, proceso 4196 → 4196, ventanas 2 → 2
+✓ llamada 1 (primera): «Contestar» contesta
+✓ llamada 1 (primera): Nexa sigue abierta
+  2 (seguida): la hoja a los 2183 ms, contestada 1512 ms después, mCallState=2, proceso 4196 → 4196, ventanas 2 → 2
+✓ llamada 2 (seguida): «Contestar» contesta
+✓ llamada 2 (seguida): Nexa sigue abierta
+  3 (en frío): la hoja a los 1845 ms, contestada 1433 ms después, mCallState=2, proceso 6973 → 6973, ventanas 2 → 2
+✓ llamada 3 (en frío): «Contestar» contesta
+✓ llamada 3 (en frío): Nexa sigue abierta
+  4 (seguida): la hoja a los 1754 ms, contestada 1142 ms después, mCallState=2, proceso 6973 → 6973, ventanas 2 → 2
+✓ llamada 4 (seguida): «Contestar» contesta
+✓ llamada 4 (seguida): Nexa sigue abierta
+  5 (en frío): la hoja a los 1775 ms, contestada 1551 ms después, mCallState=2, proceso 7828 → 7828, ventanas 2 → 2
+✓ llamada 5 (en frío): «Contestar» contesta
+✓ llamada 5 (en frío): Nexa sigue abierta
+  6 (seguida): la hoja a los 1748 ms, contestada 922 ms después, mCallState=2, proceso 7828 → 7828, ventanas 2 → 2
+✓ llamada 6 (seguida): «Contestar» contesta
+✓ llamada 6 (seguida): Nexa sigue abierta
+  7 (en frío): la hoja a los 1790 ms, contestada 1477 ms después, mCallState=2, proceso 8528 → 8528, ventanas 2 → 2
+✓ llamada 7 (en frío): «Contestar» contesta
+✓ llamada 7 (en frío): Nexa sigue abierta
+  8 (en frío): la hoja a los 2357 ms, contestada 756 ms después, mCallState=2, proceso 9011 → 9011, ventanas 2 → 2
+✓ llamada 8 (en frío): «Contestar» contesta
+✓ llamada 8 (en frío): Nexa sigue abierta
+✓ sin caídas

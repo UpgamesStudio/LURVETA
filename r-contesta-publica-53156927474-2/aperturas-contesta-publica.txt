@@ -1,0 +1,11 @@
+01-01 15:37:24:666 rec start riid:103 uid:10192 session:105 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:38:24:455 rec start riid:143 uid:10192 session:169 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:38:46:356 rec start riid:175 uid:10192 session:209 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:38:55:783 rec start riid:183 uid:10192 session:217 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:39:37:371 rec start riid:207 uid:10192 session:249 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:40:07:144 rec start riid:247 uid:10192 session:297 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:40:48:397 rec start riid:279 uid:10192 session:337 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:41:09:092 rec start riid:311 uid:10192 session:377 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:41:18:312 rec start riid:319 uid:10192 session:385 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:41:59:736 rec start riid:351 uid:10192 session:425 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app
+01-01 15:42:12:109 rec start riid:359 uid:10192 session:433 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa.app

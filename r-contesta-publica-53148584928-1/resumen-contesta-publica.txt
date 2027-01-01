@@ -1,0 +1,26 @@
+abierto: 1 · procesador:  AMD EPYC 9V74 80-Core Processor
+  1 (primera): la hoja a los 2167 ms, contestada 9313 ms después, mCallState=2, proceso 4184 → 4184, ventanas 2 → 3
+✗ llamada 1 (primera): «Contestar» contesta
+✓ llamada 1 (primera): Nexa sigue abierta
+  2 (seguida): la hoja a los 1961 ms, contestada 4323 ms después, mCallState=2, proceso 4184 → 4184, ventanas 2 → 2
+✓ llamada 2 (seguida): «Contestar» contesta
+✓ llamada 2 (seguida): Nexa sigue abierta
+  3 (en frío): la hoja a los 1633 ms, contestada 6976 ms después, mCallState=2, proceso 7426 → 7426, ventanas 2 → 3
+✗ llamada 3 (en frío): «Contestar» contesta
+✓ llamada 3 (en frío): Nexa sigue abierta
+  4 (seguida): la hoja a los 1610 ms, contestada 2788 ms después, mCallState=2, proceso 7426 → 7426, ventanas 2 → 2
+✓ llamada 4 (seguida): «Contestar» contesta
+✓ llamada 4 (seguida): Nexa sigue abierta
+  5 (en frío): la hoja a los 1641 ms, contestada 6855 ms después, mCallState=2, proceso 8279 → 8279, ventanas 2 → 2
+✗ llamada 5 (en frío): «Contestar» contesta
+✓ llamada 5 (en frío): Nexa sigue abierta
+  6 (seguida): la hoja a los 1631 ms, contestada 3739 ms después, mCallState=2, proceso 8279 → 8279, ventanas 2 → 2
+✓ llamada 6 (seguida): «Contestar» contesta
+✓ llamada 6 (seguida): Nexa sigue abierta
+  7 (en frío): la hoja a los 1627 ms, contestada 7930 ms después, mCallState=2, proceso 9049 → 9049, ventanas 2 → 2
+✗ llamada 7 (en frío): «Contestar» contesta
+✓ llamada 7 (en frío): Nexa sigue abierta
+  8 (en frío): la hoja a los 1688 ms, contestada 6113 ms después, mCallState=2, proceso 9667 → 9667, ventanas 2 → 3
+✗ llamada 8 (en frío): «Contestar» contesta
+✓ llamada 8 (en frío): Nexa sigue abierta
+✓ sin caídas

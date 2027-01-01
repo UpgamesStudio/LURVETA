@@ -1,0 +1,42 @@
+abierto: 1 · procesador:  AMD EPYC 9V74 80-Core Processor
+  1 (primera): la hoja a los 1760 ms, contestada 8894 ms después, mCallState=2, proceso 4485 → 6660, ventanas 2 → 2
+✗ llamada 1 (primera): «Contestar» contesta
+✗ llamada 1 (primera): Nexa sigue abierta
+    01-01 15:38:20.667   544  6554 I am_anr  : [0,4485,com.lurveta.nexa,552091204,Input dispatching timed out (d8f2e3c com.lurveta.nexa (server) is not responding. Waited 5011ms for MotionEvent(deviceId=-1, eventTime=103515000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00
+    01-01 15:38:24.836   544   564 I am_kill : [0,4485,com.lurveta.nexa,100,user request after error]
+    01-01 15:38:25.227   544  2229 I am_proc_died: [0,4485,com.lurveta.nexa,100,4]
+    01-01 15:38:26.377   544   576 I am_proc_start: [0,6660,10192,com.lurveta.nexa,service,{com.lurveta.nexa/com.lurveta.nexa.EscuchaNexa}]
+    ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+    Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+      package: com.lurveta.nexa
+        Historical Process Exit for uid=10192
+            ApplicationExitInfo #0:
+              timestamp=2027-01-01 15:38:25.335 pid=4566 realUid=99000 packageUid=10192 definingUid=10133 user=0
+              process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+              importance=400 pss=42MB rss=157MB description=isolated not needed state=empty trace=null
+            ApplicationExitInfo #1:
+              timestamp=2027-01-01 15:38:24.836 pid=4485 realUid=10192 packageUid=10192 definingUid=10192 user=0
+              process=com.lurveta.nexa reason=6 (ANR) subreason=0 (UNKNOWN) status=0
+              importance=125 pss=86MB rss=248MB description=user request after error: Input dispatching timed out (d8f2e3c com.lurveta.nexa (server) is not responding. Waited 5011ms for MotionEvent(deviceId=-1, eventTime=103515000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (294.0, 2226.0)]), policyFlags=0x6b000000) state=empty trace=/data/system/procexitstore/anr_2027-01-01-15-38-20-700.gz
+  2 (seguida): la hoja a los 1580 ms, contestada 7140 ms después, mCallState=2, proceso 6660 → 6660, ventanas 2 → 2
+✗ llamada 2 (seguida): «Contestar» contesta
+✓ llamada 2 (seguida): Nexa sigue abierta
+  3 (en frío): la hoja a los 1610 ms, contestada 6526 ms después, mCallState=2, proceso 7247 → 7247, ventanas 2 → 2
+✗ llamada 3 (en frío): «Contestar» contesta
+✓ llamada 3 (en frío): Nexa sigue abierta
+  4 (seguida): la hoja a los 1602 ms, contestada 2189 ms después, mCallState=2, proceso 7247 → 7247, ventanas 2 → 2
+✓ llamada 4 (seguida): «Contestar» contesta
+✓ llamada 4 (seguida): Nexa sigue abierta
+  5 (en frío): la hoja a los 1641 ms, contestada 5608 ms después, mCallState=2, proceso 8045 → 8045, ventanas 2 → 2
+✗ llamada 5 (en frío): «Contestar» contesta
+✓ llamada 5 (en frío): Nexa sigue abierta
+  6 (seguida): la hoja a los 1657 ms, contestada 2113 ms después, mCallState=2, proceso 8045 → 8045, ventanas 2 → 2
+✓ llamada 6 (seguida): «Contestar» contesta
+✓ llamada 6 (seguida): Nexa sigue abierta
+  7 (en frío): la hoja a los 1647 ms, contestada 3974 ms después, mCallState=2, proceso 8813 → 8813, ventanas 2 → 2
+✓ llamada 7 (en frío): «Contestar» contesta
+✓ llamada 7 (en frío): Nexa sigue abierta
+  8 (en frío): la hoja a los 1812 ms, contestada 5454 ms después, mCallState=2, proceso 9306 → 9306, ventanas 2 → 2
+✗ llamada 8 (en frío): «Contestar» contesta
+✓ llamada 8 (en frío): Nexa sigue abierta
+✓ sin caídas
