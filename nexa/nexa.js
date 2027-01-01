@@ -80,9 +80,11 @@
     let planes = [];
     try { const r = await fetch(API + '/tienda/catalogo'); planes = (await r.json()).planes || []; } catch { /* sin precios */ }
     for (const n of todos('[data-precio]')) {
+      const usd = x => 'US$' + x.usd.toLocaleString('es-CO', { minimumFractionDigits: 2 });
       const suyos = planes.filter(p => (/^avanzado/.test(p.id) ? 'avanzado' : 'premium') === n.dataset.precio && p.usd > 0).sort((a, b) => a.dias - b.dias), p = suyos[0];
       const pequeno = document.createElement('small');
-      if (p) { n.textContent = 'US$' + p.usd.toLocaleString('es-CO', { minimumFractionDigits: 2 }); pequeno.textContent = p.dias >= 365 ? 'por 1 año' : 'por ' + p.dias + ' días'; }
+      if (p) { n.textContent = usd(p); pequeno.textContent = p.dias >= 365 ? 'por 1 año' : 'por ' + p.dias + ' días';
+        const mes = p.dias < 30 && suyos.find(x => x.dias === 30); if (mes) pequeno.textContent += ', o ' + usd(mes) + ' por 30 días'; }
       else { n.textContent = ''; pequeno.textContent = 'Mira el precio de hoy en Lurveta'; }
       n.append(pequeno);
     }
