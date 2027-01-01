@@ -1,0 +1,90 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:42 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA12H/Y7Ny84sXUEyzby3NTi3vxz1e9TDbUK0GSo1Xw6bxy3M8ETLIqlp502yIpkM3lKojGD/X4mx2r1IVKHjkGKG9L0vjAfB5AHUNdKSo0KEd8R7AKEaiVOGmqK4qnZ75D7VQUuua0oRBvG7JmjKA6oQ7cSBN5fbejEZFgbC+5cJepxOkfRpjf2adwaoBlpUbkhNBKeu2CDaB4YbOAlxikWVDavBLmy4g+gtEbbb6OH/QbbtRDtcZOwJaVkcJdBfy1Q1ZfBtXOuGtg61r3fPMAnVZqat8yMx3IW6xGv00DgwsPsDwq2C+7DChN+q8AkhmaMVBSwHASEgoRJWycybZLGRDnffy4ZrKNhuMl8XggMdfaeAKuPZ/e0xuW6L931Mpqb6Rl3rOxC4eF9H58qphenVBSpvpqE5+5H+aXtPzvoSw7A/lAGABlw1hvImwRiwc95ccZgU2CxxpJD++7L4IMACQKwouAg1niTr7/vSi4qbQUT34EqVEyCnyVvgQ2n2eauhlNb934HHTJ3JFX9uaGwqIXK+8X7JxFZaRtMcu/pXjCejABNB6dpplPfSIEzvoBbT3v2saWQeg5td0rJ+nVrO2ANEH2nB8FE+//tW4FT2sfW0ISDNxA4FlD9MAzhSnjW9iX2U3ashiy3vOcQU88loUXjYlr68J+fC3elRvMUo9+YOwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7eff56e01000 as it is in the protected range from 0x7efeb6e00000 to 0x7eff57000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32847 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.contacts][com.android.systemui][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+v01 cuenta: «bájele todo el volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v02 cuenta: «bájale todo al volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v03 cuenta: «quítele todo el volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v04 cuenta: «bájele el volumen hasta el piso» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v05 cuenta: «baja el volumen al máximo» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v06 cuenta: «súbele todo el volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · 
+v07 cuenta: «súbale todo al volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v08 cuenta: «súbele el volumen hasta arriba» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v09 cuenta: «póngale todo el volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v10 cuenta: «bájele un poquito al volumen» esperado volbaja · volumen 7 a 6 · brillo 120 a 120 · dice «Bajé el volumen al 40 por ciento.»
+v11 cuenta: «súbele un poquito al volumen» esperado volsube · volumen 7 a 8 · brillo 120 a 120 · dice «Subí el volumen al 53 por ciento.»
+v12 cuenta: «bájele todo el brillo» esperado bri0 · volumen 7 a 7 · brillo 120 a 3 · dice «Bajé el brillo al 1 por ciento.»
+v13 cuenta: «súbele todo el brillo» esperado brimax · volumen 7 a 7 · brillo 120 a 255 · dice «Subí el brillo al máximo.»
+v14 cuenta: «pon el volumen a la mitad» esperado volmedio · volumen 7 a 8 · brillo 120 a 120 · dice «Puse el volumen al 50 por ciento.»
+a15 cuenta: «métete a los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a16 cuenta: «métase a los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a17 cuenta: «entra a la configuración» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a18 cuenta: «entre a los ajustes del celular» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a19 cuenta: «lléveme a la configuración» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a20 cuenta: «abre los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a21 cuenta: «quiero ver los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a22 cuenta: «entra a la app de los contactos» esperado otra · delante com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity · dice «Abrí Contacts.»
+a23 cuenta: «no abras los ajustes» esperado inicio · delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity · dice «Listo, no lo hago.»
+a24 cuenta: «vaya al inicio» esperado inicio · delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity · dice «Fui al inicio.»
+--- FIN DEL 208 ---
+CIERRES de más: 0

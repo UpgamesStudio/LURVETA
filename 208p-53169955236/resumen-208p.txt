@@ -1,0 +1,52 @@
+✓ «bájele todo el volumen»: vol0
+✓ «bájale todo al volumen»: vol0
+✓ «quítele todo el volumen»: vol0
+✓ «bájele el volumen hasta el piso»: vol0
+✓ «baja el volumen al máximo»: vol0
+✓ «súbele todo el volumen»: volmax
+✓ «súbale todo al volumen»: volmax
+✓ «súbele el volumen hasta arriba»: volmax
+✓ «póngale todo el volumen»: volmax
+✓ «bájele un poquito al volumen»: volbaja
+✓ «súbele un poquito al volumen»: volsube
+✓ «bájele todo el brillo»: bri0
+✓ «súbele todo el brillo»: brimax
+✓ «pon el volumen a la mitad»: volmedio
+✓ «métete a los ajustes»: ajustes
+✓ «métase a los ajustes»: ajustes
+✓ «entra a la configuración»: ajustes
+✓ «entre a los ajustes del celular»: ajustes
+✓ «lléveme a la configuración»: ajustes
+✓ «abre los ajustes»: ajustes
+✓ «quiero ver los ajustes»: ajustes
+✓ «entra a la app de los contactos»: otra
+✓ «no abras los ajustes»: inicio
+✓ «vaya al inicio»: inicio
+✓ se probaron las 24
+✓ Nexa no se reinició sola
+v01 cuenta: «bájele todo el volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v02 cuenta: «bájale todo al volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v03 cuenta: «quítele todo el volumen» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v04 cuenta: «bájele el volumen hasta el piso» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v05 cuenta: «baja el volumen al máximo» esperado vol0 · volumen 7 a 0 · brillo 120 a 120 · dice «Dejé la música en silencio.»
+v06 cuenta: «súbele todo el volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · 
+v07 cuenta: «súbale todo al volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v08 cuenta: «súbele el volumen hasta arriba» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v09 cuenta: «póngale todo el volumen» esperado volmax · volumen 7 a 15 · brillo 120 a 120 · dice «Puse el volumen al 100 por ciento.»
+v10 cuenta: «bájele un poquito al volumen» esperado volbaja · volumen 7 a 6 · brillo 120 a 120 · dice «Bajé el volumen al 40 por ciento.»
+v11 cuenta: «súbele un poquito al volumen» esperado volsube · volumen 7 a 8 · brillo 120 a 120 · dice «Subí el volumen al 53 por ciento.»
+v12 cuenta: «bájele todo el brillo» esperado bri0 · volumen 7 a 7 · brillo 120 a 3 · dice «Bajé el brillo al 1 por ciento.»
+v13 cuenta: «súbele todo el brillo» esperado brimax · volumen 7 a 7 · brillo 120 a 255 · dice «Subí el brillo al máximo.»
+v14 cuenta: «pon el volumen a la mitad» esperado volmedio · volumen 7 a 8 · brillo 120 a 120 · dice «Puse el volumen al 50 por ciento.»
+a15 cuenta: «métete a los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a16 cuenta: «métase a los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a17 cuenta: «entra a la configuración» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a18 cuenta: «entre a los ajustes del celular» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a19 cuenta: «lléveme a la configuración» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a20 cuenta: «abre los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a21 cuenta: «quiero ver los ajustes» esperado ajustes · delante com.android.settings/com.android.settings.Settings · dice «Abrí Settings.»
+a22 cuenta: «entra a la app de los contactos» esperado otra · delante com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity · dice «Abrí Contacts.»
+a23 cuenta: «no abras los ajustes» esperado inicio · delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity · dice «Listo, no lo hago.»
+a24 cuenta: «vaya al inicio» esperado inicio · delante com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity · dice «Fui al inicio.»
+CIERRES de más: 0
+TRAMO 208p: 26 bien · 0 mal
