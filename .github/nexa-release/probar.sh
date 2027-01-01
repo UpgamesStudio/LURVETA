@@ -123,6 +123,25 @@ llamada)
     $ADB emu gsm call 3005550102 > /dev/null; sleep $D; $ADB emu gsm cancel 3005550102 > /dev/null; sleep 3; foto "corta-$C-$D-a"; sleep 16; foto "corta-$C-$D-b"; wait $! 2>/dev/null
     d=$(ventanas); v "$([ "$d" -le "$antes" ] && echo 1)" "llamada de $D s ($([ $C = 0 ] && echo 'celular libre' || echo 'celular cargado')): después no queda nada de Nexa en la pantalla (ventanas antes $antes, después $d)"; $ADB shell input keyevent 3; sleep 2
   done; done ;;
+contesta)
+  # Contestar con el botón apenas sale la hoja. En frío: Nexa y la voz del celular recién arrancadas, como la primera llamada del día
+  poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; $ADB shell input keyevent 3; sleep 45; $ADB logcat -G 8M; dice "abierto: $(abierto) · procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+  ventanas() { $ADB shell dumpsys window windows | tr -d '\r' | grep -c "Window{.* $Q}"; }
+  llama() { $ADB shell dumpsys telephony.registry 2>/dev/null | tr -d '\r' | grep -m1 -o 'mCallState=[0-9]'; }
+  antes=$(ventanas); ahora() { date +%s%3N; }
+  for k in 1 2 3 4 5 6 7 8; do
+    case $k in 1) t='primera' ;; 2|4|6) t='seguida' ;; *) t='en frío'; $ADB shell am force-stop com.google.android.tts; $ADB shell "kill -9 \$(pidof $Q)"; sleep 30 ;; esac
+    $ADB logcat -b all -c; P="$($ADB shell pidof $Q | tr -d '\r')"; n=300555030$k; a=$(ahora); $ADB emu gsm call $n > /dev/null
+    for i in $(seq 1 60); do [ "$(ventanas)" -gt "$antes" ] && break; done; b=$(ahora); sleep .3
+    for i in $(seq 1 60); do [ "$(llama)" = mCallState=1 ] || break; [ $(( $(ahora) - b )) -gt 20000 ] && break; $ADB shell input tap 294 2226; sleep .3; done; c=$(ahora); e="$(llama)"; foto "contesta-$k-tras"; sleep 9; foto "contesta-$k-a-los-9"
+    D="$($ADB shell pidof $Q | tr -d '\r')"; dice "  $k ($t): la hoja a los $((b-a)) ms, contestada $((c-b)) ms después, $e, proceso $P → $D, ventanas $antes → $(ventanas)"
+    v "$([ "$e" = mCallState=2 ] && [ $((c-b)) -lt 5000 ] && echo 1)" "llamada $k ($t): «Contestar» contesta"; v "$([ -n "$P" ] && [ "$P" = "$D" ] && echo 1)" "llamada $k ($t): Nexa sigue abierta"
+    $ADB logcat -b events -d | tr -d '\r' | grep -E 'am_anr|am_kill|am_proc_died|am_crash|am_proc_start' | grep -a "lurveta\|tts" | cut -c1-330 | sed 's/^/    /' | tee -a "$R"
+    $ADB logcat -b all -d > "$S/contesta-$k.log"; [ "$P" = "$D" ] || { $ADB shell dumpsys activity exit-info $Q | tr -d '\r' | head -30 | sed 's/^/    /' | tee -a "$R"; }
+    $ADB emu gsm cancel $n > /dev/null; sleep 7
+  done
+  mkdir -p "$S/anr"; $ADB pull /data/anr "$S/" > /dev/null 2>&1; ls "$S/anr"
+  for f in "$S"/anr/anr_*; do [ -f "$f" ] && grep -q "Cmd line: $Q" "$f" && { echo "== $(basename $f)"; grep -m3 -E 'Subject|Cmd line' "$f"; sed -n '/^"main"/,/^$/p' "$f" | head -70; grep -A14 -E '^"(nexa|Thread)[^"]*"' "$f" | head -150; }; done | cut -c1-200 ;;
 oye|charla)
   A="$VZ"; n=0
   J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; mkdir -p "$CU/j"
