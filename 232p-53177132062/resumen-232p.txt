@@ -1,0 +1,32 @@
+✓ a1 cuenta: antes «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto antes «espera»: no sale
+✓ a2 cuenta: antes «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto antes «cancela»: no sale
+✓ a3 cuenta: antes «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto antes «no»: no sale
+✓ a5 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto hueco «espera»: no sale
+✓ a6 cuenta: hueco «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto hueco «cancela»: no sale
+✓ a7 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto hueco «no»: no sale
+✓ a9 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto durante «espera»: no sale
+✓ a10 cuenta: durante «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto durante «cancela»: no sale
+✓ a11 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto durante «no»: no sale
+✗ a13 cuenta: despues «espera» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 1 · dijo el resto despues «espera»: no sale
+✗ a14 cuenta: despues «cancela» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto despues «cancela»: no sale
+✗ a15 cuenta: despues «no» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto despues «no»: no sale
+✓ se probaron las 16
+✓ Nexa no se reinició sola
+a1 cuenta: antes «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a2 cuenta: antes «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a3 cuenta: antes «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a4 cuenta: antes «sigue» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+a5 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a6 cuenta: hueco «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a7 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+a8 cuenta: hueco «sigue» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+a9 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto 1
+a10 cuenta: durante «cancela» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto 1
+a11 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto 1
+a12 cuenta: durante «sigue» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+a13 cuenta: despues «espera» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 1 · dijo el resto 1
+a14 cuenta: despues «cancela» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+a15 cuenta: despues «no» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+a16 cuenta: despues «sigue» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+CIERRES de más: 0
+TRAMO 232p: 11 bien · 3 mal
