@@ -1,0 +1,33 @@
+name: Capturas textos de las landings (temporal)
+on:
+  push:
+    branches: [claude/capturas-textos]
+permissions:
+  contents: write
+concurrency:
+  group: capturas-textos
+  cancel-in-progress: true
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { path: yo }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { path: antes, ref: main }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { path: despues, ref: claude/textos-landings }
+      - working-directory: yo/test/real
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: node yo/capturas-temporal.js
+        env:
+          PW: ${{ github.workspace }}/yo/test/real/node_modules/playwright
+          SALE: ${{ github.workspace }}/fotos
+          LADOS: '{"antes":"${{ github.workspace }}/antes","despues":"${{ github.workspace }}/despues"}'
+      - name: Guardar en la rama de capturas
+        working-directory: fotos
+        run: |
+          git init -q && git checkout -q -b capturas-textos-landings && git add -A
+          git -c user.name=capturas -c user.email=actions@github.com commit -q -m "Capturas de los textos de las landings"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-textos-landings
