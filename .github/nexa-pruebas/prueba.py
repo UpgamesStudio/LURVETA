@@ -1,7 +1,7 @@
 """Pruebas independientes de Nexa sobre el archivo exacto que se reparte, en un Android de verdad. Todo se mira desde fuera.
    python3 prueba.py <caso> <app> <api>      app: prueba | publica | vieja | vieja-publica | antes | antes-publica"""
 import os, re, subprocess, sys, time, threading, json
-CASO, APP, API = sys.argv[1:4]; GPU = CASO.split("-")[1] if CASO.startswith("pinta-") else "swiftshader_indirect"; CASO = "pinta" if CASO.startswith("pinta-") else CASO
+CASO, APP, API = sys.argv[1:4]; GPU = CASO.split("-")[1] if CASO.startswith("pinta-") else "swiftshader_indirect"; PARTE = os.environ.get("PARTE", ""); CASO = "pinta" if CASO.startswith("pinta-") else CASO
 RT = os.environ["RUNNER_TEMP"]; S = f"{RT}/salida"; APKS = f"{RT}/apk"; AQUI = os.path.dirname(os.path.abspath(__file__)); SDK = os.environ["ANDROID_HOME"]; ADB = f"{SDK}/platform-tools/adb"
 os.makedirs(S, exist_ok=True); F = open(f"{S}/resultado.txt", "w", encoding="utf-8")
 Q = "com.lurveta.nexa.app" if "publica" in APP else "com.lurveta.nexa"
@@ -162,6 +162,23 @@ def cpu():
     if not p: return 0
     x = sh(f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split(); return (int(x[11]) + int(x[12])) / 100 if len(x) > 13 else 0
 
+def caso_reabre():
+    """Abrir, cerrar y volver a abrir: ¿la app se queda a la vista? Sin tocar nada más, mirando quién está delante cada 2 s y qué dice Android."""
+    pon(ARCH, perms=[] if PARTE == "sin" else PERM)
+    def mira(n, s=26):
+        t0 = time.time(); antes = None; fuera = False
+        while time.time() - t0 < s:
+            c = cima(); q = "Nexa" if f"{Q}/" in c else ("nadie" if "null" in c or not c else c.split("/")[-1].split("}")[0].split()[0][-60:])
+            if q != antes: di(f"    a los {time.time() - t0:.0f} s delante: {q}"); antes = q
+            time.sleep(1.5)
+        foto(n); ok = f"{Q}/" in cima(); v(ok, f"{n}: Nexa sigue a la vista a los {s} s (proceso {pid() or 'muerto'})")
+        if not ok: [di("    " + l[6:330]) for l in adb("logcat", "-d", t=60).split("\n") if re.search(r"am_kill|am_proc_died|am_crash|has died|Killing|Force finishing|Render process|renderer|FATAL|F DEBUG|finish|START u0|moveTaskToBack|WIN DEATH|libc  *:", l) and re.search(r"nexa|nexuslauncher|webview|chromium|libc", l)][-25:]
+    for n, antes in (("1-primera", None), ("2-tras-cerrarla-a-la-fuerza", "fuerza"), ("3-otra-vez-a-la-fuerza", "fuerza"), ("4-desde-el-inicio", "casa"), ("5-quitada-de-recientes", "recientes"), ("6-leyendo-la-pantalla", "leer")):
+        if antes == "fuerza": sh(f"am force-stop {Q}"); time.sleep(1)
+        if antes in ("casa", "recientes"): casa()
+        if antes == "recientes": sh(f"am stack list | grep -i {Q}"); t = re.findall(r"taskId=(\d+): " + re.escape(Q), sh("am stack list")); [sh(f"am stack remove {x}") for x in t]; di("    tareas quitadas:", t); time.sleep(2)
+        adb("logcat", "-c"); di(f"== {n}:", abre() if antes != "leer" else textos()[:30]); mira(n)
+
 def caso_camara():
     """La cámara con la mano en el archivo exacto: abre, mira con el detector, las ventanas se mueven con el dedo y al salir se apaga."""
     pon(ARCH); di("abre:", abre()); time.sleep(8); manos(); time.sleep(5)
@@ -262,7 +279,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])

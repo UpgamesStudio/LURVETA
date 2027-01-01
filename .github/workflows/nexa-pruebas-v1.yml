@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        c: ["parecidas prueba 34", "parecidas publica 34", "parecidas antes 34", "llamadas prueba 34 0/2", "llamadas prueba 34 1/2", "llamadas publica 34 0/2", "llamadas publica 34 1/2", "llamadas antes 34 0/2", "llamadas antes 34 1/2", "reales prueba 34 0/2", "reales prueba 34 1/2", "reales publica 34 0/2", "reales publica 34 1/2", "reales antes 34 0/2", "reales antes 34 1/2"]
+        c: ["reabre prueba 34", "reabre publica 34", "reabre vieja-publica 34", "reabre publica 34 sin"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella
@@ -24,7 +24,6 @@ jobs:
           9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5  nueva-publica.apk
           925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca  vieja-prueba.apk
           cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5  vieja-publica.apk"; sha256sum antes-*.apk
-          for i in 1 2 3; do gh run download 53132988607 -R "$R" -n voces -D "$RUNNER_TEMP/voces" && break; sleep 9; done; gh run download 53131522884 -R "$R" -n voces -D "$RUNNER_TEMP/voces2"; cat "$RUNNER_TEMP/voces2/lista.tsv" >> "$RUNNER_TEMP/voces/lista.tsv"; cp "$RUNNER_TEMP"/voces2/*.pcm "$RUNNER_TEMP/voces/"; wc -l "$RUNNER_TEMP/voces/lista.tsv"
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 2
           set -- ${{ matrix.c }}; PARTE="${4:-0/1}" timeout 3700 python3 .github/nexa-pruebas/prueba.py "$1" "$2" "$3"
