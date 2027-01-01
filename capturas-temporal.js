@@ -27,7 +27,7 @@ const auditar=()=>{ // tamaño, contraste contra el fondo liso más cercano, tex
  const APA={cel:{viewport:{width:360,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true},pc:{viewport:{width:1280,height:800},deviceScaleFactor:1}};
  await Promise.all(Object.entries(LADOS).map(async([lado,R])=>{const s=await srv(R),B='http://localhost:'+s.address().port;
   for(const [ap,o] of Object.entries(APA))for(const [pg,url,modo] of [['portada','/','oscuro'],['portada','/','claro'],['nexa','/nexa/',''],['nuevo','/lurveta-new/','']]){if(lado==='propuesta'&&(pg!=='portada'||ap!=='cel'))continue;
-   const c=await nav.newContext({...o,locale:'es-CO',timezoneId:'America/Bogota',reducedMotion:'reduce',serviceWorkers:'block'});await c.route('https://api.lurveta.com/**',r=>r.abort());
+   const c=await nav.newContext({...o,locale:'es-CO',timezoneId:'America/Bogota',reducedMotion:'reduce',serviceWorkers:'block',bypassCSP:true});await c.route('https://api.lurveta.com/**',r=>r.abort());
    const p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(B+url,{waitUntil:'load'}).catch(e=>er.push(String(e)));
    await p.addStyleTag({content:'.saltar,.lp-saltar,.barra{display:none!important}#menu{visibility:hidden!important}:focus{outline:0!important}'+(lado==='propuesta'?PROP:'')});if(modo)await p.evaluate(m=>{document.documentElement.dataset.modo=m},modo);await ms(900);
    const baja=async()=>{for(let y=0,h=await p.evaluate(()=>document.documentElement.scrollHeight);y<h;y+=600){await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await ms(60)}await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await ms(300)};
