@@ -7,7 +7,7 @@ gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell pm grant $QUI
 $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== ENCARGO AL DIA ==="
 # Sin ninguno andando, la frase sigue como siempre
-decir 'nexa avísame cuando termines' 5; marca 'SIN ENCARGO' "$P" 30; gancho "--es oido 'cállate'" 2; $ADB logcat -c || true
+decir 'nexa avísame cuando termines' 5; espera_n 'fin ok' 1 30; marca 'SIN ENCARGO' "$P" 30; gancho "--es oido 'cállate'" 2; $ADB logcat -c || true
 casa 'casa=si'; decir 'nexa buscame tres portatiles de menos de tres millones y me avisas' 1; espera_n 'panel: dice «Te busco tres' 1 25; gancho "--es oido 'sí, empieza'" 1; espera_n 'panel: dice «Listo, ya lo empecé' 1 25; sleep 1; foto e88-01-en-fila
 # Dicho así, sin nombrar el encargo
 decir 'nexa avísame cuando termines' 1; espera_n 'te aviso apenas termine' 1 20; sleep 2; marca 'AVISAME' "$P" 30; $ADB logcat -c || true

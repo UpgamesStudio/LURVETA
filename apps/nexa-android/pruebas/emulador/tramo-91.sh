@@ -12,7 +12,7 @@ P="$($ADB shell pidof $QUIEN)"; quitar_manos; sleep 6; echo "con la accesibilida
 for k in 1 2 3; do poner_manos; sleep 9; [ $k = 3 ] || { quitar_manos; sleep 4; }; done; sleep 10; marca 'ABIERTA OTRA VEZ' "$F" 60
 sleep 40; echo "misma app: $([ "$P" = "$($ADB shell pidof $QUIEN)" ] && echo si || echo no) · aperturas en 40 s: $(abre) · se lo quitan: $(abre 'otra app graba')"; gancho "--es estado_escucha final" 2; marca 'QUIETO' "$F|prueba: estado" 60
 # Sin la accesibilidad no hay quién haga nada con lo que se oiga: el micrófono ni se abre
-quitar_manos; sleep 5; $ADB logcat -c || true; $ADB shell input keyevent 3; $ADB shell am force-stop $QUIEN; $ADB shell monkey -p $QUIEN -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 30; echo "sin accesibilidad: abre=$(abre) dictado=$(abre 'escucha: oído de «nexa» desde') lo sabe=$(abre 'la accesibilidad está apagada') aviso=$($ADB shell dumpsys notification --noredact | grep -c 'android.title=.*Nexa te escucha')"; marca 'SIN ACCESIBILIDAD' "$F" 30
+quitar_manos; sleep 5; $ADB logcat -c || true; $ADB shell input keyevent 3; $ADB shell am force-stop $QUIEN; $ADB shell monkey -p $QUIEN -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; gancho "--es escucha 1" 1; sleep 30; echo "sin accesibilidad: abre=$(abre) dictado=$(abre 'escucha: oído de «nexa» desde') lo sabe=$(abre 'la accesibilidad está apagada') aviso=$($ADB shell dumpsys notification --noredact | grep -c 'android.title=.*Nexa te escucha')"; marca 'SIN ACCESIBILIDAD' "$F" 30
 poner_manos; sleep 10; gancho "--es oido_real 0" 1; gancho "--es escucha 0" 3; gancho "--es oido_prueba 1" 1
 echo "=== RECHAZAR UNA LLAMADA ==="
 v=$(ventanas); n=0

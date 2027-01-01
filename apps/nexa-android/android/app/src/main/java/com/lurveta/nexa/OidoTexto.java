@@ -22,7 +22,7 @@ final class OidoTexto {
     /** Desde dónde el detector «sospecha» (lo mismo que se midió: detector ≥ 0,3 y verificador ≥ 0,1). */
     static float SOSPECHA = 0.3f, SOSPECHA_V = 0.1f;
     /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos). */
-    static float ANTES = 1.4f, DESPUES = 0.4f;
+    static float ANTES = 1.4f, DESPUES = 0.6f;
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
     // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa, y 1170 llamadas con 9 voces, en silencio y
     // con ruido: el detector solo (0.7.1) se despierta 18 veces sin que la llamen y oye 818 llamadas; con esta revisión, 4 veces y 887
@@ -98,6 +98,7 @@ final class OidoTexto {
     private volatile boolean ocupado;
     private volatile boolean despierta;
     private long sospechaEn = -1, descansoHasta;
+    private int firmes; private float tope;                // qué tan firme estuvo el detector desde que sospechó (NombreOido.suena)
     private volatile long mirandoDesde;                    // cuándo empezó Whisper con el trozo actual (0: no mira)
     private boolean fuerte;                                // el detector solo ya confirmó con su regla exigente mientras tanto
     private volatile boolean yaDesperto;                   // despertó por la regla de los 2 s: el texto que llegue se ignora
@@ -128,15 +129,21 @@ final class OidoTexto {
         if (sospechaEn < 0) {
             if (ocupado || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
             sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera DESPUES y se escucha el trozo
+            firmes = 0; tope = 0; firme(pd, pv);
             return false;
         }
+        firme(pd, pv);
         if (ahora - sospechaEn < (long) (DESPUES * HZ)) return false;
+        // Si el detector apenas dudó, no es su nombre: ni se pone a Whisper a trabajar, y así gasta menos batería
+        if (!NombreOido.suena(firmes, tope)) { descansoHasta = sospechaEn + 2 * HZ; sospechaEn = -1; fuerte = false; return false; }
         final float[] w = trozo((int) ((ANTES + DESPUES) * HZ));
         sospechaEn = -1; descansoHasta = ahora + 2 * HZ; ocupado = true; yaDesperto = false;
         final long t0 = SystemClock.elapsedRealtime(); mirandoDesde = t0;
         hilo.execute(() -> mirar(w, t0));
         return false;
     }
+
+    private void firme(float pd, float pv) { if (pd >= NombreOido.FIRME && pv >= NombreOido.FIRME_V) firmes++; tope = Math.max(tope, pd); }
 
     private float[] trozo(int m) {
         float[] w = new float[m];

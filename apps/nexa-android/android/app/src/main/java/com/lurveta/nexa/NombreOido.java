@@ -17,6 +17,13 @@ final class NombreOido {
         return n == 1;
     }
 
+    /**
+     * Las dos tienen que coincidir. Whisper pone por escrito lo que más se parece, y «el examen es» le suena a «Alexa, menes»: el texto solo
+     * no basta. Por eso el detector, que oye el sonido y no las palabras, tiene que haber estado firme varios trozos de 80 ms del mismo rato.
+     */
+    static boolean suena(int firmes, float tope) { return firmes >= FIRMES && tope >= TOPE; }
+    static final int FIRMES = 3; static final float FIRME = 0.9f, FIRME_V = 0.3f, TOPE = 0.94f;
+
     static boolean esNombre(String w) {
         if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza")) return true;
         for (String b : new String[] { "nexa", "alexa", "nitza" }) if (lev(w, b) <= 1) return true;
