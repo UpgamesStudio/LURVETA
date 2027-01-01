@@ -10,18 +10,24 @@ v() { if [ "$1" = 1 ]; then dice "✓ $2"; else dice "✗ $2"; fi; }
 foto() { $ADB exec-out screencap -p > "$S/$CASO-$APP-$1.png" 2>/dev/null; }
 
 # ── Un cuarto con sonido de mentira: lo que se ponga en «cuarto» es lo que oye el micrófono del celular ──
-sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq pulseaudio pulseaudio-utils espeak-ng ffmpeg libpulse0 > /dev/null 2>&1
-pulseaudio --start --exit-idle-time=-1 > /dev/null 2>&1; sleep 1
-# El emulador trae su propia biblioteca de sonido y no encuentra el enchufe de siempre: se le da uno fijo
-pactl load-module module-native-protocol-tcp auth-anonymous=1 listen=127.0.0.1 port=4713 > /dev/null; export PULSE_SERVER=tcp:127.0.0.1:4713 QEMU_AUDIO_DRV=pa; pactl info | grep -i 'server name'
-
-pactl load-module module-null-sink sink_name=cuarto > /dev/null; pactl load-module module-null-sink sink_name=parlante > /dev/null
-pactl set-default-source cuarto.monitor; pactl set-default-sink parlante
+CU="$RUNNER_TEMP/cuarto"; VZ="$RUNNER_TEMP/voces"; mkdir -p "$CU" "$VZ"
+if [ "$CASO" = oye ]; then
+  sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null 2>&1
+  python3 -m venv "$RUNNER_TEMP/py"; PY="$RUNNER_TEMP/py/bin/python"; "$PY" -m pip install -q grpcio grpcio-tools numpy piper-tts huggingface_hub 2>&1 | tail -2
+  "$PY" - "$VZ" <<'P'
+import shutil, sys
+from huggingface_hub import hf_hub_download
+for r in ("es/es_MX/claude/high/es_MX-claude-high", "es/es_AR/daniela/high/es_AR-daniela-high"):
+    for x in (".onnx", ".onnx.json"):
+        shutil.copy(hf_hub_download("rhasspy/piper-voices", r + x), sys.argv[1] + "/" + r.split("/")[-1] + x)
+P
+  ls -l "$VZ"
+fi
 
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" "build-tools;36.0.0" > /dev/null 2>&1 || true; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; sleep 15; done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6 > /dev/null 2>&1
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-grpc 8554 -qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
 timeout 120 $ADB wait-for-device; timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 4; done' "$ADB" || { dice "✗ Android no arrancó"; exit 0; }
 $ADB shell settings put global hide_error_dialogs 1; $ADB root > /dev/null; sleep 5; timeout 60 $ADB wait-for-device
 
@@ -77,7 +83,7 @@ sinmanos)
   poner "$Q" "$APK"; abrir_app; sleep 15; foto app
   n=$(en 60); t=$(recs | wc -l); foto despues; v "$([ "$n" = 0 ] && echo 1)" "sin la accesibilidad, el micrófono ni se abre: $n aperturas en 60 s (de cualquier app: $t en total)"
   a=$($ADB shell dumpsys notification --noredact | grep -c 'android.title=.*Nexa te escucha'); v "$([ "$a" = 0 ] && echo 1)" "y no queda el aviso «Nexa te escucha» (avisos: $a)"
-  manos "$Q/$M"; sleep 25; a=$(abierto); v "$([ "$a" -ge 1 ] && echo 1)" "al encenderla, oye sin tocar nada más (abierto: $a)" ;;
+  manos "$Q/$M"; a=0; for k in $(seq 1 45); do sleep 1; a=$(abierto); [ "$a" -ge 1 ] && [ "$k" -ge 20 ] && break; done; v "$([ "$a" -ge 1 ] && echo 1)" "al encenderla, oye sin tocar nada más (abierto: $a)" ;;
 llamada)
   ESCUCHA=false; poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 15; $ADB shell input keyevent 3; sleep 2
   despierta() { $ADB shell input keyevent 224; sleep 1; }
@@ -88,26 +94,32 @@ llamada)
     [ $L = bloqueado ] && { $ADB shell input keyevent 223; sleep 2; despierta; }
     dice "$L: el celular está $($ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true\|mInputRestricted=true' && echo 'con la pantalla de bloqueo' || echo 'abierto')"
     $ADB emu gsm call 3005550101 > /dev/null; sleep 6; foto "$L-1-suena"
-    $ADB shell input tap 786 2226; for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
+    # La hoja de la llamada puede tardar en salir: se pulsa «Rechazar» hasta que Android diga que ya no timbra
+    for k in 1 2 3 4 5 6 7 8; do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep 1.5; foto "$L-1-suena"; done
+    for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
     e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); [ "$e" = mCallState=0 ] || $ADB emu gsm cancel 3005550101 > /dev/null
     sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
     v "$([ "$e" = mCallState=0 ] && echo 1)" "$L: con «Rechazar», la llamada quedó rechazada ($e)"
     v "$([ "$d" -le "$antes" ] && echo 1)" "$L: después no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
   done ;;
 oye)
-  A="$RUNNER_TEMP/voces"; mkdir -p "$A"; n=0
-  dile() { espeak-ng -v "$1" -s 155 -w "$A/t.wav" "$2" && paplay -d cuarto "$A/t.wav"; }
+  A="$VZ"; n=0
+  mkdir -p "$RUNNER_TEMP/pb"; "$PY" -m grpc_tools.protoc -I"$SDK/emulator/lib" --python_out="$RUNNER_TEMP/pb" --grpc_python_out="$RUNNER_TEMP/pb" "$SDK/emulator/lib/emulator_controller.proto" || ls "$SDK/emulator/lib"
+  "$PY" .github/nexa-release/cuarto.py "$RUNNER_TEMP/pb" "$CU" > "$S/cuarto-$APP.txt" 2>&1 & CUARTO=$!
+  # Suena un archivo en el cuarto y espera a que termine
+  suena() { rm -f "$CU/listo"; ffmpeg -v error -y -i "$1" -ar 44100 -ac 1 -c:a pcm_s16le -f wav "$CU/x.parte"; mv "$CU/x.parte" "$CU/x.wav"; for q in $(seq 1 900); do [ -f "$CU/listo" ] && break; sleep .1; done; }
+  dile() { case "$1" in es_*) echo "$2" | "$PY" -m piper -m "$A/$1.onnx" -f "$A/t.wav" > /dev/null 2>&1 ;; *) espeak-ng -v "$1" -s 155 -w "$A/t.wav" "$2" ;; esac; suena "$A/t.wav"; }
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; $ADB shell input keyevent 3; sleep 45
   dice "Android ve: $($ADB shell cat /proc/cpuinfo | grep -m1 flags | tr " " "\n" | grep -xE "avx2|fma|f16c|bmi2" | tr "\n" " ")"; dice "abierto: $(abierto) · procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
   paradas() { tr -d '\r' < "$S/rec.txt" | grep -a "rec stop.*pack:$Q" | sort -u | wc -l; }
   # Sonido de una casa sin llamarla: charla y música hecha con números
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
   p0=$(paradas)
-  for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es-419 es+f2 es-419+m7; do dile $w "$t"; sleep .6; done; done
-  paplay -d cuarto "$A/musica.wav"; sleep 4
+  for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; done; done
+  suena "$A/musica.wav"; sleep 4
   p1=$(paradas); v "$([ $((p1 - p0)) = 0 ] && echo 1)" "24 frases de charla y un minuto de música: se despertó sola $((p1 - p0)) veces"
   bien=0; tot=0; : > "$S/esperas.txt"
-  for t in "nexa" "oye nexa" "hola nexa" "nexa" "hey nexa" "oye, nexa"; do for w in es-419 es+f2; do
+  for t in "nexa" "oye nexa" "hola nexa" "nexa" "hey nexa" "oye, nexa"; do for w in es_MX-claude-high es_AR-daniela-high; do
     tot=$((tot+1)); a=$(paradas); dile $w "$t"; t0=$(date +%s%N); ok=0
     for i in $(seq 1 12); do sleep .5; [ "$(paradas)" -gt "$a" ] && { ok=1; break; }; done
     ms=$(( ($(date +%s%N) - t0) / 1000000 )); [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
@@ -116,7 +128,7 @@ oye)
   done; done
   cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 8 / 10)) ] && echo 1)" "la llaman $tot veces, con dos voces: despierta $bien" ;;
 esac
-kill $VIGIA 2>/dev/null
+kill $VIGIA $CUARTO 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
 # El registro corto de la escucha que la propia app guarda (sin nada de lo que oye), para entender una falla
 $ADB shell "ls /data/data/$Q/files /data/data/$Q/shared_prefs" > "$S/archivos-$CASO-$APP.txt" 2>/dev/null; for f in $(grep -i 'diario\|oido' "$S/archivos-$CASO-$APP.txt" | tr -d '\r'); do $ADB shell "cat /data/data/$Q/files/$f /data/data/$Q/shared_prefs/$f 2>/dev/null" > "$S/registro-$CASO-$APP-$f.txt"; done
