@@ -1,0 +1,14 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+dibuja con: guest ------------RE GLES------------
+Failed to write while dumping service SurfaceFlinger: Broken pipe versionName=113.0.5672.136
+== vez 1: Status: ok TotalTime: 3579
+  a la vista: mCurrentFocus=Window{bbb85dc u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} Failed to write while dump
+  dice: []
+MAL  la pantalla principal tiene contenido
+== vez 2: Status: ok TotalTime: 2726
+  a la vista: mCurrentFocus=Window{e88982f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.Ne
+  dice: ['Fri, Jan 1', 'Fri, Jan 1', 'Gmail', 'Gmail', 'Photos', 'Photos', 'YouTube', 'YouTube', 'Home', 'Phone', 'Phone', 'Messages', 'Messages', 'Chrome', 'Chrome', 'Nexa', 'Predicted app: Nexa', 'Search', 'Google app', 'Voice search', 'Google Lens']
+MAL  la pantalla principal tiene contenido
+BIEN caídas de Nexa: 0

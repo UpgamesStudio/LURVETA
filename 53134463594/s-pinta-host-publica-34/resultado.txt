@@ -1,0 +1,25 @@
+MAL  (prueba) Android no arrancó
+inux-x86_64/lib64/vulkan/libvulkan.so]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+ERROR        | Failed to create Vulkan instance. Error VK_ERROR_INCOMPATIBLE_DRIVER.
+ERROR        | Failed to initialize global Vulkan emulation requested. Try updating your GPU drivers, using software rendering or disabling Vulkan feature support.
+WARNING      | Emulator will try disabling Vulkan support, this is an unsupported path.
+INFO         | SharedLibrary::open for [libX11]
+WARNING      | Could not open libX11.so, try libX11.so.6
+INFO         | SharedLibrary::open for [libX11.so.6]
+INFO         | SharedLibrary::open for [libX11-xcb]
+WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+GlxEnginegetDefaultDisplay: Failed to open display 0. DISPLAY: [(null)]
+ERROR        | Failed to get EGL display.
+ERROR        | Failed to initialize GL emulation.
+ERROR        | Failed to initialize FrameBuffer().
+ERROR        | Could not initialize emulated framebuffer
+
+ERROR        | Can't initialize RenderLib with parameters: width=1080, height=2400 sRendererUsesSubWindow=1
+ERROR        | Could not start renderer! (Error: -2)
+ERROR        | Could not start renderer
+
+BIEN caídas de Nexa: 0
