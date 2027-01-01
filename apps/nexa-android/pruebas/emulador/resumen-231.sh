@@ -1,0 +1,1 @@
+for i in s1 s2 s3 s4 s5 s6; do ok "mensaje largo: «sigue» y lo frena, no sale ($i)" "grep -qE '^$i cuenta: enviados 0' '$E'"; done; ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"; grep -E '^s[0-9] (cuenta|al decirlo)' "$E"
