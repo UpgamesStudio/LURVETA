@@ -1,0 +1,18 @@
+servidor de prueba en :8787
+GET /nexus/app/plan
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
+POST /nexus/plan frase="prende la linterna cuando llegue la noche" version="0.6.0" acciones=39 sitio="" equipo="Google sdk_gphone64_x86_64, Android 14" anterior=null
+   → {"improvisar":true}
+POST /nexus/manos paso=0 tarea="prende la linterna cuando llegue la noche [Teléfono: Google sdk_gphone64_x86_64, Android 14]" paquete=com.google.android.apps.nexuslauncher nodos=15 apps=19 acciones=39
+   pantalla: ScrollView | Home | ViewGroup* | Fri, Jan 1* | Gmail* | Photos* | YouTube* | Phone* | Messages* | Chrome* | Nexa* | Search* | Voice search* | Google Lens*
+   historial: []
+   → {"tipo":"abrir_app","app":"Settings","nota":"Abriendo Ajustes"}
+GET /nexus/app/plan
+GET /nexus/app/plan
+GET /nexus/app/plan
