@@ -1,17 +1,14 @@
-# Solo pruebas: arma los grupos de audio para medir el oído de Nexa. No compila, no publica y no se une a nada.
+# Solo pruebas: qué voces abiertas hay para medir el oído de Nexa.
 name: Nexa · pruebas, los audios
 on: { push: { branches: ['claude/nexa-pruebas-v0'] } }
 permissions: { contents: read }
 jobs:
-  voces:
+  mira:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; python3 -m venv "$RUNNER_TEMP/py"; "$RUNNER_TEMP/py/bin/pip" install -q piper-tts huggingface_hub numpy faster-whisper
-      - run: '"$RUNNER_TEMP/py/bin/python" .github/nexa-pruebas/voces.py "$RUNNER_TEMP/voces" "$RUNNER_TEMP/t"'
-      - if: always()
-        run: cat "$RUNNER_TEMP/voces/lista.tsv"; echo ======; cat "$RUNNER_TEMP/voces/revisado.tsv"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with: { name: voces, path: "${{ runner.temp }}/voces", retention-days: 20 }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for p in 1 2 3 4 5 6 7 8 9 10; do gh api "repos/k2-fsa/sherpa-onnx/releases/tags/tts-models" --jq .id > id; gh api "repos/k2-fsa/sherpa-onnx/releases/$(cat id)/assets?per_page=100&page=$p" --jq '.[]|[.name,.size]|@tsv'; done | grep -i -E '[-_]es[-_]|supertonic|multi|kokoro' || true
+          for u in https://www.openslr.org/resources/72/line_index_female.tsv https://us.openslr.org/resources/72/line_index_female.tsv https://openslr.trmal.net/resources/72/line_index_female.tsv https://openslr.elda.org/resources/72/line_index_female.tsv; do echo "$u $(curl -s -L -o x -w '%{http_code} %{size_download}' -m 40 $u)"; head -2 x; done
+          curl -s "https://huggingface.co/api/datasets/ylacombe/google-colombian-spanish/tree/main?recursive=true" | head -c 1500
+          python3 -m venv v; v/bin/pip install -q sherpa-onnx; v/bin/python -c "import sherpa_onnx; print(sherpa_onnx.__version__); print([x for x in dir(sherpa_onnx) if 'Tts' in x])"
