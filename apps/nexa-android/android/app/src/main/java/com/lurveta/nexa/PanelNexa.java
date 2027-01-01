@@ -618,6 +618,8 @@ final class PanelNexa {
             }
             // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
             if (callada && alOir == null) { Registro.i(TAG, "panel: ya estaba callada, no tomo lo que llegó tarde"); return; }
+            // Lo que iba a preguntar quedó partido («Di «sigue» para oír el resto»): dice lo que falta y vuelve a oír la respuesta, que sigue siendo para quien preguntó
+            if (alOir != null && !resto.isEmpty() && Parecido.llano(t).matches("(?:nexa )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|que mas)(?: por favor| porfa)?")) { Registro.i(TAG, "panel: sigue con lo que faltaba de la pregunta"); hablar(resto, this::escuchar); return; }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             // 0.6.11: le hablaron encima mientras decía algo y no era para ella (ruido, la tele, nada): sigue donde iba, sin tono

@@ -274,6 +274,8 @@ decir 'nexa ya volví' 2
 espera_n 'panel: página «mientras no estabas»' 1 25
 sleep 8
 sleep 1; foto e07-41-resumen
+# Son cinco y no caben en una frase: pide el resto, y la pregunta del final sigue esperando su respuesta
+gancho "--es oido 'sigue'" 1; espera_n 'panel: dice «.*Te leo los chats' 1 30; sleep 8
 gancho "--es oido 'listo'" 1
 sleep 4
 marca 'CONTESTO VOLVÍ' "$FC3" 30
