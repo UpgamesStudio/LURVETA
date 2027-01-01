@@ -95,13 +95,20 @@ llamada)
     dice "$L: el celular está $($ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true\|mInputRestricted=true' && echo 'con la pantalla de bloqueo' || echo 'abierto')"
     $ADB emu gsm call 3005550101 > /dev/null; sleep 2; foto "$L-0-entra"; sleep 1; foto "$L-1-suena"
     # La hoja de la llamada puede tardar en salir: se pulsa «Rechazar» hasta que Android diga que ya no timbra
-    for k in 1 2 3 4 5 6 7 8; do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep .8; foto "$L-1-suena-$k"; done
+    for k in $(seq 1 20); do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep .8; foto "$L-1-suena-$k"; done
     for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
     e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); [ "$e" = mCallState=0 ] || $ADB emu gsm cancel 3005550101 > /dev/null
     sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
     v "$([ "$e" = mCallState=0 ] && echo 1)" "$L: con «Rechazar», la llamada quedó rechazada ($e)"
     v "$([ "$d" -le "$antes" ] && echo 1)" "$L: después no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
-  done ;;
+  done
+  # La llamada que se acaba antes de que Nexa alcance a preguntar: con el celular cargado, los avisos de Android llegan tarde
+  for C in 0 14; do for D in 1 2 4 7; do
+    [ $C = 0 ] || $ADB shell "for i in \$(seq 1 $C); do (timeout $((D+6)) sh -c 'while :; do :; done' &) ; done" > /dev/null 2>&1 &
+    [ $C = 0 ] || sleep 2
+    $ADB emu gsm call 3005550102 > /dev/null; sleep $D; $ADB emu gsm cancel 3005550102 > /dev/null; sleep 3; foto "corta-$C-$D-a"; sleep 16; foto "corta-$C-$D-b"; wait $! 2>/dev/null
+    d=$(ventanas); v "$([ "$d" -le "$antes" ] && echo 1)" "llamada de $D s ($([ $C = 0 ] && echo 'celular libre' || echo 'celular cargado')): después no queda nada de Nexa en la pantalla (ventanas antes $antes, después $d)"; $ADB shell input keyevent 3; sleep 2
+  done; done ;;
 oye)
   A="$VZ"; n=0
   J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; mkdir -p "$CU/j"
