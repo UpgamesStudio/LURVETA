@@ -1,0 +1,47 @@
+✓ frenar 1: no sale, lo confirma y contesta lo siguiente
+✓ frenar 2: no sale, lo confirma y contesta lo siguiente
+✓ frenar 3: no sale, lo confirma y contesta lo siguiente
+✓ frenar 4: no sale, lo confirma y contesta lo siguiente
+✓ frenar 5: no sale, lo confirma y contesta lo siguiente
+✓ frenar 6: no sale, lo confirma y contesta lo siguiente
+✓ frenar 7: no sale, lo confirma y contesta lo siguiente
+✓ frenar 8: no sale, lo confirma y contesta lo siguiente
+✗ frenar 9: no sale, lo confirma y contesta lo siguiente
+✓ sin decir nada, se manda una vez
+✓ con «mándalo ya», se manda una vez
+✓ «cállate» en la cuenta: no sale y se calla
+✗ «gracias» en la cuenta no lo frena
+✓ gracias 1: el «no» siguiente se oye y no guarda nada
+✗ gracias 2: el «no» siguiente se oye y no guarda nada
+✓ gracias 3: el «no» siguiente se oye y no guarda nada
+✓ gracias 5: el «no» siguiente se oye y no guarda nada
+✓ gracias 6: el «no» siguiente se oye y no guarda nada
+✓ gracias 4: el «sí» siguiente se oye y la guarda
+f1 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f2 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f3 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f4 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f5 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f6 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f7 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f8 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+f9 cuenta: enviados 0, lo confirmó 0, contestó lo siguiente 0
+c1 cuenta: enviados 0, callada 1
+m1 cuenta: enviados 1
+m2 cuenta: enviados 1
+m3 cuenta: enviados 0
+g1 brillo: 60 a 60
+g1 cuenta: preguntó 2, contestó 1, la guardó 0
+g2 brillo: 60 a 60
+g2 cuenta: preguntó 2, contestó 0, la guardó 0
+g3 brillo: 60 a 60
+g3 cuenta: preguntó 2, contestó 1, la guardó 0
+g4 brillo: 60 a 60
+g4 cuenta: preguntó 2, contestó 1, la guardó 2
+g5 brillo: 60 a 60
+g5 cuenta: preguntó 2, contestó 1, la guardó 0
+g6 brillo: 60 a 60
+g6 cuenta: preguntó 2, contestó 1, la guardó 0
+✓ Nexa no se reinició sola
+CIERRES de más: 0
+TRAMO 203p: 17 bien · 3 mal
