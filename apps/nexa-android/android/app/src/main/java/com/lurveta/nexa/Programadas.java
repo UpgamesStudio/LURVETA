@@ -38,6 +38,9 @@ final class Programadas {
     };
     private static final String PIDE_PROGRAMAR = "(?:programa(?:me)?|programale|agenda(?:me)?|deja programado|dejame programado|quiero que|necesito que|acuerdate de|no te olvides de|tienes que)";
 
+    /** El verbo de un recado y a quién va; el mensaje empieza en su «que», su «si» o los dos puntos. */
+    private static final Pattern RECADO = Pattern.compile("^(.*?\\b(?:dile|diles|digale|digales|le digas|les digas|decirle|decirles|escrib[aei]\\w*|contest(?:ale|ales|arle|arles)|respond(?:ele|eles|erle|erles)|envi[ae]\\w*|mand[ae]\\w*|pregunt(?:ale|ales|arle|arles)|avis(?:ale|ales|arle|arles)|ponle|ponles|cuent(?:ale|ales))\\b[^:]{0,60}?)(?= (?:que|si|cuando|donde|como|cuanto|cuantos|cual) |: )");
+
     /**
      * ¿La frase pide hacer algo a una hora? → el paso «programar» (con la acción como texto JSON), o null si no lo es.
      * l: la frase sin tildes (mismo largo que original).
@@ -48,6 +51,11 @@ final class Programadas {
             .replaceAll("(?i)\\bmedio d[ií]a\\b", "mediodía").replaceAll("(?i)\\bal mediodia\\b", "al mediodía");
         String ll = Parecido.llano(o);
         if (ll.length() != o.length()) return null;
+        // En un recado, la hora de enviarlo va antes del mensaje. Lo que sigue al «que» es lo que la persona quiere decir y llega tal cual: «escríbele a Nati que
+        // mañana no voy» perdía el «mañana», y «que nos vemos a las siete» se volvía otra hora
+        String mensaje = "";
+        Matcher rec = RECADO.matcher(ll);
+        if (rec.find()) { mensaje = o.substring(rec.end(1)).trim(); o = o.substring(0, rec.end(1)); ll = ll.substring(0, rec.end(1)); }
         // Lo que tiene su propia orden con hora: alarmas, temporizadores y recordatorios
         if (ll.matches(".*\\b(?:alarma|temporizador|cronometro|timer|despiertame|levantame|recuerdame|recuerdamelo|recordarme|recordame|avisame|avisarme)\\b.*")) return null;
         String[] resto = new String[1];
@@ -61,6 +69,7 @@ final class Programadas {
         if (antesDeLaHora.matches(".*\\b(?:dile|digale|decirle|escribele|escribirle|escribale|contestale|contestarle|respondele|responderle|enviale|enviarle|mandale|mandarle|preguntale|preguntarle|avisale|avisarle|ponle|cuentale)\\b.* que .*")) return null;
         String accion = limpiar(resto[0]);
         if (accion.isEmpty()) return null;
+        if (!mensaje.isEmpty()) accion += " " + mensaje;
         if (accion.matches("(?i)^(?:cancela|quita|borra|elimina|anula|olvida|cambia|mueve|pasa)\\w* .*\\brecordatorios?\\b.*")) return null;      // «borra el recordatorio de las 5»: la hora dice cuál
         String pasos = Ordenes.entender(accion);
         if (pasos == null) return null;
@@ -68,6 +77,8 @@ final class Programadas {
         if (l2.isEmpty() || l2.size() > 3) return null;
         // Apagar el celular, publicar, borrar o lo privado a una hora: se dice que no, en vez de hacerlo ya
         for (Map<String, String> m : l2) if (m.getOrDefault("tipo", "").matches(NUNCA)) return Ordenes.paso("programar", "modo", "no", "accion", accion);
+        // Los mensajes de Lurveta todavía no se programan: se dice, en vez de mandarlo ya con la hora por delante
+        for (Map<String, String> m : l2) if (m.getOrDefault("tipo", "").equals("lurveta") && m.getOrDefault("que", "").equals("escribir")) return Ordenes.paso("programar", "modo", "no", "accion", accion, "por", "lurveta");
         for (Map<String, String> m : l2) if (!m.getOrDefault("tipo", "").matches(SE_PUEDE)) return null;
         // Una persona que se quedó pegada a la hora («mamita a las») no es una persona
         for (Map<String, String> m : l2) { String c = m.getOrDefault("contacto", ""); if (Parecido.llano(c).matches(".*\\b(?:a las|a la|manana|hoy|tarde|noche)\\b.*")) return null; }

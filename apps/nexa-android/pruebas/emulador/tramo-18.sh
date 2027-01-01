@@ -47,6 +47,8 @@ espera_n 'panel: dice «Tienes 2 mensajes' 1 25
 gancho "--es oido 'respóndele que ya comí y que la quiero mucho'" 1
 espera_n 'panel: dice «A @mama en Lurveta' 1 25
 espera_n 'panel: dice «Enviado a @mama' 1 25
+sleep 2; gancho "--es oido 'escríbele a mama en lurveta que leí cada comentario de mi publicación con calma y que mañana a las ocho subo la versión nueva porque en algunos celulares no abría y me salía un aviso raro cuando la tocaban también quería contarte que va a seguir gratis para todos y que gracias por la paciencia y por los ánimos de siempre'" 1
+espera_n 'panel: dice «A @mama en Lurveta' 2 25; espera_n 'panel: dice «Enviado a @mama' 2 60
 gancho "--es oido 'gracias'" 3
 marca 'MENSAJES LURVETA' "$P" 40; $ADB logcat -c || true
 grep "POST /chat/enviar" "$SV" | tail -n 2

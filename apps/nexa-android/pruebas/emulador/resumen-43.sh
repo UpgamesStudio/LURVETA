@@ -23,3 +23,7 @@ ok "un mensaje largo se lee entero, sin partirlo, y en silencio sale una sola ve
 ok "«espera», «cancela» y «no» frenan un mensaje largo, mientras lo lee y en la cuenta" "[ \$(grep -cE '^largo, (contando|leyendo) «(espera|cancela|no)»: salió 0, .*partido 0' '$E') -eq 6 ]"
 ok "«sigue» en la cuenta de un mensaje largo no lo manda: pregunta" "grep -q '^largo, contando «sigue»: salió 0.*preguntó [1-9]' '$E' && grep -q '^largo, tras «sigue», «no»: salió 0' '$E'"
 ok "un mensaje larguísimo no sale solo: dice cómo empieza y termina, y pregunta" "grep -q '^larguísimo, en silencio: salió 0, dijo cómo termina [1-9]' '$E'"
+ok "«no lo mandes» y «cancela» cuando ya salió: dice que ya había salido, no «Listo, no lo hago»" "[ \$(grep -cE '^ya había salido, .*: lo dijo [1-9][0-9]*, mintió 0' '$E') -eq 2 ]"
+ok "…y si nombra a otra persona, no es de ese mensaje" "grep -qE '^de otra persona: lo dijo 0, no lo hace [1-9]' '$E'"
+ok "programado: «en un minuto escríbele… que mañana no voy» manda «Mañana no voy»" "grep -qE '^programado, «mañana no voy»: salió [1-9][0-9]*, entero [1-9]' '$E'"
+ok "programado: la hora del mensaje es del mensaje, no un recordatorio" "grep -qE '^programado, «a las siete»: salió [1-9][0-9]*, entero [1-9][0-9]*, recordatorio 0' '$E'"

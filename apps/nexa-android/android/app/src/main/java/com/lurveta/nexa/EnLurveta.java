@@ -33,6 +33,27 @@ final class EnLurveta {
         return o;
     }
 
+    private static final String ESCRIBE = "(?:escribele|escribile|escribale|mandale(?: un mensaje)?|mandele(?: un mensaje)?|enviale(?: un mensaje)?|enviele(?: un mensaje)?|dile|digale|respondele|respondale|contestale|contestele|escribe(?:le)? un mensaje|escriba un mensaje|manda un mensaje|mande un mensaje|responde(?:le)?(?: el mensaje)?)";
+    private static final Pattern A_ALGUIEN = Pattern.compile("^" + ESCRIBE + " (?:a |al de |de )?@?(?<q>[\\wñ. -]{2,30}?) (?:en|por|del chat de|al chat de) (?:el chat de )?lurveta(?<s> que diga| diciendo(?:le)?| que|:)? (?<t>.+)$"),
+        EN_LURVETA_A = Pattern.compile("^(?:en|por) lurveta " + ESCRIBE + " a @?(?<q>[\\wñ.-]{2,30})(?<s> que diga| diciendo(?:le)?| que|:)? (?<t>.+)$");
+
+    /**
+     * 0.7.2: «escríbele a Camila en Lurveta que…» se reconoce por cómo empieza, diga lo que diga el mensaje. Antes, si más adelante nombraba un comentario, una
+     * publicación o una hora, otra regla se quedaba con la frase y el mensaje salía por otro lado, empezando con «En Lurveta que…».
+     */
+    static String escribirle(String original) { String o = limpio(original), l = Codigos.llano(o); return l.length() != o.length() ? null : escribirle(o, l, true); }
+    private static String escribirle(String o, String l, boolean claro) {
+        for (Pattern p : new Pattern[] { A_ALGUIEN, EN_LURVETA_A }) {
+            Matcher x = p.matcher(l);
+            if (!x.matches() || hay("comentarios?|publicacion|que|por|whatsapp|wasap|telegram", x.group("q"))
+                    // «…en Lurveta mañana a las 8 que ya subí la app»: es para después, no se manda ya ni con la hora por delante
+                    || x.group("s") == null && x.group("t").matches("(?:ma[nñ]ana|pasado ma[nñ]ana|hoy|esta (?:tarde|noche)|en (?:\\w+ )+(?:minutos?|horas?)|a las? \\w+)\\b.* (?:que|diciendo\\w*|:) .*")
+                    || claro && (x.group("s") == null || hay("ma[nñ]ana|hoy|ahora|luego|tarde|noche|minutos?|horas?|a las?|en \\w+", x.group("q")))) continue;
+            return paso("escribir", "a", o.substring(x.start("q"), x.end("q")), "texto", o.substring(x.start("t")));
+        }
+        return null;
+    }
+
     /** El paso `lurveta`, o null si la frase no es de esto. */
     static String entender(String original) {
         String o = limpio(original), l = Codigos.llano(o);
@@ -44,10 +65,8 @@ final class EnLurveta {
         Matcher x;
 
         // ── Escribirle a alguien en Lurveta ──
-        x = Pattern.compile("^(?:escribele|escribile|mandale(?: un mensaje)?|enviale(?: un mensaje)?|dile|digale|respondele|contestale|escribe(?:le)? un mensaje|manda un mensaje|responde(?:le)?(?: el mensaje)?) (?:a |al de |de )?@?(?<q>[\\wñ. -]{2,30}?) (?:en|por|del chat de|al chat de) (?:el chat de )?(?:lurveta)(?: que diga| diciendo(?:le)?| que|:)? (?<t>.+)$").matcher(l);
-        if (x.matches() && !hay("comentario", l)) return paso("escribir", "a", o.substring(x.start("q"), x.end("q")), "texto", o.substring(x.start("t")));
-        x = Pattern.compile("^(?:en|por) lurveta (?:escribele|mandale|enviale|dile|respondele|contestale)(?: un mensaje)? a @?(?<q>[\\wñ.-]{2,30})(?: que diga| diciendo(?:le)?| que|:)? (?<t>.+)$").matcher(l);
-        if (x.matches()) return paso("escribir", "a", o.substring(x.start("q"), x.end("q")), "texto", o.substring(x.start("t")));
+        String mensaje = escribirle(o, l, false);
+        if (mensaje != null) return mensaje;
 
         // ── Responder un comentario ──
         x = Pattern.compile("^(?:responde(?:le)?|contesta(?:le)?|respondeme) (?:a |al |el |un )?(?:(?<n>primer|segundo|tercer|cuarto|ultimo) )?comentario(?: (?<m>primero|segundo|tercero|cuarto|ultimo))?(?: de(?:l)? @?(?<q>[\\wñ.-]{2,30}?))?(?: (?:en|de) (?:lurveta|mi (?:ultima )?publicacion))?(?:(?: que diga| diciendo(?:le)?| que|:)? (?<t>.+))?$").matcher(l);

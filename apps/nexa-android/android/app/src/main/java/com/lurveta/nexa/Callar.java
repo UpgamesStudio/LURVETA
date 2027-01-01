@@ -142,6 +142,26 @@ final class Callar {
     /** ¿Le pide que se calle, y no solo que no haga algo? «Cállate» calla; «espera» o «cancela» frenan lo que iba a hacer. */
     static boolean soloCalla(String dicho) { return P_SOLO_CALLA.matcher(Parecido.llano(dicho)).find(); }
 
+    // 0.7.2: el arrepentimiento que llega cuando el mensaje ya salió
+    private static final Pattern P_NO_LO_MANDES = Pattern.compile("\\b(?:no|nunca) (?:(?:me|se|le|les|lo|la|los|las|vayas?|a) )*(?:mand|envi|escrib|dig|decir|respond|contest|compart)\\w*(?<a> (?:nada )?(?:a|al) .+)?|\\b(?:cancel|anul|par|deten)\\w*(?: a)? (?:el|ese|este|la|esa) (?:mensaje|envio|respuesta|correo|archivo|foto)(?<b> (?:de|a|al|para) .+)?"),
+        P_RECIEN = Pattern.compile("(?:(?:nexa|no|ay|uy|oye|espera|espere|ya|mejor|dios|perdon) )*(?:cancel(?:a|e|al[oa]|el[oa]|ar)|espera|espere|esperate|no l[oa] (?:haga|hagas)|mejor no|me equivoque|era para otr[oa](?: persona)?|a (?:el|ella) no|a es[ea] no)(?: (?:nexa|no|por favor|porfa|ya|eso|espera|mejor))*");
+    /**
+     * ¿Le pide no mandar algo que salió hace `segundos` para `quien`? Decirle «Listo, no lo hago» sería mentirle. «Cancela» o «espera» a secas solo cuentan recién enviado:
+     * más tarde pueden ser de otra cosa. Si nombra a otra persona, no es de este mensaje.
+     */
+    static boolean llegaTarde(String dicho, String quien, long segundos) {
+        String l = Parecido.llano(dicho);
+        if (l.isEmpty() || segundos < 0 || segundos > 120 || l.split(" ").length > 12) return false;
+        if (segundos <= 20 && P_RECIEN.matcher(l).matches()) return true;
+        java.util.regex.Matcher m = P_NO_LO_MANDES.matcher(l);
+        if (!m.find()) return false;
+        String a = m.group("a") != null ? m.group("a") : m.group("b"); if (a == null) return true;
+        a = a.replaceFirst("^ (?:nada )?(?:al|a|de|para) (?:(?:mi|la|el) )?", "").trim();
+        String q = Parecido.llano(quien).replaceFirst("^@", "");
+        for (String x : a.split(" ")) if (x.length() > 2 && q.contains(x)) return true;
+        return a.matches("(?:el|ella|nadie|todavia|aun|ahora|esa persona|ese|esa)(?: .*)?");
+    }
+
     /** «Espera» o «un momento» solos: contestando una pregunta de sí o no, es que todavía no. */
     static boolean espera(String dicho) { return P_ESPERA.matcher(Parecido.llano(dicho)).matches(); }
 
