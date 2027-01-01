@@ -1,0 +1,30 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+== 1-primera: Status: ok TotalTime: 3937
+    a los 0 s delante: Nexa
+BIEN 1-primera: Nexa sigue a la vista a los 26 s (proceso 4050)
+== 2-tras-cerrarla-a-la-fuerza: Status: ok TotalTime: 2442
+    a los 0 s delante: Nexa
+BIEN 2-tras-cerrarla-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 6022)
+== 3-otra-vez-a-la-fuerza: Status: ok TotalTime: 1438
+    a los 0 s delante: Nexa
+BIEN 3-otra-vez-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 6977)
+== 4-desde-el-inicio: Status: ok TotalTime: 636
+    a los 0 s delante: Nexa
+BIEN 4-desde-el-inicio: Nexa sigue a la vista a los 26 s (proceso 6977)
+    tareas quitadas: ['10']
+== 5-quitada-de-recientes: Status: ok TotalTime: 1103
+    a los 0 s delante: Nexa
+BIEN 5-quitada-de-recientes: Nexa sigue a la vista a los 26 s (proceso 7529)
+== 6-leyendo-la-pantalla: []
+    a los 0 s delante: Nexa
+BIEN 6-leyendo-la-pantalla: Nexa sigue a la vista a los 26 s (proceso 7529)
+BIEN caídas de Nexa: 0
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: Error reporting crash
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+  caída: 01-01 12:21:51.163  7780  7795 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)

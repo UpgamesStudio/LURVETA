@@ -1,0 +1,64 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-publica.apk sha256 cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+instala: Success · versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1
+== 1-primera: Status: ok TotalTime: 3847
+    a los 0 s delante: Nexa
+BIEN 1-primera: Nexa sigue a la vista a los 26 s (proceso 3921)
+== 2-tras-cerrarla-a-la-fuerza: Status: ok TotalTime: 2129
+    a los 0 s delante: Nexa
+    a los 8 s delante: com.google.android.apps.nexuslauncher.Ne
+MAL  2-tras-cerrarla-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso muerto)
+    12:17:39.086   548  3086 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+    12:17:44.620  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.639  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.831  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.883  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.896  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.906  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:44.911  1146  5229 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.024  2671  2809 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:17:45.024  2671  2809 W libc    : Access denied finding property "service.adb.tls.port"
+    12:17:45.403  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.511  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.571  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.588  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.648  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:45.678  1146  4602 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:17:47.561   548  1492 I ActivityManager: Killing 5567:com.lurveta.nexa.app/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+    12:17:47.605   548   623 I WindowManager: WIN DEATH: Window{5516a34 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+    12:17:47.613   548  1836 I ActivityManager: Killing 5606:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 900): isolated not needed
+    12:17:49.421  6094  6185 W libc    : Access denied finding property "ro.hardware.chipname"
+    12:17:49.657  2671  5984 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:17:49.657  2671  5984 W libc    : Access denied finding property "service.adb.tls.port"
+    12:17:56.910  6094  6351 W libc    : Access denied finding property "ro.hardware.chipname"
+    12:17:57.110  2671  2790 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:17:57.110  2671  2790 W libc    : Access denied finding property "service.adb.tls.port"
+    12:17:57.741  2671  2790 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:17:57.741  2671  2790 W libc    : Access denied finding property "service.adb.tls.port"
+    12:18:05.537  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.560  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.623  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.644  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.652  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.679  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:05.685  1146  1173 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.242  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.390  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.555  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.635  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.702  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+    12:18:06.728  1146  5770 W libc    : Access denied finding property "ro.vendor.aware_available"
+== 3-otra-vez-a-la-fuerza: Status: ok TotalTime: 1515
+    a los 0 s delante: Nexa
+BIEN 3-otra-vez-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 6721)
+== 4-desde-el-inicio: Status: ok
+    a los 0 s delante: Nexa
+BIEN 4-desde-el-inicio: Nexa sigue a la vista a los 26 s (proceso 6721)
+    tareas quitadas: ['10']
+== 5-quitada-de-recientes: Status: ok TotalTime: 1124
+    a los 0 s delante: Nexa
+BIEN 5-quitada-de-recientes: Nexa sigue a la vista a los 26 s (proceso 7257)
+== 6-leyendo-la-pantalla: []
+    a los 0 s delante: Nexa
+BIEN 6-leyendo-la-pantalla: Nexa sigue a la vista a los 26 s (proceso 7257)
+BIEN caídas de Nexa: 0

@@ -1,0 +1,34 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+== 1-primera: Status: ok TotalTime: 4674
+    a los 0 s delante: Nexa
+BIEN 1-primera: Nexa sigue a la vista a los 26 s (proceso 3958)
+== 2-tras-cerrarla-a-la-fuerza: Status: ok TotalTime: 3253
+    a los 0 s delante: Nexa
+    a los 13 s delante: com.google.android.apps.nexuslauncher.Nex
+    a los 14 s delante: com.google.android.apps.nexuslauncher.Ne
+MAL  2-tras-cerrarla-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso muerto)
+    12:17:52.753   549  2121 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+    12:18:04.678  2653  2692 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:18:04.688  2653  2692 W libc    : Access denied finding property "service.adb.tls.port"
+    12:18:08.585   549  2707 I ActivityManager: Killing 5592:com.lurveta.nexa.app/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+    12:18:08.611   549   562 I WindowManager: WIN DEATH: Window{4f7adb2 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}
+    12:18:08.623   549  2707 I ActivityManager: Killing 5647:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 900): isolated not needed
+    12:18:12.127  6088  6213 W libc    : Access denied finding property "ro.hardware.chipname"
+    12:18:13.304  2653  2676 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+    12:18:13.305  2653  2676 W libc    : Access denied finding property "service.adb.tls.port"
+== 3-otra-vez-a-la-fuerza: Status: ok TotalTime: 2374
+    a los 0 s delante: Nexa
+BIEN 3-otra-vez-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 6543)
+== 4-desde-el-inicio: Status: ok
+    a los 0 s delante: Nexa
+BIEN 4-desde-el-inicio: Nexa sigue a la vista a los 26 s (proceso 6543)
+    tareas quitadas: ['10']
+== 5-quitada-de-recientes: Status: ok TotalTime: 1315
+    a los 0 s delante: Nexa
+BIEN 5-quitada-de-recientes: Nexa sigue a la vista a los 26 s (proceso 7220)
+== 6-leyendo-la-pantalla: []
+    a los 0 s delante: Nexa
+BIEN 6-leyendo-la-pantalla: Nexa sigue a la vista a los 26 s (proceso 7220)
+BIEN caídas de Nexa: 0

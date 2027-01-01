@@ -1,0 +1,24 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+== 1-primera: Status: ok TotalTime: 4348
+    a los 0 s delante: Nexa
+BIEN 1-primera: Nexa sigue a la vista a los 26 s (proceso 4033)
+== 2-tras-cerrarla-a-la-fuerza: Status: ok TotalTime: 2580
+    a los 0 s delante: Nexa
+BIEN 2-tras-cerrarla-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 5761)
+== 3-otra-vez-a-la-fuerza: Status: ok TotalTime: 1893
+    a los 0 s delante: Nexa
+BIEN 3-otra-vez-a-la-fuerza: Nexa sigue a la vista a los 26 s (proceso 6441)
+== 4-desde-el-inicio: Status: ok
+    a los 0 s delante: nadie
+    a los 2 s delante: Nexa
+BIEN 4-desde-el-inicio: Nexa sigue a la vista a los 26 s (proceso 6441)
+    tareas quitadas: ['10']
+== 5-quitada-de-recientes: Status: ok TotalTime: 1501
+    a los 0 s delante: Nexa
+BIEN 5-quitada-de-recientes: Nexa sigue a la vista a los 26 s (proceso 7013)
+== 6-leyendo-la-pantalla: []
+    a los 0 s delante: Nexa
+BIEN 6-leyendo-la-pantalla: Nexa sigue a la vista a los 26 s (proceso 7013)
+BIEN caídas de Nexa: 0
