@@ -261,8 +261,8 @@ jobs:
           if node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa.apk" $G publica || node scripts/publicar-apk-nexa.js --revisar "$RUNNER_TEMP/Nexa-publica.apk" $G prueba; then echo "::error::Una versión pasó por el canal de la otra"; exit 1; fi
           # Las dos llevan la segunda revisión del nombre, entera y con el modelo sin comprimir
           for a in Nexa.apk Nexa-publica.apk; do
-            for f in lib/arm64-v8a/liboido_texto.so lib/arm64-v8a/liboido_texto_rapido.so assets/oido-texto/ggml-base-q5_1.bin; do unzip -Z1 "$RUNNER_TEMP/$a" | grep -qx "$f" || { echo "::error::$a salió sin $f"; exit 1; }; done
-            unzip -Zv "$RUNNER_TEMP/$a" assets/oido-texto/ggml-base-q5_1.bin | grep -q 'compression method: *none' || { echo "::error::$a comprimió el modelo de Whisper"; exit 1; }
+            for f in lib/arm64-v8a/liboido_texto.so lib/arm64-v8a/liboido_texto_rapido.so assets/oido-texto/ggml-base-q4_0.bin; do unzip -Z1 "$RUNNER_TEMP/$a" | grep -qx "$f" || { echo "::error::$a salió sin $f"; exit 1; }; done
+            unzip -Zv "$RUNNER_TEMP/$a" assets/oido-texto/ggml-base-q4_0.bin | grep -q 'compression method: *none' || { echo "::error::$a comprimió el modelo de Whisper"; exit 1; }
           done
           # El inicio de Lurveta OS y las piezas de prueba no van en la pública
           if "$T/aapt2" dump xmltree --file AndroidManifest.xml "$RUNNER_TEMP/Nexa-publica.apk" | grep -E "com\.lurveta\.os|PruebaOrden"; then echo "::error::La pública trae algo que es solo de la de prueba"; exit 1; fi

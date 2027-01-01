@@ -40,7 +40,7 @@ y solo la despierta si de verdad lo dijeron. Tampoco usa internet ni guarda el a
 
 - whisper.cpp y ggml, versión 1.9.6 (Copyright (c) 2023-2026 The ggml authors). Licencia MIT.
   https://github.com/ggml-org/whisper.cpp
-- ggml-base-q5_1.bin: el modelo «base» de Whisper (Copyright (c) 2022 OpenAI), pasado al formato de ggml. Licencia MIT.
+- ggml-base-q4_0.bin: el modelo «base» de Whisper (Copyright (c) 2022 OpenAI), pasado al formato de ggml. Licencia MIT.
   https://github.com/openai/whisper
 
 Licencia MIT, para las dos piezas:

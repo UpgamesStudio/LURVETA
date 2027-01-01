@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
  * la espera y la batería en el teléfono de verdad.
  */
 final class OidoTexto {
-    private static final String TAG = "ManosNexa", MODELO = "oido-texto/ggml-base-q5_1.bin";
+    private static final String TAG = "ManosNexa", MODELO = "oido-texto/ggml-base-q4_0.bin";
     /** Desde dónde el detector «sospecha» (lo mismo que se midió: detector ≥ 0,3 y verificador ≥ 0,1). */
     static float SOSPECHA = 0.3f, SOSPECHA_V = 0.1f;
     /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos). */

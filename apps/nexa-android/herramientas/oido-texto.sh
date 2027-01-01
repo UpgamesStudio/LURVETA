@@ -11,7 +11,7 @@
 set -euo pipefail
 T="${1:?falta la carpeta de trabajo}"; A="$(cd "$(dirname "$0")/.." && pwd)/android/app/src/main"; mkdir -p "$T"
 COMMIT=96ec4d9823e9d0211944172da35f9f29134af990
-MODELO_SHA=422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
+MODELO_SHA=1c4df6962b06cb1bbadd27997ed706f116f764b1c1cdf472f8cd3c4dfc98a731
 NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:?falta el NDK}}"
 traer() { for i in 1 2 3 4; do "$@" && return 0; sleep $((i * 10)); done; return 1; }
 traer git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp "$T/whisper.cpp"
@@ -31,7 +31,11 @@ biblioteca() {      # abi nombre opciones…
 biblioteca arm64-v8a oido_texto -DGGML_CPU_ARM_ARCH=armv8-a
 biblioteca arm64-v8a oido_texto_rapido -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16
 biblioteca x86_64 oido_texto_rapido -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON
-mkdir -p "$A/assets/oido-texto"; M="$A/assets/oido-texto/ggml-base-q5_1.bin"
-traer curl -fsSL -o "$M" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
+# El modelo, comprimido aquí mismo a 4 bits (46 MB) con la herramienta de whisper.cpp: la cuenta de producto punto lo lee de a cuatro
+# filas y es unas dieciséis veces más rápido que como venía. Da siempre el mismo archivo, y se comprueba
+mkdir -p "$A/assets/oido-texto"; M="$A/assets/oido-texto/ggml-base-q4_0.bin"
+traer curl -fsSL -o "$T/ggml-base.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+cmake -S "$T/whisper.cpp" -B "$T/aqui" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > "$T/aqui.txt" 2>&1 && cmake --build "$T/aqui" -j 4 --target whisper-quantize >> "$T/aqui.txt" 2>&1 || { tail -40 "$T/aqui.txt"; exit 1; }
+"$(find "$T/aqui" -type f -name whisper-quantize | head -1)" "$T/ggml-base.bin" "$M" q4_0 > /dev/null
 echo "$MODELO_SHA  $M" | sha256sum -c - || { echo "::error::el modelo no es el que se midió"; exit 1; }
 ls -l "$A/jniLibs/"*/liboido* "$M"; sha256sum "$A/jniLibs/"*/liboido*
