@@ -1,0 +1,18 @@
+Detector de la app: /home/runner/work/_temp/app/nexa.bin · verificador: sí
+1. Audio de una casa (Hugging Face; solo se mide, no se guarda)
+  MUSAN/music: no está
+  música con voz: 0.00 h juntadas
+  MUSAN/music: no está
+  música sin voz: 0.00 h juntadas
+  MUSAN/noise: no está
+  golpes y ruidos de la casa: 0.00 h juntadas
+2. Llamadas de verdad, solas y con música, tele o ruido de fondo
+  9 voces, 234 llamadas en total
+3. Puntajes
+
+3b. Ventanas de 1,8 s que miraría Whisper: 455 (0 en 0.0 h de casa sin llamarla, 229 llamadas)
+  la 0.7.1 (detector solo): 0 despertares en 0.0 h (0.00 por hora) · oye 221 de 234 llamadas
+  la 0.7.1 con nombrada en una charla: despierta 21 de 108
+  la 0.7.1 con nombres parecidos: despierta 25 de 81
+  la 0.7.1 con trampas: despierta 20 de 360
+listo en 153 s
