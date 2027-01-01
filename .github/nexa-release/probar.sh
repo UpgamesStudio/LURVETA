@@ -127,12 +127,15 @@ oye)
   lista_ya() { for i in $(seq 1 25); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done; }
   # Sonido de una casa sin llamarla: charla (con palabras parecidas a propósito) y una música hecha con números, fuerte
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
-  marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "le mandé el anexo por correo" "se me cayó la conexión" "me sacaron un examen de sangre" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $w «$t»"; marca; fallas=$((${fallas:-0}+1)); }; done; done
-  v "$([ "${fallas:-0}" = 0 ] && echo 1)" "33 frases de charla: se despertó sola ${fallas:-0} veces"
+  charla() { dile $1 "$2"; sleep .6; n=$((${n:-0}+1)); echo "## $(date +%s%3N) $1 «$2»"; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $1 «$2»"; marca; fallas=$((${fallas:-0}+1)); }; return 0; }
+  n=0; marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "le mandé el anexo por correo" "se me cayó la conexión" "me sacaron un examen de sangre" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium es-419+m7; do charla $w "$t"; done; done
+  # Las que empiezan igual que su nombre, varias veces: lo que oye cambia según el instante en que cae cada trozo
+  for i in 1 2 3; do for t in "el examen es la próxima semana" "me sacaron un examen de sangre" "el anexo" "un examen"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do sleep .$((i * 3)); charla $w "$t"; done; done; done
+  v "$([ "${fallas:-0}" = 0 ] && echo 1)" "$n frases de charla: se despertó sola ${fallas:-0} veces"
   lista_ya; marca; suena "$A/musica.wav"; sleep 3; n=$(nuevos); v "$([ "$n" = 0 ] && echo 1)" "un minuto de música fuerte: se despertó sola $n veces"
   sleep 12; lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
   for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do
-    tot=$((tot+1)); marca; dile $w "$t"; ok=0; t0=$(date +%s%3N)
+    tot=$((tot+1)); marca; dile $w "$t"; echo "## $(date +%s%3N) $w «$t»"; ok=0; t0=$(date +%s%3N)
     for i in $(seq 1 16); do [ "$(nuevos)" -gt 0 ] && { ok=1; break; }; sleep .1; done; ms=$(( $(date +%s%3N) - t0 ))
     [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
     echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, menos de $ms ms después de terminar" || echo no)" | tee -a "$S/esperas.txt"; sleep 14; $ADB shell input keyevent 3; sleep 2; lista_ya; sleep 2
