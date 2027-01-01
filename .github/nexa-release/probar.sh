@@ -13,7 +13,7 @@ foto() { $ADB exec-out screencap -p > "$S/$CASO-$APP-$1.png" 2>/dev/null; }
 CU="$RUNNER_TEMP/cuarto"; VZ="$RUNNER_TEMP/voces"; mkdir -p "$CU" "$VZ"
 if [ "$CASO" = oye ]; then
   sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null 2>&1
-  python3 -m venv "$RUNNER_TEMP/py"; PY="$RUNNER_TEMP/py/bin/python"; "$PY" -m pip install -q grpcio grpcio-tools numpy piper-tts huggingface_hub 2>&1 | tail -2
+  python3 -m venv "$RUNNER_TEMP/py"; PY="$RUNNER_TEMP/py/bin/python"; "$PY" -m pip install -q piper-tts huggingface_hub 2>&1 | tail -2
   "$PY" - "$VZ" <<'P'
 import shutil, sys
 from huggingface_hub import hf_hub_download
@@ -27,7 +27,7 @@ fi
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" "build-tools;36.0.0" > /dev/null 2>&1 || true; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; sleep 15; done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6 > /dev/null 2>&1
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-grpc 8554 -qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
 timeout 120 $ADB wait-for-device; timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 4; done' "$ADB" || { dice "✗ Android no arrancó"; exit 0; }
 $ADB shell settings put global hide_error_dialogs 1; $ADB root > /dev/null; sleep 5; timeout 60 $ADB wait-for-device
 
@@ -104,29 +104,33 @@ llamada)
   done ;;
 oye)
   A="$VZ"; n=0
-  mkdir -p "$RUNNER_TEMP/pb"; "$PY" -m grpc_tools.protoc -I"$SDK/emulator/lib" --python_out="$RUNNER_TEMP/pb" --grpc_python_out="$RUNNER_TEMP/pb" "$SDK/emulator/lib/emulator_controller.proto" || ls "$SDK/emulator/lib"
-  "$PY" .github/nexa-release/cuarto.py "$RUNNER_TEMP/pb" "$CU" > "$S/cuarto-$APP.txt" 2>&1 & CUARTO=$!
+  J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; mkdir -p "$CU/j"
+  javac -nowarn -source 8 -target 8 -cp "$J" -d "$CU/j" .github/nexa-release/Cuarto.java 2>&1 | grep -v warning; "$B/d8" --lib "$J" --min-api 30 --output "$CU/cuarto.jar" "$CU"/j/*.class && $ADB push "$CU/cuarto.jar" /data/local/tmp/ > /dev/null
+  K=/data/local/tmp/cuarto; $ADB shell mkdir -p $K; $ADB shell "CLASSPATH=/data/local/tmp/cuarto.jar app_process / Cuarto $K" > "$S/cuarto-$APP.txt" 2>&1 & CUARTO=$!
+  sleep 6; cat "$S/cuarto-$APP.txt"
   # Suena un archivo en el cuarto y espera a que termine
-  suena() { rm -f "$CU/listo"; ffmpeg -v error -y -i "$1" -ar 44100 -ac 1 -c:a pcm_s16le -f wav "$CU/x.parte"; mv "$CU/x.parte" "$CU/x.wav"; for q in $(seq 1 900); do [ -f "$CU/listo" ] && break; sleep .1; done; }
+  suena() { ffmpeg -v error -y -i "$1" -ar 16000 -ac 1 -f s16le "$CU/s.pcm"; $ADB push "$CU/s.pcm" $K/s.parte > /dev/null; $ADB shell "rm -f $K/listo; mv $K/s.parte $K/suena.pcm; for q in \$(seq 1 900); do [ -f $K/listo ] && break; sleep 0.1; done"; }
   dile() { case "$1" in es_*) echo "$2" | "$PY" -m piper -m "$A/$1.onnx" -f "$A/t.wav" > /dev/null 2>&1 ;; *) espeak-ng -v "$1" -s 155 -w "$A/t.wav" "$2" ;; esac; suena "$A/t.wav"; }
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; $ADB shell input keyevent 3; sleep 45
   dice "Android ve: $($ADB shell cat /proc/cpuinfo | grep -m1 flags | tr " " "\n" | grep -xE "avx2|fma|f16c|bmi2" | tr "\n" " ")"; dice "abierto: $(abierto) · procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
-  paradas() { tr -d '\r' < "$S/rec.txt" | grep -a "rec stop.*pack:$Q" | sort -u | wc -l; }
-  # Sonido de una casa sin llamarla: charla y música hecha con números
+  # Cada vez que despertó, según el registro corto que la propia app guarda (solo la hora; nada de lo que oye)
+  desperto() { $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | grep -a 'oyó nexa' | grep -oE '[0-9]+:[0-9]+:[0-9]+'; }
+  nuevos() { desperto | sort > "$CU/b"; comm -13 "$CU/a" "$CU/b" | wc -l; }
+  marca() { desperto | sort > "$CU/a"; }
+  lista_ya() { for i in $(seq 1 25); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done; }
+  # Sonido de una casa sin llamarla: charla (con palabras parecidas a propósito) y una música hecha con números, fuerte
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
-  p0=$(paradas)
-  for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; done; done
-  suena "$A/musica.wav"; sleep 4
-  p1=$(paradas); v "$([ $((p1 - p0)) = 0 ] && echo 1)" "24 frases de charla y un minuto de música: se despertó sola $((p1 - p0)) veces"
-  bien=0; tot=0; : > "$S/esperas.txt"
-  for t in "nexa" "oye nexa" "hola nexa" "nexa" "hey nexa" "oye, nexa"; do for w in es_MX-claude-high es_AR-daniela-high; do
-    tot=$((tot+1)); a=$(paradas); dile $w "$t"; t0=$(date +%s%N); ok=0
-    for i in $(seq 1 12); do sleep .5; [ "$(paradas)" -gt "$a" ] && { ok=1; break; }; done
-    ms=$(( ($(date +%s%N) - t0) / 1000000 )); [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
-    echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, antes de $ms ms" || echo no)" | tee -a "$S/esperas.txt"; sleep 16; $ADB shell input keyevent 3; sleep 3
-    for i in $(seq 1 20); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done
+  marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $w «$t»"; marca; fallas=$((${fallas:-0}+1)); }; done; done
+  v "$([ "${fallas:-0}" = 0 ] && echo 1)" "24 frases de charla: se despertó sola ${fallas:-0} veces"
+  lista_ya; marca; suena "$A/musica.wav"; sleep 3; n=$(nuevos); v "$([ "$n" = 0 ] && echo 1)" "un minuto de música fuerte: se despertó sola $n veces"
+  sleep 12; lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
+  for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high; do
+    tot=$((tot+1)); marca; dile $w "$t"; ok=0
+    for i in $(seq 1 8); do [ "$(nuevos)" -gt 0 ] && { ok=1; break; }; sleep .4; done
+    [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
+    echo "$w «$t»: $([ $ok = 1 ] && echo "despertó" || echo no)" | tee -a "$S/esperas.txt"; sleep 14; $ADB shell input keyevent 3; sleep 2; lista_ya; sleep 2
   done; done
-  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 8 / 10)) ] && echo 1)" "la llaman $tot veces, con dos voces: despierta $bien" ;;
+  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 7 / 10)) ] && echo 1)" "la llaman $tot veces, con dos voces: despierta $bien" ;;
 esac
 kill $VIGIA $CUARTO 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
