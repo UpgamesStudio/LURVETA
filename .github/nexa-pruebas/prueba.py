@@ -1,7 +1,7 @@
 """Pruebas independientes de Nexa sobre el archivo exacto que se reparte, en un Android de verdad. Todo se mira desde fuera.
    python3 prueba.py <caso> <app> <api>      app: prueba | publica | vieja | vieja-publica | antes | antes-publica"""
 import os, re, subprocess, sys, time, threading, json
-CASO, APP, API = sys.argv[1:4]
+CASO, APP, API = sys.argv[1:4]; GPU = CASO.split("-")[1] if CASO.startswith("pinta-") else "swiftshader_indirect"; CASO = "pinta" if CASO.startswith("pinta-") else CASO
 RT = os.environ["RUNNER_TEMP"]; S = f"{RT}/salida"; APKS = f"{RT}/apk"; AQUI = os.path.dirname(os.path.abspath(__file__)); SDK = os.environ["ANDROID_HOME"]; ADB = f"{SDK}/platform-tools/adb"
 os.makedirs(S, exist_ok=True); F = open(f"{S}/resultado.txt", "w", encoding="utf-8")
 Q = "com.lurveta.nexa.app" if "publica" in APP else "com.lurveta.nexa"
@@ -26,7 +26,7 @@ def arranca():
         time.sleep(15)
     os.environ["ANDROID_AVD_HOME"] = os.path.expanduser("~/.android/avd"); os.makedirs(os.environ["ANDROID_AVD_HOME"], exist_ok=True)
     subprocess.run(f'echo no | "{SDK}/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --package "{img}" --device pixel_6 > /dev/null 2>&1', shell=True)
-    subprocess.Popen(f'"{SDK}/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back {"virtualscene" if CASO in ("sube", "camara") else "none"} -accel on -qemu -cpu host > "{RT}/emulador.log" 2>&1', shell=True)
+    subprocess.Popen(f'"{SDK}/emulator/emulator" -port 5554 -avd nexa -no-window -gpu {GPU} -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back {"virtualscene" if CASO in ("sube", "camara") else "none"} -accel on -qemu -cpu host > "{RT}/emulador.log" 2>&1', shell=True)
     adb("wait-for-device", t=150); fin = time.time() + 420
     while time.time() < fin and sh("getprop sys.boot_completed").strip() != "1": time.sleep(4)
     if sh("getprop sys.boot_completed").strip() != "1": di("MAL  (prueba) Android no arrancó"); di(open(f"{RT}/emulador.log").read()[-1500:]); sys.exit(0)
@@ -176,11 +176,10 @@ def textos():
     sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); return [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', x)]
 def caso_pinta():
     """La pantalla principal sale negra en las capturas: ¿es la app o cómo pinta este Android? Se mira el contenido y se pinta sin la tarjeta gráfica."""
-    pon(ARCH); primera = True
-    for n, f in (("normal", ""), ("sin-gpu", "--disable-gpu"), ("sin-gpu-2", "--disable-gpu --disable-gpu-compositing --disable-gpu-rasterization"), ("gl", "--use-gl=angle --use-angle=swiftshader")):
-        sh(f"am force-stop {Q}"); sh(f"echo '_ {f}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line") if f else None
-        adb("logcat", "-c"); di(f"== {n}:", abre()); time.sleep(25); foto(f"pinta-{n}"); t = textos(); di("  dice:", t[:40]); v(len(t) > 2, f"{n}: la pantalla principal tiene contenido"); di("  ", "\n   ".join(l[:260] for l in adb("logcat", "-d").split("\n") if re.search(r"chromium.*(ERROR|CONSOLE)|Capacitor.*(Error|error)", l))[:1500])
-    for k in range(6): sh("input swipe 540 1700 540 700 300"); time.sleep(1.5); foto(f"pinta-baja-{k}"); di("  ", textos()[:25])
+    pon(ARCH); di("dibuja con:", GPU, sh("dumpsys SurfaceFlinger | grep -m1 GLES").strip(), sh("dumpsys package com.google.android.webview | grep -m1 versionName").strip())
+    for n in (1, 2):
+        sh(f"am force-stop {Q}"); adb("logcat", "-c"); di(f"== vez {n}:", abre()); time.sleep(20); foto(f"pinta-{n}"); t = textos(); di("  a la vista:", cima()[:120]); di("  dice:", t[:40]); v("Entra a Nexa" in t, "la pantalla principal tiene contenido"); sh("setprop debug.hwui.renderer skiagl")
+    from collections import Counter; sh("input swipe 540 1700 540 700 300"); time.sleep(2); foto("pinta-abajo")
 
 def caso_llamada():
     """Rechazar, contestar y perder llamadas del teléfono y de otra app, con Nexa oyendo. Después: nada pegado en la pantalla y Nexa sigue oyendo."""
