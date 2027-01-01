@@ -1,0 +1,33 @@
+01-01 11:40:08:124 start 95 com.google.android.as
+01-01 11:40:08:321 stop 95 com.google.android.as
+01-01 11:40:08:730 start 103 com.google.android.as
+01-01 11:40:09:770 stop 103 com.google.android.as
+01-01 11:40:10:020 start 127 com.google.android.as
+01-01 11:40:10:126 stop 127 com.google.android.as
+01-01 11:40:10:524 update 151 com.google.android.as
+01-01 11:40:10:713 stop 151 com.google.android.as
+01-01 11:40:11:203 start 167 com.google.android.as
+01-01 11:40:11:530 stop 167 com.google.android.as
+01-01 11:40:13:170 start 191 com.google.android.as
+01-01 11:40:13:533 stop 191 com.google.android.as
+01-01 11:40:15:890 start 215 com.google.android.tts
+01-01 11:43:20:462 stop 215 com.google.android.tts
+01-01 11:43:23:084 update 239 com.google.android.as
+01-01 11:43:23:195 stop 239 com.google.android.as
+01-01 11:43:23:589 update 255 com.google.android.as
+01-01 11:43:23:709 stop 255 com.google.android.as
+01-01 11:43:25:352 start 271 com.google.android.as
+01-01 11:43:25:364 stop 271 com.google.android.as
+01-01 11:43:25:850 update 287 com.google.android.as
+01-01 11:43:25:865 stop 287 com.google.android.as
+01-01 11:43:27:966 start 319 com.google.android.as
+01-01 11:43:28:051 stop 319 com.google.android.as
+01-01 11:43:30:970 start 335 com.google.android.tts
+11:40:08 97 activo com.google.android.as
+11:40:09 113 activo com.google.android.as
+11:40:10 129 activo com.google.android.as
+11:40:10 153 activo com.google.android.as
+11:40:13 193 activo com.google.android.as
+11:40:16 217 activo com.google.android.tts
+11:43:26 289 activo com.google.android.as
+11:43:31 337 activo com.google.android.tts

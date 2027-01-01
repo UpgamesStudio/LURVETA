@@ -1,0 +1,4 @@
+MAL  (prueba) Android no arrancó
+/bin/sh: 1: /usr/local/lib/android/sdk/emulator/emulator: not found
+
+BIEN caídas de Nexa: 0

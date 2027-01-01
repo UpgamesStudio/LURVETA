@@ -1,0 +1,18 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3384
+== sin la accesibilidad
+  con la app a la vista, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+  con la app detrás, 120 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+aviso «te escucha»: 0
+BIEN sin la accesibilidad el micrófono no se abre solo: 0 de Nexa y 0 de cualquiera en 3 minutos
+  cerrada a la fuerza y abierta otra vez, 45 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+BIEN al volver a abrirla, tampoco
+registro: cat: /data/data/com.lurveta.nexa/shared_prefs/nexa_oido.xml: No such file or directory
+
+quién lo abre: Counter()
+servicio de escucha: 0
+  sin accesibilidad, después de seis perdidas, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+BIEN sin la accesibilidad, tras seis perdidas, quieta: 0 de Nexa y 0 de cualquiera en un minuto
+BIEN caídas de Nexa: 0

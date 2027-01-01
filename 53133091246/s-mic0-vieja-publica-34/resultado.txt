@@ -1,0 +1,21 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-publica.apk sha256 cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+instala: Success · versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3381
+== sin la accesibilidad
+  con la app a la vista, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 183 a 183
+  con la app detrás, 120 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 183 a 183
+aviso «te escucha»: 1
+BIEN sin la accesibilidad el micrófono no se abre solo: 0 de Nexa y 0 de cualquiera en 3 minutos
+  cerrada a la fuerza y abierta otra vez, 45 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 263 a 295
+BIEN al volver a abrirla, tampoco
+registro: <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:39:47 empieza el oído desde el servicio de escucha con el del sistema es-US&#10;01/01 11:39:48 el servicio de escucha · sonda propia: no se pudo&#10;01/01 11:39:49 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:39:50 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:39:51 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:39:51 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:39:53 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:39:56 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:43:02 empieza el oído desde el servicio de escucha con el del sistema es-US&#10;01/01 11:43:03 el servicio de escucha · sonda propia: no se pudo&#10;01/01 11:43:04 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:43:05 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:43:05 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:43:06 el servicio de escucha · dentro del teléfono: error 13 (le falta descargar el español) · nivel sin nivel&#10;01/01 11:43:07 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel&#10;01/01 11:43:10 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel</string>
+</map>
+
+quién lo abre: Counter({'com.google.android.as': 8})
+servicio de escucha: 1
+  sin accesibilidad, después de seis perdidas, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 295 a 295
+BIEN sin la accesibilidad, tras seis perdidas, quieta: 0 de Nexa y 0 de cualquiera en un minuto
+BIEN caídas de Nexa: 0
