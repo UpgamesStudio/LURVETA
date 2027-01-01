@@ -11,7 +11,8 @@ E="emulador$SUFIJO.txt"; touch "$E"
 grep -v "NO LLEGÓ A TIEMPO" "$E" > "$RUNNER_TEMP/dicho$SUFIJO.txt" || true; E="$RUNNER_TEMP/dicho$SUFIJO.txt"
 bien=0; mal=0
 ok() { if eval "$2" > /dev/null 2>&1; then echo "✓ $1"; bien=$((bien+1)); else echo "✗ $1"; mal=$((mal+1)); fi; }
-tramo() { sed -n "/$1/,/$2/p" "$E"; }
+# Desde la 0.7.1, cuando el final de lo que dice podría activarla a ella misma, cierra con «Dime.»: esa cola se quita aquí para mirar solo la frase
+tramo() { sed -n "/$1/,/$2/p" "$E" | sed 's/\([.?!…»"]\) Dime\.»/\1»/g'; }
 {
   cat "repetido$SUFIJO.txt" 2>/dev/null || true
   [ -f "$RUNNER_TEMP/vigia.txt" ] && cat "$RUNNER_TEMP/vigia.txt" || true
