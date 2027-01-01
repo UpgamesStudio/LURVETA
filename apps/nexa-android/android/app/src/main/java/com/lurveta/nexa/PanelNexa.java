@@ -78,6 +78,7 @@ final class PanelNexa {
     private String resto = "";          // lo que quedó sin decir de un texto largo: se dice con «sigue»
     private String ultimoDicho = "";    // lo último que Nexa dijo en voz alta, para no tomar su propio eco como un pedido
     private long calloEn;               // cuándo terminó de decirlo
+    private long empezoVoz;             // en esta escucha, cuándo empezó a oír una voz; 0 si todavía no
     private WindowManager.LayoutParams pBoton, pPanel;
     // Conversación abierta: después de una orden Nexa escucha un pedido más sin que haya que decir «nexa»
     private static final long ABIERTA_FIJA_MS = 8000;
@@ -2602,6 +2603,7 @@ final class PanelNexa {
     // puede contestar justo con esas palabras («¿…de la mañana o de la noche?» «de la noche»), se descarta una sola vez:
     // si lo repite, es ella. Un «no» o un «espera» nunca se descartan.
     private boolean esEco(String oido, boolean final_) {
+        if (final_ && VozPropia.contesto(oido, empezoVoz, calloEn)) return false;
         if (SystemClock.uptimeMillis() - calloEn > VENTANA_ECO && !(final_ && ultimoDicho != null && Parecido.eco(oido, ultimoDicho) && (ultimoDicho.contains("?") || VozPropia.pesa(oido)))) return false;      // 0.7.1: lo que haría algo se compara siempre, llegue cuando llegue
         if (!Parecido.eco(oido, ultimoDicho)) return false;
         if (!final_) return true;
@@ -2616,7 +2618,7 @@ final class PanelNexa {
     /** Solo en pruebas: lo oído llega por adb. `eco`: como si el micrófono lo hubiera oído apenas Nexa terminó de hablar. */
     void oyoDePrueba(final String texto, final boolean eco) {
         final int de = escucha;          // en las pruebas lo oído llega por adb: es de la escucha que esté puesta
-        ui.post(() -> { calloEn = eco ? SystemClock.uptimeMillis() : 0; oyoDelOido(texto, de); });
+        ui.post(() -> { empezoVoz = SystemClock.uptimeMillis(); calloEn = eco ? empezoVoz : 0; oyoDelOido(texto, de); });
     }
 
     private void decir(String t) {
@@ -2941,7 +2943,7 @@ final class PanelNexa {
                 oido.setRecognitionListener(new RecognitionListener() {
                     @Override public void onReadyForSpeech(Bundle b) { if (hz != null) hz.abrio(); if (!callado) { decir("Te escucho…"); if (!otraVez) tono(true); } otraVez = false; callado = false; }
                     // Empezó a hablar: ya no se cierra por silencio, se espera a que termine la frase
-                    @Override public void onBeginningOfSpeech() { ui.removeCallbacks(finAbierta); }
+                    @Override public void onBeginningOfSpeech() { if (empezoVoz == 0) empezoVoz = SystemClock.uptimeMillis(); ui.removeCallbacks(finAbierta); }
                     @Override public void onRmsChanged(float v) { if (sosten != null) sosten.nivel(v); if (hz != null) hz.nivel(v); }
                     @Override public void onBufferReceived(byte[] b) { }
                     @Override public void onEndOfSpeech() { }
@@ -2966,7 +2968,7 @@ final class PanelNexa {
                     }
                 });
             }
-            oido.cancel();
+            oido.cancel(); empezoVoz = 0;
             oido.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)

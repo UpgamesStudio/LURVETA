@@ -156,6 +156,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         if (concedido) empezar(); else avisar("oido-error", dato("codigo", "sin-permiso"));
     }
 
+    private long empezoVoz;      // en esta escucha, cuándo empezó a oír una voz; 0 si todavía no
     private void empezar() {
         try {
             if (oido == null) {
@@ -175,7 +176,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es".equals(tel.getLanguage()) ? tel.toLanguageTag() : "es-US");
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, actividad.getPackageName());
             escuchando = true;
-            oido.startListening(i);
+            empezoVoz = 0; oido.startListening(i);
         } catch (Exception e) {
             escuchando = false;
             avisar("oido-error", dato("codigo", "fallo"));
@@ -207,7 +208,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
             return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0);
         }
         @Override public void onReadyForSpeech(Bundle params) { tono(true); avisar("oido-listo", null); }
-        @Override public void onBeginningOfSpeech() { }
+        @Override public void onBeginningOfSpeech() { if (empezoVoz == 0) empezoVoz = android.os.SystemClock.uptimeMillis(); }
         @Override public void onRmsChanged(float rms) {
             long ahora = System.currentTimeMillis();
             if (ahora - ultimoNivel < 120) return;
@@ -229,7 +230,7 @@ public class VozNexa implements TextToSpeech.OnInitListener {
         @Override public void onResults(Bundle results) {
             escuchando = false;
             String oyo = mejor(results); long ya = android.os.SystemClock.uptimeMillis();
-            if (VozPropia.es(oyo, ya) || VozPropia.colaPrimera(oyo)) { Registro.i("VozNexa", "oído: eco de su propia voz, no se toma como pedido"); if (++ecos < 3) { empezar(); return; } tono(false); avisar("oido-error", dato("codigo", "silencio")); return; }
+            if (VozPropia.es(oyo, ya) || !VozPropia.contesto(oyo, empezoVoz) && VozPropia.colaPrimera(oyo)) { Registro.i("VozNexa", "oído: eco de su propia voz, no se toma como pedido"); if (++ecos < 3) { empezar(); return; } tono(false); avisar("oido-error", dato("codigo", "silencio")); return; }
             ecos = 0; tono(false);
             if (EcoAyuda.pideAyuda(oyo, ya)) { Registro.i("VozNexa", "oído: se parece a su propio aviso de emergencia, solo se pregunta"); EcoAyuda.marca(oyo, ya); }
             avisar("oido-final", dato("texto", oyo));
