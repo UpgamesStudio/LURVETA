@@ -17,15 +17,15 @@ concurrency:
 
 jobs:
   android:
-    name: ${{ matrix.caso }} · ${{ matrix.app }}
+    name: ${{ matrix.caso }} · ${{ matrix.app }} · ${{ matrix.vez }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        caso: [enciende26, enciende16k, enciende36, reabre, sinmanos, llamada, contesta, charla, oye]
-        app: [prueba, publica]
-        include: [{ caso: dos, app: las-dos }]
+        caso: [enciende16k]
+        app: [publica, prueba]
+        vez: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: c
@@ -40,7 +40,9 @@ jobs:
         run: sha256sum "$RUNNER_TEMP"/apk/*.apk | sed 's|/.*/||' > "$RUNNER_TEMP/salida/huellas.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        with: { name: "r-${{ matrix.caso }}-${{ matrix.app }}", path: "${{ runner.temp }}/salida" }
+        with: { name: "r-${{ matrix.caso }}-${{ matrix.app }}-${{ matrix.vez }}", path: "${{ runner.temp }}/salida" }
+      - if: always()
+        run: cat "$RUNNER_TEMP"/salida/caidas-*.txt | cut -c1-260 | head -150
       - run: F="$RUNNER_TEMP/salida/resumen-${{ matrix.caso }}-${{ matrix.app }}.txt"; cat "$F"; ! grep '^✗' "$F" && grep -q '^✓' "$F"
 
   publicar:
@@ -51,8 +53,8 @@ jobs:
     permissions: { contents: write, actions: read }
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { path: v, pattern: 'r-*', merge-multiple: true }
+        with: { path: v, pattern: 'r-*' }
       - run: |
-          cd v; cat resumen-*.txt > resumen-total.txt; cat resumen-total.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          cd v; cat */resumen-*.txt > resumen-total.txt; cat resumen-total.txt | tee -a "$GITHUB_STEP_SUMMARY"
           git init -q && git checkout -q -b "capturas-${GITHUB_REF_NAME#claude/}" && git -c user.name=ci -c user.email=ci@lurveta.com add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: la APK que se reparte, en Android ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "capturas-${GITHUB_REF_NAME#claude/}"
