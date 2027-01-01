@@ -3,7 +3,7 @@
 # Como no hay ganchos ni registro detallado, todo se mira desde fuera: lo que Android anota de quién abre el micrófono (dumpsys audio),
 # las ventanas que hay y las fotos de la pantalla.
 CASO="$1"; APP="$2"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"; SDK="$ANDROID_HOME"; ADB="$SDK/platform-tools/adb"; IMG="system-images;android-34;google_apis;x86_64"
-case "$CASO" in enciende26) IMG="system-images;android-26;google_apis;x86_64" ;; enciende16k) IMG="system-images;android-35;google_apis_ps16k;x86_64" ;; enciende36) IMG="system-images;android-36;google_apis;x86_64" ;; esac
+case "$CASO" in enciende26) IMG="system-images;android-26;google_apis;x86_64" ;; enciende16k|vacio16k) IMG="system-images;android-35;google_apis_ps16k;x86_64" ;; enciende36) IMG="system-images;android-36;google_apis;x86_64" ;; esac
 R="$S/resumen-$CASO-$APP.txt"; : > "$R"
 case "$APP" in prueba) Q=com.lurveta.nexa; APK="$RUNNER_TEMP/apk/Nexa.apk" ;; *) Q=com.lurveta.nexa.app; APK="$RUNNER_TEMP/apk/Nexa-publica.apk" ;; esac
 dice() { echo "$*" | tee -a "$R"; }
@@ -73,6 +73,10 @@ enciende*)
   dice "  arranques del sistema de este Android: $($ADB logcat -b events -d | grep -c boot_progress_system_run), sus propias caídas: $($ADB logcat -b crash -d | grep -c 'FATAL EXCEPTION IN SYSTEM PROCESS')"
   for k in $(seq 1 30); do [ "$(usa)" -ge 1 ] && break; sleep 2; done; v "$([ "$(usa)" -ge 1 ] && echo 1)" "y oye: el micrófono queda abierto"
   $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | tail -12 | sed 's/^/  /' | cut -c1-200 | tee -a "$R" ;;
+vacio16k)
+  # Control: el mismo Android de 16 KB sin Nexa, el mismo rato y abriendo apps que ya trae. ¿Se cae solo?
+  for k in 1 2 3 4; do $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 15; $ADB shell am start -n com.google.android.youtube/.HomeActivity > /dev/null 2>&1; sleep 15; $ADB shell input keyevent 3; sleep 5; done
+  v 1 "control sin Nexa" ;;
 reabre)
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 25
   dice "al encender: $(aperturas) aperturas, abierto ahora: $(abierto)"
@@ -189,4 +193,5 @@ recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO
 # El registro corto de la escucha que la propia app guarda (sin nada de lo que oye), para entender una falla
 $ADB shell "ls /data/data/$Q/files /data/data/$Q/shared_prefs" > "$S/archivos-$CASO-$APP.txt" 2>/dev/null; for f in $(grep -i 'diario\|oido' "$S/archivos-$CASO-$APP.txt" | tr -d '\r'); do $ADB shell "cat /data/data/$Q/files/$f /data/data/$Q/shared_prefs/$f 2>/dev/null" > "$S/registro-$CASO-$APP-$f.txt"; done
 v "$(grep -q "$Q" "$S/caidas-$CASO-$APP.txt" && echo 0 || echo 1)" "sin caídas"
+dice "  procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) · caídas del propio sistema: $(grep -c 'FATAL EXCEPTION IN SYSTEM PROCESS' "$S/caidas-$CASO-$APP.txt") · programas que se cayeron: $(grep -oE '(Cmdline|Process): [^, ]+' "$S/caidas-$CASO-$APP.txt" | sed 's/.*: //' | sort | uniq -c | tr -s ' ' | tr '\n' ',') · dentro de las bibliotecas de Nexa: $(grep -cE '#[0-9]+ pc .*(libtensorflowlite|liboido_texto|libmlkit|libmediapipe|lurveta)' "$S/caidas-$CASO-$APP.txt")"
 $ADB emu kill > /dev/null 2>&1; exit 0
