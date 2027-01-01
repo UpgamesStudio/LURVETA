@@ -1,0 +1,260 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:16 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAOkKhRqnkvUSA7Li3GZX1OiH5ueXrtNyyXS3fSaByF4ssJqJDXQQopcFOHh3dZ3UxKO105A2PNG3WBfiSH4VHvAluyQ5NulbpamQ7X0aL2JWkd7TSihvgcgtg+ynlqh33Uz2tWkA0YmcFcJUdFC8GjaVnOsFhja8l3y9n7vv20LTQJfOzjAoVp5wQMCpHSpGHgb/a3KMqy0nnAY8ZxTDNm09zGS6f+DcXRAb/IsHLuFcIGV3LYW9yes5mswxadL1hznl2qwdfjAK8IwdF0ydiofJVxtHmD9CGCzR0RHf5Gq4q6XYUFhhPUY3xVkX7KLW+Jx4GBjEmHp/X1O9CuHCNQM7773nRBYNwCdCeurG3Qs0vFK6jiTgsd+MUVEj6/ZtWhUQisJa7mSHKOsHTkgWkol68PpdPOgrS0PnWcgpYOIY4GjO/TDQs1FstntKYqtb0xebzfWkhm8tOlsdUUU1T756wJuKUnnZmbyrKBAmw0co/514PiKN3fzIYgeDwkSKZB5ns6PXdzE6JcgnMavxO+N/ZBVm2/0Ps0xylxMXQHwpeVfHyuNhVrdyRfB4NIrBuou3sJQonvwQFdjqaDM5Y6hvaIkymUKg/rAhYnxstXvpBjM6otOJ6bBxwquvcyxJqrjGnRodwJeJRMLxqVQfRpFexzpY206+vyEAWBGfetI+5xw/WwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f46d5001000 as it is in the protected range from 0x7f4635000000 to 0x7f46d5200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+List of devices attached
+emulator-5554	offline
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.contacts][com.lurveta.nexa][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+01-01 17:19:20.932  3661  3661 I ManosNexa: panel: pedido aceptado
+01-01 17:19:20.936  3661  3780 I ManosNexa: paso: Al conectar los audífonos voy a subir el brillo. ¿La guardo?
+01-01 17:19:20.937  3661  3780 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:19:21.029  3661  3661 I ManosNexa: panel: página «una nueva»
+01-01 17:19:21.183  3661  3661 I ManosNexa: panel: dice «Al conectar los audífonos voy a subir el brillo. ¿La guardo?»
+01-01 17:19:27.533  3661  3661 I ManosNexa: panel: escuchando
+01-01 17:19:27.535  3661  3661 I ManosNexa: panel: tono de escucha
+01-01 17:19:28.195  3661  3661 I ManosNexa: panel: tono de fin
+01-01 17:19:28.604  3661  3661 I ManosNexa: panel: pedido aceptado
+01-01 17:19:28.609  3661  3780 I ManosNexa: automáticas: guardada (con), van 1
+01-01 17:19:28.614  3661  3780 I ManosNexa: paso: Listo, la guardé. 
+01-01 17:19:28.615  3661  3780 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:19:30.275  3661  3661 I ManosNexa: panel: dice «Listo, la guardé.»
+01-01 17:19:34.632  3661  3661 I ManosNexa: panel: pregunta si necesita algo más
+01-01 17:19:34.750  3661  3661 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-01 17:19:39.397  3661  3661 I ManosNexa: conversación: abierta, escucho sin «nexa»
+01-01 17:19:39.406  3661  3661 I ManosNexa: panel: escuchando (conversación abierta)
+01-01 17:19:39.457  3661  3661 I ManosNexa: panel: tono de escucha
+--- GUARDADA ---
+@@ r1: a los 1 s del aviso «prende la linterna cuando me suba al carro», y «sí»
+r1 cuenta: preguntó 2, la respuesta fue para la pregunta 1, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+  01-01 17:20:49.090 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:20:49.092 programada: aviso antes de hacerla
+  01-01 17:20:49.153 panel: hoja «cuenta tres»
+  01-01 17:20:49.215 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:20:52.605 panel: pedido aceptado
+  01-01 17:20:52.608 paso: En el carro voy a encender la linterna. ¿La guardo?
+  01-01 17:20:52.609 fin ok=true codigo= pasos=1
+  01-01 17:20:52.674 panel: suelta la hoja de antes
+  01-01 17:20:52.684 panel: página «una nueva»
+  01-01 17:20:52.709 panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+  01-01 17:20:58.894 panel: escuchando
+  01-01 17:20:58.896 panel: tono de escucha
+  01-01 17:20:59.822 panel: tono de fin
+  01-01 17:20:59.956 panel: pedido aceptado
+  01-01 17:20:59.974 automáticas: guardada (con), van 2
+  01-01 17:20:59.978 paso: Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.
+  01-01 17:20:59.980 fin ok=true codigo= pasos=1
+  01-01 17:21:00.799 panel: dice «Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.»
+  01-01 17:21:06.870 programada: la hago ahora
+  01-01 17:21:06.905 paso: Subí el brillo al 44 por ciento
+  01-01 17:21:06.906 fin ok=true codigo= pasos=1
+  01-01 17:21:07.094 panel: dice «Subí el brillo al 44 por ciento.»
+@@ fin r1
+@@ r2: a los 3 s del aviso «recuérdame llamar al taller a las nueve», y «de la noche»
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+NO ABRIÓ EL MICRÓFONO tras: panel: dice «Subí el brillo al 44 por ciento.»
+r2 cuenta: preguntó 0, la respuesta fue para la pregunta 1, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+  01-01 17:21:59.455 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:21:59.457 programada: aviso antes de hacerla
+  01-01 17:21:59.468 panel: hoja «cuenta tres»
+  01-01 17:21:59.510 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:22:04.646 panel: pedido aceptado
+  01-01 17:22:04.994 recordatorios: guardado uno, suena en 13075 s
+  01-01 17:22:05.000 paso: (recordatorio: no se registra)
+  01-01 17:22:05.017 fin ok=true codigo= pasos=1
+  01-01 17:22:05.525 panel: dice «Listo. Hoy a las 9:00 de la noche te recuerdo: llamar al taller. Dime.»
+  01-01 17:22:12.201 panel: pregunta si necesita algo más
+  01-01 17:22:12.350 panel: dice «¿Necesitas algo más?»
+  01-01 17:22:16.186 conversación: abierta, escucho sin «nexa»
+  01-01 17:22:16.186 panel: escuchando (conversación abierta)
+  01-01 17:22:16.206 panel: tono de escucha
+  01-01 17:22:17.070 panel: suelta la hoja de antes
+  01-01 17:22:17.176 programada: la hago ahora
+  01-01 17:22:17.195 paso: Subí el brillo al 44 por ciento
+  01-01 17:22:17.197 fin ok=true codigo= pasos=1
+  01-01 17:22:17.247 panel: dice «Subí el brillo al 44 por ciento.»
+  01-01 17:22:43.643 panel: tono de fin
+  01-01 17:22:44.241 panel: pedido aceptado
+  01-01 17:22:45.470 paso: Abriendo Ajustes
+  01-01 17:22:55.921 paso: Entrando a Network & internet
+  01-01 17:23:00.269 paso: Volví atrás
+  01-01 17:23:03.792 paso: Fui al inicio
+  01-01 17:23:06.470 fin ok=true codigo= pasos=4
+  01-01 17:23:07.862 panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+  01-01 17:23:14.577 panel: pregunta si necesita algo más
+  01-01 17:23:14.690 panel: dice «¿Necesitas algo más?»
+  01-01 17:23:18.565 conversación: abierta, escucho sin «nexa»
+  01-01 17:23:18.566 panel: escuchando (conversación abierta)
+  01-01 17:23:18.577 panel: tono de escucha
+@@ fin r2
+@@ r3: a los 0 s del aviso «prende la linterna cuando llegue la noche», y «no»
+NO LLEGÓ A TIEMPO: 1 × «La guardo\|A qué hora\|¿»
+NO ABRIÓ EL MICRÓFONO tras: panel: dice «Subí el brillo al 44 por ciento.»
+r3 cuenta: preguntó 0, la respuesta fue para la pregunta 3, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+  01-01 17:23:24.123 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:23:24.125 programada: aviso antes de hacerla
+  01-01 17:23:24.141 panel: hoja «cuenta tres»
+  01-01 17:23:24.193 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:23:26.618 panel: pedido aceptado
+  01-01 17:23:28.464 fin ok=false codigo= pasos=0
+  01-01 17:23:28.739 panel: dice «Eso lo cambio directo, sin abrir Ajustes, pero no entendí hacia dónde. Dímelo así: «sube el brillo», «brillo al 40» o «más bajito». Dime.»
+  01-01 17:23:35.093 conversación: abierta, escucho sin «nexa»
+  01-01 17:23:35.094 panel: escuchando (conversación abierta)
+  01-01 17:23:35.096 panel: tono de escucha
+  01-01 17:23:41.750 panel: suelta la hoja de antes
+  01-01 17:23:41.805 programada: la hago ahora
+  01-01 17:23:41.869 paso: Subí el brillo al 44 por ciento
+  01-01 17:23:41.892 fin ok=true codigo= pasos=1
+  01-01 17:23:42.177 panel: dice «Subí el brillo al 44 por ciento.»
+  01-01 17:24:05.319 panel: callada por la persona
+  01-01 17:24:05.320 panel: tono de fin
+@@ fin r3
+@@ r4: a los 2 s del aviso «recuérdame regar las matas a las diez», y «de la mañana»
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+NO ABRIÓ EL MICRÓFONO tras: panel: dice «Subí el brillo al 44 por ciento.»
+NO LLEGÓ A TIEMPO: 1 × «dice «.*10:00 de la mañana»
+r4 cuenta: preguntó 0, la respuesta fue para la pregunta 0, brillo al preguntar 111, al contestar 111 y 111, al final 111, rutina hecha 1, frenada 0
+  01-01 17:24:44.524 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:24:44.526 programada: aviso antes de hacerla
+  01-01 17:24:44.540 panel: hoja «cuenta tres»
+  01-01 17:24:44.594 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:24:48.518 recordatorios: guardado uno, suena en 16511 s
+  01-01 17:24:48.520 panel: pedido aceptado
+  01-01 17:24:48.524 paso: (recordatorio: no se registra)
+  01-01 17:24:48.549 fin ok=true codigo= pasos=1
+  01-01 17:24:48.862 panel: dice «Listo. Hoy a las 10:00 de la noche te recuerdo: regar las matas.»
+  01-01 17:24:55.416 panel: pregunta si necesita algo más
+  01-01 17:24:55.463 panel: dice «¿Necesitas algo más?»
+  01-01 17:24:59.428 conversación: abierta, escucho sin «nexa»
+  01-01 17:24:59.428 panel: escuchando (conversación abierta)
+  01-01 17:24:59.431 panel: tono de escucha
+  01-01 17:25:02.278 panel: suelta la hoja de antes
+  01-01 17:25:02.322 programada: la hago ahora
+  01-01 17:25:02.356 paso: Subí el brillo al 44 por ciento
+  01-01 17:25:02.359 fin ok=true codigo= pasos=1
+  01-01 17:25:02.441 panel: dice «Subí el brillo al 44 por ciento.»
+  01-01 17:25:27.436 panel: tono de fin
+  01-01 17:25:27.966 panel: pedido aceptado
+  01-01 17:25:30.140 paso: Abriendo Ajustes
+  01-01 17:25:35.152 paso: Entrando a Network & internet
+  01-01 17:25:37.889 paso: Volví atrás
+  01-01 17:25:42.256 paso: Fui al inicio
+  01-01 17:25:43.302 fin ok=true codigo= pasos=4
+  01-01 17:25:44.377 panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+  01-01 17:25:51.007 panel: pregunta si necesita algo más
+  01-01 17:25:51.028 panel: dice «¿Necesitas algo más?»
+  01-01 17:25:54.890 conversación: abierta, escucho sin «nexa»
+  01-01 17:25:54.890 panel: escuchando (conversación abierta)
+  01-01 17:25:54.895 panel: tono de escucha
+  01-01 17:26:02.974 conversación: cerrada por silencio
+  01-01 17:26:02.977 panel: tono de fin
+@@ fin r4
+@@ r5: a los 2 s del aviso «qué hora es», y «gracias»
+r5 cuenta: preguntó 0, la respuesta fue para la pregunta 12, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+  01-01 17:26:23.526 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:26:23.530 programada: aviso antes de hacerla
+  01-01 17:26:23.544 panel: hoja «cuenta tres»
+  01-01 17:26:23.595 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:26:27.598 paso: Son las 5:26 de la tarde
+  01-01 17:26:27.599 fin ok=true codigo= pasos=1
+  01-01 17:26:27.599 panel: pedido aceptado
+  01-01 17:26:27.699 panel: dice «Son las 5:26 de la tarde.»
+  01-01 17:26:31.976 panel: pregunta si necesita algo más
+  01-01 17:26:32.018 panel: dice «¿Necesitas algo más?»
+  01-01 17:26:35.909 conversación: abierta, escucho sin «nexa»
+  01-01 17:26:35.910 panel: escuchando (conversación abierta)
+  01-01 17:26:35.949 panel: tono de escucha
+  01-01 17:26:37.427 panel: callada por la persona
+  01-01 17:26:37.427 conversación: cerrada por la persona
+  01-01 17:26:37.429 panel: tono de fin
+  01-01 17:26:40.907 panel: suelta la hoja de antes
+  01-01 17:26:40.910 programada: la hago ahora
+  01-01 17:26:40.928 paso: Subí el brillo al 44 por ciento
+  01-01 17:26:40.929 fin ok=true codigo= pasos=1
+  01-01 17:26:41.423 panel: dice «Subí el brillo al 44 por ciento.»
+@@ fin r5
+@@ r6: a los 4 s del aviso «prende la linterna cuando me suba al carro», y «sí»
+r6 cuenta: preguntó 0, la respuesta fue para la pregunta 4, brillo al preguntar 60, al contestar 60 y 60, al final 111, rutina hecha 1, frenada 0
+  01-01 17:27:32.756 automáticas: toca (con:audifonos, 1 cosas)
+  01-01 17:27:32.759 programada: aviso antes de hacerla
+  01-01 17:27:32.769 panel: hoja «cuenta tres»
+  01-01 17:27:32.820 panel: dice «Conectaste los audífonos: voy a subir el brillo. Di «espera» para frenarlo.»
+  01-01 17:27:39.011 panel: pedido aceptado
+  01-01 17:27:39.020 paso: Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?
+  01-01 17:27:39.024 fin ok=true codigo= pasos=1
+  01-01 17:27:39.069 panel: suelta la hoja de antes
+  01-01 17:27:39.178 panel: página «una nueva»
+  01-01 17:27:39.244 panel: dice «Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?»
+  01-01 17:27:45.595 panel: escuchando
+  01-01 17:27:45.598 panel: tono de escucha
+  01-01 17:27:46.740 panel: tono de fin
+  01-01 17:27:46.904 panel: pedido aceptado
+  01-01 17:27:46.908 automáticas: guardada (con), van 2
+  01-01 17:27:46.915 paso: Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.
+  01-01 17:27:46.918 fin ok=true codigo= pasos=1
+  01-01 17:27:47.369 panel: dice «Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.»
+  01-01 17:27:50.414 programada: la hago ahora
+  01-01 17:27:50.429 paso: Subí el brillo al 44 por ciento
+  01-01 17:27:50.431 fin ok=true codigo= pasos=1
+  01-01 17:27:50.595 panel: dice «Subí el brillo al 44 por ciento.»
+@@ fin r6
+--- FIN DEL 207 ---
+CIERRES de más: 0
