@@ -161,6 +161,18 @@ fs.mkdirSync(CAP, { recursive: true });
         c.prueba('móvil: el editor usa 16px (sin zoom al escribir)', await m.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ac-editor')).fontSize) >= 16));
         await m.screenshot({ path: path.join(CAP, '09-movil-editor.png') });
 
+        c.seccion('Tutor: la respuesta de ayuda sale en su tarjeta');
+        const tu = await ctx.newPage(); tu.on('pageerror', e => errores.push('tutor: ' + e.message));
+        await tu.goto(`${A}?c=python-professional&s=m01s01`); await tu.waitForSelector('.ac-banco-tabs [data-t=nexus]', { state: 'attached', timeout: 10000 });
+        await tu.evaluate(() => document.querySelector('.ac-banco-tabs [data-t=nexus]').click()); await tu.fill('#ac-nx-q', 'me quiero morir'); await tu.press('#ac-nx-q', 'Enter');
+        await tu.waitForSelector('#lva', { timeout: 10000 }).catch(() => {});
+        c.prueba('tarjeta con los números, y nada de lo escrito en el tutor', /¿Estás en peligro ahora mismo\?/.test(await tu.textContent('#lva .lva-texto')) && (await tu.$$('#lva .lva-num')).length === 2 && !/quiero morir/.test(await tu.textContent('.ac-nexus-msgs')));
+        await tu.fill('#lva input', 'sí'); await tu.press('#lva input', 'Enter'); await tu.waitForTimeout(900);
+        c.prueba('sigue el caso con el servidor', /¿Pongo el 123 en el marcador\?/.test(await tu.textContent('#lva .lva-texto')));
+        await tu.keyboard.press('Escape'); await tu.waitForTimeout(500);
+        c.prueba('Escape la cierra y la sesión sigue abierta', !(await tu.$('#lva')) && !!(await tu.$('.ac-nexus-form')));
+        await tu.close();
+
         c.seccion('Panel administrativo');
         const ad = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
         ad.on('pageerror', e => errores.push('admin: ' + e.message));

@@ -34,24 +34,37 @@
 'use strict';
 
 const llm = require('../modulos/nexus/llm');
+const Agotada = require('../modulos/nexus/iaAgotada');
 const dueno = require('../modulos/dueno');
 const Limites = require('../modulos/limites');
+const Bolsa = require('../modulos/nexus/bolsa');
 const Vetadas = require('../modulos/nexus/vetadas');
+const PlanApp = require('../modulos/nexus/planApp');
+const Secretos = require('../modulos/nexus/secretos');
+const Grupos = require('../modulos/nexus/grupos');
+const Frases = require('../modulos/nexus/ayudaFrases'), Ayuda = require('../modulos/nexus/ayuda');
+/** Un recado sobre quien habla se manda igual, nunca se frena: la respuesta de siempre lleva además la tarjeta. */
+const conTarjeta = (req, res) => { req.esAyuda = true; const json = res.json.bind(res), ayuda = Ayuda.soloTarjeta(req.body); res.json = b => json({ ...b, ayuda }); };
 
 const ACCIONES = ['abrir_app', 'tocar', 'escribir', 'enviar', 'deslizar', 'atras', 'inicio', 'recientes', 'notificaciones', 'esperar', 'fin', 'preguntar'];
 const DIRECCIONES = ['abajo', 'arriba', 'izquierda', 'derecha'];
 const TOPE_DIA = 3000;   // por cuenta: decenas de tareas largas al día; ningún uso normal llega
+// En la app pública, contra abusos: por cuenta y día de Colombia. NEXA_MANOS_DIA lo cambia sin tocar código
+const TOPE_DIA_PUBLICA = Math.max(100, parseInt(process.env.NEXA_MANOS_DIA, 10) || 1000);
 const MAX_NODOS = 300, MAX_TEXTO = 160, MAX_PASOS = 40;
 const corta = (s, n) => { s = String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const entero = (v, min, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : undefined; };
 
 /** Limpia lo que manda la app: solo los campos del contrato, con sus tamaños. */
 function limpiarPantalla(p = {}) {
-    const nodos = (Array.isArray(p.nodos) ? p.nodos : []).slice(0, MAX_NODOS).map((n, k) => {
+    const crudos = (Array.isArray(p.nodos) ? p.nodos : []).slice(0, MAX_NODOS);
+    // Segunda barrera (la app ya lo tapa): un código o una clave a la vista no llega al modelo
+    const codigos = Secretos.codigos(crudos.map(n => `${n?.p ? '' : corta(n?.t, MAX_TEXTO)} | ${corta(n?.d, MAX_TEXTO)}`).join(' | ')), limpio = t => Secretos.tapar(corta(t, MAX_TEXTO), codigos);
+    const nodos = crudos.map((n, k) => {
         const o = { i: entero(n?.i, 0, 9999) ?? k };
         if (n?.c) o.c = corta(n.c, 30);
-        if (n?.t && !n?.p) o.t = corta(n.t, MAX_TEXTO);   // un campo de contraseña nunca lleva texto
-        if (n?.d) o.d = corta(n.d, MAX_TEXTO);
+        if (n?.t && !n?.p) o.t = limpio(n.t);   // un campo de contraseña nunca lleva texto
+        if (n?.d) o.d = limpio(n.d);
         for (const f of ['k', 'e', 's', 'm', 'p']) if (n?.[f]) o[f] = 1;
         if (Array.isArray(n?.r) && n.r.length === 4) o.r = n.r.map(x => entero(x, -10000, 20000) ?? 0);
         return o;
@@ -187,12 +200,10 @@ async function prepararPublicacion({ orden, archivo, conToken = false }) {
 }
 
 function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
-    async function esDueno(usuario) {
-        const correos = dueno.correos();
-        if (!correos.length) return false;
-        const u = await Usuario.findOne({ usuario }).select('email').lean().catch(() => null);
-        return !!u?.email && correos.includes(String(u.email).trim().toLowerCase());
-    }
+    const esDueno = usuario => dueno.es(Usuario, usuario);
+    // Quién puede usar la app y qué trae su plan de Lurveta (modulos/nexus/planApp.js). Se abre al público con NEXA_PUBLICA=1.
+    const cuenta = usuario => Usuario.findOne({ usuario }).select(PlanApp.CAMPOS).lean();
+    const permisos = PlanApp.permisos({ esDueno, cuenta, logger });
     const soloDueno = async (req, res, next) => (await esDueno(req.usuario)) ? next() : res.status(403).json({ ok: false, error: 'Por ahora solo la cuenta del dueño de Lurveta puede usar esto.' });
     // 7. Versiones de la app (0.6.7): consultar, descargar, publicar y la mínima (modulos/nexus/versionApp.js). Solo el dueño.
     if (versionApp) versionApp.registrar(app, { verificarToken, soloDueno });
@@ -201,80 +212,120 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
     // despliegue ni se reparte entre copias del servidor. true = ya no quedan.
     const tope = async usuario => !(await Limites.permitir(`nexa-manos:${usuario}`, [[Limites.MIN, 30], [Limites.DIA, TOPE_DIA]]));
 
+    const TOPE_AYUDA = 'Hoy ya te ayudé muchísimas veces con esto y tengo un tope diario para evitar abusos. Mañana vuelvo a poder.';
+    /** Plan, manos y redactar en la app pública: además, un tope del día aparte. Contesta y devuelve true si ya no quedan. */
+    const sinCupo = async (req, res, texto = 'Vas muy rápido. Espera un momento.') => {
+        if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: texto }), true;
+        if (req.nexa?.sinLimites || req.nexa?.canal !== 'publica' || req.esAyuda) return false;   // un recado de ayuda no gasta ni se frena por los topes del día
+        await Grupos.cuenta(req, { Usuario, logger });   // solo suma lo que gaste: la asistencia no se frena
+        if (Bolsa.activa() && await Bolsa.abrir(req, await cuenta(req.usuario), { logger })) return false;   // «Tu uso de Nexa»: se cierra en el `finally` de cada ruta
+        if (Bolsa.activa()) return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
+        if (await Limites.permitir(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]])) return false;
+        return res.status(429).json({ ok: false, code: 'ASISTENCIA_TOPE', error: TOPE_AYUDA }), true;
+    };
+
+    /** La IA de Lurveta se quedó sin cupo: se dice claro, y lo contado para los topes del día vuelve. */
+    const iaAgotada = async (req, res, limite) => {
+        await Limites.devolver(`nexa-manos:${req.usuario}`, [[Limites.DIA, TOPE_DIA]]);
+        if (!Bolsa.activa() && !req.nexa?.sinLimites && !req.esAyuda && req.nexa?.canal === 'publica') await Limites.devolver(`nexa-manos-publica:${req.usuario}`, [[Limites.DIA, TOPE_DIA_PUBLICA, 5 * 3600e3]]);
+        return res.status(429).json(Agotada.cuerpo(limite, 'telefono'));
+    };
+
     // ── POST /nexus/plan: la frase entera → plan de acciones directas (contrato en apps/nexa-android). Solo el dueño en la
     // fase de prueba. No descuenta del cupo del chat (es enrutamiento, como /nexus/manos). La frase nunca va a los registros.
-    app.post('/nexus/plan', verificarToken, async (req, res) => {
+    app.post('/nexus/plan', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            // La respuesta de ayuda no se piensa con IA ni gasta: la app sigue por /nexus/chat, que la contesta
+            const ayuda = Frases.reconocer(req.body?.frase);
+            if (ayuda?.recado) conTarjeta(req, res);
+            else if (ayuda) return res.json({ ok: true, pasos: [], pregunta: null, charla: true, improvisar: false, ms: 0 });
+            if (await sinCupo(req, res)) return;
             const b = req.body || {};
             const frase = corta(b.frase, 500);
             if (!frase) return res.status(400).json({ ok: false, error: 'Falta la frase' });
             if (!llm.disponible()) return res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });
             const r = await Plan.planear({ frase, contexto: b.contexto, acciones: b.acciones, version: b.version });
+            if (!r.charla) Bolsa.anotar(req, r.modelo, r.uso);   // si era para conversar, lo que cuenta es la conversación
+            const agotada = r.improvisar && !r.modelo && llm.sinCupo({ rapido: true });
+            if (agotada) return await iaAgotada(req, res, agotada);
             logger.info(`[nexa plan] @${req.usuario} ${r.charla ? 'charla' : r.improvisar ? 'improvisar' : r.pregunta ? 'pregunta' : r.pasos.map(p => p.tipo).join('+')} en ${r.ms} ms`);
             res.json({ ok: true, pasos: r.pasos, pregunta: r.pregunta, charla: r.charla, improvisar: r.improvisar, ms: r.ms });
         } catch (e) {
             logger.error(`[nexa plan] ${e.message}`);
             res.json({ ok: true, pasos: [], pregunta: null, charla: false, improvisar: true });   // la app sigue con su camino de siempre
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
     // Pulir un recado dudoso que dictó el dueño (app 0.6). Solo lo que él dijo; si no queda bien, ok:false y la app pregunta.
-    app.post('/nexus/redactar', verificarToken, async (req, res) => {
+    app.post('/nexus/redactar', verificarToken, permisos.app(), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora esto es solo para la cuenta del dueño de Lurveta.' });
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
+            if (Frases.reconocer(req.body?.dicho)?.caso === 'propia') conTarjeta(req, res);
+            if (await sinCupo(req, res)) return;
             const v = Redactar.validar(req.body || {});
             if (!v) return res.status(400).json({ ok: false, error: 'Falta lo que dijiste' });
             if (!llm.disponible()) return res.json({ ok: false, code: 'NO_REDACTADO' });
             const t0 = Date.now();
             const r = await Redactar.redactar(v);
+            if (r) Bolsa.anotar(req, r.modelo, r.uso);
             logger.info(`[nexa redactar] @${req.usuario} ${r ? 'listo' : 'sin texto'} en ${Date.now() - t0} ms`);   // nunca el recado
             res.json(r ? { ok: true, texto: r.texto } : { ok: false, code: 'NO_REDACTADO' });
         } catch (e) {
             logger.error(`[nexa redactar] ${e.message}`);
             res.json({ ok: false, code: 'NO_REDACTADO' });
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
-    // ── 6. «Contesto por ti» ──
-    app.post('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+    // ── El plan de la cuenta y lo que trae (la app solo muestra lo que ya funciona) ──
+    app.get('/nexus/app/plan', verificarToken, permisos.app(), async (req, res) => {
+        try {
+            const u = await cuenta(req.usuario);
+            if (!u) return res.status(404).json({ ok: false, error: 'Cuenta no encontrada' });
+            const alSubir = await require('../modulos/nexus/bolsa').alSubir(req.usuario, u);
+            res.json({ ok: true, ...PlanApp.publico(u), sinLimites: req.nexa.sinLimites, ...PlanApp.beta(), ...(alSubir ? { alSubir } : {}) });
+        } catch (e) { logger.error(`[nexa plan] ${e.message}`); res.status(503).json({ ok: false, code: 'PLAN_NO_DISPONIBLE', error: 'No pude leer tu plan ahora.' }); }
+    });
+
+    // ── 6. «Contesto por ti»: comodidad de Premium. Apagarlo nunca pide plan (si vence, la persona lo puede apagar) ──
+    const contesto = permisos.con('contesto'), entrar = permisos.app();
+    const conContesto = (req, res, next) => (req.body?.encendida === false ? entrar : contesto)(req, res, next);
+    app.post('/nexus/ausencia', verificarToken, conContesto, async (req, res) => {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
-            const r = await Ausencia.poner(req.usuario, req.body || {});
+            // El trato por persona viene con Avanzado; sin él, «Contesto por ti» sigue igual que siempre
+            const pide = req.body?.fino === true || (Array.isArray(req.body?.tratos) && req.body.tratos.length > 0);
+            const fino = pide && (req.nexa.sinLimites || PlanApp.puede(await cuenta(req.usuario), 'contesto_fino').ok);
+            const r = await Ausencia.poner(req.usuario, req.body || {}, { dueno: req.nexa.sinLimites, fino });
             if (r.ok === false) return res.status(r.status || 400).json(r);
             logger.info(`[nexa ausencia] @${req.usuario} ${r.encendida ? `encendida (${Object.keys(r.canales).filter(c => r.canales[c]).join(', ')})` : 'apagada'}`);
             res.json(r);
         } catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude cambiarlo ahora. Inténtalo otra vez.' }); }
     });
-    app.get('/nexus/ausencia', verificarToken, soloDueno, async (req, res) => {
+    app.get('/nexus/ausencia', verificarToken, permisos.app(), async (req, res) => {
         try { res.json(await Ausencia.estado(req.usuario)); }
         catch (e) { logger.error(`[nexa ausencia] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude leerlo ahora.' }); }
     });
-    app.get('/nexus/ausencia/resumen', verificarToken, soloDueno, (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
-    app.post('/nexus/atender', verificarToken, soloDueno, async (req, res) => {
+    app.get('/nexus/ausencia/resumen', verificarToken, permisos.app(), (req, res) => res.json({ ok: true, personas: Ausencia.entregarResumen(req.usuario) }));
+    app.post('/nexus/atender', verificarToken, permisos.con('contesto'), async (req, res) => {
         try {
             if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento.' });
             const b = req.body || {};
             if (b.canal !== 'business') return res.status(400).json({ ok: false, code: 'CANAL', error: 'Por ahora solo contesto WhatsApp Business desde el teléfono.' });
             const a = await Ausencia.encendida(req.usuario, 'business');
             if (!a) return res.status(409).json({ ok: false, code: 'APAGADA', error: '«Contesto por ti» está apagado para Business.' });
-            const v = Atender.validar({ ...b, dueno: b.dueno || a.nombre });
+            const v = Atender.validar({ ...b, trato: a.fino ? b.trato : null, dueno: b.dueno || a.nombre, neutro: !req.nexa.sinLimites });
             if (!v) return res.status(400).json({ ok: false, error: 'Falta la conversación, y lo último tiene que ser de la otra persona.' });
             const t0 = Date.now();
             const r = await Atender.atender(v);
             if (r.respuesta && !(await Limites.permitir(`nexa-ausencia:${req.usuario}`, [[Limites.HORA, Ausencia.POR_HORA]])))
-                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA' });
+                return res.json({ ok: true, respuesta: null, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: true, code: 'TOPE_HORA', ...(r.ayuda ? { ayuda: true } : {}) });
             logger.info(`[nexa atender] business ${r.respuesta ? 'contestó' : 'sin respuesta'} en ${Date.now() - t0} ms`);   // nunca lo que dicen
-            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin });
+            res.json({ ok: true, respuesta: r.respuesta, urgente: r.urgente, motivo: r.motivo, resumen: r.resumen, fin: r.fin, ...(r.aviso && !r.urgente ? { aviso: true } : {}), ...(r.ayuda ? { ayuda: true } : {}) });
         } catch (e) { logger.error(`[nexa atender] ${e.message}`); res.status(500).json({ ok: false, error: 'No pude contestar ahora.' }); }
     });
 
-    app.post('/nexus/manos', verificarToken, async (req, res) => {
+    app.post('/nexus/manos', verificarToken, permisos.app('Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.'), async (req, res) => {
         try {
-            if (process.env.NEXA_MANOS_TODOS !== '1' && !(await esDueno(req.usuario))) return res.status(403).json({ ok: false, error: 'Por ahora las manos de Nexa son solo para la cuenta del dueño de Lurveta.' });
-            if (await tope(req.usuario)) return res.status(429).json({ ok: false, error: 'Vas muy rápido. Espera un momento y sigue.' });
+            if (await sinCupo(req, res, 'Vas muy rápido. Espera un momento y sigue.')) return;
             const b = req.body || {};
             const tarea = corta(b.tarea, 500);
             const paso = entero(b.paso, 0, 999) ?? 0;
@@ -290,16 +341,18 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
             const directas = new Set((Array.isArray(b.acciones) ? b.acciones : []).filter(t => DIRECTAS_MANOS.includes(t)));
             const extra = directas.size ? `\nACCIONES DIRECTAS (prefiérelas a tocar o a abrir Ajustes cuando sirvan): ${[...directas].join(', ')}. Datos: buscar{texto,donde?}, elegir{n}, video{texto,app?}, musica{texto?,app?}, media{tecla}, chat{contacto,app?} (no envía), brillo/volumen{nivel|direccion}, bloquear, linterna{estado}, ajuste{cual,estado}, alarma{hora,minuto}, temporizador{segundos}, info{que}, pantalla{modo}.` : '';
             const usuarioMsg = `TAREA: ${tarea}\nPASO: ${paso + 1} de ${MAX_PASOS}\nHECHO: ${JSON.stringify(historial)}\n${visibles.length ? `APPS INSTALADAS: ${JSON.stringify(visibles)}\n` : ''}PANTALLA (${pantalla.paquete || 'desconocida'}): ${JSON.stringify(pantalla.nodos).slice(0, 24000)}`;
-            let accion = null, ultimo = null;
+            let accion = null, ultimo = null, agotada = null;
             for (let intento = 0; intento < 2 && !accion; intento++) {
                 const msgs = [{ role: 'system', content: SISTEMA + extra }, { role: 'user', content: usuarioMsg }];
                 if (ultimo) msgs.push({ role: 'assistant', content: ultimo }, { role: 'user', content: 'Esa acción no es válida para esta pantalla (índice que no existe, tipo desconocido o falta un dato). Da otra.' });
                 const r = await llm.completar({ mensajes: msgs, json: true, maxTokens: 300, temperatura: 0.1, rapido: true, timeout: 15000 });
-                if (!r) break;
+                if (!r) { agotada = llm.sinCupo({ rapido: true }); break; }
+                Bolsa.anotar(req, r.modelo, r.uso);
                 ultimo = r.mensaje.content || '';
                 const o = llm.parsearJSON(ultimo);
                 accion = validarAccion(o?.accion || o, pantalla, apps, directas);
             }
+            if (!accion && agotada) return await iaAgotada(req, res, agotada);
             if (!accion) return res.json({ ok: true, accion: { tipo: 'preguntar', mensaje: NO_ENCONTRE, atascado: true } });
             if (Vetadas.accionVetada(accion, pantalla, apps)) accion = { tipo: 'fin', mensaje: Vetadas.AVISO, vetada: true };
             // Nunca devolver a la persona una pregunta sobre rutas de menús o qué tocar: es trabajo de Nexa.
@@ -309,7 +362,7 @@ function registrar(app, { verificarToken, Usuario, logger, versionApp }) {
         } catch (e) {
             logger.error(`[nexa manos] ${e.message}`);
             res.status(500).json({ ok: false, error: 'Nexa no pudo decidir el siguiente paso' });
-        }
+        } finally { await Bolsa.cerrar(req, logger); }
     });
 
     // ── Leer GitHub y preparar una publicación desde una orden (solo el dueño en la fase de prueba) ──

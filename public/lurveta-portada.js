@@ -22,25 +22,31 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; intentar(); }).observe(arte);
 })();
 
-/* Lurveta · Portada: video de presentación, en bucle. No se descarga hasta que asoma en pantalla. El sonido suena solo con
-   el video a la vista: entra y sale con una rampa y se calla al salir o al cambiar de pestaña. Los navegadores no dejan
+/* Lurveta · Portada: videos de presentación (#lp-video y #lp-video2), en bucle y solo en WebM: donde no se pueda, queda la imagen.
+   Ninguno se descarga hasta que asoma en pantalla. El sonido suena solo con el video a la vista, y nunca los dos a la vez: entra y sale con una rampa y se calla al salir o al cambiar de pestaña. Los navegadores no dejan
    sonar hasta que la persona toca la página: se intenta y, si lo bloquean, entra con el primer toque en cualquier parte
-   (ese toque hace además lo suyo). Tocar el video lo silencia o le devuelve el sonido.
+   (ese toque hace además lo suyo). Tocar un video silencia los dos o les devuelve el sonido.
    Con «reducir movimiento», ahorro de datos o conexión lenta no arranca solo: tocarlo lo reproduce y lo pausa. */
 (() => {
   'use strict';
-  const v = document.getElementById('lp-video'), caja = v && v.closest('.v3l-pres-video');
-  if (!v || !caja || typeof v.play !== 'function' || !('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return;
+  const todos = [];   // un puesto por video: { v, parte, aplicar }
+  let silenciado = false, puede = true;   // valen para los dos: quien silencia uno no quiere que el otro suene al bajar
+  document.querySelectorAll('.v3l-pres-marco video').forEach(v => {
+  const caja = v.closest('.v3l-pres-video'), fuente = v.querySelector('source');
+  if (!caja || !fuente || typeof v.play !== 'function') return;
+  if (!v.canPlayType(fuente.type)) { v.controls = false; v.hidden = true; return; }   // sin WebM: la imagen fija, sin botones
+  const yo = { v, parte: 0 }; todos.push(yo);   // parte: cuánto del video se ve (0 a 1)
   const toque = caja.querySelector('.v3l-pres-toque'), enlace = caja.querySelector('.v3l-pres-enlace');
   const red = navigator.connection || {};
   const solo = !matchMedia('(prefers-reduced-motion: reduce)').matches && !red.saveData && !/(^|-)2g$/.test(red.effectiveType || '');
   const RAMPA = 700;
-  let quiere = solo, silenciado = false, parte = 0, puede = true, probando = false, paso = 0;   // parte: cuánto del video se ve (0 a 1)
+  let quiere = solo, probando = false, paso = 0, roto = false;
   v.controls = false; v.muted = true; toque.hidden = false; caja.classList.add('v3l-pres-listo');
   v.volume = 0; const conVolumen = v.volume === 0;   // el iPhone no deja cambiar el volumen: allí el sonido entra y sale sin rampa
   if (!conVolumen) v.volume = 1;
-  const seVe = () => quiere && !document.hidden && parte >= .15;
-  const seOye = () => seVe() && !silenciado && parte >= .5;
+  const seVe = () => quiere && !roto && !document.hidden && yo.parte >= .15;
+  const seOye = () => seVe() && !silenciado && yo.parte >= .5 && !todos.some(o => o !== yo && (o.parte > yo.parte || (o.parte === yo.parte && todos.indexOf(o) < todos.indexOf(yo))));   // si se ven los dos, suena el que más se ve
   const pintar = () => {
     caja.classList.toggle('v3l-parado', !quiere);
     toque.setAttribute('aria-label', !quiere ? 'Reproducir el video con sonido' : !solo ? 'Pausar el video' : v.muted || silenciado ? 'Activar el sonido del video' : 'Silenciar el video');
@@ -59,15 +65,16 @@
   const reproducir = () => { const mudo = v.muted, r = v.play(); if (r && r.catch) r.catch(e => { if (mudo && !probando && e && e.name === 'NotAllowedError') { quiere = false; pintar(); } }); };   // ni sin sonido (p. ej. ahorro de batería): queda la imagen con el botón
   const sonar = () => {
     if (probando) return;
+    todos.forEach(o => { if (o !== yo && !o.v.muted) o.v.muted = true; });   // el otro venía bajando el volumen: se calla ya
     if (!v.muted) return rampa(1);
     if (!puede || v.paused || v.readyState < 3) return;   // se intenta con el video ya andando (el evento «playing» vuelve a pasar por aquí)
     probando = true; if (conVolumen) v.volume = 0;
     v.muted = false;
     const fin = bien => { probando = false; if (!bien) { puede = false; v.muted = true; } aplicar(); };   // bloqueado: sigue sin sonido hasta el próximo toque
-    Promise.resolve(v.play()).then(() => fin(!v.paused && !v.muted), () => fin(false));
+    Promise.resolve(v.play()).then(() => fin(!v.paused && (!v.muted || !seOye())), () => fin(false));
   };
   const aplicar = () => {
-    if (probando) return;
+    if (probando || roto) return;
     pintar();
     if (seVe()) { if (v.paused) reproducir(); if (seOye()) sonar(); else if (!v.muted) rampa(0); return; }
     if (document.hidden || v.muted || v.paused || !v.volume) { cancelAnimationFrame(paso); if (conVolumen) v.volume = 0; if (!v.paused) v.pause(); }
@@ -76,7 +83,7 @@
   toque.addEventListener('click', () => {
     puede = true;
     if (!quiere) { quiere = true; silenciado = false; } else if (!solo) quiere = false; else silenciado = !silenciado && !v.muted;
-    aplicar();
+    todos.forEach(o => o.aplicar());
   });
   // Primer toque, clic o tecla en cualquier parte: ya se puede sonar. No frena el toque; los del propio video los atiende su botón.
   const permiso = e => {
@@ -87,14 +94,17 @@
   v.addEventListener('playing', () => { caja.classList.add('v3l-en-video'); aplicar(); });
   // Lo pausó el navegador, no nosotros (bloqueo tardío del sonido, una llamada…): sigue andando en silencio hasta el próximo toque
   v.addEventListener('pause', () => { if (seVe() && !probando && !v.muted) { puede = false; cancelAnimationFrame(paso); v.muted = true; aplicar(); } });
-  v.addEventListener('timeupdate', () => { enlace.hidden = !(v.currentTime > 44.6 && v.currentTime < 47.6); });   // al volver a empezar deja de poderse tocar
+  if (enlace) v.addEventListener('timeupdate', () => { enlace.hidden = !(v.currentTime > 42.2); });   // el botón dibujado al final; al volver a empezar deja de poderse tocar
+  fuente.addEventListener('error', () => { roto = true; v.hidden = true; toque.hidden = true; caja.classList.remove('v3l-pres-listo', 'v3l-en-video', 'v3l-parado'); });   // no se pudo abrir: queda la imagen
+  yo.aplicar = aplicar;
   document.addEventListener('visibilitychange', aplicar);
   new IntersectionObserver(e => {
-    parte = e[e.length - 1].intersectionRatio;
-    if (parte > 0 && solo) v.preload = 'auto';   // empieza a bajar al asomar: la sección queda justo debajo de la portada y con más margen lo bajaría todo el mundo
-    aplicar();
-  }, { threshold: [0, .01, .15, .5] }).observe(caja.querySelector('.v3l-pres-marco'));
+    yo.parte = e[e.length - 1].intersectionRatio;
+    if (yo.parte > 0 && solo) v.preload = 'auto';   // empieza a bajar al asomar: la sección queda justo debajo de la portada y con más margen lo bajaría todo el mundo
+    todos.forEach(o => o.aplicar());
+  }, { threshold: [0, .01, .15, .5, .75, 1] }).observe(caja.querySelector('.v3l-pres-marco'));
   pintar();
+  });
 })();
 
 /* Lurveta · Portada: la tira «Proyectos reales» muestra los más descargados del catálogo.

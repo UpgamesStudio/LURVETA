@@ -113,7 +113,10 @@ const MOTORES_WEB = [
             const df = { semana: 'w', mes: 'm', año: 'y' }[o.periodo]; if (df) p.set('df', df);
             const r = await pedir(f, `https://html.duckduckgo.com/html/?${p}`);
             if (!r.ok) throw new Error(`DuckDuckGo HTTP ${r.status}`);
-            return parsearDuckDuckGo(await r.text()).slice(0, o.n);
+            const html = await r.text(), l = parsearDuckDuckGo(html);
+            // Cuando desconfía contesta 202 con una comprobación en vez de resultados: eso no es «no hay nada»
+            if (!l.length && (r.status === 202 || /anomaly|challenge-form/i.test(html))) throw new Error('DuckDuckGo pidió una comprobación');
+            return l.slice(0, o.n);
         },
     },
 ];
@@ -422,4 +425,7 @@ const estado = () => ({
     sugerencia: !process.env.SERPER_API_KEY && !process.env.BRAVE_SEARCH_API_KEY ? 'Configura SERPER_API_KEY (o BRAVE_SEARCH_API_KEY) en Railway para buscar con Google en TikTok, Facebook e Instagram. Sin clave se usa DuckDuckGo, que trae menos resultados de redes.' : null,
 });
 
-module.exports = { buscar, estado, FUENTES, PERIODOS, parsearDuckDuckGo, parsearYouTube, limpiarUrl, fuenteDe, consultasPorReglas, coincidenciaUpGames, palabras, _cache: cache, _catalogo: () => catalogo };
+/** Solo resultados de la web, sin redes ni catálogo: lo usa la casa de Nexa. */
+const buscarEnWeb = async (q, f = fetch) => (await buscarWeb(f, q, { n: 12, idioma: 'es', periodo: 'todo' })).items;
+
+module.exports = { buscar, buscarEnWeb, estado, FUENTES, PERIODOS, parsearDuckDuckGo, parsearYouTube, limpiarUrl, fuenteDe, consultasPorReglas, coincidenciaUpGames, palabras, _cache: cache, _catalogo: () => catalogo };

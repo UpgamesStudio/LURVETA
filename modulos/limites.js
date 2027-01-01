@@ -31,9 +31,9 @@ const balde = (clave, ventanaMs, ahora = Date.now(), desfase = 0) => {
     return { id: `${clave}|${ventanaMs}${desfase ? '+' + desfase : ''}|${b}`, expira: new Date((b + 2) * ventanaMs + desfase), reinicio: new Date((b + 1) * ventanaMs + desfase) };
 };
 
-/** Suma 1 al contador y devuelve el total de la ventana actual. */
-async function sumar(clave, ventanaMs, n = 1, desfase = 0) {
-    const { id, expira } = balde(clave, ventanaMs, Date.now(), desfase);
+/** Suma 1 al contador y devuelve el total de la ventana actual (o de la ventana del instante `en`). */
+async function sumar(clave, ventanaMs, n = 1, desfase = 0, en = Date.now()) {
+    const { id, expira } = balde(clave, ventanaMs, en, desfase);
     try {
         asegurarIndice();
         const r = await col().findOneAndUpdate({ _id: id }, { $inc: { n }, $setOnInsert: { expira } }, { upsert: true, returnDocument: 'after' });
@@ -49,18 +49,19 @@ async function leer(clave, ventanaMs, desfase = 0) {
 
 /**
  * ¿Se permite una acción más? reglas = [[ventanaMs, máximo, desfase?], …]. Si todas tienen
- * cupo, la cuenta en todas y devuelve true; si alguna está llena, no cuenta nada.
+ * cupo, la cuenta en todas y devuelve true; si alguna está llena, no cuenta nada. `en`: el instante con que se cuenta,
+ * para poder devolverla después a esas mismas ventanas (devolver); sin él, ahora.
  */
-async function permitir(clave, reglas) {
+async function permitir(clave, reglas, en) {
     // Primero se suma (cada $inc es atómico y devuelve su propio puesto) y, si alguna regla quedó por
     // encima del máximo, se deshace todo. Leer y luego sumar dejaba pasar a muchas peticiones simultáneas.
-    const totales = await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, 1, d)));
+    const totales = await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, 1, d, en)));
     if (totales.every((n, i) => n <= reglas[i][1])) return true;
-    await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d)));
+    await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d, en)));
     return false;
 }
-/** Devuelve una acción contada por permitir() (p. ej. si falló después). */
-async function devolver(clave, reglas) { await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d))); }
+/** Devuelve una acción contada por permitir() (p. ej. si falló después). `en`: cuándo se contó, para devolverla a esa misma ventana. */
+async function devolver(clave, reglas, en) { await Promise.all(reglas.map(([v, , d]) => sumar(clave, v, -1, d, en))); }
 /** Estado de cada regla, sin contar: [{ max, usados, quedan, reinicio }]. */
 async function consultar(clave, reglas) {
     return Promise.all(reglas.map(async ([v, max, d = 0]) => {

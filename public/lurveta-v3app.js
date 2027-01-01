@@ -115,6 +115,31 @@ ${valoracion(c, '11.5px')}
 </button>`;
   }
   const catalogo = () => items().filter(i => i.category !== 'Video' && i.title);
+  // ── Nexa para Android en el catálogo (pedido de Jhonatan, 26 dic 2026) ──────
+  // Va fija aquí y no como publicación: no se cuenta en totales ni páginas, no lleva descargas ni estrellas, y no se puede borrar por accidente.
+  // Sale siempre: «MUY PRONTO» mientras la descarga esté cerrada o el servidor no conteste, y «BETA» cuando diga que está abierta.
+  // El cambio es en el sitio, sin repintar. La descarga vive en /nexa/ (no hay otra copia del APK).
+  let nexaAbierta = false;
+  const nexaSello = () => (nexaAbierta ? 'BETA' : 'MUY PRONTO'), nexaVoz = () => `${NEXA_APP.title}, ${nexaSello().toLowerCase()}. ${NEXA_APP.lema}`;
+  const nexaFrase = () => (nexaAbierta ? 'Aquí está Nexa para Android.' : 'Nexa para Android llega muy pronto.');
+  const NEXA_APP = { title: 'Nexa para Android', lema: 'Pídeselo hablando. Lo hace en tu celular.', img: '/public/nexa/app.svg', ancha: '/public/nexa/app-ancha.svg', url: '/nexa/' };
+  const pideNexa = q => /^(?:(?:la |el |una? )?(?:app|aplicacion|apk|asistente|descargar?|bajar?|instalar?)(?: (?:la |el )?(?:app|aplicacion|apk|asistente))?(?: de)? )?nexa(?: (?:app|apk|aplicacion|beta|(?:para |de )?(?:android|(?:el |mi )?celular)))*$/.test(String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+  const cardNexa = (w, h, tsize, delay = '0.12s') => `<a class="v3-press v3-rise" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;flex:none;width:${w};height:${h};border-radius:20px;overflow:hidden;background:#121116;color:#F4F1EC;font:inherit;text-align:left;text-decoration:none;scroll-snap-align:start;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${delay}">
+<img src="${NEXA_APP.img}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 62%,rgba(7,7,10,.96) 100%)"></div>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px">${[cat('Apps').toUpperCase(), nexaSello()].map((x, i) => `<span${i ? ' data-nexa-sello' : ''} style="padding:5px 8px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:9px;font-weight:600;letter-spacing:.1em">${esc(x)}</span>`).join('')}</div>
+<div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px">
+<span style="${SERIF};font-size:${tsize};line-height:.98;letter-spacing:-.01em">${NEXA_APP.title}</span>
+<span style="font-size:11.5px;line-height:1.35;color:#B8B1A8">${NEXA_APP.lema}</span>
+</div>
+</a>`;
+  async function verSiNexaAbrio() {
+    const r = await jget(`/nexus/publica?nexa_c=publica&zona=${encodeURIComponent(zonaDe())}`, 8000).catch(() => null);
+    if (!(r && r.ok && r.d && r.d.abierta === true && r.d.version)) return;
+    const antes = nexaFrase(); nexaAbierta = true;
+    d.querySelectorAll('[data-nexa-app]').forEach(x => { x.setAttribute('aria-label', nexaVoz()); x.querySelector('[data-nexa-sello]').textContent = nexaSello(); });
+    if (S.nexa.texto === antes) { S.nexa.texto = nexaFrase(); if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true }); }
+  }
   const CATS = [['todo', 'Todo'], ['Juego', 'Juegos'], ['Mod', 'Mods'], ['Apps', 'Apps'], ['Software', 'Software'], ['Ajustes', 'Herramientas'], ['Optimizacion', 'Optimización']];
 
   // ── Piezas comunes ──────────────────────────────────────────────────────────
@@ -124,7 +149,7 @@ ${valoracion(c, '11.5px')}
     const av = u ? esc(iniciales(u)) : ic(P.guest, 20);
     return `<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
 <span style="display:flex;align-items:center;gap:10px"><img src="icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22" style="display:block;width:116px;height:22px">${esBiz() ? `<span style="font-size:9px;font-weight:600;letter-spacing:.16em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span>
-<button data-a="perfil" aria-label="Abrir perfil" style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:${u ? '#1E1B22' : '#141318'};color:#F4F1EC;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px #07070A,0 0 0 5px rgba(242,166,90,.35)">${av}</button>
+<button data-a="perfil" aria-label="Abrir perfil"${u ? ` data-av="${esc(u)}"` : ''} style="${BTN};width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:${u ? '#1E1B22' : '#141318'};color:#F4F1EC;font-size:13px;font-weight:600;letter-spacing:.04em;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 4px #07070A,0 0 0 5px rgba(242,166,90,.35)">${av}</button>
 </header>`;
   }
   function tabs(cur) {
@@ -163,7 +188,7 @@ ${micro()}
 <button data-a="banner-cerrar" aria-label="Cerrar" style="${BTN};position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#C9C2B8">${ic('M6 6l12 12M18 6L6 18', 16)}</button>
 <span style="position:relative;font-size:10.5px;font-weight:600;letter-spacing:.2em;color:${A}">PREMIUM</span>
 <span style="position:relative;display:block;margin-top:8px;padding-right:30px;${SERIF};font-size:27px;line-height:1">Saca más de <em style="color:${A}">Lurveta.</em></span>
-<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más mensajes de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
+<span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Más uso de Nexa, más visibilidad para lo que publicas y Lurs de regalo al pagar con tarjeta.</span>
 <button class="v3-press" data-a="ir" data-s="economy" style="${BTN};position:relative;margin-top:14px;height:40px;padding:0 18px;border-radius:20px;background:${A};color:#0B0A0C;font-size:13.5px;font-weight:600">Ver planes</button>
 </div>`;
   function decidirBanner() {
@@ -179,7 +204,7 @@ ${micro()}
   }
   // Inicio rediseñado (diseño «Lurveta: rediseño del inicio», aprobado por Jhonatan el 22 dic 2026). Debajo del titular:
   // · «Pregúntale a Nexa»: tres preguntas sin caja, en la letra del titular; entran con fundido y se iluminan por turnos.
-  // · «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»; con el catálogo vacío, una invitación a publicar.
+  // · «Nuevo en Lurveta»: Nexa para Android, la publicación más reciente y «Publica lo tuyo»
   //   Las tarjetas se levantan una tras otra (pedido de Jhonatan), les pasa un brillo y el «+» de publicar late.
   // · La barra de Nexa y las secciones quedan pegadas abajo (también con el teclado abierto); las secciones llevan ícono.
   const ETIQ = 'font-size:11px;font-weight:600;letter-spacing:.2em;color:#A39C93';
@@ -207,21 +232,25 @@ ${BRILLO(t)}
 <span style="font-size:10.5px;color:#B8B1A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.creator)}</span>
 </span>
 </button>`;
+  const losaNexa = t => `<a class="v3-press v3i-losa" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;min-width:0;height:150px;border-radius:16px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 22px 40px -22px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.07);animation-delay:${t.toFixed(2)}s">
+<img src="${NEXA_APP.img}" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%">
+<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,0) 30%,rgba(7,7,10,.55) 60%,rgba(7,7,10,.96) 100%)"></span>
+${BRILLO(t)}
+<span data-nexa-sello style="position:absolute;top:9px;left:9px;padding:4px 7px;border-radius:999px;background:rgba(7,7,10,.74);border:1px solid rgba(255,255,255,.14);font-size:8.5px;font-weight:600;letter-spacing:.1em;white-space:nowrap">${nexaSello()}</span>
+<span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px">
+<span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em">${NEXA_APP.title}</span>
+<span style="font-size:10.5px;line-height:1.25;color:#B8B1A8">Pídeselo hablando.</span>
+</span>
+</a>`;
   function nuevoHTML(t0 = .05) {   // t0: cuándo empieza a levantarse la primera tarjeta (s)
-    const l = [...catalogo()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 2).map(tarjeta);
+    const pub = [...catalogo()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).map(tarjeta), espera = !pub.length && Date.now() - NACE < 3000;
+    const l = espera ? [] : [null, ...pub].slice(0, 2);   // null: Nexa para Android, siempre la primera
     const REJ = 'margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px';
-    if (!l.length && Date.now() - NACE < 3000) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">NUEVO EN LURVETA</span>
+    if (espera) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">NUEVO EN LURVETA</span>
 <div aria-hidden="true" style="${REJ}">${'<span style="height:150px;border-radius:16px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></span>'.repeat(3)}</div>`;
-    if (!l.length) return `<span class="v3-rise" style="display:block;${ETIQ};animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s">PUBLICA EN LURVETA</span>
-<div class="v3i-losa" style="position:relative;overflow:hidden;animation-delay:${t0.toFixed(2)}s;margin-top:12px;padding:16px;border:1px dashed rgba(242,166,90,.5);border-radius:20px;background:rgba(242,166,90,.06);display:flex;flex-direction:column;align-items:flex-start">
-<span style="${SERIF};font-size:27px;line-height:1">Sé de los primeros en <em style="color:${A}">publicar.</em></span>
-<span style="margin-top:8px;font-size:13px;line-height:1.45;color:#C9C2B8">Sube tu juego, mod o app y compártelo con un enlace de Lurveta.</span>
-<button class="v3-press v3i-late" data-a="publicar" style="${BTN};margin-top:12px;height:44px;padding:0 20px;border-radius:22px;display:flex;align-items:center;gap:8px;background:${A};color:#0B0A0C;font-size:14px;font-weight:600;animation-delay:${(t0 + 1.2).toFixed(2)}s">${ic(P.plus, 16, 2)}Publicar</button>
-${BRILLO(t0)}
-</div>`;
     const tp = t0 + l.length * .12;
     return `<div class="v3-rise" style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.max(0, t0 - .08).toFixed(2)}s"><span style="${ETIQ}">NUEVO EN LURVETA</span><button data-a="ver-todo" style="${BTN};margin:-10px 0;padding:10px 0 10px 14px;background:none;font-size:13px;font-weight:500;color:#C9C2B8">Ver todo</button></div>
-<div style="${REJ}">${l.map((c, i) => losa(c, t0 + i * .12)).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
+<div style="${REJ}">${l.map((c, i) => (c ? losa(c, t0 + i * .12) : losaNexa(t0 + i * .12))).join('')}<button class="v3-press v3i-losa" data-a="publicar" aria-label="Publicar algo tuyo" style="${BTN};position:relative;min-width:0;overflow:hidden;${l.length < 2 ? 'grid-column:span 2;' : ''}height:150px;padding:10px;border:1px dashed rgba(242,166,90,.5);border-radius:16px;background:rgba(242,166,90,.06);color:#F4F1EC;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;animation-delay:${tp.toFixed(2)}s">
 <span class="v3i-late" style="position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A};color:#0B0A0C;animation-delay:${(tp + 1.2).toFixed(2)}s">${ic(P.plus, 18, 2)}</span>
 ${BRILLO(tp)}
 <span style="${SERIF};font-size:19px;line-height:1;letter-spacing:-.01em">Publica lo tuyo</span>
@@ -376,7 +405,7 @@ ${compositor('nx-home', S.query, '¿Qué estás buscando?', 54, true)}
       // Falló de verdad: el punto se cae del aro. Lo que pide la cuenta o el cupo no es un fallo y va con la firma de siempre
       if (!E) actual = `${nxYo(N.q)}${nxConAro('falla', 'No pude responder.', esc(N.error), `<button data-a="nexa-reintentar" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 29px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px;white-space:nowrap">Intentar otra vez</button>`)}`;
       else actual = `${nxYo(N.q)}${nxFirma()}<div${entra}><p style="margin:12px 0 0;${SERIF};font-size:24px;line-height:1.15;color:#F4F1EC">${E[0]}</p>
-<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</p>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:16px;height:44px;padding:0 20px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button></div>`;
     } else {
       const acc = (N.acciones || []).length ? `<div class="${nxaFase === 'escribe' ? 'nx-entra' : ''}" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
@@ -462,7 +491,7 @@ ${NX ? NX.hueco('piensa', 36, 9.6) : ''}
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 <div class="v3-rise" style="margin-top:18px;padding:30px 24px;border-radius:24px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;flex-direction:column;gap:12px;align-items:flex-start">
 <span style="${SERIF};font-size:28px;line-height:1">${E[0]}</span>
-<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? 'Es gratis y te da mensajes con Nexa todos los días.' : N.error)}</span>
+<span style="font-size:14px;line-height:1.5;color:#A39C93">${esc(N.code === 'IA_LOGIN' ? `Es gratis y te da mensajes con Nexa todos los días.${(/ Si es una emergencia.*$/.exec(N.error) || [''])[0]}` : N.error)}</span>
 <button data-a="${E[2]}" class="v3-press" style="${BTN};margin-top:6px;height:44px;padding:0 18px;border-radius:22px;background:${A};color:#0B0A0C;font-weight:600;font-size:14px">${E[1]}</button>
 </div>`;
     } else {
@@ -495,10 +524,20 @@ ${NX ? NX.hueco('piensa', 36, 9.6) : ''}
       }
       const acc = (N.acciones || []).length ? `<div class="v3-rise" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;animation-delay:.18s">${N.acciones.map((x, i) => `<button data-a="nexa-acc" data-i="${i}" class="v3-press" style="${BTN};min-height:40px;padding:0 14px 0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;background:rgba(244,241,236,.07);color:#F4F1EC;font-size:13.5px;font-weight:500;text-align:left;box-shadow:inset 0 0 0 1px rgba(244,241,236,.2)">${esc(x.etiqueta || x.valor)}<span style="display:flex;color:${A}">${ic(P.arrow, 15)}</span></button>`).join('')}</div>` : '';
       const costo = N.lurs && N.lurs.costo != null ? `<p class="v3-rise" style="margin:16px 0 0;font-size:12px;color:#8E8880;animation-delay:.2s">Esta respuesta costó ${esc(String(Math.round(N.lurs.costo * 100) / 100).replace('.', ','))} Lurs.</p>` : '';
+      // Al buscar «nexa»: la app va arriba, aparte de los resultados y de su cuenta
+      const nexaVa = N.modo === 'catalogo' && !N.thinking && pideNexa(N.q) ? `<a class="v3-press v3-rise" data-nexa-app href="${NEXA_APP.url}" aria-label="${nexaVoz()}" style="position:relative;display:block;width:100%;height:250px;margin-top:22px;border-radius:24px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(255,255,255,.08);animation-delay:.26s">
+<img src="${NEXA_APP.ancha}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%">
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,10,.92) 0%,rgba(7,7,10,.4) 55%,rgba(7,7,10,0) 100%)"></div>
+<div style="position:absolute;left:20px;top:20px;display:flex;gap:6px"><span data-nexa-sello style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${nexaSello()}</span></div>
+<div style="position:absolute;left:20px;bottom:20px;right:120px;display:flex;flex-direction:column;gap:6px">
+<span style="${SERIF};font-size:36px;line-height:.95">${NEXA_APP.title}</span>
+<span style="font-size:12px;line-height:1.4;color:#B8B1A8">${NEXA_APP.lema}</span>
+</div>
+</a>` : '';
       cuerpo = `<div class="v3-rise" style="margin-top:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#A39C93">${aroNx(17)}NEXA</div>
 ${frase ? `<h2 class="v3-rise" style="margin:12px 0 0;${SERIF};font-weight:400;font-size:${frase.length <= 60 ? 32 : 26}px;line-height:1.08;letter-spacing:-.01em;animation-delay:.08s">${esc(frase)}</h2>` : ''}
 ${N.bloques && N.bloques.length ? `<div class="nx-resp" style="${frase ? '' : 'margin-top:2px'}">${nxCuerpoHTML(N.bloques)}</div>` : ''}
-${acc}${costo}${filtros}${lista}`;
+${acc}${costo}${nexaVa}${filtros}${lista}`;
     }
     // Entrega 2: la conversación se ve. Los turnos anteriores van ARRIBA (como en un chat) y la pantalla abre en la pregunta
     // actual, con el diseño de siempre; se suben con el dedo. «Nueva conversación» borra el historial de Nexa.
@@ -603,14 +642,14 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     const s2 = await jget(`/search/query?q=${encodeURIComponent(texto)}&limit=24`, 8000);
     if (n !== nexaSeq) return;
     const lista = s2.ok && Array.isArray(s2.d.items) ? s2.d.items : [];
-    S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.', items: lista };
+    S.nexa = { ...S.nexa, modo: 'catalogo', thinking: false, texto: lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : pideNexa(texto) ? nexaFrase() : 'Esta vez no hay coincidencias.', items: lista };
     if (S.screen === 'nexa') decir(S.nexa.texto);
     if (S.screen === 'nexa') pintar({ sinAnim: true, mantener: true });
   }
   // La respuesta anterior pasa al hilo (solo las que salieron bien; como mucho 8 turnos en pantalla)
   function archivarTurno() {
     const N = S.nexa;
-    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length }].slice(-8);
+    if (N && N.q && !N.thinking && !N.error && (N.texto || (N.bloques || []).length)) S.nxHilo = [...(S.nxHilo || []), { q: N.q, texto: N.texto, bloques: N.bloques, n: (N.items || []).length, ayuda: N.ayuda }].slice(-8);
   }
   const PAUSA_CONV = 3 * 3600e3;   // igual que el servidor (modulos/nexus/memoria.js): una pausa de 3 h empieza otra conversación
   function turnosDe(historial) {
@@ -651,7 +690,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       const r = await jenviar('/nexus/historial', 'DELETE');
       if (!r.ok) { if (b) { b.disabled = false; b.textContent = 'Nueva conversación'; } toastV3('No se pudo empezar de cero. Inténtalo otra vez.'); return; }
     }
-    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true;
+    ++nexaSeq; S.nxHilo = []; S.nxPasado = []; S.nxVerHist = false; S.nxCargado = true; S.nxAyuda = null;
     S.nexa = { q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' };
     toastV3('Conversación nueva. Nexa ya no recuerda lo anterior.');
     ir('home', { foco: true });
@@ -682,9 +721,32 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     if (n === nexaSeq) S.nexa = { ...S.nexa, escribiendo: false };
     return fin || { ok: false, error: 'La respuesta se cortó. Inténtalo otra vez.' };
   }
+  const zonaDe = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } };
+  const NEXA_VACIA = () => ({ q: '', thinking: false, texto: '', bloques: [], acciones: [], lurs: null, items: [], error: '', code: '' });
+  function tarjetaApoyo(j) {
+    ++nexaSeq; S.nxAyuda = null; S.nexa = NEXA_VACIA(); S.nxHilo = (S.nxHilo || []).filter(t => !t.ayuda);
+    ir('home', { reemplazar: true, sinAnim: true, sinFoco: true });
+    window.LurvetaApoyo.abrir({
+      respuesta: j,
+      enviar: async (mensaje, estado) => {
+        const h = { 'Content-Type': 'application/json' }; if (tok()) h.Authorization = `Bearer ${tok()}`;
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+        try { const r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje, contexto: { pestana: 'v3-nexa' }, ayuda: { estado, zona: zonaDe(), tarjeta: true } }) }); return r.ok ? await r.json() : null; }
+        finally { clearTimeout(t); }
+      },
+      // Ya habla de otra cosa: esa respuesta sigue en el chat de siempre
+      alSalir: (r, mensaje) => { if (r) { ponerRespuesta(mensaje, r); ir('nexa', { sinAnim: true }); } },
+    });
+  }
+  function ponerRespuesta(q, j) {
+    const lista = Array.isArray(j.items) ? j.items : [], { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
+    S.nexa = { ...NEXA_VACIA(), q, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+    S.nxIrActual = true;
+  }
   async function preguntar(q) {
     const texto = String(q || '').trim().slice(0, 1500);
     if (!texto) { d.getElementById('nx-home')?.focus(); return; }
+    if (pideNexa(texto)) { S.query = ''; if (oido) { const x = oido; oido = null; x.cancelar(); } return buscarEnCatalogo(texto); }   // «nexa», «descargar nexa»: es del catálogo y no gasta uso
     const n = ++nexaSeq;
     S.query = ''; S.filt = {};
     if (oido) { const x = oido; oido = null; x.cancelar(); }   // escribió mientras escuchaba: manda lo escrito
@@ -699,14 +761,16 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     try {
       // El equipo (sistema, RAM aproximada, GPU) solo sirve para «¿me funciona en mi celular?»; se pide una vez por sesión
       if (S.nxEquipo === undefined) S.nxEquipo = window.UGDispositivo ? await Promise.race([window.UGDispositivo().catch(() => null), new Promise(ok => setTimeout(() => ok(null), 800))]) : null;
-      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
+      r = await fetch(API() + '/nexus/chat', { method: 'POST', headers: h, signal: ctl.signal, body: JSON.stringify({ mensaje: texto, contexto: { pestana: 'v3-nexa' }, stream: true, ayuda: { estado: S.nxAyuda || null, zona: zonaDe(), tarjeta: true }, ...(S.nxEquipo ? { dispositivo: S.nxEquipo } : {}) }) });
       // Si el servidor responde en vivo (SSE), el texto se va mostrando mientras Nexa escribe; si no, JSON como siempre
       j = r.ok && /event-stream/i.test(r.headers.get('content-type') || '') ? await leerEnVivo(r, n) : await r.json().catch(() => ({}));
     } catch (e) { r = null; j = { error: e.name === 'AbortError' ? 'Tardé demasiado en responder. Inténtalo otra vez.' : 'Sin conexión. Inténtalo otra vez.' }; }
     finally { clearTimeout(t); }
     if (n !== nexaSeq) return;
+    // La respuesta de ayuda sale en su tarjeta, a pantalla completa. Lo que escribió no queda en la conversación ni en la pantalla
+    if (r && r.ok && j.ok && j.ayuda && j.ayuda.tarjeta && window.LurvetaApoyo) return tarjetaApoyo(j);
     if (r && r.status === 402 && (j.code === 'IA_LIMITE' || j.code === 'IA_SIN_LURS')) {
-      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabaron tus mensajes gratis de hoy.', code: j.code };
+      S.nexa = { ...S.nexa, thinking: false, error: j.error || 'Se acabó tu uso de Nexa por ahora.', code: j.code };
     } else if (r && (r.status === 401 || r.status === 429)) {
       S.nexa = { ...S.nexa, thinking: false, error: j.error || (r.status === 401 ? 'Crea tu cuenta gratis para hablar con Nexa.' : 'Espera unos segundos y vuelve a preguntar.'), code: r.status === 401 ? 'IA_LOGIN' : (j.code || 'IA_EN_CURSO') };
     } else if (!r || !r.ok || !j.ok) {
@@ -719,7 +783,8 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
       }
       if (n !== nexaSeq) return;
       const { lead, bloques } = partirRespuesta(j.texto || (lista.length ? `Encontré ${lista.length} resultado${lista.length === 1 ? '' : 's'}.` : 'Esta vez no hay coincidencias.'));
-      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null };
+      S.nexa = { ...S.nexa, thinking: false, texto: lead, bloques, items: lista, acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 3) : [], lurs: j.lurs || null, ayuda: !!j.ayuda };
+      S.nxAyuda = (j.ayuda && j.ayuda.estado) || null;   // por dónde va la respuesta de ayuda, sin lo que se escribió
     }
     // La respuesta entra con un fundido suave (en el chat); si ya se fue escribiendo en vivo, no se repite la entrada
     S.nxEntra = !S.nexa.escribio;
@@ -738,7 +803,8 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
     const hero = lista.find(conImg) || lista[0];
     const recientes = hero && Date.now() - new Date(hero.createdAt || 0) < 14 * 864e5;
     const tend = [...lista].filter(i => i !== hero).sort((a, b) => (b.descargasEfectivas || 0) - (a.descargasEfectivas || 0)).slice(0, 8);
-    const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k));
+    const nexaVa = S.cat === 'todo' || S.cat === 'Apps';
+    const cats = CATS.filter(([k]) => k === 'todo' || todos.some(i => i.category === k) || k === 'Apps');
     explorarMostrados = Math.min(lista.length, Math.max(POR_PAGINA, explorarVolver)); explorarVolver = 0;
     const ex = hero ? (hero.extraData || {}) : {};
     const heroHTML = hero ? `<button class="v3-press v3-rise" data-a="abrir" data-id="${esc(hero._id)}" aria-label="Abrir ${esc(hero.title)}" style="${BTN};position:relative;display:block;width:100%;height:300px;margin-top:22px;padding:0;border-radius:26px;background:transparent;color:#F4F1EC;text-align:left;animation-delay:.18s">
@@ -748,7 +814,7 @@ ${S.nxOye ? `<button type="button" data-a="nexa-callar" class="nxa-cancelar v3-p
 <span style="${SERIF};font-size:44px;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(hero.serieInfo?.base || hero.title)}</span>
 <span style="font-size:12px;color:#B8B1A8">${esc(['@' + (hero.usuario || 'lurveta'), cat(hero.category), ex.plataforma || ex.so || ''].filter(Boolean).join(' · '))}</span>
 </span>
-</button>` : `<div class="v3-rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
+</button>` : nexaVa && todos.length ? '' : `<div class="v3-rise" style="margin-top:22px;height:300px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)" aria-label="Cargando"></div>`;
     return `<div style="position:relative;padding:0 24px 110px">
 ${header()}
 <div style="margin-top:4px">${tabs('explore')}</div>
@@ -758,8 +824,8 @@ ${header()}
 ${heroHTML}
 ${tend.length ? `<div class="v3-rise" style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline;animation-delay:.24s"><span style="${SERIF};font-size:28px">En tendencia</span><span style="font-size:12px;color:#8E8880">Más descargados</span></div>
 <div class="v3-hs" style="gap:14px;margin:16px -24px 0;padding:0 24px 8px">${tend.map((it, i) => cardHTML(tarjeta(it, i), '208px', '284px', '28px')).join('')}</div>` : ''}
-<div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
-<div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
+<div style="margin-top:34px;display:flex;justify-content:space-between;align-items:baseline"><span style="${SERIF};font-size:28px">Catálogo</span><span style="font-size:12px;color:#8E8880">${nexaVa && !lista.length ? '' : `${nfmt(lista.length)} ${lista.length === 1 ? 'publicación' : 'publicaciones'}`}</span></div>
+<div id="v3-catalogo" style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${nexaVa ? cardNexa('100%', '236px', '24px') : ''}${lista.slice(0, explorarMostrados).map((it, i) => cardHTML(tarjeta(it, i % 6), '100%', '236px', '24px')).join('')}</div>
 <div id="v3-mas" style="height:1px"></div>
 </div>`;
   }
@@ -811,7 +877,7 @@ ${it.image ? `${previa && previa !== portada ? `<img src="${esc(previa)}" alt=""
 <div class="v3-rise" style="display:flex;gap:6px;flex-wrap:wrap;animation-delay:.1s">${chipsDe(it).map(c => `<span style="padding:6px 10px;border-radius:999px;background:rgba(7,7,10,.72);border:1px solid rgba(255,255,255,.16);font-size:10px;font-weight:600;letter-spacing:.1em">${esc(c)}</span>`).join('')}</div>
 <h1 class="v3-rise" style="margin:14px 0 0;max-width:300px;${SERIF};font-weight:400;font-size:58px;line-height:.9;letter-spacing:-.02em;animation-delay:.16s;overflow-wrap:anywhere">${esc(it.serieInfo?.base || it.title)}</h1>
 <div class="v3-rise" style="margin-top:16px;display:flex;align-items:center;gap:10px;animation-delay:.22s">
-<button data-a="autor" aria-label="Ver el perfil de @${esc(it.usuario)}" style="${BTN};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;color:#F4F1EC;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:0;flex:none">${esc(iniciales(it.usuario))}</button>
+<button data-a="autor" aria-label="Ver el perfil de @${esc(it.usuario)}" data-av="${esc(it.usuario)}" style="${BTN};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1C1A21;color:#F4F1EC;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:0;flex:none">${esc(iniciales(it.usuario))}</button>
 <button data-a="autor" style="${BTN};display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;background:none;padding:0;color:#F4F1EC;text-align:left"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">@${esc(it.usuario || 'lurveta')}${verif ? `<span aria-label="Creador verificado" style="width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${A}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>` : ''}</span><span style="font-size:12px;color:#8E8880">${esc(cat(it.category))}</span></button>
 ${propio ? '' : `<button data-a="seguir" style="${BTN};height:36px;padding:0 14px;border-radius:18px;background:transparent;color:#F4F1EC;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);flex:none">${S.follow ? 'Siguiendo' : 'Seguir'}</button>`}
 </div>
@@ -1304,7 +1370,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
 
   // ── Perfil (diseño «mi-perfil», «perfil-publico», «editar-perfil», «seguidores») ──
-  const profBloque = (o) => `<div class="v3-rise" style="margin:16px -24px 0;animation-delay:.06s"><div style="position:relative;height:170px;overflow:hidden;background:#121116">${o.cover ? `<img src="${esc(o.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.1),#07070A)"></span></div><div style="position:relative;margin-top:-46px;padding:0 24px;display:flex;flex-direction:column;gap:10px"><span style="width:84px;height:84px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:24px;font-weight:600;box-shadow:0 0 0 3px #07070A,0 0 0 4px ${A},0 0 30px -4px ${A}">${o.avatar ? `<img src="${esc(o.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(o.ini)}</span><span style="${SERIF};font-size:38px;line-height:1;overflow-wrap:anywhere">${esc(o.name)}</span><span style="font-size:13px;color:#8E8880">${o.handle}</span>${o.bio ? `<span style="font-size:14px;line-height:1.5;color:#C9C2B8;overflow-wrap:anywhere">${esc(o.bio)}</span>` : ''}<div style="margin-top:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">${o.st.map(([v, k]) => `<div style="padding:12px 0;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:600">${v}</span><span style="font-size:10.5px;color:#A39C93">${k}</span></div>`).join('')}</div></div></div>`;
+  const profBloque = (o) => `<div class="v3-rise" style="margin:16px -24px 0;animation-delay:.06s"><div style="position:relative;height:170px;overflow:hidden;background:#121116">${o.cover ? `<img src="${esc(o.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.1),#07070A)"></span></div><div style="position:relative;margin-top:-46px;padding:0 24px;display:flex;flex-direction:column;gap:10px"><span style="position:relative;width:84px;height:84px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:24px;font-weight:600;box-shadow:0 0 0 3px #07070A,0 0 0 4px ${A},0 0 30px -4px ${A}">${esc(o.ini)}${o.avatar ? `<img src="${esc(o.avatar)}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}</span><span style="${SERIF};font-size:38px;line-height:1;overflow-wrap:anywhere">${esc(o.name)}</span><span style="font-size:13px;color:#8E8880">${o.handle}</span>${o.bio ? `<span style="font-size:14px;line-height:1.5;color:#C9C2B8;overflow-wrap:anywhere">${esc(o.bio)}</span>` : ''}<div style="margin-top:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">${o.st.map(([v, k]) => `<div style="padding:12px 0;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:600">${v}</span><span style="font-size:10.5px;color:#A39C93">${k}</span></div>`).join('')}</div></div></div>`;
   async function abrirPerfil(u) {
     u = String(u || '').toLowerCase().trim(); if (!u) return;
     S.page = { tipo: 'perfil', titulo: u === yo() ? 'MI PERFIL' : 'PERFIL', u, datos: null, tab: 'pub' };
@@ -1414,6 +1480,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const r = tipo === 'avatar' ? await jenviar('/usuarios/update-avatar', 'PUT', { nuevaFoto: url }) : await jenviar('/usuarios/update-banner', 'PUT', { bannerUrl: url });
       if (!r.ok) { toastV3(r.d.error || 'No se pudo guardar'); return; }
       if (S.page && S.page.tipo === 'editar-perfil' && S.page.datos) { S.page.v = { ...S.page.v, ...leerF() }; S.page.datos[tipo === 'avatar' ? 'avatar' : 'banner'] = r.d.avatar || r.d.banner || url; refrescar(); }
+      if (tipo === 'avatar') try { window.LurvetaAvatar?.poner(yo(), r.d.avatar || url); } catch (_) {}
       try { g('pfInvalidarPerfil')?.(); } catch (_) {}
       toastV3(tipo === 'avatar' ? 'Foto de perfil actualizada' : 'Portada actualizada');
     } catch (e) { toastV3(e.message || 'No se pudo subir la imagen'); }
@@ -2145,7 +2212,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   }
   function eco2Pagina(pg) {
     const D2 = pg.datos, f = pg.f || {};
-    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Mensajes', 'de Nexa.'] }[pg.tipo];
+    const cab = { 'mi-premium': ['Premium', 'activo.'], planes: ['Elige tu', 'plan.'], rendimiento: ['Tu', 'rendimiento.'], referidos: ['Invita y', 'ganan los dos.'], misiones: ['Misiones de', 'la semana.'], 'regalar-premium': ['Regala', 'Premium.'], 'nexa-mensajes': ['Tu uso', 'de Nexa.'] }[pg.tipo];
     let h = h1V3(cab[0], cab[1]);
     if (!D2) return h + pNota('Cargando…');
     if (D2.error) return h + pNota(esc(D2.error));
@@ -2154,7 +2221,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       if (!pl) return h1V3('Sin', 'Premium.') + leadV3(D2.vencido ? `Tu ${esc(D2.vencido.nombre)} venció el ${fechaCorta(D2.vencido.hasta)}.` : 'Ahora usas Lurveta gratis.') + botonesPub('Ver planes', 'eco2-planes');
       const c = D2.cuota || {}, lim = (c.premiumLimites || [])[0];
       h += leadV3(`Vence el ${fechaCorta(pl.hasta)} · ${pl.diasRestantes === 1 ? 'queda 1 día' : `quedan ${pl.diasRestantes} días`}`);
-      return h + kpisV3([['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
+      return h + kpisV3([c.uso ? ['Tu uso de Nexa', `${c.uso.queda} %`, `te queda · se renueva ${new Date(c.uso.primero.reinicio).toLocaleString('es-CO', { ...(c.uso.primero.id === 'semana' ? { weekday: 'long' } : {}), hour: 'numeric', minute: '2-digit' })}`, 1] : ['Mensajes Nexa', lim ? `${lim.usados ?? 0} / ${lim.max ?? lim.limite}` : '—', lim && lim.reinicio ? `se reinicia ${new Date(lim.reinicio).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : '', 1], ['Academy', D2.academy && D2.academy.activo ? 'Incluida' : 'No incluida', D2.academy && D2.academy.activo ? 'Lurveta Academy' : 'Solo en los planes que la traen']])
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;font-size:15px">Avisarme 2 días antes de que venza</span>${cambiaSw(!!D2.recordatorio, 'mp-rec')}</div>`)
         + botonesPub(pl.dias ? `Renovar (+${pl.dias} días)` : 'Renovar', 'eco2-planes', 'Cambiar de plan', 'eco2-planes');
     }
@@ -2167,7 +2234,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
       const sub = p2 => [p2.academy ? 'Incluye Academy' : 'sin Academy', p2.gb ? `${p2.gb} GB` : '', p2.monedasRegalo ? `+${lurs(p2.monedasRegalo)} Lurs pagando con dinero` : ''].filter(Boolean).join(' · ');
       return h + pasos3(0, L3)
         + opcionesGrid(D2.planes.map(p2 => ({ k: p2.id, t: esc(p2.nombre), s: sub(p2), p: precioPlan(p2), tag: p2.dias === 30 && !p2.avanzado ? 'RECOMENDADO' : '' })), f.plan, 'pl-sel')
-        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', '10 al día', D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
+        + pSec('Qué incluye') + tablaV3(['', 'Gratis', 'Premium'], [['Nexa', D2.nexa && D2.nexa.bolsa ? 'Se renueva cada 3 horas' : '10 al día', D2.nexa && D2.nexa.bolsa ? 'El doble cada 3 horas. Con Avanzado, 6 veces' : D2.nexa && D2.nexa.corto ? esc(D2.nexa.corto) : '50 cada 3 h'], ...(D2.nexa && D2.nexa.crea ? [['Crear con Nexa', 'No', esc(D2.nexa.crea[0].toUpperCase() + D2.nexa.crea.slice(1))]] : []), ['Academy', 'Lo gratis', 'Según el plan'], ['Visibilidad', 'Normal', 'Más alta']], 'minmax(0,1.4fr) repeat(2,minmax(0,1fr))')
         + pNota('Pagar con Lurs no da regalo. Tienes 5 días hábiles para retractarte si no lo usaste.')
         + botonesPub('Continuar al pago', 'pl-pagar');
     }
@@ -2207,7 +2274,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
     }
     if (pg.tipo === 'nexa-mensajes') {
       const L = D2.lurs || {};
-      return h + kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]])
+      return h + (D2.uso ? kpisV3(D2.uso.limites.map((l, i) => [i ? 'Esta semana' : 'Estas 3 horas', `${l.queda} %`, `te queda · se renueva ${new Date(l.reinicio).toLocaleString('es-CO', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`, !i])) : kpisV3([['Gratis', String(D2.gratisDia || 10), 'mensajes al día'], ['Premium', '50', 'cada 3 h · hasta 700 a la semana', 1]]))
         + pSec('Por uso') + tablaV3(['', 'Entrada', 'Salida'], [['Por millón de tokens', `${lurs(L.lursMillonEntrada || 0)} Lurs`, `${lurs(L.lursMillonSalida || 0)} Lurs`]], 'minmax(0,1.6fr) repeat(2,minmax(0,1fr))')
         + bloque(`<div style="display:flex;align-items:center;gap:14px;min-height:60px"><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px">Seguir con Lurs al acabar el cupo</span><span style="font-size:12px;color:#A39C93">Tienes ${lurs(L.disponibles || 0)} Lurs disponibles</span></span>${cambiaSw(!!L.activo, 'nx-lurs')}</span></div>`)
         + pNota('Nexa guarda tu historial 30 días. Comparte el límite con Blogs y Academy.')
@@ -2399,7 +2466,7 @@ ${info.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-t
   function perfil() {
     const u = yo(), biz = !!(window.LurvetaBusiness && window.LurvetaBusiness.estado() && window.LurvetaBusiness.estado().modo === 'business');
     const cuenta = u ? `<div class="v3-rise" style="margin-top:28px;display:flex;align-items:center;gap:16px;animation-delay:.06s">
-<span style="flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:22px;font-weight:600;box-shadow:0 0 0 2px #07070A,0 0 0 3px ${A},0 0 30px -4px ${A}">${esc(iniciales(u))}</span>
+<span data-av="${esc(u)}" style="flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1A1820;font-size:22px;font-weight:600;box-shadow:0 0 0 2px #07070A,0 0 0 3px ${A},0 0 30px -4px ${A}">${esc(iniciales(u))}</span>
 <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="${SERIF};font-size:34px;line-height:1;overflow-wrap:anywhere">${esc(u)}</span><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#8E8880">@${esc(u.toLowerCase())}${biz ? `<span style="font-size:9px;font-weight:700;letter-spacing:.14em;padding:4px 7px;border-radius:6px;color:#0B0A0C;background:${A}">BUSINESS</span>` : ''}</span></span>
 </div>
 <div class="v3-rise" style="margin-top:24px;padding:18px;border-radius:22px;display:flex;align-items:center;gap:14px;background:${biz ? 'rgba(242,166,90,.08)' : '#100F14'};box-shadow:inset 0 0 0 1px ${biz ? 'rgba(242,166,90,.4)' : 'rgba(255,255,255,.08)'};transition:background .4s ease,box-shadow .4s ease;animation-delay:.12s">
@@ -2473,10 +2540,13 @@ ${cuenta}
     const gb = s => { const m = String(s || '').match(/(\d+)\s*GB/i); return m ? +m[1] : null; };
     const p30 = ps.find(x => x.id === 'pase30') || ps.find(x => !x.avanzado), a30 = ps.find(x => x.id === 'avanzado30') || ps.find(x => x.avanzado);
     const gbPrem = gb((c.beneficios || []).join(' ')), gbAv = gb(a30?.resumen) || (mp?.avanzado?.gb ?? null);
+    const nx = c.nexaPremium?.bolsa ? c.nexaPremium : null, crea = c.nexaPremium?.crea ? [`Nexa te hace ${c.nexaPremium.crea}`] : [];
     const curId = mp?.plan?.id || '', curPrem = !!curId && !/^avanzado/.test(curId), curAv = /^avanzado/.test(curId);
+    // `monedas` es el precio en Lurs; lo que se recibe es `monedasRegalo`, y solo pagando con dinero
+    const regalo = x => +x.monedasRegalo > 0 ? [`+${lurs(x.monedasRegalo)} Lurs de regalo al pagar ${x.dias || 30} días con dinero`] : [];
     const L = [];
-    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', `${lurs(p30.monedas)} Lurs con el plan de 30 días`, 'Más mensajes de Nexa', gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
-    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', `${lurs(a30.monedas)} Lurs con el plan de 30 días`, 'Más mensajes de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
+    if (p30) L.push({ name: 'Premium', cur: curPrem, perks: ['Lurveta Academy', ...regalo(p30), nx ? nx.textos.premium : 'Más uso de Nexa', ...crea, gbPrem ? `${gbPrem} GB de almacenamiento` : 'Más visibilidad en el inicio'], bg: 'linear-gradient(150deg,#1A120C,#0E0C10 70%)', ring: 'inset 0 0 0 1px rgba(242,166,90,.35)', btn: curPrem ? 'Renovar Premium' : 'Mejorar a Premium', fill: true });
+    if (a30) L.push({ name: 'Avanzado', cur: curAv, perks: ['Todo lo de Premium', ...regalo(a30), nx ? nx.textos.avanzado : 'Más uso de Nexa', gbAv ? `${gbAv} GB de almacenamiento` : 'Más almacenamiento'], bg: '#0F0E13', ring: 'inset 0 0 0 1px rgba(255,255,255,.1)', btn: curAv ? 'Renovar Avanzado' : 'Ver Avanzado', fill: false });
     return L;
   }
   function economia() {
@@ -2485,7 +2555,7 @@ ${cuenta}
     const dias = E.retencionDias || 7;
     const planes = planesEco();
     const movs = (E.movs || []).filter(m => { const x = new Date(m.fecha), h = new Date(); return x.getMonth() === h.getMonth() && x.getFullYear() === h.getFullYear(); }).slice(0, 5).map(movimiento);
-    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
+    const check = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${A}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
     const filas = [
       { a: 'movimientos', label: 'Todos los movimientos', sub: 'Recargas, compras, ventas y retiros', path: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2' },
       { a: 'metodo-cobro', data: '', label: 'Método de cobro', sub: 'PayPal o Mercado Pago', path: 'M3.5 6.5h17v11h-17zM3.5 10h17' },
@@ -2494,12 +2564,12 @@ ${cuenta}
       { a: 'eco2', data: ' data-k="misiones"', label: 'Misiones', sub: 'Gana Lurs cada semana', path: P.star },
       { a: 'eco2', data: ' data-k="regalar-premium"', label: 'Regalar Premium', sub: 'A un amigo, pagado con Lurs', path: 'M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9S10.5 4.5 8 5s-1 4 4 4c5 0 6.5-3.5 4-4s-4 4-4 4' },
       { a: 'eco2', data: ' data-k="referidos"', label: 'Referidos', sub: 'Invita y gana Lurs', path: P.people },
-      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Mensajes de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
+      ...(E.cat?.nexaTarifa ? [{ a: 'eco2', data: ' data-k="nexa-mensajes"', label: 'Tu uso de Nexa', sub: `${lurs(E.cat.nexaTarifa.lursMillonEntrada)} Lurs por millón de entrada · ${lurs(E.cat.nexaTarifa.lursMillonSalida)} de salida`, path: 'M12 2.5c.7 5.4 3 8.3 9 9-6 .7-8.3 3.6-9 9-.7-5.4-3-8.3-9-9 6-.7 8.3-3.6 9-9z', color: '#B3A8FF', ic: '#B3A8FF' }] : []),
     ];
     return `${halo()}<div style="position:relative;padding:18px 24px 48px">
 ${cabLateral('PLANES')}
 ${h1V3('Elige tu', 'plan.')}
-${planes.length ? `<div class="v3-hs v3-rise" style="gap:12px;margin:22px -24px 0;padding:0 24px 6px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
+${planes.length ? `<div class="v3-hs v3-rise" style="gap:12px;margin:22px -24px 0;padding:0 24px 6px;scroll-padding:0 24px">${planes.map(pl => `<div style="flex:none;width:256px;padding:20px;border-radius:24px;scroll-snap-align:start;background:${pl.bg};box-shadow:${pl.ring};display:flex;flex-direction:column;gap:12px"><span style="display:flex;justify-content:space-between;align-items:center"><span style="${SERIF};font-size:32px;line-height:1">${pl.name}</span>${pl.cur ? `<span style="padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">TU PLAN</span>` : ''}</span>${pl.perks.map(pk => `<span style="display:flex;gap:10px;align-items:center;font-size:13.5px;color:#E8E2D9">${check}${esc(pk)}</span>`).join('')}<button class="v3-press" data-a="eco2" data-k="planes" style="${BTN};margin-top:6px;height:44px;border-radius:14px;background:${pl.fill ? A : 'transparent'};color:${pl.fill ? '#0B0A0C' : '#F4F1EC'};font-size:14px;font-weight:600;box-shadow:${pl.fill ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,.2)'}">${pl.btn}</button></div>`).join('')}</div>` : ''}
 ${titSec('Tus Lurs')}
 <div class="v3-rise" style="position:relative;margin-top:14px;padding:22px;border-radius:26px;overflow:hidden;background:linear-gradient(140deg,#1A120C 0%,#0E0C10 60%);box-shadow:inset 0 0 0 1px rgba(242,166,90,.22);animation-delay:.06s">
 <div aria-hidden="true" style="position:absolute;right:-60px;top:-80px;width:240px;height:240px;background:radial-gradient(closest-side,rgba(242,166,90,.35),rgba(242,166,90,0))"></div>
@@ -2600,7 +2670,7 @@ ${cabLateral('BUSINESS')}
 <p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">${w ? `${esc(w.nombre || 'Tu espacio')}${mi.length ? ` · ${mi.length} persona${mi.length === 1 ? '' : 's'} en el equipo` : ''}` : B.cargado ? 'Activa la cuenta Business en tu perfil para crear tu espacio.' : 'Cargando…'}</p>
 ${kpis.length ? `<div class="v3-rise" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;animation-delay:.14s">${kpis.join('')}</div>` : ''}
 ${pubs.length ? `${titSec('Por publicación', `${an.dias} días`)}<div class="v3-rise" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">${pubs.map(x => { const it = porId.get(x.id); return `<div style="padding:14px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><span style="display:flex;align-items:center;gap:12px">${it?.image ? `<img src="${esc(img(it.image, 'c_fill,g_auto,w_120,h_120,q_auto,f_auto'))}" alt="" style="flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover">` : ''}<span style="flex:1;min-width:0;${SERIF};font-size:22px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</span>${an.ingresos && x.gananciaUsd !== undefined ? `<span style="font-size:13px;font-weight:600;color:${A}">${lurs(x.gananciaUsd / UC_USD)} Lurs</span>` : ''}</span><span style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[['Vistas', x.vistas, 'rgba(244,241,236,.55)'], ['Descargas', x.descargas, '#B3A8FF'], ['Apoyos', x.apoyos, A]].map(([k, v, c]) => `<span style="display:flex;flex-direction:column;gap:5px"><span style="font-size:15px;font-weight:600">${nfmt(v)}</span>${barra(v, c)}<span style="font-size:10.5px;color:#A39C93">${k}</span></span>`).join('')}</span></div>`; }).join('')}</div>` : ''}
-${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><span style="display:flex">${mi.slice(0, 4).map(m => `<span style="width:40px;height:40px;margin-right:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1E1B22;font-size:12px;font-weight:600;box-shadow:0 0 0 3px #0F0E13">${esc(iniciales(m.usuario))}</span>`).join('')}</span><span style="flex:1;min-width:0;padding-left:14px;font-size:13px;color:#C9C2B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nombres.length > 2 ? `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}` : nombres.join(' y ') || 'Solo tú')}</span><button type="button" class="v3-press" data-a="bz" data-k="equipo" style="${BTN};flex:none;height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;background:transparent;color:#F4F1EC;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Invitar</button></div>` : ''}
+${w ? `${titSec('Equipo')}<div class="v3-rise" style="margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#0F0E13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)"><span style="display:flex">${mi.slice(0, 4).map(m => `<span data-av="${esc(m.usuario)}" style="width:40px;height:40px;margin-right:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1E1B22;font-size:12px;font-weight:600;box-shadow:0 0 0 3px #0F0E13">${esc(iniciales(m.usuario))}</span>`).join('')}</span><span style="flex:1;min-width:0;padding-left:14px;font-size:13px;color:#C9C2B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nombres.length > 2 ? `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}` : nombres.join(' y ') || 'Solo tú')}</span><button type="button" class="v3-press" data-a="bz" data-k="equipo" style="${BTN};flex:none;height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;background:transparent;color:#F4F1EC;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)">Invitar</button></div>` : ''}
 <div class="v3-rise" style="position:relative;margin-top:14px;padding:20px;border-radius:24px;overflow:hidden;background:#0D0C11;box-shadow:inset 0 0 0 1px rgba(167,155,255,.25)"><div aria-hidden="true" style="position:absolute;right:-70px;top:-70px;width:220px;height:220px;background:radial-gradient(closest-side,rgba(140,120,255,.25),rgba(140,120,255,0))"></div><span style="position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;color:#B3A8FF">${ic('M12 3L4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z', 18)}PRÓXIMAMENTE</span><span style="position:relative;display:block;margin-top:10px;${SERIF};font-size:30px;line-height:1">Shield Cloud</span><span style="position:relative;display:block;margin-top:8px;font-size:13px;line-height:1.5;color:#A39C93">Seguridad para tus proyectos, dentro de tu plan Business.</span></div>
 <nav class="v3-rise" aria-label="Más de Business" style="margin-top:14px;display:flex;flex-direction:column">${filas.map(fila).join('')}</nav>
 </div>`;
@@ -2684,6 +2754,12 @@ ${lead.portada ? `<img src="${esc(img(lead.portada, 'c_fill,g_auto,w_900,h_900,q
 <span style="position:absolute;left:20px;top:20px;padding:5px 9px;border-radius:999px;background:${A};color:#0B0A0C;font-size:9px;font-weight:700;letter-spacing:.1em">${esc(etiqueta(lead))}</span>
 <span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px"><span style="${SERIF};font-size:34px;line-height:.98">${esc(lead.titulo)}</span><span style="font-size:12px;color:#B8B1A8">${esc(meta(lead))}</span></span>
 </a>` : `<div class="v3-rise" style="margin-top:22px;height:340px;border-radius:26px;background:#100F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)"></div>`;
+    // Fija, como la de Nexa en el catálogo: la página de novedades de Lurveta y Nexa. No depende del servidor ni cuenta como entrada.
+    const nuevoHTML = `<a class="v3-press v3-rise" data-lurveta-new href="/lurveta-new/" style="position:relative;display:block;width:100%;height:230px;margin-top:22px;border-radius:26px;overflow:hidden;background:#121116;color:#F4F1EC;text-align:left;text-decoration:none;box-shadow:0 30px 60px -30px rgba(0,0,0,1),inset 0 0 0 1px rgba(242,166,90,.32);animation-delay:.12s">
+<img src="/lurveta-new/m/compartir.jpg" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.1) 20%,rgba(7,7,10,.94) 100%)"></span>
+<span style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px"><span style="${SERIF};font-size:32px;line-height:.98">Lo más nuevo de Lurveta y Nexa</span><span aria-hidden="true" style="flex:none;color:${A}">${ic(P.arrow, 22, 1.8)}</span></span>
+</a>`;
     const filas = [
       { a: 'mis-blogs', label: 'Mis blogs', sub: 'Editor por bloques, temas y estadísticas', path: P.site },
       { a: 'legado', data: ' data-t="new"', label: 'La comunidad', sub: 'Notas, seguidos y temáticas', path: P.people },
@@ -2694,6 +2770,7 @@ ${header()}
 <div style="margin-top:4px">${tabs('blog')}</div>
 <h1 class="v3-rise" style="margin:26px 0 0;${SERIF};font-weight:400;font-size:52px;line-height:.95;letter-spacing:-.02em;animation-delay:.06s">Blog</h1>
 <p class="v3-rise" style="margin:10px 0 0;font-size:14px;line-height:1.5;color:#A39C93;animation-delay:.1s">Guías, historias y noticias de los creadores.</p>
+${nuevoHTML}
 ${leadHTML}
 ${recientes.length ? `${titSec('Recientes')}<div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">${recientes.map((e, i) => `<a class="v3-press v3-rise" href="${esc(e.url)}" style="display:flex;gap:14px;align-items:center;width:100%;padding:0;background:none;color:#F4F1EC;text-align:left;text-decoration:none;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s">${e.portada ? `<img src="${esc(img(e.portada, 'c_fill,g_auto,w_220,h_220,q_auto,f_auto'))}" alt="" loading="lazy" style="flex:none;width:104px;height:104px;border-radius:18px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">` : `<span style="flex:none;width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#121116;color:${A};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${ic(P.doc, 26)}</span>`}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:10px;font-weight:600;letter-spacing:.14em;color:${A}">${esc(etiqueta(e))}</span><span style="${SERIF};font-size:21px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(e.titulo)}</span><span style="font-size:11.5px;color:#8E8880">${esc(meta(e))}</span></span></a>`).join('')}</div>` : ''}
 <div class="v3-rise" style="margin-top:30px;${SERIF};font-size:28px">Para escribir</div>
@@ -3122,7 +3199,7 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
 
   // ── Arranque ────────────────────────────────────────────────────────────────
   function arrancar() {
-    montar();
+    montar(); verSiNexaAbrio();
     const q = new URLSearchParams(location.search);
     const tabIni = typeof currentTab !== 'undefined' ? currentTab : 'main';
     // Al volver a la biblioteca desde otra página (Mensajes, Academy…) se recupera la pantalla en la que estabas
@@ -3158,6 +3235,6 @@ ${resto.length ? `${titSec('Clips', 'Recientes')}<div style="margin-top:14px;dis
     const engancharBiz = () => { if (window.LurvetaBusiness && window.LurvetaBusiness.alCambiar) window.LurvetaBusiness.alCambiar(() => { if (S.screen === 'profile') refrescar(); }); else setTimeout(engancharBiz, 500); };
     engancharBiz();
   }
-  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
+  window.LurvetaV3 = { ir, abrir: abrirPublicacion, categoria: c => { if (S.legado) salirDeLegado(); S.cat = c && CATS.some(([k]) => k === c) ? c : 'todo'; explorarMostrados = 0; ir('explore'); }, preguntar, legado, cuenta: t => { if (S.legado) salirDeLegado(); abrirCuenta(t); }, planes: () => { if (S.legado) salirDeLegado(); abrirEco2('planes'); }, estado: () => ({ pantalla: S.screen, legado: S.legado }) };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

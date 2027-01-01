@@ -132,7 +132,8 @@ async function analizar(item, devRaw) {
     const k = `${item._id}|${JSON.stringify(base.dispositivo)}`;
     if (cache.has(k)) return cache.get(k);
     let r = { ...base, resumen: null, fuente: null };
-    if (base.veredicto !== 'no_aplica' && llm.disponible()) {
+    const pide = base.veredicto !== 'no_aplica' && llm.disponible(), tope = pide && await require('./topeDia').lleno();
+    if (pide && !tope) {
         const d = base.dispositivo;
         const ia = await llm.json(`Eres Nexa, de Lurveta. Le dices al usuario si una publicación le funcionará en su equipo.
 El VEREDICTO ya está calculado: no lo cambies. Escribe en español claro, cercano y concreto. Devuelve SOLO JSON:
@@ -146,6 +147,7 @@ Veredicto: ${base.titulo} (${base.puntuacion}/100). Razones: ${base.razones.join
         if (ia?.resumen) r = { ...r, resumen: String(ia.resumen).slice(0, 300), ajustes: (Array.isArray(ia.ajustes) && ia.ajustes.length ? ia.ajustes : base.ajustes).filter(x => typeof x === 'string').slice(0, 4).map(x => x.slice(0, 140)), fuente: ia._fuente };
     }
     delete r.exigencia;
+    if (tope) return r;   // no se recuerda: mañana vuelve la explicación
     cache.set(k, r);
     if (cache.size > 3000) cache.delete(cache.keys().next().value);
     return r;

@@ -45,7 +45,8 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
         { destinatario: 'jhonatan', tipo: 'sistema', emisor: 'mama', itemTitle: 'Mensaje de @mama', mensaje: 'texto privado', fecha: hace(1) },
         { destinatario: 'ana', tipo: 'seguidor', emisor: 'x', fecha: hace(1) },
     ]);
-    await Usuario.create([{ usuario: 'jhonatan', siguiendo: ['ana'] }, { usuario: 'ana', siguiendo: [] }]);
+    process.env.OWNER_EMAIL = 'duena@ejemplo.test';
+    await Usuario.create([{ usuario: 'jhonatan', email: 'duena@ejemplo.test', siguiendo: ['ana'] }, { usuario: 'ana', siguiendo: [] }]);
 
     const rutas = {}, registros = [];
     const app = { get: (p, ...f) => { rutas['GET ' + p] = f; }, post: (p, ...f) => { rutas['POST ' + p] = f; } };
@@ -53,9 +54,9 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
     const recommendations = { getPersonalizedFor: async () => [await Juego.findById(ajena._id).lean()] };
     require('../rutas/nexaLurveta').registrar(app, { verificarToken: (q, s, n) => n(), Juego, Usuario, Comentario, Mensaje, Notificacion, search, recommendations, series: null,
         logger: { info: x => registros.push(x), error: x => registros.push(x), warn: x => registros.push(x) } });
-    const llamar = async (clave, usuario, { query = {}, body = {} } = {}) => {
+    const llamar = async (clave, usuario, { query = {}, body = {}, headers = {} } = {}) => {
         const res = { c: 200, b: null, status(c) { this.c = c; return this; }, json(b) { this.b = b; return this; } };
-        const f = rutas[clave], req = { usuario, query, body };
+        const f = rutas[clave], req = { usuario, query, body, headers };
         let i = 0; const next = async () => { const fn = f[++i]; if (fn) await fn(req, res, next); };
         await f[0](req, res, next); return res;
     };
@@ -65,6 +66,16 @@ const nota = (ok, n, det = '') => { ok ? bien++ : mal++; console.log(`  ${ok ? '
     nota(r.b.publicacion?.titulo === 'Musicor' && r.b.numeros.descargas === 150 && r.b.numeros.favoritos === 11 && r.b.numeros.comentarios === 2, 'la última publicación por defecto, con descargas, favoritos y comentarios (sin contar los suyos)', JSON.stringify(r.b.numeros));
     nota(r.b.numeros.resenas.cantidad === 2 && r.b.numeros.resenas.promedio === 4.5 && r.b.numeros.ultimos7dias.descargas === 7, 'reseñas con promedio y descargas de los últimos 7 días');
     nota(r.b.comparacion?.publicacion.titulo === 'Ruta Nocturna' && r.b.comparacion.diferencia.descargas === 30 && /30 más/.test(r.b.texto), 'compara con la anterior, con números reales', r.b.texto);
+    r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { headers: { 'x-nexa-canal': 'publica' } });
+    nota(r.b.numeros?.descargas === 150 && !r.b.comparacion && r.b.comparar === 'premium' && !/anterior/.test(r.b.texto), 'app pública sin plan: los números sí, comparar no', JSON.stringify(r.b.comparacion));
+    process.env.OWNER_EMAIL = 'otra@ejemplo.test';
+    r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan');
+    nota(!r.b.comparacion && r.b.comparar === 'premium', 'decir que es la versión de prueba no regala comparar: solo la cuenta del dueño');
+    process.env.OWNER_EMAIL = 'duena@ejemplo.test';
+    await Usuario.updateOne({ usuario: 'jhonatan' }, { $set: { planHasta: new Date(Date.now() + 864e5) } });
+    r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { headers: { 'x-nexa-canal': 'publica' } });
+    nota(r.b.comparacion?.diferencia.descargas === 30 && !r.b.comparar, 'app pública con Premium: compara');
+    await Usuario.updateOne({ usuario: 'jhonatan' }, { $unset: { planHasta: 1 } });
     r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { query: { titulo: 'la de ruta nocturna' } });
     nota(r.b.publicacion?.titulo === 'Ruta Nocturna' && !r.b.comparacion, 'busca la que nombra por el título');
     r = await llamar('GET /nexus/lurveta/numeros', 'jhonatan', { query: { id: String(ajena._id) } });

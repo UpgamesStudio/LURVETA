@@ -18,6 +18,7 @@
 
 const mongoose = require('mongoose');
 const webpush = require('web-push');
+const sinEtiquetas = require('./sinEtiquetas');
 
 const PushSub = mongoose.models.PushSub || mongoose.model('PushSub', new mongoose.Schema({
     usuario:  { type: String, required: true, index: true },
@@ -58,7 +59,7 @@ async function iniciar(opts = {}) {
     return listo;
 }
 
-const decodificar = s => String(s || '').replace(/<[^>]*>/g, '')
+const decodificar = s => sinEtiquetas(String(s || ''))
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 const recorta = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const { APP_URL: RAIZ } = require('./config');

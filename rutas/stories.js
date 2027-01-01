@@ -10,6 +10,7 @@ app.post('/stories/crear', verificarToken, async (req, res) => {
     try {
         const { imagen, texto } = req.body;
         if (!imagen && !texto?.trim()) return res.status(400).json({ success: false, error: 'Imagen o texto requerido' });
+        if (String(texto || '').trim().length > 200) return res.status(400).json({ success: false, error: 'Ese texto es muy largo (máx. 200 letras)' });   // lo que guarda el modelo
         const cero = await CeroTolerancia.frenarTexto({ texto: String(texto || ''), usuario: req.usuario, donde: 'historia', req });
         if (cero) return res.status(cero.status).json({ success: false, error: cero.error, code: cero.code });
         let imgUrl = '';

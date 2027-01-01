@@ -4,6 +4,8 @@
  * Listar, crear y borrar comentarios de las publicaciones.
  * Extraído de index.js: recibe sus dependencias explícitas (ver la llamada en index.js).
  */
+const sinEtiquetas = require('../modulos/sinEtiquetas');
+
 module.exports = function comentarios({ CeroTolerancia, Comentario, Extras, Juego, Limites, Moderacion, app, body, crearNotif, gamification, logger, validationResult, verificarAdmin, verificarToken }) {
 // Listado global: solo para el panel admin (antes cualquiera podía bajar todos los comentarios de la plataforma)
 app.get('/comentarios', verificarAdmin, async (req, res) => {
@@ -26,7 +28,7 @@ app.post('/comentarios', [verificarToken, body('itemId').notEmpty(), body('texto
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) return res.status(400).json({ success: false, error: 'Datos inválidos' });
-        const textoLimpio = (req.body.texto || '').replace(/<[^>]*>/g, '').trim();
+        const textoLimpio = sinEtiquetas(req.body.texto || '').trim();
         if (!textoLimpio) return res.status(400).json({ success: false, error: 'El comentario está vacío' });
         if (await CeroTolerancia.restringido(req.usuario)) return res.status(403).json({ success: false, error: 'Tu cuenta está restringida mientras el equipo de seguridad revisa un reporte.', code: 'RESTRINGIDO' });
         const modC = Moderacion.reglas(textoLimpio, 'comentario');

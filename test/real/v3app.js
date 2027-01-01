@@ -2,8 +2,8 @@
 /**
  * La app v3 (public/lurveta-v3app.js) en un navegador real, con la API simulada (no toca producción):
  *  - Inicio como el diseño: saludo, titular, barra de Nexa abajo, sin hueco, y las secciones Explorar · Blog · Video debajo de la barra (ajuste de Jhonatan)
- *  - Inicio rediseñado (22 dic 2026): tres preguntas para Nexa que se pueden tocar, «Nuevo en Lurveta» con las dos más recientes y «Publica lo tuyo»,
- *    invitación a publicar con el catálogo vacío, y el banner de planes ocupando ese lugar hasta que se cierra
+ *  - Inicio rediseñado (22 dic 2026): tres preguntas para Nexa que se pueden tocar, «Nuevo en Lurveta» con Nexa para Android, la más reciente y «Publica lo tuyo»,
+ *    y el banner de planes ocupando ese lugar hasta que se cierra
  *  - sin barra inferior ni cabecera vieja; el panel admin no aparece en ninguna parte
  *  - Explorar: categorías, tarjeta destacada, En tendencia y Catálogo con las publicaciones reales; filtra por categoría
  *  - tocar una tarjeta abre la Publicación con la transición del diseño; «atrás» vuelve; los enlaces ?id= abren la publicación
@@ -36,8 +36,8 @@ async function abrir(b, web, vp, o = {}) {
   await ctx.addInitScript(([s]) => {
     try {
       localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1');
-      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() }));
-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.3-P4.8', u: 'tester', s: '*', f: new Date().toISOString() })); }
+      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.4-P4.9', f: new Date().toISOString() }));
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'tester'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.4-P4.9', u: 'tester', s: '*', f: new Date().toISOString() })); }
     } catch (_) {}
     window.open = (u) => { window.__abierto = u; return null; };   // la descarga directa se abre en otra pestaña: se registra
   }, [op.sesion]);
@@ -68,10 +68,11 @@ async function abrir(b, web, vp, o = {}) {
     if (p === '/blogs/descubrir') return json({ success: true, secciones: { destacadas: [BLOG(1)], recientes: [1, 2, 3, 4].map(BLOG), populares: [], nexus: [], siguiendo: [] } });
     if (p.startsWith('/live/') && !/^\/live\/(config|diag)$/.test(p)) { visto.live = (visto.live || 0) + 1; return json({ success: false, code: 'LIVES_RETIRADOS' }, 410); }
     if (p === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
+    if (p === '/tienda/catalogo' && op.catalogo) return json(op.catalogo);
     if (p === '/tienda/catalogo') return json({ success: true, paquetes: [{ id: 'p500', monedas: 250, usd: 5 }, { id: 'p1100', monedas: 550, usd: 11 }, { id: 'p2800', monedas: 1400, usd: 28 }, { id: 'p6000', monedas: 3000, usd: 60 }], planes: [] });
     if (p === '/economia/mi-saldo') return json({ success: true, saldo: 11.6, upcoins: { total: 2480, ganadas: 580, retenidas: 90 }, minRetiroUC: 500, retencion: { dias: 7 }, isVerificado: true, verificadoNivel: 1, emailVerificado: true, metodoCobro: null, juegosElegibles: 2 });
     if (p.startsWith('/usuarios/verifica-seguimiento')) return json({ estaSiguiendo: false });
-    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.3-P4.8' });
+    if (p.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.4-P4.9' });
     if (p.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
     return json([]);
   });
@@ -117,12 +118,12 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('primera visita: el banner de planes ocupa el lugar de «Nuevo en Lurveta»', conBanner.banner && conBanner.nuevoOculto === true, JSON.stringify(conBanner));
     await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
     const ini = await p.evaluate(() => ({ sug: [...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.textContent.trim()), nuevoVisible: document.getElementById('v3-nuevo')?.hidden === false,
-      losas: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"]')].map(x => x.getAttribute('aria-label')), publicar: !!document.querySelector('#v3-nuevo [data-a="publicar"]'),
+      losas: [...document.querySelectorAll('#v3-nuevo [data-a="abrir"]')].map(x => x.getAttribute('aria-label')), nexa: document.querySelectorAll('#v3-nuevo [data-nexa-app]').length, publicar: !!document.querySelector('#v3-nuevo [data-a="publicar"]'),
       sugAlto: Math.min(...[...document.querySelectorAll('#v3app [data-a="nexa-sug"]')].map(x => x.getBoundingClientRect().height)),
       navAlto: Math.min(...[...document.querySelectorAll('#v3app nav[aria-label="Secciones"] button')].map(x => x.getBoundingClientRect().height)),
       cabe: document.querySelector('#v3app main.v3-scr').scrollHeight <= innerHeight + 1 }));
     C.prueba('tres preguntas para Nexa; sin cuenta la primera es «¿Qué puedo hacer en Lurveta?»', JSON.stringify(ini.sug) === JSON.stringify(['¿Qué puedo hacer en Lurveta?', '¿Cómo publico mi proyecto?', 'Enséñame Python desde cero']), JSON.stringify(ini.sug));
-    C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: las dos publicaciones más recientes y «Publica lo tuyo»', ini.nuevoVisible && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego', 'Abrir Pub 2 Juego']) && ini.publicar, JSON.stringify(ini));
+    C.prueba('al cerrar el banner vuelve «Nuevo en Lurveta»: Nexa para Android, la publicación más reciente y «Publica lo tuyo»', ini.nuevoVisible && ini.nexa === 1 && JSON.stringify(ini.losas) === JSON.stringify(['Abrir Pub 1 Juego']) && ini.publicar, JSON.stringify(ini));
     C.prueba('preguntas y secciones miden al menos 44 px de alto y el Inicio cabe sin desplazar en 390×844', ini.sugAlto >= 44 && ini.navAlto >= 44 && ini.cabe, JSON.stringify(ini));
     C.prueba('sin desborde horizontal con los bloques nuevos', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
     await p.locator('#v3-nuevo [data-a="ver-todo"]').click(); await espera(900);
@@ -137,8 +138,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     const { ctx, p, errores } = await abrir(b, web, VP, { items: [] });
     await espera(1500);   // sin publicaciones, pasados 3 s deja de esperar el catálogo
     await p.locator('#v3-banner [data-a="banner-cerrar"]').click(); await espera(300);
-    const v = await p.evaluate(() => { const n = document.getElementById('v3-nuevo'); return { txt: n.textContent, publicar: !!n.querySelector('[data-a="publicar"]'), losas: n.querySelectorAll('[data-a="abrir"]').length, visible: !n.hidden }; });
-    C.prueba('catálogo vacío: invitación «Sé de los primeros en publicar» con su botón, sin tarjetas', v.visible && /Sé de los primeros en publicar/.test(v.txt) && v.publicar && v.losas === 0, JSON.stringify(v));
+    const v = await p.evaluate(() => { const n = document.getElementById('v3-nuevo'); return { txt: n.textContent, publicar: !!n.querySelector('[data-a="publicar"]'), losas: n.querySelectorAll('[data-a="abrir"]').length, nexa: n.querySelectorAll('[data-nexa-app]').length, visible: !n.hidden }; });
+    C.prueba('catálogo vacío: Nexa para Android y «Publica lo tuyo», sin otras tarjetas', v.visible && v.nexa === 1 && /Publica lo tuyo/.test(v.txt) && v.publicar && v.losas === 0, JSON.stringify(v));
     C.prueba('catálogo vacío: sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }
@@ -268,6 +269,8 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     C.prueba('Herramientas del diseño: Tu estudio, Publicar proyecto y Últimos 30 días', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /Tu estudio/.test(t) && /Publicar proyecto/.test(t) && /Últimos 30 días/.test(t); }));
     await p.evaluate(() => window.LurvetaV3.ir('blog')); await espera(1800);
     C.prueba('Blog: destacada y Recientes de /blogs/descubrir', await p.evaluate(() => /Guía 1/.test(document.querySelector('#v3app main').textContent) && document.querySelectorAll('#v3app main a[href*="/e/guia-"]').length >= 4));
+    C.prueba('Blog: «Lo más nuevo de Lurveta y Nexa» fija arriba', await p.evaluate(() => { const a = document.querySelector('#v3app main [data-lurveta-new]'), g = document.querySelector('#v3app main a[href*="/e/guia-"]'); return !!a && a.getAttribute('href') === '/lurveta-new/' && !!(a.compareDocumentPosition(g) & 4); }));
+    if (process.env.CAPTURAS) await p.screenshot({ path: require('path').join(process.env.CAPTURAS, 'blog-lurveta-new.png') });
     await p.evaluate(() => window.LurvetaV3.ir('video')); await espera(1800);
     C.prueba('Video: destacado y clips de la comunidad, sin directos', await p.evaluate(() => { const t = document.querySelector('#v3app main').textContent; return /DESTACADO/.test(t) && !/EN VIVO|Directo de prueba/.test(t) && !!document.querySelector('#v3app [data-a="clip"]') && !!document.querySelector('#v3app [data-a="subir-video"]'); }));
     C.prueba('Video no pide nada de /live/', !visto.live, `${visto.live || 0} peticiones`);
@@ -309,6 +312,28 @@ const visible = (p, sel) => p.evaluate(s => { const e = document.querySelector(s
     await p.locator('#v3app main [data-a="mp-eliminar"]').click(); await espera(500);
     await p.click('#cc-cancel'); await espera(600);
     C.prueba('Cancelar no borra nada', visto.borrados.length === 1);
+    C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
+    await ctx.close();
+  }
+
+  C.seccion('Planes con «Tu uso de Nexa»: en porcentaje y en veces, sin números de mensajes');
+  {
+    process.env.NEXA_BOLSA = '1'; const nexaPremium = { ...require('../../modulos/derechos').nexaPremiumPublico(), crea: 'páginas, modelos 3D y documentos' }; delete process.env.NEXA_BOLSA;   // lo que manda el servidor de verdad
+    const plan = (id, nombre, dias, usd, monedas, o = {}) => ({ id, nombre, dias, usd, monedas, monedasRegalo: 100, academy: dias > 7, resumen: o.avanzado ? 'Todo Premium + 20 GB' : 'Incluye Lurveta Academy', ...o });
+    const catalogo = { success: true, paquetes: [], nexaPremium, beneficios: [nexaPremium.textos.premium], planes: [plan('pase7', 'Premium 7 días', 7, 6.29, 300), plan('pase30', 'Premium 30 días', 30, 14.29, 700, { destacado: true }), plan('pase365', 'Premium 1 año', 365, 99.99, 5000), plan('avanzado30', 'Avanzado 30 días', 30, 19.99, 950, { avanzado: true }), plan('avanzado365', 'Avanzado 1 año', 365, 146.99, 7000, { avanzado: true })] };
+    const { ctx, p, errores } = await abrir(b, web, VP, { sesion: true, catalogo }), NUM = /\d+\s+(?:mensajes|usos)|\b(?:55|110|330)\s+cada 3/i;
+    const lee = () => p.evaluate(() => document.querySelector('#v3app main')?.textContent || '');
+    await p.evaluate(() => window.LurvetaV3.ir('economy')); await espera(2200); let t = await lee();
+    C.prueba('Planes: el doble de uso con Premium y 6 veces el de Gratis con Avanzado', t.includes(nexaPremium.textos.premium) && t.includes(nexaPremium.textos.avanzado) && !NUM.test(t), t.slice(0, 900));
+    C.prueba('Planes: dice los Lurs de regalo, no el precio en Lurs', (t.match(/\+100 Lurs de regalo al pagar 30 días con dinero/g) || []).length === 2 && !/(?:700|950) Lurs/.test(t), t.slice(0, 900));
+    const chulos = await p.evaluate(() => [...document.querySelectorAll('#v3app .v3-hs svg[width="16"]')].map(x => Math.round(x.getBoundingClientRect().width)));
+    C.prueba('Planes: el chulito mide lo mismo en todas las líneas', chulos.length >= 8 && chulos.every(x => x === chulos[0]), chulos.join());
+    const orilla = await p.evaluate(() => ['h1', '.v3-hs > div'].map(x => Math.round(document.querySelector(`#v3app main ${x}`).getBoundingClientRect().left)));
+    C.prueba('Planes: al abrir, la primera tarjeta empieza donde el título', Math.abs(orilla[0] - orilla[1]) <= 1, orilla.join());
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-planes.png'), fullPage: true });
+    await p.evaluate(() => document.querySelector('#v3app [data-a="eco2"][data-k="planes"]')?.click()); await espera(1800); t = await lee();
+    C.prueba('Elige tu plan: qué incluye, sin números de mensajes', /Qué incluye/.test(t) && /El doble cada 3 horas/.test(t) && !NUM.test(t), t.slice(0, 900));
+    if (CAPT) await p.screenshot({ path: path.join(CAPT, 'v3-planes-elegir.png'), fullPage: true });
     C.prueba('sin errores de JavaScript', !errores.length, errores.join(' || '));
     await ctx.close();
   }

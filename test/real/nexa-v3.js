@@ -148,11 +148,11 @@ const ESPERADO = {
   for (const [nombre, c] of Object.entries(CASOS)) {
     if (solo.length && !solo.includes(nombre)) continue;
     const sesion = c.sesion !== false;
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', timezoneId: 'America/Bogota', permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.addInitScript(([s]) => { try {
       localStorage.setItem('lv3app', '1'); localStorage.setItem('upgames_tutorial_done', '1'); localStorage.setItem('ug_onb_hecho', '1'); localStorage.setItem('lv_banner_planes', String(Date.now()));
-      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.3-P4.8', f: new Date().toISOString() }));
-      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'jhonatan'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.3-P4.8', u: 'jhonatan', s: '*', f: new Date().toISOString() })); }
+      localStorage.setItem('ug_legal_inv', JSON.stringify({ v: 'T9.4-P4.9', f: new Date().toISOString() }));
+      if (s) { localStorage.setItem('token', 'x'.repeat(40)); localStorage.setItem('user_admin', 'jhonatan'); localStorage.setItem('ug_legal_ses', JSON.stringify({ v: 'T9.4-P4.9', u: 'jhonatan', s: '*', f: new Date().toISOString() })); }
     } catch (_) {} }, [sesion]);
     await ctx.route('**/*', r => {
       const q = r.request(), U = new URL(q.url()), ruta = U.pathname, propio = U.origin === web.url;
@@ -161,6 +161,7 @@ const ESPERADO = {
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' };
       const json = (body, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: cors });
       if (U.hostname === 'res.cloudinary.com') { const n = +(ruta.match(/p(\d)\.jpg/) || [0, 1])[1]; const col = ['#3a2a5c', '#5c2a2a', '#2a4a5c', '#2a5c3a', '#5c4a2a'][n % 5]; return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0a0c"/></linearGradient></defs><rect width="520" height="700" fill="url(#g)"/><circle cx="360" cy="220" r="120" fill="rgba(255,255,255,.08)"/></svg>` }); }
+      if (U.hostname === 'unpkg.com' && /\/svg\//.test(U.pathname)) return r.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200"/></svg>' });   // sin red: un corte de unpkg no es un fallo de la página
       if (api === null) return propio || ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(U.hostname) || U.hostname === 'unpkg.com' ? r.continue() : r.abort();
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (ruta === '/items') return json(ITEMS);
@@ -175,7 +176,7 @@ const ESPERADO = {
       if (ruta === '/nexus/cuota') return json({ ok: true, premium: false, gratisDia: 10, usadosHoy: 10, restantesHoy: 0, creditos: 0, lurs: { activo: false, disponibles: 120, lursMillonEntrada: 200, lursMillonSalida: 400, minimo: 1 } });
       if (ruta.startsWith('/search/query')) return json({ success: true, items: [] });
       if (ruta === '/monedas/saldo') return json({ success: true, upcoins: { total: 2480 } });
-      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, version: 'T9.3-P4.8' });
+      if (ruta.startsWith('/legal/aceptacion')) return json({ success: true, aceptada: true, enSesion: true, version: 'T9.4-P4.9' });
       if (ruta.startsWith('/business/me')) return json({ success: true, modo: 'personal', rev: 1, workspace: null, espacios: [], invitaciones: 0 });
       return json([]);
     });

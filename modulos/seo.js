@@ -14,6 +14,8 @@ const { filtrarPublicacion } = require('./textoPublico');   // títulos y descri
 
 const SITIO = 'https://lurveta.com/public';
 const INICIO = 'https://lurveta.com/';   // landing canónica; la biblioteca es una aplicación separada
+// Entre una pasada y otra de la acción, el navegador quita lo que ya se borró (public/lurveta-vigentes.js)
+const VIGENTES = '<script defer src="../lurveta-vigentes.js?v=1"></script>';
 const esc = v => String(v ?? '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&#39;', '"': '&quot;' }[c]));
 
 function slug(t) {
@@ -124,7 +126,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}.hero video{display:block;width:100%;heig
 </style></head>
 <body><div class="w">
 <div class="top"><a class="logo" href="../../"><img src="../icons/logo-lurveta.svg?v=2" alt="Lurveta" width="116" height="22"></a><a href="../../">Explorar</a></div>
-<article class="hero">
+<article class="hero" data-publicacion="${esc(it.id)}">
 ${video ? `<video controls preload="none" playsinline src="${esc(video)}"${esImg(it.image) ? ` poster="${esc(cldAncho(it.image, 960))}"` : ''} width="960" height="540"></video>`
     : esImg(it.image) ? `<img src="${esc(it.image.replace('/upload/', '/upload/w_960,q_auto,f_auto/'))}" alt="${esc(it.title)}" width="960" height="540">` : ''}
 <div class="c"><span class="cat">${esc(cat)}</span>
@@ -139,7 +141,7 @@ ${grupo ? `<p><a href="../j/${esc(grupo.slug)}.html">Ver más: ${esc(grupo.titul
 </div></article>
 ${rel.length ? `<h2>También te puede interesar</h2>\n<nav class="rel" aria-label="Publicaciones relacionadas">${rel.map(r => `<a href="${esc(r.url)}">${esImg(r.image) ? `<img loading="lazy" src="${esc(r.image.replace('/upload/', '/upload/w_160,h_100,c_fill,q_auto,f_auto/'))}" alt="" width="72" height="48">` : ''}<span><b>${esc(r.title)}</b><small>${esc(CAT[r.category] || r.category || '')} · @${esc(r.usuario)}</small></span></a>`).join('')}</nav>` : ''}
 <p class="pie"><a href="../../">Lurveta</a> · el ecosistema digital para gamers, creadores y desarrolladores independientes · <a href="../terminos_condiciones.html">Términos</a></p>
-</div></body></html>
+</div>${VIGENTES}</body></html>
 `;
 }
 
@@ -194,7 +196,7 @@ ${bio ? `<p class="bio">${esc(bio.slice(0, 600))}</p>` : ''}
 <a class="btn" href="${esc(app)}">Ver el perfil completo en Lurveta</a>
 ${items.length ? `<div class="g">${items.map(it => `<a href="${esc(urlPagina(it))}">${esImg(it.image) ? `<img src="${esc(it.image.replace('/upload/', '/upload/w_300,h_300,c_fill,q_auto,f_auto/'))}" alt="" loading="lazy">` : ''}<span>${esc(it.title)}</span></a>`).join('')}</div>` : ''}
 <p class="pie"><a href="../../">Lurveta</a> · el ecosistema digital para gamers, creadores y desarrolladores independientes</p>
-</div></body></html>
+</div>${VIGENTES}</body></html>
 `;
 }
 
@@ -278,7 +280,7 @@ h1{margin:6px 0 6px;font-size:1.7rem;line-height:1.2}.intro{color:#c9ced8;margin
 <a class="btn" href="../../">Explorar más en Lurveta</a>
 ${otros.length ? `<div class="mas">${otros.map(o => `<a href="${esc(o.slug)}.html">${esc(o.titulo)}</a>`).join('')}</div>` : ''}
 <p class="pie"><a href="../../">Lurveta</a> · el ecosistema digital para gamers, creadores y desarrolladores independientes · <a href="../terminos_condiciones.html">Términos</a></p>
-</div></body></html>
+</div>${VIGENTES}</body></html>
 `;
 }
 
@@ -293,7 +295,7 @@ function enlacesPortada({ grupos: gs = [], items = [], perfiles = [] } = {}) {
     const recientes = items.slice().sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 12).map(it => li(rel(urlPagina(it)), recorta(it.title, 60)));
     const creadores = perfiles.filter(p => usuarioValido(p.usuario)).sort((a, b) => (b.descargas || 0) - (a.descargas || 0)).slice(0, 12).map(p => li(rel(urlPerfil(p.usuario)), '@' + p.usuario));
     return [
-        lista('Secciones', [li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
+        lista('Secciones', [li('/nexa/', 'Nexa para Android'), li('/lurveta-new/', 'Lo nuevo de Lurveta y Nexa'), li('/public/blogs-guia.html', 'Guía de Lurveta Blogs'), li('/public/blog.html', 'Crea tu blog')]),
         lista('Juegos y temas', temas), lista('Publicaciones recientes', recientes), lista('Creadores', creadores),
     ].filter(Boolean).join('\n');
 }
@@ -304,21 +306,31 @@ function ponerEnlacesPortada(html, bloque) {
     return html.slice(0, i + a.length) + '\n' + bloque + '\n  ' + html.slice(j);
 }
 
+// ¿Este cambio de una publicación (operación de Mongoose y su $set) altera sus páginas estáticas?
+const CAMPOS_PAGINA = new Set(['status', 'linkStatus', 'title', 'description', 'image', 'images', 'category']);
+const cambiaPaginas = (op, cambio) => /delete/i.test(op || '') || Object.keys({ ...cambio, ...cambio?.$set }).some(k => CAMPOS_PAGINA.has(k));
+
 /**
  * Limpia un sitemap ya generado: quita /public/biblioteca.html (canónica deliberadamente consolidada en la landing; con o sin parámetros)
  * y se asegura de que la portada https://lurveta.com/ sea la primera URL. Idempotente.
+ * `fechas` ({ dirección: 'AAAA-MM-DD' }): fecha real del último cambio de las páginas hechas a mano (fechaPagina).
  */
-function limpiarSitemap(xml) {
+function limpiarSitemap(xml, fechas = {}) {
     if (!/<urlset/.test(xml)) return xml;
     let out = xml.replace(/(<loc>)https?:\/\/(?:www\.)?upgames\.games(?=\/|<)/gi, '$1' + INICIO.slice(0, -1));
     out = out.replace(/\s*<url>\s*<loc>https:\/\/lurveta\.com\/public\/biblioteca\.html[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
     if (!/<loc>https:\/\/lurveta\.com\/<\/loc>/.test(out))
         out = out.replace(/(<urlset[^>]*>)/, `$1\n<url><loc>${INICIO}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`);
     // Mantener las páginas públicas del producto incluso con un backend anterior.
-    const blog = SITIO + '/blog.html';
-    if (!out.includes('<loc>' + blog + '</loc>'))
-        out = out.replace('</urlset>', '<url><loc>' + blog + '</loc></url>\n</urlset>');
+    for (const pagina of [SITIO + '/blog.html', INICIO + 'nexa/', INICIO + 'lurveta-new/'])
+        if (!out.includes('<loc>' + pagina + '</loc>'))
+            out = out.replace('</urlset>', '<url><loc>' + pagina + '</loc></url>\n</urlset>');
+    for (const [pagina, fecha] of Object.entries(fechas))
+        if (/^\d{4}-\d\d-\d\d$/.test(fecha || ''))
+            out = out.replace(new RegExp('(<loc>' + pagina.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>)(?:<lastmod>[^<]*</lastmod>)?'), '$1<lastmod>' + fecha + '</lastmod>');
     return out;
 }
+// Fecha del último cambio que la propia página declara en sus datos estructurados (dateModified): así el sitemap no inventa fechas.
+const fechaPagina = html => (String(html).match(/"dateModified":\s*"(\d{4}-\d\d-\d\d)/) || [])[1] || '';
 
-module.exports = { SITIO, INICIO, limpiarSitemap, slug, archivo, urlPagina, pagina, medios, idYoutube, usuarioValido, urlPerfil, paginaPerfil, tarjeta, grupos, urlGrupo, paginaGrupo, enlacesPortada, ponerEnlacesPortada };
+module.exports = { SITIO, INICIO, cambiaPaginas, limpiarSitemap, fechaPagina, slug, archivo, urlPagina, pagina, medios, idYoutube, usuarioValido, urlPerfil, paginaPerfil, tarjeta, grupos, urlGrupo, paginaGrupo, enlacesPortada, ponerEnlacesPortada };

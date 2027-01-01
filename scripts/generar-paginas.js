@@ -109,7 +109,10 @@ const Seo = require('../modulos/seo');
     // (por si el backend desplegado aún es el anterior: así el proceso automático no la vuelve a meter)
     const sm = process.env.SEO_SITEMAP || path.join(__dirname, '..', 'public', 'sitemap.xml');
     if (fs.existsSync(sm)) {
-        const antes = fs.readFileSync(sm, 'utf8'), despues = Seo.limpiarSitemap(antes);
+        const antes = fs.readFileSync(sm, 'utf8'), despues = Seo.limpiarSitemap(antes, Object.fromEntries(['', 'nexa/', 'lurveta-new/'].map(r => {
+            const f = path.join(__dirname, '..', r, 'index.html');
+            return [Seo.INICIO + r, fs.existsSync(f) ? Seo.fechaPagina(fs.readFileSync(f, 'utf8')) : ''];
+        })));
         if (despues !== antes) { fs.writeFileSync(sm, despues); console.log('Sitemap: limpiado (portada en la raíz)'); }
     }
 

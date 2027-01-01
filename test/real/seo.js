@@ -137,21 +137,74 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       if (CAPT) await p.screenshot({ path: path.join(CAPT, `portada-${n}.png`), fullPage: n === 'móvil' });
       await ctx.close();
     }
-    // Video de presentación: no se descarga hasta que asoma, va en bucle y sin mandos; el sonido entra con el primer toque y sale con el video
-    for (const [n, vp, reducedMotion] of [['móvil', { width: 390, height: 844 }, 'no-preference'], ['escritorio', { width: 1440, height: 900 }, 'no-preference'], ['móvil con reducir movimiento', { width: 390, height: 844 }, 'reduce']]) {
+    // Lo borrado deja de ofrecerse aunque los archivos generados aún no se hayan rehecho (public/lurveta-vigentes.js y 404.html)
+    {
+      const id = n => String(n).padStart(24, 'a'), [MUERTA, VIVA, NUEVA] = [id(1), id(2), id(3)];
+      const it = (i, title) => ({ id: i, title, description: 'Publicación de prueba', category: 'Video', usuario: 'creador', fecha: '2026-12-01T00:00:00.000Z', image: '', images: [] });
+      const muerta = it(MUERTA, 'Video borrado'), viva = it(VIVA, 'Video vivo');
+      const bloque = Seo.enlacesPortada({ items: [muerta, viva], perfiles: [{ usuario: 'creador' }] }), cors = { 'Access-Control-Allow-Origin': '*' };
+      const nuevo = async (modo = 'bien') => {
+        const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+        await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => {
+          const u = new URL(r.request().url());
+          if (modo === 'caida') return r.abort();
+          if (u.pathname === '/seo/vigentes') return r.fulfill({ status: modo === 'viejo' ? 404 : 200, headers: cors, json: modo === 'vacio' ? { success: true, total: 0, vigentes: [], recientes: [] } : { success: true, total: 2, vigentes: u.searchParams.get('ids').split(',').filter(x => x === VIVA), recientes: [{ id: NUEVA, title: 'Recién <b>aprobada</b>' }, { id: VIVA, title: 'Video vivo' }] } });
+          if (u.pathname.startsWith('/items/')) return r.fulfill({ status: u.pathname.endsWith(MUERTA) ? 404 : 200, headers: cors, json: {} });
+          return r.abort();
+        });
+        const html404 = fs.readFileSync(path.join(REPO, '404.html'), 'utf8'), deHtml = (body, status = 200) => ({ status, contentType: 'text/html; charset=utf-8', body });
+        await ctx.route(web.url + '/', r => r.fulfill(deHtml(Seo.ponerEnlacesPortada(html, bloque))));
+        await ctx.route(web.url + '/public/p/viva.html', r => r.fulfill(deHtml(Seo.pagina(viva, null, { relacionados: [muerta] }))));
+        await ctx.route(web.url + '/public/p/muerta.html', r => r.fulfill(deHtml(Seo.pagina(muerta, null, { relacionados: [viva] }))));
+        await ctx.route(web.url + '/public/u/creador.html', r => r.fulfill(deHtml(Seo.paginaPerfil({ usuario: 'creador', items: [muerta, viva] }))));
+        await ctx.route(new RegExp('/public/p/retirada-[a-f0-9]{24}\\.html'), r => r.fulfill(deHtml(html404, 404)));
+        const p = await ctx.newPage(), err = []; p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
+        const abrir = async (ruta, foto) => { await p.goto(web.url + ruta, { waitUntil: 'load' }); await espera(600); if (CAPT && foto) await p.screenshot({ path: path.join(CAPT, `vigentes-${foto}.png`), fullPage: true }); };
+        const lista = () => p.evaluate(() => [...document.querySelectorAll('a[href*="/p/"], .lp-explora a[href^="/?id="]')].map(a => a.getAttribute('href') + '|' + a.textContent));
+        return { ctx, p, err, abrir, lista };
+      };
+      const x = await nuevo();
+      await x.abrir('/', 'portada');
+      let l = await x.lista();
+      C.prueba('portada: sale lo borrado, sigue lo vigente y entra lo recién aprobado (como texto, sin HTML)', l.length === 2 && l[0] === `/?id=${NUEVA}|Recién <b>aprobada</b>` && l[1].includes(VIVA) && !l.join().includes(MUERTA) && await x.p.locator('.lp-explora a[href="/public/u/creador.html"]').count() === 1, JSON.stringify(l));
+      if (CAPT) await x.p.locator('.v3l-pie').screenshot({ path: path.join(CAPT, 'vigentes-pie.png') });
+      await x.abrir('/public/p/viva.html', 'ficha-viva');
+      C.prueba('ficha vigente: igual que antes e indexable; la relacionada borrada y su título se quitan', await x.p.evaluate(() => document.querySelector('h1').textContent === 'Video vivo' && !!document.querySelector('a.btn[href*="?id="]') && !document.querySelector('meta[name="robots"]') && !document.querySelector('.rel') && ![...document.querySelectorAll('h2')].some(h => /interesar/.test(h.textContent))));
+      await x.abrir('/public/p/muerta.html', 'ficha-borrada');
+      C.prueba('ficha borrada: lo dice, no ofrece «Ver el video», pide noindex y conserva la relacionada vigente', await x.p.evaluate(() => /ya no está disponible/.test(document.querySelector('h1').textContent) && document.querySelector('meta[name="robots"]')?.content === 'noindex' && !document.querySelector('video, a[href*="?id="], script[type="application/ld+json"]') && document.querySelectorAll('.rel a').length === 1));
+      await x.abrir('/public/u/creador.html');
+      l = await x.lista(); C.prueba('perfil del creador: sin la borrada', l.length === 1 && l[0].includes(VIVA), JSON.stringify(l));
+      await x.abrir(`/public/p/retirada-${MUERTA}.html`, '404-borrada');
+      C.prueba('dirección ya retirada (404): lo explica y no rebota a la biblioteca', new URL(x.p.url()).pathname.includes('/p/retirada-') && await x.p.evaluate(() => /ya no está disponible/.test(document.querySelector('h1').textContent) && getComputedStyle(document.querySelector('h1')).visibility === 'visible'), x.p.url());
+      await x.p.goto(web.url + `/public/p/retirada-${VIVA}.html`).catch(() => {}); await espera(900);
+      C.prueba('dirección vieja de una que existe: abre la publicación como siempre', /[?&]id=a+2$/.test(x.p.url()), x.p.url());
+      C.prueba('sin errores de JavaScript', !x.err.filter(e => e !== 'undefined').length, x.err.join(' | '));
+      await x.ctx.close();
+      for (const [modo, n] of [['caida', 'sin servidor'], ['viejo', 'con un servidor anterior'], ['vacio', 'con un catálogo vacío inesperado']]) {
+        const y = await nuevo(modo);
+        await y.abrir('/'); l = await y.lista();
+        await y.abrir('/public/p/muerta.html');
+        C.prueba(`${n}: no cambia nada`, l.length === 2 && await y.p.evaluate(() => document.querySelector('h1').textContent === 'Video borrado' && !document.querySelector('meta[name="robots"]')), JSON.stringify(l));
+        await y.ctx.close();
+      }
+    }
+    // Videos de presentación (bajo la portada y antes de «Para creadores»): no se descargan hasta que asoman, van en bucle y sin mandos; el sonido entra con el primer toque y sale con el video
+    for (const [id, archivo] of [['lp-video', 'plataforma'], ['lp-video2', 'orbita']])
+    for (const [disp, vp, reducedMotion] of [['móvil', { width: 390, height: 844 }, 'no-preference'], ['escritorio', { width: 1440, height: 900 }, 'no-preference'], ['móvil con reducir movimiento', { width: 390, height: 844 }, 'reduce']]) {
+      const n = `${disp} · ${archivo}`, marco = `.v3l-pres-marco:has(#${id})`, toque = `${marco} .v3l-pres-toque`;
       const ctx = await b.newContext({ viewport: vp, reducedMotion, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
-      const p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (/presentacion\.(webm|mp4)/.test(q.url())) pedidos.push(q.url()); });
+      const p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (q.url().includes(`/${archivo}.webm`)) pedidos.push(q.url()); });
       await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(700);
-      const alCargar = pedidos.length, estado = () => p.evaluate(() => { const v = document.getElementById('lp-video'), m = document.querySelector('.v3l-pres-marco').getBoundingClientRect();
-        return { anda: !v.paused && v.currentTime > 0, suena: !v.paused && !v.muted && v.volume > .95, callado: v.paused || v.muted || v.volume === 0, pausa: v.paused, loop: v.loop, controls: v.controls, nombre: document.querySelector('.v3l-pres-toque').getAttribute('aria-label'),
-          botones: [...document.querySelectorAll('.v3l-pres button')].map(x => x.innerText.trim()).join(''), prop: +(m.width / m.height).toFixed(2), alto: m.height, ventana: innerHeight }; });
+      const alCargar = pedidos.length, estado = () => p.evaluate(([id, marco, toque]) => { const v = document.getElementById(id), m = document.querySelector(marco).getBoundingClientRect();
+        return { anda: !v.paused && v.currentTime > 0, suena: !v.paused && !v.muted && v.volume > .95, callado: v.paused || v.muted || v.volume === 0, pausa: v.paused, loop: v.loop, controls: v.controls, nombre: document.querySelector(toque).getAttribute('aria-label'),
+          botones: [...document.querySelectorAll('.v3l-pres button')].map(x => x.innerText.trim()).join(''), prop: +(m.width / m.height).toFixed(2), alto: m.height, ventana: innerHeight }; }, [id, marco, toque]);
       const hasta = async f => { let q; for (let i = 0; i < 60; i++) { q = await estado(); if (f(q)) break; await espera(250); } return q; };   // sin waitForFunction: la CSP de la portada no deja evaluar texto
-      const ir = () => p.evaluate(() => document.querySelector('.v3l-pres-marco').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const ir = () => p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), marco);
       await ir();
       if (reducedMotion === 'reduce') { await espera(1200); let q = await estado();
         C.prueba(`${n}: el video de presentación no arranca solo ni se descarga`, !q.anda && !pedidos.length && q.nombre === 'Reproducir el video con sonido', JSON.stringify({ q, pedidos }));
-        await p.locator('.v3l-pres-toque').click(); q = await hasta(x => x.suena); C.prueba(`${n}: tocarlo lo reproduce con sonido`, q.suena, JSON.stringify(q));
-        await p.locator('.v3l-pres-toque').click(); q = await hasta(x => x.pausa); C.prueba(`${n}: tocarlo otra vez lo pausa`, q.pausa, JSON.stringify(q)); await ctx.close(); continue; }
+        await p.locator(toque).click(); q = await hasta(x => x.suena); C.prueba(`${n}: tocarlo lo reproduce con sonido`, q.suena, JSON.stringify(q));
+        await p.locator(toque).click(); q = await hasta(x => x.pausa); C.prueba(`${n}: tocarlo otra vez lo pausa`, q.pausa, JSON.stringify(q)); await ctx.close(); continue; }
       let e = await hasta(x => x.anda);
       C.prueba(`${n}: el video de presentación se descarga al asomar y arranca solo, en bucle y sin mandos`, alCargar === 0 && pedidos.length > 0 && e.anda && e.loop && !e.controls && e.botones === '', JSON.stringify({ alCargar, e }));
       C.prueba(`${n}: el video vertical se ve entero`, e.prop === 0.56 && e.alto <= e.ventana, JSON.stringify(e));
@@ -160,9 +213,29 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); e = await hasta(x => x.pausa);
       C.prueba(`${n}: fuera de la vista se calla y se pausa`, e.pausa && e.callado, JSON.stringify(e));
       await ir(); e = await hasta(x => x.suena); C.prueba(`${n}: al volver suena otra vez`, e.suena, JSON.stringify(e));
-      await p.locator('.v3l-pres-toque').click(); e = await hasta(x => x.callado); C.prueba(`${n}: tocar el video lo silencia sin pararlo`, e.callado && !e.pausa && e.nombre === 'Activar el sonido del video', JSON.stringify(e));
-      await p.locator('.v3l-pres-toque').press('Enter'); e = await hasta(x => x.suena); C.prueba(`${n}: con el teclado vuelve el sonido`, e.suena, JSON.stringify(e));
+      await p.locator(toque).click(); e = await hasta(x => x.callado); C.prueba(`${n}: tocar el video lo silencia sin pararlo`, e.callado && !e.pausa && e.nombre === 'Activar el sonido del video', JSON.stringify(e));
+      await p.locator(toque).press('Enter'); e = await hasta(x => x.suena); C.prueba(`${n}: con el teclado vuelve el sonido`, e.suena, JSON.stringify(e));
       await ctx.close();
+    }
+    { // Con los dos ya sonando alguna vez, saltar de uno al otro: nunca suenan a la vez, y silenciar uno vale para los dos
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
+      const p = await ctx.newPage(); await p.goto(web.url + '/', { waitUntil: 'load' });
+      const saltar = id => p.evaluate(async id => { const vs = ['lp-video', 'lp-video2'].map(x => document.getElementById(x)), suena = v => !v.paused && !v.muted && v.volume > 0; let juntos = 0, q;
+        document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' });
+        for (let i = 0; i < 250; i++) { await new Promise(r => setTimeout(r, 20)); if (vs.every(suena)) juntos++; q = vs.map(v => suena(v) && v.volume > .95); }
+        return { juntos, primero: q[0], segundo: q[1], anda: !document.getElementById(id).paused }; }, id);
+      await p.mouse.click(5, 20); const a = await saltar('lp-video'), c = await saltar('lp-video2'), d = await saltar('lp-video');
+      C.prueba('los dos videos: suena el que se ve y nunca los dos a la vez', a.primero && !a.segundo && c.segundo && !c.primero && d.primero && !d.segundo && !(a.juntos + c.juntos + d.juntos), JSON.stringify([a, c, d]));
+      await p.locator('.v3l-pres-marco:has(#lp-video) .v3l-pres-toque').click(); const e = await saltar('lp-video2');
+      C.prueba('los dos videos: silenciar uno deja callado el otro', e.anda && !e.primero && !e.segundo, JSON.stringify(e)); await ctx.close();
+    }
+    { // Navegador que no abre WebM: queda la imagen, sin botones ni descargas
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
+      const p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (/(plataforma|orbita)\.webm/.test(q.url())) pedidos.push(q.url()); });
+      await p.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = () => ''; }); await p.goto(web.url + '/', { waitUntil: 'load' }); const r = [];
+      for (const id of ['lp-video', 'lp-video2']) { await p.locator(`.v3l-pres-marco:has(#${id})`).scrollIntoViewIfNeeded(); await espera(700);
+        r.push(await p.evaluate(id => { const v = document.getElementById(id), m = v.closest('.v3l-pres-marco'), i = m.querySelector('img'); return { video: getComputedStyle(v).display, boton: m.querySelector('.v3l-pres-toque').hidden, imagen: i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === '1' }; }, id)); }
+      C.prueba('sin WebM: quedan las dos imágenes fijas, sin botones ni descargas', !pedidos.length && r.every(x => x.video === 'none' && x.boton && x.imagen), JSON.stringify({ r, pedidos })); await ctx.close();
     }
     { // Primera visita sin tocar nada: el navegador bloquea el sonido y el video no puede quedarse parado. Sin p.evaluate, que cuenta como gesto: la página baja sola y cuenta su estado por la consola
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
@@ -216,6 +289,21 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => x[1]);
     C.prueba('la portada es la primera URL del sitemap', locs[0] === 'https://lurveta.com/', locs.slice(0, 3).join(' · '));
     C.prueba('sin URLs no canónicas (?id=) ni el puente biblioteca.html en el sitemap', !locs.some(l => /\?id=|biblioteca\.html/.test(l)), locs.filter(l => /\?|biblioteca/.test(l)).join(' · '));
+    // Borrar y aprobar se notan al instante en /seo/vigentes y en lo que lee la acción, sin esperar a que caduque la caché
+    const { MongoClient, ObjectId } = requerir('mongodb'), jwt = requerir('jsonwebtoken'), cli = await MongoClient.connect(m.getUri());
+    try {
+      const db = cli.db('upg'), A = `http://127.0.0.1:${PORT}`, ahora = new Date(), [uno, dos, tres] = [new ObjectId(), new ObjectId(), new ObjectId()];
+      await db.collection('usuarios').insertOne({ usuario: 'seoqa', email: 'seoqa@t.test', password: 'x', emailVerificado: true, createdAt: ahora });
+      await db.collection('juegos').insertMany([[uno, 'aprobado'], [dos, 'aprobado'], [tres, 'pendiente']].map(([_id, status]) => ({ _id, usuario: 'seoqa', title: 'Mod ' + status, description: 'x', category: 'Mod', status, linkStatus: 'online', image: '', images: [], createdAt: ahora, updatedAt: ahora })));
+      const vigentes = async () => (await (await fetch(`${A}/seo/vigentes?ids=${[uno, dos, tres].join(',')}`)).json());
+      const v = await vigentes();
+      C.prueba('/seo/vigentes: solo lo aprobado, también en las recientes', v.success && v.total === 2 && v.vigentes.join() === [uno, dos].join() && v.recientes.length === 2, JSON.stringify(v));
+      const paginas = async () => (await (await fetch(A + '/seo/paginas.json')).json()).items.map(x => x.id);
+      await paginas();
+      const r = await fetch(`${A}/items/${uno}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + jwt.sign({ usuario: 'seoqa', email: 'seoqa@t.test', sv: 0 }, 's'.repeat(40), { expiresIn: '1h' }) } });
+      const tras = await vigentes(), pag = await paginas();
+      C.prueba('borrar una publicación la quita al instante de los dos', r.status === 200 && tras.vigentes.join() === String(dos) && pag.join() === String(dos), JSON.stringify({ s: r.status, tras, pag }));
+    } finally { await cli.close(); }
   } finally { srv.kill(); await m.stop(); }
   process.exit(C.fin() ? 1 : 0);
 })().catch(e => { console.error('FALLO', e); process.exit(1); });

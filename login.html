@@ -12,10 +12,10 @@
         // Enlace de invitación (?ref=usuario): se recuerda 30 días para el registro
         var ref = (p.get('ref') || '').replace(/[^\w.-]/g, '').slice(0, 40);
         try { if (ref) localStorage.setItem('ug_ref', JSON.stringify({ c: ref, t: Date.now() })); } catch (e) {}
-        // ?volver=./ o ./public/... → tras iniciar sesión vuelve a donde estaba (solo rutas internas).
+        // ?volver=./, ./nexa/ o ./public/... → tras iniciar sesión vuelve a donde estaba (solo rutas internas).
         var v = p.get('volver') || '';
         if (/[?&](volver|login|registro|reset_token|verif)(=|&|$)/.test(v)) v = '';   // la portada los reenvía aquí: evitaría un bucle
-        window.UG_VOLVER = /^\.\/((public\/[\w.-]+\.html)?(\?[\w=&%.~+-]*)?)$/.test(v) ? v : './public/biblioteca.html';
+        window.UG_VOLVER = /^\.\/((public\/[\w.-]+\.html|nexa\/)?(\?[\w=&%.~+-]*)?)$/.test(v) ? v : './public/biblioteca.html';
         if (!p.get('reset_token') && !p.get('verif')) {
           if (localStorage.getItem('user_admin') && localStorage.getItem('token')) {
             location.replace(window.UG_VOLVER);
@@ -67,7 +67,7 @@
     <meta name="theme-color" content="#0C0D10">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./public/lurveta-login.css?v=3">
+    <link rel="stylesheet" href="./public/lurveta-login.css?v=4">
 <link rel="manifest" href="./public/manifest.json?v=3">
 <script src="./public/upgames-pwa.js?v=20261120a" defer></script>
 <link rel="apple-touch-icon" href="./public/icons/apple-touch-icon.png?v=3">
@@ -112,13 +112,12 @@
             <div class="av3-f">
               <label class="lg-etq" for="pass">Contraseña</label>
               <div class="lg-campo"><input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" minlength="6"></div>
-              <span class="av3-hint" id="forgot-link-wrap"><a href="#" id="forgot-link">¿Olvidaste tu contraseña?</a></span>
             </div>
           </div>
           <div class="av3-b av3-btns">
             <button id="btnAction" class="lg-pri av3-pri" type="button">Entrar</button>
             <a href="#" id="toggle-mode" class="lg-sec av3-sec hidden" role="button">Ya tengo cuenta</a>
-            <a href="#" id="forgot-sec" class="av3-sec" role="button">¿Olvidaste tu contraseña?</a>
+            <a href="#" id="forgot-link" class="av3-sec" role="button">¿Olvidaste tu contraseña?</a>
           </div>
           <nav class="av3-b av3-filas" id="av3-filas" aria-label="Otras opciones">
             <a href="#" id="av3-crear" class="av3-fila"><span class="av3-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11.5a3.8 3.8 0 100-7.6 3.8 3.8 0 000 7.6zM4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"></path></svg></span><span class="av3-tx"><b>Crear cuenta</b><small>Gratis y en un minuto</small></span><span class="av3-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></a>
@@ -308,13 +307,12 @@
         const _mainForm       = document.getElementById('form-content');
         const _forgotPanel    = document.getElementById('forgot-panel');
         const _resetPanel     = document.getElementById('reset-panel');
-        const _forgotLinkWrap = document.getElementById('forgot-link-wrap');
 
         // ── INIT inmediato — script está al final del body, DOM ya existe ──
         (function initLogin() {
             // 1. Redirigir si hay sesión activa (solo si NO es reset/verif)
             if (!_resetToken && !_verifStatus) {
-                if (localStorage.getItem("user_admin")) {
+                if (localStorage.getItem("user_admin") && localStorage.getItem("token")) {   // sin token la sesión ya caducó: hay que poder entrar
                     window.location.replace(REDIRECT_URL);
                     return;
                 }
@@ -341,18 +339,15 @@
             if (forgotLink) forgotLink.onclick = (e) => {
                 e.preventDefault();
                 _mainForm.style.display = 'none';
-                _forgotLinkWrap.style.display = 'none';
                 _forgotPanel.style.display = 'block';
                 document.getElementById('forgot-email-step').style.display = 'block';
                 document.getElementById('forgot-code-step').style.display = 'none';
                 pantalla('recuperar');
                 els.msg.innerText = '';
             };
-            document.getElementById('forgot-sec').onclick = e => forgotLink.onclick(e);
             if (backToLogin) backToLogin.onclick = (e) => {
                 e.preventDefault();
                 _mainForm.style.display = 'block';
-                _forgotLinkWrap.style.display = '';
                 _forgotPanel.style.display = 'none';
                 pantalla(isLoginMode ? 'login' : 'registro');
                 els.msg.innerText = '';
@@ -369,7 +364,7 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ email })
                     });
-                    showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí.', '#5BF0A8');
+                    showMsg('📧 Si el email está registrado, te llegó un código de 6 dígitos (y un enlace). Escríbelo aquí. Si aún no confirmas tu cuenta, te llegó el correo para confirmarla: hazlo primero.', '#5BF0A8');
                     codeStep.style.display = 'block'; document.getElementById('forgot-email-step').style.display = 'none'; pantalla('codigo'); setTimeout(() => codeIn.focus(), 100);
                     // Solo se puede pedir otro código cada 2 minutos (el servidor ignora los anteriores)
                     const rs = document.getElementById('forgot-resend'); let seg = 120; clearInterval(rs._t);
@@ -413,7 +408,6 @@
                         setTimeout(() => {
                             _resetPanel.style.display = 'none';
                             _mainForm.style.display = 'block';
-                            _forgotLinkWrap.style.display = '';
                             pantalla(isLoginMode ? 'login' : 'registro');
                             showMsg('', '');
                         }, 2500);
@@ -440,7 +434,7 @@
                 els.userLabel.textContent = "Usuario o email";
                 els.emailGroup.classList.add("hidden");
                 els.legal.classList.add("hidden");
-                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+                ['forgot-link', 'av3-filas', 'lg-legal-login'].forEach(id => document.getElementById(id).classList.remove('hidden'));
                 els.toggle.classList.add('hidden');
                 els.user.placeholder = "tu_usuario";
                 els.pass.placeholder = "••••••••";
@@ -452,7 +446,7 @@
                 els.userLabel.textContent = "Nombre de usuario";
                 els.emailGroup.classList.remove("hidden");
                 els.legal.classList.remove("hidden");
-                ['forgot-sec', 'av3-filas', 'lg-legal-login', 'forgot-link-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                ['forgot-link', 'av3-filas', 'lg-legal-login'].forEach(id => document.getElementById(id).classList.add('hidden'));
                 els.toggle.classList.remove('hidden');
                 els.user.placeholder = "tu_usuario";
                 els.pass.placeholder = "Mínimo 6 caracteres";
@@ -626,6 +620,8 @@
             }
         }
 
+        // La versión que se acepta al crear la cuenta: igual que modulos/versionLegal.js
+        const TERMINOS_VERSION = 'T9.4-P4.9';
         // ⭐ FUNCIÓN: REGISTRO
         async function registrarUsuario(usuario, email, password) {
             setLoading(true);
@@ -638,6 +634,7 @@
                         usuario, 
                         email, 
                         password,
+                        legal: { acepto: true, version: TERMINOS_VERSION },   // «Al crear tu cuenta aceptas…» está a la vista en esta pantalla
                         ref: (() => { try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); return r && Date.now() - r.t < 30 * 864e5 ? r.c : ''; } catch (_) { return ''; } })()
                     })
                 });
@@ -695,7 +692,6 @@
         function _showResetPanel() {
             _mainForm.style.display = 'none';
             _forgotPanel.style.display = 'none';
-            _forgotLinkWrap.style.display = 'none';
             _resetPanel.style.display = 'block';
             pantalla('nueva');
         }
@@ -950,6 +946,27 @@
         try { const r = JSON.parse(localStorage.getItem('ug_ref') || 'null'); if (r && Date.now() - r.t < 30 * 864e5) setTimeout(() => showMsg(`🎁 @${String(r.c).replace(/[<>&"']/g, '')} te invitó: crea tu cuenta y verifica tu email para recibir Lurs de bienvenida`, '#5BF0A8'), 600); } catch (_) {}
 
         // El diseño v3 no abre el recorrido guiado: la pantalla ya explica cada paso.
+        // El ojo de cada contraseña: la muestra o la oculta. No envía nada, no cierra el teclado y deja el cursor donde estaba
+        const ojos = ['pass', 'new-pass', 'new-pass2'].map(id => {
+            const campo = document.getElementById(id), b = document.createElement('button');
+            b.type = 'button'; b.className = 'av3-ojo'; b.setAttribute('aria-label', 'Mostrar la contraseña'); b.setAttribute('aria-controls', id);
+            b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle><path class="raya" d="M4 4l16 16"></path></svg>';
+            const ver = si => {
+                const a = campo.selectionStart, z = campo.selectionEnd;
+                campo.type = si ? 'text' : 'password'; b.setAttribute('aria-pressed', String(si)); b.title = si ? 'Ocultar la contraseña' : 'Mostrar la contraseña';
+                if (document.activeElement === campo) { void campo.offsetWidth; campo.setSelectionRange(a, z); }   // sin repintar antes, el navegador lo manda al principio
+            };
+            campo.autocapitalize = 'off'; campo.spellcheck = false;   // a la vista es un texto: que el teclado no la corrija
+            b.onpointerdown = b.onmousedown = e => e.preventDefault();
+            b.onkeypress = e => e.stopPropagation();   // Intro sobre el ojo no es «Entrar»
+            b.onclick = () => ver(campo.type === 'password');
+            campo.parentElement.classList.add('con-ojo'); campo.after(b); ver(false);
+            return ver;
+        });
+        // Al cambiar de pantalla o al enviar, vuelven a quedar ocultas
+        const ocultarClaves = () => ojos.forEach(ver => ver(false));
+        ['btnAction', 'reset-btn', 'toggle-mode', 'av3-crear', 'av3-volver', 'forgot-link'].forEach(id => document.getElementById(id).addEventListener('click', ocultarClaves));
+
         // Botones del diseño: «Crear cuenta» de la lista y la flecha de volver de cada pantalla
         document.getElementById('av3-crear').onclick = e => { e.preventDefault(); if (isLoginMode) els.toggle.onclick(e); };
         document.getElementById('av3-volver').onclick = e => {
@@ -958,7 +975,7 @@
             e.preventDefault();
             if (pantallaActual === 'registro') els.toggle.onclick(e);
             else if (pantallaActual === 'tfa') document.getElementById('tfa-cancel').click();
-            else if (pantallaActual === 'nueva') { _resetPanel.style.display = 'none'; _mainForm.style.display = 'block'; _forgotLinkWrap.style.display = ''; pantalla(isLoginMode ? 'login' : 'registro'); }
+            else if (pantallaActual === 'nueva') { _resetPanel.style.display = 'none'; _mainForm.style.display = 'block'; pantalla(isLoginMode ? 'login' : 'registro'); }
             else document.getElementById('back-to-login').click();
         };
     </script>

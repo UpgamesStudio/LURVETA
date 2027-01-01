@@ -70,7 +70,132 @@ Pendiente del propietario: la versión legal (`modulos/versionLegal.js`) no se s
 - **`NEXA_GITHUB_TOKEN`** solo se usa para la cuenta del dueño, aunque `NEXA_MANOS_TODOS=1`; su caché va aparte.
 - **`POST /auth/logout`** cierra en el servidor la sesión Bearer con la que se pide (las apps instaladas). Los registros tapan las claves que van en la dirección.
 
+## Cuando la IA se queda sin cupo
+
+Es el límite de la cuenta de Groq de Lurveta, no el de la persona (`llm.sinCupo()`, textos en `modulos/nexus/iaAgotada.js`).
+
+- **Del minuto:** el modelo descansa lo que diga Groq, hasta 60 segundos. **Del día o corte por gasto:** 10 minutos, y se prueba
+  otra vez. No se insiste en cadena, y al pasar la cuenta a un plan de pago vuelve sola, sin reiniciar ni cambiar nada.
+- `/nexus/chat` contesta lo que se pueda con datos de Lurveta y, si no, lo dice claro. Suma `sinCupo: minuto | dia | pausa | tope` a
+  `limitada: true`, no gasta el mensaje y el aviso no queda en la conversación.
+- `/nexus/plan`, `/manos`, `/asistir` y `/pantalla` responden 429 `{ code: 'IA_SIN_CUPO', limite, error }` y devuelven los topes
+  del día. `/nexus/redactar` y «Contesto por ti» siguen con lo que ya sabían hacer sin IA.
+- Si la IA falla por otra cosa, el mensaje tampoco se gasta, pero no se dice que se acabó el cupo.
+
 ## Pruebas
 
 `node test/real/nexa.js` (navegador real, API simulada; `CAPTURAS=dir` guarda capturas). Corre en `.github/workflows/pruebas-reales.yml`.
 - `node test/nexa-inteligencia.test.js`: intención, las 10 preguntas de referencia en modo respaldo, fallos simulados del proveedor y conocimiento. Con `NEXA_EVAL_REAL=1` (y clave del proveedor) repite las 10 preguntas contra el modelo real, gratis y Premium; `NEXA_EVAL_PAUSA_MS` espacia las llamadas si la clave tiene poco cupo.
+
+## La Nexa pública (0.7)
+
+La app sale del mismo código en dos versiones: la de **prueba** (solo la cuenta del dueño, sin límites) y la **pública**. La
+pública se presenta con el canal `publica` (cabecera `X-Nexa-Canal` o `?nexa_c=`). Mientras `NEXA_PUBLICA` no sea `1`, nada
+cambia: todo sigue siendo solo del dueño.
+
+- **Planes** (`modulos/nexus/planApp.js`): los de Lurveta. La lista `FUNCIONES` dice qué plan trae cada función y si ya
+  `existe`; lo que no existe no se muestra ni se puede usar. Con `con`, además necesita que esté encendido lo que ahí se nombra. Cada una
+  se prueba contra el servidor entero, con los tres planes y uno vencido, en `test/nexaPlanesReal.test.js`. Toda la asistencia es `gratis`. `GET /nexus/app/plan`.
+- **Asistencia** (`POST /nexus/pantalla` y `POST /nexus/asistir`): no gasta los mensajes de conversar. Tope aparte contra
+  abusos por cuenta y día de Colombia. `asistir` recibe el texto de la pantalla y no lo guarda (antes iba por
+  `/nexus/chat` y quedaba 30 días en el historial).
+- **Claves** (`modulos/nexus/secretos.js`): una clave, un PIN, un código o una tarjeta que alguien dicte se tapa antes de
+  guardar el historial.
+- **Borrar todo** (`DELETE /nexus/datos`): conversaciones, gustos, «Contesto por ti», rutinas compartidas, encargos, creaciones
+  y reportes de fallos de la cuenta. La lista está en `modulos/nexus/cuentaNexa.js`: la usan también cerrar la cuenta y cambiar de nombre. **Una función
+  nueva que guarde algo se suma ahí.**
+- **Versiones** (`modulos/nexus/versionApp.js`): cada canal tiene sus APK y su mínima. `NEXA_CANAL=publica` en el script de
+  publicar. `GET /nexus/publica` da la página de descarga sin sesión, y la APK pública también se baja sin cuenta (la app la pide al abrirla).
+- **Beta:** `GET /nexus/publica`, `/nexus/app/version` y `/nexus/app/plan` traen `beta: true`. `NEXA_BETA=0` quita la marca.
+- **Reportar un fallo** (`rutas/nexaReportes.js`): `POST /nexus/reportes` acepta solo los datos de su lista y rechaza cualquier otro;
+  tapa claves y tarjetas, no guarda la IP y no usa la IA. Cinco al día por cuenta, uno por minuto y 300 al día en total. Cada quien ve
+  y borra los suyos; en el panel (`/admin/nexa/reportes`), solo el dueño. Se borran solos a los 90 días, o a los 30 de resueltos.
+- **Latinoamérica** (`modulos/nexus/paisApp.js`): por la zona horaria del navegador o la declaración de la persona. No es un
+  candado.
+
+- **Comprar un plan** (`modulos/compras.js`, `rutas/compras.js`): la ventana de Mercado Pago (Checkout Pro: tarjeta, PSE o
+  saldo; sin efectivo) o de PayPal. El precio lo pone la tienda y el plan lo entrega la tienda, una vez por pago. Se enciende
+  con el aviso del proveedor o preguntándole con nuestro token, nunca porque lo diga la app. Una compra viva por cuenta; con un
+  pago en revisión no se abre otro. Las compras vivas se revisan solas cada minuto, por si el aviso no llega.
+  En la web (`public/upgames-pagos.js`) los planes siguen cobrándose con tarjeta en el formulario de Mercado Pago y con el botón de
+  PayPal, y suman «PSE o saldo de Mercado Pago», que abre esta misma ventana y vuelve a `biblioteca.html?compra=ID`. Antes de cobrar
+  un plan por cualquier camino (`antesDePagar`) se mira si ya hay un pago de ese plan en revisión o por confirmar: con uno así, no se
+  cobra otro. Los pagos con tarjeta y PayPal de la web los sigue `modulos/pagosPorConfirmar.js`: quedan anotados antes de pedirlos,
+  se vuelve a preguntar por ellos hasta saber cómo terminaron y, pasado su plazo, se puede volver a pagar y salen en el panel.
+  La ventana de Mercado Pago está apagada hasta poner `TIENDA_PSE=1`, en la web y en la app: mientras tanto solo la abre la cuenta del
+  dueño. Lo ya empezado termina y se entrega aunque se apague.
+  Antes de cobrar algo que la cuenta acaba de recibir, o un plan cuando hay otro sin resolver, el servidor pregunta (`preguntar` en
+  `rutas/tienda.js`): responde 409 con `pregunta: { texto, boton, si }` y solo cobra si la misma petición se repite con ese valor en
+  `si: [...]`. El sí vale para ese aviso, ese medio de pago y ese precio durante 5 minutos; después vuelve a preguntar. La web y la app muestran el texto y dos botones; `POST /tienda/ventana` también lo hace. Al quedar pagado un plan, la
+  ventana que estuviera abierta para él se cierra o no se cobra. Si aun así
+  entran dos pagos, se entregan los dos y Empresa lo avisa en el panel (`LiveTx.dobleDe`) con las referencias; nada se devuelve solo.
+
+| Variable (todas opcionales) | Efecto |
+|---|---|
+| `NEXA_PUBLICA=1` | Abre la app pública a todas las cuentas. Quitarla la cierra |
+| `NEXA_BETA=0` | Quita la marca «Beta» de las respuestas |
+| `NEXA_REPORTES=0` | Cierra los reportes de fallos nuevos; los que hay se pueden seguir viendo y borrando |
+| `TIENDA_PSE=1` | Ofrece PSE, saldo y tarjeta en la página de Mercado Pago, en la web y en la app. Sin ella, la app cobra solo con PayPal |
+| `NEXA_ASISTENCIA_DIA` | Tope diario de asistencia con IA por cuenta (600) |
+| `NEXA_MIRADAS_DIA` | De ellas, cuántas miran una imagen (200) |
+| `NEXA_MANOS_DIA` | Tope diario de planes, pasos y recados por cuenta en la app pública (1000) |
+| `NEXA_TOPE_DIA_USD` | Tope de gasto en IA al día, en dólares, sumando todas las cuentas (apagado). Ver abajo |
+| `NEXA_GRUPOS=1` | Pausa por un día conversar, Blogs y la IA de las búsquedas en muchas cuentas nuevas de una misma persona (apagado). Ver abajo |
+| `NEXA_PAIS_CABECERA` | Cabecera de país de un proxy de confianza, si algún día hay uno |
+| `NEXA_CREACIONES=1` | Enciende el trabajo de páginas, modelos 3D y documentos, y lo deja usar solo al dueño en su versión de prueba. Sin ella no existe ninguna ruta |
+| `NEXA_CREACIONES_PLANES=1` | Además, lo abre a Premium y Avanzado y empieza a mostrarse en los planes. También acepta solo algunas: `paginas,documentos`. Sola, sin la de arriba, no hace nada |
+| `NEXA_CASA=1` | Enciende los encargos largos para el dueño, en su versión de prueba (ver `docs/casa-de-nexa.md`, también `NEXA_CASA_TOPE_DIA`) |
+| `NEXA_CASA_PLANES=1` | Además, abre los encargos a Avanzado y empiezan a mostrarse. Sola, sin `NEXA_CASA=1`, no hace nada |
+
+## Precios nuevos de los planes (PRECIOS_PLANES_DESDE)
+
+`modulos/preciosPlanes.js`. Solo vale con fecha, hora y zona: `2027-01-10T05:00:00Z`. Con otra cosa siguen los de hoy y el registro avisa al arrancar.
+
+- **`visto`:** el precio en dólares que mostró la pantalla. Si no es el de ahora, `409 PRECIO_CAMBIO` y no se cobra.
+- **Sin `visto`** (una app o una página de antes), hasta siete días después del cambio: `409 PRECIO_NUEVO` con el precio nuevo y el anterior.
+  Tocar pagar otra vez es confirmarlo. Se dice una vez al día por cuenta y plan. Lo que ya se estaba pagando no cambia.
+
+## Tope diario de gasto entre todas las cuentas (NEXA_TOPE_DIA_USD)
+
+`modulos/nexus/topeDia.js`. Vacía, nada cambia. Con un valor (`5`, `2,50`), suma en `limites` lo que cuesta cada respuesta del proveedor.
+
+- **Al llegar** se pausan el chat, el tutor, las ayudas de Blogs, «Que Nexa la escriba» y la IA de las búsquedas, para todos los planes
+  y también con Lurs: no se gasta cupo ni se cobra. El chat contesta lo que sabe sin IA y, si no, lo dice (`sinCupo: 'tope'`).
+- **Nunca se pausan** la asistencia (pantalla, cámara, órdenes, manos, recados), «Contesto por ti» ni la moderación. Suman, así que el
+  gasto real puede pasar del tope. Las creaciones y los encargos tampoco se pausan; los encargos tienen `NEXA_CASA_TOPE_DIA`.
+- **Avisa** al 80 %, una vez al día, al correo de `modulos/alertas.js` (`ALERTAS_EMAIL` o `OWNER_EMAIL`), y sale en las alertas del panel.
+- **Vuelve a cero** a las 12 de la noche, hora de Colombia. Los precios son `PRECIOS` de `bolsa.js`.
+
+## Muchas cuentas nuevas de una misma persona (NEXA_GRUPOS)
+
+`modulos/nexus/grupos.js`, con las reglas y los números arriba del archivo. Solo cuentas de menos de 7 días, sin plan y sin compras.
+
+- **Mismo celular:** la app manda `X-Nexa-Equipo` (64 letras y números en hexadecimal: el SHA-256 de un identificador que no pida permisos).
+- **Al limitar** se pausa lo mismo que con el tope diario: el chat contesta sin IA (`sinCupo: 'cuentas'`), y el tutor y Blogs responden `429`.
+- **La asistencia solo se cuenta, nunca se frena:** ahí puede venir una emergencia. Para limitarla algún día hace falta en el servidor la regla de
+  emergencias del teléfono (`Negacion.java`), y en la duda dejar pasar. Tampoco se frenan la respuesta de ayuda ni la versión del dueño.
+- **Qué se guarda** (`nexa_grupos`, dos días): códigos que cambian cada día y el gasto. Ni la dirección ni el celular.
+
+## «Tu uso de Nexa» (NEXA_BOLSA)
+
+Un solo cupo por persona, contado por lo que cuesta cada respuesta (`modulos/nexus/bolsa.js`). Apagado mientras `NEXA_BOLSA` no sea `1`:
+sin eso mandan los topes por mensaje de siempre. Volver atrás es vaciar la variable; no hay datos que migrar.
+
+- **Puntos.** 100 = un mensaje típico (3.700 tokens de entrada y 350 de salida) con el modelo del plan. No son Lurs. Tipos de modelo y
+  precios: `PRECIOS` en el mismo archivo; hay que revisarlos si cambia la tarifa del proveedor.
+- **Topes.** Cada 3 horas y por semana, en las mismas ventanas de `Derechos.NEXA_PREMIUM`. Después siguen los créditos comprados y los Lurs.
+- **Al subir de plan** cuenta lo gastado en la semana. `GET /tienda/mi-plan` y `GET /nexus/app/plan` traen `alSubir: { premium, avanzado }`, la
+  frase que hay que decir antes de pagar; la web ya la muestra. Sin `alSubir` no hay nada que decir.
+- **Asistencia.** Gasta la mitad y como mucho media bolsa; lo que no cabe se cuenta en dinero, hasta `NEXA_BOLSA_ASISTENCIA_USD` al día. Si la
+  base falla, la ayuda sigue sin contarse. La versión de prueba del dueño conserva los topes de antes.
+- **Creaciones y encargos.** Se aparta al pedir y se cobra lo gastado al terminar; lo que no salió se devuelve. Páginas, modelos
+  y documentos vienen con Premium y Avanzado, sin otro tope por mes ni por día (con la bolsa apagada, 100, 30 y 100 al mes y 60 al día); los encargos, solo con Avanzado:
+  30 al mes con la bolsa apagada; con ella encendida no hay ese tope (`GET /casa` ya no manda `limites.mes`) y gastan de la bolsa. Un encargo empezado no se corta si la bolsa se acaba.
+- **Mano y cámara.** `POST /nexus/uso/mano { id, minutos, asistencia? }` al empezar cada tramo → `{ puede, quedan? }`.
+- **Devolución.** Cada reserva guarda su ventana y su semana, y vuelve ahí una sola vez. Las que nadie cerró se devuelven solas.
+- **Quien ya había pagado** conserva los topes por mensaje de antes si le convienen más, hasta donde ya tenía pagado.
+- **Lo que se muestra.** Porcentajes y horas, nunca cuántos mensajes (`test/nexaUso.test.js` falla si vuelve a salir uno). `GET /nexus/cuota` trae
+  `uso.primero: { id: '3h' | 'semana', queda, reinicio }`, el tope que se acaba antes, y los dos en `uso.limites[]`. `queda` va de 0 a 100, y solo es 0 si
+  no queda nada. `gratisDia`, `restantesHoy` y `premiumLimites` siguen en mensajes típicos solo para la app 0.6.
+- **Los planes.** Los renglones salen de `Bolsa.renglon(plan)`: van en la app (`uso_gratis`, `uso_premium`, `uso_avanzado`) y en la web (`nexaPremium.textos`).
+- **«¿Cuánto me queda?»** en `/nexus/chat` lo contesta el servidor, sin IA y sin gastar, aunque ya no quede nada.
