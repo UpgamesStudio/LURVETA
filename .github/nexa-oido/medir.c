@@ -20,6 +20,11 @@ int main(int c, char **v) {
         p.translate = false; p.language = "es"; p.detect_language = false; p.n_threads = hilos; p.no_context = true; p.no_timestamps = true; p.single_segment = true;
         p.max_tokens = 8; p.audio_ctx = ctx; p.temperature_inc = 0.0f; p.initial_prompt = c > 7 ? v[7] : "Nexa, Nitza, Alexa.";
         double t0 = ahora(); int ok = whisper_full(w, p, a, n); printf("%.0f\t", ahora() - t0);
+        if (ok == 0 && c > 8) {
+            printf("%.3f\t", whisper_full_n_segments(w) ? whisper_full_get_segment_no_speech_prob(w, 0) : -1);
+            for (int i = 0; i < whisper_full_n_segments(w); i++) for (int j = 0; j < whisper_full_n_tokens(w, i); j++) { const char *t = whisper_full_get_token_text(w, i, j); if (t[0] != '[') { for (; *t; t++) putchar(*t == '\n' || *t == '\t' || *t == '|' ? ' ' : *t); printf("~%.2f|", whisper_full_get_token_p(w, i, j)); } }
+            putchar('\t');
+        }
         if (ok == 0) for (int i = 0; i < whisper_full_n_segments(w); i++) for (const char *t = whisper_full_get_segment_text(w, i); *t; t++) putchar(*t == '\n' || *t == '\r' || *t == '\t' ? ' ' : *t);
         putchar('\n'); fflush(stdout);
     }

@@ -1,137 +1,44 @@
-# Mide la segunda revisión de «nexa» (Whisper dentro del teléfono, con whisper.cpp tal como va en la app): cuántas veces despierta sola en
-# 14 h de música, tele y charla, cuántas llamadas oye y cuánto tarda, según el contexto de audio y las instrucciones del procesador.
-# Solo mide: no compila ni cambia la app. Resultados en la rama capturas-nexa-oido-whisper.
+# Mide la segunda revisión de «nexa» con lo que Whisper sabe de su propia respuesta (¿era voz?, ¿qué tan segura cada palabra?), sobre las
+# mismas ventanas de la medición del 1 de enero de 2027 y sobre sonidos que no son voz. Solo mide. Resultados en capturas-nexa-oido-seguro.
 name: Nexa · segunda revisión del nombre, medida
-
 on:
   push:
     branches: [claude/nexa-oido-whisper]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: nexa-oido-whisper
-  cancel-in-progress: true
-
+permissions: { contents: read, actions: read }
+concurrency: { group: nexa-oido-whisper, cancel-in-progress: true }
 jobs:
-  # El modelo base de Whisper en los tamaños que se comparan. q4_0 y q8_0 usan en ARM las cuentas de producto punto de a cuatro filas
-  modelos:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - run: |
-          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w
-          cmake -S w -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > /dev/null && cmake --build b -j 4 --target whisper-quantize quantize > /dev/null 2>&1 || cmake --build b -j 4 > /dev/null
-          mkdir m; H=https://huggingface.co/ggerganov/whisper.cpp/resolve/main
-          for f in ggml-base-q5_1 ggml-base-q8_0 ggml-tiny-q8_0 ggml-base ggml-small-q5_1; do curl -fsSL --retry 3 -o m/$f.bin $H/$f.bin; done
-          Q="$(find b -type f \( -name whisper-quantize -o -name quantize \) | head -1)"; "$Q" m/ggml-base.bin m/ggml-base-q4_0.bin q4_0 | tail -2; rm m/ggml-base.bin m/ggml-small-q5_1.bin
-          cd m && sha256sum * && ls -l
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: modelos, path: m, compression-level: 0, retention-days: 1 }
-
-  # Cuánto tarda en un procesador ARM como los de los celulares, con 2 hilos
-  arm:
-    needs: modelos
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { name: modelos, path: m }
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
-          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w 2> /dev/null
-          O="-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF"
-          arma() { cmake -S w -B $1 $O -DGGML_CPU_ARM_ARCH=$2 > /dev/null 2>&1 && cmake --build $1 -j 4 > /dev/null; gcc -O2 -o medir-$1 .github/nexa-oido/medir.c -Iw/include -Iw/ggml/include $(find $1 -name libwhisper.a) $(find $1 -name libggml.a) $(find $1 -name libggml-cpu.a) $(find $1 -name libggml-base.a) -lstdc++ -lm -lpthread; }
-          arma base armv8-a; arma v82 armv8.2-a+dotprod+fp16
-          for t in "nexa" "oye nexa" "nexa, abre youtube" "ayer fuimos al mercado"; do
-            espeak-ng -v es-419 -w t.wav "$t"; ffmpeg -v error -i t.wav -af "adelay=600,apad" -t 1.8 -ac 1 -ar 16000 -f f32le - >> v.f32; done
-          for b in v82 base; do for k in base-q5_1 base-q8_0 base-q4_0 tiny-q8_0; do for x in 512 384 256; do echo "$b $k contexto $x: $(taskset -c 0,1 ./medir-$b m/ggml-$k.bin v.f32 28800 $x 2 | cut -f1 | tr '\n' ' ') ms"; done; done; done | tee arm.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: r-arm, path: arm.txt }
-
-  casa:
-    name: Despertares en una casa
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    env:
-      H_MUSICA: '3'
-      MUSAN_URL: https://www.openslr.org/resources/17/musan.tar.gz https://openslr.elda.org/resources/17/musan.tar.gz https://openslr.magicdatatech.com/resources/17/musan.tar.gz https://us.openslr.org/resources/17/musan.tar.gz
-      H_COLOMBIA: '3'
-      H_ESPONTANEA: '2'
-      H_RUIDO: '3'
-      H_LIBROS: '1.5'
-      H_TELE: '2'
-      MUSAN_MITAD: '1'
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Herramientas
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 ffmpeg > /dev/null
-          python -m pip install --quiet --no-deps "openwakeword==0.6.0"
-          python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
-          python -c "import openwakeword.utils as u; u.download_models()" || true
-      - name: El detector de la app
-        run: |
-          git fetch -q --depth=1 origin claude/nexa-071; mkdir -p "$RUNNER_TEMP/app"
-          for f in nexa.bin verificador.bin; do git show "FETCH_HEAD:apps/nexa-android/android/app/src/main/assets/oido-nexa/$f" > "$RUNNER_TEMP/app/$f"; done
-          sha256sum "$RUNNER_TEMP"/app/*
-      - name: Medir
-        run: |
-          BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
-          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-whisper.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with: { name: r-casa, path: "${{ runner.temp }}/vista/informe.txt" }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: ventanas, path: "/tmp/ventanas.*", retention-days: 1 }
-
   texto:
     name: ${{ matrix.k }} · contexto ${{ matrix.x }}
-    needs: [modelos, casa]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix:
-        k: [base-q5_1, base-q8_0]
-        x: [0, 512, 384, 256]
-        include:
-          - { k: base-q4_0, x: 384 }
-          - { k: base-q4_0, x: 256 }
-          - { k: tiny-q8_0, x: 384 }
-          - { k: base-q8_0, x: 384, pide: "Hola, Nexa. ¿Qué hora es?" }
-          - { k: base-q8_0, x: 384, pide: "Oye, Nexa, pon música. Nexa, llama a mamá." }
+      matrix: { include: [{ k: base-q4_0, x: 384 }, { k: base-q4_0, x: 256 }, { k: base-q4_0, x: 512 }, { k: base-q8_0, x: 384 }] }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { name: modelos, path: m }
+        with: { name: modelos, path: m, run-id: 53084343169, github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { name: ventanas, path: v }
-      - env: { PIDE: "${{ matrix.pide || 'Nexa, Nitza, Alexa.' }}" }
-        run: |
+        with: { name: ventanas, path: v, run-id: 53084343169, github-token: "${{ github.token }}" }
+      - run: |
           git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w 2> /dev/null
           cmake -S w -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF > /dev/null 2>&1 && cmake --build b -j 4 > /dev/null
           gcc -O2 -o medir .github/nexa-oido/medir.c -Iw/include -Iw/ggml/include $(find b -name libwhisper.a) $(find b -name libggml.a) $(find b -name libggml-cpu.a) $(find b -name libggml-base.a) -lstdc++ -lm -lpthread
-          # cada máquina tiene 4 núcleos: dos mitades a la vez, de 2 hilos
-          F="texto-${{ matrix.k }}-${{ matrix.x }}-$(echo "$PIDE" | cksum | cut -c1-4)"; N=$(( $(stat -c %s v/ventanas.f32) / 115200 )); M=$((N / 2))
-          head -c $((M * 115200)) v/ventanas.f32 > a.f32; tail -c +$((M * 115200 + 1)) v/ventanas.f32 > c.f32
-          ./medir m/ggml-${{ matrix.k }}.bin a.f32 28800 ${{ matrix.x }} 2 0 "$PIDE" > a.tsv & ./medir m/ggml-${{ matrix.k }}.bin c.f32 28800 ${{ matrix.x }} 2 0 "$PIDE" > c.tsv & wait
-          cat a.tsv c.tsv > "$F.tsv"; wc -l "$F.tsv"; cp v/ventanas.json .
+          python3 -m pip install -q numpy; python3 .github/nexa-oido/raros.py
+          F="${{ matrix.k }}-${{ matrix.x }}"; B=115196; N=$(( $(stat -c %s v/ventanas.f32) / B )); M=$((N / 2)); mkdir r; cp v/ventanas.json raros.txt r/
+          head -c $((M * B)) v/ventanas.f32 > a.f32; tail -c +$((M * B + 1)) v/ventanas.f32 > c.f32
+          corre() { ./medir m/ggml-${{ matrix.k }}.bin $1.f32 28799 ${{ matrix.x }} 2 0 "Nexa, Nitza, Alexa." si > $1.tsv; }
+          corre a & corre c & wait; corre raros; cat a.tsv c.tsv > "r/seguro-$F.tsv"; cp raros.tsv "r/raros-$F.tsv"; wc -l r/*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: "r-${{ matrix.k }}-${{ matrix.x }}-${{ strategy.job-index }}", path: "texto-*.tsv\nventanas.json" }
-
+        with: { name: "s-${{ matrix.k }}-${{ matrix.x }}", path: r }
   publicar:
-    name: Resultados
-    needs: [arm, casa, texto]
-    if: always()
+    needs: texto
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: { contents: write, actions: read }
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { path: v, pattern: 'r-*', merge-multiple: true }
+        with: { path: v, pattern: 's-*', merge-multiple: true }
       - run: |
-          cd v && git init -q && git checkout -q -b capturas-nexa-oido-whisper && git -c user.name=ci -c user.email=ci@lurveta.com add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: segunda revisión del nombre ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-whisper
+          cd v && git init -q && git checkout -q -b capturas-nexa-oido-seguro && git -c user.name=ci -c user.email=ci@lurveta.com add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: qué tan segura está la segunda revisión ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-seguro
