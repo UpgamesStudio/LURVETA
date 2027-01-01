@@ -26,7 +26,7 @@ jobs:
         caso: [contesta]
         app: [publica, prueba]
         vez: [1, 2, 3]
-        corrida: [53141513158, 53148584928]
+        corrida: [53156927474, 53148584928]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: c

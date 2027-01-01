@@ -139,6 +139,8 @@ contesta)
     $ADB logcat -b events -d | tr -d '\r' | grep -E 'am_anr|am_kill|am_proc_died|am_crash|am_proc_start' | grep -a "lurveta\|tts" | cut -c1-330 | sed 's/^/    /' | tee -a "$R"
     $ADB logcat -b all -d > "$S/contesta-$k.log"; [ "$P" = "$D" ] || { $ADB shell dumpsys activity exit-info $Q | tr -d '\r' | head -30 | sed 's/^/    /' | tee -a "$R"; }
     $ADB emu gsm cancel $n > /dev/null; sleep 7
+    # Android no vuelve a unir un servicio de accesibilidad que se le cayó dos veces: se enciende otra vez, para medir cada llamada
+    [ -n "$($ADB shell pidof $Q | tr -d '\r')" ] || { dice "    (Nexa quedó apagada: se enciende otra vez la accesibilidad)"; sin_manos; sleep 2; manos "$Q/$M"; sleep 20; }
   done
   mkdir -p "$S/anr"; $ADB pull /data/anr "$S/" > /dev/null 2>&1; ls "$S/anr"
   for f in "$S"/anr/anr_*; do [ -f "$f" ] && grep -q "Cmd line: $Q" "$f" && { echo "== $(basename $f)"; grep -m3 -E 'Subject|Cmd line' "$f"; sed -n '/^"main"/,/^$/p' "$f" | head -70; grep -A14 -E '^"(nexa|Thread)[^"]*"' "$f" | head -150; }; done | cut -c1-200 ;;
