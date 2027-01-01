@@ -1,0 +1,18 @@
+Android 8.0.0 · página  · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 1559
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['cat: /data/data/com.lurveta.nexa.app/shared_prefs/nexa_oido.xml: No such file or directory', '']
+    1434  1434 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1545  1545 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1546  1546 E vndksupport: Could not load /vendor/lib/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib/egl/libGLES_emulation.so" not found.
+    1766  1766 I dex2oat : dex2oat took 229.017ms (629.736ms cpu) (threads: 4) arena alloc=16KB (17192B) java alloc=1053KB (1078440B) native alloc=1893KB (1939248B) free=2MB (2255056B)
+    2591  2602 I zygote64: NativeAllocBackground concurrent copying GC freed 5010(416KB) AllocSpace objects, 8(508KB) LOS objects, 49% free, 2MB/5MB, paused 5.685ms total 86.988ms
+    2591  2596 I zygote64: After code cache collection, code=116KB, data=74KB
+MAL  caídas de Nexa: 1
+  caída: 01-01 11:29:12.827  4485  4485 E AndroidRuntime: Process: com.lurveta.nexa.app, PID: 4485
+  caída: 01-01 11:29:12.827  4485  4485 E AndroidRuntime: java.lang.IllegalArgumentException: Invalid standard action id
+  caída: 01-01 11:29:12.827  4485  4485 E AndroidRuntime: 	at com.lurveta.nexa.j9$e.onInitializeAccessibilityNodeInfo(r8-map-id-6efbc0d01b522a6d9bae5961a94d030e24eb53b2c6df1f3ed5bed9817a5b0f85:28)

@@ -1,0 +1,92 @@
+Android 15 · página 16384 · procesador avx2 fma f16c bmi2
+archivo antes-publica.apk sha256 81d126e7c51d94b22bc615372312a04105670b6251ac55c25b5586dd6652b210
+instala: Success · versionCode=22 minSdk=26 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2791
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['01/01 11:29:02 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel', '01/01 11:29:03 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel', '01/01 11:29:05 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel', '01/01 11:29:08 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel</string>', '</map>', '']
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1137  1137 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1528  1528 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1528  1528 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1528  1702 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1528  1702 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1528  1702 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1592  1790 D nativeloader: Load libgeller_jni_lib_split.so using ns product-clns-7 from class loader (caller=/product/priv-app/Velvet/Velvet.apk!classes6.dex): dlopen failed: library "libgeller_jni_lib_split.so" not foun
+    3389  3389 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3389  3389 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3389  3501 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3389  3501 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3389  3501 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1160  1177 I m.android.phone: Background concurrent mark compact GC freed 3696KB AllocSpace bytes, 1(16KB) LOS objects, 49% free, 3769KB/7538KB, paused 540us,1.079ms total 189.506ms
+    3928  4043 D nativeloader: Load libgeller_jni_lib_split.so using ns product-clns-7 from class loader (caller=/product/priv-app/Velvet/Velvet.apk!classes6.dex): dlopen failed: library "libgeller_jni_lib_split.so" not foun
+    4683  4683 E audiohalservice: Failed to dlopen android.hardware.audio.sounddose-vendor-impl.so: dlopen failed: library "android.hardware.audio.sounddose-vendor-impl.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5080  5080 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    5503  5503 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    5503  5503 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    5503  5607 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    5503  5607 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    5503  5607 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    5614  5660 I gle.android.gms: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 140(6736KB) LOS objects, 49% free, 9816KB/19MB, paused 131.275ms,5.842ms total 706.242ms
+    5033  5052 I webview_zygote: Background concurrent mark compact GC freed 416KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 2057KB/4114KB, paused 41us,5.857ms total 84.914ms
+    5622  5725 D nativeloader: Load libgeller_jni_lib_split.so using ns product-clns-7 from class loader (caller=/product/priv-app/Velvet/Velvet.apk!classes6.dex): dlopen failed: library "libgeller_jni_lib_split.so" not foun
+    5895  5902 I gle.android.tts: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 11(416KB) LOS objects, 49% free, 3863KB/7726KB, paused 194us,794us total 166.124ms
+     429   429 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(861):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+     429   429 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(861):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+    5517  5521 I FuseDaemon: Background concurrent mark compact GC freed 2063KB AllocSpace bytes, 20(640KB) LOS objects, 49% free, 2816KB/5632KB, paused 176us,545us total 158.122ms
+    5056  5061 I rkstack.process: Background concurrent mark compact GC freed 2947KB AllocSpace bytes, 1(16KB) LOS objects, 49% free, 2755KB/5510KB, paused 70us,590us total 130.507ms
+    5614  5660 I gle.android.gms: Background concurrent mark compact GC freed 9698KB AllocSpace bytes, 45(4016KB) LOS objects, 49% free, 13MB/27MB, paused 10.578ms,43.696ms total 1.116s
+    5503  5512 I ogle.android.as: Background concurrent mark compact GC freed 5360KB AllocSpace bytes, 12(416KB) LOS objects, 49% free, 5609KB/10MB, paused 895us,9.201ms total 63.045ms
+    4971  5041 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-shared-7 from class loader (caller=/system_ext/priv-app/SystemUIGoogle/SystemUIGoogle.apk!classes2.dex): dlopen failed: library "libtensor
+    7612  7631 D nativeloader: Load libcurve25519.so using ns product-clns-8 from class loader (caller=/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!classes6.dex): dlopen failed: library "libcurve25519.so" not found
+MAL  caídas de Nexa: 3
+  caída: 01-01 11:29:05.227   570  1539 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 1539 (backup-0), pid 570 (system_server)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   : Cause: null pointer dereference
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #01 pc 00000000002098c4  /apex/com.android.art/lib64/libart.so (nterp_helper+3924) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #02 pc 00000000004104e0  /system/framework/services.jar (com.android.server.backup.TransportManager.onPackageChanged+244)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #03 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #04 pc 000000000041135c  /system/framework/services.jar (com.android.server.backup.UserBackupManagerService$2.lambda$onReceive$0+12)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #05 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #06 pc 0000000000411304  /system/framework/services.jar (com.android.server.backup.UserBackupManagerService$2.$r8$lambda$GXD1lh2DRbXZk3YfuMD1mEBa0H8+0)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #07 pc 00000000002089a8  /apex/com.android.art/lib64/libart.so (nterp_helper+56) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #08 pc 0000000000411254  /system/framework/services.jar (com.android.server.backup.UserBackupManagerService$2$$ExternalSyntheticLambda0.run+12)
+  caída: 01-01 11:29:09.491  4480  4480 F DEBUG   :       #09 pc 000000000052bb4f  /system/framework/x86_64/boot-framework.oat (android.os.Handler.dispatchMessage+79) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+  caída: 01-01 11:29:09.869  4363  4400 E AndroidRuntime: Process: com.google.android.apps.wallpaper, PID: 4363
+  caída: 01-01 11:29:09.869  4363  4400 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.884  1294  2631 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1294
+  caída: 01-01 11:29:09.884  1294  2631 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.934  4113  4113 E AndroidRuntime: Process: com.google.android.partnersetup, PID: 4113
+  caída: 01-01 11:29:09.934  4113  4113 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.937  3928  3928 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 3928
+  caída: 01-01 11:29:09.937  3928  3928 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.942  3852  3947 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 3852
+  caída: 01-01 11:29:09.942  3852  3947 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.949  4113  4200 E AndroidRuntime: Process: com.google.android.partnersetup, PID: 4113
+  caída: 01-01 11:29:09.949  4113  4200 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.957  1426  1472 E AndroidRuntime: Process: com.google.android.apps.wellbeing, PID: 1426
+  caída: 01-01 11:29:09.957  1426  1472 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:09.992  3928  4019 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 3928
+  caída: 01-01 11:29:09.992  3928  4019 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.021  3808  3844 E AndroidRuntime: Process: com.google.android.gms, PID: 3808
+  caída: 01-01 11:29:10.021  3808  3844 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.022  3808  4648 E AndroidRuntime: Process: com.google.android.gms, PID: 3808
+  caída: 01-01 11:29:10.022  3808  4648 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.066   979  1066 E AndroidRuntime: Process: com.android.systemui, PID: 979
+  caída: 01-01 11:29:10.066   979  1066 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.169  1160  1160 E AndroidRuntime: Process: com.android.phone, PID: 1160
+  caída: 01-01 11:29:10.169  1160  1160 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.236  1519  1640 E AndroidRuntime: Process: com.google.android.providers.media.module, PID: 1519
+  caída: 01-01 11:29:10.236  1519  1640 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+  caída: 01-01 11:29:10.374  3293  3387 E AndroidRuntime: Process: com.google.android.tts, PID: 3293

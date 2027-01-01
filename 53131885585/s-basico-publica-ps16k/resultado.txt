@@ -1,0 +1,70 @@
+Android 15 · página 16384 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3193
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['cat: /data/data/com.lurveta.nexa.app/shared_prefs/nexa_oido.xml: No such file or directory', '']
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1131  1131 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1539  1539 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1539  1539 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1539  1822 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1539  1822 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1539  1822 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1429  1443 I .apps.wellbeing: Background concurrent mark compact GC freed 4101KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 4916KB/9833KB, paused 105.460ms,506us total 318.044ms
+    1710  2020 D nativeloader: Load libgeller_jni_lib_split.so using ns product-clns-7 from class loader (caller=/product/priv-app/Velvet/Velvet.apk!classes6.dex): dlopen failed: library "libgeller_jni_lib_split.so" not foun
+    1400  1411 I putmethod.latin: Background concurrent mark compact GC freed 7316KB AllocSpace bytes, 4(256KB) LOS objects, 49% free, 10005KB/19MB, paused 593us,822us total 109.392ms
+     434   434 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(861):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+     434   434 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(861):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+    1047  1058 I webview_zygote: Background concurrent mark compact GC freed 416KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 2061KB/4122KB, paused 81us,68.774ms total 184.455ms
+    1259  1271 I .gms.persistent: Background concurrent mark compact GC freed 15MB AllocSpace bytes, 21(2016KB) LOS objects, 49% free, 14MB/29MB, paused 661us,1.317ms total 101.897ms
+    1566  1573 I FuseDaemon: Background concurrent mark compact GC freed 2394KB AllocSpace bytes, 29(928KB) LOS objects, 49% free, 3708KB/7416KB, paused 221us,7.032ms total 47.408ms
+    3245  3250 I gle.android.tts: Background concurrent mark compact GC freed 5232KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 5216KB/10MB, paused 221us,11.895ms total 52.874ms
+     970  1085 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-shared-7 from class loader (caller=/system_ext/priv-app/SystemUIGoogle/SystemUIGoogle.apk!classes2.dex): dlopen failed: library "libtensor
+MAL  caídas de Nexa: 2
+  caída: 01-01 11:29:17.147  1259  1483 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1259
+  caída: 01-01 11:29:17.147  1259  1483 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'boolean etyx.isDone()' on a null object reference
+  caída: 01-01 11:29:17.151  1259  1483 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 1483 (lowpool[1]), pid 1259 (.gms.persistent)
+  caída: 01-01 11:29:17.534  1259  3876 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1259
+  caída: 01-01 11:29:17.534  1259  3876 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'boolean etyx.isDone()' on a null object reference
+  caída: 01-01 11:29:18.244  3881  3881 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+  caída: 01-01 11:29:18.244  3881  3881 F DEBUG   : Cause: null pointer dereference
+  caída: 01-01 11:29:18.244  3881  3881 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+  caída: 01-01 11:29:18.244  3881  3881 F DEBUG   :       #01 pc 000000000008f914  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (com.google.android.chimera.config.ModuleManager.<init>+132)
+  caída: 01-01 11:29:18.244  3881  3881 F DEBUG   :       #02 pc 00000000000fff7f  [anon:stack_and_tls:1483]
+  caída: 01-01 11:29:23.566  3108  3108 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x75e316ce61c0 in tid 3108 (urveta.nexa.app), pid 3108 (urveta.nexa.app)
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000075e316ce61c0
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2cdc000)
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2ce8000)
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #04 pc 000000000003660f  [anon:linker_alloc]
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:23.962  4175  4175 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:28.876  4237  4237 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x75e2172b21c0 in tid 4237 (urveta.nexa.app), pid 4237 (urveta.nexa.app)
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000075e2172b21c0
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2cdc000)
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2ce8000)
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:29.436  4391  4391 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:36.489  3916  3934 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 3934 (GoogleApiHandle), pid 3916 (.gms.persistent)
+  caída: 01-01 11:29:37.662  4615  4615 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+  caída: 01-01 11:29:37.662  4615  4615 F DEBUG   : Cause: null pointer dereference
+  caída: 01-01 11:29:37.662  4615  4615 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+  caída: 01-01 11:29:37.662  4615  4615 F DEBUG   :       #01 pc 000000000020acfd  /apex/com.android.art/lib64/libart.so (nterp_helper+9101) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+  caída: 01-01 11:29:37.662  4615  4615 F DEBUG   :       #02 pc 000000000036f31c  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (alsi.f+16)

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:28:55 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 11:28:56 el servicio de escucha · sonda propia: no se pudo
+01/01 11:29:00 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:29:01 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:29:02 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:29:03 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:29:05 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:29:08 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel</string>
+</map>

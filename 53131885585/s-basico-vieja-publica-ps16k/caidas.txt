@@ -1,0 +1,303 @@
+--------- beginning of crash
+01-01 11:29:30.890  4070  4070 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7204aca5a1c0 in tid 4070 (urveta.nexa.app), pid 4070 (urveta.nexa.app)
+01-01 11:29:32.965  4817  4817 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:32.965  4817  4817 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:32.965  4817  4817 F DEBUG   : Revision: '0'
+01-01 11:29:32.965  4817  4817 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:32.965  4817  4817 F DEBUG   : Timestamp: 2027-01-01 11:29:31.443961185+0000
+01-01 11:29:32.965  4817  4817 F DEBUG   : Process uptime: 11s
+01-01 11:29:32.965  4817  4817 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:32.965  4817  4817 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:32.965  4817  4817 F DEBUG   : pid: 4070, tid: 4070, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:32.965  4817  4817 F DEBUG   : uid: 10207
+01-01 11:29:32.965  4817  4817 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007204aca5a1c0
+01-01 11:29:32.965  4817  4817 F DEBUG   :     rax 00007204aca23ca1  rbx 00007204aca67d10  rcx 000000000000001b  rdx 0000000000000000
+01-01 11:29:32.965  4817  4817 F DEBUG   :     r8  000000000000002c  r9  000072086f701680  r10 000000007fffffff  r11 00007208765bf3e8
+01-01 11:29:32.965  4817  4817 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 0000720876400300  r15 00007204aca608a0
+01-01 11:29:32.966  4817  4817 F DEBUG   :     rdi 0000000000000006  rsi 00007204ac62e4c7
+01-01 11:29:32.966  4817  4817 F DEBUG   :     rbp 00007204aca23ca0  rsp 00007ffd90dc9c48  rip 00007204aca5a1c0
+01-01 11:29:32.966  4817  4817 F DEBUG   : 27 total frames
+01-01 11:29:32.966  4817  4817 F DEBUG   : backtrace:
+01-01 11:29:32.966  4817  4817 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27bc000)
+01-01 11:29:32.966  4817  4817 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:32.966  4817  4817 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27c8000)
+01-01 11:29:32.966  4817  4817 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:32.966  4817  4817 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #14 pc 0000000000002e2f  [anon:scudo:primary]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #16 pc 0000000000021b0f  [anon:scudo:primary]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #20 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #22 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #24 pc 00000000007f355f  [stack]
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:32.967  4817  4817 F DEBUG   :       #26 pc 00000000002f8a1f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/oat/x86_64/base.vdex
+01-01 11:29:38.399  5083  5083 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7204ae09a1c0 in tid 5083 (urveta.nexa.app), pid 5083 (urveta.nexa.app)
+01-01 11:29:39.364  5248  5248 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:39.364  5248  5248 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:39.364  5248  5248 F DEBUG   : Revision: '0'
+01-01 11:29:39.364  5248  5248 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:39.364  5248  5248 F DEBUG   : Timestamp: 2027-01-01 11:29:38.795421128+0000
+01-01 11:29:39.364  5248  5248 F DEBUG   : Process uptime: 5s
+01-01 11:29:39.364  5248  5248 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:39.364  5248  5248 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:39.364  5248  5248 F DEBUG   : pid: 5083, tid: 5083, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:39.364  5248  5248 F DEBUG   : uid: 10207
+01-01 11:29:39.364  5248  5248 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007204ae09a1c0
+01-01 11:29:39.364  5248  5248 F DEBUG   :     rax 00007204ae063ca1  rbx 00007204ae0a7d10  rcx 000000000000001b  rdx 0000000000000000
+01-01 11:29:39.364  5248  5248 F DEBUG   :     r8  000000000000002c  r9  000072086c665740  r10 000000007fffffff  r11 00007208765bf3e8
+01-01 11:29:39.364  5248  5248 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 0000720876400300  r15 00007204ae0a08a0
+01-01 11:29:39.364  5248  5248 F DEBUG   :     rdi 0000000000000006  rsi 00007204adc6e4c7
+01-01 11:29:39.364  5248  5248 F DEBUG   :     rbp 00007204ae063ca0  rsp 00007ffd90dc9c48  rip 00007204ae09a1c0
+01-01 11:29:39.364  5248  5248 F DEBUG   : 27 total frames
+01-01 11:29:39.364  5248  5248 F DEBUG   : backtrace:
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27bc000)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27c8000)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #14 pc 0000000000002e2f  [anon:scudo:primary]
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #16 pc 0000000000021a5f  [anon:scudo:primary]
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #20 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #22 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:39.364  5248  5248 F DEBUG   :       #24 pc 00000000007f355f  [stack]
+01-01 11:29:39.365  5248  5248 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:39.365  5248  5248 F DEBUG   :       #26 pc 00000000002f8a1f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/oat/x86_64/base.vdex
+01-01 11:29:44.760  5382  5382 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7204aceee1c0 in tid 5382 (urveta.nexa.app), pid 5382 (urveta.nexa.app)
+01-01 11:29:45.668  5483  5483 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:45.668  5483  5483 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:45.668  5483  5483 F DEBUG   : Revision: '0'
+01-01 11:29:45.668  5483  5483 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:45.669  5483  5483 F DEBUG   : Timestamp: 2027-01-01 11:29:45.117279146+0000
+01-01 11:29:45.669  5483  5483 F DEBUG   : Process uptime: 4s
+01-01 11:29:45.669  5483  5483 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:45.669  5483  5483 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:45.669  5483  5483 F DEBUG   : pid: 5382, tid: 5382, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:45.669  5483  5483 F DEBUG   : uid: 10207
+01-01 11:29:45.669  5483  5483 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007204aceee1c0
+01-01 11:29:45.669  5483  5483 F DEBUG   :     rax 00007204aceb7ca1  rbx 00007204acefbd10  rcx 000000000000001b  rdx 0000000000000000
+01-01 11:29:45.669  5483  5483 F DEBUG   :     r8  000000000000002c  r9  000072086f419680  r10 000000007fffffff  r11 00007208765bf3e8
+01-01 11:29:45.669  5483  5483 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 0000720876400300  r15 00007204acef48a0
+01-01 11:29:45.669  5483  5483 F DEBUG   :     rdi 0000000000000006  rsi 00007204acac24c7
+01-01 11:29:45.672  5483  5483 F DEBUG   :     rbp 00007204aceb7ca0  rsp 00007ffd90dc9c48  rip 00007204aceee1c0
+01-01 11:29:45.672  5483  5483 F DEBUG   : 27 total frames
+01-01 11:29:45.672  5483  5483 F DEBUG   : backtrace:
+01-01 11:29:45.672  5483  5483 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27bc000)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27c8000)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:45.674  5483  5483 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #14 pc 0000000000002e2f  [anon:scudo:primary]
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #16 pc 00000000000219af  [anon:scudo:primary]
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #20 pc 00000000000b6e77  [anon:dalvik-main space]
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #22 pc 00000000000b6e77  [anon:dalvik-main space]
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #24 pc 00000000007f355f  [stack]
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:45.678  5483  5483 F DEBUG   :       #26 pc 00000000002f8a1f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/oat/x86_64/base.vdex
+01-01 11:29:50.966  3661  3868 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 3868 (GoogleApiHandle), pid 3661 (gle.android.gms)
+01-01 11:29:52.022  5560  5560 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7204ae9d21c0 in tid 5560 (urveta.nexa.app), pid 5560 (urveta.nexa.app)
+01-01 11:29:53.373  5690  5690 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:53.373  5690  5690 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:53.373  5690  5690 F DEBUG   : Revision: '0'
+01-01 11:29:53.373  5690  5690 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:53.373  5690  5690 F DEBUG   : Timestamp: 2027-01-01 11:29:52.751477319+0000
+01-01 11:29:53.373  5690  5690 F DEBUG   : Process uptime: 7s
+01-01 11:29:53.373  5690  5690 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:53.373  5690  5690 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:53.373  5690  5690 F DEBUG   : pid: 5560, tid: 5560, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:53.373  5690  5690 F DEBUG   : uid: 10207
+01-01 11:29:53.373  5690  5690 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007204ae9d21c0
+01-01 11:29:53.373  5690  5690 F DEBUG   :     rax 00007204ae99bca1  rbx 00007204ae9dfd10  rcx 000000000000001b  rdx 0000000000000000
+01-01 11:29:53.373  5690  5690 F DEBUG   :     r8  000000000000002c  r9  000072086c665780  r10 000000007fffffff  r11 00007208765bf3e8
+01-01 11:29:53.373  5690  5690 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 0000720876400300  r15 00007204ae9d88a0
+01-01 11:29:53.373  5690  5690 F DEBUG   :     rdi 0000000000000006  rsi 00007204ae5a64c7
+01-01 11:29:53.373  5690  5690 F DEBUG   :     rbp 00007204ae99bca0  rsp 00007ffd90dc9c48  rip 00007204ae9d21c0
+01-01 11:29:53.373  5690  5690 F DEBUG   : 27 total frames
+01-01 11:29:53.373  5690  5690 F DEBUG   : backtrace:
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27bc000)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk (offset 0x27c8000)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/base.apk!libtensorflowlite_jni.so (offset 0x2374000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #14 pc 0000000000002e2f  [anon:scudo:primary]
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #16 pc 00000000000237ef  [anon:scudo:primary]
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #20 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #22 pc 00000000000bee77  [anon:dalvik-main space]
+01-01 11:29:53.373  5690  5690 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:53.374  5690  5690 F DEBUG   :       #24 pc 00000000007f355f  [stack]
+01-01 11:29:53.374  5690  5690 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:53.374  5690  5690 F DEBUG   :       #26 pc 00000000002f8a1f  /data/app/~~YURquB56KCaJt3ruYtjdNg==/com.lurveta.nexa.app-DAZtHhclKI_2AhivUGH2uQ==/oat/x86_64/base.vdex
+01-01 11:29:57.804  5709  5709 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:57.813  5709  5709 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:57.813  5709  5709 F DEBUG   : Revision: '0'
+01-01 11:29:57.813  5709  5709 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:57.813  5709  5709 F DEBUG   : Timestamp: 2027-01-01 11:29:54.333907745+0000
+01-01 11:29:57.815  5709  5709 F DEBUG   : Process uptime: 38s
+01-01 11:29:57.816  5709  5709 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:57.816  5709  5709 F DEBUG   : Cmdline: com.google.android.gms
+01-01 11:29:57.816  5709  5709 F DEBUG   : pid: 3661, tid: 3868, name: GoogleApiHandle  >>> com.google.android.gms <<<
+01-01 11:29:57.816  5709  5709 F DEBUG   : uid: 10143
+01-01 11:29:57.816  5709  5709 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+01-01 11:29:57.816  5709  5709 F DEBUG   : Cause: null pointer dereference
+01-01 11:29:57.816  5709  5709 F DEBUG   :     rax 000000006fb7d3c0  rbx 00007204b013d30e  rcx 0000000014898000  rdx 0000000014867030
+01-01 11:29:57.816  5709  5709 F DEBUG   :     r8  0000009b000050af  r9  00007204b013d312  r10 0000000000000003  r11 0000000000000000
+01-01 11:29:57.816  5709  5709 F DEBUG   :     r12 00007204afdda7ea  r13 00007205b57642b8  r14 00007205b966c800  r15 00007205b57642a8
+01-01 11:29:57.816  5709  5709 F DEBUG   :     rdi 00007204f40a6a70  rsi 00000000140343e8
+01-01 11:29:57.816  5709  5709 F DEBUG   :     rbp 0000000000000002  rsp 00007205b5764278  rip 0000000000000000
+01-01 11:29:57.816  5709  5709 F DEBUG   : 18 total frames
+01-01 11:29:57.816  5709  5709 F DEBUG   : backtrace:
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #01 pc 000000000020acfd  /apex/com.android.art/lib64/libart.so (nterp_helper+9101) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #02 pc 00000000003767ea  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (alvd.m+38)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #03 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #04 pc 00000000003761f8  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (alvd.handleMessage+1004)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #05 pc 000000000052bb84  /system/framework/x86_64/boot-framework.oat (android.os.Handler.dispatchMessage+132) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #06 pc 000000000020986d  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #07 pc 00000000004f7488  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (bphk.nR+0)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #08 pc 000000000004ae53  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (bphk.dispatchMessage+1091)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #09 pc 000000000052ed9e  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+942) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #10 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #11 pc 000000000052dc37  /system/framework/x86_64/boot-framework.oat (android.os.HandlerThread.run+503) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #12 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #13 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #14 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #15 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #16 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:29:57.816  5709  5709 F DEBUG   :       #17 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:30:10.572  4871  4881 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xc in tid 4881 (HeapTaskDaemon), pid 4871 (.apps.messaging)
+01-01 11:30:11.252  6112  6112 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:30:11.252  6112  6112 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:30:11.252  6112  6112 F DEBUG   : Revision: '0'
+01-01 11:30:11.252  6112  6112 F DEBUG   : ABI: 'x86_64'
+01-01 11:30:11.252  6112  6112 F DEBUG   : Timestamp: 2027-01-01 11:30:10.749473075+0000
+01-01 11:30:11.252  6112  6112 F DEBUG   : Process uptime: 40s
+01-01 11:30:11.252  6112  6112 F DEBUG   : Page size: 16384 bytes
+01-01 11:30:11.252  6112  6112 F DEBUG   : Cmdline: com.google.android.apps.messaging
+01-01 11:30:11.252  6112  6112 F DEBUG   : pid: 4871, tid: 4881, name: HeapTaskDaemon  >>> com.google.android.apps.messaging <<<
+01-01 11:30:11.252  6112  6112 F DEBUG   : uid: 10142
+01-01 11:30:11.252  6112  6112 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000000000000000c
+01-01 11:30:11.252  6112  6112 F DEBUG   : Cause: null pointer dereference
+01-01 11:30:11.252  6112  6112 F DEBUG   :     rax 0000000000000000  rbx 000000001491ddb8  rcx 0000000000004b5d  rdx 0000000000004b5c
+01-01 11:30:11.252  6112  6112 F DEBUG   :     r8  007ffffffffe7038  r9  000072076ad90190  r10 000000000001cfa0  r11 00007205ba278698
+01-01 11:30:11.253  6112  6112 F DEBUG   :     r12 000072076ad901a0  r13 000072076ad90190  r14 00007205cad64fb8  r15 000072076ad90190
+01-01 11:30:11.253  6112  6112 F DEBUG   :     rdi 000072076ad90190  rsi 000000001491ddb8
+01-01 11:30:11.253  6112  6112 F DEBUG   :     rbp 000072076ad904b0  rsp 00007205357341c0  rip 00007205b9aadf94
+01-01 11:30:11.253  6112  6112 F DEBUG   : 17 total frames
+01-01 11:30:11.253  6112  6112 F DEBUG   : backtrace:
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #00 pc 0000000000641f94  /apex/com.android.art/lib64/libart.so (void art::gc::collector::MarkCompact::ScanObject<true>(art::mirror::Object*)+36) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #01 pc 0000000000636b3d  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::MarkingPhase()+1165) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #02 pc 00000000006356c3  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::RunPhases()+451) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #03 pc 000000000062eb37  /apex/com.android.art/lib64/libart.so (art::gc::collector::GarbageCollector::Run(art::gc::GcCause, bool)+311) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #04 pc 000000000066aaeb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::CollectGarbageInternal(art::gc::collector::GcType, art::gc::GcCause, bool, unsigned int)+2683) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #05 pc 0000000000682ebb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::ConcurrentGCTask::Run(art::Thread*)+171) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #06 pc 00000000006be615  /apex/com.android.art/lib64/libart.so (art::gc::TaskProcessor::RunAllTasks(art::Thread*)+501) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #07 pc 00000000000161d3  /system/framework/x86_64/boot-core-libart.oat (art_jni_trampoline+131) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #08 pc 0000000000048cbc  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$HeapTaskDaemon.runInternal+188) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #09 pc 0000000000023b58  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$Daemon.run+120) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #10 pc 000000000015c3ba  /system/framework/x86_64/boot.oat (java.lang.Thread.run+74) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #11 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #12 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #13 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #14 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #15 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:30:11.253  6112  6112 F DEBUG   :       #16 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:30:13.521  3579  4458 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x40 in tid 4458 (.googleapis.com), pid 3579 (.android.as.oss)
+01-01 11:30:13.973  6171  6171 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:30:13.974  6171  6171 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:30:13.974  6171  6171 F DEBUG   : Revision: '0'
+01-01 11:30:13.974  6171  6171 F DEBUG   : ABI: 'x86_64'
+01-01 11:30:13.974  6171  6171 F DEBUG   : Timestamp: 2027-01-01 11:30:13.601735257+0000
+01-01 11:30:13.974  6171  6171 F DEBUG   : Process uptime: 0s
+01-01 11:30:13.974  6171  6171 F DEBUG   : Page size: 16384 bytes
+01-01 11:30:13.974  6171  6171 F DEBUG   : Cmdline: com.google.android.as.oss
+01-01 11:30:13.974  6171  6171 F DEBUG   : pid: 3579, tid: 4458, name: .googleapis.com  >>> com.google.android.as.oss <<<
+01-01 11:30:13.974  6171  6171 F DEBUG   : uid: 10134
+01-01 11:30:13.974  6171  6171 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000040
+01-01 11:30:13.974  6171  6171 F DEBUG   : Cause: null pointer dereference
+01-01 11:30:13.974  6171  6171 F DEBUG   :     rax 0000000000000000  rbx 0000000000000010  rcx 00007205b966ff00  rdx 000000001406aa50
+01-01 11:30:13.974  6171  6171 F DEBUG   :     r8  00000000140a92c0  r9  000000000000000a  r10 ffffffffffffffff  r11 0000000000000000
+01-01 11:30:13.974  6171  6171 F DEBUG   :     r12 0000720534c91bfa  r13 00007204b3ee810c  r14 00007205b966c800  r15 00007204b3ee80f8
+01-01 11:30:13.974  6171  6171 F DEBUG   :     rdi 00007204f4042580  rsi 00000000140746e0
+01-01 11:30:13.974  6171  6171 F DEBUG   :     rbp 0000000000000001  rsp 00007204b3ee80a8  rip 00007205b9ef3312
+01-01 11:30:13.974  6171  6171 F DEBUG   : 23 total frames
+01-01 11:30:13.974  6171  6171 F DEBUG   : backtrace:
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #00 pc 0000000000a87312  /apex/com.android.art/lib64/libart.so (NterpGetShorty+2) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #01 pc 00000000002098ed  /apex/com.android.art/lib64/libart.so (nterp_helper+3965) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #02 pc 0000000000291bfa  /product/priv-app/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02.apk (fgy.b+22)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #03 pc 00000000000028ab  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (fho.b+171)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #04 pc 00000000000022eb  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (ffd.b+459)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #05 pc 0000000000005584  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (ffo.a+3300)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #06 pc 000000000020986d  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #07 pc 000000000028a43a  /product/priv-app/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02.apk (ffd.a+34)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #08 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #09 pc 0000000000284090  /product/priv-app/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02.apk (fdh.a+4)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #10 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #11 pc 00000000002845a2  /product/priv-app/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02.apk (fdj.c+30)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #12 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #13 pc 000000000025b394  /product/priv-app/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02/DeviceIntelligenceNetworkPrebuilt-astrea_20240329.00_RC02.apk (epf.run+924)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #14 pc 000000000028a1c1  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+769) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #15 pc 000000000028795b  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+59) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #16 pc 000000000015c3ba  /system/framework/x86_64/boot.oat (java.lang.Thread.run+74) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #17 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #18 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #19 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #20 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #21 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:30:13.974  6171  6171 F DEBUG   :       #22 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)

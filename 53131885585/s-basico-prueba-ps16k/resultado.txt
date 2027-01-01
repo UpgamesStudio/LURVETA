@@ -1,0 +1,60 @@
+Android 15 · página 16384 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 2784
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['cat: /data/data/com.lurveta.nexa/shared_prefs/nexa_oido.xml: No such file or directory', '']
+     734   734 I dex2oat64: dex2oat took 134.351ms (90.961ms cpu) (threads: 4) arena alloc=0B (0B) java alloc=488KB (499824B) native alloc=1043KB (1068928B) free=1016KB (1041392B)
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1132  1132 I bluetooth-a2dp: system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:128 A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.so: dlopen failed: library "libldacBT_bco.so" not found
+    1506  1506 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1506  1506 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1506  1693 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1506  1693 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    1506  1693 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+     571   593 I system_server: Background concurrent mark compact GC freed 45MB AllocSpace bytes, 80(2816KB) LOS objects, 47% free, 26MB/50MB, paused 55.847ms,1.277ms total 1.168s
+    1591  1709 D nativeloader: Load libgeller_jni_lib_split.so using ns product-clns-7 from class loader (caller=/product/priv-app/Velvet/Velvet.apk!classes6.dex): dlopen failed: library "libgeller_jni_lib_split.so" not foun
+    1936  1946 I .android.as.oss: Background concurrent mark compact GC freed 4916KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 4630KB/9261KB, paused 303us,393us total 334.744ms
+    3458  3458 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3458  3458 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3458  3554 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3458  3554 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+    3458  3554 D nativeloader: Load libtextclassifier3_jni_agsa.so using ns product-clns-7 from class loader (caller=/product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuil
+     571  1909 I ActivityManager: Start proc 3740:com.android.settings/1000 for broadcast {com.android.settings/com.android.settings.development.Enable16KBootReceiver}
+    4261  4272 I .apps.messaging: Compiler allocated 5816KB to compile java.lang.Object aflc.c()
+    4261  4353 D nativeloader: Load libcurve25519.so using ns product-clns-8 from class loader (caller=/product/priv-app/PrebuiltBugle/PrebuiltBugle.apk!classes6.dex): dlopen failed: library "libcurve25519.so" not found
+    3404  3413 I putmethod.latin: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 4(256KB) LOS objects, 49% free, 9716KB/18MB, paused 3.457ms,1.768ms total 145.596ms
+     979  1091 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-shared-7 from class loader (caller=/system_ext/priv-app/SystemUIGoogle/SystemUIGoogle.apk!classes2.dex): dlopen failed: library "libtensor
+    3699  3708 I .android.as.oss: Background concurrent mark compact GC freed 2784KB AllocSpace bytes, 1(16KB) LOS objects, 49% free, 4064KB/8128KB, paused 95us,506us total 224.280ms
+    4261  4273 I .apps.messaging: Background concurrent mark compact GC freed 6116KB AllocSpace bytes, 166(9888KB) LOS objects, 49% free, 15MB/31MB, paused 510us,1.126ms total 119.259ms
+MAL  caídas de Nexa: 2
+  caída: 01-01 11:29:43.807  3369  3369 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x77c78c2e61c0 in tid 3369 (om.lurveta.nexa), pid 3369 (om.lurveta.nexa)
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000077c78c2e61c0
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk (offset 0x4ba4000)
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk!libtensorflowlite_jni.so (offset 0x475c000) (BuildId: 6915c2b6c7a691
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk (offset 0x4bb0000)
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk!libtensorflowlite_jni.so (offset 0x475c000) (BuildId: 6915c2b6c7a691
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #04 pc 000000000003660f  [anon:linker_alloc]
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:44.252  4811  4811 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:49.361  4877  4877 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x77c6874a61c0 in tid 4877 (om.lurveta.nexa), pid 4877 (om.lurveta.nexa)
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000077c6874a61c0
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk (offset 0x4ba4000)
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk!libtensorflowlite_jni.so (offset 0x475c000) (BuildId: 6915c2b6c7a691
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk (offset 0x4bb0000)
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~BOQkbPJ3-q5ZODaHNZ3qFg==/com.lurveta.nexa-8R_NQlnaA1v2-9VSOEnpxA==/base.apk!libtensorflowlite_jni.so (offset 0x475c000) (BuildId: 6915c2b6c7a691
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+  caída: 01-01 11:29:51.116  5068  5068 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)

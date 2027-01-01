@@ -1,0 +1,215 @@
+--------- beginning of crash
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: FATAL EXCEPTION: lowpool[1]
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1259
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'boolean etyx.isDone()' on a null object reference
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at etyp.q(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at bofh.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):109)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):76)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 	Suppressed: emtl: 
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 		at tk_trace.218-HandleWakeupEvent(Unknown Source:0)
+01-01 11:29:17.147  1259  1483 E AndroidRuntime: 		at tk_trace.http-IGoogleHttpService_1(Unknown Source:0)
+01-01 11:29:17.151  1259  1483 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 1483 (lowpool[1]), pid 1259 (.gms.persistent)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: FATAL EXCEPTION: lowpool[16]
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1259
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'boolean etyx.isDone()' on a null object reference
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at etyp.q(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at bofh.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):109)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):76)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 	Suppressed: emtl: 
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.218-HandleSchedulerIntent(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.SetRuntimePropertiesOperationCall(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.SetRuntimePropertiesOperationCall(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.AsyncOpImpl(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.AsyncOpTask(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.51-SetRuntimePropertiesOperationCall(Unknown Source:0)
+01-01 11:29:17.534  1259  3876 E AndroidRuntime: 		at tk_trace.phenotype-PhenotypeChimeraService-IPhenotypeService_24(Unknown Source:0)
+01-01 11:29:18.244  3881  3881 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:18.244  3881  3881 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:18.244  3881  3881 F DEBUG   : Revision: '0'
+01-01 11:29:18.244  3881  3881 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:18.244  3881  3881 F DEBUG   : Timestamp: 2027-01-01 11:29:17.435573872+0000
+01-01 11:29:18.244  3881  3881 F DEBUG   : Process uptime: 33s
+01-01 11:29:18.244  3881  3881 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:18.244  3881  3881 F DEBUG   : Cmdline: com.google.android.gms.persistent
+01-01 11:29:18.244  3881  3881 F DEBUG   : pid: 1259, tid: 1483, name: lowpool[1]  >>> com.google.android.gms.persistent <<<
+01-01 11:29:18.244  3881  3881 F DEBUG   : uid: 10143
+01-01 11:29:18.244  3881  3881 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+01-01 11:29:18.244  3881  3881 F DEBUG   : Cause: null pointer dereference
+01-01 11:29:18.244  3881  3881 F DEBUG   :     rax 000075e31cafc070  rbx 0000000014017458  rcx 000000000005305f  rdx 0000000014017458
+01-01 11:29:18.244  3881  3881 F DEBUG   :     r8  0000000000000000  r9  0000000000000020  r10 000000006f870d38  r11 000075e21a04cda0
+01-01 11:29:18.244  3881  3881 F DEBUG   :     r12 0000000014c17fc0  r13 000075e216df7f88  r14 000075e321460800  r15 000075e216df7f80
+01-01 11:29:18.244  3881  3881 F DEBUG   :     rdi 000075e25c0ced08  rsi 0000000014017458
+01-01 11:29:18.244  3881  3881 F DEBUG   :     rbp 0000000014017458  rsp 000075e216df7ee8  rip 0000000000000000
+01-01 11:29:18.244  3881  3881 F DEBUG   : 3 total frames
+01-01 11:29:18.244  3881  3881 F DEBUG   : backtrace:
+01-01 11:29:18.244  3881  3881 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+01-01 11:29:18.244  3881  3881 F DEBUG   :       #01 pc 000000000008f914  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (com.google.android.chimera.config.ModuleManager.<init>+132)
+01-01 11:29:18.244  3881  3881 F DEBUG   :       #02 pc 00000000000fff7f  [anon:stack_and_tls:1483]
+01-01 11:29:23.566  3108  3108 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x75e316ce61c0 in tid 3108 (urveta.nexa.app), pid 3108 (urveta.nexa.app)
+01-01 11:29:23.962  4175  4175 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:23.962  4175  4175 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:23.962  4175  4175 F DEBUG   : Revision: '0'
+01-01 11:29:23.962  4175  4175 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:23.962  4175  4175 F DEBUG   : Timestamp: 2027-01-01 11:29:23.677173462+0000
+01-01 11:29:23.962  4175  4175 F DEBUG   : Process uptime: 20s
+01-01 11:29:23.962  4175  4175 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:23.962  4175  4175 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:23.962  4175  4175 F DEBUG   : pid: 3108, tid: 3108, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:23.962  4175  4175 F DEBUG   : uid: 10207
+01-01 11:29:23.962  4175  4175 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000075e316ce61c0
+01-01 11:29:23.962  4175  4175 F DEBUG   :     rax 000075e316cafca1  rbx 000075e316cf3d10  rcx 0000000000000014  rdx 0000000000000000
+01-01 11:29:23.962  4175  4175 F DEBUG   :     r8  000000000000002c  r9  000075e5cb8b0b80  r10 000000007fffffff  r11 000075e5dfeef3e8
+01-01 11:29:23.962  4175  4175 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 000075e5dfd31100  r15 000075e316cec8a0
+01-01 11:29:23.962  4175  4175 F DEBUG   :     rdi 0000000000000006  rsi 000075e3168ba4c7
+01-01 11:29:23.962  4175  4175 F DEBUG   :     rbp 000075e316cafca0  rsp 00007ff4fc8c4dd8  rip 000075e316ce61c0
+01-01 11:29:23.962  4175  4175 F DEBUG   : 27 total frames
+01-01 11:29:23.962  4175  4175 F DEBUG   : backtrace:
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2cdc000)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2ce8000)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #04 pc 000000000003660f  [anon:linker_alloc]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #14 pc 00000000000034ef  [anon:scudo:primary]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #16 pc 0000000000019fff  [anon:scudo:primary]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #20 pc 000000000000f2f7  [anon:dalvik-main space]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #22 pc 000000000000f2f7  [anon:dalvik-main space]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #24 pc 00000000007f26ef  [stack]
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:23.962  4175  4175 F DEBUG   :       #26 pc 00000000002fce2f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/oat/x86_64/base.vdex
+01-01 11:29:28.876  4237  4237 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x75e2172b21c0 in tid 4237 (urveta.nexa.app), pid 4237 (urveta.nexa.app)
+01-01 11:29:29.436  4391  4391 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:29.436  4391  4391 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:29.436  4391  4391 F DEBUG   : Revision: '0'
+01-01 11:29:29.436  4391  4391 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:29.436  4391  4391 F DEBUG   : Timestamp: 2027-01-01 11:29:29.085355866+0000
+01-01 11:29:29.436  4391  4391 F DEBUG   : Process uptime: 5s
+01-01 11:29:29.436  4391  4391 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:29.436  4391  4391 F DEBUG   : Cmdline: com.lurveta.nexa.app
+01-01 11:29:29.436  4391  4391 F DEBUG   : pid: 4237, tid: 4237, name: urveta.nexa.app  >>> com.lurveta.nexa.app <<<
+01-01 11:29:29.436  4391  4391 F DEBUG   : uid: 10207
+01-01 11:29:29.436  4391  4391 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x000075e2172b21c0
+01-01 11:29:29.436  4391  4391 F DEBUG   :     rax 000075e21727bca1  rbx 000075e2172bfd10  rcx 000000000000001b  rdx 0000000000000000
+01-01 11:29:29.436  4391  4391 F DEBUG   :     r8  000000000000002c  r9  000075e5d6ac4bc0  r10 000000007fffffff  r11 000075e5dfeef3e8
+01-01 11:29:29.436  4391  4391 F DEBUG   :     r12 0000000000000001  r13 0000000000000000  r14 000075e5dfd30300  r15 000075e2172b88a0
+01-01 11:29:29.436  4391  4391 F DEBUG   :     rdi 0000000000000006  rsi 000075e216e864c7
+01-01 11:29:29.436  4391  4391 F DEBUG   :     rbp 000075e21727bca0  rsp 00007ff4fc8c4dd8  rip 000075e2172b21c0
+01-01 11:29:29.436  4391  4391 F DEBUG   : 27 total frames
+01-01 11:29:29.436  4391  4391 F DEBUG   : backtrace:
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #00 pc 00000000000021c0  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2cdc000)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #01 pc 0000000000413c92  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #02 pc 0000000000003d0f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk (offset 0x2ce8000)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #03 pc 0000000000413caf  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/base.apk!libtensorflowlite_jni.so (offset 0x2894000) (BuildId: 6915c2b6c7a69131f1750c479fb86a56)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #04 pc 000000000003610f  [anon:linker_alloc]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #05 pc 00000000000eee6e  /apex/com.android.runtime/bin/linker64 (__dl__ZN6soinfo17call_constructorsEv+622) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #06 pc 0000000000000002  <unknown>
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #07 pc 00000000000d45f4  /apex/com.android.runtime/bin/linker64 (__dl__Z9do_dlopenPKciPK17android_dlextinfoPKv+2532) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #08 pc 0000000000000002  <unknown>
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #09 pc 00000000000ce9ba  /apex/com.android.runtime/bin/linker64 (__loader_android_dlopen_ext+58) (BuildId: ddb76531b69667da86647ee0aad7f262)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #10 pc 0000000000000024  <unknown>
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #11 pc 000000000001f405  /apex/com.android.art/lib64/libnativeloader.so (android::NativeLoaderNamespace::Load(char const*) const+149) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #12 pc 0000000000000024  <unknown>
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #13 pc 000000000000caaa  /apex/com.android.art/lib64/libnativeloader.so (OpenNativeLibrary+1066) (BuildId: fc9da65bb35eba6423f17a45851b9955)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #14 pc 00000000000034ef  [anon:scudo:primary]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #15 pc 000000000076f8e1  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::LoadNativeLibrary(_JNIEnv*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, _jobject*, _jclass*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>*)+2401) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #16 pc 000000000002347f  [anon:scudo:primary]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #17 pc 00000000000050f3  /apex/com.android.art/lib64/libopenjdkjvm.so (JVM_NativeLoad+355) (BuildId: 1d3d7da26cf5268558c64a66611de01d)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #18 pc 0000000000000007  <unknown>
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #19 pc 00000000000a0835  /system/framework/x86_64/boot.oat (art_jni_trampoline+181) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #20 pc 00000000000e122f  [anon:dalvik-main space]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #21 pc 00000000000b057c  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+348) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #22 pc 00000000000e122f  [anon:dalvik-main space]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #23 pc 00000000000b1339  /system/framework/x86_64/boot.oat (java.lang.Runtime.loadLibrary0+425) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #24 pc 00000000007f26ef  [stack]
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #25 pc 00000000000b46e5  /system/framework/x86_64/boot.oat (java.lang.System.loadLibrary+85) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:29.436  4391  4391 F DEBUG   :       #26 pc 00000000002fce2f  /data/app/~~zYcI6hmznpLVm20I0hLXZw==/com.lurveta.nexa.app-PF52pQwS2EOHz1COJOM75w==/oat/x86_64/base.vdex
+01-01 11:29:36.489  3916  3934 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 3934 (GoogleApiHandle), pid 3916 (.gms.persistent)
+01-01 11:29:37.661  4615  4615 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:37.661  4615  4615 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:37.661  4615  4615 F DEBUG   : Revision: '0'
+01-01 11:29:37.661  4615  4615 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:37.661  4615  4615 F DEBUG   : Timestamp: 2027-01-01 11:29:36.723581243+0000
+01-01 11:29:37.661  4615  4615 F DEBUG   : Process uptime: 20s
+01-01 11:29:37.661  4615  4615 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:37.661  4615  4615 F DEBUG   : Cmdline: com.google.android.gms.persistent
+01-01 11:29:37.661  4615  4615 F DEBUG   : pid: 3916, tid: 3934, name: GoogleApiHandle  >>> com.google.android.gms.persistent <<<
+01-01 11:29:37.662  4615  4615 F DEBUG   : uid: 10143
+01-01 11:29:37.662  4615  4615 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+01-01 11:29:37.662  4615  4615 F DEBUG   : Cause: null pointer dereference
+01-01 11:29:37.662  4615  4615 F DEBUG   :     rax 000000006f7393c0  rbx 000075e29cd3d30e  rcx 000000006f5be0c0  rdx 0000000015078268
+01-01 11:29:37.662  4615  4615 F DEBUG   :     r8  0000000000000000  r9  000075e29cd3d312  r10 0000000000000003  r11 0000000000000000
+01-01 11:29:37.662  4615  4615 F DEBUG   :     r12 000075e29c9d331c  r13 000075e31d4541d8  r14 000075e321460800  r15 000075e31d4541c8
+01-01 11:29:37.662  4615  4615 F DEBUG   :     rdi 000075e25c096040  rsi 0000000014085a50
+01-01 11:29:37.662  4615  4615 F DEBUG   :     rbp 0000000000000001  rsp 000075e31d454198  rip 0000000000000000
+01-01 11:29:37.662  4615  4615 F DEBUG   : 21 total frames
+01-01 11:29:37.662  4615  4615 F DEBUG   : backtrace:
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #01 pc 000000000020acfd  /apex/com.android.art/lib64/libart.so (nterp_helper+9101) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #02 pc 000000000036f31c  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (alsi.f+16)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #03 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #04 pc 0000000000375a48  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (aluz.s+12)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #05 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #06 pc 0000000000375bbe  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (aluz.t+42)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #07 pc 00000000000b6961  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (aluz.c+321)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #08 pc 0000000000074264  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (alvd.handleMessage+5364)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #09 pc 000000000052bb84  /system/framework/x86_64/boot-framework.oat (android.os.Handler.dispatchMessage+132) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #10 pc 00000000000f3326  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (bphk.nR+70)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #11 pc 000000000002f8a3  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (bphk.dispatchMessage+1091)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #12 pc 000000000052ed9e  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+942) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #13 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #14 pc 000000000052dc37  /system/framework/x86_64/boot-framework.oat (android.os.HandlerThread.run+503) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #15 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #16 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #17 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #18 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #19 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:29:37.662  4615  4615 F DEBUG   :       #20 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 11:29:44.434  4639  4671 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 4671 (lowpool[1]), pid 4639 (.gms.persistent)
+01-01 11:29:45.071  4831  4831 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 11:29:45.071  4831  4831 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 11:29:45.071  4831  4831 F DEBUG   : Revision: '0'
+01-01 11:29:45.071  4831  4831 F DEBUG   : ABI: 'x86_64'
+01-01 11:29:45.071  4831  4831 F DEBUG   : Timestamp: 2027-01-01 11:29:44.613665351+0000
+01-01 11:29:45.071  4831  4831 F DEBUG   : Process uptime: 7s
+01-01 11:29:45.071  4831  4831 F DEBUG   : Page size: 16384 bytes
+01-01 11:29:45.071  4831  4831 F DEBUG   : Cmdline: com.google.android.gms.persistent
+01-01 11:29:45.071  4831  4831 F DEBUG   : pid: 4639, tid: 4671, name: lowpool[1]  >>> com.google.android.gms.persistent <<<
+01-01 11:29:45.071  4831  4831 F DEBUG   : uid: 10143
+01-01 11:29:45.071  4831  4831 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+01-01 11:29:45.071  4831  4831 F DEBUG   : Cause: null pointer dereference
+01-01 11:29:45.071  4831  4831 F DEBUG   :     rax 000000006f768318  rbx 0000000014ec5b08  rcx 0000000000000002  rdx 00000000145d9f38
+01-01 11:29:45.071  4831  4831 F DEBUG   :     r8  0000000b00005084  r9  0000000000000072  r10 8000000a00005084  r11 0000000000000000
+01-01 11:29:45.071  4831  4831 F DEBUG   :     r12 000075e29ca530a8  r13 000075e21457fe7c  r14 000075e321460800  r15 000075e21457fe58
+01-01 11:29:45.071  4831  4831 F DEBUG   :     rdi 000075e25c22f270  rsi 00000000145d9f38
+01-01 11:29:45.071  4831  4831 F DEBUG   :     rbp 00000000145d9f38  rsp 000075e21457fdc8  rip 0000000000000000
+01-01 11:29:45.071  4831  4831 F DEBUG   : 3 total frames
+01-01 11:29:45.071  4831  4831 F DEBUG   : backtrace:
+01-01 11:29:45.071  4831  4831 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+01-01 11:29:45.071  4831  4831 F DEBUG   :       #01 pc 00000000002ccfed  /system/framework/x86_64/boot.oat (java.util.ArrayList.addAll+77) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 11:29:45.071  4831  4831 F DEBUG   :       #02 pc 00000000000ffe57  [anon:stack_and_tls:4671]
