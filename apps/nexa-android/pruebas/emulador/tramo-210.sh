@@ -56,4 +56,4 @@ eh este pues
 L
 echo "h cuenta: dichas $n, reinicios $C"
 echo "--- FIN DEL 210 ---"
-$ADB shell dumpsys activity exit-info $QUIEN | grep -E "reason=" | sed "s/^ */CIERRE /" | cut -c1-260 | head -40; echo "CIERRES de más: $($ADB shell dumpsys activity exit-info $QUIEN | grep "reason=" | grep -vcE "USER REQUESTED|PACKAGE UPDATED")"
+$ADB shell dumpsys activity exit-info $QUIEN | grep -E "reason=" | sed "s/^ */CIERRE /" | cut -c1-260 | head -40; echo "CIERRES de más: $($ADB shell dumpsys activity exit-info $QUIEN | grep "process=$QUIEN reason=" | grep -vcE "USER REQUESTED|PACKAGE UPDATED")"
