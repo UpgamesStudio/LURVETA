@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- «Cómo funciona Nexa». render(t) dibuja cualquier instante de forma exacta: todo sale de tiempos.json (cuándo suena cada palabra).
+     Las pantallas del teléfono son las de la app (apps/nexa-android/www/orbita), vivas, con datos inventados.
+     Vista previa, servido desde la raíz del repo: video.html?t=12.5 o video.html?play -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo funciona Nexa</title>
+<link rel="stylesheet" href="/apps/nexa-android/www/orbita/orbita.css">
+<style>
+  :root { --crema: #F4F1EC; --gris: #9A948C; --ambar: #F2A65A; --fondo: #09090B; }
+  * { box-sizing: border-box; transition: none !important; animation: none !important; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #cine { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--fondo); color: var(--crema); font-family: 'Outfit'; font-weight: 500; -webkit-font-smoothing: antialiased; }
+  #cine > * { position: absolute; }
+  #luz { inset: -10%; }
+  #tres, #mundo, #grafica, #letras, #grano, #vin, #negro { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #mundo { overflow: hidden; } #camara, .tel { position: absolute; transform-style: preserve-3d; } #camara { width: 1920px; height: 1080px; left: 0; top: 0; }
+  .tel { width: 390px; height: 844px; left: 0; top: 0; }
+  .tel .ob-escena { width: 390px; height: 844px; border-radius: 50px; overflow: hidden; }
+  .tel .ob-escena > .ob-pantalla { opacity: 0; }
+  .agujero { position: absolute; left: 50%; top: 15px; width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 1.5px #1c1b20; z-index: 9; }
+  .vidrio { position: absolute; inset: 0; border-radius: 50px; z-index: 10; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.05); }
+  .sombra { position: absolute; inset: 0; border-radius: 50px; z-index: 11; background: #09090B; }
+  .casa { position: absolute; inset: 0; background: radial-gradient(120% 70% at 75% 12%, #3b2a1b 0%, #17130f 52%, #0c0b0c 100%); }
+  .casa b { position: absolute; left: 30px; top: 92px; font-size: 84px; font-weight: 400; letter-spacing: -.03em; line-height: 1; } .casa em { position: absolute; left: 34px; top: 184px; font-size: 19px; font-style: normal; font-weight: 400; color: #cfc6ba; }
+  .casa i { position: absolute; width: 62px; height: 62px; border-radius: 20px; background: rgba(244,241,236,.1); }
+  .burbuja { position: absolute; left: 306px; top: 428px; width: 72px; height: 72px; border-radius: 50%; background: #151418; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(244,241,236,.08); }
+  .onda { position: absolute; left: 342px; top: 464px; width: 72px; height: 72px; margin: -36px; border-radius: 50%; border: 2px solid var(--ambar); }
+  .txt { position: absolute; white-space: nowrap; line-height: 1.08; letter-spacing: -.022em; }
+  .txt span { display: inline-block; white-space: pre; will-change: transform; }
+  .txt .am { color: var(--ambar); }
+  .grisc { color: var(--gris); font-weight: 400; letter-spacing: -.008em; }
+  #grafica { overflow: visible; }
+  #grano { opacity: .05; mix-blend-mode: screen; }
+  #vin { background: radial-gradient(75% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); }
+  #negro { background: #000; }
+</style>
+</head>
+<body>
+<div id="cine">
+  <div id="luz"></div>
+  <canvas id="tres" width="1920" height="1080"></canvas>
+  <div id="mundo"><div id="camara"></div></div>
+  <svg id="grafica" viewBox="0 0 1920 1080"></svg>
+  <div id="letras"></div>
+  <div id="vin"></div>
+  <canvas id="grano" width="1920" height="1080"></canvas>
+  <div id="negro"></div>
+</div>
+<script src="/apps/nexa-android/www/orbita/nucleo.js"></script>
+<script src="/apps/nexa-android/www/orbita/aro.js"></script>
+<script>
+  // El aro que escucha, con la voz que de verdad suena en la narración en vez de un nivel de prueba
+  Orbita.forzarQuieto = false; Orbita.reloj.fijo = 0; window.nivelDe = () => 0;
+  Orbita.aroQueOye = e => { const a = Orbita.aro(Object.assign({ a: -45 }, e)), a0 = a.est.a, vel = e.vel == null ? 26 : e.vel; a.nivel = () => {}; Orbita.alPaso(a.nodo, t => a.pinta({ a: a0 + t * vel, t, voz: Math.max(.03, window.nivelDe('u', t)) })); return a; };
+</script>
+<script src="/apps/nexa-android/www/orbita/dial.js"></script>
+<script src="/apps/nexa-android/www/orbita/piezas.js"></script>
+<script src="/apps/nexa-android/www/orbita/orden.js"></script>
+<script src="/apps/nexa-android/www/orbita/senales.js"></script>
+<script src="/apps/nexa-android/www/orbita/pantallas.js"></script>
+<script src="/apps/nexa-android/www/orbita/recordatorios.js"></script>
+<script src="/apps/nexa-android/www/orbita/ayuda.js"></script>
+<script src="/apps/nexa-android/www/orbita/camara.js"></script>
+<script src="/apps/nexa-android/www/orbita/mensajes.js"></script>
+<script src="/apps/nexa-android/www/orbita/conversa.js"></script>
+<script src="/apps/nexa-android/pruebas/orbita/vistas.js"></script>
+<script type="importmap">{ "imports": { "three": "/marketing/lanzamiento/lib/three.module.min.js" } }</script>
+<script type="module" src="video.js"></script>
+</body>
+</html>

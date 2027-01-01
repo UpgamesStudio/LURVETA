@@ -1,0 +1,33 @@
+{
+ "nota": "voz: 'n' es Nexa (narra todo el video), 'u' es la persona. pausa: silencio después de la frase, en segundos. dicho: cómo se le escribe a la voz, si se pronuncia distinto.",
+ "inicio": 1.6,
+ "cola": 4.2,
+ "frases": [
+  { "id": "llama",    "voz": "u", "texto": "Nexa.", "dicho": "¿Nexa?", "pausa": 1.5 },
+  { "id": "soy",      "voz": "n", "texto": "Soy Nexa, la asistente de voz de Lurveta.", "pausa": 0.45 },
+  { "id": "hablas",   "voz": "n", "texto": "Me hablas como le hablarías a una persona, y yo lo hago en tu celular.", "pausa": 0.6 },
+  { "id": "muestro",  "voz": "n", "texto": "Te muestro cómo funciono, con una sola frase.", "pausa": 1.5 },
+  { "id": "nombre",   "voz": "n", "texto": "Todo empieza con mi nombre. Lo dices, o tocas la burbuja, y te escucho.", "pausa": 0.7 },
+  { "id": "orden",    "voz": "u", "texto": "Escríbele a Camila por WhatsApp que ya voy para allá.", "pausa": 0.9 },
+  { "id": "texto",    "voz": "n", "texto": "Tu Android convierte tu voz en texto. Lurveta no recibe el audio.", "pausa": 1.1 },
+  { "id": "piezas",   "voz": "n", "texto": "Después entiendo la frase. La separo en piezas: a quién, por dónde, y qué digo.", "pausa": 0.7 },
+  { "id": "facil",    "voz": "n", "texto": "Lo sencillo lo resuelvo ahí mismo, en el teléfono.", "pausa": 0.45 },
+  { "id": "dificil",  "voz": "n", "texto": "Para lo difícil, mi inteligencia arma un plan, y tu celular lo revisa antes de dar el primer paso.", "pausa": 1.1 },
+  { "id": "repito",   "voz": "n", "texto": "Antes de enviar, te lo repito.", "pausa": 0.6 },
+  { "id": "lee",      "voz": "n", "texto": "Le escribo a Camila Rojas, por WhatsApp: ya voy para allá.", "pausa": 0.5 },
+  { "id": "espera",   "voz": "n", "texto": "Tienes tres segundos. Si dices «espera», no sale nada.", "pausa": 1.0 },
+  { "id": "hago",     "voz": "n", "texto": "Y entonces lo hago. Abro WhatsApp, busco el chat, escribo, y envío.", "pausa": 1.7 },
+  { "id": "demas",    "voz": "n", "texto": "Y así, con todo lo demás.", "pausa": 0.5 },
+  { "id": "leo",      "voz": "n", "texto": "Te leo los mensajes.", "pausa": 0.75 },
+  { "id": "recuerdo", "voz": "n", "texto": "Te recuerdo tus citas.", "pausa": 0.75 },
+  { "id": "frente",   "voz": "n", "texto": "Te digo qué tienes al frente.", "pausa": 0.75 },
+  { "id": "ayuda",    "voz": "n", "texto": "Y si pides ayuda, llamo a las personas que tú elegiste.", "pausa": 1.3 },
+  { "id": "nunca",    "voz": "n", "texto": "También hay cosas que nunca hago.", "pausa": 0.5 },
+  { "id": "banco",    "voz": "n", "texto": "No entro a tu banco.", "pausa": 0.6 },
+  { "id": "voz",      "voz": "n", "texto": "No guardo tu voz.", "pausa": 0.6 },
+  { "id": "si",       "voz": "n", "texto": "Y no pago, ni borro, ni publico, sin que me digas que sí.", "pausa": 1.3 },
+  { "id": "gratis",   "voz": "n", "texto": "La ayuda para usar tu celular es gratis. Siempre.", "pausa": 1.2 },
+  { "id": "dices",    "voz": "n", "texto": "Tú lo dices, y yo lo hago.", "pausa": 0.7 },
+  { "id": "descarga", "voz": "n", "texto": "Soy Nexa. Te espero en lurveta punto com.", "pausa": 0 }
+ ]
+}
