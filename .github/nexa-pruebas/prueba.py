@@ -185,6 +185,10 @@ def boton(x):
     if len(d) < 1000: return None
     import struct; w, h = struct.unpack("<II", d[:8]); ini = len(d) - w * h * 4; c = [d[ini + (y * w + x) * 4 + 1] for y in range(h)]; fondo = c[int(h * .7)]; i = [y for y in range(int(h * .8), h - 60) if abs(c[y] - fondo) > 12]
     return (i[0] + i[min(len(i), 190) - 1]) // 2 if len(i) > 60 else None
+def perdida(como, toques, n):
+    """Cada cuatro toques sin efecto: si la hoja de Nexa ya no está, toca «Answer» o «Decline» en la tarjeta de Android. ¿Se puede contestar así?"""
+    if como not in ("boton", "rechazo") or toques % 4 or negro(): return 0
+    foto(f"sin-hoja-{n}-{toques}"); sh(f"input tap {774 if como == 'boton' else 307} 362"); return 1
 def caso_contesta():
     """Muchas llamadas seguidas, guardadas y sin guardar: contestar con el botón de Nexa o con la tecla, rechazar, o que cuelgue quien llama. ¿Contesta, rechaza, deja algo pegado o se reinicia?"""
     pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa()
@@ -199,15 +203,15 @@ def caso_contesta():
         casa(); time.sleep(3.5); p0 = pid(); base = ventanas(); fondo = negro(); adb("emu", "gsm", "call", n); fin = time.time() + 12
         while time.time() < fin and est() != "1": time.sleep(.1)
         vio = False
-        while time.time() < fin and not vio: vio = negro() or len(ventanas()) > len(base); time.sleep(.1)
-        tarda = 12 - (fin - time.time()); time.sleep(espera); foto(f"c{k:02d}-{como}-0-suena"); by = BY.get(como) or (como in ("boton", "rechazo") and vio and boton(150 if como == "boton" else 620)) or 2226; BY[como] = by if by != 2226 else None; ini = time.time(); toques = 0
-        while como != "cuelga" and time.time() - ini < 15 and est() == "1": sh({"boton": f"input tap 294 {by}", "rechazo": f"input tap 786 {by}", "tecla": "input keyevent 5"}[como]); toques += 1; time.sleep(.25)
+        while time.time() < fin and not vio: vio = negro(); time.sleep(.1)
+        tarda = 12 - (fin - time.time()); time.sleep(espera); foto(f"c{k:02d}-{como}-0-suena"); by = (como in ("boton", "rechazo") and negro() and boton(150 if como == "boton" else 620)) or 2226; android = 0; ini = time.time(); toques = 0
+        while como != "cuelga" and time.time() - ini < 15 and est() == "1": sh({"boton": f"input tap 294 {by}", "rechazo": f"input tap 786 {by}", "tecla": "input keyevent 5"}[como]); toques += 1; android += perdida(como, toques, n); time.sleep(.25)
         if como == "cuelga": adb("emu", "gsm", "cancel", n); time.sleep(.5)
         demora = time.time() - ini; e = est(); t0 = time.time(); r = []
         for seg in (1.5, 3.5, 7): time.sleep(max(0, seg - (time.time() - t0))); foto(f"c{k:02d}-{como}-{seg}s"); w = ventanas(); r.append((seg, [x.split("/")[-1] for x in w if w.count(x) > base.count(x)], suenan()))
         if e == "2" or est() == "1": adb("emu", "gsm", "cancel", n)
         time.sleep(3.5); w = ventanas(); sobra = [x for x in w if w.count(x) > base.count(x)]; p1 = pid(); bien = e == ("2" if como in ("boton", "tecla") else "0") and p0 == p1 and p0 and not sobra and not r[1][2]; c = cuenta.setdefault(como, [0, 0]); c[0] += bool(bien); c[1] += 1
-        v(bien, f"{k:02d} {como} a los {espera} s, {'guardado' if guardado else 'sin guardar'}: estado {e} en {demora:.1f} s con {toques} toques en {by} · hoja {f'vista a los {tarda:.1f} s' if vio else 'NO vista'} · proceso {'igual' if p0 == p1 else f'CAMBIÓ {p0} a {p1}'} · sobra {sobra} · sonando {[(a, c_) for a, _, c_ in r]}")
+        v(bien, f"{k:02d} {como} a los {espera} s, {'guardado' if guardado else 'sin guardar'}: estado {e} en {demora:.1f} s con {toques} toques en {by}{f' y {android} en la tarjeta de Android, porque la hoja de Nexa no estaba' if android else ''} · hoja {f'vista a los {tarda:.1f} s' if vio else 'NO vista'} · proceso {'igual' if p0 == p1 else f'CAMBIÓ {p0} a {p1}'} · sobra {sobra} · sonando {[(a, c_) for a, _, c_ in r]}")
         if p0 != p1: [di("     razón:", x) for x in razones()[:3]]; manos(); time.sleep(5); lista_ya(40)
     di("RESULTADO de llamadas:", {a: f"{b[0]} de {b[1]}" for a, b in cuenta.items()}); v(lista_ya(40), "después de todas, Nexa oye")
 def caso_acceso():
