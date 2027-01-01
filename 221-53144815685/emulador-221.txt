@@ -1,0 +1,102 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 13:33 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIGCXrJ/Qnh5DKIJFDpETACKgFF9TCM/L7YxHr0vHp4SH9Aal6Xs9sRwbmavrJF7oaLFxBjoGgm/fp9r5BLh8w09slpfIh8MrKCyFdGtUyZ+db5qgh00TQ1N128D6I7l7YLkUm6KE2mH2ohj0kWjagFGIKCPa6d8y1H4QRndqdkWr8zxmlWA0yHmc0BKZpQqRT9hSjGZlAs4BT8kIU2eIQPl3AdIbt1Pg9S99wq3OjHrUhJGUGLPRZZ7gm7dU397jf2ALyH7JDNbv5iFXlPGIY8Q+bJCcPg8pvFuDtr/lCO1XgAlzJ+HrhodBV5PXcaaFVUXMRA53aaIWjncGRukkom6KJy316AP7MOeaxJLLCTgnCIfQB4efbBrav/7k4wgHLYS9ReJjF3sqtBW0FqumJ3OW/2FQs/Ctc9Oo2TM6JqVH7e6nTW0qynyi/UmZUYuXiNjDBKi4Ma70EQiw7J5PG/FrSOGmSbYE8p9pb6yvRNGxhE2DnrRcENAMcUbvWboooolxZKlIRZfoQJZcu4WYicbKa+x4D7AalqjfAe/rT8UcQXzz7yaDG7rOczgx0fuxH3GZhPbjyj0jTcYHkYWDWXBqMf2bLDMzZVvOFqRvGVQixvmhiMDRfxrF2rFf7J0fwxXvrtidf4JrCKu42VzJ4AaGv6errh1xMYBeE2/ipO8nPFRXgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcb83601000 as it is in the protected range from 0x7fcae3600000 to 0x7fcb83800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39176 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.lurveta.nexa.app][com.android.systemui][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+reglas: 6
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.google.android.apps.youtube.music]}]
+RED abierta 13:36:33 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED antes 13:36:43 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED después 13:36:50 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+01-01 13:36:22.075  4886  4886 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+01-01 13:36:33.427  4886  4886 I ManosNexa: prueba: web dio "Tu micrófono¿Cuándo quieres que te oiga?Cuando diga «nexa»El micrófono queda encendido. Verás un aviso fijo mientras tan | clase  | ancho 412"
+01-01 13:36:35.087  4886  4886 I ManosNexa: prueba: web, foto lista
+01-01 13:36:38.645  4886  4886 I ManosNexa: prueba: web dio "tocado"
+01-01 13:36:39.734  4886  4886 I ManosNexa: prueba: web dio "tocado"
+01-01 13:36:43.854  4886  4886 I ManosNexa: prueba: web dio "abrí escribir"
+01-01 13:36:47.014  4886  4909 I ManosNexa: paso: Al conectar los audífonos voy a poner tu música y leerte los mensajes. ¿La guardo?
+01-01 13:36:47.019  4886  4909 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 13:36:53.637  4886  4886 I ManosNexa: prueba: web dio "Una nueva¿La guardo?CuandoConectes los audífonosHagoPongo tu músicaLeo los mensajesDi «mejor sin los mensajes» o toca un | clase  | ancho 412"
+01-01 13:36:54.704  4886  4886 I ManosNexa: prueba: web, foto lista
+01-01 13:36:58.703  4886  4886 I ManosNexa: prueba: web dio "tocado"
+01-01 13:36:59.432  4886  4909 I ManosNexa: paso: Listo, la guardé. 
+01-01 13:36:59.433  4886  4909 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 13:37:03.177  4886  4886 I ManosNexa: prueba: web dio "Lo que hago solaDime cuándo y qué. Yo lo hago sin que me lo pidas.Al conectar los audífonosPongo tu música y leo los men | clase  | ancho 412"
+01-01 13:37:04.456  4886  4886 I ManosNexa: prueba: web, foto lista
+--- LO QUE HAGO SOLA ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.android.systemui][com.google.android.apps.youtube.music]}]
