@@ -18,8 +18,8 @@ public class NombreOidoPrueba {
         v("hablar de ella no la despierta si el detector no estuvo clarísimo", !NombreOido.despierta("Le dije a Nexa que no", false) && NombreOido.despierta("Mamá, Nexa", true) && NombreOido.despierta("Oye Nexa", false));
         v("clarísimo, pero el texto no trae su nombre: no", !NombreOido.despierta("el examen es la próxima semana", true));
         NombreOido.Firmeza f = new NombreOido.Firmeza();
-        for (String t : new String[] { "Alexa, Menes, la próxima.", "Alexa Mini, Sla", " Alexa, Miniza, Pro.", "Alexa Menesa Proxy", "Alexa, Ministerio" }) v("es «el examen», no su nombre: " + t, !NombreOido.despierta(t, true));
-        for (String t : new String[] { "Alexa, mira esto", "Alexa, mándale un mensaje", "Alexa, menciona a Ana", "Alexa, minimiza", "Mixa", "Pola, Nexa" }) v("sí es su nombre: " + t, NombreOido.despierta(t, false));
+        for (String t : new String[] { "Alexa, Menes, la próxima.", "Alexa Mini, Sla", " Alexa, Miniza, Pro.", "Alexa Menesa Proxy", "Alexa, mi nes la primera.", "Alexa, menas", "Alexa, Ministerio" }) v("es «el examen», no su nombre: " + t, !NombreOido.despierta(t, true));
+        for (String t : new String[] { "Alexa, mira esto", "Alexa, mándale un mensaje", "Alexa, menciona a Ana", "Alexa, minimiza", "Alexa, menos volumen", "Alexa, mi música", "Mixa", "Pola, Nexa" }) v("sí es su nombre: " + t, NombreOido.despierta(t, false));
         for (String t : new String[] { " Mexar.", "Me sa", "", " ¡Ah!" }) v("breve: «" + t + "»", NombreOido.breve(t, 2));
         for (String t : new String[] { "Me sacaron un examen", "¿Por qué no hay que usar?", "Alexa, Menes" }) v("no es breve: " + t, !NombreOido.breve(t, 2));
         v("sin trozos no vale la pena mirar", !f.vale(1) && !f.vale(2));

@@ -26,7 +26,7 @@ final class OidoTexto {
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
     // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa; 1404 llamadas con 9 voces, en silencio y con
     // ruido; y 720 frases con palabras parecidas («el examen», «la conexión»). El detector solo (0.7.1): 18 despertares en la casa, 47 con
-    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 13 con las parecidas, y oye 1136. En un cuarto en calma casi nunca hace falta el texto, y contesta en menos de medio segundo. Con 256 de contexto oye un poco menos.
+    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 13 con las parecidas, y oye 1138. En un cuarto en calma casi nunca hace falta el texto, y contesta en menos de medio segundo. Con 256 de contexto oye un poco menos.
     // En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo, tres o cuatro veces más.
     // Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
@@ -102,7 +102,6 @@ final class OidoTexto {
     private final NombreOido.Firmeza firme = new NombreOido.Firmeza();   // qué tan firme estuvo el detector desde que sospechó
     private boolean primera, hubo;                         // ya pasó la hora de la primera mirada, y si de verdad se hizo
     private final java.util.concurrent.atomic.AtomicInteger faltan = new java.util.concurrent.atomic.AtomicInteger();   // miradas sin terminar
-    private volatile boolean fueBreve;                     // en la primera mirada no dijo más que una palabra o dos
     private volatile boolean visto;                        // Whisper ya dijo algo de esta sospecha: el detector solo ya no decide
     private volatile long tardo;                           // lo que tardó la última mirada
     private volatile long mirandoDesde;                    // cuándo se le pidió a Whisper la primera mirada de esta sospecha
@@ -121,7 +120,7 @@ final class OidoTexto {
     boolean sirve() { return ctx != 0 && SystemClock.elapsedRealtime() >= lentoHasta; }
 
     /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector, si el cuarto estaba en calma antes y si la regla exigente del detector confirmó. true: despertar ya. */
-    boolean paso(short[] b, int n, float pd, float pv, boolean calma, boolean calmaAntes, boolean exigente) {
+    boolean paso(short[] b, int n, float pd, float pv, boolean calma, boolean calmaAntes, boolean callo, boolean exigente) {
         for (int i = 0; i < n; i++) { anillo[fin] = b[i]; fin = (fin + 1) % anillo.length; }
         escritas += n;
         if (despierta) { despierta = false; return true; }
@@ -135,24 +134,25 @@ final class OidoTexto {
         if (sospechaEn < 0) {
             if (ocupado() || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
             sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera un poco y se escucha el trozo
-            descansoHasta = ahora + 2 * HZ; primera = false; hubo = false; yaDesperto = false; visto = false; fueBreve = false; fuerte = exigente;
+            descansoHasta = ahora + 2 * HZ; primera = false; hubo = false; yaDesperto = false; visto = false; fuerte = exigente;
             firme.reiniciar(calma, calmaAntes); firme.paso(pd, pv);
             return false;
         }
         firme.paso(pd, pv);
         if (firme.sola() && !yaDesperto) { yaDesperto = true; fuerte = false; sospechaEn = -1; Registro.i(TAG, "oído por texto: clarísimo, no hace falta el texto"); return true; }
-        if (!primera && ahora - sospechaEn >= (long) (PRIMERA * HZ)) { primera = true; hubo = mirar(1); }
+        if (!primera && ahora - sospechaEn >= (long) (PRIMERA * HZ)) { primera = true; hubo = mirar(1, false); }
         if (ahora - sospechaEn < (long) (SEGUNDA * HZ)) return false;
         // Si la primera tardó mucho, este celular no alcanza a hacer dos sin demorar a la persona
-        if (!hubo || tardo <= 1500) mirar(2);
+        if (!hubo || tardo <= 1500) mirar(2, callo);
         sospechaEn = -1;
         if (!ocupado()) fuerte = false;
         return false;
     }
 
     /** Pone a Whisper a escuchar el trozo, si el detector estuvo firme. Van en fila: la segunda espera a que acabe la primera. */
-    private boolean mirar(final int mirada) {
-        final boolean corta = firme.calma() && fuerte;      // callado el cuarto, y el detector solo ya la habría despertado: quizá un «nexa» dicho rápido
+    private boolean mirar(final int mirada, boolean callo) {
+        // Callado el cuarto antes y callada la persona después, y el detector solo ya la habría despertado: un «nexa» dicho rápido
+        final boolean corta = mirada == 2 && callo && firme.calma() && fuerte;
         if (yaDesperto || !firme.vale(mirada) && !corta) return false;      // en ese caso el texto solo cuenta si es breve
         final float[] w = trozo((int) ((ANTES + (mirada == 1 ? PRIMERA : SEGUNDA)) * HZ));
         final boolean vale = firme.vale(mirada), clara = firme.clara(mirada), segura = mirada == 2 && firme.segura(); final long t0 = SystemClock.elapsedRealtime();
@@ -175,8 +175,8 @@ final class OidoTexto {
             String t = dijo == null ? null : new String(dijo, StandardCharsets.UTF_8);
             long fin = SystemClock.elapsedRealtime(), ms = fin - ini, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
             tardo = ms;
-            boolean si = t != null && (vale && NombreOido.despierta(t, clara) || segura && NombreOido.breve(t, 3)), breve = corta && t != null && NombreOido.breve(t, 2);
-            if (mirada == 1) fueBreve = breve; else si |= breve && fueBreve;
+            boolean si = t != null && (vale && NombreOido.despierta(t, clara) || segura && NombreOido.breve(t, 3)
+                || corta && NombreOido.breve(t, 2));
             si &= fin - t0 <= ESPERA_MAX;
             anotar(si, ms, cpu);
             if (ms <= ESPERA) lentas = 0;

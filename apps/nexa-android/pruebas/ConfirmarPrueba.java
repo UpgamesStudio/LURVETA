@@ -81,6 +81,12 @@ public class ConfirmarPrueba {
         c = new Confirmar(); r = correr(c, dos, calma, true);
         ok("con música en el teléfono, siempre la exigente (" + r + ")", r.isEmpty());
         Confirmar.tranquila = null; Confirmar.ruidosa = null;
+        // Quien dice solo «Nexa» se calla; quien empieza una frase, sigue
+        float[] sola = new float[40], frase = new float[40];
+        for (int i = 0; i < 40; i++) { sola[i] = i >= 13 && i < 22 ? 0.2f : 0.004f; frase[i] = i < 13 ? 0.004f : i % 5 == 0 ? 0.03f : 0.2f; }
+        c = new Confirmar(); correr(c, new float[40], sola, false); ok("«Nexa» y silencio: se calló", c.callo());
+        c = new Confirmar(); correr(c, new float[40], frase, false); ok("una frase que sigue: no se calló", !c.callo());
+        c = new Confirmar(); ok("recién abierto el micrófono: no se sabe, no", !c.callo());
 
         System.out.println("CONFIRMAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);

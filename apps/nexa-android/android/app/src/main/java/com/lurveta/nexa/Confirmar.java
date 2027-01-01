@@ -67,6 +67,17 @@ final class Confirmar {
     /** Lo mismo, pero segundo y medio antes: «oye, Nexa» no tiene pausa justo antes del nombre, y el cuarto sí estaba callado. */
     boolean calmaAntes(boolean musica) { return !musica && (nE < 25 || pausa(24, TRANQUILO)); }
 
+    /**
+     * ¿Ya se calló? Los últimos tres trozos (0,24 s), muy por debajo de lo más alto de los últimos dos segundos. Quien dice solo «Nexa» se calla;
+     * «el examen es la próxima semana», que empieza igual, sigue hablando.
+     */
+    boolean callo() {
+        float alto = 0, ahora = 0;
+        for (int i = 0; i < 25; i++) { float e = i < nE ? energia[(nE - 1 - i) % energia.length] : 0; alto = Math.max(alto, e); if (i < 3) ahora = Math.max(ahora, e); }
+        return ahora < CALLADO * alto;
+    }
+    static final float CALLADO = 0.2f;
+
     /** Vuelve a empezar (al soltar y abrir el micrófono). */
     void reiniciar() { quedan = -1; descanso = 0; nE = 0; java.util.Arrays.fill(energia, 0f); }
 

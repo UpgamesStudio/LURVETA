@@ -60,7 +60,7 @@ final class NombreOido {
     /** Otras palabras que suenan parecido y Whisper escribe bien: «examen», «conexión», «exagera», «nexo». */
     private static final java.util.regex.Pattern OTRA = java.util.regex.Pattern.compile("(?<![a-z0-9])(?:exam|anex|conex|nexo|exag|exac|texa|inexac|alex[^a]|mexic)");
     /** «El examen es…» a veces lo escribe «Alexa, menes…». */
-    private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+(?:menes[a-z]*|mini[sz][a-z]*|mini|mene?|min)(?![a-z0-9])");
+    private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+(?:menes[a-z]*|mini[sz][a-z]*|mini|mene?|min|men[ai][sz]?|mi nes)(?![a-z0-9])");
     static boolean otra(String texto) { String t = Codigos.llano(texto); return OTRA.matcher(t).find() || EXAMEN.matcher(t).find(); }
 
     /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla (los últimos son cómo escribe Whisper «hola», «oiga» y «oye»). */
