@@ -1,0 +1,280 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:34 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIsYub/dcIttKQUtv2WKHhfzedSt3Bx+uzNZTi/6DxgT5p0hzELrs8Ioa4NA5zhdi/JVkSeSundjbXzDjnpEE/4ls0n00zgrVgeP5BXGGX6uVRbdqQAdPLC6HmWK5AfbgnW+XiAObwlAkVHB/0scwxkoLLX8FVH98Vtgz0y86wFmW+DifcdezvUCq8omdW2J+dExl+kLxMDNwaCBlxS+a/1lt8AHqVtjk/enNNsZj8ofVWxrLxn1BdsCdLmHrMiiPDWa2dIq+ltHQ6Qju7Z3ePZjFdyiwXeZl0+JvQDAb5+CFguu4ceoOaEngFkvwbzpnwfGCxQrTplH/UhRkRtH9XqMEDbxRzOg+nBPAYNzAPVuOETz4Y+bEXpb8qBv1en5zn0ESbHL7UKMeVlnEKqnBrLjDovp4FMQp1KYKAVuZIbFcRTE277LGwlKOGMYjA+KTkddTSuh3hsUk/U3k7poKGbWkAM63hWt26OrdPKEXj0f+TpQLOzS1ObHm7RjkO5RdnNu32XyKvwLCbTJy4aCHCEX9VIiR3lttrwGjO5r56j0Jzi7Gv1nmhw9VB71ticw9LR9cmnCEjY5TLiVK86FMvEvn3oMS81ydhNrj5IzWXkw86ZK88kKxzRQk3fP39VSMzOeAY4txHh8ctsanP5LXtLTMF+h26ITaQuJ2cQKMsfaLLmvLQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f0771c01000 as it is in the protected range from 0x7f06d1c00000 to 0x7f0771e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38164 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.youtube][com.google.android.apps.wellbeing][com.android.chrome][com.google.android.googlequicksearchbox][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== LA SEGUNDA OPCIÓN ===
+@@ b1 «qué es esto» → «la pantalla» 
+b1 cuenta: preguntó 1, con el eco pasó 0, a la primera 1, ecos 0
+  01-01 17:37:26.208 panel: pedido aceptado
+  01-01 17:37:26.219 mirar: no sé si es la cámara o la pantalla; pregunto
+  01-01 17:37:26.219 paso: ¿Miro por la cámara o la pantalla?
+  01-01 17:37:26.220 fin ok=true codigo= pasos=1
+  01-01 17:37:27.189 panel: dice «¿Miro por la cámara o la pantalla?»
+  01-01 17:37:32.342 panel: escuchando
+  01-01 17:37:32.342 panel: tono de escucha
+  01-01 17:37:35.499 panel: tono de fin
+  01-01 17:37:35.937 mirar: respondió la pantalla
+  01-01 17:37:35.937 panel: pedido aceptado
+@@ fin b1
+@@ b2 «recuérdame llamar al banco a las nueve» → «de la noche» 
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+NO LLEGÓ A TIEMPO: 1 × «dice «.*9:00 de la noche»
+b2 cuenta: preguntó 0, con el eco pasó 0, a la primera 0, ecos 0
+  01-01 17:37:45.969 panel: dice «Sigo con lo anterior. Espera un momento.»
+  01-01 17:37:56.411 mirar: describir, respuesta 404
+  01-01 17:37:56.448 paso: Es una tienda con Musicor Pro a 12.900 pesos.
+  01-01 17:37:56.451 fin ok=true codigo= pasos=1
+  01-01 17:37:57.136 panel: dice «Es una tienda con Musicor Pro a 12.900 pesos.»
+  01-01 17:38:03.142 conversación: abierta, escucho sin «nexa»
+  01-01 17:38:03.142 panel: escuchando (conversación abierta)
+  01-01 17:38:03.143 panel: tono de escucha
+  01-01 17:38:11.287 conversación: cerrada por silencio
+  01-01 17:38:11.287 panel: tono de fin
+  01-01 17:38:21.306 panel: llegó de una conversación ya cerrada, no lo tomo
+@@ fin b2
+@@ b3 «recuérdame regar las matas a las diez» → «la noche» 
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+b3 cuenta: preguntó 0, con el eco pasó 0, a la primera 1, ecos 0
+  01-01 17:38:44.732 panel: pedido aceptado
+  01-01 17:38:45.452 recordatorios: guardado uno, suena en 15674 s
+  01-01 17:38:45.477 paso: (recordatorio: no se registra)
+  01-01 17:38:45.490 fin ok=true codigo= pasos=1
+  01-01 17:38:46.016 panel: dice «Listo. Hoy a las 10:00 de la noche te recuerdo: regar las matas.»
+  01-01 17:38:52.629 panel: pregunta si necesita algo más
+  01-01 17:38:52.695 panel: dice «¿Necesitas algo más?»
+  01-01 17:38:56.462 conversación: abierta, escucho sin «nexa»
+  01-01 17:38:56.463 panel: escuchando (conversación abierta)
+  01-01 17:38:56.463 panel: tono de escucha
+  01-01 17:39:04.566 conversación: cerrada por silencio
+  01-01 17:39:04.566 panel: tono de fin
+  01-01 17:39:19.706 panel: llegó de una conversación ya cerrada, no lo tomo
+@@ fin b3
+@@ b4 «cómo llego a la terminal de Bogotá» → «en bus» 
+b4 cuenta: preguntó 2, con el eco pasó 0, a la primera 2, ecos 0
+  01-01 17:39:28.424 panel: pedido aceptado
+  01-01 17:39:28.431 paso: ¿Vas caminando, en carro o en bus? Dime cómo.
+  01-01 17:39:28.432 fin ok=true codigo= pasos=1
+  01-01 17:39:28.483 panel: dice «¿Vas caminando, en carro o en bus? Dime cómo.»
+  01-01 17:39:34.418 panel: escuchando
+  01-01 17:39:34.419 panel: tono de escucha
+  01-01 17:39:36.518 panel: tono de fin
+  01-01 17:39:36.752 panel: pedido aceptado
+  01-01 17:39:36.800 paso: (navegar: no se registra)
+  01-01 17:39:36.806 fin ok=true codigo= pasos=1
+  01-01 17:39:37.519 panel: dice «Abrí en Google Maps las rutas en bus a la terminal de Bogotá. Pregúntame «¿qué dice ahí?» y te las leo. Voy a recordar que vas en bus; si un día cambias, dímelo en la orden.»
+@@ fin b4
+@@ b5 «recuérdame siempre regar las matas» → «cada mes» 
+b5 cuenta: preguntó 2, con el eco pasó 0, a la primera 2, ecos 0
+  01-01 17:39:50.483 paso: ¿Cada cuánto te lo recuerdo: cada día, cada semana o cada mes?
+  01-01 17:39:50.484 fin ok=true codigo= pasos=1
+  01-01 17:39:50.485 panel: pedido aceptado
+  01-01 17:39:50.552 panel: dice «¿Cada cuánto te lo recuerdo: cada día, cada semana o cada mes?»
+  01-01 17:39:57.181 panel: escuchando
+  01-01 17:39:57.182 panel: tono de escucha
+  01-01 17:39:59.351 panel: tono de fin
+  01-01 17:39:59.626 paso: ¿Qué día del mes?
+  01-01 17:39:59.627 fin ok=true codigo= pasos=1
+  01-01 17:39:59.628 panel: pedido aceptado
+  01-01 17:39:59.772 panel: dice «¿Qué día del mes?»
+@@ fin b5
+=== PEGADA A SU VOZ ES EL ECO, Y REPETIDA VALE ===
+@@ e1 «qué es esto» → «la pantalla» eco
+e1 cuenta: preguntó 1, con el eco pasó 1, a la primera 2, ecos 1
+  01-01 17:40:08.688 panel: pedido aceptado
+  01-01 17:40:08.690 mirar: no sé si es la cámara o la pantalla; pregunto
+  01-01 17:40:08.690 paso: ¿Miro por la cámara o la pantalla?
+  01-01 17:40:08.691 fin ok=true codigo= pasos=1
+  01-01 17:40:08.750 panel: dice «¿Miro por la cámara o la pantalla?»
+  01-01 17:40:13.759 panel: escuchando
+  01-01 17:40:13.760 panel: tono de escucha
+  01-01 17:40:15.860 panel: eco de su propia voz, no se toma como pedido
+  01-01 17:40:15.861 panel: escuchando
+  01-01 17:40:15.862 panel: tono de escucha
+  01-01 17:40:21.528 panel: tono de fin
+  01-01 17:40:21.767 mirar: respondió la pantalla
+  01-01 17:40:21.768 panel: pedido aceptado
+  01-01 17:40:22.341 paso: Es una tienda con Musicor Pro a 12.900 pesos.
+  01-01 17:40:22.345 fin ok=true codigo= pasos=1
+  01-01 17:40:22.580 panel: dice «Es una tienda con Musicor Pro a 12.900 pesos.»
+@@ fin e1
+@@ e2 «recuérdame llamar al banco a las nueve» → «de la noche» eco
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+e2 cuenta: preguntó 0, con el eco pasó 1, a la primera 1, ecos 0
+  01-01 17:40:31.318 panel: pedido aceptado
+  01-01 17:40:31.319 recordatorios: guardado uno, suena en 11968 s
+  01-01 17:40:31.323 paso: (recordatorio: no se registra)
+  01-01 17:40:31.324 fin ok=true codigo= pasos=1
+  01-01 17:40:31.574 panel: dice «Listo. Hoy a las 9:00 de la noche te recuerdo: llamar al banco. Dime.»
+  01-01 17:40:38.160 panel: pregunta si necesita algo más
+  01-01 17:40:38.189 panel: dice «¿Necesitas algo más?»
+  01-01 17:40:42.012 conversación: abierta, escucho sin «nexa»
+  01-01 17:40:42.013 panel: escuchando (conversación abierta)
+  01-01 17:40:42.015 panel: tono de escucha
+  01-01 17:40:50.131 conversación: cerrada por silencio
+  01-01 17:40:50.136 panel: tono de fin
+  01-01 17:41:05.907 panel: llegó de una conversación ya cerrada, no lo tomo
+  01-01 17:41:10.978 panel: llegó de una conversación ya cerrada, no lo tomo
+@@ fin e2
+=== LA PRIMERA, Y EL NO ===
+@@ a1 «recuérdame llamar al banco a las nueve» → «de la mañana» 
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+NO LLEGÓ A TIEMPO: 1 × «dice «.*9:00 de la mañana»
+a1 cuenta: preguntó 0, con el eco pasó 0, a la primera 0, ecos 0
+  01-01 17:41:19.652 panel: pedido aceptado
+  01-01 17:41:19.655 recordatorios: guardado uno, suena en 11920 s
+  01-01 17:41:19.664 paso: (recordatorio: no se registra)
+  01-01 17:41:19.667 fin ok=true codigo= pasos=1
+  01-01 17:41:19.843 panel: dice «Listo. Hoy a las 9:00 de la noche te recuerdo: llamar al banco. Dime.»
+  01-01 17:41:26.517 panel: pregunta si necesita algo más
+  01-01 17:41:26.530 panel: dice «¿Necesitas algo más?»
+  01-01 17:41:30.378 conversación: abierta, escucho sin «nexa»
+  01-01 17:41:30.378 panel: escuchando (conversación abierta)
+  01-01 17:41:30.379 panel: tono de escucha
+  01-01 17:41:38.466 conversación: cerrada por silencio
+  01-01 17:41:38.466 panel: tono de fin
+  01-01 17:41:53.877 panel: llegó de una conversación ya cerrada, no lo tomo
+@@ fin a1
+@@ n1 «recuérdame llamar al banco a las nueve» → «no» 
+NO LLEGÓ A TIEMPO: 1 × «de la mañana o de la noche»
+NO LLEGÓ A TIEMPO: 1 × «dice «\(Listo, no\|Bueno\|Está bien\|No \|Entonces\)»
+n1 cuenta: preguntó 0, con el eco pasó 0, a la primera 0, ecos 0
+  01-01 17:42:16.828 recordatorios: guardado uno, suena en 11863 s
+  01-01 17:42:16.828 panel: pedido aceptado
+  01-01 17:42:16.832 paso: (recordatorio: no se registra)
+  01-01 17:42:16.833 fin ok=true codigo= pasos=1
+  01-01 17:42:16.994 panel: dice «Listo. Hoy a las 9:00 de la noche te recuerdo: llamar al banco. Dime.»
+  01-01 17:42:23.600 panel: pregunta si necesita algo más
+  01-01 17:42:23.638 panel: dice «¿Necesitas algo más?»
+  01-01 17:42:27.401 conversación: abierta, escucho sin «nexa»
+  01-01 17:42:27.402 panel: escuchando (conversación abierta)
+  01-01 17:42:27.403 panel: tono de escucha
+  01-01 17:42:35.520 conversación: cerrada por silencio
+  01-01 17:42:35.520 panel: tono de fin
+  01-01 17:42:51.716 panel: llegó de una conversación ya cerrada, no lo tomo
+@@ fin n1
+=== POR WHATSAPP O POR BUSINESS ===
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+-rw-r--r-- 1 runner runner 12701 Jan  1 17:43 /home/runner/work/_temp/wa1.apk
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+-rw-r--r-- 1 runner runner 12701 Jan  1 17:43 /home/runner/work/_temp/wa2.apk
+All files should be loaded. Notifying the device.
+Install command complete in 119 ms
+All files should be loaded. Notifying the device.
+Install command complete in 222 ms
+@@ w1 «escríbele a Nati que ya voy» → «por Business» 
+w1 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+  01-01 17:43:38.728 panel: pedido aceptado
+  01-01 17:43:39.515 paso: ¿A Nati le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo
+  01-01 17:43:39.517 fin ok=true codigo= pasos=1
+  01-01 17:43:39.865 panel: dice «¿A Nati le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo.»
+  01-01 17:43:46.532 panel: escuchando
+  01-01 17:43:46.533 panel: tono de escucha
+  01-01 17:43:48.552 panel: tono de fin
+  01-01 17:43:48.780 panel: pedido aceptado
+  01-01 17:43:48.927 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-01 17:43:49.133 panel: hoja «antes de enviar»
+  01-01 17:43:49.396 panel: dice «A Nati, por WhatsApp Business: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+@@ fin w1
+@@ w2 «escríbele a mamita que ya voy» → «el Business» eco
+w2 cuenta: preguntó 2, con el eco pasó 1, a la primera 1, ecos 0
+  01-01 17:43:59.509 panel: pedido aceptado
+  01-01 17:43:59.838 paso: ¿A Mamita le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo
+  01-01 17:43:59.839 fin ok=true codigo= pasos=1
+  01-01 17:44:00.165 panel: dice «¿A Mamita le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo.»
+  01-01 17:44:06.797 panel: escuchando
+  01-01 17:44:06.798 panel: tono de escucha
+  01-01 17:44:09.074 panel: tono de fin
+  01-01 17:44:09.325 panel: pedido aceptado
+  01-01 17:44:09.953 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-01 17:44:10.199 panel: hoja «antes de enviar»
+  01-01 17:44:10.449 panel: dice «A Mamita, por WhatsApp Business: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-01 17:44:17.068 panel: escuchando (una respuesta)
+  01-01 17:44:18.147 mensajes: sin silencio claro, el envío espera un sí
+  01-01 17:44:18.147 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-01 17:44:18.148 fin ok=true codigo= pasos=1
+  01-01 17:44:18.311 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+@@ fin w2
+@@ w3 «escríbele a Pedro Ruiz que ya voy» → «por WhatsApp» 
+w3 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+  01-01 17:44:27.716 panel: pedido aceptado
+  01-01 17:44:28.340 paso: ¿A Pedro Ruiz le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo
+  01-01 17:44:28.351 fin ok=true codigo= pasos=1
+  01-01 17:44:28.709 panel: dice «¿A Pedro Ruiz le escribo por WhatsApp o por WhatsApp Business? Me lo dices una vez y lo recuerdo.»
+  01-01 17:44:35.437 panel: escuchando
+  01-01 17:44:35.442 panel: tono de escucha
+  01-01 17:44:37.198 panel: tono de fin
+  01-01 17:44:37.429 panel: pedido aceptado
+  01-01 17:44:37.739 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-01 17:44:37.963 panel: hoja «antes de enviar»
+  01-01 17:44:38.214 panel: dice «A Pedro Ruiz, por WhatsApp: «Ya voy». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+@@ fin w3
+--- FIN DEL 205 ---
+CIERRES de más: 0
