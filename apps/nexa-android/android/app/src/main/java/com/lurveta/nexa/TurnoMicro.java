@@ -4,8 +4,8 @@ package com.lurveta.nexa;
  * 0.7.2: cada cuánto puede volver a abrir el micrófono el oído de «nexa». Sin Android, para probarlo con un reloj de mentira.
  *
  * El oído es educado: si otra app graba, suelta el micrófono. Pero dos oídos educados a la vez (dos Nexa instaladas, o Nexa y
- * otro asistente que hace lo mismo) se soltaban y volvían a abrir los dos al mismo tiempo, varias veces por segundo y para
- * siempre: el punto del micrófono se prendía y se apagaba sin parar y ninguno alcanzaba a oír nada.
+ * otro asistente que hace lo mismo) pueden soltarlo y volver a abrirlo los dos al mismo tiempo, y mientras más tarda el celular
+ * en anotar quién graba, más se repite. En un micrófono que falla pasa igual: abrir, fallar y volver a abrir enseguida.
  *
  * La regla: si una apertura duró poco, la siguiente espera más, y esa espera se cuenta con el micrófono libre todo el rato. Un
  * poco de azar hace que dos que esperan no despierten juntos. Si se queda abierto un rato largo, todo vuelve a lo normal.

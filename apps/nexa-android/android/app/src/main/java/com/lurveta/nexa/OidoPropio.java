@@ -113,7 +113,7 @@ final class OidoPropio implements Runnable {
         parado = false;
         latido = SystemClock.uptimeMillis();
         // 0.7.2: un solo oído por app. Si Android cierra y vuelve a abrir el servicio de accesibilidad sin cerrar la app, el oído
-        // de antes seguía vivo: cada uno veía al otro como «otra app que graba» y los dos abrían y soltaban el micrófono sin parar.
+        // de antes seguía vivo: el micrófono quedaba abierto con la accesibilidad apagada y, al volver, los dos se lo quitaban a ratos.
         anterior = ultimo == this ? null : ultimo;
         if (anterior != null) anterior.parar();
         ultimo = this;

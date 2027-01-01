@@ -356,7 +356,7 @@ public class ManosNexa extends AccessibilityService {
         ui.removeCallbacks(vigia);
         if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
         // 0.7.2: el oído propio también se va con el servicio. Se quedaba oyendo con el servicio ya cerrado, y al volver a abrirse
-        // arrancaba otro: los dos se quitaban el micrófono el uno al otro, sin parar
+        // arrancaba otro: el micrófono seguía abierto con la accesibilidad apagada, y al volver se lo quitaban a ratos
         if (oidoNexa != null) { oidoNexa.parar(); oidoNexa = null; }
         quitarBurbuja();
         if (llamadas != null) { llamadas.apagar(); llamadas = null; }
