@@ -10,3 +10,5 @@ FOTOS="e19-15-app-nueva e19-16-app-lista e21-11-app-encarga e21-12-app-voy e21-1
 ok "las siete fotos de la página salieron pintadas" "(for f in $FOTOS; do [ \$(stat -c %s \$f$X.png) -gt 40000 ] || exit 1; done)"
 ok "el Android de prueba llegó hasta el final" "[ ! -f '$RUNNER_TEMP/vigia.txt' ]"
 grep -aE '^(RED|reglas)|paso: |NO LLEG' "$E" | cut -c1-260
+ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"
+grep -aE '^CIERRE' "$E" | head -20

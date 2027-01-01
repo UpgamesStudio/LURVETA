@@ -5,3 +5,5 @@ ok "mensaje largo: «espera» de una vez, no sale" "grep -qE '^l4 cuenta: enviad
 ok "cinco personas: «sigue» dice el resto y el «sí» le contesta a la pregunta" "grep -qE '^v1 cuenta: partido [1-9][0-9]*, siguió [1-9]' '$E'"
 ok "cinco personas: «continúe por favor» dice el resto y el «no» la cierra" "grep -qE '^v2 cuenta: partido [1-9][0-9]*, siguió [1-9]' '$E'"
 grep -E '^(l|v)[0-9] (cuenta|tras)' "$E"
+ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"
+grep -aE '^CIERRE' "$E" | head -20

@@ -4,3 +4,5 @@ ok "«cállate» en la cuenta: no sale y se calla" "grep -qE '^c1 cuenta: enviad
 for i in 1 2 3 5 6; do ok "gracias $i: el «no» siguiente se oye y no guarda nada" "grep -qE '^g$i cuenta: preguntó [1-9].*contestó [1-9].*la guardó 0' '$E'"; done
 ok "gracias 4: el «sí» siguiente se oye y la guarda" "grep -qE '^g4 cuenta: preguntó [1-9].*la guardó [1-9]' '$E'"
 grep -E '^[fmgc][0-9] (cuenta|brillo): ' "$E"
+ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"
+grep -aE '^CIERRE' "$E" | head -20

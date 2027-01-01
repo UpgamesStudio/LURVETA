@@ -53,3 +53,5 @@ encima 4 'gracias nexa' 'sí' 'panel: dice «Listo, la guardé'
 encima 5 '' 'no' "$NO"
 encima 6 'espera' 'no' "$NO"
 echo "--- FIN DEL 203 ---"
+# La razón de cada cierre de Nexa: un bloqueo o falta de memoria no deja excepción. Los que pide la propia prueba salen como USER REQUESTED
+$ADB shell dumpsys activity exit-info $QUIEN | grep -E "reason=" | sed "s/^ */CIERRE /" | cut -c1-260 | head -40; echo "CIERRES de más: $($ADB shell dumpsys activity exit-info $QUIEN | grep "reason=" | grep -vcE "USER REQUESTED|PACKAGE UPDATED")"
