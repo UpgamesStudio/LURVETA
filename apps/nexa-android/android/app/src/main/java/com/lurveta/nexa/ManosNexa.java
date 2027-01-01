@@ -3561,6 +3561,8 @@ public class ManosNexa extends AccessibilityService {
     private volatile long salioEn;
     /** Lo que se le dice a quien pide no mandarlo cuando ya salió, o null si no es eso. */
     String yaSalio(String frase) {
+        // Si además está por hacer otra cosa (una programada que avisa, una llamada recién marcada), el «cancela» es para eso
+        if (SystemClock.uptimeMillis() < programadaAvisoHasta || marcando() || recienMarco()) return null;
         if (salioEn == 0 || !Callar.llegaTarde(frase, salioPara, (SystemClock.uptimeMillis() - salioEn) / 1000)) return null;
         Registro.i(TAG, "mensajes: pidió no mandarlo y ya había salido; se le dice");
         return "Ese mensaje ya había salido" + (salioPara.isEmpty() ? "" : " para " + salioPara) + ". Si quieres, le escribo otro.";
