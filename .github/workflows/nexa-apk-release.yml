@@ -1,31 +1,18 @@
-# Prueba en un Android de verdad la MISMA APK que se va a repartir: la baja de una corrida de «APK Nexa» y la instala tal cual.
-# El número de la corrida va en .github/nexa-release/corrida.txt. No compila, no publica y no ve ningún secreto.
+# Solo entrega, no se une: deja en una rama de capturas las dos APK ya probadas, partidas en trozos, sin compilarlas otra vez. No ve ningún secreto.
 name: Nexa · la APK que se reparte, en Android
 
 on:
   push:
-    branches: ['claude/nexa-release*']
-    paths: ['.github/nexa-release/**', '.github/workflows/nexa-apk-release.yml']
+    branches: ['claude/nexa-release-entrega']
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
-concurrency:
-  group: nexa-apk-release-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  android:
-    name: ${{ matrix.caso }} · ${{ matrix.app }}
+  entrega:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        caso: [reabre, sinmanos, llamada, charla, oye]
-        app: [prueba, publica]
-        include: [{ caso: dos, app: las-dos }]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: c
@@ -33,26 +20,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { pattern: 'Nexa*-apk', merge-multiple: true, path: "${{ runner.temp }}/apk", run-id: "${{ steps.c.outputs.n }}", github-token: "${{ github.token }}" }
       - run: |
-          sha256sum "$RUNNER_TEMP"/apk/*.apk
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - run: bash .github/nexa-release/probar.sh "${{ matrix.caso }}" "${{ matrix.app }}"
-      - if: always()
-        run: sha256sum "$RUNNER_TEMP"/apk/*.apk | sed 's|/.*/||' > "$RUNNER_TEMP/salida/huellas.txt"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with: { name: "r-${{ matrix.caso }}-${{ matrix.app }}", path: "${{ runner.temp }}/salida" }
-      - run: F="$RUNNER_TEMP/salida/resumen-${{ matrix.caso }}-${{ matrix.app }}.txt"; cat "$F"; ! grep '^✗' "$F" && grep -q '^✓' "$F"
-
-  publicar:
-    name: Resultados
-    needs: android
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    permissions: { contents: write, actions: read }
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { path: v, pattern: 'r-*', merge-multiple: true }
-      - run: |
-          cd v; cat resumen-*.txt > resumen-total.txt; cat resumen-total.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          git init -q && git checkout -q -b "capturas-${GITHUB_REF_NAME#claude/}" && git -c user.name=ci -c user.email=ci@lurveta.com add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: la APK que se reparte, en Android ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "capturas-${GITHUB_REF_NAME#claude/}"
+          cd "$RUNNER_TEMP/apk"; sha256sum *.apk | tee "$RUNNER_TEMP/huellas.txt"
+          mkdir ../e; for a in *.apk; do xz -T0 -1 -c "$a" | split -b 45m - "../e/$a.xz."; done; cp ../huellas.txt ../e/; cd ../e; ls -la
+          git init -q && git checkout -q -b capturas-nexa-release-entrega && git add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: las dos APK probadas, en trozos"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-release-entrega
