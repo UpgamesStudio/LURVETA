@@ -162,6 +162,22 @@ def cpu():
     if not p: return 0
     x = sh(f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split(); return (int(x[11]) + int(x[12])) / 100 if len(x) > 13 else 0
 
+def caso_contesta():
+    """Contestar con el botón de Nexa, apenas sale o a mitad de la pregunta: ¿sigue hablando o con su burbuja puesta encima de la llamada?"""
+    pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa(); time.sleep(45); di("oyendo:", lista_ya(40)); base = ventanas(); di("ventanas antes:", base)
+    def suenan(): x = audio(); i = x.find("players:"); return [" ".join(re.findall(r"(?:usage|u/pid|pack|package|content)[=:]\S+", l)) for l in x.split("\n") if "state:started" in l]
+    malas = 0
+    for k, (como, espera) in enumerate([("boton", 0.3), ("boton", 1.5), ("boton", 3), ("boton", 0.3), ("tecla", 1.5), ("tecla", 3), ("boton", 1), ("boton", 2)]):
+        casa(); time.sleep(4); n = f"30055502{k:02d}"; adb("emu", "gsm", "call", n); fin = time.time() + 12
+        while time.time() < fin and len(ventanas()) <= len(base): time.sleep(.15)
+        vio = len(ventanas()) > len(base); time.sleep(espera); ini = time.time()
+        while time.time() - ini < 8 and "=1" in sh("dumpsys telephony.registry | grep -m1 mCallState"): sh("input tap 294 2226" if como == "boton" else "input keyevent 5"); time.sleep(.4)
+        t0 = time.time(); st = sh("dumpsys telephony.registry | grep -m1 mCallState").strip(); r = []
+        for s in (.6, 1.5, 3, 5, 8):
+            time.sleep(max(0, s - (time.time() - t0))); w = ventanas(); foto(f"contesta-{k}-{s}s"); r.append((round(time.time() - t0, 1), len(w) - len(base), suenan()))
+        adb("emu", "gsm", "cancel", n); di(f"== {k} {como} a los {espera} s (hoja {'vista' if vio else 'no vista'}), {st}"); [di("   ", x) for x in r]; m = [x for x in r if x[0] >= 2.5 and x[2]]; malas += bool(m); v(not m, f"{k}: contestada, a los 3 s ya no suena nada de Nexa"); time.sleep(6)
+    di(f"siguió hablando en {malas} de 8")
+
 def caso_reabre():
     """Abrir, cerrar y volver a abrir: ¿la app se queda a la vista? Sin tocar nada más, mirando quién está delante cada 2 s y qué dice Android."""
     pon(ARCH, perms=[] if PARTE == "sin" else PERM)
@@ -279,7 +295,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "contesta": caso_contesta, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
