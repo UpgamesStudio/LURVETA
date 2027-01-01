@@ -68,6 +68,9 @@ enciende*)
     v "$([ -n "$P" ] && [ "$P" = "$P0" ] && echo 1)" "al dar la accesibilidad ($k de 3) no se cierra (proceso $P0 → $P)"; v "$([ "$(unido)" -ge 1 ] && echo 1)" "el servicio queda unido ($k)"
     [ $k = 3 ] || { sin_manos; sleep 6; P0="$($ADB shell pidof $Q | tr -d '\r')"; }
   done
+  dice "  razones de cada cierre de Nexa, según Android:"; $ADB shell dumpsys activity exit-info $Q | tr -d '\r' | grep -E "timestamp|reason|description" | cut -c1-200 | tee -a "$R"
+  $ADB logcat -b events -d | tr -d '\r' | grep -E 'am_(anr|kill|proc_died|crash|proc_start)|boot_progress_system_run' | grep -a "lurveta\|boot_progress" | cut -c1-240 | sed 's/^/    /' | tee -a "$R"
+  dice "  arranques del sistema de este Android: $($ADB logcat -b events -d | grep -c boot_progress_system_run), sus propias caídas: $($ADB logcat -b crash -d | grep -c 'FATAL EXCEPTION IN SYSTEM PROCESS')"
   for k in $(seq 1 30); do [ "$(usa)" -ge 1 ] && break; sleep 2; done; v "$([ "$(usa)" -ge 1 ] && echo 1)" "y oye: el micrófono queda abierto"
   $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | tail -12 | sed 's/^/  /' | cut -c1-200 | tee -a "$R" ;;
 reabre)
