@@ -1,0 +1,178 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:51 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAKP9lPH14V/+tecgxQ1/0wItJcUbHDbuaB1LLsYw5fr7iOdrfMZ+Fkpp+Rw61BmWy2qNyDbX5K76aWdXJ44wj+tF2qfqcLF3W7snvX33yZCkKIdrxYQBefM9/tUNevseeqHKEETsPVmimmlLcnsF9WFlw3QJU26sT/4kBO6DpfWXaC0ZRWDaNUTG6TJKWntXgvCSXooQtm+l23urpqlL6Wc4lRFBctXbIt1RJ92WQQxqUyLH2pyPmFrLIhBUIpzqqBKLk0+KuIRWF7mYU2oqHhnUMUQXmjs0+CFjMLbtqljy1iLhkxCkXMu3QNrSZeIWOnGVbavLgwKb2/Pf77NnfS3yONqyNLHvqn9JviKo83Wise0dTHE419pyqAyCAd09k7WCbz5ktehCaQAbCSlkvjLBgJpy5CG649lat919kbZS40cfI4L44exM7A2aFbAcmRtv31RhPUgEOnXb7y1m2yQE/Eql8B6ropyc9ijqvvKSy0xZZ/rD4NBhH2QD9VcRVRG0jf0eN0DSNsWrBvqkEUUwG9ulQy3Rfpazdqk6EZLlNHgrB0WH9MiJNf7afPUgXt+uKeNXiT2Baz4vyYoOJjip2dz0sU48sG7Xi0TZ5W8pOi2kruZeIGcdxMM0GqMdyV2B0Bzx/5SoQ0AY4cZJBPFBgNP/yc9+AZ8lfyLRL7khBoPVTAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f66de001000 as it is in the protected range from 0x7f663e000000 to 0x7f66de200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33277 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.youtube][com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 TUS ENCARGOS ===
+01-01 17:53:12.687  4583  4608 I ManosNexa: paso: Todavía no puedo seguir con el celular apagado. ¿Te lo busco ahora mismo?
+01-01 17:53:12.688  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:13.126  4583  4583 I ManosNexa: panel: dice «Todavía no puedo seguir con el celular apagado. ¿Te lo busco ahora mismo?»
+01-01 17:53:16.469  4583  4608 I ManosNexa: paso: Lurveta es una plataforma para **creadores independientes**.
+01-01 17:53:16.470  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:17.001  4583  4583 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+01-01 17:53:21.069  4583  4583 I ManosNexa: panel: callada por la persona
+--- SIN LA CASA ---
+01-01 17:53:26.403  4583  4608 I ManosNexa: paso: Eso es un encargo largo. Seguir con el celular apagado viene con Avanzado. Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar. ¿Lo busco?
+01-01 17:53:26.405  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:27.026  4583  4583 I ManosNexa: panel: hoja «Seguir con el celular apagado viene con Avanzado.» bajo «Eso es un encargo largo»
+01-01 17:53:27.127  4583  4583 I ManosNexa: panel: dice «Eso es un encargo largo. Seguir con el celular apagado viene con Avanzado. Ahora mismo te puedo buscar uno y leértelo, sin plan y sin esperar. ¿Lo busco?»
+01-01 17:53:31.353  4583  4608 I ManosNexa: paso: Lurveta es una plataforma para **creadores independientes**.
+01-01 17:53:31.354  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:31.787  4583  4583 I ManosNexa: panel: dice «Lurveta es una plataforma para creadores independientes.»
+01-01 17:53:35.693  4583  4583 I ManosNexa: panel: callada por la persona
+--- SIN PLAN ---
+encargos en el servidor: 1
+trabajo programado: 4
+01-01 17:53:40.138  4583  4608 I ManosNexa: paso: Averiguo qué papeles piden para el pasaporte. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:53:40.139  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:40.672  4583  4583 I ManosNexa: panel: página «un encargo»
+01-01 17:53:40.863  4583  4583 I ManosNexa: panel: dice «Averiguo qué papeles piden para el pasaporte. Puedes apagar el celular y te aviso. ¿Lo empiezo?»
+01-01 17:53:42.293  4583  4608 I ManosNexa: paso: Listo, no lo empecé.
+01-01 17:53:42.294  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:42.350  4583  4583 I ManosNexa: panel: dice «Listo, no lo empecé.»
+01-01 17:53:45.411  4583  4583 I ManosNexa: panel: callada por la persona
+01-01 17:53:48.948  4583  4608 I ManosNexa: paso: Te busco tres portatiles de menos de $3.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:53:48.949  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:49.344  4583  4583 I ManosNexa: panel: página «un encargo»
+01-01 17:53:49.699  4583  4583 I ManosNexa: panel: dice «Te busco tres portatiles de menos de $3.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?»
+01-01 17:53:51.330  4583  4608 I ManosNexa: paso: ¿Qué le cambio? Dime, por ejemplo, «mejor cinco» o «que sean de segunda».
+01-01 17:53:51.331  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:51.596  4583  4583 I ManosNexa: panel: dice «¿Qué le cambio? Dime, por ejemplo, «mejor cinco» o «que sean de segunda». Dime.»
+01-01 17:53:54.639  4583  4608 I ManosNexa: paso: Te busco tres portatiles de menos de $2.500.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:53:54.640  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:54.752  4583  4583 I ManosNexa: panel: página «un encargo»
+01-01 17:53:55.062  4583  4583 I ManosNexa: panel: dice «Te busco tres portatiles de menos de $2.500.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?»
+01-01 17:53:57.192  4583  4608 I ManosNexa: encargos: empezó uno, van 1
+01-01 17:53:57.237  4583  4608 I ManosNexa: paso: Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.
+01-01 17:53:57.238  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:53:57.400  4583  4583 I ManosNexa: panel: página «tu encargo»
+01-01 17:53:57.528  4583  4583 I ManosNexa: panel: dice «Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.»
+01-01 17:53:57.926  4583  4583 I ManosNexa: panel: callada por la persona
+--- SE ENCARGA ---
+01-01 17:54:01.680  4583  4583 I ManosNexa: encargos: habla del que está andando
+01-01 17:54:01.702  4583  4608 I ManosNexa: paso: Sigo con el de tres portatiles. Voy en mirar precios en seis tiendas: voy por la cuarta. Llevo 11 minutos de 30.
+01-01 17:54:01.703  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:54:02.260  4583  4583 I ManosNexa: panel: página «tu encargo»
+01-01 17:54:02.300  4583  4583 I ManosNexa: panel: dice «Sigo con el de tres portatiles. Voy en mirar precios en seis tiendas: voy por la cuarta. Llevo 11 minutos de 30.»
+01-01 17:54:04.287  4583  4608 I ManosNexa: paso: Listo, dejé en pausa el de tres portatiles. Di «sigue con el encargo» cuando quieras.
+01-01 17:54:04.291  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:54:04.668  4583  4583 I ManosNexa: panel: dice «Listo, dejé en pausa el de tres portatiles. Di «sigue con el encargo» cuando quieras.»
+01-01 17:54:06.447  4583  4608 I ManosNexa: paso: Listo, sigo con el de tres portatiles.
+01-01 17:54:06.448  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:54:06.732  4583  4583 I ManosNexa: panel: dice «Listo, sigo con el de tres portatiles.»
+01-01 17:54:08.222  4583  4583 I ManosNexa: panel: callada por la persona
+--- COMO VA ---
+avisos del encargo: 2
+versión para la pantalla bloqueada: 6
+dicho con el celular bloqueado: 0
+abierto al intento 1
+NO LLEGÓ A TIEMPO: 1 × «Dime tu PIN»
+NO LLEGÓ A TIEMPO: 1 × «No alcancé a oír el PIN»
+leído con el celular bloqueado: 0
+abierto al intento 2
+insistió en el PIN: 0
+01-01 17:54:16.630  4583  6350 I ManosNexa: encargos: listo, se avisa
+01-01 17:54:16.636  4583  6350 I ManosNexa: encargos: queda por decir
+01-01 17:54:29.569  4583  4583 I ManosNexa: panel: dice «Terminé un encargo: tres portatiles. Dime «léeme el encargo» y te lo cuento.»
+01-01 17:54:34.032  4583  4583 I ManosNexa: panel: callada por la persona
+01-01 17:54:40.119  4583  4608 I ManosNexa: privado: con el celular bloqueado, primero desbloquear
+01-01 17:54:41.129  4583  4608 I ManosNexa: desbloqueo: pantalla encendida
+01-01 17:54:44.951  4583  4608 I ManosNexa: desbloqueo: el PIN lo pone la persona
+01-01 17:54:44.955  4583  4608 I ManosNexa: fin ok=false codigo=BLOQUEADO pasos=0
+01-01 17:54:45.173  4583  4583 I ManosNexa: panel: dice «Eso es privado y el celular está bloqueado. Encendí la pantalla. Desbloquéalo tú, con tu huella o tu PIN. Apenas desbloquees sigo con lo que pediste.»
+01-01 17:55:49.093  4583  4583 I ManosNexa: desbloqueo: sigo con lo pendiente
+01-01 17:55:50.045  4583  4608 I ManosNexa: paso: encargo leído
+01-01 17:55:50.046  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:55:50.300  4583  4583 I ManosNexa: panel: página «tus encargos»
+01-01 17:55:50.329  4583  4583 I ManosNexa: panel: dice «El Modelo C es el más barato, pero tiene la mitad de memoria. Modelo A, 16 GB, $2.390.000. Modelo B, 16 GB, $2.480.000. Modelo C, 8 GB, $1.980.000.»
+01-01 17:55:55.317  4583  4583 I ManosNexa: panel: callada por la persona
+--- TERMINA BLOQUEADO ---
+01-01 17:56:02.026  4583  4608 I ManosNexa: paso: Ya está el de tres portatiles. Di «léemelo» y te lo cuento. Tengo otro andando.
+01-01 17:56:02.027  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:02.423  4583  4583 I ManosNexa: panel: página «tus encargos»
+01-01 17:56:02.453  4583  4583 I ManosNexa: panel: dice «Ya está el de tres portatiles. Di «léemelo» y te lo cuento. Tengo otro andando.»
+01-01 17:56:04.708  4583  4608 I ManosNexa: paso: encargo leído
+01-01 17:56:04.709  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:04.917  4583  4583 I ManosNexa: panel: página «tus encargos»
+01-01 17:56:05.002  4583  4583 I ManosNexa: panel: dice «El Modelo C es el más barato, pero tiene la mitad de memoria. Modelo A, 16 GB, $2.390.000. Modelo B, 16 GB, $2.480.000. Modelo C, 8 GB, $1.980.000.»
+01-01 17:56:11.307  4583  4583 I ManosNexa: panel: callada por la persona
+--- LO QUE TRAJO ---
+después del no: 3
+después del sí: 2
+01-01 17:56:14.497  4583  4608 I ManosNexa: paso: ¿Borro el de tres portatiles? Se va con todo lo que trajo.
+01-01 17:56:14.498  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:14.898  4583  4583 I ManosNexa: panel: dice «¿Borro el de tres portatiles? Se va con todo lo que trajo.»
+01-01 17:56:16.933  4583  4608 I ManosNexa: paso: Listo, no borré nada.
+01-01 17:56:16.933  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:17.173  4583  4583 I ManosNexa: panel: dice «Listo, no borré nada.»
+01-01 17:56:19.848  4583  4608 I ManosNexa: paso: ¿Borro el de tres portatiles? Se va con todo lo que trajo.
+01-01 17:56:19.849  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:20.194  4583  4583 I ManosNexa: panel: dice «¿Borro el de tres portatiles? Se va con todo lo que trajo.»
+01-01 17:56:21.955  4583  4608 I ManosNexa: paso: Listo, lo borré.
+01-01 17:56:21.955  4583  4608 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:56:22.250  4583  4583 I ManosNexa: panel: dice «Listo, lo borré.»
+01-01 17:56:23.670  4583  4583 I ManosNexa: panel: callada por la persona
+01-01 17:56:26.890  4583  4608 I ManosNexa: paso: Comprar, pagar o mover plata lo haces tú. Te puedo traer las opciones con su precio.
+01-01 17:56:26.891  4583  4608 I ManosNexa: fin ok=false codigo= pasos=1
+01-01 17:56:26.952  4583  4583 I ManosNexa: panel: dice «Comprar, pagar o mover plata lo haces tú. Te puedo traer las opciones con su precio.»
+01-01 17:56:28.340  4583  4583 I ManosNexa: panel: callada por la persona
+--- BORRAR ---
