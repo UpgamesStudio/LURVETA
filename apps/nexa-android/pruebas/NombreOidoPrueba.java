@@ -38,10 +38,10 @@ public class NombreOidoPrueba {
         antes = f.segura(); f.paso(0.95f, 0.9f);
         v("«oye, Nexa» en un cuarto callado: segura con siete", !antes && f.segura() && !f.sola());
         v("segura, pero es una frase de verdad: no", !NombreOido.breve("Me sacaron un examen de sangre.", 3) && !NombreOido.breve("un examen", 3) && NombreOido.breve("¿Qué dorra?", 3) && NombreOido.breve("Eee, Nets, ah!", 3));
-        for (String t : new String[] { "Un ex-saren.", "Un ex anion.", "Un examen.", "El anexo." }) v("es otra palabra: " + t, NombreOido.otra(t) && !NombreOido.breve(t, 2));
+        for (String t : new String[] { "Un ex-saren.", "Un ex anion.", "Un examen.", "El anexo.", "El anaxo.", "Punexamen.", "Un Maxarin.", "Por un examen." }) v("es otra palabra: " + t, NombreOido.otra(t) && !NombreOido.breve(t, 2));
         for (String t : new String[] { "Nixer.", "Pai nexa.", "Polinexa.", "¿Ennaxa?", "Nets, eh,", "Vamos, Alexa.", "El exa.", "¿Qué pasa? ¿Qué pasa? ¿" }) v("no es otra palabra: " + t, !NombreOido.otra(t));
         v("la llama para hablarle del examen", NombreOido.despierta("Nexa, recuérdame el examen", false));
-        for (String t : new String[] { "El nexo entre los dos", "la conexión", "el anexo", "Un ex-saren.", "Un ex anion.", "Un examen.", "Del anexo" }) v("otra palabra: " + t, !NombreOido.despierta(t, true));
+        for (String t : new String[] { "El nexo entre los dos", "la conexión", "el anexo", "Un ex-saren.", "Un ex anion.", "Un examen.", "Del anexo", "Punexamen.", "Un Maxarin." }) v("otra palabra: " + t, !NombreOido.despierta(t, true));
         f.reiniciar(true, true); for (int i = 0; i < 4; i++) f.paso(0.95f, 0.9f);
         antes = f.sola(); f.paso(0.95f, 0.9f);
         v("con el cuarto en calma bastan cinco, no cuatro", !antes && f.sola());

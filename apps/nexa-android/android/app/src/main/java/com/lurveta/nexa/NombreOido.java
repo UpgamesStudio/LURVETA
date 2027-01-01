@@ -65,11 +65,11 @@ final class NombreOido {
     }
 
     /** Otras palabras que suenan parecido y Whisper escribe bien: «examen», «conexión», «exagera», «nexo». */
-    private static final java.util.regex.Pattern OTRA = java.util.regex.Pattern.compile("(?<![a-z0-9])(?:exam|anex|conex|nexo|exag|exac|texa|inexac|alex[^a]|mexic)");
+    private static final java.util.regex.Pattern OTRA = java.util.regex.Pattern.compile("(?<![a-z0-9])(?:exam|[a-z]*nexam|ana?ex|anax|conex|nexo|exag|exac|texa|inexac|alex[^a]|mexic)");
     /** «El examen es…» a veces lo escribe «Alexa, menes…». */
     private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+(?:menes[a-z]*|mini[sz][a-z]*|mini|mene?|min|men[ai][sz]?|mi nes)(?![a-z0-9])");
-    /** «Un examen» y «el anexo», aunque salgan partidos («Un ex-saren»): a ella nadie la llama con un artículo delante. */
-    private static final java.util.regex.Pattern ARTICULO = java.util.regex.Pattern.compile("^[^a-z0-9]*(?:(?:un|unos|del|al) +(?:h?ex|e[ck]s|anex)|(?:el|los) +anex)");
+    /** «Un examen» y «el anexo», aunque salgan mal escritos («Un ex-saren», «Un Maxarin»): a ella nadie la llama con «un» delante. */
+    private static final java.util.regex.Pattern ARTICULO = java.util.regex.Pattern.compile("^[^a-z0-9]*(?:un +[a-z]|(?:unos|del|al) +(?:h?ex|e[ck]s|anex))");
     static boolean otra(String texto) { String t = Codigos.llano(texto); return OTRA.matcher(t).find() || EXAMEN.matcher(t).find() || ARTICULO.matcher(t).find(); }
 
     /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla (los últimos son cómo escribe Whisper «hola», «oiga» y «oye»). */

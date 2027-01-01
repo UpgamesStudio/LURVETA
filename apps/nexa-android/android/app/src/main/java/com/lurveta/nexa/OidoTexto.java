@@ -26,7 +26,7 @@ final class OidoTexto {
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
     // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa; 1404 llamadas con 9 voces, en silencio y con
     // ruido; y 720 frases con palabras parecidas («el examen», «la conexión»). El detector solo (0.7.1): 18 despertares en la casa, 47 con
-    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 9 con las parecidas, y oye 1138. En un cuarto en calma
+    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 9 con las parecidas, y oye 1141. En un cuarto en calma
     // no hace falta que el texto diga su nombre: basta con que no diga otra palabra. Con 256 de contexto oye un poco menos.
     // En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo, tres o cuatro veces más.
     // Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
@@ -184,7 +184,7 @@ final class OidoTexto {
             String t = dijo == null ? null : new String(dijo, StandardCharsets.UTF_8);
             long fin = SystemClock.elapsedRealtime(), ms = fin - ini, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
             tardo = ms;
-            boolean si = t != null && (vale && NombreOido.despierta(t, clara) || segura && NombreOido.breve(t, 3)
+            boolean si = t != null && (vale && NombreOido.despierta(t, clara) || segura && NombreOido.breve(t, 4)
                 || corta && NombreOido.breve(t, 2));
             if (t != null && NombreOido.otra(t)) vetado = true;
             else if (t != null && clarisima && !vetado) si = true;
