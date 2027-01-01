@@ -3,6 +3,7 @@
 # Como no hay ganchos ni registro detallado, todo se mira desde fuera: lo que Android anota de quién abre el micrófono (dumpsys audio),
 # las ventanas que hay y las fotos de la pantalla.
 CASO="$1"; APP="$2"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"; SDK="$ANDROID_HOME"; ADB="$SDK/platform-tools/adb"; IMG="system-images;android-34;google_apis;x86_64"
+case "$CASO" in enciende26) IMG="system-images;android-26;google_apis;x86_64" ;; enciende16k) IMG="system-images;android-35;google_apis_ps16k;x86_64" ;; enciende36) IMG="system-images;android-36;google_apis;x86_64" ;; esac
 R="$S/resumen-$CASO-$APP.txt"; : > "$R"
 case "$APP" in prueba) Q=com.lurveta.nexa; APK="$RUNNER_TEMP/apk/Nexa.apk" ;; *) Q=com.lurveta.nexa.app; APK="$RUNNER_TEMP/apk/Nexa-publica.apk" ;; esac
 dice() { echo "$*" | tee -a "$R"; }
@@ -26,7 +27,7 @@ fi
 
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" "build-tools;36.0.0" > /dev/null 2>&1 || true; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; sleep 15; done
-echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6 > /dev/null 2>&1
+echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --package "$IMG" --device pixel_6 > /dev/null 2>&1
 nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $(grep -qxE "oye|charla" <<< "$CASO" && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
 timeout 120 $ADB wait-for-device; timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 4; done' "$ADB" || { dice "✗ Android no arrancó"; exit 0; }
 $ADB shell settings put global hide_error_dialogs 1; $ADB root > /dev/null; sleep 5; timeout 60 $ADB wait-for-device
@@ -56,6 +57,19 @@ en() { local a b; a=$(aperturas); sleep "$1"; b=$(aperturas); echo $((b - a)); }
 abrir_app() { $ADB shell monkey -p "$Q" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 8; }
 
 case "$CASO" in
+enciende*)
+  dice "Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), páginas de memoria de $($ADB shell getconf PAGE_SIZE 2>/dev/null | tr -d '\r') bytes"
+  # El servicio queda unido y el micrófono abierto, según Android (en Android 8 no hay lista de quién graba: lo dice el permiso en uso)
+  unido() { $ADB shell dumpsys accessibility | tr -d '\r' | grep -iE -A3 'bound services|services:\{' | grep -c "label=Nexa"; }
+  usa() { [ "$(abierto)" -ge 1 ] && { echo 1; return; }; $ADB shell dumpsys media.audio_flinger | tr -d '\r' | grep -A40 'Input thread' | grep -cE '^ +(yes|\*)|[0-9]+ Active|Active record client' ; }
+  poner "$Q" "$APK"; abrir_app; P0="$($ADB shell pidof $Q | tr -d '\r')"; v "$([ -n "$P0" ] && echo 1)" "abre y sigue abierta"
+  for k in 1 2 3; do
+    manos "$Q/$M"; sleep 30; P="$($ADB shell pidof $Q | tr -d '\r')"; foto "enciende-$k"
+    v "$([ -n "$P" ] && [ "$P" = "$P0" ] && echo 1)" "al dar la accesibilidad ($k de 3) no se cierra (proceso $P0 → $P)"; v "$([ "$(unido)" -ge 1 ] && echo 1)" "el servicio queda unido ($k)"
+    [ $k = 3 ] || { sin_manos; sleep 6; P0="$($ADB shell pidof $Q | tr -d '\r')"; }
+  done
+  for k in $(seq 1 30); do [ "$(usa)" -ge 1 ] && break; sleep 2; done; v "$([ "$(usa)" -ge 1 ] && echo 1)" "y oye: el micrófono queda abierto"
+  $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | tail -12 | sed 's/^/  /' | cut -c1-200 | tee -a "$R" ;;
 reabre)
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 25
   dice "al encender: $(aperturas) aperturas, abierto ahora: $(abierto)"
