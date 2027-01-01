@@ -122,6 +122,15 @@ final class OidoTexto {
     /** ¿Ahora mismo revisa? No, si el celular va lento (se vuelve a intentar en media hora) o si Whisper no abrió. */
     boolean sirve() { return ctx != 0 && SystemClock.elapsedRealtime() >= lentoHasta; }
 
+    // ── SOLO DIAGNÓSTICO, esta rama no se une ni se reparte: y solo en el Android de mentira (ranchu), con voces sintéticas ──
+    private static final boolean DIAG = "ranchu".equals(android.os.Build.HARDWARE);
+    private final StringBuilder puntos = new StringBuilder(); private int cual;
+    private synchronized void diag(String l, float[] w) {
+        if (!DIAG) return;
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(c.getFilesDir(), "diag.txt"), true)) { o.write((System.currentTimeMillis() % 100000000 + " " + l + "\n").getBytes(StandardCharsets.UTF_8)); } catch (Exception e) { /* nada */ }
+        if (w != null) try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(c.getFilesDir(), "w" + cual + "_" + w.length + ".s16"))) { java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(w.length * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); for (float x : w) b.putShort((short) (x * 32767)); o.write(b.array()); } catch (Exception e) { /* nada */ }
+    }
+
     /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector, si el cuarto estaba en calma antes y si la regla exigente del detector confirmó. true: despertar ya. */
     boolean paso(short[] b, int n, float pd, float pv, boolean calma, boolean calmaAntes, boolean callo, boolean exigente) {
         for (int i = 0; i < n; i++) { anillo[fin] = b[i]; fin = (fin + 1) % anillo.length; }
@@ -145,15 +154,16 @@ final class OidoTexto {
             sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera un poco y se escucha el trozo
             descansoHasta = ahora + 2 * HZ; primera = false; hubo = false; yaDesperto = false; visto = false; fuerte = exigente; vetado = false; clarisima = false;
             firme.reiniciar(calma, calmaAntes); firme.paso(pd, pv);
+            cual++; puntos.setLength(0); puntos.append(calma ? "calma " : calmaAntes ? "calmaantes " : "ruido ").append(String.format(java.util.Locale.ROOT, "%.2f/%.2f ", pd, pv));
             return false;
         }
-        firme.paso(pd, pv);
-        if (firme.sola() && !clarisima && !yaDesperto) { clarisimaDesde = SystemClock.elapsedRealtime(); clarisima = true; }
+        firme.paso(pd, pv); puntos.append(String.format(java.util.Locale.ROOT, "%.2f/%.2f ", pd, pv));
+        if (firme.sola() && !clarisima && !yaDesperto) { clarisimaDesde = SystemClock.elapsedRealtime(); clarisima = true; puntos.append("SOLA "); }
         if (!primera && ahora - sospechaEn >= (long) (PRIMERA * HZ)) { primera = true; hubo = mirar(1, false); }
         if (ahora - sospechaEn < (long) (SEGUNDA * HZ)) return false;
         // Si la primera tardó mucho, este celular no alcanza a hacer dos sin demorar a la persona
         if (!hubo || tardo <= 1500) mirar(2, callo);
-        sospechaEn = -1;
+        sospechaEn = -1; diag("sospecha " + cual + " " + puntos + (fuerte ? "fuerte " : "") + (callo ? "callo" : "sigue"), null);
         if (!ocupado()) fuerte = false;
         return false;
     }
@@ -183,7 +193,7 @@ final class OidoTexto {
             byte[] dijo = texto(ctx, w, HILOS, TOPE, CONTEXTO);
             String t = dijo == null ? null : new String(dijo, StandardCharsets.UTF_8);
             long fin = SystemClock.elapsedRealtime(), ms = fin - ini, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
-            tardo = ms;
+            tardo = ms; diag("texto " + cual + " mirada " + mirada + " " + ms + " ms vale=" + vale + " clara=" + clara + " corta=" + corta + " segura=" + segura + " «" + t + "»", null);
             boolean si = t != null && (vale && NombreOido.despierta(t, clara) || segura && NombreOido.breve(t, 3)
                 || corta && NombreOido.breve(t, 2));
             if (t != null && NombreOido.otra(t)) vetado = true;
