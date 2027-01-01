@@ -1,0 +1,72 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 4327
+oyendo: True
+ventanas antes: ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa/com.lurveta.nexa.MainActivity']
+== 0 boton a los 0.3 s (hoja vista), mCallState=1
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.8, 0, [])
+    (4.7, 0, [])
+    (6.2, 0, [])
+    (8.5, 0, ['u/pid:10146/2902 usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH'])
+    (10.0, 1, ['u/pid:10146/2902 usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH', 'u/pid:10192/4297 usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION'])
+MAL  0: contestada, a los 3 s ya no suena nada de Nexa
+== 1 boton a los 1.5 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.9, 0, [])
+    (5.1, 0, [])
+    (6.3, 0, [])
+    (7.6, 0, [])
+    (9.2, 0, [])
+BIEN 1: contestada, a los 3 s ya no suena nada de Nexa
+== 2 boton a los 3 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (7.0, 0, [])
+    (7.4, 0, [])
+    (7.8, 0, [])
+    (8.2, 0, [])
+    (8.5, 0, [])
+BIEN 2: contestada, a los 3 s ya no suena nada de Nexa
+== 3 boton a los 0.3 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (5.2, 0, [])
+    (7.0, 0, [])
+    (8.2, 0, [])
+    (9.6, 0, [])
+    (10.0, 0, [])
+BIEN 3: contestada, a los 3 s ya no suena nada de Nexa
+== 4 tecla a los 1.5 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.6, 1, [])
+    (7.2, 0, [])
+    (8.5, 0, [])
+    (9.6, 0, [])
+    (10.6, 0, [])
+BIEN 4: contestada, a los 3 s ya no suena nada de Nexa
+== 5 tecla a los 3 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.5, 1, [])
+    (6.0, 0, [])
+    (9.1, 0, [])
+    (10.3, 0, [])
+    (11.4, 0, [])
+BIEN 5: contestada, a los 3 s ya no suena nada de Nexa
+== 6 boton a los 1 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (5.8, 0, [])
+    (7.0, 0, [])
+    (7.9, 0, [])
+    (8.2, 0, [])
+    (8.6, 0, [])
+BIEN 6: contestada, a los 3 s ya no suena nada de Nexa
+== 7 boton a los 2 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (5.8, 0, [])
+    (6.9, 0, [])
+    (7.7, 0, [])
+    (8.0, 0, [])
+    (8.4, 0, [])
+BIEN 7: contestada, a los 3 s ya no suena nada de Nexa
+siguió hablando en 1 de 8
+BIEN caídas de Nexa: 0
