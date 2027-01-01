@@ -30,7 +30,7 @@ final class Confirmar {
     static volatile Regla tranquila = new Regla(4, 2, 0.85f, 0.50f, 0.90f, -1f), ruidosa = new Regla(6, 5, 0.92f, 0.50f, 0.90f, -1f);
     static volatile float TRANQUILO = 0.05f;
 
-    private final float[] energia = new float[16];
+    private final float[] energia = new float[32];
     private int nE;
     private int quedan = -1, cuenta, descanso;
     private float maximo;
@@ -64,15 +64,21 @@ final class Confirmar {
 
     /** 0.7.2: ¿el cuarto estaba en calma justo antes de este trozo? Con la misma regla de arriba; con música en el teléfono, nunca. */
     boolean calma(boolean musica) { return !musica && huboPausa(TRANQUILO); }
+    /** Lo mismo, pero segundo y medio antes: «oye, Nexa» no tiene pausa justo antes del nombre, y el cuarto sí estaba callado. */
+    boolean calmaAntes(boolean musica) { return !musica && (nE < 25 || pausa(24, TRANQUILO)); }
 
     /** Vuelve a empezar (al soltar y abrir el micrófono). */
     void reiniciar() { quedan = -1; descanso = 0; nE = 0; java.util.Arrays.fill(energia, 0f); }
 
     // Antes del nombre: la mediana del nivel entre 1,04 y 0,72 s atrás, contra lo más alto del último 0,72 s
     private boolean huboPausa(float f) {
-        if (nE < 14) return true;
+        return nE < 14 || pausa(13, f);
+    }
+
+    // La mediana de los cuatro trozos que empiezan `atras` trozos antes, contra lo más alto del último 0,72 s
+    private boolean pausa(int atras, float f) {
         float[] pre = new float[4];
-        for (int i = 0; i < 4; i++) pre[i] = energia[(nE - 1 - 13 + i) % energia.length];
+        for (int i = 0; i < 4; i++) pre[i] = energia[(nE - 1 - atras + i) % energia.length];
         java.util.Arrays.sort(pre);
         float med = (pre[1] + pre[2]) / 2f, alto = 0;
         for (int i = 0; i <= 8; i++) alto = Math.max(alto, energia[(nE - 1 - i) % energia.length]);

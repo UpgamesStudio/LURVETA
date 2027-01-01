@@ -36,21 +36,32 @@ final class NombreOido {
         boolean vale(int mirada) { return (mirada == 1 ? firmes1 : firmes2) >= 3; }
         /** ¿Estuvo clarísimo? Hace falta cuando el nombre no va al empezar: «le dije a Nexa que…» es hablar de ella, no llamarla. */
         boolean clara(int mirada) { return (mirada == 1 ? claros1 : claros2) >= 5; }
-        /**
-         * ¿Tan claro que no hace falta el texto? Con el cuarto en calma, cinco trozos clarísimos: contesta enseguida. Con ruido, nueve: fue su
-         * nombre aunque Whisper escriba otra cosa («¿Qué me gusta?» por «Oye, Nexa»). Con el ruido de la casa, 0 veces sin llamarla.
-         */
-        boolean sola() { return clarisimos >= (calma ? 5 : 9); }
-        private boolean calma;
-        /** Empieza una sospecha. enCalma: antes del nombre hubo una pausa y el cuarto estaba callado. */
-        void reiniciar(boolean enCalma) { calma = enCalma; firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
+        /** ¿Tan claro que no hace falta el texto? Solo con el cuarto en calma y cinco trozos clarísimos: contesta enseguida. */
+        boolean sola() { return calma && clarisimos >= 5; }
+        /** Clarísimo casi todo el rato: fue su nombre aunque Whisper lo escriba mal («¿Qué dorra?» por «Hey, Nexa»), si no es una frase de verdad. */
+        boolean segura() { return clarisimos >= (calma || calmaAntes ? 7 : 9); }
+        private boolean calma, calmaAntes;
+        boolean calma() { return calma; }
+        /** Empieza una sospecha. enCalma: justo antes del nombre hubo una pausa y el cuarto estaba callado. antes: lo estaba segundo y medio antes. */
+        void reiniciar(boolean enCalma, boolean antes) { calma = enCalma; calmaAntes = antes; firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
     }
 
-    static boolean despierta(String texto, boolean clara) { return llama(texto) && !examen(texto) && (clara || empieza(texto)); }
+    static boolean despierta(String texto, boolean clara) { return llama(texto) && !EXAMEN.matcher(Codigos.llano(texto)).find() && (clara || empieza(texto)); }
 
-    /** «El examen es…» suena igual que «Alexa, menes…», y así lo escribe Whisper. */
-    private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+m[ei]n(?:es?|is?|iza|ez)?(?![a-z0-9])");
-    static boolean examen(String texto) { return EXAMEN.matcher(Codigos.llano(texto)).find(); }
+    /**
+     * ¿Dijo apenas unas palabras? «Nexa» dicha rápido, Whisper la escribe como puede («Mexar», «Me sa»). Si el cuarto estaba callado, el
+     * detector la dio por buena y después no siguió hablando, la estaba llamando. Con una frase detrás («me sacaron un examen»), no.
+     */
+    static boolean breve(String texto, int tope) {
+        int n = 0; for (String w : Codigos.llano(texto).split("[^a-z0-9]+")) if (!w.isEmpty()) n++;
+        return n <= tope && !otra(texto);
+    }
+
+    /** Otras palabras que suenan parecido y Whisper escribe bien: «examen», «conexión», «exagera», «nexo». */
+    private static final java.util.regex.Pattern OTRA = java.util.regex.Pattern.compile("(?<![a-z0-9])(?:exam|anex|conex|nexo|exag|exac|texa|inexac|alex[^a]|mexic)");
+    /** «El examen es…» a veces lo escribe «Alexa, menes…». */
+    private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+(?:menes[a-z]*|mini[sz][a-z]*|mini|mene?|min)(?![a-z0-9])");
+    static boolean otra(String texto) { String t = Codigos.llano(texto); return OTRA.matcher(t).find() || EXAMEN.matcher(t).find(); }
 
     /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla (los últimos son cómo escribe Whisper «hola», «oiga» y «oye»). */
     static boolean empieza(String texto) {
@@ -62,6 +73,7 @@ final class NombreOido {
         + "pola bola ogan ode olie oh yeah eee voy odient").split(" ")));
 
     static boolean esNombre(String w) {
+        if (OTRA.matcher(w).find()) return false;
         if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza") || PARECIDA.matcher(w).find()) return true;
         for (String b : new String[] { "nexa", "alexa", "nitza" }) if (lev(w, b) <= 1) return true;
         return false;

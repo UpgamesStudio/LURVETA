@@ -244,7 +244,7 @@ final class OidoPropio implements Runnable {
                 boolean conTexto = dn != null && texto != null && texto.sirve() && !texto.ahorro();
                 if (dn != null) dn.conTexto = conTexto;
                 float oido = d.oir(b, n);
-                if (conTexto ? !texto.paso(b, n, dn.ultimo, dn.ultimoV, dn.calma, oido >= UMBRAL) : oido < UMBRAL) continue;
+                if (conTexto ? !texto.paso(b, n, dn.ultimo, dn.ultimoV, dn.calma, dn.calmaAntes, oido >= UMBRAL) : oido < UMBRAL) continue;
                 // Dijo su nombre: se suelta el micrófono antes de que pase al dictado (un solo oído a la vez)
                 try { g.stop(); } catch (Exception ignorada) { /* ya parado */ }
                 Registro.i(TAG, "escucha: oí «nexa» con el oído propio");

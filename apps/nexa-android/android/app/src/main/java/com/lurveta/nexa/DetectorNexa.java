@@ -35,7 +35,7 @@ final class DetectorNexa implements OidoPropio.Detector {
     /** 0.7.2: ¿decide la segunda revisión por texto? Lo pone el oído propio en cada trozo. */
     boolean conTexto;
     /** 0.7.2: ¿el cuarto estaba en calma antes de lo que sonó ahora? Solo se mira si el detector sospecha. */
-    boolean calma;
+    boolean calma, calmaAntes;
     private int seguidos;
     /** 0.6.11: la segunda comprobación callada (y con música, más exigente). */
     private final Confirmar confirma = new Confirmar();
@@ -125,7 +125,7 @@ final class DetectorNexa implements OidoPropio.Detector {
         ultimoV = pv;
         // 0.6.11: un trozo que pasa es solo un candidato; despierta si la comprobación callada lo confirma (sin tono ni voz antes)
         boolean si = confirma.paso(pd, pv, nivel, musica);
-        calma = pd >= 0.3f && confirma.calma(musica);
+        calma = pd >= 0.3f && confirma.calma(musica); calmaAntes = pd >= 0.3f && confirma.calmaAntes(musica);
         if (!si) return 0;
         // 0.6.10: el mismo «nexa» sigue pasando el umbral unos 8 trozos más: se olvida aquí, para que no vuelva a despertarla
         // 0.7.2: con la segunda revisión no se olvida todavía: ella mira qué tan firme sigue, y quien la despierte lo borra
