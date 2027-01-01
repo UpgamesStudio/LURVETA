@@ -1,0 +1,3 @@
+01-01 06:24:26:568 rec start riid:183 uid:10132 session:265 src:VOICE_RECOGNITION not silenced pack:com.google.android.googlequicksearchbox
+01-01 06:24:34:253 rec start riid:207 uid:10132 session:289 src:VOICE_RECOGNITION not silenced pack:com.google.android.googlequicksearchbox
+01-01 06:26:28:637 rec start riid:295 uid:10147 session:409 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts

@@ -1,0 +1,1 @@
+01-01 06:27:56:632 rec start riid:231 uid:10147 session:353 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
