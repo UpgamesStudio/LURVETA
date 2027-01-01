@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        c: ["pinta publica 34", "pinta prueba 34", "pinta vieja-publica 34", "pinta publica 33", "pinta publica 30"]
+        c: ["camara prueba 34", "camara prueba 35"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella

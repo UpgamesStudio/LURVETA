@@ -26,7 +26,7 @@ def arranca():
         time.sleep(15)
     os.environ["ANDROID_AVD_HOME"] = os.path.expanduser("~/.android/avd"); os.makedirs(os.environ["ANDROID_AVD_HOME"], exist_ok=True)
     subprocess.run(f'echo no | "{SDK}/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --package "{img}" --device pixel_6 > /dev/null 2>&1', shell=True)
-    subprocess.Popen(f'"{SDK}/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back {"virtualscene" if CASO == "sube" else "none"} -accel on -qemu -cpu host > "{RT}/emulador.log" 2>&1', shell=True)
+    subprocess.Popen(f'"{SDK}/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back {"virtualscene" if CASO in ("sube", "camara") else "none"} -accel on -qemu -cpu host > "{RT}/emulador.log" 2>&1', shell=True)
     adb("wait-for-device", t=150); fin = time.time() + 420
     while time.time() < fin and sh("getprop sys.boot_completed").strip() != "1": time.sleep(4)
     if sh("getprop sys.boot_completed").strip() != "1": di("MAL  (prueba) Android no arrancó"); di(open(f"{RT}/emulador.log").read()[-1500:]); sys.exit(0)
@@ -162,6 +162,16 @@ def cpu():
     if not p: return 0
     x = sh(f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split(); return (int(x[11]) + int(x[12])) / 100 if len(x) > 13 else 0
 
+def caso_camara():
+    """La cámara con la mano en el archivo exacto: abre, mira con el detector, las ventanas se mueven con el dedo y al salir se apaga."""
+    pon(ARCH); di("abre:", abre()); time.sleep(8); manos(); time.sleep(5)
+    def log(): return [l for l in adb("logcat", "-d").split("\n") if re.search(r"mano: |ra: |cámara: |juego: ", l)]
+    for vuelta in (1, 2):
+        adb("logcat", "-c"); sh(f"am start -W -n {Q}/com.lurveta.os.CamaraManoActivity"); time.sleep(4); foto(f"camara-{vuelta}-entrada"); sh("input tap 540 2010"); time.sleep(25); foto(f"camara-{vuelta}-andando"); L = log(); [di("  ", l[:260]) for l in L[-8:]]
+        v(any("mano: lista con el procesador" in l for l in L), f"vuelta {vuelta}: el detector de la mano arranca"); m = [float(x) for x in re.findall(r"([\d.]+) miradas/s", "\n".join(L))]; v(bool(m) and m[-1] > 0, f"vuelta {vuelta}: la cámara mira ({m[-3:]} veces por segundo)"); v(not any("no funciona" in l or "no arrancó" in l and "gráfico" not in l for l in L), f"vuelta {vuelta}: sin fallos de la cámara ni del detector")
+        for a in ("540 700 300 1100", "300 1100 760 800", "540 1500 540 1100"): sh(f"input swipe {a} 900"); time.sleep(2)
+        foto(f"camara-{vuelta}-movida"); L = log(); v(any("mano: agarra" in l for l in L), f"vuelta {vuelta}: una ventana se agarra con el dedo"); [di("  ", l[:200]) for l in L if "agarra" in l or "suelta" in l or "toca" in l][-6:]; casa(); time.sleep(4); v(any("cerrada al salir" in l for l in log()), f"vuelta {vuelta}: al salir se apaga"); foto(f"camara-{vuelta}-fuera")
+
 def textos():
     sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); return [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', x)]
 def caso_pinta():
@@ -253,7 +263,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
