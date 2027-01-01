@@ -36,9 +36,10 @@ gancho "--es rec_proximos 1" 1; marca 'DOS HORAS DESPUES' "$P" 40
 $ADB shell "date 043008592027.10" > /dev/null 2>&1; echo "reloj en: $(fecha)"
 espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 60; echo "dijo los pasados: $(fecha)"; gancho "--es oido ''" 1
 espera_hora 0430085958; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-4-abril
-# A las 9:04 vuelve también la pastilla, y si su hoja sigue abierta los pagos esperan unos segundos para no hablarle encima:
-# se contesta «los dos» cuando ya dijo los pagos por segunda vez y está escuchando, no apenas vence la hora
-gancho "--es oido ''" 1; espera_n 'panel: dice «Recordatorio: pagar' 2 340; echo "insistió: $(fecha)"; escucha61 30; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
+# A las 9:04 vuelve también la pastilla, que se pasó ayer: a esa le contesta «listo». Con su hoja abierta, los pagos esperarían hasta dos minutos
+# para no hablarle encima. A las 9:05 insiste en los pagos, y ahí dice «los dos», cuando Nexa ya los nombró y está escuchando
+gancho "--es oido ''" 1; espera_n 'panel: dice «Recordatorio: tomar la pastilla' 1 300; escucha61 30; gancho "--es oido 'listo'" 1; espera_n 'recordatorios: listo' 1 30
+espera_n 'panel: dice «Recordatorio: pagar' 2 120; echo "insistió: $(fecha)"; escucha61 30; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 2 30; sleep 3
 gancho "--es rec_proximos 1" 1; marca 'ABRIL SIN CONTESTAR' "$P" 60
 # 4. El aparato se reinicia de verdad (vuelve con la fecha de la máquina): los tres siguen guardados
 reinicia; listo61; gancho "--es rec_proximos 1" 1; marca 'TRAS REINICIAR' "$P" 20
