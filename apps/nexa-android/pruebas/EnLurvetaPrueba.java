@@ -62,6 +62,13 @@ public class EnLurvetaPrueba {
             ok("largo: " + f, ("[{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"a\":\"Camila\",\"texto\":\"" + largo + "\"}]").equals(Ordenes.entender(f + largo)), Ordenes.entender(f + largo));
         ok("nombra un comentario", String.valueOf(Ordenes.entender("escríbele a Camila en Lurveta que me gustó tu comentario")).contains("\"texto\":\"me gustó tu comentario\""), "");
         ok("responder un comentario sigue igual", String.valueOf(Ordenes.entender("respóndele al comentario de Camila en Lurveta que muchas gracias")).contains("\"que\":\"responder\""), "");
+        // …también con la conversación de Lurveta abierta, que es donde el «en Lurveta que» se iba dentro del mensaje
+        for (String tema : new String[] { "mensajes", "comentarios" }) for (String f : new String[] { "escríbele a mama en lurveta que ", "escríbale a mama en lurveta que " })
+            ok("siguiendo " + tema + ": " + f, String.valueOf(EnLurveta.sigue(f + largo, tema)).equals("{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"a\":\"mama\",\"texto\":\"" + largo + "\"}"), EnLurveta.sigue(f + largo, tema));
+        ok("responder al comentario, con «en Lurveta»", "{\"tipo\":\"lurveta\",\"que\":\"responder\",\"a\":\"carlos\",\"texto\":\"ya lo arreglo\"}".equals(EnLurveta.sigue("respóndele a carlos en lurveta que ya lo arreglo", "comentarios")), EnLurveta.sigue("respóndele a carlos en lurveta que ya lo arreglo", "comentarios"));
+        ok("respóndele que…", "{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"texto\":\"ya comí\"}".equals(EnLurveta.sigue("respóndele que ya comí", "mensajes")), EnLurveta.sigue("respóndele que ya comí", "mensajes"));
+        for (String f : new String[] { "dile a mama por whatsapp que ya voy", "escríbele a mama mañana a las 8 que ya voy", "dile a mama en diez minutos que ya voy" })
+            ok("no sigue el tema: " + f, EnLurveta.sigue(f, "mensajes") == null, EnLurveta.sigue(f, "mensajes"));
         for (String f : new String[] { "dile a Nati que entre en Lurveta que ya subí la app", "dile a Nati por WhatsApp que la vi en Lurveta que está bonita" })
             ok("es un recado de WhatsApp: " + f, String.valueOf(Ordenes.entender(f)).contains("\"tipo\":\"whatsapp\",\"contacto\":\"Nati\""), Ordenes.entender(f));
         String c = EnLurveta.compara("Musicor", new long[] { 12, 1, 3 }, "Carros", new long[] { 30, 4, 0 }, 9);

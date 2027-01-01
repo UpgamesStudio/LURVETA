@@ -170,7 +170,12 @@ final class EnLurveta {
             if (l.matches("abre(?:la|lo|mela|melo)")) return paso("abrir", "misma", "1");
         }
         if (tema.equals("comentarios") || tema.equals("mensajes")) {
-            x = Pattern.compile("^(?:responde(?:le)?|respondale|contesta(?:le)?|dile|digale|escribele)(?: (?:a |al |a la )(?:comentario |de )?(?:@?(?<q>(?!que\\b)[\\wñ.-]{2,30})))?(?: comentario)?(?:(?: que diga| diciendo(?:le)?| que|:)? (?<t>.+))?$").matcher(l);
+            // «Escríbele a Camila en Lurveta que…» con los mensajes recién leídos: antes el «en Lurveta que» se iba dentro del mensaje
+            String nuevo = l.startsWith("escrib") || tema.equals("mensajes") ? escribirle(o, l, true) : null;
+            if (nuevo != null) return nuevo;
+            x = Pattern.compile("^(?:responde(?:le)?|respondale|contesta(?:le)?|contestele|dile|digale|escribele|escribale)(?: (?:a |al |a la )(?:comentario |de )?(?:@?(?<q>(?!que\\b)[\\wñ.-]{2,30})))?(?: comentario)?(?: (?:en|por) lurveta(?= |$))?(?:(?<s> que diga| diciendo(?:le)?| que|:)? (?<t>.+))?$").matcher(l);
+            // «Dile a mamá por WhatsApp que…» es por WhatsApp, y «…mañana a las 8 que…» es para después: ninguna de las dos sigue este tema
+            if (x.matches() && x.group("s") == null && x.group("t") != null && x.group("t").matches("(?:por|en|a las?|al|ma[nñ]ana|hoy|esta|pasado) .{0,40}?\\b(?:que|diciendo\\w*) .+")) return null;
             if (x.matches()) {
                 String q = x.group("q") == null ? "" : x.group("q");
                 boolean orden = cual("el " + q) != 0 && q.matches("(?:primer|segund|tercer|cuart|quint|ultim)[oa]?|uno|dos|tres|cuatro|cinco|[1-5]");
