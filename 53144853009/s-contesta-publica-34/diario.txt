@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 13:27:58 oído por texto: este celular puede (oido_texto_rapido)
+01/01 13:27:58 empieza el oído propio
+01/01 13:27:59 oído propio abre el micrófono
+01/01 13:27:59 oído por texto: Whisper listo
+01/01 13:28:43 oído propio suelta el micrófono: llamada
+01/01 13:28:43 oído propio suelta el micrófono: llamada
+01/01 13:28:45 oído propio suelta el micrófono: pausa
+01/01 13:28:53 oído propio suelta el micrófono: llamada
+01/01 13:28:54 oído propio suelta el micrófono: pausa
+01/01 13:28:59 oído por texto: este celular puede (oido_texto_rapido)
+01/01 13:28:59 empieza el oído propio
+01/01 13:28:59 oído propio suelta el micrófono: llamada
+01/01 13:28:59 oído por texto: Whisper listo
+01/01 13:29:02 oído propio abre el micrófono
+01/01 13:29:13 oído propio suelta el micrófono: llamada
+01/01 13:29:13 oído propio suelta el micrófono: llamada
+01/01 13:29:14 oído propio suelta el micrófono: pausa
+01/01 13:29:22 oído propio suelta el micrófono: llamada
+01/01 13:29:23 oído propio suelta el micrófono: pausa
+01/01 13:29:28 oído propio suelta el micrófono: llamada
+01/01 13:29:29 oído propio suelta el micrófono: pausa
+01/01 13:29:30 oído propio suelta el micrófono: llamada
+01/01 13:29:39 oído propio abre el micrófono
+01/01 13:29:48 oído propio suelta el micrófono: llamada
+01/01 13:29:49 oído propio suelta el micrófono: llamada
+01/01 13:29:50 oído propio suelta el micrófono: pausa
+01/01 13:29:57 oído propio suelta el micrófono: llamada
+01/01 13:29:58 oído propio suelta el micrófono: pausa
+01/01 13:30:07 oído propio suelta el micrófono: llamada
+01/01 13:30:08 oído propio suelta el micrófono: pausa
+01/01 13:30:09 oído propio suelta el micrófono: llamada
+01/01 13:30:17 oído propio abre el micrófono
+01/01 13:30:27 oído propio suelta el micrófono: llamada
+01/01 13:30:27 oído propio suelta el micrófono: llamada
+01/01 13:30:28 oído propio suelta el micrófono: pausa
+01/01 13:30:35 oído propio suelta el micrófono: llamada
+01/01 13:30:36 oído propio suelta el micrófono: pausa
+01/01 13:30:39 oído propio suelta el micrófono: llamada
+01/01 13:30:41 oído propio suelta el micrófono: pausa
+01/01 13:30:42 oído propio suelta el micrófono: llamada
+01/01 13:30:50 oído propio abre el micrófono
+01/01 13:31:00 oído propio suelta el micrófono: llamada
+01/01 13:31:00 oído propio suelta el micrófono: llamada
+01/01 13:31:01 oído propio suelta el micrófono: pausa
+01/01 13:31:09 oído propio suelta el micrófono: llamada
+01/01 13:31:09 oído propio suelta el micrófono: pausa
+01/01 13:31:17 oído propio suelta el micrófono: llamada
+01/01 13:31:24 oído propio abre el micrófono
+01/01 13:31:34 oído propio suelta el micrófono: llamada
+01/01 13:31:34 oído propio suelta el micrófono: llamada
+01/01 13:31:36 oído propio suelta el micrófono: pausa
+01/01 13:31:43 oído propio suelta el micrófono: llamada
+01/01 13:31:43 oído propio suelta el micrófono: pausa
+01/01 13:31:53 oído propio suelta el micrófono: llamada
+01/01 13:32:01 oído propio abre el micrófono
+01/01 13:32:11 oído propio suelta el micrófono: llamada
+01/01 13:32:11 oído propio suelta el micrófono: llamada
+01/01 13:32:13 oído propio suelta el micrófono: pausa
+01/01 13:32:20 oído propio suelta el micrófono: llamada
+01/01 13:32:20 oído propio suelta el micrófono: pausa
+01/01 13:32:26 oído propio suelta el micrófono: llamada
+01/01 13:32:28 oído propio suelta el micrófono: pausa
+01/01 13:32:29 oído propio suelta el micrófono: llamada
+01/01 13:32:36 oído propio abre el micrófono
+01/01 13:32:45 oído propio suelta el micrófono: llamada
+01/01 13:32:45 oído propio suelta el micrófono: llamada
+01/01 13:32:47 oído propio suelta el micrófono: pausa
+01/01 13:32:54 oído propio suelta el micrófono: llamada
+01/01 13:32:55 oído propio suelta el micrófono: pausa
+01/01 13:33:00 oído propio suelta el micrófono: llamada
+01/01 13:33:01 oído propio suelta el micrófono: pausa
+01/01 13:33:02 oído propio suelta el micrófono: llamada
+01/01 13:33:11 oído propio abre el micrófono</string>
+</map>

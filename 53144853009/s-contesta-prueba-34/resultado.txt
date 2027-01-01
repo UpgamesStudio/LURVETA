@@ -1,0 +1,82 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 d0bcc160253cee68e9b7eee445d23abbb7b9164ae629e1d8b291663c4d06c341
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3687
+oyendo: True
+ventanas antes: ['com.lurveta.nexa', 'com.lurveta.nexa', 'com.lurveta.nexa/com.lurveta.nexa.MainActivity']
+== 0 boton a los 0.3 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.2, 0, [])
+    (3.6, 0, [])
+    (4.4, 0, [])
+    (6.3, 0, [])
+    (8.3, 0, [])
+BIEN 0: contestada, a los 3 s ya no suena nada de Nexa
+== 1 boton a los 1.5 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (3.2, 0, [])
+    (4.7, 0, [])
+    (5.6, 0, [])
+    (6.6, 0, [])
+    (8.2, 0, [])
+BIEN 1: contestada, a los 3 s ya no suena nada de Nexa
+== 2 boton a los 3 s (hoja vista), mCallState=2
+    (4.4, 0, [])
+    (5.4, 0, [])
+    (6.2, 0, [])
+    (6.7, 0, [])
+    (8.4, 0, [])
+BIEN 2: contestada, a los 3 s ya no suena nada de Nexa
+== 3 boton a los 0.3 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (3.3, 0, [])
+    (4.5, 0, [])
+    (5.7, 0, [])
+    (6.0, 0, [])
+    (8.3, 0, [])
+BIEN 3: contestada, a los 3 s ya no suena nada de Nexa
+== 4 tecla a los 1.5 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (2.1, 1, [])
+    (6.2, 0, [])
+    (7.0, 0, [])
+    (7.8, 0, [])
+    (8.8, 0, [])
+BIEN 4: contestada, a los 3 s ya no suena nada de Nexa
+== 5 tecla a los 3 s (hoja vista), mCallState=2
+    (4.4, 1, [])
+    (6.2, 0, [])
+    (6.9, 0, [])
+    (7.8, 0, [])
+    (8.8, 0, [])
+BIEN 5: contestada, a los 3 s ya no suena nada de Nexa
+== 6 boton a los 1 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (4.1, 0, [])
+    (5.0, 0, [])
+    (5.8, 0, [])
+    (6.4, 0, [])
+    (8.2, 0, [])
+BIEN 6: contestada, a los 3 s ya no suena nada de Nexa
+== 7 boton a los 2 s (hoja vista), mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+    (3.8, 0, [])
+    (5.0, 0, [])
+    (6.1, 0, [])
+    (6.8, 0, [])
+    (8.2, 0, [])
+BIEN 7: contestada, a los 3 s ya no suena nada de Nexa
+siguió hablando en 0 de 8
+BIEN caídas de Nexa: 0
+  caída: 01-01 13:28:25.333  1807  2390 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x72d984c73573 in tid 2390 (BG Thread #1), pid 1807 (earchbox:search)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x000072d984c73573
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~S2IJrLg9jn00ZlrAX9LhjQ==/com.google.android.trichromelibrary_567263637-wqHcTpisTl1eE-nfDFI4zg==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~S2IJrLg9jn00ZlrAX9LhjQ==/com.google.android.trichromelibrary_567263637-wqHcTpisTl1eE-nfDFI4zg==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~Zf8_wqbEyKNEt7HF8718-A==/com.google.android.webview-nq1bg9H5W9OdiDESrue0Kw==/WebViewGoogle.apk (gP.d+210)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~Zf8_wqbEyKNEt7HF8718-A==/com.google.android.webview-nq1bg9H5W9OdiDESrue0Kw==/WebViewGoogle.apk (gP.b+38)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~Zf8_wqbEyKNEt7HF8718-A==/com.google.android.webview-nq1bg9H5W9OdiDESrue0Kw==/WebViewGoogle.apk (ta.<init>+18)
+  caída: 01-01 13:28:27.109  3469  3469 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
