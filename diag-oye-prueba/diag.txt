@@ -1,0 +1,69 @@
+97411873 texto 1 mirada 1 195 ms vale=true clara=true corta=false segura=false « Nexa.»
+97435186 texto 2 mirada 1 178 ms vale=true clara=true corta=false segura=false « Nexa.»
+97460591 sospecha 3 calma 0.77/0.94 0.92/0.93 0.20/0.59 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 callo
+97482012 texto 4 mirada 1 204 ms vale=true clara=false corta=false segura=false « Nxf.»
+97482191 sospecha 4 calma 0.90/0.93 0.40/0.92 0.89/0.92 0.93/0.58 0.00/0.01 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+97482422 texto 4 mirada 2 231 ms vale=true clara=false corta=true segura=false « Nxf.»
+97503479 texto 5 mirada 1 199 ms vale=true clara=true corta=false segura=false « Podí nexa.»
+97524641 texto 6 mirada 1 227 ms vale=true clara=false corta=false segura=false « Bainxa.»
+97524830 sospecha 6 calma 0.88/0.55 0.89/0.87 0.87/0.48 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 callo
+97525033 texto 6 mirada 2 203 ms vale=true clara=false corta=true segura=false « Bainxa.»
+97546118 texto 7 mirada 1 199 ms vale=true clara=true corta=false segura=false « O Nxa.»
+97567145 texto 8 mirada 1 221 ms vale=true clara=true corta=false segura=false « ¿Por quién exa?»
+97588328 texto 9 mirada 1 185 ms vale=true clara=true corta=false segura=false « Pola Nexa.»
+97609352 texto 10 mirada 1 215 ms vale=true clara=false corta=false segura=false « Polanica.»
+97609553 sospecha 10 calma 0.50/0.17 0.93/0.86 0.94/0.96 0.93/0.95 0.85/0.55 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+97609736 texto 10 mirada 2 182 ms vale=true clara=false corta=true segura=false « Polanica.»
+97630623 texto 11 mirada 1 191 ms vale=true clara=true corta=false segura=false « ¿Por un nex, sir?»
+97651655 texto 12 mirada 1 217 ms vale=true clara=true corta=false segura=false « Olan, Alexa.»
+97672634 texto 13 mirada 1 205 ms vale=true clara=true corta=false segura=false « Alexa, Abrigo.»
+97693834 texto 14 mirada 1 213 ms vale=true clara=true corta=false segura=false « Nixa, Arzoto.»
+97714488 texto 15 mirada 1 207 ms vale=true clara=true corta=false segura=false « Nexa, Alexa.»
+97736006 texto 16 mirada 1 202 ms vale=true clara=true corta=false segura=false « Alexa, abriute.»
+97757087 texto 17 mirada 1 206 ms vale=true clara=true corta=false segura=false « E-Mexa.»
+97778459 texto 18 mirada 1 203 ms vale=true clara=false corta=false segura=false « Enaxa.»
+97778640 sospecha 18 calma 0.55/0.78 0.90/0.88 0.94/0.93 0.84/0.32 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+97778832 texto 18 mirada 2 191 ms vale=true clara=false corta=true segura=false « Enaxa.»
+97800092 texto 19 mirada 1 198 ms vale=true clara=true corta=false segura=false « N-Nexa.»
+97821079 texto 20 mirada 1 207 ms vale=true clara=true corta=false segura=false « Inexal.»
+97842378 texto 21 mirada 1 180 ms vale=true clara=true corta=false segura=false « ¿Qué tal?»
+97842581 sospecha 21 calmaantes 0.95/0.94 0.96/0.95 0.96/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.95/0.94 0.00/0.00 0.00/0.00 fuerte sigue
+97842768 texto 21 mirada 2 187 ms vale=true clara=true corta=false segura=true « ¿Qué tu hora es?»
+97866100 sospecha 22 calmaantes 0.92/0.16 0.39/0.17 0.04/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 callo
+97888308 texto 23 mirada 1 192 ms vale=true clara=true corta=false segura=false « ¿Cero?»
+97888500 sospecha 23 calmaantes 0.88/0.38 0.95/0.95 0.96/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.96/0.95 0.95/0.95 0.95/0.96 0.95/0.96 0.46/0.01 fuerte callo
+97888711 texto 23 mirada 2 211 ms vale=true clara=true corta=false segura=true « ¿Porye, Nexa que no la»
+97909792 texto 24 mirada 1 192 ms vale=true clara=true corta=false segura=false « ¿Honcien nexa que hora»
+97930585 texto 25 mirada 1 189 ms vale=true clara=true corta=false segura=false « Nexa.»
+97951747 texto 26 mirada 1 222 ms vale=true clara=true corta=false segura=false « Nixa.»
+97972654 texto 27 mirada 1 185 ms vale=true clara=false corta=false segura=false « ¿Qué es?»
+97972853 sospecha 27 calma 0.81/0.78 0.41/0.92 0.24/0.93 0.92/0.95 0.93/0.94 0.42/0.87 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+97973054 texto 27 mirada 2 201 ms vale=true clara=false corta=true segura=false « ¿Qué es?»
+97994577 sospecha 28 calma 0.50/0.92 0.00/0.41 0.18/0.22 0.90/0.02 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 callo
+98016395 texto 29 mirada 1 217 ms vale=true clara=true corta=false segura=false « Odenexa.»
+98037973 texto 30 mirada 1 209 ms vale=true clara=false corta=false segura=false « Bainxa.»
+98038147 sospecha 30 calma 0.92/0.90 0.90/0.94 0.84/0.68 0.92/0.46 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+98038367 texto 30 mirada 2 219 ms vale=true clara=false corta=true segura=false « Pai nexa.»
+98059491 texto 31 mirada 1 205 ms vale=true clara=true corta=false segura=false « pojen nexa.»
+98080854 texto 32 mirada 1 226 ms vale=true clara=true corta=false segura=false « ¿Cotienxa?»
+98102239 texto 33 mirada 1 215 ms vale=true clara=true corta=false segura=false « Pola Nexa.»
+98149047 texto 34 mirada 1 180 ms vale=true clara=true corta=false segura=false « Polna Nexa.»
+98170414 texto 35 mirada 1 206 ms vale=true clara=true corta=false segura=false « Pola Nixer.»
+98191350 texto 36 mirada 1 218 ms vale=true clara=true corta=false segura=false « Alexa, Aventura.»
+98212893 texto 37 mirada 1 205 ms vale=true clara=true corta=false segura=false « Nitza, Alexa.»
+98233873 texto 38 mirada 1 208 ms vale=true clara=true corta=false segura=false « Nexa, Alexa.»
+98255758 texto 39 mirada 1 192 ms vale=true clara=true corta=false segura=false « Nexa, abriute.»
+98277016 texto 40 mirada 1 184 ms vale=true clara=true corta=false segura=false « Alexa.»
+98298329 texto 41 mirada 1 201 ms vale=true clara=false corta=false segura=false « ¿En Alexa?»
+98298543 sospecha 41 calma 0.92/0.93 0.95/0.95 0.95/0.95 0.94/0.93 0.72/0.62 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 0.00/0.00 fuerte callo
+98298741 texto 41 mirada 2 198 ms vale=true clara=false corta=true segura=false « ¿En Alexa?»
+98320347 sospecha 42 calmaantes 0.88/0.74 0.00/0.69 0.00/0.00 0.17/0.00 0.92/0.10 0.93/0.95 0.95/0.95 0.96/0.95 0.95/0.94 0.32/0.01 0.00/0.00 callo
+98320556 texto 42 mirada 2 209 ms vale=true clara=false corta=false segura=false « Nets, ¿sab?»
+98342513 texto 43 mirada 1 183 ms vale=true clara=true corta=false segura=false « Inexa.»
+98364243 texto 44 mirada 1 221 ms vale=true clara=true corta=false segura=false « ¿Qué pasa? ¿Qué pasa? ¿»
+98364438 sospecha 44 calmaantes 0.93/0.94 0.96/0.95 0.96/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.95/0.95 0.95/0.96 0.95/0.96 0.75/0.87 0.00/0.00 fuerte sigue
+98364648 texto 44 mirada 2 210 ms vale=true clara=true corta=false segura=true « ¿Qué dorra es?»
+98409074 texto 45 mirada 1 216 ms vale=true clara=true corta=false segura=false « ¿Por qué nexas que lo hay»
+98430483 texto 46 mirada 1 195 ms vale=true clara=true corta=false segura=false « ¿Por quién exacte hora es?»
+98430672 sospecha 46 calma 0.94/0.95 0.95/0.96 0.96/0.96 0.96/0.95 0.95/0.95 SOLA 0.95/0.95 0.95/0.95 0.96/0.96 0.96/0.96 0.96/0.96 0.95/0.95 fuerte callo
+98430867 texto 46 mirada 2 195 ms vale=true clara=true corta=true segura=true « ¿Hos yenexa que hora es»

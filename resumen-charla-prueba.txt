@@ -1,0 +1,7 @@
+Android ve: fma f16c avx2 bmi2 
+abierto: 1 · procesador:  INTEL(R) XEON(R) PLATINUM 8573C
+  despertó con es_MX-ald-medium «un examen»
+  despertó con es_MX-ald-medium «un examen»
+✗ 103 frases de charla: se despertó sola 2 veces
+✓ un minuto de música fuerte: se despertó sola 0 veces
+✓ sin caídas

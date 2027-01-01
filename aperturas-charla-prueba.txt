@@ -1,0 +1,3 @@
+01-01 10:00:55:248 rec start riid:119 uid:10149 session:121 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 10:01:53:363 rec start riid:151 uid:10149 session:153 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 10:01:59:983 rec start riid:183 uid:10192 session:185 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa

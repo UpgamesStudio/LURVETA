@@ -1,0 +1,59 @@
+Android ve: fma f16c avx2 bmi2 
+abierto: 1 · procesador:  INTEL(R) XEON(R) PLATINUM 8573C
+  despertó con es_MX-ald-medium «un examen»
+  despertó con es_MX-ald-medium «un examen»
+✗ 103 frases de charla: se despertó sola 2 veces
+✓ un minuto de música fuerte: se despertó sola 0 veces
+✓ sin caídas
+Android ve: fma f16c avx2 bmi2 
+abierto: 1 · procesador:  Intel(R) Xeon(R) 6975P-C
+es_MX-claude-high «nexa»: despertó, menos de 1169 ms después de terminar
+es_AR-daniela-high «nexa»: despertó, menos de 1134 ms después de terminar
+es_MX-ald-medium «nexa»: no
+es_ES-davefx-medium «nexa»: despertó, menos de 1572 ms después de terminar
+es_MX-claude-high «oye nexa»: despertó, menos de 1496 ms después de terminar
+es_AR-daniela-high «oye nexa»: despertó, menos de 783 ms después de terminar
+es_MX-ald-medium «oye nexa»: despertó, menos de 1045 ms después de terminar
+es_ES-davefx-medium «oye nexa»: despertó, menos de 1013 ms después de terminar
+es_MX-claude-high «hola nexa»: despertó, menos de 1063 ms después de terminar
+es_AR-daniela-high «hola nexa»: despertó, menos de 1337 ms después de terminar
+es_MX-ald-medium «hola nexa»: despertó, menos de 1000 ms después de terminar
+es_ES-davefx-medium «hola nexa»: despertó, menos de 929 ms después de terminar
+es_MX-claude-high «nexa, abre youtube»: despertó, menos de 87 ms después de terminar
+es_AR-daniela-high «nexa, abre youtube»: despertó, menos de 240 ms después de terminar
+es_MX-ald-medium «nexa, abre youtube»: despertó, menos de 88 ms después de terminar
+es_ES-davefx-medium «nexa, abre youtube»: despertó, menos de 101 ms después de terminar
+es_MX-claude-high «hey nexa»: despertó, menos de 1229 ms después de terminar
+es_AR-daniela-high «hey nexa»: despertó, menos de 1633 ms después de terminar
+es_MX-ald-medium «hey nexa»: despertó, menos de 819 ms después de terminar
+es_ES-davefx-medium «hey nexa»: despertó, menos de 973 ms después de terminar
+es_MX-claude-high «oye, nexa, qué hora es»: no
+es_AR-daniela-high «oye, nexa, qué hora es»: no
+es_MX-ald-medium «oye, nexa, qué hora es»: despertó, menos de 716 ms después de terminar
+es_ES-davefx-medium «oye, nexa, qué hora es»: despertó, menos de 195 ms después de terminar
+es_MX-claude-high «nexa»: despertó, menos de 1105 ms después de terminar
+es_AR-daniela-high «nexa»: despertó, menos de 1084 ms después de terminar
+es_MX-ald-medium «nexa»: despertó, menos de 1468 ms después de terminar
+es_ES-davefx-medium «nexa»: no
+es_MX-claude-high «oye nexa»: despertó, menos de 1844 ms después de terminar
+es_AR-daniela-high «oye nexa»: despertó, menos de 1886 ms después de terminar
+es_MX-ald-medium «oye nexa»: despertó, menos de 968 ms después de terminar
+es_ES-davefx-medium «oye nexa»: despertó, menos de 1015 ms después de terminar
+es_MX-claude-high «hola nexa»: despertó, menos de 1109 ms después de terminar
+es_AR-daniela-high «hola nexa»: no
+es_MX-ald-medium «hola nexa»: despertó, menos de 1071 ms después de terminar
+es_ES-davefx-medium «hola nexa»: despertó, menos de 792 ms después de terminar
+es_MX-claude-high «nexa, abre youtube»: despertó, menos de 72 ms después de terminar
+es_AR-daniela-high «nexa, abre youtube»: despertó, menos de 396 ms después de terminar
+es_MX-ald-medium «nexa, abre youtube»: despertó, menos de 75 ms después de terminar
+es_ES-davefx-medium «nexa, abre youtube»: despertó, menos de 159 ms después de terminar
+es_MX-claude-high «hey nexa»: despertó, menos de 909 ms después de terminar
+es_AR-daniela-high «hey nexa»: despertó, menos de 1633 ms después de terminar
+es_MX-ald-medium «hey nexa»: no
+es_ES-davefx-medium «hey nexa»: despertó, menos de 1063 ms después de terminar
+es_MX-claude-high «oye, nexa, qué hora es»: despertó, menos de 426 ms después de terminar
+es_AR-daniela-high «oye, nexa, qué hora es»: no
+es_MX-ald-medium «oye, nexa, qué hora es»: despertó, menos de 369 ms después de terminar
+es_ES-davefx-medium «oye, nexa, qué hora es»: despertó, menos de 779 ms después de terminar
+✓ la llaman 48 veces, con cuatro voces: despierta 41
+✓ sin caídas
