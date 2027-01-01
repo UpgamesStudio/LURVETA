@@ -126,19 +126,44 @@ final class LlamadasNexa extends BroadcastReceiver {
             ui.removeCallbacks(empezar);
             ui.postDelayed(empezar, 900);
         } else if (sonando || atendida) {
-            boolean contestada = TelephonyManager.EXTRA_STATE_OFFHOOK.equals(estado);
-            Registro.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
-            fin();
-            // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
-            EscuchaNexa.pausa(contestada);
-            atendida = contestada;
-            enCurso = contestada;
+            acabo(TelephonyManager.EXTRA_STATE_OFFHOOK.equals(estado));
         }
     }
+
+    /** Dejó de timbrar: la contestaron o se acabó. */
+    private void acabo(boolean contestada) {
+        Registro.i(TAG, "llamadas: " + (contestada ? "en curso" : "terminó"));
+        fin();
+        // durante la llamada el micrófono es de la llamada: «di nexa» espera a que termine
+        EscuchaNexa.pausa(contestada);
+        atendida = contestada;
+        enCurso = contestada;
+    }
+
+    // 0.7.2: en un celular cargado, los avisos de Android llegan con muchos segundos de retraso. Nexa preguntaba «¿Contestas?» por una llamada
+    // que ya había colgado, y la hoja se quedaba en la pantalla. Por eso, antes de preguntar y mientras pregunta, mira si de verdad timbra.
+    private int estadoReal() {
+        try { TelephonyManager t = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE); return t == null ? TelephonyManager.CALL_STATE_RINGING : t.getCallState(); }
+        catch (Exception e) { return TelephonyManager.CALL_STATE_RINGING; }      // sin ese dato, como antes: vale el aviso
+    }
+    private final Runnable vigila = new Runnable() {
+        @Override public void run() {
+            if (!sonando || deUnaApp()) return;
+            int e = estadoReal();
+            if (e != TelephonyManager.CALL_STATE_RINGING) { Registro.i(TAG, "llamadas: ya no timbra, y el aviso no ha llegado"); acabo(e == TelephonyManager.CALL_STATE_OFFHOOK); return; }
+            ui.postDelayed(this, 700);
+        }
+    };
 
     private void preguntar() {
         if (!sonando) return;
         boolean app = deUnaApp();
+        if (!app) {
+            int e = estadoReal();
+            // El aviso de que entraba llegó cuando ya se había acabado: no hay nada que preguntar
+            if (e != TelephonyManager.CALL_STATE_RINGING && intentos == 0) { Registro.i(TAG, "llamadas: el aviso llegó tarde, ya no timbra"); sonando = false; numero = ""; return; }
+            ui.removeCallbacks(vigila); ui.postDelayed(vigila, 700);
+        }
         String quien = app ? appQuien : quien(numero);
         Registro.i(TAG, "llamadas: entra una de " + quien + (app ? " por " + appNombre : ""));
         bajarTimbre();
@@ -229,7 +254,7 @@ final class LlamadasNexa extends BroadcastReceiver {
     }
 
     private void fin() {
-        ui.removeCallbacks(empezar);
+        ui.removeCallbacks(empezar); ui.removeCallbacks(vigila);
         boolean estaba = sonando;
         sonando = false; numero = "";
         restaurarTimbre();

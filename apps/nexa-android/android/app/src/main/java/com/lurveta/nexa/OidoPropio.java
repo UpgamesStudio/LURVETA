@@ -238,13 +238,13 @@ final class OidoPropio implements Runnable {
                 }
                 // 0.6.11: con música sonando, la comprobación del nombre es más exigente
                 if (SystemClock.uptimeMillis() - cadaMusica > 1000) { cadaMusica = SystemClock.uptimeMillis(); try { DetectorNexa.musica = Sonido.suenaOtraApp(m); } catch (Exception ignorada) { /* sin servicio de audio */ } }
-                float oido = d.oir(b, n);
                 // Con la segunda revisión por texto, despierta Whisper (si abrió y este celular va a tiempo); si no, el detector como siempre
                 // Con el ahorro de batería o la batería baja, Whisper descansa y despierta el detector solo, con su regla exigente
-                if (texto != null && texto.sirve() && !texto.ahorro() && d instanceof DetectorNexa) {
-                    DetectorNexa dn = (DetectorNexa) d;
-                    if (!texto.paso(b, n, dn.ultimo, dn.ultimoV, oido >= UMBRAL)) continue;
-                } else if (oido < UMBRAL) continue;
+                DetectorNexa dn = d instanceof DetectorNexa ? (DetectorNexa) d : null;
+                boolean conTexto = dn != null && texto != null && texto.sirve() && !texto.ahorro();
+                if (dn != null) dn.conTexto = conTexto;
+                float oido = d.oir(b, n);
+                if (conTexto ? !texto.paso(b, n, dn.ultimo, dn.ultimoV, oido >= UMBRAL) : oido < UMBRAL) continue;
                 // Dijo su nombre: se suelta el micrófono antes de que pase al dictado (un solo oído a la vez)
                 try { g.stop(); } catch (Exception ignorada) { /* ya parado */ }
                 Registro.i(TAG, "escucha: oí «nexa» con el oído propio");
