@@ -1,0 +1,17 @@
+✓ p1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto hueco «espera»: no sale
+✓ p2 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto durante «espera»: no sale
+✗ p3 cuenta: despues «no» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto despues «no»: no sale
+✓ p5 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto hueco «no»: no sale
+✓ p6 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto durante «no»: no sale
+✗ p7 cuenta: despues «espera» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto despues «espera»: no sale
+✓ se probaron las 7
+✓ Nexa no se reinició sola
+p1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+p2 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 1
+p3 cuenta: despues «no» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+p4 cuenta: hueco «» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+p5 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+p6 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 1
+p7 cuenta: despues «espera» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+CIERRES de más: 0
+TRAMO 234p: 6 bien · 2 mal

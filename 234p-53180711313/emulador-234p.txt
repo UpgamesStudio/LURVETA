@@ -1,0 +1,133 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 18:29 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPmR5u63n6TJedZxaYlo5EgV6CY89pCA1gGEUFlNYY802O+CL9Sz689RMbFjfCfDATXWyn/beqYNigR+LwyLJ67MNxbD8/GXpxRhE1K3nxFIKeya4SCTYCDba9KqsmXGpkKpjJjuzjeLnMtMO3/Pd07TQBP2/baVELr7TWlI+1D6TL7me6sR/8EDsZYXbXCvylEjJaefTNqzp9z4SSN3wuc9sjK0oKg0bWQXQx+uS1wZ3urprMG0Ynz9FChUBBnQQXiJYqs6sfONVSwaI5IUB/5pV3R7AWIngNNYVyHdkCuFGGOqIDSbIeFZL5MA7Ya3xC4X6irRg7jUye4O0jsUTm22ai2jFycOpB1AhCAgtMZpFV+GKCvchhr6nIKE/g3cgFgiWm7Htx2OS4QEpntKljpoArkHTEcFIwhSuECdkOi7Cc2VzWbmSbdweoBUGAbV6c6D3ewuckuXy1S2Iv8/fSPni1FZYzdc0Ke9vBQszRo5W0mFseec+w52Bv7qbbCskwLU4z+GgHZld8FdzGRCvlNRuy7t6A8tMEoVdGG2NZtwInpvuK3TN5bR28LfrJ31JD2rIA3yFYis/saBsjWXRh0gNhrhQkSRg64pimnR6ppDlI4oAvsfPYGh+kLEq9ryYLmPMfUFaKeY5Wi93sBloYTZEk1S6C3bni2tt/unDpoGkpn5hgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fd661601000 as it is in the protected range from 0x7fd5c1600000 to 0x7fd661800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39285 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.lurveta.nexa.app][com.android.systemui][com.android.chrome][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== PROGRAMADO PARA DENTRO DE UN MINUTO ===
+@@ p1 programado, hueco «espera»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+  01-01 18:33:22.759 panel: escuchando (una respuesta)
+  01-01 18:33:23.769 panel: dice «Listo, no la hago.»
+@@ fin p1
+@@ p2 programado, durante «espera»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p2 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 1
+  01-01 18:35:17.687 panel: escuchando (una respuesta)
+  01-01 18:35:19.367 panel: sigue con lo que faltaba de la pregunta
+  01-01 18:35:19.373 panel: dice «También lleven efectivo porque allá no hay cajero ni buena señal». Di «espera» para frenarlo.»
+  01-01 18:35:22.445 panel: dice «Listo, no la hago.»
+@@ fin p2
+@@ p3 programado, despues «no»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p3 cuenta: despues «no» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+  01-01 18:37:14.821 panel: escuchando (una respuesta)
+  01-01 18:37:15.602 panel: sigue con lo que faltaba de la pregunta
+  01-01 18:37:15.619 panel: dice «También lleven efectivo porque allá no hay cajero ni buena señal». Di «espera» para frenarlo.»
+  01-01 18:37:23.422 panel: escuchando
+  01-01 18:37:23.426 panel: tono de escucha
+  01-01 18:37:26.000 panel: callada por la persona
+  01-01 18:37:26.002 panel: tono de fin
+  01-01 18:37:27.152 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-01 18:37:29.074 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»
+  01-01 18:37:29.075 fin ok=true codigo= pasos=1
+@@ fin p3
+@@ p4 programado, hueco «»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p4 cuenta: hueco «» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+  01-01 18:39:17.872 panel: escuchando (una respuesta)
+  01-01 18:39:27.972 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-01 18:39:29.977 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»
+  01-01 18:39:29.978 fin ok=true codigo= pasos=1
+  01-01 18:39:30.966 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»»
+@@ fin p4
+@@ p5 programado, hueco «no»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p5 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+  01-01 18:41:09.674 panel: escuchando (una respuesta)
+  01-01 18:41:11.531 panel: dice «Listo, no la hago.»
+@@ fin p5
+@@ p6 programado, durante «no»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p6 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 1
+  01-01 18:43:03.508 panel: escuchando (una respuesta)
+  01-01 18:43:05.298 panel: sigue con lo que faltaba de la pregunta
+  01-01 18:43:05.308 panel: dice «También lleven efectivo porque allá no hay cajero ni buena señal». Di «espera» para frenarlo.»
+  01-01 18:43:08.245 panel: dice «Listo, no la hago.»
+@@ fin p6
+@@ p7 programado, despues «espera»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? Di «sigue» para oí…»
+p7 cuenta: despues «espera» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 1
+  01-01 18:44:59.764 panel: escuchando (una respuesta)
+  01-01 18:45:01.404 panel: sigue con lo que faltaba de la pregunta
+  01-01 18:45:01.414 panel: dice «También lleven efectivo porque allá no hay cajero ni buena señal». Di «espera» para frenarlo.»
+  01-01 18:45:07.914 panel: escuchando
+  01-01 18:45:07.915 panel: tono de escucha
+  01-01 18:45:09.229 panel: callada por la persona
+  01-01 18:45:09.230 panel: tono de fin
+  01-01 18:45:09.932 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños temprano en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise con tiempo para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-01 18:45:10.455 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»
+  01-01 18:45:10.456 fin ok=true codigo= pasos=1
+@@ fin p7
+--- FIN DEL 234 ---
+CIERRES de más: 0
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
