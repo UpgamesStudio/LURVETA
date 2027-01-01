@@ -1,7 +1,7 @@
 # Tramo 40 (0.7, láminas 12 y 14): «Lo que hago sola» y los encargos dentro de la app. Era el final del tramo 21; va en su propio Android,
 # recién encendido, para no llevarse por delante lo demás. El tramo 45 lo repite en la versión pública.
 preparar
-P='paso:|fin ok|panel: dice|panel: página|encargos:|privado:'
+P='red:|términos|sesión|paso:|fin ok|panel: dice|panel: página|encargos:|privado:'
 casa() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba?$1" > /dev/null; }
 casa 'casa=si'
 $ADB logcat -c || true
@@ -42,6 +42,9 @@ if [ -n "$PUB" ]; then espera_web 'Cuándo quieres que te oiga' 10; webfoto e40-
 en_la_app 'cuando conecte los audífonos pon mi música y léeme los mensajes'; espera_web 'La guardo'; webfoto e19-15-app-nueva
 gancho "--es web 'toca:Guárdala'" 4; espera_web 'Lo que hago sola'; webfoto e19-16-app-lista
 marca 'LO QUE HAGO SOLA' "$P|web" 120; $ADB logcat -c || true
+echo "servidor: $(tail -n 15 "$S/servidor-prueba${SUFIJO}.txt" | cut -c1-200)"; echo "curl: $(curl -s -m 5 -H 'Authorization: Bearer prueba' http://localhost:8787/nexus/app/plan | cut -c1-200)"
+echo "redes: $($ADB shell dumpsys connectivity | grep -i 'NetworkAgentInfo\|Active default' | cut -c1-400 | head -n 6)"; $ADB shell "nc -w 3 -z 10.0.2.2 8787 && echo llega || echo no llega"
+$ADB shell "dumpsys netpolicy | grep -i -A3 'restrict background\|firewall' | head -n 30"
 # Los encargos, con la app recién abierta en su inicio. El que va se actualiza solo en la página, sin tocar nada
 abre_app
 en_la_app 'búscame tres portátiles de menos de dos millones y medio y me avisas'; espera_web 'Lo empiezo'; gancho "--es web todo" 1; webfoto e21-11-app-encarga

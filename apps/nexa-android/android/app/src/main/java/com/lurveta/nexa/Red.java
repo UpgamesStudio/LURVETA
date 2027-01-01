@@ -105,7 +105,7 @@ final class Red {
                 try { r.json = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8)); } catch (Exception ignorada) { /* no era JSON */ }
             }
         } catch (Exception e) {
-            r.status = 0;
+            r.status = 0; android.util.Log.i("ManosNexa", "red: fallo " + metodo + " " + Ajustes.api(c) + ruta + " " + e);
         } finally {
             if (con != null) con.disconnect();
         }
