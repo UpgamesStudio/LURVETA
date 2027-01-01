@@ -1,0 +1,40 @@
+Android 15 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2868
+   01-01 11:47:02.571  4021  4028 W eta.nexa:camara: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/Stk/Stk.apk' with 1 weak references
+   01-01 11:47:02.571  4021  4028 W eta.nexa:camara: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SafetyHubPrebuilt/SafetyHubPrebuilt.apk' with 1 weak references
+   01-01 11:47:02.572  4021  4028 W eta.nexa:camara: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUIGoogle/DocumentsUIGoogle.apk' with 1 weak references
+   01-01 11:47:02.572  4021  4028 W eta.nexa:camara: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Velvet/Velvet.apk' with 1 weak references
+   01-01 11:47:04.351  4021  4021 I LurvetaOS: ra: 2.6 miradas/s · 63 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:47:09.842  4021  4021 I LurvetaOS: ra: 4.0 miradas/s · 27 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:47:15.342  4021  4021 I LurvetaOS: ra: 4.5 miradas/s · 21 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:47:20.646  4021  4021 I LurvetaOS: ra: 4.9 miradas/s · 14 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 1: el detector de la mano arranca
+BIEN vuelta 1: la cámara mira ([4.0, 4.5, 4.9] veces por segundo)
+BIEN vuelta 1: sin fallos de la cámara ni del detector
+BIEN vuelta 1: una ventana se agarra con el dedo
+   01-01 11:47:25.073  4021  4021 I LurvetaOS: mano: agarra hora
+   01-01 11:47:25.941  4021  4021 I LurvetaOS: mano: suelta hora
+   01-01 11:47:28.218  4021  4021 I LurvetaOS: mano: agarra hora
+   01-01 11:47:28.952  4021  4021 I LurvetaOS: mano: suelta hora
+   01-01 11:47:31.218  4021  4021 I LurvetaOS: mano: agarra nada
+BIEN vuelta 1: al salir se apaga
+   01-01 11:47:47.201  4021  4385 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+   01-01 11:47:47.350  4021  4385 I LurvetaOS: mano: lista con el procesador normal
+   01-01 11:47:49.861  4021  4021 I LurvetaOS: ra: 4.6 miradas/s · 14 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:47:55.318  4021  4021 I LurvetaOS: ra: 5.3 miradas/s · 17 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:48:00.687  4021  4021 I LurvetaOS: ra: 5.7 miradas/s · 16 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:48:06.073  4021  4021 I LurvetaOS: ra: 5.8 miradas/s · 20 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:48:11.140  4021  4021 I LurvetaOS: ra: 5.8 miradas/s · 17 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 2: el detector de la mano arranca
+BIEN vuelta 2: la cámara mira ([5.7, 5.8, 5.8] veces por segundo)
+BIEN vuelta 2: sin fallos de la cámara ni del detector
+BIEN vuelta 2: una ventana se agarra con el dedo
+   01-01 11:48:13.754  4021  4021 I LurvetaOS: mano: agarra hora
+   01-01 11:48:14.589  4021  4021 I LurvetaOS: mano: suelta hora
+   01-01 11:48:16.772  4021  4021 I LurvetaOS: mano: agarra hora
+   01-01 11:48:17.749  4021  4021 I LurvetaOS: mano: suelta hora
+   01-01 11:48:20.001  4021  4021 I LurvetaOS: mano: agarra nada
+BIEN vuelta 2: al salir se apaga
+BIEN caídas de Nexa: 0

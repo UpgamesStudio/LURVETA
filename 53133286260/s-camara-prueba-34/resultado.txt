@@ -1,0 +1,40 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3146
+   01-01 11:48:55.133  5111  5111 I LurvetaOS: ra: 0.0 miradas/s · 0 ms ·  · calor SIGUE · cámara 
+   01-01 11:48:56.188  5111  5333 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+   01-01 11:48:56.680  5111  5333 I LurvetaOS: mano: lista con el procesador normal
+   01-01 11:49:00.199  5111  5122 W eta.nexa:camara: Cleared Reference was only reachable from finalizer (only reported once)
+   01-01 11:49:01.092  5111  5111 I LurvetaOS: ra: 2.7 miradas/s · 60 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:49:06.696  5111  5111 I LurvetaOS: ra: 3.3 miradas/s · 60 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:49:12.671  5111  5111 I LurvetaOS: ra: 3.6 miradas/s · 43 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:49:18.087  5111  5111 I LurvetaOS: ra: 3.7 miradas/s · 59 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 1: el detector de la mano arranca
+BIEN vuelta 1: la cámara mira ([3.3, 3.6, 3.7] veces por segundo)
+BIEN vuelta 1: sin fallos de la cámara ni del detector
+BIEN vuelta 1: una ventana se agarra con el dedo
+   01-01 11:49:23.064  5111  5111 I LurvetaOS: mano: agarra hora
+   01-01 11:49:23.763  5111  5111 I LurvetaOS: mano: suelta hora
+   01-01 11:49:25.919  5111  5111 I LurvetaOS: mano: agarra hora
+   01-01 11:49:27.020  5111  5111 I LurvetaOS: mano: suelta hora
+   01-01 11:49:29.147  5111  5111 I LurvetaOS: mano: agarra nada
+BIEN vuelta 1: al salir se apaga
+   01-01 11:49:47.522  5111  6330 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+   01-01 11:49:47.594  5111  5111 I LurvetaOS: ra: 0.0 miradas/s · 0 ms ·  · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:49:48.234  5111  6330 I LurvetaOS: mano: lista con el procesador normal
+   01-01 11:49:53.470  5111  5111 I LurvetaOS: ra: 3.1 miradas/s · 42 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:49:59.072  5111  5111 I LurvetaOS: ra: 3.6 miradas/s · 43 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:50:04.374  5111  5111 I LurvetaOS: ra: 3.9 miradas/s · 29 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 11:50:09.795  5111  5111 I LurvetaOS: ra: 4.1 miradas/s · 26 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 2: el detector de la mano arranca
+BIEN vuelta 2: la cámara mira ([3.6, 3.9, 4.1] veces por segundo)
+BIEN vuelta 2: sin fallos de la cámara ni del detector
+BIEN vuelta 2: una ventana se agarra con el dedo
+   01-01 11:50:13.680  5111  5111 I LurvetaOS: mano: agarra hora
+   01-01 11:50:14.376  5111  5111 I LurvetaOS: mano: suelta hora
+   01-01 11:50:16.680  5111  5111 I LurvetaOS: mano: agarra hora
+   01-01 11:50:17.374  5111  5111 I LurvetaOS: mano: suelta hora
+   01-01 11:50:19.697  5111  5111 I LurvetaOS: mano: agarra nada
+BIEN vuelta 2: al salir se apaga
+BIEN caídas de Nexa: 0
