@@ -75,7 +75,8 @@ enciende*)
   $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | tail -12 | sed 's/^/  /' | cut -c1-200 | tee -a "$R" ;;
 vacio16k)
   # Control: el mismo Android de 16 KB sin Nexa, el mismo rato y abriendo apps que ya trae. ¿Se cae solo?
-  for k in 1 2 3 4; do $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 15; $ADB shell am start -n com.google.android.youtube/.HomeActivity > /dev/null 2>&1; sleep 15; $ADB shell input keyevent 3; sleep 5; done
+  for k in 1 2 3 4; do $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 15; $ADB shell am start -n com.google.android.youtube/.HomeActivity > /dev/null 2>&1; sleep 15; $ADB shell am start -n org.chromium.webview_shell/.WebViewBrowserActivity -d https://example.com 2>&1 | tail -1; sleep 20; echo "  visor web: $($ADB shell pidof org.chromium.webview_shell)"; $ADB shell input keyevent 3; sleep 3; done
+  $ADB shell dumpsys webviewupdate | grep -iE 'current|valid' | head -4
   v 1 "control sin Nexa" ;;
 reabre)
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 25
