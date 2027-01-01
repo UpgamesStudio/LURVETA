@@ -1,0 +1,5 @@
+✓ cincuenta cosas después de su voz, sin reiniciarse
+✓ Nexa no se reinició sola
+h cuenta: dichas 50, reinicios 0
+CIERRES de más: 0
+TRAMO 210p: 2 bien · 0 mal
