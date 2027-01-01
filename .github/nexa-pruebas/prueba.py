@@ -175,7 +175,7 @@ def contacto(n, tel):
 def caso_contesta():
     """Muchas llamadas seguidas, guardadas y sin guardar: contestar con el botón de Nexa o con la tecla, rechazar, o que cuelgue quien llama. ¿Contesta, rechaza, deja algo pegado o se reinicia?"""
     pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa()
-    for n, t in (("Camila Duarte", "3005551001"), ("Tía Rosa", "3005551002"), ("Julián Peña", "3005551003")): contacto(n.replace(" ", "\\ "), t)
+    for n, t in (("Camila Duarte", "3005551001"), ("Tía Rosa", "3005551002"), ("Julián Peña", "3005551003")): contacto(n, t)
     time.sleep(40); di("oyendo:", lista_ya(40)); base = ventanas(); di("ventanas antes:", base); guardados = ["3005551001", "3005551002", "3005551003"]; cuenta = {}
     def est(): return (re.search(r"mCallState=(\d)", sh("dumpsys telephony.registry | grep -m1 mCallState")) or [0, "?"])[1]
     def suenan(): x = audio(); u = sh(f"stat -c %u /data/data/{Q}").strip(); i = x.find("players:"); return sum("state:started" in l and f"u/pid:{u}/" in l for l in x[i:].split("\n"))
