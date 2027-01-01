@@ -59,7 +59,8 @@ echo "--- LLAMADAS ---"
 # 4. Dos mensajes en una frase, con la conversación abierta y sin «nexa»: pregunta por los dos, y con «no» no sale ninguno
 decir 'nexa qué hora es' 1; espera_n 'conversación: abierta' 1 30; gancho "--es oido 'dile a Nati que ya voy y a mamita que me espere'" 1; espera_n 'panel: dice «¿Le' 1 25; sleep 1; foto e43-01-los-dos
 gancho "--es oido 'no'" 5; echo "los dos, con «no»: salió $(salio)"; marca 'LOS DOS' "$P|conversación:" 30
-# …y «ya no importa» a una pregunta tampoco es un sí
+# …y «ya no importa» a una pregunta tampoco es un sí (se cierra la conversación de antes: si no, la espera se conforma con ella y habla encima de Nexa)
+limpia
 decir 'nexa qué hora es' 1; espera_n 'conversación: abierta' 1 30; gancho "--es oido 'dile a Nati que ya voy y a mamita que me espere'" 1; espera_n 'panel: dice «¿Le' 1 25; sleep 1
 gancho "--es oido 'ya no importa'" 5; echo "los dos, con «ya no importa»: salió $(salio)"; marca 'YA NO' "$P|conversación:" 30
 # 5. Llamar a quien es: ni la mamá de otro, ni uno de dos que se llaman igual sin preguntar, ni «Carlos Policía» sin decirlo entero y dar tiempo
