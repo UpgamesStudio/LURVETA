@@ -1,0 +1,13 @@
+✗ «la pantalla» contesta a la primera (b1)
+✗ «de la noche» contesta a la primera (b2)
+✗ «la noche» contesta a la primera (b3)
+✗ «en bus» contesta a la primera (b4)
+✗ «cada mes» contesta a la primera (b5)
+✗ «de la mañana» contesta a la primera (a1)
+✗ «el no» contesta a la primera (n1)
+✗ «por Business» contesta a la primera (w1)
+✗ «por WhatsApp» contesta a la primera (w3)
+✗ pegada a su voz es el eco, y repetida vale (e1)
+✗ pegada a su voz es el eco, y repetida vale (e2)
+✗ pegada a su voz es el eco, y repetida vale (w2)
+TRAMO 205: 0 bien · 12 mal
