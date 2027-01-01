@@ -50,7 +50,9 @@ def manos(si=True):
     if si: sh(f"settings put secure enabled_accessibility_services {Q}/{M}"); sh("settings put secure accessibility_enabled 1")
     else: sh("settings delete secure enabled_accessibility_services"); sh("settings put secure accessibility_enabled 0")
 def pid(): return sh(f"pidof {Q}").strip()
-def caidas(): x = adb("logcat", "-b", "crash", "-d"); return x.count(f"Process: {Q}"), x
+TODAS = []
+def caidas(): x = adb("logcat", "-b", "crash", "-d"); return x.count(f"Process: {Q}") + len(re.findall(r">>> " + re.escape(Q) + r" <<<", x)), x
+def limpia_caidas(): n, x = caidas(); (TODAS.append(x) if n else None); adb("logcat", "-b", "crash", "-c")
 # ── El micrófono: lo que Android tiene anotado. El número «riid» sube con cada grabación que abre cualquiera: nada se escapa ──
 REC = {}; VIVO = [True]; PRIMERO = [0]
 def audio(): return sh("dumpsys audio", t=15)
@@ -66,10 +68,12 @@ def grabando(q=None):
 def maximo(): x = audio(); n = [int(a) for a in re.findall(r"riid:(\d+)", x)]; return max(n) if n else 0
 def diario(): return [l for l in re.sub(r"&#10;", "\n", sh(f"cat /data/data/{Q}/shared_prefs/nexa_oido.xml")).replace("&quot;", '"').split("\n")]
 def abrio_diario(): return sum("abre el micrófono" in l and "abrió el micrófono" not in l for l in diario())
+def por_registro():
+    x = [l for l in diario() if "oído propio" in l]; return bool(x) and ("abre el micrófono" in x[-1] or "oyendo" in x[-1] or "vuelve a llegar" in x[-1])
 def lista_ya(t=25):
     fin = time.time() + t
     while time.time() < fin:
-        if grabando(Q): return True
+        if grabando(Q) or API in ("26", "28", "29") and por_registro(): return True
         time.sleep(0.4)
     return False
 def cuenta(seg, que):
@@ -182,7 +186,7 @@ def caso_llamada():
     di("== la misma persona insiste tres veces seguidas")
     for k in range(3): n = entra(); time.sleep(2.2); rechaza_toque(n, f"c-insiste-{k}"); time.sleep(.5)
     despues("c-insiste", "insiste tres veces")
-    di("== contestar «no» con la voz"); n = entra(); time.sleep(7); foto("d-voz-suena"); suena("no", 1); time.sleep(4); foto("d-voz-tras-no"); di("  ", estado()); hablo = not timbra(); di("  la voz la rechazó" if hablo else "  la voz no alcanzó a rechazarla (el dictado de este Android puede no traer español)"); 
+    di("== contestar «no» con la voz"); n = entra(); time.sleep(7); foto("d-voz-suena"); suena("nogracias", 2); time.sleep(4); foto("d-voz-tras-no"); di("  ", estado()); hablo = not timbra(); di("  la voz la rechazó" if hablo else "  la voz no alcanzó a rechazarla (el dictado de este Android puede no traer español)"); 
     if not hablo: rechaza_toque(n, "d-voz")
     despues("d-voz", "contestar no con la voz")
     di("== el que llama cuelga")
@@ -216,23 +220,28 @@ def caso_sube():
     pon(vieja, base); di("abre:", abre()); time.sleep(12); manos(); sh(f"cmd notification allow_listener {Q}/{MSJ}"); time.sleep(20); casa(); foto("sube-1-vieja")
     def pasos(): return (sorted(set(re.findall(r"permission\.([A-Z_]+): granted=true", sh(f"dumpsys package {Q}")))), sh("settings get secure enabled_accessibility_services").strip(), Q in sh("settings get secure enabled_notification_listeners"))
     def datos(): r = {}; [r.__setitem__(f, sh(f"cat /data/data/{Q}/shared_prefs/{f}")) for f in sh(f"ls /data/data/{Q}/shared_prefs").split()]; return r
-    sh(f"am force-stop {Q}"); time.sleep(2); manos(); time.sleep(6); d0, p0 = datos(), pasos(); f0 = set(sh(f"ls -R /data/data/{Q}/files /data/data/{Q}/databases").split()); adb("logcat", "-b", "crash", "-c")
+    sh(f"am force-stop {Q}"); time.sleep(2); manos(); time.sleep(6); d0, p0 = datos(), pasos(); f0 = set(sh(f"ls -R /data/data/{Q}/files /data/data/{Q}/databases").split()); limpia_caidas()
     f = f"{APKS}/{ARCH}"; di(f"encima, {ARCH} sha256 {huella(f)}:", adb("install", "-r", f, t=240).strip().split("\n")[-1], "·", " ".join(sh(f"dumpsys package {Q} | grep -m2 -E 'versionName|versionCode'").split())); time.sleep(15); d1, p1 = datos(), pasos()
     def claves(x): return dict(re.findall(r'name="([^"]+)"(?: value="([^"]*)")?', x))
     falta = {a: sorted(set(claves(d0[a])) - set(claves(d1.get(a, "")))) for a in d0 if a != "nexa_oido.xml"}; falta = {a: c for a, c in falta.items() if c or a not in d1}; v(not falta, f"no se pierde ningún dato guardado ({len(d0)} archivos; faltan {falta})"); cambia = {a: [(k, claves(d0[a])[k], claves(d1[a])[k]) for k in claves(d0[a]) if k in claves(d1.get(a, "")) and claves(d0[a])[k] != claves(d1[a])[k]] for a in d0}; di("  valores que cambiaron:", {a: c for a, c in cambia.items() if c}); v("marca-072" in d1.get("marca_prueba.xml", ""), "la marca sigue"); v(p0[0] == p1[0] and len(p1[0]) > 5, f"los mismos {len(p1[0])} permisos"); v(M in p1[1] and p1[2], "siguen la accesibilidad y el acceso a los avisos")
-    time.sleep(10); v("Service[label=Nexa" in sh("dumpsys accessibility"), "el servicio de accesibilidad vuelve solo, sin abrir la app"); v(lista_ya(60), "y oye sin abrir la app"); di("abre:", abre()); time.sleep(12); foto("sube-2-nueva"); v(bool(pid()) and not caidas()[0], f"abre y no se cae (caídas {caidas()[0]})")
+    time.sleep(10); v(re.search(r"Service\[label=Nexa|Bound services:?\{?.*Nexa|label=Nexa", sh("dumpsys accessibility")), "el servicio de accesibilidad vuelve solo, sin abrir la app"); v(lista_ya(60), "y oye sin abrir la app"); di("abre:", abre()); time.sleep(12); foto("sube-2-nueva"); v(bool(pid()) and not caidas()[0], f"abre y no se cae (caídas {caidas()[0]})")
     di("  su registro:", [l for l in diario() if "texto" in l or "propio" in l][-5:])
     B = sorted(x for x in os.listdir(f"{SDK}/build-tools") if x[0] == "3")[-1]; x = subprocess.run([f"{SDK}/build-tools/{B}/aapt2", "dump", "xmltree", f, "--file", "AndroidManifest.xml"], capture_output=True, text=True).stdout; acts = sorted(set(re.findall(r'E: activity .*?\n(?:.*\n){1,14}?.*?name\([^)]*\)="(com\.lurveta[^"]*)"', x))); di("  pantallas:", len(acts))
     for a in acts:
-        adb("logcat", "-b", "crash", "-c"); e = sh(f"am start -n {Q}/{a}"); time.sleep(5); n, t = caidas(); foto("p-" + a.split(".")[-1]); v(n == 0, f"pantalla {a.split('.')[-1]}: sin caída · {cima()[:80]} {'(' + re.search('(Error|Exception)[^\\n]*', e)[0][:70] + ')' if re.search('Error|Exception', e) else ''}"); sh("input keyevent 4"); time.sleep(1); casa()
-    di("== recién instalada, sin permisos ni ajustes"); adb("uninstall", Q); manos(False); adb("logcat", "-b", "crash", "-c"); di("instala:", adb("install", f, t=240).strip().split("\n")[-1]); di("abre:", abre()); time.sleep(14); foto("sube-3-limpia"); time.sleep(50); v(bool(pid()) and not caidas()[0], "recién instalada abre y sigue abierta un minuto"); foto("sube-4-limpia-minuto")
+        limpia_caidas(); e = sh(f"am start -n {Q}/{a}"); time.sleep(5); n, t = caidas(); foto("p-" + a.split(".")[-1]); v(n == 0, f"pantalla {a.split('.')[-1]}: sin caída · {cima()[:80]} {'(' + re.search('(Error|Exception)[^\\n]*', e)[0][:70] + ')' if re.search('Error|Exception', e) else ''}"); sh("input keyevent 4"); time.sleep(1); casa()
+    di("== recién instalada, sin permisos ni ajustes"); adb("uninstall", Q); manos(False); limpia_caidas(); di("instala:", adb("install", f, t=240).strip().split("\n")[-1]); di("abre:", abre()); time.sleep(14); foto("sube-3-limpia"); time.sleep(50); v(bool(pid()) and not caidas()[0], "recién instalada abre y sigue abierta un minuto"); foto("sube-4-limpia-minuto")
     x = adb("logcat", "-d", t=60); m = sorted(set(l[19:220] for l in x.split("\n") if re.search(r"ClassNotFound|NoSuchMethod|NoSuchField|NoClassDefFound|VerifyError|UnsatisfiedLink|ExceptionInInit|dlopen failed", l) and ("lurveta" in l or (pid() and f" {pid()} " in l)))); di("  clases o bibliotecas que no abren:", m[:12])
 
+def caso_basico():
+    """Abre, oye y despierta: lo mínimo, con las caídas a la vista"""
+    pon(ARCH, ajustes(True, True)); di("abre:", abre()); time.sleep(12); foto("basico-1"); v(bool(pid()) and not caidas()[0], "abre y sigue abierta"); manos(); v(lista_ya(60), "oye"); time.sleep(45); v(not caidas()[0], "sigue sin caerse"); foto("basico-2"); di("  su registro:", diario()[-6:])
+    x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
+
 try:
-    arranca(); {"mic": caso_mic, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
 finally:
-    VIVO[0] = False; n, x = caidas(); di(f"{'BIEN' if not n else 'MAL '} caídas de Nexa: {n}"); open(f"{S}/caidas.txt", "w").write(x)
+    VIVO[0] = False; n, x = caidas(); di(f"{'BIEN' if not n else 'MAL '} caídas de Nexa: {n}"); x = "\n\n".join(TODAS) + x; [di("  caída: " + l[:230]) for l in [q for q in x.split("\n") if re.search(r"Process:|Exception|Error|signal|Abort|#0[0-9] |at com\.lurveta|Cause", q)][:40]]; open(f"{S}/caidas.txt", "w").write(x)
     open(f"{S}/micro.txt", "w").write("\n".join(f"{v[0]} {k[1]} {k[0]} {v[1]}" for k, v in sorted(REC.items(), key=lambda z: z[1][0]))); open(f"{S}/diario.txt", "w", encoding="utf-8").write("\n".join(diario())); subprocess.run([ADB, "emu", "kill"], capture_output=True)

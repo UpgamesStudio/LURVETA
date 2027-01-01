@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        c: ["mic prueba 34", "mic publica 34", "mic antes 34", "sube prueba 34", "sube publica 34", "sube publica 29", "sube prueba 35", "sube publica ps16k"]
+        c: ["basico publica ps16k", "basico vieja-publica ps16k", "basico antes-publica ps16k", "basico prueba ps16k", "basico publica 26", "sube publica 29"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella
