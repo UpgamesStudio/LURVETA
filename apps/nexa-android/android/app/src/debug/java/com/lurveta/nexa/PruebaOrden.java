@@ -106,7 +106,34 @@ public class PruebaOrden extends BroadcastReceiver {
             if (i.hasExtra("oido_texto_regla")) { Log.i("ManosNexa", "prueba: el texto " + (NombreOido.llama(i.getStringExtra("oido_texto_regla")) ? "llama" : "no llama")); return; }
             if (i.hasExtra("oido_texto_apagado")) { app.getSharedPreferences("nexa", Context.MODE_PRIVATE).edit().putBoolean("oido_texto_apagado", "1".equals(i.getStringExtra("oido_texto_apagado"))).commit(); Log.i("ManosNexa", "prueba: oído por texto apagado=" + i.getStringExtra("oido_texto_apagado")); return; }
             if (i.hasExtra("costumbre_borrar")) { app.getSharedPreferences("nexa_costumbres", Context.MODE_PRIVATE).edit().clear().commit(); Log.i("ManosNexa", "prueba: costumbres borradas"); return; }
+            // Pruebas de la pública. «navegador caso»: qué hay de verdad dentro de la página del navegador, sin contar su barra ni lo de Nexa
+            if (i.hasExtra("navegador")) {
+                final ManosNexa mm = ManosNexa.viva; if (mm == null) return; final String n = i.getStringExtra("navegador"), tit = i.hasExtra("titulo") ? i.getStringExtra("titulo").toLowerCase(java.util.Locale.ROOT) : null;
+                new Thread(() -> {
+                    int[] va = new int[3]; StringBuilder b = new StringBuilder();
+                    for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); if (r != null && "com.android.chrome".contentEquals(String.valueOf(r.getPackageName()))) enPagina(r, false, 0, va, b, tit); }
+                    Log.i("NexaVe", "navegador " + n + ": páginas=" + va[0] + " textos=" + va[1] + (tit == null ? "" : " título=" + (va[2] > 0 ? "si" : "no")) + " «" + b + "»");
+                }).start(); return;
+            }
+            // «precios 1», después de «web tienda»: el catálogo sale del servidor de prueba, no de los datos fijos. «web_texto 1»: todo lo que dice la pantalla de la app
+            if (i.hasExtra("precios") || i.hasExtra("web_texto")) {
+                final boolean precios = i.hasExtra("precios");
+                new Thread(() -> {
+                    final Red.Respuesta r = precios ? Red.pedir(app, "GET", "/tienda/catalogo", null, 8000) : null, pl = precios ? Red.pedir(app, "GET", "/nexus/app/plan", null, 8000) : null;
+                    final String js = precios ? "(function(){var C=" + r.json + ",P=" + pl.json + ",o=window.fetch;window.fetch=function(u,x){var s=String(u&&u.url||u),d=/\\/tienda\\/catalogo/.test(s)?C:/\\/nexus\\/app\\/plan/.test(s)&&P.funciones?P:null;return d?Promise.resolve(new Response(JSON.stringify(d),{status:200,headers:{'content-type':'application/json'}})):o.apply(this,arguments)};return 'catálogo del servidor, '+(C.planes||[]).length+' planes, '+(P.funciones||[]).length+' funciones'})()"
+                        // lo que dice la pantalla, y qué textos quedan encima de otros
+                        : "(function(){var p=" + V + ";if(!p)return 'dice: sin pantalla';var h=[].slice.call(p.querySelectorAll('*')).filter(function(e){return [].some.call(e.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()})}).map(function(e){var r=document.createRange();r.selectNodeContents(e);return [e.textContent.trim().slice(0,28),r.getBoundingClientRect(),e]}).filter(function(x){return x[1].width>1&&x[1].height>1}),m=[];"
+                        + "for(var i=0;i<h.length;i++)for(var j=i+1;j<h.length;j++){var a=h[i][1],b=h[j][1];if(h[i][2].contains(h[j][2])||h[j][2].contains(h[i][2]))continue;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)m.push(h[i][0]+' + '+h[j][0])}"
+                        + "return 'encimados: '+m.length+' ['+m.slice(0,6).join(' | ')+'] dice: '+p.innerText.replace(/\\s+/g,' ').slice(0,1500)})()";
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        android.webkit.WebView w = null; for (android.view.View v : android.view.inspector.WindowInspector.getGlobalWindowViews()) if (w == null) w = web(v);
+                        if (w == null) { Log.i("ManosNexa", "prueba: web sin página"); return; }
+                        w.evaluateJavascript(js, t -> Log.i("ManosNexa", "prueba: web " + t));
+                    });
+                }).start(); return;
+            }
             // Lo que hay en la pantalla, visto por Nexa. «uiautomator dump» apaga la accesibilidad mientras mira, y con ella a Nexa
+            if (i.hasExtra("ventanas")) { final String vt = i.getStringExtra("ventanas"); new Thread(() -> ventanas(vt)).start(); return; }
             if (i.hasExtra("que_se_ve")) {
                 final ManosNexa mm = ManosNexa.viva; if (mm == null) return;
                 final String n = i.getStringExtra("que_se_ve"); new Thread(() -> { Log.i("NexaVe", "vuelta " + n); for (android.view.accessibility.AccessibilityWindowInfo w : mm.getWindows()) nodos(w.getRoot(), 0); Log.i("NexaVe", "fin " + n); }).start(); return;
@@ -801,9 +828,23 @@ public class PruebaOrden extends BroadcastReceiver {
         }
         return n;
     }
+    /** Cuenta las páginas del navegador (c[0]), sus textos a la vista (c[1]) y los que traen el título (c[2]), y guarda un poco de lo que dicen. */
+    private static void enPagina(android.view.accessibility.AccessibilityNodeInfo n, boolean dentro, int hondo, int[] c, StringBuilder b, String tit) {
+        if (n == null || hondo > 60 || c[1] > 400) return;
+        String t = (n.getText() == null ? "" : n.getText() + " ") + (n.getContentDescription() == null ? "" : n.getContentDescription()); t = t.replaceAll("\\s+", " ").trim();
+        if (dentro && n.isVisibleToUser() && t.length() > 1) { c[1]++; if (tit != null && t.toLowerCase(java.util.Locale.ROOT).contains(tit)) c[2]++; if (b.length() < 160) b.append(t, 0, Math.min(40, t.length())).append(" · "); }
+        boolean pagina = String.valueOf(n.getClassName()).endsWith("WebView"); if (pagina) c[0]++;
+        for (int i = 0; i < n.getChildCount(); i++) enPagina(n.getChild(i), dentro || pagina, hondo + 1, c, b, tit);
+    }
     private static void nodos(android.view.accessibility.AccessibilityNodeInfo n, int hondo) {
         if (n == null || hondo > 40) return; android.graphics.Rect r = new android.graphics.Rect(); n.getBoundsInScreen(r); String t = n.getText() == null ? "" : n.getText().toString(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString();
         if (n.isVisibleToUser() && t.length() + d.length() > 0) Log.i("NexaVe", "<node text=\"" + t.replaceAll("[\"\\s]+", " ") + "\" content-desc=\"" + d.replaceAll("[\"\\s]+", " ") + "\" bounds=\"[" + r.left + "," + r.top + "][" + r.right + "," + r.bottom + "]\">");
         for (int i = 0; i < n.getChildCount(); i++) nodos(n.getChild(i), hondo + 1);
+    }
+    private static void ventanas(String t) {
+        ManosNexa m = ManosNexa.viva; if (m == null) return;
+        if (t.contains("limpia") && android.os.Build.VERSION.SDK_INT >= 33) Log.i("NexaVentanas", t + " memoria borrada=" + m.clearCache());
+        android.view.accessibility.AccessibilityNodeInfo a = m.getRootInActiveWindow(); Log.i("NexaVentanas", t + " activa=" + (a == null ? "nada" : a.getPackageName()));
+        for (android.view.accessibility.AccessibilityWindowInfo w : m.getWindows()) { android.view.accessibility.AccessibilityNodeInfo r = w.getRoot(); android.graphics.Rect q = new android.graphics.Rect(); w.getBoundsInScreen(q); Log.i("NexaVentanas", t + " tipo=" + w.getType() + " capa=" + w.getLayer() + " activa=" + w.isActive() + " foco=" + w.isFocused() + " pip=" + w.isInPictureInPictureMode() + " «" + w.getTitle() + "» " + (r == null ? "sin respuesta" : r.getPackageName()) + " " + q); }
     }
 }
