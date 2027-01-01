@@ -1,0 +1,38 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo antes-prueba.apk sha256 2dd9bd1bbf5466823a799d1730fa78b401b2c1269c94fc696349bfe99074802c
+instala: Success · versionCode=22 minSdk=24 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2852
+oyendo: True
+  NO DESPERTÓ n004 supertonic#2 llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n008 supertonic#6-grave llamadas-tele «Nexa.» 
+  NO DESPERTÓ n012 coqui-es-css10-aguda llamadas-tele «Nexa.» 
+  NO DESPERTÓ n016 supertonic#3 llamadas-lejos «Nexa.» 
+  NO DESPERTÓ n018 supertonic#5-aguda llamadas-lejos «Nexa.» 
+  NO DESPERTÓ n020 supertonic#8-grave llamadas-limpio «Oye, Nexa.» 
+  NO DESPERTÓ n022 coqui-es-css10 llamadas-limpio «Oye, Nexa.» 
+  NO DESPERTÓ n028 supertonic#5 llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n030 supertonic#7-aguda llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n036 supertonic#2-aguda llamadas-lejos «Oye, Nexa.» 
+  NO DESPERTÓ n054 coqui-es-css10-aguda llamadas-lejos «Hola, Nexa.» 
+  NO DESPERTÓ n064 coqui-es-css10 llamadas-tele «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n082 supertonic#7 llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n084 supertonic#9-aguda llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n090 supertonic#4-aguda llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n096 supertonic#0-aguda llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n102 supertonic#6-aguda llamadas-tele «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n104 supertonic#8-grave llamadas-lejos «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n116 coqui-es-css10-grave llamadas-tele «Ey, Nexa.» 
+  NO DESPERTÓ n122 supertonic#5-grave llamadas-lejos «Ey, Nexa.» 
+  NO DESPERTÓ n134 supertonic#7-grave llamadas-tele «Nexa, por favor, sube el volumen.» 
+  NO DESPERTÓ n136 supertonic#9 llamadas-tele «Nexa, por favor, sube el volumen.» 
+  NO DESPERTÓ n138 supertonic#0-aguda llamadas-tele «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 49
+espera desde que termina el audio, ms: mediana -681, el 90 % antes de 147, mínimo -1806, máximo 187 (32 medidas)
+procesador usado por Nexa: 242 s en 741 s
+memoria: TOTAL 132016 83956 21532 0 295968 115737 51801 60511
+  llamadas-limpio: 20 de 24
+  llamadas-tele: 12 de 24
+  llamadas-lejos: 17 de 24
+de su registro: []
+BIEN caídas de Nexa: 0

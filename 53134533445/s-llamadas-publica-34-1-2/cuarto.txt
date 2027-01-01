@@ -1,0 +1,2 @@
+registrada: 0
+pista: 1

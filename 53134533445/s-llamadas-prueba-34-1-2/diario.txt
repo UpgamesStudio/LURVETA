@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 12:24:48 oído propio suelta el micrófono: pausa
+01/01 12:24:53 oído propio suelta el micrófono: pausa
+01/01 12:24:59 oído propio abre el micrófono
+01/01 12:25:04 oído propio: oyó nexa
+01/01 12:25:06 oído propio suelta el micrófono: pausa
+01/01 12:25:12 oído propio abre el micrófono
+01/01 12:25:18 oído propio: oyó nexa
+01/01 12:25:20 oído propio suelta el micrófono: pausa
+01/01 12:25:25 oído propio suelta el micrófono: pausa
+01/01 12:25:32 oído propio abre el micrófono
+01/01 12:25:37 oído propio: oyó nexa
+01/01 12:25:38 oído propio suelta el micrófono: pausa
+01/01 12:25:43 oído propio suelta el micrófono: pausa
+01/01 12:25:50 oído propio abre el micrófono
+01/01 12:25:54 oído propio: oyó nexa
+01/01 12:25:55 oído propio suelta el micrófono: pausa
+01/01 12:26:00 oído propio suelta el micrófono: pausa
+01/01 12:26:07 oído propio abre el micrófono
+01/01 12:26:10 oído propio: oyó nexa
+01/01 12:26:12 oído propio suelta el micrófono: pausa
+01/01 12:26:18 oído propio suelta el micrófono: pausa
+01/01 12:26:24 oído propio abre el micrófono
+01/01 12:26:28 oído propio: oyó nexa
+01/01 12:26:29 oído propio suelta el micrófono: pausa
+01/01 12:26:34 oído propio abre el micrófono
+01/01 12:26:38 oído propio: oyó nexa
+01/01 12:26:40 oído propio suelta el micrófono: pausa
+01/01 12:26:45 oído propio suelta el micrófono: pausa
+01/01 12:26:51 oído propio abre el micrófono
+01/01 12:27:04 oído propio: oyó nexa
+01/01 12:27:05 oído propio suelta el micrófono: pausa
+01/01 12:27:11 oído propio abre el micrófono
+01/01 12:27:11 oído propio suelta el micrófono: pausa
+01/01 12:27:11 oído propio suelta el micrófono: pausa
+01/01 12:27:17 oído propio abre el micrófono
+01/01 12:27:23 oído por texto: 50 vistas en 0.2 h, 40 despertó · espera media 273 ms, el 10% más lento 547 ms · procesador 11 s · batería 100% → 100%
+01/01 12:27:23 oído propio: oyó nexa
+01/01 12:27:25 oído propio suelta el micrófono: pausa
+01/01 12:27:30 oído propio suelta el micrófono: pausa
+01/01 12:27:37 oído propio abre el micrófono
+01/01 12:27:44 oído propio: oyó nexa
+01/01 12:27:46 oído propio suelta el micrófono: pausa
+01/01 12:27:51 oído propio suelta el micrófono: pausa
+01/01 12:27:58 oído propio abre el micrófono
+01/01 12:28:02 oído propio: oyó nexa
+01/01 12:28:03 oído propio suelta el micrófono: pausa
+01/01 12:28:09 oído propio suelta el micrófono: pausa
+01/01 12:28:16 oído propio abre el micrófono
+01/01 12:28:19 oído propio: oyó nexa
+01/01 12:28:21 oído propio suelta el micrófono: pausa
+01/01 12:28:22 oído propio abre el micrófono
+01/01 12:28:22 oído propio suelta el micrófono: pausa
+01/01 12:28:22 oído propio suelta el micrófono: pausa
+01/01 12:28:29 oído propio abre el micrófono
+01/01 12:28:32 oído propio: oyó nexa
+01/01 12:28:33 oído propio suelta el micrófono: pausa
+01/01 12:28:34 oído propio abre el micrófono
+01/01 12:28:38 oído propio: oyó nexa
+01/01 12:28:40 oído propio suelta el micrófono: pausa
+01/01 12:28:41 oído propio suelta el micrófono: pausa
+01/01 12:28:48 oído propio abre el micrófono
+01/01 12:28:53 oído propio: oyó nexa
+01/01 12:28:54 oído propio suelta el micrófono: pausa
+01/01 12:28:56 oído propio suelta el micrófono: pausa
+01/01 12:29:02 oído propio abre el micrófono
+01/01 12:29:08 oído propio: oyó nexa
+01/01 12:29:09 oído propio suelta el micrófono: pausa
+01/01 12:29:14 oído propio suelta el micrófono: pausa
+01/01 12:29:21 oído propio abre el micrófono
+01/01 12:29:33 oído propio: oyó nexa
+01/01 12:29:35 oído propio suelta el micrófono: pausa
+01/01 12:29:37 oído propio suelta el micrófono: pausa
+01/01 12:29:44 oído propio abre el micrófono
+01/01 12:29:47 oído propio: oyó nexa
+01/01 12:29:49 oído propio suelta el micrófono: pausa
+01/01 12:29:50 oído propio abre el micrófono
+01/01 12:29:54 oído propio: oyó nexa
+01/01 12:29:55 oído propio suelta el micrófono: pausa
+01/01 12:30:01 oído propio suelta el micrófono: pausa
+01/01 12:30:07 oído propio abre el micrófono</string>
+</map>

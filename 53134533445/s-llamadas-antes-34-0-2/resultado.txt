@@ -1,0 +1,38 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo antes-prueba.apk sha256 2dd9bd1bbf5466823a799d1730fa78b401b2c1269c94fc696349bfe99074802c
+instala: Success · versionCode=22 minSdk=24 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3164
+oyendo: True
+  NO DESPERTÓ n001 coqui-es-css10 llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n005 supertonic#3-grave llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n011 supertonic#9-grave llamadas-tele «Nexa.» 
+  NO DESPERTÓ n023 supertonic#0-grave llamadas-limpio «Oye, Nexa.» 
+  NO DESPERTÓ n025 supertonic#2 llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n027 supertonic#4-aguda llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n029 supertonic#6-grave llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n043 coqui-es-css10 llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n045 supertonic#1-aguda llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n047 supertonic#3-grave llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n057 supertonic#3-aguda llamadas-limpio «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n061 supertonic#7 llamadas-tele «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n075 supertonic#0-aguda llamadas-limpio «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n077 supertonic#2-grave llamadas-limpio «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n081 supertonic#6-aguda llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n083 supertonic#8-grave llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n087 supertonic#1-aguda llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n089 supertonic#3-grave llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n095 coqui-es-css10-grave llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n113 supertonic#7-grave llamadas-limpio «Ey, Nexa.» 
+  NO DESPERTÓ n123 supertonic#6-aguda llamadas-lejos «Ey, Nexa.» 
+  NO DESPERTÓ n137 coqui-es-css10-grave llamadas-tele «Nexa, por favor, sube el volumen.» 
+  NO DESPERTÓ n141 supertonic#3-aguda llamadas-lejos «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 49
+espera desde que termina el audio, ms: mediana -151, el 90 % antes de 110, mínimo -1784, máximo 2352 (31 medidas)
+procesador usado por Nexa: 274 s en 811 s
+memoria: TOTAL 123922 74376 23024 0 288160 111883 51690 56543 Failed to write while dumping service meminfo: Broken pipe
+  llamadas-limpio: 16 de 24
+  llamadas-tele: 13 de 24
+  llamadas-lejos: 20 de 24
+de su registro: []
+BIEN caídas de Nexa: 0

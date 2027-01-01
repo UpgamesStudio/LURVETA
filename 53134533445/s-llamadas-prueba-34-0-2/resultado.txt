@@ -1,0 +1,31 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3021
+oyendo: True
+  NO DESPERTÓ n001 coqui-es-css10 llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n007 supertonic#5 llamadas-tele «Nexa.» 
+  NO DESPERTÓ n011 supertonic#9-grave llamadas-tele «Nexa.» 
+  NO DESPERTÓ n033 coqui-es-css10-aguda llamadas-lejos «Oye, Nexa.» 
+  NO DESPERTÓ n041 supertonic#8-grave llamadas-limpio «Hola, Nexa.» 
+  NO DESPERTÓ n043 coqui-es-css10 llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n045 supertonic#1-aguda llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n047 supertonic#3-grave llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n051 supertonic#7-aguda llamadas-lejos «Hola, Nexa.» 
+  NO DESPERTÓ n061 supertonic#7 llamadas-tele «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n083 supertonic#8-grave llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n087 supertonic#1-aguda llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n089 supertonic#3-grave llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n095 coqui-es-css10-grave llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n135 supertonic#8-aguda llamadas-tele «Nexa, por favor, sube el volumen.» 
+  NO DESPERTÓ n137 coqui-es-css10-grave llamadas-tele «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 56
+espera desde que termina el audio, ms: mediana 379, el 90 % antes de 944, mínimo -1037, máximo 1171 (32 medidas)
+procesador usado por Nexa: 291 s en 887 s
+memoria: TOTAL 231940 182420 23492 0 395280 764267 713073 46934
+  llamadas-limpio: 21 de 24
+  llamadas-tele: 15 de 24
+  llamadas-lejos: 20 de 24
+de su registro: ['01/01 12:18:14 oído por texto: 50 vistas en 0.2 h, 41 despertó · espera media 305 ms, el 10% más lento 661 ms · procesador 11 s · batería 100% → 100%']
+BIEN caídas de Nexa: 0

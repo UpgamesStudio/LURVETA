@@ -1,0 +1,120 @@
+p000a	parecidas	coqui-es-css10	no		Ese examen estuvo durísimo.
+p000b	parecidas	supertonic#0-grave	no		Ese examen estuvo durísimo.
+p000c	parecidas	supertonic#1-aguda	no		Ese examen estuvo durísimo.
+p001a	parecidas	supertonic#0-aguda	no		Mañana tengo examen de matemáticas.
+p001b	parecidas	supertonic#1-rápida	no		Mañana tengo examen de matemáticas.
+p001c	parecidas	supertonic#2-lenta	no		Mañana tengo examen de matemáticas.
+p002a	parecidas	supertonic#1-lenta	no		Los exámenes finales empiezan el lunes.
+p002b	parecidas	supertonic#2	no		Los exámenes finales empiezan el lunes.
+p002c	parecidas	supertonic#3-grave	no		Los exámenes finales empiezan el lunes.
+p003a	parecidas	supertonic#2-grave	no		Hay que anexar la cédula al formulario.
+p003b	parecidas	supertonic#3-aguda	no		Hay que anexar la cédula al formulario.
+p003c	parecidas	supertonic#4-rápida	no		Hay que anexar la cédula al formulario.
+p004a	parecidas	supertonic#3-rápida	no		Te anexo la factura del gas.
+p004b	parecidas	supertonic#4-lenta	no		Te anexo la factura del gas.
+p004c	parecidas	supertonic#5	no		Te anexo la factura del gas.
+p005a	parecidas	supertonic#4	no		Se cayó la conexión del wifi.
+p005b	parecidas	supertonic#5-grave	no		Se cayó la conexión del wifi.
+p005c	parecidas	supertonic#6-aguda	no		Se cayó la conexión del wifi.
+p006a	parecidas	supertonic#5-aguda	no		No tengo conexión desde anoche.
+p006b	parecidas	supertonic#6-rápida	no		No tengo conexión desde anoche.
+p006c	parecidas	supertonic#7-lenta	no		No tengo conexión desde anoche.
+p007a	parecidas	supertonic#6-lenta	no		Alexandra, venga a almorzar.
+p007b	parecidas	supertonic#7	no		Alexandra, venga a almorzar.
+p007c	parecidas	supertonic#8-grave	no		Alexandra, venga a almorzar.
+p008a	parecidas	supertonic#7-grave	no		Alexander llegó tarde otra vez.
+p008b	parecidas	supertonic#8-aguda	no		Alexander llegó tarde otra vez.
+p008c	parecidas	supertonic#9-rápida	no		Alexander llegó tarde otra vez.
+p009a	parecidas	supertonic#8-rápida	no		Alexis metió dos goles ayer.
+p009b	parecidas	supertonic#9-lenta	no		Alexis metió dos goles ayer.
+p009c	parecidas	coqui-es-css10	no		Alexis metió dos goles ayer.
+p010a	parecidas	supertonic#9	no		Vanessa, pásame la sal.
+p010b	parecidas	coqui-es-css10-grave	no		Vanessa, pásame la sal.
+p010c	parecidas	supertonic#0-aguda	no		Vanessa, pásame la sal.
+p011a	parecidas	coqui-es-css10-aguda	no		Inés, sal de ahí.
+p011b	parecidas	supertonic#0-rápida	no		Inés, sal de ahí.
+p011c	parecidas	supertonic#1-lenta	no		Inés, sal de ahí.
+p012a	parecidas	supertonic#0-lenta	no		Esa mesa está coja.
+p012b	parecidas	supertonic#1	no		Esa mesa está coja.
+p012c	parecidas	supertonic#2-grave	no		Esa mesa está coja.
+p013a	parecidas	supertonic#1-grave	no		Pon la mesa que ya vamos a comer.
+p013b	parecidas	supertonic#2-aguda	no		Pon la mesa que ya vamos a comer.
+p013c	parecidas	supertonic#3-rápida	no		Pon la mesa que ya vamos a comer.
+p014a	parecidas	supertonic#2-rápida	no		En esa esquina venden empanadas.
+p014b	parecidas	supertonic#3-lenta	no		En esa esquina venden empanadas.
+p014c	parecidas	supertonic#4	no		En esa esquina venden empanadas.
+p015a	parecidas	supertonic#3	no		Necesito que me ayudes un momentico.
+p015b	parecidas	supertonic#4-grave	no		Necesito que me ayudes un momentico.
+p015c	parecidas	supertonic#5-aguda	no		Necesito que me ayudes un momentico.
+p016a	parecidas	supertonic#4-aguda	no		La próxima semana viajamos a Girardot.
+p016b	parecidas	supertonic#5-rápida	no		La próxima semana viajamos a Girardot.
+p016c	parecidas	supertonic#6-lenta	no		La próxima semana viajamos a Girardot.
+p017a	parecidas	supertonic#5-lenta	no		Ella no exagera, así pasó.
+p017b	parecidas	supertonic#6	SÍ	-1273	Ella no exagera, así pasó.
+p017c	parecidas	supertonic#7-grave	no		Ella no exagera, así pasó.
+p018a	parecidas	supertonic#6-grave	no		Exacto, eso mismo le dije yo.
+p018b	parecidas	supertonic#7-aguda	no		Exacto, eso mismo le dije yo.
+p018c	parecidas	supertonic#8-rápida	no		Exacto, eso mismo le dije yo.
+p019a	parecidas	supertonic#7-rápida	no		Ese texto está muy largo.
+p019b	parecidas	supertonic#8-lenta	no		Ese texto está muy largo.
+p019c	parecidas	supertonic#9	no		Ese texto está muy largo.
+p020a	parecidas	supertonic#8	no		La caja negra apareció en la finca.
+p020b	parecidas	supertonic#9-grave	no		La caja negra apareció en la finca.
+p020c	parecidas	coqui-es-css10-aguda	no		La caja negra apareció en la finca.
+p021a	parecidas	supertonic#9-aguda	no		Me queda lejos la oficina.
+p021b	parecidas	coqui-es-css10-rápida	no		Me queda lejos la oficina.
+p021c	parecidas	supertonic#0-lenta	no		Me queda lejos la oficina.
+p022a	parecidas	coqui-es-css10-lenta	no		La empresa no pagó la prima.
+p022b	parecidas	supertonic#0	no		La empresa no pagó la prima.
+p022c	parecidas	supertonic#1-grave	no		La empresa no pagó la prima.
+p023a	parecidas	supertonic#0-grave	no		Mi princesa ya se durmió.
+p023b	parecidas	supertonic#1-aguda	no		Mi princesa ya se durmió.
+p023c	parecidas	supertonic#2-rápida	no		Mi princesa ya se durmió.
+p024a	parecidas	supertonic#1-rápida	no		Era una sorpresa y la dañaste.
+p024b	parecidas	supertonic#2-lenta	no		Era una sorpresa y la dañaste.
+p024c	parecidas	supertonic#3	no		Era una sorpresa y la dañaste.
+p025a	parecidas	supertonic#2	no		Le mandé la plata por Nequi.
+p025b	parecidas	supertonic#3-grave	no		Le mandé la plata por Nequi.
+p025c	parecidas	supertonic#4-aguda	no		Le mandé la plata por Nequi.
+p026a	parecidas	supertonic#3-aguda	no		Anoche vimos una serie en Netflix.
+p026b	parecidas	supertonic#4-rápida	no		Anoche vimos una serie en Netflix.
+p026c	parecidas	supertonic#5-lenta	no		Anoche vimos una serie en Netflix.
+p027a	parecidas	supertonic#4-lenta	no		Nixon es el vecino del tercero.
+p027b	parecidas	supertonic#5	no		Nixon es el vecino del tercero.
+p027c	parecidas	supertonic#6-grave	no		Nixon es el vecino del tercero.
+p028a	parecidas	supertonic#5-grave	no		Conecta el cargador, que se apaga.
+p028b	parecidas	supertonic#6-aguda	no		Conecta el cargador, que se apaga.
+p028c	parecidas	supertonic#7-rápida	no		Conecta el cargador, que se apaga.
+p029a	parecidas	supertonic#6-rápida	no		Una reflexión para terminar el día.
+p029b	parecidas	supertonic#7-lenta	no		Una reflexión para terminar el día.
+p029c	parecidas	supertonic#8	no		Una reflexión para terminar el día.
+p030a	parecidas	supertonic#7	no		No es saludable comer tan tarde.
+p030b	parecidas	supertonic#8-grave	no		No es saludable comer tan tarde.
+p030c	parecidas	supertonic#9-aguda	no		No es saludable comer tan tarde.
+p031a	parecidas	supertonic#8-aguda	no		Ni sexta ni séptima, es la quinta.
+p031b	parecidas	supertonic#9-rápida	no		Ni sexta ni séptima, es la quinta.
+p031c	parecidas	coqui-es-css10-lenta	no		Ni sexta ni séptima, es la quinta.
+p032a	parecidas	supertonic#9-lenta	no		Ese nexo no lo veo claro.
+p032b	parecidas	coqui-es-css10	no		Ese nexo no lo veo claro.
+p032c	parecidas	supertonic#0-grave	no		Ese nexo no lo veo claro.
+p033a	parecidas	coqui-es-css10-grave	no		La sexta vez que llamo y nada.
+p033b	parecidas	supertonic#0-aguda	no		La sexta vez que llamo y nada.
+p033c	parecidas	supertonic#1-rápida	no		La sexta vez que llamo y nada.
+p034a	parecidas	supertonic#0-rápida	no		Melissa no quiso venir.
+p034b	parecidas	supertonic#1-lenta	no		Melissa no quiso venir.
+p034c	parecidas	supertonic#2	no		Melissa no quiso venir.
+p035a	parecidas	supertonic#1	no		Deja eso ahí, no lo muevas.
+p035b	parecidas	supertonic#2-grave	no		Deja eso ahí, no lo muevas.
+p035c	parecidas	supertonic#3-aguda	no		Deja eso ahí, no lo muevas.
+p036a	parecidas	supertonic#2-aguda	no		Necia, ya te dije que no.
+p036b	parecidas	supertonic#3-rápida	no		Necia, ya te dije que no.
+p036c	parecidas	supertonic#4-lenta	no		Necia, ya te dije que no.
+p037a	parecidas	supertonic#3-lenta	no		Me sacaron una muela esta mañana.
+p037b	parecidas	supertonic#4	no		Me sacaron una muela esta mañana.
+p037c	parecidas	supertonic#5-grave	no		Me sacaron una muela esta mañana.
+p038a	parecidas	supertonic#4-grave	no		En eso quedamos entonces.
+p038b	parecidas	supertonic#5-aguda	no		En eso quedamos entonces.
+p038c	parecidas	supertonic#6-rápida	no		En eso quedamos entonces.
+p039a	parecidas	supertonic#5-rápida	no		Neiva queda como a cinco horas.
+p039b	parecidas	supertonic#6-lenta	no		Neiva queda como a cinco horas.
+p039c	parecidas	supertonic#7	no		Neiva queda como a cinco horas.

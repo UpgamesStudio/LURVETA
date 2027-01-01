@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 12:24:52 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 12:24:54 el servicio de escucha · sonda propia: no se pudo
+01/01 12:24:58 empieza el oído propio
+01/01 12:24:58 oído propio abre el micrófono
+01/01 12:24:58 oído propio suelta el micrófono: otra app graba
+01/01 12:24:58 oído propio suelta el micrófono: otra app graba
+01/01 12:24:59 oído propio abre el micrófono
+01/01 12:25:59 oído propio oyendo · nivel medio 210
+01/01 12:26:59 oído propio oyendo · nivel medio 590
+01/01 12:27:59 oído propio oyendo · nivel medio 606
+01/01 12:28:59 oído propio oyendo · nivel medio 609
+01/01 12:29:59 oído propio oyendo · nivel medio 519
+01/01 12:30:59 oído propio oyendo · nivel medio 620
+01/01 12:31:59 oído propio oyendo · nivel medio 563
+01/01 12:32:59 oído propio oyendo · nivel medio 645
+01/01 12:33:59 oído propio oyendo · nivel medio 622
+01/01 12:34:59 oído propio oyendo · nivel medio 734
+01/01 12:36:00 oído propio oyendo · nivel medio 603
+01/01 12:37:00 oído propio oyendo · nivel medio 686
+01/01 12:38:00 oído propio oyendo · nivel medio 586
+01/01 12:39:00 oído propio oyendo · nivel medio 669
+01/01 12:40:00 oído propio oyendo · nivel medio 703
+01/01 12:41:00 oído propio oyendo · nivel medio 592
+01/01 12:42:00 oído propio oyendo · nivel medio 543
+01/01 12:43:00 oído propio oyendo · nivel medio 647
+01/01 12:44:00 oído propio oyendo · nivel medio 756
+01/01 12:45:00 oído propio oyendo · nivel medio 630
+01/01 12:46:00 oído propio oyendo · nivel medio 573
+01/01 12:47:00 oído propio oyendo · nivel medio 708
+01/01 12:48:00 oído propio oyendo · nivel medio 607</string>
+</map>

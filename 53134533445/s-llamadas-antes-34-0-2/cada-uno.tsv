@@ -1,0 +1,72 @@
+n001	llamadas-limpio	coqui-es-css10	no		Nexa.
+n003	llamadas-limpio	supertonic#1-aguda	SÍ	-12	Nexa.
+n005	llamadas-limpio	supertonic#3-grave	no		Nexa.
+n007	llamadas-tele	supertonic#5	SÍ	404	Nexa.
+n009	llamadas-tele	supertonic#7-aguda	SÍ	182	Nexa.
+n011	llamadas-tele	supertonic#9-grave	no		Nexa.
+n013	llamadas-lejos	supertonic#0	SÍ	-223	Nexa.
+n015	llamadas-lejos	supertonic#2-aguda	SÍ	90	Nexa.
+n017	llamadas-lejos	supertonic#4-grave	SÍ	12	Nexa.
+n019	llamadas-limpio	supertonic#7	SÍ	135	Oye, Nexa.
+n021	llamadas-limpio	supertonic#9-aguda	SÍ	24	Oye, Nexa.
+n023	llamadas-limpio	supertonic#0-grave	no		Oye, Nexa.
+n025	llamadas-tele	supertonic#2	no		Oye, Nexa.
+n027	llamadas-tele	supertonic#4-aguda	no		Oye, Nexa.
+n029	llamadas-tele	supertonic#6-grave	no		Oye, Nexa.
+n031	llamadas-lejos	supertonic#8	SÍ	44	Oye, Nexa.
+n033	llamadas-lejos	coqui-es-css10-aguda	SÍ		Oye, Nexa.
+n035	llamadas-lejos	supertonic#1-grave	SÍ	142	Oye, Nexa.
+n037	llamadas-limpio	supertonic#4	SÍ	17	Hola, Nexa.
+n039	llamadas-limpio	supertonic#6-aguda	SÍ	20	Hola, Nexa.
+n041	llamadas-limpio	supertonic#8-grave	SÍ		Hola, Nexa.
+n043	llamadas-tele	coqui-es-css10	no		Hola, Nexa.
+n045	llamadas-tele	supertonic#1-aguda	no		Hola, Nexa.
+n047	llamadas-tele	supertonic#3-grave	no		Hola, Nexa.
+n049	llamadas-lejos	supertonic#5	SÍ	52	Hola, Nexa.
+n051	llamadas-lejos	supertonic#7-aguda	SÍ	2352	Hola, Nexa.
+n053	llamadas-lejos	supertonic#9-grave	SÍ	54	Hola, Nexa.
+n055	llamadas-limpio	supertonic#1	SÍ		Nexa, pon una alarma a las seis.
+n057	llamadas-limpio	supertonic#3-aguda	no		Nexa, pon una alarma a las seis.
+n059	llamadas-limpio	supertonic#5-grave	SÍ	-1676	Nexa, pon una alarma a las seis.
+n061	llamadas-tele	supertonic#7	no		Nexa, pon una alarma a las seis.
+n063	llamadas-tele	supertonic#9-aguda	SÍ	-1616	Nexa, pon una alarma a las seis.
+n065	llamadas-tele	supertonic#0-grave	SÍ	-1545	Nexa, pon una alarma a las seis.
+n067	llamadas-lejos	supertonic#2	SÍ	-1784	Nexa, pon una alarma a las seis.
+n069	llamadas-lejos	supertonic#4-aguda	SÍ	-1527	Nexa, pon una alarma a las seis.
+n071	llamadas-lejos	supertonic#6-grave	SÍ	-1415	Nexa, pon una alarma a las seis.
+n073	llamadas-limpio	supertonic#9	SÍ	-151	Oiga, Nexa, ¿qué tengo hoy?
+n075	llamadas-limpio	supertonic#0-aguda	no		Oiga, Nexa, ¿qué tengo hoy?
+n077	llamadas-limpio	supertonic#2-grave	no		Oiga, Nexa, ¿qué tengo hoy?
+n079	llamadas-tele	supertonic#4	SÍ	47	Oiga, Nexa, ¿qué tengo hoy?
+n081	llamadas-tele	supertonic#6-aguda	no		Oiga, Nexa, ¿qué tengo hoy?
+n083	llamadas-tele	supertonic#8-grave	no		Oiga, Nexa, ¿qué tengo hoy?
+n085	llamadas-lejos	coqui-es-css10	SÍ	-61	Oiga, Nexa, ¿qué tengo hoy?
+n087	llamadas-lejos	supertonic#1-aguda	no		Oiga, Nexa, ¿qué tengo hoy?
+n089	llamadas-lejos	supertonic#3-grave	no		Oiga, Nexa, ¿qué tengo hoy?
+n091	llamadas-limpio	supertonic#6	SÍ	-890	Nexa, llama a mi mamá.
+n093	llamadas-limpio	supertonic#8-aguda	SÍ	-754	Nexa, llama a mi mamá.
+n095	llamadas-limpio	coqui-es-css10-grave	no		Nexa, llama a mi mamá.
+n097	llamadas-tele	supertonic#1	SÍ	-740	Nexa, llama a mi mamá.
+n099	llamadas-tele	supertonic#3-aguda	SÍ	-824	Nexa, llama a mi mamá.
+n101	llamadas-tele	supertonic#5-grave	SÍ	-367	Nexa, llama a mi mamá.
+n103	llamadas-lejos	supertonic#7	SÍ	-902	Nexa, llama a mi mamá.
+n105	llamadas-lejos	supertonic#9-aguda	SÍ	-860	Nexa, llama a mi mamá.
+n107	llamadas-lejos	supertonic#0-grave	SÍ	-1142	Nexa, llama a mi mamá.
+n109	llamadas-limpio	supertonic#3	SÍ	53	Ey, Nexa.
+n111	llamadas-limpio	supertonic#5-aguda	SÍ		Ey, Nexa.
+n113	llamadas-limpio	supertonic#7-grave	no		Ey, Nexa.
+n115	llamadas-tele	supertonic#9	SÍ		Ey, Nexa.
+n117	llamadas-tele	supertonic#0-aguda	SÍ	97	Ey, Nexa.
+n119	llamadas-tele	supertonic#2-grave	SÍ	44	Ey, Nexa.
+n121	llamadas-lejos	supertonic#4	SÍ		Ey, Nexa.
+n123	llamadas-lejos	supertonic#6-aguda	no		Ey, Nexa.
+n125	llamadas-lejos	supertonic#8-grave	SÍ	110	Ey, Nexa.
+n127	llamadas-limpio	supertonic#0	SÍ	-1441	Nexa, por favor, sube el volumen.
+n129	llamadas-limpio	supertonic#2-aguda	SÍ	-1582	Nexa, por favor, sube el volumen.
+n131	llamadas-limpio	supertonic#4-grave	SÍ	-1489	Nexa, por favor, sube el volumen.
+n133	llamadas-tele	supertonic#6	SÍ	-1436	Nexa, por favor, sube el volumen.
+n135	llamadas-tele	supertonic#8-aguda	SÍ		Nexa, por favor, sube el volumen.
+n137	llamadas-tele	coqui-es-css10-grave	no		Nexa, por favor, sube el volumen.
+n139	llamadas-lejos	supertonic#1	SÍ	-1341	Nexa, por favor, sube el volumen.
+n141	llamadas-lejos	supertonic#3-aguda	no		Nexa, por favor, sube el volumen.
+n143	llamadas-lejos	supertonic#5-grave	SÍ	-1641	Nexa, por favor, sube el volumen.

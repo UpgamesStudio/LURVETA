@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 12:06:17 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 12:06:19 el servicio de escucha · sonda propia: no se pudo
+01/01 12:06:22 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 12:06:22 empieza el oído propio
+01/01 12:06:22 oído propio abre el micrófono
+01/01 12:07:23 oído propio oyendo · nivel medio 244
+01/01 12:08:23 oído propio oyendo · nivel medio 695
+01/01 12:09:23 oído propio oyendo · nivel medio 560
+01/01 12:10:23 oído propio oyendo · nivel medio 513
+01/01 12:11:23 oído propio oyendo · nivel medio 623
+01/01 12:11:27 oído propio: oyó nexa
+01/01 12:11:29 oído propio suelta el micrófono: pausa
+01/01 12:11:31 oído propio abre el micrófono
+01/01 12:12:31 oído propio oyendo · nivel medio 527
+01/01 12:13:31 oído propio oyendo · nivel medio 579
+01/01 12:14:31 oído propio oyendo · nivel medio 533
+01/01 12:15:31 oído propio oyendo · nivel medio 626
+01/01 12:16:31 oído propio oyendo · nivel medio 587</string>
+</map>
