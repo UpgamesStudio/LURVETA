@@ -3,7 +3,7 @@
 # Como no hay ganchos ni registro detallado, todo se mira desde fuera: lo que Android anota de quién abre el micrófono (dumpsys audio),
 # las ventanas que hay y las fotos de la pantalla.
 CASO="$1"; APP="$2"; S="$RUNNER_TEMP/salida"; mkdir -p "$S"; SDK="$ANDROID_HOME"; ADB="$SDK/platform-tools/adb"; IMG="system-images;android-34;google_apis;x86_64"
-case "$CASO" in enciende26) IMG="system-images;android-26;google_apis;x86_64" ;; enciende16k|vacio16k) IMG="system-images;android-35;google_apis_ps16k;x86_64" ;; enciende36) IMG="system-images;android-36;google_apis;x86_64" ;; esac
+case "$CASO" in enciende26) IMG="system-images;android-26;google_apis;x86_64" ;; enciende16k|web16k) IMG="system-images;android-35;google_apis_ps16k;x86_64" ;; enciende36) IMG="system-images;android-36;google_apis;x86_64" ;; esac
 R="$S/resumen-$CASO-$APP.txt"; : > "$R"
 case "$APP" in prueba) Q=com.lurveta.nexa; APK="$RUNNER_TEMP/apk/Nexa.apk" ;; *) Q=com.lurveta.nexa.app; APK="$RUNNER_TEMP/apk/Nexa-publica.apk" ;; esac
 dice() { echo "$*" | tee -a "$R"; }
@@ -73,11 +73,20 @@ enciende*)
   dice "  arranques del sistema de este Android: $($ADB logcat -b events -d | grep -c boot_progress_system_run), sus propias caídas: $($ADB logcat -b crash -d | grep -c 'FATAL EXCEPTION IN SYSTEM PROCESS')"
   for k in $(seq 1 30); do [ "$(usa)" -ge 1 ] && break; sleep 2; done; v "$([ "$(usa)" -ge 1 ] && echo 1)" "y oye: el micrófono queda abierto"
   $ADB shell cat /data/data/$Q/shared_prefs/nexa_oido.xml 2>/dev/null | tr -d '\r' | sed 's/&#10;/\n/g' | tail -12 | sed 's/^/  /' | cut -c1-200 | tee -a "$R" ;;
-vacio16k)
-  # Control: el mismo Android de 16 KB sin Nexa, el mismo rato y abriendo apps que ya trae. ¿Se cae solo?
-  for k in 1 2 3 4; do $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 15; $ADB shell am start -n com.google.android.youtube/.HomeActivity > /dev/null 2>&1; sleep 15; $ADB shell am start -n org.chromium.webview_shell/.WebViewBrowserActivity -d https://example.com 2>&1 | tail -1; sleep 20; echo "  visor web: $($ADB shell pidof org.chromium.webview_shell)"; $ADB shell input keyevent 3; sleep 3; done
-  $ADB shell dumpsys webviewupdate | grep -iE 'current|valid' | head -4
-  v 1 "control sin Nexa" ;;
+web16k)
+  # Control: el mismo Android de 16 KB, sin Nexa, con una app mínima que solo tiene el visor web del sistema
+  J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; W="$RUNNER_TEMP/visor"; mkdir -p "$W/j" "$W/d"; V=.github/nexa-release/visor
+  javac -nowarn -source 8 -target 8 -cp "$J" -d "$W/j" $V/Visor.java 2>&1 | grep -v warning
+  "$B/d8" --lib "$J" --min-api 26 --output "$W/d" "$W"/j/control/visor/*.class && "$B/aapt2" link -I "$J" --manifest $V/AndroidManifest.xml -o "$W/a.apk" && (cd "$W/d" && zip -q ../a.apk classes.dex) && "$B/zipalign" -f -P 16 4 "$W/a.apk" "$W/b.apk"
+  keytool -genkeypair -keystore "$W/k.jks" -storepass android -keypass android -alias k -keyalg RSA -validity 30 -dname CN=control > /dev/null 2>&1
+  "$B/apksigner" sign --ks "$W/k.jks" --ks-pass pass:android --out "$W/c.apk" "$W/b.apk"; $ADB install -r "$W/c.apk" 2>&1 | tail -1
+  for k in 1 2 3 4; do
+    $ADB shell am start -n control.visor/.Visor > /dev/null 2>&1; sleep 3; P0="$($ADB shell pidof control.visor | tr -d '\r')"; sleep 85; P="$($ADB shell pidof control.visor | tr -d '\r')"; foto "visor-$k"
+    dice "  visor abierto 88 s ($k de 4): proceso $P0 → $P"; $ADB shell am force-stop control.visor; sleep 2
+  done
+  dice "  razones de cada cierre, según Android:"; $ADB shell dumpsys activity exit-info control.visor | tr -d '\r' | grep -E "process=" | cut -c1-200 | tee -a "$R"
+  $ADB shell dumpsys webviewupdate | grep -i 'current webview' | tee -a "$R"
+  v 1 "control con el visor web" ;;
 reabre)
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 25
   dice "al encender: $(aperturas) aperturas, abierto ahora: $(abierto)"
