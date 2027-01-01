@@ -238,7 +238,7 @@ final class PanelNexa {
             if (bloqueada() || (panel == null && !armar())) { una.dicho(null); return; }
             fallos = 0;
             alOir = null;
-            avisar(texto, () -> {
+            avisar(texto, (Entero) () -> {
                 if (ms <= 0) { una.dicho(""); return; }
                 alOir = una; parcial = "";
                 callado = true; sinTonoFin = true;
@@ -253,6 +253,9 @@ final class PanelNexa {
         });
     }
 
+    /** ¿Todavía lo está diciendo, o ya cuenta y oye por si dicen «espera»? Quien puso un plazo espera a que esto termine: la cuenta es de quien ya oyó todo. */
+    boolean sigueAviso(final Oido r) { return deHoja == r && tocarHoja != null && (alCallar != null || cortado != null || alOir == tocarHoja); }
+
     /** La pregunta suelta que esperaba respuesta ya no vale: lo próximo que se oiga no es para ella. */
     void sueltaPregunta() { ui.post(() -> { if (alOir == null) return; Registro.i(TAG, "panel: suelta la pregunta de antes"); alOir = null; sinTonoFin = false; });  }
 
@@ -264,15 +267,18 @@ final class PanelNexa {
     /** 0.6.8: se calla lo que decía con decirSolo (cerraron el banner). */
     void callarSolo() { ui.post(() -> { if (enUso()) return; try { if (voz != null) voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } if (pruebaOido) Registro.i(TAG, "panel: se calla"); ui.removeCallbacks(finDeVoz); finDeVoz.run(); }); }
 
-    void anunciar(final String texto, final Tarjeta t) {
+    void anunciar(final String texto, final Tarjeta t) { anunciar(texto, t, null); }
+    /** `alTerminar`: lo dice entero, sin «sigue», y eso corre cuando terminó de decirlo (si otra cosa la corta, no corre). */
+    void anunciar(final String texto, final Tarjeta t, final Runnable alTerminar) {
         ui.post(() -> {
             ui.removeCallbacks(autoCierre);
             soltarOido();
             alOir = null; escucha++;            // dice algo nuevo: lo que contesten ya no es de la conversación que se cerró
             vestir(t);
-            if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, () -> ui.postDelayed(quitaNota, 2500)); return; }
+            if (bloqueada()) { soltarPanel(); notar(texto); hablar(texto, alTerminar == null ? () -> ui.postDelayed(quitaNota, 2500) : (Entero) () -> { ui.postDelayed(quitaNota, 2500); alTerminar.run(); }); return; }
             if (panel == null) armar();
-            avisar(texto, () -> ui.postDelayed(autoCierre, t != null && t.cuido ? 60000 : t != null ? 20000 : 2500));    // un código se copia despacio: su hoja espera un minuto
+            final Runnable cierra = () -> ui.postDelayed(autoCierre, t != null && t.cuido ? 60000 : t != null ? 20000 : 2500);
+            avisar(texto, alTerminar == null ? cierra : (Entero) () -> { cierra.run(); alTerminar.run(); });    // un código se copia despacio: su hoja espera un minuto
         });
     }
 
@@ -619,7 +625,7 @@ final class PanelNexa {
             // 0.6.11: ya la callaron: lo que llegue tarde del micrófono no se toma como pedido
             if (callada && alOir == null) { Registro.i(TAG, "panel: ya estaba callada, no tomo lo que llegó tarde"); return; }
             // Lo que iba a preguntar quedó partido («Di «sigue» para oír el resto»): dice lo que falta y vuelve a oír la respuesta, que sigue siendo para quien preguntó
-            if (alOir != null && !resto.isEmpty() && Parecido.llano(t).matches("(?:nexa )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|que mas)(?: por favor| porfa)?")) { Registro.i(TAG, "panel: sigue con lo que faltaba de la pregunta"); hablar(resto, this::escuchar); return; }
+            if (alOir != null && !resto.isEmpty() && Parecido.llano(t).matches("(?:nexa )?(?:si )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|mas|que mas|dale|si)(?: por favor| porfa)?")) { Registro.i(TAG, "panel: sigue con lo que faltaba de la pregunta"); hablar(resto, this::escuchar); return; }
             if (alOir != null) { Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; if (!t.isEmpty()) decir(t); r.dicho(t); return; }
             if (!abierta && foco != null) { ui.removeCallbacks(soltarFoco); soltarFoco.run(); }       // llegó la respuesta a una pregunta: lo que sonaba puede seguir
             // 0.6.11: le hablaron encima mientras decía algo y no era para ella (ruido, la tele, nada): sigue donde iba, sin tono
@@ -2709,7 +2715,7 @@ final class PanelNexa {
             if (!resto.isEmpty() && Parecido.llano(t).matches("(?:si )?(?:sigue|siga|continua|continue|el resto|lo demas|sigue leyendo|lee mas|mas|que mas|dale|si)(?: por favor| porfa)?")) {
                 final String parte = resto;
                 ui.removeCallbacks(autoCierre);
-                hablar(parte, () -> { if (!resto.isEmpty() && panel != null) escuchar(); else ui.postDelayed(autoCierre, 6000); });
+                hablar(parte, () -> { if (!resto.isEmpty() && panel != null) escuchar(); else if (s.esperaRespuesta() && panel != null) { oyePregunta = true; escuchar(); } else ui.postDelayed(autoCierre, 6000); });
                 return;
             }
             resto = "";
@@ -2840,6 +2846,9 @@ final class PanelNexa {
         catch (Exception e) { return t; }
     }
 
+    /** Lo que sigue a algo que se tiene que oír completo: un aviso con su cuenta atrás o una pregunta. No se parte con «sigue»: la cuenta empezaba tras el primer pedazo. */
+    private interface Entero extends Runnable {}
+
     private void hablar(String t, Runnable despues) {
         t = VozPropia.segura(LineasPais.enVoz(tierno(t)));
         // 0.7.0: si empieza a decir algo, ya es otra conversación, aunque la orden haya llegado entera con el «nexa» y sin abrir otra escucha: un
@@ -2854,7 +2863,8 @@ final class PanelNexa {
         String dicho = t; porDecir = null;
         resto = "";
         int parrafo = t.indexOf("\n\n");
-        if (parrafo > 20 && t.length() > 170) {                  // lo importante primero; el detalle, solo si lo pide
+        if (despues instanceof Entero) { if (t.length() > 3800) dicho = t.substring(0, 3800); }      // el motor de voz no acepta más de 4000 letras
+        else if (parrafo > 20 && t.length() > 170) {                  // lo importante primero; el detalle, solo si lo pide
             dicho = t.substring(0, parrafo).trim() + " Di «sigue» para el detalle.";
             resto = t.substring(parrafo).trim();
         } else if (t.length() > 430) {
@@ -2878,7 +2888,7 @@ final class PanelNexa {
         EscuchaNexa.pausa(true);
         vigilando = false;
         // En las pruebas no hay altavoz: «hablar» dura lo que duraría la frase, para que los tiempos sean los de verdad
-        if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 400 ? dicho.substring(0, 400) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
+        if (pruebaOido) { Registro.i(TAG, "panel: dice «" + (dicho.length() > 1000 ? dicho.substring(0, 1000) + "…" : dicho) + "»"); ui.postDelayed(finDeVoz, Math.min(tope, 6000)); return; }
         if (dicho.isEmpty() || conTalkBack()) { ui.postDelayed(finDeVoz, conTalkBack() ? tope : 400); return; }
         if (vozLista && voz != null && suena(dicho)) return;
         if (vozLista) { Registro.w(TAG, "panel: Android cerró la voz del teléfono, la arranco otra vez"); iniciaVoz(); }

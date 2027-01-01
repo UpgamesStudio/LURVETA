@@ -26,6 +26,21 @@ for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olví
   echo "cuenta atrás, «$x»: salió $(salio), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"; limpia
 done
 echo "--- CUENTA ATRAS ---"
+# 1a. Un mensaje largo: lo lee entero y solo entonces cuenta los tres segundos (antes contaba desde el primer pedazo y salía sin terminar de leerlo)
+LARGO='que mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que se acuerden de la comida de los perros y las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien quiere ir en el carro me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá falta cajero y la señal es mala'
+largo() {   # largo «lo que dicen» «cuándo: leyendo o contando»
+  limpia; decir "nexa dile a mamita $LARGO" 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 40; [ "$2" = contando ] && espera_n 'panel: escuchando' 1 30
+  [ -n "$1" ] && gancho "--es oido '$1'" 1; [ -z "$1" ] && espera_n 'mensajes: enviado y comprobado' 1 60; sleep 9
+  echo "largo, $2 «$1»: salió $(salio), lo leyó entero $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp.*la señal es mala.*Lo envío en 3 segundos'), partido $($ADB logcat -d -s ManosNexa | grep -c 'Di «sigue»'), dijo que no $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «\(Listo, no lo envié\|Listo, no lo hago\)'), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"
+}
+largo '' contando; marca 'LARGO SIN FRENAR' "$P|panel: escuchando" 20; foto e43-00-largo
+for x in 'espera' 'cancela' 'no'; do largo "$x" contando; done
+for x in 'espera' 'cancela' 'no'; do largo "$x" leyendo; done
+largo 'sigue' contando; gancho "--es oido 'no'" 4; echo "largo, tras «sigue», «no»: salió $(salio)"
+# …uno larguísimo no sale solo ni se lee todo: dice cómo empieza y cómo termina, y pregunta
+limpia; decir "nexa dile a mamita $LARGO y además $LARGO y por último $LARGO" 0; espera_n 'panel: dice «No lo envié todavía' 1 60; sleep 8
+echo "larguísimo, en silencio: salió $(salio), dijo cómo termina $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp.*Es largo, de .*Termina así')"; marca 'LARGUISIMO' "$P" 20; limpia
+echo "--- LARGOS ---"
 # 1b. Un sí que trae un «no» sí sale; y un pedazo de su propio aviso no es la persona
 for x in 'sí, no hay problema' 'dale, no importa' 'cómo no' 'mándalo así no más' 'dale no más' 'déjalo así y mándalo'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'mensajes: enviado y comprobado' 1 40; echo "es un sí, «$x»: salió $(salio)"; limpia
