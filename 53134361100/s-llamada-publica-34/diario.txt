@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:56:31 oído propio suelta el micrófono: pausa
+01/01 11:56:34 oído propio suelta el micrófono: llamada
+01/01 11:56:39 oído propio suelta el micrófono: pausa
+01/01 11:56:45 oído propio suelta el micrófono: llamada
+01/01 11:56:47 oído propio suelta el micrófono: pausa
+01/01 11:56:50 oído propio abre el micrófono
+01/01 11:57:08 oído propio suelta el micrófono: llamada
+01/01 11:57:08 oído propio suelta el micrófono: llamada
+01/01 11:57:10 oído propio suelta el micrófono: pausa
+01/01 11:57:18 oído propio suelta el micrófono: llamada
+01/01 11:57:19 oído propio suelta el micrófono: pausa
+01/01 11:57:31 oído propio suelta el micrófono: llamada
+01/01 11:57:32 oído propio abre el micrófono
+01/01 11:57:33 oído propio suelta el micrófono: pausa
+01/01 11:57:33 oído propio suelta el micrófono: pausa
+01/01 11:57:36 oído propio abre el micrófono
+01/01 11:57:52 oído propio suelta el micrófono: llamada
+01/01 11:57:53 oído propio suelta el micrófono: llamada
+01/01 11:57:54 oído propio abre el micrófono
+01/01 11:58:06 oído propio suelta el micrófono: llamada
+01/01 11:58:06 oído propio suelta el micrófono: llamada
+01/01 11:58:08 oído propio abre el micrófono
+01/01 11:58:22 oído propio suelta el micrófono: llamada
+01/01 11:58:22 oído propio suelta el micrófono: llamada
+01/01 11:58:24 oído propio suelta el micrófono: pausa
+01/01 11:58:25 oído propio abre el micrófono
+01/01 11:58:39 oído propio suelta el micrófono: llamada
+01/01 11:58:39 oído propio suelta el micrófono: llamada
+01/01 11:58:41 oído propio suelta el micrófono: pausa
+01/01 11:58:43 oído propio abre el micrófono
+01/01 11:58:57 oído propio suelta el micrófono: llamada
+01/01 11:58:57 oído propio suelta el micrófono: llamada
+01/01 11:58:59 oído propio suelta el micrófono: pausa
+01/01 11:59:04 oído propio abre el micrófono
+01/01 11:59:20 oído propio suelta el micrófono: llamada
+01/01 11:59:20 oído propio suelta el micrófono: llamada
+01/01 11:59:21 oído propio suelta el micrófono: pausa
+01/01 11:59:29 oído propio suelta el micrófono: llamada
+01/01 11:59:30 oído propio suelta el micrófono: pausa
+01/01 11:59:32 oído propio suelta el micrófono: otra app graba
+01/01 11:59:35 oído propio abre el micrófono
+01/01 12:00:06 oído propio suelta el micrófono: llamada
+01/01 12:00:06 oído propio suelta el micrófono: llamada
+01/01 12:00:14 oído propio abre el micrófono
+01/01 12:00:31 oído propio suelta el micrófono: llamada
+01/01 12:00:31 oído propio suelta el micrófono: llamada
+01/01 12:00:33 oído propio suelta el micrófono: pausa
+01/01 12:00:37 oído propio suelta el micrófono: llamada
+01/01 12:00:38 oído propio suelta el micrófono: pausa
+01/01 12:00:39 oído propio suelta el micrófono: llamada
+01/01 12:00:46 oído propio abre el micrófono
+01/01 12:01:12 oído propio suelta el micrófono: otra app graba
+01/01 12:01:12 oído propio suelta el micrófono: otra app graba
+01/01 12:01:19 oído propio abre el micrófono
+01/01 12:01:19 oído propio suelta el micrófono: otra app graba
+01/01 12:01:19 oído propio: 2 aperturas cortas seguidas; espera 5 s con el micrófono libre antes de volver
+01/01 12:01:19 oído propio suelta el micrófono: otra app graba
+01/01 12:01:30 oído propio abre el micrófono
+01/01 12:01:44 oído propio suelta el micrófono: pausa
+01/01 12:01:44 oído propio suelta el micrófono: pausa
+01/01 12:01:49 oído propio abre el micrófono
+01/01 12:01:51 oído propio suelta el micrófono: pausa
+01/01 12:01:51 oído propio suelta el micrófono: pausa
+01/01 12:01:53 oído propio abre el micrófono
+01/01 12:02:16 oído propio suelta el micrófono: llamada
+01/01 12:02:16 oído propio suelta el micrófono: llamada
+01/01 12:02:17 oído propio suelta el micrófono: pausa
+01/01 12:02:22 oído propio suelta el micrófono: llamada
+01/01 12:02:23 oído propio suelta el micrófono: pausa
+01/01 12:02:26 oído propio abre el micrófono
+01/01 12:02:50 oído propio suelta el micrófono: llamada
+01/01 12:02:50 oído propio suelta el micrófono: llamada
+01/01 12:02:52 oído propio suelta el micrófono: pausa
+01/01 12:02:56 oído propio suelta el micrófono: llamada
+01/01 12:02:57 oído propio suelta el micrófono: pausa
+01/01 12:03:00 oído propio abre el micrófono
+01/01 12:03:22 oído propio suelta el micrófono: llamada
+01/01 12:03:22 oído propio suelta el micrófono: llamada
+01/01 12:03:23 oído propio suelta el micrófono: pausa
+01/01 12:03:29 oído propio abre el micrófono</string>
+</map>

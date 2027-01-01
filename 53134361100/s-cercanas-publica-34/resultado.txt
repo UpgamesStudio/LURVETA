@@ -1,0 +1,16 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 2197
+oyendo: True
+  DESPERTÓ SOLA q004d supertonic#6-grave cercanas «Oye, Alexandra, ven un momento.» -400
+  DESPERTÓ SOLA q007a supertonic#6-lenta cercanas «Hola, Alexander, ¿cómo vas?» -525
+  DESPERTÓ SOLA q010a supertonic#9 cercanas «Nitza, ¿qué hora es?» 182
+  DESPERTÓ SOLA q010b coqui-es-css10-grave cercanas «Nitza, ¿qué hora es?» 719
+  DESPERTÓ SOLA q010c supertonic#0-aguda cercanas «Nitza, ¿qué hora es?» 1001
+cercanas: 60 audios, despertó 5
+procesador usado por Nexa: 58 s en 347 s
+memoria: TOTAL 220884 178164 21136 0 389604 758371 705237 49127
+de su registro: ['    <string name="oido_diario">01/01 11:53:45 oído por texto: este celular puede (oido_texto_rapido)', '01/01 11:53:46 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0

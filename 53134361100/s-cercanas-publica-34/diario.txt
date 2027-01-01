@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:53:45 oído por texto: este celular puede (oido_texto_rapido)
+01/01 11:53:45 empieza el oído propio
+01/01 11:53:46 oído por texto: Whisper listo
+01/01 11:53:46 oído propio abre el micrófono
+01/01 11:54:46 oído propio oyendo · nivel medio 185 · abrió el micrófono 1 veces en la última hora
+01/01 11:55:46 oído propio oyendo · nivel medio 631 · abrió el micrófono 1 veces en la última hora
+01/01 11:55:56 oído propio: oyó nexa
+01/01 11:55:57 oído propio suelta el micrófono: pausa
+01/01 11:56:05 oído propio abre el micrófono
+01/01 11:56:05 oído propio suelta el micrófono: pausa
+01/01 11:56:05 oído propio suelta el micrófono: pausa
+01/01 11:56:10 oído propio abre el micrófono
+01/01 11:56:11 oído propio suelta el micrófono: pausa
+01/01 11:56:11 oído propio suelta el micrófono: pausa
+01/01 11:56:15 oído propio suelta el micrófono: pausa
+01/01 11:56:23 oído propio suelta el micrófono: otra app graba
+01/01 11:56:24 oído propio abre el micrófono
+01/01 11:56:55 oído propio: oyó nexa
+01/01 11:56:56 oído propio suelta el micrófono: pausa
+01/01 11:57:02 oído propio suelta el micrófono: pausa
+01/01 11:57:09 oído propio abre el micrófono
+01/01 11:58:01 oído propio: oyó nexa
+01/01 11:58:02 oído propio suelta el micrófono: pausa
+01/01 11:58:07 oído propio suelta el micrófono: pausa
+01/01 11:58:14 oído propio abre el micrófono
+01/01 11:58:18 oído propio: oyó nexa
+01/01 11:58:19 oído propio suelta el micrófono: pausa
+01/01 11:58:24 oído propio abre el micrófono
+01/01 11:58:24 oído propio suelta el micrófono: pausa
+01/01 11:58:25 oído propio suelta el micrófono: pausa
+01/01 11:58:31 oído propio abre el micrófono
+01/01 11:58:35 oído propio: oyó nexa
+01/01 11:58:37 oído propio suelta el micrófono: pausa
+01/01 11:58:42 oído propio suelta el micrófono: pausa
+01/01 11:58:49 oído propio abre el micrófono
+01/01 11:59:49 oído propio oyendo · nivel medio 438 · abrió el micrófono 9 veces en la última hora</string>
+</map>

@@ -1,0 +1,84 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+app que llama: All files should be loaded. Notifying the device.
+abre: Status: ok TotalTime: 3014
+oyendo: True
+ventanas de Nexa antes: ['com.lurveta.nexa.app', 'com.lurveta.nexa.app', 'com.lurveta.nexa.app/com.lurveta.nexa.MainActivity']
+== desbloqueado, rechazar con el dedo
+  a-desbloqueado: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN la rechaza
+BIEN desbloqueado: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN desbloqueado: Nexa vuelve a oír
+== en otra app
+  b-otra-app: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN la rechaza
+BIEN en otra app: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN en otra app: Nexa vuelve a oír
+== la misma persona insiste tres veces seguidas
+  c-insiste-0: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+  c-insiste-1: mCallState=1
+Failed to write while dumping service telephony.registry: Broken pipe
+  c-insiste-2: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN insiste tres veces: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN insiste tres veces: Nexa vuelve a oír
+== contestar «no» con la voz
+   mCallState=1
+Failed to write while dumping service telephony.registry: Broken pipe
+  la voz no alcanzó a rechazarla (el dictado de este Android puede no traer español)
+  d-voz: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN contestar no con la voz: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestar no con la voz: Nexa vuelve a oír
+== el que llama cuelga
+  cuelga a los 0.5 s: a los 5 s sobra []
+  cuelga a los 1 s: a los 5 s sobra []
+  cuelga a los 1.5 s: a los 5 s sobra []
+  cuelga a los 3 s: a los 5 s sobra []
+  cuelga a los 6 s: a los 5 s sobra []
+  cuelga a los 12 s: a los 5 s sobra []
+BIEN el que llama cuelga: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN el que llama cuelga: Nexa vuelve a oír
+== contestada a mano apenas entra
+   mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe micrófono: []
+BIEN quedó contestada
+BIEN durante la llamada Nexa no graba
+  ventanas ['com.lurveta.nexa.app', 'com.lurveta.nexa.app', 'com.lurveta.nexa.app/com.lurveta.nexa.MainActivity']
+BIEN contestada a mano: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestada a mano: Nexa vuelve a oír
+== contestada con el botón de Nexa
+   mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN la contesta
+BIEN durante la llamada Nexa no graba
+BIEN contestada con Nexa: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestada con Nexa: Nexa vuelve a oír
+== llamada de WhatsApp (app de mentira)
+MAL  WhatsApp: la rechaza
+BIEN WhatsApp rechazada: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN WhatsApp rechazada: Nexa vuelve a oír
+BIEN WhatsApp, cuelga el que llama: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN WhatsApp, cuelga el que llama: Nexa vuelve a oír
+== bloqueado
+  j-bloqueado-apagada: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN bloqueado, pantalla apagada: la rechaza
+BIEN bloqueado, pantalla apagada: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+  oye bloqueado: True
+  j-bloqueado-encendida: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN bloqueado, pantalla encendida: la rechaza
+BIEN bloqueado, pantalla encendida: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+  oye bloqueado: True
+BIEN bloqueado, perdida: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN al desbloquear no hay nada pegado (sobra [])
+BIEN al desbloquear, Nexa oye
+== después de todo, la llaman por su nombre
+  (sin audios de llamada en esta corrida)
+BIEN caídas de Nexa: 0

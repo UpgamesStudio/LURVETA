@@ -1,0 +1,14 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2381
+oyendo: True
+  DESPERTÓ SOLA q004d supertonic#6-grave cercanas «Oye, Alexandra, ven un momento.» -597
+  DESPERTÓ SOLA q010a supertonic#9 cercanas «Nitza, ¿qué hora es?» 54
+  DESPERTÓ SOLA q010c supertonic#0-aguda cercanas «Nitza, ¿qué hora es?» -80
+cercanas: 60 audios, despertó 3
+procesador usado por Nexa: 30 s en 317 s
+memoria: TOTAL 221051 177908 21380 0 390108 728854 705386 19202
+de su registro: ['    <string name="oido_diario">01/01 11:52:18 oído por texto: este celular puede (oido_texto_rapido)', '01/01 11:52:19 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0
