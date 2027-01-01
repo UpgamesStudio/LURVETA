@@ -1,22 +1,15 @@
-# Solo pruebas: qué trae cada APK por dentro (bibliotecas, alineación, permisos). No compila ni publica.
-name: Nexa · pruebas, por dentro
+# Solo pruebas: la página de la app en un navegador, la de ahora y la de antes. No compila, no publica y no se une a nada.
+name: Nexa · pruebas, la página
 on: { push: { branches: ['claude/nexa-pruebas-v3'] } }
-permissions: { contents: read, actions: read }
+permissions: { contents: write }
 jobs:
-  mira:
+  pagina:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
-        run: |
-          cd "$RUNNER_TEMP"; for x in "53124380854 Nexa-apk np" "53124380854 Nexa-publica-apk nu" "52035943103 Nexa-apk vp" "52035943197 Nexa-publica-apk vu" "53126277268 Nexa-apk mp" "53126277268 Nexa-publica-apk mu"; do set -- $x; gh run download $1 -R $R -n $2 -D $3; mv $3/*.apk $3.apk; echo "@ $3 $(sha256sum $3.apk | cut -d' ' -f1) $(stat -c %s $3.apk)"; done
-          T="$(ls -d "$ANDROID_HOME"/build-tools/3* | sort -V | tail -1)"
-          for a in np nu vu; do mkdir u-$a; unzip -q -o $a.apk 'lib/*' -d u-$a; for f in $(cd u-$a; find lib -name '*.so' | sort); do echo "@ $a $f $(readelf -lW u-$a/$f | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')"; done; done
-          for a in np nu; do "$T/zipalign" -c -P 16 -v 4 $a.apk | grep -E "\.so|Verif" | head -40 | sed "s/^/@ $a /"; done
-          for a in np nu vp vu; do "$T/aapt2" dump permissions $a.apk | sort > $a.perm; done; echo "@ permisos nuevos (la de él):"; diff vp.perm np.perm | sed 's/^/@ /' || true; echo "@ permisos nuevos (pública):"; diff vu.perm nu.perm | sed 's/^/@ /' || true
-          python3 - <<'P'
-          import zipfile
-          for a, b in (("np","vp"),("nu","vu"),("np","mp"),("nu","mu")):
-              A, B = [{i.filename: i.CRC for i in zipfile.ZipFile(x + ".apk").infolist()} for x in (a, b)]; print("@", a, "contra", b, "distintos:", [k for k in sorted(set(A) | set(B)) if A.get(k) != B.get(k)][:60])
-          P
-          for a in np nu; do "$T/apksigner" verify --print-certs $a.apk | grep -m1 "SHA-256 digest" | sed "s/^/@ $a /"; done
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: |
+          D="$RUNNER_TEMP/p"; mkdir -p "$D/s"
+          for p in "nueva cff253b76662a1d9e6ca0638c1ddf273afdd484c" "vieja b18ee6600c798081a54eade13d426c2fee4d81b9"; do set -- $p; git fetch -q --depth 1 origin "$2"; mkdir -p "$D/$1"; git archive FETCH_HEAD apps/nexa-android/www | tar x -C "$D/$1"; (cd "$D/$1/apps/nexa-android/www" && python3 -m http.server "$([ $1 = nueva ] && echo 8101 || echo 8102)" > /dev/null 2>&1 &) ; done; sleep 2
+          for p in "nueva 8101" "vieja 8102"; do set -- $p; for t in "412,915" "360,640"; do google-chrome --headless=new --no-sandbox --hide-scrollbars --force-dark-mode --lang=es-CO --window-size=$t --virtual-time-budget=9000 --enable-logging=stderr --v=0 --screenshot="$D/s/$1-${t/,/x}.png" "http://localhost:$2/index.html" 2>&1 | grep -E "CONSOLE|written" | cut -c1-260 | sed "s/^/@ $1 $t /"; done; done
+          G="$RUNNER_TEMP/ram"; B=capturas-nexa-pruebas-v1; git clone -q --depth 1 --branch $B "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$G"; mkdir -p "$G/$GITHUB_RUN_ID"; cp "$D"/s/*.png "$G/$GITHUB_RUN_ID/"; cd "$G"; git config user.name pruebas; git config user.email pruebas@users.noreply.github.com; git add -A; git commit -qm "Pruebas de la 0.7.2: la página"; for i in 1 2 3 4; do git push -q origin HEAD:$B && break; git pull -q --rebase origin $B; done
