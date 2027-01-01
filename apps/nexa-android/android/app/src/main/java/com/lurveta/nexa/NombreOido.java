@@ -31,19 +31,26 @@ final class NombreOido {
             if (d >= 0.5f && v >= 0.1f) firmes2++;
             if (d >= 0.9f && v >= 0.3f) claros2++;
             if (d >= 0.93f && v >= 0.5f) clarisimos++;
+            if (d >= 0.85f && v >= 0.5f) fuertes++;
         }
         /** ¿Vale la pena que Whisper escuche el trozo? Si el detector apenas dudó, no: así gasta menos batería. */
         boolean vale(int mirada) { return (mirada == 1 ? firmes1 : firmes2) >= 3; }
         /** ¿Estuvo clarísimo? Hace falta cuando el nombre no va al empezar: «le dije a Nexa que…» es hablar de ella, no llamarla. */
         boolean clara(int mirada) { return (mirada == 1 ? claros1 : claros2) >= 5; }
-        /** ¿Tan claro que no hace falta el texto? Solo con el cuarto en calma y cinco trozos clarísimos: contesta enseguida. */
+        /**
+         * ¿Tan claro que el texto ya no tiene que decir su nombre? Solo con el cuarto en calma y cinco trozos clarísimos. El texto sí se mira,
+         * por si dice otra palabra: hay quien dice «un examen» igual que «Nexa».
+         */
         boolean sola() { return calma && clarisimos >= 5; }
         /** Clarísimo casi todo el rato: fue su nombre aunque Whisper lo escriba mal («¿Qué dorra?» por «Hey, Nexa»), si no es una frase de verdad. */
         boolean segura() { return clarisimos >= (calma || calmaAntes ? 7 : 9); }
+        /** ¿Dos trozos fuertes? Con el cuarto en calma, lo que el detector solo ya daba por bueno. */
+        boolean dos() { return fuertes >= 2; }
+        private int fuertes;
         private boolean calma, calmaAntes;
         boolean calma() { return calma; }
         /** Empieza una sospecha. enCalma: justo antes del nombre hubo una pausa y el cuarto estaba callado. antes: lo estaba segundo y medio antes. */
-        void reiniciar(boolean enCalma, boolean antes) { calma = enCalma; calmaAntes = antes; firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
+        void reiniciar(boolean enCalma, boolean antes) { calma = enCalma; calmaAntes = antes; firmes1 = claros1 = firmes2 = claros2 = clarisimos = fuertes = 0; }
     }
 
     static boolean despierta(String texto, boolean clara) { return llama(texto) && !EXAMEN.matcher(Codigos.llano(texto)).find() && (clara || empieza(texto)); }
@@ -61,7 +68,9 @@ final class NombreOido {
     private static final java.util.regex.Pattern OTRA = java.util.regex.Pattern.compile("(?<![a-z0-9])(?:exam|anex|conex|nexo|exag|exac|texa|inexac|alex[^a]|mexic)");
     /** «El examen es…» a veces lo escribe «Alexa, menes…». */
     private static final java.util.regex.Pattern EXAMEN = java.util.regex.Pattern.compile("lexa[^a-z0-9]+(?:menes[a-z]*|mini[sz][a-z]*|mini|mene?|min|men[ai][sz]?|mi nes)(?![a-z0-9])");
-    static boolean otra(String texto) { String t = Codigos.llano(texto); return OTRA.matcher(t).find() || EXAMEN.matcher(t).find(); }
+    /** «Un examen» y «el anexo», aunque salgan partidos («Un ex-saren»): a ella nadie la llama con un artículo delante. */
+    private static final java.util.regex.Pattern ARTICULO = java.util.regex.Pattern.compile("^[^a-z0-9]*(?:(?:un|unos|del|al) +(?:h?ex|e[ck]s|anex)|(?:el|los) +anex)");
+    static boolean otra(String texto) { String t = Codigos.llano(texto); return OTRA.matcher(t).find() || EXAMEN.matcher(t).find() || ARTICULO.matcher(t).find(); }
 
     /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla (los últimos son cómo escribe Whisper «hola», «oiga» y «oye»). */
     static boolean empieza(String texto) {
