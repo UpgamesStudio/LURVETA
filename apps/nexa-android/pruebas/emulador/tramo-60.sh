@@ -6,8 +6,15 @@ veces() { $ADB logcat -d -s ManosNexa | grep -c "$1"; }
 lurveta() { curl -s -H "Authorization: Bearer prueba" "http://localhost:8787/prueba/avisos-lurveta?$1" > /dev/null; }
 mira() { gancho "--es lurveta_sondeo 1" "${1:-6}"; }
 calla() { gancho "--es oido 'gracias'" 3; }
-silencio() { $ADB shell cmd audio set-ringer-mode SILENT > /dev/null 2>&1; sleep 1; }
-sonido() { $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; sleep 1; }
+# El Android de prueba no siempre hace caso a la primera: se mira cómo quedó el timbre y, si sigue sonando, se baja su volumen y se pone «no molestar»
+timbre() { $ADB shell dumpsys audio | grep -m1 -i 'mode (external)' | sed 's/.*= *//' | tr -d '\r '; }
+silencio() {
+  $ADB shell cmd audio set-ringer-mode SILENT > /dev/null 2>&1; sleep 1
+  case "$(timbre)" in *SILENT*|*VIBRATE*) ;; *) $ADB shell cmd media_session volume --stream 2 --set 0 > /dev/null 2>&1; sleep 1 ;; esac
+  case "$(timbre)" in *SILENT*|*VIBRATE*) ;; *) $ADB shell cmd notification set_dnd on > /dev/null 2>&1; sleep 1 ;; esac
+  echo "timbre: $(timbre), no molestar $($ADB shell settings get global zen_mode | tr -d '\r')"
+}
+sonido() { $ADB shell cmd notification set_dnd off > /dev/null 2>&1; $ADB shell cmd media_session volume --stream 2 --set 5 > /dev/null 2>&1; $ADB shell cmd audio set-ringer-mode NORMAL > /dev/null 2>&1; sleep 1; }
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell input keyevent 3; sleep 2; $ADB logcat -c || true
 echo "=== AVISOS QUE ESPERAN ==="
 decir 'nexa avisame si me comentan en lurveta' 1; espera_n 'panel: dice «Listo, te digo en voz alta' 1 25; calla; mira 3; $ADB logcat -c || true

@@ -88,6 +88,7 @@ espera_encendido() {
   local i; for i in $(seq 1 40); do gancho "--es oido_prueba 1" 1; $ADB logcat -d -s ManosNexa | grep -q 'llega por adb=true' && break; done
 }
 apagado_hasta() {
+  gancho "--es oido_prueba 2" 1      # que arranque ya en modo de prueba: lo que diga apenas encienda también queda en el registro
   $ADB shell "stop; sleep 4; setprop sys.boot_completed 0; logcat -c; date $1 > /dev/null; start"; sleep 15; espera_encendido
   echo "encendió: $($ADB shell date '+%Y-%m-%d_%H:%M:%S' | tr -d '\r'), accesibilidad: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
 }

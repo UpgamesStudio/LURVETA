@@ -97,6 +97,9 @@ public class CallarPrueba {
         for (String f : new String[] { "espera a mi mamá", "sí", "no", "espérame en la casa", "para mamita" }) ok(!Callar.espera(f), "«" + f + "» no es solo esperar");
         ok(!Callar.para("así no más") && !Callar.afirma("así no más"), "«así no más» suelto se pregunta");
         ok(!Callar.cancelaDictado("ya no importa"), "dictando, «ya no importa» es el mensaje");
+        // En plena cuenta atrás: frenar no es mandarla a callar. «Espera» se confirma y sigue oyendo; «cállate» la calla
+        for (String f : new String[] { "espera", "no, espera", "cancela", "nexa cancela", "para", "no lo mandes", "mejor no", "no, gracias", "olvídalo", "déjalo así", "detente", "apaga eso no", "ya no importa" }) ok(!Callar.soloCalla(f), "«" + f + "» frena, no la calla");
+        for (String f : new String[] { "cállate", "nexa, cállate", "silencio", "ya basta", "no hables más", "para de hablar", "apágate", "no, cállate" }) ok(Callar.soloCalla(f), "«" + f + "» la calla");
         System.out.println("CALLAR: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
     }

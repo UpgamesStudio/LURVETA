@@ -66,7 +66,15 @@ final class VozPropia {
         String[] w = frase == null ? new String[0] : EcoAyuda.palabras(frase); if (w.length == 0) return; ultima = frase; visto = "";
         Frase f = new Frase(); f.w = w; f.suena = true; f.hasta = ahora + 1500 + frase.length() * 85L + VENTANA; dichas.addLast(f); while (dichas.size() > 4) dichas.removeFirst();
     }
-    static synchronized void callo(long ahora) { EcoAyuda.callo(ahora); for (Frase f : dichas) if (f.suena) { f.suena = false; f.hasta = ahora + VENTANA; } }
+    private static long calloEn;
+    /**
+     * ¿Empezó a hablar la persona, y no la cola de la voz de Nexa? Su eco llega apenas calla; quien contesta empieza después. Así «la pantalla» contesta
+     * «¿Miro por la cámara o la pantalla?» a la primera. Lo que llamaría, mandaría o contaría como un «sí» no se cree por esto: sigue pidiéndose dos veces.
+     */
+    static boolean contesto(String oido, long empezo, long callo) { return empezo > 0 && empezo - callo >= EMPIEZA_TRAS && !pesa(oido); }
+    static synchronized boolean contesto(String oido, long empezo) { return calloEn > 0 && contesto(oido, empezo, calloEn); }
+    static final long EMPIEZA_TRAS = 700;
+    static synchronized void callo(long ahora) { calloEn = ahora; EcoAyuda.callo(ahora); for (Frase f : dichas) if (f.suena) { f.suena = false; f.hasta = ahora + VENTANA; } }
     static synchronized void olvida() { dichas.clear(); ultima = visto = ""; EcoAyuda.olvida(); }
 
     /**

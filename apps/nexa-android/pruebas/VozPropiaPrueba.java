@@ -60,6 +60,10 @@ public final class VozPropiaPrueba {
         // Lo que la persona repite porque Nexa se lo enseñó, y lo que pide de verdad
         for (String[] x : new String[][] { { "Di «la última foto».", "la última foto" }, { "Di «envíalo».", "envíalo" }, { "Di «léemelo».", "léemelo" }, { "Di «sí, apágalo».", "sí, apágalo" } }) { VozPropia.olvida(); VozPropia.dijo(VozPropia.segura(x[0]), 0); VozPropia.callo(100); ok("repetir «" + x[1] + "» funciona", !VozPropia.es(x[1], 3000)); }
         for (String t : new String[] { "ayuda, me caí", "ayuda", "nexa, ayuda", "auxilio", "llama a la ambulancia", "no puedo respirar" }) { VozPropia.olvida(); VozPropia.dijo(VozPropia.segura("Listo, no marco. Si necesitas ayuda, di: nexa, ayuda."), 0); VozPropia.callo(100); ok("«" + t + "» encima de su voz pasa", !VozPropia.es(t, 200) && !VozPropia.colaDeAyuda(t, 200) && !EcoAyuda.pideAyuda(t, 200)); }
+        // «¿A o B?»: la segunda opción es el final de la pregunta. Dicha después de que Nexa calló es la respuesta, a la primera; pegada a su voz es el eco
+        for (String t : new String[] { "la pantalla", "por Business", "de la noche", "de usted", "los dos", "cada mes", "todo", "después" }) {
+            VozPropia.olvida(); VozPropia.callo(5000); ok("«" + t + "» contesta a la primera", VozPropia.contesto(t, 5900) && VozPropia.contesto(t, 5700)); ok("«" + t + "» pegado a su voz puede ser el eco", !VozPropia.contesto(t, 5300) && !VozPropia.contesto(t, 0)); }
+        for (String t : new String[] { "sí", "envíalo", "llama a mamá", "mándalo", "apágalo" }) { VozPropia.callo(5000); ok("«" + t + "» no se cree solo por el momento", !VozPropia.contesto(t, 9000)); }
         System.out.println("Su voz, frase por frase: " + frases + " frases · " + bien + " bien · " + mal + " mal"); if (mal > 0 || frases < 1500) System.exit(1);
     }
 }

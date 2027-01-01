@@ -13,14 +13,14 @@ echo "=== 0.7 TUS ENCARGOS ==="
 casa 'casa=no'
 decir 'nexa buscame tres portatiles baratos y me avisas' 1
 espera_n 'panel: dice «Todavía no puedo seguir con el celular apagado' 1 25
-gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Lurveta es una plataforma' 1 25; gancho "--es oido 'gracias'" 4
+gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Lurveta es una plataforma' 1 25; sleep 2; gancho "--es oido 'gracias'" 4
 marca 'SIN LA CASA' "$P" 30; $ADB logcat -c || true
 
 # 2. Con un plan que no los trae: lo dice una vez y lo busca ya, gratis
 casa 'casa=gratis'
 decir 'nexa buscame tres portatiles baratos y me avisas' 1
 espera_n 'panel: dice «Eso es un encargo largo' 1 25; sleep 1; foto e21-05-plan
-gancho "--es oido 'búscalo ahora'" 1; espera_n 'panel: dice «Lurveta es una plataforma' 1 25; gancho "--es oido 'gracias'" 4
+gancho "--es oido 'búscalo ahora'" 1; espera_n 'panel: dice «Lurveta es una plataforma' 1 25; sleep 2; gancho "--es oido 'gracias'" 4
 marca 'SIN PLAN' "$P" 30; $ADB logcat -c || true
 
 # 3. Con Avanzado: lo repite, lo corrige hablando y lo empieza. Un «no» no deja nada

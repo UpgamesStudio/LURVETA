@@ -138,6 +138,10 @@ final class Callar {
     }
 
     private static final Pattern P_ESPERA = Pattern.compile("(?:(?:no|ay|uy|nexa|por favor|porfa|ya|mejor) )*(?:esper\\w*|aguant\\w*|un (?:momento|momentico|segundo|segundito)|momento|momentico|tantico|para|pare|detente|detengase)(?: (?:un|una|momento|momentico|segundo|segundito|tantico|poquito|ahi|ya|por favor|porfa|nexa|todavia|no))*");
+    private static final Pattern P_SOLO_CALLA = Pattern.compile("\\b(?:callate|callese|callense|calla|cayate|callete|callada|silencio|silenciate|shh*|chito|basta|apagate|apaguese|pagate|desconectate|duermete|descansa|cierrate|vete|fuera|largate|no (?:me )?hables|no escuches|deja de (?:hablar|escuchar|oir|molestar)|par[ae] de hablar)\\b");
+    /** ¿Le pide que se calle, y no solo que no haga algo? «Cállate» calla; «espera» o «cancela» frenan lo que iba a hacer. */
+    static boolean soloCalla(String dicho) { return P_SOLO_CALLA.matcher(Parecido.llano(dicho)).find(); }
+
     /** «Espera» o «un momento» solos: contestando una pregunta de sí o no, es que todavía no. */
     static boolean espera(String dicho) { return P_ESPERA.matcher(Parecido.llano(dicho)).matches(); }
 
