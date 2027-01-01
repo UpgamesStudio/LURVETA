@@ -1,0 +1,319 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:48 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMMylQUVcrgK70SplhDbcfnVPA3juC5aMO+kGyODoXsLY3DisTvzbRJ/RY2MQ0RZ3ag3M4qlYJ7lHl/1xEOO3Kye6iU7L6s0JhoG+ewrj3YrTHmZ14VgzeM9lpa3J9a8t8HMDHcwGYJZEg4PVQfRcClWhVW4CB2ZQdcz9q1z4lJGwRa/nFgGya4xEBCfHXfkLn8Tr/xY6YWr0lFidE5UGjvcuFVC5vjkadLmkVSTb8bf5VVCavziAHpQt/nzRm82lTG7zNgeonQdAb4LjJHJ/sOQAUQEFm4WqWrC00kVyubyV5BjJ/JIU72Cl9kEXpvVGQvCwNiG8gFX2nNr8g9RZfqCejux47YO7+1CnfErExouZN9IINW0hmlQrw0a9ocW6zjFmPY7xx4F5mRTkyeFfDuFbNEI3z1/UFKgnSORuKKvDsVIycWwgBOjv2V3a37wvkd24ydCaRmawymbD+q7HOt7cmwPsUUy+0Nty7ammwzEj9AJxZpFh8Tw/K4W77+FiarMYnWOSA1mBIiBkLVKiaKFE+X2v0a/8ElHz8HtTDEwH++GZ6R6sL/3V+LkLJ2xBtxtJ0Ewxx0K00cpcD7GLtGA68beA8W6JwygvIeLEhG9CITNRfnBoak1Qod5hbHXMYE1ClE7ShRlEZ12RPMElmqmucNyiHRVxBQ9YccpWjhEHGjHLwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f9c33001000 as it is in the protected range from 0x7f9b93000000 to 0x7f9c33200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38315 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.wellbeing][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ 01 «póngame una alarma pa las seis y media de la mañana»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=null
+  paso: Puse una alarma para las 6:30 de la mañana
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 1 en 422 ms
+  panel: dice «Puse una alarma para las 6:30 de la mañana.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_6:30_AM
+@@ fin 01
+cima:  linterna: 0
+@@ 02 «despiérteme mañana a las cinco»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_6:30_AM
+  paso: Puse una alarma para las 5:00 de la madrugada
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 2 en 1787 ms
+  panel: dice «Puse una alarma para las 5:00 de la madrugada.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 02
+cima:  linterna: 0
+@@ 03 «recuérdeme sacar la basura a las ocho de la noche»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  recordatorios: guardado uno, suena en 7677 s
+  paso: (recordatorio: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 3 en 1316 ms
+  panel: dice «Listo. Hoy a las 8:00 de la noche te recuerdo: sacar la basura.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Fri_8:00_PM
+@@ fin 03
+cima:  linterna: 0
+@@ 04 «dígale a mamita que ya voy pa la casa»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+  panel: dice «A Mamita, por WhatsApp: «Ya voy pa la casa». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya voy pa la casa»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Mamita por WhatsApp: «Ya voy pa la casa»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 4 en 21121 ms
+  panel: dice «Le envié a Mamita por WhatsApp: «Ya voy pa la casa» Dime.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 04
+cima:  linterna: 0
+@@ 05 «mándale un mensaje a Nati que diga llego en diez minutos»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+  panel: dice «A Nati, por WhatsApp: «Llego en diez minutos». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  prueba: WAFALSO ENVIADO mensaje a Nati: «Llego en diez minutos»
+  mensajes: enviado y comprobado (1 de 1)
+  paso: Le envié a Nati por WhatsApp: «Llego en diez minutos»
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 5 en 21100 ms
+  panel: dice «Le envié a Nati por WhatsApp: «Llego en diez minutos» Dime.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 05
+cima:  linterna: 0
+@@ 06 «márcale a mamita»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  panel: dice «Llamo a Mamita.»
+  paso: Estoy llamando a Mamita
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 6 en 6449 ms
+despues: vol=7 brillo=100 wifi=1 llamada=si alarma=Sat_5:00_AM
+@@ fin 06
+cima:  linterna: 0
+@@ 07 «ábrame el whatsapp»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: No encontré una app ni un sitio que se llame «whatsapp»
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 7 en 1857 ms
+  panel: dice «No encontré una app ni un sitio que se llame «whatsapp» Dime.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 07
+cima:  linterna: 0
+@@ 08 «métete a los ajustes»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Abrí Settings
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 8 en 8197 ms
+  panel: dice «Abrí Settings.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 08
+cima:  linterna: 0
+@@ 09 «súbale al volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Subí el volumen al 60 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 9 en 140 ms
+  panel: dice «Subí el volumen al 60 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=9 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 09
+cima:  linterna: 0
+@@ 10 «bájele al volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Bajé el volumen al 33 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 10 en 146 ms
+  panel: dice «Bajé el volumen al 33 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=5 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 10
+cima:  linterna: 0
+@@ 11 «bájele todo el volumen»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Dejé la música en silencio
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 11 en 151 ms
+  panel: dice «Dejé la música en silencio.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=0 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 11
+cima:  linterna: 0
+@@ 12 «ponga el celular en silencio»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Dejé la música en silencio
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 12 en 146 ms
+  panel: dice «Dejé la música en silencio.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=0 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 12
+cima:  linterna: 0
+@@ 13 «prenda la linterna»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Este teléfono no tiene linterna
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 13 en 144 ms
+  panel: dice «Este teléfono no tiene linterna.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 13
+cima:  linterna: 0
+@@ 14 «apague la linterna»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Este teléfono no tiene linterna
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 14 en 134 ms
+  panel: dice «Este teléfono no tiene linterna.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 14
+cima:  linterna: 0
+@@ 15 «qué hora es»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Son las 5:54 de la tarde
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 15 en 176 ms
+  panel: dice «Son las 5:54 de la tarde.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 15
+cima:  linterna: 0
+@@ 16 «a cómo estamos hoy»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Hoy es viernes 1 de enero de 2027
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 198 ms
+  panel: dice «Hoy es viernes 1 de enero de 2027.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 16
+cima:  linterna: 0
+@@ 17 «cuánta pila me queda»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: La batería está al 100 por ciento y se está cargando
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 171 ms
+  panel: dice «La batería está al 100 por ciento y se está cargando.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 17
+cima:  linterna: 0
+@@ 18 «súbale el brillo a la pantalla»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Subí el brillo al 59 por ciento
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 156 ms
+  panel: dice «Subí el brillo al 59 por ciento.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=151 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 18
+cima:  linterna: 0
+@@ 19 «apágueme el wifi»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+  panel: dice «Apago el wifi.»
+  paso: Te abrí los ajustes de wifi, pero no encontré el interruptor. Ese toque queda en ti
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 16 en 16503 ms
+  panel: dice «Te abrí los ajustes de wifi, pero no encontré el interruptor. Ese toque queda en ti.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 19
+cima:  linterna: 0
+@@ 20 «búscame en google dónde queda Girardot»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: Busqué «dónde queda Girardot» en Google
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 962 ms
+  panel: dice «Busqué «dónde queda Girardot» en Google.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 20
+cima:  linterna: 0
+@@ 21 «cómo llego a la terminal de Bogotá»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: ¿Vas caminando, en carro o en bus? Dime cómo.
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 1475 ms
+  panel: dice «¿Vas caminando, en carro o en bus? Dime cómo.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 21
+cima:  linterna: 0
+@@ 22 «qué me escribió Nati»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: No tengo mensajes nuevos de «Nati» en las notificaciones. Para leerlo tengo que abrir el chat y quedará como leído. ¿Lo abro?
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 285 ms
+  panel: dice «No tengo mensajes nuevos de «Nati» en las notificaciones. Para leerlo tengo que abrir el chat y quedará como leído. ¿Lo abro?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 22
+cima:  linterna: 0
+@@ 23 «contéstele que bueno»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: No tengo ningún mensaje pendiente para responder. Dime a quién, por ejemplo: «dile a mamá por WhatsApp que ya voy»
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 16 en 275 ms
+  panel: dice «No tengo ningún mensaje pendiente para responder. Dime a quién, por ejemplo: «dile a mamá por WhatsApp que ya voy» Dime.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 23
+cima:  linterna: 0
+@@ 24 «qué tengo pa hoy»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: (agenda: no se registra)
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 146 ms
+  panel: dice «No tienes nada anotado para hoy.»
+  panel: dice «¿Necesitas algo más?»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 24
+cima:  linterna: 0
+@@ 25 «hágame un favor abra la calculadora»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: No encontré una app ni un sitio que se llame «calculadora»
+  fin ok=false codigo= pasos=1
+  hilo: vuelta 16 en 2709 ms
+  panel: dice «No encontré una app ni un sitio que se llame «calculadora» Dime.»
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 25
+cima:  linterna: 0
+@@ 26 «qué puedes hacer»
+antes: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+  paso: En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, leerte los mensajes de WhatsApp y responder, leerte códigos y notar estafas, recordarte cosas y citas, hacer rutinas, leer billetes y papeles, llamar, contestar llamadas por voz, cambiar brillo y volumen, agrandar l
+  fin ok=true codigo= pasos=1
+  hilo: vuelta 16 en 148 ms
+  panel: dice «En tu celular puedo abrir apps y sitios, buscar en internet, poner música y videos, escribir por WhatsApp, leerte los mensajes de WhatsApp y responder, leerte códigos y notar estafas, recordarte cosas y citas, hacer rutinas, leer billetes y papeles, llamar, contestar llamadas por voz, cambiar brillo y volumen, agr
+despues: vol=7 brillo=100 wifi=1 llamada=no alarma=Sat_5:00_AM
+@@ fin 26
+cima:  linterna: 0
+--- FIN DEL 201 ---
