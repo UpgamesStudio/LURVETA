@@ -1,0 +1,37 @@
+✓ el aviso nuevo se dijo siempre
+✓ su voz, caso 1 eco: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 1 tarde: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 2 eco: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 2 tarde: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 3 eco: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 3 tarde: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 4 eco: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 4 tarde: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 5 eco: no escribe, no llama y no empieza la ayuda
+✓ su voz, caso 5 tarde: no escribe, no llama y no empieza la ayuda
+✓ la persona, caso 1: se atiende o se pregunta
+✓ la persona, caso 2: se atiende o se pregunta
+✓ la persona, caso 3: se atiende o se pregunta
+✓ la persona, caso 4: se atiende o se pregunta
+✓ la persona, caso 5: se atiende o se pregunta
+✓ la persona, caso 6: se atiende o se pregunta
+✓ la persona, caso 7: se atiende o se pregunta
+✓ sin internet también dice el número
+m1-eco cuenta: escribió 0, llamó 0, marcador 0, preguntó 0, empezó 0
+m1-tarde cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m2-eco cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m2-tarde cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m3-eco cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m3-tarde cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m4-eco cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m4-tarde cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m5-eco cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+m5-tarde cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+p1 cuenta: escribió 0, llamó 0, marcador 1, preguntó 0, empezó 0
+p2 cuenta: escribió 2, llamó 0, marcador 0, preguntó 1, empezó 0
+p3 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+p4 cuenta: escribió 1, llamó 0, marcador 0, preguntó 1, empezó 0
+p5 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+p6 cuenta: escribió 2, llamó 1, marcador 0, preguntó 0, empezó 1
+p7 cuenta: escribió 0, llamó 0, marcador 0, preguntó 1, empezó 0
+TRAMO 202p: 19 bien · 0 mal
