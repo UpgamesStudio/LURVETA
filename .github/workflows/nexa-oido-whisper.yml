@@ -15,39 +15,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Cuánto tarda en un procesador ARM como los de los celulares, con 2 hilos: el de siempre y el que usa las instrucciones de 2018 en adelante
+  # El modelo base de Whisper en los tamaños que se comparan. q4_0 y q8_0 usan en ARM las cuentas de producto punto de a cuatro filas
+  modelos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w
+          cmake -S w -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > /dev/null && cmake --build b -j 4 --target whisper-quantize quantize > /dev/null 2>&1 || cmake --build b -j 4 > /dev/null
+          mkdir m; H=https://huggingface.co/ggerganov/whisper.cpp/resolve/main
+          for f in ggml-base-q5_1 ggml-base-q8_0 ggml-tiny-q8_0 ggml-base ggml-small-q5_1; do curl -fsSL --retry 3 -o m/$f.bin $H/$f.bin; done
+          Q="$(find b -type f \( -name whisper-quantize -o -name quantize \) | head -1)"; "$Q" m/ggml-base.bin m/ggml-base-q4_0.bin q4_0 | tail -2; rm m/ggml-base.bin m/ggml-small-q5_1.bin
+          cd m && sha256sum * && ls -l
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: modelos, path: m, compression-level: 0, retention-days: 1 }
+
+  # Cuánto tarda en un procesador ARM como los de los celulares, con 2 hilos
   arm:
-    name: Espera en ARM
+    needs: modelos
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Medir
-        run: |
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: modelos, path: m }
+      - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
-          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w
-          curl -fsSL --retry 3 -o m.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
-          sha256sum m.bin; ls -l m.bin; lscpu | grep -iE 'model name|flags' | head -3
-          cat > CMakeLists.txt <<'X'
-          cmake_minimum_required(VERSION 3.14)
-          project(m C CXX)
-          set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-          set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
-          set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
-          set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-          set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-          set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
-          add_subdirectory(w)
-          add_executable(medir .github/nexa-oido/medir.c)
-          target_link_libraries(medir whisper m)
-          X
-          cmake -S . -B base -DCMAKE_BUILD_TYPE=Release -DGGML_CPU_ARM_ARCH=armv8-a > /dev/null && cmake --build base -j 4 --target medir > /dev/null
-          cmake -S . -B v82 -DCMAKE_BUILD_TYPE=Release -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 > /dev/null && cmake --build v82 -j 4 --target medir > /dev/null
-          for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "nexa, qué hora es" "ayer fuimos al mercado" "va a llover toda la semana" "nexa, llama a mamá"; do
+          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w 2> /dev/null
+          O="-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF"
+          arma() { cmake -S w -B $1 $O -DGGML_CPU_ARM_ARCH=$2 > /dev/null 2>&1 && cmake --build $1 -j 4 > /dev/null; gcc -O2 -o medir-$1 .github/nexa-oido/medir.c -Iw/include -Iw/ggml/include $(find $1 -name libwhisper.a) $(find $1 -name libggml.a) $(find $1 -name libggml-cpu.a) $(find $1 -name libggml-base.a) -lstdc++ -lm -lpthread; }
+          arma base armv8-a; arma v82 armv8.2-a+dotprod+fp16
+          for t in "nexa" "oye nexa" "nexa, abre youtube" "ayer fuimos al mercado"; do
             espeak-ng -v es-419 -w t.wav "$t"; ffmpeg -v error -i t.wav -af "adelay=600,apad" -t 1.8 -ac 1 -ar 16000 -f f32le - >> v.f32; done
-          for b in base v82; do for x in 0 768 512 384 256 192 128; do echo "== $b contexto $x"; taskset -c 0,1 $b/medir m.bin v.f32 28800 $x 2; done; done | tee arm.txt
+          for b in v82 base; do for k in base-q5_1 base-q8_0 base-q4_0 tiny-q8_0; do for x in 512 384 256; do echo "$b $k contexto $x: $(taskset -c 0,1 ./medir-$b m/ggml-$k.bin v.f32 28800 $x 2 | cut -f1 | tr '\n' ' ') ms"; done; done; done | tee arm.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: arm, path: arm.txt }
+        with: { name: r-arm, path: arm.txt }
 
   casa:
     name: Despertares en una casa
@@ -70,10 +72,6 @@ jobs:
           python -m pip install --quiet --no-deps "openwakeword==0.6.0"
           python -m pip install --quiet onnxruntime numpy scipy scikit-learn tqdm requests soundfile pyarrow huggingface_hub piper-tts
           python -c "import openwakeword.utils as u; u.download_models()" || true
-          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp "$RUNNER_TEMP/w"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/m.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
-          cmake -S "$RUNNER_TEMP/w" -B "$RUNNER_TEMP/b" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF > /dev/null && cmake --build "$RUNNER_TEMP/b" -j 4 > /dev/null
-          B="$RUNNER_TEMP/b"; gcc -O2 -o "$RUNNER_TEMP/medir" .github/nexa-oido/medir.c -I"$RUNNER_TEMP/w/include" -I"$RUNNER_TEMP/w/ggml/include" $(find "$B" -name 'libwhisper.a') $(find "$B" -name 'libggml.a') $(find "$B" -name 'libggml-cpu.a') $(find "$B" -name 'libggml-base.a') -lstdc++ -lm -lpthread
       - name: El detector de la app
         run: |
           git fetch -q --depth=1 origin claude/nexa-071; mkdir -p "$RUNNER_TEMP/app"
@@ -82,21 +80,58 @@ jobs:
       - name: Medir
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
-          MEDIR="$RUNNER_TEMP/medir" MODELO="$RUNNER_TEMP/m.bin" MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-whisper.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
+          MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-whisper.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        with: { name: casa, path: "${{ runner.temp }}/vista/informe.txt" }
+        with: { name: r-casa, path: "${{ runner.temp }}/vista/informe.txt" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: ventanas, path: "/tmp/ventanas.*", retention-days: 1 }
+
+  texto:
+    name: ${{ matrix.k }} · contexto ${{ matrix.x }}
+    needs: [modelos, casa]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [base-q5_1, base-q8_0]
+        x: [0, 512, 384, 256]
+        include:
+          - { k: base-q4_0, x: 384 }
+          - { k: base-q4_0, x: 256 }
+          - { k: tiny-q8_0, x: 384 }
+          - { k: base-q8_0, x: 384, pide: "Hola, Nexa. ¿Qué hora es?" }
+          - { k: base-q8_0, x: 384, pide: "Oye, Nexa, pon música. Nexa, llama a mamá." }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: modelos, path: m }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: ventanas, path: v }
+      - env: { PIDE: "${{ matrix.pide || 'Nexa, Nitza, Alexa.' }}" }
+        run: |
+          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp w 2> /dev/null
+          cmake -S w -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF > /dev/null 2>&1 && cmake --build b -j 4 > /dev/null
+          gcc -O2 -o medir .github/nexa-oido/medir.c -Iw/include -Iw/ggml/include $(find b -name libwhisper.a) $(find b -name libggml.a) $(find b -name libggml-cpu.a) $(find b -name libggml-base.a) -lstdc++ -lm -lpthread
+          # cada máquina tiene 4 núcleos: dos mitades a la vez, de 2 hilos
+          F="texto-${{ matrix.k }}-${{ matrix.x }}-$(echo "$PIDE" | cksum | cut -c1-4)"; N=$(( $(stat -c %s v/ventanas.f32) / 115200 )); M=$((N / 2))
+          head -c $((M * 115200)) v/ventanas.f32 > a.f32; tail -c +$((M * 115200 + 1)) v/ventanas.f32 > c.f32
+          ./medir m/ggml-${{ matrix.k }}.bin a.f32 28800 ${{ matrix.x }} 2 0 "$PIDE" > a.tsv & ./medir m/ggml-${{ matrix.k }}.bin c.f32 28800 ${{ matrix.x }} 2 0 "$PIDE" > c.tsv & wait
+          cat a.tsv c.tsv > "$F.tsv"; wc -l "$F.tsv"; cp v/ventanas.json .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: "r-${{ matrix.k }}-${{ matrix.x }}-${{ strategy.job-index }}", path: "texto-*.tsv\nventanas.json" }
 
   publicar:
     name: Resultados
-    needs: [arm, casa]
+    needs: [arm, casa, texto]
     if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { path: v, merge-multiple: true }
+        with: { path: v, pattern: 'r-*', merge-multiple: true }
       - run: |
           cd v && git init -q && git checkout -q -b capturas-nexa-oido-whisper && git -c user.name=ci -c user.email=ci@lurveta.com add -A && git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa: segunda revisión del nombre ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-nexa-oido-whisper

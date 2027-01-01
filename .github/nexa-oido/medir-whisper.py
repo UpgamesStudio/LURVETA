@@ -659,29 +659,6 @@ fn = sum(len(confirmar(sd, sv, E)) for (sd, sv), h, E in NEGP.values())
 fp = sum(1 for n in range(len(POS)) if [x for x in confirmar(POSP[n][2], POSP[n][3], POSP[n][5]) if x >= POSP[n][4] - 2])
 p("  la 0.7.1 (detector solo): %d despertares en %.1f h (%.2f por hora) · oye %d de %d llamadas" % (fn, horas, fn / horas, fp, len(POS)))
 
-from concurrent.futures import ThreadPoolExecutor
-def corre(c):
-    ctx, hilos = c
-    r = subprocess.run([os.environ["MEDIR"], os.environ["MODELO"], "/tmp/ventanas.f32", str(L), str(ctx), str(hilos)], capture_output=True)
-    return c, [l.split("\t", 1) for l in r.stdout.decode("utf-8", "replace").splitlines()]
-RES = {}
-with ThreadPoolExecutor(2) as ex:
-    for (ctx, hilos), lin in ex.map(corre, [(0, 2), (768, 2), (512, 2), (384, 2), (256, 2), (192, 2), (128, 2)]):
-        if len(lin) != len(VEN):
-            p("  contexto %d: salieron %d líneas de %d" % (ctx, len(lin), len(VEN))); continue
-        ms = sorted(float(a) for a, _ in lin); si = [nombre_app(t) for _, t in lin]
-        neg = sum(s for s, d in zip(si, DE) if d[0] == "neg"); pos = len({d[1] for s, d in zip(si, DE) if s and d[0] == "pos"}); ext = len({d[1] for s, d in zip(si, DE) if s and d[0] == "ext"})
-        p("  contexto %4s: %.2f despertares por hora (%d en %.1f h) · oye %d de %d llamadas · nombrada o parecida %d de %d · %.0f ms de media, %.0f el 10 %% más lento" % (
-            ctx or "todo", neg / horas, neg, horas, pos, len(POS), ext, len(EXTRA), sum(ms) / len(ms), ms[int(.9 * (len(ms) - 1))]))
-        por = {}
-        for d, s in zip(DE, si):
-            if d[0] == "pos" and s:
-                por.setdefault(POS[d[1]][0] + " · " + POS[d[1]][1], set()).add(d[1])
-        tot = {}
-        for t in POS:
-            tot[t[0] + " · " + t[1]] = tot.get(t[0] + " · " + t[1], 0) + 1
-        p("     " + " | ".join("%s %d/%d" % (k, len(por.get(k, ())), tot[k]) for k in sorted(tot)))
-        # «nexa» al principio de la orden y los falsos, para ver en qué se equivoca (solo texto de audio con licencia libre y voces sintéticas)
-        p("     falsos: " + " | ".join(t.strip()[:50] for (_, t), d, s in zip(lin, DE, si) if d[0] == "neg" and s)[:600])
-        p("     llamadas perdidas: " + " | ".join(t.strip()[:30] for (_, t), d, s in zip(lin, DE, si) if d[0] == "pos" and not s)[:900])
+# Las ventanas pasan a los trabajos de al lado, que les corren Whisper; nunca a la rama de resultados
+json.dump({"de": DE, "horas": horas, "pos": [[t[0], t[1]] for t in POS], "ext": [x[0] for x in EXTRA]}, open("/tmp/ventanas.json", "w"), ensure_ascii=False)
 p("listo en %.0f s" % (time.time() - T0))

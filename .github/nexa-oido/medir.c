@@ -18,7 +18,7 @@ int main(int c, char **v) {
         struct whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
         p.print_realtime = p.print_progress = p.print_timestamps = p.print_special = false;
         p.translate = false; p.language = "es"; p.detect_language = false; p.n_threads = hilos; p.no_context = true; p.no_timestamps = true; p.single_segment = true;
-        p.max_tokens = 8; p.audio_ctx = ctx; p.temperature_inc = 0.0f; p.initial_prompt = "Nexa, Nitza, Alexa.";
+        p.max_tokens = 8; p.audio_ctx = ctx; p.temperature_inc = 0.0f; p.initial_prompt = c > 7 ? v[7] : "Nexa, Nitza, Alexa.";
         double t0 = ahora(); int ok = whisper_full(w, p, a, n); printf("%.0f\t", ahora() - t0);
         if (ok == 0) for (int i = 0; i < whisper_full_n_segments(w); i++) for (const char *t = whisper_full_get_segment_text(w, i); *t; t++) putchar(*t == '\n' || *t == '\r' || *t == '\t' ? ' ' : *t);
         putchar('\n'); fflush(stdout);
