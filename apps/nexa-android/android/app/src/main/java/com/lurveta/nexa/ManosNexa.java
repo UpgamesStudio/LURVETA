@@ -1166,6 +1166,8 @@ public class ManosNexa extends AccessibilityService {
         if (SystemClock.uptimeMillis() < programadaAvisoHasta) { programadaFrenada = true; Registro.i(TAG, "callada: frena la programada"); }
         if (ocupado) { parar = true; decirAlTerminar = false; paraPanel = false; Registro.i(TAG, "callada: para lo que estaba haciendo"); }
     }
+    /** Frenó un paso en su cuenta atrás: los que faltaban de la misma orden tampoco se hacen, pero lo que pasó sí se dice. */
+    void noSigas() { if (ocupado && !EmergenciaNexa.enCurso) parar = true; }
     void soltarEspera() {
         if (espera != null) Registro.i(TAG, "callada: olvido lo que esperaba respuesta");
         espera = null; OfertaNexa.suelta();
@@ -6167,9 +6169,10 @@ public class ManosNexa extends AccessibilityService {
         if (p == null) return null;
         final String[] oido = { null };
         final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
-        p.decirYOir(texto, ms, t -> { oido[0] = t; listo.countDown(); }, tj);
-        try { if (!listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)) return null; }
-        catch (InterruptedException e) { Thread.currentThread().interrupt(); return null; }
+        final PanelNexa.Oido r = t -> { oido[0] = t; listo.countDown(); };
+        p.decirYOir(texto, ms, r, tj);
+        try { if (!listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)) { p.sueltaHoja(r); return null; } }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); p.sueltaHoja(r); return null; }
         return oido[0];
     }
 
@@ -7008,7 +7011,8 @@ public class ManosNexa extends AccessibilityService {
             arrancaSola = true;
             if (!ordenar(pasos)) { arrancaSola = false; decirAlTerminar = false; RecordatoriosNexa.notificar(this, "Pendiente: " + texto, "Era la hora de " + texto + " y no pude empezar. No lo hice.", "", false); }
         };
-        final Runnable decidir = () -> { if (decidido[0]) return; decidido[0] = true; if (programadaFrenada) frenarProgramada(texto); else ui.post(hacer[0]); };
+        final PanelNexa.Oido[] deAviso = { null };
+        final Runnable decidir = () -> { if (decidido[0]) return; decidido[0] = true; if (deAviso[0] != null && panel != null) panel.sueltaHoja(deAviso[0]); if (programadaFrenada) frenarProgramada(texto); else ui.post(hacer[0]); };
         programadaFrenada = false;
         // Mientras lo dice y unos segundos después, un «espera» frena la programada (también si llega como orden aparte)
         programadaAvisoHasta = SystemClock.uptimeMillis() + 2000 + aviso.length() * 85L + 6000;
@@ -7021,10 +7025,11 @@ public class ManosNexa extends AccessibilityService {
         }
         // Lo dice en voz alta y escucha unos segundos por si dice «espera»
         // Una que arrancó sola va en su hoja, con el aro que cuenta 3 (lámina 12-3)
-        panel.decirYOir(aviso, hoja != null ? 3000 : 5000, dicho -> {
+        deAviso[0] = dicho -> {
             if (esFrenar(dicho)) programadaFrenada = true;
             decidir.run();
-        }, hoja != null ? PanelNexa.Tarjeta.arranca(primero, hoja, 3) : null);
+        };
+        panel.decirYOir(aviso, hoja != null ? 3000 : 5000, deAviso[0], hoja != null ? PanelNexa.Tarjeta.arranca(primero, hoja, 3) : null);
         // Si otra orden corta la escucha, igual se decide al acabar el plazo
         ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis() + 3000);
     }
