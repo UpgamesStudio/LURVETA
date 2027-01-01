@@ -133,7 +133,7 @@ final class PanelNexa {
             if (panel == null && !armar()) { r.dicho(""); return; }
             fallos = 0;
             final boolean[] ya = { false };
-            final Oido una = d -> { if (ya[0]) return; ya[0] = true; tocarHoja = null; if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d == null ? "" : d); };
+            final Oido una = d -> { if (ya[0]) return; ya[0] = true; if (deHoja == r) tocarHoja = null; if (tarjeta == t) { quitar(panel); panel = null; estado = null; campo = null; tarjeta = null; } r.dicho(d == null ? "" : d); };
             deHoja = r; tocarHoja = una;
             Registro.i(TAG, "panel: muestra sin decir");
             ui.postDelayed(() -> una.dicho(""), ms);
