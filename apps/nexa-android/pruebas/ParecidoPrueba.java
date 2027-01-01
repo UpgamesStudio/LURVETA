@@ -22,7 +22,7 @@ public class ParecidoPrueba {
         app("youtube", "YouTube"); app("yutub", "YouTube"); app("you tube", "YouTube"); app("youtube music", "YouTube Music");
         app("google", "Google"); app("gogle", "Google"); app("mapas", "Maps"); app("maps", "Maps"); app("navegador", "Chrome"); app("correo", "Gmail");
         app("feisbuk", "Facebook"); app("face", "Facebook"); app("insta", "Instagram"); app("instagran", "Instagram"); app("telegran", "Telegram");
-        app("ajustes", "Settings"); app("ajus", "Settings"); app("calcu", "Calculator"); app("configuración", "Settings"); app("cámara", "Camera"); app("calculadora", "Calculator"); app("la tienda", "Play Store"); app("play store", "Play Store");
+        app("ajustes", "Settings"); app("los ajustes", "Settings"); app("mis ajustes", "Settings"); app("ajus", "Settings"); app("calcu", "Calculator"); app("configuración", "Settings"); app("cámara", "Camera"); app("calculadora", "Calculator"); app("la tienda", "Play Store"); app("play store", "Play Store");
         app("netflis", "Netflix"); app("mercado libre", "Mercado Libre"); app("mercadolibre", "Mercado Libre"); app("neki", "Nequi"); app("frifayer", "Free Fire"); app("free fire", "Free Fire"); app("fri fire", "Free Fire");
         app("lurveta", "Lurveta"); app("nexa", "Nexa");
         app("zzz", null); app("xilofono", null); app("el banco", null); app("a", null);

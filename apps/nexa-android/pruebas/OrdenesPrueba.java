@@ -39,6 +39,18 @@ public class OrdenesPrueba {
         es("cuánto cuesta esa camisa", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto cuesta esa camisa\"}]");
         es("con quién estoy hablando en esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"con quién estoy hablando en esta pantalla\"}]");
         es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");
+        // 0.7.2: en «bájele todo el volumen» manda el verbo: «todo» dice cuánto, no hacia dónde
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\"}]", "bájele todo el volumen", "bájale todo el volumen", "baja todo el volumen", "bájele el volumen todo", "bájale el volumen del todo", "bájele el volumen por completo", "baja el volumen hasta abajo", "bájale el volumen hasta el fondo", "quítale todo el volumen", "quítele todo el sonido", "bájele todo el volumen a la música", "baje el volumen al máximo", "bájele al máximo el volumen", "bájele el volumen lo más que pueda", "pon el volumen en cero", "deja el volumen en nada");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"100\"}]", "súbele todo el volumen", "súbale todo el volumen", "suba el volumen del todo", "sube el volumen hasta arriba", "póngale todo el volumen", "todo el volumen", "pon todo el volumen");
+        varias("[{\"tipo\":\"brillo\",\"nivel\":\"1\"}]", "bájele todo el brillo", "baja todo el brillo", "quítale todo el brillo", "bájele el brillo del todo", "baja al máximo el brillo");
+        varias("[{\"tipo\":\"brillo\",\"nivel\":\"100\"}]", "súbale el brillo todo", "súbele todo el brillo", "suba el brillo hasta arriba");
+        es("bájele un poquito a todo el volumen", "[{\"tipo\":\"volumen\",\"direccion\":\"bajar\",\"poco\":\"1\"}]");
+        varias(null, "no le baje todo el volumen", "no le suba todo el volumen", "vaya a dormir", "vaya que calor", "quiero ver los ajustes de WhatsApp");
+        // 0.7.2: «los», «mis» y «la app de» no son parte del nombre de la app
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"ajustes\"}]", "métete a los ajustes", "métase a los ajustes", "métete en los ajustes", "métete a ajustes", "entra a los ajustes", "éntrele a los ajustes", "ve a los ajustes", "vaya a los ajustes", "ingrese en los ajustes", "muéstrame los ajustes", "llévame a los ajustes", "quiero entrar a los ajustes", "métete a los ajustes del celular", "métete a la app de ajustes");
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"configuración\"}]", "métete a la configuración", "lléveme a la configuración del celular", "entra en la configuración del teléfono");
+        es("métete a mis contactos", "[{\"tipo\":\"abrir_app\",\"app\":\"contactos\"}]");
+        es("abre la app de Bancolombia", "[{\"tipo\":\"abrir_app\",\"app\":\"Bancolombia\"}]");
         es("ve al inicio", "[{\"tipo\":\"inicio\"}]");
         es("atrás", "[{\"tipo\":\"atras\"}]");
         es("abre las notificaciones", "[{\"tipo\":\"notificaciones\"}]");

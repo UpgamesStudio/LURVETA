@@ -1293,6 +1293,7 @@ final class PanelNexa {
         try {
             android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
             caja.setBackgroundColor(FONDO_LLAMADA);
+            if (hz != null) hz.tapar(caja);
             // el aro grande con quién llama y por dónde, centrado a 300 del borde de arriba
             AroLlamada aro = new AroLlamada(s, t.titulo, t.sub);
             android.widget.FrameLayout.LayoutParams la = new android.widget.FrameLayout.LayoutParams(px(240), px(240), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -1353,6 +1354,7 @@ final class PanelNexa {
             android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
             PaginaNexa pg = t.pagina.hacer(s);
             pg.alTocar(this::tocado);
+            if (hz != null && !t.encimaDeTodo && pg.tapaTodo()) hz.tapar(caja);
             caja.addView(pg, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
             estado = texto("", 13, false, GR);
             estado.setVisibility(View.GONE);
@@ -1525,7 +1527,13 @@ final class PanelNexa {
     private Oido deHoja;                // de quién es esa hoja
     /** Quien avisaba ya decidió por su cuenta (se le acabó el plazo): su hoja no se queda con lo próximo que diga la persona. Si ya hay otra puesta, no la toca. */
     void sueltaHoja(final Oido r) { ui.post(() -> { if (tocarHoja != null && deHoja == r) sinHoja(); }); }
-    private void sinHoja() { if (tocarHoja == null) return; Registro.i(TAG, "panel: suelta la hoja de antes"); tocarHoja = null; }
+    private void sinHoja() {
+        if (tocarHoja == null) return;
+        Registro.i(TAG, "panel: suelta la hoja de antes");
+        // 0.7.2: si esa hoja ya estaba oyendo su «espera», deja de oír para ella: el «sí» a la pregunta nueva se lo quedaba la cuenta atrás de antes
+        if (alOir == tocarHoja) { alOir = null; sinTonoFin = false; }
+        tocarHoja = null;
+    }
 
     /** El aro de la cuenta atrás de la pantalla 2-1: carril gris, arco ámbar que se acorta y el número en el centro. */
     private final class Cuenta extends View {

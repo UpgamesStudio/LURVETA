@@ -174,6 +174,19 @@ final class HorizonteNexa implements Horizonte.Oyente {
         });
     }
 
+    /**
+     * 0.7.2: una pantalla entera de Nexa («¿Contestas?») la tapa por completo. Debajo seguía pintando un lienzo del tamaño de la pantalla en cada
+     * cuadro: en un teléfono lento eso ocupaba el hilo que también atiende los dedos, y «Contestar» tardaba o Android daba la app por colgada.
+     * Mientras esté tapada no pinta; lleva la cuenta de en qué va y, al destaparse, sigue desde ahí.
+     */
+    private View tapa;
+    void tapar(final View v) {
+        v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View x) { tapa = x; visible(); }
+            @Override public void onViewDetachedFromWindow(View x) { if (tapa != x) return; tapa = null; visible(); if (!quitada && lienzo != null) { medirLienzo(!m.quieta()); arrancar(); } }
+        });
+    }
+
     /** Con el inicio de Lurveta OS al frente, todo se dibuja allá: la burbuja se guarda y vuelve al abrir otra app. */
     private boolean enInicio;
     void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); if (si) cuenta(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
@@ -185,7 +198,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     String aLaVista() { return m.est + (enInicio ? " · allá" : escondida ? " · escondida" : " · burbuja"); }
     private void visible() {
         int v = escondida || enInicio ? View.INVISIBLE : View.VISIBLE;
-        if (lienzo != null) lienzo.setVisibility(v);
+        if (lienzo != null) lienzo.setVisibility(tapa != null ? View.INVISIBLE : v);
         if (toque != null) toque.setVisibility(v);
         for (View z : zonas) z.setVisibility(v);
     }
@@ -289,8 +302,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
             m.tick(dt);
             boolean quieta = m.quieta();
             medirToque();
-            if (quieta != !grande) medirLienzo(!quieta);
-            lienzo.invalidate();
+            if (tapa == null) { if (quieta != !grande) medirLienzo(!quieta); lienzo.invalidate(); }
             zonasAlDia();
             if (!m.est.equals(visto)) { visto = m.est; if (pruebaDibujo) Registro.i(TAG, "horizonte: " + visto); if (toque != null) toque.describir(); }
             if (quieta) { corriendo = false; antes = 0; return; }
@@ -469,7 +481,8 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── La burbuja que se toca: un solo elemento para TalkBack, con sus acciones propias ──
-    private static final int A_REPETIR = 0x4e0001, A_LEER = 0x4e0002, A_ESCRIBIR = 0x4e0003, A_ARRIBA = 0x4e0004, A_ABAJO = 0x4e0005, A_LADO = 0x4e0006, A_ESCONDER = 0x4e0007;
+    // Android 8.0 exige que el número de una acción propia use el primer byte; si no, lanza un error y el servicio se cae al encenderse
+    private static final int A_REPETIR = 0x4e000001, A_LEER = 0x4e000002, A_ESCRIBIR = 0x4e000003, A_ARRIBA = 0x4e000004, A_ABAJO = 0x4e000005, A_LADO = 0x4e000006, A_ESCONDER = 0x4e000007;
     private final class Toque extends View {
         Toque(Context c) { super(c); setFocusable(true); setClickable(true); describir(); }
         void describir() {

@@ -368,6 +368,10 @@ public class ManosNexa extends AccessibilityService {
     }
 
     boolean ocupado() { return ocupado; }
+    // 0.7.2: entre que termina una orden y empieza a decir cómo quedó pasa un instante en que parece libre. Lo que ella dice o pregunta sola no se
+    // mete ahí: le cortaba su propia respuesta, y el «gracias» de la persona cerraba la pregunta nueva en vez de la anterior
+    private volatile long terminoEn = -60_000;
+    private boolean vaAContestar() { return SystemClock.uptimeMillis() - terminoEn < 1500; }
 
     // ── El vigilante del oído ──────────────────────────────────────────────
     // Este servicio es el único que el sistema mantiene vivo y revive solo (tras cerrar la app, quitarla de recientes o
@@ -2002,6 +2006,7 @@ public class ManosNexa extends AccessibilityService {
             hiloDesde = 0;
         } catch (Exception ignorada) { /* el hilo es una ayuda */ }
         ultimo = r.toString();
+        if (paraPanel) terminoEn = SystemClock.uptimeMillis();
         ocupado = false;
         ui.post(this::quitarBurbuja);
         Oyente o = oyente;
@@ -6857,7 +6862,7 @@ public class ManosNexa extends AccessibilityService {
     void quedoDicho(final android.content.SharedPreferences p, final String id) { ui.postDelayed(() -> { if (id.equals(p.getString("por_decir", ""))) p.edit().remove("por_decir").apply(); }, 5000); }
     private void decirCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final long hasta, final Runnable dicho) {
         ui.post(() -> {
-            if (!ocupadaConVoz() && !enLlamada()) { if (!callado()) { if (tj != null) proxima = tj; decirEnVoz(t); } if (dicho != null) dicho.run(); return; }
+            if (!ocupadaConVoz() && !vaAContestar() && !enLlamada()) { if (!callado()) { if (tj != null) proxima = tj; decirEnVoz(t); } if (dicho != null) dicho.run(); return; }
             if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> decirCuandoPueda(t, tj, hasta, dicho), 3000); else Registro.i(TAG, "noticia: seguían hablando, queda en la notificación");
         });
     }
@@ -7002,7 +7007,8 @@ public class ManosNexa extends AccessibilityService {
         final Runnable[] hacer = new Runnable[1];
         hacer[0] = () -> {
             if (programadaFrenada) return;
-            if (ocupado && intentos[0]++ < 6) { ui.postDelayed(hacer[0], 5000); return; }
+            // Ni encima de una orden ni de una pregunta que la persona todavía está contestando: contar cómo quedó le quitaba la palabra
+            if ((ocupado || esperaRespuesta()) && intentos[0]++ < 6) { ui.postDelayed(hacer[0], 5000); return; }
             programadaAvisoHasta = 0;
             decirAlTerminar = true;
             hiloDesde = SystemClock.uptimeMillis();
@@ -7381,7 +7387,7 @@ public class ManosNexa extends AccessibilityService {
     void preguntarCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final Runnable antes) { preguntarCuandoPueda(t, tj, antes, SystemClock.uptimeMillis() + 300_000); }
     private void preguntarCuandoPueda(final String t, final PanelNexa.Tarjeta tj, final Runnable g, final long hasta) {
         ui.post(() -> {
-            if (ocupadaConVoz() || enLlamada()) { if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> preguntarCuandoPueda(t, tj, g, hasta), 3000); return; }
+            if (ocupadaConVoz() || vaAContestar() || enLlamada()) { if (SystemClock.uptimeMillis() < hasta) ui.postDelayed(() -> preguntarCuandoPueda(t, tj, g, hasta), 3000); return; }
             if (callado()) return;
             g.run(); proxima = tj; PanelNexa.Tarjeta hoja = tomar(); if (panel != null) panel.anunciarPregunta(t, hoja);
         });

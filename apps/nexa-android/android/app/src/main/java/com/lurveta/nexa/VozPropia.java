@@ -96,7 +96,7 @@ final class VozPropia {
         if (l.equals(visto)) { visto = ""; return false; } visto = l; return true;
     }
     /** ¿Tomado en serio haría algo, o contaría como un «sí»? */
-    static boolean pesa(String t) { return t != null && (Parecido.llano(t).matches("(?:si|claro|dale|hazlo|hagale|ok|okay|de una|adelante|confirmo|envi|mand|publi|apag|llam|marc)\\b?.*") || actua(t)); }
+    static boolean pesa(String t) { return t != null && (Parecido.llano(t).matches("(?:si|claro|dale|hazlo|hagale|ok|okay|de una|adelante|confirmo|envi|mand|publi|apag|llam|marc).*") || actua(t)); }
 
     /** Pidió ayuda con las mismas palabras con que terminó lo último que dijo Nexa («…de emergencia», «…si pides ayuda»): no se ignora ni se activa, se pregunta. */
     static synchronized boolean colaDeAyuda(String oido, long ahora) {

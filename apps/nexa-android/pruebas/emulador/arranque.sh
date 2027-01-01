@@ -34,7 +34,8 @@ timeout 120 $ADB wait-for-device || { echo "EL EMULADOR NO APARECIÓ"; tail -n 6
 timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 5; done' "$ADB" || { echo "NO TERMINÓ DE ARRANCAR"; tail -n 60 "$RUNNER_TEMP/emulador.log"; exit 0; }
 echo "ARRANCÓ"
 # 0.6.9: si Nexa se cae, su motivo queda escrito (el búfer de caídas de Android, solo de este Android de prueba)
-( timeout 7200 $ADB logcat -b crash -v time > "$S/caidas${SUFIJO}.txt" 2>/dev/null & ) || true
+# Al pasar a root, adb se reinicia y corta esta lectura: se vuelve a abrir siempre (con una línea repetida no pasa nada; con una perdida, no se ve la caída)
+( timeout 7200 bash -c 'while :; do "$0" logcat -b crash -v time 2>/dev/null; sleep 1; done' "$ADB" > "$S/caidas${SUFIJO}.txt" 2>/dev/null & ) || true
 $ADB shell input keyevent 82 || true
 # Con la máquina cargada, el inicio de Android a veces se queda pensando y su aviso («Pixel Launcher isn't responding») tapa todo lo que
 # venga después. No es de Nexa: se oculta. Si la que se cae o se cuelga es Nexa, sigue quedando en su archivo de caídas
@@ -99,7 +100,7 @@ reinicia() {
 # marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior y lo cierra con «--- TITULO ---». El resumen lee
 # cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
 # Además de lo pedido, siempre salen las señales de que el panel se quedó sin escuchar (para entender una espera que no llegó)
-marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
+marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|red: no hubo respuesta|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
 # Apaga la pantalla y se asegura: recién prendida, el Android de prueba a veces ignora el botón o se vuelve a prender
 apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return 0 ;; esac; done; echo "la pantalla no se apagó"; }

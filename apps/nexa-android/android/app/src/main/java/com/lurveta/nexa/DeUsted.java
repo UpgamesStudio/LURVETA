@@ -48,6 +48,9 @@ final class DeUsted {
         else if (l.matches("(?:quita|quite|quitale|saca|saque|desactiva|desactive)(?:me|lo)? (?:el |del |de )?(?:modo )?silencio|(?:ya )?no lo tengas en silencio|ponlo (?:con|en) sonido|ponle sonido|activa el sonido")) r = "pon el volumen al 50";
         else if (l.matches("(?:baja|baje|bajale|sigue bajando|siga bajando|corre|mueve)(?: (?:mas|otro poco|la (?:pagina|pantalla)|mas la pagina))(?: abajo)?|sigue bajando|siga bajando|mas abajo")) r = "desliza hacia abajo";
         else if (l.matches("(?:sube|suba|subele)(?: (?:mas|otro poco|la (?:pagina|pantalla)|mas la pagina))|sigue subiendo|siga subiendo|mas arriba")) r = "desliza hacia arriba";
+        // 0.7.2: «métase a los ajustes», «vaya al inicio», «lléveme a la configuración»
+        else if ((m = Pattern.compile("^(metase|vaya|vayase|ingrese|entrese)(?= (?:a|al|en) )").matcher(l)).find()) r = (m.group(1).equals("metase") ? "métete" : m.group(1).startsWith("v") ? "ve" : m.group(1).startsWith("i") ? "ingresa" : "entra") + t.substring(m.end());
+        else if ((m = Pattern.compile("^(?:(?:llev|muestr|pas|ensen|sac)[ae](?:me|nos)|vamos|(?:quiero|dejame|dejeme) (?:ver|ir|entrar))(?: (?:a|en))?(?: (?:los|las?|mis))? (?=(?:ajustes|configuracion(?:es)?)(?: (?:del?|de mi|de este) (?:celular|cel|telefono|movil|aparato))?$)").matcher(l)).find()) r = "abre los " + t.substring(m.end());
         return r == null ? t0 : antes + r;
     }
     /** ¿Es la forma de usted de un verbo en -ar? Con tilde («apagué») es el pasado. */

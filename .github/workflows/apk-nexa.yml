@@ -58,6 +58,10 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Playwright
         working-directory: test/real
         run: |
@@ -132,6 +136,8 @@ jobs:
           # Frases dichas como habla la gente: las del primer archivo tienen que salir todas; las del segundo, no bajar de su marca
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.HablaPrueba apps/nexa-android/pruebas/habla.txt 101 apps/nexa-android/pruebas/habla-nuevas.txt 40 apps/nexa-android/pruebas/habla-tercera.txt 30
           javac -encoding UTF-8 -d "$RUNNER_TEMP/apoyo" $J/Apoyo.java $J/ApoyoRaices.java apps/nexa-android/pruebas/apoyo/ApoyoPrueba.java && java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/apoyo" com.lurveta.nexa.ApoyoPrueba
+      - name: Android acepta todos los patrones de texto
+        run: bash apps/nexa-android/pruebas/patrones/patrones.sh "$RUNNER_TEMP/ordenes"
       - name: Cada versión, solo por su canal
         run: node test/nexaPublicarCanal.test.js
       - name: Prueba de la interfaz
@@ -259,6 +265,13 @@ jobs:
           for a in Nexa.apk Nexa-publica.apk; do
             for f in lib/arm64-v8a/liboido_texto.so lib/arm64-v8a/liboido_texto_rapido.so assets/oido-texto/ggml-base-q4_0.bin; do unzip -Z1 "$RUNNER_TEMP/$a" | grep -qx "$f" || { echo "::error::$a salió sin $f"; exit 1; }; done
             unzip -Zv "$RUNNER_TEMP/$a" assets/oido-texto/ggml-base-q4_0.bin | grep -q 'compression method: *none' || { echo "::error::$a comprimió el modelo de Whisper"; exit 1; }
+          done
+          # Los celulares con páginas de memoria de 16 KB (Android 15 en adelante) cierran la app si una biblioteca viene alineada a 4 KB
+          for a in Nexa.apk Nexa-publica.apk; do
+            D="$RUNNER_TEMP/bib-${a%.apk}"; rm -rf "$D"; mkdir -p "$D"; unzip -qo "$RUNNER_TEMP/$a" 'lib/arm64-v8a/*' 'lib/x86_64/*' -d "$D"; malas=""
+            for f in "$D"/lib/*/*.so; do k="$(readelf -lW "$f" | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')"; echo "$a ${f#"$D"/lib/}: $k"; case " $k" in *" 0x1000 "*|*" 0x2000 "*) malas="$malas ${f#"$D"/lib/}" ;; esac; done
+            [ -z "$malas" ] || { echo "::error::$a no abre en celulares con páginas de 16 KB:$malas"; exit 1; }
+            "$T/zipalign" -c -P 16 4 "$RUNNER_TEMP/$a" || { echo "::error::$a no quedó alineada a 16 KB"; exit 1; }
           done
           # El inicio de Lurveta OS y las piezas de prueba no van en la pública
           if "$T/aapt2" dump xmltree --file AndroidManifest.xml "$RUNNER_TEMP/Nexa-publica.apk" | grep -E "com\.lurveta\.os|PruebaOrden"; then echo "::error::La pública trae algo que es solo de la de prueba"; exit 1; fi
