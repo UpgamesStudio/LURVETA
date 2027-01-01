@@ -1,0 +1,41 @@
+servidor de prueba en :8787
+GET /nexus/app/version versión="23" (nada)
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que no se les olvide la comida de los perros ni las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien no alcanza a llegar me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá no hay cajero ni buena señal" otros=ayuda
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que no se les olvide la comida de los perros ni las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien no alcanza a llegar me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá no hay cajero ni buena señal" otros=ayuda
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que no se les olvide la comida de los perros ni las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien no alcanza a llegar me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá no hay cajero ni buena señal" otros=ayuda
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que no se les olvide la comida de los perros ni las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien no alcanza a llegar me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá no hay cajero ni buena señal" otros=ayuda
+POST /nexus/redactar tipo="pregunta" trato="tu" dicho="mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que no se les olvide la comida de los perros ni las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien no alcanza a llegar me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá no hay cajero ni buena señal" otros=ayuda
+POST /nexus/ausencia encendida=true business=true lurveta=true familia=[] minutos=120 otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Marta Leal" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Andrea Mora" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Luis Peña" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+POST /nexus/atender canal=business voz=clientes nombre="Rosa Díaz" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /nexus/ausencia/resumen → 1 de Lurveta
+POST /nexus/ausencia encendida=false otros=ninguno
+POST /nexus/ausencia encendida=true business=true lurveta=true familia=[] minutos=120 otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Marta Leal" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Andrea Mora" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+POST /nexus/atender canal=business voz=clientes nombre="Luis Peña" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /notificaciones/prueba → 1 aviso sin leer
+POST /nexus/atender canal=business voz=clientes nombre="Rosa Díaz" turnos=1 deNexa=0 ultimo=ellos otros=ninguno
+GET /nexus/ausencia/resumen → 0 de Lurveta
+POST /nexus/ausencia encendida=false otros=ninguno
