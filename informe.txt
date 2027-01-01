@@ -1,0 +1,32 @@
+Detector de la app: /home/runner/work/_temp/app/nexa.bin · verificador: sí
+1. Audio de una casa (Hugging Face; solo se mide, no se guarda)
+  MUSAN: bajando de https://www.openslr.org/resources/17/musan.tar.gz (solo unas horas por carpeta)
+  MUSAN: music/fma 1.5 h, music/fma-western-art 1.5 h, music/hd-classical 1.5 h, music/jamendo 1.5 h, music/rfm 1.5 h
+  MUSAN/music con voz: 1.58 h (saltados por licencia NC: 0)
+  música con voz: 1.58 h juntadas
+  música sin voz: 3.01 h juntadas
+  MUSAN/noise: no está
+  golpes y ruidos de la casa: 0.00 h juntadas
+  ylacombe/google-colombian-spanish: 6 parquet, 0 comprimidos, 0 sueltos (de 8 archivos)
+  charla en español de Colombia ← ylacombe/google-colombian-spanish: 3.00 h juntadas
+  facebook/voxpopuli: 22 parquet, 0 comprimidos, 0 sueltos (de 245 archivos)
+  habla espontánea en español (parlamento) ← facebook/voxpopuli: 2.00 h juntadas
+  facebook/multilingual_librispeech: 1 parquet, 27 comprimidos, 0 sueltos (de 3556 archivos)
+  libros leídos (la medida de antes) ← facebook/multilingual_librispeech: 1.50 h juntadas
+2. Llamadas de verdad, solas y con música, tele o ruido de fondo
+  9 voces, 1170 llamadas en total
+3. Puntajes
+  música con voz: 1.58 h
+  música sin voz: 3.01 h
+  charla en español de Colombia: 3.16 h
+  habla espontánea en español (parlamento): 2.06 h
+  libros leídos (la medida de antes): 1.53 h
+  tele (habla con música debajo): 1.58 h
+  música del propio celular (restada): 1.58 h
+
+3b. Ventanas de 1,8 s que miraría Whisper: 2471 (1140 en 14.5 h de casa sin llamarla, 1103 llamadas)
+  la 0.7.1 (detector solo): 18 despertares en 14.5 h (1.24 por hora) · oye 822 de 1170 llamadas
+  la 0.7.1 con nombrada en una charla: despierta 8 de 108
+  la 0.7.1 con nombres parecidos: despierta 28 de 81
+  la 0.7.1 con trampas: despierta 25 de 360
+listo en 2424 s
