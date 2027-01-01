@@ -114,11 +114,28 @@ public class EscuchaNexa extends Service {
         viva = this;
         OidoClave.pausa(false);
         // 0.6.1: con el oído propio corriendo en el servicio de accesibilidad, este servicio solo lleva el aviso fijo
-        OidoPropio propio = OidoPropio.activo;
-        if (propio != null && propio.vivo()) Registro.i(TAG, "escucha: el oído propio ya escucha; el servicio solo lleva el aviso");
+        // 0.7.2: y mientras ese oído arranca, tampoco se abre el dictado de Google: eran dos turnos de micrófono por cada arranque
+        ManosNexa m = ManosNexa.viva;
+        if (m == null) esperarManos();
+        else if (m.usaOidoPropio()) { m.oidoYa(); Registro.i(TAG, "escucha: el oído propio escucha; el servicio solo lleva el aviso"); }
         else { if (oido == null) oido = new OidoClave(this, "el servicio de escucha"); oido.empezar(); }
         Registro.i(TAG, "encendida");
         return START_STICKY;
+    }
+
+    /**
+     * 0.7.2: sin la accesibilidad encendida, oír «nexa» no servía de nada (no hay quién abra el panel ni haga la orden) y aun así el
+     * dictado de Google abría y cerraba el micrófono cada pocos segundos, para siempre. Ahora el micrófono ni se abre: se le da un
+     * momento a la accesibilidad, que arranca sola con la app, y si no está, este servicio se va. El ajuste queda como estaba: al
+     * encender la accesibilidad, el oído arranca desde allá.
+     */
+    private void esperarManos() {
+        Registro.i(TAG, "escucha: sin la accesibilidad todavía; no se abre el micrófono");
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (viva != this || ManosNexa.viva != null) return;
+            Registro.i(TAG, "escucha: la accesibilidad está apagada; se quita el aviso, el micrófono sigue cerrado");
+            stopSelf();
+        }, 10000);
     }
 
     @Override

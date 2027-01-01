@@ -355,6 +355,9 @@ public class ManosNexa extends AccessibilityService {
         if (vigiaContraste != null) { try { getContentResolver().unregisterContentObserver(vigiaContraste); } catch (Exception ignorada) { /* ya no estaba */ } vigiaContraste = null; }
         ui.removeCallbacks(vigia);
         if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
+        // 0.7.2: el oído propio también se va con el servicio. Se quedaba oyendo con el servicio ya cerrado, y al volver a abrirse
+        // arrancaba otro: los dos se quitaban el micrófono el uno al otro, sin parar
+        if (oidoNexa != null) { oidoNexa.parar(); oidoNexa = null; }
         quitarBurbuja();
         if (llamadas != null) { llamadas.apagar(); llamadas = null; }
         if (emergencia != null) { emergencia.apagar(); emergencia = null; }
@@ -399,6 +402,7 @@ public class ManosNexa extends AccessibilityService {
             OidoPropio p = OidoPropio.activo;
             if (p == null || !p.vivo()) return "arrancando";
             if (p.sordo()) return "sorda_propio";
+            if (p.cede()) return "cedida";
             return OidoClave.enPausa() ? "pausada" : "oyendo_propio";
         }
         OidoClave o = OidoClave.activo;
@@ -409,7 +413,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** ¿Este teléfono escucha «nexa» con el oído propio (el detector dentro de la APK)? */
-    boolean usaOidoPropio() { return OidoPropio.hay(this) && (OidoPropio.prueba || OidoPropio.pruebaMicReal || !OidoPropio.emulador()); }
+    boolean usaOidoPropio() { return OidoPropio.hay(this) && (OidoPropio.prueba || OidoPropio.pruebaMicReal || !OidoPropio.emulador() || OidoPropio.micDeEmulador(this)); }
 
     /** ¿Alguien está oyendo «nexa» de verdad ahora? (para «Probar sin llamar»; el interruptor muestra el ajuste) */
     boolean oyendoNexa() {
@@ -426,6 +430,7 @@ public class ManosNexa extends AccessibilityService {
             case "arrancando": return "Encendiendo el oído…";
             case "oyendo_propio": return "Te oigo con mi propio oído, dentro del teléfono";
             case "sorda_propio": { OidoPropio p = OidoPropio.activo; return "No te estoy oyendo: " + (p == null || p.porQue().isEmpty() ? "Android me entrega silencio en el micrófono" : p.porQue()); }
+            case "cedida": return otraNexa() ? "Ahora oye tu otra Nexa: apaga «Despertar con «Nexa»» en una de las dos" : "Ahora no te oigo: otra app está usando el micrófono";
             case "sin_permiso": return "No te oigo: falta el permiso del micrófono";
             case "sorda": return "No te estoy oyendo: Android no me deja el micrófono";
             case "muda": return "No te estoy oyendo: el micrófono solo me entrega silencio";
@@ -466,6 +471,7 @@ public class ManosNexa extends AccessibilityService {
             case "arrancando": ahora = "Estoy encendiendo el oído"; break;
             case "oyendo_propio": ahora = "Te oigo con mi propio oído, dentro del teléfono, sin internet"; break;
             case "sorda_propio": { OidoPropio p = OidoPropio.activo; ahora = "No te oigo: " + (p == null || p.porQue().isEmpty() ? "Android me entrega silencio en el micrófono" : p.porQue()); break; }
+            case "cedida": ahora = otraNexa() ? "Ahora no te oigo yo: tienes dos Nexa instaladas y la otra tiene el micrófono. Apaga «Despertar con Nexa» en una de las dos" : "Ahora no te oigo: otra app está usando el micrófono. Apenas lo suelte, vuelvo"; break;
             case "sin_permiso": ahora = "No te oigo: falta el permiso del micrófono"; break;
             case "sorda": ahora = "No te oigo: Android no me deja el micrófono"; break;
             case "muda": ahora = "No te oigo: el micrófono solo me entrega silencio"; break;
@@ -491,6 +497,15 @@ public class ManosNexa extends AccessibilityService {
     /** Mira el oído ya, en su hilo (al encender o apagar «Despertar con Nexa»). */
     void oidoYa() { ui.post(() -> { try { vigilarOido(); } catch (Exception e) { Registro.w(TAG, "escucha: el vigilante tropezó: " + e.getClass().getSimpleName()); } }); }
 
+    static final String PELEA_OTRA = "Otra app me está quitando el micrófono a cada rato, así que puede que no te oiga. Toca la burbuja para hablarme.";
+    static final String PELEA_NEXAS = "Tienes dos Nexa instaladas y las dos quieren el micrófono. Apaga «Despertar con Nexa» en una de las dos.";
+    private static boolean dijoPelea;
+    private static Boolean otra;
+    /** ¿Está instalada también la otra Nexa (la de prueba o la pública)? */
+    boolean otraNexa() {
+        if (otra == null) { try { getPackageManager().getPackageInfo(BuildConfig.PUBLICA ? "com.lurveta.nexa" : "com.lurveta.nexa.app", 0); otra = true; } catch (Exception e) { otra = false; } }
+        return otra;
+    }
     private boolean avisoPuesto;
     void vigilarOido() {
         boolean abierto = Ajustes.escucha(this) && EscuchaNexa.viva == null && (oidoNexa != null && oidoNexa.vivo() || oidoPropio != null);
@@ -514,6 +529,8 @@ public class ManosNexa extends AccessibilityService {
             if (viejo != null) { viejo.parar(); Registro.i(TAG, "escucha: el oído propio toma el relevo del dictado de Google"); }
             if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
             if (oidoNexa.sordo()) sinOidoYa(SIN_OIDO_PROPIO, oidoNexa.porQue());
+            // Otra app se lo quita una y otra vez: se dice una sola vez, para que nadie le hable creyendo que oye
+            else if (oidoNexa.pelea() && !dijoPelea && !ocupado && !enLlamada()) { dijoPelea = true; Registro.w(TAG, "escucha: otra app le quita el micrófono una y otra vez; se le dice a la persona"); decirCuandoPueda(otraNexa() ? PELEA_NEXAS : PELEA_OTRA); }
             else if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }

@@ -252,7 +252,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("escucha", Ajustes.escucha(actividad))
                 .put("oyendo", ManosNexa.viva != null ? ManosNexa.viva.oyendoNexa() : Ajustes.escucha(actividad) && OidoClave.activo != null)
                 .put("oido", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoNota())
-                .put("oidoCorto", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoCorto())
+                .put("oidoCorto", m != null ? m.oidoCorto() : Ajustes.escucha(actividad) && !manosEnAjustes() ? "Falta la accesibilidad: sin ella no te oigo, y el micrófono queda cerrado" : "")
                 .put("oidoFalla", ManosNexa.viva == null ? "" : ManosNexa.viva.oidoUltimaFalla())
                 .put("conversa", Ajustes.conversa(actividad))
                 .put("sonidos", Ajustes.sonidos(actividad))

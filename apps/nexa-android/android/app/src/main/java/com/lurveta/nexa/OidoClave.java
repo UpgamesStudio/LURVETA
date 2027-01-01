@@ -339,7 +339,8 @@ final class OidoClave implements RecognitionListener {
         }
         if (e == SpeechRecognizer.ERROR_CLIENT) soltar();
         boolean lento = e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT || e >= 10;
-        reintentar(lento ? 4000 : 250);
+        // 0.7.2: con muchos errores seguidos no insiste cuatro veces por segundo: cada intento prende y apaga el punto del micrófono
+        reintentar(Math.max(lento ? 4000 : 250, fallos > 20 ? 30000 : fallos > 8 ? 12000 : 0));
     }
 
     @Override public void onReadyForSpeech(Bundle b) { latido = SystemClock.uptimeMillis(); }

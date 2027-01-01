@@ -43,6 +43,7 @@ final class OidoPropio implements Runnable {
 
     static volatile OidoPropio activo;
     private static volatile boolean detectorMalo;
+    private static volatile int intentos; private static volatile long maloEn;
     private static volatile boolean detectorBueno;
     /** Solo para las pruebas: el emulador no tiene micrófono; lo que «oye» llega por adb. */
     static volatile boolean prueba;
@@ -54,17 +55,27 @@ final class OidoPropio implements Runnable {
     private volatile boolean sordo;            // lleva un rato leyendo solo ceros: Android no le está dando sonido
     private volatile String porQue = "";
     private volatile int nivel;                // el último nivel medio leído (0 a 32767), para el registro y el aviso
+    private final TurnoMicro turno = new TurnoMicro();
+    private static volatile OidoPropio ultimo;  // el último que arrancó: el que venga espera a que este suelte el micrófono
+    private OidoPropio anterior;
+    private volatile long ocupadoDesde;        // desde cuándo otra app tiene el micrófono (0: nadie más)
+    private volatile boolean pelea;
+    /** Otra app le quita el micrófono una y otra vez: por ratos no oye, y se dice. */
+    boolean pelea() { return pelea; }
+    /** Ahora no oye porque otra app lleva un rato con el micrófono, o porque le tocó esperar su turno tras varias aperturas cortas. */
+    boolean cede() { return !conMicrofono && !OidoClave.enPausa() && (ocupadoDesde > 0 && SystemClock.uptimeMillis() - ocupadoDesde > 5000 || turno.cortas() > 2); }
 
     OidoPropio(ManosNexa m) { this.m = m; }
 
     /** ¿Hay oído propio en esta APK? (un detector que pasó la medición) En las pruebas corre sin detector. */
     static boolean hay(Context c) {
         if (prueba) return true;
-        if (detectorMalo) return false;
+        // 0.7.2: que no abra una vez (poca memoria al encender) no deja el celular con el dictado de Google para siempre: lo intenta hasta tres
+        if (detectorMalo && (intentos >= 3 || SystemClock.uptimeMillis() - maloEn < 60000)) return false;
         if (detectorBueno) return true;           // ya se abrió una vez: no se vuelven a cargar los modelos en cada vistazo
         Detector d = null;
-        try { d = detector(c); detectorBueno = d != null; return detectorBueno; }
-        catch (Throwable e) { detectorMalo = true; DiarioOido.anotar(c, "el detector propio no abrió: " + e.getClass().getSimpleName()); return false; }
+        try { d = detector(c); detectorBueno = d != null; if (detectorBueno) detectorMalo = false; return detectorBueno; }
+        catch (Throwable e) { detectorMalo = true; intentos++; maloEn = SystemClock.uptimeMillis(); DiarioOido.anotar(c, "el detector propio no abrió: " + e.getClass().getSimpleName()); return false; }
         finally { if (d != null) d.close(); }
     }
 
@@ -72,6 +83,11 @@ final class OidoPropio implements Runnable {
     static boolean emulador() {
         String h = String.valueOf(Build.HARDWARE), f = String.valueOf(Build.FINGERPRINT);
         return h.contains("ranchu") || h.contains("goldfish") || f.startsWith("generic") || f.contains("emulator") || f.contains("sdk_gphone");
+    }
+
+    /** Solo en un emulador, y solo por adb (pide permisos del sistema): la APK que se reparte usa ahí su propio oído, para poder probarla tal cual. */
+    static boolean micDeEmulador(Context c) {
+        try { return android.provider.Settings.Global.getInt(c.getContentResolver(), "nexa_prueba_microfono", 0) == 1; } catch (Exception e) { return false; }
     }
 
     boolean vivo() { return !parado && hilo != null && hilo.isAlive() && SystemClock.uptimeMillis() - latido < 20000; }
@@ -90,6 +106,11 @@ final class OidoPropio implements Runnable {
         if (hilo != null && hilo.isAlive()) return;
         parado = false;
         latido = SystemClock.uptimeMillis();
+        // 0.7.2: un solo oído por app. Si Android cierra y vuelve a abrir el servicio de accesibilidad sin cerrar la app, el oído
+        // de antes seguía vivo: cada uno veía al otro como «otra app que graba» y los dos abrían y soltaban el micrófono sin parar.
+        anterior = ultimo == this ? null : ultimo;
+        if (anterior != null) anterior.parar();
+        ultimo = this;
         activo = this;
         hilo = new Thread(this, "nexa-oido-propio");
         hilo.start();
@@ -101,17 +122,29 @@ final class OidoPropio implements Runnable {
         if (hilo != null) hilo.interrupt();
     }
 
-    /** Por qué no se debe tener el micrófono ahora (null = se puede). miSesion: la grabación propia, que no cuenta como otra app. */
-    private String noAhora(int miSesion) {
+    private static final String OTRA = "otra app graba";
+    /** Por qué no se debe tener el micrófono ahora (null = se puede). mia: la grabación propia, que no cuenta como otra app. */
+    private String noAhora(AudioRecord mia) {
         if (OidoClave.enPausa()) return "pausa";
         try {
             AudioManager am = (AudioManager) m.getSystemService(Context.AUDIO_SERVICE);
             if (am != null && (am.getMode() == AudioManager.MODE_IN_CALL || am.getMode() == AudioManager.MODE_IN_COMMUNICATION || am.getMode() == AudioManager.MODE_RINGTONE)) return "llamada";
             // 0.6.3: Android incluye en esta lista la grabación del propio Nexa. Sin quitarla, el oído soltaba el micrófono
             // apenas lo abría, sin parar, y el detector nunca llegaba a oír 1,3 s seguidos.
-            if (am != null && Build.VERSION.SDK_INT >= 29)
-                for (android.media.AudioRecordingConfiguration r : am.getActiveRecordingConfigurations())
-                    if (r.getClientAudioSessionId() != miSesion) return "otra app graba";
+            if (am != null && Build.VERSION.SDK_INT >= 29) {
+                int sesion = -1, tambien = -1;
+                if (mia != null) {
+                    sesion = mia.getAudioSessionId();
+                    // 0.7.2: la propia, tal como Android la anota en esa lista: en un celular donde el número no coincida, se soltaría a sí misma
+                    android.media.AudioRecordingConfiguration yo = mia.getActiveRecordingConfiguration();
+                    if (yo != null) tambien = yo.getClientAudioSessionId();
+                }
+                for (android.media.AudioRecordingConfiguration r : am.getActiveRecordingConfigurations()) {
+                    int de = r.getClientAudioSessionId();
+                    // A la que Android le está dando silencio no está grabando nada: no hay a quién cederle el micrófono
+                    if (de != sesion && de != tambien && !r.isClientSilenced()) return OTRA;
+                }
+            }
         } catch (Exception ignorada) { /* sin datos: se intenta */ }
         if (m.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return "sin permiso de micrófono";
         return null;
@@ -122,23 +155,27 @@ final class OidoPropio implements Runnable {
         if (prueba) { Registro.i(TAG, "escucha: oído propio de prueba (lo que oye llega por adb)"); DiarioOido.anotar(m, "empieza el oído propio de prueba"); }
         else { Registro.i(TAG, "escucha: oído propio listo"); DiarioOido.anotar(m, "empieza el oído propio"); }
         String antes = "";
+        if (anterior != null) { try { Thread t = anterior.hilo; if (t != null) t.join(3000); } catch (InterruptedException e) { /* lo pararon */ } anterior = null; }
         Detector d = null;                     // se abre una sola vez y se reusa (cargar los modelos cuesta)
         while (!parado) {
             latido = SystemClock.uptimeMillis();
-            String no = noAhora(-1);
+            String no = noAhora(null);
             if (no != null) {
+                turno.puede(false, latido);
+                if (!no.equals(OTRA)) ocupadoDesde = 0; else if (ocupadoDesde == 0) ocupadoDesde = latido;
                 if (!no.equals(antes)) { DiarioOido.anotar(m, "oído propio suelta el micrófono: " + no); antes = no; }
-                dormir(400);
+                dormir(TurnoMicro.ENSEGUIDA);
                 continue;
             }
-            antes = "";
+            antes = ""; ocupadoDesde = 0;
+            if (!prueba && !turno.puede(true, latido)) { dormir(200); continue; }
             if (prueba) { dormir(300); continue; }
             try { if (d == null) d = detector(m); if (d == null) { parado = true; break; } escuchar(d); }
             catch (Throwable e) {
                 Registro.w(TAG, "escucha: el oído propio tropezó (" + e.getClass().getSimpleName() + ")");
                 DiarioOido.anotar(m, "oído propio tropezó: " + e.getClass().getSimpleName());
                 if (d != null) { d.close(); d = null; }
-                dormir(3000);
+                turno.cerro(TurnoMicro.Cierre.FALLA, 0, Math.random());
             }
         }
         if (d != null) d.close();
@@ -149,13 +186,15 @@ final class OidoPropio implements Runnable {
     private void escuchar(Detector d) throws Exception {
         int min = AudioRecord.getMinBufferSize(HZ, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioRecord g = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, HZ, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, HZ * 2));
+        long desde = SystemClock.uptimeMillis();
+        TurnoMicro.Cierre cierre = TurnoMicro.Cierre.FALLA;      // lo que no diga otra cosa es una falla: la próxima vez espera más
         try {
-            if (g.getState() != AudioRecord.STATE_INITIALIZED) { porQue = "el micrófono no se pudo abrir"; DiarioOido.anotar(m, "oído propio: " + porQue); dormir(5000); return; }
+            if (g.getState() != AudioRecord.STATE_INITIALIZED) { porQue = "el micrófono no se pudo abrir"; DiarioOido.anotar(m, "oído propio: " + porQue); return; }
             g.startRecording();
-            if (g.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { porQue = "Android no dejó grabar"; DiarioOido.anotar(m, "oído propio: " + porQue); dormir(5000); return; }
+            if (g.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { porQue = "Android no dejó grabar"; DiarioOido.anotar(m, "oído propio: " + porQue); return; }
+            turno.abrio(desde);
             aperturas++;
             conMicrofono = true;
-            int sesion = g.getAudioSessionId();
             DiarioOido.anotar(m, "oído propio abre el micrófono");
             Registro.i(TAG, "escucha: el oído propio abre el micrófono");
             short[] b = new short[TROZO];
@@ -163,8 +202,14 @@ final class OidoPropio implements Runnable {
             long cadaNivel = SystemClock.uptimeMillis();
             long suma = 0; int cuenta = 0;
             String suelta = null;
-            long cadaMusica = 0;
-            while (!parado && (suelta = noAhora(sesion)) == null) {
+            long cadaMusica = 0, cadaOtra = 0;
+            while (!parado) {
+                // La pausa de Nexa se mira en cada trozo; a las otras apps, tres veces por segundo (preguntarle a Android cada 80 ms gastaba batería)
+                if (OidoClave.enPausa()) suelta = "pausa";
+                else if (SystemClock.uptimeMillis() - cadaOtra >= 320) { cadaOtra = SystemClock.uptimeMillis(); suelta = noAhora(g); }
+                if (suelta != null) { cierre = suelta.equals(OTRA) ? TurnoMicro.Cierre.OTRA_APP : TurnoMicro.Cierre.PROPIO; break; }
+                if (pelea != turno.pelea()) pelea = turno.pelea();
+                if (turno.cortas() > 0 && SystemClock.uptimeMillis() - desde > TurnoMicro.BUENA) { turno.seQuedo(); pelea = false; }
                 latido = SystemClock.uptimeMillis();
                 int n = g.read(b, 0, b.length);
                 if (n <= 0) { porQue = "el micrófono dejó de entregar sonido"; suelta = porQue; break; }
@@ -182,7 +227,7 @@ final class OidoPropio implements Runnable {
                 }
                 if (SystemClock.uptimeMillis() - cadaNivel > 60000) {
                     nivel = cuenta == 0 ? 0 : (int) (suma / cuenta);
-                    DiarioOido.anotar(m, "oído propio oyendo · nivel medio " + nivel);
+                    DiarioOido.anotar(m, "oído propio oyendo · nivel medio " + nivel + " · abrió el micrófono " + turno.enLaHora(SystemClock.uptimeMillis()) + " veces en la última hora");
                     suma = 0; cuenta = 0; cadaNivel = SystemClock.uptimeMillis();
                 }
                 // 0.6.11: con música sonando, la comprobación del nombre es más exigente
@@ -193,6 +238,7 @@ final class OidoPropio implements Runnable {
                 Registro.i(TAG, "escucha: oí «nexa» con el oído propio");
                 DiarioOido.anotar(m, "oído propio: oyó nexa");
                 suelta = null;
+                cierre = TurnoMicro.Cierre.PROPIO;
                 conMicrofono = false;
                 d.reiniciar();                 // 0.6.10: ese «nexa» ya se usó: al volver a abrir el micrófono no la despierta otra vez
                 m.despertar("");
@@ -201,6 +247,9 @@ final class OidoPropio implements Runnable {
             }
             if (suelta != null && !parado) { DiarioOido.anotar(m, "oído propio suelta el micrófono: " + suelta); Registro.i(TAG, "escucha: el oído propio suelta el micrófono: " + suelta); }
         } finally {
+            turno.cerro(cierre, conMicrofono || cierre != TurnoMicro.Cierre.FALLA ? SystemClock.uptimeMillis() - desde : 0, Math.random());
+            if (cierre != TurnoMicro.Cierre.PROPIO && turno.cortas() > 1) { DiarioOido.anotar(m, "oído propio: " + turno.cortas() + " aperturas cortas seguidas; espera " + turno.espera() / 1000 + " s con el micrófono libre antes de volver"); Registro.i(TAG, "escucha: el oído propio espera más para volver a abrir (" + turno.cortas() + " aperturas cortas)"); }
+            pelea = turno.pelea();
             conMicrofono = false;
             try { g.stop(); } catch (Exception ignorada) { /* no llegó a grabar */ }
             g.release();

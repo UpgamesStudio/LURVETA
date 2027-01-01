@@ -222,6 +222,9 @@ final class LlamadasNexa extends BroadcastReceiver {
         } catch (Exception e) { Registro.w(TAG, "llamadas: no pude rechazar", e); }
         if (!ok) ok = s.tocarEnPantalla("rechazar", "decline", "colgar", "reject");
         Registro.i(TAG, "llamadas: rechazar=" + ok);
+        // 0.7.2: ya quedó resuelta. Si no, el aviso de Android de que terminó, que llega enseguida, la tomaba por una que dejó de
+        // timbrar, cerraba el panel y le cortaba la voz a mitad de «Listo, no contesté.»
+        if (ok) { sonando = false; numero = ""; ui.removeCallbacks(empezar); }
         s.decirEnVoz(ok ? "Listo, no contesté." : "No pude rechazarla por ti.");
     }
 

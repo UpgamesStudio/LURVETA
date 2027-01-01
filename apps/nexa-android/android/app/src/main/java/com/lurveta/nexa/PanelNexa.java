@@ -204,7 +204,7 @@ final class PanelNexa {
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
             final boolean[] ya = { false };
             final Oido una = t -> { if (ya[0]) return; ya[0] = true; r.dicho(t == null ? "" : t); };
-            if (bloqueada() || (panel == null && !armar())) { soltarPanel(); notar(texto); ui.postDelayed(quitaNota, ms + 1500); ui.postDelayed(() -> una.dicho(""), ms); return; }
+            if (bloqueada() || (panel == null && !armar())) { soltarPanel(); notar(texto, ms + 1500); ui.postDelayed(() -> una.dicho(""), ms); return; }
             fallos = 0;
             alOir = una;
             callado = true; sinTonoFin = true;
@@ -2091,9 +2091,17 @@ final class PanelNexa {
     static boolean capturaDePrueba;        // solo la pone el Android de prueba, para poder comparar la hoja con la lámina
     private boolean yaEscrito() { return cuidoBloq || (tarjeta != null && panel != null && (tarjeta.cuido || tarjeta.hoja || tarjeta.pagina != null)); }     // la hoja o la página ya lo dice: la burbuja no lo repite encima
 
-    private void notar(String t) {
+    /** Lo que dura a la vista una nota cuando nadie más la quita: lo que tarda en decirse o leerse, con holgura. */
+    static long duraNota(String t, float ritmo) { return Math.max(9000, 5000 + (long) ((t == null ? 0 : t.length()) * 110 / Math.max(0.5f, Math.min(1f, ritmo)))); }
+    private void notar(String t) { notar(t, duraNota(t, Ajustes.ritmo(s))); }
+    /**
+     * 0.7.2: toda nota nace con su hora de irse. Antes solo la quitaba «terminé de hablar», y si algo cortaba la voz (la llamada
+     * rechazada termina y cierra el panel), ese aviso nunca llegaba: «Listo, no contesté.» se quedaba sobre la pantalla para siempre.
+     */
+    private void notar(String t, long dura) {
         if (cuidoBloq) return;
         ui.removeCallbacks(quitaNota);
+        ui.postDelayed(quitaNota, dura);
         try {
             if (nota == null) {
                 TextView v = new TextView(s);
@@ -2645,6 +2653,7 @@ final class PanelNexa {
             alCallar = null;
             alOir = null;
             if (voz != null) { try { voz.stop(); } catch (Exception ignorada) { /* nada sonando */ } }
+            if (nota != null) { ui.removeCallbacks(quitaNota); ui.postDelayed(quitaNota, 2500); }      // se alcanza a leer y se va
             // Callada a mitad de frase: la burbuja también se recoge (antes se quedaba con las letras puestas)
             if (hz != null) { String e = hz.estado(); if ("hablando".equals(e)) hz.dijo(); else if ("preguntando".equals(e)) hz.cerrar(); }
             quitar(panel);
@@ -2966,7 +2975,7 @@ final class PanelNexa {
 
     void destruir() {
         ui.removeCallbacksAndMessages(null);
-        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitar(tarjetaBloq); quitarOyendo(); if (sosten != null) sosten.quitar();
+        quitar(panel); quitar(boton); quitar(dial); quitar(insignia); quitar(tarjetaSorda); quitar(tarjetaBanco); quitar(tarjetaBloq); quitar(nota); nota = null; quitarOyendo(); if (sosten != null) sosten.quitar();
         panel = null; boton = null; dial = null; insignia = null; tarjetaSorda = null;
         if (oido != null) { try { oido.destroy(); } catch (Exception ignorada) { /* ya destruido */ } oido = null; }
         vozFin = true;
