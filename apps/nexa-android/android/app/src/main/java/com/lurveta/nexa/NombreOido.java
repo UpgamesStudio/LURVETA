@@ -36,9 +36,14 @@ final class NombreOido {
         boolean vale(int mirada) { return (mirada == 1 ? firmes1 : firmes2) >= 3; }
         /** ¿Estuvo clarísimo? Hace falta cuando el nombre no va al empezar: «le dije a Nexa que…» es hablar de ella, no llamarla. */
         boolean clara(int mirada) { return (mirada == 1 ? claros1 : claros2) >= 5; }
-        /** Nueve trozos clarísimos: fue su nombre, aunque Whisper escriba otra cosa («¿Qué me gusta?» por «Oye, Nexa»). En la casa, 0 veces sin llamarla. */
-        boolean sola() { return clarisimos >= 9; }
-        void reiniciar() { firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
+        /**
+         * ¿Tan claro que no hace falta el texto? Con el cuarto en calma, cinco trozos clarísimos: contesta enseguida. Con ruido, nueve: fue su
+         * nombre aunque Whisper escriba otra cosa («¿Qué me gusta?» por «Oye, Nexa»). Con el ruido de la casa, 0 veces sin llamarla.
+         */
+        boolean sola() { return clarisimos >= (calma ? 5 : 9); }
+        private boolean calma;
+        /** Empieza una sospecha. enCalma: antes del nombre hubo una pausa y el cuarto estaba callado. */
+        void reiniciar(boolean enCalma) { calma = enCalma; firmes1 = claros1 = firmes2 = claros2 = clarisimos = 0; }
     }
 
     static boolean despierta(String texto, boolean clara) { return llama(texto) && !examen(texto) && (clara || empieza(texto)); }

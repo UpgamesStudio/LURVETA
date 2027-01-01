@@ -26,7 +26,7 @@ final class OidoTexto {
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
     // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa; 1404 llamadas con 9 voces, en silencio y con
     // ruido; y 720 frases con palabras parecidas («el examen», «la conexión»). El detector solo (0.7.1): 18 despertares en la casa, 47 con
-    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 9 con las parecidas, y oye 1124. Con 256 de contexto oye un poco menos.
+    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 13 con las parecidas, y oye 1139. En un cuarto en calma casi nunca hace falta el texto, y contesta en menos de medio segundo. Con 256 de contexto oye un poco menos.
     // En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo, tres o cuatro veces más.
     // Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
@@ -119,8 +119,8 @@ final class OidoTexto {
     /** ¿Ahora mismo revisa? No, si el celular va lento (se vuelve a intentar en media hora) o si Whisper no abrió. */
     boolean sirve() { return ctx != 0 && SystemClock.elapsedRealtime() >= lentoHasta; }
 
-    /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector y si su regla exigente confirmó. true: despertar ya. */
-    boolean paso(short[] b, int n, float pd, float pv, boolean exigente) {
+    /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector, si el cuarto estaba en calma antes y si la regla exigente del detector confirmó. true: despertar ya. */
+    boolean paso(short[] b, int n, float pd, float pv, boolean calma, boolean exigente) {
         for (int i = 0; i < n; i++) { anillo[fin] = b[i]; fin = (fin + 1) % anillo.length; }
         escritas += n;
         if (despierta) { despierta = false; return true; }
@@ -135,7 +135,7 @@ final class OidoTexto {
             if (ocupado() || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
             sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera un poco y se escucha el trozo
             descansoHasta = ahora + 2 * HZ; primera = false; hubo = false; yaDesperto = false; visto = false; fuerte = exigente;
-            firme.reiniciar(); firme.paso(pd, pv);
+            firme.reiniciar(calma); firme.paso(pd, pv);
             return false;
         }
         firme.paso(pd, pv);

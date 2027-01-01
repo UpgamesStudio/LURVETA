@@ -27,11 +27,14 @@ public class NombreOidoPrueba {
         v("el tercero, más flojo, alcanza solo para la segunda mirada", !f.vale(1) && f.vale(2));
         for (int i = 0; i < 3; i++) f.paso(0.88f, 0.4f);
         v("cinco claros a los 0,4 s; para la segunda mirada tendrían que ser más claros", f.vale(1) && f.clara(1) && !f.clara(2));
-        f.reiniciar(); for (int i = 0; i < 9; i++) f.paso(0.99f, 0.05f);
+        f.reiniciar(false); for (int i = 0; i < 9; i++) f.paso(0.99f, 0.05f);
         v("si el verificador dice que no, no cuenta", !f.vale(1) && !f.vale(2) && !f.sola());
-        f.reiniciar(); for (int i = 0; i < 8; i++) f.paso(0.95f, 0.9f);
+        f.reiniciar(false); for (int i = 0; i < 8; i++) f.paso(0.95f, 0.9f);
         boolean antes = f.sola(); f.paso(0.95f, 0.9f);
         v("clarísima con nueve trozos, no con ocho", !antes && f.sola());
+        f.reiniciar(true); for (int i = 0; i < 4; i++) f.paso(0.95f, 0.9f);
+        antes = f.sola(); f.paso(0.95f, 0.9f);
+        v("con el cuarto en calma bastan cinco, no cuatro", !antes && f.sola());
         v("ARM nuevo (A75 y A55, como los Helio G85)", "oido_texto_rapido".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"))));
         v("ARM viejo (A53)", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"))));
         v("ARM con producto punto y sin media precisión", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd asimddp"))));

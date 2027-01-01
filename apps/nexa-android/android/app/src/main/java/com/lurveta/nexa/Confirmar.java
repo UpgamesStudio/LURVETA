@@ -62,6 +62,9 @@ final class Confirmar {
         return false;
     }
 
+    /** 0.7.2: ¿el cuarto estaba en calma justo antes de este trozo? Con la misma regla de arriba; con música en el teléfono, nunca. */
+    boolean calma(boolean musica) { return !musica && huboPausa(TRANQUILO); }
+
     /** Vuelve a empezar (al soltar y abrir el micrófono). */
     void reiniciar() { quedan = -1; descanso = 0; nE = 0; java.util.Arrays.fill(energia, 0f); }
 
