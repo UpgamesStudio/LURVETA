@@ -1,0 +1,196 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:19 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAIX/25Sz3mvePeqCR9Z/uA90tlU0grdfg8w31l6SiQgrtdJ2MzMmbiJNA8duFfPJF3PjsABd+pD5/UXtA24LlBfjGoqsN6KMLfjwMAjobjWwFFH64mhKz5AzdE5L055XPfgqRulvcUKUNIc7p3chDvnHgCBan4RtDj5Bokb1xb9ORKNM0OAUMNeO0rIklZ/M0T29a7L49wN5HKalD3t9FWyj/nNmDfgD1B+uUYjA0xDGPwA6HjLecf9gKD7vpKdyrA2ElxURlqGrDQL4YYuBgfeDevb6j4gRVi9UTD+AMv//aPxCyfUhJ8ReTreH1a1KfQpmHxdJUL52s6t6y7XJ+ZRUhRbAZw/xkopB7U++5Qgj6LqiEeoySKiWbCi7BEhj8JJr5pBRgNnsapFcnMawwUqqots2+uNjwL4iQTbvB4uzCWOEU3+Nx8jzH3lylQEXJKHZmgXNWMuenVeFM96PK5zgJP4quPsYgEVZ/XeDZZWzcPWLakAoPgwjaqyciZuXxaH4K3lOVBJVRfsxSVtBNDvCpHjWodd2tCpFZhP8FiFpD8e5sNdw2OzxbS4M1kiERcdvZpUKAlrmimBAHFjYXr3rW8v/mMLURTpJwrtBYQUkRXidWs5mbIyfozi/AhwfQXZPdEoz1pkMGPWCmCV1ywCbBOf120Eg8xK9fmi0CbromKHniwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fa57fc01000 as it is in the protected range from 0x7fa4dfc00000 to 0x7fa57fe00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39421 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+reglas: 6
+Android apagó la accesibilidad a los 1 s del cierre
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app]}]
+RED abierta 17:21:58 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED antes 17:22:08 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED después 17:22:14 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+01-01 17:21:46.723  4807  4807 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+01-01 17:21:57.981  4807  4807 I ManosNexa: prueba: web dio "Tu micrófono¿Cuándo quieres que te oiga?Cuando diga «nexa»El micrófono queda encendido. Verás un aviso fijo mientras tan | clase  | ancho 412"
+01-01 17:21:59.317  4807  4807 I ManosNexa: prueba: web, foto lista
+01-01 17:22:03.212  4807  4807 I ManosNexa: prueba: web dio "tocado"
+01-01 17:22:04.261  4807  4807 I ManosNexa: prueba: web dio "tocado"
+01-01 17:22:08.381  4807  4807 I ManosNexa: prueba: web dio "abrí escribir"
+01-01 17:22:10.859  4807  4834 I ManosNexa: paso: Al conectar los audífonos voy a poner tu música y leerte los mensajes. ¿La guardo?
+01-01 17:22:10.861  4807  4834 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:22:16.789  4807  4807 I ManosNexa: prueba: web dio "Una nueva¿La guardo?CuandoConectes los audífonosHagoPongo tu músicaLeo los mensajesDi «mejor sin los mensajes» o toca un | clase  | ancho 412"
+01-01 17:22:17.955  4807  4807 I ManosNexa: prueba: web, foto lista
+01-01 17:22:21.939  4807  4807 I ManosNexa: prueba: web dio "tocado"
+01-01 17:22:22.686  4807  4834 I ManosNexa: paso: Listo, la guardé. 
+01-01 17:22:22.688  4807  4834 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:22:26.374  4807  4807 I ManosNexa: prueba: web dio "Lo que hago solaDime cuándo y qué. Yo lo hago sin que me lo pidas.Al conectar los audífonosPongo tu música y leo los men | clase  | ancho 412"
+01-01 17:22:27.455  4807  4807 I ManosNexa: prueba: web, foto lista
+--- LO QUE HAGO SOLA ---
+Android apagó la accesibilidad a los 1 s del cierre
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.lurveta.nexa.app][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher]}]
+RED abierta 17:23:00 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED antes 17:23:00 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED después 17:23:06 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+01-01 17:22:48.852  5669  5669 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+01-01 17:23:00.079  5669  5669 I ManosNexa: prueba: web dio "abrí escribir"
+01-01 17:23:02.527  5669  5693 I ManosNexa: paso: Te busco tres portátiles de menos de $2.500.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:23:02.532  5669  5693 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:23:06.916  5669  5669 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoTres portátilesQue seanDe menos de $2.500.000Puedes apagar el celular.Trabajo hasta 30 mi | clase  | ancho 412"
+01-01 17:23:07.807  5669  5669 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoTres portátilesQue seanDe menos de $2.500.000Puedes apagar el celular.Trabajo hasta 30 minutos y te aviso. Llevas 6 de 30 encargos este mes.Sí, empiezaCambiar algo | clase  | ancho 412"
+01-01 17:23:08.960  5669  5669 I ManosNexa: prueba: web, foto lista
+01-01 17:23:13.433  5669  5669 I ManosNexa: prueba: web dio "tocado"
+01-01 17:23:13.943  5669  5693 I ManosNexa: encargos: empezó uno, van 1
+01-01 17:23:14.052  5669  5693 I ManosNexa: paso: Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.
+01-01 17:23:14.053  5669  5693 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:23:18.329  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:20.164  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:22.220  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:24.271  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:26.321  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:28.371  5669  5669 I ManosNexa: prueba: web dio "Tus encargosTu encargo está en filaPuedes apagar el celular.En filaTres portátilesEmpiezo apenas pueda. No tienes que ha | clase  | ancho 412"
+01-01 17:23:30.423  5669  5669 I ManosNexa: prueba: web dio "Tus encargosSigo con tu encargoPuedes apagar el celular.2 de 3Tres portátilesBuscar los modelosHechoMirar precios en sei | clase  | ancho 412"
+01-01 17:23:31.592  5669  5669 I ManosNexa: prueba: web, foto lista
+--- EL QUE VA ---
+Android apagó la accesibilidad a los 1 s del cierre
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.lurveta.nexa.app][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher]}]
+RED abierta 17:24:04 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED antes 17:24:04 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED después 17:24:10 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+01-01 17:23:53.052  6128  6128 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+01-01 17:24:04.314  6128  6128 I ManosNexa: prueba: web dio "abrí escribir"
+01-01 17:24:06.635  6128  6152 I ManosNexa: paso: Ya está el de tres portátiles. Di «léemelo» y te lo cuento.
+01-01 17:24:06.715  6128  6152 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:24:10.417  6128  6128 I ManosNexa: prueba: web dio "Tus encargosTu tabla está listaTerminé a las 5:23 p. m.PortátilMemoriaPrecioModelo A16 GB$2.390.000Modelo B16 GB$2.480.0 | clase  | ancho 412"
+01-01 17:24:11.598  6128  6128 I ManosNexa: prueba: web, foto lista
+01-01 17:24:15.528  6128  6128 I ManosNexa: prueba: web dio "tocado"
+01-01 17:24:18.545  6128  6128 I ManosNexa: prueba: web dio "Tus encargosTres portátilesTerminé a las 5:23 p. m.El Modelo C es el más barato, pero tiene la mitad de memoria.Modelo A | clase  | ancho 412"
+01-01 17:24:19.724  6128  6128 I ManosNexa: prueba: web, foto lista
+--- EN LA APP ---
+Android apagó la accesibilidad a los 1 s del cierre
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app]}]
+RED abierta 17:24:51 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED antes 17:24:51 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+RED después 17:24:58 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED&IS_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED&IS_VALIDATED 
+01-01 17:24:40.543  6525  6525 I ManosNexa: prueba: web, pintada sin la tarjeta gráfica
+01-01 17:24:51.833  6525  6525 I ManosNexa: prueba: web dio "abrí escribir"
+01-01 17:24:54.077  6525  6549 I ManosNexa: paso: Te busco dos bicicletas de menos de $1.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:24:54.081  6525  6549 I ManosNexa: fin ok=true codigo= pasos=1
+01-01 17:24:59.410  6525  6525 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoDos bicicletasQue seanDe menos de $1.000.000Puedes apagar el celular.Trabajo hasta 30 min | clase  | ancho 412"
+01-01 17:25:00.476  6525  6525 I ManosNexa: prueba: web dio "Un encargo¿Lo empiezo?Te traigoDos bicicletasQue seanDe menos de $1.000.000Puedes apagar el celular.Trabajo hasta 30 minutos y te aviso.Sí, empiezaCambiar algo | clase  | ancho 412"
+01-01 17:25:01.633  6525  6525 I ManosNexa: prueba: web, foto lista
+--- SIN CUENTA DEL MES ---
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRES de más: 3

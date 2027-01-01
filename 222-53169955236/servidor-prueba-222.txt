@@ -1,0 +1,41 @@
+servidor de prueba en :8787
+interruptor: casa=si
+interruptor: foto=no
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan → 401
+GET /nexus/app/plan → 401
+GET /nexus/app/plan
+GET /nexus/app/plan → 401
+GET /nexus/app/plan
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan → 401
+GET /nexus/app/plan → 401
+GET /casa 
+GET /nexus/app/plan → 401
+POST /casa/encargos {"orden":"Buscar tres portátiles de menos de dos millones y medio","pedido":"d1b491e5-e4b0-4ab0-b653-e47dfaed0981"}
+GET /casa/encargos 
+interruptor: encargo=avanza, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos 
+interruptor: encargo=termina, quedan 1
+interruptor: foto=no
+GET /casa/encargos 
+GET /casa/encargos/e7 
+GET /casa/archivos/a1 
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan → 401
+GET /nexus/app/plan → 401
+GET /casa/encargos 
+GET /nexus/app/plan → 401
+interruptor: límite del mes=false
+interruptor: foto=no
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan → 401
+GET /nexus/app/plan → 401
+GET /casa 
+GET /nexus/app/plan → 401
