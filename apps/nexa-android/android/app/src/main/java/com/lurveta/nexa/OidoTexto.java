@@ -23,9 +23,11 @@ final class OidoTexto {
     static float SOSPECHA = 0.3f, SOSPECHA_V = 0.1f;
     /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos). */
     static float ANTES = 1.4f, DESPUES = 0.4f;
-    /** Hilos, tope de piezas de texto y contexto de audio de Whisper (0 = los 30 s de siempre). */
-    // Medición de espera del 26 dic (máquina de 4 núcleos): base con este trozo y tope de 8 piezas tarda 0,86 s de media y 1,73 s
-    // el 10 % más lento (antes, con 3 s y sin tope, 2,05 y 6,29), y oye más llamadas (91 de 108 contra 86). Con 2 hilos, casi igual.
+    /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
+    // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa, y 1170 llamadas con 9 voces, en silencio y
+    // con ruido: el detector solo (0.7.1) se despierta 18 veces sin que la llamen y oye 818 llamadas; con esta revisión, 4 veces y 887
+    // (con 256 de contexto, 7 veces y 853). En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo,
+    // tres o cuatro veces más. Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
     /**
      * Si a los ESPERA ms el texto no llegó: despierta solo si el detector, con su regla exigente de siempre, ya confirmó el
@@ -165,7 +167,7 @@ final class OidoTexto {
         cargada = true;
         try {
             String b = biblioteca(); if (b == null) throw new IllegalStateException("sin biblioteca");
-            System.loadLibrary(b);
+            System.loadLibrary(b); CONTEXTO = NombreOido.contexto(b);
             long t0 = SystemClock.elapsedRealtime();
             // Directo de dentro de la APK, sin copiarlo: el archivo va sin comprimir
             try (android.content.res.AssetFileDescriptor d = c.getAssets().openFd(MODELO)) { ctx = abrir(d.getParcelFileDescriptor().getFd(), d.getStartOffset(), d.getLength()); }

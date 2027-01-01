@@ -4,10 +4,16 @@ package com.lurveta.nexa;
 final class NombreOido {
     private NombreOido() { }
 
-    // ── La regla del texto, la misma que se midió (opción 1: el nombre en cualquier parte, una sola vez) ──
+    // ── La regla del texto, la misma que se midió: la llaman una vez. A Whisper a veces se le pega la palabra («Nexa, nexa, nexa…») cuando
+    // la frase es corta: seguida y repetida cuenta como una. Dicha dos veces con algo en medio ya es una charla sobre ella ──
     static boolean llama(String texto) {
-        int n = 0;
-        for (String w : Codigos.llano(texto).split(" ")) if (!w.isEmpty() && esNombre(w)) n++;
+        int n = 0; boolean antes = false;
+        for (String w : Codigos.llano(texto).split(" ")) {
+            if (w.isEmpty()) continue;
+            boolean es = esNombre(w);
+            if (es && !antes) n++;
+            antes = es;
+        }
         return n == 1;
     }
 
@@ -30,6 +36,12 @@ final class NombreOido {
         }
         return r[b.length()];
     }
+
+    /**
+     * Cuánto audio mira Whisper, en pasos de 20 ms (siempre le llegan 1,8 s; lo demás es silencio que solo lo demora). Con las instrucciones
+     * nuevas del procesador, 384; sin ellas, 256, que tarda un tercio menos y oye un poco menos.
+     */
+    static int contexto(String biblioteca) { return "oido_texto_rapido".equals(biblioteca) ? 384 : 256; }
 
     static String elige(String abi, java.util.Set<String> tiene) {
         if (abi.equals("arm64-v8a")) return tiene.contains("asimddp") && tiene.contains("asimdhp") && tiene.contains("fphp") ? "oido_texto_rapido" : "oido_texto";
