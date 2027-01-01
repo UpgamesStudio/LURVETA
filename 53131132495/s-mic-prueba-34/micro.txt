@@ -1,0 +1,2 @@
+01-01 11:35:43:100 start 87 com.lurveta.nexa
+11:35:43 89 activo com.lurveta.nexa

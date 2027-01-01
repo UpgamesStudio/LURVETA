@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:22:26 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 11:22:26 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 11:22:27 el servicio de escucha · sonda propia: no se pudo
+01/01 11:22:28 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:22:29 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:22:30 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:22:31 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:22:32 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:22:35 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:25:41 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 11:25:41 el servicio de escucha · sonda propia: no se pudo
+01/01 11:25:43 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:25:43 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:25:44 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:25:44 el servicio de escucha · dentro del teléfono: error 13 (le falta descargar el español) · nivel sin nivel
+01/01 11:25:46 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:25:49 el servicio de escucha · dentro del teléfono: error 12 (no tiene el español) · nivel sin nivel
+01/01 11:26:32 empieza el oído propio
+01/01 11:26:32 oído propio suelta el micrófono: otra app graba
+01/01 11:26:33 oído propio abre el micrófono
+01/01 11:27:33 oído propio oyendo · nivel medio 2
+01/01 11:28:33 oído propio oyendo · nivel medio 3
+01/01 11:28:34 oído propio suelta el micrófono: llamada
+01/01 11:28:34 oído propio suelta el micrófono: llamada
+01/01 11:28:35 oído propio suelta el micrófono: pausa
+01/01 11:28:40 oído propio abre el micrófono
+01/01 11:28:58 oído propio suelta el micrófono: llamada
+01/01 11:28:58 oído propio suelta el micrófono: llamada
+01/01 11:28:59 oído propio suelta el micrófono: pausa
+01/01 11:29:03 oído propio abre el micrófono
+01/01 11:29:22 oído propio suelta el micrófono: llamada
+01/01 11:29:22 oído propio suelta el micrófono: llamada
+01/01 11:29:23 oído propio suelta el micrófono: pausa
+01/01 11:29:27 oído propio abre el micrófono
+01/01 11:29:46 oído propio suelta el micrófono: llamada
+01/01 11:29:46 oído propio suelta el micrófono: llamada
+01/01 11:29:48 oído propio suelta el micrófono: pausa
+01/01 11:29:52 oído propio abre el micrófono
+01/01 11:30:11 oído propio suelta el micrófono: llamada
+01/01 11:30:11 oído propio suelta el micrófono: llamada
+01/01 11:30:12 oído propio suelta el micrófono: pausa
+01/01 11:30:16 oído propio abre el micrófono
+01/01 11:30:35 oído propio suelta el micrófono: llamada
+01/01 11:30:35 oído propio suelta el micrófono: llamada
+01/01 11:30:37 oído propio suelta el micrófono: pausa
+01/01 11:30:41 oído propio abre el micrófono
+01/01 11:31:41 oído propio oyendo · nivel medio 3
+01/01 11:32:41 oído propio oyendo · nivel medio 3
+01/01 11:35:38 empieza el oído propio
+01/01 11:35:38 oído propio abre el micrófono</string>
+</map>

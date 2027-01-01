@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:26:15 oído por texto: este celular puede (oido_texto_rapido)
+01/01 11:26:15 empieza el oído propio
+01/01 11:26:15 oído por texto: Whisper listo
+01/01 11:26:15 oído propio abre el micrófono
+01/01 11:27:15 oído propio oyendo · nivel medio 2 · abrió el micrófono 1 veces en la última hora
+01/01 11:28:15 oído propio oyendo · nivel medio 3 · abrió el micrófono 1 veces en la última hora
+01/01 11:28:16 oído propio suelta el micrófono: llamada
+01/01 11:28:16 oído propio suelta el micrófono: llamada
+01/01 11:28:18 oído propio suelta el micrófono: pausa
+01/01 11:28:23 oído propio abre el micrófono
+01/01 11:28:40 oído propio suelta el micrófono: llamada
+01/01 11:28:40 oído propio suelta el micrófono: llamada
+01/01 11:28:42 oído propio suelta el micrófono: pausa
+01/01 11:28:46 oído propio abre el micrófono
+01/01 11:29:05 oído propio suelta el micrófono: llamada
+01/01 11:29:05 oído propio suelta el micrófono: llamada
+01/01 11:29:06 oído propio suelta el micrófono: pausa
+01/01 11:29:10 oído propio abre el micrófono
+01/01 11:29:29 oído propio suelta el micrófono: llamada
+01/01 11:29:29 oído propio suelta el micrófono: llamada
+01/01 11:29:31 oído propio suelta el micrófono: pausa
+01/01 11:29:35 oído propio abre el micrófono
+01/01 11:29:53 oído propio suelta el micrófono: llamada
+01/01 11:29:53 oído propio suelta el micrófono: llamada
+01/01 11:29:55 oído propio suelta el micrófono: pausa
+01/01 11:30:00 oído propio abre el micrófono
+01/01 11:30:18 oído propio suelta el micrófono: llamada
+01/01 11:30:18 oído propio suelta el micrófono: llamada
+01/01 11:30:19 oído propio suelta el micrófono: pausa
+01/01 11:30:24 oído propio abre el micrófono
+01/01 11:31:24 oído propio oyendo · nivel medio 2 · abrió el micrófono 7 veces en la última hora
+01/01 11:35:17 oído por texto: este celular puede (oido_texto_rapido)
+01/01 11:35:17 empieza el oído propio
+01/01 11:35:17 oído por texto: Whisper listo
+01/01 11:35:17 oído propio abre el micrófono</string>
+</map>

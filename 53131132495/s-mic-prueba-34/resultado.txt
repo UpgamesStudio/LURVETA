@@ -1,0 +1,37 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 3387
+== sin la accesibilidad
+  con la app a la vista, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+  con la app detrás, 120 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+aviso «te escucha»: 0
+BIEN sin la accesibilidad el micrófono no se abre solo: 0 de Nexa y 0 de cualquiera en 3 minutos
+  cerrada a la fuerza y abierta otra vez, 45 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+BIEN al volver a abrirla, tampoco
+== con la accesibilidad
+BIEN al encenderla, oye
+  quieta, 120 s: aperturas de Nexa 1, de cualquiera 1, según su propio registro 0, número de grabación 111 a 111
+BIEN oyendo, el micrófono no parpadea: 1 aperturas en 2 minutos
+== seis llamadas perdidas
+  perdida 1, 20 s: aperturas de Nexa 1, de cualquiera 1, según su propio registro 1, número de grabación 111 a 135
+  perdida 2, 20 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 1, número de grabación 135 a 159
+  perdida 3, 20 s: aperturas de Nexa 1, de cualquiera 1, según su propio registro 1, número de grabación 159 a 183
+  perdida 4, 20 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 1, número de grabación 183 a 207
+  perdida 5, 20 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 1, número de grabación 207 a 231
+  perdida 6, 20 s: aperturas de Nexa 1, de cualquiera 1, según su propio registro 1, número de grabación 231 a 255
+  después de las seis, 90 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 255 a 255
+BIEN tras seis perdidas se queda quieta (lo más, 1 en 20 s; después 0 en 90 s)
+BIEN y sigue oyendo (abierto por ['com.lurveta.nexa'])
+== otra app graba un rato y lo suelta
+== se apaga la accesibilidad
+BIEN lo suelta (abierto por [])
+  apagada, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 255 a 255
+BIEN y no lo vuelve a abrir
+== reiniciar el celular, sin accesibilidad
+  tras reiniciar, 60 s: aperturas de Nexa 0, de cualquiera 0, según su propio registro 0, número de grabación 0 a 0
+BIEN tras reiniciar sin accesibilidad, Nexa no abre el micrófono
+BIEN y al encenderla, oye sin abrir la app
+  tras reiniciar, oyendo, 40 s: aperturas de Nexa 1, de cualquiera 1, según su propio registro 0, número de grabación 87 a 87
+BIEN sin parpadear
+BIEN caídas de Nexa: 0

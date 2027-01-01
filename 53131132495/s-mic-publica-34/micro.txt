@@ -1,0 +1,2 @@
+01-01 11:35:17:447 update 79 com.lurveta.nexa.app
+11:35:18 81 activo com.lurveta.nexa.app
