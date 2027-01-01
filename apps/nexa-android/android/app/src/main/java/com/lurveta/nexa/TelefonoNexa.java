@@ -265,6 +265,7 @@ public class TelefonoNexa implements ManosNexa.Oyente {
                 .put("whatsapp", instalada("com.whatsapp")).put("negocio", instalada("com.whatsapp.w4b"))
                 .toString();
         } catch (Exception e) {
+            Registro.w("ManosNexa", "estado: no se pudo leer", e);      // vacío, la página creería que no tiene ningún permiso
             return "{}";
         }
     }
