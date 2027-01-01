@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:34:30 oído por texto: este celular puede (oido_texto_rapido)
+01/01 11:34:30 empieza el oído propio
+01/01 11:34:31 oído por texto: Whisper listo
+01/01 11:34:31 oído propio abre el micrófono</string>
+</map>

@@ -1,0 +1,25 @@
+Android 13 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2210
+BIEN abre y sigue abierta
+BIEN oye
+BIEN sigue sin caerse
+  su registro: ['    <string name="oido_diario">01/01 11:34:52 oído por texto: este celular puede (oido_texto_rapido)', '01/01 11:34:52 empieza el oído propio', '01/01 11:34:53 oído por texto: Whisper listo', '01/01 11:34:53 oído propio abre el micrófono</string>', '</map>', '']
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1023  1023 I a2dp_vendor_ldac_decoder: packages/modules/Bluetooth/system/stack/a2dp/a2dp_vendor_ldac_decoder.cc:135 A2DP_VendorLoadDecoderLdac: A2DP_VendorLoadDecoderLdac: cannot open LDAC decoder library libldacBT_bco.s
+    1139  1153 I .gms.persistent: Background young concurrent copying GC freed 7945(635KB) AllocSpace objects, 4(208KB) LOS objects, 44% free, 4032KB/7216KB, paused 28us,11us total 166.846ms
+    4302  4354 W NativeCrashHandlerImpl: java.lang.UnsatisfiedLinkError: dlopen failed: library "libnative_crash_handler_jni.so" not found
+    1352  1364 I gle.android.gms: Background young concurrent copying GC freed 22102(1404KB) AllocSpace objects, 29(1216KB) LOS objects, 16% free, 12MB/15MB, paused 15.080ms,22us total 248.620ms
+     332   332 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(926):Initialize] Could not load liboemcrypto.so. Falling back to L3.  dlopen failed: library "liboemcrypto.so" not found
+    1352  1364 I gle.android.gms: Background young concurrent copying GC freed 33077(1533KB) AllocSpace objects, 8(416KB) LOS objects, 5% free, 14MB/15MB, paused 727us,2.343ms total 284.879ms
+    1139  1153 I .gms.persistent: Background young concurrent copying GC freed 208503(11MB) AllocSpace objects, 10(616KB) LOS objects, 42% free, 17MB/29MB, paused 177us,21us total 205.609ms
+    1139  1153 I .gms.persistent: Background young concurrent copying GC freed 523854(19MB) AllocSpace objects, 10(316KB) LOS objects, 48% free, 20MB/39MB, paused 15.917ms,23us total 174.274ms
+    6453  6496 W NativeCrashHandlerImpl: java.lang.UnsatisfiedLinkError: dlopen failed: library "libnative_crash_handler_jni.so" not found
+    1577  1585 I putmethod.latin: Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
+    7011  7043 W NativeCrashHandlerImpl: java.lang.UnsatisfiedLinkError: dlopen failed: library "libnative_crash_handler_jni.so" not found
+BIEN caídas de Nexa: 0

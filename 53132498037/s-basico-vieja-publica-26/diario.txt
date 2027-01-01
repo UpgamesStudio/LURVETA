@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 11:34:23 empieza el oído desde el servicio de escucha con el del sistema es-US
+01/01 11:34:30 el servicio de escucha · sonda propia: no se pudo
+01/01 11:34:33 el servicio de escucha · el del sistema: error 2 (sin internet) · nivel -2..-2</string>
+</map>

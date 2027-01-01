@@ -1,0 +1,18 @@
+Android 9 · página /system/bin/sh: getconf: not found · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2831
+BIEN abre y sigue abierta
+BIEN oye
+BIEN sigue sin caerse
+  su registro: ['    <string name="oido_diario">01/01 11:35:24 oído por texto: este celular puede (oido_texto_rapido)', '01/01 11:35:24 empieza el oído propio', '01/01 11:35:25 oído propio abre el micrófono', '01/01 11:35:25 oído por texto: Whisper listo</string>', '</map>', '']
+    1649  1649 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1775  1775 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1791  1791 E vndksupport: Could not load libstagefrighthw.so from default namespace: dlopen failed: library "libstagefrighthw.so" not found.
+    1776  1776 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1777  1777 E vndksupport: Could not load /vendor/lib/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib/egl/libGLES_emulation.so" not found.
+    1786  1878 D StagefrightPluginLoader: Failed to load library: libstagefright_ccodec.so (dlopen failed: library "libstagefright_ccodec.so" not found)
+    2103  2123 I .gms.persisten: Background concurrent copying GC freed 11429(1327KB) AllocSpace objects, 8(416KB) LOS objects, 50% free, 2MB/5MB, paused 18.292ms total 282.225ms
+    3249  3305 E Bugle   : java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/system/app/PrebuiltBugle/PrebuiltBugle.apk"],nati
+    4002  4002 I dex2oat : dex2oat took 10.177s (5.135s cpu) (threads: 4) arena alloc=231KB (237480B) java alloc=16KB (17112B) native alloc=6MB (7097504B) free=2MB (2863968B)
+BIEN caídas de Nexa: 0

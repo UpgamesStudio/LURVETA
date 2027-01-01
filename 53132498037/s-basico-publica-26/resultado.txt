@@ -1,0 +1,19 @@
+Android 8.0.0 · página /system/bin/sh: getconf: not found · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 9ddc5ad41044423f8540ef333df0aa2e588e0511a0547fc29e94d9e41b65e3a5
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 1665
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['cat: /data/data/com.lurveta.nexa.app/shared_prefs/nexa_oido.xml: No such file or directory', '']
+    1434  1434 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1544  1544 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1545  1545 E vndksupport: Could not load /vendor/lib/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib/egl/libGLES_emulation.so" not found.
+    1803  1808 I zygote64: Do full code cache collection, code=116KB, data=73KB
+    1803  1808 I zygote64: After code cache collection, code=194KB, data=116KB
+    1803  1814 I zygote64: Background concurrent copying GC freed 62372(3MB) AllocSpace objects, 6(116KB) LOS objects, 46% free, 6MB/12MB, paused 21.914ms total 83.038ms
+    1803  1814 I zygote64: Background concurrent copying GC freed 77509(4MB) AllocSpace objects, 1(16KB) LOS objects, 41% free, 8MB/14MB, paused 2.139ms total 235.144ms
+MAL  caídas de Nexa: 1
+  caída: 01-01 11:34:55.819  4536  4536 E AndroidRuntime: Process: com.lurveta.nexa.app, PID: 4536
+  caída: 01-01 11:34:55.819  4536  4536 E AndroidRuntime: java.lang.IllegalArgumentException: Invalid standard action id
+  caída: 01-01 11:34:55.819  4536  4536 E AndroidRuntime: 	at com.lurveta.nexa.j9$e.onInitializeAccessibilityNodeInfo(r8-map-id-6efbc0d01b522a6d9bae5961a94d030e24eb53b2c6df1f3ed5bed9817a5b0f85:28)

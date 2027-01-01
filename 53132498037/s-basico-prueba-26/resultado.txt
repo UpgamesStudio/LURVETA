@@ -1,0 +1,18 @@
+Android 8.0.0 · página  · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 cc700608615102b9bd3ade98fce92c3fab1433e81c41940ffcc1cbbd705e8c00
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 1520
+BIEN abre y sigue abierta
+MAL  oye
+MAL  sigue sin caerse
+  su registro: ['cat: /data/data/com.lurveta.nexa/shared_prefs/nexa_oido.xml: No such file or directory', '']
+    1434  1434 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1544  1544 E vndksupport: Could not load /vendor/lib64/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib64/egl/libGLES_emulation.so" not found.
+    1545  1545 E vndksupport: Could not load /vendor/lib/egl/libGLES_emulation.so from sphal namespace: dlopen failed: library "/vendor/lib/egl/libGLES_emulation.so" not found.
+    2203  2208 I zygote64: Do full code cache collection, code=116KB, data=89KB
+    2203  2208 I zygote64: Do partial code cache collection, code=116KB, data=83KB
+    2203  2214 I zygote64: Background concurrent copying GC freed 54856(3MB) AllocSpace objects, 21(716KB) LOS objects, 41% free, 8MB/14MB, paused 799us total 144.058ms
+MAL  caídas de Nexa: 1
+  caída: 01-01 11:35:03.873  4517  4517 E AndroidRuntime: Process: com.lurveta.nexa, PID: 4517
+  caída: 01-01 11:35:03.873  4517  4517 E AndroidRuntime: java.lang.IllegalArgumentException: Invalid standard action id
+  caída: 01-01 11:35:03.873  4517  4517 E AndroidRuntime: 	at com.lurveta.nexa.y9$e.onInitializeAccessibilityNodeInfo(r8-map-id-fcb6ad8a083d7fc132b9f3968e2e28cdc91748cb7c6b1eb6b146e7b2e465b27c:28)
