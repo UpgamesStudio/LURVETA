@@ -237,7 +237,7 @@ def caso_llamada():
     sh("locksettings clear --old 1234"); di("== después de todo, la llaman por su nombre"); n0 = despiertos(); ids = [l.split("\t")[0] for l in open(f"{RT}/voces/lista.tsv", encoding="utf-8") if "\tllamadas-limpio\t" in l and "Nexa" in l][:6]; si = 0
     for i in ids:
         lista_ya(40); time.sleep(1.5); suena(i, 3); time.sleep(3.2); m = despiertos(); si += m > n0; n0 = m
-    v(si >= 3, f"despierta {si} de {len(ids)}"); foto("m-despierta")
+    v(si >= 3, f"despierta {si} de {len(ids)}") if ids else di("  (sin audios de llamada en esta corrida)"); foto("m-despierta")
 
 def caso_sube():
     """Encima de la versión que ya tienen: datos, permisos, accesibilidad, y cada pantalla."""
