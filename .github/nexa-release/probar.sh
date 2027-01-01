@@ -90,15 +90,15 @@ llamada)
   libre() { despierta; $ADB shell wm dismiss-keyguard; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 2; $ADB shell input keyevent 3; sleep 2; }
   ventanas() { $ADB shell dumpsys window windows | tr -d '\r' | grep -c "Window{.* $Q}"; }
   antes=$(ventanas); $ADB shell locksettings set-pin 1234 > /dev/null
-  for L in bloqueado desbloqueado; do
-    [ $L = bloqueado ] && { $ADB shell input keyevent 223; sleep 2; despierta; }
+  for L in bloqueado bloqueado-b bloqueado-c bloqueado-d desbloqueado; do
+    case $L in bloqueado*) true ;; *) false ;; esac && { $ADB shell input keyevent 223; sleep 2; despierta; }
     dice "$L: el celular está $($ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true\|mInputRestricted=true' && echo 'con la pantalla de bloqueo' || echo 'abierto')"
-    $ADB emu gsm call 3005550101 > /dev/null; sleep 6; foto "$L-1-suena"
+    $ADB emu gsm call 3005550101 > /dev/null; sleep 2; foto "$L-0-entra"; sleep 1; foto "$L-1-suena"
     # La hoja de la llamada puede tardar en salir: se pulsa «Rechazar» hasta que Android diga que ya no timbra
-    for k in 1 2 3 4 5 6 7 8; do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep 1.5; foto "$L-1-suena"; done
+    for k in 1 2 3 4 5 6 7 8; do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep .8; foto "$L-1-suena-$k"; done
     for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
     e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); [ "$e" = mCallState=0 ] || $ADB emu gsm cancel 3005550101 > /dev/null
-    sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
+    $ADB logcat -d -v time 2>/dev/null | grep -aiE "ManosNexa|PHONE_STATE|TextToSpeech|InCall|lurveta" | tail -60 > "$S/log-$APP-$L.txt"; $ADB logcat -c; sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
     v "$([ "$e" = mCallState=0 ] && echo 1)" "$L: con «Rechazar», la llamada quedó rechazada ($e)"
     v "$([ "$d" -le "$antes" ] && echo 1)" "$L: después no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
   done ;;
