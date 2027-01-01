@@ -1,7 +1,7 @@
 # Solo pruebas: arma los grupos de audio para medir el oído de Nexa. No compila, no publica y no se une a nada.
 name: Nexa · pruebas, los audios
 on: { push: { branches: ['claude/nexa-pruebas-v0'] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   voces:
     runs-on: ubuntu-latest
@@ -9,6 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; python3 -m venv "$RUNNER_TEMP/py"; "$RUNNER_TEMP/py/bin/pip" install -q sherpa-onnx numpy faster-whisper
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: voces, path: "${{ runner.temp }}/voces", run-id: 53131061211, github-token: "${{ github.token }}" }
       - run: '"$RUNNER_TEMP/py/bin/python" .github/nexa-pruebas/voces.py "$RUNNER_TEMP/voces" "$RUNNER_TEMP/t"'
       - if: always()
         run: cat "$RUNNER_TEMP/voces/lista.tsv"; echo ======; cat "$RUNNER_TEMP/voces/revisado.tsv"

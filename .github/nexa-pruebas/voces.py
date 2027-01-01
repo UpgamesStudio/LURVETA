@@ -7,18 +7,18 @@ R = random.Random(20270101)
 # Con ald, davefx, sharvard y Kokoro se entrenó; con claude y daniela se ajustó. Las de aquí no salen en ninguna de las dos listas
 import sherpa_onnx, tarfile, glob
 BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
-MOTOR = {}
+MOTOR = {}; HILOS = 1 if os.environ.get("PARTE") else 4
 def trae(n):
     d = os.path.join(T, n)
     if not os.path.isdir(d): baja(BASE + n + ".tar.bz2", d + ".tbz"); tarfile.open(d + ".tbz").extractall(T, filter="data")
     return d
 def vits(n):
-    d = trae(n); on = [x for x in glob.glob(d + "/*.onnx")][0]; c = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=on, tokens=d + "/tokens.txt", data_dir=d + "/espeak-ng-data"), num_threads=4)); return sherpa_onnx.OfflineTts(c)
+    d = trae(n); on = [x for x in glob.glob(d + "/*.onnx")][0]; c = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=on, tokens=d + "/tokens.txt", data_dir=d + "/espeak-ng-data"), num_threads=HILOS)); return sherpa_onnx.OfflineTts(c)
 def super3():
     d = trae("sherpa-onnx-supertonic-3-tts-int8-2026-05-11"); fs = os.listdir(d); print("supertonic:", fs); C = sherpa_onnx.OfflineTtsSupertonicModelConfig; print(C.__init__.__doc__); k = {}
     for a in re.findall(r"(\w+): str", C.__init__.__doc__):
         q = [f for f in fs if a.replace("_", "") in re.sub(r"[_\-.]", "", f).replace("json", "") or (a == "tts_json" and f == "tts.json") or (a == "voice_style" and "voice" in f)]; k[a] = os.path.join(d, q[0]) if q else ""
-    print(k); return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=C(**k), num_threads=4)))
+    print(k); return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=C(**k), num_threads=HILOS)))
 def baja(u, d):
     for i in range(6):
         try: urllib.request.urlretrieve(u, d); return
@@ -34,12 +34,11 @@ def dice(k, texto, w):
         g = sherpa_onnx.GenerationConfig(); g.sid = sid; g.num_steps = 8; g.speed = 1.05; g.extra = {"lang": "es"}; x = m.generate(texto, g)
     else: x = m.generate(texto, sid=sid, speed=1.0)
     y = np.array(x.samples, dtype=np.float32); y = y / max(1e-6, np.abs(y).max()) * 0.8; o = wave.open(w, "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(x.sample_rate); o.writeframes((y * 32767).astype("<i2").tobytes()); o.close(); return x.sample_rate
-NUEVAS = ["vits-piper-es_ES-miro-high", "vits-coqui-es-css10", "vits-mimic3-es_ES-m-ailabs_low#0", "vits-mimic3-es_ES-m-ailabs_low#1", "vits-mimic3-es_ES-m-ailabs_low#2", "vits-piper-es_ES-carlfm-x_low"] + [f"supertonic#{i}" for i in range(10)]
-bien = []
-for k in NUEVAS:
-    try: dice(k, "Hola, esto es una prueba.", os.path.join(T, "t.wav")); bien.append(k)
-    except BaseException as e: print("esta voz no abrió:", k, repr(e)[:300])
-NUEVAS = bien; print("voces nuevas:", NUEVAS); YA = ["vits-piper-es_MX-claude-high", "vits-piper-es_AR-daniela-high"]
+PARTE = os.environ.get("PARTE")
+NUEVAS = ["vits-coqui-es-css10"] + [f"supertonic#{i}" for i in range(10)]     # las que abrieron en la corrida 53131061211
+if not PARTE:
+    for k in NUEVAS: dice(k, "Hola, esto es una prueba.", os.path.join(T, "t.wav"))
+    print("voces nuevas:", NUEVAS, flush=True)
 def ff(ent, args, sal): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ent, *args, "-ar", "16000", "-ac", "1", "-f", "s16le", sal], check=True)
 def lee(f): return np.fromfile(f, dtype="<i2").astype(np.float32) / 32768
 def nivela(x, db=-20.0):
@@ -48,7 +47,11 @@ def guarda(f, x): (np.clip(x, -1, 1) * 32767).astype("<i2").tofile(f)
 # Cada voz nueva, y además la misma voz con otro tono y otro ritmo (otra persona, para el detector)
 TONOS = [("", 1.0, 1.0), ("-grave", 0.89, 1.0), ("-aguda", 1.13, 1.0), ("-rápida", 1.0, 1.18), ("-lenta", 1.0, 0.87)]
 def habla(k, tono, texto, sal):
-    w = os.path.join(T, "t.wav"); hz = dice(k, texto, w); _, p, r = tono; ff(w, ["-af", f"asetrate={int(hz * p)},aresample=16000,atempo={r / p:.4f}"], sal)
+    w = os.path.join(T, f"t{PARTE or 0}.wav"); hz = dice(k, texto, w); _, p, r = tono; ff(w, ["-af", f"asetrate={int(hz * p)},aresample=16000,atempo={r / p:.4f}"], sal)
+if PARTE:
+    for k, tono, t, f in json.load(open(os.path.join(T, "tareas.json"), encoding="utf-8"))[int(PARTE) - 1::4]: habla(k, tono, t, f)
+    sys.exit(0)
+def ya(i): f = os.path.join(S, i + ".pcm"); return lee(f) if os.path.exists(f) else None
 lista = []
 def pon(i, grupo, voz, texto, x): guarda(os.path.join(S, i + ".pcm"), x); lista.append((i, grupo, voz, f"{len(x) / 16000:.2f}", texto))
 
@@ -96,7 +99,9 @@ REDONDA = [f for f in PARECIDAS]
 n = 0
 for t in PARECIDAS:
     for v in range(3):
-        k = NUEVAS[(n + v) % len(NUEVAS)]; tono = TONOS[(n * 2 + v) % len(TONOS)]; f = os.path.join(T, "h.pcm"); habla(k, tono, t, f); pon(f"p{n:03d}{'abc'[v]}", "parecidas", k.replace("vits-", "") + tono[0], t, nivela(lee(f)))
+        k = NUEVAS[(n + v) % len(NUEVAS)]; tono = TONOS[(n * 2 + v) % len(TONOS)]; f = os.path.join(T, "h.pcm"); i = f"p{n:03d}{'abc'[v]}"; x = ya(i)
+        if x is None: habla(k, tono, t, f); x = nivela(lee(f))
+        pon(i, "parecidas", k.replace("vits-", "") + tono[0], t, x)
     n += 1
 # Habla real: los que dicen algo que suena parecido, y otros al azar
 SON = re.compile(r"ex[aá]m|nex|anex|alex|lexa|exa[cgj]|mesa\b|\besa\b|\bsexa|texa|itza|n[ei]sa|princesa|empresa|sorpresa|vanes|ines\b|necesa|m[eé]xic|texto|sexto|ni sa|en esa", re.I)
@@ -112,12 +117,17 @@ R.shuffle(reales)
 for j, (a, t, x) in enumerate(reales): pon(f"r{j:03d}", "reales", "persona-" + "_".join(a.split("_")[:2]), t, x)
 charla = np.concatenate([x for _, _, x in reales[:60]])          # de fondo, como una tele prendida
 LLAMADAS = ["Nexa.", "Oye, Nexa.", "Hola, Nexa.", "Nexa, pon una alarma a las seis.", "Oiga, Nexa, ¿qué tengo hoy?", "Nexa, llama a mi mamá.", "Ey, Nexa.", "Nexa, por favor, sube el volumen."]
-q = 0; oidas = NUEVAS + YA
+oidas = NUEVAS; tareas = []; q = 0
+for t in LLAMADAS:
+    for z in range(18): tareas.append((oidas[(q + LLAMADAS.index(t)) % len(oidas)], TONOS[q % 3], t, os.path.join(T, f"n{q}.pcm"))); q += 1
+json.dump(tareas, open(os.path.join(T, "tareas.json"), "w", encoding="utf-8"))
+if any(x.returncode for x in [(p.wait(), p)[1] for p in [subprocess.Popen([sys.executable, *sys.argv], env={**os.environ, "PARTE": str(i)}) for i in (1, 2, 3, 4)]]): raise SystemExit("faltaron voces")
+print("llamadas habladas", flush=True); q = 0
 for t in LLAMADAS:
     for c in ("limpio", "tele", "lejos"):
         for z in range(6):
             k = oidas[(q + LLAMADAS.index(t)) % len(oidas)]
-            tono = TONOS[q % 3]; f = os.path.join(T, "n.pcm"); habla(k, tono, t, f); x = nivela(lee(f)); q += 1
+            tono = TONOS[q % 3]; x = nivela(lee(os.path.join(T, f"n{q}.pcm"))); q += 1
             x = np.concatenate([x, np.zeros(0, np.float32)])
             if c == "tele": a = R.randrange(len(charla) - len(x) - 40000); b = charla[a:a + len(x) + 24000].copy(); b *= 10 ** (-14 / 20); b[24000:24000 + len(x)] += x; x = b
             if c == "lejos":
