@@ -44,6 +44,16 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"volumen\",\"nivel\":\"100\"}]", "súbele todo el volumen", "súbale todo el volumen", "suba el volumen del todo", "sube el volumen hasta arriba", "póngale todo el volumen", "todo el volumen", "pon todo el volumen");
         varias("[{\"tipo\":\"brillo\",\"nivel\":\"1\"}]", "bájele todo el brillo", "baja todo el brillo", "quítale todo el brillo", "bájele el brillo del todo", "baja al máximo el brillo");
         varias("[{\"tipo\":\"brillo\",\"nivel\":\"100\"}]", "súbale el brillo todo", "súbele todo el brillo", "suba el brillo hasta arriba");
+        // …y un nivel dicho con «hasta» es un nivel, no una hora; «todo el sonido» es también el timbre
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"50\"}]", "baja el volumen hasta la mitad", "bájele el volumen hasta la mitad por favor", "sube el volumen hasta la mitad", "bájale el volumen a la mitad");
+        es("baja el volumen hasta el 30", "[{\"tipo\":\"volumen\",\"nivel\":\"30\"}]");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\"}]", "póngale volumen cero", "ponle volumen cero", "deje el volumen en cero", "volumen cero", "apaga el sonido", "apague el sonido", "quítele el sonido");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\",\"todo\":\"si\",\"musica\":\"si\"}]", "apague todo el sonido", "apaga todo el sonido del celular");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\",\"segun\":\"ultimo\"}]", "bájele todo", "bájale todo", "bájele todo a la música", "bájale hasta el fondo");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"100\",\"segun\":\"ultimo\"}]", "súbale todo", "súbele todo");
+        varias(null, "no apague todo el sonido", "no le baje todo", "apaga todo", "apague el sonido del teclado", "bájame todo lo de ayer");
+        for (String f : new String[] { "baja el volumen hasta las 7", "quita el sonido hasta mañana", "baja el volumen hasta el lunes", "apaga el sonido hasta el mediodía" })
+            ok("«" + f + "»: silencio, y dice cuándo devolverlo", String.valueOf(Ordenes.entender(f)).contains("\"todo\":\"si\"") && Ordenes.entender(f).contains("lo devuelves tú"));
         es("bájele un poquito a todo el volumen", "[{\"tipo\":\"volumen\",\"direccion\":\"bajar\",\"poco\":\"1\"}]");
         varias(null, "no le baje todo el volumen", "no le suba todo el volumen", "vaya a dormir", "vaya que calor", "quiero ver los ajustes de WhatsApp");
         // 0.7.2: «los», «mis» y «la app de» no son parte del nombre de la app

@@ -34,6 +34,8 @@ final class LlamadasNexa extends BroadcastReceiver {
     private volatile boolean enCurso;
     /** Hay una llamada en curso: el micrófono es de la llamada. */
     boolean enLlamada() { return enCurso; }
+    /** Timbra ahora mismo, por teléfono o por una app. */
+    boolean timbra() { return sonando; }
     private boolean registrado, sonando, atendida;
     private String numero = "";
     private int timbreAntes = -1, intentos;
@@ -181,10 +183,13 @@ final class LlamadasNexa extends BroadcastReceiver {
         if (!sonando) return;
         String l = ManosNexa.norma(dicho);
         Registro.i(TAG, "llamadas: respuesta «" + l + "»");
-        boolean si = l.matches(".*\\b(?:si|contesta|contestar|contestala|responde|responder|respondela|acepta|aceptar|atiende|dale|claro|de una|hagale|okay|ok)\\b.*");
-        boolean no = l.matches(".*\\b(?:no|rechaza|rechazar|rechazala|cuelga|colgar|cuelgala|ignora|ignorala|despues|ahora no)\\b.*");
-        if (no && (!l.matches("^si\\b.*") || Callar.yaNo(l))) { rechazar(); return; }
-        if (si) { contestar(); return; }
+        if (l.equals("cancela")) { restaurarTimbre(); return; }            // «cállate», «silencio»: se calla ella, y la llamada sigue timbrando
+        switch (Contesta.de(l)) {
+            case NO: rechazar(); return;
+            case SI: contestar(); return;
+            case DEJALA: restaurarTimbre(); s.decirEnVoz("La dejo sonando."); return;
+            default: break;
+        }
         if (++intentos < 2) { preguntar(); return; }
         restaurarTimbre();
         s.decirEnVoz("La dejo sonando.");

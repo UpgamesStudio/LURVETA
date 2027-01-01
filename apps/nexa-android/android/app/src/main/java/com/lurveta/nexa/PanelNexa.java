@@ -519,9 +519,26 @@ final class PanelNexa {
         cortado = null; trasCortado = null; tocado("cancela"); s.noSigas();
         return true;
     }
+    /**
+     * 0.7.2: mientras timbra, «no gracias», «cancela», «contéstale» o «espera» le contestan a «¿Contestas?», también dichos encima de la pregunta. Antes «no gracias»
+     * solo la callaba a ella y la llamada seguía timbrando.
+     */
+    private boolean contestaLaLlamada(String t) {
+        if (!s.timbraUna() || alOir == null && tocarHoja == null || t.split("\\s+").length > 8 || Callar.soloCalla(t)) return false;
+        Contesta.Que q = Contesta.de(t);
+        if (q == Contesta.Que.NO_SE) return false;
+        String d = q == Contesta.Que.NO ? "no" : q == Contesta.Que.SI ? "sí" : t;
+        cortado = null; trasCortado = null;
+        if (alOir == null) { tocado(d); return true; }
+        Oido r = alOir; alOir = null; if (!sinTonoFin) tono(false); sinTonoFin = false; decir(t); r.dicho(d);
+        return true;
+    }
     /** Ya en el hilo de la interfaz: avisarle a lo que esperaba respuesta y cerrarse van en el mismo turno, para que nada de lo que conteste quede en medio. */
     private void callarYa(final String dicho, final boolean conNexa) {
+            if (contestaLaLlamada(dicho)) return;
             if (frenaLaHoja(dicho)) return;
+            // «Cancela» cuando el mensaje ya salió: callarse a secas dejaba creer que no se había mandado
+            if (alOir == null && tocarHoja == null && !s.ocupado() && !EmergenciaNexa.enCurso) { String tarde = s.yaSalio(dicho); if (tarde != null) { cortado = null; trasCortado = null; s.decirEnVoz(tarde); return; } }
             Registro.i(TAG, "panel: callada por la persona");
             if (abierta) Registro.i(TAG, "conversación: cerrada por la persona");
             cerradoEn = SystemClock.uptimeMillis();
@@ -610,6 +627,7 @@ final class PanelNexa {
             // 0.6.11: «cállate», «silencio», «apágate», «gracias», «chao»… la callan en cualquier momento, sin responder ni preguntar
             // nada, y nunca van al servidor ni a la pantalla. Una emergencia en curso no se corta así. En el texto de un mensaje
             // dictado («dile que muchas gracias»), solo frena un «cancela» o un «no lo mandes» explícito.
+            if (!t.isEmpty() && !EmergenciaNexa.enCurso && contestaLaLlamada(t)) return;
             final boolean dictando = oyePregunta && faltaTexto;
             if (!t.isEmpty() && !EmergenciaNexa.enCurso) {
                 boolean musicaYPausa = Callar.esPausa(t) && suenaAlgo() && alOir == null && !s.ocupado();
