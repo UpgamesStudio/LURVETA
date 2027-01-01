@@ -1,0 +1,3 @@
+servidor de prueba en :8787
+interruptor: casa=si
+interruptor: foto=no
