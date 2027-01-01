@@ -69,6 +69,43 @@ test('Live desconecta una sesión revocada antes de procesar su siguiente evento
     }
 });
 
+test('Live por WebSocket: conecta con su cuenta, conversa y corta un mensaje que pasa del límite', { timeout: 6000 }, async () => {
+    const estaSuspendido = () => false;
+    const validarSesion = crear({ secreto, buscarCuenta: async () => ({}), estaSuspendido });
+    const app = express();
+    const server = createServer(app);
+    const { io } = live.registrar(app, server, {
+        verificarToken: (_req, _res, next) => next(),
+        verificarAdmin: (_req, _res, next) => next(),
+        config: { ALLOWED_ORIGINS: [] }, logger: { info() {}, warn() {}, error() {} }, validarSesion, usuarioOpcional: () => null, estaSuspendido,
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+        const ws = new WebSocket(`ws://127.0.0.1:${server.address().port}/socket.io/?EIO=4&transport=websocket`);
+        const mensaje = async () => (await once(ws, 'message', { signal: AbortSignal.timeout(3000) }))[0].data;
+        assert.equal((await mensaje())[0], '0');
+        const conectado = once(io, 'connection', { signal: AbortSignal.timeout(3000) });
+        const aceptado = mensaje();
+        ws.send('40' + JSON.stringify({ token: token() }));
+        const [socket] = await conectado;
+        assert.match(await aceptado, /^40/);
+        assert.equal(socket.conn.transport.name, 'websocket');
+        assert.equal(socket.data.usuario, 'ana');
+        const llega = once(socket, 'hola', { signal: AbortSignal.timeout(3000) });
+        ws.send('42["hola","señal ✓"]');
+        assert.deepEqual(await llega, ['señal ✓']);
+        const vuelve = mensaje();
+        socket.emit('hola', 'de vuelta');
+        assert.equal(await vuelve, '42["hola","de vuelta"]');
+        const cortado = once(ws, 'close', { signal: AbortSignal.timeout(3000) });
+        ws.send('42["hola","' + 'x'.repeat(70 * 1024) + '"]');
+        await cortado;
+    } finally {
+        await io.close();
+    }
+});
+
 test('un nombre liberado y registrado de nuevo no hereda los tokens de la cuenta anterior', async () => {
     let cuenta = { _id: 'id-nueva', sesionVer: 0, createdAt: new Date() };
     const validar = crear({ secreto, buscarCuenta: async () => cuenta, estaSuspendido: () => false });
