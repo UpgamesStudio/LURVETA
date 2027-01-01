@@ -12,7 +12,7 @@ decir 'nexa cuando conecte los audifonos sube el brillo' 1; espera_n 'La guardo'
 cruza() {
   limpia; local f=$((68 - $(date +%s) + t0)); [ $f -gt 0 ] && sleep $f; echo "@@ $1: a los $2 s del aviso «$3», y «$5»"; $ADB shell settings put system screen_brightness 60; gancho "--es auto_audio 'cable|Audifonos|1'" 0; espera_n 'panel: dice «Conectaste los audífonos' 1 25; t0=$(date +%s); sleep "$2"
   decir "nexa $3" 0; espera_n "$4" 1 25; local b1=$(brillo); oye_ya 20; sleep .5; local b2=$(brillo); gancho "--es oido '$5'" 1; espera_n "$6" 1 14; local b3=$(brillo); sleep 34
-  echo "$1 cuenta: preguntó $(hay "$4"), la respuesta fue para la pregunta $(hay "$(echo "$6" | sed 's/\\|/|/g')"), brillo al preguntar $b1, al contestar $b2 y $b3, al final $(brillo), rutina hecha $(hay 'programada: la hago ahora'), frenada $(hay 'programada: (la frenó|frenada)')"; detalle "$1"
+  echo "$1 cuenta: preguntó $(hay "$4"), la respuesta fue para la pregunta $(hay "$(echo "$6" | sed -E 's/\\([|()])/\1/g')"), brillo al preguntar $b1, al contestar $b2 y $b3, al final $(brillo), rutina hecha $(hay 'programada: la hago ahora'), frenada $(hay 'programada: (la frenó|frenada)')"; detalle "$1"
 }
 cruza r1 1 'prende la linterna cuando me suba al carro' 'La guardo' 'sí' 'panel: dice «Listo, la guardé'
 cruza r2 3 'recuérdame mañana llamar al taller a las nueve' 'de la mañana o de la noche' 'de la noche' 'dice «.*9:00 de la noche'

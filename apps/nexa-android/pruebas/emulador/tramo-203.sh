@@ -1,7 +1,7 @@
 # Tramo 203 (pruebas independientes de la 0.7.2): frenar un envío en su cuenta atrás y seguir hablando, y darle las gracias encima de un aviso sin que se pierda lo siguiente.
 # Frases distintas de las del autor, cada una con su contrario. Contactos inventados y todo simulado.
 PERMISOS="SEND_SMS"; preparar; . "$DIR/frases-comun.sh"; contactos9
-gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es rec_limpia 1" 1
+gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; gancho "--es rec_limpia 1" 1; gancho "--es chat_prueba si" 1
 $ADB shell appops set $QUIEN WRITE_SETTINGS allow || true; $ADB shell settings put system screen_brightness_mode 0
 P='paso:|fin ok|panel: |conversación:|programada:|automáticas:|WAFALSO'
 R() { timeout 10 $ADB logcat -d -s ManosNexa; }
@@ -13,7 +13,7 @@ frena() {
   limpia; echo "@@ f$1 «$2» «$3» a los $4 s, después «$5»"; decir "nexa $2" 0; espera_n 'Lo envío en 3 segundos' 1 25; sleep "$4"
   gancho "--es oido '$3'" 1; espera_n 'panel: dice «Listo, no lo envié\|panel: dice «Esperé' 1 12; oye_ya 24
   gancho "--es oido '$5'" 1; espera_n "$6" 1 15; sleep 2
-  echo "f$1 cuenta: enviados $(hay 'WAFALSO ENVIADO'), lo confirmó $(hay 'panel: dice «(Listo, no lo envié|Esperé)'), contestó lo siguiente $(hay "$(echo "$6" | sed 's/\\|/|/g')")"; detalle "f$1"
+  echo "f$1 cuenta: enviados $(hay 'WAFALSO ENVIADO'), lo confirmó $(hay 'panel: dice «(Listo, no lo envié|Esperé)'), contestó lo siguiente $(hay "$(echo "$6" | sed -E 's/\\([|()])/\1/g')")"; detalle "f$1"
 }
 # manda N 'orden' 'lo que dice en la cuenta, o nada'
 manda() {
@@ -43,7 +43,7 @@ encima() {
   limpia; [ "$1" = 1 ] || sleep 66; echo "@@ g$1 «$2» encima del aviso, después «$3»"; $ADB shell settings put system screen_brightness 60; gancho "--es auto_audio 'cable|Audifonos|1'" 1; espera_n 'panel: dice «Conectaste los audífonos: voy a subir el brillo' 1 25
   [ -n "$2" ] && gancho "--es oido '$2'" 1; sleep 9; echo "g$1 brillo: 60 a $($ADB shell settings get system screen_brightness | tr -d '\r')"; $ADB logcat -c || true
   decir 'nexa prende la linterna cuando me suba al carro' 1; espera_n 'panel: dice «En el carro voy a encender la linterna' 1 25; oye_ya 20; gancho "--es oido '$3'" 1; espera_n "$4" 1 12; sleep 2
-  echo "g$1 cuenta: preguntó $(hay '¿La guardo'), contestó $(hay "$(echo "$4" | sed 's/\\|/|/g')"), la guardó $(hay 'Listo, la guardé')"; detalle "g$1"
+  echo "g$1 cuenta: preguntó $(hay '¿La guardo'), contestó $(hay "$(echo "$4" | sed -E 's/\\([|()])/\1/g')"), la guardó $(hay 'Listo, la guardé')"; detalle "g$1"
 }
 NO='panel: dice «\(Listo, no\|No la\|Bueno\|Está bien\)'
 encima 1 'gracias' 'no' "$NO"
