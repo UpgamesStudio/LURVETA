@@ -1,0 +1,1653 @@
+{
+ "despues/portada-oscuro-cel": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Blogs"
+   ],
+   "10": [
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Con tu propio dominio",
+    "v3l-legal: Las descargas están alojadas en Lurveta y pasa"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Encuentra tu próximo juego, mod o app. Lee las",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Arma tu blog por bloques, sin saber de código.",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas. Si tu co",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Es gratis. Debes tener 18 años o más.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Responde comentarios y suma seguidores.",
+    "v3l-paso-n: 4",
+    "v3l-rv: Recibe apoyos. Para retirar necesitas 100 segu",
+    "v3l-rv: Un filtro automático frena lo que incumple las",
+    "v3l-rv: Aquí se gana con apoyos, no con clics. Repetir",
+    "v3l-rv: Los blogs se arman con bloques de Lurveta. Nad",
+    "v3l-rv: Lo que ganas espera 7 días antes del retiro, o",
+    "v3l-rv: El archivo está alojado en Lurveta y un antivi",
+    "v3l-rv: Sigues siendo el único dueño de tu obra. Lurve",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android. Cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Un blog por bloques, con temas listos y direcc",
+    "v3l-rv: Seguidores, comentarios y colecciones. También",
+    "v3l-rv: Sigue a los desarrolladores y creadores que te",
+    "v3l-rv: Te recomienda, resuelve dudas y revisa si un j",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha con capturas, video y reseñas",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu celular",
+    "v3l-tabla: Apoyos con Lurs, 90 % para ti",
+    "v3l-tabla: Todo con una sola cuenta",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/portada-oscuro-cel": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Nuevo"
+   ],
+   "10": [
+    "v3l-tabla: ¿Qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Plataforma de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: Un ecosistema",
+    "v3l-kicker v3l-rv: Diferencia",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Blogs con tu propio dominio",
+    "v3l-legal: En Lurveta cada publicación lleva a su archivo"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Descubre juegos, mods y apps para PC y Android",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Crea tu blog o sitio con editor por bloques, t",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas, y recibe",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Gratis y en un minuto. Configura tu perfil.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Seguidores, comentarios y reseñas reales.",
+    "v3l-paso-n: 4",
+    "v3l-rv: El 90 % de los apoyos con Lurs.",
+    "v3l-rv: Nada sale al catálogo sin pasar por revisión, ",
+    "v3l-rv: Descargas y vistas se validan con tickets firm",
+    "v3l-rv: El contenido se guarda por bloques y el servid",
+    "v3l-rv: Las ganancias se retienen 7 días para cubrir c",
+    "v3l-rv: Cada publicación lleva a su archivo alojado en",
+    "v3l-rv: Apoyar a un creador no da derechos sobre su ob",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android, cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Tu blog o web con editor por bloques, temas, d",
+    "v3l-rv: Perfil, seguidores, comentarios, reseñas, cole",
+    "v3l-rv: Sigue a desarrolladores y creadores independie",
+    "v3l-rv: La IA de Lurveta te recomienda, resuelve dudas",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha de proyecto con capturas, video y reseña",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu equipo",
+    "v3l-tabla: Ganas el 90 % de los apoyos con Lurs",
+    "v3l-tabla: Todo con un solo perfil",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de los apoyos con Lurs para ti",
+    "v3l-nums v3l-rv: para retirar con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: para empezar"
+   ]
+  },
+  "contraste": [],
+  "cortados": [
+   "Plataforma de blogs ⟂ v3l-tabla-marco v3l-rv"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "propuesta/portada-oscuro-cel": {
+  "chicos": {
+   "11": [
+    "v3l-nuevo: Blogs",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-paso-n: 1",
+    "v3l-paso-n: 2",
+    "v3l-paso-n: 3",
+    "v3l-paso-n: 4"
+   ],
+   "13.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "propuesta/portada-claro-cel": {
+  "chicos": {
+   "11": [
+    "v3l-nuevo: Blogs",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-paso-n: 1",
+    "v3l-paso-n: 2",
+    "v3l-paso-n: 3",
+    "v3l-paso-n: 4"
+   ],
+   "13.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [
+   [
+    1,
+    46,
+    "foto",
+    "Lo siguiente"
+   ],
+   [
+    1.57,
+    15,
+    "foto",
+    "Crear tu cuenta es gratis y no pide tarjeta."
+   ],
+   [
+    1,
+    15,
+    "foto",
+    "Explorar la biblioteca"
+   ]
+  ],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/portada-claro-cel": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Nuevo"
+   ],
+   "10": [
+    "v3l-tabla: ¿Qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Plataforma de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: Un ecosistema",
+    "v3l-kicker v3l-rv: Diferencia",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Blogs con tu propio dominio",
+    "v3l-legal: En Lurveta cada publicación lleva a su archivo"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Descubre juegos, mods y apps para PC y Android",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Crea tu blog o sitio con editor por bloques, t",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas, y recibe",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Gratis y en un minuto. Configura tu perfil.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Seguidores, comentarios y reseñas reales.",
+    "v3l-paso-n: 4",
+    "v3l-rv: El 90 % de los apoyos con Lurs.",
+    "v3l-rv: Nada sale al catálogo sin pasar por revisión, ",
+    "v3l-rv: Descargas y vistas se validan con tickets firm",
+    "v3l-rv: El contenido se guarda por bloques y el servid",
+    "v3l-rv: Las ganancias se retienen 7 días para cubrir c",
+    "v3l-rv: Cada publicación lleva a su archivo alojado en",
+    "v3l-rv: Apoyar a un creador no da derechos sobre su ob",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android, cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Tu blog o web con editor por bloques, temas, d",
+    "v3l-rv: Perfil, seguidores, comentarios, reseñas, cole",
+    "v3l-rv: Sigue a desarrolladores y creadores independie",
+    "v3l-rv: La IA de Lurveta te recomienda, resuelve dudas",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha de proyecto con capturas, video y reseña",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu equipo",
+    "v3l-tabla: Ganas el 90 % de los apoyos con Lurs",
+    "v3l-tabla: Todo con un solo perfil",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de los apoyos con Lurs para ti",
+    "v3l-nums v3l-rv: para retirar con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: para empezar"
+   ]
+  },
+  "contraste": [
+   [
+    1,
+    46,
+    "foto",
+    "Tu comunidad te está"
+   ],
+   [
+    1.57,
+    15,
+    "foto",
+    "Gratis. Sin tarjeta. Empieza en un minuto."
+   ],
+   [
+    1,
+    15,
+    "foto",
+    "Explorar la biblioteca"
+   ]
+  ],
+  "cortados": [
+   "Plataforma de blogs ⟂ v3l-tabla-marco v3l-rv"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/portada-claro-cel": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Blogs"
+   ],
+   "10": [
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Con tu propio dominio",
+    "v3l-legal: Las descargas están alojadas en Lurveta y pasa"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Encuentra tu próximo juego, mod o app. Lee las",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Arma tu blog por bloques, sin saber de código.",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas. Si tu co",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Es gratis. Debes tener 18 años o más.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Responde comentarios y suma seguidores.",
+    "v3l-paso-n: 4",
+    "v3l-rv: Recibe apoyos. Para retirar necesitas 100 segu",
+    "v3l-rv: Un filtro automático frena lo que incumple las",
+    "v3l-rv: Aquí se gana con apoyos, no con clics. Repetir",
+    "v3l-rv: Los blogs se arman con bloques de Lurveta. Nad",
+    "v3l-rv: Lo que ganas espera 7 días antes del retiro, o",
+    "v3l-rv: El archivo está alojado en Lurveta y un antivi",
+    "v3l-rv: Sigues siendo el único dueño de tu obra. Lurve",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android. Cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Un blog por bloques, con temas listos y direcc",
+    "v3l-rv: Seguidores, comentarios y colecciones. También",
+    "v3l-rv: Sigue a los desarrolladores y creadores que te",
+    "v3l-rv: Te recomienda, resuelve dudas y revisa si un j",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha con capturas, video y reseñas",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu celular",
+    "v3l-tabla: Apoyos con Lurs, 90 % para ti",
+    "v3l-tabla: Todo con una sola cuenta",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [
+   [
+    1,
+    46,
+    "foto",
+    "Lo siguiente"
+   ],
+   [
+    1.57,
+    15,
+    "foto",
+    "Crear tu cuenta es gratis y no pide tarjeta."
+   ],
+   [
+    1,
+    15,
+    "foto",
+    "Explorar la biblioteca"
+   ]
+  ],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nexa-cel": {
+  "chicos": {
+   "13": [
+    "ceja: Beta"
+   ]
+  },
+  "contraste": [],
+  "cortados": [
+   "El futuro ⟂ linea",
+   "te escucha. ⟂ linea",
+   "Tú ⟂ pal",
+   "lo ⟂ pal",
+   "dices. ⟂ pal",
+   "Nexa ⟂ pal",
+   "lo ⟂ pal",
+   "hace. ⟂ pal",
+   "La ⟂ pal",
+   "ayuda ⟂ pal",
+   "no ⟂ pal",
+   "se ⟂ pal",
+   "cobra. ⟂ pal",
+   "Lo ⟂ pal",
+   "que ⟂ pal",
+   "Nexa ⟂ pal",
+   "nunca ⟂ pal",
+   "hace. ⟂ pal",
+   "Paga ⟂ pal",
+   "solo ⟂ pal",
+   "la ⟂ pal",
+   "comodidad. ⟂ pal",
+   "Se ⟂ pal",
+   "instala ⟂ pal",
+   "en ⟂ pal",
+   "tres ⟂ pal",
+   "pasos. ⟂ pal",
+   "Qué ⟂ pal",
+   "permisos ⟂ pal",
+   "pide ⟂ pal",
+   "Cómo ⟂ pal",
+   "sé ⟂ pal",
+   "que ⟂ pal",
+   "es ⟂ pal",
+   "la ⟂ pal",
+   "oficial ⟂ pal",
+   "Preguntas ⟂ pal",
+   "Nexa ⟂ pal",
+   "vive ⟂ pal",
+   "en ⟂ pal",
+   "Lurveta. ⟂ pal",
+   "Nexa ⟂ pal",
+   "hace ⟂ pal",
+   "el ⟂ pal",
+   "resto. ⟂ pal"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nexa-cel": {
+  "chicos": {
+   "13": [
+    "ceja: Beta"
+   ]
+  },
+  "contraste": [],
+  "cortados": [
+   "El futuro ⟂ linea",
+   "te escucha. ⟂ linea",
+   "Tú ⟂ pal",
+   "lo ⟂ pal",
+   "dices. ⟂ pal",
+   "Nexa ⟂ pal",
+   "lo ⟂ pal",
+   "hace. ⟂ pal",
+   "La ⟂ pal",
+   "ayuda ⟂ pal",
+   "no ⟂ pal",
+   "se ⟂ pal",
+   "cobra. ⟂ pal",
+   "Lo ⟂ pal",
+   "que ⟂ pal",
+   "Nexa ⟂ pal",
+   "nunca ⟂ pal",
+   "hace. ⟂ pal",
+   "Paga ⟂ pal",
+   "solo ⟂ pal",
+   "la ⟂ pal",
+   "comodidad. ⟂ pal",
+   "Se ⟂ pal",
+   "instala ⟂ pal",
+   "en ⟂ pal",
+   "tres ⟂ pal",
+   "pasos. ⟂ pal",
+   "Qué ⟂ pal",
+   "permisos ⟂ pal",
+   "pide ⟂ pal",
+   "Cómo ⟂ pal",
+   "sé ⟂ pal",
+   "que ⟂ pal",
+   "es ⟂ pal",
+   "la ⟂ pal",
+   "oficial ⟂ pal",
+   "Preguntas ⟂ pal",
+   "Nexa ⟂ pal",
+   "vive ⟂ pal",
+   "en ⟂ pal",
+   "Lurveta. ⟂ pal",
+   "Nexa ⟂ pal",
+   "hace ⟂ pal",
+   "el ⟂ pal",
+   "resto. ⟂ pal"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/nuevo": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/nuevo": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/hoy": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/hoy": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/proximamente": {
+  "chicos": {},
+  "contraste": [
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Lurveta"
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Crea."
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Descubre."
+   ],
+   [
+    1.13,
+    43.2,
+    "foto",
+    "Quédate."
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Descargar la app"
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Conocer Nexa"
+   ],
+   [
+    1.11,
+    57.6,
+    "foto",
+    "Órbita"
+   ],
+   [
+    1.11,
+    14.4,
+    "foto",
+    "Puzles de gravedad entre lunas."
+   ]
+  ],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/proximamente": {
+  "chicos": {},
+  "contraste": [
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Lurveta"
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Crea."
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Descubre."
+   ],
+   [
+    1.13,
+    43.2,
+    "foto",
+    "Quédate."
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Descargar la app"
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Conocer Nexa"
+   ],
+   [
+    1.11,
+    57.6,
+    "foto",
+    "Órbita"
+   ],
+   [
+    1.11,
+    14.4,
+    "foto",
+    "Puzles de gravedad entre lunas."
+   ]
+  ],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/una-casa-para-crear": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/una-casa-para-crear": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/lo-que-te-prometemos": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/lo-que-te-prometemos": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/conoce-a-nexa": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/conoce-a-nexa": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-cel/la-ayuda-no-se-cobra": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-cel/la-ayuda-no-se-cobra": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/portada-oscuro-pc": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Nuevo"
+   ],
+   "10": [
+    "v3l-tabla: ¿Qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Plataforma de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: Un ecosistema",
+    "v3l-kicker v3l-rv: Diferencia",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Blogs con tu propio dominio",
+    "v3l-legal: En Lurveta cada publicación lleva a su archivo"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Descubre juegos, mods y apps para PC y Android",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Crea tu blog o sitio con editor por bloques, t",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas, y recibe",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Gratis y en un minuto. Configura tu perfil.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Seguidores, comentarios y reseñas reales.",
+    "v3l-paso-n: 4",
+    "v3l-rv: El 90 % de los apoyos con Lurs.",
+    "v3l-rv: Nada sale al catálogo sin pasar por revisión, ",
+    "v3l-rv: Descargas y vistas se validan con tickets firm",
+    "v3l-rv: El contenido se guarda por bloques y el servid",
+    "v3l-rv: Las ganancias se retienen 7 días para cubrir c",
+    "v3l-rv: Cada publicación lleva a su archivo alojado en",
+    "v3l-rv: Apoyar a un creador no da derechos sobre su ob",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android, cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Tu blog o web con editor por bloques, temas, d",
+    "v3l-rv: Perfil, seguidores, comentarios, reseñas, cole",
+    "v3l-rv: Sigue a desarrolladores y creadores independie",
+    "v3l-rv: La IA de Lurveta te recomienda, resuelve dudas",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha de proyecto con capturas, video y reseña",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu equipo",
+    "v3l-tabla: Ganas el 90 % de los apoyos con Lurs",
+    "v3l-tabla: Todo con un solo perfil",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de los apoyos con Lurs para ti",
+    "v3l-nums v3l-rv: para retirar con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: para empezar"
+   ]
+  },
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/portada-oscuro-pc": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Blogs"
+   ],
+   "10": [
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Con tu propio dominio",
+    "v3l-legal: Las descargas están alojadas en Lurveta y pasa"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Encuentra tu próximo juego, mod o app. Lee las",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Arma tu blog por bloques, sin saber de código.",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas. Si tu co",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Es gratis. Debes tener 18 años o más.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Responde comentarios y suma seguidores.",
+    "v3l-paso-n: 4",
+    "v3l-rv: Recibe apoyos. Para retirar necesitas 100 segu",
+    "v3l-rv: Un filtro automático frena lo que incumple las",
+    "v3l-rv: Aquí se gana con apoyos, no con clics. Repetir",
+    "v3l-rv: Los blogs se arman con bloques de Lurveta. Nad",
+    "v3l-rv: Lo que ganas espera 7 días antes del retiro, o",
+    "v3l-rv: El archivo está alojado en Lurveta y un antivi",
+    "v3l-rv: Sigues siendo el único dueño de tu obra. Lurve",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android. Cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Un blog por bloques, con temas listos y direcc",
+    "v3l-rv: Seguidores, comentarios y colecciones. También",
+    "v3l-rv: Sigue a los desarrolladores y creadores que te",
+    "v3l-rv: Te recomienda, resuelve dudas y revisa si un j",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha con capturas, video y reseñas",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu celular",
+    "v3l-tabla: Apoyos con Lurs, 90 % para ti",
+    "v3l-tabla: Todo con una sola cuenta",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/portada-claro-pc": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Nuevo"
+   ],
+   "10": [
+    "v3l-tabla: ¿Qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Plataforma de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: Un ecosistema",
+    "v3l-kicker v3l-rv: Diferencia",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Blogs con tu propio dominio",
+    "v3l-legal: En Lurveta cada publicación lleva a su archivo"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Descubre juegos, mods y apps para PC y Android",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Crea tu blog o sitio con editor por bloques, t",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas, y recibe",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Gratis y en un minuto. Configura tu perfil.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Seguidores, comentarios y reseñas reales.",
+    "v3l-paso-n: 4",
+    "v3l-rv: El 90 % de los apoyos con Lurs.",
+    "v3l-rv: Nada sale al catálogo sin pasar por revisión, ",
+    "v3l-rv: Descargas y vistas se validan con tickets firm",
+    "v3l-rv: El contenido se guarda por bloques y el servid",
+    "v3l-rv: Las ganancias se retienen 7 días para cubrir c",
+    "v3l-rv: Cada publicación lleva a su archivo alojado en",
+    "v3l-rv: Apoyar a un creador no da derechos sobre su ob",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android, cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Tu blog o web con editor por bloques, temas, d",
+    "v3l-rv: Perfil, seguidores, comentarios, reseñas, cole",
+    "v3l-rv: Sigue a desarrolladores y creadores independie",
+    "v3l-rv: La IA de Lurveta te recomienda, resuelve dudas",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha de proyecto con capturas, video y reseña",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu equipo",
+    "v3l-tabla: Ganas el 90 % de los apoyos con Lurs",
+    "v3l-tabla: Todo con un solo perfil",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de los apoyos con Lurs para ti",
+    "v3l-nums v3l-rv: para retirar con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: para empezar"
+   ]
+  },
+  "contraste": [
+   [
+    1,
+    52,
+    "foto",
+    "Tu comunidad te está"
+   ],
+   [
+    1.57,
+    15,
+    "foto",
+    "Gratis. Sin tarjeta. Empieza en un minuto."
+   ],
+   [
+    1,
+    15,
+    "foto",
+    "Explorar la biblioteca"
+   ]
+  ],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/portada-claro-pc": {
+  "chicos": {
+   "9": [
+    "v3l-nuevo: Blogs"
+   ],
+   "10": [
+    "v3l-tabla: En general, ¿qué incluye?",
+    "v3l-col-lv: Lurveta",
+    "v3l-tabla: Sitio de descargas",
+    "v3l-tabla: Red social",
+    "v3l-tabla: Sitio de blogs"
+   ],
+   "11": [
+    "v3l-kicker v3l-sube v3l-: Gratis para jugadores y creadores",
+    "v3l-kicker v3l-rv: Lurveta en 36 segundos",
+    "v3l-kicker v3l-rv: Para ti",
+    "v3l-kicker v3l-rv: En Lurveta",
+    "v3l-kicker v3l-rv: Comparación",
+    "v3l-kicker v3l-rv: Tu proyecto",
+    "v3l-kicker v3l-rv: Para creadores",
+    "v3l-kicker v3l-rv: Confianza",
+    "v3l-kicker v3l-rv: Preguntas",
+    "ug-explora lp-explora v3: Explora Lurveta",
+    "ug-explora lp-explora v3: Secciones",
+    "ug-explora lp-explora v3: Publicaciones recientes",
+    "ug-explora lp-explora v3: Creadores"
+   ],
+   "12": [
+    "v3l-nuevo: Con tu propio dominio",
+    "v3l-legal: Las descargas están alojadas en Lurveta y pasa"
+   ],
+   "13": [
+    "v3l-entrar: Entrar",
+    "v3l-card-txt: Encuentra tu próximo juego, mod o app. Lee las",
+    "v3l-cta: Explorar la biblioteca",
+    "v3l-card-txt: Publica tu juego, mod o app con capturas, vide",
+    "v3l-cta: Publicar mi proyecto",
+    "v3l-card-txt: Arma tu blog por bloques, sin saber de código.",
+    "v3l-cta: Crear mi blog",
+    "v3l-card-txt: Sube tutoriales, gameplays y reseñas. Si tu co",
+    "v3l-cta: Ir a Videos",
+    "v3l-paso-n: 1",
+    "v3l-rv: Es gratis. Debes tener 18 años o más.",
+    "v3l-paso-n: 2",
+    "v3l-rv: Tu proyecto, tu blog o tu primer video.",
+    "v3l-paso-n: 3",
+    "v3l-rv: Responde comentarios y suma seguidores.",
+    "v3l-paso-n: 4",
+    "v3l-rv: Recibe apoyos. Para retirar necesitas 100 segu",
+    "v3l-rv: Un filtro automático frena lo que incumple las",
+    "v3l-rv: Aquí se gana con apoyos, no con clics. Repetir",
+    "v3l-rv: Los blogs se arman con bloques de Lurveta. Nad",
+    "v3l-rv: Lo que ganas espera 7 días antes del retiro, o",
+    "v3l-rv: El archivo está alojado en Lurveta y un antivi",
+    "v3l-rv: Sigues siendo el único dueño de tu obra. Lurve",
+    "links: Nexa para Android",
+    "links: Lo nuevo de Lurveta y Nexa",
+    "links: Guía de Lurveta Blogs",
+    "links: Crea tu blog",
+    "links: Lurveta",
+    "links: Lurveta",
+    "links: I'M Alive",
+    "links: DMC4 (EL DEUDAS)",
+    "links: @kale_ab",
+    "links: @lurveta"
+   ],
+   "12.5": [
+    "v3l-rv: Juegos, mods y apps para PC y Android. Cada un",
+    "v3l-rv: Sube tu proyecto con capturas, video y su arch",
+    "v3l-rv: Un blog por bloques, con temas listos y direcc",
+    "v3l-rv: Seguidores, comentarios y colecciones. También",
+    "v3l-rv: Sigue a los desarrolladores y creadores que te",
+    "v3l-rv: Te recomienda, resuelve dudas y revisa si un j",
+    "v3l-rv: Nexa para Android",
+    "v3l-rv: .",
+    "v3l-tabla: Ficha con capturas, video y reseñas",
+    "v3l-tabla: Blog o sitio con dominio propio",
+    "v3l-tabla: IA que revisa si funciona en tu celular",
+    "v3l-tabla: Apoyos con Lurs, 90 % para ti",
+    "v3l-tabla: Todo con una sola cuenta",
+    "v3l-legal: Términos y condiciones",
+    "v3l-legal: Política de privacidad"
+   ],
+   "11.5": [
+    "v3l-nums v3l-rv: de cada apoyo es para ti",
+    "v3l-nums v3l-rv: retiro mínimo, con PayPal o Mercado Pago",
+    "v3l-nums v3l-rv: cuesta empezar"
+   ]
+  },
+  "contraste": [
+   [
+    1,
+    52,
+    "foto",
+    "Lo siguiente"
+   ],
+   [
+    1.57,
+    15,
+    "foto",
+    "Crear tu cuenta es gratis y no pide tarjeta."
+   ],
+   [
+    1,
+    15,
+    "foto",
+    "Explorar la biblioteca"
+   ]
+  ],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nexa-pc": {
+  "chicos": {
+   "13": [
+    "ceja: Beta"
+   ]
+  },
+  "contraste": [],
+  "cortados": [
+   "El futuro ⟂ linea",
+   "te escucha. ⟂ linea",
+   "Tú ⟂ pal",
+   "lo ⟂ pal",
+   "dices. ⟂ pal",
+   "Nexa ⟂ pal",
+   "lo ⟂ pal",
+   "hace. ⟂ pal",
+   "La ⟂ pal",
+   "ayuda ⟂ pal",
+   "no ⟂ pal",
+   "se ⟂ pal",
+   "cobra. ⟂ pal",
+   "Lo ⟂ pal",
+   "que ⟂ pal",
+   "Nexa ⟂ pal",
+   "nunca ⟂ pal",
+   "hace. ⟂ pal",
+   "Paga ⟂ pal",
+   "solo ⟂ pal",
+   "la ⟂ pal",
+   "comodidad. ⟂ pal",
+   "Se ⟂ pal",
+   "instala ⟂ pal",
+   "en ⟂ pal",
+   "tres ⟂ pal",
+   "pasos. ⟂ pal",
+   "Qué ⟂ pal",
+   "permisos ⟂ pal",
+   "pide ⟂ pal",
+   "Cómo ⟂ pal",
+   "sé ⟂ pal",
+   "que ⟂ pal",
+   "es ⟂ pal",
+   "la ⟂ pal",
+   "oficial ⟂ pal",
+   "Preguntas ⟂ pal",
+   "Nexa ⟂ pal",
+   "vive ⟂ pal",
+   "en ⟂ pal",
+   "Lurveta. ⟂ pal",
+   "Nexa ⟂ pal",
+   "hace ⟂ pal",
+   "el ⟂ pal",
+   "resto. ⟂ pal"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nexa-pc": {
+  "chicos": {
+   "13": [
+    "ceja: Beta"
+   ]
+  },
+  "contraste": [],
+  "cortados": [
+   "El futuro ⟂ linea",
+   "te escucha. ⟂ linea",
+   "Tú ⟂ pal",
+   "lo ⟂ pal",
+   "dices. ⟂ pal",
+   "Nexa ⟂ pal",
+   "lo ⟂ pal",
+   "hace. ⟂ pal",
+   "La ⟂ pal",
+   "ayuda ⟂ pal",
+   "no ⟂ pal",
+   "se ⟂ pal",
+   "cobra. ⟂ pal",
+   "Lo ⟂ pal",
+   "que ⟂ pal",
+   "Nexa ⟂ pal",
+   "nunca ⟂ pal",
+   "hace. ⟂ pal",
+   "Paga ⟂ pal",
+   "solo ⟂ pal",
+   "la ⟂ pal",
+   "comodidad. ⟂ pal",
+   "Se ⟂ pal",
+   "instala ⟂ pal",
+   "en ⟂ pal",
+   "tres ⟂ pal",
+   "pasos. ⟂ pal",
+   "Qué ⟂ pal",
+   "permisos ⟂ pal",
+   "pide ⟂ pal",
+   "Cómo ⟂ pal",
+   "sé ⟂ pal",
+   "que ⟂ pal",
+   "es ⟂ pal",
+   "la ⟂ pal",
+   "oficial ⟂ pal",
+   "Preguntas ⟂ pal",
+   "Nexa ⟂ pal",
+   "vive ⟂ pal",
+   "en ⟂ pal",
+   "Lurveta. ⟂ pal",
+   "Nexa ⟂ pal",
+   "hace ⟂ pal",
+   "el ⟂ pal",
+   "resto. ⟂ pal"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/nuevo": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/nuevo": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/hoy": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l",
+   "90 ⟂ e e1",
+   "90 ⟂ "
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/hoy": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l",
+   "90 ⟂ e e1",
+   "90 ⟂ "
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/proximamente": {
+  "chicos": {},
+  "contraste": [
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Lurveta"
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Crea."
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Descubre."
+   ],
+   [
+    1.13,
+    43.2,
+    "foto",
+    "Quédate."
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Descargar la app"
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Conocer Nexa"
+   ],
+   [
+    1.11,
+    57.6,
+    "foto",
+    "Órbita"
+   ],
+   [
+    1.11,
+    14.4,
+    "foto",
+    "Puzles de gravedad entre lunas."
+   ]
+  ],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/proximamente": {
+  "chicos": {},
+  "contraste": [
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Lurveta"
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Crea."
+   ],
+   [
+    1.11,
+    43.2,
+    "foto",
+    "Descubre."
+   ],
+   [
+    1.13,
+    43.2,
+    "foto",
+    "Quédate."
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Descargar la app"
+   ],
+   [
+    1.11,
+    15.2,
+    "foto",
+    "Conocer Nexa"
+   ],
+   [
+    1.11,
+    57.6,
+    "foto",
+    "Órbita"
+   ],
+   [
+    1.11,
+    14.4,
+    "foto",
+    "Puzles de gravedad entre lunas."
+   ]
+  ],
+  "cortados": [
+   "Todo lo que ⟂ l",
+   "se crea, ⟂ l",
+   "vive aquí. ⟂ l"
+  ],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/una-casa-para-crear": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/una-casa-para-crear": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/lo-que-te-prometemos": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/lo-que-te-prometemos": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/conoce-a-nexa": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/conoce-a-nexa": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "antes/nuevo-pc/la-ayuda-no-se-cobra": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ },
+ "despues/nuevo-pc/la-ayuda-no-se-cobra": {
+  "chicos": {},
+  "contraste": [],
+  "cortados": [],
+  "encimados": [],
+  "desborde": 0,
+  "er": []
+ }
+}
