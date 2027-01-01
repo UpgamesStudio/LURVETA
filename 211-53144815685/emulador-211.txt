@@ -1,0 +1,84 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 13:33 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAM8xk7DRysm5lLVHpBVxeWUXpRIa71tHYDpYznAao9PNCCpCJQcraUxqLzJiO1m47wpgNIiCDhj1j4t7w7lh/e0kvIFLoKhVoiV9d4bXonXR1EkdHjbrH9t0lDNbOzRuCkNfS8ySbEju0XTLzZbDCy/lh+ItGUsPuggYxTTQFSkI3F6AEQaJLWeNSEQwZ9hTq7U5qwcRyIJt6n1UIKfEr+u/wc0CcCSzgGTD9WVa2YzPCYr29kI/fWIhJvr4wpuT92n+gLFlyI1eCvK1ZY43SRBzcEiPdzgN5Z9uwi4+uqFy78/Ha7iEpq+tbfoNSs0Y1BwnBN0RUPri6QIS+95OhBUe+n32QQtKiSRAxpcVfyDdIgYXtyRS3AYLc3nCUKfFekbdEbzCHrghlmj91AZQ+Nl4yliCG7LNi9tQprebAOjDdKuIdrUj19iJsM71dJakwwMaJ8kYaGSDDNzQgTB9gvrh1FedxXWw6nz/Nhm6ZOKcd2YDOHtmySqqVZYtNB5DcknCcL+RkrZWSQKm4Ek0crI/O9iJ8HaG6OR8/DeWyS6VmxRexLbnpMerUERZa3+3rMQSzrsOiTtFFpQkN+aKoBLKk3kSqmh+b2p+MOxMyT2U1B5DHzoc1I6daYgKxbJzyudM6cmejsQ+bNaNLB4h5pOVnbtOAEgOyiaiwPA3HiD6SngXFQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3a44e01000 as it is in the protected range from 0x7f39a4e00000 to 0x7f3a45000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38313 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa.app][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.youtube][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- BORRAR ---
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{}
+[com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin]}]
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.contacts][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin]}]
+RED abierta 13:36:49 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED antes 13:36:59 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED después 13:37:05 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 100
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+- waiting for device -
