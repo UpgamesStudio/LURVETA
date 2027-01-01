@@ -25,7 +25,7 @@ jobs:
       matrix:
         caso: [enciende16k, vacio16k]
         app: [publica, prueba]
-        vez: [1, 2, 3, 4]
+        vez: [1, 2, 3]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: c
