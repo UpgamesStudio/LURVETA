@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        c: ["contesta prueba 29", "contesta publica 29", "contesta prueba 31", "contesta publica 31"]
+        c: ["contesta prueba 35", "contesta publica 35"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella

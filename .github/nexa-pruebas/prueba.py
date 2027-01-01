@@ -174,10 +174,11 @@ def contacto(n, tel):
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{n}'"); sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{tel}")
 BY = {}
 def negro():
-    """¿La pantalla entera es la hoja oscura de la llamada? Se mira un píxel de tres sitios de la captura cruda."""
+    """¿Están los dos botones de la hoja de la llamada, «Contestar» claro y «Rechazar» oscuro, uno al lado del otro?"""
     d = adb("exec-out", "screencap", bruto=True)
     if len(d) < 1000: return False
-    import struct; w, h = struct.unpack("<II", d[:8]); ini = len(d) - w * h * 4; return all(max(d[ini + (y * w + x) * 4:ini + (y * w + x) * 4 + 3]) < 40 for x, y in ((60, h // 3), (w - 60, h // 2), (w // 2, int(h * .8))))
+    import struct; w, h = struct.unpack("<II", d[:8]); ini = len(d) - w * h * 4; g = lambda x, y: d[ini + (y * w + x) * 4 + 1]
+    return any(all(g(150, y + k) > 200 and 25 < g(620, y + k) < 110 and g(w // 2, y + k) < 25 for k in (-30, 0, 30)) for y in range(int(h * .8), h - 90, 20))
 def boton(x):
     """El centro del botón que está en esa columna de la hoja oscura: la barra de abajo de Android lo mueve según la versión."""
     d = adb("exec-out", "screencap", bruto=True)
